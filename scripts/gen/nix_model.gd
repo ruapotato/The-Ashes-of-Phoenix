@@ -9,7 +9,7 @@ const HAIR_TIP := Color(1.0, 0.42, 0.05)
 const TUNIC := Color(0.74, 0.11, 0.10)
 const TUNIC_DARK := Color(0.50, 0.06, 0.09)
 const GOLD := Color(1.0, 0.74, 0.22)
-const LEGGING := Color(0.22, 0.14, 0.16)
+const LEGGING := Color(0.27, 0.17, 0.20)
 const BOOT := Color(0.36, 0.19, 0.11)
 const LEATHER := Color(0.45, 0.25, 0.14)
 
@@ -94,23 +94,18 @@ func _ball(parent: Node3D, mat: Material, pos: Vector3, scl: Vector3, rot := Vec
 func _build_body() -> void:
 	hips = _joint(self, Vector3(0, HIP_Y, 0), "Hips")
 	torso = _joint(hips, Vector3.ZERO, "Torso")
-	var m_legging := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.004})
+	var m_legging := Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.004})
 	var m_legging_soft := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.003})
 	var m_boot := Mats.toon(BOOT, {"rim": 0.2})
 	var m_leather := Mats.toon(LEATHER)
 	var m_sole := Mats.toon(Color(0.16, 0.09, 0.06))
 
-	# Pelvis core, with each cheek sculpted separately so the seat reads as two rounded forms.
+	# Pelvis core. Each cheek is sculpted as the top of its thigh (see legs) so it flows into the leg.
 	_mesh(hips, MeshKit.shaped_column([
 		[-0.165, 0.020, 0.015, 0.015], [-0.145, 0.090, 0.050, 0.050], [-0.115, 0.140, 0.078, 0.082, 0.0, 0.5],
 		[-0.080, 0.160, 0.094, 0.104, 0.0, 0.5], [-0.040, 0.169, 0.104, 0.116, 0.0, 0.45], [0.010, 0.163, 0.108, 0.118, 0.0, 0.25],
 		[0.070, 0.138, 0.100, 0.104, 0.0, 0.05], [0.135, 0.104, 0.084, 0.084], [0.165, 0.085, 0.066, 0.066],
 	], 36), m_legging)
-	for sx: float in [1.0, -1.0]:
-		_mesh(hips, MeshKit.column([
-			[-0.176, 0.012, 0.012], [-0.166, 0.046, 0.044], [-0.140, 0.070, 0.070], [-0.100, 0.082, 0.085],
-			[-0.055, 0.084, 0.088], [-0.010, 0.076, 0.078], [0.035, 0.056, 0.054], [0.065, 0.020, 0.020],
-		], 20), m_legging_soft, Vector3(sx * 0.078, 0.0, -0.066), Vector3(0.10, sx * -0.12, 0))
 	_mesh(torso, MeshKit.column([
 		[0.10, 0.09, 0.07], [0.135, 0.100, 0.082], [0.21, 0.106, 0.086], [0.30, 0.126, 0.094], [0.385, 0.140, 0.090],
 		[0.45, 0.134, 0.080], [0.492, 0.072, 0.058], [0.51, 0.04, 0.04],
@@ -135,9 +130,10 @@ func _build_body() -> void:
 		leg.rotation.z = sx * 0.035
 		legs.append(leg)
 		_mesh(leg, MeshKit.shaped_column([
-			[-0.425, 0.030, 0.030, 0.030], [-0.405, 0.049, 0.050, 0.051], [-0.330, 0.056, 0.058, 0.058], [-0.220, 0.071, 0.075, 0.076],
-			[-0.110, 0.084, 0.088, 0.092], [-0.030, 0.087, 0.090, 0.094], [0.030, 0.070, 0.070, 0.070], [0.060, 0.030, 0.030, 0.030],
-		], 20), m_legging)
+			[-0.425, 0.030, 0.030, 0.030], [-0.405, 0.049, 0.050, 0.051], [-0.330, 0.056, 0.058, 0.058], [-0.220, 0.071, 0.075, 0.078],
+			[-0.160, 0.079, 0.082, 0.092], [-0.115, 0.084, 0.087, 0.122], [-0.065, 0.087, 0.090, 0.148], [-0.015, 0.087, 0.089, 0.156],
+			[0.035, 0.081, 0.078, 0.142], [0.080, 0.065, 0.058, 0.100], [0.115, 0.030, 0.030, 0.040],
+		], 24), m_legging)
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
 		knee.rotation.z = sx * -0.035
 		knees.append(knee)
@@ -194,8 +190,8 @@ func _build_head() -> void:
 	# Anime-style head: round cranium, soft cheeks, face plane kept upright down to a small pointed chin.
 	var m_face := Mats.toon(SKIN, {"rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "outline_color": Color(0.35, 0.12, 0.08), "shade_soft": 0.55, "outline": 0.005})
 	_mesh(face, MeshKit.shaped_column([
-		[-0.130, 0.006, 0.006, 0.006, 0.070], [-0.124, 0.016, 0.014, 0.016, 0.064], [-0.112, 0.032, 0.032, 0.036, 0.052],
-		[-0.092, 0.054, 0.054, 0.058, 0.035], [-0.062, 0.076, 0.073, 0.078, 0.019], [-0.026, 0.091, 0.089, 0.096, 0.008],
+		[-0.124, 0.016, 0.010, 0.012, 0.062], [-0.120, 0.034, 0.022, 0.026, 0.056], [-0.109, 0.052, 0.038, 0.042, 0.046],
+		[-0.092, 0.065, 0.054, 0.058, 0.035], [-0.062, 0.076, 0.073, 0.078, 0.019], [-0.026, 0.091, 0.089, 0.096, 0.008],
 		[0.015, 0.099, 0.098, 0.108], [0.060, 0.100, 0.098, 0.112], [0.095, 0.090, 0.088, 0.102], [0.120, 0.068, 0.066, 0.078],
 		[0.138, 0.036, 0.036, 0.042], [0.146, 0.010, 0.010, 0.010],
 	], 32), m_face)
