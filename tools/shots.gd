@@ -95,7 +95,7 @@ func _nix() -> void:
 		tiles.append(await _snap())
 	# face close-up
 	nix.rotation_degrees.y = 12.0
-	_aim(Vector3(0, 1.64, 0), 1.0, 0.02)
+	_aim(Vector3(0, 1.66, 0), 1.25, 0.02)
 	tiles.append(await _snap())
 	nix.rotation_degrees.y = 215.0
 	_aim(Vector3(0, 0.92, 0), 4.4, 0.25)

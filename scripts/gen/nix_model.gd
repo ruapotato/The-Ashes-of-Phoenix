@@ -94,26 +94,31 @@ func _ball(parent: Node3D, mat: Material, pos: Vector3, scl: Vector3, rot := Vec
 func _build_body() -> void:
 	hips = _joint(self, Vector3(0, HIP_Y, 0), "Hips")
 	torso = _joint(hips, Vector3.ZERO, "Torso")
-	var m_legging := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.004, "shade_soft": 0.10})
-	var m_legging_soft := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.0})
+	var m_legging := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.004})
+	var m_legging_soft := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.003})
 	var m_boot := Mats.toon(BOOT, {"rim": 0.2})
 	var m_leather := Mats.toon(LEATHER)
 	var m_sole := Mats.toon(Color(0.16, 0.09, 0.06))
 
-	# Hips and seat sculpted as one continuous mesh (y relative to hips).
+	# Pelvis core, with each cheek sculpted separately so the seat reads as two rounded forms.
 	_mesh(hips, MeshKit.shaped_column([
-		[-0.180, 0.020, 0.015, 0.015], [-0.158, 0.110, 0.050, 0.080, 0.0, 0.34], [-0.125, 0.154, 0.078, 0.128, 0.0, 0.36],
-		[-0.085, 0.166, 0.094, 0.154, 0.0, 0.32], [-0.040, 0.171, 0.106, 0.160, 0.0, 0.24], [0.010, 0.164, 0.110, 0.144, 0.0, 0.12],
-		[0.070, 0.138, 0.102, 0.108, 0.0, 0.03], [0.135, 0.104, 0.084, 0.084], [0.165, 0.085, 0.066, 0.066],
+		[-0.165, 0.020, 0.015, 0.015], [-0.145, 0.090, 0.050, 0.050], [-0.115, 0.140, 0.078, 0.082, 0.0, 0.5],
+		[-0.080, 0.160, 0.094, 0.104, 0.0, 0.5], [-0.040, 0.169, 0.104, 0.116, 0.0, 0.45], [0.010, 0.163, 0.108, 0.118, 0.0, 0.25],
+		[0.070, 0.138, 0.100, 0.104, 0.0, 0.05], [0.135, 0.104, 0.084, 0.084], [0.165, 0.085, 0.066, 0.066],
 	], 36), m_legging)
+	for sx: float in [1.0, -1.0]:
+		_mesh(hips, MeshKit.column([
+			[-0.176, 0.012, 0.012], [-0.166, 0.046, 0.044], [-0.140, 0.070, 0.070], [-0.100, 0.082, 0.085],
+			[-0.055, 0.084, 0.088], [-0.010, 0.076, 0.078], [0.035, 0.056, 0.054], [0.065, 0.020, 0.020],
+		], 20), m_legging_soft, Vector3(sx * 0.078, 0.0, -0.066), Vector3(0.10, sx * -0.12, 0))
 	_mesh(torso, MeshKit.column([
 		[0.10, 0.09, 0.07], [0.135, 0.100, 0.082], [0.21, 0.106, 0.086], [0.30, 0.126, 0.094], [0.385, 0.140, 0.090],
 		[0.45, 0.134, 0.080], [0.492, 0.072, 0.058], [0.51, 0.04, 0.04],
 	], 24), _m_tunic)
-	_ball(torso, _m_tunic, Vector3(0.056, 0.322, 0.050), Vector3(0.052, 0.048, 0.046))
-	_ball(torso, _m_tunic, Vector3(-0.056, 0.322, 0.050), Vector3(0.052, 0.048, 0.046))
+	_ball(torso, _m_tunic, Vector3(0.058, 0.347, 0.052), Vector3(0.052, 0.050, 0.046))
+	_ball(torso, _m_tunic, Vector3(-0.058, 0.347, 0.052), Vector3(0.052, 0.050, 0.046))
 	# Neck and collar.
-	_mesh(torso, MeshKit.column([[0.46, 0.046, 0.044], [0.52, 0.040, 0.040], [0.60, 0.041, 0.042]], 14), _m_skin)
+	_mesh(torso, MeshKit.column([[0.46, 0.044, 0.042], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 14), _m_skin)
 	_mesh(torso, MeshKit.ring(0.062, 0.052, Vector2(0.012, 0.012)), _m_gold, Vector3(0, 0.495, 0.0), Vector3(0.12, 0, 0))
 	# Chest emblem: a little sunstone clasp.
 	_mesh(torso, MeshKit.gem(6, 0.5, 0.7, 0.9, 0.05), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "spec": 1.0, "outline": 0.004}),
@@ -122,24 +127,33 @@ func _build_body() -> void:
 	_mesh(torso, MeshKit.ring(0.108, 0.088, Vector2(0.020, 0.009)), m_leather, Vector3(0, 0.125, 0))
 	_ball(torso, _m_gold, Vector3(0, 0.125, 0.091), Vector3(0.024, 0.024, 0.009))
 
-	# Legs.
+	# Legs: full thigh tapering to the knee, shaped calf, heeled knee-high boots.
 	for i in 2:
 		var sx: float = 1.0 if i == 0 else -1.0
-		var leg := _joint(hips, Vector3(sx * 0.082, -0.035, 0), "Leg%d" % i)
+		var leg := _joint(hips, Vector3(sx * 0.086, -0.035, 0), "Leg%d" % i)
 		leg.scale.y = 1.10
+		leg.rotation.z = sx * 0.035
 		legs.append(leg)
-		_mesh(leg, MeshKit.column([[0.05, 0.05, 0.05], [0.0, 0.082, 0.088], [-0.07, 0.086, 0.092], [-0.16, 0.079, 0.084], [-0.30, 0.060, 0.063], [-0.41, 0.050, 0.052], [-0.43, 0.03, 0.03]], 16), m_legging)
+		_mesh(leg, MeshKit.shaped_column([
+			[-0.425, 0.030, 0.030, 0.030], [-0.405, 0.049, 0.050, 0.051], [-0.330, 0.056, 0.058, 0.058], [-0.220, 0.071, 0.075, 0.076],
+			[-0.110, 0.084, 0.088, 0.092], [-0.030, 0.087, 0.090, 0.094], [0.030, 0.070, 0.070, 0.070], [0.060, 0.030, 0.030, 0.030],
+		], 20), m_legging)
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
+		knee.rotation.z = sx * -0.035
 		knees.append(knee)
-		_ball(knee, m_boot, Vector3.ZERO, Vector3(0.054, 0.056, 0.056))
-		_mesh(knee, MeshKit.column([[0.02, 0.050, 0.052], [-0.10, 0.057, 0.064], [-0.24, 0.045, 0.048], [-0.38, 0.038, 0.042], [-0.42, 0.036, 0.04]], 16), m_boot)
-		# boot cuff + gold trim
-		_mesh(knee, MeshKit.column([[0.065, 0.066, 0.068], [0.0, 0.060, 0.062], [-0.04, 0.056, 0.060]], 16, false, false),
+		_ball(knee, m_boot, Vector3.ZERO, Vector3(0.051, 0.054, 0.054))
+		_mesh(knee, MeshKit.shaped_column([
+			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.036, 0.038, 0.042], [-0.230, 0.045, 0.044, 0.058],
+			[-0.140, 0.051, 0.047, 0.068], [-0.060, 0.050, 0.049, 0.060], [0.010, 0.049, 0.051, 0.052], [0.030, 0.030, 0.030, 0.030],
+		], 18), m_boot)
+		# folded boot cuff + gold trim
+		_mesh(knee, MeshKit.column([[0.060, 0.064, 0.066], [0.0, 0.058, 0.060], [-0.04, 0.054, 0.058]], 16, false, false),
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
-		_mesh(knee, MeshKit.ring(0.067, 0.069, Vector2(0.007, 0.007), 20), _m_gold, Vector3(0, 0.065, 0))
-		# foot
-		_ball(knee, m_boot, Vector3(0, -0.435, 0.045), Vector3(0.046, 0.040, 0.098))
-		_ball(knee, m_sole, Vector3(0, -0.462, 0.04), Vector3(0.048, 0.014, 0.100))
+		_mesh(knee, MeshKit.ring(0.065, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, 0.060, 0))
+		# foot, sole and a low heel
+		_ball(knee, m_boot, Vector3(0, -0.438, 0.048), Vector3(0.043, 0.036, 0.096))
+		_ball(knee, m_sole, Vector3(0, -0.464, 0.050), Vector3(0.044, 0.012, 0.094))
+		_mesh(knee, MeshKit.column([[-0.476, 0.026, 0.026], [-0.440, 0.030, 0.030]], 10), m_sole, Vector3(0, 0, -0.022))
 
 	# Arms.
 	for i in 2:
@@ -177,13 +191,14 @@ func _build_head() -> void:
 	head.scale = Vector3.ONE * 0.93
 	var c := Vector3(0, 0.115, 0.004)  # centre of the skull relative to the neck joint
 	var face := _joint(head, c, "Face")
-	# Anime-style head: round cranium, soft cheeks, small chin set forward.
+	# Anime-style head: round cranium, soft cheeks, face plane kept upright down to a small pointed chin.
+	var m_face := Mats.toon(SKIN, {"rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "outline_color": Color(0.35, 0.12, 0.08), "shade_soft": 0.55, "outline": 0.005})
 	_mesh(face, MeshKit.shaped_column([
-		[-0.126, 0.012, 0.014, 0.012, 0.046], [-0.114, 0.034, 0.032, 0.030, 0.040], [-0.092, 0.057, 0.050, 0.052, 0.030],
-		[-0.062, 0.077, 0.072, 0.076, 0.018], [-0.026, 0.091, 0.089, 0.096, 0.008], [0.015, 0.099, 0.098, 0.108],
-		[0.060, 0.100, 0.098, 0.112], [0.095, 0.090, 0.088, 0.102], [0.120, 0.068, 0.066, 0.078],
+		[-0.130, 0.006, 0.006, 0.006, 0.070], [-0.124, 0.016, 0.014, 0.016, 0.064], [-0.112, 0.032, 0.032, 0.036, 0.052],
+		[-0.092, 0.054, 0.054, 0.058, 0.035], [-0.062, 0.076, 0.073, 0.078, 0.019], [-0.026, 0.091, 0.089, 0.096, 0.008],
+		[0.015, 0.099, 0.098, 0.108], [0.060, 0.100, 0.098, 0.112], [0.095, 0.090, 0.088, 0.102], [0.120, 0.068, 0.066, 0.078],
 		[0.138, 0.036, 0.036, 0.042], [0.146, 0.010, 0.010, 0.010],
-	], 32), _m_skin)
+	], 32), m_face)
 	for sx: float in [1.0, -1.0]:
 		_ball(face, _m_skin, Vector3(sx * 0.097, -0.020, -0.004), Vector3(0.011, 0.024, 0.016), Vector3(0, 0, sx * -0.15))
 	var m_lash := Mats.toon(Color(0.16, 0.03, 0.03), {"outline": 0.0, "rim": 0.0})
@@ -211,15 +226,15 @@ func _build_head() -> void:
 			[Vector2(0.0018, 0.003), Vector2(0.0018, 0.0034), Vector2(0.0016, 0.0026), 0.0008], 6, Vector3.BACK)
 		_mesh(face, brow, m_brow)
 	# button nose
-	_ball(face, Mats.toon(SKIN, {"outline": 0.0}), Vector3(0, -0.058, 0.0905), Vector3(0.0065, 0.008, 0.009), Vector3(-0.3, 0, 0))
+	_ball(face, Mats.toon(SKIN, {"outline": 0.0}), Vector3(0, -0.058, 0.0915), Vector3(0.0060, 0.0075, 0.008), Vector3(-0.3, 0, 0))
 	# small soft smile
 	var m_lip := Mats.toon(Color(0.86, 0.38, 0.38), {"outline": 0.0, "rim": 0.2})
 	var mouth := MeshKit.tube(PackedVector3Array([
-		Vector3(-0.020, -0.0820, 0.0780), Vector3(-0.010, -0.0855, 0.0815), Vector3(0, -0.0862, 0.0828),
-		Vector3(0.010, -0.0855, 0.0815), Vector3(0.020, -0.0820, 0.0780)]),
+		Vector3(-0.020, -0.0815, 0.0880), Vector3(-0.010, -0.0848, 0.0902), Vector3(0, -0.0855, 0.0912),
+		Vector3(0.010, -0.0848, 0.0902), Vector3(0.020, -0.0815, 0.0880)]),
 		[0.0010, Vector2(0.0022, 0.0030), Vector2(0.0022, 0.0034), Vector2(0.0022, 0.0030), 0.0010], 6, Vector3.BACK)
 	_mesh(face, mouth, m_lip)
-	_ball(face, m_lip, Vector3(0, -0.0905, 0.0800), Vector3(0.0085, 0.0032, 0.0045))
+	_ball(face, m_lip, Vector3(0, -0.0898, 0.0893), Vector3(0.0080, 0.0030, 0.0035))
 
 
 # ---------------------------------------------------------------- hair
@@ -254,23 +269,32 @@ func _build_hair() -> void:
 	# skull cap
 	_ball(head, m_cap, Vector3(0, 0.150, -0.024), Vector3(0.114, 0.126, 0.124))
 
-	# Fringe: swept locks over the forehead.
-	var fringe: Array = [[-1.05, 0.25], [-0.72, 0.18], [-0.40, 0.14], [-0.10, 0.20], [0.22, -0.16], [0.52, -0.2], [0.82, -0.18], [1.08, -0.22]]
-	for f: Array in fringe:
-		var th: float = f[0]
-		var sweep: float = f[1]
-		var p0 := _scalp(th * 0.55, 1.15, 0.004)
-		var p1 := _scalp(th * 0.9, 0.80, 0.030)
-		var p2 := _scalp(th + sweep * 0.5, 0.42, 0.030)
-		var p3 := _scalp(th + sweep, 0.10 + absf(th) * 0.05 - _rng.randf() * 0.08, 0.016)
+	# Fringe: wisps swept outward from an off-centre part, longer toward the temples.
+	var part: float = -0.28
+	for th: float in [-1.20, -0.92, -0.64, -0.40, -0.12, 0.14, 0.42, 0.70, 0.98, 1.22]:
+		var away: float = th - part
+		var p0 := _scalp(part + away * 0.35, 1.18, 0.004)
+		var p1 := _scalp(part + away * 0.75, 0.86, 0.030)
+		var p2 := _scalp(th, 0.50, 0.030)
+		var p3 := _scalp(th + signf(away) * 0.10, 0.26 - absf(away) * 0.24 + _rng.randf_range(-0.04, 0.04), 0.014)
 		var hint := Vector3(cos(th), 0, -sin(th))
-		_lock(head, MeshKit.bezier(p0, p1, p2, p3, 9), Vector2(0.030, 0.014), Vector2(0.034, 0.013), hint, 0.45).material_override = _m_fringe
+		_lock(head, MeshKit.bezier(p0, p1, p2, p3, 10), Vector2(0.026, 0.013), Vector2(0.032, 0.012), hint, 0.40).material_override = _m_fringe
+	# Slim wavy locks framing the face, resting on the collarbones.
+	for sx: float in [1.0, -1.0]:
+		for k in 2:
+			var th: float = sx * (1.28 + k * 0.20)
+			var out := Vector3(sin(th), 0, cos(th))
+			var piv := _joint(head, _scalp(th, 0.55, 0.0))
+			hair_front.append(piv)
+			var length: float = 0.33 + k * 0.08
+			_curl(piv, out * 0.035 + Vector3(0, -0.03, 0), out * 0.030 + Vector3(0, -length * 0.55, 0.015),
+				out * 0.045 + Vector3(0, -length, 0.045 - k * 0.03), out, 0.010, length / 0.20, 0.017)
 
 	# Wild, flowing mane of curls: big volume, falling to the shoulder blades.
 	var total: int = 44
 	for k in total:
 		var u: float = fposmod(k * 0.6180339, 1.0)
-		var th: float = lerpf(1.05, TAU - 1.05, u)
+		var th: float = lerpf(1.55, TAU - 1.55, u)
 		var phi: float = lerpf(0.05, 1.30, fposmod(k * 0.381966 + 0.13, 1.0))
 		var out := Vector3(sin(th), 0, cos(th))
 		var p0 := _scalp(th, phi, -0.006)
@@ -281,21 +305,8 @@ func _build_hair() -> void:
 		var p2 := out * (puff + 0.07) + Vector3(0, -length * 0.45, -0.01)
 		var p3 := out * (puff + 0.02 + _rng.randf() * 0.07) + Vector3(_rng.randf_range(-0.04, 0.04), -length, -0.03 + frontness * 0.06)
 		var piv := _joint(head, p0)
-		if frontness > 0.2:
-			hair_front.append(piv)
-		else:
-			hair_back.append(piv)
+		hair_back.append(piv)
 		_curl(piv, p1, p2, p3, out, _rng.randf_range(0.022, 0.034), length / _rng.randf_range(0.19, 0.25), _rng.randf_range(0.030, 0.040))
-
-	# Phoenix crest feathers sweeping back from each temple.
-	var m_crest := Mats.flame(Color(0.85, 0.10, 0.03), Color(1.0, 0.70, 0.15), 1.0)
-	for sx: float in [1.0, -1.0]:
-		for k in 3:
-			var th: float = sx * (1.45 + k * 0.10)
-			var p0 := _scalp(th, 0.38 + k * 0.16, 0.012)
-			var dir := Vector3(sx * (0.07 + k * 0.012), 0.05 + k * 0.045, -0.16 + k * 0.02)
-			var pts := MeshKit.bezier(p0, p0 + dir * 0.35 + Vector3(sx * 0.02, 0, 0), p0 + dir * 0.75 + Vector3(sx * 0.015, 0.02, 0), p0 + dir * (1.25 - k * 0.12), 8)
-			_mesh(head, MeshKit.tube(pts, MeshKit.taper(9, Vector2(0.010, 0.004), Vector2(0.024, 0.005), 0.4), 8, Vector3.UP), m_crest)
 
 
 # ---------------------------------------------------------------- tail feathers
