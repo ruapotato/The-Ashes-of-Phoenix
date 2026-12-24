@@ -54,6 +54,11 @@ func _studio(size: Vector2i) -> void:
 	sun.light_color = Color(1.0, 0.96, 0.9)
 	sun.shadow_enabled = true
 	_vp.add_child(sun)
+	var fill := DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-50, 200, 0)
+	fill.light_energy = 0.55
+	fill.light_color = Color(0.9, 0.9, 1.0)
+	_vp.add_child(fill)
 	_cam = Camera3D.new()
 	_cam.fov = 30.0
 	_vp.add_child(_cam)

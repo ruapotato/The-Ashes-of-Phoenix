@@ -12,10 +12,18 @@ uniform float rim = 0.25;
 uniform vec3 rim_color : source_color = vec3(1.0, 0.85, 0.7);
 uniform float shade_soft = 0.06;
 uniform float spec = 0.0;
+uniform float under_shade = 0.28;  // darkens surfaces that face the ground, so forms read in any light
+
+varying vec3 world_n;
+
+void vertex() {
+	world_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+}
 
 void fragment() {
 	float g = pow(clamp(UV.y, 0.0, 1.0), grad_pow);
-	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb;
+	float under = smoothstep(0.15, -0.75, normalize(world_n).y);
+	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb * (1.0 - under * under_shade);
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
