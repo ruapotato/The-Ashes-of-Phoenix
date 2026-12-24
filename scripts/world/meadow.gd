@@ -1,0 +1,347 @@
+class_name Meadow
+extends Node3D
+## Emberfall Meadow: the starting overworld area. Terrain, foliage, props - all generated.
+
+const SIZE := 180.0
+const RES := 120
+
+var _noise := FastNoiseLite.new()
+var _rng := RandomNumberGenerator.new()
+var _ball: SphereMesh
+var _grass_mat: ShaderMaterial
+
+
+func _init() -> void:
+	_rng.seed = 2026
+	_noise.seed = 11
+	_noise.frequency = 0.018
+	_noise.fractal_octaves = 4
+	_ball = SphereMesh.new()
+	_ball.radius = 1.0
+	_ball.height = 2.0
+	_ball.radial_segments = 12
+	_ball.rings = 6
+	_build_terrain()
+	_build_grass()
+	_build_trees()
+	_build_rocks()
+	_build_gate(Vector3(0, 0, -34))
+	_build_sunstones()
+	_build_birds()
+
+
+func height_at(x: float, z: float) -> float:
+	var d: float = Vector2(x, z).length()
+	var h: float = _noise.get_noise_2d(x, z) * 7.0 + _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.8
+	# flat-ish clearing in the middle, rising rim of hills at the edge
+	h *= smoothstep(10.0, 38.0, d) * 0.85 + 0.15 * smoothstep(0.0, 10.0, d)
+	h += pow(smoothstep(58.0, 88.0, d), 1.5) * 26.0
+	# level the approach to the dungeon gate
+	var gate: float = 1.0 - smoothstep(6.0, 16.0, Vector2(x, z + 34.0).length())
+	return lerpf(h, 0.6, gate)
+
+
+func _build_terrain() -> void:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var n: int = RES + 1
+	for j in n:
+		for i in n:
+			var x: float = (float(i) / RES - 0.5) * SIZE
+			var z: float = (float(j) / RES - 0.5) * SIZE
+			var h: float = height_at(x, z)
+			verts.append(Vector3(x, h, z))
+			uvs.append(Vector2(i, j))
+			var slope: float = absf(height_at(x + 1.0, z) - h) + absf(height_at(x, z + 1.0) - h)
+			var patch: float = _noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
+			var grass: Color = Color(0.31, 0.52, 0.17).lerp(Color(0.42, 0.58, 0.20), patch)
+			var rock: Color = Color(0.50, 0.42, 0.38)
+			var c: Color = grass.lerp(rock, smoothstep(0.75, 1.3, slope))
+			# worn path from spawn to the gate
+			var path: float = (1.0 - smoothstep(1.2, 2.8, absf(x + sin(z * 0.15) * 2.0))) * (1.0 - smoothstep(-2.0, 4.0, z)) * smoothstep(-38.0, -30.0, z)
+			c = c.lerp(Color(0.62, 0.48, 0.32), path * 0.9)
+			cols.append(c.srgb_to_linear())
+	for j in RES:
+		for i in RES:
+			var a: int = j * n + i
+			var b: int = a + 1
+			var c2: int = a + n
+			var d: int = c2 + 1
+			idx.append_array(PackedInt32Array([a, b, c2, b, d, c2]))
+	var mesh := MeshKit.build(verts, uvs, idx, cols)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35})
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = mesh.create_trimesh_shape()
+	body.add_child(cs)
+	body.add_child(mi)
+	add_child(body)
+
+
+func _build_grass() -> void:
+	var clump: ArrayMesh = MeshKit.grass_clump()
+	_grass_mat = ShaderMaterial.new()
+	_grass_mat.shader = load("res://shaders/grass.gdshader")
+	var cell: float = 14.0
+	var per_m2: float = 9.0
+	var half: int = 6
+	for cz in range(-half, half):
+		for cx in range(-half, half):
+			var origin := Vector3((cx + 0.5) * cell, 0, (cz + 0.5) * cell)
+			origin.y = height_at(origin.x, origin.z)
+			var xforms: Array[Transform3D] = []
+			for i in int(cell * cell * per_m2):
+				var x: float = origin.x + _rng.randf_range(-0.5, 0.5) * cell
+				var z: float = origin.z + _rng.randf_range(-0.5, 0.5) * cell
+				var y: float = height_at(x, z)
+				var slope: float = absf(height_at(x + 1.0, z) - y) + absf(height_at(x, z + 1.0) - y)
+				var path_d: float = absf(x + sin(z * 0.15) * 2.0)
+				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < 3.5 and z > -46.0):
+					continue
+				if Vector2(x, z + 34.0).length() < 9.0 and z < -27.0:
+					continue
+				var sc: float = _rng.randf_range(0.7, 1.45)
+				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc))
+				xforms.append(Transform3D(basis, Vector3(x, y, z) - origin))
+			if xforms.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = clump
+			mm.instance_count = xforms.size()
+			for i in xforms.size():
+				mm.set_instance_transform(i, xforms[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.material_override = _grass_mat
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.position = origin
+			mmi.visibility_range_end = 80.0
+			mmi.extra_cull_margin = 2.0
+			add_child(mmi)
+
+
+func _process(_delta: float) -> void:
+	var nix: Node3D = get_tree().get_first_node_in_group("player")
+	if nix and _grass_mat:
+		_grass_mat.set_shader_parameter("player_position", nix.global_position)
+
+
+func _clear_of_landmarks(x: float, z: float) -> bool:
+	if Vector2(x, z).length() < 7.0:
+		return false
+	if Vector2(x, z + 34.0).length() < 13.0:
+		return false
+	if absf(x) < 4.5 and z < 2.0 and z > -34.0:
+		return false
+	return true
+
+
+func _build_trees() -> void:
+	var m_trunk := Mats.toon(Color(0.36, 0.22, 0.15), {"outline": 0.02})
+	var leaf_cols: Array[Color] = [Color(0.92, 0.36, 0.08), Color(0.80, 0.16, 0.08), Color(0.98, 0.62, 0.12), Color(0.30, 0.55, 0.20), Color(0.24, 0.47, 0.20)]
+	var leaf_mats: Array[ShaderMaterial] = []
+	for c in leaf_cols:
+		leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.15}))
+	var placed := 0
+	while placed < 90:
+		var x: float = _rng.randf_range(-78.0, 78.0)
+		var z: float = _rng.randf_range(-78.0, 78.0)
+		if not _clear_of_landmarks(x, z) or Vector2(x, z).length() > 80.0:
+			continue
+		placed += 1
+		var tree := StaticBody3D.new()
+		tree.position = Vector3(x, height_at(x, z) - 0.15, z)
+		var s: float = _rng.randf_range(0.8, 1.5)
+		var h: float = _rng.randf_range(2.6, 4.2) * s
+		var bend := Vector3(_rng.randf_range(-0.5, 0.5), 0, _rng.randf_range(-0.5, 0.5))
+		var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0, h * 0.4, 0), bend * 0.5 + Vector3(0, h * 0.7, 0), bend + Vector3(0, h, 0), 6)
+		var radii: Array = []
+		for k in pts.size():
+			radii.append(lerpf(0.34, 0.14, float(k) / (pts.size() - 1)) * s * (1.25 if k == 0 else 1.0))
+		var trunk := MeshInstance3D.new()
+		trunk.mesh = MeshKit.tube(pts, radii, 8)
+		trunk.material_override = m_trunk
+		tree.add_child(trunk)
+		var mat: ShaderMaterial = leaf_mats[_rng.randi() % leaf_mats.size()]
+		var top: Vector3 = bend + Vector3(0, h, 0)
+		for k in 5:
+			var leaf := MeshInstance3D.new()
+			leaf.mesh = _ball
+			leaf.material_override = mat
+			var r: float = _rng.randf_range(0.9, 1.5) * s
+			var off := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.3, 0.8), _rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0)
+			leaf.position = top + off + Vector3(0, 0.4 * s, 0)
+			leaf.scale = Vector3(r, r * 0.8, r)
+			tree.add_child(leaf)
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.36 * s
+		cyl.height = h
+		cs.shape = cyl
+		cs.position.y = h * 0.5
+		tree.add_child(cs)
+		add_child(tree)
+
+
+func _build_rocks() -> void:
+	var m_rock := Mats.toon(Color(0.52, 0.48, 0.47), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.02})
+	var meshes: Array[ArrayMesh] = []
+	for i in 5:
+		meshes.append(MeshKit.rock(_rng, 0.22))
+	var placed := 0
+	while placed < 45:
+		var x: float = _rng.randf_range(-75.0, 75.0)
+		var z: float = _rng.randf_range(-75.0, 75.0)
+		if not _clear_of_landmarks(x, z):
+			continue
+		placed += 1
+		var rock := StaticBody3D.new()
+		var s: float = _rng.randf_range(0.4, 1.8)
+		rock.position = Vector3(x, height_at(x, z) + s * 0.25, z)
+		rock.rotation = Vector3(_rng.randf(), _rng.randf() * TAU, _rng.randf())
+		var mi := MeshInstance3D.new()
+		mi.mesh = meshes[_rng.randi() % meshes.size()]
+		mi.material_override = m_rock
+		mi.scale = Vector3(s, s * _rng.randf_range(0.6, 1.0), s)
+		rock.add_child(mi)
+		var cs := CollisionShape3D.new()
+		var sh := SphereShape3D.new()
+		sh.radius = s * 0.8
+		cs.shape = sh
+		rock.add_child(cs)
+		add_child(rock)
+
+
+func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation = rot
+	parent.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	cs.position = pos
+	cs.rotation = rot
+	parent.add_child(cs)
+	return mi
+
+
+## Entrance to the first dungeon: the Emberdeep Sanctum. Sealed for now.
+func _build_gate(at: Vector3) -> void:
+	var gate := StaticBody3D.new()
+	gate.name = "SanctumGate"
+	gate.position = Vector3(at.x, height_at(at.x, at.z), at.z)
+	add_child(gate)
+	var stone := Mats.toon(Color(0.62, 0.56, 0.52), {"outline": 0.025, "shade_soft": 0.03})
+	var stone_dark := Mats.toon(Color(0.40, 0.35, 0.36), {"outline": 0.025, "shade_soft": 0.03})
+	var door := Mats.toon(Color(0.16, 0.10, 0.12), {"outline": 0.02})
+	var gold := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.015})
+	var glow := Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(2.4, 0.9, 0.1), "outline": 0.0})
+	# steps and dais
+	_block(gate, Vector3(14, 0.5, 9), Vector3(0, 0.0, 1.0), stone_dark)
+	_block(gate, Vector3(11, 0.5, 7), Vector3(0, 0.4, 0.5), stone)
+	# back wall built into the hill
+	_block(gate, Vector3(13, 9, 3), Vector3(0, 4.9, -3.2), stone_dark)
+	# pillars
+	for sx: float in [-1.0, 1.0]:
+		_block(gate, Vector3(1.6, 0.6, 1.6), Vector3(sx * 3.4, 0.95, -1.0), stone_dark)
+		var col := MeshInstance3D.new()
+		col.mesh = MeshKit.column([[0.0, 0.62, 0.62], [0.3, 0.52, 0.52], [5.2, 0.44, 0.44], [5.5, 0.6, 0.6]], 10)
+		col.material_override = stone
+		col.position = Vector3(sx * 3.4, 1.25, -1.0)
+		gate.add_child(col)
+		_block(gate, Vector3(1.6, 0.5, 1.6), Vector3(sx * 3.4, 7.0, -1.0), stone_dark)
+		# braziers
+		var bowl := MeshInstance3D.new()
+		bowl.mesh = MeshKit.column([[0.0, 0.18, 0.18], [0.9, 0.14, 0.14], [1.0, 0.45, 0.45], [1.25, 0.55, 0.55]], 10)
+		bowl.material_override = gold
+		bowl.position = Vector3(sx * 5.6, 0.65, 2.6)
+		gate.add_child(bowl)
+		for k in 4:
+			var fl := MeshInstance3D.new()
+			var tip := Vector3(_rng.randf_range(-0.15, 0.15), 0.9 + _rng.randf() * 0.5, _rng.randf_range(-0.15, 0.15))
+			var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7)
+			fl.mesh = MeshKit.tube(pts, MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8)
+			fl.material_override = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
+			fl.position = bowl.position + Vector3(0, 1.2, 0)
+			fl.rotation.y = k * 1.6
+			gate.add_child(fl)
+		var light := OmniLight3D.new()
+		light.light_color = Color(1.0, 0.55, 0.2)
+		light.light_energy = 2.5
+		light.omni_range = 9.0
+		light.position = bowl.position + Vector3(0, 2.0, 0)
+		gate.add_child(light)
+	# lintel + pediment
+	_block(gate, Vector3(9.6, 1.1, 2.2), Vector3(0, 7.8, -1.0), stone)
+	_block(gate, Vector3(7.0, 0.8, 2.0), Vector3(0, 8.75, -1.0), stone_dark)
+	_block(gate, Vector3(4.0, 0.7, 1.8), Vector3(0, 9.5, -1.0), stone)
+	# sealed door
+	_block(gate, Vector3(4.6, 6.4, 0.5), Vector3(0, 3.85, -1.6), door)
+	_block(gate, Vector3(0.12, 6.4, 0.56), Vector3(0, 3.85, -1.6), gold)
+	# phoenix sigil: a sunstone ringed in gold with spread wings
+	var ring := MeshInstance3D.new()
+	ring.mesh = MeshKit.ring(0.95, 0.95, Vector2(0.09, 0.09), 32)
+	ring.material_override = gold
+	ring.position = Vector3(0, 4.6, -1.3)
+	ring.rotation.x = PI / 2.0
+	gate.add_child(ring)
+	var gem := MeshInstance3D.new()
+	gem.mesh = MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08)
+	gem.material_override = glow
+	gem.position = Vector3(0, 4.6, -1.3)
+	gem.scale = Vector3(1.0, 1.0, 0.4)
+	gate.add_child(gem)
+	for sx: float in [-1.0, 1.0]:
+		for k in 4:
+			var pts := MeshKit.bezier(Vector3(sx * 0.9, 0, 0), Vector3(sx * 1.3, 0.2 + k * 0.1, 0), Vector3(sx * 1.7, 0.9 - k * 0.25, 0), Vector3(sx * (2.05 - k * 0.12), 1.3 - k * 0.55, 0), 7)
+			var f := MeshInstance3D.new()
+			f.mesh = MeshKit.tube(pts, MeshKit.taper(8, Vector2(0.03, 0.05), Vector2(0.04, 0.13), 0.5), 8, Vector3.BACK)
+			f.material_override = gold
+			f.position = Vector3(0, 4.6, -1.3)
+			gate.add_child(f)
+
+
+func _build_sunstones() -> void:
+	# a trail leading to the gate, plus scattered finds
+	for i in 9:
+		var z: float = -5.0 - i * 2.6
+		var x: float = -sin(z * 0.15) * 2.0
+		_sunstone(Vector3(x, 0, z), 1)
+	_sunstone(Vector3(0, 0, -28.5), 5)
+	for i in 30:
+		var x: float = _rng.randf_range(-55.0, 55.0)
+		var z: float = _rng.randf_range(-55.0, 55.0)
+		if _clear_of_landmarks(x, z):
+			var roll: float = _rng.randf()
+			_sunstone(Vector3(x, 0, z), 20 if roll > 0.93 else (5 if roll > 0.7 else 1))
+	# ring around spawn
+	for i in 6:
+		var a: float = TAU * i / 6.0 + 0.5
+		if absf(sin(a)) > 0.3:
+			_sunstone(Vector3(sin(a) * 5.0, 0, cos(a) * 5.0 + 4.0), 1)
+
+
+func _sunstone(p: Vector3, value: int) -> void:
+	var s := Sunstone.new()
+	s.value = value
+	s.position = Vector3(p.x, height_at(p.x, p.z), p.z)
+	add_child(s)
+
+
+func _build_birds() -> void:
+	var spots: Array[Vector3] = [Vector3(5, 0, -3), Vector3(-6, 0, -6), Vector3(7, 0, 5), Vector3(-4, 0, 6), Vector3(9, 0, -14), Vector3(-9, 0, -18), Vector3(3, 0, -24)]
+	for p in spots:
+		var b := TruePhoenix.new()
+		b.position = Vector3(p.x, height_at(p.x, p.z) + 0.2, p.z)
+		add_child(b)

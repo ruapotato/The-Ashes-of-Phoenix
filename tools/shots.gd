@@ -1,0 +1,153 @@
+extends Node
+## Renders review images into res://screens/.
+## Usage: ./godot --path . res://tools/shots.tscn -- <nix|bird|sunstone|world>
+
+const OUT := "res://screens/"
+
+var _vp: SubViewport
+var _cam: Camera3D
+var _stage: Node3D
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var args := OS.get_cmdline_user_args()
+	var mode: String = args[0] if args.size() > 0 else "nix"
+	match mode:
+		"nix":
+			await _nix()
+		"bird":
+			await _bird()
+		"sunstone":
+			await _sunstone()
+		"world":
+			await _world(args)
+	get_tree().quit()
+
+
+func _studio(size: Vector2i) -> void:
+	if _vp:
+		_vp.queue_free()
+	_vp = SubViewport.new()
+	_vp.size = size
+	_vp.own_world_3d = true
+	_vp.msaa_3d = Viewport.MSAA_4X
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.36, 0.40, 0.48)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.78, 0.72, 0.74)
+	env.ambient_light_energy = 0.75
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.6
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_vp.add_child(we)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 28, 0)
+	sun.light_energy = 0.95
+	sun.light_color = Color(1.0, 0.96, 0.9)
+	sun.shadow_enabled = true
+	_vp.add_child(sun)
+	_cam = Camera3D.new()
+	_cam.fov = 30.0
+	_vp.add_child(_cam)
+	_stage = Node3D.new()
+	_vp.add_child(_stage)
+
+
+func _aim(target: Vector3, dist: float, height: float = 0.0) -> void:
+	_cam.position = target + Vector3(0, height, dist)
+	_cam.look_at(target)
+
+
+func _snap() -> Image:
+	for i in 4:
+		await RenderingServer.frame_post_draw
+	return _vp.get_texture().get_image()
+
+
+func _sheet(tiles: Array[Image], cols: int, path: String) -> void:
+	var w: int = tiles[0].get_width()
+	var h: int = tiles[0].get_height()
+	var rows: int = ceili(float(tiles.size()) / cols)
+	var img := Image.create(w * cols, h * rows, false, tiles[0].get_format())
+	for i in tiles.size():
+		img.blit_rect(tiles[i], Rect2i(0, 0, w, h), Vector2i((i % cols) * w, (i / cols) * h))
+	img.save_png(OUT + path)
+	print("saved ", OUT + path)
+
+
+func _nix() -> void:
+	_studio(Vector2i(560, 860))
+	var nix := NixModel.new()
+	_stage.add_child(nix)
+	nix.animate(0.016, 0.0)
+	var tiles: Array[Image] = []
+	for yaw: float in [0.0, 40.0, 180.0]:
+		nix.rotation_degrees.y = yaw
+		_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
+		tiles.append(await _snap())
+	# face close-up
+	nix.rotation_degrees.y = 12.0
+	_aim(Vector3(0, 1.64, 0), 1.0, 0.02)
+	tiles.append(await _snap())
+	nix.rotation_degrees.y = 215.0
+	_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
+	tiles.append(await _snap())
+	# run pose
+	for i in 46:
+		nix.animate(0.016, 5.5)
+	nix.rotation_degrees.y = 55.0
+	tiles.append(await _snap())
+	_sheet(tiles, 3, "nix_sheet.png")
+
+
+func _bird() -> void:
+	_studio(Vector2i(640, 640))
+	var b: Node3D = load("res://scripts/gen/phoenix_model.gd").new()
+	_stage.add_child(b)
+	var tiles: Array[Image] = []
+	for yaw: float in [35.0, -90.0, 180.0]:
+		b.rotation_degrees.y = yaw
+		_aim(Vector3(0, 0.33, 0), 2.6, 0.35)
+		tiles.append(await _snap())
+	_sheet(tiles, 3, "true_phoenix_sheet.png")
+
+
+func _sunstone() -> void:
+	_studio(Vector2i(900, 420))
+	var script: GDScript = load("res://scripts/world/sunstone.gd")
+	var x: float = -1.2
+	for v: int in [1, 5, 20, 50]:
+		var s: Node3D = script.new()
+		s.value = v
+		s.position = Vector3(x, 0.0, 0)
+		_stage.add_child(s)
+		x += 0.8
+	_aim(Vector3(0, 0.55, 0), 4.6, 0.2)
+	var tiles: Array[Image] = [await _snap()]
+	_sheet(tiles, 1, "sunstones.png")
+
+
+func _world(args: PackedStringArray) -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	add_child(main)
+	for i in 50:
+		await get_tree().process_frame
+	var shots: Array = [["world_start.png", 0.3, -0.22], ["world_gate.png", 3.14, -0.12], ["world_wide.png", -2.2, -0.45]]
+	var rig: Node = main.get_node_or_null("CameraRig")
+	for s: Array in shots:
+		if rig:
+			rig.yaw = s[1]
+			rig.pitch = s[2]
+		for i in 20:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OUT + str(s[0]))
+		print("saved ", s[0])

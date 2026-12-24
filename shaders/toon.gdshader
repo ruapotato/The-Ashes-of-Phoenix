@@ -1,0 +1,34 @@
+// Cel-shaded material used by nearly everything in the game.
+shader_type spatial;
+//RENDER_MODE
+
+uniform vec3 albedo : source_color = vec3(1.0);
+uniform vec3 albedo2 : source_color = vec3(1.0);
+uniform float gradient = 0.0;      // blend albedo -> albedo2 along UV.y
+uniform float grad_pow = 1.0;
+uniform vec3 emission : source_color = vec3(0.0);
+uniform float emission_grad = 0.0; // 1 = emission only toward UV.y = 1
+uniform float rim = 0.25;
+uniform vec3 rim_color : source_color = vec3(1.0, 0.85, 0.7);
+uniform float shade_soft = 0.06;
+uniform float spec = 0.0;
+
+void fragment() {
+	float g = pow(clamp(UV.y, 0.0, 1.0), grad_pow);
+	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb;
+	EMISSION = emission * mix(1.0, g * g, emission_grad);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	float lit = smoothstep(-shade_soft, shade_soft, ndl) * ATTENUATION;
+	vec3 l = LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += l * lit;
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	DIFFUSE_LIGHT += l * rim_color * fres * rim * (0.35 + 0.65 * lit);
+	vec3 h = normalize(VIEW + LIGHT);
+	float s = smoothstep(0.93, 0.96, dot(NORMAL, h)) * spec * lit;
+	SPECULAR_LIGHT += l * s;
+}
