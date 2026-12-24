@@ -18,6 +18,8 @@ func _ready() -> void:
 			await _nix()
 		"nixback":
 			await _nix_back()
+		"nixzoom":
+			await _nix_zoom()
 		"bird":
 			await _bird()
 		"sunstone":
@@ -132,6 +134,21 @@ func _nix_back() -> void:
 		nix.rotation_degrees.y = [200.0, 235.0, 270.0][k]
 		tiles.append(await _snap())
 	_sheet(tiles, 3, "nix_back.png")
+
+
+func _nix_zoom() -> void:
+	# close-ups of the hips mid-stride, from several angles, to check for skinning artifacts
+	_studio(Vector2i(560, 560))
+	var nix := NixModel.new()
+	_stage.add_child(nix)
+	for i in 46:
+		nix.animate(0.016, 5.5)
+	var tiles: Array[Image] = []
+	for yaw: float in [200.0, 160.0, 270.0, 20.0, 180.0, 90.0]:
+		nix.rotation_degrees.y = yaw
+		_aim(Vector3(0, 0.86, 0), 1.25, -0.15 if tiles.size() == 4 else 0.1)
+		tiles.append(await _snap())
+	_sheet(tiles, 3, "nix_zoom.png")
 
 
 func _bird() -> void:

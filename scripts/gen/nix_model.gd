@@ -185,12 +185,12 @@ func _build_body() -> void:
 func _lower_body_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)
 	# thigh: full at the top, tapering to the knee (matches the leg joint and knee positions)
-	var hip := Vector3(0.089, -0.035, 0.0)
-	var mid := Vector3(0.081, -0.250, 0.004)
+	var hip := Vector3(0.094, -0.035, 0.0)
+	var mid := Vector3(0.085, -0.250, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
-	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, mid, 0.087, 0.068), SdfMesher.cone(q, mid, knee, 0.068, 0.046), 0.03)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, mid, 0.084, 0.067), SdfMesher.cone(q, mid, knee, 0.067, 0.046), 0.03)
 	# gluteal mass: sits behind and slightly above the hip joint
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.080, -0.050, -0.052), Vector3(0.082, 0.100, 0.082))
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.082, -0.048, -0.044), Vector3(0.078, 0.092, 0.072))
 	var leg: float = SdfMesher.smin(thigh, glute, 0.035)
 	# pelvis / lower belly, flank, and waist rising into the bodice
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
@@ -351,7 +351,7 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	for i in 2:
 		var sg: float = 1.0 if i == 0 else -1.0
 		var sw: float = s * sg
-		legs[i].rotation.x = lerpf(-sw * 0.85 * g, -0.55 if i == 0 else 0.25, _air)
+		legs[i].rotation.x = lerpf(-sw * 0.72 * g, -0.55 if i == 0 else 0.25, _air)
 		knees[i].rotation.x = lerpf((0.12 + maxf(0.0, c * sg) * 1.25) * g, 0.95 if i == 0 else 0.45, _air)
 		arms[i].rotation.x = lerpf(sw * 0.80 * g, -0.5, _air)
 		arms[i].rotation.z = sg * lerpf(0.13 + 0.10 * g + breath * 0.01, 0.95, _air)

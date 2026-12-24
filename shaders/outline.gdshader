@@ -14,7 +14,7 @@ uniform vec2 hip_range = vec2(-0.21, 0.03);  // y where the weight is 1 -> 0
 
 vec3 hip_bend(vec3 v, float ref_x, float ref_y, bool is_dir) {
 	// below the crotch the legs are separate surfaces: split them sharply; above it, blend widely
-	float half_w = mix(0.003, 0.09, smoothstep(-0.27, -0.15, ref_y));
+	float half_w = mix(0.003, 0.09, smoothstep(-0.185, -0.125, ref_y));
 	float side = smoothstep(-half_w, half_w, ref_x);
 	float w = (1.0 - smoothstep(hip_range.x, hip_range.y, ref_y)) * hip_skin;
 	float a = mix(hip_angle.y, hip_angle.x, side) * w;
