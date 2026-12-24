@@ -311,7 +311,11 @@ func _lower_body_field(p: Vector3) -> float:
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
-	return SdfMesher.smin(leg, core, 0.022)
+	# The blend with the pelvis widens toward the top, so each cheek rises smoothly out of the lower
+	# back and upper hip (no ledge on top) while the fold underneath stays crisp.
+	var rear: float = smoothstep(0.0, -0.05, p.z) * (1.0 - smoothstep(0.085, 0.145, absf(p.x)))
+	var k_top: float = lerpf(0.022, 0.085, smoothstep(-0.085, -0.005, p.y) * rear)
+	return SdfMesher.smin(leg, core, k_top)
 
 
 # ---------------------------------------------------------------- head# ---------------------------------------------------------------- head
