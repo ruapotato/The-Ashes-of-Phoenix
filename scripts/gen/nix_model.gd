@@ -304,7 +304,8 @@ func _lower_body_field(p: Vector3) -> float:
 	# blend so the cheek overhangs the back of the leg with a clear fold underneath...
 	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.079, -0.055, -0.050), Vector3(0.068, 0.079, 0.073))
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.270, -0.016), Vector3(0.048, 0.100, 0.044)), 0.035)
-	var leg: float = SdfMesher.smin(thigh, glute, 0.006)
+	# crisp fold under the inner part of the cheek, fading to a smooth merge toward the outside of the leg
+	var leg: float = SdfMesher.smin(thigh, glute, lerpf(0.006, 0.060, smoothstep(0.070, 0.125, q.x)))
 	# ...while a flank volume bridges the outside of the cheek into the outer thigh, so the side is seamless
 	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.126, -0.075, -0.008), Vector3(0.044, 0.105, 0.044)), 0.040)
 	# pelvis / lower belly, flank, and waist rising into the bodice
