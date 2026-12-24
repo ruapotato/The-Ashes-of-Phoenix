@@ -232,9 +232,9 @@ func _lower_body_field(p: Vector3) -> float:
 	var mid := Vector3(0.083, -0.270, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
 	var upper := Vector3(0.086, -0.165, 0.002)
-	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.084, 0.067), SdfMesher.cone(q, upper, mid, 0.067, 0.063), 0.03)
-	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.061, 0.043), 0.03)
-	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.094, -0.235, 0.010), Vector3(0.066, 0.140, 0.070)), 0.035)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.083, 0.064), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
+	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.043), 0.03)
+	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.092, -0.230, 0.008), Vector3(0.057, 0.135, 0.060)), 0.035)
 	# gluteal mass: sits behind and slightly above the hip joint
 	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.081, -0.050, -0.047), Vector3(0.072, 0.088, 0.072))
 	var leg: float = SdfMesher.smin(thigh, glute, 0.024)
