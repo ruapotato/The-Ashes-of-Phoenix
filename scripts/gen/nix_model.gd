@@ -296,20 +296,22 @@ func _lower_body_field(p: Vector3) -> float:
 	var hip := Vector3(0.094, -0.035, 0.0)
 	var mid := Vector3(0.083, -0.270, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
-	var upper := Vector3(0.086, -0.165, 0.002)
+	var upper := Vector3(0.086, -0.165, 0.008)
 	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.083, 0.064), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
 	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.043), 0.03)
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.092, -0.230, 0.008), Vector3(0.057, 0.135, 0.060)), 0.035)
-	# gluteal mass: sits behind and slightly above the hip joint
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.080, -0.042, -0.040), Vector3(0.071, 0.098, 0.064))
-	# hamstrings: fill the back of the upper thigh so the seat flows into the leg instead of overhanging it
-	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.200, -0.020), Vector3(0.052, 0.120, 0.050)), 0.035)
-	var leg: float = SdfMesher.smin(thigh, glute, 0.034)
+	# gluteal mass: round and lifted, sitting behind the hip joint. It joins the thigh with a tight
+	# blend so the cheek overhangs the back of the leg with a clear fold underneath...
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.079, -0.056, -0.052), Vector3(0.072, 0.084, 0.078))
+	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.270, -0.016), Vector3(0.048, 0.100, 0.044)), 0.035)
+	var leg: float = SdfMesher.smin(thigh, glute, 0.006)
+	# ...while a flank volume bridges the outside of the cheek into the outer thigh, so the side is seamless
+	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.126, -0.075, -0.008), Vector3(0.044, 0.105, 0.044)), 0.040)
 	# pelvis / lower belly, flank, and waist rising into the bodice
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
-	return SdfMesher.smin(leg, core, 0.028)
+	return SdfMesher.smin(leg, core, 0.022)
 
 
 # ---------------------------------------------------------------- head# ---------------------------------------------------------------- head
