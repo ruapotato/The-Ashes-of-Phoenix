@@ -36,6 +36,7 @@ var _m_gold: ShaderMaterial
 var _m_hair: ShaderMaterial
 var _m_fringe: ShaderMaterial
 var _m_lower: ShaderMaterial
+var _cache_key := ""
 var _rng := RandomNumberGenerator.new()
 
 var _time := 0.0
@@ -111,12 +112,8 @@ func _build_body() -> void:
 		return _skin_lower_body(SdfMesher.mesh(_lower_body_field, AABB(Vector3(-0.22, -0.56, -0.19), Vector3(0.44, 0.78, 0.34)), 0.0065)))
 	lower.custom_aabb = AABB(Vector3(-0.6, -0.7, -0.6), Vector3(1.2, 1.0, 1.2))
 	_mesh(hips, lower, _m_lower)
-	_mesh(torso, MeshKit.column([
-		[0.10, 0.085, 0.068], [0.145, 0.091, 0.075], [0.21, 0.101, 0.083], [0.30, 0.124, 0.093], [0.385, 0.140, 0.090],
-		[0.45, 0.134, 0.080], [0.492, 0.072, 0.058], [0.51, 0.04, 0.04],
-	], 24), _m_tunic)
-	_ball(torso, _m_tunic, Vector3(0.058, 0.347, 0.052), Vector3(0.052, 0.050, 0.046))
-	_ball(torso, _m_tunic, Vector3(-0.058, 0.347, 0.052), Vector3(0.052, 0.050, 0.046))
+	# Ribcage, waist, bust and shoulders as one blended surface.
+	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_tunic)
 	# Neck and collar.
 	_mesh(torso, MeshKit.column([[0.46, 0.044, 0.042], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 14), _m_skin)
 	_mesh(torso, MeshKit.ring(0.062, 0.052, Vector2(0.012, 0.012)), _m_gold, Vector3(0, 0.495, 0.0), Vector3(0.12, 0, 0))
@@ -146,21 +143,20 @@ func _build_body() -> void:
 		_mesh(knee, MeshKit.shaped_column([[-0.128, 0.050, 0.048, 0.060], [-0.122, 0.061, 0.058, 0.080], [-0.085, 0.062, 0.060, 0.077], [-0.036, 0.063, 0.063, 0.069], [-0.030, 0.045, 0.045, 0.048]], 20),
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
 		_mesh(knee, MeshKit.ring(0.064, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.034, -0.003))
-		# foot, sole and a low heel
-		_ball(knee, m_boot, Vector3(0, -0.438, 0.048), Vector3(0.043, 0.036, 0.096))
-		_ball(knee, m_sole, Vector3(0, -0.464, 0.050), Vector3(0.044, 0.012, 0.094))
-		_mesh(knee, MeshKit.column([[-0.476, 0.026, 0.026], [-0.440, 0.030, 0.030]], 10), m_sole, Vector3(0, 0, -0.022))
+		# shaped foot (heel, arch, toe) with a sole
+		_mesh(knee, _sdf("nix_foot", _foot_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.15, 0.23)), 0.004), m_boot)
+		_mesh(knee, _sdf("nix_sole", _sole_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.04, 0.23)), 0.003), m_sole)
 
 	# Arms.
 	for i in 2:
 		var sx: float = 1.0 if i == 0 else -1.0
 		var arm := _joint(torso, Vector3(sx * 0.158, 0.425, 0), "Arm%d" % i)
-		arm.rotation.z = sx * 0.13
+		arm.rotation.z = sx * 0.09
 		arms.append(arm)
-		_mesh(arm, MeshKit.column([[0.02, 0.036, 0.038], [-0.03, 0.043, 0.045], [-0.14, 0.038, 0.040], [-0.25, 0.032, 0.033], [-0.27, 0.02, 0.02]], 14), _m_skin)
+		_mesh(arm, _sdf("nix_upper_arm", _upper_arm_field, AABB(Vector3(-0.07, -0.30, -0.07), Vector3(0.14, 0.36, 0.14)), 0.005), _m_skin)
 		# short puffed sleeve with gold edge
-		_ball(arm, _m_tunic, Vector3(0, 0.0, 0), Vector3(0.052, 0.050, 0.052))
-		_mesh(arm, MeshKit.ring(0.044, 0.046, Vector2(0.006, 0.006), 18), _m_gold, Vector3(0, -0.045, 0))
+		_ball(arm, _m_tunic, Vector3(0, -0.004, 0), Vector3(0.053, 0.052, 0.053))
+		_mesh(arm, MeshKit.ring(0.049, 0.050, Vector2(0.006, 0.006), 18), _m_gold, Vector3(0, -0.050, 0))
 		var elbow := _joint(arm, Vector3(0, -0.255, 0), "Elbow%d" % i)
 		elbows.append(elbow)
 		_ball(elbow, _m_skin, Vector3.ZERO, Vector3(0.033, 0.034, 0.034))
@@ -175,9 +171,78 @@ func _build_body() -> void:
 			var fm := _mesh(elbow, MeshKit.tube(f_pts, MeshKit.taper(7, Vector2(0.008, 0.004), Vector2(0.017, 0.005)), 8, Vector3.RIGHT), _m_hair,
 				Vector3(sx * 0.012, -0.17 + k * 0.045, -0.025), Vector3(0, sx * 0.5, 0))
 			fm.scale = Vector3.ONE * (1.0 - k * 0.1)
-		# hand
-		_ball(elbow, _m_skin, Vector3(0, -0.27, 0.004), Vector3(0.020, 0.046, 0.030))
-		_ball(elbow, _m_skin, Vector3(sx * -0.004, -0.262, 0.03), Vector3(0.011, 0.026, 0.012), Vector3(-0.5, 0, 0))
+		# hand with fingers and thumb
+		var hand_field: Callable = _hand_field.bind(sx)
+		_mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
+
+
+func _sdf(mesh_name: String, field: Callable, box: AABB, cell: float) -> ArrayMesh:
+	if _cache_key == "":
+		_cache_key = str(hash(FileAccess.get_file_as_string("res://scripts/gen/nix_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
+	return SdfMesher.cached(mesh_name, _cache_key, func() -> ArrayMesh: return SdfMesher.mesh(field, box, cell))
+
+
+## Torso in torso space (origin at the hips, y up). Symmetric in x.
+func _torso_field(p: Vector3) -> float:
+	var q := Vector3(absf(p.x), p.y, p.z)
+	var ribs: float = SdfMesher.ellipsoid(p, Vector3(0, 0.320, -0.002), Vector3(0.124, 0.150, 0.090))
+	var belly: float = SdfMesher.ellipsoid(p, Vector3(0, 0.170, 0.004), Vector3(0.092, 0.115, 0.073))
+	var d: float = SdfMesher.smin(ribs, belly, 0.06)
+	# shoulder girdle sloping from the neck out to the arm
+	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.0, 0.468, -0.006), Vector3(0.150, 0.428, -0.004), 0.050, 0.044), 0.045)
+	# collar rising into the neck
+	d = SdfMesher.smin(d, SdfMesher.cone(p, Vector3(0, 0.44, 0.0), Vector3(0, 0.505, 0.004), 0.058, 0.046), 0.03)
+	# bust: sits on the ribcage at mid upper-arm height, blended so it reads as part of the chest
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(0.056, 0.350, 0.054), Vector3(0.050, 0.052, 0.044)), 0.035)
+	return d
+
+
+## Upper arm in shoulder space, hanging down -Y to the elbow at y = -0.255.
+func _upper_arm_field(p: Vector3) -> float:
+	var d: float = SdfMesher.cone(p, Vector3.ZERO, Vector3(0, -0.255, 0), 0.040, 0.030)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.035, 0), Vector3(0.045, 0.070, 0.046)), 0.03)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.130, 0.006), Vector3(0.035, 0.085, 0.036)), 0.03)
+	return d
+
+
+## Hand in elbow space (wrist at y = -0.238). Palm faces the body; thumb points forward (+Z).
+func _hand_field(p: Vector3, sx: float) -> float:
+	var q := Vector3(p.x * sx, p.y, p.z)
+	var d: float = SdfMesher.cone(q, Vector3(0, -0.225, 0.0), Vector3(0, -0.262, 0.002), 0.021, 0.017)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(-0.002, -0.284, 0.004), Vector3(0.011, 0.030, 0.025)), 0.012)
+	var zs: Array[float] = [-0.013, -0.0045, 0.0045, 0.013]
+	var lens: Array[float] = [0.040, 0.050, 0.047, 0.038]
+	for f in 4:
+		var a := Vector3(-0.002, -0.306, zs[f] + 0.004)
+		var mid := a + Vector3(-0.004, -lens[f] * 0.55, 0.002)
+		var tip := mid + Vector3(-0.010, -lens[f] * 0.45, 0.003)
+		d = SdfMesher.smin(d, SdfMesher.cone(q, a, mid, 0.0064, 0.0056), 0.006)
+		d = SdfMesher.smin(d, SdfMesher.cone(q, mid, tip, 0.0056, 0.0046), 0.004)
+	var t0 := Vector3(-0.003, -0.268, 0.022)
+	var t1 := Vector3(-0.008, -0.292, 0.038)
+	var t2 := Vector3(-0.012, -0.315, 0.042)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, t0, t1, 0.0085, 0.0070), 0.010)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, t1, t2, 0.0070, 0.0055), 0.004)
+	return d
+
+
+## Boot foot in knee space (ankle around y = -0.40, ground at y = -0.476).
+func _foot_shape(p: Vector3) -> float:
+	var d: float = SdfMesher.cone(p, Vector3(0, -0.36, 0.0), Vector3(0, -0.425, 0.0), 0.037, 0.036)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.440, -0.014), Vector3(0.035, 0.040, 0.040)), 0.02)
+	d = SdfMesher.smin(d, SdfMesher.cone(p, Vector3(0, -0.432, 0.010), Vector3(0, -0.452, 0.095), 0.036, 0.027), 0.02)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.456, 0.112), Vector3(0.034, 0.022, 0.036)), 0.02)
+	return d
+
+
+func _foot_field(p: Vector3) -> float:
+	return maxf(_foot_shape(p), -(p.y + 0.470))
+
+
+func _sole_field(p: Vector3) -> float:
+	# thin slab following the footprint, slightly thicker under the heel
+	var thick: float = 0.006 + 0.008 * (1.0 - smoothstep(-0.03, 0.02, p.z))
+	return maxf(_foot_shape(p) - 0.003, absf(p.y + 0.470 + thick * 0.5 - 0.006) - thick * 0.5 - 0.003)
 
 
 ## Gives every lower-body vertex a weight for each thigh (stored in UV2). Weights start as a hard
@@ -236,16 +301,18 @@ func _lower_body_field(p: Vector3) -> float:
 	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.043), 0.03)
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.092, -0.230, 0.008), Vector3(0.057, 0.135, 0.060)), 0.035)
 	# gluteal mass: sits behind and slightly above the hip joint
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.081, -0.050, -0.047), Vector3(0.072, 0.088, 0.072))
-	var leg: float = SdfMesher.smin(thigh, glute, 0.024)
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.080, -0.042, -0.040), Vector3(0.071, 0.098, 0.064))
+	# hamstrings: fill the back of the upper thigh so the seat flows into the leg instead of overhanging it
+	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.200, -0.020), Vector3(0.052, 0.120, 0.050)), 0.035)
+	var leg: float = SdfMesher.smin(thigh, glute, 0.034)
 	# pelvis / lower belly, flank, and waist rising into the bodice
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
-	return SdfMesher.smin(leg, core, 0.02)
+	return SdfMesher.smin(leg, core, 0.028)
 
 
-# ---------------------------------------------------------------- head
+# ---------------------------------------------------------------- head# ---------------------------------------------------------------- head
 
 func _build_head() -> void:
 	head = _joint(torso, Vector3(0, 0.535, 0), "Head")
@@ -332,14 +399,14 @@ func _build_hair() -> void:
 
 	# Fringe: wisps swept outward from an off-centre part, longer toward the temples.
 	var part: float = -0.28
-	for th: float in [-1.20, -0.92, -0.64, -0.40, -0.12, 0.14, 0.42, 0.70, 0.98, 1.22]:
+	for th: float in [-1.24, -1.04, -0.84, -0.66, -0.50, -0.36, -0.20, -0.04, 0.12, 0.28, 0.44, 0.60, 0.78, 0.96, 1.12, 1.26]:
 		var away: float = th - part
 		var p0 := _scalp(part + away * 0.35, 1.18, 0.004)
 		var p1 := _scalp(part + away * 0.75, 0.86, 0.030)
 		var p2 := _scalp(th, 0.50, 0.030)
 		var p3 := _scalp(th + signf(away) * 0.10, 0.26 - absf(away) * 0.24 + _rng.randf_range(-0.04, 0.04), 0.014)
 		var hint := Vector3(cos(th), 0, -sin(th))
-		_lock(head, MeshKit.bezier(p0, p1, p2, p3, 10), Vector2(0.026, 0.013), Vector2(0.032, 0.012), hint, 0.40).material_override = _m_fringe
+		_lock(head, MeshKit.bezier(p0, p1, p2, p3, 10), Vector2(0.020, 0.012), Vector2(0.024, 0.011), hint, 0.40).material_override = _m_fringe
 	# Slim wavy locks framing the face, resting on the collarbones.
 	for sx: float in [1.0, -1.0]:
 		for k in 2:
@@ -361,7 +428,8 @@ func _build_hair() -> void:
 		var p0 := _scalp(th, phi, -0.006)
 		var frontness: float = maxf(0.0, cos(th))   # locks near the face stay shorter
 		var length: float = 0.40 + 0.11 * phi / 1.3 + _rng.randf_range(-0.05, 0.07) - frontness * 0.16
-		var puff: float = 0.07 + 0.05 * _rng.randf() + 0.03 * sin(phi)
+		var backness: float = clampf(-cos(th), 0.0, 1.0)
+		var puff: float = (0.07 + 0.05 * _rng.randf() + 0.03 * sin(phi)) * (0.45 + 0.55 * backness)
 		var p1 := out * puff + Vector3(0, 0.05, 0)
 		var p2 := out * (puff + 0.07) + Vector3(0, -length * 0.45, -0.01)
 		var p3 := out * (puff + 0.02 + _rng.randf() * 0.07) + Vector3(_rng.randf_range(-0.04, 0.04), -length, -0.03 + frontness * 0.06)
@@ -400,8 +468,8 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		legs[i].rotation.x = lerpf(-sw * 0.72 * g, -0.55 if i == 0 else 0.25, _air)
 		knees[i].rotation.x = lerpf((0.12 + maxf(0.0, c * sg) * 1.25) * g, 0.95 if i == 0 else 0.45, _air)
 		arms[i].rotation.x = lerpf(sw * 0.80 * g, -0.5, _air)
-		arms[i].rotation.z = sg * lerpf(0.13 + 0.10 * g + breath * 0.01, 0.95, _air)
-		elbows[i].rotation.x = lerpf(-0.18 - 0.85 * g, -0.5, _air)
+		arms[i].rotation.z = sg * lerpf(0.09 + 0.12 * g + breath * 0.01, 0.95, _air)
+		elbows[i].rotation.x = lerpf(-0.30 - 0.80 * g, -0.5, _air)
 
 	var hip_angles := Vector2(legs[0].rotation.x, legs[1].rotation.x)
 	_m_lower.set_shader_parameter("hip_angle", hip_angles)
