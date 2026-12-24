@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/Godot_v*
+/godot
+*.translation
+
+# Build output
+/build/
+
+# Screenshots captured for review
+/screens/
+.claude/scheduled_tasks.lock
