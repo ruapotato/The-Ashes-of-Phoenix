@@ -108,7 +108,7 @@ func _build_body() -> void:
 		m.set_shader_parameter("hip_skin", 1.0)
 	var key: String = str(hash(FileAccess.get_file_as_string("res://scripts/gen/nix_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
 	var lower: ArrayMesh = SdfMesher.cached("nix_lower", key, func() -> ArrayMesh:
-		return SdfMesher.mesh(_lower_body_field, AABB(Vector3(-0.22, -0.56, -0.19), Vector3(0.44, 0.78, 0.34)), 0.0065))
+		return _skin_lower_body(SdfMesher.mesh(_lower_body_field, AABB(Vector3(-0.22, -0.56, -0.19), Vector3(0.44, 0.78, 0.34)), 0.0065)))
 	lower.custom_aabb = AABB(Vector3(-0.6, -0.7, -0.6), Vector3(1.2, 1.0, 1.2))
 	_mesh(hips, lower, _m_lower)
 	_mesh(torso, MeshKit.column([
@@ -180,6 +180,49 @@ func _build_body() -> void:
 		_ball(elbow, _m_skin, Vector3(sx * -0.004, -0.262, 0.03), Vector3(0.011, 0.026, 0.012), Vector3(-0.5, 0, 0))
 
 
+## Gives every lower-body vertex a weight for each thigh (stored in UV2). Weights start as a hard
+## left/right split and are then relaxed ALONG THE SURFACE, so the groin blends smoothly while the
+## two inner thighs - close in space, far apart on the surface - stay independent.
+func _skin_lower_body(m: ArrayMesh) -> ArrayMesh:
+	var arr: Array = m.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var n: int = verts.size()
+	var w := PackedVector2Array()
+	w.resize(n)
+	var pinned := PackedByteArray()
+	pinned.resize(n)
+	for i in n:
+		var v: Vector3 = verts[i]
+		var wy: float = 1.0 - smoothstep(-0.20, 0.02, v.y)
+		w[i] = Vector2(wy, 0.0) if v.x > 0.0 else Vector2(0.0, wy)
+		pinned[i] = 1 if (v.y < -0.27 or v.y > 0.05) else 0
+	var nbrs: Array[PackedInt32Array] = []
+	nbrs.resize(n)
+	for t in range(0, idx.size(), 3):
+		for e in 3:
+			var a: int = idx[t + e]
+			var b: int = idx[t + (e + 1) % 3]
+			nbrs[a].append(b)
+			nbrs[b].append(a)
+	for it in 36:
+		var next := PackedVector2Array()
+		next.resize(n)
+		for i in n:
+			if pinned[i] == 1 or nbrs[i].is_empty():
+				next[i] = w[i]
+				continue
+			var sum := Vector2.ZERO
+			for j in nbrs[i]:
+				sum += w[j]
+			next[i] = w[i].lerp(sum / nbrs[i].size(), 0.7)
+		w = next
+	arr[Mesh.ARRAY_TEX_UV2] = w
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
 ## Signed distance to Nix's lower body in hip space (metres). Symmetric in x.
 ## Each volume is an anatomical mass; smooth unions make them flow into one another.
 func _lower_body_field(p: Vector3) -> float:
@@ -190,13 +233,13 @@ func _lower_body_field(p: Vector3) -> float:
 	var knee := Vector3(0.073, -0.490, 0.0)
 	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, mid, 0.084, 0.067), SdfMesher.cone(q, mid, knee, 0.067, 0.046), 0.03)
 	# gluteal mass: sits behind and slightly above the hip joint
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.082, -0.048, -0.044), Vector3(0.078, 0.092, 0.072))
-	var leg: float = SdfMesher.smin(thigh, glute, 0.035)
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.081, -0.050, -0.051), Vector3(0.075, 0.092, 0.077))
+	var leg: float = SdfMesher.smin(thigh, glute, 0.024)
 	# pelvis / lower belly, flank, and waist rising into the bodice
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
-	return SdfMesher.smin(leg, core, 0.03)
+	return SdfMesher.smin(leg, core, 0.02)
 
 
 # ---------------------------------------------------------------- head
