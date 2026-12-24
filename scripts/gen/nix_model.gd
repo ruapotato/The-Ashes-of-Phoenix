@@ -302,7 +302,7 @@ func _lower_body_field(p: Vector3) -> float:
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.092, -0.230, 0.008), Vector3(0.057, 0.135, 0.060)), 0.035)
 	# gluteal mass: round and lifted, sitting behind the hip joint. It joins the thigh with a tight
 	# blend so the cheek overhangs the back of the leg with a clear fold underneath...
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.079, -0.056, -0.052), Vector3(0.072, 0.084, 0.078))
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.079, -0.055, -0.050), Vector3(0.068, 0.079, 0.073))
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.270, -0.016), Vector3(0.048, 0.100, 0.044)), 0.035)
 	var leg: float = SdfMesher.smin(thigh, glute, 0.006)
 	# ...while a flank volume bridges the outside of the cheek into the outer thigh, so the side is seamless
