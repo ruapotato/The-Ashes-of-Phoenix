@@ -19,10 +19,12 @@ uniform float under_shade = 0.28;  // darkens surfaces that face the ground, so 
 uniform float hip_skin = 0.0;
 uniform vec2 hip_angle = vec2(0.0);          // thigh pitch: x = +X leg, y = -X leg
 uniform vec2 hip_joint = vec2(-0.035, 0.0);  // joint (y, z) in mesh space
-uniform vec2 hip_range = vec2(-0.19, 0.03);  // y where the weight is 1 -> 0
+uniform vec2 hip_range = vec2(-0.21, 0.03);  // y where the weight is 1 -> 0
 
 vec3 hip_bend(vec3 v, float ref_x, float ref_y, bool is_dir) {
-	float side = smoothstep(-0.035, 0.035, ref_x);
+	// below the crotch the legs are separate surfaces: split them sharply; above it, blend widely
+	float half_w = mix(0.003, 0.09, smoothstep(-0.27, -0.15, ref_y));
+	float side = smoothstep(-half_w, half_w, ref_x);
 	float w = (1.0 - smoothstep(hip_range.x, hip_range.y, ref_y)) * hip_skin;
 	float a = mix(hip_angle.y, hip_angle.x, side) * w;
 	float c = cos(a);

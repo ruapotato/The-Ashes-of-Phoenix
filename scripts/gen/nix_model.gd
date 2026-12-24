@@ -14,21 +14,6 @@ const BOOT := Color(0.36, 0.19, 0.11)
 const LEATHER := Color(0.45, 0.25, 0.14)
 
 const HIP_Y := 1.01
-const PELVIS := [
-	# y, half width, front, back, z offset, cleft, fullness
-	[-0.196, 0.030, 0.020, 0.030, 0.0, 0.0, 2.0],
-	[-0.186, 0.110, 0.040, 0.056, 0.0, 0.35, 2.2],
-	[-0.172, 0.158, 0.062, 0.090, 0.0, 0.50, 2.4],
-	[-0.152, 0.172, 0.080, 0.114, 0.0, 0.55, 2.7],
-	[-0.120, 0.177, 0.093, 0.129, 0.0, 0.55, 3.0],
-	[-0.080, 0.178, 0.101, 0.132, 0.0, 0.50, 3.0],
-	[-0.035, 0.174, 0.105, 0.128, 0.0, 0.42, 2.9],
-	[0.010, 0.163, 0.105, 0.118, 0.0, 0.30, 2.6],
-	[0.060, 0.138, 0.096, 0.102, 0.0, 0.14, 2.2],
-	[0.110, 0.108, 0.082, 0.085, 0.0, 0.04, 2.0],
-	[0.150, 0.092, 0.074, 0.074],
-	[0.175, 0.080, 0.064, 0.064],
-]
 const EYE_W := 0.0255
 const EYE_H := 0.0235
 
@@ -50,7 +35,7 @@ var _m_tunic: ShaderMaterial
 var _m_gold: ShaderMaterial
 var _m_hair: ShaderMaterial
 var _m_fringe: ShaderMaterial
-var _m_pelvis: ShaderMaterial
+var _m_lower: ShaderMaterial
 var _rng := RandomNumberGenerator.new()
 
 var _time := 0.0
@@ -116,11 +101,16 @@ func _build_body() -> void:
 	var m_leather := Mats.toon(LEATHER)
 	var m_sole := Mats.toon(Color(0.16, 0.09, 0.06))
 
-	# Pelvis and seat as ONE rigid mesh (like fitted shorts): two full rounded cheeks with a narrow
-	# cleft, ending in a soft fold. The thighs emerge from underneath, flush with it at the sides.
-	_m_pelvis = Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.0})
-	_m_pelvis.set_shader_parameter("hip_skin", 0.9)
-	_mesh(hips, MeshKit.shaped_column(PELVIS, 72), _m_pelvis)
+	# Waist, hips, seat and thighs are ONE continuous surface, generated from blended volumes
+	# (see _lower_body_field) and bent with each thigh by the toon shader's hip skinning.
+	_m_lower = Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.004})
+	for m: ShaderMaterial in [_m_lower, _m_lower.next_pass]:
+		m.set_shader_parameter("hip_skin", 1.0)
+	var key: String = str(hash(FileAccess.get_file_as_string("res://scripts/gen/nix_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
+	var lower: ArrayMesh = SdfMesher.cached("nix_lower", key, func() -> ArrayMesh:
+		return SdfMesher.mesh(_lower_body_field, AABB(Vector3(-0.22, -0.56, -0.19), Vector3(0.44, 0.78, 0.34)), 0.0065))
+	lower.custom_aabb = AABB(Vector3(-0.6, -0.7, -0.6), Vector3(1.2, 1.0, 1.2))
+	_mesh(hips, lower, _m_lower)
 	_mesh(torso, MeshKit.column([
 		[0.10, 0.085, 0.068], [0.145, 0.091, 0.075], [0.21, 0.101, 0.083], [0.30, 0.124, 0.093], [0.385, 0.140, 0.090],
 		[0.45, 0.134, 0.080], [0.492, 0.072, 0.058], [0.51, 0.04, 0.04],
@@ -144,11 +134,6 @@ func _build_body() -> void:
 		leg.scale.y = 1.10
 		leg.rotation.z = sx * -0.035
 		legs.append(leg)
-		_mesh(leg, MeshKit.shaped_column([
-			[-0.425, 0.030, 0.030, 0.030], [-0.405, 0.046, 0.048, 0.049], [-0.330, 0.052, 0.055, 0.056], [-0.230, 0.066, 0.071, 0.074],
-			[-0.170, 0.076, 0.080, 0.082], [-0.110, 0.083, 0.086, 0.087], [-0.050, 0.086, 0.088, 0.088], [0.000, 0.083, 0.084, 0.084],
-			[0.045, 0.062, 0.062, 0.062], [0.070, 0.025, 0.025, 0.025],
-		], 24), m_legging)
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
 		knee.rotation.z = sx * 0.035
 		knees.append(knee)
@@ -193,6 +178,25 @@ func _build_body() -> void:
 		# hand
 		_ball(elbow, _m_skin, Vector3(0, -0.27, 0.004), Vector3(0.020, 0.046, 0.030))
 		_ball(elbow, _m_skin, Vector3(sx * -0.004, -0.262, 0.03), Vector3(0.011, 0.026, 0.012), Vector3(-0.5, 0, 0))
+
+
+## Signed distance to Nix's lower body in hip space (metres). Symmetric in x.
+## Each volume is an anatomical mass; smooth unions make them flow into one another.
+func _lower_body_field(p: Vector3) -> float:
+	var q := Vector3(absf(p.x), p.y, p.z)
+	# thigh: full at the top, tapering to the knee (matches the leg joint and knee positions)
+	var hip := Vector3(0.089, -0.035, 0.0)
+	var mid := Vector3(0.081, -0.250, 0.004)
+	var knee := Vector3(0.073, -0.490, 0.0)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, mid, 0.087, 0.068), SdfMesher.cone(q, mid, knee, 0.068, 0.046), 0.03)
+	# gluteal mass: sits behind and slightly above the hip joint
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.080, -0.050, -0.052), Vector3(0.082, 0.100, 0.082))
+	var leg: float = SdfMesher.smin(thigh, glute, 0.035)
+	# pelvis / lower belly, flank, and waist rising into the bodice
+	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
+	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
+	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
+	return SdfMesher.smin(leg, core, 0.03)
 
 
 # ---------------------------------------------------------------- head
@@ -354,7 +358,8 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		elbows[i].rotation.x = lerpf(-0.18 - 0.85 * g, -0.5, _air)
 
 	var hip_angles := Vector2(legs[0].rotation.x, legs[1].rotation.x)
-	_m_pelvis.set_shader_parameter("hip_angle", hip_angles)
+	_m_lower.set_shader_parameter("hip_angle", hip_angles)
+	(_m_lower.next_pass as ShaderMaterial).set_shader_parameter("hip_angle", hip_angles)
 
 	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * _air
 	for i in hair_back.size():
