@@ -97,8 +97,9 @@ static func column(profile: Array, segs: int = 20, cap_start: bool = true, cap_e
 
 
 ## Sculpted vertical shape with a different front / back depth per ring.
-## profile entries: [y, half_width, front_depth, back_depth, z_offset = 0, back_lobes = 0, squareness = 1]
-## back_lobes pinches the centre of the back into two rounded lobes; squareness < 1 boxes the section.
+## profile entries: [y, half_width, front_depth, back_depth, z_offset = 0, cleft = 0, fullness = 2]
+## The front half is an ellipse. The back half is a super-ellipse (fullness > 2 keeps the depth out
+## toward the sides, giving two full rounded forms) with a narrow cleft cut down the centre line.
 static func shaped_column(profile: Array, segs: int = 28) -> ArrayMesh:
 	var n: int = profile.size()
 	var verts := PackedVector3Array()
@@ -107,16 +108,17 @@ static func shaped_column(profile: Array, segs: int = 28) -> ArrayMesh:
 	for i in n:
 		var e: Array = profile[i]
 		var zo: float = e[4] if e.size() > 4 else 0.0
-		var lobes: float = e[5] if e.size() > 5 else 0.0
-		var sq: float = e[6] if e.size() > 6 else 1.0
+		var cleft: float = e[5] if e.size() > 5 else 0.0
+		var full: float = e[6] if e.size() > 6 else 2.0
 		for j in segs:
 			var a: float = TAU * j / segs
 			var ca: float = cos(a)
 			var sa: float = sin(a)
-			var depth: float = e[2]
+			var z: float = -sa * e[2]
 			if sa > 0.0:
-				depth = e[3] * (1.0 - lobes * (1.0 - smoothstep(0.0, 0.45, absf(ca))))
-			verts.append(Vector3(signf(ca) * pow(absf(ca), sq) * e[1], e[0], zo - signf(sa) * pow(absf(sa), sq) * depth))
+				var u: float = absf(ca)
+				z = -e[3] * sqrt(maxf(0.0, 1.0 - pow(u, full))) * (1.0 - cleft * exp(-pow(u / 0.15, 2.0)))
+			verts.append(Vector3(ca * e[1], e[0], zo + z))
 			uvs.append(Vector2(float(j) / segs, float(i) / (n - 1)))
 	for i in n - 1:
 		for j in segs:

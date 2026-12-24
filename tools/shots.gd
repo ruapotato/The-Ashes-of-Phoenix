@@ -16,6 +16,8 @@ func _ready() -> void:
 	match mode:
 		"nix":
 			await _nix()
+		"nixback":
+			await _nix_back()
 		"bird":
 			await _bird()
 		"sunstone":
@@ -111,6 +113,25 @@ func _nix() -> void:
 	nix.rotation_degrees.y = 55.0
 	tiles.append(await _snap())
 	_sheet(tiles, 3, "nix_sheet.png")
+
+
+func _nix_back() -> void:
+	_studio(Vector2i(560, 700))
+	var nix := NixModel.new()
+	_stage.add_child(nix)
+	nix.animate(0.016, 0.0)
+	var tiles: Array[Image] = []
+	for yaw: float in [180.0, 215.0, 270.0]:
+		nix.rotation_degrees.y = yaw
+		_aim(Vector3(0, 0.95, 0), 2.3, 0.15)
+		tiles.append(await _snap())
+	# three moments of the run cycle, seen from behind
+	for k in 3:
+		for i in (46 if k == 0 else 9):
+			nix.animate(0.016, 5.5)
+		nix.rotation_degrees.y = [200.0, 235.0, 270.0][k]
+		tiles.append(await _snap())
+	_sheet(tiles, 3, "nix_back.png")
 
 
 func _bird() -> void:

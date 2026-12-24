@@ -14,9 +14,32 @@ uniform float shade_soft = 0.06;
 uniform float spec = 0.0;
 uniform float under_shade = 0.28;  // darkens surfaces that face the ground, so forms read in any light
 
+
+// Soft hip skinning (used by Nix's pelvis): the lower part of the mesh follows each thigh.
+uniform float hip_skin = 0.0;
+uniform vec2 hip_angle = vec2(0.0);          // thigh pitch: x = +X leg, y = -X leg
+uniform vec2 hip_joint = vec2(-0.035, 0.0);  // joint (y, z) in mesh space
+uniform vec2 hip_range = vec2(-0.19, 0.03);  // y where the weight is 1 -> 0
+
+vec3 hip_bend(vec3 v, float ref_x, float ref_y, bool is_dir) {
+	float side = smoothstep(-0.035, 0.035, ref_x);
+	float w = (1.0 - smoothstep(hip_range.x, hip_range.y, ref_y)) * hip_skin;
+	float a = mix(hip_angle.y, hip_angle.x, side) * w;
+	float c = cos(a);
+	float s = sin(a);
+	vec2 d = v.yz - (is_dir ? vec2(0.0) : hip_joint);
+	v.yz = vec2(d.x * c - d.y * s, d.x * s + d.y * c) + (is_dir ? vec2(0.0) : hip_joint);
+	return v;
+}
+
 varying vec3 world_n;
 
 void vertex() {
+	if (hip_skin > 0.0) {
+		vec3 rest = VERTEX;
+		VERTEX = hip_bend(VERTEX, rest.x, rest.y, false);
+		NORMAL = hip_bend(NORMAL, rest.x, rest.y, true);
+	}
 	world_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
