@@ -137,15 +137,15 @@ func _build_body() -> void:
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
 		knee.rotation.z = sx * 0.035
 		knees.append(knee)
-		_ball(knee, m_boot, Vector3.ZERO, Vector3(0.048, 0.052, 0.052))
+		_ball(knee, m_legging, Vector3.ZERO, Vector3(0.047, 0.052, 0.050))
 		_mesh(knee, MeshKit.shaped_column([
 			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.036, 0.038, 0.042], [-0.230, 0.045, 0.044, 0.058],
-			[-0.140, 0.051, 0.047, 0.068], [-0.060, 0.050, 0.049, 0.060], [0.010, 0.049, 0.051, 0.052], [0.030, 0.030, 0.030, 0.030],
+			[-0.140, 0.051, 0.047, 0.068], [-0.075, 0.050, 0.049, 0.060], [-0.040, 0.049, 0.050, 0.054], [-0.025, 0.030, 0.030, 0.030],
 		], 18), m_boot)
 		# folded boot cuff + gold trim
-		_mesh(knee, MeshKit.column([[0.060, 0.064, 0.066], [0.0, 0.058, 0.060], [-0.04, 0.054, 0.058]], 16, false, false),
+		_mesh(knee, MeshKit.column([[-0.035, 0.062, 0.067], [-0.085, 0.060, 0.072], [-0.125, 0.058, 0.076]], 16, false, false),
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
-		_mesh(knee, MeshKit.ring(0.065, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, 0.060, 0))
+		_mesh(knee, MeshKit.ring(0.063, 0.065, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.035, 0))
 		# foot, sole and a low heel
 		_ball(knee, m_boot, Vector3(0, -0.438, 0.048), Vector3(0.043, 0.036, 0.096))
 		_ball(knee, m_sole, Vector3(0, -0.464, 0.050), Vector3(0.044, 0.012, 0.094))
@@ -229,9 +229,11 @@ func _lower_body_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)
 	# thigh: full at the top, tapering to the knee (matches the leg joint and knee positions)
 	var hip := Vector3(0.094, -0.035, 0.0)
-	var mid := Vector3(0.085, -0.250, 0.004)
+	var mid := Vector3(0.083, -0.270, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
-	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, mid, 0.084, 0.067), SdfMesher.cone(q, mid, knee, 0.067, 0.046), 0.03)
+	var upper := Vector3(0.086, -0.165, 0.002)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.084, 0.067), SdfMesher.cone(q, upper, mid, 0.067, 0.063), 0.03)
+	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.063, 0.046), 0.03)
 	# gluteal mass: sits behind and slightly above the hip joint
 	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.081, -0.050, -0.051), Vector3(0.075, 0.092, 0.077))
 	var leg: float = SdfMesher.smin(thigh, glute, 0.024)
