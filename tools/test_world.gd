@@ -1039,6 +1039,8 @@ func _layer_nodes() -> Array[Node]:
 
 func _layer_set(mine: Array[Node], v: bool) -> void:
 	for c in mine:
+		if not is_instance_valid(c):
+			continue
 		if c is Node3D:
 			(c as Node3D).visible = v
 		c.process_mode = Node.PROCESS_MODE_INHERIT if v else Node.PROCESS_MODE_DISABLED

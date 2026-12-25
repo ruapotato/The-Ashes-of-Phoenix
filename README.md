@@ -37,9 +37,9 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | # | Place | Reward | Status |
 |---|---|---|---|
 | start | Hearthvale | Emberblade (hill shrine), Wingshield (smith) | built |
-| 1 | Northvale - the Sanctum | Phoenix Plume: glide | built |
-| 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built |
-| 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built |
+| 1 | Northvale - the Sanctum | Phoenix Plume: glide | built: 15 rooms, 3 riddles, target 20-30 min |
+| 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 18 rooms, tide, 4 riddles, target 30-40 min |
+| 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 24 rooms, 4 levels, 5 riddles, target 40-50 min |
 | 4 | Nestwood, a forest of abandoned nests | Phoenix egg: set it down, burn up, re-form at the egg | next |
 | 5 | a burnt-out keep across the field | Rekindle: restore something broken to what it was | planned |
 | 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | planned |
@@ -49,3 +49,15 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 Progress saves automatically when you arrive outdoors. F9 starts a new game.
 
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.
+
+## The living world
+- Day and night (12-minute day), weather, villagers with routines, wildlife, phoenix flocks (three blows and they all come).
+- Sunreach town (open by day): market, shops, notice board, the Dawnbell, a shooting gallery.
+- Seven errands, four hidden caches, eight caged phoenixes, night enemies (wisps, thornbacks).
+- Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
+- Extra keys: Tab map and errands, M music on/off, H whistle for Pinch; riding: Shift spur, attack = pincers, E/Space dismount.
+
+## Tests (all take `-- play`, which also stops them touching the save)
+- `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
+- `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).
+- `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).

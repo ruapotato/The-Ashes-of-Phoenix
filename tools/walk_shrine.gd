@@ -35,6 +35,9 @@ var _warp_ok := 0
 var _ignored: Dictionary = {}
 var _lost := 0
 var _stage_lost := 0
+var _blocked_f := -999          # the frame her shield last caught a blow
+var _brute_id := 0
+var _guard_f := 0               # since when she has stood guarding against the brute in front of her
 
 
 func _ready() -> void:
@@ -146,6 +149,7 @@ func _steer(to: Vector3) -> void:
 	var d: Vector3 = to - ember.global_position
 	if Vector2(d.x, d.z).length() > 0.01:
 		rig.yaw = atan2(-d.x, -d.z)
+		rig.rotation.y = rig.yaw      # now, not at the next drawn frame: her stick reads the camera
 
 
 func _facing_err(to: Vector3) -> float:
@@ -209,7 +213,7 @@ func _walk(to: Vector3, tol: float = 0.35, soft: bool = false, fight: bool = tru
 		if GameState.message_text != "":
 			_let("move_forward")
 			continue
-		if fight and _foe(4.2) != null:
+		if fight and (_foe(4.2) != null or _moth_incoming(0.8) != null):
 			_let("move_forward")
 			if not await _fight(6.5, 1500):
 				return false
@@ -408,6 +412,53 @@ func _snap(pitch: float = -0.28, turn: float = 0.0) -> void:
 
 # ------------------------------------------------------------------ fighting
 
+## How fast a moth is closing on her chest, in m/s (negative: going away).
+func _closing(m: Moth) -> float:
+	var rel: Vector3 = ember.global_position + Vector3(0, 0.9, 0) - m.global_position
+	if rel.length() < 0.01:
+		return 0.0
+	return m.velocity.dot(rel.normalized())
+
+
+## A glob of eel-spit that will reach her within `eta` seconds, if there is one.
+func _glob_incoming(eta: float) -> Node3D:
+	var chest: Vector3 = ember.global_position + Vector3(0, 0.9, 0)
+	var best: Node3D = null
+	var best_t: float = eta
+	for n: Variant in get_tree().get_nodes_in_group("shrine_glob"):
+		if not _alive(n):
+			continue
+		var g := n as Node3D
+		var vel: Vector3 = g.get("vel")
+		if vel.length() < 0.1:
+			continue
+		var rel: Vector3 = chest - g.global_position
+		var along: float = rel.dot(vel.normalized())
+		var t: float = along / vel.length()
+		if t > 0.0 and t < best_t and (rel - vel.normalized() * along).length() < 1.0:
+			best_t = t
+			best = g
+	return best
+
+
+## A moth that will be on her within `eta` seconds, if there is one: it comes before anything else.
+func _moth_incoming(eta: float) -> Moth:
+	var best: Moth = null
+	var best_t: float = eta
+	for n: Variant in get_tree().get_nodes_in_group("enemy"):
+		if not _alive(n) or not n is Moth or _ignored.has(n.get_instance_id()):
+			continue
+		var m := n as Moth
+		var c: float = _closing(m)
+		if c < 2.5:
+			continue
+		var t: float = (ember.global_position + Vector3(0, 0.9, 0)).distance_to(m.global_position) / c
+		if t < best_t and _sees(m):
+			best_t = t
+			best = m
+	return best
+
+
 func _combat_step(e: Node3D) -> void:
 	var me: Vector3 = ember.global_position
 	var at: Vector3 = e.global_position
@@ -418,12 +469,15 @@ func _combat_step(e: Node3D) -> void:
 		var m := e as Moth
 		_let("block")
 		var chest: Vector3 = me + Vector3(0, 0.9, 0)
-		if m._dive > 0.0:
+		var closing: float = _closing(m)
+		if m._dive > 0.0 or closing > 2.5:
+			# coming at her (whether it is still beating its wings or only gliding in): face it, and
+			# time the cut to how fast it is coming, so the blade is live as it arrives
 			if _facing_err(at) > 0.25 and _floor_ahead(at, 0.6):
 				_hold("move_forward")
 			else:
 				_let("move_forward")
-			if ready and chest.distance_to(at) < 2.7:
+			if ready and chest.distance_to(at) < 1.9 + 0.15 * maxf(closing, 0.0) and _facing_err(at) < 1.2:
 				_tap("attack")
 		elif d > 5.0 and _floor_ahead(at):
 			_hold("move_forward")
@@ -443,19 +497,40 @@ func _combat_step(e: Node3D) -> void:
 	var c := e as Cinderling
 	var r: float = 0.36 * c.size
 	if c.size > 1.5:
-		# a brute: take its bite on the shield, and cut back in the moment after - its jaws need a breath
-		var can: bool = ready and c._bite > 0.43 and d < 1.8 + r and _facing_err(at) < 0.6
-		if can:
-			_let("block")
-			_tap("attack")
-		elif ready:
-			_hold("block")
-		if d > 1.9 and _floor_ahead(at):
-			_hold("move_forward")
-		elif _facing_err(at) > 0.3:
-			_hold("move_forward")
+		# a brute, as a person fights one: shield up while it is in the air or about to bite; the
+		# moment the shield has caught a bite, or whenever it sits in the sword's reach but out of
+		# its own, cut. Nothing waits on its timing: if no bite comes she stops waiting for one.
+		var reach: float = 1.75 + r                       # how far out the blade finds its hide
+		var jaws: bool = me.distance_to(at) < r + 0.6     # close enough to be bitten
+		var caught: bool = frames - _blocked_f <= 16      # her shield has just turned a bite
+		var airborne: bool = not c.is_on_floor()
+		if _brute_id != c.get_instance_id():
+			_brute_id = c.get_instance_id()
+			_guard_f = frames
+		if d > reach:
+			_guard_f = frames
+			if ready:
+				_hold("block")
+			if _floor_ahead(at) or _facing_err(at) > 0.3:
+				_hold("move_forward")
+			else:
+				_let("move_forward")
+		elif not caught and ((airborne and frames - _guard_f < 150) or (jaws and frames - _guard_f < 55)):
+			if ready:
+				_hold("block")
+			if _facing_err(at) > 0.3:
+				_hold("move_forward")
+			else:
+				_let("move_forward")
 		else:
-			_let("move_forward")
+			_let("block")
+			if _facing_err(at) > 0.3:
+				_hold("move_forward")
+			else:
+				_let("move_forward")
+			if ready and _facing_err(at) < 0.6:
+				_tap("attack")
+				_guard_f = frames
 		return
 	_let("block")
 	if ready and d < 1.9 + r and _facing_err(at) < 0.6 and absf(at.y - me.y) < 1.9:
@@ -479,6 +554,9 @@ func _fight(radius: float, limit: int = 2400, until: Callable = Callable(), amon
 			continue
 		n += 1
 		var e: Node3D = _foe(radius, true, among)
+		var diver: Moth = _moth_incoming(0.7)
+		if diver != null:
+			e = diver
 		if e == null:
 			if e == null:
 				if until.is_valid() and not until.call():
@@ -493,7 +571,7 @@ func _fight(radius: float, limit: int = 2400, until: Callable = Callable(), amon
 	if n >= limit:
 		# what cannot be reached is left alone, as a player would leave it
 		for m in get_tree().get_nodes_in_group("enemy"):
-			if _alive(m) and (m is Moth or m is Cinderling) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0:
+			if _alive(m) and (m is Moth or m is Cinderling) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0 and _sees(m as Node3D):
 				_ignored[m.get_instance_id()] = true
 				_note("gave up on a %s at %s" % ["moth" if m is Moth else "cinderling", str((m as Node3D).global_position.snapped(Vector3(0.1, 0.1, 0.1)))])
 	return true
@@ -1358,6 +1436,16 @@ func _s_long() -> bool:
 					left += 1
 			if left == 0:
 				break
+			# spit on its way to her: turn the shield to it, whatever else she was about to do
+			var glob: Node3D = _glob_incoming(0.7)
+			if glob != null:
+				_steer(glob.global_position)
+				_hold("block")
+				if _facing_err(glob.global_position) > 0.3 and _floor_ahead(glob.global_position, 0.6):
+					_hold("move_forward")
+				else:
+					_let("move_forward")
+				continue
 			if eel == null:
 				_let("block")
 				if _flat(home, ember.global_position) > 0.6:
@@ -1628,6 +1716,7 @@ func _boot(max_hearts: int = 4) -> void:
 	for i in 50:
 		await get_tree().physics_frame
 	ember = main.player
+	ember.blocked.connect(func() -> void: _blocked_f = frames)
 	rig = main.rig
 	GameState.give_item("emberblade")
 	GameState.give_item("wingshield")

@@ -23,6 +23,10 @@ func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if OS.get_cmdline_user_args().has("race"):
 		await _race()
+	elif OS.get_cmdline_user_args().has("cinder"):
+		await _boot_plain()
+		await _cinder()
+		print("RESULT: %d passed, %d failed" % [passes, fails])
 	else:
 		await _run()
 	get_tree().quit()
@@ -699,6 +703,7 @@ func _run() -> void:
 	by_prompt("Look at the mural").action.call()
 	ok("the mural reads as written", GameState.message_text == Forge.MURAL)
 	GameState.clear_all_messages()
+	await _cinder()
 	f.debug_complete()
 	ok("debug_complete leaves the finished state (and does not give a second heart)", GameState.has_item("ashform") and GameState.flags.get("forge_done", false) and GameState.max_hearts == 6)
 	f.exit_it.action.call()
@@ -725,6 +730,87 @@ func _run() -> void:
 		last = wp
 	print("critical path: %.0f m of walking (door to door, no fighting, no wandering) = %.1f min at a flat run" % [total, total / 5.5 / 60.0])
 	print("RESULT: %d passed, %d failed" % [passes, fails])
+
+
+func _boot_plain() -> void:
+	main = load("res://main.tscn").instantiate()
+	add_child(main)
+	await _frames(50)
+	for id: String in ["emberblade", "wingshield", "phoenix_plume", "wand"]:
+		GameState.give_item(id)
+	GameState.max_hearts = 5
+	ember = main.player
+	rig = main.rig
+	await main.goto("forge")
+	await _frames(30)
+	f = main.area
+	GameState.clear_all_messages()
+
+
+## Cinderlings must never end up where nothing can be done about them. (Usage: -- play cinder)
+func _cinder() -> void:
+	# 1. a low kerb in its way (knee high: lower than its hop, taller than its middle). It used to
+	#    lose its whole hop against the face of such a thing and bounce on the spot for ever.
+	await tp(Vector3(-4.0, 0.1, -28.5), S, 30)
+	for i in 30:
+		# (the court's own pack wakes once Flick has had her say: put all of that out of the way)
+		GameState.clear_all_messages()
+		await _frames(1)
+		kill_small()
+	fresh()
+	var kerb := StaticBody3D.new()
+	var kcs := CollisionShape3D.new()
+	var kbox := BoxShape3D.new()
+	kbox.size = Vector3(4.0, 0.6, 0.4)
+	kcs.shape = kbox
+	kerb.add_child(kcs)
+	kerb.position = Vector3(-4.0, 0.3, -30.0)
+	f.add_child(kerb)
+	for kind: String in ["c", "b"]:
+		ember.global_position = Vector3(-4.0, 0.1, -28.5)
+		ember.velocity = Vector3.ZERO
+		fresh()
+		var c := f._spawn(kind, Vector3(-4.0, 0.05, -30.7 if kind == "c" else -31.0)) as Cinderling
+		var over := false
+		for i in 480:
+			await get_tree().physics_frame
+			GameState.clear_all_messages()
+			if c.global_position.z > -29.7:
+				over = true
+				break
+		ok("%s: a knee-high kerb between it and Ember does not hold it for ever" % ("cinderling" if kind == "c" else "brute"), over, "at %s after 8 s" % str(c.global_position))
+		c.queue_free()
+		await _frames(3)
+	kerb.queue_free()
+	await _frames(3)
+	# 3. a full-size brute dropped on her head must not stay there (nothing could reach it, and from
+	#    up there it could not bite either: the fight simply stopped)
+	await tp(Vector3(-4.0, 0.1, -30.0), S, 30)
+	fresh()
+	var big := Cinderling.new()
+	big.make_brute()
+	big.position = ember.global_position + Vector3(0.1, 2.3, 0.05)
+	f.add_child(big)
+	var worst := 0
+	var run := 0
+	for i in 240:
+		await get_tree().physics_frame
+		GameState.clear_all_messages()
+		var flat: float = Vector2(big.global_position.x - ember.global_position.x, big.global_position.z - ember.global_position.z).length()
+		if big.global_position.y > ember.global_position.y + 1.2 and flat < 0.9 and big.velocity.length() < 0.5:
+			run += 1
+			worst = maxi(worst, run)
+		else:
+			run = 0
+	ok("brute: never comes to rest on Ember's head", worst < 12, "longest rest %d frames" % worst)
+	# 4. out of the world: it comes back to where it woke
+	var woke: Vector3 = big.get("_home")
+	big.global_position = Vector3(-4.0, -60.0, -30.0)
+	await _frames(3)
+	ok("brute: fallen out of the world, it is put back where it woke", big.global_position.distance_to(woke) < 2.0, str(big.global_position))
+	kill_small()
+	await _frames(5)
+	fresh()
 
 
 ## Debug: trace the stepping-stone crossing of the Slag Race.
