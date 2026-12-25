@@ -1,7 +1,7 @@
 class_name Village
 extends Outdoor
 ## Hearthvale - Ember's home. A ring of round thatched huts around the Roost, the great ember tree.
-## North: the path to the Ashen Hollow (the watchman wants you armed first).
+## North: the path to Northvale (the watchman wants you armed first).
 ## East: the gorge and its broken bridge - only wings will get you across to Sunreach Field.
 
 const ROOST := Vector2(0, -10)
@@ -34,7 +34,7 @@ func _init() -> void:
 	_bridge()
 	_people()
 	_details()
-	exit_to("hollow", 0.0, -56.0, 5.0, "emberblade", "\"Hold there, Ember!\" the watchman calls. \"Things with teeth have been crawling out of the Hollow. Nobody goes north without a blade - there's an old one in the hill shrine, west of the Roost.\"")
+	exit_to("hollow", 0.0, -56.0, 5.0, "emberblade", "\"Hold there, Ember!\" the watchman calls. \"Things with teeth have been crawling out of Northvale. Nobody goes north without a blade - there's an old one in the hill shrine, west of the Roost.\"")
 	exit_to("field", 66.0, 0.0, 6.0)
 
 
@@ -203,14 +203,16 @@ func _bridge() -> void:
 func _people() -> void:
 	villager(0.0, -4.0, 0.0, {"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, [
 		func() -> String:
-			if GameState.has_item("heartflame"):
-				return "Elder Cael: \"One ember woken. I can feel it from here - the Roost has not been this warm in sixty years. The Hollow King will feel it too. Go carefully up the mountain, child.\""
+			if GameState.flags.get("pyre_open", false):
+				return "Elder Cael: \"Two paintings now, and the same girl in both. You want me to tell you who she is. I won't. Some things you have to remember, not be told. Go up the mountain, child.\""
+			if GameState.has_item("wand"):
+				return "Elder Cael: \"A wand of sunstone. ...Yes. Of course it was there. Hearthvale has not felt this warm in sixty years - and something under our feet has noticed. Be quick.\""
 			if GameState.has_item("phoenix_plume"):
-				return "Elder Cael: \"You carry the Plume... then the Sanctum has judged you its heir. Hearthvale is too small to hold you now, child. Cross the gorge. Sunreach Field lies beyond, and past it the three places where the old fire still sleeps.\""
+				return "Elder Cael: \"So the Sanctum opened for you. It has only ever opened for one person. Cross the gorge, Ember. Out past Sunreach Field there are other doors, and they have been waiting a long time.\""
 			if GameState.has_item("emberblade"):
-				return "Elder Cael: \"The Emberblade suits you. Go north to the Ashen Hollow. The Sanctum's gate has not glowed since before I was hatch- ...born. It will ask you a riddle of our kind. Think on how a phoenix lives.\""
+				return "Elder Cael: \"The blade suits you. It always - it suits you. Go north into Northvale. The Sanctum gate has not glowed since before I was hatch- ...born. It will ask you a riddle about phoenixes. Think on how one lives.\""
 			GameState.set_objective("Find the Emberblade in the hill shrine, west of the Roost")
-			return "Elder Cael: \"Ember. The true phoenixes will not sleep, and the gate in the Hollow burns again. Something is calling the half-blood home. You'll need a blade first - the hill shrine, west of here, has kept one a long time.\"",
+			return "Elder Cael: \"Ember. The true phoenixes will not sleep, and the old gate in Northvale is burning again. Something is calling you. You will need a blade first - the hill shrine, west of here, has kept one a long time.\"",
 	])
 	villager(3.0, -44.0, 0.2, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [
 		func() -> String:
@@ -259,7 +261,7 @@ func _people() -> void:
 func _details() -> void:
 	for p: Vector2 in [Vector2(6, 9), Vector2(-7, 8), Vector2(7, -3), Vector2(-7, -3), Vector2(0, 13), Vector2(3, -30), Vector2(26, 2.5), Vector2(-18, -14)]:
 		lantern(p.x, p.y)
-	signpost(3.6, -18.0, 0.3, "NORTH: the Ashen Hollow and the Emberdeep Sanctum.\nWEST: the hill shrine.\nEAST: the gorge.")
+	signpost(3.6, -18.0, 0.3, "NORTH: Northvale and the Sanctum.\nWEST: the hill shrine.\nEAST: the gorge.")
 	signpost(-8.5, 14.5, 2.4, "Ember's house.\n(Hand-painted underneath: \"NO BIRDS ON THE ROOF. This means you.\")")
 	# fences
 	var rail := Mats.toon(Color(0.52, 0.36, 0.22), {"outline": 0.01, "grain": 0.35, "grain_scale": 7.0})
@@ -290,5 +292,9 @@ func _details() -> void:
 		part(b, barrel, _timber)
 		part(b, MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16), _gold, Vector3(0, 0.4, 0))
 		cylinder_collider(b, 0.36, 0.8)
+	var cage := CagedPhoenix.new("village")
+	cage.position = ground(-34.0, 8.0)
+	add_child(cage)
+	signpost(-29.0, 9.5, 1.2, "Somebody has scratched into the post:\n\nTHEY CAME IN THE NIGHT AND TOOK THE BIRDS THAT WOULDN'T FLY.")
 	for p: Vector2 in [Vector2(4, 4), Vector2(-5, -2), Vector2(9, 15), Vector2(-14, 18), Vector2(22, -4), Vector2(-24, -10), Vector2(-30, -19), Vector2(-26, -25), Vector2(30, 20), Vector2(12, -24), Vector2(-12, -30), Vector2(40, -1)]:
 		sunstone(p.x, p.y, 5 if p.x < -24.0 else 1)

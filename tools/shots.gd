@@ -209,7 +209,7 @@ func _play() -> void:
 	var main: Node = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _frames(50)
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	var ember: EmberPlayer = main.player
 	var rig: FollowCamera = main.rig
 	rig.pitch = -0.28
@@ -219,7 +219,7 @@ func _play() -> void:
 	ember.global_position = main.area.ground(0, -54) + Vector3(0, 0.2, 0)
 	await _frames(12)
 	print("north exit without sword -> area: ", main.area_name, " | ", GameState.message_text.left(34))
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	# talk to the elder
 	ember.global_position = main.area.ground(0, -1.5) + Vector3(0, 0.2, 0)
 	ember.rotation.y = PI
@@ -236,14 +236,14 @@ func _play() -> void:
 	await _frames(30)
 	await _shot("play_3_shrine.png")
 	print("has emberblade: ", GameState.has_item("emberblade"))
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	# buy the shield from the smith, then take a hit on it
 	GameState.add_sunstones(15)
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if n.prompt == "Talk" and n.get_parent().global_position.distance_to(main.area.ground(8.0, -8.0)) < 1.0:
 			n.action.call()
 	print("bought shield: ", GameState.has_item("wingshield"), "  sunstones left: ", GameState.sunstones)
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	ember.global_position = main.area.ground(2.0, 6.0) + Vector3(0, 0.3, 0)
 	ember.rotation.y = 0.0
 	rig.yaw = 2.4
@@ -258,6 +258,22 @@ func _play() -> void:
 	Input.action_release("block")
 	GameState.heal_full()
 	await _frames(70)
+	# free the caged phoenix by the village: Flick is grateful, and it is worth an ember shard
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n.prompt == "Break the cage open":
+			ember.global_position = n.global_position + Vector3(1.8, -0.6, 1.8)
+			rig.yaw = 0.8
+			await _frames(30)
+			await _shot("play_3c_cage.png")
+			n.action.call()
+	await _frames(20)
+	print("cage: ", GameState.message_text.left(40))
+	GameState.clear_message()
+	print("then Flick: ", GameState.message_text.left(60))
+	await _shot("play_3d_flick.png")
+	GameState.clear_message()
+	print("then: ", GameState.message_text.left(40), " | shards ", GameState.shards)
+	GameState.clear_all_messages()
 	# north to the hollow, into the sanctum
 	ember.global_position = main.area.ground(0, -56) + Vector3(0, 0.2, 0)
 	await _frames(80)
@@ -270,7 +286,7 @@ func _play() -> void:
 	var s: Sanctum = main.area
 	for id: String in ["ash", "egg", "wing", "flame"]:
 		s._braziers[id]["inter"].action.call()
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	ember.global_position = Vector3(0, 0.1, -26.0)
 	await _frames(50)
 	for f: Variant in s._foes.duplicate():
@@ -278,7 +294,7 @@ func _play() -> void:
 			f.take_hit(ember, 2)
 	await _frames(60)
 	s._chest.action.call()
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	print("sanctum: riddle ", s._progress == 4, " trial ", s._trial_state == 2, " plume ", GameState.has_item("phoenix_plume"))
 	# home, then over the gorge on wings
 	await main.goto("village")
@@ -322,7 +338,7 @@ func _play() -> void:
 	ember.global_position = Vector3(25, -2.5, 110)
 	await _frames(20)
 	print("after falling in the lake -> z: ", snappedf(ember.global_position.z, 0.1), " (dry land is z < 76) | ", GameState.message_text.left(28))
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	# from the top of Heron's Watch, glide to the island with real inputs
 	var top := Vector3(Field.TOWER.x, fld.height_at(Field.TOWER.x, Field.TOWER.y) + 13.6, Field.TOWER.y)
 	ember.global_position = top
@@ -365,7 +381,7 @@ func _play() -> void:
 			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
 				sh._turn(id)
 	print("watchers solved -> ", GameState.message_text.left(30))
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	# a real glide hop from the ledge to the first pillar
 	ember.global_position = Vector3(-0.6, 0.1, -25.0)
 	rig.yaw = atan2(1.9, 9.5)
@@ -398,7 +414,7 @@ func _play() -> void:
 	ember.global_position = Vector3(0, -Shrine.DROP + 0.2, -68.0)
 	rig.yaw = 0.0
 	await _frames(40)
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	await _frames(100)
 	await _shot("play_16_warden.png")
 	print("warden: fight state ", sh._fight, "  hp ", sh._warden.hp, "  hearts after its first swing ", GameState.hearts)
@@ -409,15 +425,15 @@ func _play() -> void:
 	sh._warden.take_hit(ember, 8)
 	await _frames(80)
 	print("warden: hp after a hit on its guard ", hp_guarded, ", then struck while recovering -> fight state ", sh._fight, "  max hearts ", GameState.max_hearts)
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	ember.global_position = Vector3(0, -Shrine.DROP + 0.6, -96.3)
 	rig.pitch = -0.2
 	await _frames(40)
 	sh._chest.open()
 	await _frames(40)
 	await _shot("play_17_heartflame.png")
-	print("has heartflame: ", GameState.has_item("heartflame"), "  goal: ", GameState.objective)
-	GameState.clear_message()
+	print("has wand: ", GameState.has_item("wand"), "  goal: ", GameState.objective)
+	GameState.clear_all_messages()
 	# back in the field: the Flare burns the rockslide
 	await main.goto("field")
 	await _frames(30)
@@ -428,11 +444,21 @@ func _play() -> void:
 	rig.pitch = -0.12
 	await _frames(40)
 	await _shot("play_18_rockslide.png")
+	GameState.show_message(GameState.hint())
+	print("Flick's hint with the wand: ", GameState.message_text.left(60))
+	GameState.clear_all_messages()
+	ember.bolt()
+	await _frames(8)
+	await _shot("play_18b_bolt.png")
+	await _frames(40)
+	print("a single bolt at the rockslide -> pass open: ", GameState.flags.get("pyre_open", false))
+	GameState.clear_all_messages()
+	ember._flare_cd = 0.0
 	ember.flare()
 	await _frames(12)
 	await _shot("play_19_flare.png")
 	await _frames(90)
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	await _frames(10)
 	await _shot("play_20_pass_open.png")
 	print("pyre open: ", GameState.flags.get("pyre_open", false), "  goal: ", GameState.objective)
@@ -517,7 +543,7 @@ func _world(args: PackedStringArray) -> void:
 	add_child(main)
 	for i in 50:
 		await get_tree().process_frame
-	GameState.clear_message()
+	GameState.clear_all_messages()
 	var shots: Array = [["world_start.png", 0.3, -0.22], ["world_gate.png", 3.14, -0.12], ["world_wide.png", -2.2, -0.45]]
 	var rig: Node = main.get_node_or_null("CameraRig")
 	for s: Array in shots:

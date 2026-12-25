@@ -92,6 +92,12 @@ func _build() -> void:
 	_make("flare", 0.9, func(t: float) -> float:
 		lp4[0] = lerpf(lp4[0], _noise(), lerpf(0.5, 0.06, t / 0.9))
 		return (lp4[0] * 1.6 + sin(TAU * lerpf(220.0, 70.0, t / 0.9) * t) * 0.35) * exp(-t * 3.2) * smoothstep(0.0, 0.03, t))
+	# Flick: three quick rising cheeps
+	_make("chirp", 0.34, func(t: float) -> float:
+		var i: int = mini(int(t / 0.11), 2)
+		var local: float = t - i * 0.11
+		var f: float = [2100.0, 2600.0, 3200.0][i] + local * 4000.0
+		return sin(TAU * f * local) * exp(-local * 26.0) * 0.5)
 	# brazier catching
 	var lp3 := [0.0]
 	_make("flame", 0.5, func(t: float) -> float:

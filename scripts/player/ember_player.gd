@@ -24,6 +24,8 @@ var _block_fx: CPUParticles3D
 var _flare_fx: CPUParticles3D
 var _flare_light: OmniLight3D
 var _flare_cd := 0.0
+var _charge := 0.0     # how long the wand button has been held
+var _cast := -1.0     # seconds into the casting pose, or < 0
 
 
 func _init() -> void:
@@ -39,6 +41,7 @@ func _init() -> void:
 	add_child(cs)
 	floor_snap_length = 0.3
 	floor_max_angle = deg_to_rad(50.0)
+	GameState.flick_spoke.connect(model.flick_pop)
 	_sword_area = Area3D.new()
 	var ss := CollisionShape3D.new()
 	var sph := SphereShape3D.new()
@@ -129,11 +132,12 @@ func hurt(amount: int, from: Vector3) -> void:
 		get_tree().call_group("main", "respawn")
 
 
-## Heartflame: burst of fire around Ember. Hurts enemies, and burns what is marked "flare_target".
+## Wand, held then released: a burst of fire all around Ember. Hurts enemies, and burns what is marked "flare_target".
 func flare() -> void:
-	if _flare_cd > 0.0 or not GameState.has_item("heartflame"):
+	if _flare_cd > 0.0 or not GameState.has_item("wand"):
 		return
 	_flare_cd = 2.5
+	_cast = 0.0
 	Sfx.play("flare", -3.0)
 	_flare_fx.global_position = global_position + Vector3(0, 0.8, 0)
 	_flare_fx.restart()
@@ -143,6 +147,20 @@ func flare() -> void:
 		if e is Node3D and e.global_position.distance_to(global_position) < 4.5 and e.has_method("take_hit"):
 			e.take_hit(self, 2)
 	get_tree().call_group("flare_target", "on_flare", global_position)
+
+
+## Wand, tapped: a bolt of fire in the direction she is facing.
+func bolt() -> void:
+	if _flare_cd > 0.0 or not GameState.has_item("wand"):
+		return
+	_flare_cd = 0.45
+	_cast = 0.0
+	Sfx.play("flare", -9.0, 1.9)
+	var b := FireBolt.new()
+	b.dir = global_basis.z.normalized()
+	b.caster = self
+	get_parent().add_child(b)
+	b.global_position = global_position + Vector3(0, 1.15, 0) + b.dir * 0.7
 
 
 func start_attack() -> void:
@@ -173,7 +191,7 @@ func _physics_process(delta: float) -> void:
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
 	model.shield.visible = GameState.has_item("wingshield")
-	model.set_grip(GameState.has_item("wingshield"), GameState.has_item("emberblade"))
+	model.set_grip(GameState.has_item("wingshield"), GameState.has_item("emberblade"), GameState.has_item("wand"))
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
@@ -198,10 +216,29 @@ func _physics_process(delta: float) -> void:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
 			near.action.call()
-		elif Input.is_action_just_pressed("flare"):
-			flare()
+		elif Input.is_action_just_pressed("hint"):
+			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
 			start_attack()
+
+	# wand: a tap throws a bolt, a hold-and-release lets go a burst
+	if GameState.has_item("wand") and _ignore_input <= 0.0:
+		if Input.is_action_just_pressed("flare"):
+			_charge = 0.001
+		elif _charge > 0.0:
+			if Input.is_action_pressed("flare"):
+				_charge += delta
+			else:
+				if _charge >= 0.45:
+					flare()
+				else:
+					bolt()
+				_charge = 0.0
+	if _cast >= 0.0:
+		_cast += delta
+		if _cast > 0.4:
+			_cast = -1.0
+	model.cast = _cast / 0.4 if _cast >= 0.0 else -1.0
 
 	var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := Vector3.ZERO

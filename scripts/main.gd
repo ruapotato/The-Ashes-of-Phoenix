@@ -35,7 +35,8 @@ func _ready() -> void:
 	GameState.new_game()
 	GameState.set_objective("Speak with Elder Cael at the Roost")
 	await goto("village", true)
-	GameState.show_message("Hearthvale. Home.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Use / talk: E\n\nThe true phoenixes have been restless all night. Elder Cael is waiting by the Roost.")
+	GameState.show_message("Hearthvale. Home.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Use / talk: E     Ask Flick: T")
+	GameState.show_message("Flick: \"Cheep. You're up. Good. The others were shouting all night and the old man by the tree wants you. I live in your hair now, by the way. We discussed this.\"")
 
 
 ## Swap to another area ("village", "hollow", "sanctum" or "field") with a fade.

@@ -39,7 +39,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	if GameState.has_item("phoenix_plume") and not GameState.has_item("heartflame"):
+	if GameState.has_item("phoenix_plume") and not GameState.has_item("wand"):
 		GameState.set_objective("Reach the island in Mirrormere, south of the Sunstone Circle")
 
 
@@ -219,7 +219,7 @@ func _mountain() -> void:
 		GameState.show_message("Heat rolls out of the dark like breath. Far above, Mount Pyre answers the ember you carry.\n\nThe climb begins here - in the next chapter."))
 	onward.position = Vector3(0, 1.5, 1.5)
 	cave.add_child(onward)
-	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in the Hollow lit.\nNo hands will clear this - it wants fire hotter than any forge.")
+	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in Northvale lit.\nNo hands will clear this - it wants fire hotter than any forge.")
 
 
 ## The Flare burns the rockslide away and opens the road to Mount Pyre.
@@ -288,7 +288,7 @@ func _watchtower() -> void:
 	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.\nIt is further than it looks. It always was.")
 
 
-## The island and the door down into the Stillwater Shrine.
+## The island and the door down into the Mirrormere Shrine.
 func _island() -> void:
 	var stone := Mats.toon(Color(0.44, 0.56, 0.58), {"outline": 0.03, "tile_size": 1.1, "grain": 0.22, "grain_scale": 1.4, "moss_amount": 1.0, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.06})
 	var door := solid(ground(ISLE.x, ISLE.y + 2.0))
@@ -298,7 +298,7 @@ func _island() -> void:
 	block(door, Vector3(5.6, 1.1, 1.6), Vector3(0, 4.4, 0), stone)
 	block(door, Vector3(2.8, 3.8, 0.5), Vector3(0, 1.9, 0.1), Mats.toon(Color(0.05, 0.12, 0.16), {"outline": 0.0, "emission": Color(0.05, 0.25, 0.35)}))
 	part(door, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), Mats.toon(Color(0.4, 0.85, 1.0), {"emission": Color(0.6, 1.8, 2.6), "outline": 0.0}), Vector3(0, 4.45, -0.85), Vector3(0.7, 0.7, 0.3))
-	var enter := Interactable.new("Descend into the Stillwater Shrine", 3.0, func() -> void: get_tree().call_group("main", "goto", "shrine"))
+	var enter := Interactable.new("Descend into the Mirrormere Shrine", 3.0, func() -> void: get_tree().call_group("main", "goto", "shrine"))
 	enter.position = Vector3(0, 1.4, -1.2)
 	door.add_child(enter)
 	for k in 5:
@@ -333,7 +333,7 @@ func _wayside() -> void:
 	villager(-58.0, 5.0, -1.2, {"robe": Color(0.25, 0.45, 0.50), "hair": Color(0.80, 0.30, 0.12), "hat": "straw"}, [
 		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Hearthvale are true.\"",
 		"Peddler Voss: \"If it's the island you want - there's a watchtower on Mirrormere's north shore. Heron's Watch. The ferryman used to stand up top and stare at that island for hours. Never said why.\"",
-		"Peddler Voss: \"Three places the fire sleeps, they say. Under the mountain. Under the lake. Under the bell. I sell maps to none of them.\"",
+		"Peddler Voss: \"Odd thing. Every old door in this country has the same girl painted on it. Red hair. My grandmother said HER grandmother saw her once. Same girl.\"",
 		"Peddler Voss: \"I'd sell you something, but my cart's in Sunreach and Sunreach is shut. Ask me again next season.\"",
 	])
 	var wood := Mats.toon(Color(0.46, 0.32, 0.20), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
@@ -345,6 +345,15 @@ func _wayside() -> void:
 	cylinder_collider(camp, 1.3, 1.6)
 	block(camp, Vector3(0.7, 0.5, 0.5), Vector3(-2.0, 0.25, 0.6), wood)
 	signpost(-128.0, 4.0, PI / 2.0, "SUNREACH FIELD\n\nWest: the gorge, and Hearthvale beyond it.\nKeep to the road. The cinderlings do not.")
+	for c: Array in [["field_west", Vector2(-74, -34)], ["field_east", Vector2(62, 44)]]:
+		var q: Vector2 = c[1]
+		var cage := CagedPhoenix.new(c[0])
+		cage.position = ground(q.x, q.y)
+		add_child(cage)
+		for k in 2:
+			var guard := Cinderling.new()
+			guard.position = ground(q.x + 2.5 - k * 5.0, q.y + 2.0) + Vector3(0, 0.3, 0)
+			add_child(guard)
 	for k in 14:
 		lantern(-120.0 + k * 18.0, 4.6 if k % 2 == 0 else -4.6)
 	for p: Vector2 in [Vector2(-90, -30), Vector2(-70, 40), Vector2(-40, -55), Vector2(45, -40), Vector2(70, 30), Vector2(60, -70), Vector2(-20, 60), Vector2(95, -10)]:

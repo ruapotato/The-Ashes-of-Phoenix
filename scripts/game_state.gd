@@ -3,6 +3,7 @@ extends Node
 
 signal changed
 signal text_changed
+signal flick_spoke
 
 var sunstones: int = 0
 var hearts: int = 3
@@ -12,6 +13,8 @@ var flags: Dictionary = {}
 var message_text: String = ""
 var prompt_text: String = ""
 var objective: String = ""
+var shards: int = 0
+var _queue: Array[String] = []
 var area: String = "village"
 
 const SAVE_PATH := "user://save.json"
@@ -28,6 +31,8 @@ func _enter_tree() -> void:
 	_mouse("attack", MOUSE_BUTTON_LEFT)
 	_keys("block", [KEY_K, KEY_SHIFT])
 	_keys("flare", [KEY_Q])
+	_keys("hint", [KEY_T])
+	_button("hint", JOY_BUTTON_DPAD_UP)
 	_button("flare", JOY_BUTTON_B)
 	_mouse("block", MOUSE_BUTTON_RIGHT)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
@@ -70,9 +75,9 @@ func heal_full() -> void:
 
 
 const NEXT_GOAL := {
-	"emberblade": "Go north to the Ashen Hollow and enter the Emberdeep Sanctum",
+	"emberblade": "Go north into Northvale and enter the Sanctum",
 	"phoenix_plume": "Cross the broken bridge east of Hearthvale - jump, then hold jump to glide",
-	"heartflame": "Burn through the rockslide on the Pyre Pass, north of the Sunstone Circle",
+	"wand": "Use the wand on the rockslide across the Pyre Pass, north of the Sunstone Circle",
 }
 
 
@@ -88,14 +93,61 @@ func has_item(id: String) -> bool:
 	return items.has(id)
 
 
+## Messages queue up: a second one waits until the first is dismissed.
 func show_message(t: String) -> void:
+	if message_text != "":
+		_queue.append(t)
+		return
+	_present(t)
+
+
+func _present(t: String) -> void:
 	message_text = t
+	if t.begins_with("Flick"):
+		flick_spoke.emit()
+		Sfx.play("chirp", -6.0)
 	text_changed.emit()
 
 
 func clear_message() -> void:
+	if _queue.is_empty():
+		message_text = ""
+		text_changed.emit()
+	else:
+		_present(_queue.pop_front())
+
+
+func clear_all_messages() -> void:
+	_queue.clear()
 	message_text = ""
 	text_changed.emit()
+
+
+## Four ember shards make a new heart.
+func add_shard() -> void:
+	shards += 1
+	if shards % 4 == 0:
+		max_hearts += 1
+		hearts = max_hearts
+		show_message("Four EMBER SHARDS fuse into one warm coal and sink into your chest.\n\nYou gained a HEART.")
+	else:
+		show_message("You found an EMBER SHARD (%d of 4). It is warm, and it knows your name." % (shards % 4))
+	changed.emit()
+
+
+## What Flick says when Ember asks for a hint.
+func hint() -> String:
+	if not has_item("emberblade"):
+		return "Flick: \"Cheep! The old sword's up the hill, west of the big tree. I can smell the rust from here. Follow the stepping stones.\""
+	if not has_item("phoenix_plume"):
+		return "Flick: \"North, Ember! Past the watchman, into Northvale. That big stone door has been humming all night. It's a riddle door. I hate riddle doors.\""
+	if not has_item("wand"):
+		if area == "field":
+			return "Flick: \"The island in the lake! You can't swim - trust me, we've checked - but there's a tower on the north shore tall enough to glide from.\""
+		return "Flick: \"The broken bridge, east of home. Jump FIRST, then hold jump to spread your wings. Don't look down. I never do.\""
+	if not flags.get("pyre_open", false):
+		return "Flick: \"North of the stone circle there's a rockslide across the mountain road. Point the wand at it. Rocks hate that.\""
+	return "Flick: \"The mountain's next. It's very warm in there. I approve.\""
 
 
 func set_objective(t: String) -> void:
@@ -107,7 +159,7 @@ func set_objective(t: String) -> void:
 func save_game() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"sunstones": sunstones, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area}))
+		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area}))
 
 
 func load_game() -> bool:
@@ -117,6 +169,7 @@ func load_game() -> bool:
 	if not data is Dictionary:
 		return false
 	sunstones = int(data.get("sunstones", 0))
+	shards = int(data.get("shards", 0))
 	max_hearts = int(data.get("max_hearts", 3))
 	hearts = max_hearts
 	items = data.get("items", {})
@@ -129,6 +182,9 @@ func load_game() -> bool:
 
 func new_game() -> void:
 	sunstones = 0
+	shards = 0
+	_queue.clear()
+	message_text = ""
 	max_hearts = 3
 	hearts = 3
 	items = {}

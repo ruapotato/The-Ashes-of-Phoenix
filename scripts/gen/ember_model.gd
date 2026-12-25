@@ -62,6 +62,12 @@ const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
 var sword: Node3D
+var flick: PhoenixModel          # her companion, nesting in her hair
+var cast := -1.0                 # 0..1 while she is casting with the wand, otherwise < 0
+var _wand_hand: Node3D
+var _wand_belt: Node3D
+var _has_wand := false
+var _flick_pop := 0.0
 var _hands_open: Array[MeshInstance3D] = []
 var _shield_arm_feathers: Array[MeshInstance3D] = []
 var _shield_rest: Transform3D
@@ -102,6 +108,7 @@ func _init() -> void:
 	_build_tail()
 	_build_gear()
 	set_grip(true, true)
+	_build_flick()
 	if HAIR_FIRE > 0.0:
 		_build_sparks()
 
@@ -334,7 +341,8 @@ func _aim_basis(dir: Vector3, x_hint: Vector3) -> Basis:
 
 
 ## Close a hand into a fist when it is holding something (left = shield arm, right = sword arm).
-func set_grip(left: bool, right: bool) -> void:
+func set_grip(left: bool, right: bool, wand: bool = false) -> void:
+	_has_wand = wand
 	for i in 2:
 		var closed: bool = left if i == 0 else right
 		_hands_fist[i].visible = closed
@@ -629,7 +637,38 @@ func _build_sparks() -> void:
 	head.add_child(sparks)
 
 
+func _build_wand(parent: Node3D) -> void:
+	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.06), Vector3(0, 0, 0.10), Vector3(0, 0, 0.27)]), [0.011, 0.009, 0.007], 8), Mats.toon(Color(0.36, 0.22, 0.14), {"outline": 0.004}))
+	_mesh(parent, MeshKit.ring(0.012, 0.012, Vector2(0.004, 0.004), 12), _m_gold, Vector3(0, 0, 0.02), Vector3(PI / 2.0, 0, 0))
+	_mesh(parent, MeshKit.gem(6, 0.5, 1.0, 0.8, 0.1), Mats.toon(Color(1.0, 0.72, 0.15), {"emission": Color(2.4, 1.1, 0.15), "spec": 1.0, "outline": 0.003}),
+		Vector3(0, 0, 0.30), Vector3(PI / 2.0, 0, 0), Vector3(0.032, 0.032, 0.032))
+
+
+## Flick: a fledgling true phoenix who lives in Ember's hair and has opinions.
+func _build_flick() -> void:
+	flick = PhoenixModel.new()
+	flick.scale = Vector3.ONE * 0.22
+	flick.position = Vector3(0.035, 0.255, -0.02)
+	flick.rotation.y = 0.3
+	head.add_child(flick)
+
+
+## Flick hops up out of her hair for a moment (called when he speaks).
+func flick_pop() -> void:
+	_flick_pop = 1.6
+
+
 func _build_gear() -> void:
+	# The Sunstone Wand: on her belt until she casts, then in her sword hand.
+	_wand_belt = _joint(hips, Vector3(-0.150, 0.10, 0.02), "WandBelt")
+	_wand_belt.rotation = Vector3(1.75, 0.0, 0.15)
+	_build_wand(_wand_belt)
+	_wand_hand = _joint(elbows[1], Vector3(0.004, -0.306, 0.014), "WandHand")
+	_wand_hand.rotation.x = 0.1
+	_build_wand(_wand_hand)
+	_wand_hand.visible = false
+	_wand_belt.visible = false
+
 	# The Emberblade, carried in her right hand (blade runs along +Z of the hand).
 	sword = _joint(elbows[1], Vector3(0.004, -0.306, 0.014), "Sword")
 	sword.rotation.x = 0.30
@@ -830,6 +869,23 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	if ready > 0.01:
 		arms[1].rotation = arms[1].rotation.lerp(Vector3(0.20, -0.85, -0.05), ready)
 		elbows[1].rotation.x = lerpf(elbows[1].rotation.x, -1.40, ready)
+
+	# Casting: the wand is in her hand, thrust out in front of her.
+	_wand_hand.visible = cast >= 0.0
+	_wand_belt.visible = _has_wand and cast < 0.0
+	if cast >= 0.0:
+		var thrust: float = sin(clampf(cast, 0.0, 1.0) * PI)
+		sword.visible = false
+		arms[1].rotation = arms[1].rotation.lerp(Vector3(-1.45, 0.0, -0.10), thrust)
+		elbows[1].rotation.x = lerpf(elbows[1].rotation.x, -0.12, thrust)
+		torso.rotation.y += -0.25 * thrust
+
+	# Flick rides in her hair; when he talks he hops up and flaps.
+	_flick_pop = maxf(0.0, _flick_pop - delta)
+	var up: float = sin(clampf(_flick_pop / 1.6, 0.0, 1.0) * PI)
+	flick.position.y = 0.255 + up * 0.10 + absf(sin(_time * 9.0)) * 0.03 * up
+	flick.rotation.y = 0.3 + sin(_time * 1.1) * 0.5
+	flick.animate(delta, 0.0, up)
 
 	# Sword swing: wind up over the shoulder, cut down and through.
 	if attack >= 0.0:

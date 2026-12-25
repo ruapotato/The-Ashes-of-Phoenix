@@ -1,13 +1,13 @@
 class_name Shrine
 extends Dungeon
-## The Stillwater Shrine, under the island in Mirrormere - the second dungeon.
+## The Mirrormere Shrine, under the island in Mirrormere - the second dungeon.
 ##   1. Hall of Four Watchers - turn four statues to face their vigils (a compass riddle).
 ##   2. The Sunken Span       - a flooded pit crossed by gliding from pillar to pillar.
 ##   3. The Warden's Pool     - the Stillwater Warden.
-##   4. Vault of the Heartflame - the Flare, and the truth about the three embers.
+##   4. Vault of the Wand     - the Sunstone Wand (fire), and a second mural.
 
 const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nTurn the four watchers to their vigils. The needle in the floor points north."
-const LORE := "Carved in the vault wall:\n\nWHEN THE FIRST PHOENIX COULD BURN NO LONGER, IT DID NOT DIE. IT DIVIDED.\nONE EMBER UNDER THE MOUNTAIN. ONE UNDER THE WATER. ONE UNDER THE BELL.\nWHILE THE THREE ARE COLD, THE HOLLOW KING WALKS, AND ALL FIRE TURNS TO CINDER.\n\nYou have woken the ember under the water. Two remain."
+const LORE := "Another mural. The same girl, in the dress of a kingdom the lake swallowed, kneeling at the water's edge.\n\nBehind her the painter has put something tall and grey, without a face, where her shadow ought to be."
 # facing index: 0 south (+Z), 1 east (+X), 2 north (-Z), 3 west (-X)
 const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
 const DROP := 2.4
@@ -60,16 +60,14 @@ func _init() -> void:
 		_torch(Vector3(-half, 3.0, z))
 		_torch(Vector3(half, 3.0, z))
 	_block(Vector3(5, 0.4, 5), Vector3(0, 0.2, -98), _stone_dark)
-	_chest = Chest.new("heartflame", "You hold the HEARTFLAME!\n\nThe ember under the water wakes and settles behind your ribs. Press Q (or B) to release a FLARE: a ring of phoenix fire that scorches everything near you - and burns through what no forge could.")
+	_chest = Chest.new("wand", "You took up the SUNSTONE WAND!\n\nIt fits your hand as if it had been waiting. TAP Q (or B) to throw a bolt of fire. HOLD Q and let go to release a ring of flame all around you.")
 	_chest.position = Vector3(0, 0.4, -98)
 	_root.add_child(_chest)
 	_sigil(Vector3(0, 3.6, -101.9))
-	var lore := Interactable.new("Read the carving", 2.6, func() -> void:
-		GameState.show_message(LORE)
-		GameState.set_objective("Burn through the rockslide on the Pyre Pass, north of the Sunstone Circle"))
-	lore.position = Vector3(-4.5, 1.2, -96.0)
-	_root.add_child(lore)
-	_block(Vector3(0.3, 2.4, 3.0), Vector3(-5.7, 1.6, -96.0), _gold, false)
+	mural(Vector3(-5.85, 1.9, -95.0), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
+	_chest.opened.connect(func() -> void:
+		GameState.show_message("Flick: \"A wand! You used to be SO good with - I mean. You look like someone who'd be good with a wand.\"")
+		GameState.show_message("Flick: \"...I don't like the grey one in that painting. I never like the grey one.\""))
 	var out := Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
 	out.position = Vector3(4.5, 1.0, -96.0)
 	_root.add_child(out)
@@ -88,8 +86,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	if not GameState.has_item("heartflame"):
-		GameState.set_objective("Find the ember that sleeps under Mirrormere")
+	if not GameState.has_item("wand"):
+		GameState.set_objective("Find what is waiting under Mirrormere")
 
 
 func spawn_for(_prev: String) -> Array:

@@ -1,6 +1,6 @@
 class_name Meadow
 extends Node3D
-## The Ashen Hollow: a quiet valley north of Hearthvale that holds the gate of the Emberdeep Sanctum.
+## The Northvale: a quiet valley north of Hearthvale that holds the gate of the Sanctum.
 
 const SIZE := 180.0
 const RES := 120
@@ -31,6 +31,9 @@ func _init() -> void:
 	_build_birds()
 	_build_foes()
 	_build_dressing()
+	var cage := CagedPhoenix.new("northvale")
+	cage.position = Vector3(15.0, height_at(15.0, -9.0), -9.0)
+	add_child(cage)
 	# trail gate marking the way back to the village
 	var wood := Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
 	var arch := StaticBody3D.new()
@@ -43,7 +46,7 @@ func _init() -> void:
 		post.position.x = sx
 		arch.add_child(post)
 	_block(arch, Vector3(7.2, 0.35, 0.4), Vector3(0, 3.5, 0), wood)
-	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Hearthvale.\nNORTH: the Emberdeep Sanctum. Enter only if called."))
+	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Hearthvale.\nNORTH: the Sanctum. Enter only if called."))
 	back.position = Vector3(3.0, 1.2, 0.4)
 	arch.add_child(back)
 
@@ -390,7 +393,7 @@ func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := V
 	return mi
 
 
-## Entrance to the first dungeon: the Emberdeep Sanctum. Sealed for now.
+## Entrance to the first dungeon: the Sanctum. Sealed for now.
 func _build_gate(at: Vector3) -> void:
 	var gate := StaticBody3D.new()
 	gate.name = "SanctumGate"
@@ -440,7 +443,7 @@ func _build_gate(at: Vector3) -> void:
 	_block(gate, Vector3(9.6, 1.1, 2.2), Vector3(0, 7.8, -1.0), stone)
 	_block(gate, Vector3(7.0, 0.8, 2.0), Vector3(0, 8.75, -1.0), stone_dark)
 	_block(gate, Vector3(4.0, 0.7, 1.8), Vector3(0, 9.5, -1.0), stone)
-	var enter := Interactable.new("Enter the Emberdeep Sanctum", 3.2, func() -> void: get_tree().call_group("main", "goto", "sanctum"))
+	var enter := Interactable.new("Enter the Sanctum", 3.2, func() -> void: get_tree().call_group("main", "goto", "sanctum"))
 	enter.position = Vector3(0, 2.0, -0.6)
 	gate.add_child(enter)
 	# the door

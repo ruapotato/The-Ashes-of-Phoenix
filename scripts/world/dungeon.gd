@@ -35,6 +35,29 @@ func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Col
 	_ball.rings = 8
 
 
+## A painted wall panel: the same red-haired girl, in another age. `shadow` adds the tall grey figure.
+## The panel faces +Z before `yaw` is applied.
+func mural(pos: Vector3, yaw: float, text: String, robe: Color, shadow: bool = false) -> void:
+	var m := Node3D.new()
+	m.position = pos
+	m.rotation.y = yaw
+	_root.add_child(m)
+	var flat := Vector3(1, 1, 0.06)
+	_part(m, MeshKit.round_box(Vector3(2.8, 2.5, 0.14), 0.05), Mats.toon(Color(0.80, 0.74, 0.62), {"outline": 0.01, "grain": 0.3, "grain_scale": 5.0}), Vector3.ZERO)
+	_part(m, MeshKit.round_box(Vector3(3.0, 0.16, 0.2), 0.04), _gold, Vector3(0, 1.3, 0))
+	_part(m, MeshKit.round_box(Vector3(3.0, 0.16, 0.2), 0.04), _gold, Vector3(0, -1.3, 0))
+	if shadow:
+		_part(m, MeshKit.column([[-1.1, 0.50, 0.5], [0.6, 0.34, 0.34], [1.05, 0.22, 0.22]], 10), Mats.toon(Color(0.42, 0.42, 0.45), {"outline": 0.0}), Vector3(0.55, 0, 0.08), flat)
+	_part(m, MeshKit.column([[-1.0, 0.42, 0.42], [-0.2, 0.22, 0.22], [0.25, 0.16, 0.16]], 10), Mats.toon(robe, {"outline": 0.0}), Vector3(-0.25, 0, 0.10), flat)
+	_part(m, _ball, Mats.toon(Color(0.98, 0.76, 0.62), {"outline": 0.0}), Vector3(-0.25, 0.45, 0.11), Vector3(0.16, 0.17, 0.02))
+	_part(m, MeshKit.blob(8, 0.25, 1.6), Mats.toon(Color(0.92, 0.28, 0.05), {"outline": 0.0, "emission": Color(0.5, 0.12, 0.0)}), Vector3(-0.30, 0.40, 0.105), Vector3(0.30, 0.42, 0.02))
+	for k in 3:
+		_part(m, MeshKit.gem(4, 0.5, 0.6, 0.6, 0.1), _gold, Vector3(-1.0 + k * 0.35, 0.75 + (k % 2) * 0.2, 0.10), Vector3(0.14, 0.07, 0.02))
+	var it := Interactable.new("Look at the mural", 2.6, func() -> void: GameState.show_message(text))
+	it.position = Vector3(0, -0.3, 1.2)
+	m.add_child(it)
+
+
 ## Everything built after this sits on a floor at height y.
 func begin_section(y: float) -> void:
 	_root = Node3D.new()

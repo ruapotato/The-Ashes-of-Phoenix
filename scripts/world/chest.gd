@@ -2,6 +2,8 @@ class_name Chest
 extends StaticBody3D
 ## A treasure chest that grants an item once and stays open afterwards.
 
+signal opened
+
 var item: String
 var text: String
 var _lid: Node3D
@@ -48,3 +50,4 @@ func open() -> void:
 	create_tween().tween_property(_lid, "rotation:x", -1.9, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	GameState.give_item(item)
 	GameState.show_message(text)
+	opened.emit()

@@ -2,7 +2,7 @@
 
 A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — models, terrain, materials, UI — is generated from code.
 
-- **Ember** — half-phoenix heroine (`scripts/gen/ember_model.gd`)
+- **Ember** — the heroine (`scripts/gen/ember_model.gd`)
 - **True phoenixes** — the wandering firebirds (`scripts/gen/phoenix_model.gd`)
 - **Sunstones** — currency (`scripts/world/sunstone.gd`)
 - **Hearthvale Meadow** — starting area with the sealed Emberdeep Sanctum gate (`scripts/world/meadow.gd`)
@@ -13,29 +13,38 @@ A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — model
 
 Controls: WASD / left stick to move, mouse / right stick for the camera, Space to jump (hold while
 falling to glide once you have the Phoenix Plume), left click / J to swing the sword, right click / K to
-raise the shield, Q to release a Flare once you have the Heartflame, E to use.
+raise the shield, Q for the wand (tap = bolt, hold = burst), T to ask Flick, E to use.
 
 Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
 - **Hearthvale** (`village.gd`) - home. Huts around the Roost, villagers, the hill shrine with the Emberblade.
-- **The Ashen Hollow** (`meadow.gd`) - north of the village; the gate of the first dungeon.
+- **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon.
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   Roads lead to Sunreach, Mount Pyre and Mirrormere; all three are visibly blocked for now.
 
-## Story so far
-The First Phoenix did not die; it divided into three embers - under the water, under the mountain, under the
-bell. While they are cold the Hollow King walks and fire turns to cinder. Ember, half phoenix, is waking them.
+## Story
+Ember is the Phoenix. She has burned and been reborn many times and does not remember. The things she left
+behind the last time are waiting in old dungeons, each with a mural of the same red-haired girl in the dress
+of another age. Under the great tree in her own village, the Hollow King - the ash of her that did not come
+back - has been hiding all along. The game ends with her becoming the Phoenix again.
 
-## Dungeons (`scripts/world/`, built on `dungeon.gd`)
-- **Emberdeep Sanctum** (`sanctum.gd`) - brazier riddle, sealed trial room. Reward: the Phoenix Plume (glide).
-- **Stillwater Shrine** (`shrine.gd`) - compass riddle of four statues, a flooded span crossed by gliding,
-  the Stillwater Warden (boss, `warden.gd`). Rewards: a heart, and the Heartflame (Flare, press Q).
+Flick, a fledgling true phoenix, lives in her hair, gives hints (T), and thanks her whenever she frees one
+of his caged friends. Each freed bird gives an ember shard; four shards make a heart.
 
-## Route
-Hearthvale -> hill shrine (sword) -> smith (shield) -> Ashen Hollow -> Sanctum -> glide the gorge -> Sunreach
-Field -> Heron's Watch -> glide to the island -> Stillwater Shrine -> Flare the rockslide -> the Pyre Pass (next).
+## The plan (decided with the user)
+| # | Place | Reward | Status |
+|---|---|---|---|
+| start | Hearthvale | Emberblade (hill shrine), Wingshield (smith) | built |
+| 1 | Northvale - the Sanctum | Phoenix Plume: glide | built |
+| 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built |
+| 3 | Mount Pyre | Ash form: crumble to ash, pass through bars and blows | next |
+| 4 | to be placed | Phoenix egg: set it down, burn up, re-form at the egg | planned |
+| 5 | to be placed | Rekindle: restore something broken to what it was | planned |
+| 6 | to be placed | Updraft: rise while gliding | planned |
+| 7 | to be placed | Wand: heal herself, or raise a fallen foe to fight for her | planned |
+| 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
 
 Progress saves automatically when you arrive outdoors. F9 starts a new game.
 

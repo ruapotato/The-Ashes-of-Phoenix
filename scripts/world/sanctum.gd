@@ -1,6 +1,6 @@
 class_name Sanctum
 extends Dungeon
-## The Emberdeep Sanctum - the first dungeon. Three chambers on a line running toward -Z:
+## The Sanctum - the first dungeon. Three chambers on a line running toward -Z:
 ##   1. Hall of the Cycle  - a riddle: wake four braziers in the order of a phoenix's life.
 ##   2. Hall of Cinders    - the doors seal until every cinderling is put out.
 ##   3. Vault of the Plume - the reward: the Phoenix Plume (gliding).
@@ -58,6 +58,7 @@ func _init() -> void:
 	_sigil(Vector3(0, 3.6, -53.9))
 
 	_decorate()
+	mural(Vector3(5.85, 1.9, -47.0), -PI / 2.0, "A mural, older than the stone it is painted on. A girl with hair like a brushfire stands exactly where you are standing, one hand on this same chest.\n\nThe paint has been restored many times. The girl has not changed.", Color(0.72, 0.10, 0.10))
 
 	var leave := Interactable.new("Leave the Sanctum", 2.6, func() -> void: get_tree().call_group("main", "goto", "hollow"))
 	leave.position = Vector3(0, 1.0, 1.6)
@@ -67,7 +68,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	if not GameState.has_item("phoenix_plume"):
-		GameState.set_objective("Solve the riddle of the Emberdeep Sanctum")
+		GameState.set_objective("Solve the riddle of the Sanctum")
 
 
 func spawn_for(_prev: String) -> Array:
@@ -333,3 +334,4 @@ func _open_chest() -> void:
 	GameState.give_item("phoenix_plume")
 	GameState.flags["sanctum_cleared"] = true
 	GameState.show_message("You found the PHOENIX PLUME!\n\nA single feather that never stops burning. Hold JUMP while falling to spread wings of flame and glide.")
+	GameState.show_message("Flick: \"Wings! Well - borrowed ones. Hold jump when you're falling and try not to scream. Also: that girl in the painting has your nose.\"")

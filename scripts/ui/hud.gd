@@ -66,6 +66,11 @@ func _draw() -> void:
 		var c := Vector2(44 + i * 44, 44)
 		_heart(c, 20.0, Color(0.2, 0.03, 0.03))
 		_heart(c, 16.0, Color(0.95, 0.16, 0.12) if i < GameState.hearts else Color(0.35, 0.12, 0.12))
+	# ember shards toward the next heart
+	for i in 4:
+		var c := Vector2(48 + GameState.max_hearts * 44 + i * 16, 44)
+		var lit: bool = i < GameState.shards % 4
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(6, 0), c + Vector2(0, 8), c + Vector2(-6, 0)]), Color(1.0, 0.55, 0.12) if lit else Color(0.25, 0.10, 0.08, 0.7))
 	var gs: float = 20.0 + _pulse * 6.0
 	_gem(Vector2(44, 98), gs)
 	var txt: String = "%03d" % GameState.sunstones
@@ -91,7 +96,7 @@ func _draw() -> void:
 
 	var w: float = size.x
 	var h: float = size.y
-	if GameState.has_item("heartflame"):
+	if GameState.has_item("wand"):
 		var c := Vector2(slot + (40.0 if GameState.has_item("phoenix_plume") else 0.0), 156)
 		var fl := PackedVector2Array()
 		for i in 20:
