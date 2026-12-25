@@ -11,6 +11,7 @@ var _stage: Node3D
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # keeps captures fast when the window is hidden
 	var args := OS.get_cmdline_user_args()
 	var mode: String = args[0] if args.size() > 0 else "nix"
 	match mode:
@@ -173,12 +174,11 @@ func _nix_anim() -> void:
 		var speed: float = 0.0
 		for f in 150:
 			var want: float = 5.5 if (f > 20 and f < 105) else 0.0
-			speed = move_toward(speed, want, 30.0 / 30.0)
+			speed = move_toward(speed, want, 14.0 / 30.0)
 			nix.position += fwd * speed / 30.0
 			nix.animate(1.0 / 30.0, speed)
 			_cam.position = nix.position + Vector3(0, 1.05, 3.4)
 			_cam.look_at(nix.position + Vector3(0, 0.95, 0))
-			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			_vp.get_texture().get_image().save_png(dir + "%03d.png" % f)
 		print("saved ", dir)

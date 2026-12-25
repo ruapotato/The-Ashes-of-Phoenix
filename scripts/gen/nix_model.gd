@@ -48,16 +48,20 @@ var _blink := 2.0
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
 const HAIR_SPRING := [70.0, 7.0]
-const HAIR_SWING := 3.2          # how far the locks swing per metre of spring offset
-const BUST_SPRING := [230.0, 13.0]
-const BUST_LIMIT := 0.016
-const SEAT_SPRING := [210.0, 13.0]
-const SEAT_LIMIT := 0.014
+const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
+const BUST_SPRING := [105.0, 6.0]
+const BUST_LIMIT := 0.036
+const SEAT_SPRING := [125.0, 7.0]
+const SEAT_LIMIT := 0.030
 const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 const SEAT_CENTER := Vector3(0.079, -0.060, -0.070)
 
 var _m_torso: ShaderMaterial
 var _hair_springs: Array[Spring3] = []
+var _hair_back_out: Array[Vector3] = []
+var _hair_front_out: Array[Vector3] = []
+var _last_speed := 0.0
+var _lean := 0.0
 var _bust_springs: Array[Spring3] = []
 var _seat_springs: Array[Spring3] = []
 
@@ -463,6 +467,7 @@ func _build_hair() -> void:
 			var out := Vector3(sin(th), 0, cos(th))
 			var piv := _joint(head, _scalp(th, 0.55, 0.0))
 			hair_front.append(piv)
+			_hair_front_out.append(out)
 			var length: float = 0.33 + k * 0.08
 			_curl(piv, out * 0.035 + Vector3(0, -0.03, 0), out * 0.030 + Vector3(0, -length * 0.55, 0.015),
 				out * 0.045 + Vector3(0, -length, 0.045 - k * 0.03), out, 0.010, length / 0.20, 0.017)
@@ -476,7 +481,8 @@ func _build_hair() -> void:
 		var out := Vector3(sin(th), 0, cos(th))
 		var p0 := _scalp(th, phi, -0.006)
 		var frontness: float = maxf(0.0, cos(th))   # locks near the face stay shorter
-		var length: float = 0.40 + 0.11 * phi / 1.3 + _rng.randf_range(-0.05, 0.07) - frontness * 0.16
+		var sideness: float = clampf(1.0 + cos(th), 0.0, 1.0)   # 1 beside the face, 0 at the back
+		var length: float = (0.40 + 0.11 * phi / 1.3 + _rng.randf_range(-0.05, 0.07) - frontness * 0.16) * lerpf(1.0, 0.50, sideness * sideness)
 		var backness: float = clampf(-cos(th), 0.0, 1.0)
 		var puff: float = (0.07 + 0.05 * _rng.randf() + 0.03 * sin(phi)) * (0.45 + 0.55 * backness)
 		var p1 := out * puff + Vector3(0, 0.05, 0)
@@ -484,6 +490,7 @@ func _build_hair() -> void:
 		var p3 := out * (puff + 0.02 + _rng.randf() * 0.07) + Vector3(_rng.randf_range(-0.04, 0.04), -length, -0.03 + frontness * 0.06)
 		var piv := _joint(head, p0)
 		hair_back.append(piv)
+		_hair_back_out.append(out)
 		_curl(piv, p1, p2, p3, out, _rng.randf_range(0.022, 0.034), length / _rng.randf_range(0.19, 0.25), _rng.randf_range(0.030, 0.040))
 
 
@@ -496,37 +503,69 @@ func _build_tail() -> void:
 # ---------------------------------------------------------------- animation
 
 ## Drive the procedural animation. speed in m/s, vel_y for jump/fall posing.
+func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
+	# d = desired tip displacement per unit length (x, z) in head space. A lock may swing outward
+	# and sideways freely but not inward, so it never passes through the head, neck or shoulders.
+	var o := Vector2(out.x, out.z)
+	var radial: float = d.dot(o)
+	if radial < -0.02:
+		d -= o * (radial + 0.02)
+	d = d.limit_length(0.95)
+	piv.rotation.x = -d.y
+	piv.rotation.z = d.x
+
+
 func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0) -> void:
 	_time += delta
+	var accel: float = (speed - _last_speed) / maxf(delta, 0.001)
+	_last_speed = speed
+	_lean = lerpf(_lean, clampf(accel * 0.012, -0.22, 0.22), 1.0 - exp(-8.0 * delta))
 	_run = lerpf(_run, clampf(speed / 5.5, 0.0, 1.0), 1.0 - exp(-10.0 * delta))
 	_air = lerpf(_air, 1.0 if airborne else 0.0, 1.0 - exp(-12.0 * delta))
 	_phase += delta * 11.5 * _run
 	var s: float = sin(_phase)
 	var c: float = cos(_phase)
 	var g: float = _run * (1.0 - _air)
+	var idle: float = (1.0 - _run) * (1.0 - _air)
 	var breath: float = sin(_time * 1.9)
+	var sway: float = sin(_time * 0.55)           # slow weight shift from foot to foot
+	var drift: float = sin(_time * 0.37 + 1.3)
 
-	hips.position.y = HIP_Y + absf(c) * 0.035 * g - 0.02 * g + breath * 0.003
-	hips.rotation.y = s * 0.10 * g
-	torso.rotation = Vector3(0.16 * g + breath * 0.008 - _air * 0.1, -s * 0.22 * g, 0)
-	head.rotation = Vector3(-0.10 * g + _air * 0.12, s * 0.10 * g + sin(_time * 0.5) * 0.04 * (1.0 - g), 0)
+	# Hips bounce twice per stride, drop toward the swinging leg and ride over the planted foot.
+	hips.position = Vector3(
+		s * 0.018 * g + sway * 0.016 * idle,
+		HIP_Y + (0.5 - 0.5 * cos(_phase * 2.0)) * 0.048 * g - 0.03 * g + breath * 0.003 - absf(sway) * 0.006 * idle,
+		0.0)
+	hips.rotation = Vector3(0.0, s * 0.16 * g, -s * 0.07 * g + sway * 0.04 * idle)
+	# The torso counter-rotates against the hips, leans into acceleration and breathes.
+	torso.rotation = Vector3(
+		0.14 * g + _lean + breath * 0.012 - _air * 0.1,
+		-s * 0.30 * g + drift * 0.04 * idle,
+		s * 0.05 * g - sway * 0.055 * idle)
+	torso.scale = Vector3(1.0 + breath * 0.006, 1.0, 1.0 + breath * 0.012)
+	head.rotation = Vector3(
+		-0.08 * g - _lean * 0.6 + _air * 0.12 + sin(_time * 0.8) * 0.02 * idle,
+		s * 0.14 * g + sin(_time * 0.43) * 0.12 * idle,
+		sway * 0.03 * idle - s * 0.03 * g)
 
 	for i in 2:
 		var sg: float = 1.0 if i == 0 else -1.0
 		var sw: float = s * sg
-		legs[i].rotation.x = lerpf(-sw * 0.72 * g, -0.55 if i == 0 else 0.25, _air)
-		knees[i].rotation.x = lerpf((0.12 + maxf(0.0, c * sg) * 1.25) * g, 0.95 if i == 0 else 0.45, _air)
-		arms[i].rotation.x = lerpf(sw * 0.80 * g, -0.5, _air)
-		arms[i].rotation.z = sg * lerpf(0.09 + 0.12 * g + breath * 0.01, 0.95, _air)
-		elbows[i].rotation.x = lerpf(-0.30 - 0.80 * g, -0.5, _air)
+		var relaxed: float = maxf(0.0, -sway * sg)   # the unweighted leg bends a little when idle
+		legs[i].rotation.x = lerpf(-sw * 0.74 * g - 0.08 * g - relaxed * 0.10 * idle, -0.55 if i == 0 else 0.25, _air)
+		knees[i].rotation.x = lerpf((0.14 + maxf(0.0, c * sg) * 1.35) * g + relaxed * 0.24 * idle, 0.95 if i == 0 else 0.45, _air)
+		# Arms swing from the shoulder; the elbow folds more on the forward swing.
+		arms[i].rotation.x = lerpf(sw * 0.95 * g + sin(_time * 0.9 + i * 2.0) * 0.04 * idle, -0.5, _air)
+		arms[i].rotation.z = sg * lerpf(0.09 + 0.03 * g + breath * 0.012 + maxf(0.0, sway * sg) * 0.03 * idle, 0.95, _air)
+		arms[i].rotation.y = -sg * 0.14 * g
+		elbows[i].rotation.x = lerpf(-0.28 * (1.0 - g) - (1.05 - 0.35 * sw) * g, -0.5, _air)
 
 	var hip_angles := Vector2(legs[0].rotation.x, legs[1].rotation.x)
 	_m_lower.set_shader_parameter("hip_angle", hip_angles)
 	(_m_lower.next_pass as ShaderMaterial).set_shader_parameter("hip_angle", hip_angles)
 
+	# Hair: three spring bones of different stiffness hang off the head; each lock follows one.
 	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * _air
-	# Hair: three spring bones of different stiffness hang off the head; each lock follows one of
-	# them, so the mane lags, overshoots and settles instead of moving as a rigid helmet.
 	var swing: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 	if head.is_inside_tree():
 		var head_inv: Basis = head.global_basis.inverse()
@@ -536,17 +575,16 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	for i in hair_back.size():
 		var ph: float = float(i) * 1.7
 		var sp: Vector3 = swing[i % 3]
-		hair_back[i].rotation.x = 0.03 * sin(_time * 1.6 + ph) + 0.30 * g + lift - sp.z + sp.y * 0.6
-		hair_back[i].rotation.z = 0.03 * sin(_time * 1.3 + ph * 0.7) + sp.x
+		var out: Vector3 = _hair_back_out[i]
+		var d := Vector2(sp.x + 0.03 * sin(_time * 1.3 + ph * 0.7), sp.z - 0.30 * g - lift - 0.03 * sin(_time * 1.6 + ph))
+		d += Vector2(out.x, out.z) * maxf(0.0, sp.y) * 0.7
+		_swing_lock(hair_back[i], out, d)
 	for i in hair_front.size():
 		var sp: Vector3 = swing[i % 3] * 0.6
-		hair_front[i].rotation.x = 0.03 * sin(_time * 1.7 + i) + 0.12 * g + lift * 0.5 - sp.z
-		hair_front[i].rotation.z = sp.x
+		_swing_lock(hair_front[i], _hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * g - lift * 0.5 - 0.03 * sin(_time * 1.7 + i)))
+
 	_jiggle(_m_torso, torso, BUST_CENTER, _bust_springs, BUST_LIMIT, delta)
 	_jiggle(_m_lower, hips, SEAT_CENTER, _seat_springs, SEAT_LIMIT, delta)
-	for i in tail.size():
-		tail[i].rotation.x = 0.05 * sin(_time * 2.0 + i * 1.3) + 0.45 * g + lift
-		tail[i].rotation.y = (i - 1) * 0.42 + 0.06 * sin(_time * 1.4 + i)
 
 	_blink -= delta
 	if _blink < -0.12:
