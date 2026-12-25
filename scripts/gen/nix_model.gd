@@ -51,10 +51,7 @@ const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
 const BUST_SPRING := [105.0, 6.0]
 const BUST_LIMIT := 0.036
-const SEAT_SPRING := [125.0, 7.0]
-const SEAT_LIMIT := 0.030
 const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
-const SEAT_CENTER := Vector3(0.079, -0.060, -0.070)
 
 var _m_torso: ShaderMaterial
 var _hair_springs: Array[Spring3] = []
@@ -63,7 +60,7 @@ var _hair_front_out: Array[Vector3] = []
 var _last_speed := 0.0
 var _lean := 0.0
 var _bust_springs: Array[Spring3] = []
-var _seat_springs: Array[Spring3] = []
+
 
 
 func _init() -> void:
@@ -135,10 +132,8 @@ func _build_body() -> void:
 	# Ribcage, waist, bust and shoulders as one blended surface.
 	_m_torso = Mats.toon(TUNIC, {"rim": 0.3})
 	_setup_jiggle(_m_torso, BUST_CENTER, 0.075)
-	_setup_jiggle(_m_lower, SEAT_CENTER, 0.095)
 	for i in 2:
 		_bust_springs.append(Spring3.new(BUST_SPRING[0], BUST_SPRING[1]))
-		_seat_springs.append(Spring3.new(SEAT_SPRING[0], SEAT_SPRING[1]))
 	for i in 3:
 		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
 	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
@@ -362,7 +357,10 @@ func _lower_body_field(p: Vector3) -> float:
 	# back and upper hip (no ledge on top) while the fold underneath stays crisp.
 	var rear: float = smoothstep(0.0, -0.05, p.z) * (1.0 - smoothstep(0.085, 0.145, absf(p.x)))
 	var k_top: float = lerpf(0.022, 0.085, smoothstep(-0.085, -0.005, p.y) * rear)
-	return SdfMesher.smin(leg, core, k_top)
+	var body: float = SdfMesher.smin(leg, core, k_top)
+	# carve the cleft so the two cheeks stay clearly separated from the tailbone down
+	var cleft: float = SdfMesher.ellipsoid(p, Vector3(0, -0.062, -0.116), Vector3(0.011, 0.082, 0.052))
+	return -SdfMesher.smin(-body, cleft, 0.012)
 
 
 # ---------------------------------------------------------------- head# ---------------------------------------------------------------- head
@@ -584,7 +582,6 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		_swing_lock(hair_front[i], _hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * g - lift * 0.5 - 0.03 * sin(_time * 1.7 + i)))
 
 	_jiggle(_m_torso, torso, BUST_CENTER, _bust_springs, BUST_LIMIT, delta)
-	_jiggle(_m_lower, hips, SEAT_CENTER, _seat_springs, SEAT_LIMIT, delta)
 
 	_blink -= delta
 	if _blink < -0.12:
