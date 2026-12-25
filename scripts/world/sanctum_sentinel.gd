@@ -1,0 +1,99 @@
+class_name SanctumSentinel
+extends Warden
+## The Pyre Sentinel, keeper of the Sanctum's crown: a Warden of fired clay.
+##
+## Its fists can be caught on a shield or stepped away from, like any Warden's. But a moment after they
+## land, fire runs out across the floor in a ring, and no shield turns that: she has to be in the air
+## when it reaches her. Hurt past half, it sends a second ring hard on the heels of the first.
+## It only feels the sword while it is getting its breath back after a slam - and after three good
+## blows it has had enough of that, and gets up early.
+
+const RING_SPEED := 8.0
+const RING_DELAY := 0.25      # after the fists land, before the fire starts to run
+const RING_GAP := 0.6         # between the first ring and the second, once it is enraged
+const RING_START := 1.2
+const HP := 14
+const BLOWS := 3              # how many it takes in one recovery before it gets back up
+
+var _fires: Array = []        # {"wait", "r", "at", "mesh"}
+var _last_state := "chase"
+var _fire_mat: ShaderMaterial
+var _ring_mesh: ArrayMesh
+var _stung := 0
+
+
+func _init() -> void:
+	super(Color(0.66, 0.50, 0.36), Color(1.0, 0.50, 0.12))
+	hp = HP
+	shockwave = false         # the Warden's own ring can be caught on a shield; this one's cannot
+	_fire_mat = Mats.toon(Color(1.0, 0.5, 0.12), {"emission": Color(3.0, 1.3, 0.3), "outline": 0.0})
+	_ring_mesh = MeshKit.ring(1.0, 1.0, Vector2(0.12, 0.26), 48)
+
+
+func enraged() -> bool:
+	return hp * 2 <= HP
+
+
+## Seconds until the nearest ring of fire reaches a point on the floor, or -1 if none is coming.
+func fire_due(at: Vector3) -> float:
+	var best := -1.0
+	for f: Dictionary in _fires:
+		var d: Vector3 = at - (f["at"] as Vector3)
+		var flat: float = Vector2(d.x, d.z).length()
+		var r: float = f["r"]
+		if flat < r:
+			continue
+		var t: float = maxf(0.0, float(f["wait"])) + (flat - r) / RING_SPEED
+		if best < 0.0 or t < best:
+			best = t
+	return best
+
+
+func take_hit(from: Node3D, dmg: int) -> void:
+	var before: int = hp
+	super(from, dmg)
+	if hp < before and hp > 0:
+		_stung += 1
+		if _stung >= BLOWS:
+			_timer = minf(_timer, 0.3)
+
+
+func _light(wait: float) -> void:
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = _ring_mesh
+	mesh.material_override = _fire_mat
+	mesh.top_level = true
+	mesh.visible = false
+	add_child(mesh)
+	mesh.global_position = global_position + Vector3(0, 0.15, 0)
+	_fires.append({"wait": wait, "r": RING_START, "at": global_position, "mesh": mesh})
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if _state == "slam" and _last_state != "slam" and hp > 0:
+		_stung = 0
+		_light(RING_DELAY)
+		if enraged():
+			_light(RING_DELAY + RING_GAP)
+	_last_state = _state
+	var ember: CharacterBody3D = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	for f: Dictionary in _fires.duplicate():
+		var mesh: MeshInstance3D = f["mesh"]
+		if float(f["wait"]) > 0.0:
+			f["wait"] = float(f["wait"]) - delta
+			continue
+		var before: float = f["r"]
+		var r: float = before + RING_SPEED * delta
+		f["r"] = r
+		mesh.visible = true
+		mesh.scale = Vector3(r, 1.0, r)
+		if ember:
+			var d: Vector3 = ember.global_position - (f["at"] as Vector3)
+			var flat: float = Vector2(d.x, d.z).length()
+			if flat >= before and flat < r and ember.is_on_floor() and absf(d.y) < 1.5 and ember.has_method("hurt"):
+				# fire underfoot: it comes from no side a shield could face
+				ember.call("hurt", 1, ember.global_position)
+		if r > 15.0:
+			mesh.queue_free()
+			_fires.erase(f)

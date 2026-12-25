@@ -33,7 +33,7 @@ const T_RACE := "THE SLAG RACE\n\nThe stepping-stone sleeps until the bell-stone
 const T_FURNACE := "THE GREAT FURNACE - riveted to the door:\n\nThree wheels: HAMMER, TONGS, SHOE.\nSet each to the number my wall holds.\nI hang up what I mean to use again. What lies on the floor is finished, and I do not count it."
 const T_PILOT := "Behind the bars, the furnace's pilot bowl, cold as a stone.\n\nBeaten into the bars: FED FROM HERE - THE BATHS, AND EVERY BELLOWS IN THE MOUNTAIN."
 const T_BATHS := "THE TEMPERING ROOM - three baths, and the order is the whole of the craft:\n\nWater on white-hot steel cracks it: never water first.\nBrine on white-hot steel pits it: never brine first.\nAnd brine will not follow water - it only washes off.\n\nQuench the blank three times, once in each."
-const T_COAL := "COAL.\n\nThe door stays shut while the pilot is cold. Don't reach through the bars. Use your head."
+const T_COAL := "COAL.\n\nThe door stays shut while the pilot is cold. Don't reach through the bars for it - you'll lose the hand.\nFire goes where hands can't."
 const T_BELLOWS := "THE BELLOWS HALL\n\nThe smith never used the stair. There is no stair. She went up with the smoke."
 const T_FLUES := "THREE FLUES.\n\nThe smith went out by one of them. The other two she let choke with soot.\nShe stamped a plate over each, and she was in a mood that day:\n\nONLY ONE OF THE THREE PLATES TELLS THE TRUTH."
 const T_FLUE: Array[String] = [
@@ -44,6 +44,13 @@ const T_WINCH := "THE RACE GATE\n\nOne chain, straight down through the rock to 
 const T_PIT := "Scratched at knee height, by something with claws:\n\nTHE SMITH SWEPT US DOWN HERE. WE KEPT WARM."
 const T_DOOR := "On the wall beside the great door, in chalk gone grey:\n\nDo not open this. If you are me, and you have forgotten why - it is because of what you left burning."
 
+const WING_HEART := Color(0.62, 0.10, 0.08)   # hearth, court, the smith's door, the crucible: red
+const WING_WEST := Color(0.16, 0.30, 0.50)    # the smith's own rooms and the bellows: steel blue
+const WING_EAST := Color(0.78, 0.44, 0.08)    # race, furnace, baths, striker: furnace amber
+const WING_LOW := Color(0.30, 0.10, 0.34)     # the undercroft: clinker purple
+const WING_UP := Color(0.20, 0.40, 0.24)      # the galleries: verdigris
+const WING_TOP := Color(0.74, 0.72, 0.66)     # the chimney tops: ash white
+
 var _slag_mat: ShaderMaterial
 var _iron: ShaderMaterial
 var _plate_mat: ShaderMaterial
@@ -51,6 +58,7 @@ var _roof_mat: ShaderMaterial
 var _pools: Array = []          # [{rect, on, mesh, light}] - slag that sends her back to the last ledge
 var _packs: Array = []          # enemies that appear when she first walks into a room
 var _says: Array = []           # Flick's remarks, by place
+var _hushed := false
 var foes: Dictionary = {}       # pack name -> Array of the enemies it spawned
 
 # 1. the cold hearth
@@ -66,6 +74,7 @@ var bell: CrystalSwitch
 var _step: StaticBody3D
 var step_up := false
 var race_dry := false
+var _bed_lamps: Array[OmniLight3D] = []
 # the great furnace
 var dials: Array[int] = [0, 0, 0]
 var dial_its: Array[Interactable] = []
@@ -107,6 +116,8 @@ var winch: Interactable
 var pit_state := 0              # 0 waiting, 1 fighting, 2 cleared
 var pit_wave := 0
 var pit_foes: Array = []
+var _pit_paused := false
+var _pit_rest := 0.0
 var _pit_in: StaticBody3D
 var _pit_out: StaticBody3D
 var _curtains: Array[float] = []
@@ -122,29 +133,38 @@ var exit_it: Interactable
 
 func _init() -> void:
 	setup(733, Color(0.40, 0.33, 0.33), Color(0.24, 0.20, 0.22), Color(0.33, 0.26, 0.26), Color(0.30, 0.14, 0.08))
-	banner_color = Color(0.20, 0.18, 0.20)
 	kill_y = -30.0          # slag is handled pool by pool (one of them can be drained)
 	checkpoint = Vector3(0, 0.3, -2.0)
 	_slag_mat = Mats.toon(Color(1.0, 0.45, 0.08), {"emission": Color(3.2, 1.0, 0.1), "outline": 0.0, "grain": 0.5, "grain_scale": 0.9})
 	_iron = ForgeProps.iron()
 	_plate_mat = Mats.toon(Color(0.22, 0.18, 0.18), {"outline": 0.01, "spec": 0.6})
 	_roof_mat = Mats.toon(Color(0.10, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
+	# each wing flies its own colour, so that a glance at the walls says where in the mountain she is
+	banner_color = WING_HEART
 	_build_hearth()
 	_build_court()
+	banner_color = WING_WEST
 	_build_west()
+	banner_color = WING_EAST
 	_build_race()
 	_build_furnace()
 	_build_striker()
 	_build_cell()
+	banner_color = WING_WEST
 	_build_bellows_hall()
+	banner_color = WING_HEART
 	_build_crucible()
+	banner_color = WING_LOW
 	begin_section(LOW)
 	_build_undercroft()
+	banner_color = WING_UP
 	begin_section(UP)
 	_build_galleries()
+	banner_color = WING_TOP
 	begin_section(TOP)
 	_build_tops()
 	_root = self
+	_build_signs()
 
 
 func _ready() -> void:
@@ -350,6 +370,10 @@ func _spawn(kind: String, at: Vector3) -> Node3D:
 		"b":
 			var b := Cinderling.new()
 			b.make_brute()
+			# the forge's brutes are a little smaller than the stock one: its bite reached a full
+			# metre past its own hide (2 m from its middle), which reads as being hit by nothing
+			b.size = 2.0
+			b.hp = 6
 			e = b
 		"m":
 			e = Moth.new()
@@ -396,6 +420,120 @@ func _prop(n: Node3D, pos: Vector3, yaw: float = 0.0, solid: Vector3 = Vector3.Z
 	return body
 
 
+# ====================================================================== signs over the doors
+
+## A smith's shop-sign over a doorway, showing what lies through it. `normal` points at the reader.
+func _sign(door: Vector3, normal: Vector3, icon: String) -> void:
+	var n := Node3D.new()
+	n.position = door + normal * 1.12 + Vector3(0, 4.3, 0)
+	n.rotation.y = atan2(normal.x, normal.z)
+	add_child(n)
+	_part(n, MeshKit.round_box(Vector3(1.5, 1.3, 0.10), 0.05), Mats.toon(Color(0.86, 0.78, 0.60), {"outline": 0.012, "grain": 0.3, "grain_scale": 5.0, "emission": Color(0.22, 0.17, 0.10)}), Vector3.ZERO)
+	_part(n, MeshKit.round_box(Vector3(1.66, 0.10, 0.18), 0.03), _iron, Vector3(0, 0.70, 0))
+	_part(n, MeshKit.round_box(Vector3(1.66, 0.10, 0.18), 0.03), _iron, Vector3(0, -0.70, 0))
+	var pic := Node3D.new()
+	pic.position = Vector3(0, -0.5, 0.10)
+	n.add_child(pic)
+	var hot := Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(2.2, 0.8, 0.1), "outline": 0.0})
+	var soot := Mats.toon(Color(0.08, 0.07, 0.08), {"outline": 0.01, "spec": 0.5})
+	var ball := SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	match icon:
+		"anvil":
+			var a: Node3D = ForgeProps.anvil(0.85)
+			a.scale.z = 0.2
+			pic.add_child(a)
+		"hammer", "tongs", "shoe":
+			pic.add_child(ForgeProps.tool(icon))
+		"striker":
+			for sx: float in [-1.0, 1.0]:
+				var h: Node3D = ForgeProps.hammer()
+				h.position = Vector3(sx * 0.3, 0.02, 0)
+				h.rotation.z = sx * 0.6
+				pic.add_child(h)
+		"bellows":
+			var b: Node3D = ForgeProps.bellows(0.55)
+			b.rotation = Vector3(0, PI / 2.0, 0)
+			b.scale = Vector3(0.2, 0.55, 0.55)
+			b.position = Vector3(0, 0.15, 0)
+			pic.add_child(b)
+		"tub":
+			var t: Node3D = ForgeProps.tub(Color(0.08, 0.08, 0.10), Color(0, 0, 0), 0.8)
+			t.scale.z = 0.2
+			t.position.y = 0.15
+			pic.add_child(t)
+		"drop":
+			_part(pic, MeshKit.gem(8, 0.5, 1.4, 0.6, 0.1), Mats.toon(Color(0.25, 0.55, 0.95), {"emission": Color(0.1, 0.3, 0.9), "outline": 0.01, "spec": 1.0}), Vector3(0, 0.45, 0), Vector3(0.7, 0.55, 0.15))
+		"flame":
+			var fl: Node3D = _flames(pic, 0.7)
+			fl.position = Vector3(0, 0.08, 0.03)
+			fl.scale = Vector3(0.7, 0.7, 0.2)
+			_part(pic, MeshKit.column([[0.0, 0.10, 0.10], [0.12, 0.34, 0.34], [0.18, 0.38, 0.38]], 10), soot, Vector3(0, -0.02, 0), Vector3(1, 1, 0.2))
+		"slag":
+			_part(pic, MeshKit.round_box(Vector3(1.2, 0.34, 0.06), 0.03), hot, Vector3(0, 0.25, 0))
+			for sx: float in [-0.3, 0.3]:
+				_part(pic, MeshKit.column([[0.0, 0.16, 0.16], [0.26, 0.2, 0.2]], 10), soot, Vector3(sx, 0.36, 0.02), Vector3(1, 1, 0.3))
+		"wheel":
+			_part(pic, MeshKit.ring(0.38, 0.38, Vector2(0.06, 0.06), 20), _gold, Vector3(0, 0.5, 0.02)).rotation.x = PI / 2.0
+			for k in 3:
+				_part(pic, MeshKit.round_box(Vector3(0.74, 0.06, 0.05), 0.02), _gold, Vector3(0, 0.5, 0.02)).rotation.z = k * PI / 3.0
+		"coal":
+			for q: Vector3 in [Vector3(-0.25, 0.2, 0), Vector3(0.22, 0.22, 0), Vector3(0, 0.55, 0)]:
+				_part(pic, MeshKit.blob(3, 0.3, 2.0), soot, q, Vector3(0.26, 0.24, 0.08))
+		"ash":
+			_part(pic, MeshKit.ring(0.36, 0.36, Vector2(0.05, 0.05), 20), _gold, Vector3(0, 0.5, 0.02)).rotation.x = PI / 2.0
+			_part(pic, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), hot, Vector3(0, 0.5, 0.02), Vector3(0.4, 0.4, 0.12))
+		"bars":
+			for k in 5:
+				_part(pic, MeshKit.column([[0.0, 0.035, 0.035], [0.95, 0.035, 0.035]], 6), soot, Vector3(-0.4 + k * 0.2, 0.03, 0.02))
+		"flue":
+			for k in 3:
+				_part(pic, MeshKit.round_box(Vector3(0.24, 0.8, 0.06), 0.03), soot, Vector3(-0.4 + k * 0.4, 0.45, 0))
+				_part(pic, MeshKit.gem(4, 0.5, 1.2, 0.3, 0.05), hot, Vector3(-0.4 + k * 0.4, 0.95, 0.02), Vector3(0.14, 0.14, 0.05))
+		"smoke":
+			for q: Vector3 in [Vector3(-0.2, 0.2, 0.2), Vector3(0.12, 0.5, 0.26), Vector3(-0.05, 0.84, 0.18)]:
+				_part(pic, ball, Mats.toon(Color(0.45, 0.44, 0.46), {"outline": 0.01}), Vector3(q.x, q.y, 0.02), Vector3(q.z, q.z, 0.06))
+		"chain":
+			for k in 4:
+				_part(pic, MeshKit.ring(0.13, 0.17, Vector2(0.035, 0.035), 12), soot, Vector3(0, 0.14 + k * 0.24, 0.02)).rotation = Vector3(PI / 2.0, 0, (k % 2) * PI / 2.0)
+		"eyes":
+			_part(pic, MeshKit.blob(5, 0.25, 1.6), soot, Vector3(0, 0.42, 0), Vector3(0.5, 0.4, 0.08))
+			for sx: float in [-0.17, 0.17]:
+				_part(pic, ball, Mats.toon(Color(1.0, 0.8, 0.2), {"emission": Color(3.0, 1.4, 0.2), "outline": 0.0}), Vector3(sx, 0.48, 0.05), Vector3(0.09, 0.12, 0.03))
+		"key":
+			_part(pic, MeshKit.ring(0.16, 0.16, Vector2(0.045, 0.045), 14), _gold, Vector3(0, 0.78, 0.02)).rotation.x = PI / 2.0
+			_part(pic, MeshKit.round_box(Vector3(0.09, 0.6, 0.06), 0.02), _gold, Vector3(0, 0.34, 0.02))
+			_part(pic, MeshKit.round_box(Vector3(0.22, 0.08, 0.06), 0.02), _gold, Vector3(0.12, 0.16, 0.02))
+		_:
+			# the great door: a burning feather
+			_part(pic, MeshKit.gem(6, 0.5, 1.6, 0.5, 0.1), Mats.toon(Color(1.0, 0.3, 0.1), {"emission": Color(2.2, 0.5, 0.1), "outline": 0.01}), Vector3(0, 0.4, 0.02), Vector3(0.5, 0.5, 0.12))
+
+
+func _build_signs() -> void:
+	var px := Vector3(1, 0, 0)
+	var pz := Vector3(0, 0, 1)
+	var list: Array = [
+		# the working floor
+		[Vector3(0, 0, -18.5), pz, "anvil"], [Vector3(0, 0, -21.5), -pz, "flame"], [Vector3(8.5, 0, -16), -px, "bars"], [Vector3(11.5, 0, -16), px, "flame"],
+		[Vector3(-13.5, 0, -33), px, "hammer"], [Vector3(-16.5, 0, -33), -px, "anvil"], [Vector3(13.5, 0, -33), -px, "slag"], [Vector3(16.5, 0, -33), px, "anvil"],
+		[Vector3(10, 0, -44.5), pz, "ash"], [Vector3(10, 0, -47.5), -pz, "anvil"], [Vector3(0, 0, -44.5), pz, "boss"],
+		[Vector3(-25, 0, -42.5), pz, "tongs"], [Vector3(-25, 0, -45.5), -pz, "hammer"], [Vector3(-33.5, 0, -33), px, "bellows"], [Vector3(-36.5, 0, -33), -px, "hammer"],
+		[Vector3(-33.5, 0, -53), px, "tub"], [Vector3(-36.5, 0, -53), -px, "tongs"],
+		[Vector3(44, 0, -42.5), pz, "wheel"], [Vector3(44, 0, -45.5), -pz, "slag"], [Vector3(53, 0, -45.5), -pz, "coal"], [Vector3(53, 0, -44.5), pz, "wheel"],
+		[Vector3(55.5, 0, -54), -px, "drop"], [Vector3(58.5, 0, -54), px, "wheel"], [Vector3(38.5, 0, -54), px, "striker"],
+		[Vector3(20.5, 0, -54), px, "ash"], [Vector3(17.5, 0, -54), -px, "striker"], [Vector3(47, 0, -62.5), pz, "flame"],
+		[Vector3(0, 0, -47.5), -pz, "anvil"], [Vector3(0, 0, -60.5), pz, "boss"], [Vector3(0, 0, -88.5), pz, "smoke"],
+		# the galleries and the chimney tops
+		[Vector3(-56, UP, -42.5), pz, "bellows"], [Vector3(-56, UP, -58.5), pz, "flue"], [Vector3(-56, UP, -61.5), -pz, "bellows"],
+		[Vector3(-47.5, TOP, -88), -px, "chain"], [Vector3(-44.5, TOP, -88), px, "smoke"],
+		# the undercroft
+		[Vector3(34, LOW, -20.5), pz, "slag"], [Vector3(42.5, LOW, -13), -px, "flame"], [Vector3(45.5, LOW, -13), px, "eyes"],
+		[Vector3(62.5, LOW, -13), -px, "key"], [Vector3(65.5, LOW, -13), px, "flame"]]
+	for sg: Array in list:
+		_sign(sg[0], sg[1], sg[2])
+
+
 # ====================================================================== 1. the cold hearth
 
 func _build_hearth() -> void:
@@ -419,8 +557,9 @@ func _build_hearth() -> void:
 	_bridge = _block(Vector3(3.0, 0.5, 8.4), Vector3(0, -3.2, -10.0), _trim) as StaticBody3D
 	_plate(Vector3(3.0, 0, -5.2), 0.0, T_HEARTH)
 	pots([Vector3(-6.8, 0, 0.6), Vector3(-6.0, 0, 1.0), Vector3(6.6, 0, 0.8), Vector3(-6.9, 0, -5.0)])
-	var leave := Interactable.new("Go back down the pass", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
-	leave.position = Vector3(0, 1.0, 1.6)
+	# short reach: a thumb still dismissing Flick's greeting at the spawn point must not walk her out
+	var leave := Interactable.new("Go back down the pass", 1.3, func() -> void: get_tree().call_group("main", "goto", "field"))
+	leave.position = Vector3(0, 1.0, 1.7)
 	add_child(leave)
 	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 2.2), Mats.toon(Color(0.9, 0.75, 0.5), {"emission": Color(1.2, 0.9, 0.5), "outline": 0.0}), false)
 	zone(-8, 8, 2, -6, Vector3(0, 0.3, -2.0))
@@ -452,6 +591,12 @@ func _build_court() -> void:
 	_plate(Vector3(3.6, 0, -42.6), 0.0, T_DOOR, "Read the chalk")
 	pots([Vector3(-11.6, 0, -23.4), Vector3(-10.8, 0, -23.2), Vector3(11.6, 0, -23.4), Vector3(-11.6, 0, -42.6), Vector3(5.2, 0, -42.8)])
 	boss_door = locked_door(Vector3(0, 0, -44.5), true, true)
+	if GameState.flags.get("forge_boss", false):
+		# the Last Fire is out: the great door stands open for anyone coming back to look
+		boss_door.position.y = -2.2
+		for ch in boss_door.get_children():
+			if ch is Interactable:
+				(ch as Interactable).enabled = false
 	lock1 = locked_door(Vector3(13.5, 0, -33.0), false)
 	zone(-13, 13, -22, -44, Vector3(0, 0.3, -25.0))
 	_pack("court", -13, 13, -24, -44, [["c", Vector3(-5, 0.3, -36)], ["c", Vector3(5, 0.3, -36)], ["c", Vector3(0, 0.3, -40)], ["s", Vector3(-9, 0.1, -41)]])
@@ -605,11 +750,13 @@ func _build_race() -> void:
 	# a ramp from the west ledge down to the bed: it runs under the slag until the race is drained
 	var ramp := _block(Vector3(11.31, 0.5, 3.0), Vector3(26.157, -2.332, -25.5), _trim)
 	ramp.rotation.z = -atan(0.4)
-	for top: Array in [[Vector3(25.5, 0, -33.0), false], [Vector3(32.5, 0, -33.0), true]]:
+	# stepping-stones wide enough that a plain jump AND a held glide both land on them; the last
+	# hop, to the far ledge, is the long one - a glide makes it easily, a plain jump only from the very edge
+	for top: Array in [[Vector3(26.0, 0, -33.0), false, 2.3], [Vector3(33.0, 0, -33.0), true, 2.1]]:
 		var body := StaticBody3D.new()
 		var sunk: bool = top[1]
 		body.position = (top[0] as Vector3) + Vector3(0, -3.2 if sunk else 0.0, 0)
-		var r: float = 1.7
+		var r: float = top[2]
 		_part(body, MeshKit.column([[-4.0, r * 0.75, r * 0.75], [-0.5, r * 0.85, r * 0.85], [-0.25, r * 1.05, r * 1.05], [0.0, r, r]], 16), _trim, Vector3.ZERO)
 		_part(body, MeshKit.ring(r * 0.82, r * 0.82, Vector2(0.08, 0.02), 28), _gold, Vector3(0, 0.02, 0))
 		var cs := CollisionShape3D.new()
@@ -633,6 +780,18 @@ func _build_race() -> void:
 	add_child(bell)
 	bell.struck.connect(_on_bell)
 	_plate(Vector3(20.3, 0, -29.6), -PI / 2.0, T_RACE)
+	# two torches low on the south wall, just clear of the slag: they mark the door in the bed long
+	# before she can reach it, and light the bed once the race is dry
+	for x: float in [31.2, 36.8]:
+		_torch(Vector3(x, -1.0, -24.15))
+	for q: Vector3 in [Vector3(25.0, -2.0, -37.0), Vector3(35.5, -2.0, -30.0), Vector3(30.0, -2.0, -26.5)]:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color(1.0, 0.6, 0.3)
+		lamp.light_energy = 0.0
+		lamp.omni_range = 13.0
+		lamp.position = q
+		add_child(lamp)
+		_bed_lamps.append(lamp)
 	pots([Vector3(17.7, 0, -25.0), Vector3(17.8, 0, -41.0), Vector3(46.0, 0, -25.2), Vector3(45.2, 0, -25.0), Vector3(46.2, 0, -40.8)])
 	zone(17, 21, -24, -42, Vector3(19.0, 0.3, -33.0))
 	zone(39, 47, -24, -42, Vector3(42.0, 0.3, -33.0))
@@ -661,6 +820,8 @@ func _drain() -> void:
 			tw.tween_property(pool["mesh"], "position:y", -4.6, 3.0)
 			tw.tween_property(pool["light"], "light_energy", 2.2, 3.0)
 			tw.tween_property(pool["light"], "position:y", -1.5, 3.0)
+			for lamp in _bed_lamps:
+				tw.tween_property(lamp, "light_energy", 3.0, 3.0)
 	Sfx.play("stone", -2.0, 0.6)
 	GameState.show_message("The winch turns like it was oiled yesterday. Far below, iron shrieks, and a long hot breath goes out of the mountain.\n\nThe SLAG RACE is running dry.")
 	GameState.show_message("Flick: \"East side. The room with the stepping-stones. There was a ramp going down INTO the slag, remember? I wondered about that. I wonder about everything.\"")
@@ -726,7 +887,7 @@ func _build_furnace() -> void:
 	# the tempering room
 	_hall(55, 59, -52, -56, false)
 	_R(59, 71, -48, -60, {"w": [-54.0]})
-	_plate(Vector3(61.0, 0, -49.0), 0.0, T_BATHS, "Read the verse")
+	_plate(Vector3(61.0, 0, -49.0), PI, T_BATHS, "Read the verse")
 	var liquids: Dictionary = {"OIL": [Color(0.05, 0.04, 0.03), Color(0, 0, 0)], "WATER": [Color(0.2, 0.45, 0.8), Color(0.0, 0.15, 0.5)], "BRINE": [Color(0.92, 0.92, 0.86), Color(0.3, 0.3, 0.25)]}
 	var order: Array[String] = ["WATER", "OIL", "BRINE"]
 	for i in 3:
@@ -1014,8 +1175,7 @@ func _tick_boss(p: Vector3) -> void:
 		GameState.show_message("Flick: \"Oh. OH. THAT'S why somebody put the forge out. Ember - we lit it again. That was us. We did that.\"")
 	elif boss_state == 1 and not inside:
 		boss_state = 0
-		boss.state = "sleep"
-		boss.hp = ForgeBoss.MAX_HP
+		boss.reset()
 		_move_door(_boss_in, true)
 
 
@@ -1062,9 +1222,27 @@ func _build_undercroft() -> void:
 	warp_statue(Vector3(68.5, 0, -8.5), 0.0, "Ride the smoke up to the Anvil Court", Vector3(0, 0.3, -26.0))
 	_gems([Vector3(70, 0, -17), Vector3(72, 0, -9), Vector3(76, 0, -17)], 5)
 	pots([Vector3(77.0, 0, -8.2), Vector3(76.1, 0, -8.0), Vector3(77.0, 0, -17.8)])
-	zone(26, 42, -6, -20, Vector3(34.0, LOW + 0.3, -17.0))
+	zone(26, 42, -6, -20, Vector3(34.0, LOW + 0.3, -22.0))
 	zone(46, 49.5, -9, -17, Vector3(47.5, LOW + 0.3, -13.0))
 	zone(66, 78, -7, -19, Vector3(68.0, LOW + 0.3, -13.0))
+
+
+## Between waves: a heart for her trouble, and a moment to take it. True when the next wave may come.
+func _pit_breath() -> bool:
+	if pit_wave == 0:
+		return true
+	if not _pit_paused:
+		_pit_paused = true
+		_pit_rest = 2.4
+		if pit_wave < 3:
+			var h := HeartPickup.new()
+			add_child(h)
+			h.global_position = Vector3(34.0, LOW, -13.0)
+	_pit_rest -= get_process_delta_time()
+	if _pit_rest > 0.0:
+		return false
+	_pit_paused = false
+	return true
 
 
 ## A curtain of fire across the Fire Walk: solid to flesh, nothing to ash.
@@ -1099,6 +1277,7 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 	if pit_state == 0 and inside and p.z > -18.6 and GameState.message_text == "":
 		pit_state = 1
 		pit_wave = 0
+		_pit_paused = false
 		_move_door(_pit_in, false)
 		GameState.show_message("The door drops shut behind you. All round the pit, the clinker begins to open its eyes.")
 	elif pit_state == 1:
@@ -1109,7 +1288,7 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 					(e as Node).queue_free()
 			pit_foes.clear()
 			_move_door(_pit_in, true)
-		elif _alive(pit_foes) == 0 and GameState.message_text == "":
+		elif _alive(pit_foes) == 0 and GameState.message_text == "" and _pit_breath():
 			pit_wave += 1
 			pit_foes.clear()
 			var y: float = LOW
@@ -1123,9 +1302,9 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 					for q: Vector3 in [Vector3(34, 3.0, -9), Vector3(34, 3.0, -17)]:
 						pit_foes.append(_spawn("m", q + Vector3(0, y, 0)))
 				3:
-					for q: Vector3 in [Vector3(29, 0.5, -13), Vector3(39, 0.5, -13)]:
-						pit_foes.append(_spawn("b", q + Vector3(0, y, 0)))
-					for q: Vector3 in [Vector3(34, 0.3, -8), Vector3(34, 0.3, -18)]:
+					# one brute and its litter (two brutes at once was a wall, not a fight)
+					pit_foes.append(_spawn("b", Vector3(34, 0.5 + y, -8)))
+					for q: Vector3 in [Vector3(28, 0.3, -13), Vector3(40, 0.3, -13), Vector3(34, 0.3, -18)]:
 						pit_foes.append(_spawn("c", q + Vector3(0, y, 0)))
 				_:
 					pit_state = 2
@@ -1215,7 +1394,7 @@ func _build_tops() -> void:
 	winch.position = Vector3(-1.3, 1.0, 0)
 	w.add_child(winch)
 	_plate(Vector3(-37.5, 0, -92.6), 0.0, T_WINCH)
-	chest_key4 = key_chest(Vector3(-38.0, 0, -84.0), 0.0)
+	chest_key4 = key_chest(Vector3(-38.0, 0, -83.4), PI)
 	warp_statue(Vector3(-42.5, 0, -92.5), 0.0, "Ride the smoke down to the Anvil Court", Vector3(0, 0.3, -26.0))
 	pots([Vector3(-33.2, 0, -83.2), Vector3(-34.0, 0, -83.0), Vector3(-33.2, 0, -92.8)])
 	zone(-64, -48, -82, -94, Vector3(-61.0, TOP + 0.3, -84.5))
@@ -1233,6 +1412,13 @@ func _process(delta: float) -> void:
 		return
 	var p: Vector3 = ember.global_position
 	var xz := Vector2(p.x, p.z)
+	# while a message is up the game holds for Ember - so it holds for what is hunting her too
+	var talking: bool = GameState.message_text != ""
+	if talking or _hushed:
+		_hushed = talking
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e is Cinderling or e is Moth or e is ForgeSpitter:
+				(e as Node).set_physics_process(not talking)
 	# slag
 	if p.y < -1.2:
 		for pool: Dictionary in _pools:
@@ -1242,6 +1428,17 @@ func _process(delta: float) -> void:
 				if ember.has_method("hurt"):
 					ember.hurt(1, ember.global_position)
 				return
+	# cinder that hops into live slag goes back into it: down there nothing could reach it, and a
+	# room would never count as cleared
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Cinderling and (e as Node).get_parent() == self and not (e as Node).is_queued_for_deletion() and (e as Node3D).global_position.y < -1.6:
+			var q: Vector3 = (e as Node3D).global_position
+			for pool: Dictionary in _pools:
+				if pool["on"] and (pool["rect"] as Rect2).has_point(Vector2(q.x, q.z)):
+					Sfx.play("flame", -12.0, 0.7)
+					(e as Cinderling).died.emit()
+					(e as Node).queue_free()
+					break
 	if GameState.message_text == "":
 		for s: Dictionary in _says:
 			if not s["done"] and (s["rect"] as Rect2).has_point(xz) and (s["need"] == "" or GameState.has_item(s["need"])):

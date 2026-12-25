@@ -14,6 +14,13 @@ var _hop: float = 0.0
 var _hurt: float = 0.0
 var _bite: float = 0.0
 var _rng := RandomNumberGenerator.new()
+var _woke := false
+var _home := Vector3.ZERO      # where it woke: it makes for here when it cannot get at her
+var _drive := Vector3.ZERO     # the horizontal push of the hop it is in the middle of
+var _from := Vector3.ZERO      # where its last hop started
+var _balk := 0                 # hops in a row that got it nowhere
+var _side := 1.0
+var _hang := 0.0               # seconds stuck in mid-air
 
 
 func _init() -> void:
@@ -73,6 +80,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	var away: Vector3 = global_position - from.global_position
 	away.y = 0.0
 	velocity = away.normalized() * 6.5 / size + Vector3(0, 4.0 / size, 0)
+	_drive = Vector3.ZERO
 	if hp <= 0:
 		for i in _rng.randi_range(1, 3):
 			var s := Sunstone.new()
@@ -88,10 +96,33 @@ func take_hit(from: Node3D, dmg: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return      # the world holds its breath while she reads
 	_hurt = maxf(0.0, _hurt - delta)
 	_bite = maxf(0.0, _bite - delta)
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
-	if is_on_floor():
+	if not _woke:
+		_woke = true
+		_home = global_position
+		_from = global_position
+	if global_position.y < _home.y - 25.0:
+		# fell out of the world (or down a shaft nobody can follow it into): back to where it woke
+		global_position = _home
+		velocity = Vector3.ZERO
+		_drive = Vector3.ZERO
+		_balk = 0
+		reset_physics_interpolation()
+	var perch: Node3D = _perch()
+	if perch != null:
+		# never rest on her head (or a fellow's back): up there nothing can reach it. Slide off.
+		var off: Vector3 = global_position - perch.global_position
+		off.y = 0.0
+		if off.length() < 0.05:
+			off = Vector3(cos(_rng.randf() * TAU), 0.0, sin(_rng.randf() * TAU))
+		velocity = off.normalized() * 3.5 + Vector3(0, 2.5, 0)
+		_drive = Vector3.ZERO
+	elif is_on_floor():
+		_drive = Vector3.ZERO
 		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 		_hop -= delta
@@ -99,13 +130,62 @@ func _physics_process(delta: float) -> void:
 			var to: Vector3 = ember.global_position - global_position
 			to.y = 0.0
 			if to.length() < 11.0:
-				velocity = to.normalized() * hop_speed + Vector3(0, 5.0 + size, 0)
+				# a hop that got it nowhere, and she is not simply standing in its way: something low
+				# or narrow is. Twice running and it tries round one side, then the other; if that
+				# goes on for long it gives up and makes for where it woke, and comes at her afresh.
+				var touching: bool = to.length() < 0.36 * size + 1.0
+				if not touching and Vector2(global_position.x - _from.x, global_position.z - _from.z).length() < 0.3:
+					_balk += 1
+				else:
+					_balk = 0
+				_from = global_position
+				var dir: Vector3 = to.normalized()
+				if _balk >= 8:
+					var back: Vector3 = _home - global_position
+					back.y = 0.0
+					if back.length() > 1.5:
+						dir = back.normalized()
+					else:
+						_balk = 0
+				elif _balk >= 2:
+					_side = -_side
+					dir = dir.rotated(Vector3.UP, _side * deg_to_rad(65.0))
+				velocity = dir * hop_speed + Vector3(0, 5.0 + size, 0)
+				_drive = dir * hop_speed
 				rotation.y = atan2(to.x, to.z)
 			_hop = _rng.randf_range(0.7, 1.1) * (1.0 + (size - 1.0) * 0.5)
 	else:
 		velocity.y -= 18.0 * delta
+		# a sill or a step met on the way up must not take the whole hop away: it keeps pressing
+		# forward until it lands (a creature in the way does stop it, as before)
+		if _drive != Vector3.ZERO and _hurt <= 0.0:
+			velocity.x = _drive.x
+			velocity.z = _drive.z
+	var before: Vector3 = global_position
 	move_and_slide()
-	if ember and _bite <= 0.0 and ember.global_position.distance_to(global_position) < 0.85 * size:
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is CharacterBody3D:
+			_drive = Vector3.ZERO
+	# wedged in the air (between a wall and a pillar, say, on faces too steep to stand on): it would
+	# hang there for ever, never hopping, so it kicks itself loose
+	if not is_on_floor() and global_position.distance_to(before) < 0.6 * delta:
+		_hang += delta
+		if _hang > 0.6:
+			_hang = 0.0
+			var out := Vector3.ZERO
+			for i in get_slide_collision_count():
+				out += get_slide_collision(i).get_normal()
+			out.y = 0.0
+			if out.length() < 0.1:
+				out = _home - global_position
+				out.y = 0.0
+			if out.length() < 0.1:
+				out = Vector3(cos(_rng.randf() * TAU), 0.0, sin(_rng.randf() * TAU))
+			velocity = out.normalized() * 4.0 + Vector3(0, 4.0, 0)
+			_drive = Vector3.ZERO
+	else:
+		_hang = 0.0
+	if ember and _bite <= 0.0 and ember.global_position.distance_to(global_position) < 0.36 * size + 0.5:
 		_bite = 0.6
 		if ember.has_method("hurt"):
 			ember.hurt(damage, global_position)
@@ -114,3 +194,12 @@ func _physics_process(delta: float) -> void:
 	_body.scale = Vector3(0.42 - stretch * 0.5, 0.36 + stretch, 0.42 - stretch * 0.5) * size
 	_body.position.y = 0.36 * size
 	_mat.set_shader_parameter("emission", Color(1.5, 0.8, 0.4) if _hurt > 0.0 else Color(0.5, 0.12, 0.0))
+
+
+## The creature it has come down on top of, if any: Ember, or another of its kind.
+func _perch() -> Node3D:
+	for i in get_slide_collision_count():
+		var c: KinematicCollision3D = get_slide_collision(i)
+		if c.get_normal().y > 0.35 and c.get_collider() is CharacterBody3D:
+			return c.get_collider() as Node3D
+	return null

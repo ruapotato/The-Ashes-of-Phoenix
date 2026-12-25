@@ -138,6 +138,17 @@ var _prop_gem: MeshInstance3D
 var _prop_plume: MeshInstance3D
 var _prop_w := 0.0
 var _stow := 0.0          # 1 = sword hung at her hip because her hand is busy
+# riding (set every frame by the mount; see scripts/world/earwig.gd)
+var ride_w := 0.0             # 0 = on foot, 1 = seated in the saddle
+var ride_phase := 0.0         # the mount's stride (radians), so she moves with its gait
+var ride_speed := 0.0         # 0 standing .. 1 cantering .. about 1.4 at a gallop
+var ride_gallop := 0.0        # 0..1: crouched low over the neck
+var ride_lean := 0.0          # the mount's roll into a turn (rad)
+var ride_turn := 0.0          # how hard it is turning, -1..1 (+ = to her left)
+var ride_snap := 0.0          # -1..1: she twists to watch the pincers strike on that side
+var ride_reins: Array[Vector3] = []   # where her fists hold the reins (world), left then right
+var _ride_post := Spr.new()
+var _ride_sway := Spr.new()
 # Flick
 var _flick_spring := Spring3.new(95.0, 7.0)
 var _hop := 0.0
@@ -425,6 +436,13 @@ func _build(action: String) -> Array:
 			return _fill([[0.0, {}], [0.6, pose], [1.1, {}]], not shield)
 		"talk":
 			return _fill([[0.0, {}], [0.6, {"hd": V(-0.02, 0.0, 0.07), "tr": V(0.03, 0.0, 0.0)}], [1.1, {}]], false)
+		"whistle":    # two fingers to her lips, to call the earwig
+			return _fill([
+				[0.0, {}],
+				[0.16, {"a1": V(-1.02, 0.66, -0.04), "e1": V(-2.30), "hd": V(-0.10, 0.0, 0.0), "tr": V(-0.05, 0.0, 0.0), "hp": V(0, 0.0, -0.01)}, "out"],
+				[0.66, {"a1": V(-1.06, 0.66, -0.04), "e1": V(-2.34), "hd": V(-0.20, 0.0, 0.0), "tr": V(-0.10, 0.0, 0.0), "hp": V(0, 0.004, -0.015)}],
+				[1.0, {}],
+			])
 		"flicktalk":
 			return _fill([[0.0, {}], [0.6, {"hd": V(-0.30, 0.24, -0.11), "tr": V(-0.04, 0.06, 0.0), "ey": V(0.06, 0.13)}], [1.1, {}]], false)
 	return []
@@ -683,7 +701,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		_squash.v += 1.3              # drops into the brace
 
 	# ---- idle bookkeeping: weight shifts, glances, fidgets
-	var busy: bool = speed > 0.4 or airborne or attack >= 0.0 or guard > 0.5 or _wand != 0 or m.charge > 0.0 or _ash_mode != 0 or absf(_flinch_x.x) + absf(_flinch_z.x) > 0.05
+	var busy: bool = ride_w > 0.01 or speed > 0.4 or airborne or attack >= 0.0 or guard > 0.5 or _wand != 0 or m.charge > 0.0 or _ash_mode != 0 or absf(_flinch_x.x) + absf(_flinch_z.x) > 0.05
 	if busy:
 		_idle_t = 0.0
 		if _act_fidget and _act != "":
@@ -912,7 +930,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			_act_w = 0.0
 			_act_last = {}
 			_idle_t = 0.0
-	var hand_busy: bool = not _act_cancel and (_act == "chest" or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"])))
+	var hand_busy: bool = ride_w > 0.3 or (not _act_cancel and (_act == "chest" or _act == "whistle" or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
 	_stow = move_toward(_stow, 1.0 if hand_busy else 0.0, delta / 0.10)
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
 	_prop_w = move_toward(_prop_w, 1.0 if show_prop else 0.0, delta * 5.0)
@@ -1017,6 +1035,37 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		_atk_last = ap
 		_apply(ap, _ss(0.0, 1.0, _atk_w))
 
+	# ---- riding: seated on the saddle, knees over the mount's neck, hands on the reins
+	var rw: float = _ss(0.0, 1.0, ride_w)
+	var ride_knee: float = 0.0
+	if rw > 0.001:
+		var mv: float = clampf(ride_speed * 2.0, 0.0, 1.0)
+		var rs: float = clampf(ride_speed, 0.0, 1.5)
+		var gal: float = clampf(ride_gallop, 0.0, 1.0)
+		# she rises and settles with the stride, a beat behind the saddle
+		var post: float = _ride_post.step(sin(ride_phase * 2.0 - 0.9) * mv * (0.5 + 0.5 * rs), 140.0, 14.0, delta)
+		var sway: float = _ride_sway.step(sin(ride_phase - 0.6) * mv, 90.0, 12.0, delta)
+		var rest: float = 1.0 - mv
+		var snap: float = clampf(ride_snap, -1.0, 1.0)
+		hp = hp.lerp(Vector3(sway * 0.008, post * 0.014 + gal * 0.012 - maxf(sq, 0.0) * 0.03, -gal * 0.03), rw)
+		hr = hr.lerp(Vector3(-0.10 + gal * 0.10, 0.0, -sway * 0.03), rw)
+		tr = tr.lerp(Vector3(0.17 + rs * 0.07 + gal * 0.30 + _lean.x * 0.5 - post * 0.035 + breath * 0.010 + maxf(sq, 0.0) * 0.4,
+			sway * 0.05 + ride_turn * 0.16 + snap * 0.50 + _look_x.x * 0.12 * rest,
+			sway * 0.045 + ride_lean * 0.55), rw)
+		hd = hd.lerp(Vector3(-0.10 - rs * 0.04 - gal * 0.22 + post * 0.03 + _look_y.x * rest,
+			ride_turn * 0.34 + snap * 0.62 + _look_x.x * 0.8 * rest - sway * 0.03,
+			-ride_lean * 0.75 - sway * 0.03), rw)
+		eye = eye.lerp(Vector3(ride_turn * 0.08 + snap * 0.10, 0.0, 0.0), rw)
+		for i in 2:
+			var sg: float = 1.0 if i == 0 else -1.0
+			lg[i] = lerpf(lg[i], -1.30 - gal * 0.10 + post * 0.02 + sg * 0.012, rw)
+			kn[i] = lerpf(kn[i], 1.40 + gal * 0.22 + sway * sg * 0.03 + maxf(sq, 0.0) * 0.2, rw)
+			# a fallback for the arms; the rein IK below takes over when the mount says where the reins are
+			ar[i] = ar[i].lerp(Vector3(-0.62, 0.0, sg * 0.10), rw)
+			el[i] = el[i].lerp(Vector3(-1.15, 0.0, 0.0), rw)
+		sw = sw.lerp(Vector3(1.0, 0.0, 0.0), rw)
+		ride_knee = 0.50 - gal * 0.06
+
 	# ---- struck: the body is thrown away from the blow, arms flung wide
 	var fx: float = _flinch_x.x
 	var fz: float = _flinch_z.x
@@ -1084,7 +1133,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		m.elbows[i].rotation = el[i]
 
 	# ---- plant the feet
-	var ik_goal: float = (1.0 - _ss(0.04, 0.55, run)) * (1.0 - air) * (1.0 if ash_s > 0.98 else 0.0)
+	var ik_goal: float = (1.0 - _ss(0.04, 0.55, run)) * (1.0 - air) * (1.0 if ash_s > 0.98 else 0.0) * (1.0 - rw)
 	_ik_w = ik_goal
 	var hx: Transform3D = _hips_xf()
 	var hip_angles := Vector2.ZERO
@@ -1121,6 +1170,10 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			fk_knee = lerpf(fk_knee, sol[1], _ik_w)
 			knee_z = lerpf(knee_z, sol[2], _ik_w)
 			knee_y = -clampf(hr.y, -0.6, 0.6) * _ik_w
+		if rw > 0.0:
+			# astride: the shins splay out round the mount's neck, toes a little up in the stirrups
+			knee_z = lerpf(knee_z, sg * ride_knee, rw)
+			ankle_x = lerpf(ankle_x, -0.20, rw)
 		m.legs[i].rotation.x = fk_leg
 		m.knees[i].rotation = Vector3(fk_knee, knee_y, knee_z)
 		_ankles[i].rotation.x = ankle_x
@@ -1156,7 +1209,34 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var in_elbow: Transform3D = (m.arms[0].transform * m.elbows[0].transform).affine_inverse() * held
 		m.shield.transform = m._shield_rest.interpolate_with(in_elbow, _ss(0.0, 1.0, guard_w))
 
-	# ---- sword in her hand, or hung at her hip while the wand is out
+	# ---- reins: each fist goes to its rein (two-bone IK from the shoulder), elbows low and close
+	if rw > 0.001 and ride_reins.size() == 2 and m.torso.is_inside_tree():
+		var torso_inv: Transform3D = m.torso.global_transform.affine_inverse()
+		var fore_len: float = -GRIP.y
+		for i in 2:
+			var sg: float = 1.0 if i == 0 else -1.0
+			var shoulder: Vector3 = m.arms[i].position
+			var to: Vector3 = torso_inv * ride_reins[i] - shoulder
+			var d: float = clampf(to.length(), 0.12, EmberModel.UPPER_ARM + fore_len - 0.012)
+			var dir: Vector3 = to.normalized()
+			var along: float = (EmberModel.UPPER_ARM * EmberModel.UPPER_ARM - fore_len * fore_len + d * d) / (2.0 * d)
+			var out: float = sqrt(maxf(0.0, EmberModel.UPPER_ARM * EmberModel.UPPER_ARM - along * along))
+			var pole := Vector3(sg * 0.45, -1.0, -0.55)
+			pole = (pole - dir * pole.dot(dir)).normalized()
+			var elbow_pos: Vector3 = shoulder + dir * along + pole * out
+			var upper: Basis = m._aim_basis(elbow_pos - shoulder, Vector3.RIGHT)
+			var fore: Basis = m._aim_basis(shoulder + dir * d - elbow_pos, Vector3(1.0, 0.0, 0.0) + Vector3(0, 0.5, 0) * sg)
+			m.arms[i].basis = Basis(m.arms[i].basis.get_rotation_quaternion().slerp(upper.get_rotation_quaternion(), rw))
+			m.elbows[i].basis = Basis(m.elbows[i].basis.get_rotation_quaternion().slerp((upper.inverse() * fore).get_rotation_quaternion(), rw))
+
+	# ---- in the saddle the shield is slung on her back, out of the way of the reins
+	if rw > 0.001 and m.shield.visible:
+		var slung := Transform3D(Basis.from_euler(Vector3(0.10, PI, 0.22)).scaled(Vector3.ONE * 0.80), Vector3(0.012, 0.300, -0.155))
+		var in_elbow0: Transform3D = (m.arms[0].transform * m.elbows[0].transform).affine_inverse() * slung
+		m.shield.transform = m.shield.transform.interpolate_with(in_elbow0, rw)
+		m._shield_fittings.visible = rw < 0.5
+
+	# ---- sword in her hand, or hung at her hip while the wand is out (across her back in the saddle)
 	var in_w: float = _ss(0.0, 1.0, _wand_in) if wand_ok else 0.0
 	var hand_xf := Transform3D(Basis.from_euler(sw), GRIP)
 	var stow_w: float = maxf(in_w, _ss(0.0, 1.0, _stow))
@@ -1165,10 +1245,19 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var ydir: Vector3 = Vector3(0.0, 0.36, -0.93)
 		ydir = (ydir - zdir * ydir.dot(zdir)).normalized()
 		var stow := Transform3D(Basis(ydir.cross(zdir), ydir, zdir), Vector3(-0.172, 0.085, -0.045))
+		if rw > 0.001:
+			var bz: Vector3 = Vector3(0.52, -0.84, -0.10).normalized()
+			var by: Vector3 = Vector3(0.0, 0.0, -1.0)
+			by = (by - bz * by.dot(bz)).normalized()
+			var on_back: Transform3D = Transform3D(Basis.from_euler(tr), Vector3.ZERO) * Transform3D(Basis(by.cross(bz), by, bz), Vector3(-0.150, 0.470, -0.118))
+			stow = stow.interpolate_with(on_back, rw)
 		var in_elbow1: Transform3D = (m.torso.transform * m.arms[1].transform * m.elbows[1].transform).affine_inverse() * stow
 		m.sword.transform = hand_xf.interpolate_with(in_elbow1, stow_w)
 	else:
 		m.sword.transform = hand_xf
+	if rw > 0.001:
+		# the blade goes away behind the shield on her back
+		m.sword.transform = m.sword.transform.scaled_local(Vector3.ONE * maxf(1.0 - rw, 0.001))
 	m._wand_hand.rotation = wd
 	m._wand_hand.visible = wand_ok and in_w > 0.5
 	m._wand_belt.visible = wand_ok and in_w <= 0.5
@@ -1186,6 +1275,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 
 	# ---- hair: three spring bones of different stiffness hang off the head; each lock follows one
 	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * air
+	var stream: float = rw * clampf(ride_speed * 1.15, 0.0, 1.7)      # hair streaming behind her in the saddle
 	var swing: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 	if m.head.is_inside_tree():
 		var head_inv: Basis = m.head.global_basis.inverse()
@@ -1196,12 +1286,12 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var ph: float = float(i) * 1.7
 		var sp: Vector3 = swing[i % 3]
 		var out: Vector3 = m._hair_back_out[i]
-		var d := Vector2(sp.x + 0.03 * sin(time * 1.3 + ph * 0.7), sp.z - 0.30 * g - lift - 0.03 * sin(time * 1.6 + ph))
+		var d := Vector2(sp.x + 0.03 * sin(time * 1.3 + ph * 0.7) + ride_turn * 0.10 * rw, sp.z - 0.30 * maxf(g, stream) - lift - 0.03 * sin(time * 1.6 + ph) - stream * 0.05 * sin(time * 9.0 + ph * 2.3))
 		d += Vector2(out.x, out.z) * maxf(0.0, sp.y) * 0.7
 		m._swing_lock(m.hair_back[i], out, d)
 	for i in m.hair_front.size():
 		var sp: Vector3 = swing[i % 3] * 0.6
-		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * g - lift * 0.5 - 0.03 * sin(time * 1.7 + i)))
+		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * maxf(g, stream) - lift * 0.5 - 0.03 * sin(time * 1.7 + i)))
 
 	m._jiggle(m._m_torso, m.torso, EmberModel.BUST_CENTER, m._bust_springs, EmberModel.BUST_LIMIT, delta)
 

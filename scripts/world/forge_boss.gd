@@ -97,20 +97,20 @@ func _ready() -> void:
 	_floor.visible = false
 	add_child(_floor)
 	_fire = CPUParticles3D.new()
-	_fire.amount = 700
+	_fire.amount = 240
 	_fire.lifetime = 0.7
 	_fire.emitting = false
 	_fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
 	_fire.emission_box_extents = Vector3(half.x, 0.1, half.y)
 	_fire.direction = Vector3.UP
 	_fire.spread = 12.0
-	_fire.initial_velocity_min = 3.0
-	_fire.initial_velocity_max = 7.0
+	_fire.initial_velocity_min = 2.0
+	_fire.initial_velocity_max = 4.5
 	_fire.gravity = Vector3.ZERO
-	_fire.scale_amount_min = 2.0
-	_fire.scale_amount_max = 6.0
+	_fire.scale_amount_min = 1.0
+	_fire.scale_amount_max = 2.6
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.8, 0.3, 1.0))
+	ramp.set_color(0, Color(1.0, 0.7, 0.25, 0.85))
 	ramp.set_color(1, Color(1.0, 0.2, 0.02, 0.0))
 	_fire.color_ramp = ramp
 	var quad := QuadMesh.new()
@@ -121,11 +121,27 @@ func _ready() -> void:
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.vertex_color_use_as_albedo = true
-	sm.albedo_color = Color(2.5, 1.4, 0.5)
+	sm.albedo_color = Color(1.3, 0.6, 0.15)
 	quad.material = sm
 	_fire.mesh = quad
 	_fire.position.y = 0.1
 	add_child(_fire)
+
+
+## Back to sleep with its strength restored: she fell, and the fight starts over.
+func reset() -> void:
+	state = "sleep"
+	hp = MAX_HP
+	_dealt = 0
+	_timer = 0.0
+	if _fire:
+		_fire.emitting = false
+		_floor.visible = false
+	_light.light_energy = 2.0
+	for a: Variant in _adds:
+		if is_instance_valid(a):
+			(a as Node).queue_free()
+	_adds.clear()
 
 
 func wake() -> void:
@@ -222,8 +238,8 @@ func _physics_process(delta: float) -> void:
 					GameState.show_message("The Last Fire draws breath, and every bellows in the mountain draws with it. The floor of the crucible begins to glow.")
 		"inhale":
 			var k: float = 1.0 - _timer / 2.0
-			_floor_mat.set_shader_parameter("emission", Color(1.4, 0.35, 0.04) * k * k)
-			_light.light_energy = 2.0 + 5.0 * k
+			_floor_mat.set_shader_parameter("emission", Color(0.55, 0.12, 0.01) * k * k)
+			_light.light_energy = 2.0 + 2.5 * k
 			if _timer <= 0.0:
 				state = "flood"
 				_timer = 1.1
@@ -231,7 +247,8 @@ func _physics_process(delta: float) -> void:
 				_fire.emitting = true
 				Sfx.play("flare", 0.0, 0.7)
 		"flood":
-			_floor_mat.set_shader_parameter("emission", Color(1.8, 0.5, 0.06))
+			# bright enough to read as fire, dim enough that she can still see herself and the cage
+			_floor_mat.set_shader_parameter("emission", Color(0.8, 0.2, 0.02) * (0.85 + 0.15 * sin(_t * 30.0)))
 			var l: Vector3 = ember.global_position - global_position
 			if not inside and absf(l.x) < half.x + 1.0 and absf(l.z) < half.y + 1.0 and ember.has_method("hurt"):
 				ember.hurt(1, global_position)      # hurt() itself spares her if she is ash

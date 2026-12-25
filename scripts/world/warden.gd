@@ -80,6 +80,8 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return      # the world holds its breath while she reads
 	_t += delta
 	_hurt = maxf(0.0, _hurt - delta)
 	_core_mat.set_shader_parameter("emission", Color(3.0, 3.0, 3.0) if _hurt > 0.0 else (Color(2.6, 1.2, 0.3) if _state == "recover" else _core * 2.4))

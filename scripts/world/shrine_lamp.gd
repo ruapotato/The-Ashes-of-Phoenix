@@ -43,7 +43,7 @@ func _init() -> void:
 	add_child(_light)
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.55
+	cyl.radius = 0.95       # generous: the lamps stand out in the water where nothing walks, and a bolt thrown 13 m should not need a marksman
 	cyl.height = 2.2
 	cs.shape = cyl
 	cs.position.y = 1.1
@@ -67,7 +67,7 @@ func set_lit(on: bool) -> void:
 
 
 func on_flare(at: Vector3) -> void:
-	if fixed or lit or at.distance_to(global_position + Vector3(0, 1.15, 0)) > 1.5:
+	if fixed or lit or at.distance_to(global_position + Vector3(0, 1.15, 0)) > 1.6:
 		return
 	set_lit(true)
 	Sfx.play("flame", -4.0)

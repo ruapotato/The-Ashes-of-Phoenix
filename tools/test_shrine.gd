@@ -650,12 +650,12 @@ func _run() -> void:
 	GameState.clear_all_messages()
 	var w: ShrineWarden = sh._warden
 	w.take_hit(ember, 1)
-	_ok("sword alone does nothing to the warden", w.hp == 9)
+	_ok("sword alone does nothing to the warden", w.hp == 12)
 	await _frames(30)
 	# fire while its chest is shut does nothing
 	ember.global_position = w.global_position + Vector3(0, 0, 9.0)
 	await _bolt(w.global_position - ember.global_position)
-	_ok("a bolt on its closed chest does nothing", w.burning <= 0.0 and w.hp == 9)
+	_ok("a bolt on its closed chest does nothing", w.burning <= 0.0 and not w.kindled and w.hp == 12)
 	var cycles := 0
 	var boss_shot := false
 	for i in 6000:

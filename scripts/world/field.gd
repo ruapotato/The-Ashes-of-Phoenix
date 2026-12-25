@@ -36,6 +36,13 @@ func _init() -> void:
 	_watchtower()
 	_island()
 	add_to_group("flare_target")
+	# the living world: landmarks, farm, errands, secrets, wildlife (scripts/world/world_field.gd)
+	set_meta("world_from", get_child_count())      # everything after this index belongs to the living-world layer
+	if not GameState.bare:
+		add_child(WorldField.new(self))
+	# MOUNT begin
+	EarwigRanch.place(self)      # Tansy's paddock north of the west road: where Ember earns her earwig
+	# MOUNT end
 
 
 func _ready() -> void:
@@ -48,6 +55,8 @@ func spawn_for(prev: String) -> Array:
 		return [ground(0, PASS_Z + 6.0) + Vector3(0, 0.3, 0), 0.0]
 	if prev == "shrine":
 		return [ground(TOWER.x - 6.0, TOWER.y + 2.0) + Vector3(0, 0.3, 0), 0.0]
+	if prev == "town":
+		return [ground(TOWN_X - 11.0, 0) + Vector3(0, 0.3, 0), -PI / 2.0]
 	return [ground(-134, 0) + Vector3(0, 0.3, 0), PI / 2.0]
 
 
@@ -73,9 +82,12 @@ func height_at(x: float, z: float) -> float:
 	h = lerpf(h, 1.3, 1.0 - smoothstep(6.5, 11.0, Vector2(x - ISLE.x, z - ISLE.y).length()))
 	h = lerpf(h, 0.5, 1.0 - smoothstep(6.0, 12.0, Vector2(x - TOWER.x, z - TOWER.y).length()))
 	# mountains to the north, hills ringing the rest
-	h += pow(smoothstep(-110.0, -165.0, z), 1.4) * 60.0 * smoothstep(3.0, 14.0, absf(x) + maxf(0.0, -118.0 - z) * 2.0)
+	# the northern ridge is a steep face, lowest where the Pyre Pass cuts into it - so Mount Pyre stands over the pass
+	var cap: float = lerpf(13.0, 46.0, smoothstep(18.0, 95.0, absf(x)))
+	var cut: float = lerpf(smoothstep(3.5, 9.0, absf(x)), 1.0, smoothstep(-142.5, -148.0, z))
+	h += (cap * smoothstep(-112.0, -123.0, z) + 6.0 * smoothstep(-123.0, -170.0, z)) * cut
 	h += pow(smoothstep(150.0, 172.0, maxf(absf(x), z)), 1.5) * 30.0 * (1.0 - (1.0 - smoothstep(5.0, 12.0, absf(z))) * stepf(x, 0.0))
-	return h
+	return WorldField.shape(x, z, h)
 
 
 func path_at(x: float, z: float) -> float:
@@ -90,7 +102,7 @@ func growable(x: float, z: float) -> bool:
 		return true
 	if Vector2(x - LAKE.x, z - LAKE.y).length() < 46.0 or Vector2(x, z).length() < 13.0 or Vector2(x - TOWER.x, z - TOWER.y).length() < 8.0:
 		return false
-	return x < TOWN_X - 6.0 and z > PASS_Z + 2.0
+	return x < TOWN_X - 6.0 and z > PASS_Z + 2.0 and WorldField.clear(x, z)
 
 
 # ---------------------------------------------------------------- landmarks
@@ -171,23 +183,18 @@ func _town() -> void:
 		part(wall, MeshKit.column([[hgt - 6.0, rad, rad], [hgt, rad, rad]], 10), stone, Vector3(rng.randf_range(10.0, 28.0), 0, z))
 		part(wall, MeshKit.column([[hgt, rad + 0.5, rad + 0.5], [hgt + rad * 1.6, 0.1, 0.1]], 10), roof, Vector3(0, 0, 0)).position = Vector3(wall.get_child(wall.get_child_count() - 2).position.x, 0, z)
 	villager(TOWN_X - 6.5, 4.0, -PI / 2.0, {"robe": Color(0.75, 0.20, 0.16), "hair": Color(0.2, 0.15, 0.12), "hat": "straw", "scale": 1.1}, [
-		"Gate Guard: \"Sunreach is closed. Ash-storm season. Nothing with wings or scales or - \" he squints at your hair \" - or whatever you are gets in till the bell rings clear.\"",
-		"Gate Guard: \"Come back when the Dawnbell rings. If it ever does again.\"",
+		Villager.by_story([
+			["night", "Gate Guard: \"Shut till sun-up. Ash-storm season: nothing with wings or scales or - \" he squints at your hair \" - or whatever you are comes in after dusk.\""],
+			["", "Gate Guard: \"The great gates stay barred - ash-storm season - but the wicket's open till dusk. Go on through. Mind the Bellwarden; he's in a mood. The Dawnbell hasn't rung in weeks.\""]]),
+		"Gate Guard: \"If you're caught out here at night, the caravaners keep a fire by the wall. Stay near it.\"",
 	])
-	signpost(TOWN_X - 9.0, -5.0, -PI / 2.0, "SUNREACH - City of the Dawn.\nGates closed by order of the Bellwarden.")
+	signpost(TOWN_X - 9.0, -5.0, -PI / 2.0, "SUNREACH - City of the Dawn.\nGreat gates closed by order of the Bellwarden.\nThe wicket is open from sun-up to dusk.")
 
 
 ## Mount Pyre smoulders to the north; a rockslide has buried the pass.
 func _mountain() -> void:
 	var rock_mat := Mats.toon(Color(0.36, 0.30, 0.32), {"color2": Color(0.20, 0.14, 0.16), "gradient": 0.9, "outline": 0.0, "grain": 0.35, "grain_scale": 0.12, "shade_soft": 0.15})
-	var peak := Node3D.new()
-	peak.position = Vector3(0, 20, -330)
-	add_child(peak)
-	part(peak, MeshKit.column([[0.0, 190.0, 150.0], [50.0, 120.0, 100.0], [110.0, 62.0, 54.0], [150.0, 34.0, 30.0], [162.0, 26.0, 24.0]], 24, true, false), rock_mat)
-	part(peak, MeshKit.column([[156.0, 25.0, 23.0], [160.0, 20.0, 18.0]], 20), Mats.toon(Color(1.0, 0.4, 0.05), {"emission": Color(5.0, 1.6, 0.2), "outline": 0.0}))
-	for k in 6:
-		var sc: float = 14.0 + k * 7.0
-		part(peak, _canopy[k % _canopy.size()], Mats.toon(Color(0.35, 0.30, 0.32), {"outline": 0.0, "emission": Color(0.3, 0.1, 0.05)}), Vector3(k * 9.0, 178.0 + k * 16.0, 0), Vector3(sc, sc * 0.6, sc))
+	# (the mountain itself is raised by WorldField._horizon, tall enough to stand over the pass)
 	if not GameState.flags.get("pyre_open", false):
 		for k in 18:
 			var x: float = rng.randf_range(-9.0, 9.0)
@@ -332,10 +339,11 @@ func _lake() -> void:
 
 func _wayside() -> void:
 	villager(-58.0, 5.0, -1.2, {"robe": Color(0.25, 0.45, 0.50), "hair": Color(0.80, 0.30, 0.12), "hat": "straw"}, [
+		func() -> String: return (get_node("WorldField") as WorldField).give_parcel(),
 		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Hearthvale are true.\"",
 		"Peddler Voss: \"If it's the island you want - there's a watchtower on Mirrormere's north shore. Heron's Watch. The ferryman used to stand up top and stare at that island for hours. Never said why.\"",
 		"Peddler Voss: \"Odd thing. Every old door in this country has the same girl painted on it. Red hair. My grandmother said HER grandmother saw her once. Same girl.\"",
-		"Peddler Voss: \"I'd sell you something, but my cart's in Sunreach and Sunreach is shut. Ask me again next season.\"",
+		func() -> String: return (get_node("WorldField") as WorldField).give_parcel(),
 	])
 	var wood := Mats.toon(Color(0.46, 0.32, 0.20), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
 	var camp := solid(ground(-60.0, 7.5))

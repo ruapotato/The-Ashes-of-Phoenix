@@ -181,9 +181,16 @@ func _run() -> void:
 	ok("hearth grate stops her without ash form", ember.global_position.x < 10.0, "x %.2f" % ember.global_position.x)
 
 	# ---------------------------------------------------------------- 2. the anvil court
-	await tp(Vector3(0, 0.1, -25.0), N, 30)
-	ok("Flick remarks on the court", true)
-	await _frames(20)
+	# walk in (no tp(): that would wipe the message before it could be read)
+	ember.global_position = Vector3(0, 0.1, -25.0)
+	ember.velocity = Vector3.ZERO
+	rig.yaw = N
+	rig.global_position = ember.global_position + Vector3(0, 1.35, 0)
+	await _frames(12)
+	ok("Flick remarks on the court", GameState.message_text.begins_with("Flick: \"Big anvil. Bigger door."), GameState.message_text.left(40))
+	ok("...and the court's pack holds off until she has been heard out", not f.foes.has("court"))
+	GameState.clear_all_messages()
+	await _frames(30)
 	ok("court enemies appear (3 cinderlings + a spitter)", f.foes.has("court") and (f.foes["court"] as Array).size() == 4)
 	await _shot("forge_2_court.png")
 	inter(f.boss_door).action.call()
@@ -238,7 +245,7 @@ func _run() -> void:
 	# without the stone: jump + glide from the first pillar cannot reach the far ledge
 	var hearts_before: int = GameState.hearts
 	await tp(Vector3(24.6, 0.1, -33.0), E, 10)
-	await go(E, 260, func() -> bool: return ember.global_position.x < 22.0 and ember.is_on_floor(), -1, func() -> bool: return ember.global_position.x > 26.6)
+	await go(E, 260, func() -> bool: return ember.global_position.x < 22.0 and ember.is_on_floor(), -1, func() -> bool: return ember.global_position.x > 28.0)
 	await _frames(10)
 	ok("race cannot be glided without the stepping-stone; slag returns her to the west ledge", ember.global_position.distance_to(Vector3(19, 0.3, -33)) < 2.0 and GameState.hearts == hearts_before - 1, "pos %s hearts %d->%d" % [ember.global_position, hearts_before, GameState.hearts])
 	fresh()
@@ -251,8 +258,8 @@ func _run() -> void:
 	var hop := func() -> bool:
 		var x: float = ember.global_position.x
 		if not ember.is_on_floor():
-			return x > 27.0     # the first hop is a plain jump; the two longer ones are glides
-		return (x > 20.7 and x < 22.0) or (x > 26.9 and x < 28.5) or (x > 33.9 and x < 36.0)
+			return true         # glide every hop: the stones are wide enough that a held glide lands on each
+		return (x > 20.7 and x < 22.0) or (x > 27.9 and x < 29.0) or (x > 34.7 and x < 36.5)
 	rig.yaw = E
 	await _frames(4)
 	Input.action_press("move_forward")
@@ -269,7 +276,7 @@ func _run() -> void:
 			break
 	Input.action_release("move_forward")
 	Input.action_release("jump")
-	ok("crossed the race on real input (jump + glide over two stones)", ember.global_position.x > 39.5 and ember.global_position.y > -0.2, "pos %s" % ember.global_position)
+	ok("crossed the race on real input (jump + held glide over two stones)", ember.global_position.x > 39.5 and ember.global_position.y > -0.2, "pos %s" % ember.global_position)
 	kill_small()
 
 	# ---------------------------------------------------------------- 7-10. the great furnace
@@ -742,10 +749,10 @@ func _race() -> void:
 	for i in 400:
 		GameState.clear_all_messages()
 		var x: float = ember.global_position.x
-		var zone: bool = (x > 20.7 and x < 22.0) or (x > 26.9 and x < 28.5) or (x > 33.9 and x < 36.0)
+		var zone: bool = (x > 20.7 and x < 22.0) or (x > 27.9 and x < 29.0) or (x > 34.7 and x < 36.5)
 		if ember.is_on_floor() and Input.is_action_pressed("jump"):
 			Input.action_release("jump")
-		elif (not ember.is_on_floor() and x > 27.0) or zone:
+		elif not ember.is_on_floor() or zone:
 			Input.action_press("jump")
 		else:
 			Input.action_release("jump")

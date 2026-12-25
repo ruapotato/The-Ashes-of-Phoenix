@@ -1,0 +1,1765 @@
+extends Node
+## Plays the Sanctum the way a person does: one continuous run, start to finish, steering Ember with
+## real input actions only (camera yaw + move_forward, jump, attack, block, interact). No teleporting,
+## no healing, no calling the dungeon's functions. Reports where she gets stuck, falls, dies, and how
+## long each room takes.
+##
+##   ./godot --path . --fixed-fps 60 res://tools/walk_sanctum.tscn -- play x1          the walk, as fast as it renders
+##   ./godot --path . res://tools/walk_sanctum.tscn -- play x1                         the walk in real time, to watch
+##   ./godot --path . --fixed-fps 60 res://tools/walk_sanctum.tscn -- play x1 extras   the side tests (these DO teleport)
+
+const OUT := "res://screens/"
+# name, x0, x1, z_south, z_north, y_low, y_high
+const ROOMS := [
+	["01 Threshold", -6.0, 6.0, 2.0, -10.5, -1.0, 9.0],
+	["02 Hall of the Cycle", -10.5, 10.5, -10.5, -31.5, -1.0, 9.0],
+	["04 Potter's Cellar", -25.0, -13.0, -2.0, -12.5, -1.0, 9.0],
+	["03 Hall of Cinders", -27.5, -10.5, -12.5, -29.5, -1.0, 9.0],
+	["05 Three Birds", 10.5, 27.0, -13.0, -29.5, -1.0, 9.0],
+	["06 Brute's Roost", 10.5, 27.0, -29.5, -46.0, -1.0, 9.0],
+	["07 Broken Span", -10.5, 10.5, -31.5, -56.5, -9.0, 9.0],
+	["07b Ember Niche", -22.0, -10.5, -46.0, -55.0, -1.0, 9.0],
+	["08 Gallery of Ages", -10.5, 10.5, -56.5, -73.5, -1.0, 9.0],
+	["09 The Flue", 10.5, 29.0, -57.0, -73.0, -9.0, 9.0],
+	["10 Undercroft", -27.5, -10.5, -31.0, -45.0, -9.0, -2.0],
+	["11 Stair of Ash", -33.0, -27.5, -22.0, -45.0, -9.0, 9.0],
+	["13 Tally Vault", -31.0, -10.5, -57.0, -73.0, -9.0, 9.0],
+	["14 Pyre Crown", -10.0, 10.0, -73.5, -96.5, -1.0, 9.0],
+	["15 Vault of Returning", -6.0, 6.0, -96.5, -109.0, -1.0, 9.0],
+]
+
+var main: Node
+var ember: EmberPlayer
+var rig: FollowCamera
+var s: Sanctum
+var speed := 4
+var frames := 0
+var fails := 0
+var cheats := 0
+var shots := 0
+var deaths: Array = []            # [room, pos, stage]
+var messages: Array = []          # [room, text]
+var problems: Array = []
+var room := ""
+var room_frames: Dictionary = {}
+var room_hits: Dictionary = {}
+var room_order: Array = []
+var read_s := 0.0
+var walked := 0.0
+var last_fail := ""
+var stage_rows: Array = []
+var _stage := ""
+var _stage_f0 := 0
+var _stage_fails0 := 0
+var _stage_deaths0 := 0
+var _stage_hearts0 := 3
+var _taps: Dictionary = {}
+var _msg_last := ""
+var _msg_age := 0
+var _last_pos := Vector3.ZERO
+var _hearts_last := 3
+var _moved := false
+var _riposte := 0
+var _balked := 0
+var _lower := 0
+var _quiet := false               # extras: no per-room accounting noise
+var fatal := false                # something she cannot get past: stop the walk there
+
+
+func _ready() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.has("x1"):
+		speed = 1
+	elif args.has("x8"):
+		speed = 8
+	if speed > 1:
+		Engine.time_scale = float(speed)
+		Engine.physics_ticks_per_second = 60 * speed
+		Engine.max_physics_steps_per_frame = 8 * speed
+	if args.has("fights"):
+		await _fights()
+	elif args.has("extras"):
+		await _extras()
+	else:
+		await _walk()
+	get_tree().quit()
+
+
+# ------------------------------------------------------------------ the clock, the inputs, the eyes
+
+func tap(action: String) -> void:
+	Input.action_press(action)
+	_taps[action] = 2
+
+
+func hold(action: String, on: bool) -> void:
+	if _taps.has(action):
+		return
+	if on and not Input.is_action_pressed(action):
+		Input.action_press(action)
+	elif not on and Input.is_action_pressed(action):
+		Input.action_release(action)
+
+
+func release_all() -> void:
+	for a: String in ["move_forward", "move_back", "move_left", "move_right", "jump", "block", "attack"]:
+		if not _taps.has(a):
+			Input.action_release(a)
+
+
+func busy() -> bool:
+	return GameState.message_text != ""
+
+
+## One physics frame. Everything the bot sees, it sees here.
+func step() -> void:
+	for a: String in _taps.keys():
+		_taps[a] = int(_taps[a]) - 1
+		if int(_taps[a]) <= 0:
+			Input.action_release(a)
+			_taps.erase(a)
+	await get_tree().physics_frame
+	frames += 1
+	_riposte = maxi(0, _riposte - 1)
+	if ember == null or not is_instance_valid(ember):
+		return
+	var p: Vector3 = ember.global_position
+	var jump: float = p.distance_to(_last_pos)
+	if jump > 2.0:
+		_moved = true
+	else:
+		walked += jump
+	# which room
+	var now: String = room_of(p)
+	if now != "" and now != room:
+		room = now
+		if not room_order.has(room):
+			room_order.append(room)
+	if room != "" and not _quiet:
+		room_frames[room] = int(room_frames.get(room, 0)) + 1
+	# hearts
+	if GameState.hearts < _hearts_last:
+		room_hits[room] = int(room_hits.get(room, 0)) + (_hearts_last - GameState.hearts)
+		if not _quiet:
+			print("      . hurt in %s at %s  (%d of %d hearts left)" % [room, v3(_last_pos), GameState.hearts, GameState.max_hearts])
+	_hearts_last = GameState.hearts
+	# messages: note each one, then dismiss it as a player would
+	var m: String = GameState.message_text
+	if m != "":
+		if m != _msg_last:
+			_msg_last = m
+			_msg_age = 0
+			messages.append([room, m])
+			read_s += m.split(" ", false).size() / 3.5
+			if m.contains("rises again from the ashes"):
+				deaths.append([room, _last_pos, _stage])
+				print("      ! DIED in %s at %s  (stage: %s)" % [room, v3(_last_pos), _stage])
+		else:
+			_msg_age += 1
+			if _msg_age >= 20 and _msg_age % 20 == 0 and not _taps.has("interact"):
+				tap("interact")
+	else:
+		_msg_last = ""
+	# out of the world
+	if p.y < -9.0 or absf(p.x) > 40.0 or p.z > 6.0 or p.z < -114.0:
+		problem("OUT OF THE WORLD at %s (last good %s)" % [v3(p), v3(_last_pos)])
+	_last_pos = p
+
+
+func steps(n: int) -> void:
+	for i in n:
+		await step()
+
+
+## Waits for the text box to clear (the bot dismisses messages in step()).
+func settle(extra: int = 6) -> void:
+	var n := 0
+	while (busy() or ember._ignore_input > 0.0) and n < 900:
+		await step()
+		n += 1
+	await steps(extra)
+
+
+func room_of(p: Vector3) -> String:
+	for r: Array in ROOMS:
+		if p.x >= float(r[1]) and p.x <= float(r[2]) and p.z <= float(r[3]) and p.z >= float(r[4]) and p.y >= float(r[5]) and p.y <= float(r[6]):
+			return str(r[0])
+	return ""
+
+
+func v3(p: Vector3) -> String:
+	return "(%.1f, %.1f, %.1f)" % [p.x, p.y, p.z]
+
+
+func problem(t: String) -> void:
+	fails += 1
+	problems.append("[%s] %s" % [_stage, t])
+	print("FAIL  %s" % t)
+
+
+func ok(cond: bool, what: String, note: String = "") -> bool:
+	if cond:
+		print("PASS  %s%s" % [what, ("   [" + note + "]") if note != "" else ""])
+	else:
+		fails += 1
+		problems.append("[%s] %s%s" % [_stage, what, ("   [" + note + "]") if note != "" else ""])
+		print("FAIL  %s%s" % [what, ("   [" + note + "]") if note != "" else ""])
+	return cond
+
+
+func stage(n: String) -> void:
+	_close_stage()
+	_stage = n
+	_stage_f0 = frames
+	_stage_fails0 = fails
+	_stage_deaths0 = deaths.size()
+	_stage_hearts0 = GameState.hearts
+	print("\n== %s   (t=%s, hearts %d/%d, keys %d)" % [n, clock(frames), GameState.hearts, GameState.max_hearts, GameState.keys])
+
+
+func _close_stage() -> void:
+	if _stage == "":
+		return
+	var row: String = "%-4s %-44s %6s   hearts %d -> %d of %d   deaths %d" % ["PASS" if fails == _stage_fails0 else "FAIL", _stage, clock(frames - _stage_f0), _stage_hearts0, GameState.hearts, GameState.max_hearts, deaths.size() - _stage_deaths0]
+	stage_rows.append(row)
+	print("   -> " + row)
+
+
+func clock(f: int) -> String:
+	var sec: int = int(f / 60.0)
+	return "%d:%02d" % [int(sec / 60.0), sec % 60]
+
+
+func said(since: int, part: String) -> bool:
+	for i in range(since, messages.size()):
+		if str(messages[i][1]).contains(part):
+			return true
+	return false
+
+
+func door_open(d: Node3D) -> bool:
+	return d.position.y < float(d.get_meta("base_y", 0.0)) - 1.5
+
+
+func lock_of(door: Node) -> Interactable:
+	for c in door.get_children():
+		if c is Interactable:
+			return c
+	return null
+
+
+func find(text: String, near: Variant = null) -> Interactable:
+	var best: Interactable = null
+	var best_d := 1e9
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var it := n as Interactable
+		if it == null or not it.is_inside_tree() or not s.is_ancestor_of(it) or not it.prompt.begins_with(text):
+			continue
+		var d: float = 0.0 if near == null else it.global_position.distance_to(near as Vector3)
+		if d < best_d:
+			best_d = d
+			best = it
+	return best
+
+
+func kids(of: Node, out: Array, want: Callable) -> void:
+	for c in of.get_children():
+		if want.call(c):
+			out.append(c)
+		kids(c, out, want)
+
+
+func look(yaw: float) -> void:
+	rig.yaw = yaw
+	rig.rotation = Vector3(rig.pitch, rig.yaw, 0)
+
+
+func floor_ahead(yaw: float, dist: float = 0.9) -> bool:
+	var dir := Vector3(-sin(yaw), 0, -cos(yaw))
+	var from: Vector3 = ember.global_position + dir * dist + Vector3(0, 0.6, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.2, 0), 1)
+	q.exclude = [ember.get_rid()]
+	return not ember.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+func snap(tag: String, yaw: Variant = null, pitch: float = -0.22) -> void:
+	release_all()
+	var n := 0
+	while busy() and n < 600:
+		await step()
+		n += 1
+	if yaw != null:
+		rig.yaw = float(yaw)
+	rig.pitch = pitch
+	await steps(16)
+	await RenderingServer.frame_post_draw
+	shots += 1
+	get_viewport().get_texture().get_image().save_png(OUT + "walk_sanctum_%d.png" % shots)
+	print("      [shot %d: %s   camera %s, she is at %s]" % [shots, tag, v3(rig.camera.global_position), v3(ember.global_position)])
+	rig.pitch = -0.22
+
+
+# ------------------------------------------------------------------ walking
+
+## Runs toward `t` (x, z) with the camera behind her and move_forward held. Jumps and sidesteps when
+## she stalls, as a person would; gives up after 3 s without progress.
+## o: tol, time (s), jump (Callable: start holding jump), fight (bool), until (Callable), moved_ok
+func go(t: Vector3, o: Dictionary = {}) -> bool:
+	var tol: float = o.get("tol", 0.5)
+	var max_f: int = int(float(o.get("time", 25.0)) * 60.0)
+	var jump_at: Callable = o.get("jump", Callable())
+	var do_fight: bool = o.get("fight", true)
+	var until: Callable = o.get("until", Callable())
+	var best := 1e9
+	var since := 0
+	var n := 0
+	var d0: int = deaths.size()
+	var jumping := false
+	var result := false
+	last_fail = ""
+	_moved = false
+	while true:
+		if deaths.size() > d0:
+			last_fail = "died"
+			break
+		if n >= max_f:
+			last_fail = "timed out after %.0f s at %s" % [max_f / 60.0, v3(ember.global_position)]
+			break
+		if busy():
+			hold("move_forward", false)
+			await step()
+			continue
+		if do_fight and not jumping and ember.is_on_floor() and threat():
+			release_all()
+			await fight(60.0)
+			best = 1e9
+			since = 0
+			continue
+		var d: Vector3 = t - ember.global_position
+		d.y = 0.0
+		if until.is_valid() and until.call():
+			result = true
+			break
+		if not until.is_valid() and d.length() < tol and ember.is_on_floor():
+			result = true
+			break
+		if _moved and not o.get("moved_ok", false):
+			last_fail = "the dungeon moved her (a fall?) - now at %s" % v3(ember.global_position)
+			break
+		var yaw: float = atan2(-d.x, -d.z)
+		if d.length() < best - 0.12 or d.length() > best + 0.6:
+			best = d.length()        # nearer - or carried past it (a drop, a knock): start again from here
+			since = 0
+		else:
+			since += 1
+		if not jumping:
+			if since == 30 or since == 115:
+				tap("jump")
+			if since > 45 and since <= 80:
+				yaw += 1.25
+			elif since > 80 and since <= 115:
+				yaw -= 1.25
+			elif since > 130 and since <= 155:
+				yaw += 1.6
+			elif since > 155 and since <= 178:
+				yaw -= 1.6
+		if since >= 180:
+			last_fail = "STUCK: no progress for 3 s at %s, heading for (%.1f, %.1f), %.1f m short" % [v3(ember.global_position), t.x, t.z, d.length()]
+			break
+		look(yaw)
+		if o.get("safe", false) and ember.is_on_floor() and not floor_ahead(yaw, 0.45):
+			last_fail = "no floor that way"
+			break
+		hold("move_forward", true)
+		if jump_at.is_valid() and not jumping and jump_at.call():
+			jumping = true
+			Input.action_press("jump")
+		await step()
+		n += 1
+	hold("move_forward", false)
+	if jumping:
+		Input.action_release("jump")
+	return result
+
+
+## go(), and if she cannot get there: report it, then (so the rest of the run still tells us something)
+## put her there by hand - counted as a CHEAT; a clean run has none.
+func walk(t: Vector3, o: Dictionary = {}) -> bool:
+	var from: Vector3 = ember.global_position
+	var r: bool = await go(t, o)
+	if not r:
+		problem("could not walk from %s to %s: %s" % [v3(from), v3(t), last_fail])
+		await settle(30)
+		cheats += 1
+		print("      CHEAT: placed at %s" % v3(t))
+		ember.global_position = t + Vector3(0, 0.2, 0)
+		ember.velocity = Vector3.ZERO
+		await steps(10)
+		_moved = false
+	return r
+
+
+func path(points: Array, o: Dictionary = {}) -> bool:
+	var all := true
+	for p: Vector3 in points:
+		if not await walk(p, o):
+			all = false
+	return all
+
+
+## Walks up to an interactable until ITS prompt is the one on screen, then presses interact.
+func use(it: Interactable, what: String) -> bool:
+	if it == null or not is_instance_valid(it):
+		problem("%s: there is no such thing to use" % what)
+		return false
+	if not it.enabled:
+		problem("%s: it is switched off" % what)
+		return false
+	await settle(2)
+	var seen: Callable = func() -> bool: return ember._nearest_interactable() == it and GameState.prompt_text == it.prompt and ember.is_on_floor()
+	var r: bool = await go(it.global_position, {"time": 14.0, "until": seen})
+	if not r:
+		var other: Interactable = ember._nearest_interactable()
+		problem("%s: its prompt \"%s\" cannot be reached. She is at %s, it is at %s (reach %.1f), %.2f m away; prompt on screen: \"%s\"; %s" % [what, it.prompt, v3(ember.global_position), v3(it.global_position), it.reach, it.global_position.distance_to(ember.global_position + Vector3(0, 0.9, 0)), other.prompt if other else "", last_fail])
+		return false
+	await settle(2)
+	if not seen.call():
+		await go(it.global_position, {"time": 5.0, "until": seen})
+	tap("interact")
+	await steps(3)
+	return true
+
+
+## Walks up to something and hits it with the sword. Never steps off an edge to get to it.
+func strike(n: Node3D, tries: int = 4) -> bool:
+	var crystal: bool = n is CrystalSwitch
+	for k in tries:
+		if not is_instance_valid(n) or n.is_queued_for_deletion():
+			return true
+		var near: Callable = func() -> bool:
+			if not is_instance_valid(n):
+				return true
+			var d: Vector3 = n.global_position - ember.global_position
+			d.y = 0.0
+			return d.length() < 1.35 and ember.global_basis.z.dot(d.normalized()) > 0.9
+		if not await go(n.global_position, {"time": 8.0, "until": near, "safe": true}):
+			return false
+		if not is_instance_valid(n):
+			return true
+		await settle(0)
+		tap("attack")
+		await steps(28)
+		if crystal:
+			return true
+	return not is_instance_valid(n) or n.is_queued_for_deletion()
+
+
+## Smashes pots in the room she is in while she is short of hearts (or all of them), and picks up
+## what falls out.
+func forage(all: bool = false) -> void:
+	var list: Array = []
+	var here: String = room
+	kids(s, list, func(c: Node) -> bool: return c is Pot)
+	list = list.filter(func(c: Node3D) -> bool: return room_of(c.global_position) == here and absf(c.global_position.y - ember.global_position.y) < 1.0)
+	var broke := 0
+	while not list.is_empty():
+		if not all and GameState.hearts >= GameState.max_hearts:
+			break
+		list = list.filter(func(c: Variant) -> bool: return is_instance_valid(c))
+		if list.is_empty():
+			break
+		var p: Vector3 = ember.global_position
+		list.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(p) < b.global_position.distance_to(p))
+		var pot: Node3D = list.pop_front()
+		if not is_instance_valid(pot):
+			continue
+		var at: Vector3 = pot.global_position
+		if not await strike(pot):
+			if last_fail != "no floor that way":
+				problem("a pot at %s could not be reached or broken (%s)" % [v3(at), last_fail])
+			continue
+		broke += 1
+		await steps(4)
+		var hearts: Array = []
+		kids(s, hearts, func(c: Node) -> bool: return c is HeartPickup)
+		for h: Node3D in hearts:
+			if is_instance_valid(h) and h.global_position.distance_to(at) < 1.0 and GameState.hearts < GameState.max_hearts:
+				var gone: WeakRef = weakref(h)
+				await go(h.global_position, {"time": 4.0, "tol": 0.3, "safe": true, "until": func() -> bool: return gone.get_ref() == null})
+	if broke > 0:
+		print("      . broke %d pots in %s; hearts now %d/%d" % [broke, here, GameState.hearts, GameState.max_hearts])
+
+
+# ------------------------------------------------------------------ fighting
+
+func foes(radius: float) -> Array:
+	var out: Array = []
+	for e: Node in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(e) or e.is_queued_for_deletion():
+			continue
+		var n := e as Node3D
+		if n is Warden and (n as Warden).hp <= 0:
+			continue
+		var d: Vector3 = n.global_position - ember.global_position
+		if Vector2(d.x, d.z).length() < radius and absf(d.y) < 6.0:
+			out.append(n)
+	return out
+
+
+func threat() -> bool:
+	for e: Node3D in foes(12.0):
+		var d: Vector3 = e.global_position - ember.global_position
+		var flat: float = Vector2(d.x, d.z).length()
+		if e is Moth:
+			if flat < 11.0:
+				return true
+		elif flat < 7.5 and absf(d.y) < 2.5:
+			return true
+	return false
+
+
+## One frame of sword-and-shield. Returns false when there is nobody to fight.
+func combat_frame(radius: float) -> bool:
+	var list: Array = foes(radius)
+	if list.is_empty():
+		return false
+	var p: Vector3 = ember.global_position
+	var chest: Vector3 = p + Vector3(0, 1.0, 0)
+	var target: Node3D = null
+	var best := 1e9
+	for e: Node3D in list:
+		var sc: float = e.global_position.distance_to(chest)
+		if e is Moth and (e as Moth)._dive <= 0.0:
+			sc += 5.0
+		if sc < best:
+			best = sc
+			target = e
+	var to: Vector3 = target.global_position - p
+	var d3: float = target.global_position.distance_to(chest)
+	to.y = 0.0
+	var d: float = to.length()
+	var yaw: float = atan2(-to.x, -to.z)
+	var err: float = ember.global_basis.z.angle_to(to.normalized()) if d > 0.05 else 0.0
+	var fwd := false
+	var block := false
+	var attack := false
+	if target is Moth:
+		var m := target as Moth
+		if m._dive > 0.0 or d3 < 4.5:
+			fwd = err > 0.25
+			if d3 < 2.7 and err < 0.7:
+				attack = true
+			else:
+				block = true
+		else:
+			fwd = err > 0.3 or d > 9.0
+			block = d < 9.0 and err <= 0.3
+	elif target is Warden:
+		var w := target as Warden
+		if w is SanctumSentinel:
+			var due: float = (w as SanctumSentinel).fire_due(p)
+			if due >= 0.0 and due < 0.2 and ember.is_on_floor() and not _taps.has("jump"):
+				tap("jump")
+		if w._state == "recover":
+			fwd = d > 2.3 or err > 0.3
+			attack = d < 2.9 and err < 0.6
+		else:
+			block = true
+			fwd = err > 0.25
+	else:
+		var c := target as Cinderling
+		if c.size > 1.5:
+			var air: bool = not c.is_on_floor()
+			if _riposte > 0 and d < 2.9 and err < 0.7:
+				attack = true
+			elif d > 2.9:
+				fwd = true
+				block = air and d < 5.0
+			elif not air and d > 2.1 and err < 0.5:
+				attack = true
+			else:
+				block = true
+				fwd = err > 0.25
+		else:
+			fwd = d > 1.5 or err > 0.3
+			attack = d < 2.15 and err < 0.6
+	look(yaw)
+	if fwd and not floor_ahead(yaw):
+		fwd = false
+	if fwd and d > 1.6 and ember.is_on_floor() and Vector2(ember.velocity.x, ember.velocity.z).length() < 0.4:
+		_balked += 1
+		if _balked == 25 or _balked == 70:
+			tap("jump")
+		elif _balked > 90:
+			_balked = 0
+	else:
+		_balked = 0
+	# a press is acted on in the NEXT physics tick, and a swing will not start with the shield still up:
+	# so the shield stays down for a few frames after the sword is called for
+	_lower = maxi(0, _lower - 1)
+	if attack and ember._attack < 0.0 and not _taps.has("attack"):
+		Input.action_release("block")
+		tap("attack")
+		_riposte = 0
+		_lower = 4
+	if attack or _lower > 0:
+		block = false
+	hold("block", block)
+	hold("move_forward", fwd)
+	return true
+
+
+## Fights until nobody is left near her (or until `done` says so). False if she died or it dragged on.
+func fight(max_s: float, done: Callable = Callable(), radius: float = 13.0) -> bool:
+	var f0: int = frames
+	var d0: int = deaths.size()
+	var won := false
+	while frames - f0 < int(max_s * 60.0):
+		if deaths.size() > d0:
+			break
+		if done.is_valid() and done.call():
+			won = true
+			break
+		if busy():
+			release_all()
+			await step()
+			continue
+		if not combat_frame(radius):
+			release_all()
+			if not done.is_valid():
+				won = true
+				break
+		await step()
+	release_all()
+	return won
+
+
+## A sealed room: walk in, let it seal, win with the sword. If she dies she walks back in and tries again.
+func sealed(id: String, way_in: Array, expect: int, tries: int = 6) -> bool:
+	var f: Dictionary = s.fight(id)
+	for attempt in tries:
+		var d0: int = deaths.size()
+		var h0: int = GameState.hearts
+		for p: Vector3 in way_in:
+			if int(f["state"]) != 0:
+				break
+			await go(p, {"fight": false, "time": 20.0})
+		var n := 0
+		while int(f["state"]) == 0 and n < 90:
+			await step()
+			n += 1
+		if int(f["state"]) == 0:
+			problem("%s: walked in along %s but the room did not seal (she is at %s; %s)" % [id, str(way_in), v3(ember.global_position), last_fail])
+			return false
+		if attempt == 0:
+			var n_foes: int = (f["foes"] as Array).size()
+			ok(n_foes == expect, "%s seals with %d foes" % [id, expect], "%d" % n_foes)
+			for e: Node3D in f["foes"]:
+				if room_of(e.global_position) != room and not e is Moth:
+					problem("%s: a foe starts outside the room at %s" % [id, v3(e.global_position)])
+		var t0: int = frames
+		var won: bool = await fight(240.0, func() -> bool: return int(f["state"]) == 2, 40.0)
+		if won:
+			print("      . %s won on attempt %d in %s, hearts %d -> %d" % [id, attempt + 1, clock(frames - t0), h0, GameState.hearts])
+			await settle(50)
+			return true
+		if deaths.size() > d0:
+			print("      . %s: died on attempt %d after %s" % [id, attempt + 1, clock(frames - t0)])
+			await settle(60)
+			ok(int(f["state"]) == 0, "%s: after dying the fight is reset and she is outside it" % id, "state %d, at %s" % [int(f["state"]), v3(ember.global_position)])
+			continue
+		var where: String = ""
+		for e: Variant in f["foes"]:
+			if is_instance_valid(e):
+				where += " %s%s" % [(e as Node).get_class() if not e is Moth else "Moth", v3((e as Node3D).global_position)]
+		for e: Variant in f["foes"]:
+			if is_instance_valid(e) and e is CharacterBody3D:
+				where += "  [on floor %s, process_mode %d, vel %s%s]" % [str((e as CharacterBody3D).is_on_floor()), (e as Node).process_mode, v3((e as CharacterBody3D).velocity), (", hp %d" % (e as Cinderling).hp) if e is Cinderling else ""]
+		problem("%s: the fight did not end in 4 minutes. She is at %s (hearts %d, frozen %s, guarding %s, swing %.2f, message \"%s\"). Foes left:%s" % [id, v3(ember.global_position), GameState.hearts, str(ember.frozen), str(ember.guarding), ember._attack, GameState.message_text.substr(0, 40), where])
+		fatal = true
+		return false
+	problem("%s: died %d times in a row - too hard?" % [id, tries])
+	return false
+
+
+# ------------------------------------------------------------------ the walk
+
+func _begin() -> void:
+	# the real main scene if it compiles; a stand-in with the same player, camera, HUD and light if
+	# somebody else's half-saved file has broken it
+	var scene: PackedScene = load("res://main.tscn")
+	var real: Node = scene.instantiate() if scene else null
+	if real != null and real.get_script() != null and "player" in real:
+		main = real
+		add_child(main)
+	else:
+		if real:
+			real.free()
+		print("NOTE: res://main.tscn does not compile right now - using the test's stand-in for it")
+		main = StandIn.new()
+		add_child(main)
+	await get_tree().create_timer(0.8).timeout
+	GameState.clear_all_messages()
+	ember = main.player
+	rig = main.rig
+	ember.blocked.connect(func() -> void: _riposte = 24)
+	GameState.give_item("emberblade")
+	GameState.give_item("wingshield")
+	await main.goto("sanctum")
+	await get_tree().create_timer(0.3).timeout
+	GameState.clear_all_messages()
+	s = main.area
+	_last_pos = ember.global_position
+	_hearts_last = GameState.hearts
+	frames = 0
+	walked = 0.0
+
+
+func _walk() -> void:
+	await _begin()
+	var mark := 0
+	var f: Dictionary
+
+	# ---------------------------------------------------------------- 1
+	stage("01 Threshold")
+	ok(GameState.hearts == 3 and GameState.max_hearts == 3 and not GameState.has_item("phoenix_plume") and GameState.has_item("wingshield"), "enters with sword and shield, 3 hearts, no plume")
+	await steps(10)
+	ok(GameState.prompt_text == "Leave the Sanctum", "the way out is offered where she arrives", GameState.prompt_text)
+	await snap("threshold", 0.0)
+	mark = messages.size()
+	await use(find("Read the plaque", Vector3(3.6, 0, -6.5)), "threshold plaque")
+	await settle()
+	ok(said(mark, "THE SANCTUM OF RETURNING"), "the plaque reads")
+	await path([Vector3(0, 0, -8.0), Vector3(0, 0, -10.5), Vector3(0, 0, -13.0)])
+	ok(said(mark, "made of riddles"), "Flick speaks on the way in")
+
+	# ---------------------------------------------------------------- 2
+	stage("02 Hall of the Cycle: riddle 1")
+	await snap("hall of the cycle", 0.0, -0.3)
+	mark = messages.size()
+	await use(find("Read the tablet", Vector3(0, 0, -15)), "riddle 1 tablet")
+	await settle()
+	ok(said(mark, "Born of what remains"), "riddle 1 reads")
+	await path([Vector3(8.4, 0, -16.0), Vector3(8.4, 0, -20.5)])
+	mark = messages.size()
+	await use(lock_of(s._lock1), "lock 1 without a key")
+	await settle()
+	ok(said(mark, "Locked") and not door_open(s._lock1), "lock 1 refuses without a key")
+	# a wrong answer first: ash, then wing
+	await walk(Vector3(5.2, 0, -22.4))
+	await use(s._braziers["ash"]["inter"], "brazier of ash")
+	await steps(10)
+	ok(s._braziers["ash"]["lit"], "the ash brazier lights")
+	await path([Vector3(0, 0, -21.5), Vector3(-5.0, 0, -22.2)])
+	mark = messages.size()
+	await use(s._braziers["wing"]["inter"], "brazier of wing (wrong)")
+	await settle()
+	ok(said(mark, "not the order") and not s._braziers["ash"]["lit"] and not door_open(s._door_riddle), "a wrong order puts every brazier out")
+	# the right one: ash, egg, wing, flame
+	await path([Vector3(0, 0, -21.5), Vector3(5.2, 0, -22.4)])
+	await use(s._braziers["ash"]["inter"], "brazier of ash")
+	await use(s._braziers["egg"]["inter"], "brazier of egg")
+	await path([Vector3(0, 0, -21.5), Vector3(-5.0, 0, -22.2)])
+	await use(s._braziers["wing"]["inter"], "brazier of wing")
+	mark = messages.size()
+	await use(s._braziers["flame"]["inter"], "brazier of flame")
+	await settle(60)
+	ok(s._progress == 4 and door_open(s._door_riddle) and said(mark, "four flames"), "riddle 1 solved: the west door opens")
+	await snap("riddle 1 solved", PI / 2.0, -0.2)
+
+	# ---------------------------------------------------------------- the span, before she has wings
+	stage("07 Broken Span, no wings yet")
+	await path([Vector3(-3.0, 0, -27.0), Vector3(0, 0, -30.0), Vector3(0, 0, -33.5)])
+	await settle()
+	mark = messages.size()
+	await use(find("Read the plaque", Vector3(3.0, 0, -37.6)), "span plaque")
+	await settle()
+	ok(said(mark, "THE BROKEN SPAN"), "the span plaque reads")
+	await path([Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+	ok(absf(ember.global_position.y - 1.0) < 0.15, "walked up the ramp to the launch ledge", v3(ember.global_position))
+	await snap("the broken span from the ledge", 0.0, -0.3)
+	var h0: int = GameState.hearts
+	var r: bool = await go(Vector3(-3.0, 0, -47.5), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 6.0, "moved_ok": true, "until": func() -> bool: return _moved or (ember.is_on_floor() and ember.global_position.z < -46.0)})
+	await steps(20)
+	ok(r and GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(0, 0.3, -34.5)) < 2.5, "without wings a running jump falls short: one heart, back on the near ledge", "%s, hearts %d" % [v3(ember.global_position), GameState.hearts])
+	await forage()
+
+	# ---------------------------------------------------------------- 3
+	stage("03 Hall of Cinders: sealed fight, key 1")
+	await path([Vector3(0, 0, -30.0), Vector3(-3.0, 0, -25.0), Vector3(-8.0, 0, -21.0)])
+	await forage()
+	await path([Vector3(-8.5, 0, -21.0)])
+	ok(not s._key1.visible, "the key chest is not there yet")
+	if await sealed("cinders", [Vector3(-12.5, 0, -21.0), Vector3(-15.5, 0, -21.0)], 4):
+		await snap("hall of cinders, cleared", PI / 2.0 + 0.5, -0.12)
+		ok(door_open(s._door_riddle) and door_open(s._door_cellar) and s._key1.visible, "cleared: both doors open and the chest appears")
+		mark = messages.size()
+		await use(s._key1._inter, "key 1 chest")
+		await settle()
+		ok(GameState.keys == 1 and said(mark, "SMALL KEY"), "small key 1")
+	await forage()
+
+	# ---------------------------------------------------------------- 4
+	stage("04 Potter's Cellar (optional)")
+	await path([Vector3(-19.0, 0, -15.0), Vector3(-19.0, 0, -11.0), Vector3(-19.0, 0, -8.5)])
+	await snap("potter's cellar", PI, -0.25)
+	await fight(40.0)
+	var stones0: int = GameState.sunstones
+	mark = messages.size()
+	await use(find("Open the chest", Vector3(-19, 0, -3.4)), "cellar chest")
+	await settle()
+	ok(GameState.sunstones >= stones0 + 20 and said(mark, "20 SUNSTONES"), "the cellar's purse: 20 sunstones")
+	await forage(true)
+	ok(GameState.hearts >= 2, "the cellar's pots leave her with at least 2 hearts", "%d" % GameState.hearts)
+	await path([Vector3(-19.0, 0, -10.0), Vector3(-19.0, 0, -14.5), Vector3(-19.2, 0, -19.9), Vector3(-12.5, 0, -21.0), Vector3(-8.0, 0, -21.0)])
+
+	# ---------------------------------------------------------------- 5
+	stage("05 Three Birds: riddle 2, key 2")
+	await path([Vector3(0, 0, -21.5), Vector3(8.2, 0, -21.0)])
+	await use(lock_of(s._lock1), "lock 1 with key 1")
+	await settle(60)
+	ok(door_open(s._lock1) and GameState.keys == 0, "lock 1 opens with key 1")
+	mark = messages.size()
+	await path([Vector3(10.5, 0, -21.0), Vector3(13.0, 0, -21.0)])
+	await settle()
+	await snap("three birds", -PI / 2.0, -0.18)
+	await use(find("Read the tablet", Vector3(16.5, 0, -21)), "riddle 2 tablet")
+	await settle()
+	ok(said(mark, "THE THREE WHO KEEP THE KEY"), "riddle 2 reads")
+	await walk(Vector3(19.0, 0, -27.0))
+	mark = messages.size()
+	await use(lock_of(s._lock2), "lock 2 without a key")
+	await settle()
+	ok(said(mark, "Locked") and not door_open(s._lock2), "lock 2 refuses without a key")
+	await path([Vector3(20.3, 0, -23.5), Vector3(22.9, 0, -23.5)])
+	for id: String in ["dawn", "noon", "dusk"]:
+		mark = messages.size()
+		await use(find("Listen to the bird of %s" % id.to_upper()), "bird of %s" % id)
+		await settle()
+		ok(said(mark, "urn"), "the bird of %s speaks" % id)
+		if id == "noon":
+			await snap("the bird of noon", -PI / 2.0, -0.1)
+		if id != "dusk":
+			await walk(Vector3(22.9, 0, -23.5 if id == "dawn" else -18.5))
+	# both wrong urns, as someone guessing would
+	await path([Vector3(22.9, 0, -18.5), Vector3(19.2, 0, -18.5)])
+	for id: String in ["dusk", "dawn"]:
+		if id == "dawn":
+			await walk(Vector3(19.2, 0, -23.5))
+		var n0: int = get_tree().get_nodes_in_group("enemy").size()
+		mark = messages.size()
+		await use(s._urns[id], "urn of %s (wrong)" % id)
+		await steps(4)
+		ok(get_tree().get_nodes_in_group("enemy").size() == n0 + 1 and GameState.keys == 0, "the wrong urn (%s) holds a cinderling, not a key" % id)
+		await settle()
+		await fight(40.0)
+		ok(said(mark, "Only ONE of the three"), "...and says why")
+		await forage()
+	await walk(Vector3(19.2, 0, -21.0))
+	mark = messages.size()
+	await use(s._urns["noon"], "urn of noon")
+	await settle()
+	ok(GameState.keys == 1 and said(mark, "SMALL KEY"), "riddle 2 solved: small key 2 from the urn of noon")
+	await forage()
+	await walk(Vector3(19.0, 0, -27.0))
+	await use(lock_of(s._lock2), "lock 2 with key 2")
+	await settle(60)
+	ok(door_open(s._lock2) and GameState.keys == 0, "lock 2 opens with key 2")
+
+	# ---------------------------------------------------------------- 6
+	stage("06 Brute's Roost: mini-boss, the plume")
+	await walk(Vector3(19.0, 0, -31.0))
+	mark = messages.size()
+	if await sealed("roost", [Vector3(19.0, 0, -31.0), Vector3(19.0, 0, -34.0)], 1):
+		ok(said(mark, "CINDER BRUTE"), "the brute is announced")
+		ok(s._plume_chest.visible and door_open(s._lock2) and door_open(s._door_roost_exit), "brute down: chest appears, both doors open")
+		await snap("the roost, brute down", 0.0, -0.2)
+		mark = messages.size()
+		await use(s._chest, "plume chest")
+		await settle()
+		ok(GameState.has_item("phoenix_plume") and said(mark, "PHOENIX PLUME"), "the PHOENIX PLUME")
+	await forage()
+
+	if fatal or not GameState.has_item("phoenix_plume"):
+		problem("no plume: the walk stops here")
+		_close_stage()
+		_report()
+		return
+
+	# ---------------------------------------------------------------- 7
+	stage("07 Broken Span: the glide north")
+	await path([Vector3(13.0, 0, -35.0), Vector3(8.5, 0, -35.0), Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+	h0 = GameState.hearts
+	r = await go(Vector3(-3.0, 0, -48.0), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -46.2})
+	ok(r and GameState.hearts == h0 and ember.global_position.y > -0.2, "glides north across the span", "%s %s" % [v3(ember.global_position), last_fail])
+	if not r:
+		await walk(Vector3(-3.0, 0, -48.0))
+	await fight(40.0)
+	await forage()
+
+	# ---------------------------------------------------------------- 7b
+	stage("07b Ember Niche (optional): sealed fight, shard")
+	await path([Vector3(-6.0, 0, -51.0), Vector3(-8.5, 0, -51.0)])
+	if await sealed("niche", [Vector3(-12.5, 0, -51.0), Vector3(-15.5, 0, -51.0)], 3):
+		await snap("ember niche", PI / 2.0, -0.2)
+		var sh0: int = GameState.shards
+		mark = messages.size()
+		await use(s._shard_chest._inter, "shard chest")
+		await settle()
+		ok(GameState.shards == sh0 + 1 and said(mark, "EMBER SHARD") and door_open(s._door_niche), "an EMBER SHARD, and the door is open again")
+	await forage()
+	await path([Vector3(-12.5, 0, -51.0), Vector3(-8.0, 0, -51.0), Vector3(-1.0, 0, -54.5)])
+
+	# ---------------------------------------------------------------- 8
+	stage("08 Gallery of Ages")
+	mark = messages.size()
+	await path([Vector3(0, 0, -56.5), Vector3(0, 0, -59.5)])
+	await settle()
+	await fight(60.0)
+	await snap("gallery of ages", 0.0, -0.2)
+	ok(said(mark, "Big door"), "Flick points out the doors")
+	await forage()
+	await path([Vector3(0, 0, -65.0), Vector3(-8.0, 0, -65.0)])
+	mark = messages.size()
+	await use(lock_of(s._lock3), "lock 3 without a key")
+	await settle()
+	ok(said(mark, "Locked") and not door_open(s._lock3), "lock 3 refuses without a key")
+	await path([Vector3(0, 0, -66.0), Vector3(0, 0, -71.0)])
+	mark = messages.size()
+	await use(lock_of(s._boss_door), "boss door without the boss key")
+	await settle()
+	ok(said(mark, "burning feather") and not door_open(s._boss_door), "the great door refuses without the boss key")
+	await walk(Vector3(5.6, 0, -69.8))
+	mark = messages.size()
+	await use(find("Look at the mural", Vector3(6, 0, -72)), "gallery mural")
+	await settle()
+	ok(said(mark, "tall grey shape"), "the gallery mural reads")
+
+	# ---------------------------------------------------------------- 9
+	stage("09 The Flue: timed gate, the damper")
+	await path([Vector3(2.0, 0, -65.0), Vector3(8.5, 0, -65.0), Vector3(12.8, 0, -65.0)])
+	await fight(40.0)
+	await snap("the flue", -PI / 2.0 - 0.25, -0.3)
+	mark = messages.size()
+	await use(find("Read the plaque", Vector3(12, 0, -61.5)), "flue plaque")
+	await settle()
+	ok(said(mark, "THE FLUE"), "the flue plaque reads")
+	await fight(40.0)
+	await forage()
+	var crossed := false
+	for attempt in 4:
+		await walk(Vector3(13.4, 0, -69.6))
+		await fight(30.0)
+		await strike(s._crystal)
+		var t0: int = frames
+		await steps(4)
+		if not ok(s._gate_t > 0.0, "the crystal rings and the gate starts to open"):
+			break
+		var o := {"fight": false, "time": 6.0}
+		r = await go(Vector3(15.5, 0, -64.3), o)
+		r = r and await go(Vector3(15.5, 1, -60.4), o)
+		r = r and await go(Vector3(16.5, 1, -59.4), o)
+		r = r and await go(Vector3(25.6, 0, -60.2), {"fight": false, "time": 6.0, "tol": 0.9, "jump": func() -> bool: return ember.global_position.x > 16.72})
+		r = r and await go(Vector3(26.5, 0, -64.8), o)
+		r = r and await go(Vector3(26.5, 0, -69.6), o)
+		var secs: float = (frames - t0) / 60.0
+		if r and ember.global_position.z < -68.0:
+			ok(secs < Sanctum.GATE_TIME, "the timed run: crystal, ramp, glide, through the gate", "%.1f s of %.0f, attempt %d" % [secs, Sanctum.GATE_TIME, attempt + 1])
+			crossed = true
+			break
+		print("      . timed run attempt %d failed after %.1f s: %s (now at %s)" % [attempt + 1, secs, last_fail, v3(ember.global_position)])
+		await settle(30)
+		if ember.global_position.x > 23.0:
+			# across, but the gate shut: the statue takes her back to try again
+			await use(find("Ride the ember back across"), "flue statue (retry)")
+			await settle(20)
+	if not crossed:
+		problem("the timed run across the Flue failed four times")
+		await walk(Vector3(26.5, 0, -69.6))
+	mark = messages.size()
+	await use(s._damper, "damper chain")
+	await settle(60)
+	ok(not s._span_hot and door_open(s._door_bed) and door_open(s._gate) and said(mark, "iron throat"), "the damper comes down: the fire under the span is out, the gate stays open")
+	await snap("the damper alcove", 0.0, -0.15)
+	await fight(30.0)
+	await forage()
+	await path([Vector3(26.5, 0, -68.5), Vector3(26.5, 0, -64.5), Vector3(27.0, 0, -61.0)])
+	await use(find("Ride the ember back across"), "flue statue")
+	await steps(10)
+	ok(ember.global_position.distance_to(Vector3(13, 0.3, -65)) < 1.5, "the statue carries her back across the flue", v3(ember.global_position))
+
+	# ---------------------------------------------------------------- back to the span, down into it
+	stage("07 Broken Span: down into the cold pit")
+	await path([Vector3(8.5, 0, -65.0), Vector3(0, 0, -62.0), Vector3(0, 0, -56.5), Vector3(-2.5, 0, -52.0), Vector3(-2.5, 0, -47.0)])
+	h0 = GameState.hearts
+	r = await go(Vector3(-2.5, -4.5, -43.5), {"time": 8.0, "tol": 0.8})
+	ok(r and absf(ember.global_position.y + 4.5) < 0.2 and GameState.hearts == h0, "steps off the ledge onto the cold bed of the pit, unharmed", v3(ember.global_position))
+	await snap("the bed of the span", PI / 2.0, -0.12)
+	var up: Interactable = find("Ride the ember up to the span")
+	ok(up != null and up.enabled, "the pit has a statue back up")
+
+	# ---------------------------------------------------------------- 10
+	stage("10 Undercroft: sealed fight")
+	await path([Vector3(-6.0, -4.5, -42.5), Vector3(-9.0, -4.5, -42.5)])
+	mark = messages.size()
+	if await sealed("undercroft", [Vector3(-13.0, -4.5, -42.5), Vector3(-16.5, -4.5, -42.2)], 5):
+		ok(door_open(s._door_bed) and door_open(s._door_under), "cleared: both doors open")
+		await snap("the undercroft", PI / 2.0 - 0.6, -0.2)
+		mark = messages.size()
+		await use(find("Read the tablet", Vector3(-19.5, -4.5, -33)), "undercroft tablet")
+		await settle()
+		ok(said(mark, "THE UNDERCROFT"), "the undercroft tablet reads")
+	await forage()
+
+	# ---------------------------------------------------------------- 11
+	stage("11 Stair of Ash, the balcony, key 3")
+	await path([Vector3(-24.0, -4.5, -43.0), Vector3(-28.5, -4.5, -43.0), Vector3(-31.0, -4.5, -43.0)])
+	await snap("foot of the stair of ash", PI, 0.05)
+	mark = messages.size()
+	r = await walk(Vector3(-31.0, 3.0, -24.8), {"time": 30.0})
+	ok(r and absf(ember.global_position.y - 3.0) < 0.2, "climbs the Stair of Ash (-4.5 up to +3)", v3(ember.global_position))
+	await settle()
+	await snap("top of the stair", -PI / 2.0, -0.25)
+	await walk(Vector3(-25.6, 3.0, -24.5))
+	await steps(6)
+	ok(absf(ember.global_position.y - 3.0) < 0.2 and s._balcony_seen and s._balcony_warp.enabled, "out onto the balcony over the Hall of Cinders; its statue wakes")
+	await snap("the balcony, looking at the perch", atan2(-8.6, -7.0), -0.3)
+	await forage()
+	await walk(Vector3(-25.4, 3.0, -23.6))
+	var perch: Vector3 = s._key3.global_position
+	r = await go(Vector3(-16.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -24.3})
+	ok(r and absf(ember.global_position.y - perch.y) < 0.2, "glides from the balcony to the perch", "%s %s" % [v3(ember.global_position), last_fail])
+	if not r:
+		# missed: the statue below carries her back up
+		await use(s._balcony_warp, "balcony statue (after a missed glide)")
+		await settle(20)
+		await walk(Vector3(-25.4, 3.0, -23.6))
+		r = await go(Vector3(-16.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -24.3})
+		ok(r, "second try at the glide to the perch", v3(ember.global_position))
+		if not r:
+			await walk(Vector3(-16.9, perch.y, -17.6))
+	mark = messages.size()
+	await use(s._key3._inter, "key 3 chest")
+	await settle()
+	ok(GameState.keys == 1 and said(mark, "SMALL KEY"), "small key 3")
+	# down, and once up again by the statue, to prove the way back up works
+	await path([Vector3(-19.6, 0, -17.5), Vector3(-23.2, 0, -20.0), Vector3(-23.2, 0, -26.0)])
+	await use(s._balcony_warp, "balcony statue")
+	await steps(10)
+	ok(absf(ember.global_position.y - 3.0) < 0.5, "the statue under the balcony carries her up", v3(ember.global_position))
+	await path([Vector3(-23.2, 0, -24.5), Vector3(-23.2, 0, -20.0), Vector3(-19.2, 0, -19.9), Vector3(-12.5, 0, -21.0), Vector3(-8.0, 0, -21.0)])
+
+	# ---------------------------------------------------------------- back north
+	stage("07 Broken Span: north again")
+	await path([Vector3(-3.0, 0, -25.0), Vector3(0, 0, -30.0), Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+	h0 = GameState.hearts
+	r = await go(Vector3(-3.0, 0, -48.0), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -46.2})
+	ok(r and GameState.hearts == h0 and ember.global_position.y > -0.2, "glides north across the span a second time", v3(ember.global_position))
+	if not r:
+		await walk(Vector3(-3.0, 0, -48.0))
+	await path([Vector3(-1.0, 0, -54.5), Vector3(0, 0, -58.0), Vector3(0, 0, -65.0), Vector3(-8.0, 0, -65.0)])
+
+	# ---------------------------------------------------------------- 13
+	stage("13 Tally Vault: riddle 3, boss key")
+	await use(lock_of(s._lock3), "lock 3 with key 3")
+	await settle(60)
+	ok(door_open(s._lock3) and GameState.keys == 0, "lock 3 opens with key 3")
+	mark = messages.size()
+	await path([Vector3(-10.5, 0, -65.0), Vector3(-13.0, 0, -65.0)])
+	await settle()
+	await snap("the tally vault and the nest", PI / 2.0, -0.25)
+	await use(find("Read the tablet", Vector3(-11.7, 0, -60.5)), "riddle 3 tablet")
+	await settle()
+	ok(said(mark, "THE TALLY OF RETURNS"), "riddle 3 reads")
+	# a guess first
+	mark = messages.size()
+	await use(find("Pull the chain"), "tally chain (wrong count)")
+	await settle()
+	ok(said(mark, "not the count") and not s._tally_done and not s._boss_chest.visible, "a wrong count is refused")
+	await fight(40.0)
+	await walk(Vector3(-14.0, 0, -67.0))
+	for step_: Array in [["flame", 3], ["wing", 1], ["egg", 2]]:
+		for i in int(step_[1]):
+			await use(s._wheels[step_[0]]["inter"], "wheel of %s" % step_[0])
+			await steps(18)
+	ok(int(s._wheels["flame"]["n"]) == 4 and int(s._wheels["wing"]["n"]) == 2 and int(s._wheels["egg"]["n"]) == 3, "the wheels turn to 4, 2, 3 by hand")
+	await snap("the counting wheels", 0.0, -0.3)
+	await walk(Vector3(-14.5, 0, -60.0))
+	mark = messages.size()
+	await use(find("Pull the chain"), "tally chain")
+	await settle()
+	ok(s._tally_done and s._boss_chest.visible and said(mark, "Three eggs"), "riddle 3 solved: the boss-key chest appears by the nest")
+	await walk(Vector3(-15.0, 0, -63.0))
+	r = await go(Vector3(-26.4, -1.5, -63.0), {"tol": 1.0, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x < -16.75})
+	ok(r and absf(ember.global_position.y + 1.5) < 0.2, "glides down to the nest island", "%s %s" % [v3(ember.global_position), last_fail])
+	if not r:
+		await walk(Vector3(-26.4, -1.5, -63.0))
+	mark = messages.size()
+	await use(s._boss_chest._inter, "boss key chest")
+	await settle()
+	ok(GameState.boss_key and said(mark, "BOSS KEY"), "the BOSS KEY")
+	await snap("the nest", PI, -0.3)
+	await forage()
+	await walk(Vector3(-28.0, -1.5, -61.0))
+	await use(find("Ride the ember back to the ledge"), "island statue")
+	await steps(10)
+	ok(ember.global_position.distance_to(Vector3(-13, 0.3, -65)) < 1.5, "the island's statue carries her back", v3(ember.global_position))
+
+	# ---------------------------------------------------------------- 14
+	stage("14 Pyre Crown: the Pyre Sentinel")
+	await path([Vector3(-8.0, 0, -65.0), Vector3(0, 0, -66.0)])
+	await forage()
+	await walk(Vector3(0, 0, -71.0))
+	await use(lock_of(s._boss_door), "boss door")
+	await settle(60)
+	ok(door_open(s._boss_door) and not GameState.boss_key, "the great door opens with the boss key")
+	mark = messages.size()
+	var shot_boss := false
+	f = s.fight("crown")
+	var boss_t0: int = frames
+	var won := false
+	for attempt in 6:
+		var d0: int = deaths.size()
+		await go(Vector3(0, 0, -76.0), {"fight": false})
+		await go(Vector3(0, 0, -79.5), {"fight": false, "until": func() -> bool: return int(f["state"]) == 1})
+		await settle()
+		if not shot_boss:
+			shot_boss = true
+			ok(is_instance_valid(s._sentinel) and not door_open(s._boss_door), "the arena seals and the Sentinel wakes")
+			await snap("the pyre sentinel", 0.0, -0.12)
+		var hits0: int = int(room_hits.get("14 Pyre Crown", 0))
+		var bt0: int = frames
+		won = await fight(300.0, func() -> bool: return int(f["state"]) == 2, 40.0)
+		if won:
+			print("      . sentinel down on attempt %d in %s, hearts lost in the winning attempt: %d" % [attempt + 1, clock(frames - bt0), int(room_hits.get("14 Pyre Crown", 0)) - hits0])
+			break
+		if deaths.size() == d0:
+			problem("the boss fight did not end in 5 minutes")
+			break
+		await settle(60)
+		ok(int(f["state"]) == 0 and door_open(s._boss_door) and ember.global_position.z > -73.0, "dying to the boss: she rises in the gallery, door open, fight reset", v3(ember.global_position))
+	await settle(60)
+	ok(won and door_open(s._door_vault) and GameState.max_hearts == 4 and GameState.hearts == 4 and GameState.flags.get("sanctum_cleared", false), "the Sentinel falls: +1 heart, healed, the way north opens", "boss fight took %s in all" % clock(frames - boss_t0))
+	ok(said(mark, Sanctum.BOSS) and said(mark, "gained a HEART"), "the boss is announced and the heart is announced")
+
+	# ---------------------------------------------------------------- 15
+	stage("15 Vault of Returning")
+	await path([Vector3(0, 0, -93.0), Vector3(0, 0, -96.5), Vector3(0, 0, -99.5)])
+	await snap("the vault of returning", 0.0, -0.2)
+	stones0 = GameState.sunstones
+	mark = messages.size()
+	await use(find("Open the chest", Vector3(0, 0, -104.5)), "vault chest")
+	await settle()
+	ok(GameState.sunstones == stones0 + 50 and said(mark, "50 SUNSTONES"), "the hoard: 50 sunstones")
+	mark = messages.size()
+	await use(find("Look at the mural", Vector3(5.85, 0, -102)), "vault mural")
+	await settle()
+	ok(said(mark, "older than the stone"), "the vault mural reads")
+	ok(GameState.keys == 0 and not GameState.boss_key, "no key left over")
+	await use(find("Step into the light"), "the way out")
+	await get_tree().create_timer(1.5).timeout
+	ok(main.area_name == "hollow", "the way out leads to the hollow", main.area_name)
+	_close_stage()
+	_report()
+
+
+func _report() -> void:
+	print("\n================ THE WALK: per stage")
+	for row: String in stage_rows:
+		print(row)
+	print("\n================ time in each room (bot time), and hits taken there")
+	var total := 0
+	for rm: String in room_order:
+		total += int(room_frames.get(rm, 0))
+		print("  %-26s %6s   hits %d" % [rm, clock(int(room_frames.get(rm, 0))), int(room_hits.get(rm, 0))])
+	print("  %-26s %6s   (%d rooms entered)" % ["TOTAL", clock(frames), room_order.size()])
+	print("  distance run: %.0f m.  Reading every message at 3.5 words a second adds %s." % [walked, clock(int(read_s * 60.0))])
+	print("\n================ deaths: %d" % deaths.size())
+	for d: Array in deaths:
+		print("  in %s at %s during \"%s\"" % [d[0], v3(d[1]), d[2]])
+	print("\n================ every message shown (%d)" % messages.size())
+	for i in messages.size():
+		print("  %2d [%s] %s" % [i + 1, str(messages[i][0]).substr(0, 3).strip_edges(), str(messages[i][1]).replace("\n", " / ")])
+	print("\n================ problems (%d), cheats (%d)" % [problems.size(), cheats])
+	for p: String in problems:
+		print("  " + p)
+	print("%d screenshots saved as screens/walk_sanctum_N.png" % shots)
+	print("RESULT: %s (%d failed, %d cheats, %d deaths)" % ["CLEAN WALK" if fails == 0 and cheats == 0 else "PROBLEMS", fails, cheats, deaths.size()])
+
+
+# ------------------------------------------------------------------ the side tests (these teleport)
+
+func tp(pos: Vector3) -> void:
+	release_all()
+	ember.global_position = pos
+	ember.velocity = Vector3.ZERO
+	await steps(8)
+	_moved = false
+
+
+func fresh(plume: bool) -> void:
+	release_all()
+	GameState.new_game()
+	GameState.give_item("emberblade")
+	GameState.give_item("wingshield")
+	if plume:
+		GameState.give_item("phoenix_plume")
+	main._busy = false
+	await main.goto("sanctum", true)
+	await steps(20)
+	GameState.clear_all_messages()
+	s = main.area
+	_last_pos = ember.global_position
+	_hearts_last = GameState.hearts
+	_moved = false
+
+
+func slay() -> void:
+	for round_ in 30:
+		var any := false
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if is_instance_valid(e) and not e.is_queued_for_deletion():
+				any = true
+				if e is Warden:
+					(e as Warden)._state = "recover"
+					(e as Warden)._timer = 2.0
+				e.take_hit(ember, 2)
+		if not any:
+			return
+		await steps(22)
+
+
+func enemies_alive() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if is_instance_valid(e) and not e.is_queued_for_deletion():
+			n += 1
+	return n
+
+
+## Runs at `to`, jumping (and holding jump) once `when` says so, until she lands or the dungeon moves her.
+func leap(to: Vector3, when: Callable, landed: Callable) -> void:
+	await go(to, {"fight": false, "time": 7.0, "moved_ok": true, "jump": when, "until": func() -> bool: return _moved or (ember.is_on_floor() and landed.call())})
+	await steps(12)
+
+
+## Each sealed fight several times over from a fresh 3 hearts, one attempt each: how often does the
+## bot win first time, how long does it take, how many hearts does it cost?
+func _fights() -> void:
+	_quiet = true
+	await _begin()
+	var rooms: Array = [
+		["cinders", Vector3(-12.0, 0.2, -21.0), Vector3(-15.5, 0, -21.0)],
+		["roost", Vector3(19.0, 0.2, -31.0), Vector3(19.0, 0, -34.0)],
+		["niche", Vector3(-12.0, 0.2, -51.0), Vector3(-15.5, 0, -51.0)],
+		["undercroft", Vector3(-12.5, -4.3, -42.5), Vector3(-16.5, -4.5, -42.5)],
+		["crown", Vector3(0, 0.2, -75.5), Vector3(0, 0, -79.5)],
+	]
+	var n := 6
+	var rows: Array = []
+	var only: String = ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("only="):
+			only = a.substr(5)
+			n = 12
+	for rm: Array in rooms:
+		if only != "" and rm[0] != only:
+			continue
+		var wins := 0
+		var lost := 0
+		var secs := 0.0
+		var stuck := 0
+		for k in n:
+			await fresh(true)
+			for t: Array in s._triggers:
+				t[2] = true
+			var id: String = rm[0]
+			if id == "undercroft":
+				s._cool_span()
+				await steps(70)
+			_stage = "%s #%d" % [id, k + 1]
+			var f: Dictionary = s.fight(id)
+			await tp(rm[1])
+			var d0: int = deaths.size()
+			await go(rm[2], {"fight": false, "time": 8.0, "until": func() -> bool: return int(f["state"]) == 1})
+			var t0: int = frames
+			var won: bool = await fight(60.0 if only != "" else 150.0, func() -> bool: return int(f["state"]) == 2, 40.0)
+			if won:
+				wins += 1
+				lost += 3 - GameState.hearts if id != "crown" else 0
+				secs += (frames - t0) / 60.0
+				print("%s #%d: won in %.0f s, hearts left %d" % [id, k + 1, (frames - t0) / 60.0, GameState.hearts])
+			elif deaths.size() > d0:
+				print("%s #%d: DIED after %.0f s" % [id, k + 1, (frames - t0) / 60.0])
+			else:
+				stuck += 1
+				var where := ""
+				for e: Variant in f["foes"]:
+					if is_instance_valid(e) and e is CharacterBody3D:
+						where += "  %s on_floor %s mode %d vel %s%s" % [v3((e as Node3D).global_position), str((e as CharacterBody3D).is_on_floor()), (e as Node).process_mode, v3((e as CharacterBody3D).velocity), (" hp %d" % (e as Cinderling).hp) if e is Cinderling else ""]
+				print("%s #%d: STUCK for 150 s. She is at %s facing %.2f, hearts %d, frozen %s, guarding %s, swing %.2f, message \"%s\". Foes:%s" % [id, k + 1, v3(ember.global_position), ember.rotation.y, GameState.hearts, str(ember.frozen), str(ember.guarding), ember._attack, GameState.message_text.substr(0, 40), where])
+			await settle(30)
+		rows.append("%-11s won %d of %d first time; %d stalemates; mean %.0f s and %.1f hearts lost when won" % [rm[0], wins, n, stuck, secs / maxf(1.0, wins), lost / maxf(1.0, float(wins))])
+	print("\n================ FIGHTS, bot at 3 hearts, one attempt each")
+	for r: String in rows:
+		print(r)
+
+
+func _extras() -> void:
+	_quiet = true
+	await _begin()
+	var f: Dictionary
+	var mark := 0
+
+	# ---------------------------------------------------------------- dying in each sealed room
+	stage("X1 dying in each sealed room")
+	var rooms: Array = [
+		["cinders", Vector3(-12.0, 0.2, -21.0), [Vector3(-15.5, 0, -21.0)], 4, Vector3(-8, 0.3, -21)],
+		["roost", Vector3(19.0, 0.2, -31.0), [Vector3(19.0, 0, -34.0)], 1, Vector3(19, 0.3, -26.5)],
+		["niche", Vector3(-12.0, 0.2, -51.0), [Vector3(-15.5, 0, -51.0)], 3, Vector3(-8, 0.3, -51)],
+		["undercroft", Vector3(-8.0, -4.3, -42.5), [Vector3(-13.0, -4.5, -42.5), Vector3(-16.5, -4.5, -42.5)], 5, Vector3(-8, -4.2, -42.5)],
+		["crown", Vector3(0, 0.2, -75.5), [Vector3(0, 0, -79.5)], 1, Vector3(0, 0.3, -70.5)],
+	]
+	for rm: Array in rooms:
+		await fresh(true)
+		var id: String = rm[0]
+		for t: Array in s._triggers:
+			t[2] = true
+		if id == "undercroft":
+			s._cool_span()
+			await steps(70)
+		f = s.fight(id)
+		await tp(rm[1])
+		for p: Vector3 in rm[2]:
+			await go(p, {"fight": false, "time": 8.0, "until": func() -> bool: return int(f["state"]) == 1})
+		await steps(70)
+		GameState.clear_all_messages()
+		var seal: Array = f["seal"]
+		var shut := true
+		for d: Node3D in seal:
+			shut = shut and not door_open(d)
+		ok(int(f["state"]) == 1 and (f["foes"] as Array).size() == int(rm[3]) and shut, "%s: seals, %d foes" % [id, int(rm[3])], "state %d foes %d" % [int(f["state"]), (f["foes"] as Array).size()])
+		# she falls
+		await steps(30)
+		GameState.hearts = 1
+		ember._invuln = 0.0
+		ember.hurt(1, ember.global_position + Vector3(0, 0, -1))
+		await steps(90)
+		GameState.clear_all_messages()
+		await steps(10)
+		var open := true
+		for d: Node3D in seal:
+			open = open and door_open(d)
+		ok(ember.global_position.distance_to(rm[4]) < 2.0 and int(f["state"]) == 0 and open and enemies_alive() == 0 and GameState.hearts == GameState.max_hearts, "%s: she rises outside it with full hearts, doors open, foes gone, fight reset" % id, "at %s state %d open %s foes %d" % [v3(ember.global_position), int(f["state"]), str(open), enemies_alive()])
+		# and can go straight back in
+		for p: Vector3 in rm[2]:
+			await go(p, {"fight": false, "time": 10.0, "until": func() -> bool: return int(f["state"]) == 1})
+		await steps(70)
+		GameState.clear_all_messages()
+		ok(int(f["state"]) == 1 and enemies_alive() == int(rm[3]), "%s: walking back in seals it again with %d foes (no doubles)" % [id, int(rm[3])], "state %d alive %d at %s %s" % [int(f["state"]), enemies_alive(), v3(ember.global_position), last_fail])
+		await slay()
+		await steps(80)
+		GameState.clear_all_messages()
+		open = true
+		for d: Node3D in seal:
+			open = open and door_open(d)
+		ok(int(f["state"]) == 2 and open, "%s: and winning it then opens the doors" % id)
+
+	# ---------------------------------------------------------------- reading holds the room still
+	stage("X2 enemies wait while a message is on screen")
+	await fresh(true)
+	await tp(Vector3(19.0, 0.2, -31.0))
+	f = s.fight("roost")
+	look(0.0)
+	Input.action_press("move_forward")
+	for i in 240:
+		await get_tree().physics_frame
+		if int(f["state"]) == 1:
+			break
+	Input.action_release("move_forward")
+	var held := true
+	var h0: int = GameState.hearts
+	var brute_at: Vector3 = s._brute.global_position
+	for i in 240:
+		await get_tree().physics_frame
+		if GameState.message_text == "":
+			held = false
+	ok(held and GameState.hearts == h0 and s._brute.global_position.distance_to(brute_at) < 0.5, "4 s with the brute's announcement on screen: it has not moved and she is unhurt", "moved %.2f" % s._brute.global_position.distance_to(brute_at))
+	GameState.clear_all_messages()
+	await steps(120)
+	ok(s._brute.global_position.distance_to(brute_at) > 0.5, "...and it comes for her once the text is gone")
+	await slay()
+
+	# ---------------------------------------------------------------- every pit
+	stage("X3 falling in every pit")
+	await fresh(true)
+	var falls: Array = [
+		["the span's fire, from the south rim", Vector3(0, 0.2, -37.5), Vector3(0, 0, -42.0), Vector3(0, 0.3, -34.5)],
+		["the span's fire, from the north rim", Vector3(0, 0.2, -47.5), Vector3(0, 0, -43.0), Vector3(0, 0.3, -53.0)],
+		["the flue, from the west side", Vector3(15.0, 0.2, -66.0), Vector3(20.0, 0, -66.0), Vector3(13, 0.3, -65)],
+		["the flue, from the far side", Vector3(25.5, 0.2, -61.0), Vector3(21.0, 0, -61.0), Vector3(26.5, 0.3, -61)],
+		["the tally pit, from the ledge", Vector3(-15.0, 0.2, -65.0), Vector3(-20.0, 0, -65.0), Vector3(-13, 0.3, -65)],
+		["the tally pit, from the nest island", Vector3(-27.0, -1.3, -65.0), Vector3(-21.0, 0, -65.0), Vector3(-28, -1.2, -61)],
+	]
+	for fl: Array in falls:
+		await tp(fl[1])
+		await steps(20)
+		GameState.hearts = GameState.max_hearts
+		ember._invuln = 0.0
+		_hearts_last = GameState.hearts
+		await go(fl[2], {"fight": false, "time": 8.0, "moved_ok": true, "until": func() -> bool: return _moved})
+		await steps(70)
+		ok(_moved and GameState.hearts == GameState.max_hearts - 1 and ember.global_position.distance_to(fl[3]) < 2.0 and ember.is_on_floor(), "%s: one heart, set back on the side she fell from" % fl[0], "at %s hearts %d" % [v3(ember.global_position), GameState.hearts])
+		await steps(80)
+	# with one heart left, a fall is a death: she must rise somewhere sane
+	await tp(Vector3(15.0, 0.2, -66.0))
+	await steps(20)
+	GameState.hearts = 1
+	ember._invuln = 0.0
+	await go(Vector3(20.0, 0, -66.0), {"fight": false, "time": 8.0, "moved_ok": true, "until": func() -> bool: return GameState.message_text != ""})
+	await steps(30)
+	GameState.clear_all_messages()
+	await steps(20)
+	ok(ember.global_position.distance_to(Vector3(8, 0.3, -65)) < 2.0 and GameState.hearts == GameState.max_hearts and ember.is_on_floor(), "falling in the flue on her last heart: she rises at the gallery door, whole", v3(ember.global_position))
+	await slay()
+	# the cold pit is a floor, not a fall
+	s._cool_span()
+	await steps(70)
+	GameState.clear_all_messages()
+	await tp(Vector3(0, 0.2, -37.5))
+	h0 = GameState.hearts
+	await go(Vector3(0, -4.5, -42.0), {"fight": false, "time": 8.0, "tol": 0.8})
+	ok(absf(ember.global_position.y + 4.5) < 0.2 and GameState.hearts == h0, "after the damper the span's pit is a floor: no harm", v3(ember.global_position))
+
+	# ---------------------------------------------------------------- every statue
+	stage("X4 every warp statue, by its prompt")
+	ok(not s._balcony_warp.enabled, "the balcony statue sleeps until she has stood on the balcony")
+	await use(find("Ride the ember up to the span"), "pit statue")
+	await steps(12)
+	ok(ember.global_position.distance_to(Vector3(0, 0.3, -34.5)) < 1.5 and ember.is_on_floor(), "pit bed -> south rim of the span", v3(ember.global_position))
+	await tp(Vector3(26.5, 0.2, -62.0))
+	await use(find("Ride the ember back across"), "flue statue")
+	await steps(12)
+	ok(ember.global_position.distance_to(Vector3(13, 0.3, -65)) < 1.5 and ember.is_on_floor(), "far side of the flue -> near side", v3(ember.global_position))
+	await slay()
+	await tp(Vector3(-28.0, -1.3, -63.5))
+	await tp(Vector3(-28.0, -1.3, -61.5))
+	await use(find("Ride the ember back to the ledge"), "island statue")
+	await steps(12)
+	ok(ember.global_position.distance_to(Vector3(-13, 0.3, -65)) < 1.5 and ember.is_on_floor(), "nest island -> tally ledge", v3(ember.global_position))
+	await tp(Vector3(-25.5, 3.2, -24.5))
+	await steps(10)
+	ok(s._balcony_warp.enabled, "standing on the balcony wakes its statue")
+	await tp(Vector3(-21.5, 0.2, -25.5))
+	await use(s._balcony_warp, "balcony statue")
+	await steps(12)
+	ok(ember.global_position.distance_to(Vector3(-25.5, 3.0, -24.5)) < 1.5 and ember.is_on_floor(), "cinders floor -> balcony", v3(ember.global_position))
+
+	# ---------------------------------------------------------------- the gaps, without wings
+	stage("X5 every plume-gated gap, WITHOUT the plume")
+	await fresh(false)
+	s._cool_span()          # so the north rim can be tested without the fire deciding it
+	await steps(70)
+	GameState.clear_all_messages()
+	var perch_y: float = s._key3.global_position.y
+	await tp(Vector3(-3.0, 1.2, -36.6))
+	await leap(Vector3(-3.0, 0, -48.0), func() -> bool: return ember.global_position.z < -38.7, func() -> bool: return ember.global_position.z < -39.2)
+	ok(ember.global_position.y < -4.0, "span, northward from the launch ledge: falls short, into the pit", v3(ember.global_position))
+	await tp(Vector3(3.0, 1.2, -48.4))
+	await leap(Vector3(3.0, 0, -37.0), func() -> bool: return ember.global_position.z > -46.3, func() -> bool: return ember.global_position.z > -45.8)
+	ok(ember.global_position.y < -4.0, "span, southward from the launch ledge: falls short, into the pit", v3(ember.global_position))
+	await tp(Vector3(15.5, 1.2, -59.4))
+	h0 = GameState.hearts
+	await leap(Vector3(25.6, 0, -60.2), func() -> bool: return ember.global_position.x > 16.72, func() -> bool: return ember.global_position.x > 17.3)
+	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(13, 0.3, -65)) < 2.0, "flue, from the launch ledge: falls, one heart, back on the near side", v3(ember.global_position))
+	await slay()
+	await steps(80)
+	await tp(Vector3(-14.0, 0.2, -63.0))
+	h0 = GameState.hearts
+	await leap(Vector3(-26.4, 0, -63.0), func() -> bool: return ember.global_position.x < -16.75, func() -> bool: return ember.global_position.x < -17.3)
+	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(-13, 0.3, -65)) < 2.0, "tally gap: falls, one heart, back on the ledge", v3(ember.global_position))
+	await steps(80)
+	# key 3's perch: from the balcony, from the floor, and by climbing on whatever stands near it
+	s._reveal(s._key1)
+	s.fight("cinders")["state"] = 2        # the hall's fight is over by the time anyone tries this
+	var d_before: int = deaths.size()
+	await tp(Vector3(-25.4, 3.2, -23.6))
+	await leap(Vector3(-16.9, 0, -17.6), func() -> bool: return ember.global_position.x > -24.3, func() -> bool: return ember.global_position.x > -23.5)
+	ok(ember.global_position.y < perch_y - 0.5, "balcony to perch without wings: lands on the floor, short of it", v3(ember.global_position))
+	var tries: Array = [["from the floor beside it", Vector3(-20.5, 0.2, -17.5)], ["from the floor, south side", Vector3(-16.5, 0.2, -21.5)]]
+	tries.append(["standing on the key chest", s._key1.global_position + Vector3(0, 1.0, 0)])
+	var pots_: Array = []
+	kids(s, pots_, func(c: Node) -> bool: return c is Pot and room_of((c as Node3D).global_position) == "03 Hall of Cinders")
+	for pt: Node3D in pots_:
+		if pt.global_position.y < 1.0:
+			tries.append(["standing on the pot at %s" % v3(pt.global_position), pt.global_position + Vector3(0, 1.0, 0)])
+	var dais_top: Vector3 = s._key1.global_position
+	tries.append(["from the dais", Vector3(dais_top.x + 1.2, dais_top.y + 0.2, dais_top.z + 1.2)])
+	var perch_c := Vector3(-16.5, 0, -17.5)
+	for t: Array in tries:
+		var best_y := -9.0
+		for run_up: float in [0.0, 0.6, 1.2]:
+			await tp(t[1])
+			var start: Vector3 = ember.global_position
+			await go(perch_c, {"fight": false, "time": 3.0, "tol": 0.4, "jump": func() -> bool: return ember.global_position.distance_to(start) >= run_up or not ember.is_on_floor()})
+			await steps(10)
+			if absf(ember.global_position.x - perch_c.x) < 1.6 and absf(ember.global_position.z - perch_c.z) < 1.6:
+				best_y = maxf(best_y, ember.global_position.y)
+		ok(best_y < perch_y - 0.3, "key 3's perch cannot be reached %s" % t[0], "best: y %.2f over the perch's footprint; perch is %.2f" % [best_y, perch_y])
+	ok(deaths.size() == d_before, "(nothing killed her while she tried)")
+
+	# ---------------------------------------------------------------- wrong answers
+	stage("X6 wrong answers to each riddle")
+	await fresh(true)
+	var wrong := 0
+	var tried := 0
+	for k in 4:
+		for id: String in Sanctum.ORDER:
+			if id == Sanctum.ORDER[k]:
+				continue
+			for j in k:
+				s._braziers[Sanctum.ORDER[j]]["inter"].action.call()
+			s._braziers[id]["inter"].action.call()
+			tried += 1
+			if s._progress == 0 and not door_open(s._door_riddle) and GameState.message_text.contains("not the order"):
+				wrong += 1
+			GameState.clear_all_messages()
+	ok(wrong == tried and tried == 12, "riddle 1: every wrong brazier at every step puts them all out (%d of %d)" % [wrong, tried])
+	for id: String in Sanctum.ORDER:
+		s._braziers[id]["inter"].action.call()
+	ok(s._progress == 4, "riddle 1: and the right order still works afterwards")
+	GameState.clear_all_messages()
+	for id: String in ["dawn", "dusk"]:
+		var n0: int = enemies_alive()
+		s._urns[id].action.call()
+		await steps(4)
+		ok(GameState.keys == 0 and enemies_alive() == n0 + 1 and not (s._urns[id] as Interactable).enabled, "riddle 2: the urn of %s bites, gives no key, and cannot be tried twice" % id)
+		GameState.clear_all_messages()
+	await slay()
+	s._urns["noon"].action.call()
+	ok(GameState.keys == 1, "riddle 2: noon still gives the key after two wrong guesses")
+	GameState.clear_all_messages()
+	var chain: Interactable = find("Pull the chain")
+	var bad := 0
+	for combo: Array in [[1, 1, 1], [4, 2, 2], [4, 3, 3], [4, 1, 3], [3, 2, 3], [6, 6, 6]]:
+		var ids: Array = ["flame", "wing", "egg"]
+		for i in 3:
+			while int(s._wheels[ids[i]]["n"]) != int(combo[i]):
+				s._wheels[ids[i]]["inter"].action.call()
+		chain.action.call()
+		if not s._tally_done and not s._boss_chest.visible and int(s._wheels["flame"]["n"]) == 1 and GameState.message_text.contains("not the count"):
+			bad += 1
+		GameState.clear_all_messages()
+	ok(bad == 6 and enemies_alive() <= 3, "riddle 3: six wrong counts are refused, the wheels reset, and the moths do not pile up past three", "refused %d, moths %d" % [bad, enemies_alive()])
+	await slay()
+	for st: Array in [["flame", 3], ["wing", 1], ["egg", 2]]:
+		for i in int(st[1]):
+			s._wheels[st[0]]["inter"].action.call()
+	chain.action.call()
+	ok(s._tally_done and s._boss_chest.visible, "riddle 3: 4, 2, 3 still works afterwards")
+	GameState.clear_all_messages()
+
+	# ---------------------------------------------------------------- the timed gate
+	stage("X7 the timed gate")
+	await tp(Vector3(13.4, 0.2, -69.6))
+	await slay()
+	s._crystal.take_hit(ember, 1)
+	await steps(70)
+	ok(door_open(s._gate), "struck: the gate opens")
+	await steps(int(Sanctum.GATE_TIME * 60.0))
+	ok(not door_open(s._gate), "left alone: it shuts after %.0f seconds" % Sanctum.GATE_TIME)
+	s._crystal.take_hit(ember, 1)
+	await tp(Vector3(26.5, 0.2, -67.0))
+	await steps(int(Sanctum.GATE_TIME * 60.0) + 120)
+	ok(door_open(s._gate) and ember.global_position.y > -0.2, "standing in the gateway when time runs out: it does not shut on her")
+	await go(Vector3(26.5, 0, -70.0), {"fight": false})
+	await steps(240)
+	ok(door_open(s._gate), "inside the alcove: it never shuts her in")
+	await go(Vector3(26.5, 0, -63.0), {"fight": false})
+	await steps(120)
+	ok(not door_open(s._gate), "she walks out without pulling the chain: it shuts behind her")
+	await use(find("Ride the ember back across"), "flue statue")
+	await steps(12)
+	ok(ember.global_position.x < 17.0, "...and the statue takes her back to try again (no lock-out)")
+
+	# ---------------------------------------------------------------- leaving and coming back
+	stage("X8 leaving and re-entering")
+	await fresh(false)
+	for id: String in Sanctum.ORDER:
+		s._braziers[id]["inter"].action.call()
+	GameState.give_item("phoenix_plume")
+	GameState.keys = 2
+	await tp(Vector3(-19.0, 0.2, -6.0))
+	await slay()
+	var st0: int = GameState.sunstones
+	await use(find("Open the chest", Vector3(-19, 0, -3.4)), "cellar chest")
+	await settle()
+	var paid: int = GameState.sunstones - st0
+	await tp(Vector3(-16.0, 0.2, -51.0))
+	await steps(40)
+	await slay()
+	await steps(80)
+	GameState.clear_all_messages()
+	await use(s._shard_chest._inter, "shard chest")
+	await settle()
+	ok(GameState.shards == 1, "set-up: took the shard")
+	await tp(Vector3(0, 0.2, 0.2))
+	await use(find("Leave the Sanctum"), "the door out")
+	await get_tree().create_timer(1.5).timeout
+	ok(main.area_name == "hollow", "leaving mid-way: out into the hollow", main.area_name)
+	main._busy = false
+	await main.goto("sanctum", true)
+	await steps(30)
+	GameState.clear_all_messages()
+	s = main.area
+	_moved = false
+	ok(GameState.keys == 0 and not GameState.boss_key and not door_open(s._door_riddle) and s._progress == 0 and GameState.has_item("phoenix_plume") and GameState.hearts == 3, "back in mid-way: keys handed back, riddle door shut again, plume kept")
+	await tp(Vector3(-19.0, 0.2, -6.0))
+	await slay()
+	st0 = GameState.sunstones
+	var purse: Interactable = find("Open the chest", Vector3(-19, 0, -3.4))
+	ok(paid >= 20 and not purse.enabled, "the cellar purse pays once, not once per visit", "paid %d, enabled %s" % [paid, str(purse.enabled)])
+	ok(int(s.fight("niche").size()) == 0 and s._shard_chest.visible and not s._shard_chest._inter.enabled, "the niche, once emptied, stays emptied: no fight, chest open")
+	await tp(Vector3(19.0, 0.2, -31.0))
+	f = s.fight("roost")
+	await go(Vector3(19, 0, -34.0), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
+	GameState.clear_all_messages()
+	await steps(30)
+	await slay()
+	await steps(80)
+	GameState.clear_all_messages()
+	ok(int(f["state"]) == 2 and s._plume_chest.visible and not s._chest.enabled and door_open(s._door_roost_exit), "the brute is back, but the plume chest stands open and the way on opens")
+	# finish it, leave by the vault, come back
+	await tp(Vector3(0, 0.2, -75.5))
+	f = s.fight("crown")
+	await go(Vector3(0, 0, -79.5), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
+	await steps(30)
+	GameState.clear_all_messages()
+	await slay()
+	await steps(120)
+	GameState.clear_all_messages()
+	ok(int(f["state"]) == 2 and GameState.max_hearts == 4 and door_open(s._door_vault), "boss down: 4 hearts")
+	await tp(Vector3(0, 0.2, -100.0))
+	await use(find("Open the chest", Vector3(0, 0, -104.5)), "vault chest")
+	await settle()
+	await tp(Vector3(-3.0, 0.2, -102.0))
+	await use(find("Step into the light"), "the vault's way out")
+	await get_tree().create_timer(1.5).timeout
+	ok(main.area_name == "hollow", "leaving after the boss: out into the hollow", main.area_name)
+	main._busy = false
+	await main.goto("sanctum", true)
+	await steps(30)
+	GameState.clear_all_messages()
+	s = main.area
+	_moved = false
+	ok(ember.global_position.distance_to(Sanctum.SPAWN) < 1.0 and GameState.max_hearts == 4 and GameState.hearts == 4, "back in after completion: at the threshold with 4 hearts")
+	await tp(Vector3(0, 0.2, -75.5))
+	f = s.fight("crown")
+	await go(Vector3(0, 0, -79.5), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
+	await steps(30)
+	GameState.clear_all_messages()
+	await slay()
+	await steps(120)
+	GameState.clear_all_messages()
+	ok(GameState.max_hearts == 4, "beating the Sentinel a second time gives no second heart", "%d" % GameState.max_hearts)
+	var hoard: Interactable = find("Open the chest", Vector3(0, 0, -104.5))
+	ok(not hoard.enabled, "the vault's hoard stays taken")
+
+	_close_stage()
+	print("\n================ THE SIDE TESTS")
+	for row: String in stage_rows:
+		print(row)
+	print("problems (%d):" % problems.size())
+	for p: String in problems:
+		print("  " + p)
+	print("RESULT: %s (%d failed)" % ["ALL PASS" if fails == 0 else "FAILURES", fails])
+
+
+## What main.gd does, cut down to what a dungeon needs: Ember, the camera, the HUD, the dungeon's
+## light, and the two calls a dungeon makes on "main" (goto and respawn).
+class StandIn extends Node3D:
+	var player: EmberPlayer
+	var rig: FollowCamera
+	var hud: Hud
+	var area: Node3D
+	var area_name := ""
+	var _busy := false
+
+	func _ready() -> void:
+		add_to_group("main")
+		var env := Environment.new()
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.02, 0.01, 0.02)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.45, 0.42, 0.62)
+		env.ambient_light_energy = 0.30
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.glow_enabled = true
+		env.glow_intensity = 0.7
+		env.glow_bloom = 0.06
+		env.glow_hdr_threshold = 1.0
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.10, 0.05, 0.06)
+		env.fog_density = 0.012
+		env.fog_sky_affect = 0.0
+		env.ssao_enabled = true
+		env.ssao_intensity = 1.2
+		var we := WorldEnvironment.new()
+		we.environment = env
+		add_child(we)
+		var sun := DirectionalLight3D.new()
+		sun.light_color = Color(1.0, 0.90, 0.76)
+		sun.light_energy = 0.22
+		sun.rotation_degrees = Vector3(-75, 20, 0)
+		add_child(sun)
+		player = EmberPlayer.new()
+		player.name = "Ember"
+		add_child(player)
+		rig = FollowCamera.new()
+		rig.target = player
+		rig.capture_mouse = false
+		add_child(rig)
+		var layer := CanvasLayer.new()
+		hud = Hud.new()
+		layer.add_child(hud)
+		add_child(layer)
+		GameState.new_game()
+
+	func goto(target: String, _instant: bool = false) -> void:
+		if _busy:
+			return
+		_busy = true
+		player.frozen = true
+		if area:
+			area.queue_free()
+			await get_tree().process_frame
+		var spawn: Array = [Vector3(0, 0.2, 0), 0.0]
+		if target == "sanctum":
+			area = Sanctum.new()
+			spawn = (area as Sanctum).spawn_for(area_name)
+		else:
+			# anywhere else is just a floor to stand on
+			area = StaticBody3D.new()
+			var cs := CollisionShape3D.new()
+			var box := BoxShape3D.new()
+			box.size = Vector3(40, 1, 40)
+			cs.shape = box
+			cs.position.y = -0.5
+			area.add_child(cs)
+		area_name = target
+		add_child(area)
+		player.global_position = spawn[0]
+		player.rotation.y = spawn[1]
+		player.velocity = Vector3.ZERO
+		rig.global_position = player.global_position + Vector3(0, 1.35, 0)
+		rig.yaw = float(spawn[1]) + PI
+		await get_tree().physics_frame
+		player.frozen = false
+		_busy = false
+
+	func respawn() -> void:
+		var spawn: Array = area.respawn_point() if area.has_method("respawn_point") else [Vector3(0, 0.2, 0), 0.0]
+		player.global_position = spawn[0]
+		player.velocity = Vector3.ZERO

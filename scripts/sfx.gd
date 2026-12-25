@@ -1,22 +1,62 @@
 extends Node
-## Autoload: every sound effect is synthesised here from sine waves and noise - no audio files.
+## Autoload: every sound is synthesised here from sine waves and noise - no audio files.
 ## Sfx.play("block") etc. Tweak the recipes in _build().
+## Also: footsteps (automatic, by surface), looping ambient beds (set_bed) and generated music
+## (set_music; themes are sequenced in scripts/gen/music.gd). Press M to mute the music.
 
 const RATE := 22050
+const OFF_DB := -60.0
+const MUSIC_DB := -16.0
+const STEP_METRES := 1.9
+
+var long_ready := false          # true once the worker thread has rendered music and beds
+var long_render_seconds := 0.0
+var current_music := ""
+var music_muted := false
 
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _rng := RandomNumberGenerator.new()
+var _thread: Thread
+var _abort := false
+var _long: Dictionary = {}       # "music_<theme>" / "bed_<name>" -> AudioStreamWAV
+var _beds: Dictionary = {}       # name -> [AudioStreamPlayer, target dB, current dB]
+var _music: Array[AudioStreamPlayer] = []
+var _music_db: Array[float] = [OFF_DB, OFF_DB]
+var _music_on := 0               # which of the two music players carries the current theme
+var _step_dist := 0.0
+var _step_last := Vector3.ZERO
+var _step_have := false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.seed = 5
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.volume_db = OFF_DB
+		add_child(m)
+		_music.append(m)
+	for b: String in Music.BEDS:
+		var bp := AudioStreamPlayer.new()
+		bp.volume_db = OFF_DB
+		add_child(bp)
+		_beds[b] = [bp, OFF_DB, OFF_DB]
 	_build()
+	_build_more()
+	_thread = Thread.new()
+	_thread.start(_render_long)
+
+
+func _exit_tree() -> void:
+	_abort = true
+	if _thread and _thread.is_started():
+		_thread.wait_to_finish()
 
 
 func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
@@ -28,6 +68,149 @@ func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
 	p.play()
+
+
+# ---------------------------------------------------------------- music and ambience
+
+## Worker thread: renders every theme and bed, then hands them to the main thread.
+func _render_long() -> void:
+	var t0: int = Time.get_ticks_msec()
+	var out: Dictionary = {}
+	for b: String in Music.BEDS:
+		if _abort:
+			return
+		out["bed_" + b] = Music.bed(b)
+	for th: String in Music.THEMES:
+		if _abort:
+			return
+		out["music_" + th] = Music.render(th)
+	_long_done.call_deferred(out, (Time.get_ticks_msec() - t0) / 1000.0)
+
+
+func _long_done(out: Dictionary, seconds: float) -> void:
+	_long = out
+	long_render_seconds = seconds
+	long_ready = true
+	for b: String in _beds:
+		var e: Array = _beds[b]
+		(e[0] as AudioStreamPlayer).stream = _long["bed_" + b]
+	if current_music != "":
+		_start_music(current_music)
+
+
+## Crossfades to a theme: "village", "field", "town", "night", or "" for silence.
+func set_music(theme: String) -> void:
+	if theme != "" and not Music.THEMES.has(theme):
+		theme = ""
+	if theme == current_music:
+		return
+	current_music = theme
+	if long_ready:
+		_start_music(theme)
+
+
+func _start_music(theme: String) -> void:
+	if theme == "" or music_muted:
+		return     # both players simply fade out in _process
+	_music_on = 1 - _music_on
+	var p: AudioStreamPlayer = _music[_music_on]
+	p.stream = _long["music_" + theme]
+	_music_db[_music_on] = OFF_DB
+	p.volume_db = OFF_DB
+	p.play()
+
+
+func music_playing() -> bool:
+	return long_ready and current_music != "" and not music_muted and _music[_music_on].playing
+
+
+func toggle_music() -> void:
+	music_muted = not music_muted
+	GameState.toast("Music off  (M)" if music_muted else "Music on")
+	if not music_muted and long_ready and current_music != "":
+		_start_music(current_music)
+
+
+## Sets one ambient bed's loudness ("wind", "water", "birds", "crickets", "rain", "town").
+## <= -60 dB turns it off. Volumes glide rather than jump.
+func set_bed(bed: String, volume_db: float) -> void:
+	if _beds.has(bed):
+		var e: Array = _beds[bed]
+		e[1] = maxf(volume_db, OFF_DB)
+
+
+func bed_playing(bed: String) -> bool:
+	if not _beds.has(bed):
+		return false
+	var e: Array = _beds[bed]
+	return (e[0] as AudioStreamPlayer).playing
+
+
+## Music plus the whole set of beds in one call; beds not named are turned off.
+func set_scene(music: String, beds: Dictionary = {}) -> void:
+	set_music(music)
+	for b: String in _beds:
+		set_bed(b, float(beds.get(b, OFF_DB)))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("mute_music") and not event.is_echo():
+		toggle_music()
+
+
+func _process(delta: float) -> void:
+	if not long_ready:
+		return
+	for i in 2:
+		var p: AudioStreamPlayer = _music[i]
+		var want: float = MUSIC_DB if (i == _music_on and current_music != "" and not music_muted) else OFF_DB
+		_music_db[i] = move_toward(_music_db[i], want, 24.0 * delta)
+		p.volume_db = _music_db[i]
+		if p.playing and want <= OFF_DB and _music_db[i] <= OFF_DB + 0.5:
+			p.stop()
+	for b: String in _beds:
+		var e: Array = _beds[b]
+		var bp: AudioStreamPlayer = e[0]
+		var target: float = e[1]
+		var cur: float = move_toward(float(e[2]), target, 28.0 * delta)
+		e[2] = cur
+		bp.volume_db = cur
+		if target > OFF_DB and not bp.playing:
+			bp.play(_rng.randf() * 3.0)
+		elif target <= OFF_DB and cur <= OFF_DB + 0.5 and bp.playing:
+			bp.stop()
+
+
+# ---------------------------------------------------------------- footsteps
+
+func _physics_process(_delta: float) -> void:
+	var player: CharacterBody3D = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if player == null or get_tree().paused:
+		_step_have = false
+		return
+	var pos: Vector3 = player.global_position
+	var moved: float = Vector2(pos.x - _step_last.x, pos.z - _step_last.z).length() if _step_have else 0.0
+	_step_last = pos
+	_step_have = true
+	var model: Node3D = player.get("model") as Node3D
+	if moved > 1.0 or bool(player.get("frozen")) or (model and not model.visible) or not player.is_on_floor():
+		return     # teleports, transitions, ash form and air time make no footfalls
+	if Vector2(player.velocity.x, player.velocity.z).length() < 1.5:
+		_step_dist = STEP_METRES * 0.6
+		return
+	_step_dist += moved
+	if _step_dist < STEP_METRES:
+		return
+	_step_dist = 0.0
+	var surface: String = "stone"
+	var main: Node = get_tree().get_first_node_in_group("main")
+	if main:
+		var area: Variant = main.get("area")
+		if area is Node and is_instance_valid(area) and (area as Node).has_method("surface_at"):
+			surface = str((area as Node).call("surface_at", pos))
+	if not _streams.has("step_" + surface):
+		surface = "stone"
+	play("step_" + surface, -20.0 if surface != "grass" else -18.0, _rng.randf_range(0.88, 1.14))
 
 
 ## Renders `seconds` of sound from fn(t) -> sample in -1..1.
@@ -103,3 +286,60 @@ func _build() -> void:
 	_make("flame", 0.5, func(t: float) -> float:
 		lp3[0] = lerpf(lp3[0], _noise(), 0.18)
 		return lp3[0] * 1.4 * exp(-t * 5.0) * smoothstep(0.0, 0.04, t))
+
+
+## Sounds of the living world: errands, birds, water, the town bell, footsteps.
+func _build_more() -> void:
+	# errand done: three soft rising notes
+	_make("quest", 0.75, func(t: float) -> float:
+		var notes: Array[float] = [659.25, 783.99, 1046.5]
+		var i: int = mini(int(t / 0.13), 2)
+		var local: float = t - i * 0.13
+		var f: float = notes[i]
+		return (sin(TAU * f * t) * 0.5 + sin(TAU * f * 2.0 * t) * 0.12) * exp(-local * (4.0 if i == 2 else 10.0)) * minf(local * 200.0, 1.0) * 0.6)
+	# true phoenix: an indignant squawk
+	_make("cluck", 0.24, func(t: float) -> float:
+		var u: float = t / 0.24
+		var f: float = lerpf(700.0, 1250.0, sin(PI * minf(u * 1.6, 1.0))) - u * 250.0
+		var buzz: float = fposmod(f * t, 1.0) * 2.0 - 1.0
+		return (buzz * 0.45 + sin(TAU * f * t) * 0.4 + _noise() * 0.08) * (0.65 + 0.35 * sin(TAU * 55.0 * t)) * sin(PI * pow(u, 0.6)) * 0.6)
+	var lp5 := [0.0]
+	_make("splash", 0.55, func(t: float) -> float:
+		lp5[0] = lerpf(lp5[0], _noise(), lerpf(0.12, 0.45, minf(t / 0.2, 1.0)))
+		return (lp5[0] * 1.3 * exp(-t * 7.0) + sin(TAU * lerpf(220.0, 90.0, t / 0.55) * t) * 0.4 * exp(-t * 14.0)) * minf(t * 150.0, 1.0))
+	# glide ring: a bright chime
+	_make("ring", 0.6, func(t: float) -> float:
+		return (sin(TAU * 1568.0 * t) * 0.45 + sin(TAU * 2349.3 * t) * 0.3 * exp(-t * 4.0) + sin(TAU * 3136.0 * t) * 0.18 * exp(-t * 8.0)) * exp(-t * 6.5) * minf(t * 300.0, 1.0))
+	# the town bell
+	_make("bell", 1.6, func(t: float) -> float:
+		var v: float = 0.0
+		var k: int = 0
+		for part: float in [0.5, 1.0, 1.19, 1.5, 2.0, 2.51]:
+			v += sin(TAU * 196.0 * part * t) * [0.5, 1.0, 0.55, 0.35, 0.45, 0.2][k] * exp(-t * (1.6 + k * 0.9))
+			k += 1
+		return v * 0.3 * minf(t * 400.0, 1.0) * smoothstep(1.6, 1.3, t))
+	# fishing: the bobber goes under
+	_make("bite", 0.26, func(t: float) -> float:
+		var plop: float = sin(TAU * lerpf(520.0, 190.0, minf(t / 0.1, 1.0)) * t) * exp(-t * 26.0)
+		var blip: float = sin(TAU * 1180.0 * t) * exp(-maxf(t - 0.11, 0.0) * 30.0) * (1.0 if t >= 0.11 else 0.0)
+		return plop * 0.6 + blip * 0.35)
+	var lp6 := [0.0]
+	_make("wisp", 0.8, func(t: float) -> float:
+		var u: float = t / 0.8
+		lp6[0] = lerpf(lp6[0], _noise(), 0.05 + 0.2 * sin(PI * u))
+		var tone: float = sin(TAU * lerpf(310.0, 520.0, u) * t + sin(TAU * 7.0 * t) * 1.5)
+		return (lp6[0] * 0.9 + tone * 0.22) * sin(PI * u) * sin(PI * u))
+	_make("pop", 0.11, func(t: float) -> float:
+		return (sin(TAU * lerpf(950.0, 300.0, t / 0.11) * t) * 0.7 + _noise() * 0.25 * exp(-t * 120.0)) * exp(-t * 38.0))
+	var lg := [0.0]
+	_make("step_grass", 0.10, func(t: float) -> float:
+		lg[0] = lerpf(lg[0], _noise(), 0.28)
+		return lg[0] * 0.9 * exp(-t * 42.0) * minf(t * 250.0, 1.0))
+	var ld := [0.0]
+	_make("step_dirt", 0.09, func(t: float) -> float:
+		ld[0] = lerpf(ld[0], _noise(), 0.12)
+		return (ld[0] * 1.3 + sin(TAU * 95.0 * t) * 0.35) * exp(-t * 48.0) * minf(t * 250.0, 1.0))
+	_make("step_stone", 0.07, func(t: float) -> float:
+		return (_noise() * 0.35 * exp(-t * 110.0) + sin(TAU * 330.0 * t) * 0.4 * exp(-t * 70.0)) * minf(t * 400.0, 1.0))
+	_make("step_wood", 0.11, func(t: float) -> float:
+		return (sin(TAU * 185.0 * t) * 0.6 * exp(-t * 40.0) + sin(TAU * 415.0 * t) * 0.28 * exp(-t * 65.0) + _noise() * 0.15 * exp(-t * 150.0)) * minf(t * 400.0, 1.0))

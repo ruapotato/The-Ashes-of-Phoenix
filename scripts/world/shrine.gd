@@ -24,7 +24,7 @@ const LORE := "Another mural. The same girl, in the dress of a kingdom the lake 
 const ROUND := "THE KEEPER'S ROUND\nHow the mere comes home, and how the bells below must tell it:\n\nIt begins as one drop, high and thin.\nThe drop becomes a brook, and the brook hums.\nThe brook becomes a river, and the river sings low.\nThe river becomes the mere, and the mere says one deep word.\nThen - for every tide remembers how it began - the one drop falls again.\n\nFive strokes. The smaller the bell, the higher its voice."
 const DOORS := "THREE DOORS, AND ONE OF THEM IS ME\n\nI wear your face, but never your name.\nI kneel wherever water lies tame.\nLift your left hand: I lift my right.\nI do not follow you through the night,\nI do not answer when you call -\nand break the stillness: I'm not there at all.\n\nName me, and walk through me."
 const LAMP_EAST := "THE HALL OF THE LAMP\n\nThree of these five the first keeper lit, and they have never been let go out. No other fire will take here.\n\nThe mere keeps a copy of everything it is shown. It keeps one of this."
-const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nTwo halls, and the mirror stands between them.\nWhat burns in the east must burn in the west - not as you remember it, but as still water would show it.\n\nGive fire to the true lamps and to no others. The mere puts out a false flame, and every true one with it."
+const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nTwo halls, and the mirror is the wall between them.\nWhat burns in the east must burn in the west - not as your two hands remember it, but as a mirror keeps it: near the walk stays near, far stays far, and north stays north. (The needle in each floor points north.)\n\nGive fire to the true lamps and to no others. The mere puts out a false flame, and every true one with it."
 const TIDE := "THE TIDE CISTERN\n\nThe mere breathes in, and the mere breathes out. Strike a tide-stone and it breathes for you - here, and in every room below.\n\nWhat high water hides, low water gives.\nWhat low water leaves behind, high water carries up."
 # facing index: 0 south (+Z), 1 east (+X), 2 north (-Z), 3 west (-X)
 const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
@@ -41,7 +41,16 @@ var _roof: ShaderMaterial
 var _pools: Array = []              # [Rect2 in xz, y below which she has drowned]
 var _tide_pools: Array = []         # the same, for water that moves with the tide
 var _said: Dictionary = {}
-var _once: Array = []               # [key, Rect2, text]
+var _once: Array = []               # [key, Rect2, text, low]
+var _safe_zones: Array = []         # [Rect2 in xz, checkpoint, floor y] - only the floor she stands on counts
+var _low_zones: Array = []          # [Rect2 in xz, checkpoint] on the undercroft floor: good only while the water is down
+var _upper_cp := Vector3(0, 0.3, -2.0)
+var _low_cp := Vector3.ZERO
+var _cp_low := false
+var _clock := 0.0
+var _hurt_at := -99.0               # when she last lost a heart: water is forgiving right after a blow
+var _hearts_seen := 0
+var _reading := false
 
 # 3. the watchers
 var _watchers: Dictionary = {}
@@ -148,8 +157,10 @@ func _ready() -> void:
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
 		GameState.show_message("Flick: \"Down we go. Mind the wet - I can't swim either, in case you were going to ask. We sink. We have always sunk.\"")
+	_hearts_seen = GameState.hearts
 	if GameState.flags.get("warden_down", false):
 		_fight = 2
+		_hub_statue.enabled = true          # the way back to the vault stays open
 		for d: StaticBody3D in [_boss_door, _door_pool_out]:
 			d.position.y = -2.2
 			for c in d.get_children():
@@ -384,6 +395,18 @@ func _chest(text: String, pos: Vector3, yaw: float, item: String = "") -> Chest:
 	return c
 
 
+## A chest of sunstones that pays out once, however often she comes back down here.
+func _coin_chest(flag: String, text: String, pos: Vector3, yaw: float, amount: int) -> Chest:
+	var c := _chest(text, pos, yaw)
+	if GameState.flags.get(flag, false):
+		c._inter.enabled = false
+		c._lid.rotation.x = -1.9
+	c.opened.connect(func() -> void:
+		GameState.flags[flag] = true
+		GameState.add_sunstones(amount))
+	return c
+
+
 func _spawn(kind: String, pos: Vector3) -> Node3D:
 	var e: Node3D
 	match kind:
@@ -400,12 +423,18 @@ func _spawn(kind: String, pos: Vector3) -> Node3D:
 	return e
 
 
+## A dry ledge she is returned to. Unlike Dungeon.zone it knows its height: the undercroft runs beneath
+## the upper halls, and standing down there must not count as standing in the room overhead.
 func _safe(x0: float, x1: float, zs: float, zn: float, at: Vector3) -> void:
-	zone(x0, x1, zs, zn, at)
+	_safe_zones.append([Rect2(x0, zn, x1 - x0, zs - zn), at, at.y - 0.3])
 
 
-func _say_once(key: String, x0: float, x1: float, zs: float, zn: float, text: String) -> void:
-	_once.append([key, Rect2(x0, zn, x1 - x0, zs - zn), text])
+func _low_safe(x0: float, x1: float, zs: float, zn: float, at: Vector3) -> void:
+	_low_zones.append([Rect2(x0, zn, x1 - x0, zs - zn), at])
+
+
+func _say_once(key: String, x0: float, x1: float, zs: float, zn: float, text: String, low: bool = false) -> void:
+	_once.append([key, Rect2(x0, zn, x1 - x0, zs - zn), text, low])
 
 
 func _needle(at: Vector3) -> void:
@@ -427,6 +456,10 @@ func _build_entry() -> void:
 	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 1.95), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
 	_plaque(Vector3(4.2, 0, -8.6), -0.5, "MIRRORMERE SHRINE\n\nFour keep watch. Four bells keep the tide. Two halls keep one flame. One warden keeps the rest.\n\nShe who went down into this water left her fire here, for whoever she would be next.")
 	pots([Vector3(-4.6, 0, -8.6), Vector3(-3.8, 0, -8.9), Vector3(4.8, 0, 0.6), Vector3(-4.8, 0, 0.4)])
+	_needle(Vector3(0, 0.02, -5.5))
+	# the stair she came down: wet steps climbing into the light
+	for k in 4:
+		_block(Vector3(4.0, 0.3 + k * 0.3, 0.36), Vector3(0, (0.3 + k * 0.3) * 0.5, 0.8 + k * 0.35), _trim)
 	_link(Vector3(0, 0, -10), Vector3(0, 0, -14))
 	# the treasury: bars, and a crystal far behind them that only fire can reach
 	_link(Vector3(-10, 0, -4), Vector3(-6, 0, -4))
@@ -437,9 +470,19 @@ func _build_entry() -> void:
 	_treasury_switch.struck.connect(func() -> void:
 		if _treasury_gate.position.y > 0.0:
 			_drop_gate(_treasury_gate))
-	_treasury_chest = _chest("The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0)
-	_treasury_chest.opened.connect(func() -> void: GameState.add_sunstones(50))
+	_treasury_chest = _coin_chest("shrine_treasury", "The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0, 50)
 	pots([Vector3(-18.5, 0, -0.5), Vector3(-17.6, 0, -0.3), Vector3(-11.5, 0, -8.0), Vector3(-18.6, 0, -8.0), Vector3(-11.4, 0, -0.4)])
+	# what the keepers were given, and never spent
+	var coin := Mats.toon(Color(1.0, 0.78, 0.25), {"spec": 1.0, "emission": Color(0.35, 0.2, 0.0), "outline": 0.008})
+	for heap: Array in [[Vector3(-12.6, 0, -6.4), 0.7], [Vector3(-18.9, 0, -2.4), 1.0], [Vector3(-19.0, 0, -6.2), 0.8], [Vector3(-11.3, 0, -2.0), 0.6]]:
+		var hp: Vector3 = heap[0]
+		var hs: float = heap[1]
+		_part(self, MeshKit.blob(int(hp.x * 7.0), 0.22, 2.4, 0.5), coin, hp, Vector3(hs, hs * 0.45, hs))
+		for k in 5:
+			_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.025, 0.09, 0.09]], 10), coin, hp + Vector3(_rng.randf_range(-1.0, 1.0) * hs, 0.01, _rng.randf_range(-1.0, 1.0) * hs))
+	for bx: float in [-16.7, -13.3]:
+		_block(Vector3(0.7, 0.6, 0.7), Vector3(bx, 0.3, -8.3), _trim)
+		_part(self, MeshKit.column([[0.0, 0.10, 0.10], [0.25, 0.05, 0.05], [0.32, 0.22, 0.22], [0.42, 0.26, 0.26]], 12), _gold, Vector3(bx, 0.6, -8.3))
 	_spawn("cinderling", Vector3(-14, 0.3, -1.5))
 	_spawn("cinderling", Vector3(-16.5, 0.3, -6.0))
 
@@ -526,7 +569,7 @@ func _watcher(id: String, pos: Vector3, facing: int) -> void:
 	var it := Interactable.new("Turn the %s" % id, 2.6, func() -> void: _turn(id))
 	it.position = pos + Vector3(0, 1.4, 0)
 	add_child(it)
-	_watchers[id] = {"node": st, "facing": facing, "inter": it}
+	_watchers[id] = {"node": st, "facing": facing, "turns": facing, "inter": it}
 
 
 func _turn(id: String) -> void:
@@ -534,8 +577,10 @@ func _turn(id: String) -> void:
 		return
 	var w: Dictionary = _watchers[id]
 	w["facing"] = (int(w["facing"]) + 1) % 4
+	w["turns"] = int(w["turns"]) + 1
 	var node: Node3D = w["node"]
-	create_tween().tween_property(node, "rotation:y", node.rotation.y + PI / 2.0, 0.35).set_trans(Tween.TRANS_SINE)
+	# always toward the exact quarter-turn: a second press mid-turn must not leave it askew
+	create_tween().tween_property(node, "rotation:y", int(w["turns"]) * PI / 2.0, 0.3).set_trans(Tween.TRANS_SINE)
 	Sfx.play("stone", -10.0, 1.8)
 	for k: String in _watchers:
 		if int(_watchers[k]["facing"]) != int(VIGIL[k]):
@@ -645,7 +690,7 @@ func _build_reeds() -> void:
 			_part(self, MeshKit.tube(MeshKit.bezier(Vector3(bx, 0.4, 0), Vector3(bx, 1.0, 0), top * Vector3(1, 0.7, 1), top, 5), [0.035, 0.03, 0.03, 0.025, 0.02, 0.01], 5), reed, spot)
 	# a crystal at one end, a gate at the other, and not long between its ring and the gate's fall
 	_timed_gate = door_at(Vector3(32.5, 0, -45), false, true)
-	_timed_switch = _switch(Vector3(15.4, 0, -51.4))
+	_timed_switch = _switch(Vector3(16.6, 0, -50.4))
 	_timed_switch.struck.connect(func() -> void:
 		if _timed <= 0.0:
 			_move_door(_timed_gate, true)
@@ -819,10 +864,32 @@ func _build_cistern() -> void:
 	_wall(10, 18, -51.5, true, LOW - 0.5, -1.1)
 	_wall(10, 18, -44.5, true, LOW - 0.5, -1.1)
 	_wall(-52, -44, 17.5, false, LOW - 0.5, -1.1)
-	_block(Vector3(9, 0.5, 8), Vector3(13.5, -0.85, -48), _stone_dark)
+	# a tall shaft where she comes in (it stands in the dead ground between the cistern and the gallery
+	# above, so the camera has room), and a low alcove under the gallery for the chest
+	_block(Vector3(5, 0.5, 8), Vector3(15.5, -0.85, -48), _stone_dark)
+	_wall(10, 13, -51.5, true, -1.1, 2.2)
+	_wall(10, 13, -44.5, true, -1.1, 2.2)
+	_wall(-52, -44, 13.5, false, -1.1, 2.2)
+	_block(Vector3(5, 0.5, 9), Vector3(11.5, 2.45, -48), _roof, false)
+	_block(Vector3(0.5, 0.45, 6.0), Vector3(13.2, -1.3, -48), _trim, false)
+	var glim := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.5, 1.5, 2.0), "outline": 0.0})
+	for z: float in [-50.6, -45.4]:
+		# drowned vestments: stone pegs along the walls, a cold light over each
+		_block(Vector3(0.5, 2.4, 0.5), Vector3(12.0, LOW + 1.2, z), _trim)
+		_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), glim, Vector3(12.0, LOW + 2.75, z), Vector3(0.3, 0.4, 0.3))
+	_block(Vector3(1.6, 0.25, 3.2), Vector3(15.9, LOW + 0.12, -48.0), _trim)
+	var shaft := OmniLight3D.new()
+	shaft.light_color = Color(0.5, 0.9, 1.0)
+	shaft.light_energy = 1.6
+	shaft.omni_range = 8.0
+	shaft.position = Vector3(11.5, 0.6, -48)
+	add_child(shaft)
 	_tide_water(9, 17, -45, -51)
+	_low_safe(9, 17, -45, -51, Vector3(11.5, LOW + 0.3, -48.0))
+	_low_safe(-4, 0, -58, -66, Vector3(-2.0, LOW + 0.3, -63.0))
+	_low_safe(-4, 0, -80, -84, Vector3(-2.0, LOW + 0.3, -82.0))
 	_tide_stone("vestry", Vector3(10.3, LOW, -45.9))
-	_vestry_chest = key_chest(Vector3(15.7, LOW, -48.0), -PI / 2.0)
+	_vestry_chest = key_chest(Vector3(15.9, LOW + 0.25, -48.0), -PI / 2.0)
 	var keep: Node3D = _root
 	var low := Node3D.new()
 	low.position.y = LOW
@@ -853,7 +920,22 @@ func _sunken_room(zs: float, zn: float, low_gaps: Dictionary, door_z: float) -> 
 	_block(Vector3(4.0, -LOW, l), Vector3(7.0, LOW * 0.5, cz), _stone)
 	_block(Vector3(0.5, 0.3, l), Vector3(5.1, 0.1, cz), _trim, false)
 	_tide_water(-9, 5, zs, zn)
-	_raft(3.3, door_z, LOW + 0.2)
+	_low_safe(-9, 5, zs, zn, Vector3(-0.5, LOW + 0.3, zs - 3.0))
+	var lift: AnimatableBody3D = _raft(3.3, door_z, LOW + 0.2)
+	# so that it reads as a lift: a lantern post on the raft, and a ladder of bright chevrons up the
+	# balcony wall behind it, pointing at the door it rises to
+	var bright := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.7, 1.7, 2.3), "outline": 0.0})
+	_part(lift, MeshKit.column([[0.25, 0.09, 0.09], [1.5, 0.06, 0.06]], 8), _trim, Vector3(1.2, 0, -1.2))
+	_part(lift, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), bright, Vector3(1.2, 1.7, -1.2), Vector3(0.22, 0.3, 0.22))
+	var lantern := OmniLight3D.new()
+	lantern.light_color = Color(0.5, 0.9, 1.0)
+	lantern.light_energy = 1.4
+	lantern.omni_range = 5.0
+	lantern.position = Vector3(1.2, 1.8, -1.2)
+	lift.add_child(lantern)
+	for k in 5:
+		var y: float = LOW + 0.9 + k * 0.75
+		_part(self, MeshKit.tube(PackedVector3Array([Vector3(4.96, y, door_z - 0.55), Vector3(4.96, y + 0.35, door_z), Vector3(4.96, y, door_z + 0.55)]), [0.06, 0.07, 0.06], 6), bright, Vector3.ZERO)
 	_safe(5, 9, zs, zn, Vector3(7.2, 0.3, door_z))
 	_fill(Vector3(-2, LOW + 2.5, cz), 14.0, 1.3)
 
@@ -879,6 +961,7 @@ func _build_crypt() -> void:
 	_hide_chest(_bell_chest)
 	_tunnel(-2.0, -80.0, -84.0)
 	_link(Vector3(9, 0, -70), Vector3(14, 0, -70))
+	_say_once("lift", -4, 6, -66, -76, "Flick: \"There's a raft sat on the floor over there, under that door halfway up the wall. Rafts float, Ember. All it wants is water under it - and you on top.\"", true)
 
 
 func _on_bell(which: int) -> void:
@@ -906,14 +989,43 @@ func _build_loft() -> void:
 	_plaque(Vector3(29.0, 0, -66.5), -PI / 2.0, ROUND, "Read the keeper's tablet", true)
 	# the keeper's things: shelves, a table, a great many pots
 	var wood := Mats.toon(Color(0.36, 0.26, 0.17), {"outline": 0.012, "grain": 0.4, "grain_scale": 6.0})
+	var scroll_cols: Array[Color] = [Color(0.86, 0.80, 0.62), Color(0.55, 0.20, 0.16), Color(0.20, 0.40, 0.52), Color(0.80, 0.66, 0.30)]
 	for z: float in [-58.4, -74.6]:
-		_block(Vector3(5.2, 3.0, 0.6), Vector3(24, 1.5, z), wood)
-		for y: float in [0.9, 1.8, 2.7]:
-			_block(Vector3(5.4, 0.12, 1.0), Vector3(24, y, z), _trim, false)
-	_block(Vector3(2.4, 0.9, 1.4), Vector3(27.5, 0.45, -70.5), wood)
+		var out: float = 1.0 if z < -66.0 else -1.0          # which way the shelves face into the room
+		_block(Vector3(5.2, 3.2, 0.25), Vector3(24, 1.6, z - out * 0.15), wood)
+		for x: float in [21.4, 24.0, 26.6]:
+			_block(Vector3(0.14, 3.2, 0.7), Vector3(x, 1.6, z + out * 0.2), wood, false)
+		_block(Vector3(5.2, 0.9, 0.7), Vector3(24, 0.45, z + out * 0.2), wood)
+		for y: float in [0.95, 1.75, 2.55, 3.2]:
+			_block(Vector3(5.4, 0.1, 0.8), Vector3(24, y, z + out * 0.2), wood, false)
+		# the keeper's scrolls and jars
+		for row in 3:
+			for k in 11:
+				if _rng.randf() < 0.25:
+					continue
+				var sx: float = 21.7 + k * 0.46 + _rng.randf_range(-0.05, 0.05)
+				var sy: float = 1.0 + row * 0.8
+				var col: Color = scroll_cols[_rng.randi() % 4]
+				if _rng.randf() < 0.7:
+					_part(self, MeshKit.column([[0.0, 0.07, 0.07], [0.55, 0.07, 0.07]], 8), Mats.toon(col, {"outline": 0.008}), Vector3(sx, sy + 0.08, z + out * 0.0)).rotation.x = out * PI / 2.0
+				else:
+					_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.16, 0.14, 0.14], [0.30, 0.08, 0.08], [0.34, 0.10, 0.10]], 8), Mats.toon(col.darkened(0.2), {"outline": 0.008}), Vector3(sx, sy, z + out * 0.3))
+	_block(Vector3(2.4, 0.12, 1.4), Vector3(27.5, 0.84, -70.5), wood)
+	for lx: float in [26.5, 28.5]:
+		for lz: float in [-71.0, -70.0]:
+			_block(Vector3(0.14, 0.8, 0.14), Vector3(lx, 0.4, lz), wood, false)
+	var legs := StaticBody3D.new()                      # the table is solid, whatever its legs look like
+	legs.position = Vector3(27.5, 0.4, -70.5)
+	var lcs := CollisionShape3D.new()
+	var lsh := BoxShape3D.new()
+	lsh.size = Vector3(2.4, 0.8, 1.4)
+	lcs.shape = lsh
+	legs.add_child(lcs)
+	add_child(legs)
+	_part(self, MeshKit.round_box(Vector3(0.9, 0.03, 0.6), 0.01), Mats.toon(Color(0.86, 0.80, 0.62), {"outline": 0.006}), Vector3(27.3, 0.92, -70.5))
+	_part(self, MeshKit.column([[0.0, 0.05, 0.05], [0.18, 0.04, 0.04], [0.2, 0.07, 0.07]], 8), _gold, Vector3(28.2, 0.9, -70.2))
 	pots([Vector3(30.4, 0, -59.6), Vector3(29.4, 0, -59.4), Vector3(30.6, 0, -60.8), Vector3(30.5, 0, -73.4), Vector3(29.5, 0, -73.6), Vector3(18.0, 0, -59.6), Vector3(19.0, 0, -59.4)])
-	var c := _chest("A purse the keeper never came back for: a DAWN SUNSTONE, worth twenty.", Vector3(30.2, 0, -70.5), -PI / 2.0)
-	c.opened.connect(func() -> void: GameState.add_sunstones(20))
+	_coin_chest("shrine_purse", "A purse the keeper never came back for: a DAWN SUNSTONE, worth twenty.", Vector3(30.2, 0, -70.5), -PI / 2.0, 20)
 	_spawn("brute", Vector3(24, 0.9, -66.5))
 	_spawn("moth", Vector3(20, 3.2, -62))
 
@@ -923,16 +1035,33 @@ func _build_loft() -> void:
 func _build_well() -> void:
 	_sunken_room(-84, -98, {"s": [-2.0]}, -91.0)
 	# the only tide-stone down here stands behind bars: nothing but fire will reach it
-	_tide_stone("well_low", Vector3(-7.9, LOW, -91.0))
+	# (the bars stand well clear of it: a sword swung through them must fall short)
+	_tide_stone("well_low", Vector3(-8.0, LOW, -91.0))
 	for z: float in [-93.5, -88.5]:
-		_block(Vector3(2.7, 3.6, 1.0), Vector3(-7.65, LOW + 1.8, z), _stone_dark)
-	_block(Vector3(2.7, 0.5, 6.0), Vector3(-7.65, LOW + 3.85, -91.0), _stone_dark)
+		_block(Vector3(3.7, 3.6, 1.0), Vector3(-7.15, LOW + 1.8, z), _stone_dark)
+	_block(Vector3(3.7, 0.5, 6.0), Vector3(-7.15, LOW + 3.85, -91.0), _stone_dark)
 	var keep: Node3D = _root
 	var low := Node3D.new()
 	low.position.y = LOW
 	add_child(low)
 	_root = low
-	_grate(Vector3(-6.3, 1.8, -91.0), Vector3(0.3, 3.6, 4.0))
+	_grate(Vector3(-5.3, 1.8, -91.0), Vector3(0.3, 3.6, 4.0))
+	var cell := OmniLight3D.new()
+	cell.light_color = Color(0.4, 0.9, 1.0)
+	cell.light_energy = 2.4
+	cell.omni_range = 5.0
+	cell.position = Vector3(-7.2, 2.6, -91.0)
+	_root.add_child(cell)
+	# (out of reach behind the bars, so it can be generous: a bolt that passes close still rings the stone)
+	var catch := StaticBody3D.new()
+	catch.position = Vector3(-8.0, 0.9, -91.0)
+	var ccs := CollisionShape3D.new()
+	var ccy := CylinderShape3D.new()
+	ccy.radius = 1.0
+	ccy.height = 1.8
+	ccs.shape = ccy
+	catch.add_child(ccs)
+	_root.add_child(catch)
 	pots([Vector3(-7.8, 0, -85.2), Vector3(-6.9, 0, -85.0), Vector3(-7.8, 0, -96.8), Vector3(3.6, 0, -96.8)])
 	_root = keep
 	_tide_stone("well_high", Vector3(7.5, 0, -96.6))
@@ -988,6 +1117,8 @@ func _build_pike() -> void:
 		GameState.show_message("Flick: \"...I don't like the grey one in that painting. I never like the grey one.\"")
 		GameState.set_objective("Carry the wand's fire deeper into the shrine")
 		GameState.show_message("Flick: \"Bars on the way out. And a crystal past the bars. Fire goes through bars, Ember. Just saying.\""))
+	# the painting Flick does not like: on the wall over the chest
+	mural(Vector3(-25.3, 1.9, -52.85), 0.0, "A mural, flaking with damp. A red-haired girl stands at the edge of a pool with a wand held out over it, and the water has drawn back from her feet.\n\nSomeone has painted a tall grey shape close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
 	if GameState.has_item("wand"):
 		_pike_state = 2
 	else:
@@ -1085,7 +1216,20 @@ func _build_long_water() -> void:
 	_lock_long = locked_door(Vector3(28, 0, -100.5), true)
 	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThe keepers crossed dry-shod. They lit the near fire and the far fire from where they stood, and the stones came up out of the mere to meet their feet.\n\nMind what else comes up.")
 	_pile(Vector3(16.5, 0, -111.0), 0.9, false)
-	for p: Vector3 in [Vector3(16.5, 0, -111.0), Vector3(29.5, 0, -121.6)]:
+	# the far fire stands up on a beacon drum, broad enough to hit from the whole length of the water
+	var drum := StaticBody3D.new()
+	drum.position = Vector3(29.5, 0, -121.6)
+	_part(drum, MeshKit.column([[0.0, 1.15, 1.15], [0.2, 1.05, 1.05], [1.2, 0.95, 0.95], [1.4, 1.1, 1.1]], 14), _trim, Vector3.ZERO)
+	_part(drum, MeshKit.ring(0.9, 0.9, Vector2(0.07, 0.03), 24), _gold, Vector3(0, 1.42, 0))
+	var dcs := CollisionShape3D.new()
+	var dcy := CylinderShape3D.new()
+	dcy.radius = 1.05
+	dcy.height = 1.4
+	dcs.shape = dcy
+	dcs.position.y = 0.7
+	drum.add_child(dcs)
+	add_child(drum)
+	for p: Vector3 in [Vector3(16.5, 0, -111.0), Vector3(29.5, 1.4, -121.6)]:
 		var t := FireTarget.new()
 		t.position = p
 		add_child(t)
@@ -1101,7 +1245,7 @@ func _build_long_water() -> void:
 		_lurkers.append(eel)
 	_boss_door = locked_door(Vector3(23, 0, -124.5), true, true)
 	warp_statue(Vector3(15.6, 0, -122.4), PI / 2.0, "Let the stone bird carry you back to the watchers", Vector3(6.0, 0.3, -17.5))
-	pots([Vector3(30.8, 0, -122.8), Vector3(30.9, 0, -121.0), Vector3(15.2, 0, -101.2), Vector3(16.2, 0, -101.0), Vector3(19.0, 0, -123.0)])
+	pots([Vector3(27.6, 0, -123.0), Vector3(26.6, 0, -123.2), Vector3(15.2, 0, -101.2), Vector3(16.2, 0, -101.0), Vector3(19.0, 0, -123.0)])
 	_link(Vector3(23, 0, -124), Vector3(23, 0, -128))
 
 
@@ -1140,8 +1284,7 @@ func _build_warden() -> void:
 	mural(Vector3(17.15, 1.9, -157.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
 	_sigil(Vector3(23, 3.6, -165.9))
 	_block(Vector3(5, 0.4, 5), Vector3(23, 0.2, -162), _stone_dark)
-	var c := _chest("Under the sigil, a keeper's last offering: a ZENITH SUNSTONE, worth fifty.", Vector3(23, 0.4, -162.5), 0.0)
-	c.opened.connect(func() -> void: GameState.add_sunstones(50))
+	_coin_chest("shrine_vault", "Under the sigil, a keeper's last offering: a ZENITH SUNSTONE, worth fifty.", Vector3(23, 0.4, -162.5), 0.0, 50)
 	_exit = Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
 	_exit.position = Vector3(27.6, 1.0, -163.0)
 	add_child(_exit)
@@ -1169,8 +1312,39 @@ func _in(p: Vector3, x0: float, x1: float, zs: float, zn: float) -> bool:
 func _dunk(ember: Node3D) -> void:
 	ember.global_position = checkpoint
 	(ember as CharacterBody3D).velocity = Vector3.ZERO
-	if ember.has_method("hurt"):
+	# knocked into the water by a bite or a spit: the blow already cost its heart, the wetting is free
+	if _clock - _hurt_at > 5.0 and ember.has_method("hurt"):
 		ember.hurt(1, ember.global_position)
+	Sfx.play("stone", -10.0, 2.4)
+
+
+## Cinder does not swim either: anything of fire that ends up under water goes out.
+func _quench_foes() -> void:
+	var tide_y: float = -0.6 + _tide_off - 0.3
+	for n in get_tree().get_nodes_in_group("enemy"):
+		if not (n is Cinderling or n is Moth) or (n as Node).is_queued_for_deletion() or (n as Node).get_parent() != self:
+			continue
+		var q: Vector3 = (n as Node3D).global_position
+		var flat := Vector2(q.x, q.z)
+		var wet := false
+		for pool: Array in _pools:
+			if q.y < float(pool[1]) + 0.2 and (pool[0] as Rect2).has_point(flat):
+				wet = true
+		if not wet and q.y < tide_y:
+			for r: Rect2 in _tide_pools:
+				if r.has_point(flat):
+					wet = true
+		if wet:
+			Sfx.play("flame", -12.0, 2.2)
+			(n as Node).queue_free()
+
+
+## While a message is on screen she cannot move, so nothing that bites may move either.
+func _hold_breath(reading: bool) -> void:
+	for group: String in ["enemy", "shrine_glob"]:
+		for n in get_tree().get_nodes_in_group(group):
+			if (n as Node).get_parent() == self and not n is ShrineLurker and not n is Warden:
+				(n as Node).process_mode = Node.PROCESS_MODE_DISABLED if reading else Node.PROCESS_MODE_INHERIT
 
 
 func _process(delta: float) -> void:
@@ -1180,6 +1354,28 @@ func _process(delta: float) -> void:
 		return
 	var p: Vector3 = ember.global_position
 	var flat := Vector2(p.x, p.z)
+	_clock += delta
+	if GameState.hearts < _hearts_seen:
+		_hurt_at = _clock
+	_hearts_seen = GameState.hearts
+	var reading: bool = GameState.message_text != ""
+	if reading or _reading:
+		_hold_breath(reading)
+	_reading = reading
+	_quench_foes()
+	# the last dry ledge she stood on, at her own height
+	if (ember as CharacterBody3D).is_on_floor():
+		for zn: Array in _safe_zones:
+			if absf(p.y - float(zn[2])) < 0.9 and (zn[0] as Rect2).has_point(flat):
+				_upper_cp = zn[1]
+				_cp_low = false
+		# down in the undercroft, with the water out, she comes back to the undercroft
+		if not _tide_high and not _tide_busy and absf(p.y - LOW) < 0.6:
+			for zn: Array in _low_zones:
+				if (zn[0] as Rect2).has_point(flat):
+					_low_cp = zn[1]
+					_cp_low = true
+	checkpoint = _low_cp if (_cp_low and not _tide_high) else _upper_cp
 	# water
 	for pool: Array in _pools:
 		if p.y < float(pool[1]) and (pool[0] as Rect2).has_point(flat):
@@ -1192,10 +1388,11 @@ func _process(delta: float) -> void:
 				_dunk(ember)
 				return
 	# things Flick says the first time she stands somewhere
-	if GameState.message_text == "" and p.y > -0.5:
+	if GameState.message_text == "":
 		for o: Array in _once:
 			var key: String = o[0]
-			if not _said.has(key) and (o[1] as Rect2).has_point(flat):
+			var low: bool = o[3]
+			if not _said.has(key) and (p.y < -3.0) == low and (low or p.y > -0.5) and (o[1] as Rect2).has_point(flat):
 				_said[key] = true
 				GameState.show_message(str(o[2]))
 	# the reed gallery seals until it is cleared
@@ -1241,4 +1438,4 @@ func _process(delta: float) -> void:
 		_warden.rotation.y = 0.0
 		add_child(_warden)
 		_warden.died.connect(_on_warden_down)
-		GameState.show_message("The pool shudders. Something that has stood guard since the first ash fell opens two cold blue eyes.\n\nThe STILLWATER WARDEN. Wet stone turns blade and fire alike - but when it rears to strike, its chest splits open on the cold light inside. Put fire IN it, and then your sword will bite.")
+		GameState.show_message("The pool shudders. Something that has stood guard since the first ash fell opens two cold blue eyes.\n\nThe STILLWATER WARDEN. Wet stone turns blade and fire alike - but when it rears to strike, its chest splits open on the cold light inside. Put fire IN it, and then your sword will bite.\n\nAnd when its fists come down, the pool comes after them. Be off the floor.")

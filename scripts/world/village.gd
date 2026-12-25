@@ -35,7 +35,14 @@ func _init() -> void:
 	_people()
 	_details()
 	exit_to("hollow", 0.0, -56.0, 5.0, "emberblade", "\"Hold there, Ember!\" the watchman calls. \"Things with teeth have been crawling out of Northvale. Nobody goes north without a blade - there's an old one in the hill shrine, west of the Roost.\"")
-	exit_to("field", 66.0, 0.0, 6.0)
+	exit_to("field", 72.0, 0.0, 6.0)
+	# daily life, errands, the old high span back over the gorge (scripts/world/world_village.gd)
+	set_meta("world_from", get_child_count())
+	if not GameState.bare:
+		add_child(WorldVillage.new(self))
+	# MOUNT begin
+	EarwigRanch.place_notice(self, 30.0, 4.2, PI)      # a notice on the bridge road, pointing riders at the ranch
+	# MOUNT end
 
 
 func spawn_for(prev: String) -> Array:
@@ -43,7 +50,7 @@ func spawn_for(prev: String) -> Array:
 		"hollow":
 			return [ground(0, -47) + Vector3(0, 0.3, 0), 0.0]
 		"field":
-			return [ground(36, 0) + Vector3(0, 0.3, 0), -PI / 2.0]
+			return [ground(61.5, 0) + Vector3(0, 0.3, 0), -PI / 2.0]      # the far side of the gorge: the old high span leads home
 	return [ground(-7.5, 15.5) + Vector3(0, 0.3, 0), 2.6]
 
 
@@ -85,7 +92,7 @@ func growable(x: float, z: float) -> bool:
 	for hut: Array in HUTS:
 		if Vector2(x - float(hut[0]), z - float(hut[1])).length() < 3.6 * float(hut[3]) + 0.6:
 			return false
-	return true
+	return WorldVillage.clear(x, z)
 
 
 # ---------------------------------------------------------------- buildings

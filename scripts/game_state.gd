@@ -20,6 +20,56 @@ var _queue: Array[String] = []
 var area: String = "village"
 
 const SAVE_PATH := "user://save.json"
+## Where the game is saved. Tests point this at a scratch file; the real save is never written by a test run.
+var save_path: String = SAVE_PATH
+
+# ---- the living world: clock, quests, places (see scripts/world/world_*.gd)
+signal night_changed(night: bool)
+signal quest_changed(id: String)
+
+const DAY_SECONDS := 720.0          # one full day and night, in real seconds
+var time_of_day: float = 9.5        # hours, 0..24
+var time_scale: float = 1.0         # tests speed the clock up or stop it
+var banner: String = ""             # one status line for a game in progress (timer, score)
+var toast_text: String = ""         # a place name or small notice that fades by itself
+var toast_serial: int = 0
+var _was_night := false
+## Test switch (user arg "bare"): build the outdoor areas without the living-world layer, to measure what it costs.
+var bare: bool = OS.get_cmdline_user_args().has("bare")
+var map_pos := Vector2(-250, 0)     # where Ember is, in map space (set by main every frame outdoors)
+
+## Side quests. State lives in flags["q_<id>"]: 0 = not begun, 1 = begun, 2 = done.
+const QUESTS := {
+	"herd": {"title": "Birds in the Pen", "who": "Henkeeper Dalla, Hearthvale", "what": "Shoo the four loose true phoenixes back into Dalla's pen before her patience runs out.", "reward": "an ember shard"},
+	"chick": {"title": "The Lost Chick", "who": "Maren, Hearthvale", "what": "Maren's chick rode off in a peddler's basket. It was last heard cheeping near Nestwood, south-east of Sunreach Field.", "reward": "an ember shard"},
+	"fish": {"title": "A Fish from Mirrormere", "who": "Old Tolle, Hearthvale", "what": "Take Tolle's rod to the old dock on Mirrormere, catch a real fish, and bring it home to him.", "reward": "an ember shard"},
+	"parcel": {"title": "Voss's Parcel", "who": "Peddler Voss, Sunreach Field", "what": "Carry the peddler's parcel across the field to his sister Vessa's stall in Sunreach market.", "reward": "30 sunstones"},
+	"rings": {"title": "The Kite Hill Run", "who": "Jory, Kite Hill", "what": "Glide from the top of Kite Hill through every ring before the sand runs out.", "reward": "an ember shard"},
+	"targets": {"title": "Sparks at the Fair", "who": "Barker Quill, Sunreach market", "what": "Hit eight targets with the wand before the bell.", "reward": "an ember shard"},
+	"cull": {"title": "Notice: Cinderlings", "who": "The notice board, Sunreach", "what": "Put out five cinderlings in Sunreach Field, then claim the bounty at the board.", "reward": "40 sunstones"},
+}
+
+## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
+const PLACES := {
+	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
+	"roost": {"title": "The Roost", "pos": Vector2(-250, -12)},
+	"hill_shrine": {"title": "Hill Shrine", "pos": Vector2(-282, -24)},
+	"gorge": {"title": "The Gorge", "pos": Vector2(-196, 0)},
+	"northvale": {"title": "Northvale", "pos": Vector2(-250, -120)},
+	"sanctum": {"title": "The Sanctum", "pos": Vector2(-250, -158)},
+	"field": {"title": "Sunreach Field", "pos": Vector2(-60, 14)},
+	"circle": {"title": "Sunstone Circle", "pos": Vector2(0, 0)},
+	"herons_watch": {"title": "Heron's Watch", "pos": Vector2(11, 62)},
+	"mirrormere": {"title": "Mirrormere", "pos": Vector2(30, 122)},
+	"kite_hill": {"title": "Kite Hill", "pos": Vector2(-80, 70)},
+	"burnt_keep": {"title": "The Burnt Keep", "pos": Vector2(-95, -92)},
+	"mill": {"title": "Millbrook Farm", "pos": Vector2(92, -44)},
+	"nestwood": {"title": "Nestwood", "pos": Vector2(122, 108)},
+	"canyon": {"title": "The Rising Canyon", "pos": Vector2(86, -134)},
+	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -126)},
+	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -190)},
+	"sunreach": {"title": "Sunreach", "pos": Vector2(182, 0)},
+}
 
 
 func _enter_tree() -> void:
@@ -53,6 +103,9 @@ func _enter_tree() -> void:
 	_button("interact", JOY_BUTTON_Y)
 	_button("block", JOY_BUTTON_RIGHT_SHOULDER)
 	_axis("block", JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_keys("map", [KEY_TAB])
+	_button("map", JOY_BUTTON_BACK)
+	_keys("mute_music", [KEY_M])
 
 
 func spend_sunstones(n: int) -> bool:
@@ -155,6 +208,8 @@ func hint() -> String:
 		return "Flick: \"North of the stone circle there's a rockslide across the mountain road. Point the wand at it. Rocks hate that.\""
 	if not has_item("ashform"):
 		return "Flick: \"Into the mountain. And if something's too far to reach - you've got a wand. Point it.\""
+	if quest("chick") == 1 and not flags.get("chick_carried", false):
+		return "Flick: \"I can hear the little one. South-east, where the field runs up against Nestwood's big trees. It's cheeping the Roost song. Badly.\""
 	return "Flick: \"Nestwood's next, they say. South-east, past the city. Lots of old nests. I have a good feeling. (It isn't built yet. Don't tell anyone I said that.)\""
 
 
@@ -167,17 +222,17 @@ func set_objective(t: String) -> void:
 func save_game() -> void:
 	# test runs must never touch the real save
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.has("play") or args.has("world"):
+	if (args.has("play") or args.has("world")) and save_path == SAVE_PATH:
 		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area}))
+		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "time": time_of_day}))
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return false
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if not data is Dictionary:
 		return false
 	sunstones = int(data.get("sunstones", 0))
@@ -188,6 +243,8 @@ func load_game() -> bool:
 	flags = data.get("flags", {})
 	objective = str(data.get("objective", ""))
 	area = str(data.get("area", "village"))
+	time_of_day = float(data.get("time", 9.5))
+	_was_night = is_night()
 	changed.emit()
 	return true
 
@@ -203,7 +260,99 @@ func new_game() -> void:
 	flags = {}
 	objective = ""
 	area = "village"
+	time_of_day = 9.5
+	_was_night = false
+	banner = ""
+	toast_text = ""
 	changed.emit()
+
+
+# ---------------------------------------------------------------- clock, quests, places
+
+func is_night() -> bool:
+	return time_of_day >= 20.0 or time_of_day < 5.0
+
+
+## 1 in full day, 0 in full night, easing through dawn (5-7) and dusk (18.5-20.5).
+func daylight() -> float:
+	return smoothstep(5.0, 7.0, time_of_day) * (1.0 - smoothstep(18.5, 20.5, time_of_day))
+
+
+## Moves the clock on. Called by main while Ember is under the open sky.
+func advance_time(delta: float) -> void:
+	time_of_day = fposmod(time_of_day + delta * time_scale * 24.0 / DAY_SECONDS, 24.0)
+	check_night()
+
+
+## Emits night_changed if dusk or dawn has just passed (also after the clock is set by hand).
+func check_night() -> void:
+	var n: bool = is_night()
+	if n != _was_night:
+		_was_night = n
+		night_changed.emit(n)
+
+
+func set_time(hours: float) -> void:
+	time_of_day = fposmod(hours, 24.0)
+	check_night()
+
+
+## Calls a method on the sound autoload if it exists (keeps callers safe while sounds are optional).
+func sfx(method: String, args: Array = []) -> Variant:
+	if Sfx.has_method(method):
+		return Sfx.callv(method, args)
+	return null
+
+
+func quest(id: String) -> int:
+	return int(flags.get("q_" + id, 0))
+
+
+func set_quest(id: String, state: int) -> void:
+	if quest(id) == state:
+		return
+	flags["q_" + id] = state
+	if state == 1:
+		toast("New errand: " + str(QUESTS[id]["title"]))
+	elif state == 2:
+		toast("Errand done: " + str(QUESTS[id]["title"]))
+		Sfx.play("quest", -8.0)
+	quest_changed.emit(id)
+	changed.emit()
+
+
+## A foe has been put out. Counts toward the cinderling bounty while that notice is taken.
+func note_kill(kind: String) -> void:
+	if kind == "cinderling" and quest("cull") == 1:
+		flags["cull_kills"] = int(flags.get("cull_kills", 0)) + 1
+		var n: int = int(flags["cull_kills"])
+		toast("Cinderlings: %d of 5" % mini(n, 5) + ("  - claim the bounty in Sunreach" if n >= 5 else ""))
+
+
+func flag(id: String) -> bool:
+	return bool(flags.get(id, false))
+
+
+## A small notice at the top of the screen that fades by itself (place names, errands).
+func toast(t: String) -> void:
+	toast_text = t
+	toast_serial += 1
+	text_changed.emit()
+
+
+func set_banner(t: String) -> void:
+	if t != banner:
+		banner = t
+		text_changed.emit()
+
+
+## Marks a place as seen (it appears on the map) and names it on screen the first time.
+func discover(id: String) -> void:
+	if flags.get("seen_" + id, false):
+		return
+	flags["seen_" + id] = true
+	if PLACES.has(id):
+		toast(str(PLACES[id]["title"]))
 
 
 func set_prompt(t: String) -> void:

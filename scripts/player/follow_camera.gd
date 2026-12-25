@@ -8,6 +8,9 @@ var pitch := -0.22
 var distance := 5.0
 var capture_mouse := true
 
+const RIDE_ZOOM := 1.5       # how much further back the camera sits while she rides
+
+var _zoom := 1.0
 var _arm: SpringArm3D
 var camera: Camera3D
 
@@ -49,7 +52,12 @@ func _process(delta: float) -> void:
 	var stick: Vector2 = Input.get_vector("cam_left", "cam_right", "cam_up", "cam_down")
 	yaw -= stick.x * 2.6 * delta
 	pitch = clampf(pitch - stick.y * 1.8 * delta, -1.2, 0.5)
+	var riding := false
 	if target:
-		var goal: Vector3 = target.global_position + Vector3(0, 1.35, 0)
+		riding = target.has_method("is_mounted") and target.call("is_mounted")
+		var goal: Vector3 = target.global_position + Vector3(0, 1.35 + (0.25 if riding else 0.0), 0)
 		global_position = global_position.lerp(goal, 1.0 - exp(-12.0 * delta))
+	# in the saddle the camera pulls back to take in the whole mount
+	_zoom = lerpf(_zoom, RIDE_ZOOM if riding else 1.0, 1.0 - exp(-3.0 * delta))
+	_arm.spring_length = distance * _zoom
 	rotation = Vector3(pitch, yaw, 0)

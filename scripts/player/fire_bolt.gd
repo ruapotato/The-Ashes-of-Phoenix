@@ -46,6 +46,18 @@ func _physics_process(delta: float) -> void:
 		Sfx.play("hit", -8.0, 1.5)
 		queue_free()
 		return
+	# short foes sit under the bolt's line: anything hostile close beneath or beside it is struck too
+	for e: Node in get_tree().get_nodes_in_group("enemy"):
+		var n := e as Node3D
+		if n == null or not n.has_method("take_hit"):
+			continue
+		var d: Vector3 = n.global_position - global_position
+		if Vector2(d.x, d.z).length() < 0.6 and d.y > -1.5 and d.y < 0.4:
+			n.take_hit(caster, 1)
+			get_tree().call_group("flare_target", "on_flare", global_position)
+			Sfx.play("hit", -8.0, 1.5)
+			queue_free()
+			return
 	global_position += step
 	if _life <= 0.0:
 		queue_free()

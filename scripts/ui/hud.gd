@@ -7,11 +7,25 @@ var fade: float = 0.0:
 		fade = v
 		queue_redraw()
 var _pulse := 0.0
+var map_open := false
+var map_screen: MapScreen
+var _toast_seen := 0
+var _toast_t := 0.0
+var _toast_shown := ""
+var _clock_drawn := -1.0
+var _was_captured := false
+
+const TOAST_TIME := 3.5
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	process_mode = Node.PROCESS_MODE_ALWAYS       # the map screen pauses the game, not the HUD
+	_toast_seen = GameState.toast_serial
+	map_screen = MapScreen.new()
+	map_screen.visible = false
+	add_child(map_screen)
 	GameState.changed.connect(func() -> void:
 		_pulse = 1.0
 		queue_redraw())
@@ -22,6 +36,122 @@ func _process(delta: float) -> void:
 	if _pulse > 0.0:
 		_pulse = maxf(0.0, _pulse - delta * 3.0)
 		queue_redraw()
+	if GameState.toast_serial != _toast_seen:
+		_toast_seen = GameState.toast_serial
+		_toast_shown = GameState.toast_text
+		_toast_t = TOAST_TIME
+	if _toast_t > 0.0:
+		_toast_t = maxf(0.0, _toast_t - delta)
+		queue_redraw()
+	if absf(GameState.time_of_day - _clock_drawn) > 0.05:
+		queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map"):
+		toggle_map()
+		get_viewport().set_input_as_handled()
+	elif map_open and event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+		toggle_map()
+		get_viewport().set_input_as_handled()
+
+
+## Opens or closes the map / pause screen. The game is paused while it is open.
+func toggle_map() -> void:
+	if not map_open and (GameState.message_text != "" or fade > 0.5):
+		return
+	map_open = not map_open
+	map_screen.visible = map_open
+	get_tree().paused = map_open
+	if map_open:
+		_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		map_screen.queue_redraw()
+	elif _was_captured:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	queue_redraw()
+
+
+func _exit_tree() -> void:
+	if map_open:
+		get_tree().paused = false
+
+
+## Sun by day and moon by night, riding a little arc.
+func _clock(c: Vector2) -> void:
+	var t: float = GameState.time_of_day
+	_clock_drawn = t
+	var day: float = GameState.daylight()
+	var r: float = 26.0
+	var sky: Color = Color(0.06, 0.07, 0.20, 0.72).lerp(Color(0.28, 0.48, 0.80, 0.72), day)
+	var dome := PackedVector2Array()
+	for i in 25:
+		var a: float = PI + PI * i / 24.0
+		dome.append(c + Vector2(cos(a), sin(a)) * (r + 7.0))
+	draw_colored_polygon(dome, Color(0.10, 0.05, 0.06, 0.75))
+	var inner := PackedVector2Array()
+	for i in 25:
+		var a: float = PI + PI * i / 24.0
+		inner.append(c + Vector2(cos(a), sin(a)) * (r + 4.0))
+	draw_colored_polygon(inner, sky)
+	draw_line(c + Vector2(-r - 9.0, 0), c + Vector2(r + 9.0, 0), Color(1.0, 0.72, 0.2), 2.0)
+	for k in 5:
+		var a: float = PI + PI * k / 4.0
+		draw_line(c + Vector2(cos(a), sin(a)) * (r + 1.0), c + Vector2(cos(a), sin(a)) * (r + 4.0), Color(1.0, 0.9, 0.6, 0.6), 1.5)
+	# sun: 5.5 -> 19.5 left to right; moon: 19.5 -> 5.5
+	var sun_f: float = (t - 5.5) / 14.0
+	if sun_f >= 0.0 and sun_f <= 1.0:
+		var a: float = PI + PI * sun_f
+		var p: Vector2 = c + Vector2(cos(a), sin(a)) * (r - 8.0)
+		for k in 8:
+			var ra: float = TAU * k / 8.0 + t
+			draw_line(p + Vector2(cos(ra), sin(ra)) * 7.0, p + Vector2(cos(ra), sin(ra)) * 10.0, Color(1.0, 0.85, 0.3), 1.5)
+		draw_circle(p, 6.0, Color(1.0, 0.80, 0.25))
+		draw_circle(p, 4.0, Color(1.0, 0.95, 0.6))
+	else:
+		var mf: float = fposmod(t - 19.5, 24.0) / 10.0
+		var a: float = PI + PI * mf
+		var p: Vector2 = c + Vector2(cos(a), sin(a)) * (r - 8.0)
+		draw_circle(p, 6.0, Color(0.90, 0.93, 1.0))
+		draw_circle(p + Vector2(3.0, -2.0), 5.0, sky.lerp(Color(0.06, 0.07, 0.20), 0.6))
+		for k in 3:
+			draw_circle(c + Vector2(-16.0 + k * 15.0, -9.0 - (k % 2) * 9.0), 1.0, Color(1, 1, 0.9, 0.8))
+
+
+func _carried() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var chips: Array[String] = []
+	if GameState.flags.get("has_rod", false):
+		chips.append("Rod")
+	var fish: int = int(GameState.flags.get("fish", 0))
+	if fish > 0:
+		chips.append("Fish x%d" % fish)
+	if GameState.flags.get("has_parcel", false):
+		chips.append("Parcel")
+	if GameState.flags.get("chick_carried", false):
+		chips.append("Chick")
+	var x: float = 28.0
+	var y: float = 236.0
+	for chip: String in chips:
+		var tw: float = font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_rect(Rect2(x, y, tw + 34.0, 24.0), Color(0.10, 0.05, 0.06, 0.65))
+		var ic := Vector2(x + 13.0, y + 12.0)
+		match chip.left(1):
+			"R":
+				draw_line(ic + Vector2(-7, 8), ic + Vector2(7, -8), Color(0.75, 0.55, 0.30), 2.0)
+				draw_line(ic + Vector2(7, -8), ic + Vector2(7, 4), Color(0.9, 0.9, 0.9, 0.8), 1.0)
+			"F":
+				draw_colored_polygon(PackedVector2Array([ic + Vector2(-8, 0), ic + Vector2(-1, -5), ic + Vector2(5, 0), ic + Vector2(-1, 5)]), Color(0.45, 0.75, 0.90))
+				draw_colored_polygon(PackedVector2Array([ic + Vector2(4, 0), ic + Vector2(9, -5), ic + Vector2(9, 5)]), Color(0.45, 0.75, 0.90))
+			"P":
+				draw_rect(Rect2(ic - Vector2(7, 6), Vector2(14, 12)), Color(0.72, 0.55, 0.32))
+				draw_line(ic + Vector2(0, -6), ic + Vector2(0, 6), Color(0.75, 0.15, 0.10), 2.0)
+				draw_line(ic + Vector2(-7, 0), ic + Vector2(7, 0), Color(0.75, 0.15, 0.10), 2.0)
+			_:
+				draw_circle(ic + Vector2(0, 2), 6.0, Color(1.0, 0.60, 0.15))
+				draw_circle(ic + Vector2(3, -4), 4.0, Color(1.0, 0.78, 0.25))
+				draw_colored_polygon(PackedVector2Array([ic + Vector2(6, -5), ic + Vector2(10, -3), ic + Vector2(6, -2)]), Color(0.9, 0.3, 0.1))
+		draw_string(font, Vector2(x + 27.0, y + 17.0), chip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.93, 0.7))
+		x += tw + 42.0
 
 
 func _heart(center: Vector2, s: float, col: Color) -> void:
@@ -130,6 +260,21 @@ func _draw() -> void:
 		var rows: int = int(ceil(full / 430.0))
 		draw_rect(Rect2(w - gw - 44, 22, gw + 28, 14 + rows * 22), Color(0.10, 0.05, 0.06, 0.6))
 		draw_multiline_string(font, Vector2(w - gw - 30, 44), goal, HORIZONTAL_ALIGNMENT_LEFT, 430, 16, -1, Color(1.0, 0.93, 0.7))
+	_carried()
+	_clock(Vector2(w * 0.5, 50.0))
+	if GameState.banner != "":
+		var bw: float = font.get_string_size(GameState.banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))
+		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 96.0, bw + 36.0, 2.0), Color(1.0, 0.72, 0.2))
+		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0), GameState.banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
+	if _toast_t > 0.0 and _toast_shown != "" and not map_open:
+		var ta: float = minf(1.0, _toast_t / 0.8) * minf(1.0, (TOAST_TIME - _toast_t) / 0.35)
+		var tw2: float = font.get_string_size(_toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
+		var ty: float = 150.0 if GameState.banner != "" else 132.0
+		draw_rect(Rect2(w * 0.5 - tw2 * 0.5 - 40.0, ty - 34.0, tw2 + 80.0, 48.0), Color(0.10, 0.05, 0.06, 0.55 * ta))
+		draw_line(Vector2(w * 0.5 - tw2 * 0.5 - 28.0, ty + 10.0), Vector2(w * 0.5 + tw2 * 0.5 + 28.0, ty + 10.0), Color(1.0, 0.72, 0.2, ta), 2.0)
+		draw_string_outline(font, Vector2(w * 0.5 - tw2 * 0.5, ty), _toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0.15, 0.05, 0.0, ta))
+		draw_string(font, Vector2(w * 0.5 - tw2 * 0.5, ty), _toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.95, 0.8, ta))
 	if GameState.message_text != "":
 		var lines: int = GameState.message_text.count("\n") + 1 + int(GameState.message_text.length() / 70.0)
 		var bh: float = maxf(150.0, 70.0 + lines * 30.0)

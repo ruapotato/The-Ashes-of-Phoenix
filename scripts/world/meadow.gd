@@ -49,6 +49,21 @@ func _init() -> void:
 	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Hearthvale.\nNORTH: the Sanctum. Enter only if called."))
 	back.position = Vector3(3.0, 1.2, 0.4)
 	arch.add_child(back)
+	# wildlife, night creatures, the Hermit's Cairn (scripts/world/world_meadow.gd)
+	set_meta("world_from", get_child_count())
+	if not GameState.bare:
+		add_child(WorldMeadow.new(self))
+
+
+func ground(x: float, z: float) -> Vector3:
+	return Vector3(x, height_at(x, z), z)
+
+
+## What the ground is here, for footsteps.
+func surface_at(p: Vector3) -> String:
+	if p.y > height_at(p.x, p.z) + 0.25 or Vector2(p.x, p.z + 34.0).length() < 8.0:
+		return "stone"
+	return "dirt" if absf(p.x + sin(p.z * 0.15) * 2.0) < 1.8 and p.z < 4.0 and p.z > -32.0 else "grass"
 
 
 func spawn_for(prev: String) -> Array:
@@ -287,7 +302,7 @@ func _process(_delta: float) -> void:
 
 
 func _clear_of_landmarks(x: float, z: float) -> bool:
-	if Vector2(x, z).length() < 7.0:
+	if Vector2(x, z).length() < 7.0 or Vector2(x - WorldMeadow.CAIRN.x, z - WorldMeadow.CAIRN.y).length() < 8.5:
 		return false
 	if Vector2(x, z + 34.0).length() < 13.0:
 		return false

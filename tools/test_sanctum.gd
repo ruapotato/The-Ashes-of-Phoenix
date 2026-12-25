@@ -120,6 +120,7 @@ func _run() -> void:
 	ember = main.player
 	rig = main.rig
 	GameState.give_item("emberblade")
+	GameState.give_item("wingshield")
 	await main.goto("sanctum")
 	await _frames(20)
 	GameState.clear_all_messages()
@@ -375,17 +376,17 @@ func _run() -> void:
 	# ---- the stair of ash, up to the balcony over the hall of cinders, glide to key 3
 	ok = await walk(Vector3(-25.0, 0, -43.0), 0.6)
 	ok = ok and await walk(Vector3(-31.0, 0, -43.0), 0.6)
-	await shot(ember.global_position, 0.0, -0.05)
+	await shot(ember.global_position, PI, -0.05)
 	ok = ok and await walk(Vector3(-31.0, 0, -24.5), 0.6, 900)
-	await shot(ember.global_position, PI, -0.45)
+	await shot(ember.global_position, 0.0, -0.45)
 	check("walked up the Stair of Ash with real inputs (-4.5 to +3)", ok and absf(ember.global_position.y - 3.0) < 0.2, "at %s" % ember.global_position)
 	GameState.clear_all_messages()
 	ok = await walk(Vector3(-25.6, 0, -24.5), 0.5)
 	await _frames(5)
 	check("out through the high doorway onto the balcony of the Hall of Cinders (revisit); its statue wakes", ok and absf(ember.global_position.y - 3.0) < 0.2 and s._balcony_seen and s._balcony_warp.enabled)
 	await shot(ember.global_position, atan2(9.9, -7.0), -0.3)
-	ok = await walk(Vector3(-15.9, 0, -17.6), 0.9, 400, func() -> bool: return ember.global_position.x > -24.35)
-	check("glide from the balcony to the perch with real inputs", ok and absf(ember.global_position.y - 1.5) < 0.2, "at %s" % ember.global_position)
+	ok = await walk(Vector3(-16.9, 0, -17.6), 0.9, 400, func() -> bool: return ember.global_position.x > -24.35)
+	check("glide from the balcony to the perch with real inputs", ok and absf(ember.global_position.y - Sanctum.PERCH) < 0.2, "at %s" % ember.global_position)
 	s._key3._inter.action.call()
 	check("small key 3 obtained", GameState.keys == 1)
 	GameState.clear_all_messages()
@@ -437,7 +438,7 @@ func _run() -> void:
 	await _frames(70)
 	GameState.clear_all_messages()
 	f = s.fight("crown")
-	check("the arena seals; %s rises (8 hp, shockwave)" % Sanctum.BOSS, int(f["state"]) == 1 and is_instance_valid(s._sentinel) and s._sentinel.hp == 8 and s._sentinel.shockwave and not door_open(s._boss_door))
+	check("the arena seals; %s rises (%d hp, rings of fire)" % [Sanctum.BOSS, SanctumSentinel.HP], int(f["state"]) == 1 and is_instance_valid(s._sentinel) and s._sentinel is SanctumSentinel and s._sentinel.hp == SanctumSentinel.HP and not door_open(s._boss_door))
 	# she falls in battle: she must rise outside, with the door open and the fight reset
 	GameState.hearts = 1
 	ember._invuln = 0.0
@@ -449,7 +450,7 @@ func _run() -> void:
 	await _frames(70)
 	GameState.clear_all_messages()
 	s._sentinel.take_hit(ember, 1)
-	check("its stone turns a blow outside the recovery window", s._sentinel.hp == 8)
+	check("its stone turns a blow outside the recovery window", s._sentinel.hp == SanctumSentinel.HP)
 	var stung := false
 	var shot_done := false
 	for i in 3600:
@@ -470,6 +471,7 @@ func _run() -> void:
 		if s._sentinel._state == "recover":
 			s._sentinel.take_hit(ember, 1)
 		await get_tree().physics_frame
+	await kill_all()
 	await _frames(120)
 	check("its slam or shockwave hurts someone standing on the floor", stung)
 	check("boss killed through take_hit during recovery: way on opens, +1 heart, healed, flags set", int(f["state"]) == 2 and door_open(s._door_vault) and door_open(s._boss_door) and GameState.max_hearts == 4 and GameState.hearts == 4 and GameState.flags.get("sanctum_cleared", false), "max hearts %d" % GameState.max_hearts)

@@ -1,0 +1,589 @@
+class_name WorldProps
+extends RefCounted
+## Prop kit for the outdoor world: fences, carts, haystacks, laundry lines, market stalls, houses, ruins,
+## standing stones. Everything is built from MeshKit shapes. `area` is any world node with height_at(x, z).
+
+static var _mats: Dictionary = {}
+static var _meshes: Dictionary = {}
+static var _ball: SphereMesh
+
+
+static func mat(id: String) -> ShaderMaterial:
+	if _mats.has(id):
+		return _mats[id]
+	var m: ShaderMaterial
+	match id:
+		"wood":
+			m = Mats.toon(Color(0.46, 0.31, 0.19), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
+		"dark_wood":
+			m = Mats.toon(Color(0.30, 0.19, 0.12), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0})
+		"pale_wood":
+			m = Mats.toon(Color(0.66, 0.50, 0.30), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0})
+		"stone":
+			m = Mats.toon(Color(0.63, 0.59, 0.55), {"outline": 0.02, "tile_size": 0.7, "grain": 0.28, "grain_scale": 2.0, "moss_amount": 0.8, "shade_soft": 0.06})
+		"old_stone":
+			m = Mats.toon(Color(0.52, 0.52, 0.50), {"outline": 0.025, "grain": 0.34, "grain_scale": 1.5, "moss_amount": 1.0, "shade_soft": 0.06})
+		"burnt":
+			m = Mats.toon(Color(0.17, 0.14, 0.14), {"color2": Color(0.32, 0.26, 0.24), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 1.6, "shade_soft": 0.06})
+		"plaster":
+			m = Mats.toon(Color(0.93, 0.86, 0.72), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+		"plaster_rose":
+			m = Mats.toon(Color(0.90, 0.72, 0.62), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+		"plaster_blue":
+			m = Mats.toon(Color(0.74, 0.80, 0.82), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+		"thatch":
+			m = Mats.toon(Color(0.78, 0.60, 0.28), {"color2": Color(0.52, 0.38, 0.18), "gradient": 1.0, "outline": 0.025, "grain": 0.45, "grain_scale": 5.0, "shade_soft": 0.1})
+		"hay":
+			m = Mats.toon(Color(0.90, 0.74, 0.30), {"color2": Color(0.66, 0.50, 0.20), "gradient": 1.0, "outline": 0.02, "grain": 0.5, "grain_scale": 7.0, "shade_soft": 0.1})
+		"tile_red":
+			m = Mats.toon(Color(0.72, 0.26, 0.18), {"color2": Color(0.46, 0.12, 0.10), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+		"tile_blue":
+			m = Mats.toon(Color(0.28, 0.40, 0.56), {"color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+		"tile_green":
+			m = Mats.toon(Color(0.34, 0.50, 0.36), {"color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+		"iron":
+			m = Mats.toon(Color(0.20, 0.18, 0.20), {"outline": 0.01, "spec": 0.6})
+		"gold":
+			m = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
+		"glass":
+			m = Mats.toon(Color(1.0, 0.82, 0.45), {"emission": Color(1.5, 0.95, 0.35), "outline": 0.0})
+		"rope":
+			m = Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008})
+		"bramble":
+			m = Mats.toon(Color(0.22, 0.24, 0.14), {"color2": Color(0.36, 0.20, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 5.0})
+		"sparrow":
+			m = Mats.toon(Color(0.36, 0.30, 0.26), {"color2": Color(0.80, 0.70, 0.55), "gradient": 1.0, "outline": 0.0})
+		"sparrow_wing":
+			m = Mats.toon(Color(0.28, 0.24, 0.24), {"outline": 0.0, "double_sided": true})
+		"nest":
+			m = Mats.toon(Color(0.50, 0.36, 0.20), {"outline": 0.02, "grain": 0.5, "grain_scale": 9.0})
+		_:
+			m = Mats.toon(Color.MAGENTA)
+	_mats[id] = m
+	return m
+
+
+## Dyed cloth in any colour (awnings, laundry, flags). Double sided.
+static func cloth(c: Color, stripe: Color = Color(-1, 0, 0)) -> ShaderMaterial:
+	var key: String = "cloth_%s_%s" % [c.to_html(), stripe.to_html()]
+	if not _mats.has(key):
+		var opts: Dictionary = {"outline": 0.012, "double_sided": true, "grain": 0.2, "grain_scale": 9.0, "shade_soft": 0.2}
+		if stripe.r >= 0.0:
+			opts["color2"] = stripe
+			opts["gradient"] = 1.0
+		_mats[key] = Mats.toon(c, opts)
+	return _mats[key]
+
+
+static func ball() -> SphereMesh:
+	if _ball == null:
+		_ball = SphereMesh.new()
+		_ball.radius = 1.0
+		_ball.height = 2.0
+		_ball.radial_segments = 14
+		_ball.rings = 7
+	return _ball
+
+
+static func mesh(id: String, make: Callable) -> Mesh:
+	if not _meshes.has(id):
+		_meshes[id] = make.call()
+	return _meshes[id]
+
+
+static func gnd(area: Node3D, x: float, z: float) -> Vector3:
+	return Vector3(x, area.height_at(x, z), z)
+
+
+static func part(parent: Node3D, m: Mesh, material: Material, pos: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.material_override = material
+	mi.position = pos
+	mi.scale = scl
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+
+static func box(parent: Node3D, bsize: Vector3, pos: Vector3, material: Material, rot: Vector3 = Vector3.ZERO, collide: bool = true, rough: float = 0.04) -> MeshInstance3D:
+	var mi := part(parent, MeshKit.round_box(bsize, minf(0.12, minf(bsize.x, minf(bsize.y, bsize.z)) * 0.3), rough, int(bsize.x * 13.0 + bsize.y * 7.0 + bsize.z * 3.0)), material, pos, Vector3.ONE, rot)
+	if collide:
+		collider(parent, bsize, pos, rot)
+	return mi
+
+
+static func collider(parent: Node3D, bsize: Vector3, pos: Vector3, rot: Vector3 = Vector3.ZERO) -> CollisionShape3D:
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = bsize
+	cs.shape = sh
+	cs.position = pos
+	cs.rotation = rot
+	parent.add_child(cs)
+	return cs
+
+
+static func cyl(parent: Node3D, radius: float, height: float, pos: Vector3 = Vector3.ZERO) -> void:
+	var cs := CollisionShape3D.new()
+	var c := CylinderShape3D.new()
+	c.radius = radius
+	c.height = height
+	cs.shape = c
+	cs.position = pos + Vector3(0, height * 0.5, 0)
+	parent.add_child(cs)
+
+
+static func body(area: Node3D, pos: Vector3, yaw: float = 0.0) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.position = pos
+	b.rotation.y = yaw
+	area.add_child(b)
+	return b
+
+
+## Something to read or look at.
+static func plaque(parent: Node3D, pos: Vector3, prompt: String, text: Variant, reach: float = 2.4) -> Interactable:
+	var it := Interactable.new(prompt, reach, func() -> void:
+		var t: String = text.call() if text is Callable else str(text)
+		for chunk: String in t.split("\n---\n"):
+			GameState.show_message(chunk))
+	it.position = pos
+	parent.add_child(it)
+	return it
+
+
+# ---------------------------------------------------------------- country props
+
+## A post-and-rail fence along a run of points. `solid` gives it a collider (keeps birds in a pen).
+static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = [0.45, 0.85]) -> void:
+	var rail: ShaderMaterial = mat("pale_wood")
+	var post: Mesh = mesh("fence_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.08, 0.08], [1.0, 0.065, 0.07]], 6))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(absf((pts[0] as Vector2).x * 31.0 + (pts[0] as Vector2).y * 7.0)) + pts.size()
+	var holder: StaticBody3D = body(area, Vector3.ZERO)
+	for s in pts.size() - 1:
+		var a: Vector2 = pts[s]
+		var b: Vector2 = pts[s + 1]
+		var n: int = maxi(1, int(round(a.distance_to(b) / 2.1)))
+		var prev := Vector3.ZERO
+		for k in n + 1:
+			var q: Vector2 = a.lerp(b, float(k) / n)
+			var g: Vector3 = gnd(area, q.x, q.y)
+			if k > 0 or s == 0:
+				part(holder, post, rail, g, Vector3.ONE, Vector3(rng.randf_range(-0.06, 0.06), rng.randf() * 3.0, rng.randf_range(-0.06, 0.06)))
+			if k > 0:
+				for hgt: float in rails:
+					part(holder, MeshKit.tube(PackedVector3Array([prev + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0), g + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0)]), [0.045, 0.04], 5), rail)
+				if solid:
+					var mid: Vector3 = (prev + g) * 0.5
+					collider(holder, Vector3(0.16, 1.6, prev.distance_to(g) + 0.1), mid + Vector3(0, 0.6, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
+			prev = g
+
+
+static func haystack(area: Node3D, x: float, z: float, s: float = 1.0) -> void:
+	var b := body(area, gnd(area, x, z) - Vector3(0, 0.1, 0), x * 1.7)
+	part(b, mesh("hay", func() -> Mesh: return MeshKit.blob(21, 0.12, 2.2, 0.5)), mat("hay"), Vector3(0, 0.55 * s, 0), Vector3(1.25, 1.35, 1.25) * s)
+	part(b, mesh("hay_cap", func() -> Mesh: return MeshKit.column([[0.0, 0.9, 0.9], [0.5, 0.45, 0.45], [0.8, 0.05, 0.05]], 10)), mat("thatch"), Vector3(0, 1.35 * s, 0), Vector3.ONE * s)
+	part(b, mesh("hay_pole", func() -> Mesh: return MeshKit.column([[0.0, 0.04, 0.04], [2.6, 0.03, 0.03]], 5)), mat("wood"), Vector3.ZERO, Vector3.ONE * s)
+	cyl(b, 1.0 * s, 1.6 * s)
+
+
+static func barrel(area: Node3D, x: float, z: float) -> void:
+	var b := body(area, gnd(area, x, z))
+	part(b, mesh("barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)), mat("wood"))
+	part(b, mesh("barrel_hoop", func() -> Mesh: return MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16)), mat("iron"), Vector3(0, 0.4, 0))
+	cyl(b, 0.36, 0.8)
+
+
+static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
+	var b := body(area, gnd(area, x, z), x + z)
+	for k in n:
+		var sz: float = 0.7 - k * 0.12
+		box(b, Vector3(sz, sz, sz), Vector3(k * 0.08, sz * 0.5 + (0.0 if k == 0 else 0.7), k * 0.06), mat("pale_wood" if k % 2 == 0 else "wood"), Vector3(0, k * 0.5, 0), k == 0)
+	if n > 2:
+		box(b, Vector3(0.55, 0.55, 0.55), Vector3(0.75, 0.27, 0.1), mat("wood"), Vector3(0, 0.3, 0))
+
+
+static func bench(area: Node3D, x: float, z: float, yaw: float) -> void:
+	var b := body(area, gnd(area, x, z), yaw)
+	box(b, Vector3(1.6, 0.09, 0.42), Vector3(0, 0.46, 0), mat("pale_wood"))
+	for sx: float in [-0.65, 0.65]:
+		box(b, Vector3(0.1, 0.46, 0.36), Vector3(sx, 0.23, 0), mat("wood"), Vector3.ZERO, false)
+
+
+## A two-wheeled hand cart, optionally loaded with sacks and crates.
+static func cart(area: Node3D, x: float, z: float, yaw: float, loaded: bool = true) -> void:
+	var b := body(area, gnd(area, x, z), yaw)
+	var wood: ShaderMaterial = mat("wood")
+	box(b, Vector3(1.5, 0.12, 2.3), Vector3(0, 0.78, 0), wood)
+	for sx: float in [-0.75, 0.75]:
+		box(b, Vector3(0.08, 0.38, 2.3), Vector3(sx, 1.0, 0), mat("pale_wood"), Vector3.ZERO, false)
+		part(b, mesh("cart_wheel", func() -> Mesh: return MeshKit.ring(0.52, 0.52, Vector2(0.07, 0.06), 18)), mat("dark_wood"), Vector3(sx * 1.14, 0.56, 0.1), Vector3.ONE, Vector3(0, 0, PI / 2.0))
+		for k in 3:
+			part(b, mesh("cart_spoke", func() -> Mesh: return MeshKit.column([[-0.5, 0.03, 0.03], [0.5, 0.03, 0.03]], 5)), mat("pale_wood"), Vector3(sx * 1.14, 0.56, 0.1), Vector3.ONE, Vector3(k * PI / 3.0, 0, 0))
+		part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.6, 0.8, 1.1), Vector3(sx * 0.6, 0.62, 2.0), Vector3(sx * 0.6, 0.2, 2.7)]), [0.05, 0.045, 0.04], 6), wood)
+	box(b, Vector3(1.5, 0.38, 0.08), Vector3(0, 1.0, -1.15), mat("pale_wood"), Vector3.ZERO, false)
+	if loaded:
+		part(b, mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), cloth(Color(0.80, 0.70, 0.50)), Vector3(-0.3, 1.05, -0.5), Vector3(0.4, 0.34, 0.5))
+		part(b, mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), cloth(Color(0.72, 0.62, 0.44)), Vector3(0.3, 1.08, -0.2), Vector3(0.42, 0.38, 0.42), Vector3(0, 1.0, 0))
+		box(b, Vector3(0.6, 0.5, 0.6), Vector3(0.1, 1.1, 0.6), mat("pale_wood"), Vector3(0, 0.3, 0), false)
+	collider(b, Vector3(1.6, 1.2, 2.4), Vector3(0, 0.7, 0))
+
+
+## A washing line between two posts with clothes hung along it.
+static func laundry(area: Node3D, a: Vector2, b: Vector2) -> void:
+	var ga: Vector3 = gnd(area, a.x, a.y)
+	var gb: Vector3 = gnd(area, b.x, b.y)
+	var post: Mesh = mesh("wash_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.06, 0.06], [2.2, 0.05, 0.05]], 6))
+	for g: Vector3 in [ga, gb]:
+		var pb := body(area, g)
+		part(pb, post, mat("wood"))
+		cyl(pb, 0.08, 2.0)
+	var top_a: Vector3 = ga + Vector3(0, 2.1, 0)
+	var top_b: Vector3 = gb + Vector3(0, 2.1, 0)
+	var mid: Vector3 = (top_a + top_b) * 0.5 - Vector3(0, 0.35, 0)
+	var line: PackedVector3Array = MeshKit.bezier(top_a, top_a.lerp(mid, 0.66), top_b.lerp(mid, 0.66), top_b, 10)
+	part(area, MeshKit.tube(line, [0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015], 4), mat("rope"))
+	var yaw: float = atan2(gb.x - ga.x, gb.z - ga.z)
+	var cols: Array[Color] = [Color(0.95, 0.94, 0.88), Color(0.78, 0.30, 0.26), Color(0.36, 0.52, 0.70), Color(0.92, 0.80, 0.42), Color(0.95, 0.94, 0.88), Color(0.50, 0.66, 0.42)]
+	for k in range(1, 9, 1):
+		if k % 4 == 0:
+			continue
+		var p: Vector3 = line[k]
+		var w: float = 0.5 + (k % 3) * 0.12
+		var h: float = 0.55 + (k % 2) * 0.35
+		var flap := WorldSway.new()
+		flap.position = p
+		flap.rotation.y = yaw
+		flap.amount = 0.16
+		flap.rate = 1.6 + k * 0.13
+		area.add_child(flap)
+		part(flap, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0, -h * 0.5, 0.03), Vector3(0, -h, 0)]), [Vector2(0.012, w * 0.5), Vector2(0.012, w * 0.5), Vector2(0.012, w * 0.42)], 6, Vector3.RIGHT), cloth(cols[k % cols.size()]))
+
+
+## A market stall: counter, posts, a striped awning and goods. Faces local +Z. Returns the body.
+static func stall(area: Node3D, x: float, z: float, yaw: float, awning: Color, goods: String = "fruit") -> StaticBody3D:
+	var b := body(area, gnd(area, x, z), yaw)
+	var wood: ShaderMaterial = mat("wood")
+	box(b, Vector3(2.6, 0.9, 1.0), Vector3(0, 0.45, 0), wood)
+	box(b, Vector3(2.8, 0.08, 1.2), Vector3(0, 0.93, 0), mat("pale_wood"), Vector3.ZERO, false)
+	for sx: float in [-1.25, 1.25]:
+		part(b, mesh("stall_post", func() -> Mesh: return MeshKit.column([[0.0, 0.07, 0.07], [2.7, 0.06, 0.06]], 6)), wood, Vector3(sx, 0, -0.5))
+		part(b, mesh("stall_post2", func() -> Mesh: return MeshKit.column([[0.9, 0.05, 0.05], [2.25, 0.045, 0.045]], 6)), wood, Vector3(sx, 0, 0.55))
+	# the awning sags in the middle and has a scalloped front edge
+	var aw: ShaderMaterial = cloth(awning, Color(0.96, 0.92, 0.80))
+	part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 2.72, -0.6), Vector3(0, 2.44, 0.2), Vector3(0, 2.26, 1.0)]), [Vector2(1.5, 0.03), Vector2(1.52, 0.03), Vector2(1.55, 0.03)], 8, Vector3.RIGHT), aw)
+	for k in 6:
+		part(b, mesh("scallop", func() -> Mesh: return MeshKit.column([[-0.22, 0.02, 0.01], [-0.12, 0.2, 0.012], [0.0, 0.26, 0.012]], 8)), aw, Vector3(-1.29 + k * 0.516, 2.24, 1.02))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 13.0 + z * 5.0)
+	match goods:
+		"fruit":
+			for k in 14:
+				var c: Color = [Color(0.90, 0.25, 0.15), Color(0.98, 0.70, 0.15), Color(0.50, 0.70, 0.25)][k % 3]
+				part(b, ball(), Mats.toon(c, {"outline": 0.006}), Vector3(-1.0 + (k % 7) * 0.33, 1.04 + (0.1 if k > 6 else 0.0), -0.15 + (k / 7) * 0.3 + rng.randf_range(-0.05, 0.05)), Vector3.ONE * 0.11)
+		"cloth":
+			for k in 5:
+				var c2: Color = [Color(0.78, 0.30, 0.26), Color(0.36, 0.52, 0.70), Color(0.92, 0.80, 0.42), Color(0.55, 0.40, 0.66), Color(0.50, 0.66, 0.42)][k]
+				box(b, Vector3(0.42, 0.10 + k * 0.02, 0.7), Vector3(-1.0 + k * 0.5, 1.03, 0), cloth(c2), Vector3(0, rng.randf_range(-0.2, 0.2), 0), false)
+		"pots":
+			for k in 5:
+				part(b, mesh("jug", func() -> Mesh: return MeshKit.column([[0.0, 0.08, 0.08], [0.14, 0.15, 0.15], [0.26, 0.09, 0.09], [0.34, 0.11, 0.11]], 10)), Mats.toon(Color(0.70, 0.40, 0.24).lerp(Color(0.3, 0.5, 0.6), k * 0.2), {"outline": 0.008}), Vector3(-1.0 + k * 0.5, 0.97, rng.randf_range(-0.2, 0.2)))
+		"fish":
+			for k in 6:
+				part(b, ball(), Mats.toon(Color(0.60, 0.72, 0.80), {"outline": 0.006, "spec": 0.8}), Vector3(-0.9 + k * 0.36, 1.0, rng.randf_range(-0.15, 0.15)), Vector3(0.07, 0.05, 0.2), Vector3(0, rng.randf_range(-0.5, 0.5), 0))
+		"bread":
+			for k in 7:
+				part(b, ball(), Mats.toon(Color(0.80, 0.56, 0.26), {"outline": 0.006}), Vector3(-0.95 + k * 0.32, 1.02, rng.randf_range(-0.2, 0.2)), Vector3(0.10, 0.07, 0.17), Vector3(0, rng.randf_range(-0.6, 0.6), 0))
+		"gems":
+			for k in 6:
+				var gc: Color = [Color(1.0, 0.72, 0.12), Color(1.0, 0.30, 0.10), Color(0.55, 0.85, 1.0)][k % 3]
+				part(b, mesh("stall_gem", func() -> Mesh: return MeshKit.gem(6, 0.5, 1.0, 0.6, 0.1)), Mats.toon(gc, {"emission": gc * 0.9, "spec": 1.0, "outline": 0.006}), Vector3(-0.9 + k * 0.36, 1.08, 0.1), Vector3.ONE * 0.13)
+	return b
+
+
+## Two-point roof: a ridge along local X that sags a little, with the eaves kicked out. Sits with its eaves at y = 0.
+static func roof_mesh(length: float, half_depth: float, height: float) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var n: int = 5
+	for i in n:
+		var f: float = i / float(n - 1)
+		var x: float = lerpf(-length * 0.5, length * 0.5, f)
+		var sag: float = sin(f * PI) * height * 0.08
+		var flare: float = half_depth * (1.0 + absf(f - 0.5) * 0.08)
+		# left eave, ridge, right eave, and a shallow underside so the roof has thickness
+		for q: Vector3 in [Vector3(x, 0.0, -flare), Vector3(x, height - sag, 0.0), Vector3(x, 0.0, flare), Vector3(x, -0.22, 0.0)]:
+			verts.append(q)
+		uvs.append_array(PackedVector2Array([Vector2(f * length, 0.0), Vector2(f * length, 1.0), Vector2(f * length, 0.0), Vector2(f * length, 0.0)]))
+	for i in n - 1:
+		for k in 4:
+			var a0: int = i * 4 + k
+			var a1: int = i * 4 + (k + 1) % 4
+			var b0: int = a0 + 4
+			var b1: int = a1 + 4
+			idx.append_array(PackedInt32Array([a0, b0, a1, b0, b1, a1]))
+	for cap: int in [0, n - 1]:
+		verts.append(Vector3(verts[cap * 4].x, height * 0.3, 0.0))
+		uvs.append(Vector2(0.5, 0.5))
+		var c: int = verts.size() - 1
+		for k in 4:
+			var p0: int = cap * 4 + k
+			var p1: int = cap * 4 + (k + 1) % 4
+			idx.append_array(PackedInt32Array([c, p0, p1] if cap == 0 else [c, p1, p0]))
+	return MeshKit.build(verts, uvs, idx)
+
+
+## A timber-framed town house: stone ground floor, an overhanging plastered upper floor, a steep sagging roof.
+## The door is on local +Z. `w` along X, `d` along Z. Nothing about it is quite square.
+static func house(area: Node3D, x: float, z: float, yaw: float, w: float = 6.0, d: float = 5.0, floors: int = 2, roof: String = "tile_red", wall: String = "plaster") -> StaticBody3D:
+	var b := body(area, gnd(area, x, z) - Vector3(0, 0.2, 0), yaw)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(x * 17.0 + z * 29.0)
+	var timber: ShaderMaterial = mat("dark_wood")
+	var lean := Vector3(rng.randf_range(-0.02, 0.02), 0, rng.randf_range(-0.025, 0.025))
+	box(b, Vector3(w, 2.8, d), Vector3(0, 1.4, 0), mat("stone"), Vector3.ZERO, false, 0.07)
+	var top: float = 2.7
+	if floors > 1:
+		box(b, Vector3(w + 0.5, 2.5, d + 0.6), Vector3(0, top + 1.25, 0), mat(wall), lean, false, 0.05)
+		# the frame: corner posts, a belt beam, braces
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				box(b, Vector3(0.22, 2.6, 0.22), Vector3(sx * (w * 0.5 + 0.2), top + 1.25, sz * (d * 0.5 + 0.25)), timber, lean, false)
+			box(b, Vector3(0.16, 0.2, d + 0.75), Vector3(sx * (w * 0.5 + 0.22), top + 0.05, 0), timber, lean, false)
+			box(b, Vector3(0.14, 2.2, 0.16), Vector3(sx * w * 0.2, top + 1.25, d * 0.5 + 0.3), timber, lean + Vector3(0, 0, sx * 0.5), false)
+		for sz: float in [-1.0, 1.0]:
+			box(b, Vector3(w + 0.65, 0.22, 0.2), Vector3(0, top + 0.05, sz * (d * 0.5 + 0.28)), timber, lean, false)
+		top += 2.45
+	part(b, roof_mesh(w + 1.3, d * 0.5 + 0.75, d * 0.62), mat(roof), Vector3(0, top, 0), Vector3.ONE, lean * 1.5)
+	# gable infill under the roof at both ends
+	for sx2: float in [-1.0, 1.0]:
+		part(b, mesh("gable_%d" % int(d * 10.0), func() -> Mesh: return MeshKit.column([[0.0, 0.12, d * 0.5 + 0.2], [d * 0.56, 0.12, 0.05]], 4)), mat(wall), Vector3(sx2 * (w * 0.5 + 0.12), top - 0.05, 0), Vector3.ONE, Vector3(0, PI / 4.0 * 0.0, 0))
+	# door, step, lamp-lit windows with shutters
+	var door_x: float = rng.randf_range(-w * 0.2, w * 0.2)
+	box(b, Vector3(1.0, 1.9, 0.16), Vector3(door_x, 1.15, d * 0.5 + 0.02), mat("wood"), Vector3.ZERO, false)
+	box(b, Vector3(1.3, 0.18, 0.25), Vector3(door_x, 2.2, d * 0.5 + 0.05), timber, Vector3.ZERO, false)
+	box(b, Vector3(1.5, 0.2, 0.7), Vector3(door_x, 0.25, d * 0.5 + 0.35), mat("stone"), Vector3.ZERO, false)
+	part(b, ball(), mat("gold"), Vector3(door_x + 0.34, 1.15, d * 0.5 + 0.12), Vector3.ONE * 0.05)
+	var shutter: ShaderMaterial = mat(["tile_green", "tile_blue", "tile_red"][rng.randi() % 3])
+	var wins: Array = []
+	for sx3: float in [-1.0, 1.0]:
+		if absf(sx3 * w * 0.3 - door_x) > 1.1:
+			wins.append(Vector3(sx3 * w * 0.3, 1.7, d * 0.5 + 0.03))
+		if floors > 1:
+			wins.append(Vector3(sx3 * w * 0.24, 4.0, d * 0.5 + 0.33))
+	if floors > 1:
+		wins.append(Vector3(0.0, 4.0, -d * 0.5 - 0.33))
+	for wp: Vector3 in wins:
+		box(b, Vector3(0.7, 0.8, 0.08), wp, mat("glass"), Vector3.ZERO, false, 0.0)
+		box(b, Vector3(0.08, 0.8, 0.1), wp + Vector3(0, 0, 0.02), timber, Vector3.ZERO, false)
+		box(b, Vector3(0.9, 0.1, 0.2), wp + Vector3(0, -0.46, 0.05 * signf(wp.z)), timber, Vector3.ZERO, false)
+		for ss: float in [-1.0, 1.0]:
+			box(b, Vector3(0.3, 0.8, 0.06), wp + Vector3(ss * 0.52, 0, 0.03 * signf(wp.z)), shutter, Vector3(0, ss * 0.3 * signf(wp.z), 0), false)
+	# chimney
+	box(b, Vector3(0.7, 2.4, 0.7), Vector3(w * 0.28, top + d * 0.3, -d * 0.15), mat("stone"), Vector3.ZERO, false)
+	collider(b, Vector3(w + 0.3, top + 1.0, d + 0.3), Vector3(0, (top + 1.0) * 0.5, 0))
+	return b
+
+
+# ---------------------------------------------------------------- old things
+
+static func standing_stone(area: Node3D, x: float, z: float, hgt: float, lean: float = 0.1, material: String = "old_stone") -> StaticBody3D:
+	var b := body(area, gnd(area, x, z) - Vector3(0, 0.4, 0), x * 0.7 + z)
+	b.rotation.x = lean * sin(x)
+	b.rotation.z = lean * cos(z * 1.3)
+	box(b, Vector3(hgt * 0.30 + 0.4, hgt, hgt * 0.16 + 0.35), Vector3(0, hgt * 0.5, 0), mat(material), Vector3.ZERO, true, 0.09)
+	return b
+
+
+## A run of broken wall between two points, tallest at `a`, crumbling toward `b`.
+static func ruin_wall(area: Node3D, a: Vector2, b: Vector2, hgt: float, material: String = "old_stone", thick: float = 0.9) -> void:
+	var n: int = maxi(1, int(a.distance_to(b) / 2.4))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(a.x * 3.0 + b.y * 11.0)
+	var yaw: float = atan2(b.x - a.x, b.y - a.y)
+	for k in n:
+		var q: Vector2 = a.lerp(b, (k + 0.5) / n)
+		var h: float = maxf(0.6, hgt * (1.0 - float(k) / n * 0.7) * rng.randf_range(0.7, 1.1))
+		var seg := body(area, gnd(area, q.x, q.y) - Vector3(0, 0.3, 0), yaw + rng.randf_range(-0.05, 0.05))
+		box(seg, Vector3(thick, h, a.distance_to(b) / n + 0.15), Vector3(0, h * 0.5, 0), mat(material), Vector3.ZERO, true, 0.1)
+		if rng.randf() < 0.5:
+			box(seg, Vector3(0.6, 0.4, 0.5), Vector3(rng.randf_range(0.8, 1.6) * (1.0 if rng.randf() < 0.5 else -1.0), 0.45, rng.randf_range(-0.8, 0.8)), mat(material), Vector3(0.3, rng.randf() * 3.0, 0.2), false, 0.1)
+
+
+static func ruin_column(area: Node3D, x: float, z: float, hgt: float, material: String = "old_stone") -> void:
+	var b := body(area, gnd(area, x, z) - Vector3(0, 0.1, 0), x)
+	b.rotation.z = sin(x * 3.0) * 0.05
+	part(b, MeshKit.column([[0.0, 0.52, 0.52], [0.25, 0.42, 0.42], [hgt - 0.15, 0.38, 0.38], [hgt, 0.30, 0.36]], 10), mat(material))
+	cyl(b, 0.42, hgt)
+
+
+## A campfire with a warm light.
+static func campfire(area: Node3D, x: float, z: float) -> void:
+	var b := body(area, gnd(area, x, z))
+	part(b, mesh("fire_ring", func() -> Mesh: return MeshKit.column([[0.0, 0.5, 0.5], [0.12, 0.4, 0.4]], 10)), mat("old_stone"))
+	for k in 3:
+		part(b, mesh("fire_tongue", func() -> Mesh: return MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.3, 0), Vector3(-0.1, 0.55, 0), Vector3(0, 0.8, 0), 6), MeshKit.taper(7, Vector2(0.14, 0.14), Vector2(0.17, 0.17), 0.3), 6)), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(0, 0.1, 0), Vector3.ONE, Vector3(0, k * 2.1, 0))
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.25)
+	l.light_energy = 1.6
+	l.omni_range = 8.0
+	l.position.y = 1.0
+	b.add_child(l)
+	cyl(b, 0.45, 0.3)
+
+
+## A scarecrow in somebody's old coat.
+static func scarecrow(area: Node3D, x: float, z: float, yaw: float) -> void:
+	var b := body(area, gnd(area, x, z), yaw)
+	part(b, MeshKit.column([[-0.2, 0.05, 0.05], [2.0, 0.04, 0.04]], 6), mat("wood"))
+	part(b, MeshKit.column([[-0.8, 0.035, 0.035], [0.8, 0.035, 0.035]], 6), mat("wood"), Vector3(0, 1.45, 0), Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	part(b, MeshKit.column([[0.0, 0.30, 0.16], [0.7, 0.20, 0.13]], 10), cloth(Color(0.42, 0.30, 0.55)), Vector3(0, 0.85, 0))
+	part(b, ball(), cloth(Color(0.86, 0.76, 0.52)), Vector3(0, 1.85, 0), Vector3(0.2, 0.22, 0.2))
+	part(b, MeshKit.column([[0.10, 0.36, 0.36], [0.14, 0.20, 0.20], [0.34, 0.03, 0.03]], 12), mat("hay"), Vector3(0, 1.85, 0))
+	cyl(b, 0.1, 1.9)
+
+
+## A tall pole with a long pennant that streams in the wind.
+static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6.0, base_y: float = -1000.0) -> void:
+	var g: Vector3 = gnd(area, x, z)
+	if base_y > -999.0:
+		g.y = base_y
+	var b := body(area, g)
+	part(b, MeshKit.column([[0.0, 0.07, 0.07], [hgt, 0.04, 0.04]], 6), mat("wood"))
+	var flap := WorldSway.new()
+	flap.position = Vector3(0, hgt - 0.5, 0)
+	flap.axis = Vector3.UP
+	flap.amount = 0.35
+	flap.rate = 1.3
+	b.add_child(flap)
+	part(flap, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.9, -0.08, 0), Vector3(1.8, 0.05, 0), Vector3(2.6, -0.1, 0)]), [Vector2(0.012, 0.42), Vector2(0.012, 0.34), Vector2(0.012, 0.22), Vector2(0.012, 0.03)], 6, Vector3.BACK), cloth(col))
+
+
+# ---------------------------------------------------------------- baking
+
+## Merges the plain mesh children of `root` into one mesh per material, so a prop built from fifty parts
+## costs a handful of draws (and a handful of the renderer's per-instance slots) instead of fifty.
+## Plain Node3D pivots underneath are baked each on their own, so anything that turns or sways still can.
+## Children with a script, with children of their own, or tagged meta "nobake" are left alone.
+static func bake(root: Node3D) -> void:
+	var groups: Dictionary = {}       # material -> [MeshInstance3D]
+	for c in root.get_children():
+		if c is MeshInstance3D:
+			var mi := c as MeshInstance3D
+			if mi.mesh == null or mi.get_child_count() > 0 or mi.get_script() != null or mi.has_meta("nobake") or mi.material_override == null or not mi.visible:
+				continue
+			var key: Material = mi.material_override
+			if not groups.has(key):
+				groups[key] = []
+			(groups[key] as Array).append(mi)
+		elif c.get_class() == "Node3D" and c.get_script() == null and not c.has_meta("nobake"):
+			bake(c as Node3D)
+	for key2: Material in groups:
+		var list: Array = groups[key2]
+		if list.size() < 2:
+			continue
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var shadows: int = (list[0] as MeshInstance3D).cast_shadow
+		for mi2: MeshInstance3D in list:
+			for s in mi2.mesh.get_surface_count():
+				st.append_from(mi2.mesh, s, mi2.transform)
+			root.remove_child(mi2)
+			mi2.free()
+		var merged := MeshInstance3D.new()
+		merged.mesh = st.commit()
+		merged.material_override = key2
+		merged.cast_shadow = shadows as GeometryInstance3D.ShadowCastingSetting
+		root.add_child(merged)
+
+
+## Bakes every plain StaticBody3D standing directly in an area (huts, trees, walls, carts...).
+static func bake_area(area: Node3D) -> void:
+	for c in area.get_children():
+		if c is StaticBody3D and c.get_script() == null and not c.has_meta("nobake"):
+			bake(c as Node3D)
+
+
+static func _gather(n: Node3D, xf: Transform3D, out: Array) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D:
+			var mi := c as MeshInstance3D
+			if mi.mesh != null and mi.get_child_count() == 0 and mi.get_script() == null and not mi.has_meta("nobake") and mi.material_override != null and mi.visible:
+				out.append([mi, xf * mi.transform])
+		elif c.get_class() == "Node3D" and c.get_script() == null and not c.has_meta("nobake"):
+			_gather(c as Node3D, xf * (c as Node3D).transform, out)
+
+
+## Goes one step further than bake_area: the meshes of ALL the plain static bodies in an area (from child
+## index `from` on) are merged into one mesh per material per map cell. A keep built from eighty blocks, or a
+## street of houses, then costs a few draws. Bodies keep their colliders. Trees whose crowns sway in the wind
+## (`keep_crowns`) are left as they are; anything scripted is never touched.
+static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, to: int = -1, cell: float = 64.0) -> Node3D:
+	var groups: Dictionary = {}
+	var kids: Array = area.get_children()
+	for i in range(from, kids.size() if to < 0 else to):
+		var b: Node = kids[i]
+		if not (b is StaticBody3D) or b.get_script() != null or b.has_meta("nobake"):
+			continue
+		var sways := false
+		for c in b.get_children():
+			if keep_crowns.has(c):
+				sways = true
+				break
+		if sways:
+			bake(b as Node3D)
+			continue
+		var found: Array = []
+		_gather(b as Node3D, (b as Node3D).transform, found)
+		for e: Array in found:
+			var mi: MeshInstance3D = e[0]
+			var xf: Transform3D = e[1]
+			var centre: Vector3 = xf * mi.mesh.get_aabb().get_center()
+			var key: Array = [mi.material_override, int(floor(centre.x / cell)), int(floor(centre.z / cell)), mi.cast_shadow]
+			if not groups.has(key):
+				groups[key] = []
+			(groups[key] as Array).append(e)
+	var holder := Node3D.new()
+	holder.name = "Merged"
+	area.add_child(holder)
+	for key2: Array in groups:
+		var list: Array = groups[key2]
+		if list.size() < 2:
+			continue
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for e2: Array in list:
+			var mi2: MeshInstance3D = e2[0]
+			for s in mi2.mesh.get_surface_count():
+				st.append_from(mi2.mesh, s, e2[1])
+			mi2.get_parent().remove_child(mi2)
+			mi2.free()
+		var merged := MeshInstance3D.new()
+		merged.mesh = st.commit()
+		merged.material_override = key2[0]
+		merged.cast_shadow = int(key2[3]) as GeometryInstance3D.ShadowCastingSetting
+		holder.add_child(merged)
+	return holder
+
+
+## Small things are not drawn at all beyond `dist` metres (nobody can see a pot from across the field).
+static func cull_beyond(n: Node, dist: float) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).visibility_range_end = dist
+		(n as GeometryInstance3D).visibility_range_end_margin = 4.0
+	for c in n.get_children():
+		cull_beyond(c, dist)
+
+
+## Applies sensible draw distances to every small scripted thing standing in an area.
+static func cull_small_things(area: Node3D) -> void:
+	for c in area.get_children():
+		if c is CagedPhoenix or c is WorldThornback or c is Pot or c is WorldCache or c is Chest:
+			cull_beyond(c, 80.0)
+		elif c is Villager or c is WorldFishing:
+			cull_beyond(c, 110.0)
+		elif c is Cinderling or c is Moth:
+			cull_beyond(c, 120.0)

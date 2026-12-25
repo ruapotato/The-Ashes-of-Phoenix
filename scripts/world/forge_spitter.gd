@@ -51,9 +51,9 @@ func _init() -> void:
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 0.5
-	cyl.height = 1.2
+	cyl.height = 1.5          # as tall as its crown: a wand bolt flies at chest height and must not skim over it
 	cs.shape = cyl
-	cs.position.y = 0.6
+	cs.position.y = 0.75
 	add_child(cs)
 	_timer = randf_range(1.2, 2.4)
 

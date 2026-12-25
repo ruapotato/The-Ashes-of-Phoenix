@@ -24,6 +24,17 @@ var water_zones: Array = []   # [centre: Vector2, radius, surface y] - Ember can
 var _safe := Vector3.ZERO     # last dry ground she stood on
 var _safe_yaw := 0.0
 var _safe_timer := 0.0
+var surface_zones: Array = []  # [centre: Vector2, radius, "stone"/"wood"/"dirt"] - what her boots sound like there
+var places: Array = []         # [centre: Vector2, radius, place id] - named on screen and put on the map when first reached
+var life: WorldLife            # wildlife, weather and night creatures (see world_life.gd)
+var _lamps: Array = []         # [gem material, light]
+var _lamps_lit := -1
+var _crowns: Array[Node3D] = []
+var _place_timer := 0.0
+var _near_crowns: Array[Node3D] = []
+var _near_timer := 0.0
+var _sway_flip := false
+var _t := 0.0
 
 
 func setup(seed_: int) -> void:
@@ -74,6 +85,11 @@ func grass_tones() -> Array[Color]:
 	return [Color(0.31, 0.52, 0.17), Color(0.42, 0.58, 0.20)]
 
 
+## Colour of worn ground where path_at is high (dirt in the country, cobbles in town).
+func path_color() -> Color:
+	return Color(0.62, 0.48, 0.32)
+
+
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
 
@@ -117,7 +133,7 @@ func build_terrain() -> void:
 			var patch: float = noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
 			var c: Color = tones[0].lerp(tones[1], patch)
 			c = c.lerp(Color(0.50, 0.42, 0.38), smoothstep(0.75, 1.3, slope_at(x, z)))
-			c = c.lerp(Color(0.62, 0.48, 0.32), path_at(x, z) * 0.9)
+			c = c.lerp(path_color(), path_at(x, z) * 0.9)
 			cols.append(c.srgb_to_linear())
 	for j in res:
 		for i in res:
@@ -186,15 +202,20 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 	t.add_child(trunk)
 	var mat: ShaderMaterial = _leaf_mats[leaf if leaf >= 0 else rng.randi() % _leaf_mats.size()]
 	var top: Vector3 = bend + Vector3(0, h, 0)
+	# the crown hangs from a pivot at the top of the trunk so the wind can rock it
+	var crown := Node3D.new()
+	crown.position = top
+	t.add_child(crown)
+	_crowns.append(crown)
 	for k in 5:
 		var lf := MeshInstance3D.new()
 		lf.mesh = _canopy[rng.randi() % _canopy.size()]
 		lf.material_override = mat
 		var r: float = rng.randf_range(0.9, 1.5) * s
-		lf.position = top + Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4 * s, 0)
+		lf.position = Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4 * s, 0)
 		lf.scale = Vector3(r, r * 0.8, r)
 		lf.rotation.y = rng.randf() * TAU
-		t.add_child(lf)
+		crown.add_child(lf)
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = 0.36 * s
@@ -372,8 +393,37 @@ func lantern(x: float, z: float) -> void:
 	var s := solid(ground(x, z))
 	part(s, MeshKit.column([[0.0, 0.08, 0.08], [2.2, 0.06, 0.06]], 8), wood)
 	part(s, MeshKit.tube(PackedVector3Array([Vector3(0, 2.15, 0), Vector3(0.35, 2.3, 0), Vector3(0.5, 2.15, 0)]), [0.035, 0.035, 0.03], 6), wood)
-	part(s, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(2.2, 0.9, 0.15), "outline": 0.006}), Vector3(0.5, 1.9, 0), Vector3(0.22, 0.22, 0.22))
+	var gem_mat := Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(0.7, 0.3, 0.05), "outline": 0.006})
+	part(s, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), gem_mat, Vector3(0.5, 1.9, 0), Vector3(0.22, 0.22, 0.22))
 	cylinder_collider(s, 0.1, 2.2)
+	lamp_light(s, Vector3(0.5, 1.9, 0), gem_mat)
+
+
+## Registers a lamp that comes on at dusk: its gem brightens and a warm light switches on.
+func lamp_light(parent: Node3D, at: Vector3, gem_mat: ShaderMaterial = null, reach: float = 9.0) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.68, 0.32)
+	light.light_energy = 0.0
+	light.omni_range = reach
+	light.omni_attenuation = 1.4
+	light.position = at
+	light.visible = false
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 70.0
+	light.distance_fade_length = 20.0
+	parent.add_child(light)
+	_lamps.append([gem_mat, light])
+
+
+## What the ground is here, for footsteps: "grass", "dirt", "stone" or "wood".
+func surface_at(p: Vector3) -> String:
+	for z: Array in surface_zones:
+		var c: Vector2 = z[0]
+		if Vector2(p.x - c.x, p.z - c.y).length() < float(z[1]):
+			return str(z[2])
+	if p.y > height_at(p.x, p.z) + 0.25:
+		return "stone"          # standing on something built
+	return "dirt" if path_at(p.x, p.z) > 0.5 else "grass"
 
 
 func villager(x: float, z: float, yaw: float, look: Dictionary, lines: Array) -> Villager:
@@ -391,7 +441,7 @@ func sunstone(x: float, z: float, value: int = 1) -> void:
 	add_child(s)
 
 
-## Walking into the circle moves Ember to another area. `needs` gates it on an item.
+## Walking into the circle moves Ember to another area. `needs` gates it on an item ("@day": only open by day).
 func exit_to(target: String, x: float, z: float, radius: float, needs: String = "", refusal: String = "") -> void:
 	_exits.append([Vector3(x, 0, z), radius, target, needs, refusal])
 
@@ -402,6 +452,9 @@ func _process(delta: float) -> void:
 		return
 	if _grass_mat:
 		_grass_mat.set_shader_parameter("player_position", ember.global_position)
+	_t += delta
+	if not GameState.bare and not has_meta("no_living"):
+		_living(delta, ember)
 	if ember.global_position.y < kill_y:
 		get_tree().call_group("main", "respawn")
 		return
@@ -423,7 +476,7 @@ func _process(delta: float) -> void:
 	for e: Array in _exits:
 		var p: Vector3 = e[0]
 		if Vector2(ember.global_position.x - p.x, ember.global_position.z - p.z).length() < float(e[1]):
-			if e[3] != "" and not GameState.has_item(e[3]):
+			if e[3] != "" and ((GameState.is_night() or GameState.daylight() < 0.5) if e[3] == "@day" else not GameState.has_item(e[3])):
 				if _refused <= 0.0:
 					_refused = 3.0
 					GameState.show_message(e[4])
@@ -432,3 +485,42 @@ func _process(delta: float) -> void:
 			else:
 				get_tree().call_group("main", "goto", e[2])
 			return
+
+
+## Lamps at dusk, wind in the tree crowns, and naming places as she first walks into them.
+func _living(delta: float, ember: Node3D) -> void:
+	var lit: int = 1 if GameState.daylight() < 0.5 else 0
+	if lit != _lamps_lit:
+		_lamps_lit = lit
+		for l: Array in _lamps:
+			var light: OmniLight3D = l[1]
+			light.visible = lit == 1
+			light.light_energy = 1.7 if lit == 1 else 0.0
+			if l[0] != null:
+				(l[0] as ShaderMaterial).set_shader_parameter("emission", Color(3.0, 1.3, 0.25) if lit == 1 else Color(0.7, 0.3, 0.05))
+	var gust: float = 0.6 + 0.4 * sin(_t * 0.23)
+	var ep: Vector3 = ember.global_position
+	# which crowns are near enough to be worth rocking is worked out now and then, not every frame
+	_near_timer -= delta
+	if _near_timer <= 0.0:
+		_near_timer = 0.8
+		_near_crowns.clear()
+		for c in _crowns:
+			var gp: Vector3 = c.global_position
+			var dx: float = gp.x - ep.x
+			var dz: float = gp.z - ep.z
+			if dx * dx + dz * dz < 2100.0:
+				_near_crowns.append(c)
+				c.set_meta("ph", gp.x * 0.13 + gp.z * 0.09)
+	_sway_flip = not _sway_flip
+	if _sway_flip:
+		for c2 in _near_crowns:
+			var ph: float = c2.get_meta("ph")
+			c2.rotation = Vector3(sin(_t * 1.1 + ph) * 0.035 * gust, 0, sin(_t * 0.8 + ph * 1.7) * 0.05 * gust + 0.02 * gust)
+	_place_timer -= delta
+	if _place_timer <= 0.0:
+		_place_timer = 0.5
+		for pl: Array in places:
+			var c2: Vector2 = pl[0]
+			if Vector2(ep.x - c2.x, ep.z - c2.y).length() < float(pl[1]):
+				GameState.discover(str(pl[2]))

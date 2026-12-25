@@ -14,6 +14,8 @@ var _bars: Array[Node3D] = []
 var _bird: PhoenixModel
 var _inter: Interactable
 var _t := 0.0
+var _far := false
+var _look := 0.0
 
 
 func _init(p_id: String) -> void:
@@ -53,6 +55,14 @@ func _init(p_id: String) -> void:
 func _process(delta: float) -> void:
 	if _bird and is_instance_valid(_bird):
 		_t += delta
+		# only fret when Ember is near enough to see it
+		_look -= delta
+		if _look <= 0.0:
+			_look = 0.6
+			var who: Node3D = get_tree().get_first_node_in_group("player")
+			_far = who != null and _inter.enabled and who.global_position.distance_to(global_position) > 45.0
+		if _far:
+			return
 		_bird.animate(delta, 0.6 if sin(_t * 3.0) > 0.4 else 0.0, 0.3 if _inter.enabled else 1.0)
 		if _inter.enabled:
 			_bird.rotation.y += delta * (1.5 if sin(_t * 1.3) > 0.0 else -1.5)

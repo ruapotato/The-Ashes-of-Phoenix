@@ -20,6 +20,8 @@ var _hurt := 0.0
 var _acted := false
 var _last := -1
 var _neck: Node3D
+var _jaw: Node3D
+var _t := 0.0
 var _ring: MeshInstance3D
 var _skin: ShaderMaterial
 var _eye: ShaderMaterial
@@ -33,6 +35,7 @@ class Glob extends Node3D:
 	var _life := 2.6
 
 	func _init() -> void:
+		add_to_group("shrine_glob")
 		var ball := SphereMesh.new()
 		ball.radius = 0.2
 		ball.height = 0.4
@@ -71,18 +74,75 @@ func _init(p_big: bool = false) -> void:
 	_neck.scale = Vector3.ONE * _s
 	_neck.position.y = -6.0
 	add_child(_neck)
-	_p(MeshKit.tube(MeshKit.bezier(Vector3(0, -3.6, -0.5), Vector3(0, -1.5, -0.7), Vector3(0, 0.4, -0.5), Vector3(0, 1.2, 0.0), 10), [0.34, 0.34, 0.33, 0.32, 0.31, 0.30, 0.29, 0.28, 0.27, 0.26, 0.25], 10), _skin, Vector3.ZERO)
+	var belly := Mats.toon(Color(0.84, 0.86, 0.66), {"color2": Color(0.40, 0.62, 0.58), "gradient": 1.0, "outline": 0.0, "spec": 0.6})
+	var maw := Mats.toon(Color(0.35, 0.05, 0.10), {"outline": 0.0})
+	var tooth := Mats.toon(Color(0.96, 0.96, 0.88), {"outline": 0.0})
+	# the body: a long S out of the water - leaning back, then the neck arching forward over its own coils
+	var spine := PackedVector3Array()
+	var lower: PackedVector3Array = MeshKit.bezier(Vector3(0, -4.4, -0.4), Vector3(0, -2.5, -1.6), Vector3(0, -0.8, -1.3), Vector3(0, 0.1, -0.45), 9)
+	var upper: PackedVector3Array = MeshKit.bezier(Vector3(0, 0.1, -0.45), Vector3(0, 0.9, 0.35), Vector3(0, 1.5, -0.75), Vector3(0, 1.42, -0.05), 9)
+	for v in lower:
+		spine.append(v)
+	for i in range(1, upper.size()):
+		spine.append(upper[i])
+	var n_sp: int = spine.size()
+	# ... and winding from side to side as it rises, so that from the front it is a serpent and not a post
+	for i in n_sp:
+		var kk: float = float(i) / float(n_sp - 1)
+		spine[i].x = 0.62 * sin(kk * TAU * 1.3 + 0.5) * pow(1.0 - kk, 0.55)
+	var body_r: Array = []
+	var belly_pts := PackedVector3Array()
+	var belly_r: Array = []
+	var fin_pts := PackedVector3Array()
+	var fin_r: Array = []
+	for i in n_sp:
+		var k: float = float(i) / float(n_sp - 1)
+		var r: float = lerpf(0.50, 0.27, pow(k, 0.8)) + 0.03 * sin(k * 9.0)
+		body_r.append(Vector2(r, r * 0.86))
+		var tan: Vector3 = (spine[mini(i + 1, n_sp - 1)] - spine[maxi(i - 1, 0)]).normalized()
+		var front: Vector3 = Vector3.RIGHT.cross(tan).normalized()      # the side that faces her
+		belly_pts.append(spine[i] + front * r * 0.40)
+		belly_r.append(Vector2(r * 0.55, r * 0.56))
+		fin_pts.append(spine[i] - front * (r * 0.85 + 0.10))
+		fin_r.append(Vector2(0.018, 0.26 * sin(clampf(k * 1.15, 0.0, 1.0) * PI) + 0.02))
+		# a fringe of fin down each flank
+		if i % 2 == 1 and k > 0.3 and k < 0.92:
+			for sx: float in [1.0, -1.0]:
+				var root: Vector3 = spine[i] + Vector3(sx * r * 0.85, 0, 0)
+				_p(MeshKit.tube(PackedVector3Array([root, root + Vector3(sx * 0.42, -0.16, -0.22)]), [Vector2(0.03, 0.20), Vector2(0.01, 0.03)], 6, Vector3.UP), fin, Vector3.ZERO)
+	_p(MeshKit.tube(spine, body_r, 12), _skin, Vector3.ZERO)
+	_p(MeshKit.tube(belly_pts, belly_r, 10), belly, Vector3.ZERO)
+	_p(MeshKit.tube(fin_pts, fin_r, 6), fin, Vector3.ZERO)
+	# the tail, breaking the surface behind it
+	var tail: PackedVector3Array = MeshKit.bezier(Vector3(0.5, water_y - 0.9, -1.9), Vector3(0.7, water_y + 1.1, -2.3), Vector3(0.2, water_y + 0.9, -3.1), Vector3(-0.1, water_y - 0.7, -3.3), 8)
+	_p(MeshKit.tube(tail, [Vector2(0.26, 0.30), Vector2(0.24, 0.28), Vector2(0.22, 0.26), Vector2(0.19, 0.24), Vector2(0.16, 0.22), Vector2(0.12, 0.20), Vector2(0.08, 0.20), Vector2(0.04, 0.24), Vector2(0.02, 0.30)], 8), _skin, Vector3.ZERO)
+	# the head: a long flat skull, a snout, and a jaw that drops open before it strikes
 	var ball := SphereMesh.new()
 	ball.radius = 1.0
 	ball.height = 2.0
-	_p(ball, _skin, Vector3(0, 1.3, 0.22), Vector3(0.30, 0.26, 0.50))
-	_p(ball, _skin, Vector3(0, 1.14, 0.30), Vector3(0.24, 0.10, 0.42))       # the jaw
+	var snout: float = 1.35 if big else 1.0
+	_p(ball, _skin, Vector3(0, 1.44, 0.16), Vector3(0.36, 0.28, 0.50))
+	_p(ball, _skin, Vector3(0, 1.42, 0.52 * snout), Vector3(0.27, 0.15, 0.46 * snout))
+	_p(ball, maw, Vector3(0, 1.34, 0.48 * snout), Vector3(0.21, 0.10, 0.40 * snout))
+	_jaw = Node3D.new()
+	_jaw.position = Vector3(0, 1.32, 0.12)
+	_neck.add_child(_jaw)
+	_pj(ball, _skin, Vector3(0, -0.04, 0.38 * snout), Vector3(0.24, 0.08, 0.44 * snout))
+	_pj(ball, belly, Vector3(0, -0.08, 0.32 * snout), Vector3(0.20, 0.07, 0.36 * snout))
 	for sx: float in [1.0, -1.0]:
-		_p(ball, _eye, Vector3(sx * 0.22, 1.42, 0.42), Vector3(0.08, 0.09, 0.08))
-		_p(MeshKit.tube(PackedVector3Array([Vector3(sx * 0.2, 1.3, 0.0), Vector3(sx * 0.65, 1.45, -0.25)]), [Vector2(0.03, 0.2), Vector2(0.01, 0.03)], 6, Vector3.UP), fin, Vector3.ZERO)
-	for k in 4:
-		var y: float = 1.3 - k * 0.55
-		_p(MeshKit.tube(PackedVector3Array([Vector3(0, y, -0.3 - k * 0.08), Vector3(0, y + 0.25, -0.75 - k * 0.08)]), [Vector2(0.03, 0.22), Vector2(0.01, 0.03)], 6, Vector3.RIGHT), fin, Vector3.ZERO)
+		_p(ball, _eye, Vector3(sx * 0.27, 1.56, 0.36), Vector3(0.095, 0.105, 0.095))
+		# gill frills, swept back
+		for g in 3:
+			_p(MeshKit.tube(PackedVector3Array([Vector3(sx * 0.28, 1.54 - g * 0.15, -0.02), Vector3(sx * (0.86 - g * 0.10), 1.72 - g * 0.20, -0.40)]), [Vector2(0.03, 0.20), Vector2(0.01, 0.03)], 6, Vector3.UP), fin, Vector3.ZERO)
+		# fins low on the flanks
+		_p(MeshKit.tube(PackedVector3Array([Vector3(sx * 0.24, 0.25, -0.30), Vector3(sx * 0.80, -0.10, -0.62)]), [Vector2(0.03, 0.26), Vector2(0.01, 0.05)], 6, Vector3.UP), fin, Vector3.ZERO)
+		for t in (5 if big else 3):
+			var tz: float = (0.30 + t * 0.13) * snout
+			_p(MeshKit.column([[-0.11, 0.004, 0.004], [0.0, 0.03, 0.03]], 5), tooth, Vector3(sx * (0.20 - t * 0.016), 1.37, tz))
+			_pj(MeshKit.column([[0.0, 0.028, 0.028], [0.10, 0.004, 0.004]], 5), tooth, Vector3(sx * (0.18 - t * 0.014), -0.01, tz - 0.10))
+		if big:
+			# the Old Pike has barbels on its chin
+			_pj(MeshKit.tube(MeshKit.bezier(Vector3(sx * 0.12, -0.08, 0.80), Vector3(sx * 0.20, -0.16, 0.95), Vector3(sx * 0.26, -0.34, 0.92), Vector3(sx * 0.24, -0.46, 0.80), 6), [0.03, 0.026, 0.022, 0.018, 0.012, 0.008, 0.004], 5), belly, Vector3.ZERO)
 	_ring = MeshInstance3D.new()
 	_ring.mesh = MeshKit.ring(1.0, 1.0, Vector2(0.07, 0.03), 28)
 	_ring.material_override = Mats.toon(Color(0.7, 0.95, 1.0), {"emission": Color(0.8, 1.6, 2.0), "outline": 0.0})
@@ -106,6 +166,15 @@ func _p(mesh: Mesh, mat: Material, pos: Vector3, scl: Vector3 = Vector3.ONE) -> 
 	mi.position = pos
 	mi.scale = scl
 	_neck.add_child(mi)
+
+
+func _pj(mesh: Mesh, mat: Material, pos: Vector3, scl: Vector3 = Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scl
+	_jaw.add_child(mi)
 
 
 func is_up() -> bool:
@@ -134,9 +203,11 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		tw.tween_callback(queue_free)
 	elif big:
 		_timer = minf(_timer, 0.6)      # stung, it goes under again
+		_acted = true                   # - flinching, not biting: a quick blade is rewarded, not punished
 
 
 func _physics_process(delta: float) -> void:
+	_t += delta
 	_hurt = maxf(0.0, _hurt - delta)
 	_skin.set_shader_parameter("emission", Color(1.6, 1.6, 1.6) if _hurt > 0.0 else Color(0, 0, 0))
 	if _state == "dead" or not active or GameState.message_text != "":
@@ -173,6 +244,9 @@ func _physics_process(delta: float) -> void:
 		"up":
 			rotation.y = lerp_angle(rotation.y, atan2(flat.x, flat.z), 1.0 - exp(-6.0 * delta))
 			var since: float = (3.0 if big else 2.4) - _timer
+			# it sways as it watches her, and its jaw drops open just before it strikes
+			_neck.rotation.z = sin(_t * 2.4) * 0.07
+			_jaw.rotation.x = lerpf(_jaw.rotation.x, 0.55 if (since > 0.45 and not _acted) else 0.12, 1.0 - exp(-12.0 * delta))
 			_eye.set_shader_parameter("emission", Color(4.0, 0.6, 0.2) if (since > 0.45 and not _acted) else Color(2.0, 1.2, 0.2))
 			if not _acted and since > 0.95:
 				_acted = true

@@ -2,39 +2,62 @@ class_name ShrineWarden
 extends Warden
 ## The Stillwater Warden as it stands in the Mirrormere Shrine. Wet stone turns sword and fire alike.
 ## But when it rears up to strike, and for a breath after the blow, its chest stands open on the cold
-## light inside: a bolt of fire put INTO the open core sets it burning, and while it burns the blade bites.
-## Three blows and the pool in it puts the fire out again.
+## light inside: a bolt of fire put INTO the open core sets it burning once the blow has landed, and
+## while it burns the blade bites. Three blows and the pool in it puts the fire out again.
+## Every blow of its fists also heaves a ring of water across the floor a moment later. A shield is no
+## use against the floor: the ring has to be jumped.
 
 const BURN_TIME := 4.5
+const HITS_PER_BURN := 3
+const WAVE_SPEED := 7.5
+const OPEN_AFTER_BLOW := 1.0      # how long the chest stays open once the fists are down
 
 var burning := 0.0
-var _burn_hits := 0
-var _wasted := 0          # blows that slid off - after a few, Flick shouts the answer
+var kindled := false              # fire is in the core, waiting for the blow to land
 var hint_given := false
+var wave_hint_given := false
+var _burn_hits := 0
+var _wasted := 0                  # blows that slid off - after a few, Flick shouts the answer
+var _soaked := 0                  # rings that caught her on the floor
+var _shut := false                # its fire has just been put out: closed tight until it moves again
+var _prev := "chase"
+var _waves: Array = []            # [MeshInstance3D, radius, seconds until it starts]
+var _wave_mat: ShaderMaterial
 
 
 func _init() -> void:
 	super(Color(0.36, 0.50, 0.52), Color(0.4, 0.85, 1.0))
-	hp = 9
+	hp = 12
 	add_to_group("flare_target")
+	_wave_mat = Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.9, 2.2, 2.8), "outline": 0.0})
 
 
 func core_open() -> bool:
-	return _state == "windup" or _state == "slam" or _state == "recover"
+	if burning > 0.0 or kindled or _shut:
+		return false
+	return _state == "windup" or _state == "slam" or (_state == "recover" and _timer > 2.0 - OPEN_AFTER_BLOW)
 
 
 ## Fire landed at `at` (a bolt's impact, or the centre of a burst).
 func on_flare(at: Vector3) -> void:
-	if hp <= 0 or burning > 0.0 or at.distance_to(global_position + Vector3(0, 1.8, 0)) > 2.7:
+	if hp <= 0 or burning > 0.0 or kindled or at.distance_to(global_position + Vector3(0, 1.8, 0)) > 2.7:
 		return
 	if not core_open():
 		Sfx.play("block", -6.0, 0.5)
 		return
+	Sfx.play("flame", -2.0, 0.7)
+	if _state == "recover":
+		_ignite()
+	else:
+		kindled = true      # it is already swinging: the blow still comes, and then it burns
+
+
+func _ignite() -> void:
+	kindled = false
 	burning = BURN_TIME
 	_burn_hits = 0
 	_state = "recover"
 	_timer = BURN_TIME
-	Sfx.play("flame", -2.0, 0.7)
 
 
 func take_hit(_from: Node3D, _dmg: int) -> void:
@@ -47,18 +70,72 @@ func take_hit(_from: Node3D, _dmg: int) -> void:
 		return
 	hp -= 1
 	_burn_hits += 1
-	if hp <= 4:
-		shockwave = true
 	if hp <= 0:
 		burning = 0.0
+		for w: Array in _waves:
+			(w[0] as Node).queue_free()
+		_waves.clear()
 		died.emit()
 		var tw := create_tween()
 		tw.tween_property(_body, "scale", Vector3(1.2, 0.05, 1.2), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		tw.tween_callback(queue_free)
-	elif _burn_hits >= 3:
+	elif _burn_hits >= HITS_PER_BURN:
+		# the pool in it puts the fire out - and it heaves the water off itself, twice (three times once it is hurt)
 		burning = 0.0
-		_timer = 0.5
+		_shut = true
+		_state = "recover"
+		_timer = 3.4 if hp <= 6 else 2.6
+		_send_wave(0.6)
+		_send_wave(1.6)
+		if hp <= 6:
+			_send_wave(2.6)
 		Sfx.play("stone", -6.0, 1.3)
+		Sfx.play("flame", -6.0, 0.4)
+
+
+func _send_wave(wait: float) -> void:
+	var ring := MeshInstance3D.new()
+	ring.mesh = MeshKit.ring(1.0, 1.0, Vector2(0.12, 0.26), 48)
+	ring.material_override = _wave_mat
+	ring.top_level = true
+	add_child(ring)
+	# it gathers at the Warden's feet first, where she can see it coming
+	ring.global_position = Vector3(global_position.x, 0.14, global_position.z)
+	ring.scale = Vector3(1.5, 0.6, 1.5)
+	_waves.append([ring, 1.5, wait])
+
+
+## The rings of water: each starts a beat after the fists land, and anyone standing on the floor as it
+## passes is knocked off her feet. No shield turns it.
+func _run_waves(delta: float, ember: Node3D) -> void:
+	var dist: float = Vector2(ember.global_position.x - global_position.x, ember.global_position.z - global_position.z).length()
+	for w: Array in _waves.duplicate():
+		var ring: MeshInstance3D = w[0]
+		if float(w[2]) > 0.0:
+			w[2] = float(w[2]) - delta
+			ring.global_position = Vector3(global_position.x, 0.14, global_position.z)
+			ring.scale = Vector3(1.5, 0.6 + 0.4 * sin(_t * 30.0), 1.5)
+			if float(w[2]) <= 0.0:
+				Sfx.play("stone", -8.0, 0.7)
+			continue
+		var before: float = w[1]
+		w[1] = before + WAVE_SPEED * delta
+		ring.scale = Vector3(float(w[1]), 1.0, float(w[1]))
+		if dist >= before and dist < float(w[1]) and (ember as CharacterBody3D).is_on_floor() and absf(ember.global_position.y) < 0.6 and ember.has_method("hurt"):
+			var h0: int = GameState.hearts
+			ember.hurt(1, ember.global_position)        # from under her own feet: nothing to raise a shield against
+			if GameState.hearts < h0:
+				_soaked += 1
+		if float(w[1]) > 17.0:
+			ring.queue_free()
+			_waves.erase(w)
+
+
+func wave_due(dist: float) -> bool:
+	for w: Array in _waves:
+		if float(w[2]) <= 0.0 and float(w[1]) < dist and dist - float(w[1]) < 1.4:
+			return true
+	return false
 
 
 func _physics_process(delta: float) -> void:
@@ -69,14 +146,39 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if hp <= 0:
 		return
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember == null:
+		return
+	if _state != _prev:
+		if _state == "slam":
+			_send_wave(0.45)
+			if hp <= 6:
+				_send_wave(1.25)    # hurt, it heaves the pool twice
+		elif _state == "recover" and kindled:
+			_ignite()
+		elif _state == "chase":
+			_shut = false
+		_prev = _state
+	_run_waves(delta, ember)
+	if hp <= 6 and _state == "chase":
+		# hurt, it comes on faster
+		var to: Vector3 = ember.global_position - global_position
+		to.y = 0.0
+		velocity = to.normalized() * 1.2
+		move_and_slide()
 	if not hint_given and _wasted >= 4:
 		hint_given = true
 		GameState.show_message("Flick: \"It's WET, Ember, you can't just hit it! Wait till its chest opens - and put FIRE in it!\"")
+	if not wave_hint_given and _soaked >= 2:
+		wave_hint_given = true
+		GameState.show_message("Flick: \"The ring, Ember - JUMP it! A shield's no good against the floor!\"")
 	if _hurt > 0.0:
 		return
 	if burning > 0.0:
 		var f: float = 0.75 + 0.25 * sin(_t * 30.0)
 		_core_mat.set_shader_parameter("emission", Color(4.0, 1.3, 0.2) * f)
+	elif kindled:
+		_core_mat.set_shader_parameter("emission", Color(3.0, 1.6, 0.6))
 	elif core_open():
 		_core_mat.set_shader_parameter("emission", Color(2.2, 3.4, 4.0))
 	else:

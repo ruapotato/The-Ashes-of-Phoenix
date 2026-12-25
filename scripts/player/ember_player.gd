@@ -41,6 +41,8 @@ var _used_prompt := ""
 var _used_t := 0.0
 var _face_yaw := 0.0
 var _face_t := 0.0
+var mount: Node3D = null     # the earwig she is riding, vaulting onto or climbing off (scripts/world/earwig.gd)
+var _body_shape: CollisionShape3D
 
 
 func _init() -> void:
@@ -54,6 +56,8 @@ func _init() -> void:
 	cs.shape = cap
 	cs.position.y = 0.85
 	add_child(cs)
+	_body_shape = cs
+	Earwig.setup_input()
 	floor_snap_length = 0.3
 	floor_max_angle = deg_to_rad(50.0)
 	GameState.flick_spoke.connect(model.flick_pop)
@@ -91,6 +95,24 @@ func _init() -> void:
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.vertex_color_use_as_albedo = true
 	sm.albedo_color = Color(3.0, 2.0, 0.8)
+	# soft round motes that shrink as they die, rather than square flecks
+	var dot_ramp := Gradient.new()
+	dot_ramp.set_color(0, Color(1, 1, 1, 1))
+	dot_ramp.add_point(0.45, Color(1, 1, 1, 0.55))
+	dot_ramp.set_color(2, Color(1, 1, 1, 0))
+	var dot := GradientTexture2D.new()
+	dot.gradient = dot_ramp
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	dot.width = 32
+	dot.height = 32
+	sm.albedo_texture = dot
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(0.5, 0.75))
+	shrink.add_point(Vector2(1, 0))
+	_block_fx.scale_amount_curve = shrink
 	quad.material = sm
 	_block_fx.mesh = quad
 	add_child(_block_fx)
@@ -107,8 +129,8 @@ func _init() -> void:
 	_ash_fx.initial_velocity_min = 0.2
 	_ash_fx.initial_velocity_max = 1.2
 	_ash_fx.gravity = Vector3(0, 0.6, 0)
-	_ash_fx.scale_amount_min = 1.5
-	_ash_fx.scale_amount_max = 4.0
+	_ash_fx.scale_amount_min = 1.2
+	_ash_fx.scale_amount_max = 3.2
 	_ash_fx.position.y = 0.95
 	var ash_ramp := Gradient.new()
 	ash_ramp.set_color(0, Color(1.0, 0.6, 0.25, 0.9))
@@ -122,6 +144,7 @@ func _init() -> void:
 	ash_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	ash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	ash_mat.vertex_color_use_as_albedo = true
+	ash_mat.albedo_texture = dot
 	ash_quad.material = ash_mat
 	_ash_fx.mesh = ash_quad
 	_ash_fx.local_coords = false
@@ -143,8 +166,8 @@ func _init() -> void:
 	_flare_fx.initial_velocity_min = 0.5
 	_flare_fx.initial_velocity_max = 2.0
 	_flare_fx.gravity = Vector3(0, 2.0, 0)
-	_flare_fx.scale_amount_min = 3.0
-	_flare_fx.scale_amount_max = 7.0
+	_flare_fx.scale_amount_min = 2.2
+	_flare_fx.scale_amount_max = 5.0
 	add_child(_flare_fx)
 	_flare_light = OmniLight3D.new()
 	_flare_light.light_color = Color(1.0, 0.6, 0.2)
@@ -160,6 +183,17 @@ func hurt(amount: int, from: Vector3) -> void:
 		return
 	var toward: Vector3 = from - global_position
 	toward.y = 0.0
+	if is_mounted():
+		# in the saddle: she takes the blow but keeps her seat (unless it is the last of her)
+		_invuln = 1.1
+		model.play("hurt", global_basis.inverse() * (toward.normalized() if toward.length() > 0.01 else global_basis.z))
+		GameState.damage(amount)
+		if GameState.hearts <= 0:
+			mount.call("eject")
+			GameState.heal_full()
+			GameState.show_message("Ember collapses... and rises again from the ashes.")
+			get_tree().call_group("main", "respawn")
+		return
 	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
 		# caught on the shield: no harm done, just a shove
 		_invuln = 0.35
@@ -274,6 +308,55 @@ func _in_bars() -> bool:
 	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
+## True while she is on the earwig (or vaulting on or off it).
+func is_mounted() -> bool:
+	return mount != null and is_instance_valid(mount)
+
+
+## Whether she may act this frame: nothing on screen to read, no transition, no input just used.
+func input_ready() -> bool:
+	return _ignore_input <= 0.0 and not frozen and GameState.message_text == ""
+
+
+## The mount calls these as she gets on and off: her own collider is off while she rides.
+func set_mount(m: Node3D) -> void:
+	mount = m
+	_body_shape.disabled = m != null
+	_attack = -1.0
+	_charge = 0.0
+	guarding = false
+	if m == null:
+		rotation.x = 0.0
+		rotation.z = 0.0
+		velocity = Vector3.ZERO
+		_coyote = 0.0
+		_ignore_input = maxf(_ignore_input, 0.2)
+
+
+## One frame in the saddle. The earwig moves her, poses her and reads the riding inputs; all that is
+## left for her to do is keep her own timers running and close any message on screen.
+func _ride_tick(delta: float) -> void:
+	_invuln = maxf(0.0, _invuln - delta)
+	_flare_cd = maxf(0.0, _flare_cd - delta)
+	_ash_cd = maxf(0.0, _ash_cd - delta)
+	_ignore_input = maxf(0.0, _ignore_input - delta)
+	_ash_fx.emitting = false
+	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
+	model.sword.visible = GameState.has_item("emberblade")
+	model.shield.visible = GameState.has_item("wingshield")
+	model.set_grip(true, true, GameState.has_item("wand"))
+	model.tired = GameState.hearts <= 1 and GameState.max_hearts > 1
+	model.charge = 0.0
+	model.cast = -1.0
+	_watch_story(delta)
+	velocity = Vector3.ZERO
+	if GameState.message_text != "":
+		GameState.set_prompt("")
+		if _ignore_input <= 0.0 and not frozen and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump")):
+			GameState.clear_message()
+			_ignore_input = 0.2
+
+
 func start_attack() -> void:
 	if _attack < 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
@@ -296,6 +379,12 @@ func _nearest_interactable() -> Interactable:
 
 
 func _physics_process(delta: float) -> void:
+	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
+	if mount != null:
+		if is_instance_valid(mount):
+			_ride_tick(delta)
+			return
+		set_mount(null)           # the area it lived in has gone
 	_invuln = maxf(0.0, _invuln - delta)
 	_flare_cd = maxf(0.0, _flare_cd - delta)
 	_ash_cd = maxf(0.0, _ash_cd - delta)
@@ -375,6 +464,8 @@ func _physics_process(delta: float) -> void:
 			else:
 				model.play("use")
 			near.action.call()
+		elif Input.is_action_just_pressed("whistle"):
+			Earwig.whistle(self)
 		elif Input.is_action_just_pressed("ash"):
 			ash_form()
 		elif Input.is_action_just_pressed("hint"):
