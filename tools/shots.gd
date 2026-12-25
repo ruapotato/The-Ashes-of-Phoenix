@@ -317,7 +317,7 @@ func _gear() -> void:
 	var nix := NixModel.new()
 	_stage.add_child(nix)
 	var tiles: Array[Image] = []
-	for pose: Array in [[30.0, 0.0], [-55.0, 0.0], [20.0, 1.0], [-60.0, 1.0], [150.0, 1.0]]:
+	for pose: Array in [[30.0, 0.0], [0.0, 1.0], [35.0, 1.0], [-40.0, 1.0], [90.0, 1.0]]:
 		for i in 30:
 			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, pose[1])
 		nix.rotation_degrees.y = pose[0]
