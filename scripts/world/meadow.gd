@@ -1,6 +1,6 @@
 class_name Meadow
 extends Node3D
-## The Ashen Hollow: a quiet valley north of Emberfall that holds the gate of the Emberdeep Sanctum.
+## The Ashen Hollow: a quiet valley north of Hearthvale that holds the gate of the Emberdeep Sanctum.
 
 const SIZE := 180.0
 const RES := 120
@@ -43,7 +43,7 @@ func _init() -> void:
 		post.position.x = sx
 		arch.add_child(post)
 	_block(arch, Vector3(7.2, 0.35, 0.4), Vector3(0, 3.5, 0), wood)
-	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Emberfall.\nNORTH: the Emberdeep Sanctum. Enter only if called."))
+	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Hearthvale.\nNORTH: the Emberdeep Sanctum. Enter only if called."))
 	back.position = Vector3(3.0, 1.2, 0.4)
 	arch.add_child(back)
 
@@ -275,11 +275,11 @@ func _build_grass() -> void:
 
 
 func _process(_delta: float) -> void:
-	var amber: Node3D = get_tree().get_first_node_in_group("player")
-	if amber and _grass_mat:
-		_grass_mat.set_shader_parameter("player_position", amber.global_position)
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember and _grass_mat:
+		_grass_mat.set_shader_parameter("player_position", ember.global_position)
 	# the trail south leads home
-	if amber and amber.global_position.z > 23.0 and absf(amber.global_position.x) < 7.0:
+	if ember and ember.global_position.z > 23.0 and absf(ember.global_position.x) < 7.0:
 		get_tree().call_group("main", "goto", "village")
 
 

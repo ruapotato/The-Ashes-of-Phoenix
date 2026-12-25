@@ -1,6 +1,6 @@
 extends Node
 ## Renders review images into res://screens/.
-## Usage: ./godot --path . res://tools/shots.tscn -- <amber|bird|sunstone|world>
+## Usage: ./godot --path . res://tools/shots.tscn -- <ember|bird|sunstone|world>
 
 const OUT := "res://screens/"
 
@@ -13,16 +13,16 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # keeps captures fast when the window is hidden
 	var args := OS.get_cmdline_user_args()
-	var mode: String = args[0] if args.size() > 0 else "amber"
+	var mode: String = args[0] if args.size() > 0 else "ember"
 	match mode:
-		"amber":
-			await _amber()
-		"amberback":
-			await _amber_back()
-		"amberzoom":
-			await _amber_zoom()
-		"amberanim":
-			await _amber_anim()
+		"ember":
+			await _ember()
+		"emberback":
+			await _ember_back()
+		"emberzoom":
+			await _ember_zoom()
+		"emberanim":
+			await _ember_anim()
 		"play":
 			await _play()
 		"gear":
@@ -99,95 +99,95 @@ func _sheet(tiles: Array[Image], cols: int, path: String) -> void:
 	print("saved ", OUT + path)
 
 
-func _amber() -> void:
+func _ember() -> void:
 	_studio(Vector2i(560, 860))
-	var amber := AmberModel.new()
-	_stage.add_child(amber)
-	amber.animate(0.016, 0.0)
+	var ember := EmberModel.new()
+	_stage.add_child(ember)
+	ember.animate(0.016, 0.0)
 	var tiles: Array[Image] = []
 	for yaw: float in [0.0, 40.0, 180.0]:
-		amber.rotation_degrees.y = yaw
+		ember.rotation_degrees.y = yaw
 		_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
 		tiles.append(await _snap())
 	# face close-up
-	amber.rotation_degrees.y = 12.0
+	ember.rotation_degrees.y = 12.0
 	_aim(Vector3(0, 1.66, 0), 1.25, 0.02)
 	tiles.append(await _snap())
 	# face in profile
-	amber.rotation_degrees.y = 80.0
+	ember.rotation_degrees.y = 80.0
 	_aim(Vector3(0, 1.66, 0), 1.25, 0.02)
 	tiles.append(await _snap())
 	# run pose
 	for i in 46:
-		amber.animate(0.016, 5.5)
-	amber.rotation_degrees.y = 55.0
+		ember.animate(0.016, 5.5)
+	ember.rotation_degrees.y = 55.0
 	_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
 	tiles.append(await _snap())
-	_sheet(tiles, 3, "amber_sheet.png")
+	_sheet(tiles, 3, "ember_sheet.png")
 
 
-func _amber_back() -> void:
+func _ember_back() -> void:
 	_studio(Vector2i(560, 700))
-	var amber := AmberModel.new()
-	_stage.add_child(amber)
-	amber.animate(0.016, 0.0)
+	var ember := EmberModel.new()
+	_stage.add_child(ember)
+	ember.animate(0.016, 0.0)
 	var tiles: Array[Image] = []
 	for yaw: float in [180.0, 215.0, 270.0]:
-		amber.rotation_degrees.y = yaw
+		ember.rotation_degrees.y = yaw
 		_aim(Vector3(0, 0.95, 0), 2.3, 0.15)
 		tiles.append(await _snap())
 	# three moments of the run cycle, seen from behind
 	for k in 3:
 		for i in (46 if k == 0 else 9):
-			amber.animate(0.016, 5.5)
-		amber.rotation_degrees.y = [200.0, 235.0, 270.0][k]
+			ember.animate(0.016, 5.5)
+		ember.rotation_degrees.y = [200.0, 235.0, 270.0][k]
 		tiles.append(await _snap())
-	_sheet(tiles, 3, "amber_back.png")
+	_sheet(tiles, 3, "ember_back.png")
 
 
-func _amber_zoom() -> void:
+func _ember_zoom() -> void:
 	# close-ups of the hips mid-stride, from several angles, to check for skinning artifacts
 	_studio(Vector2i(560, 560))
-	var amber := AmberModel.new()
-	_stage.add_child(amber)
+	var ember := EmberModel.new()
+	_stage.add_child(ember)
 	for i in 46:
-		amber.animate(0.016, 5.5)
+		ember.animate(0.016, 5.5)
 	var tiles: Array[Image] = []
 	for yaw: float in [200.0, 160.0, 270.0, 20.0, 180.0, 90.0]:
-		amber.rotation_degrees.y = yaw
+		ember.rotation_degrees.y = yaw
 		_aim(Vector3(0, 0.86, 0), 1.25, -0.15 if tiles.size() == 4 else 0.1)
 		tiles.append(await _snap())
 	# boots
 	for i in 60:
-		amber.animate(0.016, 0.0)
+		ember.animate(0.016, 0.0)
 	for yaw: float in [20.0, 100.0, 190.0]:
-		amber.rotation_degrees.y = yaw
+		ember.rotation_degrees.y = yaw
 		_aim(Vector3(0, 0.45, 0), 1.3, 0.15)
 		tiles.append(await _snap())
-	_sheet(tiles, 3, "amber_zoom.png")
+	_sheet(tiles, 3, "ember_zoom.png")
 
 
-func _amber_anim() -> void:
-	# Records Amber standing, breaking into a run, then stopping, as numbered frames in screens/anim_*/
+func _ember_anim() -> void:
+	# Records Ember standing, breaking into a run, then stopping, as numbered frames in screens/anim_*/
 	# (assemble with ffmpeg). Shows the spring bones, which stills cannot.
 	for view: Array in [["rear", 205.0], ["front", 25.0]]:
 		var clock: float = 0.0
 		_studio(Vector2i(480, 640))
-		var amber := AmberModel.new()
-		_stage.add_child(amber)
+		var ember := EmberModel.new()
+		_stage.add_child(ember)
 		var dir: String = OUT + "anim_%s/" % view[0]
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
 		var yaw: float = deg_to_rad(view[1])
-		amber.rotation.y = yaw
+		ember.rotation.y = yaw
 		var fwd := Vector3(sin(yaw), 0, cos(yaw))
 		var speed: float = 0.0
 		for f in 150:
 			var want: float = 5.5 if (f > 20 and f < 105) else 0.0
 			speed = move_toward(speed, want, 14.0 / 30.0)
-			amber.position += fwd * speed / 30.0
-			amber.animate(1.0 / 30.0, speed)
-			_cam.position = amber.position + Vector3(0, 1.05, 3.4)
-			_cam.look_at(amber.position + Vector3(0, 0.95, 0))
+			ember.position += fwd * speed / 30.0
+			ember.animate(1.0 / 30.0, speed)
+			_cam.position = ember.position + Vector3(0, 1.05, 3.4)
+			_cam.look_at(ember.position + Vector3(0, 0.95, 0))
 			await RenderingServer.frame_post_draw
 			_vp.get_texture().get_image().save_png(dir + "%03d.png" % f)
 		print("saved ", dir)
@@ -210,24 +210,24 @@ func _play() -> void:
 	add_child(main)
 	await _frames(50)
 	GameState.clear_message()
-	var amber: AmberPlayer = main.player
+	var ember: EmberPlayer = main.player
 	var rig: FollowCamera = main.rig
 	rig.pitch = -0.28
 	await _frames(20)
 	await _shot("play_1_village.png")
 	# the watchman turns her back without a blade
-	amber.global_position = main.area.ground(0, -54) + Vector3(0, 0.2, 0)
+	ember.global_position = main.area.ground(0, -54) + Vector3(0, 0.2, 0)
 	await _frames(12)
 	print("north exit without sword -> area: ", main.area_name, " | ", GameState.message_text.left(34))
 	GameState.clear_message()
 	# talk to the elder
-	amber.global_position = main.area.ground(0, -1.5) + Vector3(0, 0.2, 0)
-	amber.rotation.y = PI
+	ember.global_position = main.area.ground(0, -1.5) + Vector3(0, 0.2, 0)
+	ember.rotation.y = PI
 	rig.yaw = 0.0
 	await _frames(40)
 	await _shot("play_2_roost.png")
 	# the hill shrine
-	amber.global_position = main.area.ground(-25.5, -20.5) + Vector3(0, 0.4, 0)
+	ember.global_position = main.area.ground(-25.5, -20.5) + Vector3(0, 0.4, 0)
 	rig.yaw = -1.0
 	await _frames(40)
 	for n in get_tree().get_nodes_in_group("interactable"):
@@ -244,22 +244,22 @@ func _play() -> void:
 			n.action.call()
 	print("bought shield: ", GameState.has_item("wingshield"), "  sunstones left: ", GameState.sunstones)
 	GameState.clear_message()
-	amber.global_position = main.area.ground(2.0, 6.0) + Vector3(0, 0.3, 0)
-	amber.rotation.y = 0.0
+	ember.global_position = main.area.ground(2.0, 6.0) + Vector3(0, 0.3, 0)
+	ember.rotation.y = 0.0
 	rig.yaw = 2.4
 	Input.action_press("block")
 	await _frames(25)
-	amber.hurt(1, amber.global_position + Vector3(0, 0, 2.0))
+	ember.hurt(1, ember.global_position + Vector3(0, 0, 2.0))
 	print("hit from the front while guarding -> hearts: ", GameState.hearts)
 	await _frames(30)
-	amber.hurt(1, amber.global_position + Vector3(0, 0, -2.0))
+	ember.hurt(1, ember.global_position + Vector3(0, 0, -2.0))
 	print("hit from behind while guarding -> hearts: ", GameState.hearts)
 	await _shot("play_3b_guard.png")
 	Input.action_release("block")
 	GameState.heal_full()
 	await _frames(70)
 	# north to the hollow, into the sanctum
-	amber.global_position = main.area.ground(0, -56) + Vector3(0, 0.2, 0)
+	ember.global_position = main.area.ground(0, -56) + Vector3(0, 0.2, 0)
 	await _frames(80)
 	print("north exit with sword -> area: ", main.area_name)
 	rig.pitch = -0.2
@@ -271,11 +271,11 @@ func _play() -> void:
 	for id: String in ["ash", "egg", "wing", "flame"]:
 		s._braziers[id]["inter"].action.call()
 	GameState.clear_message()
-	amber.global_position = Vector3(0, 0.1, -26.0)
+	ember.global_position = Vector3(0, 0.1, -26.0)
 	await _frames(50)
 	for f: Variant in s._foes.duplicate():
 		if is_instance_valid(f):
-			f.take_hit(amber, 2)
+			f.take_hit(ember, 2)
 	await _frames(60)
 	s._chest.action.call()
 	GameState.clear_message()
@@ -283,7 +283,7 @@ func _play() -> void:
 	# home, then over the gorge on wings
 	await main.goto("village")
 	await _frames(20)
-	amber.global_position = Vector3(39.0, main.area.height_at(43.0, 0.0) + 0.5, 0.0)
+	ember.global_position = Vector3(39.0, main.area.height_at(43.0, 0.0) + 0.5, 0.0)
 	rig.yaw = -PI / 2.0
 	rig.pitch = -0.25
 	await _frames(20)
@@ -291,9 +291,9 @@ func _play() -> void:
 	Input.action_press("move_forward")
 	for i in 400:
 		await get_tree().physics_frame
-		if amber.global_position.x > 45.0 and not Input.is_action_pressed("jump"):
+		if ember.global_position.x > 45.0 and not Input.is_action_pressed("jump"):
 			Input.action_press("jump")
-		if amber.global_position.x > 49.0 and amber.global_position.x < 49.2:
+		if ember.global_position.x > 49.0 and ember.global_position.x < 49.2:
 			await _shot("play_5_gorge.png")
 		if main.area_name == "field":
 			break
@@ -307,7 +307,7 @@ func _play() -> void:
 	await _shot("play_6_field.png")
 	for spot: Array in [["play_7_circle.png", Vector2(-20, 6), -1.9], ["play_8_town.png", Vector2(92, 0), -PI / 2.0], ["play_9_lake.png", Vector2(0, 62), PI], ["play_10_pass.png", Vector2(0, -96), 0.0]]:
 		var q: Vector2 = spot[1]
-		amber.global_position = main.area.ground(q.x, q.y) + Vector3(0, 0.3, 0)
+		ember.global_position = main.area.ground(q.x, q.y) + Vector3(0, 0.3, 0)
 		rig.yaw = spot[2]
 		rig.pitch = -0.12
 		await _frames(45)
@@ -317,15 +317,15 @@ func _play() -> void:
 	print("objective in the field: ", GameState.objective)
 	var fld: Field = main.area
 	# wading in drowns her and puts her back on dry land
-	amber.global_position = fld.ground(-2, 70) + Vector3(0, 0.3, 0)
+	ember.global_position = fld.ground(-2, 70) + Vector3(0, 0.3, 0)
 	await _frames(30)
-	amber.global_position = Vector3(25, -2.5, 110)
+	ember.global_position = Vector3(25, -2.5, 110)
 	await _frames(20)
-	print("after falling in the lake -> z: ", snappedf(amber.global_position.z, 0.1), " (dry land is z < 76) | ", GameState.message_text.left(28))
+	print("after falling in the lake -> z: ", snappedf(ember.global_position.z, 0.1), " (dry land is z < 76) | ", GameState.message_text.left(28))
 	GameState.clear_message()
 	# from the top of Heron's Watch, glide to the island with real inputs
 	var top := Vector3(Field.TOWER.x, fld.height_at(Field.TOWER.x, Field.TOWER.y) + 13.6, Field.TOWER.y)
-	amber.global_position = top
+	ember.global_position = top
 	var to_isle: Vector2 = Field.ISLE - Field.TOWER
 	rig.yaw = atan2(-to_isle.x, -to_isle.y)
 	rig.pitch = -0.35
@@ -335,19 +335,19 @@ func _play() -> void:
 	var jumped := false
 	for i in 900:
 		await get_tree().physics_frame
-		var out: float = Vector2(amber.global_position.x - Field.TOWER.x, amber.global_position.z - Field.TOWER.y).length()
+		var out: float = Vector2(ember.global_position.x - Field.TOWER.x, ember.global_position.z - Field.TOWER.y).length()
 		if out > 5.6 and not jumped:
 			jumped = true
 			Input.action_press("jump")
 		if i == 150:
 			await _shot("play_12_glide.png")
-		if amber.is_on_floor() and out > 20.0:
+		if ember.is_on_floor() and out > 20.0:
 			break
 	Input.action_release("jump")
 	Input.action_release("move_forward")
-	var from_isle: float = Vector2(amber.global_position.x - Field.ISLE.x, amber.global_position.z - Field.ISLE.y).length()
+	var from_isle: float = Vector2(ember.global_position.x - Field.ISLE.x, ember.global_position.z - Field.ISLE.y).length()
 	print("glide from the tower -> landed ", snappedf(from_isle, 0.1), " m from the island's centre, hearts ", GameState.hearts)
-	amber.global_position = fld.ground(Field.ISLE.x, Field.ISLE.y - 3.0) + Vector3(0, 0.3, 0)
+	ember.global_position = fld.ground(Field.ISLE.x, Field.ISLE.y - 3.0) + Vector3(0, 0.3, 0)
 	rig.yaw = 0.0
 	rig.pitch = -0.15
 	await _frames(40)
@@ -355,7 +355,7 @@ func _play() -> void:
 	await main.goto("shrine")
 	await _frames(30)
 	var sh: Shrine = main.area
-	amber.global_position = Vector3(0, 0.1, -3.5)
+	ember.global_position = Vector3(0, 0.1, -3.5)
 	rig.yaw = 0.0
 	rig.pitch = -0.32
 	await _frames(40)
@@ -367,7 +367,7 @@ func _play() -> void:
 	print("watchers solved -> ", GameState.message_text.left(30))
 	GameState.clear_message()
 	# a real glide hop from the ledge to the first pillar
-	amber.global_position = Vector3(-0.6, 0.1, -25.0)
+	ember.global_position = Vector3(-0.6, 0.1, -25.0)
 	rig.yaw = atan2(1.9, 9.5)
 	rig.pitch = -0.3
 	await _frames(20)
@@ -376,41 +376,41 @@ func _play() -> void:
 	jumped = false
 	for i in 300:
 		await get_tree().physics_frame
-		if amber.global_position.z < -27.7 and not jumped:
+		if ember.global_position.z < -27.7 and not jumped:
 			jumped = true
 			Input.action_press("jump")
-		if jumped and amber.global_position.z < -33.6:
+		if jumped and ember.global_position.z < -33.6:
 			Input.action_release("jump")          # over the pillar: fold the wings and drop
 			Input.action_release("move_forward")
-		if jumped and amber.is_on_floor() and amber.global_position.z < -30.0:
+		if jumped and ember.is_on_floor() and ember.global_position.z < -30.0:
 			break
-		if amber.global_position.y < -5.0:
+		if ember.global_position.y < -5.0:
 			break
 	Input.action_release("jump")
 	Input.action_release("move_forward")
-	print("span hop -> landed at y ", snappedf(amber.global_position.y, 0.01), " z ", snappedf(amber.global_position.z, 0.1), " (first pillar top is y -0.6, z -34.5)")
+	print("span hop -> landed at y ", snappedf(ember.global_position.y, 0.01), " z ", snappedf(ember.global_position.z, 0.1), " (first pillar top is y -0.6, z -34.5)")
 	# falling in returns her to the ledge
-	amber.global_position = Vector3(6, -7.0, -41)
+	ember.global_position = Vector3(6, -7.0, -41)
 	await _frames(10)
-	print("after falling in the pit -> z ", snappedf(amber.global_position.z, 0.1), " hearts ", GameState.hearts)
+	print("after falling in the pit -> z ", snappedf(ember.global_position.z, 0.1), " hearts ", GameState.hearts)
 	GameState.heal_full()
 	# the warden
-	amber.global_position = Vector3(0, -Shrine.DROP + 0.2, -68.0)
+	ember.global_position = Vector3(0, -Shrine.DROP + 0.2, -68.0)
 	rig.yaw = 0.0
 	await _frames(40)
 	GameState.clear_message()
 	await _frames(100)
 	await _shot("play_16_warden.png")
 	print("warden: fight state ", sh._fight, "  hp ", sh._warden.hp, "  hearts after its first swing ", GameState.hearts)
-	sh._warden.take_hit(amber, 3)
+	sh._warden.take_hit(ember, 3)
 	var hp_guarded: int = sh._warden.hp
 	sh._warden._state = "recover"
 	sh._warden._hurt = 0.0
-	sh._warden.take_hit(amber, 8)
+	sh._warden.take_hit(ember, 8)
 	await _frames(80)
 	print("warden: hp after a hit on its guard ", hp_guarded, ", then struck while recovering -> fight state ", sh._fight, "  max hearts ", GameState.max_hearts)
 	GameState.clear_message()
-	amber.global_position = Vector3(0, -Shrine.DROP + 0.6, -96.3)
+	ember.global_position = Vector3(0, -Shrine.DROP + 0.6, -96.3)
 	rig.pitch = -0.2
 	await _frames(40)
 	sh._chest.open()
@@ -422,13 +422,13 @@ func _play() -> void:
 	await main.goto("field")
 	await _frames(30)
 	fld = main.area
-	amber.global_position = fld.ground(0, Field.PASS_Z + 12.0) + Vector3(0, 0.3, 0)
-	amber.rotation.y = PI
+	ember.global_position = fld.ground(0, Field.PASS_Z + 12.0) + Vector3(0, 0.3, 0)
+	ember.rotation.y = PI
 	rig.yaw = 0.0
 	rig.pitch = -0.12
 	await _frames(40)
 	await _shot("play_18_rockslide.png")
-	amber.flare()
+	ember.flare()
 	await _frames(12)
 	await _shot("play_19_flare.png")
 	await _frames(90)
@@ -440,49 +440,49 @@ func _play() -> void:
 
 func _gear() -> void:
 	_studio(Vector2i(480, 700))
-	var amber := AmberModel.new()
-	_stage.add_child(amber)
+	var ember := EmberModel.new()
+	_stage.add_child(ember)
 	var tiles: Array[Image] = []
 	# idle: front, shield side, rear; guard: front, three-quarter, side
 	for pose: Array in [[20.0, 0.0], [-70.0, 0.0], [180.0, 0.0], [0.0, 1.0], [35.0, 1.0], [90.0, 1.0]]:
 		for i in 30:
-			amber.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, pose[1])
-		amber.rotation_degrees.y = pose[0]
+			ember.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, pose[1])
+		ember.rotation_degrees.y = pose[0]
 		_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
 		tiles.append(await _snap())
 	# running with the shield carried: four moments of the stride from the shield side and from behind
 	for k in 4:
 		for i in (46 if k == 0 else 7):
-			amber.animate(0.016, 5.5)
-		amber.rotation_degrees.y = [-60.0, -110.0, 180.0, 215.0][k]
+			ember.animate(0.016, 5.5)
+		ember.rotation_degrees.y = [-60.0, -110.0, 180.0, 215.0][k]
 		tiles.append(await _snap())
 	# back-of-shield checks with the hair hidden: guard from behind and from her left, carry from her left and behind
-	for h in amber.hair_back + amber.hair_front:
+	for h in ember.hair_back + ember.hair_front:
 		h.visible = false
 	for shot: Array in [[180.0, 1.0, 1.22], [240.0, 1.0, 1.22], [285.0, 0.0, 0.95], [200.0, 0.0, 0.95]]:
 		for i in 30:
-			amber.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, shot[1])
-		amber.rotation_degrees.y = shot[0]
+			ember.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, shot[1])
+		ember.rotation_degrees.y = shot[0]
 		_aim(Vector3(0, shot[2], 0), 1.7, 0.15)
 		tiles.append(await _snap())
-	for h in amber.hair_back + amber.hair_front:
+	for h in ember.hair_back + ember.hair_front:
 		h.visible = true
 	_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
 	# the shield on its own, and the sword swing
 	for i in 30:
-		amber.animate(0.016, 0.0)
-	amber.animate(0.016, 0.0, false, 0.0, 0.45)
-	amber.rotation_degrees.y = 40.0
+		ember.animate(0.016, 0.0)
+	ember.animate(0.016, 0.0, false, 0.0, 0.45)
+	ember.rotation_degrees.y = 40.0
 	tiles.append(await _snap())
 	var solo := Node3D.new()
 	_stage.add_child(solo)
-	amber.visible = false
-	amber.build_shield(solo)
+	ember.visible = false
+	ember.build_shield(solo)
 	solo.position = Vector3(0, 1.0, 0)
 	solo.rotation_degrees.y = 20.0
 	_aim(Vector3(0, 0.96, 0), 1.9, 0.05)
 	tiles.append(await _snap())
-	_sheet(tiles, 6, "amber_gear.png")
+	_sheet(tiles, 6, "ember_gear.png")
 
 
 func _bird() -> void:

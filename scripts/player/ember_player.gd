@@ -1,6 +1,6 @@
-class_name AmberPlayer
+class_name EmberPlayer
 extends CharacterBody3D
-## Player controller for Amber: camera-relative movement, sword, interaction, damage, gliding.
+## Player controller for Ember: camera-relative movement, sword, interaction, damage, gliding.
 
 const SPEED := 5.5
 const ACCEL := 32.0
@@ -11,7 +11,7 @@ const GLIDE_FALL := 1.6
 
 signal blocked
 
-var model: AmberModel
+var model: EmberModel
 var frozen := false          # set during area transitions
 var _coyote := 0.0
 var _attack := -1.0          # seconds into the current swing, or < 0
@@ -28,7 +28,7 @@ var _flare_cd := 0.0
 
 func _init() -> void:
 	add_to_group("player")
-	model = AmberModel.new()
+	model = EmberModel.new()
 	add_child(model)
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
@@ -103,7 +103,7 @@ func _init() -> void:
 	add_child(_flare_light)
 
 
-## Called by enemies. Knocks Amber back and grants a moment of invulnerability.
+## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
 func hurt(amount: int, from: Vector3) -> void:
 	if _invuln > 0.0 or frozen:
 		return
@@ -125,11 +125,11 @@ func hurt(amount: int, from: Vector3) -> void:
 	velocity = away.normalized() * 6.0 + Vector3(0, 4.5, 0)
 	if GameState.hearts <= 0:
 		GameState.heal_full()
-		GameState.show_message("Amber collapses... and rises again from the ashes.")
+		GameState.show_message("Ember collapses... and rises again from the ashes.")
 		get_tree().call_group("main", "respawn")
 
 
-## Heartflame: burst of fire around Amber. Hurts enemies, and burns what is marked "flare_target".
+## Heartflame: burst of fire around Ember. Hurts enemies, and burns what is marked "flare_target".
 func flare() -> void:
 	if _flare_cd > 0.0 or not GameState.has_item("heartflame"):
 		return

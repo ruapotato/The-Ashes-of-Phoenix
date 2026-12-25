@@ -15,7 +15,7 @@ uniform float spec = 0.0;
 uniform float under_shade = 0.28;  // darkens surfaces that face the ground, so forms read in any light
 
 
-// Soft hip skinning (used by Amber's pelvis): the lower part of the mesh follows each thigh.
+// Soft hip skinning (used by Ember's pelvis): the lower part of the mesh follows each thigh.
 uniform float hip_skin = 0.0;
 uniform vec2 hip_angle = vec2(0.0);          // thigh pitch: x = +X leg, y = -X leg
 uniform vec2 hip_joint = vec2(-0.035, 0.0);  // joint (y, z) in mesh space

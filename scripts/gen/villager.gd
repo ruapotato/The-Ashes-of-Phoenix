@@ -1,6 +1,6 @@
 class_name Villager
 extends StaticBody3D
-## A small, round townsperson built from a handful of shapes. Turns to face Amber and talks.
+## A small, round townsperson built from a handful of shapes. Turns to face Ember and talks.
 ## look: robe, hair, skin (Colors), hat ("", "straw", "crest"), beard (bool), staff (bool), scale (float)
 
 var lines: Array
@@ -97,9 +97,9 @@ func _process(delta: float) -> void:
 	_t += delta
 	_body.position.y = sin(_t * 2.2) * 0.012
 	_head.rotation.z = sin(_t * 0.9) * 0.05
-	var amber: Node3D = get_tree().get_first_node_in_group("player")
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	var want: float = _rest_yaw
-	if amber and amber.global_position.distance_to(global_position) < 5.5:
-		var to: Vector3 = amber.global_position - global_position
+	if ember and ember.global_position.distance_to(global_position) < 5.5:
+		var to: Vector3 = ember.global_position - global_position
 		want = atan2(to.x, to.z)
 	rotation.y = lerp_angle(rotation.y, want, 1.0 - exp(-5.0 * delta))

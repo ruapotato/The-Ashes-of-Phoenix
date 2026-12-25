@@ -1,7 +1,7 @@
 class_name Field
 extends Outdoor
 ## Sunreach Field - the wide country every road crosses. From the crossroads at the Sunstone Circle:
-##   west  - the gorge and Emberfall
+##   west  - the gorge and Hearthvale
 ##   east  - the walls of Sunreach
 ##   north - the pass to Mount Pyre
 ##   south - Mirrormere
@@ -114,7 +114,7 @@ func _circle() -> void:
 	glow.omni_range = 26.0
 	glow.position = Vector3(0, 5, 0)
 	shard.add_child(glow)
-	signpost(5.5, 5.5, 0.8, "THE SUNSTONE CIRCLE\n\nWEST - Emberfall, over the gorge\nEAST - Sunreach, city of the dawn\nNORTH - Mount Pyre\nSOUTH - Mirrormere")
+	signpost(5.5, 5.5, 0.8, "THE SUNSTONE CIRCLE\n\nWEST - Hearthvale, over the gorge\nEAST - Sunreach, city of the dawn\nNORTH - Mount Pyre\nSOUTH - Mirrormere")
 	for p: Vector2 in [Vector2(-18, 14), Vector2(20, -16), Vector2(16, 20)]:
 		var c := Cinderling.new()
 		c.position = ground(p.x, p.y) + Vector3(0, 0.3, 0)
@@ -331,7 +331,7 @@ func _lake() -> void:
 
 func _wayside() -> void:
 	villager(-58.0, 5.0, -1.2, {"robe": Color(0.25, 0.45, 0.50), "hair": Color(0.80, 0.30, 0.12), "hat": "straw"}, [
-		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Emberfall are true.\"",
+		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Hearthvale are true.\"",
 		"Peddler Voss: \"If it's the island you want - there's a watchtower on Mirrormere's north shore. Heron's Watch. The ferryman used to stand up top and stare at that island for hours. Never said why.\"",
 		"Peddler Voss: \"Three places the fire sleeps, they say. Under the mountain. Under the lake. Under the bell. I sell maps to none of them.\"",
 		"Peddler Voss: \"I'd sell you something, but my cart's in Sunreach and Sunreach is shut. Ask me again next season.\"",
@@ -344,7 +344,7 @@ func _wayside() -> void:
 		part(camp, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.3, 0), Vector3(-0.1, 0.55, 0), Vector3(0, 0.8, 0), 6), MeshKit.taper(7, Vector2(0.14, 0.14), Vector2(0.17, 0.17), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(2.6, 0.1, -0.8), Vector3.ONE, Vector3(0, k * 2.1, 0))
 	cylinder_collider(camp, 1.3, 1.6)
 	block(camp, Vector3(0.7, 0.5, 0.5), Vector3(-2.0, 0.25, 0.6), wood)
-	signpost(-128.0, 4.0, PI / 2.0, "SUNREACH FIELD\n\nWest: the gorge, and Emberfall beyond it.\nKeep to the road. The cinderlings do not.")
+	signpost(-128.0, 4.0, PI / 2.0, "SUNREACH FIELD\n\nWest: the gorge, and Hearthvale beyond it.\nKeep to the road. The cinderlings do not.")
 	for k in 14:
 		lantern(-120.0 + k * 18.0, 4.6 if k % 2 == 0 else -4.6)
 	for p: Vector2 in [Vector2(-90, -30), Vector2(-70, 40), Vector2(-40, -55), Vector2(45, -40), Vector2(70, 30), Vector2(60, -70), Vector2(-20, 60), Vector2(95, -10)]:

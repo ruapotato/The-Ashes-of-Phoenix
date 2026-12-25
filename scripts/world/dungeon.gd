@@ -7,7 +7,7 @@ const H := 6.0
 
 var mood := "dungeon"
 var banner_color := Color(0.72, 0.10, 0.10)
-var kill_y := -30.0            # falling below this returns Amber to `checkpoint`
+var kill_y := -30.0            # falling below this returns Ember to `checkpoint`
 var checkpoint := Vector3.ZERO
 var _stone: ShaderMaterial
 var _stone_dark: ShaderMaterial
@@ -43,12 +43,12 @@ func begin_section(y: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	var amber: Node3D = get_tree().get_first_node_in_group("player")
-	if amber and amber.global_position.y < kill_y:
-		amber.global_position = checkpoint
-		(amber as CharacterBody3D).velocity = Vector3.ZERO
-		if amber.has_method("hurt"):
-			amber.hurt(1, amber.global_position)
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember and ember.global_position.y < kill_y:
+		ember.global_position = checkpoint
+		(ember as CharacterBody3D).velocity = Vector3.ZERO
+		if ember.has_method("hurt"):
+			ember.hurt(1, ember.global_position)
 
 
 # ------------------------------------------------------------------ construction

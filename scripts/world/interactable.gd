@@ -1,6 +1,6 @@
 class_name Interactable
 extends Node3D
-## Something Amber can use when she stands close: a door, a tablet, a brazier, a chest.
+## Something Ember can use when she stands close: a door, a tablet, a brazier, a chest.
 
 var prompt: String
 var reach: float

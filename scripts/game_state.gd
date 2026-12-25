@@ -71,7 +71,7 @@ func heal_full() -> void:
 
 const NEXT_GOAL := {
 	"emberblade": "Go north to the Ashen Hollow and enter the Emberdeep Sanctum",
-	"phoenix_plume": "Cross the broken bridge east of Emberfall - jump, then hold jump to glide",
+	"phoenix_plume": "Cross the broken bridge east of Hearthvale - jump, then hold jump to glide",
 	"heartflame": "Burn through the rockslide on the Pyre Pass, north of the Sunstone Circle",
 }
 

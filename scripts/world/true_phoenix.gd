@@ -70,11 +70,11 @@ func _physics_process(delta: float) -> void:
 			if global_position.distance_to(_home) > 6.0:
 				_dir = (_home - global_position).normalized()
 				_dir.y = 0
-	# scurry away from Amber when she runs close
+	# scurry away from Ember when she runs close
 	var flee := false
-	var amber: Node3D = get_tree().get_first_node_in_group("player")
-	if amber and amber.global_position.distance_to(global_position) < 1.6:
-		var away: Vector3 = global_position - amber.global_position
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember and ember.global_position.distance_to(global_position) < 1.6:
+		var away: Vector3 = global_position - ember.global_position
 		away.y = 0
 		_dir = away.normalized()
 		_timer = 0.8

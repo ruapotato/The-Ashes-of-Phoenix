@@ -19,7 +19,7 @@ uniform float wind_strength = 0.22;
 uniform float wind_speed = 1.3;
 uniform float gust_scale = 0.045;
 
-// Set every frame from meadow.gd so the grass parts around Amber.
+// Set every frame from meadow.gd so the grass parts around Ember.
 uniform vec3 player_position = vec3(0.0, -100000.0, 0.0);
 uniform float push_radius = 0.8;
 uniform float push_strength = 0.9;
@@ -86,7 +86,7 @@ void vertex() {
 		float blade_h = h_world / max(h01, 0.05);
 		vec3 offset = vec3(wdir.x, 0.0, wdir.y) * sway * wind_strength * blade_h * bend;
 		offset.xz += vec2(-wdir.y, wdir.x) * sin(t * 5.0 + UV2.x * 40.0 + along) * 0.02 * bend * inst_scale;
-		// Amber pushes blades aside as she walks through.
+		// Ember pushes blades aside as she walks through.
 		vec2 to_v = VERTEX.xz - player_position.xz;
 		float pd = length(to_v);
 		float low = 1.0 - smoothstep(0.6, 1.4, abs(player_position.y - origin.y));

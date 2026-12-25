@@ -1,7 +1,7 @@
 class_name Warden
 extends CharacterBody3D
 ## The Stillwater Warden: a moss-grown stone guardian with a cold blue heart.
-## It lumbers after Amber, rears up (the tell), then brings both arms down. A raised shield turns the
+## It lumbers after Ember, rears up (the tell), then brings both arms down. A raised shield turns the
 ## blow; stepping out of its reach avoids it. It is slow to recover - that is the time to strike.
 
 signal died
@@ -79,10 +79,10 @@ func _physics_process(delta: float) -> void:
 	_core_mat.set_shader_parameter("emission", Color(3.0, 3.0, 3.0) if _hurt > 0.0 else (Color(2.6, 1.2, 0.3) if _state == "recover" else Color(0.6, 1.8, 2.6)))
 	if hp <= 0:
 		return
-	var amber: Node3D = get_tree().get_first_node_in_group("player")
-	if amber == null:
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember == null:
 		return
-	var to: Vector3 = amber.global_position - global_position
+	var to: Vector3 = ember.global_position - global_position
 	to.y = 0.0
 	var dist: float = to.length()
 	_timer -= delta
@@ -102,8 +102,8 @@ func _physics_process(delta: float) -> void:
 				_timer = 0.15
 				Sfx.play("stone", -3.0, 1.6)
 				var fwd: Vector3 = global_basis.z
-				if dist < 3.8 and fwd.dot(to.normalized()) > 0.25 and amber.has_method("hurt"):
-					amber.hurt(1, global_position)
+				if dist < 3.8 and fwd.dot(to.normalized()) > 0.25 and ember.has_method("hurt"):
+					ember.hurt(1, global_position)
 		"slam":
 			raise = -0.35
 			if _timer <= 0.0:
