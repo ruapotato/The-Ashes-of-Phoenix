@@ -1,6 +1,10 @@
 class_name Hud
 extends Control
-## Hearts, sunstone counter, item icons, interaction prompt and message box - all drawn in code.
+## Hearts, sunstone counter, item icons, the goal line, interaction prompt and message box - all drawn in code.
+## Also owns the screens that sit over the game: the map (MapScreen), the pause menu and title (GameMenu),
+## the opening's text cards, and the small control tips that teach each button when it first matters.
+
+signal quit_to_title
 
 var fade: float = 0.0:
 	set(v):
@@ -8,24 +12,80 @@ var fade: float = 0.0:
 		queue_redraw()
 var _pulse := 0.0
 var map_open := false
+var pause_open := false
+## True while the title screen is up: the play HUD is not drawn and nothing can be paused.
+var title_mode := false
 var map_screen: MapScreen
+var menu: GameMenu
 var _toast_seen := 0
 var _toast_t := 0.0
 var _toast_shown := ""
 var _clock_drawn := -1.0
-var _was_captured := false
+var _map_from_menu := false
+var _unpausing := false
+var _unpause_frame := 0
+var _unpause_t := 0.0
+var _goal_shown := ""
+var _goal_t := 0.0
+
+# the opening's text cards
+var cards_on := false
+var _card_text := ""
+var _card_a := 0.0
+var _card_skip := false
+var _card_skip_all := false
+
+# control tips
+## Tips are off in the automated tests (they would add flags and paint over the review shots).
+var tips_on := false
+var tip_id := ""
+var _tip_text := ""
+var _tip_t := 0.0
+var _tip_a := 0.0
+var _tip_used := false
+var _tip_gap := 1.5
+var _tip_from := Vector3.ZERO
+var _tip_walked := 0.0
 
 const TOAST_TIME := 3.5
+const GOAL_FLASH := 4.0
+const TIP_MAX := 18.0
+
+## Taught one at a time, in this order, from the first moment of a new game.
+const TIPS := [
+	["move", "Move: {move}.   Look around: {cam}."],
+	["jump", "Jump with {jump}."],
+	["talk", "Walk up to people and things, then press {interact}."],
+	["flick", "Not sure where to go?  Ask Flick with {hint}."],
+	["menus", "{map} opens the map and your errands.   {pause} pauses."],
+]
+## Taught when the thing is first in her hands: [text, the action that shows she has understood].
+const ITEM_TIPS := {
+	"emberblade": ["Swing the Emberblade with {attack}.", "attack"],
+	"wingshield": ["Hold {block} to raise the Wingshield.", "block"],
+	"phoenix_plume": ["Glide: jump, then hold {jump} in the air.", "jump"],
+	"wand": ["Wand: tap {flare} for a bolt.  Hold it, then let go, for a burst.", "flare"],
+	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
+}
+const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	process_mode = Node.PROCESS_MODE_ALWAYS       # the map screen pauses the game, not the HUD
+	process_mode = Node.PROCESS_MODE_ALWAYS       # the menus pause the game, not the HUD
 	_toast_seen = GameState.toast_serial
+	tips_on = not Settings.testing()
 	map_screen = MapScreen.new()
 	map_screen.visible = false
 	add_child(map_screen)
+	menu = GameMenu.new()
+	add_child(menu)
+	menu.resumed.connect(close_pause)
+	menu.map_requested.connect(_map_from_pause)
+	menu.title_requested.connect(func() -> void:
+		close_pause()
+		quit_to_title.emit())
 	GameState.changed.connect(func() -> void:
 		_pulse = 1.0
 		queue_redraw())
@@ -45,35 +105,338 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if absf(GameState.time_of_day - _clock_drawn) > 0.05:
 		queue_redraw()
+	# a new goal glows for a few seconds so it is noticed
+	var goal: String = goal_text()
+	if goal != _goal_shown:
+		_goal_shown = goal
+		_goal_t = GOAL_FLASH if goal != "" else 0.0
+		queue_redraw()
+	if _goal_t > 0.0 and not get_tree().paused and not title_mode:
+		_goal_t = maxf(0.0, _goal_t - delta)
+		queue_redraw()
+	if _unpausing:
+		# the button that closed the map must be let go before the game runs again (B is also the wand)
+		_unpause_t += delta
+		var dev: int = GameState.pad_device
+		var held: bool = Input.is_joy_button_pressed(dev, JOY_BUTTON_B) or Input.is_joy_button_pressed(dev, JOY_BUTTON_START) or Input.is_joy_button_pressed(dev, JOY_BUTTON_BACK)
+		if (not held and Engine.get_physics_frames() > _unpause_frame + 1) or _unpause_t > 0.6:
+			_unpausing = false
+			if not map_open and not pause_open:
+				get_tree().paused = false
+	_tips(delta)
+
+
+func _input(event: InputEvent) -> void:
+	# fullscreen: F11 or Alt+Enter, anywhere - title, menus or play
+	if event is InputEventKey and event.pressed and not event.echo and not Settings.testing():
+		var k := event as InputEventKey
+		if k.physical_keycode == KEY_F11 or (k.alt_pressed and (k.physical_keycode == KEY_ENTER or k.physical_keycode == KEY_KP_ENTER)):
+			Settings.toggle_fullscreen()
+			menu.queue_redraw()
+			get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("map"):
-		toggle_map()
+	if cards_on:
+		if event.is_action_pressed("pause"):
+			_card_skip_all = true
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("interact") or event.is_action_pressed("jump") or event.is_action_pressed("attack"):
+			_card_skip = true
+			get_viewport().set_input_as_handled()
+		return
+	if title_mode:
+		return
+	if event.is_action_pressed("pause"):
+		if map_open:
+			_close_map_by_button()
+		elif not _unpausing:
+			open_pause()
 		get_viewport().set_input_as_handled()
-	elif map_open and ((event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.is_action_pressed("flare"))):
-		toggle_map()
+	elif event.is_action_pressed("map"):
+		if map_open:
+			_close_map_by_button()
+		else:
+			toggle_map()
+		get_viewport().set_input_as_handled()
+	elif map_open and event is InputEventJoypadButton and event.pressed and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B:
+		_close_map_by_button()
 		get_viewport().set_input_as_handled()
 
 
-## Opens or closes the map / pause screen. The game is paused while it is open.
+# ---------------------------------------------------------------- map and pause
+
+## Opens or closes the map and errands screen at once. The game is paused while it is open.
 func toggle_map() -> void:
-	if not map_open and (GameState.message_text != "" or fade > 0.5):
+	if not map_open and (GameState.message_text != "" or fade > 0.5 or title_mode):
 		return
 	map_open = not map_open
 	map_screen.visible = map_open
+	_map_from_menu = false
+	_unpausing = false
 	get_tree().paused = map_open
 	if map_open:
-		_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		map_screen.queue_redraw()
-	elif _was_captured:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	queue_redraw()
+
+
+## Closing the map with a button: back to the pause menu if it was opened from there; otherwise the
+## game runs again as soon as the button is let go.
+func _close_map_by_button() -> void:
+	map_open = false
+	map_screen.visible = false
+	if _map_from_menu:
+		_map_from_menu = false
+		pause_open = true
+		menu.open(GameMenu.Mode.PAUSE)
+		menu.sel = maxi(0, menu.item_ids().find("map"))
+	else:
+		_unpausing = true
+		_unpause_frame = Engine.get_physics_frames()
+		_unpause_t = 0.0
+	queue_redraw()
+
+
+func _map_from_pause() -> void:
+	menu.close()
+	pause_open = false
+	_map_from_menu = true
+	map_open = true
+	map_screen.visible = true
+	map_screen.queue_redraw()
+	queue_redraw()
+
+
+## Opens the pause menu and stops the game.
+func open_pause() -> void:
+	if pause_open or map_open or title_mode or cards_on or fade > 0.5:
+		return
+	pause_open = true
+	get_tree().paused = true
+	menu.open(GameMenu.Mode.PAUSE)
+	queue_redraw()
+
+
+func close_pause() -> void:
+	if not pause_open:
+		return
+	pause_open = false
+	menu.close()
+	get_tree().paused = false
+	queue_redraw()
+
+
+## The title screen: the same menu, in its title dress, over whatever main is showing behind.
+func show_title(has_save: bool) -> void:
+	title_mode = true
+	Settings.menu_open = true
+	menu.has_save = has_save
+	menu.open(GameMenu.Mode.TITLE)
+	queue_redraw()
+
+
+func end_title() -> void:
+	title_mode = false
+	Settings.menu_open = false
+	menu.close()
+	menu.fade = 0.0
 	queue_redraw()
 
 
 func _exit_tree() -> void:
-	if map_open:
+	if map_open or pause_open or _unpausing:
 		get_tree().paused = false
+	if title_mode:
+		Settings.menu_open = false
+
+
+# ---------------------------------------------------------------- the opening's text cards
+
+## Shows lines of text one after another on black. Any action button moves on; pause skips the lot.
+func play_cards(lines: Array) -> void:
+	cards_on = true
+	_card_skip_all = false
+	for line: String in lines:
+		if _card_skip_all:
+			break
+		_card_text = line
+		_card_skip = false
+		var hold: float = 2.6 + line.length() * 0.045
+		var t := 0.0
+		while t < hold and not _card_skip and not _card_skip_all:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			_card_a = minf(1.0, t / 0.9)
+			queue_redraw()
+		t = 0.0
+		var from: float = _card_a
+		while t < 0.45 and not _card_skip_all:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+			_card_a = from * (1.0 - t / 0.45)
+			queue_redraw()
+	_card_text = ""
+	_card_a = 0.0
+	cards_on = false
+	queue_redraw()
+
+
+# ---------------------------------------------------------------- goal line and control tips
+
+## What Ember is after right now: the goal the story has set or, failing that, the next thing she lacks.
+func goal_text() -> String:
+	if GameState.objective != "":
+		return GameState.keys_text(GameState.objective)
+	if not GameState.has_item("emberblade"):
+		return "Find the old blade the village keeps hidden"
+	if not GameState.has_item("wingshield"):
+		return "Get a shield from the shop"
+	if not GameState.has_item("phoenix_plume"):
+		return "Go north into Northvale"
+	return ""
+
+
+## Marks as known every tip a returning player has no use for (called after loading a save).
+func tips_settle() -> void:
+	for tip: Array in TIPS:
+		GameState.flags["tip_" + str(tip[0])] = true
+	for id: String in ITEM_TIPS:
+		if GameState.has_item(id):
+			GameState.flags["tip_" + id] = true
+	tip_id = ""
+	_tip_a = 0.0
+
+
+func _next_tip() -> String:
+	for tip: Array in TIPS:
+		if not GameState.flags.get("tip_" + str(tip[0]), false):
+			return str(tip[0])
+	for id: String in ITEM_TIPS:
+		if GameState.has_item(id) and not GameState.flags.get("tip_" + id, false):
+			return id
+	return ""
+
+
+func _tip_line(id: String) -> String:
+	if ITEM_TIPS.has(id):
+		return str((ITEM_TIPS[id] as Array)[0])
+	for tip: Array in TIPS:
+		if str(tip[0]) == id:
+			return str(tip[1])
+	return ""
+
+
+func _tips(delta: float) -> void:
+	if not tips_on or title_mode or cards_on or get_tree().paused or fade > 0.5:
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if player == null:
+		return
+	if tip_id == "":
+		if _tip_a > 0.0:
+			_tip_a = maxf(0.0, _tip_a - delta * 2.5)
+			queue_redraw()
+			return
+		_tip_gap -= delta
+		if _tip_gap > 0.0 or GameState.message_text != "":
+			return
+		var next: String = _next_tip()
+		if next == "":
+			_tip_gap = 1.0
+			return
+		tip_id = next
+		_tip_text = _tip_line(next)
+		_tip_t = 0.0
+		_tip_used = false
+		_tip_walked = 0.0
+		_tip_from = player.global_position
+		return
+	queue_redraw()
+	if GameState.message_text != "":
+		return                      # someone is talking: the tip waits out of the way
+	_tip_t += delta
+	_tip_a = minf(1.0, _tip_a + delta * 3.0)
+	# has she done it?
+	if tip_id == "move":
+		var here: Vector3 = player.global_position
+		_tip_walked += Vector2(here.x - _tip_from.x, here.z - _tip_from.z).length()
+		_tip_from = here
+		_tip_used = _tip_walked > 5.0
+	elif tip_id == "menus":
+		_tip_used = _tip_t > 7.0
+	else:
+		var act: String = str((ITEM_TIPS[tip_id] as Array)[1]) if ITEM_TIPS.has(tip_id) else str(TIP_ACTION.get(tip_id, ""))
+		if act != "" and InputMap.has_action(act) and Input.is_action_just_pressed(act):
+			_tip_used = true
+	if (_tip_used and _tip_t > 2.0) or _tip_t > TIP_MAX:
+		GameState.flags["tip_" + tip_id] = true
+		tip_id = ""
+		_tip_gap = 1.2
+
+
+func _draw_goal(w: float) -> void:
+	var goal: String = _goal_shown
+	if goal == "":
+		return
+	var font: Font = ThemeDB.fallback_font
+	var maxw: float = 400.0
+	var full: float = font.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var tw: float = minf(full, maxw)
+	var th: float = font.get_multiline_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, maxw, 16).y
+	var flash: float = clampf(_goal_t / 1.2, 0.0, 1.0) * (0.6 + 0.4 * sin(_goal_t * 7.0))
+	var box := Rect2(w - tw - 86.0, 20.0, tw + 62.0, th + 34.0)
+	if flash > 0.0:
+		draw_rect(box.grow(4.0 + flash * 2.0), Color(1.0, 0.72, 0.2, 0.55 * flash))
+	draw_rect(box, Color(0.10, 0.05, 0.06, 0.74))
+	draw_rect(Rect2(box.position, Vector2(4.0, box.size.y)), Color(1.0, 0.72, 0.2))
+	# a small flame marks it
+	var fc := Vector2(box.position.x + 24.0, box.position.y + 26.0)
+	var fl := PackedVector2Array()
+	var fi := PackedVector2Array()
+	for i in 20:
+		var a: float = TAU * (i + 0.5) / 20.0
+		var v := Vector2(sin(a) * pow(sin(a * 0.5), 1.5) * 10.0, -cos(a) * 12.0)
+		fl.append(fc + v)
+		fi.append(fc + Vector2(0, 3.5) + v * 0.58)
+	draw_colored_polygon(fl, Color(0.75, 0.2, 0.05))
+	draw_colored_polygon(fi, Color(1.0, 0.78, 0.25))
+	draw_string(font, Vector2(box.position.x + 44.0, box.position.y + 18.0), "GOAL", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.72, 0.2))
+	draw_multiline_string(font, Vector2(box.position.x + 44.0, box.position.y + 37.0), goal, HORIZONTAL_ALIGNMENT_LEFT, maxw, 16, -1, Color(1.0, 0.95, 0.8).lerp(Color(1.0, 0.85, 0.4), flash))
+
+
+func _draw_tip(h: float) -> void:
+	if _tip_a <= 0.0 or _tip_text == "" or GameState.message_text != "":
+		return
+	var font: Font = ThemeDB.fallback_font
+	var text: String = GameState.keys_text(_tip_text)
+	var tw: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var a: float = _tip_a
+	var box := Rect2(28.0, h - 76.0 - (1.0 - a) * 8.0, tw + 64.0, 42.0)
+	draw_rect(box, Color(0.10, 0.05, 0.06, 0.78 * a))
+	draw_rect(Rect2(box.position.x, box.end.y - 2.0, box.size.x, 2.0), Color(1.0, 0.72, 0.2, a))
+	# Flick's head, since the advice is his
+	var c := Vector2(box.position.x + 24.0, box.position.y + 22.0)
+	draw_circle(c, 9.0, Color(0.75, 0.2, 0.05, a))
+	draw_circle(c, 7.0, Color(1.0, 0.62, 0.15, a))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(6, -2), c + Vector2(14, 1), c + Vector2(6, 4)]), Color(1.0, 0.85, 0.3, a))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-3, -7), c + Vector2(0, -15), c + Vector2(3, -7)]), Color(1.0, 0.45, 0.1, a))
+	draw_circle(c + Vector2(2, -2), 1.6, Color(0.1, 0.03, 0.02, a))
+	draw_string(font, Vector2(box.position.x + 46.0, box.position.y + 28.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.95, 0.8, a))
+
+
+func _draw_card() -> void:
+	if _card_text == "" and not cards_on:
+		return
+	var font: Font = ThemeDB.fallback_font
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 1))
+	var maxw: float = minf(size.x - 160.0, 820.0)
+	var th: float = font.get_multiline_string_size(_card_text, HORIZONTAL_ALIGNMENT_CENTER, maxw, 28).y
+	draw_multiline_string(font, Vector2(size.x * 0.5 - maxw * 0.5, size.y * 0.5 - th * 0.5 + 24.0), _card_text, HORIZONTAL_ALIGNMENT_CENTER, maxw, 28, -1, Color(1.0, 0.93, 0.78, _card_a))
+	var dy: float = size.y * 0.5 + th * 0.5 + 34.0
+	draw_colored_polygon(PackedVector2Array([Vector2(size.x * 0.5, dy - 6.0), Vector2(size.x * 0.5 + 6.0, dy), Vector2(size.x * 0.5, dy + 6.0), Vector2(size.x * 0.5 - 6.0, dy)]), Color(1.0, 0.72, 0.2, _card_a * 0.9))
+	var skip: String = "%s: next     %s: skip" % [GameState.key_label("interact"), GameState.key_label("pause")]
+	var sw: float = font.get_string_size(skip, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	draw_string(font, Vector2(size.x - sw - 32.0, size.y - 28.0), skip, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.93, 0.7, 0.45))
 
 
 ## Sun by day and moon by night, riding a little arc.
@@ -192,6 +555,11 @@ func _plume(center: Vector2, s: float) -> void:
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
+	if title_mode:
+		if fade > 0.0:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))
+		_draw_card()
+		return
 	for i in GameState.max_hearts:
 		var c := Vector2(44 + i * 44, 44)
 		_heart(c, 20.0, Color(0.2, 0.03, 0.03))
@@ -253,13 +621,7 @@ func _draw() -> void:
 			var a: float = i * 2.4
 			var rr: float = 3.0 + i * 1.6
 			draw_circle(ac + Vector2(cos(a), sin(a)) * rr, 3.4 - i * 0.2, Color(0.75, 0.72, 0.72) if i % 3 else Color(1.0, 0.6, 0.2))
-	if GameState.objective != "":
-		var goal: String = "Goal:  " + GameState.objective
-		var full: float = font.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		var gw: float = minf(full, 430.0)
-		var rows: int = int(ceil(full / 430.0))
-		draw_rect(Rect2(w - gw - 44, 22, gw + 28, 14 + rows * 22), Color(0.10, 0.05, 0.06, 0.6))
-		draw_multiline_string(font, Vector2(w - gw - 30, 44), goal, HORIZONTAL_ALIGNMENT_LEFT, 430, 16, -1, Color(1.0, 0.93, 0.7))
+	_draw_goal(w)
 	_carried()
 	_clock(Vector2(w * 0.5, 50.0))
 	if GameState.banner != "":
@@ -267,7 +629,7 @@ func _draw() -> void:
 		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))
 		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 96.0, bw + 36.0, 2.0), Color(1.0, 0.72, 0.2))
 		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0), GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
-	if _toast_t > 0.0 and _toast_shown != "" and not map_open:
+	if _toast_t > 0.0 and _toast_shown != "" and not map_open and not pause_open:
 		var ta: float = minf(1.0, _toast_t / 0.8) * minf(1.0, (TOAST_TIME - _toast_t) / 0.35)
 		var tw2: float = font.get_string_size(_toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
 		var ty: float = 150.0 if GameState.banner != "" else 132.0
@@ -290,5 +652,7 @@ func _draw() -> void:
 		var pos := Vector2(w * 0.5 - tw * 0.5, h - 90)
 		draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(0.15, 0.05, 0.0))
 		draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.93, 0.7))
+	_draw_tip(h)
 	if fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))
+	_draw_card()

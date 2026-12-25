@@ -28,9 +28,11 @@ func _init() -> void:
 	_rng.seed = 11
 	for i in 5:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"Sfx"
 		add_child(p)
 		_players.append(p)
 	_skitter = AudioStreamPlayer.new()
+	_skitter.bus = &"Sfx"
 	add_child(_skitter)
 	_build()
 	_skitter.stream = _streams["skitter"]

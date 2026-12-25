@@ -601,7 +601,7 @@ func _game() -> void:
 
 	# ---- 2. getting off and on
 	print("---- mounting and dismounting")
-	_put(_g(-96, -14), PI / 2.0)
+	_put(_g(FieldLand.RANCH.x + 16.0, FieldLand.RANCH.y + 20.0), PI / 2.0)
 	await _pf(30)
 	_ok("camera pulls back in the saddle", rig._zoom > 1.35, "zoom %.2f, arm %.1f m" % [rig._zoom, rig._arm.spring_length])
 	_ok("HUD shows the honeydrops", bug._hud != null and bug._hud._show > 0.9, "drops %.1f" % bug.drops)
@@ -617,15 +617,15 @@ func _game() -> void:
 	await _pf(50)
 	_ok("DISMOUNT with a real jump press", not p.is_mounted() and p.is_on_floor())
 	# on foot she tags along
-	var away: Vector3 = _g(-80, -8)
+	var away: Vector3 = _g(FieldLand.RANCH.x + 32.0, FieldLand.RANCH.y + 26.0)
 	await _go(away, 1.5, 12.0)
 	await _pf(150)
 	_ok("on foot she follows loosely", bug.state == Earwig.State.FOLLOW and p.global_position.distance_to(bug.global_position) < 9.0, "%.1f m behind" % p.global_position.distance_to(bug.global_position))
 
 	# ---- 3. speed: the same 70 m of road, on foot and mounted
 	print("---- speed")
-	var a: Vector3 = _g(-100, 0)
-	var b: Vector3 = _g(-30, 0)
+	var a: Vector3 = _g(-125, 0)
+	var b: Vector3 = _g(-55, 0)
 	_put(a, PI / 2.0)
 	await _pf(20)
 	var foot_t: float = await _go(b, 1.5, 40.0)
@@ -687,7 +687,7 @@ func _game() -> void:
 
 	# ---- 5. feet on the ground over the hills
 	print("---- feet on the terrain")
-	_put(_g(-100, -52), PI)
+	_put(_g(FieldLand.KEEP.x - 5.0, FieldLand.KEEP.y + 43.0), PI)
 	await _pf(40)
 	var space: PhysicsDirectSpaceState3D = p.get_world_3d().direct_space_state
 	var worst := 0.0
@@ -696,10 +696,10 @@ func _game() -> void:
 	var worst_fn := 0.0
 	var over := 0
 	var max_pitch := 0.0
-	var hill: Vector3 = _g(-95, -84)
+	var hill: Vector3 = _g(FieldLand.KEEP.x, FieldLand.KEEP.y + 11.0)
 	Input.action_press("move_forward")
 	for i in 420:
-		_aim_cam(hill if i < 260 else _g(-70, -60))
+		_aim_cam(hill if i < 260 else _g(FieldLand.KEEP.x + 25.0, FieldLand.KEEP.y + 35.0))
 		await get_tree().physics_frame
 		max_pitch = maxf(max_pitch, absf(bug.model.rotation.x))
 		worst_fn = maxf(worst_fn, bug.model.foot_error)
@@ -724,7 +724,7 @@ func _game() -> void:
 
 	# ---- 6. the pincers
 	print("---- pincers")
-	_put(_g(-84, -20), 0.0)
+	_put(_g(FieldLand.RANCH.x + 28.0, FieldLand.RANCH.y + 14.0), 0.0)
 	await _pf(30)
 	var foe2 := Cinderling.new()
 	_field().add_child(foe2)
@@ -792,9 +792,9 @@ func _game() -> void:
 	print("---- whistle")
 	await _tap("jump")
 	await _pf(50)
-	var here: Vector3 = _g(-84, -24)
+	var here: Vector3 = _g(FieldLand.RANCH.x + 28.0, FieldLand.RANCH.y + 10.0)
 	p.global_position = here + Vector3(0, 0.3, 0)
-	bug.global_position = _g(-24, -24) + Vector3(0, 0.3, 0)
+	bug.global_position = _g(FieldLand.RANCH.x + 88.0, FieldLand.RANCH.y + 10.0) + Vector3(0, 0.3, 0)
 	bug.state = Earwig.State.WAIT
 	await _pf(30)
 	var gap: float = p.global_position.distance_to(bug.global_position)
@@ -881,12 +881,12 @@ func _game() -> void:
 
 	# ---- 12. to the next area in the saddle, and the gorge
 	print("---- area to area")
-	_put(_g(-132, 0), -PI / 2.0)
+	_put(_g(Field.WEST_X + 14.0, 0), -PI / 2.0)
 	await _pf(10)
 	Input.action_press("move_forward")
 	var steps := 0
 	while main.get("area_name") == "field" and steps < 600:
-		_aim_cam(Vector3(-150, 0, 0))
+		_aim_cam(Vector3(Field.WEST_X - 40.0, 0, 0))
 		await get_tree().physics_frame
 		steps += 1
 	Input.action_release("move_forward")

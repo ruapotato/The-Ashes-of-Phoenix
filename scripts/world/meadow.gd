@@ -4,6 +4,9 @@ extends Node3D
 
 const SIZE := 180.0
 const RES := 120
+const GATE_Z := 72.0           # the gate home: in a pass through the southern hills, as on the Hearthvale side
+
+var stones: Array = []         # [flag, value] of every sunstone here (each is found once)
 
 var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
@@ -34,21 +37,15 @@ func _init() -> void:
 	var cage := CagedPhoenix.new("northvale")
 	cage.position = Vector3(15.0, height_at(15.0, -9.0), -9.0)
 	add_child(cage)
-	# trail gate marking the way back to the village
-	var wood := Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
-	var arch := StaticBody3D.new()
-	arch.position = Vector3(0, height_at(0, 21), 21)
-	add_child(arch)
-	for sx: float in [-3.0, 3.0]:
-		var post := MeshInstance3D.new()
-		post.mesh = MeshKit.column([[-0.3, 0.2, 0.2], [3.6, 0.16, 0.16]], 8)
-		post.material_override = wood
-		post.position.x = sx
-		arch.add_child(post)
-	_block(arch, Vector3(7.2, 0.35, 0.4), Vector3(0, 3.5, 0), wood)
-	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Hearthvale.\nNORTH: the Sanctum. Enter only if called."))
-	back.position = Vector3(3.0, 1.2, 0.4)
-	arch.add_child(back)
+	# the gate home: the same gate that stands at the north end of Hearthvale's road, seen from the other side
+	var gate := TrailGate.new(true)
+	gate.position = Vector3(0, height_at(0, GATE_Z), GATE_Z)
+	gate.rotation.y = PI
+	add_child(gate)
+	for sx: float in [-1.0, 1.0]:
+		TrailGate.palisade(self, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z + 1.5), Callable(self, "height_at"))
+	TrailGate.signpost(self, ground(-4.3, GATE_Z - 6.5), PI - 0.3, "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Enter only if called.")
+	TrailGate.signpost(self, ground(3.2, 6.0), PI + 0.4, "NORTH: the Sanctum.\nSOUTH: the gate home to Hearthvale.\nWEST: the Hermit's Cairn.")
 	# wildlife, night creatures, the Hermit's Cairn (scripts/world/world_meadow.gd)
 	set_meta("world_from", get_child_count())
 	if not GameState.bare:
@@ -63,13 +60,18 @@ func ground(x: float, z: float) -> Vector3:
 func surface_at(p: Vector3) -> String:
 	if p.y > height_at(p.x, p.z) + 0.25 or Vector2(p.x, p.z + 34.0).length() < 8.0:
 		return "stone"
-	return "dirt" if absf(p.x + sin(p.z * 0.15) * 2.0) < 1.8 and p.z < 4.0 and p.z > -32.0 else "grass"
+	return "dirt" if absf(p.x - path_x(p.z)) < 1.8 and p.z < GATE_Z + 6.0 and p.z > -32.0 else "grass"
+
+
+## Where the middle of the road runs at this z: it winds through the valley and straightens for the gate.
+func path_x(z: float) -> float:
+	return -sin(z * 0.15) * 2.0 * (1.0 - smoothstep(40.0, 62.0, z))
 
 
 func spawn_for(prev: String) -> Array:
 	if prev == "sanctum":
 		return [Vector3(0, height_at(0, -27.5) + 0.2, -27.5), 0.0]
-	return [Vector3(0, height_at(0, 15) + 0.3, 15), PI]
+	return [Vector3(0, height_at(0, GATE_Z - 4.0) + 0.3, GATE_Z - 4.0), PI]      # just inside the gate, walking away from it
 
 
 ## Ground dressing: bushes, flowers, stepping stones on the path, toppled ruins near the gate.
@@ -93,9 +95,14 @@ func _build_dressing() -> void:
 		b.material_override = bush_mats[_rng.randi() % 3]
 		var sc: float = _rng.randf_range(0.5, 1.2)
 		b.scale = Vector3(sc * _rng.randf_range(1.0, 1.5), sc * 0.75, sc * _rng.randf_range(1.0, 1.5))
-		b.position = Vector3(x, height_at(x, z) + sc * 0.25, z)
-		b.rotation.y = _rng.randf() * TAU
-		add_child(b)
+		# small bushes can be cut down (Bush); big ones are solid. Both have a collider the shape of the bush
+		b.position.y = sc * 0.25
+		var holder: StaticBody3D = Bush.new(b.material_override as ShaderMaterial) if sc < Bush.CUT_BELOW else StaticBody3D.new()
+		holder.position = Vector3(x, height_at(x, z), z)
+		holder.rotation.y = _rng.randf() * TAU
+		holder.add_child(b)
+		Outdoor.dome_collider(holder, (b.scale.x + b.scale.z) * 0.5 * 0.8, sc * 0.95)
+		add_child(holder)
 		if _rng.randf() < 0.4:
 			for k in 5:
 				var d := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.1, 1), _rng.randf_range(-1, 1)).normalized()
@@ -146,10 +153,10 @@ func _build_dressing() -> void:
 
 	# worn stepping stones along the path to the gate
 	var m_slab := Mats.toon(Color(0.62, 0.57, 0.52), {"outline": 0.012, "grain": 0.3, "grain_scale": 3.0, "shade_soft": 0.08})
-	var z: float = 1.0
+	var z: float = GATE_Z - 7.0
 	var k: int = 0
 	while z > -27.0:
-		var x: float = -sin(z * 0.15) * 2.0 + (0.45 if k % 2 == 0 else -0.45) + _rng.randf_range(-0.15, 0.15)
+		var x: float = path_x(z) + (0.45 if k % 2 == 0 else -0.45) + _rng.randf_range(-0.15, 0.15)
 		var slab := MeshInstance3D.new()
 		slab.mesh = MeshKit.round_box(Vector3(_rng.randf_range(0.7, 1.1), 0.16, _rng.randf_range(0.6, 0.9)), 0.07, 0.04, k)
 		slab.material_override = m_slab
@@ -202,7 +209,10 @@ func height_at(x: float, z: float) -> float:
 	var h: float = _noise.get_noise_2d(x, z) * 7.0 + _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.8
 	# flat-ish clearing in the middle, rising rim of hills at the edge
 	h *= smoothstep(10.0, 38.0, d) * 0.85 + 0.15 * smoothstep(0.0, 10.0, d)
-	h += pow(smoothstep(58.0, 88.0, d), 1.5) * 26.0
+	# the road home leaves through a pass in the southern hills
+	var south: float = (1.0 - smoothstep(5.0, 11.0, absf(x))) * smoothstep(34.0, 54.0, z)
+	h *= 1.0 - south * 0.8
+	h += pow(smoothstep(58.0, 88.0, d), 1.5) * 26.0 * (1.0 - south)
 	# level the approach to the dungeon gate
 	var gate: float = 1.0 - smoothstep(6.0, 16.0, Vector2(x, z + 34.0).length())
 	return lerpf(h, 0.6, gate)
@@ -226,8 +236,8 @@ func _build_terrain() -> void:
 			var grass: Color = Color(0.31, 0.52, 0.17).lerp(Color(0.42, 0.58, 0.20), patch)
 			var rock: Color = Color(0.50, 0.42, 0.38)
 			var c: Color = grass.lerp(rock, smoothstep(0.75, 1.3, slope))
-			# worn path from spawn to the gate
-			var path: float = (1.0 - smoothstep(1.2, 2.8, absf(x + sin(z * 0.15) * 2.0))) * (1.0 - smoothstep(-2.0, 4.0, z)) * smoothstep(-38.0, -30.0, z)
+			# the worn road from the gate home to the Sanctum
+			var path: float = (1.0 - smoothstep(1.2, 2.8, absf(x - path_x(z)))) * (1.0 - smoothstep(GATE_Z + 4.0, GATE_Z + 9.0, z)) * smoothstep(-38.0, -30.0, z)
 			c = c.lerp(Color(0.62, 0.48, 0.32), path * 0.9)
 			cols.append(c.srgb_to_linear())
 	for j in RES:
@@ -266,8 +276,8 @@ func _build_grass() -> void:
 				var z: float = origin.z + _rng.randf_range(-0.5, 0.5) * cell
 				var y: float = height_at(x, z)
 				var slope: float = absf(height_at(x + 1.0, z) - y) + absf(height_at(x, z + 1.0) - y)
-				var path_d: float = absf(x + sin(z * 0.15) * 2.0)
-				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < 3.5 and z > -46.0):
+				var path_d: float = absf(x - path_x(z))
+				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < GATE_Z + 7.0 and z > -46.0):
 					continue
 				if Vector2(x, z + 34.0).length() < 9.0 and z < -27.0:
 					continue
@@ -296,8 +306,8 @@ func _process(_delta: float) -> void:
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember and _grass_mat:
 		_grass_mat.set_shader_parameter("player_position", ember.global_position)
-	# the trail south leads home
-	if ember and ember.global_position.z > 23.0 and absf(ember.global_position.x) < 7.0:
+	# through the gate, the road leads home
+	if ember and ember.global_position.z > GATE_Z + 2.4 and absf(ember.global_position.x) < 9.0:
 		get_tree().call_group("main", "goto", "village")
 
 
@@ -306,7 +316,9 @@ func _clear_of_landmarks(x: float, z: float) -> bool:
 		return false
 	if Vector2(x, z + 34.0).length() < 13.0:
 		return false
-	if absf(x) < 4.5 and z < 2.0 and z > -34.0:
+	if absf(x - path_x(z)) < 4.2 and z < 90.0 and z > -34.0:
+		return false
+	if Vector2(x, z - GATE_Z).length() < 12.0:
 		return false
 	return true
 
@@ -352,13 +364,8 @@ func _build_trees() -> void:
 			leaf.position = top + off + Vector3(0, 0.4 * s, 0)
 			leaf.scale = Vector3(r, r * 0.8, r)
 			tree.add_child(leaf)
-		var cs := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.36 * s
-		cyl.height = h
-		cs.shape = cyl
-		cs.position.y = h * 0.5
-		tree.add_child(cs)
+			Outdoor.leaf_collider(tree, leaf.position, r)      # the crown can be landed on
+		Outdoor.trunk_collider(tree, top, 0.28 * s)
 		add_child(tree)
 
 
@@ -383,10 +390,12 @@ func _build_rocks() -> void:
 		mi.material_override = m_rock
 		mi.scale = Vector3(s, s * _rng.randf_range(0.6, 1.0), s)
 		rock.add_child(mi)
+		# these boulders are tipped every which way, so the collider is a ball sized to the flattened stone
 		var cs := CollisionShape3D.new()
 		var sh := SphereShape3D.new()
-		sh.radius = s * 0.8
+		sh.radius = s * (0.36 + 0.46 * mi.scale.y / s)
 		cs.shape = sh
+		cs.position.y = mi.scale.y * 0.12
 		rock.add_child(cs)
 		add_child(rock)
 
@@ -487,31 +496,20 @@ func _build_gate(at: Vector3) -> void:
 			gate.add_child(f)
 
 
+## A handful, each found once: a few along the road, one good one at the Sanctum's step, the rest tucked
+## away where somebody who wanders will come across them.
 func _build_sunstones() -> void:
-	# a trail leading to the gate, plus scattered finds
-	for i in 9:
-		var z: float = -5.0 - i * 2.6
-		var x: float = -sin(z * 0.15) * 2.0
-		_sunstone(Vector3(x, 0, z), 1)
+	for z: float in [52.0, 31.0, 11.0, -8.0, -20.0]:
+		_sunstone(Vector3(path_x(z), 0, z), 1)
 	_sunstone(Vector3(0, 0, -28.5), 5)
-	for i in 30:
-		var x: float = _rng.randf_range(-55.0, 55.0)
-		var z: float = _rng.randf_range(-55.0, 55.0)
-		if _clear_of_landmarks(x, z):
-			var roll: float = _rng.randf()
-			_sunstone(Vector3(x, 0, z), 20 if roll > 0.93 else (5 if roll > 0.7 else 1))
-	# ring around spawn
-	for i in 6:
-		var a: float = TAU * i / 6.0 + 0.5
-		if absf(sin(a)) > 0.3:
-			_sunstone(Vector3(sin(a) * 5.0, 0, cos(a) * 5.0 + 4.0), 1)
+	for e: Array in [[17.0, -11.0, 1], [-20.0, -7.0, 1], [-10.6, -28.6, 5], [9.0, -14.0, 1], [-30.0, 20.0, 1], [26.0, 30.0, 1], [34.0, -12.0, 1]]:
+		_sunstone(Vector3(float(e[0]), 0, float(e[1])), int(e[2]))
 
 
 func _sunstone(p: Vector3, value: int) -> void:
-	var s := Sunstone.new()
-	s.value = value
-	s.position = Vector3(p.x, height_at(p.x, p.z), p.z)
-	add_child(s)
+	var key: String = "nv_%d" % stones.size()
+	stones.append([key, value])
+	VillageBuild.kept_stone(self, key, value, Vector3(p.x, height_at(p.x, p.z), p.z))
 
 
 func _build_birds() -> void:

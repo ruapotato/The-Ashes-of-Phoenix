@@ -1,0 +1,545 @@
+class_name Interior
+extends Node3D
+## The inside of a Hearthvale hut: one round room under the thatch, a hearth, and whoever lives there.
+## main.goto(<id>) builds one; the door leads back to that hut's doorstep in the village.
+##   home         Ember's own house: her bed (sleep to change the hour), her savings, Flick's nest
+##   smithy       Smith Orra's shop: the Wingshield on the counter, forge-tea once it is sold
+##   house_maren  Maren and Bram's kitchen
+##   house_pip    Hesta's, where Pip and Wren sleep in a bunk
+##   house_tolle  Old Tolle's, full of nets
+## The door is in the south wall (+Z); angles below are measured from it, clockwise seen from above.
+
+const IDS: Array[String] = ["home", "smithy", "house_maren", "house_pip", "house_tolle"]
+const R := 4.6
+const WALL := 2.7
+
+var mood := "day"
+var id := ""
+var keeper: Villager             # whoever talks business here (Orra in the smithy)
+var stones: Array = []           # [flag, value] of every sunstone kept here
+var _fire: OmniLight3D
+var _t := 0.0
+var _shield_show: Node3D
+var _sold_tag: Node3D
+var _wood: ShaderMaterial
+var _dark: ShaderMaterial
+var _pale: ShaderMaterial
+var _plaster: ShaderMaterial
+var _stone: ShaderMaterial
+var _iron: ShaderMaterial
+var _gold: ShaderMaterial
+var _n := 0
+
+
+func _init(p_id: String) -> void:
+	id = p_id
+	set_meta("music", "village")
+	_wood = WorldProps.mat("wood")
+	_dark = WorldProps.mat("dark_wood")
+	_pale = WorldProps.mat("pale_wood")
+	_stone = WorldProps.mat("stone")
+	_iron = WorldProps.mat("iron")
+	_gold = WorldProps.mat("gold")
+	var wall_col: Color = {"home": Color(0.95, 0.84, 0.68), "smithy": Color(0.72, 0.66, 0.60), "house_maren": Color(0.93, 0.88, 0.72), "house_pip": Color(0.80, 0.86, 0.80), "house_tolle": Color(0.74, 0.80, 0.84)}.get(id, Color(0.93, 0.86, 0.72))
+	_plaster = Mats.toon(wall_col, {"outline": 0.0, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.12})
+	_room()
+	match id:
+		"home":
+			_home()
+		"smithy":
+			_smithy()
+		"house_maren":
+			_maren()
+		"house_pip":
+			_pip()
+		"house_tolle":
+			_tolle()
+
+
+func spawn_for(_prev: String) -> Array:
+	return [Vector3(0, 0.15, R - 1.4), PI]
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _fire:
+		_fire.light_energy = 2.3 + sin(_t * 9.0) * 0.18 + sin(_t * 23.0) * 0.12
+
+
+# ---------------------------------------------------------------- kit
+
+## A point at angle a from the door, r from the middle of the room, y above the floor.
+func at(a: float, r: float, y: float = 0.0) -> Vector3:
+	return Vector3(sin(a) * r, y, cos(a) * r)
+
+
+func body(pos: Vector3, yaw: float = 0.0) -> StaticBody3D:
+	return WorldProps.body(self, pos, yaw)
+
+
+func _stone_here(value: int, pos: Vector3) -> void:
+	var key: String = "in_%s_%d" % [id, stones.size()]
+	stones.append([key, value])
+	VillageBuild.kept_stone(self, key, value, pos)
+
+
+func _flames(parent: Node3D, pos: Vector3, s: float) -> void:
+	var mat: ShaderMaterial = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
+	for k in 4:
+		var tip := Vector3(sin(k * 2.1) * 0.12, 0.8 + (k % 3) * 0.2, cos(k * 1.7) * 0.12)
+		var f := WorldProps.part(parent, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7), MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8), mat, pos, Vector3.ONE * s, Vector3(0, k * 1.6, 0))
+		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The shell: plank floor, a ring of plastered wall panels between timber posts, the underside of the
+## thatch on its rafters, two round windows and the door.
+func _room() -> void:
+	var floor_mat := Mats.toon(Color(0.52, 0.36, 0.22), {"outline": 0.0, "grain": 0.4, "grain_scale": 5.0, "tile_size": 0.9})
+	var shell_body := body(Vector3.ZERO)
+	WorldProps.part(shell_body, MeshKit.column([[-0.3, R + 0.5, R + 0.5], [0.0, R + 0.5, R + 0.5]], 28), floor_mat)
+	WorldProps.cyl(shell_body, R + 0.5, 0.3, Vector3(0, -0.3, 0))
+	var n := 16
+	var width: float = 2.0 * (R + 0.25) * tan(PI / n) + 0.12
+	for k in n:
+		var a: float = TAU * k / n
+		var panel := WorldProps.part(shell_body, MeshKit.round_box(Vector3(width, WALL + 0.4, 0.5), 0.03, 0.0, 2), _plaster, at(a, R + 0.25, WALL * 0.5), Vector3.ONE, Vector3(0, a, 0))
+		panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		WorldProps.collider(shell_body, Vector3(width, WALL + 3.0, 0.5), at(a, R + 0.25, WALL * 0.5 + 1.2), Vector3(0, a, 0))
+		WorldProps.part(shell_body, MeshKit.column([[0.0, 0.12, 0.12], [WALL, 0.10, 0.10]], 6), _wood, at(a + PI / n, R - 0.02))
+	WorldProps.part(shell_body, MeshKit.ring(R - 0.04, R - 0.04, Vector2(0.13, 0.13), 32), _wood, Vector3(0, WALL, 0))
+	WorldProps.part(shell_body, MeshKit.ring(R - 0.02, R - 0.02, Vector2(0.14, 0.06), 32), _dark, Vector3(0, 0.12, 0))
+	var thatch := Mats.toon(Color(0.50, 0.38, 0.19), {"color2": Color(0.20, 0.14, 0.08), "gradient": 1.0, "outline": 0.0, "rim": 0.0, "grain": 0.5, "grain_scale": 6.0})
+	var cone := WorldProps.part(shell_body, VillageBuild.shell([[WALL - 0.05, R + 0.4], [WALL + 1.1, R * 0.7], [WALL + 2.3, R * 0.32], [WALL + 3.1, 0.05]], 24), thatch)
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 8:
+		var a: float = TAU * (k + 0.5) / 8.0
+		WorldProps.part(shell_body, MeshKit.tube(PackedVector3Array([at(a, R - 0.05, WALL), at(a, R * 0.5, WALL + 1.6), at(a, 0.08, WALL + 2.95)]), [0.09, 0.08, 0.07], 6), _wood)
+	# nothing of the sun or the moon comes in through the thatch
+	var lid := WorldProps.part(self, MeshKit.column([[-0.4, R + 1.3, R + 1.3], [WALL + 3.6, R + 1.3, R + 1.3]], 16), _dark)
+	lid.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	lid.set_meta("nobake", true)
+	# the door
+	var door := body(at(0.0, R, 0.0))
+	WorldProps.part(door, MeshKit.round_box(Vector3(1.15, 2.05, 0.14), 0.04, 0.01, 3), Mats.toon(Color(0.36, 0.20, 0.11), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0}), Vector3(0, 1.02, -0.05))
+	for sx: float in [-0.66, 0.66]:
+		WorldProps.part(door, MeshKit.round_box(Vector3(0.16, 2.2, 0.2), 0.03), _wood, Vector3(sx, 1.1, -0.06))
+	WorldProps.part(door, MeshKit.round_box(Vector3(1.5, 0.18, 0.22), 0.03), _wood, Vector3(0, 2.2, -0.06))
+	WorldProps.part(door, WorldProps.ball(), _gold, Vector3(-0.38, 1.0, -0.15), Vector3.ONE * 0.05)
+	WorldProps.part(door, MeshKit.round_box(Vector3(1.3, 0.04, 0.8), 0.01), Mats.toon(Color(0.55, 0.42, 0.30), {"outline": 0.0, "grain": 0.4, "grain_scale": 9.0}), Vector3(0, 0.02, -0.6))
+	var out := Interactable.new("Go outside", 1.9, func() -> void:
+		Sfx.play("stone", -12.0, 1.8)
+		get_tree().call_group("main", "goto", "village"))
+	out.position = Vector3(0, 1.1, -0.45)
+	door.add_child(out)
+	# windows: daylight, or the dark
+	var night: bool = GameState.is_night()
+	var glass := Mats.toon(Color(0.10, 0.14, 0.30) if night else Color(0.95, 0.95, 0.85), {"emission": Color(0.05, 0.08, 0.22) if night else Color(1.5, 1.4, 1.1), "outline": 0.0, "rim": 0.0})
+	for a: float in [1.18, -1.18]:
+		var p: Vector3 = at(a, R - 0.02, 1.55)
+		WorldProps.part(shell_body, WorldProps.ball(), glass, p, Vector3(0.36, 0.36, 0.05), Vector3(0, a, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		WorldProps.part(shell_body, MeshKit.ring(0.38, 0.38, Vector2(0.05, 0.05), 16), _wood, p - at(a, 0.04), Vector3.ONE, Vector3(PI / 2.0, a, 0))
+		WorldProps.part(shell_body, MeshKit.round_box(Vector3(0.74, 0.04, 0.05), 0.01), _wood, p - at(a, 0.06), Vector3.ONE, Vector3(0, a, 0))
+		WorldProps.part(shell_body, MeshKit.round_box(Vector3(0.04, 0.74, 0.05), 0.01), _wood, p - at(a, 0.06), Vector3.ONE, Vector3(0, a, 0))
+		if not night:
+			var day := OmniLight3D.new()
+			day.light_color = Color(1.0, 0.96, 0.86)
+			day.light_energy = 0.7
+			day.omni_range = 5.0
+			day.position = at(a, R - 0.8, 1.6)
+			add_child(day)
+	# a lamp hanging from the crown of the roof
+	var gem_mat := Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(2.4, 1.1, 0.25), "outline": 0.006})
+	WorldProps.part(self, MeshKit.tube(PackedVector3Array([Vector3(0, WALL + 3.0, 0), Vector3(0, WALL + 0.75, 0)]), [0.012, 0.012], 4), _iron)
+	WorldProps.part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), gem_mat, Vector3(0, WALL + 0.55, 0), Vector3.ONE * 0.26)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.72, 0.4)
+	lamp.light_energy = 1.3
+	lamp.omni_range = 8.0
+	lamp.position = Vector3(0, WALL + 0.3, 0)
+	add_child(lamp)
+
+
+## A stone fireplace against the wall at angle a, with a fire in it. `wide` makes it a forge.
+func _hearth(a: float, wide: float = 1.0) -> StaticBody3D:
+	var h := body(at(a, R - 0.55), a + PI)
+	WorldProps.box(h, Vector3(2.0 * wide, 0.14, 1.5), Vector3(0, 0.07, 0.35), _stone, Vector3.ZERO, false)
+	for sx: float in [-1.0, 1.0]:
+		WorldProps.box(h, Vector3(0.4, 1.25, 0.8), Vector3(sx * (0.8 * wide), 0.62, 0), _stone, Vector3.ZERO, false)
+	WorldProps.box(h, Vector3(2.2 * wide, 0.24, 1.0), Vector3(0, 1.36, 0.02), _stone, Vector3.ZERO, false)
+	WorldProps.box(h, Vector3(1.3 * wide, WALL + 1.6, 0.6), Vector3(0, 1.4 + (WALL + 1.6) * 0.5, -0.12), _stone, Vector3.ZERO, false)
+	WorldProps.box(h, Vector3(1.6 * wide, 1.3, 0.12), Vector3(0, 0.65, -0.36), Mats.toon(Color(0.10, 0.08, 0.08), {"outline": 0.0, "rim": 0.0}), Vector3.ZERO, false, 0.0)
+	WorldProps.collider(h, Vector3(2.2 * wide, 1.5, 0.95), Vector3(0, 0.75, 0.0))
+	for k in 3:
+		WorldProps.part(h, MeshKit.column([[-0.4, 0.09, 0.09], [0.4, 0.08, 0.08]], 6), _dark, Vector3(-0.2 + k * 0.2, 0.2 + (k % 2) * 0.12, 0.05), Vector3.ONE, Vector3(0.2 * k, 0.5 * k, PI / 2.0))
+	_flames(h, Vector3(0, 0.22, 0.05), 0.6)
+	_fire = OmniLight3D.new()
+	_fire.light_color = Color(1.0, 0.58, 0.25)
+	_fire.light_energy = 2.3
+	_fire.omni_range = 9.0
+	_fire.position = Vector3(0, 0.9, 0.9)
+	h.add_child(_fire)
+	return h
+
+
+func _rug(pos: Vector3, rx: float, rz: float, col: Color, yaw: float = 0.0) -> void:
+	var m := Mats.toon(col, {"outline": 0.0, "grain": 0.5, "grain_scale": 12.0, "rim": 0.0})
+	var hold := Node3D.new()
+	hold.position = pos
+	hold.rotation.y = yaw
+	add_child(hold)
+	WorldProps.part(hold, MeshKit.column([[0.0, rx, rz], [0.025, rx, rz]], 24), m)
+	WorldProps.part(hold, MeshKit.column([[0.0, rx * 0.72, rz * 0.72], [0.032, rx * 0.72, rz * 0.72]], 24), Mats.toon(col.lightened(0.35), {"outline": 0.0, "grain": 0.5, "grain_scale": 12.0, "rim": 0.0}))
+	WorldProps.part(hold, MeshKit.column([[0.0, rx * 0.4, rz * 0.4], [0.038, rx * 0.4, rz * 0.4]], 24), m)
+
+
+func _bed(pos: Vector3, yaw: float, blanket: Color, lump: bool = false) -> StaticBody3D:
+	var b := body(pos, yaw)
+	WorldProps.box(b, Vector3(1.1, 0.34, 2.1), Vector3(0, 0.2, 0), _wood, Vector3.ZERO, false)
+	WorldProps.box(b, Vector3(1.0, 0.18, 2.0), Vector3(0, 0.44, 0), WorldProps.cloth(Color(0.93, 0.90, 0.82)), Vector3.ZERO, false, 0.0)
+	WorldProps.box(b, Vector3(1.06, 0.12, 1.3), Vector3(0, 0.52, 0.34), WorldProps.cloth(blanket), Vector3.ZERO, false, 0.0)
+	WorldProps.box(b, Vector3(0.6, 0.14, 0.36), Vector3(0, 0.58, -0.76), WorldProps.cloth(Color(0.96, 0.95, 0.90)), Vector3.ZERO, false, 0.0)
+	WorldProps.box(b, Vector3(1.14, 0.95, 0.1), Vector3(0, 0.5, -1.06), _dark, Vector3.ZERO, false)
+	WorldProps.box(b, Vector3(1.14, 0.5, 0.1), Vector3(0, 0.3, 1.06), _dark, Vector3.ZERO, false)
+	if lump:
+		WorldProps.part(b, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), WorldProps.cloth(blanket), Vector3(0, 0.56, 0.2), Vector3(0.42, 0.3, 0.8))
+	WorldProps.collider(b, Vector3(1.1, 0.6, 2.1), Vector3(0, 0.3, 0))
+	return b
+
+
+func _table(pos: Vector3, r: float = 0.75) -> StaticBody3D:
+	var t := body(pos)
+	WorldProps.part(t, MeshKit.column([[0.74, r, r], [0.82, r, r]], 16), _pale)
+	WorldProps.part(t, MeshKit.column([[0.0, 0.26, 0.26], [0.08, 0.1, 0.1], [0.74, 0.08, 0.08]], 8), _wood)
+	WorldProps.cyl(t, r, 0.82)
+	return t
+
+
+func _stool(pos: Vector3) -> void:
+	var s := body(pos)
+	WorldProps.part(s, MeshKit.column([[0.0, 0.2, 0.2], [0.38, 0.17, 0.17], [0.44, 0.22, 0.22]], 8), _wood)
+	WorldProps.cyl(s, 0.2, 0.44)
+
+
+## A shelf on the wall at angle a with a row of things on it. things: "book", "jar", "pot".
+func _shelf(a: float, y: float, things: Array) -> void:
+	var s := Node3D.new()
+	s.position = at(a, R - 0.24, y)
+	s.rotation.y = a + PI
+	add_child(s)
+	WorldProps.part(s, MeshKit.round_box(Vector3(1.7, 0.06, 0.34), 0.02), _wood)
+	for sx: float in [-0.7, 0.7]:
+		WorldProps.part(s, MeshKit.round_box(Vector3(0.06, 0.3, 0.3), 0.02), _dark, Vector3(sx, -0.16, 0))
+	var x: float = -0.7
+	var k := 0
+	for thing: String in things:
+		k += 1
+		match thing:
+			"book":
+				var col: Color = [Color(0.62, 0.16, 0.14), Color(0.20, 0.36, 0.52), Color(0.30, 0.48, 0.26), Color(0.70, 0.55, 0.22)][k % 4]
+				WorldProps.part(s, MeshKit.round_box(Vector3(0.09, 0.3 + (k % 3) * 0.04, 0.22), 0.01), Mats.toon(col, {"outline": 0.006}), Vector3(x, 0.19, 0), Vector3.ONE, Vector3(0, 0, 0.1 if k % 4 == 0 else 0.0))
+				x += 0.11
+			"jar":
+				WorldProps.part(s, MeshKit.column([[0.0, 0.07, 0.07], [0.14, 0.09, 0.09], [0.2, 0.05, 0.05], [0.23, 0.06, 0.06]], 8), Mats.toon(Color(0.55, 0.70, 0.72), {"outline": 0.006, "spec": 0.5}), Vector3(x + 0.07, 0.03, 0))
+				x += 0.24
+			"pot":
+				WorldProps.part(s, MeshKit.column([[0.0, 0.06, 0.06], [0.1, 0.12, 0.12], [0.2, 0.08, 0.08], [0.24, 0.1, 0.1]], 8), Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.008}), Vector3(x + 0.1, 0.03, 0))
+				x += 0.3
+
+
+func _barrel(pos: Vector3) -> void:
+	var b := body(pos)
+	WorldProps.part(b, WorldProps.mesh("barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)), _wood)
+	WorldProps.part(b, WorldProps.mesh("barrel_hoop", func() -> Mesh: return MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16)), _iron, Vector3(0, 0.4, 0))
+	WorldProps.cyl(b, 0.36, 0.8)
+
+
+func _pots(spots: Array) -> void:
+	for p: Vector3 in spots:
+		var pot := Pot.new()
+		pot.position = p
+		add_child(pot)
+
+
+func _person(pos: Vector3, yaw: float, look: Dictionary, lines: Array) -> Villager:
+	var p := Villager.new(look, lines)
+	p.position = pos
+	p.rotation.y = yaw
+	add_child(p)
+	return p
+
+
+# ---------------------------------------------------------------- Ember's house
+
+func _home() -> void:
+	_hearth(PI)
+	_rug(Vector3(0, 0, -0.4), 1.9, 1.5, Color(0.72, 0.16, 0.10))
+	# her bed, with Flick's nest on the post
+	var bed := _bed(at(-2.2, 3.1), -2.2 + PI / 2.0, Color(0.85, 0.36, 0.12))
+	WorldProps.part(bed, MeshKit.ring(0.16, 0.16, Vector2(0.05, 0.05), 12), WorldProps.mat("nest"), Vector3(0.5, 1.02, -1.06))
+	WorldProps.part(bed, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(0.8, 0.3, 0.05), "outline": 0.004}), Vector3(0.5, 1.04, -1.06), Vector3.ONE * 0.05)
+	WorldProps.plaque(bed, Vector3(0.75, 0.8, 0.1), "Sleep", func() -> String:
+		GameState.heal_full()
+		if GameState.is_night() or GameState.time_of_day < 6.0:
+			GameState.set_time(6.5)
+			return "Ember sleeps until the true phoenixes start up outside, which is early, and loud.\n\nMorning. Her hearts are whole."
+		GameState.set_time(20.2)
+		return "Ember lies down for a minute. It is not a minute.\n\nEvening. Her hearts are whole.\n---\nFlick: \"You snore. It's like a kettle. I timed it.\"", 1.9)
+	WorldProps.plaque(bed, Vector3(0.5, 1.0, -1.3), "Look at the nest", "A nest about the size of a teacup, woven on the bedpost out of your own shed hair, one bootlace and what used to be a page of your diary.\n---\nFlick: \"It's a work in progress. Don't touch the bootlace. The bootlace is load-bearing.\"", 1.5)
+	# table, diary, shelves
+	var table := _table(at(1.9, 2.7))
+	WorldProps.part(table, MeshKit.round_box(Vector3(0.34, 0.05, 0.26), 0.01), Mats.toon(Color(0.62, 0.16, 0.14), {"outline": 0.006}), Vector3(0.1, 0.845, 0.05), Vector3.ONE, Vector3(0, 0.4, 0))
+	WorldProps.part(table, MeshKit.column([[0.82, 0.05, 0.05], [0.94, 0.04, 0.04]], 8), Mats.toon(Color(0.95, 0.92, 0.80), {"outline": 0.006}), Vector3(-0.3, 0, -0.2))
+	_stool(at(1.9, 1.6))
+	WorldProps.plaque(table, Vector3(-0.5, 0.9, 0.0), "Read your diary", "Most of it is lists.\n\nTHINGS FLICK HAS EATEN THAT WERE NOT FOOD (page 4 of 9).\nPEOPLE WHO HAVE SAID MY HAIR IS \"BRIGHTER LATELY\" (everyone).\n\nThe last entry is short:\n\n\"Dreamt of the fire again. I wasn't afraid of it. I think I was the one who lit it.\"", 1.9)
+	_shelf(1.05, 1.5, ["book", "book", "book", "jar", "book", "book", "pot"])
+	_shelf(-1.0, 1.5, ["pot", "jar", "jar", "book", "book"])
+	# the savings chest by the hearth
+	var chest := Chest.new("", "Your savings: everything you have ever been given for running errands, minus everything Flick has ever swallowed.\n\nYou counted out 10 SUNSTONES.")
+	chest.position = at(2.65, 3.35)
+	chest.rotation.y = 2.65 + PI
+	add_child(chest)
+	stones.append(["home_savings", 10])
+	if GameState.flag("home_savings"):
+		chest.set_opened()
+	chest.opened.connect(func() -> void:
+		GameState.flags["home_savings"] = true
+		GameState.add_sunstones(10))
+	_barrel(at(-0.75, 3.8))
+	_pots([at(-0.5, 3.7), at(0.62, 3.75)])
+	WorldProps.plaque(self, at(0.62, 3.2, 1.0), "Look at the hook by the door", func() -> String:
+		if GameState.has_item("emberblade") and GameState.has_item("wingshield"):
+			return "Two hooks. Until this week one held a rake and the other held nothing.\n\nNow you carry what belongs on them, and it does not feel new."
+		return "Two iron hooks, set into the post at exactly the height of your shoulder. One for a blade, one for a shield, by the shape of them.\n\nYou have never owned either. You have also never wondered who put the hooks there.", 1.6)
+	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.62, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.62, 0))
+	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.72, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.72, 0))
+
+
+# ---------------------------------------------------------------- the smithy
+
+func _smithy() -> void:
+	var forge := _hearth(PI, 1.35)
+	# bellows and a quench trough by the forge, the anvil on its block
+	WorldProps.part(forge, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), Mats.toon(Color(0.40, 0.24, 0.16), {"outline": 0.012, "grain": 0.3, "grain_scale": 6.0}), Vector3(1.9, 0.5, 0.2), Vector3(0.45, 0.4, 0.7))
+	var anvil := body(Vector3(-1.5, 0, -2.3), 0.4)
+	WorldProps.box(anvil, Vector3(0.6, 0.5, 0.6), Vector3(0, 0.25, 0), _dark)
+	WorldProps.part(anvil, MeshKit.round_box(Vector3(0.3, 0.2, 0.75), 0.04), _iron, Vector3(0, 0.6, 0))
+	WorldProps.part(anvil, MeshKit.column([[0.0, 0.14, 0.14], [0.4, 0.02, 0.02]], 8), _iron, Vector3(0, 0.62, 0.38), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	WorldProps.part(anvil, MeshKit.round_box(Vector3(0.24, 0.12, 0.3), 0.03), _iron, Vector3(0, 0.46, 0))
+	# the counter runs across the room; Orra works behind it
+	var counter := body(Vector3(0, 0, -0.6))
+	WorldProps.box(counter, Vector3(5.2, 0.9, 0.7), Vector3(0, 0.45, 0), _wood)
+	WorldProps.box(counter, Vector3(5.4, 0.1, 0.9), Vector3(0, 0.95, 0), _pale, Vector3.ZERO, false)
+	for sx: float in [-3.5, 3.5]:
+		_barrel(Vector3(sx, 0, -0.6))
+	_barrel(Vector3(-4.1, 0, -0.2))
+	_barrel(Vector3(4.1, 0, -0.2))
+	# on the counter: the Wingshield on its stand, a slate of prices, a kettle of forge-tea
+	var stand := Node3D.new()
+	stand.position = Vector3(1.2, 1.0, 0.0)
+	counter.add_child(stand)
+	WorldProps.part(stand, MeshKit.round_box(Vector3(0.6, 0.06, 0.4), 0.02), _dark)
+	WorldProps.part(stand, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.12), Vector3(0, 0.75, -0.2)]), [0.03, 0.025], 6), _dark)
+	_shield_show = Node3D.new()
+	_shield_show.position = Vector3(0, 0.5, 0.0)
+	_shield_show.rotation.x = -0.3
+	_shield_show.scale = Vector3.ONE * 1.15
+	stand.add_child(_shield_show)
+	var em := EmberModel.new()
+	em.build_shield(_shield_show)
+	em.free()
+	_sold_tag = Node3D.new()
+	_sold_tag.position = Vector3(0, 0.55, -0.12)
+	_sold_tag.rotation = Vector3(-0.3, 0, 0.12)
+	stand.add_child(_sold_tag)
+	WorldProps.part(_sold_tag, MeshKit.round_box(Vector3(0.42, 0.2, 0.02), 0.01), Mats.toon(Color(0.80, 0.14, 0.10), {"outline": 0.008}))
+	WorldProps.part(_sold_tag, MeshKit.round_box(Vector3(0.3, 0.035, 0.03), 0.005), Mats.toon(Color(0.98, 0.95, 0.85), {"outline": 0.0}))
+	_show_stock()
+	var slate := WorldProps.part(counter, MeshKit.round_box(Vector3(0.5, 0.4, 0.04), 0.01), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.008}), Vector3(-1.3, 1.2, 0.1), Vector3.ONE, Vector3(-0.25, 0, 0))
+	for k in 3:
+		WorldProps.part(slate, MeshKit.round_box(Vector3(0.34 - k * 0.06, 0.02, 0.01), 0.004), Mats.toon(Color(0.92, 0.92, 0.88), {"outline": 0.0}), Vector3(-0.02, 0.1 - k * 0.1, 0.024))
+	WorldProps.plaque(counter, Vector3(-1.3, 1.1, 0.75), "Read the slate", func() -> String:
+		var first: String = "WINGSHIELD - SOLD (don't ask, I'm not making another till spring)" if GameState.has_item("wingshield") else "WINGSHIELD, phoenix-wing pattern - %d sunstones" % VillageBuild.SHIELD_PRICE
+		return "ORRA - SMITH\n\n%s\nFORGE-TEA, mends what ails you - 5\nSHARPENING - ask\nCREDIT - no" % first, 1.7)
+	WorldProps.part(counter, MeshKit.column([[1.0, 0.13, 0.13], [1.14, 0.16, 0.16], [1.24, 0.07, 0.07]], 10), _iron, Vector3(-0.3, 0, 0.05))
+	WorldProps.part(counter, MeshKit.column([[1.0, 0.05, 0.05], [1.09, 0.06, 0.06]], 8), Mats.toon(Color(0.90, 0.86, 0.78), {"outline": 0.006}), Vector3(0.05, 0, 0.2))
+	# wares on the walls: tongs and hammers behind her, horseshoes and scythe blades out front
+	for k in 5:
+		var a: float = PI + (k - 2) * 0.33 + (0.52 if k > 1 else -0.52)
+		var hung := Node3D.new()
+		hung.position = at(a, R - 0.16, 1.75)
+		hung.rotation.y = a + PI
+		add_child(hung)
+		WorldProps.part(hung, MeshKit.column([[-0.45, 0.022, 0.022], [0.3, 0.02, 0.02]], 6), _wood)
+		WorldProps.part(hung, MeshKit.round_box(Vector3(0.24, 0.12, 0.1) if k % 2 == 0 else Vector3(0.07, 0.3, 0.05), 0.02), _iron, Vector3(0, 0.34, 0))
+	for k in 4:
+		var a2: float = 1.75 + k * 0.2
+		var shoe := WorldProps.part(self, MeshKit.ring(0.13, 0.15, Vector2(0.025, 0.035), 12), _iron, at(a2, R - 0.06, 1.3 + (k % 2) * 0.3), Vector3.ONE, Vector3(PI / 2.0, a2, 0))
+		shoe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rack := body(at(-1.9, R - 0.5), -1.9 + PI)
+	WorldProps.box(rack, Vector3(1.5, 0.12, 0.4), Vector3(0, 0.06, 0), _dark, Vector3.ZERO, false)
+	WorldProps.box(rack, Vector3(1.5, 0.08, 0.1), Vector3(0, 1.3, -0.1), _dark, Vector3.ZERO, false)
+	for k in 4:
+		WorldProps.part(rack, MeshKit.round_box(Vector3(0.08, 1.35, 0.02), 0.008), Mats.toon(Color(0.66, 0.68, 0.72), {"outline": 0.008, "spec": 0.7}), Vector3(-0.5 + k * 0.33, 0.75, 0.0), Vector3.ONE, Vector3(-0.08, 0, 0))
+		WorldProps.part(rack, MeshKit.round_box(Vector3(0.12, 0.2, 0.05), 0.01), _wood, Vector3(-0.5 + k * 0.33, 0.14, 0.02))
+	WorldProps.collider(rack, Vector3(1.5, 1.4, 0.45), Vector3(0, 0.7, 0))
+	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "Scythe blades, a billhook, two hay knives. Farm iron, every piece.\n\nA card is tucked behind them: \"NOT SWORDS. I do not make swords. Hearthvale has one sword and it is older than my anvil. - O.\"", 1.7)
+	_rug(Vector3(0, 0, 1.9), 1.7, 1.2, Color(0.30, 0.26, 0.30))
+	_pots([at(0.75, 3.9), at(-0.72, 3.9)])
+	keeper = _person(Vector3(0.2, 0, -1.6), 0.0, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05, "apron": true}, [orra_says])
+	keeper.name = "Orra"
+
+
+func _show_stock() -> void:
+	var sold: bool = GameState.has_item("wingshield")
+	_shield_show.visible = not sold
+	_sold_tag.visible = sold
+
+
+## Talking to Orra is how the shield is bought; once it is sold she sells forge-tea instead.
+func orra_says() -> String:
+	if not GameState.has_item("wingshield"):
+		if GameState.spend_sunstones(VillageBuild.SHIELD_PRICE):
+			GameState.give_item("wingshield")
+			if GameState.has_item("emberblade"):
+				GameState.set_objective("Go north into Northvale and enter the Sanctum")
+			_show_stock()
+			GameState.save_game()
+			return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. Blows from the front are turned aside.\n\nWith the shield up, {jump} hops the way you are walking: to either side, or a flip back." % VillageBuild.SHIELD_PRICE
+		return "Smith Orra: \"The Wingshield? Phoenix-wing pattern, my own work, and the only one I have. %d sunstones and it's on your arm. You've got %d.\n\nThere's more of them about this village than people think. Roofs. The pond. Up the Roost. Birds like shiny things and they are NOT tidy.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
+	if GameState.hearts < GameState.max_hearts:
+		if GameState.spend_sunstones(5):
+			GameState.heal_full()
+			return "Orra pours a cup of forge-tea from the kettle on the counter and takes 5 sunstones for it. It tastes of iron and honey.\n\nYour hearts are whole."
+		return "Smith Orra: \"You look chewed. Forge-tea's five sunstones and you've %d. ...Go and sit by my fire a minute. That's free.\"" % GameState.sunstones
+	return "Smith Orra: \"The shield's SOLD - to you, so stop eyeing the stand. Hold {block} to put it between you and whatever's biting; it only stops what's in front of you, mind.\n\nCome back chewed and there's forge-tea. Five sunstones a cup.\""
+
+
+# ---------------------------------------------------------------- Maren and Bram
+
+func _maren() -> void:
+	var h := _hearth(PI)
+	# the stew pot on its hook
+	WorldProps.part(h, MeshKit.column([[0.0, 0.2, 0.2], [0.12, 0.3, 0.3], [0.36, 0.28, 0.28]], 10), _iron, Vector3(0, 0.62, 0.1))
+	WorldProps.part(h, MeshKit.tube(PackedVector3Array([Vector3(0, 1.0, 0.1), Vector3(0, 1.3, 0.1)]), [0.015, 0.015], 4), _iron)
+	_rug(Vector3(0.2, 0, 0.6), 1.6, 1.6, Color(0.30, 0.50, 0.30))
+	var table := _table(Vector3(-0.4, 0, -0.5), 1.15)
+	for k in 3:
+		WorldProps.part(table, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), Mats.toon(Color(0.80, 0.56, 0.28), {"color2": Color(0.60, 0.36, 0.16), "gradient": 1.0, "outline": 0.008}), Vector3(-0.4 + k * 0.4, 0.9, 0.2 - (k % 2) * 0.45), Vector3(0.2, 0.12, 0.14), Vector3(0, k * 0.9, 0))
+	WorldProps.part(table, MeshKit.column([[0.82, 0.16, 0.16], [0.9, 0.22, 0.22]], 10), Mats.toon(Color(0.70, 0.40, 0.24), {"outline": 0.008}), Vector3(0.55, 0, 0.3))
+	for a: float in [0.6, 2.4, 4.3]:
+		_stool(Vector3(-0.4 + sin(a) * 1.75, 0, -0.5 + cos(a) * 1.75))
+	# herbs drying from the rafters
+	for k in 6:
+		var a2: float = 0.4 + k * 1.0
+		var herb := WorldProps.part(self, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), Mats.toon(Color(0.34, 0.52, 0.24) if k % 2 == 0 else Color(0.62, 0.42, 0.52), {"outline": 0.008, "grain": 0.5, "grain_scale": 9.0}), at(a2, 2.6, WALL + 0.35), Vector3(0.12, 0.3, 0.12))
+		herb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shelf(1.0, 1.5, ["pot", "jar", "pot", "jar", "jar"])
+	_shelf(-1.05, 1.5, ["jar", "pot", "pot", "book"])
+	_bed(at(2.25, 3.15), 2.25 - PI / 2.0, Color(0.36, 0.56, 0.40), GameState.is_night())
+	for p: Vector3 in [at(-2.3, 3.7), at(-2.05, 3.8), at(-2.5, 3.2)]:
+		_barrel(p)
+	# the chick basket by the fire, and one chick that will not stay in it
+	var basket := body(at(-2.75, 2.5))
+	WorldProps.part(basket, MeshKit.column([[0.0, 0.3, 0.3], [0.22, 0.4, 0.4]], 12, true, false), WorldProps.mat("nest"))
+	WorldProps.cyl(basket, 0.4, 0.22)
+	WorldProps.plaque(basket, Vector3(0, 0.6, 0), "Look in the basket", "Five chicks asleep in a heap, the colour of embers. There is a sixth dent in the straw, small, and still warm.", 1.6)
+	var chick := TruePhoenix.new()
+	chick.chick = true
+	chick.roam = 1.6
+	chick.position = at(-1.3, 2.0, 0.2)
+	add_child(chick)
+	_pots([at(0.62, 3.8), at(-0.6, 3.8)])
+	_stone_here(1, at(-2.3, 2.75))
+	_stone_here(1, at(0.95, 3.7))
+	_person(Vector3(1.4, 0, -1.9), -0.6, {"robe": Color(0.52, 0.40, 0.26), "hair": Color(0.60, 0.58, 0.55), "beard": true, "apron": true, "scale": 1.08}, [
+		Villager.by_story([["night", "Bram: \"Shh. She's asleep, the chicks are asleep, and I am PRETENDING to be asleep. Mind the third floorboard.\""], ["", "Bram: \"Ember! Mind the bread, it's proving. Maren's out counting chicks again - there's always one short and it's always the same one.\""]]),
+		Villager.by_story([["emberblade", "Bram: \"So there WERE rooms under the well. Grandfather is going to be unbearable about it, wherever he is.\""], ["", "Bram: \"That well in the plaza has been dry since my grandfather's day. We wind the bucket down out of habit. He used to say there were ROOMS at the bottom of it, older than the village, and a way through to under the hill. He also said he'd wrestled a heron, mind.\""]]),
+	])
+
+
+# ---------------------------------------------------------------- Hesta, Pip and Wren
+
+func _pip() -> void:
+	_hearth(PI)
+	_rug(Vector3(0, 0, 0.3), 2.0, 1.4, Color(0.25, 0.42, 0.62))
+	var night: bool = GameState.is_night()
+	# the bunk: Wren has the top one (it was a whole thing)
+	var low := _bed(at(2.2, 3.2), 2.2 - PI / 2.0, Color(0.70, 0.52, 0.22), night)
+	for sx: float in [-0.5, 0.5]:
+		for sz: float in [-1.0, 1.0]:
+			WorldProps.part(low, MeshKit.column([[0.0, 0.06, 0.06], [2.1, 0.05, 0.05]], 6), _wood, Vector3(sx, 0, sz))
+	WorldProps.box(low, Vector3(1.1, 0.14, 2.1), Vector3(0, 1.43, 0), _wood)
+	WorldProps.box(low, Vector3(1.0, 0.14, 1.9), Vector3(0, 1.56, 0), WorldProps.cloth(Color(0.50, 0.70, 0.55)), Vector3.ZERO, false, 0.0)
+	if night:
+		WorldProps.part(low, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), WorldProps.cloth(Color(0.50, 0.70, 0.55)), Vector3(0, 1.7, 0.2), Vector3(0.38, 0.26, 0.7))
+	# the toy chest is the way up
+	var toys := body(at(2.2, 3.2) + Vector3(sin(2.2 - PI / 2.0), 0, cos(2.2 - PI / 2.0)) * 1.65, 2.2 - PI / 2.0)
+	WorldProps.box(toys, Vector3(0.9, 0.7, 0.8), Vector3(0, 0.35, 0), _pale)
+	WorldProps.part(toys, MeshKit.round_box(Vector3(0.94, 0.06, 0.84), 0.02), _dark, Vector3(0, 0.71, 0))
+	if not night:
+		_stone_here(1, at(2.2, 3.2) + Vector3(0, 1.64, 0))
+	else:
+		stones.append(["in_%s_%d" % [id, stones.size()], 1])
+	for k in 5:
+		WorldProps.part(self, MeshKit.round_box(Vector3(0.16, 0.16, 0.16), 0.02, 0.0, k), Mats.toon([Color(0.85, 0.25, 0.20), Color(0.25, 0.45, 0.80), Color(0.95, 0.80, 0.25)][k % 3], {"outline": 0.008}), Vector3(-0.6 + k * 0.33, 0.11 + (0.16 if k == 2 else 0.0), 0.9 - (k % 2) * 0.3 + (0.15 if k == 2 else 0.0)), Vector3.ONE, Vector3(0, k * 0.5, 0))
+	var table := _table(at(-2.0, 2.7), 0.7)
+	WorldProps.part(table, MeshKit.round_box(Vector3(0.4, 0.02, 0.3), 0.005), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.006}), Vector3(0, 0.83, 0), Vector3.ONE, Vector3(0, 0.5, 0))
+	_stool(at(-2.0, 1.75))
+	_stool(at(-1.55, 2.9))
+	_shelf(-1.0, 1.5, ["book", "book", "jar", "pot", "book"])
+	# drawings pinned to the wall
+	for k in 4:
+		var a: float = 0.85 + k * 0.17
+		WorldProps.part(self, MeshKit.round_box(Vector3(0.32, 0.4, 0.01), 0.004), Mats.toon(Color(0.93, 0.90, 0.80), {"outline": 0.004}), at(a, R - 0.03, 1.35 + (k % 2) * 0.12), Vector3.ONE, Vector3(0, a + PI, (k - 1.5) * 0.05)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.9, 0.4, 0.2), {"outline": 0.0}), at(a, R - 0.045, 1.42 + (k % 2) * 0.12), Vector3(0.09, 0.07, 0.005), Vector3(0, a + PI, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	WorldProps.plaque(self, at(1.1, R - 0.7, 1.2), "Look at the drawings", "Four drawings in chalk and charcoal, pinned in a row. All four are the Roost.\n\nIn every one a small red figure stands at the very top of the tree with its arms out.\n\nIn the newest, there is a grey one at the bottom, as tall as the first branch. Someone has tried to rub it out, and it has not come out.", 1.8)
+	_pots([at(-0.62, 3.8), at(0.62, 3.8)])
+	_person(Vector3(-0.9, 0, -1.9), 0.4, {"robe": Color(0.55, 0.35, 0.50), "hair": Color(0.20, 0.13, 0.12), "apron": true}, [
+		Villager.by_story([["night", "Hesta: \"They are ASLEEP. Both of them. At the same time. Do you know how rare that is? Don't you dare.\""], ["", "Hesta: \"If you see Pip on a roof, tell him his mother can see him too. He stacks crates against the thatch - there's a pile behind YOUR house, you know. Says the birds leave sunstones up there.\""]]),
+		Villager.by_story([["night", "Hesta: \"Shh.\""], ["", "Hesta: \"And Wren swears there's a stone on the rock in the pond, and that the old jetty posts will take your weight if you're quick about it. I have told her exactly what I think of that.\""]]),
+		Villager.by_story([["night", "Hesta: \"SHH.\""], ["", "Hesta: \"The top of the Roost? No. Absolutely not. ...The shelf fungus does go most of the way round, I grant you.\""]]),
+	])
+
+
+# ---------------------------------------------------------------- Old Tolle
+
+func _tolle() -> void:
+	_hearth(PI)
+	_rug(Vector3(0, 0, 0.2), 1.5, 1.5, Color(0.42, 0.30, 0.55))
+	_bed(at(-2.2, 3.15), -2.2 + PI / 2.0, Color(0.42, 0.30, 0.55), false)
+	# nets from the rafters, rods on the wall, floats in a row
+	var net_mat := Mats.toon(Color(0.62, 0.56, 0.42), {"outline": 0.0, "grain": 0.6, "grain_scale": 14.0, "double_sided": true})
+	for k in 3:
+		var a: float = 1.6 + k * 0.55
+		var net := WorldProps.part(self, MeshKit.tube(PackedVector3Array([at(a, R - 0.3, WALL - 0.1), at(a + 0.2, R - 1.0, WALL - 1.0), at(a + 0.45, R - 0.35, WALL - 0.2)]), [Vector2(0.02, 0.5), Vector2(0.02, 0.8), Vector2(0.02, 0.5)], 6, Vector3.UP), net_mat)
+		net.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for k in 3:
+		var a2: float = -1.55 - k * 0.11
+		WorldProps.part(self, MeshKit.column([[0.0, 0.022, 0.022], [2.3, 0.008, 0.008]], 5), _pale, at(a2, R - 0.12, 0.3), Vector3.ONE, Vector3(0, 0, 0.0))
+	for k in 5:
+		WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.85, 0.25, 0.15) if k % 2 == 0 else Color(0.95, 0.95, 0.90), {"outline": 0.006}), at(0.9 + k * 0.1, R - 0.3, 1.58), Vector3.ONE * 0.06)
+	_shelf(1.1, 1.5, ["jar", "jar", "book"])
+	# the one that did not get away (it is not large)
+	var plank := WorldProps.part(self, MeshKit.round_box(Vector3(0.7, 0.3, 0.04), 0.02), _dark, at(-0.95, R - 0.05, 1.7), Vector3.ONE, Vector3(0, -0.95 + PI, 0))
+	plank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.62, 0.70, 0.74), {"outline": 0.006, "spec": 0.6}), at(-0.95, R - 0.1, 1.7), Vector3(0.09, 0.035, 0.02), Vector3(0, -0.95 + PI, 0))
+	WorldProps.plaque(self, at(-0.95, R - 0.8, 1.2), "Look at the trophy", "A fish, mounted on a plank with a brass plate.\n\nThe fish is the length of your thumb. The plate reads: \"POND, HEARTHVALE. Put up a tremendous fight.\"", 1.7)
+	# his table and the log he keeps
+	var table := _table(at(0.2, 1.3), 0.7)
+	WorldProps.part(table, MeshKit.round_box(Vector3(0.4, 0.07, 0.3), 0.01), Mats.toon(Color(0.20, 0.36, 0.52), {"outline": 0.006}), Vector3(0, 0.86, 0), Vector3.ONE, Vector3(0, -0.3, 0))
+	_stool(at(0.2, 0.3))
+	WorldProps.plaque(table, Vector3(0, 0.95, 0.6), "Read Tolle's log", "TOLLE'S LOG. Forty years of entries, and very nearly all of them are the one word: \"Nothing.\"\n\nOne page has its corner turned down:\n\n\"The old jetty posts still stand in the pond - three of them. As a boy I hopped them out to the rock in the middle. There was always a stone on the rock. The birds put them there.\n\nCan't do it now. Knees.\"", 1.8)
+	# a tin tub, boots, a creel
+	var tub := body(at(2.5, 2.9))
+	WorldProps.part(tub, MeshKit.column([[0.0, 0.5, 0.5], [0.45, 0.62, 0.62]], 14, true, false), Mats.toon(Color(0.62, 0.64, 0.66), {"outline": 0.01, "spec": 0.5}))
+	WorldProps.cyl(tub, 0.6, 0.45)
+	WorldProps.part(self, MeshKit.column([[0.0, 0.2, 0.16], [0.3, 0.24, 0.18]], 10), WorldProps.mat("nest"), at(-0.7, 3.8))
+	_pots([at(0.62, 3.8), at(0.95, 3.6)])
+	_stone_here(5, at(2.95, 3.75))
+	if GameState.is_night():
+		_person(Vector3(-0.3, 0, -2.0), 0.2, {"robe": Color(0.42, 0.30, 0.55), "hair": Color(0.55, 0.50, 0.48)}, [
+			"Old Tolle: \"Can't a man sleep in his own chair? ...Mind the nets. And don't read my log. It's private. It's also very dull.\"",
+			"Old Tolle: \"I dreamt I caught something. Don't tell me if it's morning.\"",
+		])
+	else:
+		WorldProps.plaque(self, at(PI, 2.9, 1.0), "Feel the kettle", "Nobody home: Tolle is down at the pond, where he has been every day for forty years.\n\nThe kettle on the hob is still warm.", 1.6)

@@ -76,7 +76,7 @@ func _door(i: int) -> Vector2:
 
 func _routines() -> void:
 	if maren:
-		maren.routine = [[0.0, _door(1)], [6.5, Vector2(15.5, 10.5)], [10.5, Vector2(-2.0, 5.9)], [13.0, Vector2(16.0, 11.5)], [16.0, Vector2(5.5, 3.0)], [19.0, _door(1)]]
+		maren.routine = [[0.0, _door(1)], [6.5, Vector2(15.5, 10.5)], [10.5, Vector2(-0.6, 6.9)], [13.0, Vector2(14.3, 12.2)], [16.0, Vector2(5.5, 3.0)], [19.0, _door(1)]]
 		maren.indoors_at_night = true
 		maren.lead = maren_lead
 	if tolle:
@@ -84,7 +84,7 @@ func _routines() -> void:
 		tolle.indoors_at_night = true
 		tolle.lead = tolle_lead
 	if pip:
-		pip.routine = [[0.0, _door(2)], [7.5, Vector2(-14.0, -1.5)], [18.8, _door(2)]]
+		pip.routine = [[0.0, _door(2)], [7.5, VillageBuild.PLAY + Vector2(-0.5, -0.5)], [18.8, _door(2)]]
 		pip.wander_radius = 3.0
 		pip.indoors_at_night = true
 	var ysolde: Villager = _who(-10.0, 22.0)
@@ -99,7 +99,7 @@ func _routines() -> void:
 		"Wren: \"You be the phoenix, Pip's the ash. No - I'M the phoenix. I'm ALWAYS the phoenix.\"",
 		Villager.by_story([["phoenix_plume", "Wren: \"I saw you jump the gorge. Everyone says I didn't. I DID.\""], ["", "Wren: \"The big birds let me pat them. Only me. Pip says that's a lie but he's got a peck on his knee, so.\""]]),
 	])
-	wren.routine = [[0.0, _door(0)], [7.6, Vector2(-13.0, -0.5)], [18.6, _door(0)]]
+	wren.routine = [[0.0, _door(2) + Vector2(0.9, 0.6)], [7.6, VillageBuild.PLAY + Vector2(0.5, 0.5)], [18.6, _door(2) + Vector2(0.9, 0.6)]]      # she and Pip share a house
 	wren.wander_radius = 3.4
 	wren.indoors_at_night = true
 	kids = [wren]
@@ -268,9 +268,9 @@ func tolle_lead() -> String:
 # ---------------------------------------------------------------- things nobody mentions
 
 func _story() -> void:
-	# Granny Iseult on her bench by the pond
+	# Granny Iseult by her bench at the pond (standing in front of it, not in it)
 	WorldProps.bench(v, 29.0, 20.0, -2.2)
-	granny = v.villager(29.0, 20.0, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
+	granny = v.villager(29.0 + sin(-2.2) * 0.85, 20.0 + cos(-2.2) * 0.85, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
 		"Granny Iseult: \"Ember, dear. Sit. ...You know, you haven't changed a bit since I was a girl. Same hair. Same scowl when the wind's in the east. I used to think you were SO grown-up, and now look, I've gone and passed y-\"\n\nShe stops. Her knitting has stopped too.\n\n\"...What was I saying? The kettle. I was saying something about the kettle.\"",
 		"Granny Iseult: \"I said nothing of the sort. Old women say all kinds of things. It's the pond; it makes one sleepy.\"",
 		Villager.by_story([
@@ -278,7 +278,6 @@ func _story() -> void:
 			["ashform", "Granny Iseult: \"You've been burned and come back. I can always tell - you get that look, like a room after the fire's been lit. ...Kettle. I meant the kettle.\""],
 			["", "Granny Iseult: \"Go and play, dear. You've all the time in the world. More than most.\""]]),
 	])
-	granny.collision_layer = 0
 	# Pip's slate
 	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.6, -2.4), 1.9)
 	WorldProps.box(slate, Vector3(0.9, 0.7, 0.05), Vector3(0, 0.42, 0), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.012}), Vector3(-0.3, 0, 0), false, 0.0)
@@ -305,8 +304,9 @@ func _story() -> void:
 
 
 func _dressing() -> void:
-	WorldProps.laundry(v, Vector2(-9.5, 14.5), Vector2(-4.0, 19.5))
-	WorldProps.laundry(v, Vector2(18.5, 0.5), Vector2(21.5, -5.5))
+	# washing lines stop her (VillageBuild.clothesline adds the collider); neither crosses anybody's daily walk
+	VillageBuild.clothesline(v, Vector2(-2.2, 25.5), Vector2(3.8, 27.0))
+	VillageBuild.clothesline(v, Vector2(18.5, 0.5), Vector2(21.5, -5.5))
 	WorldProps.cart(v, 12.6, -3.2, 0.9)
 	WorldProps.haystack(v, -24.0, 1.5, 1.0)
 	WorldProps.haystack(v, -26.5, -1.0, 0.8)

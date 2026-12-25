@@ -40,10 +40,12 @@ func _ready() -> void:
 	_rng.seed = 5
 	for i in 8:
 		var p := AudioStreamPlayer.new()
+		p.bus = &"Sfx"          # sounds and music each have a bus, so Options can turn them down (see Settings)
 		add_child(p)
 		_players.append(p)
 	for i in 2:
 		var m := AudioStreamPlayer.new()
+		m.bus = &"Music"
 		m.volume_db = OFF_DB
 		add_child(m)
 		_music.append(m)
@@ -56,6 +58,7 @@ func _ready() -> void:
 				_file[th] = st
 	for b: String in Music.BEDS:
 		var bp := AudioStreamPlayer.new()
+		bp.bus = &"Sfx"
 		bp.volume_db = OFF_DB
 		add_child(bp)
 		_beds[b] = [bp, OFF_DB, OFF_DB]
@@ -345,6 +348,19 @@ func _build_more() -> void:
 		return (lp6[0] * 0.9 + tone * 0.22) * sin(PI * u) * sin(PI * u))
 	_make("pop", 0.11, func(t: float) -> float:
 		return (sin(TAU * lerpf(950.0, 300.0, t / 0.11) * t) * 0.7 + _noise() * 0.25 * exp(-t * 120.0)) * exp(-t * 38.0))
+	# crockery: a dull crack, then the pieces ringing as they land
+	_make("shatter", 0.42, func(t: float) -> float:
+		var v: float = _noise() * 0.9 * exp(-t * 34.0) + sin(TAU * 210.0 * t) * 0.5 * exp(-t * 40.0)
+		for k in 5:
+			var t0: float = 0.03 + k * 0.055 + sin(k * 7.3) * 0.02
+			if t > t0:
+				v += sin(TAU * (1900.0 + k * 430.0 + sin(k * 3.1) * 300.0) * (t - t0)) * 0.22 * exp(-(t - t0) * 60.0)
+		return v * minf(t * 600.0, 1.0))
+	# leaves: a soft dry rustle
+	var lr := [0.0]
+	_make("rustle", 0.26, func(t: float) -> float:
+		lr[0] = lerpf(lr[0], _noise(), 0.45)
+		return (_noise() - lr[0]) * 0.55 * sin(PI * minf(t / 0.26, 1.0)) * exp(-t * 9.0))
 	var lg := [0.0]
 	_make("step_grass", 0.10, func(t: float) -> float:
 		lg[0] = lerpf(lg[0], _noise(), 0.28)

@@ -1,6 +1,6 @@
 class_name MapScreen
 extends Control
-## The map / pause screen (Tab): a hand-inked parchment map of the world, with what Ember carries,
+## The map and errands screen (Tab / Back; also reached from the pause menu): a hand-inked parchment map of the world, with what Ember carries,
 ## what she has found and the errands she has taken on. Drawn entirely in code.
 
 const INK := Color(0.30, 0.18, 0.10)
@@ -11,7 +11,7 @@ const GOLD := Color(1.0, 0.72, 0.2)
 const MAP_MIN := Vector2(-335, -262)
 const MAP_MAX := Vector2(245, 185)
 const ITEM_NAMES := {"emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form"}
-const CONTROLS_RAW := "Move {move}    Camera {cam}    Jump / Glide {jump}    Sword {attack}    Shield {block}    Wand {flare}    Ash {ash}    Flick {hint}    Use {interact}    Whistle {whistle}    Map {map}    Music {mute_music}    New game F9"
+const CONTROLS_RAW := "Move {move}    Camera {cam}    Jump / Glide {jump}    Sword {attack}    Shield {block}    Wand {flare}    Ash {ash}    Flick {hint}    Use {interact}    Whistle {whistle}    Close map {map}    Pause menu {pause}    Music {mute_music}"
 
 var _t := 0.0
 var _origin := Vector2.ZERO
@@ -131,7 +131,7 @@ func _draw() -> void:
 	# ---- land
 	_region(Vector2(-255, -2), 66, 62, 1.0, LAND)                       # Hearthvale
 	_region(Vector2(-255, -122), 56, 52, 4.2, LAND.lerp(Color(0.80, 0.62, 0.36), 0.3))   # Northvale
-	_region(Vector2(-14, -2), 152, 166, 2.1, LAND, 0.06)                  # Sunreach Field
+	_field_ground()                                                     # Sunreach Field (a third of its true size on this sheet)
 	# the trail between Hearthvale and Northvale
 	_dashed(Vector2(-250, -50), Vector2(-250, -84), INK, 1.5, 2.0)
 	# the gorge: a jagged crack with hatching, and the broken bridge
@@ -144,23 +144,22 @@ func _draw() -> void:
 	draw_line(_m(Vector2(-204, 0)), _m(Vector2(-197, 0)), INK, 3.0)
 	draw_line(_m(Vector2(-189, 0)), _m(Vector2(-184, 0)), INK, 3.0)
 	# roads
-	_dashed(Vector2(-184, 0), Vector2(122, 0), Color(0.50, 0.32, 0.18), 2.5, 1.5)
-	_dashed(Vector2(0, -128), Vector2(0, 76), Color(0.50, 0.32, 0.18), 2.5, 1.5)
+	_field_roads()
 	_dashed(Vector2(-240, 0), Vector2(-204, 0), Color(0.50, 0.32, 0.18), 2.0, 1.0)
 	# the Millbrook
 	var brook := PackedVector2Array()
-	for q: Vector2 in [Vector2(85, -112), Vector2(70, -70), Vector2(52, -30), Vector2(56, 0), Vector2(62, 30), Vector2(50, 60), Vector2(45, 78)]:
-		brook.append(_m(q))
+	for q: Vector2 in FieldLand.STREAM:
+		brook.append(_m(q / 3.0))
 	draw_polyline(brook, INK, 4.0, true)
 	draw_polyline(brook, WATER, 2.4, true)
 	# Mirrormere and its island
-	var lake := _blob(Vector2(25, 118), 44, 42, 3.3, 0.05)
+	var lake := _blob(FieldLand.LAKE / 3.0, 15, 14, 3.3, 0.05)
 	draw_colored_polygon(lake, WATER)
 	_outline(lake, INK, 2.0)
 	for i in 5:
-		var wp: Vector2 = _m(Vector2(4.0 + i * 11.0, 128.0 + sin(i * 2.0) * 9.0))
+		var wp: Vector2 = _m(Vector2(-60.0 + i * 26.0, 163.0 + sin(i * 2.0) * 5.0))
 		draw_arc(wp, 4.0, PI * 1.1, PI * 1.9, 6, Color(1, 1, 1, 0.5), 1.0, true)
-	var isle := _blob(Vector2(18, 101), 7, 6, 0.6, 0.12, 20)
+	var isle := _blob(FieldLand.ISLE / 3.0, 3.6, 3.2, 0.6, 0.12, 20)
 	draw_colored_polygon(isle, LAND)
 	_outline(isle, INK, 1.5)
 	# mountains along the north, Mount Pyre smoking above them
@@ -170,7 +169,7 @@ func _draw() -> void:
 		_mountain(Vector2(-150.0 + i * 38.0 + sin(i * 1.7) * 6.0, -160.0 + cos(i * 2.1) * 6.0), 15.0 + fposmod(i * 3.7, 6.0))
 	_mountain(Vector2(0, -200), 30.0, true)
 	# the Rising Canyon: a notch in the range
-	var cy := _m(Vector2(86, -134))
+	var cy := _m(Vector2(85, -128))
 	draw_polyline(PackedVector2Array([cy + Vector2(-7, 10), cy + Vector2(-3, -14), cy + Vector2(3, -14), cy + Vector2(7, 10)]), INK, 2.0, true)
 	for i in 3:
 		draw_arc(cy + Vector2(0, 2.0 - i * 6.0 - fposmod(_t * 4.0, 6.0)), 3.0, PI * 1.15, PI * 1.85, 5, Color(INK, 0.5), 1.0, true)
@@ -189,7 +188,7 @@ func _draw() -> void:
 	draw_rect(Rect2(_m(Vector2(137, 0)) - Vector2(3, 5), Vector2(6, 10)), Color(0.40, 0.25, 0.15))
 	# Nestwood
 	for i in 13:
-		_tree(Vector2(104.0 + fposmod(i * 23.0, 52.0), 92.0 + fposmod(i * 37.0, 46.0)), 5.0 + (i % 3), Color(0.30, 0.50, 0.22) if i % 4 else Color(0.85, 0.42, 0.12))
+		_tree(Vector2(124.0 + fposmod(i * 23.0, 44.0), 124.0 + fposmod(i * 37.0, 42.0)), 5.0 + (i % 3), Color(0.30, 0.50, 0.22) if i % 4 else Color(0.85, 0.42, 0.12))
 	# the Burnt Keep
 	var kp := _m(Vector2(-95, -92))
 	draw_colored_polygon(PackedVector2Array([kp + Vector2(-9, 6), kp + Vector2(-9, -6), kp + Vector2(-5, -9), kp + Vector2(-3, -3), kp + Vector2(2, -3), kp + Vector2(3, -12), kp + Vector2(8, -8), kp + Vector2(9, 6)]), Color(0.32, 0.28, 0.28))
@@ -212,7 +211,7 @@ func _draw() -> void:
 		var sa: float = TAU * k / 9.0
 		draw_circle(_m(Vector2(sin(sa), cos(sa)) * 11.0), 1.8, INK)
 	draw_circle(_m(Vector2.ZERO), 3.0, GOLD)
-	var hw := _m(Vector2(11, 64))
+	var hw := _m(FieldLand.TOWER / 3.0)
 	draw_rect(Rect2(hw - Vector2(3, 9), Vector2(6, 9)), Color(0.72, 0.68, 0.60))
 	draw_rect(Rect2(hw - Vector2(3, 9), Vector2(6, 9)), INK, false, 1.5)
 	draw_circle(hw + Vector2(0, -11), 2.0, Color(1.0, 0.5, 0.1))
@@ -242,6 +241,8 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([cp + Vector2(0, -22), cp + Vector2(5, 0), cp + Vector2(-5, 0)]), Color(0.75, 0.15, 0.10))
 	draw_line(cp + Vector2(-16, 0), cp + Vector2(16, 0), INK, 1.5)
 	draw_string(font, cp + Vector2(-5, -27), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, INK)
+
+	_field_fog()
 
 	# ---- names: only what she has seen
 	var label_off := {"roost": -24.0, "hearthvale": 34.0, "hill_shrine": 20.0, "gorge": 82.0, "northvale": 10.0, "sanctum": -12.0, "field": 10.0, "circle": -10.0, "herons_watch": -18.0, "mirrormere": 14.0, "kite_hill": 26.0, "burnt_keep": 22.0, "mill": 24.0, "nestwood": 42.0, "canyon": 28.0, "pyre_pass": 16.0, "mount_pyre": 36.0, "sunreach": 70.0}
@@ -311,7 +312,7 @@ func _draw() -> void:
 			caches += 1
 	draw_string(font, Vector2(tx, y), "Caged phoenixes freed  %d of 8" % freed, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
 	y += 20.0
-	draw_string(font, Vector2(tx, y), "Secrets found  %d of 4" % caches, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
+	draw_string(font, Vector2(tx, y), "Secrets found  %d of 4     Field finds  %d of %d" % [caches, WorldFinds.total_found(), WorldFinds.SITES.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
 	y += 14.0
 	draw_line(Vector2(tx, y), Vector2(tx + tw, y), Color(GOLD, 0.5), 1.0)
 	y += 22.0
@@ -401,3 +402,128 @@ func _heart(center: Vector2, s: float, col: Color) -> void:
 		var t: float = TAU * i / 30.0
 		pts.append(center + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * s / 17.0)
 	draw_colored_polygon(pts, col)
+
+
+# ---------------------------------------------------------------- Sunreach Field, drawn from FieldLand
+
+## Field metres -> this sheet (the field is drawn at a third of its size; see main.MAP_FRAME).
+func _f(p: Vector2) -> Vector2:
+	return _m(p / 3.0)
+
+
+## What the ground is: the open mere along the south, the fen, the burnt slopes, the Eaves, the farm's strips,
+## the Windscar's cliff.
+func _field_ground() -> void:
+	# the land: square-shouldered, a kilometre a side
+	var land := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i in 72:
+		var a: float = TAU * i / 72.0
+		var k: float = 1.0 + 0.02 * (sin(a * 5.0 + 2.1) * 0.5 + sin(a * 9.0 + 0.7) * 0.3 + sin(a * 13.0) * 0.2)
+		var q := Vector2(signf(cos(a)) * pow(absf(cos(a)), 0.55), signf(sin(a)) * pow(absf(sin(a)), 0.55)) * 176.0 * k
+		land.append(_m(q))
+		inner.append(_m(q * 0.972))
+	draw_colored_polygon(land, LAND)
+	# Mirrormere's open water along the south, running off the edge of the land
+	var top := PackedVector2Array()
+	var bottom := PackedVector2Array()
+	for i in 44:
+		var x: float = (-486.0 + i * 20.0) / 3.0
+		var edge: float = 171.0 * pow(maxf(0.0, 1.0 - pow(absf(x) / 173.0, 3.6)), 1.0 / 3.6)
+		var sz: float = FieldLand.shore_z(x * 3.0) / 3.0
+		if sz < edge - 1.5:
+			top.append(_m(Vector2(x, sz)))
+			bottom.append(_m(Vector2(x, edge)))
+	if top.size() > 2:
+		var sea := top.duplicate()
+		for i in bottom.size():
+			sea.append(bottom[bottom.size() - 1 - i])
+		draw_colored_polygon(sea, WATER)
+		draw_polyline(top, INK, 2.0, true)
+	_outline(land, INK, 2.0)
+	_outline(inner, Color(INK, 0.22), 1.0)
+	# the fen: reeds
+	for i in 26:
+		var p: Vector2 = _f(Vector2(-190.0 + fposmod(i * 97.0, 420.0), 330.0 + fposmod(i * 53.0, 96.0)))
+		for k in 3:
+			draw_line(p + Vector2(k * 2.5 - 2.5, 0), p + Vector2(k * 2.5 - 2.5 + (k - 1), -5.0), Color(0.30, 0.42, 0.22, 0.8), 1.0, true)
+	# the Cinder Slopes: burnt ground under the mountains
+	draw_colored_polygon(_blob(Vector2(4, -100), 62, 34, 6.0, 0.10, 30), Color(0.36, 0.28, 0.26, 0.42))
+	# the Eaves of Nestwood
+	for i in 46:
+		var q: Vector2 = Vector2(82.0 + fposmod(i * 29.0, 86.0), 52.0 + fposmod(i * 43.0, 112.0))
+		if FieldLand.wood_at(q.x * 3.0, q.y * 3.0) > 0.6:
+			_tree(q, 3.4 + (i % 3) * 0.6, Color(0.24, 0.44, 0.22) if i % 5 else Color(0.80, 0.42, 0.14))
+	# the farm's strips
+	for i in 7:
+		var fp: Vector2 = _f(FieldLand.FARM + Vector2(-70.0 + (i % 4) * 44.0, 20.0 + (i / 4) * 44.0 - (i % 2) * 66.0))
+		draw_rect(Rect2(fp, Vector2(11, 8)), Color(0.86, 0.72, 0.30, 0.55) if i % 2 else Color(0.50, 0.36, 0.22, 0.45))
+		draw_rect(Rect2(fp, Vector2(11, 8)), Color(INK, 0.4), false, 1.0)
+	# the Windscar: a line of cliff with its teeth pointing downhill
+	var a: Vector2 = Vector2(240, -356)
+	var b: Vector2 = Vector2(440, -156)
+	draw_line(_f(a), _f(b), INK, 2.0, true)
+	for i in 14:
+		var t: Vector2 = _f(a.lerp(b, (i + 0.5) / 14.0))
+		draw_line(t, t + Vector2(-3.0, 3.0), Color(INK, 0.7), 1.0, true)
+	# hills worth climbing
+	for h: Array in FieldLand.HILLS:
+		if float(h[2]) < 12.0:
+			continue
+		var hp: Vector2 = _f(h[0])
+		draw_arc(hp + Vector2(0, 4), 7.0, PI * 1.15, PI * 1.85, 8, Color(INK, 0.55), 1.2, true)
+
+
+func _field_roads() -> void:
+	FieldLand.ensure()
+	for r in FieldLand.ROAD_DEFS.size():
+		var pts := PackedVector2Array()
+		for q: Vector2 in FieldLand.roads[r]:
+			if absf(q.x) < 500.0 and q.y > FieldLand.PASS_Z - 6.0:
+				pts.append(_f(q))
+		var strength: float = FieldLand.ROAD_DEFS[r][2]
+		if pts.size() > 1:
+			draw_polyline(pts, Color(0.50, 0.32, 0.18, 0.95 if strength >= 1.0 else 0.6 * strength + 0.2), 2.6 if strength >= 1.0 else 1.5, true)
+	# the two bridges
+	for bq: Vector2 in [FieldLand.BRIDGE, FieldLand.FOOTBRIDGE]:
+		draw_rect(Rect2(_f(bq) - Vector2(3.5, 2.5), Vector2(7, 5)), PAPER)
+		draw_rect(Rect2(_f(bq) - Vector2(3.5, 2.5), Vector2(7, 5)), INK, false, 1.2)
+
+
+## Regions she has not walked into are still cloud on the sheet; the rest show their name and what has been
+## found in them. Every discovery made is a small gold mark where it was.
+func _field_fog() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var open: Array[bool] = []
+	var all_open := true
+	for r: Array in FieldLand.REGIONS:
+		var seen: bool = GameState.flag("region_" + str(r[0]))
+		open.append(seen)
+		all_open = all_open and seen
+	if not all_open:
+		var step: float = 30.0
+		var x: float = -510.0
+		while x <= 510.0:
+			var z: float = -500.0
+			while z <= 510.0:
+				if not open[FieldLand.region(x, z)] and Vector2(x, z).length() < 560.0 and x < FieldLand.TOWN_X - 4.0:
+					draw_circle(_f(Vector2(x, z)), step / 3.0 * _scale * 0.78, Color(0.80, 0.71, 0.53, 1.0))
+				z += step
+			x += step
+	var tally: Dictionary = WorldFinds.tally()
+	for i in FieldLand.REGIONS.size():
+		var r2: Array = FieldLand.REGIONS[i]
+		var at: Vector2 = _f((r2[2] as Vector2) + ([Vector2(0, 96), Vector2(-30, -40), Vector2(-60, 96), Vector2(-30, -70), Vector2(0, 76), Vector2(60, 118), Vector2(20, -60), Vector2(150, 62)][i] as Vector2))
+		if not open[i]:
+			draw_string(font, at + Vector2(-4, 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, 0.4))
+			continue
+		var t: Array = tally.get(r2[0], [0, 0])
+		var text: String = "%s  %d/%d" % [r2[1], t[0], t[1]]
+		var tw: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		draw_string_outline(font, at + Vector2(-tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(PAPER, 0.9))
+		draw_string(font, at + Vector2(-tw * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.52, 0.24, 0.08) if int(t[0]) < int(t[1]) else Color(0.20, 0.42, 0.16))
+	for s: Array in WorldFinds.SITES:
+		if WorldFinds.is_found(s[0]):
+			var c: Vector2 = _f(s[3])
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(3, 0), c + Vector2(0, 4), c + Vector2(-3, 0)]), GOLD)
+			draw_polyline(PackedVector2Array([c + Vector2(0, -4), c + Vector2(3, 0), c + Vector2(0, 4), c + Vector2(-3, 0), c + Vector2(0, -4)]), INK, 1.0, true)

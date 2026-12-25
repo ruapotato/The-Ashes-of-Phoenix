@@ -8,6 +8,8 @@ var stiffness: float
 var damping: float
 var pos := Vector3.ZERO
 var vel := Vector3.ZERO
+var vertical := false     # true = it can only move straight up and down (world Y); it never lags sideways
+var limit := 0.0          # > 0 = it is stopped (not just drawn) at this distance from its target, so it cannot wind up
 var _last_target := Vector3.ZERO
 var _started := false
 
@@ -32,4 +34,18 @@ func step(target: Vector3, dt: float) -> Vector3:
 	for i in 3:
 		vel += ((target - pos) * stiffness - (vel - target_vel) * damping) * h
 		pos += vel * h
+	if vertical:
+		pos.x = target.x
+		pos.z = target.z
+		vel.x = target_vel.x
+		vel.z = target_vel.z
+	if limit > 0.0:
+		var off: Vector3 = pos - target
+		if off.length() > limit:
+			# against the stop: held there, and it keeps none of the speed that was carrying it past
+			var n: Vector3 = off.normalized()
+			pos = target + n * limit
+			var out: float = (vel - target_vel).dot(n)
+			if out > 0.0:
+				vel -= n * out
 	return pos - target

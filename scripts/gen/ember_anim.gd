@@ -15,7 +15,13 @@ const L_THIGH := 0.41 * 1.10
 const SHIN := 0.476
 const LEG_ROLL := 0.035
 const GRIP := Vector3(0.004, -0.306, 0.014)
-const ADD_KEYS: Array[String] = ["hp", "hr", "tr", "hd", "f0", "f1", "ey"]
+const ADD_KEYS: Array[String] = ["hp", "hr", "tr", "hd", "f0", "f1", "ey", "fk"]
+## Whole-body moves: while one plays the run cycle is held off, so the move reads the same whether
+## or not the controller is sliding her along the ground.
+const ACRO: Array[String] = ["jump_attack", "jump_attack_land", "hop_left", "hop_right", "backflip"]
+const RUN_BOB := 0.078                     # how far her hips rise and fall with each running step (m)
+const FLIP_FROM := 0.12                    # the backflip's turn: when it starts and ends (s)
+const FLIP_TO := 0.46
 const ARM_KEYS: Array[String] = ["a0", "e0", "a1", "e1", "sw"]
 const FIDGET_GAP := Vector2(6.0, 8.5)      # seconds of standing still before she fidgets
 
@@ -50,6 +56,7 @@ var st: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]   # stance: where each foo
 var sw := Vector3.ZERO           # sword (wrist) rotation
 var wd := Vector3.ZERO           # wand (wrist) rotation
 var eye := Vector3.ZERO          # gaze offset
+var fkw := 0.0                   # 1 = an action is posing the legs itself (keys "lg", "kn"): no foot planting
 
 # ---- state
 var time := 0.0
@@ -70,6 +77,10 @@ var _recoil := Spr.new()
 var _flinch_x := Spr.new()
 var _flinch_z := Spr.new()
 var _exert := 0.0
+var _breath_ph := 0.0
+var _roll := 0.0          # wrist roll that keeps the blade's edge leading through a swing
+var _tip_was := Vector3.ZERO
+var _tip_ok := false
 var _tired := 0.0
 var _idle_t := 0.0
 var _next_fidget := 7.0
@@ -130,6 +141,10 @@ var _act_out := 0.3
 var _act_cancel := false
 var _act_fidget := false
 var _act_released := false
+var _act_blend := 0.28    # how long an action takes over from the one before it
+var _act_guard := false   # a hop begun behind the shield keeps the shield up, even while she is off the ground
+var _act_ground := 0.0    # how long a held jump_attack has been standing on the ground
+var _flip_t := -1.0       # the backflip's turn runs on its own clock, so nothing can stop it half way
 var _act_from: Dictionary = {}
 var _act_from_w := 0.0
 var _act_last: Dictionary = {}
@@ -281,7 +296,27 @@ func _start_act(action: String) -> void:
 	_act_hold = -1.0
 	_act_fade = 0.25
 	_act_out = 0.35
+	_act_blend = 0.28
+	_act_ground = 0.0
+	_act_guard = (action == "hop_left" or action == "hop_right") and guard_w > 0.4
 	match action:
+		"jump_attack":
+			_act_hold = 0.18
+			_act_fade = 0.07
+			_act_out = 0.22
+		"jump_attack_land":
+			_act_fade = 0.05
+			_act_out = 0.24
+			_act_blend = 0.05
+		"hop_left", "hop_right":
+			_act_fade = 0.05
+			_act_out = 0.10
+			_act_blend = 0.08
+		"backflip":
+			_act_fade = 0.06
+			_act_out = 0.09
+			_act_blend = 0.08
+			_flip_t = 0.0
 		"item":
 			_act_hold = 0.75
 			_act_fade = 0.18
@@ -445,7 +480,70 @@ func _build(action: String) -> Array:
 			])
 		"flicktalk":
 			return _fill([[0.0, {}], [0.6, {"hd": V(-0.30, 0.24, -0.11), "tr": V(-0.04, 0.06, 0.0), "ey": V(0.06, 0.13)}], [1.1, {}]], false)
+		"jump_attack":    # in the air: blade swept up over her head, knees tucked. Holds at 0.18 s until
+			# play("jump_attack_land") (or release(), which just lowers the sword again)
+			return _fill([
+				[0.0, {"a1": V(-1.5, 0.0, -0.28), "e1": V(-1.0), "sw": V(1.1), "lg": V(0.0, 0.0), "kn": V(0.2, 0.2)}],
+				[0.18, _jump_raised(), "out"],
+				[0.50, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			])
+		"jump_attack_land":    # the blade comes down hard in front of her as she lands in a low lunge
+			var hit: Dictionary = {"a1": V(-1.62, 0.16, -0.08), "e1": V(-0.10), "sw": V(1.50), "a0": V(-1.20, -0.42, 0.10), "e0": V(-0.30),
+				"tr": V(0.50, 0.06, 0.0), "hr": V(0.05, 0.03, 0.0), "hd": V(-0.34, -0.04, 0.0), "hp": V(0.0, -0.27, 0.10),
+				"f0": V(0.03, 0.0, 0.36), "f1": V(-0.04, 0.0, -0.30), "lg": V(-0.9, 0.3), "kn": V(1.2, 0.9)}
+			var deep: Dictionary = {"a1": V(-1.52, 0.18, -0.08), "e1": V(-0.06), "sw": V(1.56), "a0": V(-1.10, -0.44, 0.10), "e0": V(-0.26),
+				"tr": V(0.58, 0.07, 0.0), "hr": V(0.06, 0.03, 0.0), "hd": V(-0.40, -0.05, 0.0), "hp": V(0.0, -0.38, 0.12),
+				"f0": V(0.03, 0.0, 0.40), "f1": V(-0.04, 0.0, -0.32), "lg": V(-0.9, 0.3), "kn": V(1.2, 0.9)}
+			var held: Dictionary = {"a1": V(-1.56, 0.16, -0.08), "e1": V(-0.14), "sw": V(1.50), "a0": V(-1.12, -0.42, 0.10), "e0": V(-0.32),
+				"tr": V(0.50, 0.06, 0.0), "hr": V(0.05, 0.03, 0.0), "hd": V(-0.33, -0.04, 0.0), "hp": V(0.0, -0.33, 0.11),
+				"f0": V(0.03, 0.0, 0.40), "f1": V(-0.04, 0.0, -0.32), "lg": V(-0.9, 0.3), "kn": V(1.2, 0.9)}
+			if shield:    # the shield arm reaches forward beside the blade, not across it
+				hit.merge({"a0": V(-0.95, 0.30, 0.42), "e0": V(-0.40)}, true)
+				deep.merge({"a0": V(-0.88, 0.32, 0.44), "e0": V(-0.36)}, true)
+				held.merge({"a0": V(-0.90, 0.30, 0.42), "e0": V(-0.42)}, true)
+			return _fill([
+				[0.0, _jump_raised()],
+				[0.09, hit, "in"],
+				[0.15, deep, "out"],
+				[0.36, held],
+				[0.62, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			])
+		"hop_left", "hop_right":    # a quick sideways hop; arms are left alone, so the guard stays up
+			var sd: float = 1.0 if action == "hop_left" else -1.0     # +X is her left
+			var lead: String = "f0" if sd > 0.0 else "f1"
+			var trail: String = "f1" if sd > 0.0 else "f0"
+			return _fill([
+				[0.0, {}],
+				[0.07, {"hp": V(-sd * 0.030, -0.075, 0.0), "hr": V(0.0, 0.0, -sd * 0.05), "tr": V(0.05, 0.0, -sd * 0.07), "hd": V(0.0, sd * 0.16, sd * 0.05), lead: V(sd * 0.02, 0.02, 0.0)}, "out"],
+				[0.17, {"hp": V(sd * 0.012, 0.11, 0.0), "hr": V(0.0, 0.0, sd * 0.07), "tr": V(0.02, 0.0, sd * 0.10), "hd": V(0.0, sd * 0.20, -sd * 0.07), lead: V(sd * 0.14, 0.15, 0.0), trail: V(sd * 0.08, 0.20, 0.0)}],
+				[0.26, {"hp": V(sd * 0.020, -0.085, 0.0), "hr": V(0.0, 0.0, sd * 0.04), "tr": V(0.08, 0.0, sd * 0.05), "hd": V(0.0, sd * 0.10, -sd * 0.03), lead: V(sd * 0.06, 0.0, 0.0), trail: V(sd * 0.02, 0.03, 0.0)}, "in"],
+				[0.35, {}],
+			], false)
+		"backflip":       # crouch, throw the arms up and back, tuck through the turn, land low
+			var a_back: Dictionary = {"a0": V(0.45, 0.0, 0.30), "e0": V(-0.5), "a1": V(0.50, 0.0, -0.30), "e1": V(-0.5), "sw": V(1.0)}
+			var a_up: Dictionary = {"a0": V(-2.30, 0.0, 0.40), "e0": V(-0.45), "a1": V(-2.40, 0.0, -0.45), "e1": V(-0.40), "sw": V(1.0)}
+			var a_tuck: Dictionary = {"a0": V(-0.90, 0.0, 0.30), "e0": V(-1.30), "a1": V(-0.85, 0.0, -0.35), "e1": V(-1.20), "sw": V(0.5)}
+			var a_open: Dictionary = {"a0": V(-0.70, 0.0, 0.50), "e0": V(-1.00), "a1": V(-0.70, 0.0, -0.55), "e1": V(-1.25), "sw": V(0.35)}
+			var a_land: Dictionary = {"a0": V(-0.30, 0.0, 0.55), "e0": V(-0.6), "a1": V(-0.25, 0.0, -0.60), "e1": V(-0.6), "sw": V(1.0)}
+			return _fill([
+				[0.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+				[0.09, {"hp": V(0.0, -0.15, -0.03), "tr": V(0.26, 0.0, 0.0), "hd": V(0.05, 0.0, 0.0), "lg": V(-0.62, -0.62), "kn": V(1.15, 1.15)}.merged(a_back), "out"],
+				[0.17, {"hp": V(0.0, 0.10, -0.02), "tr": V(-0.28, 0.0, 0.0), "hd": V(-0.34, 0.0, 0.0), "fk": V(1.0), "lg": V(0.10, 0.05), "kn": V(0.15, 0.25)}.merged(a_up), "in"],
+				[0.29, {"hp": V(0.0, 0.30, 0.0), "tr": V(0.34, 0.0, 0.0), "hd": V(0.10, 0.0, 0.0), "fk": V(1.0), "lg": V(-1.65, -1.50), "kn": V(1.95, 1.80)}.merged(a_tuck), "out"],
+				[0.40, {"hp": V(0.0, 0.16, 0.0), "tr": V(0.20, 0.0, 0.0), "hd": V(-0.05, 0.0, 0.0), "fk": V(1.0), "lg": V(-0.75, -0.60), "kn": V(0.95, 0.80)}.merged(a_open)],
+				[0.47, {"hp": V(0.0, -0.13, 0.0), "tr": V(0.30, 0.0, 0.0), "hd": V(-0.10, 0.0, 0.0), "lg": V(-0.66, -0.60), "kn": V(1.20, 1.10)}.merged(a_land), "in"],
+				[0.55, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			])
 	return []
+
+
+## The top of the jump strike: both hands going up to the hilt behind her head, back arched, knees tucked.
+func _jump_raised() -> Dictionary:
+	var shield: bool = m._has_shield and m.shield.visible
+	# with the shield on, that arm is thrown out to the side instead: overhead it would hide her face
+	return {"a1": V(-2.92, 0.0, -0.24), "e1": V(-0.95), "sw": V(1.20),
+		"a0": V(-0.55, 0.0, 0.95) if shield else V(-2.55, -0.30, 0.22), "e0": V(-0.80) if shield else V(-0.90),
+		"tr": V(-0.28, 0.0, 0.0), "hr": V(-0.06, 0.0, 0.0), "hd": V(0.14, 0.0, 0.0), "lg": V(0.30, -0.70), "kn": V(1.55, 1.30)}
 
 
 ## Three different cuts that chain: a diagonal cut, a backhand slash and an overhead finisher.
@@ -592,6 +690,14 @@ func _apply(p: Dictionary, w: float) -> void:
 				sw = sw.lerp(v, w)
 			"wd":
 				wd = wd.lerp(v, w)
+			"lg":
+				lg[0] = lerpf(lg[0], v.x, w)
+				lg[1] = lerpf(lg[1], v.y, w)
+			"kn":
+				kn[0] = lerpf(kn[0], v.x, w)
+				kn[1] = lerpf(kn[1], v.y, w)
+			"fk":
+				fkw += v.x * w
 
 
 static func _ss(a: float, b: float, x: float) -> float:
@@ -666,15 +772,19 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	phase += delta * 11.5 * run
 	var s: float = sin(phase)
 	var c: float = cos(phase)
-	var g: float = run * (1.0 - air)
-	var idle: float = (1.0 - run) * (1.0 - air)
+	# a hop, a flip or a jump strike takes the legs over: the run cycle stands down while it plays
+	var acro: float = _ss(0.0, 1.0, _act_w) if (_act in ACRO and not _act_cancel) else 0.0
+	var stride: float = run * (1.0 - acro)
+	var g: float = stride * (1.0 - air)
+	var idle: float = (1.0 - stride) * (1.0 - air)
+	fkw = 0.0
 	if m.is_inside_tree():
 		var yaw: float = m.global_rotation.y
 		if _yaw_ok:
 			_turn = lerpf(_turn, clampf(angle_difference(_prev_yaw, yaw) / dt, -8.0, 8.0), 1.0 - exp(-9.0 * delta))
 		_prev_yaw = yaw
 		_yaw_ok = true
-	_exert = clampf(_exert + (run * 0.28 - 0.14) * delta, 0.0, 1.0)
+	_exert = clampf(_exert + (run * 0.34 - 0.20) * delta, 0.0, 1.0)      # 7 s of running to fill, 5 s to fade
 	_tired = lerpf(_tired, 1.0 if m.tired else 0.0, 1.0 - exp(-2.5 * delta))
 
 	# ---- take-off and landing
@@ -695,6 +805,11 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	_flinch_x.step(0.0, 85.0, 9.0, delta)
 	_flinch_z.step(0.0, 85.0, 9.0, delta)
 	var sq: float = _squash.x
+	if _act_guard:
+		if (_act == "hop_left" or _act == "hop_right") and not _act_cancel:
+			guard = 1.0
+		else:
+			_act_guard = false
 	var guard_was: float = guard_w
 	guard_w = lerpf(guard_w, guard, 1.0 - exp(-(16.0 if guard > guard_w else 10.0) * delta))
 	if guard > 0.5 and guard_was < 0.02 and guard_w >= 0.02:
@@ -737,16 +852,24 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	_look_x.step(_look_goal.x, 38.0, 9.5, delta)
 	_look_y.step(_look_goal.y, 38.0, 9.5, delta)
 
-	var breath_rate: float = 1.9 + 1.7 * _exert + 1.2 * _tired
-	var breath_amp: float = 1.0 + 1.6 * _exert + 1.8 * _tired
-	var breath: float = sin(time * breath_rate) * breath_amp
+	# breathing: about 12 breaths a minute at rest; a run only makes it a little quicker and deeper
+	# for a few seconds. The phase is accumulated, so a changing rate can never make it race.
+	var winded: float = _exert * _exert * (3.0 - 2.0 * _exert)
+	var breath_rate: float = 1.28 + 0.42 * winded + 1.0 * _tired
+	var breath_amp: float = 1.0 + 0.40 * winded + 1.8 * _tired
+	_breath_ph = fposmod(_breath_ph + breath_rate * delta, TAU)
+	var breath: float = sin(_breath_ph) * breath_amp
 	var drift: float = sin(time * 0.37 + 1.3)
 
 	# ---- base: the run cycle, fading into a standing pose
-	hp = Vector3(s * 0.018 * g, (0.5 - 0.5 * cos(phase * 2.0)) * 0.048 * g - 0.03 * g, 0.0)
+	# each footfall the whole body sinks onto the leg and is thrown up again; the head rides it and
+	# nods a little late, as a head does
+	var step_up: float = 0.5 - 0.5 * cos(phase * 2.0)
+	var nod: float = sin(phase * 2.0 - 0.9)
+	hp = Vector3(s * 0.018 * g, step_up * RUN_BOB * g - 0.03 * g, 0.0)
 	hr = Vector3(0.0, s * 0.16 * g, -s * 0.07 * g)
-	tr = Vector3(0.14 * g + _lean.x + breath * 0.010, -s * 0.30 * g, s * 0.05 * g)
-	hd = Vector3(-0.08 * g - _lean.x * 0.6 - breath * 0.006, s * 0.14 * g, -s * 0.03 * g)
+	tr = Vector3(0.14 * g + _lean.x + breath * 0.010 + nod * 0.016 * g, -s * 0.30 * g, s * 0.05 * g)
+	hd = Vector3(-0.08 * g - _lean.x * 0.6 - breath * 0.006 + nod * 0.034 * g, s * 0.14 * g, -s * 0.03 * g)
 	eye = Vector3.ZERO
 	sw = Vector3(lerpf(1.08, 1.22, g), 0.0, 0.0)
 	wd = Vector3(0.6, 0.0, 0.0)
@@ -905,6 +1028,11 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		_act_t += delta
 		if holding and _act_t > _act_hold:
 			_act_t = _act_hold
+		if _act == "jump_attack" and holding:
+			# never left frozen with the sword up: if nobody calls the landing, lower it after a moment
+			_act_ground = 0.0 if airborne else _act_ground + delta
+			if _act_ground > 0.4:
+				_act_released = true
 		if _act == "chest" and _queued != "" and _act_t >= _act_len - 0.30:
 			var nxt: String = _queued
 			_queued = ""
@@ -914,9 +1042,15 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		_act_w = move_toward(_act_w, want, delta / (_act_fade if want > 0.5 else _act_out))
 		var pose: Dictionary = _sample(_act_keys, minf(_act_t, _act_len))
 		if _act_from_w > 0.0:
-			_act_from_w = maxf(0.0, _act_from_w - delta / 0.28)
+			_act_from_w = maxf(0.0, _act_from_w - delta / _act_blend)
 			pose = _mix(_act_from, pose, _ss(0.0, 1.0, 1.0 - _act_from_w))
 		_act_last = pose
+		if air > 0.001 and _act in ACRO and pose.has("hp"):
+			# the lift is only for a move played on the ground: in a real jump the controller supplies it
+			var lifted: Vector3 = pose["hp"]
+			if lifted.y > 0.0:
+				pose = pose.duplicate()
+				pose["hp"] = Vector3(lifted.x, lifted.y * (1.0 - air), lifted.z)
 		var aw: float = _ss(0.0, 1.0, _act_w)
 		# her own glances stay out of the way of a posed head
 		hd -= Vector3(_look_y.x, _look_x.x, 0.0) * idle * aw * 0.8
@@ -930,6 +1064,13 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			_act_w = 0.0
 			_act_last = {}
 			_idle_t = 0.0
+	# the backflip: one full turn backward about her hips
+	if _flip_t >= 0.0:
+		_flip_t += delta
+		var fu: float = clampf((_flip_t - FLIP_FROM) / (FLIP_TO - FLIP_FROM), 0.0, 1.0)
+		hr.x -= TAU * fu * fu * (3.0 - 2.0 * fu)
+		if fu >= 1.0:
+			_flip_t = -1.0
 	var hand_busy: bool = ride_w > 0.3 or (not _act_cancel and (_act == "chest" or _act == "whistle" or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
 	_stow = move_toward(_stow, 1.0 if hand_busy else 0.0, delta / 0.10)
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
@@ -1028,12 +1169,14 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			_atk_end = time
 		_atk_p += delta / 0.42
 		_atk_w = move_toward(_atk_w, 0.0, delta / 0.30)
+	var strike: float = _ss(0.0, 1.0, _act_w) if (_act == "jump_attack" or _act == "jump_attack_land") else 0.0
 	if _atk_w > 0.0 and not _atk_keys.is_empty():
 		var ap: Dictionary = _sample(_atk_keys, minf(_atk_p, 1.0))
 		if not _atk_from.is_empty() and _atk_p < 0.16:
 			ap = _mix(_atk_from, ap, _ss(0.0, 0.16, _atk_p))
 		_atk_last = ap
-		_apply(ap, _ss(0.0, 1.0, _atk_w))
+		# the jump strike is a swing of its own: the three-cut chain stays out of its way
+		_apply(ap, _ss(0.0, 1.0, _atk_w) * (1.0 - strike))
 
 	# ---- riding: seated on the saddle, knees over the mount's neck, hands on the reins
 	var rw: float = _ss(0.0, 1.0, ride_w)
@@ -1133,7 +1276,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		m.elbows[i].rotation = el[i]
 
 	# ---- plant the feet
-	var ik_goal: float = (1.0 - _ss(0.04, 0.55, run)) * (1.0 - air) * (1.0 if ash_s > 0.98 else 0.0) * (1.0 - rw)
+	var ik_goal: float = (1.0 - _ss(0.04, 0.55, stride)) * (1.0 - air) * (1.0 if ash_s > 0.98 else 0.0) * (1.0 - rw) * (1.0 - clampf(fkw, 0.0, 1.0))
 	_ik_w = ik_goal
 	var hx: Transform3D = _hips_xf()
 	var hip_angles := Vector2.ZERO
@@ -1238,6 +1381,31 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 
 	# ---- sword in her hand, or hung at her hip while the wand is out (across her back in the saddle)
 	var in_w: float = _ss(0.0, 1.0, _wand_in) if wand_ok else 0.0
+	# ---- edge alignment: the blade is flat (its edges are the sword's own +-Y, its flats +-X). While
+	# she swings, her wrist rolls it about its length so an edge always faces the way the tip is going.
+	var swinging: float = maxf(_ss(0.0, 1.0, _atk_w) * (1.0 - strike), strike)
+	if swinging > 0.001 and m.elbows[1].is_inside_tree():
+		var flat := Transform3D(Basis.from_euler(Vector3(sw.x, sw.y, 0.0)), GRIP)
+		var held_xf: Transform3D = m.global_transform.affine_inverse() * m.elbows[1].global_transform * flat
+		var tip: Vector3 = held_xf * Vector3(0.0, 0.0, 0.80)
+		if _tip_ok:
+			var bz: Vector3 = held_xf.basis.z.normalized()
+			var tv: Vector3 = (tip - _tip_was) / dt
+			tv -= bz * tv.dot(bz)
+			var fast: float = _ss(0.6, 5.0, tv.length()) * swinging
+			if fast > 0.0:
+				var want_roll: float = atan2(-tv.dot(held_xf.basis.x.normalized()), tv.dot(held_xf.basis.y.normalized()))
+				# either edge will do: take whichever is the smaller turn of the wrist
+				_roll += wrapf(want_roll - _roll, -PI * 0.5, PI * 0.5) * (1.0 - exp(-140.0 * fast * delta))
+		_tip_was = tip
+		_tip_ok = true
+	else:
+		_tip_ok = false
+	if swinging < 0.5:
+		# at rest the blade lies as it always did (half a turn round looks the same)
+		var home: float = roundf(_roll / PI) * PI
+		_roll = lerpf(_roll, home, 1.0 - exp(-9.0 * (1.0 - swinging * 2.0) * delta))
+	sw.z += _roll
 	var hand_xf := Transform3D(Basis.from_euler(sw), GRIP)
 	var stow_w: float = maxf(in_w, _ss(0.0, 1.0, _stow))
 	if stow_w > 0.001:

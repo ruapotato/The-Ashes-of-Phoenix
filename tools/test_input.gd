@@ -17,7 +17,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var sfx: Node = root.get_node("Sfx")
 	# every gameplay action has a key/mouse binding and a controller binding
-	for a: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact", "attack", "block", "flare", "ash", "hint", "whistle", "map", "mute_music"]:
+	for a: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact", "attack", "block", "flare", "ash", "hint", "whistle", "map", "pause", "mute_music"]:
 		var kb := false
 		var pad := false
 		for e: InputEvent in InputMap.action_get_events(a):
@@ -98,28 +98,35 @@ func _run() -> void:
 	jm.axis = JOY_AXIS_RIGHT_X
 	Input.parse_input_event(jm)
 	check("right stick turns the camera", absf(float(cam.get("yaw")) - yaw0) > 0.3, "%.2f rad" % (float(cam.get("yaw")) - yaw0))
-	# Start opens the pause map, B closes it
+	# Start opens the pause menu, Back opens the map; B closes either (once it is let go)
 	var hud: Node = main.get("hud")
-	jb = InputEventJoypadButton.new()
-	jb.button_index = JOY_BUTTON_START
-	jb.pressed = true
-	Input.parse_input_event(jb)
-	await process_frame
-	await process_frame
-	var opened: bool = hud.map_open and paused
-	jb = InputEventJoypadButton.new()
-	jb.button_index = JOY_BUTTON_START
-	Input.parse_input_event(jb)
-	jb = InputEventJoypadButton.new()
-	jb.button_index = JOY_BUTTON_B
-	jb.pressed = true
-	Input.parse_input_event(jb)
-	await process_frame
-	await process_frame
-	check("Start opens the map and pauses; B closes it", opened and not hud.map_open and not paused)
-	jb = InputEventJoypadButton.new()
-	jb.button_index = JOY_BUTTON_B
-	Input.parse_input_event(jb)
+	var results: Array[bool] = []
+	for btn: JoyButton in [JOY_BUTTON_START, JOY_BUTTON_BACK]:
+		jb = InputEventJoypadButton.new()
+		jb.button_index = btn
+		jb.pressed = true
+		Input.parse_input_event(jb)
+		await process_frame
+		await process_frame
+		var opened: bool = paused and (hud.pause_open and not hud.map_open if btn == JOY_BUTTON_START else hud.map_open and not hud.pause_open)
+		jb = InputEventJoypadButton.new()
+		jb.button_index = btn
+		Input.parse_input_event(jb)
+		jb = InputEventJoypadButton.new()
+		jb.button_index = JOY_BUTTON_B
+		jb.pressed = true
+		Input.parse_input_event(jb)
+		await process_frame
+		await process_frame
+		jb = InputEventJoypadButton.new()
+		jb.button_index = JOY_BUTTON_B
+		Input.parse_input_event(jb)
+		for i in 8:
+			await process_frame
+		results.append(opened and not hud.map_open and not hud.pause_open and not paused)
+	check("Start opens the pause menu and pauses; B closes it", results[0])
+	check("Back opens the map and pauses; B closes it", results[1])
+	check("the prompts name the new buttons", gs.PAD_LABELS["pause"] == "Start" and gs.PAD_LABELS["map"] == "Back" and gs.KEY_LABELS["pause"] == "Esc" and gs.KEY_LABELS["map"] == "Tab")
 	# no leftover {tokens} that the labels do not know
 	var bad := ""
 	var re := RegEx.new()

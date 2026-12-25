@@ -58,17 +58,17 @@ const PLACES := {
 	"gorge": {"title": "The Gorge", "pos": Vector2(-196, 0)},
 	"northvale": {"title": "Northvale", "pos": Vector2(-250, -120)},
 	"sanctum": {"title": "The Sanctum", "pos": Vector2(-250, -158)},
-	"field": {"title": "Sunreach Field", "pos": Vector2(-60, 14)},
+	"field": {"title": "Sunreach Field", "pos": Vector2(-52, 34)},
 	"circle": {"title": "Sunstone Circle", "pos": Vector2(0, 0)},
-	"herons_watch": {"title": "Heron's Watch", "pos": Vector2(11, 62)},
-	"mirrormere": {"title": "Mirrormere", "pos": Vector2(30, 122)},
+	"herons_watch": {"title": "Heron's Watch", "pos": Vector2(4, 116)},
+	"mirrormere": {"title": "Mirrormere", "pos": Vector2(8, 138)},
 	"kite_hill": {"title": "Kite Hill", "pos": Vector2(-80, 70)},
-	"burnt_keep": {"title": "The Burnt Keep", "pos": Vector2(-95, -92)},
+	"burnt_keep": {"title": "The Burnt Keep", "pos": Vector2(-95, -95)},
 	"mill": {"title": "Millbrook Farm", "pos": Vector2(92, -44)},
-	"nestwood": {"title": "Nestwood", "pos": Vector2(122, 108)},
-	"canyon": {"title": "The Rising Canyon", "pos": Vector2(86, -134)},
-	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -126)},
-	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -190)},
+	"nestwood": {"title": "Nestwood", "pos": Vector2(138, 138)},
+	"canyon": {"title": "The Rising Canyon", "pos": Vector2(85, -128)},
+	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
+	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
 	"sunreach": {"title": "Sunreach", "pos": Vector2(182, 0)},
 }
 
@@ -106,7 +106,8 @@ func _enter_tree() -> void:
 	_axis("block", JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_keys("map", [KEY_TAB])
 	_button("map", JOY_BUTTON_BACK)
-	_button("map", JOY_BUTTON_START)
+	_keys("pause", [KEY_ESCAPE])
+	_button("pause", JOY_BUTTON_START)
 	_keys("mute_music", [KEY_M])
 	_button("mute_music", JOY_BUTTON_RIGHT_STICK)
 	_axis("attack", JOY_AXIS_TRIGGER_RIGHT, 1.0)
@@ -122,17 +123,17 @@ var pad_device := 0
 const KEY_LABELS := {
 	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
 	"block": "right click or Shift", "flare": "Q", "ash": "C", "hint": "T", "whistle": "H",
-	"map": "Tab", "mute_music": "M",
+	"map": "Tab", "pause": "Esc", "mute_music": "M",
 }
 const PAD_LABELS := {
 	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
 	"block": "RB", "flare": "B", "ash": "LB", "hint": "D-pad up", "whistle": "D-pad down",
-	"map": "Start", "mute_music": "R3",
+	"map": "Back", "pause": "Start", "mute_music": "R3",
 }
 ## The same buttons as they are printed on other pads (Godot numbers buttons by position).
 const PAD_STYLES := {
-	"ps": {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "Start": "Options"},
-	"nintendo": {"A": "B", "B": "A", "X": "Y", "Y": "X", "LB": "L", "RB": "R", "Start": "+"},
+	"ps": {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "Start": "Options", "Back": "Share"},
+	"nintendo": {"A": "B", "B": "A", "X": "Y", "Y": "X", "LB": "L", "RB": "R", "Start": "+", "Back": "-"},
 }
 
 
@@ -292,7 +293,11 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	if not has_item("emberblade"):
-		return "Flick: \"Cheep! The old sword's up the hill, west of the big tree. I can smell the rust from here. Follow the stepping stones.\""
+		if flag("barrow_hint"):
+			return "Flick: \"'Where the village drinks.' The WELL, Ember - the one in the plaza. Hop up on the rim and jump in. I'll hold on to your hair.\""
+		return "Flick: \"Cheep! The old sword's kept at the shrine up the hill, west of the big tree. I can smell the rust from here. Follow the stepping stones and read what's up there.\""
+	if not has_item("wingshield") and not has_item("phoenix_plume"):
+		return "Flick: \"The watchman won't lift the bar without a shield. Orra has one in the smithy - the hut with the shield over the door, north-east of the plaza. She wants a LOT of sunstones for it. Try the roofs, the rock in the pond, the shelf fungus up the big tree.\""
 	if not has_item("phoenix_plume"):
 		return "Flick: \"North, Ember! Past the watchman, into Northvale. That big stone door has been humming all night. It's a riddle door. I hate riddle doors.\""
 	if not has_item("wand"):

@@ -56,8 +56,8 @@ const FOREARM := 0.238
 const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
 const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
-const BUST_SPRING := [105.0, 6.0]
-const BUST_LIMIT := 0.036
+const BUST_SPRING := [105.0, 14.0]      # these two bones move straight up and down only (see _build_body)
+const BUST_LIMIT := 0.026
 const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
@@ -169,7 +169,10 @@ func _build_body() -> void:
 	_m_torso = Mats.toon(TUNIC, {"rim": 0.3})
 	_setup_jiggle(_m_torso, BUST_CENTER, 0.075)
 	for i in 2:
-		_bust_springs.append(Spring3.new(BUST_SPRING[0], BUST_SPRING[1]))
+		var bs := Spring3.new(BUST_SPRING[0], BUST_SPRING[1])
+		bs.vertical = true
+		bs.limit = BUST_LIMIT
+		_bust_springs.append(bs)
 	for i in 3:
 		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
 	_mesh(torso, _sdf("ember_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
@@ -774,7 +777,9 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 
 ## One-shot actions and reactions: "bolt", "flare", "block", "hurt" (dir = where the blow came from,
 ## in her own space), "ash_out", "ash_in", "use", "chest", "item", "read", "talk", "flicktalk",
-## and the idle fidgets "look", "flick", "stretch", "blade", "hip".
+## the idle fidgets "look", "flick", "stretch", "blade", "hip", and the combat moves "jump_attack"
+## (sword up overhead; holds until "jump_attack_land", the strike and low lunge), "hop_left",
+## "hop_right" (0.35 s, guard stays up) and "backflip" (0.55 s). A name it does not know does nothing.
 func play(action: String, dir: Vector3 = Vector3.ZERO) -> void:
 	anim.play(action, dir)
 

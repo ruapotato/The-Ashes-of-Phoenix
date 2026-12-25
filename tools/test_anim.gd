@@ -1,14 +1,17 @@
 extends Node
 ## Renders every one of Ember's animations from a three-quarter FRONT view and from BEHIND.
 ## Usage: ./godot --path . res://tools/test_anim.tscn -- [all | name,name...] [cols] [frame_width] [t0] [t1]
+##        ... -- measure   prints numbers: breathing rate, chest spring travel, run bob, sword edge alignment
 ##   -> screens/anim_<name>.png (contact sheet: front row over rear row) and, for "all", screens/anim_all.mp4
 ## The optional time window (t0, t1 in seconds) zooms the contact sheet in on part of a clip.
 
 const OUT := "res://screens/"
 const SIM_HZ := 60.0
-const NAMES: Array[String] = ["idle", "fidgets", "fidgets_bare", "run", "jump", "sword", "sword_run", "shield", "bolt", "flare", "glide", "ash", "chest", "item_sword", "interact", "hurt", "tired"]
+const NAMES: Array[String] = ["idle", "fidgets", "fidgets_bare", "run", "jump", "sword", "sword_run", "shield", "bolt", "flare", "glide", "ash", "chest", "item_sword", "interact", "hurt", "tired",
+	"jump_attack", "hops", "backflip"]
 const LENGTH := {"idle": 12.0, "fidgets": 15.0, "fidgets_bare": 9.5, "run": 4.2, "jump": 4.4, "sword": 2.6, "sword_run": 2.4, "shield": 3.2, "bolt": 2.4, "flare": 3.2,
-	"glide": 4.0, "ash": 2.2, "chest": 4.6, "item_sword": 3.2, "interact": 7.0, "hurt": 3.6, "tired": 5.0}
+	"glide": 4.0, "ash": 2.2, "chest": 4.6, "item_sword": 3.2, "interact": 7.0, "hurt": 3.6, "tired": 5.0,
+	"jump_attack": 2.2, "hops": 2.4, "backflip": 2.6}
 
 var _vps: Array[SubViewport] = []
 var _cams: Array[Camera3D] = []
@@ -50,6 +53,10 @@ func _ready() -> void:
 		return
 	if which == "probe":
 		await _probe()
+		get_tree().quit()
+		return
+	if which == "measure":
+		await _measure()
 		get_tree().quit()
 		return
 	if which == "all":
@@ -171,12 +178,13 @@ func _record(anim: String, cols: int, t0: float, t1: float, movie: bool) -> void
 	guard = 0.0
 	glide = 0.0
 	floor_y = 0.0
+	_landed = false
 	chest = null
 	_gear(true, true, true)
 	_setup(anim)
 	_label.text = anim
 	var length: float = LENGTH[anim]
-	_dist = 5.4 if anim in ["glide", "sword", "sword_run", "flare", "item_sword", "fidgets", "fidgets_bare", "jump"] else 4.5
+	_dist = 5.4 if anim in ["glide", "sword", "sword_run", "flare", "item_sword", "fidgets", "fidgets_bare", "jump", "jump_attack", "hops", "backflip"] else 4.5
 	if t1 < 0.0 or t1 > length:
 		t1 = length
 	var dt: float = 1.0 / SIM_HZ
@@ -261,6 +269,8 @@ func _drive(anim: String, t: float, dt: float) -> void:
 	var hold_wand := false
 	var hold_glide := false
 	var block := false
+	var side_speed := 0.0      # speed the controller reports that is not along her facing
+	var air_was: bool = airborne
 	match anim:
 		"idle", "tired":
 			pass
@@ -343,6 +353,34 @@ func _drive(anim: String, t: float, dt: float) -> void:
 					airborne = true
 					speed = -6.0 if absf(from.z) > 0.5 else 0.0
 					_knock = Vector3(-from.x, 0, 0) * 6.0
+		"jump_attack":    # a running jump; the sword goes up in the air and comes down as she lands
+			want_speed = 5.5 if (t > 0.1 and airborne) or (t > 0.1 and t < 0.45) else 0.0
+			jump = _at(t, 0.4)
+			if _at(t, 0.5):
+				ember.play("jump_attack")
+			if _landed and t > 0.5:
+				ember.play("jump_attack_land")
+				speed = 0.0
+		"hops":           # guard up; a hop to her left (slid along the ground), then one to her right
+			block = t > 0.2 and t < 2.2
+			for hop: Array in [[0.6, "hop_left", 1.0], [1.4, "hop_right", -1.0]]:
+				if _at(t, hop[0]):
+					ember.play(hop[1])
+					if float(hop[2]) < 0.0:      # the second one with a real hop under it, as the player does it
+						vy = 3.4
+						airborne = true
+				if t >= float(hop[0]) and t < float(hop[0]) + 0.30:
+					pos += Vector3(cos(yaw), 0, -sin(yaw)) * float(hop[2]) * 4.0 * dt
+					side_speed = 4.0
+		"backflip":       # first on the ground (the move lifts her itself), then with a real jump under it
+			if _at(t, 0.3) or _at(t, 1.5):
+				ember.play("backflip")
+			if _at(t, 1.5):
+				vy = 5.4
+				airborne = true
+			if (t >= 0.38 and t < 0.80) or (t >= 1.5 and t < 2.0):
+				pos -= Vector3(sin(yaw), 0, cos(yaw)) * 3.0 * dt
+				side_speed = 3.0
 	_knock = _knock.move_toward(Vector3.ZERO, 32.0 * dt) if not airborne else _knock
 	pos += _knock * dt
 
@@ -387,10 +425,12 @@ func _drive(anim: String, t: float, dt: float) -> void:
 		charge = 0.0
 	ember.charge = charge
 	guard = 1.0 if (block and not airborne and attack_t < 0.0) else 0.0
-	ember.animate(dt, absf(speed), airborne, vy, attack_p, glide, guard)
+	_landed = air_was and not airborne
+	ember.animate(dt, maxf(absf(speed), side_speed), airborne, vy, attack_p, glide, guard)
 
 
 var _knock := Vector3.ZERO
+var _landed := false       # she touched down on the last step
 var _dist := 4.5
 
 
@@ -425,6 +465,162 @@ func _probe() -> void:
 	for i in 2:
 		print("foot ", i, " sole wander (m): ", hi[i] - lo[i], "  lowest y ", lo[i].y, "  knee range ", knee_range[i])
 	print("largest knee change in one frame (rad): ", max_knee_step)
+
+
+func _fresh() -> void:
+	if ember:
+		ember.queue_free()
+	ember = EmberModel.new()
+	_stage.add_child(ember)
+	pos = Vector3.ZERO
+	yaw = 0.0
+	speed = 0.0
+	vy = 0.0
+	airborne = false
+	attack_t = -1.0
+	charge = 0.0
+	guard = 0.0
+	glide = 0.0
+	floor_y = 0.0
+	_knock = Vector3.ZERO
+	_landed = false
+	_gear(true, true, true)
+	for i in 60:
+		ember.position = pos
+		ember.animate(1.0 / SIM_HZ, 0.0)
+
+
+func _tick(anim: String, t: float) -> void:
+	_drive(anim, t, 1.0 / SIM_HZ)
+	ember.position = pos
+	ember.rotation.y = yaw
+
+
+## The chest spring bones' offset (left side), in world axes: x = sideways, y = up, z = forward for yaw 0.
+func _bust() -> Vector3:
+	var off: Vector3 = ember._m_torso.get_shader_parameter("jiggle_a")
+	return ember.torso.global_basis * off
+
+
+## Breaths per minute (from how fast the breathing phase turns) and the deepest rise of the ribcage, over `secs`.
+func _breaths(secs: float, spd: float) -> Vector2:
+	var dt: float = 1.0 / SIM_HZ
+	var turned := 0.0
+	var peak := 0.0
+	var was: float = ember.anim._breath_ph
+	for f in int(secs * SIM_HZ):
+		ember.animate(dt, spd)
+		turned += fposmod(ember.anim._breath_ph - was, TAU)
+		was = ember.anim._breath_ph
+		peak = maxf(peak, absf(ember.torso.position.y))
+	return Vector2(turned / TAU * 60.0 / secs, peak)
+
+
+## Numbers for the things that are hard to judge from stills. Usage: -- measure
+func _measure() -> void:
+	_studio()
+	var dt: float = 1.0 / SIM_HZ
+	# ---- breathing: breaths per minute and depth (1 = a resting breath), from the rise of the ribcage.
+	# The clock is put five minutes in first, as it would be in play.
+	_fresh()
+	ember.anim.time = 300.0
+	var rest: Vector2 = _breaths(30.0, 0.0)
+	print("breathing at rest: ", snappedf(rest.x, 0.1), " breaths/min, ribcage rise ", snappedf(rest.y * 1000.0, 0.01), " mm")
+	for f in int(10.0 * SIM_HZ):
+		ember.animate(dt, 5.5)
+	for win in 4:
+		var w: Vector2 = _breaths(2.5, 0.0)
+		print("breathing ", win * 2.5, "-", win * 2.5 + 2.5, " s after a 10 s run: ", snappedf(w.x, 0.1), " breaths/min, depth x", snappedf(w.y / rest.y, 0.01))
+	# ---- chest spring bones: a run that stops dead, and a standing jump
+	_fresh()
+	var hmax := 0.0
+	var vmax := 0.0
+	for f in int(4.2 * SIM_HZ):
+		_tick("run", f * dt)
+		if f * dt > 2.7:
+			var o: Vector3 = _bust()
+			hmax = maxf(hmax, Vector2(o.x, o.z).length())
+			if f * dt > 3.2:
+				vmax = maxf(vmax, absf(o.y))
+	print("chest springs, stopping from a run: forward/back+sideways peak ", snappedf(hmax * 1000.0, 0.01), " mm, vertical, from 0.5 s after the stop, ", snappedf(vmax * 1000.0, 0.01), " mm")
+	_fresh()
+	hmax = 0.0
+	var lo := 0.0
+	var hi := 0.0
+	var late := 0.0
+	var land_f := -1
+	for f in int(2.4 * SIM_HZ):
+		_tick("jump", f * dt)
+		var o2: Vector3 = _bust()
+		hmax = maxf(hmax, Vector2(o2.x, o2.z).length())
+		lo = minf(lo, o2.y)
+		hi = maxf(hi, o2.y)
+		if f * dt > 0.6 and not airborne and land_f < 0:
+			land_f = f
+		if land_f >= 0 and f - land_f > int(0.35 * SIM_HZ) and f * dt < 1.75:
+			late = maxf(late, absf(o2.y))
+	print("chest springs, standing jump: vertical ", snappedf(lo * 1000.0, 0.01), " .. ", snappedf(hi * 1000.0, 0.01), " mm (travel ", snappedf((hi - lo) * 1000.0, 0.01),
+		" mm), still moving 0.35 s after landing ", snappedf(late * 1000.0, 0.01), " mm, horizontal peak ", snappedf(hmax * 1000.0, 0.01), " mm")
+	# ---- the run: how far head and hips rise and fall with each step
+	_fresh()
+	var head_r := Vector2(9, -9)
+	var hips_r := Vector2(9, -9)
+	var nod_r := Vector2(9, -9)
+	var bust_r := Vector2(9, -9)
+	for f in int(3.4 * SIM_HZ):
+		speed = 5.5
+		ember.animate(dt, 5.5)
+		if f * dt > 1.5:
+			var by: float = _bust().y
+			bust_r = Vector2(minf(bust_r.x, by), maxf(bust_r.y, by))
+			var hy: float = (ember.head.global_transform * Vector3(0, 0.12, 0)).y
+			head_r = Vector2(minf(head_r.x, hy), maxf(head_r.y, hy))
+			var py: float = ember.hips.global_position.y
+			hips_r = Vector2(minf(hips_r.x, py), maxf(hips_r.y, py))
+			var nx: float = ember.head.global_basis.get_euler().x
+			nod_r = Vector2(minf(nod_r.x, nx), maxf(nod_r.y, nx))
+	print("run: head rises and falls ", snappedf((head_r.y - head_r.x) * 100.0, 0.01), " cm a step, hips ", snappedf((hips_r.y - hips_r.x) * 100.0, 0.01),
+		" cm, head nod ", snappedf(rad_to_deg(nod_r.y - nod_r.x), 0.1), " deg, steps/s ", snappedf(11.5 / PI, 0.01),
+		", chest springs ", snappedf(bust_r.x * 1000.0, 0.1), " .. ", snappedf(bust_r.y * 1000.0, 0.1), " mm")
+	# ---- the sword: is the edge leading? The blade's edges are the sword's own +-Y, its flats +-X.
+	# 1.00 = the edge points straight along the tip's path, 0 = she is slapping with the flat.
+	for clip: String in ["sword", "jump_attack"]:
+		_fresh()
+		var tip_was := Vector3.ZERO
+		var arcs: Dictionary = {}
+		for f in int(2.2 * SIM_HZ):
+			var t: float = f * dt
+			_tick(clip, t)
+			var sx: Transform3D = ember.global_transform.affine_inverse() * ember.sword.global_transform
+			var tip: Vector3 = sx * Vector3(0, 0, 0.80)
+			var v: Vector3 = (tip - tip_was) / dt
+			tip_was = tip
+			var live: bool = false
+			var arc: String = ""
+			if clip == "sword":
+				var p: float = attack_t / 0.42
+				live = attack_t >= 0.0 and p >= 0.22 and p <= 0.70
+				arc = "arc %d" % (ember.anim._atk_combo + 1)
+			else:
+				live = ember.anim._act == "jump_attack_land" and ember.anim._act_t > 0.02 and ember.anim._act_t <= 0.15
+				arc = "jump strike"
+			if not live or f == 0:
+				continue
+			if not arcs.has(arc):
+				arcs[arc] = [1.0, 0.0, 0.0, 0.0, 0.0]
+			var a: Array = arcs[arc]
+			var e: float = absf(sx.basis.y.normalized().dot(v.normalized()))
+			var fl: float = absf(sx.basis.x.normalized().dot(v.normalized()))
+			a[0] = minf(a[0], e)
+			a[1] += e * v.length()
+			a[2] += v.length()
+			a[3] = maxf(a[3], fl)
+			a[4] = maxf(a[4], v.length())
+		for arc: String in arcs:
+			var a: Array = arcs[arc]
+			print("sword ", arc, ": edge . tip direction  worst ", snappedf(a[0], 0.001), "  speed-weighted mean ", snappedf(a[1] / maxf(a[2], 0.001), 0.001),
+				"   flat . tip direction worst ", snappedf(a[3], 0.001), "   tip speed peak ", snappedf(a[4], 0.1), " m/s")
+	print("measure finished")
 
 
 func _pf(n: int) -> void:
@@ -464,6 +660,9 @@ func _game() -> void:
 	GameState.clear_all_messages()
 	await _pf(40)
 	# three swings in a row
+	GameState.give_item("emberblade")
+	GameState.clear_all_messages()
+	await _pf(90)
 	var combos: Array = []
 	for k in 3:
 		await _tap("attack", 2)

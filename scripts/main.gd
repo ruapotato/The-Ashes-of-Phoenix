@@ -17,14 +17,28 @@ var weather_dim := 0.0      # 0..1, set by the weather: dulls the sun under rain
 var _sky_wait := 0.0
 var _sky_time := -1.0
 var _sky_dim := 0.0
+var _title_cam: Camera3D       # the slow shot behind the title screen (null once play begins)
+var _title_a := 0.0
+var _kept_save_path := ""
+## Set before the scene is reloaded to skip the title once: "new" goes straight to a new game.
+static var boot_mode := ""
+
+const TITLE_HOUR := 7.4
+const FIRST_GOAL := "Find the old blade the village keeps hidden"
+const OPENING: Array[String] = [
+	"They say the Phoenix has burned and risen more times than anyone has counted.",
+	"This time it has been gone so long that people have stopped looking up.",
+	"In Hearthvale, a village grown around one enormous tree, a girl called Ember is sleeping late.",
+]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0], "town": [Vector2(182, 0), 0.75]}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75]}
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach"}
 
 
 func _ready() -> void:
 	add_to_group("main")
+	Settings.boot()
 	_build_sky()
 	player = EmberPlayer.new()
 	player.name = "Ember"
@@ -32,18 +46,24 @@ func _ready() -> void:
 	rig = FollowCamera.new()
 	rig.name = "CameraRig"
 	rig.target = player
-	rig.capture_mouse = not (OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play"))
+	rig.capture_mouse = not (OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play") or OS.get_cmdline_user_args().has("nograb"))
 	add_child(rig)
 	var layer := CanvasLayer.new()
 	hud = Hud.new()
 	layer.add_child(hud)
 	add_child(layer)
+	hud.quit_to_title.connect(_restart)
 	GameState.night_changed.connect(func(_n: bool) -> void: _update_audio())
 	var testing: bool = OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play")
-	if not testing and not OS.get_cmdline_user_args().has("new") and GameState.load_game():
-		# a save made inside a dungeon puts her back at that dungeon's entrance, with what she had done there
-		await goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
-		GameState.show_message("Welcome back, Ember.\n\n(Press F9 at any time to start a new game.)")
+	if not testing:
+		# the real game opens on the title screen (the tests, below, start straight in play as they always did)
+		var straight_in: bool = boot_mode == "new" or OS.get_cmdline_user_args().has("new")
+		boot_mode = ""
+		if straight_in:
+			hud.fade = 1.0
+			await _begin_new_game()
+		else:
+			await _show_title()
 		return
 	GameState.new_game()
 	GameState.set_objective("Speak with Elder Cael at the Roost")
@@ -78,6 +98,10 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Field.new()
 		"town":
 			area = Town.new()
+		"home", "smithy", "house_maren", "house_pip", "house_tolle":
+			area = Interior.new(target)      # inside a Hearthvale hut; its door leads back to the village
+		"barrow":
+			area = Barrow.new()              # under the hill shrine: down the well, out by the stone door
 		_:
 			target = "village"
 			area = Village.new()
@@ -120,10 +144,103 @@ func goto(target: String, instant: bool = false) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_F9:
+	# F9: a debug short-cut to a fresh game (players use New Game on the title screen)
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_F9 and _title_cam == null:
 		GameState.new_game()
 		GameState.save_game()
+		boot_mode = "new"
+		_restart()
+
+
+## Starts the whole scene again (to the title screen, unless boot_mode says otherwise).
+func _restart() -> void:
+	get_tree().paused = false
+	if get_tree().current_scene == self:
 		get_tree().reload_current_scene()
+		return
+	var parent: Node = get_parent()
+	var fresh: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	parent.remove_child(self)
+	queue_free()
+	parent.add_child.call_deferred(fresh)
+
+
+# ---------------------------------------------------------------- title screen and opening
+
+## The title: Hearthvale in the early light, the camera drifting round the Roost, the menu over it.
+func _show_title() -> void:
+	_kept_save_path = GameState.save_path
+	var has_save: bool = FileAccess.file_exists(GameState.save_path)
+	GameState.save_path = ""            # nothing that happens behind the title may write the save
+	GameState.new_game()
+	GameState.set_time(TITLE_HOUR)
+	hud.show_title(has_save)
+	hud.menu.fade = 1.0
+	await goto("village", true)
+	player.frozen = true
+	player.visible = false
+	GameState.clear_all_messages()
+	_title_cam = Camera3D.new()
+	_title_cam.fov = 52.0
+	_title_cam.far = 600.0
+	add_child(_title_cam)
+	_title_a = 2.2
+	_orbit_title(0.0)
+	_title_cam.make_current()
+	hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
+	hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
+	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
+
+
+func _orbit_title(delta: float) -> void:
+	_title_a += delta * 0.035
+	var c := Vector3(Village.ROOST.x, 0.0, Village.ROOST.y)
+	var eye := c + Vector3(sin(_title_a) * 40.0, 15.0 + sin(_title_a * 0.7) * 2.0, cos(_title_a) * 40.0)
+	_title_cam.look_at_from_position(eye, c + Vector3(0, 12.5, 0), Vector3.UP)
+
+
+## Fades the title to black and hands the screen back to the game (still black: the caller fades in).
+func _leave_title() -> void:
+	await create_tween().tween_property(hud.menu, "fade", 1.0, 0.5).finished
+	hud.fade = 1.0
+	hud.end_title()
+	if _title_cam:
+		_title_cam.queue_free()
+		_title_cam = null
+	rig.camera.make_current()
+	player.visible = true
+	GameState.save_path = _kept_save_path
+
+
+func _on_continue() -> void:
+	await _leave_title()
+	if not GameState.load_game():
+		await _begin_new_game()
+		return
+	# a save made inside a dungeon puts her back at that dungeon's entrance, with what she had done there
+	await goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
+	hud.tips_settle()
+	await create_tween().tween_property(hud, "fade", 0.0, 0.8).finished
+	GameState.toast("Welcome back, Ember")
+
+
+func _on_new_game() -> void:
+	await _leave_title()
+	await _begin_new_game()
+
+
+## A new game from a black screen: a few lines of framing, then Flick wakes her and says what to do.
+func _begin_new_game() -> void:
+	GameState.new_game()
+	GameState.set_objective(FIRST_GOAL)
+	await goto("village", true)
+	player.frozen = true
+	await hud.play_cards(OPENING)
+	await create_tween().tween_property(hud, "fade", 0.0, 1.4).finished
+	player.frozen = false
+	GameState.show_message("Flick: \"Cheep. Ember. EMBER. You're up. Good. I live in your hair now, by the way. We discussed this.\"")
+	GameState.show_message("Flick: \"The stone door up in Northvale hummed all night, and the other birds would not stop shouting about it. We should go and look. Not empty-handed, though.\"")
+	GameState.show_message("Flick: \"First, the old blade the village keeps hidden. Then a shield from the shop. THEN north. Ask around - and if you lose the thread, ask me: {hint}.\"")
 
 
 var _fight_cue := ""
@@ -160,13 +277,15 @@ func _watch_fights(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _title_cam:
+		_orbit_title(delta)
 	if area != null and is_instance_valid(area) and area.mood == "dungeon":
 		_watch_fights(delta)
 	if area == null or not is_instance_valid(area) or area.mood == "dungeon":
 		return
 	if GameState.bare:
 		return
-	if not _busy:
+	if not _busy and _title_cam == null:      # the clock waits behind the title screen
 		GameState.advance_time(delta)
 	# the sky is only re-lit a few times a second (or at once if the clock jumps): changing it every frame
 	# makes the renderer rebuild its sky lighting every frame
@@ -190,10 +309,10 @@ func _update_audio() -> void:
 		GameState.sfx("set_scene", ["", {}])
 		return
 	if area.mood == "dungeon":
-		GameState.sfx("set_scene", [_fight_cue if _fight_cue != "" else area_name, {}])
+		GameState.sfx("set_scene", [_fight_cue if _fight_cue != "" else str(area.get_meta("music", area_name)), {}])
 		return
 	var night: bool = GameState.is_night()
-	var theme: String = {"village": "village", "hollow": "northvale", "field": "field", "town": "town"}.get(area_name, "field")
+	var theme: String = str(area.get_meta("music", {"village": "village", "hollow": "northvale", "field": "field", "town": "town"}.get(area_name, "field")))
 	var beds: Dictionary = {"wind": -24.0 if area_name == "field" else -30.0}
 	if night:
 		theme = "night"
@@ -238,6 +357,8 @@ func _apply_time() -> void:
 	_env.ambient_light_energy = lerpf(0.52, 0.62, day) * (1.0 - weather_dim * 0.15)
 	_env.fog_light_color = Color(0.10, 0.14, 0.28).lerp(Color(1.0, 0.78, 0.6), day).lerp(grey * (0.3 + 0.6 * day), weather_dim * 0.6)
 	_env.fog_density = lerpf(0.0030, 0.0016, day) + weather_dim * 0.0025
+	if area != null and is_instance_valid(area) and "haze" in area:
+		_env.fog_density *= float(area.get("haze"))      # a wide country thins its own distance fog
 	_stars.visible = day < 0.6
 	_star_mat.albedo_color = Color(1, 1, 1, (1.0 - smoothstep(0.1, 0.6, day)) * (1.0 - weather_dim))
 

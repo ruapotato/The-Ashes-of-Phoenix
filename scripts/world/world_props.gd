@@ -175,9 +175,13 @@ static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = 
 			if k > 0:
 				for hgt: float in rails:
 					part(holder, MeshKit.tube(PackedVector3Array([prev + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0), g + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0)]), [0.045, 0.04], 5), rail)
+				# every fence stops her (she can hop it); a `solid` one is taller than it looks, to pen birds in
+				var mid: Vector3 = (prev + g) * 0.5
+				var top: float = float(rails.max()) + 0.12
 				if solid:
-					var mid: Vector3 = (prev + g) * 0.5
 					collider(holder, Vector3(0.16, 1.6, prev.distance_to(g) + 0.1), mid + Vector3(0, 0.6, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
+				else:
+					collider(holder, Vector3(0.14, top + 0.2, prev.distance_to(g) + 0.1), mid + Vector3(0, (top - 0.2) * 0.5, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
 			prev = g
 
 
@@ -186,7 +190,7 @@ static func haystack(area: Node3D, x: float, z: float, s: float = 1.0) -> void:
 	part(b, mesh("hay", func() -> Mesh: return MeshKit.blob(21, 0.12, 2.2, 0.5)), mat("hay"), Vector3(0, 0.55 * s, 0), Vector3(1.25, 1.35, 1.25) * s)
 	part(b, mesh("hay_cap", func() -> Mesh: return MeshKit.column([[0.0, 0.9, 0.9], [0.5, 0.45, 0.45], [0.8, 0.05, 0.05]], 10)), mat("thatch"), Vector3(0, 1.35 * s, 0), Vector3.ONE * s)
 	part(b, mesh("hay_pole", func() -> Mesh: return MeshKit.column([[0.0, 0.04, 0.04], [2.6, 0.03, 0.03]], 5)), mat("wood"), Vector3.ZERO, Vector3.ONE * s)
-	cyl(b, 1.0 * s, 1.6 * s)
+	cyl(b, 1.1 * s, 1.75 * s)
 
 
 static func barrel(area: Node3D, x: float, z: float) -> void:
@@ -200,7 +204,7 @@ static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
 	var b := body(area, gnd(area, x, z), x + z)
 	for k in n:
 		var sz: float = 0.7 - k * 0.12
-		box(b, Vector3(sz, sz, sz), Vector3(k * 0.08, sz * 0.5 + (0.0 if k == 0 else 0.7), k * 0.06), mat("pale_wood" if k % 2 == 0 else "wood"), Vector3(0, k * 0.5, 0), k == 0)
+		box(b, Vector3(sz, sz, sz), Vector3(k * 0.08, sz * 0.5 + (0.0 if k == 0 else 0.7), k * 0.06), mat("pale_wood" if k % 2 == 0 else "wood"), Vector3(0, k * 0.5, 0))
 	if n > 2:
 		box(b, Vector3(0.55, 0.55, 0.55), Vector3(0.75, 0.27, 0.1), mat("wood"), Vector3(0, 0.3, 0))
 
@@ -384,7 +388,13 @@ static func house(area: Node3D, x: float, z: float, yaw: float, w: float = 6.0, 
 			box(b, Vector3(0.3, 0.8, 0.06), wp + Vector3(ss * 0.52, 0, 0.03 * signf(wp.z)), shutter, Vector3(0, ss * 0.3 * signf(wp.z), 0), false)
 	# chimney
 	box(b, Vector3(0.7, 2.4, 0.7), Vector3(w * 0.28, top + d * 0.3, -d * 0.15), mat("stone"), Vector3.ZERO, false)
-	collider(b, Vector3(w + 0.3, top + 1.0, d + 0.3), Vector3(0, (top + 1.0) * 0.5, 0))
+	collider(b, Vector3(w + 0.3, top + 0.3, d + 0.3), Vector3(0, (top + 0.3) * 0.5, 0))
+	# the roof can be stood on: one slab under each pitch
+	var hd: float = d * 0.5 + 0.75
+	var rise: float = d * 0.62
+	var pitch: float = atan2(rise, hd)
+	for sz2: float in [-1.0, 1.0]:
+		collider(b, Vector3(w + 1.3, 0.3, sqrt(hd * hd + rise * rise)), Vector3(0, top + rise * 0.5 - cos(pitch) * 0.2, sz2 * (hd * 0.5 - sin(pitch) * 0.2)), Vector3(-sz2 * pitch, 0, 0))
 	return b
 
 
@@ -453,6 +463,7 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 		g.y = base_y
 	var b := body(area, g)
 	part(b, MeshKit.column([[0.0, 0.07, 0.07], [hgt, 0.04, 0.04]], 6), mat("wood"))
+	cyl(b, 0.08, minf(hgt, 3.0))
 	var flap := WorldSway.new()
 	flap.position = Vector3(0, hgt - 0.5, 0)
 	flap.axis = Vector3.UP

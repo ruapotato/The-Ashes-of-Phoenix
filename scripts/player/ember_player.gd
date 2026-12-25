@@ -10,6 +10,24 @@ const ATTACK_TIME := 0.42
 const GLIDE_FALL := 1.6
 const ASH_TIME := 1.7
 const ASH_SPEED := 1.4       # how much faster she drifts than she runs
+# the sword strikes everything in a tall drum in front of her, from below her feet to over her head,
+# so pots, small foes and low switches are cut as surely as tall ones, uphill and down
+const SWORD_REACH := 0.95    # how far in front of her the drum is centred
+const SWORD_RADIUS := 1.1
+const SWORD_LOW := -0.7
+const SWORD_HIGH := 2.3
+# jump strike
+const JUMP_ATK_DAMAGE := 2
+const JUMP_ATK_SPEED := 6.5
+const JUMP_ATK_GRAVITY := 1.5
+const JUMP_ATK_RECOVER := 0.32
+# shield hops
+const HOP_SIDE := Vector2(7.0, 4.6)      # speed along the ground, speed up
+const HOP_BACK := Vector2(5.5, 6.6)
+# Shield up she still turns the way she walks (that is how the shield is aimed). So which hop a jump
+# gives is judged against where she was facing a moment ago: push the stick aside or back and jump
+# within this long, and she hops that way still looking where she was; later, it is a leap forward.
+const FACE_MEMORY := 0.3
 
 signal blocked
 
@@ -43,6 +61,15 @@ var _face_yaw := 0.0
 var _face_t := 0.0
 var mount: Node3D = null     # the earwig she is riding, vaulting onto or climbing off (scripts/world/earwig.gd)
 var _body_shape: CollisionShape3D
+var hop := ""                # "hop_left", "hop_right" or "backflip" while she is in the air from one
+var jump_attack := 0         # 0 = no, 1 = coming down with the blade out, 2 = the landing
+var _jump_atk_t := 0.0
+var _hop_vel := Vector3.ZERO
+var _hop_t := 0.0
+var _yaw_was: Array[float] = []      # her facing over the last FACE_MEMORY seconds, oldest first
+var _hop_yaw := 0.0
+var _lift := 0.0             # just after take-off: the floor does not get to claim her back for a moment
+var _hit_shape: CylinderShape3D
 
 
 func _init() -> void:
@@ -63,12 +90,15 @@ func _init() -> void:
 	GameState.flick_spoke.connect(model.flick_pop)
 	_sword_area = Area3D.new()
 	var ss := CollisionShape3D.new()
-	var sph := SphereShape3D.new()
-	sph.radius = 1.0
-	ss.shape = sph
+	var drum := CylinderShape3D.new()
+	drum.radius = SWORD_RADIUS
+	drum.height = SWORD_HIGH - SWORD_LOW
+	ss.shape = drum
 	_sword_area.add_child(ss)
-	_sword_area.position = Vector3(0, 0.9, 0.95)
+	_sword_area.position = Vector3(0, (SWORD_HIGH + SWORD_LOW) * 0.5, SWORD_REACH)
 	add_child(_sword_area)
+	_hit_shape = CylinderShape3D.new()
+	_hit_shape.radius = SWORD_RADIUS
 	# a burst of sparks where a blow meets the shield
 	_block_fx = CPUParticles3D.new()
 	_block_fx.top_level = true
@@ -205,6 +235,7 @@ func hurt(amount: int, from: Vector3) -> void:
 		_block_fx.restart()
 		return
 	_invuln = 1.1
+	_end_moves()
 	model.play("hurt", global_basis.inverse() * (toward.normalized() if toward.length() > 0.01 else global_basis.z))
 	GameState.damage(amount)
 	var away: Vector3 = global_position - from
@@ -254,7 +285,7 @@ func ash_form() -> void:
 	if _ash > 0.0 or _ash_cd > 0.0 or not GameState.has_item("ashform"):
 		return
 	_ash = ASH_TIME
-	_attack = -1.0
+	_end_moves()
 	model.play("ash_out")
 	collision_mask = 1
 	Sfx.play("flame", -8.0, 0.6)
@@ -322,7 +353,7 @@ func input_ready() -> bool:
 func set_mount(m: Node3D) -> void:
 	mount = m
 	_body_shape.disabled = m != null
-	_attack = -1.0
+	_end_moves()
 	_charge = 0.0
 	guarding = false
 	if m == null:
@@ -362,6 +393,58 @@ func start_attack() -> void:
 		_attack = 0.0
 		Sfx.play("swing", -9.0, randf_range(0.9, 1.1))
 		_struck.clear()
+
+
+## The jump strike: in the air, she turns the fall into a lunge and comes down blade first. Twice the
+## damage of a swing, to whatever is in front of her on the way down and where she lands.
+func start_jump_attack() -> void:
+	if jump_attack != 0 or hop != "" or is_on_floor() or not GameState.has_item("emberblade"):
+		return
+	jump_attack = 1
+	_attack = 0.0            # a swing cannot start until this is over (and the bots read it as "busy")
+	_struck.clear()
+	var f: Vector3 = global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	velocity.x = f.x * JUMP_ATK_SPEED
+	velocity.z = f.z * JUMP_ATK_SPEED
+	velocity.y = minf(velocity.y, 1.5)       # down, not further: this never carries her over a gap a jump would not
+	model.play("jump_attack")
+	Sfx.play("swing", -7.0, 0.8)
+
+
+## Everything the blade can reach right now takes a blow (once per swing). drop stretches the reach
+## further below her feet, for a strike made while she is still coming down. Returns how many were hit.
+func strike(dmg: int, drop: float = 0.0) -> int:
+	if not is_inside_tree():
+		return 0
+	var f: Vector3 = global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	_hit_shape.height = SWORD_HIGH - SWORD_LOW + drop
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _hit_shape
+	q.transform = Transform3D(Basis.IDENTITY, global_position + f * SWORD_REACH + Vector3(0, (SWORD_HIGH + SWORD_LOW - drop) * 0.5, 0))
+	q.collision_mask = _sword_area.collision_mask
+	q.exclude = [get_rid()]
+	var n := 0
+	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 24):
+		var b: Object = hit["collider"]
+		if b == null or b == self or _struck.has(b) or not b.has_method("take_hit"):
+			continue
+		_struck.append(b)
+		b.call("take_hit", self, dmg)
+		Sfx.play("hit", -5.0, randf_range(0.9, 1.1) * (0.8 if dmg > 1 else 1.0))
+		n += 1
+	return n
+
+
+func _end_moves() -> void:
+	if jump_attack != 0:
+		model.release()
+	_attack = -1.0
+	jump_attack = 0
+	hop = ""
 
 
 func _nearest_interactable() -> Interactable:
@@ -471,7 +554,10 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed("hint"):
 			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
-			start_attack()
+			if not is_on_floor() and _coyote <= 0.0:
+				start_jump_attack()
+			elif jump_attack == 0:
+				start_attack()
 
 	# wand: a tap throws a bolt, a hold-and-release lets go a burst
 	if GameState.has_item("wand") and _ignore_input <= 0.0:
@@ -503,46 +589,108 @@ func _physics_process(delta: float) -> void:
 		r.y = 0.0
 		r = r.normalized()
 		dir = r * iv.x - f * iv.y
+	_yaw_was.append(rotation.y)
+	while _yaw_was.size() > int(FACE_MEMORY / maxf(delta, 0.001)) + 1:
+		_yaw_was.pop_front()
+	var face := Vector3(sin(_yaw_was[0]), 0.0, cos(_yaw_was[0]))
 	var swinging: bool = _attack >= 0.0
 	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging
-	var target: Vector3 = dir * SPEED * (0.35 if (swinging or guarding) else 1.0)
+	var pace: float = 0.35 if (swinging or guarding) else 1.0
+	var target: Vector3 = dir * SPEED * pace
 	var accel: float = ACCEL if is_on_floor() else ACCEL * 0.35
-	if _invuln < 0.8:
+	if jump_attack == 2:
+		target = Vector3.ZERO             # planted, for the moment the blade is in the ground
+	if hop != "":
+		velocity.x = _hop_vel.x           # a hop is committed: no steering until she lands
+		velocity.z = _hop_vel.z
+	elif jump_attack == 1:
+		pass                              # so is the lunge
+	elif _invuln < 0.8:
 		velocity.x = move_toward(velocity.x, target.x, accel * delta)
 		velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
 	var gliding := false
-	if is_on_floor():
+	# (a capsule resting on the ground now and then sits a few millimetres into it; lifting off on such
+	# a frame still reports the floor, and without this the jump was swallowed)
+	_lift = maxf(0.0, _lift - delta)
+	if is_on_floor() and _lift <= 0.0:
 		_coyote = 0.12
 		velocity.y = -0.5
 	else:
 		_coyote -= delta
-		velocity.y -= GRAVITY * delta
+		velocity.y -= GRAVITY * delta * (JUMP_ATK_GRAVITY if jump_attack == 1 else 1.0)
 		# Phoenix Plume: hold jump while falling to spread wings of flame.
-		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0:
+		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			gliding = true
-	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0:
-		velocity.y = JUMP
+	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
 		_coyote = 0.0
+		_lift = 0.1
+		# shield up, a jump goes the way she is walking: a hop to either side, a flip back, a leap
+		# forward. Standing still it is the ordinary jump.
+		var way := ""
+		if guarding and dir.length() > 0.3:
+			var along: float = face.dot(dir)
+			var across: float = Vector3(-face.z, 0.0, face.x).dot(dir)      # + is to her right
+			if absf(across) > absf(along):
+				way = "hop_right" if across > 0.0 else "hop_left"
+			elif along < 0.0:
+				way = "backflip"
+			else:
+				# forward: the ordinary jump, at a run rather than at a shield-walk
+				velocity.x = dir.x * SPEED
+				velocity.z = dir.z * SPEED
+		if way == "":
+			velocity.y = JUMP
+		else:
+			var push: Vector2 = HOP_BACK if way == "backflip" else HOP_SIDE
+			hop = way
+			_hop_yaw = _yaw_was[0]
+			_hop_t = 0.0
+			_hop_vel = dir.normalized() * push.x
+			velocity = Vector3(_hop_vel.x, push.y, _hop_vel.z)
+			_attack = -1.0
+			swinging = false
+			model.play(way)
+			Sfx.play("swing", -14.0, 1.4)
 	move_and_slide()
+	if hop != "":
+		_hop_t += delta
+		if _hop_t > 0.1 and is_on_floor():
+			hop = ""
 
 	# Sword: the blade is live through the middle of the swing.
 	var attack_p: float = -1.0
-	if swinging:
+	if jump_attack == 1:
+		# the jump strike: live all the way down, and it ends in the ground
+		if velocity.y < 0.0 or is_on_floor():
+			strike(JUMP_ATK_DAMAGE, 1.5)
+		if is_on_floor():
+			jump_attack = 2
+			_jump_atk_t = 0.0
+			velocity.x = 0.0
+			velocity.z = 0.0
+			model.play("jump_attack_land")
+			Sfx.play("hit", -9.0, 0.6)
+	elif jump_attack == 2:
+		_jump_atk_t += delta
+		if _jump_atk_t < 0.12:
+			strike(JUMP_ATK_DAMAGE)
+		if _jump_atk_t >= JUMP_ATK_RECOVER:
+			jump_attack = 0
+			_attack = -1.0
+	elif swinging:
 		_attack += delta
 		attack_p = _attack / ATTACK_TIME
 		if attack_p > 0.22 and attack_p < 0.70:
-			for b in _sword_area.get_overlapping_bodies():
-				if b != self and not _struck.has(b) and b.has_method("take_hit"):
-					_struck.append(b)
-					b.take_hit(self, 1)
-					Sfx.play("hit", -5.0, randf_range(0.9, 1.1))
+			strike(1)
 		if _attack >= ATTACK_TIME:
 			_attack = -1.0
 
 	var hs: float = Vector2(velocity.x, velocity.z).length()
-	if dir.length() > 0.1:
+	if hop != "":
+		rotation.y = lerp_angle(rotation.y, _hop_yaw, 1.0 - exp(-24.0 * delta))      # a hop keeps her eyes where they were
+	elif dir.length() > 0.1 and jump_attack == 0:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * delta))
 	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0, 1.0 if guarding else 0.0)
 	if global_position.y < -30.0:

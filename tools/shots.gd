@@ -216,7 +216,7 @@ func _play() -> void:
 	await _frames(20)
 	await _shot("play_1_village.png")
 	# the watchman turns her back without a blade
-	ember.global_position = main.area.ground(0, -54) + Vector3(0, 0.2, 0)
+	ember.global_position = main.area.ground(0, VillageBuild.GATE_Z - 4.0) + Vector3(0, 0.2, 0)
 	await _frames(12)
 	print("north exit without sword -> area: ", main.area_name, " | ", GameState.message_text.left(34))
 	GameState.clear_all_messages()
@@ -226,23 +226,30 @@ func _play() -> void:
 	rig.yaw = 0.0
 	await _frames(40)
 	await _shot("play_2_roost.png")
-	# the hill shrine
-	ember.global_position = main.area.ground(-25.5, -20.5) + Vector3(0, 0.4, 0)
-	rig.yaw = -1.0
+	# the hill shrine: an empty plinth that sends her down the well, into the barrow under the hill
+	ember.global_position = main.area.ground(-26.4, -20.7) + Vector3(0, 0.4, 0)
+	rig.yaw = 0.89
 	await _frames(40)
+	await _shot("play_3_shrine.png")
+	Barrow.arrival = "well"
+	await main.goto("barrow")
+	await _frames(20)
+	GameState.clear_all_messages()
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if n.prompt == "Open the chest":
 			n.action.call()
 	await _frames(30)
-	await _shot("play_3_shrine.png")
 	print("has emberblade: ", GameState.has_item("emberblade"))
 	GameState.clear_all_messages()
-	# buy the shield from the smith, then take a hit on it
-	GameState.add_sunstones(15)
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.prompt == "Talk" and n.get_parent().global_position.distance_to(main.area.ground(8.0, -8.0)) < 1.0:
-			n.action.call()
+	# buy the shield from the smith in her shop, then take a hit on it
+	await main.goto("smithy")
+	await _frames(20)
+	GameState.add_sunstones(VillageBuild.SHIELD_PRICE)
+	(main.area as Interior).keeper.talk()
 	print("bought shield: ", GameState.has_item("wingshield"), "  sunstones left: ", GameState.sunstones)
+	GameState.clear_all_messages()
+	await main.goto("village")
+	await _frames(20)
 	GameState.clear_all_messages()
 	ember.global_position = main.area.ground(2.0, 6.0) + Vector3(0, 0.3, 0)
 	ember.rotation.y = 0.0
@@ -275,9 +282,9 @@ func _play() -> void:
 	print("then: ", GameState.message_text.left(40), " | shards ", GameState.shards)
 	GameState.clear_all_messages()
 	# north to the hollow, into the sanctum
-	ember.global_position = main.area.ground(0, -56) + Vector3(0, 0.2, 0)
+	ember.global_position = main.area.ground(0, VillageBuild.GATE_Z - 4.0) + Vector3(0, 0.2, 0)
 	await _frames(80)
-	print("north exit with sword -> area: ", main.area_name)
+	print("north exit with sword and shield -> area: ", main.area_name)
 	rig.pitch = -0.2
 	await _frames(20)
 	await _shot("play_4_hollow.png")
@@ -315,7 +322,7 @@ func _play() -> void:
 	rig.yaw = -PI / 2.0
 	await _frames(20)
 	await _shot("play_6_field.png")
-	for spot: Array in [["play_7_circle.png", Vector2(-20, 6), -1.9], ["play_8_town.png", Vector2(92, 0), -PI / 2.0], ["play_9_lake.png", Vector2(0, 62), PI], ["play_10_pass.png", Vector2(0, -96), 0.0]]:
+	for spot: Array in [["play_7_circle.png", Vector2(-20, 6), -1.9], ["play_8_town.png", Vector2(300, 8), -PI / 2.0], ["play_9_lake.png", Vector2(-8, 300), PI], ["play_10_pass.png", Vector2(6, -300), 0.0]]:
 		var q: Vector2 = spot[1]
 		ember.global_position = main.area.ground(q.x, q.y) + Vector3(0, 0.3, 0)
 		rig.yaw = spot[2]
@@ -327,11 +334,11 @@ func _play() -> void:
 	print("objective in the field: ", GameState.objective)
 	var fld: Field = main.area
 	# wading in drowns her and puts her back on dry land
-	ember.global_position = fld.ground(-2, 70) + Vector3(0, 0.3, 0)
+	ember.global_position = fld.ground(-2, Field.LAKE.y - 48.0) + Vector3(0, 0.3, 0)
 	await _frames(30)
-	ember.global_position = Vector3(25, -2.5, 110)
+	ember.global_position = Vector3(Field.LAKE.x, -2.5, Field.LAKE.y - 8.0)
 	await _frames(20)
-	print("after falling in the lake -> z: ", snappedf(ember.global_position.z, 0.1), " (dry land is z < 76) | ", GameState.message_text.left(28))
+	print("after falling in the lake -> z: ", snappedf(ember.global_position.z, 0.1), " (dry land is z < %d) | " % int(Field.LAKE.y - 42.0), GameState.message_text.left(28))
 	GameState.clear_all_messages()
 	# from the top of Heron's Watch, glide to the island with real inputs
 	var top := Vector3(Field.TOWER.x, fld.height_at(Field.TOWER.x, Field.TOWER.y) + 13.6, Field.TOWER.y)

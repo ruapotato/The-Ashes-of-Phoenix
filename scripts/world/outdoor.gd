@@ -16,6 +16,7 @@ var _leaf_mats: Array[ShaderMaterial] = []
 var _trunk_mat: ShaderMaterial
 var _rock_meshes: Array[ArrayMesh] = []
 var _rock_mat: ShaderMaterial
+var _rock_fit: Array[Vector2] = []   # per rock mesh: how wide it really is, and how high its crown stands
 var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
@@ -54,6 +55,7 @@ func setup(seed_: int) -> void:
 		_leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.10, "grain": 0.42, "grain_scale": 1.8}))
 	for i in 4:
 		_rock_meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
+		_rock_fit.append(blob_fit(_rock_meshes[i]))
 	_rock_mat = Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
 	for i in 3:
 		_bush_meshes.append(MeshKit.blob(90 + i, 0.30, 1.8, 0.55))
@@ -92,6 +94,16 @@ func path_color() -> Color:
 
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
+
+
+## True where the terrain mesh is left open because something else is built there (a gorge with its own walls).
+func terrain_hole(_x: float, _z: float) -> bool:
+	return false
+
+
+## False where standing does not count as safe ground to be put back on (a ledge down a gorge).
+func safe_ground(_p: Vector3) -> bool:
+	return true
 
 
 ## Where Ember is put back after falling or drowning: the last dry ground she stood on.
@@ -138,6 +150,8 @@ func build_terrain() -> void:
 	for j in res:
 		for i in res:
 			var a: int = j * n + i
+			if terrain_hole(verts[a].x, verts[a].z) or terrain_hole(verts[a + 1].x, verts[a + 1].z) or terrain_hole(verts[a + n].x, verts[a + n].z) or terrain_hole(verts[a + n + 1].x, verts[a + n + 1].z):
+				continue
 			idx.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
 	var mesh := MeshKit.build(verts, uvs, idx, cols)
 	var mi := MeshInstance3D.new()
@@ -216,14 +230,72 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 		lf.scale = Vector3(r, r * 0.8, r)
 		lf.rotation.y = rng.randf() * TAU
 		crown.add_child(lf)
+		leaf_collider(t, top + lf.position, r)
+	trunk_collider(t, top, 0.28 * s)
+	add_child(t)
+
+
+## A ball of collision the size of one clump of leaves (a canopy blob scaled r wide, 0.8 r tall): the crown
+## can be landed on and bumped into. Kept a little inside the leaves so the fringe stays soft.
+static func leaf_collider(body: Node3D, at: Vector3, r: float) -> void:
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = r * 0.76
+	cs.shape = sh
+	cs.position = at + Vector3(0, r * 0.06, 0)
+	body.add_child(cs)
+
+
+## A trunk's collider: two cylinders that follow its bend (upright at the foot, leaning toward `top`).
+static func trunk_collider(body: Node3D, top: Vector3, radius: float) -> void:
+	var knee := Vector3(top.x * 0.31, top.y * 0.54, top.z * 0.31)      # where the trunk's curve is halfway up
+	limb_collider(body, Vector3.ZERO, knee, radius)
+	limb_collider(body, knee, top, radius * 0.72)
+
+
+## A cylinder of collision from a to b.
+static func limb_collider(body: Node3D, a: Vector3, b: Vector3, radius: float) -> void:
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.36 * s
-	cyl.height = h
+	cyl.radius = radius
+	cyl.height = a.distance_to(b) + radius * 0.5
 	cs.shape = cyl
-	cs.position.y = h * 0.5
-	t.add_child(cs)
-	add_child(t)
+	var dir: Vector3 = (b - a).normalized()
+	if absf(dir.x) + absf(dir.z) > 0.001:
+		cs.basis = Basis(Quaternion(Vector3.UP, dir))
+	cs.position = (a + b) * 0.5
+	body.add_child(cs)
+
+
+## Measures a lumpy blob mesh for a dome collider: x = the half-width most of it reaches, y = the height of
+## its crown (the top near the middle, where she would stand).
+static func blob_fit(mesh: ArrayMesh) -> Vector2:
+	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var crown := 0.0
+	var crown_n := 0
+	var girth := 0.0
+	var girth_n := 0
+	for p: Vector3 in verts:
+		var out: float = Vector2(p.x, p.z).length()
+		if out < 0.45 and p.y > 0.0:
+			crown += p.y
+			crown_n += 1
+		if absf(p.y) < 0.2:
+			girth += out
+			girth_n += 1
+	return Vector2(girth / maxi(1, girth_n) * 0.9, crown / maxi(1, crown_n))
+
+
+## A low dome of collision (one sphere sunk in the ground) for something `half_width` across that stands
+## `top` high above the body's origin plane at `base_y`: bushes, flat boulders.
+static func dome_collider(body: Node3D, half_width: float, top: float, base_y: float = 0.0) -> CollisionShape3D:
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = (half_width * half_width + top * top) / (2.0 * top)
+	cs.shape = sh
+	cs.position.y = base_y + top - sh.radius
+	body.add_child(cs)
+	return cs
 
 
 func rock(x: float, z: float, s: float) -> void:
@@ -235,22 +307,25 @@ func rock(x: float, z: float, s: float) -> void:
 	mi.material_override = _rock_mat
 	mi.scale = Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2))
 	r.add_child(mi)
-	var cs := CollisionShape3D.new()
-	var sh := SphereShape3D.new()
-	sh.radius = s * 0.8
-	cs.shape = sh
-	r.add_child(cs)
+	# the boulder sits 0.2 s proud of the ground and half its lower side is flattened away: the collider is
+	# a dome fitted to what shows, so a flat rock is not wrapped in a ball of nothing
+	var fit: Vector2 = _rock_fit[_rock_meshes.find(mi.mesh)]
+	dome_collider(r, (mi.scale.x + mi.scale.z) * 0.5 * fit.x, 0.2 * s + mi.scale.y * fit.y, -0.2 * s)
 	add_child(r)
 
 
+## Bushes, Zelda-style: the small ones can be cut down with the sword (or burnt) and sometimes hide a
+## sunstone or a heart; the big ones are solid. Either way they have a collider the shape of the bush.
 func bush(x: float, z: float) -> void:
-	var b := MeshInstance3D.new()
-	b.mesh = _bush_meshes[rng.randi() % 3]
-	b.material_override = _bush_mats[rng.randi() % 3]
+	var mesh: ArrayMesh = _bush_meshes[rng.randi() % 3]
+	var mat: ShaderMaterial = _bush_mats[rng.randi() % 3]
 	var sc: float = rng.randf_range(0.5, 1.2)
-	b.scale = Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
-	b.position = Vector3(x, height_at(x, z) + sc * 0.25, z)
+	var scl := Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
+	var b: StaticBody3D = Bush.new(mat) if sc < Bush.CUT_BELOW else StaticBody3D.new()
+	b.position = Vector3(x, height_at(x, z), z)
 	b.rotation.y = rng.randf() * TAU
+	part(b, mesh, mat, Vector3(0, sc * 0.25, 0), scl)
+	dome_collider(b, (scl.x + scl.z) * 0.5 * 0.8, sc * 0.95)
 	add_child(b)
 
 
@@ -383,6 +458,7 @@ func signpost(x: float, z: float, yaw: float, text: String) -> void:
 	part(s, MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.055, 0.055]], 8), wood)
 	block(s, Vector3(0.95, 0.42, 0.07), Vector3(0, 1.25, 0.06), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 0, rng.randf_range(-0.06, 0.06)), false)
 	cylinder_collider(s, 0.12, 1.5)
+	WorldProps.collider(s, Vector3(0.95, 0.42, 0.1), Vector3(0, 1.25, 0.06))
 	var it := Interactable.new("Read the sign", 2.2, func() -> void: GameState.show_message(text))
 	it.position = Vector3(0, 1.0, 0.3)
 	s.add_child(it)
@@ -468,7 +544,7 @@ func _process(delta: float) -> void:
 				return
 			wet = wet or ember.global_position.y < float(wz[2]) + 0.6
 	_safe_timer -= delta
-	if _safe_timer <= 0.0 and not wet and (ember as CharacterBody3D).is_on_floor():
+	if _safe_timer <= 0.0 and not wet and (ember as CharacterBody3D).is_on_floor() and safe_ground(ember.global_position):
 		_safe_timer = 0.4
 		_safe = ember.global_position
 		_safe_yaw = ember.rotation.y
