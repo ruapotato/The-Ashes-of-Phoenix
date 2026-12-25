@@ -6,6 +6,7 @@ signal opened
 
 var item: String
 var text: String
+var taken := false      # opened and emptied, now or on an earlier visit
 var _lid: Node3D
 var _inter: Interactable
 
@@ -32,8 +33,7 @@ func _init(p_item: String, p_text: String) -> void:
 	_inter.position = Vector3(0, 0.6, 0.6)
 	add_child(_inter)
 	if item != "" and GameState.has_item(item):
-		_inter.enabled = false
-		_lid.rotation.x = -1.9
+		set_opened()
 
 
 func _m(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -45,7 +45,17 @@ func _m(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance
 	return mi
 
 
+## Shows the chest as it was left on an earlier visit: open and empty. Gives nothing, says nothing.
+func set_opened() -> void:
+	taken = true
+	_inter.enabled = false
+	_lid.rotation.x = -1.9
+
+
 func open() -> void:
+	if taken:
+		return
+	taken = true
 	_inter.enabled = false
 	create_tween().tween_property(_lid, "rotation:x", -1.9, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if item != "":

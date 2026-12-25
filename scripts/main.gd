@@ -41,7 +41,8 @@ func _ready() -> void:
 	GameState.night_changed.connect(func(_n: bool) -> void: _update_audio())
 	var testing: bool = OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play")
 	if not testing and not OS.get_cmdline_user_args().has("new") and GameState.load_game():
-		await goto(GameState.area, true)
+		# a save made inside a dungeon puts her back at that dungeon's entrance, with what she had done there
+		await goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
 		GameState.show_message("Welcome back, Ember.\n\n(Press F9 at any time to start a new game.)")
 		return
 	GameState.new_game()
@@ -101,9 +102,14 @@ func goto(target: String, instant: bool = false) -> void:
 			GameState.discover(place)
 	elif AREA_PLACE.has(target):
 		GameState.flags["seen_" + str(AREA_PLACE[target])] = true
-	# progress is saved whenever she arrives somewhere under the open sky
+	# progress is saved whenever she arrives somewhere under the open sky, or steps into a dungeon
+	# (a dungeon then saves again by itself at every milestone: see Dungeon.mark)
 	if area is Outdoor or area is Meadow:
 		GameState.area = target
+		GameState.dungeon = ""
+		GameState.save_game()
+	elif area is Dungeon:
+		GameState.dungeon = target
 		GameState.save_game()
 	await get_tree().physics_frame
 	player.frozen = false

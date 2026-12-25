@@ -19,6 +19,16 @@ var _rng := RandomNumberGenerator.new()
 var _root: Node3D
 var _zones: Array = []     # [Rect2 in xz, checkpoint] - standing in one makes it the place she returns to
 
+# ---- what stays done (see "progress that is kept" below)
+var dungeon_id := ""       # set first thing in _init(): names this dungeon's record, GameState.flags["dng_<id>"]
+var boss_flag := ""        # the GameState flag that says this dungeon's boss is beaten
+var _locks: Array = []     # {id, door, inter, boss} - every locked door that was given an id
+var _kept: Array = []      # {id, chest, boss} - every chest that was given an id
+var _key_ids: Array[String] = []    # everything that hands over a small key (chests and otherwise)
+var _boss_key_id := ""
+var _boss_lock_id := ""
+var _restored := false
+
 
 ## stone / dark / trim are the three masonry colours of this dungeon.
 func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Color(0.24, 0.36, 0.16)) -> void:
@@ -84,7 +94,8 @@ func door_at(pos: Vector3, along_x: bool, closed: bool) -> StaticBody3D:
 
 
 ## A door that needs a small key (or, with boss = true, the boss key).
-func locked_door(pos: Vector3, along_x: bool, boss: bool = false) -> StaticBody3D:
+## With an `id` the lock is remembered: once opened it stays open on every later visit.
+func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "") -> StaticBody3D:
 	var d := door_at(pos, along_x, true)
 	var lock := MeshInstance3D.new()
 	lock.mesh = MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1) if boss else MeshKit.round_box(Vector3(0.5, 0.6, 0.5), 0.08)
@@ -95,6 +106,8 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false) -> StaticBody3
 	it.position = Vector3(0, -0.4, 0)
 	d.add_child(it)
 	it.action = func() -> void:
+		if not it.enabled:
+			return          # already open: it takes no second key
 		if boss and not GameState.boss_key:
 			GameState.show_message("The great door is sealed with a lock shaped like a burning feather. Somewhere in here is the key that fits it.")
 		elif not boss and GameState.keys <= 0:
@@ -107,11 +120,20 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false) -> StaticBody3
 			GameState.changed.emit()
 			it.enabled = false
 			_move_door(d, true)
+			mark(id)
+	if id != "":
+		var entry := {"id": id, "door": d, "inter": it, "boss": boss}
+		_locks.append(entry)
+		if boss:
+			_boss_lock_id = id
+		if _restored:
+			_restore_lock(entry)
 	return d
 
 
 ## A chest holding a small key (or the boss key). Returns it so it can be hidden until earned.
-func key_chest(pos: Vector3, yaw: float, boss: bool = false) -> Chest:
+## With an `id` the chest is remembered: once emptied it stays open and empty, and its key is counted.
+func key_chest(pos: Vector3, yaw: float, boss: bool = false, id: String = "") -> Chest:
 	var c := Chest.new("", "You found the BOSS KEY! It is warm, and shaped like a feather." if boss else "You found a SMALL KEY.")
 	c.position = pos
 	c.rotation.y = yaw
@@ -122,6 +144,12 @@ func key_chest(pos: Vector3, yaw: float, boss: bool = false) -> Chest:
 		else:
 			GameState.keys += 1
 		GameState.changed.emit())
+	if id != "":
+		if boss:
+			_boss_key_id = id
+		else:
+			key_source(id)
+		keep_chest(c, id, boss)
 	return c
 
 
@@ -220,9 +248,154 @@ func begin_section(y: float) -> void:
 
 
 func _ready() -> void:
-	GameState.keys = 0
-	GameState.boss_key = false
+	if dungeon_id != "":
+		GameState.dungeon = dungeon_id
+	for entry: Dictionary in _locks:
+		_restore_lock(entry)
+	for entry: Dictionary in _kept:
+		_restore_chest(entry)
+	_restored = true
+	_restore()
+	_count_keys()
+	_watch_chests(self)
 	GameState.changed.emit()
+
+
+# ------------------------------------------------------------------ progress that is kept
+#
+# Whatever she has achieved for good in a dungeon is written down as an id in a per-dungeon record,
+# GameState.flags["dng_<dungeon_id>"], which is saved with the game. mark(id) writes one down (and saves);
+# done(id) asks. Locked doors, key chests and other chests that are given an id restore themselves when
+# the dungeon is entered; everything else a dungeon wants put back it puts back in its own _restore().
+# Small keys in hand are never stored: they are counted afresh on every visit as the keys taken less the
+# locks opened, so a key can never be held without a lock for it, nor a lock left without its key.
+
+## True once `id` has been marked in this dungeon, on this visit or any earlier one.
+func done(id: String) -> bool:
+	var rec: Variant = GameState.flags.get("dng_" + dungeon_id)
+	return rec is Dictionary and bool((rec as Dictionary).get(id, false))
+
+
+## Writes `id` down as achieved for good, and saves the game (a milestone).
+func mark(id: String) -> void:
+	if id == "" or dungeon_id == "" or done(id):
+		return
+	var rec: Variant = GameState.flags.get("dng_" + dungeon_id)
+	if not rec is Dictionary:
+		rec = {}
+		GameState.flags["dng_" + dungeon_id] = rec
+	(rec as Dictionary)[id] = true
+	save_progress()
+
+
+## Saves the game from inside the dungeon. Loading that save puts her at this dungeon's entrance.
+func save_progress() -> void:
+	if dungeon_id == "" or not is_inside_tree():
+		return
+	GameState.dungeon = dungeon_id
+	GameState.save_game()
+
+
+## Forgets everything kept about a dungeon (a new game does this for all of them; tests use it).
+static func forget(id: String) -> void:
+	GameState.flags.erase("dng_" + id)
+
+
+## Put back what is specific to this dungeon. Called from _ready(), after locks and chests are restored.
+func _restore() -> void:
+	pass
+
+
+## Names something other than a key chest that hands over a small key (it must mark(id) when it does).
+func key_source(id: String) -> void:
+	if not _key_ids.has(id):
+		_key_ids.append(id)
+
+
+## Hands over a small key from a source named with key_source().
+func give_key(id: String) -> void:
+	GameState.keys += 1
+	GameState.changed.emit()
+	mark(id)
+
+
+## Remembers a chest: opening it marks `id`, and a chest whose id is marked stands open and empty.
+func keep_chest(c: Chest, id: String, boss: bool = false) -> void:
+	var entry := {"id": id, "chest": c, "boss": boss}
+	_kept.append(entry)
+	c.opened.connect(func() -> void: mark(id))
+	if _restored:
+		_restore_chest(entry)
+
+
+func _boss_beaten() -> bool:
+	return boss_flag != "" and GameState.flag(boss_flag)
+
+
+func _restore_lock(entry: Dictionary) -> void:
+	# once the boss is beaten the great door stands open, whatever else is known
+	if done(str(entry["id"])) or (bool(entry["boss"]) and _boss_beaten()):
+		_set_door(entry["door"] as StaticBody3D, true)
+		(entry["inter"] as Interactable).enabled = false
+
+
+func _restore_chest(entry: Dictionary) -> void:
+	# ...and the key to it is spent: its chest is empty
+	if done(str(entry["id"])) or (bool(entry["boss"]) and _boss_beaten()):
+		(entry["chest"] as Chest).set_opened()
+
+
+## Small keys in hand = keys taken - locks opened. The boss key is held from its chest to its door.
+func _count_keys() -> void:
+	var held := 0
+	for k in _key_ids:
+		if done(k):
+			held += 1
+	for entry: Dictionary in _locks:
+		if not bool(entry["boss"]) and done(str(entry["id"])):
+			held -= 1
+	GameState.keys = maxi(held, 0)
+	GameState.boss_key = _boss_key_id != "" and done(_boss_key_id) and not done(_boss_lock_id) and not _boss_beaten()
+
+
+## How many small keys are still to be had here, and how many locks are still shut (they must match
+## once the keys in hand are counted in: tests check this).
+func keys_left() -> int:
+	var n := 0
+	for k in _key_ids:
+		if not done(k):
+			n += 1
+	return n
+
+
+func locks_left() -> int:
+	var n := 0
+	for entry: Dictionary in _locks:
+		if not bool(entry["boss"]) and not done(str(entry["id"])):
+			n += 1
+	return n
+
+
+## Every chest opened in here is a milestone: the game is saved after it has paid out.
+func _watch_chests(n: Node) -> void:
+	for c in n.get_children():
+		if c is Chest:
+			if not (c as Chest).opened.is_connected(save_progress):
+				(c as Chest).opened.connect(save_progress)
+		else:
+			_watch_chests(c)
+
+
+## Puts a door where it belongs at once, without sound or slide.
+func _set_door(d: StaticBody3D, open: bool) -> void:
+	d.position.y = float(d.get_meta("base_y", 0.0)) + (-2.2 if open else 1.8)
+
+
+## A fire target that was lit on an earlier visit burns again, silently.
+func _relight(t: FireTarget) -> void:
+	t.lit = true
+	t._flames.visible = true
+	t._light.light_energy = 3.0
 
 
 func _process(_delta: float) -> void:

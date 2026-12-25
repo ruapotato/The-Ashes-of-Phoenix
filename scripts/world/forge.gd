@@ -132,6 +132,8 @@ var exit_it: Interactable
 
 
 func _init() -> void:
+	dungeon_id = "forge"
+	boss_flag = "forge_boss"
 	setup(733, Color(0.40, 0.33, 0.33), Color(0.24, 0.20, 0.22), Color(0.33, 0.26, 0.26), Color(0.30, 0.14, 0.08))
 	kill_y = -30.0          # slag is handled pool by pool (one of them can be drained)
 	checkpoint = Vector3(0, 0.3, -2.0)
@@ -176,6 +178,59 @@ func _ready() -> void:
 
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, 0.1, 0.2), PI]
+
+
+## What she has done here for good is put back as she left it (see Dungeon: "progress that is kept").
+## Kept: the three braziers and the walkway of the Cold Hearth, the anvil verse (its chest stays found),
+## the bell-stone's stepping-stone, the furnace wheels and door, both pilots (so the Great Furnace stays
+## lit: warm baths, working drafts, the coal cellar open), the tempered key, the Striker, the Cinder Pit,
+## the winch (the Slag Race stays dry), keys, locks and chests. Ordinary packs come back, as do Flick's
+## remarks; a quench half done and wheels half turned do not survive.
+func _restore() -> void:
+	if done("hearth"):
+		for t in _targets:
+			_relight(t)
+		_set_door(_door_hearth, true)
+		_bridge.position.y = -0.25
+	if done("anvil"):
+		_anvil_done = true
+		chest_key1 = key_chest(Vector3(-25.0, 0, -54.5), 0.0, false, "k1")
+	if done("step"):
+		step_up = true
+		_step.position.y = 0.0
+	if done("furnace_open"):
+		furnace_open = true
+		lever.enabled = false
+		for i in 3:
+			dials[i] = COMBO[i]
+			_show_dial(i)
+			dial_its[i].enabled = false
+		_set_door(_door_furnace, true)
+	if done("coal"):
+		_relight(coal_pilot)
+		_set_door(_door_coal, true)
+	if done("furnace_lit"):
+		_relight(pilot)
+		_fire_up()
+	if done("k2"):
+		tempered = true
+	if done("striker"):
+		mini_state = 2
+		_set_door(_mini_out, true)
+	if done("pit"):
+		pit_state = 2
+		_set_door(_pit_out, true)
+	if done("race_dry"):
+		race_dry = true
+		winch.prompt = "The winch is wound"
+		for pool: Dictionary in _pools:
+			if pool.get("name", "") == "race":
+				pool["on"] = false
+				(pool["mesh"] as Node3D).position.y = -4.6
+				(pool["light"] as OmniLight3D).light_energy = 2.2
+				(pool["light"] as OmniLight3D).position.y = -1.5
+		for lamp in _bed_lamps:
+			lamp.light_energy = 3.0
 
 
 ## Where she rises again if her hearts run out: the last safe ledge, not the front door.
@@ -574,6 +629,7 @@ func _on_kindled() -> void:
 	for t in _targets:
 		if not t.lit:
 			return
+	mark("hearth")
 	_move_door(_door_hearth, true)
 	create_tween().tween_property(_bridge, "position:y", -0.25, 1.4).set_trans(Tween.TRANS_SINE)
 	GameState.show_message("Three fires. The slag shivers, and a walkway of black iron climbs out of it.")
@@ -590,14 +646,16 @@ func _build_court() -> void:
 	_plate(Vector3(-3.4, 0, -25.0), 0.0, T_COURT)
 	_plate(Vector3(3.6, 0, -42.6), 0.0, T_DOOR, "Read the chalk")
 	pots([Vector3(-11.6, 0, -23.4), Vector3(-10.8, 0, -23.2), Vector3(11.6, 0, -23.4), Vector3(-11.6, 0, -42.6), Vector3(5.2, 0, -42.8)])
-	boss_door = locked_door(Vector3(0, 0, -44.5), true, true)
+	boss_door = locked_door(Vector3(0, 0, -44.5), true, true, "bd")
 	if GameState.flags.get("forge_boss", false):
 		# the Last Fire is out: the great door stands open for anyone coming back to look
 		boss_door.position.y = -2.2
 		for ch in boss_door.get_children():
 			if ch is Interactable:
 				(ch as Interactable).enabled = false
-	lock1 = locked_door(Vector3(13.5, 0, -33.0), false)
+	lock1 = locked_door(Vector3(13.5, 0, -33.0), false, false, "l1")
+	key_source("k1")
+	key_source("k2")
 	zone(-13, 13, -22, -44, Vector3(0, 0.3, -25.0))
 	_pack("court", -13, 13, -24, -44, [["c", Vector3(-5, 0.3, -36)], ["c", Vector3(5, 0.3, -36)], ["c", Vector3(0, 0.3, -40)], ["s", Vector3(-9, 0.1, -41)]])
 	_say(-13, 13, -22, -30, "Flick: \"Big anvil. Bigger door. I don't like the door. Last time we - never mind. West looks friendly. Let's go west.\"")
@@ -722,7 +780,9 @@ func _lay_hand(id: String) -> void:
 	if id == "anvil":
 		_anvil_done = true
 		Sfx.play("block", -4.0, 0.5)
-		chest_key1 = key_chest(Vector3(-25.0, 0, -54.5), 0.0)
+		chest_key1 = key_chest(Vector3(-25.0, 0, -54.5), 0.0, false, "k1")
+		_watch_chests(self)
+		mark("anvil")
 		GameState.show_message("The anvil rings under your palm - one clear note, as if it had been struck. Something heavy drops out of the dark behind the verse.\n\nA chest.")
 	else:
 		GameState.show_message("Nothing answers. Then, from the corners, something does.\n\nThat was not what the verse meant.")
@@ -803,6 +863,7 @@ func _on_bell() -> void:
 	if step_up:
 		return
 	step_up = true
+	mark("step")
 	create_tween().tween_property(_step, "position:y", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
 	GameState.show_message("The bell-stone rings, and something under the slag answers it. A second stepping-stone shoulders up out of the race.")
 
@@ -812,6 +873,7 @@ func _drain() -> void:
 		GameState.show_message("The chain is wound right down. The race is dry.")
 		return
 	race_dry = true
+	mark("race_dry")
 	winch.prompt = "The winch is wound"
 	for pool: Dictionary in _pools:
 		if pool.get("name", "") == "race":
@@ -853,6 +915,7 @@ func _build_furnace() -> void:
 	_grate(Vector3(40.4, 1.8, -48.8), Vector3(2.8, 3.6, 0.3))
 	_door_coal = door_at(Vector3(53.0, 0, -45.5), true, true)
 	coal_pilot.kindled.connect(func() -> void:
+		mark("coal")
 		_move_door(_door_coal, true)
 		GameState.show_message("The pilot catches behind its bars. In the south wall a door slides down into the floor."))
 	_plate(Vector3(50.2, 0, -47.0), PI, T_COAL)
@@ -932,12 +995,16 @@ func _turn(i: int) -> void:
 	if furnace_open:
 		return
 	dials[i] = (dials[i] + 1) % 8
+	_show_dial(i)
+	Sfx.play("block", -12.0, 1.2 + dials[i] * 0.08)
+
+
+func _show_dial(i: int) -> void:
 	dial_its[i].prompt = "Turn the %s wheel (it stands at %d)" % [DIAL_NAMES[i], dials[i]]
 	var lit := Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(2.4, 1.0, 0.1), "outline": 0.0})
 	var pips: Array = _dial_pips[i]
 	for k in 7:
 		(pips[k] as MeshInstance3D).material_override = lit if k < dials[i] else _iron
-	Sfx.play("block", -12.0, 1.2 + dials[i] * 0.08)
 
 
 func _pull_lever() -> void:
@@ -949,6 +1016,7 @@ func _pull_lever() -> void:
 		for it in dial_its:
 			it.enabled = false
 		_move_door(_door_furnace, true)
+		mark("furnace_open")
 		GameState.show_message("Four. Two. Five. Three bolts draw back, one after another, and the furnace door sinks into the floor.")
 		return
 	_wrong_tries += 1
@@ -964,6 +1032,14 @@ func _pull_lever() -> void:
 
 
 func _on_furnace_lit() -> void:
+	_fire_up()
+	mark("furnace_lit")
+	GameState.show_message("The pilot catches, and the Great Furnace takes one enormous breath.\n\nThe walls tick as they warm. Somewhere to the east, water begins to steam. And far off through the rock, slow and huge, bellows start to work.")
+	GameState.show_message("Flick: \"Hear that? Bellows. Hot air going up somewhere. Lovely. Useless, unless you were very, VERY light. ...Why did I say that?\"")
+
+
+## The Great Furnace is burning: the baths will take a temper, and every bellows in the mountain works.
+func _fire_up() -> void:
 	furnace_lit = true
 	_add_draft(Vector3(-47.0, 3.5, -33.0), Vector3(8.0, 9.0, 12.0))
 	for c: float in FLUES:
@@ -974,8 +1050,6 @@ func _on_furnace_lit() -> void:
 	glow.omni_range = 16.0
 	glow.position = Vector3(47.0, 2.5, -70.0)
 	add_child(glow)
-	GameState.show_message("The pilot catches, and the Great Furnace takes one enormous breath.\n\nThe walls tick as they warm. Somewhere to the east, water begins to steam. And far off through the rock, slow and huge, bellows start to work.")
-	GameState.show_message("Flick: \"Hear that? Bellows. Hot air going up somewhere. Lovely. Useless, unless you were very, VERY light. ...Why did I say that?\"")
 
 
 func _add_draft(at: Vector3, size: Vector3) -> void:
@@ -1002,8 +1076,7 @@ func _dip(id: String) -> void:
 		return
 	if _dips == QUENCH:
 		tempered = true
-		GameState.keys += 1
-		GameState.changed.emit()
+		give_key("k2")
 		Sfx.play("item", -4.0)
 		GameState.show_message("Oil, then brine, then water. The steel sings all the way down the scale and goes quiet.\n\nWhat you lift out of the last bath is not a blade. It is a SMALL KEY, and it is still warm.")
 	else:
@@ -1020,7 +1093,7 @@ func _dip(id: String) -> void:
 func _build_striker() -> void:
 	_R(21, 37, -46, -62, {"e": [-54.0], "w": [-54.0]})
 	_block(Vector3(2.0, 1.0, 4.0), Vector3(38, -0.5, -54), _stone_dark)
-	lock2 = locked_door(Vector3(38.5, 0, -54.0), false)
+	lock2 = locked_door(Vector3(38.5, 0, -54.0), false, false, "l2")
 	_mini_in = door_at(Vector3(37.5, 0, -54.0), false, false)
 	_mini_out = door_at(Vector3(20.5, 0, -54.0), false, true)
 	for p: Vector3 in [Vector3(24, 0, -49), Vector3(34, 0, -49), Vector3(24, 0, -59), Vector3(34, 0, -59)]:
@@ -1067,6 +1140,7 @@ func _tick_striker(p: Vector3) -> void:
 
 func _on_striker_died() -> void:
 	mini_state = 2
+	mark("striker")
 	_move_door(_mini_in, true)
 	_move_door(_mini_out, true)
 	GameState.show_message("The Striker folds down onto its knees, slowly, like a tool being put away. A door grinds open to the west.")
@@ -1078,7 +1152,7 @@ func _build_cell() -> void:
 	_R(12, 24, -8, -20, {"w": [-16.0]})
 	_grate(Vector3(18.5, 1.8, -14.0), Vector3(0.3, 3.6, 12.0))
 	_block(Vector3(0.5, H - 3.6, 12.0), Vector3(18.5, 3.6 + (H - 3.6) * 0.5, -14.0), _stone_dark)
-	chest_key3 = key_chest(Vector3(22.0, 0, -14.0), -PI / 2.0)
+	chest_key3 = key_chest(Vector3(22.0, 0, -14.0), -PI / 2.0, false, "k3")
 	chest_key3.opened.connect(func() -> void:
 		var list: Array = [_spawn("b", Vector3(15.0, 0.4, -11.0)), _spawn("c", Vector3(14.0, 0.3, -17.5)), _spawn("c", Vector3(16.5, 0.3, -14.0))]
 		foes["cell"] = list
@@ -1193,6 +1267,7 @@ func _on_boss_died() -> void:
 	GameState.set_objective("Follow the smoke out of the mountain")
 	GameState.show_message("The Last Fire goes out the way a held breath goes out. The bars ring once, and fall.\n\nWhere it burned there is a single warm coal. It sinks into your chest as if it had been waiting for you.\n\nYou gained a HEART. The way north is open.")
 	GameState.show_message("Flick: \"You always do get it in the end. I mean - well done! First time! Very impressive!\"")
+	save_progress()
 
 
 # ====================================================================== the undercroft (built at y = LOW)
@@ -1200,7 +1275,7 @@ func _on_boss_died() -> void:
 func _build_undercroft() -> void:
 	# the tunnel out of the bed of the race, and its lock
 	_hall(32, 36, -20, -24, true, false)
-	lock4 = locked_door(Vector3(34.0, 0, -23.5), true)
+	lock4 = locked_door(Vector3(34.0, 0, -23.5), true, false, "l4")
 	# the cinder pit
 	_R(26, 42, -6, -20, {"n": [34.0], "e": [-13.0]})
 	_pit_in = door_at(Vector3(34.0, 0, -20.5), true, false)
@@ -1218,7 +1293,7 @@ func _build_undercroft() -> void:
 	# the clinker vault
 	_R(66, 78, -7, -19, {"w": [-13.0]})
 	_block(Vector3(4.0, 0.3, 4.0), Vector3(74.0, 0.15, -13.0), _stone_dark)
-	chest_boss = key_chest(Vector3(74.0, 0.3, -13.0), -PI / 2.0, true)
+	chest_boss = key_chest(Vector3(74.0, 0.3, -13.0), -PI / 2.0, true, "bk")
 	warp_statue(Vector3(68.5, 0, -8.5), 0.0, "Ride the smoke up to the Anvil Court", Vector3(0, 0.3, -26.0))
 	_gems([Vector3(70, 0, -17), Vector3(72, 0, -9), Vector3(76, 0, -17)], 5)
 	pots([Vector3(77.0, 0, -8.2), Vector3(76.1, 0, -8.0), Vector3(77.0, 0, -17.8)])
@@ -1308,6 +1383,7 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 						pit_foes.append(_spawn("c", q + Vector3(0, y, 0)))
 				_:
 					pit_state = 2
+					mark("pit")
 					_move_door(_pit_in, true)
 					_move_door(_pit_out, true)
 					GameState.show_message("The last of them goes dark. In the east wall, a door that has not moved since the race was filled drags itself open.")
@@ -1322,7 +1398,7 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 
 func _build_galleries() -> void:
 	_hall(-58, -54, -42, -46, true)
-	lock3 = locked_door(Vector3(-56.0, 0, -42.5), true)
+	lock3 = locked_door(Vector3(-56.0, 0, -42.5), true, false, "l3")
 	pots([Vector3(-58.2, 0, -25.0), Vector3(-57.4, 0, -25.2), Vector3(-54.0, 0, -41.0)])
 	# the bellows loft
 	_R(-64, -48, -46, -58, {"s": [-56.0], "n": [-56.0]})
@@ -1394,7 +1470,7 @@ func _build_tops() -> void:
 	winch.position = Vector3(-1.3, 1.0, 0)
 	w.add_child(winch)
 	_plate(Vector3(-37.5, 0, -92.6), 0.0, T_WINCH)
-	chest_key4 = key_chest(Vector3(-38.0, 0, -83.4), PI)
+	chest_key4 = key_chest(Vector3(-38.0, 0, -83.4), PI, false, "k4")
 	warp_statue(Vector3(-42.5, 0, -92.5), 0.0, "Ride the smoke down to the Anvil Court", Vector3(0, 0.3, -26.0))
 	pots([Vector3(-33.2, 0, -83.2), Vector3(-34.0, 0, -83.0), Vector3(-33.2, 0, -92.8)])
 	zone(-64, -48, -82, -94, Vector3(-61.0, TOP + 0.3, -84.5))

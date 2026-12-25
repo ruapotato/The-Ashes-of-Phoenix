@@ -1615,7 +1615,9 @@ func _extras() -> void:
 	GameState.clear_all_messages()
 	s = main.area
 	_moved = false
-	ok(GameState.keys == 0 and not GameState.boss_key and not door_open(s._door_riddle) and s._progress == 0 and GameState.has_item("phoenix_plume") and GameState.hearts == 3, "back in mid-way: keys handed back, riddle door shut again, plume kept")
+	# (the two keys above were conjured by this test, not taken from a chest: nothing is kept of them)
+	ok(GameState.keys == 0 and not GameState.boss_key and door_open(s._door_riddle) and s._progress == Sanctum.ORDER.size() and s._braziers["ash"]["lit"] and GameState.has_item("phoenix_plume") and GameState.hearts == 3, "back in mid-way: the first riddle stays solved (braziers lit, west door open), plume kept, no key that was never found")
+	ok(s.keys_left() + GameState.keys == s.locks_left() and s.locks_left() == 3, "back in mid-way: three keys still to find for three locks still shut", "%d to find, %d held, %d locks" % [s.keys_left(), GameState.keys, s.locks_left()])
 	await tp(Vector3(-19.0, 0.2, -6.0))
 	await slay()
 	st0 = GameState.sunstones
@@ -1630,7 +1632,7 @@ func _extras() -> void:
 	await slay()
 	await steps(80)
 	GameState.clear_all_messages()
-	ok(int(f["state"]) == 2 and s._plume_chest.visible and not s._chest.enabled and door_open(s._door_roost_exit), "the brute is back, but the plume chest stands open and the way on opens")
+	ok(int(f["state"]) == 2 and s._plume_chest.visible and not s._chest.enabled and door_open(s._door_roost_exit), "the brute (never beaten on this save: the plume was handed over) still fights; its chest stands open and the way on opens")
 	# finish it, leave by the vault, come back
 	await tp(Vector3(0, 0.2, -75.5))
 	f = s.fight("crown")
@@ -1655,15 +1657,19 @@ func _extras() -> void:
 	s = main.area
 	_moved = false
 	ok(ember.global_position.distance_to(Sanctum.SPAWN) < 1.0 and GameState.max_hearts == 4 and GameState.hearts == 4, "back in after completion: at the threshold with 4 hearts")
+	f = s.fight("roost")
+	ok(int(f["state"]) == 2 and door_open(s._door_roost_exit), "back in after completion: the brute, once beaten, stays beaten and its room stays open")
+	await tp(Vector3(19.0, 0.2, -31.0))
+	await go(Vector3(19, 0, -38.0), {"fight": false, "time": 6.0})
+	await steps(30)
+	ok(int(f["state"]) == 2 and s._brute == null, "walking back into the roost seals nothing and wakes no brute")
 	await tp(Vector3(0, 0.2, -75.5))
 	f = s.fight("crown")
-	await go(Vector3(0, 0, -79.5), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
-	await steps(30)
+	await go(Vector3(0, 0, -85.0), {"fight": false, "time": 6.0})
+	await steps(60)
 	GameState.clear_all_messages()
-	await slay()
-	await steps(120)
-	GameState.clear_all_messages()
-	ok(GameState.max_hearts == 4, "beating the Sentinel a second time gives no second heart", "%d" % GameState.max_hearts)
+	ok(int(f["state"]) == 2 and s._sentinel == null and door_open(s._boss_door) and door_open(s._door_vault) and get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e is Warden and not e.is_queued_for_deletion()).is_empty(), "the Sentinel, once beaten, stays beaten: the Crown is empty and both its doors stand open")
+	ok(GameState.max_hearts == 4, "...and there is no second heart to be had", "%d" % GameState.max_hearts)
 	var hoard: Interactable = find("Open the chest", Vector3(0, 0, -104.5))
 	ok(not hoard.enabled, "the vault's hoard stays taken")
 

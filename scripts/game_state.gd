@@ -18,6 +18,7 @@ var keys: int = 0          # small keys held in the current dungeon
 var boss_key: bool = false
 var _queue: Array[String] = []
 var area: String = "village"
+var dungeon: String = ""   # the dungeon she is inside ("" under the open sky): a save made there loads at its entrance
 
 const SAVE_PATH := "user://save.json"
 ## Where the game is saved. Tests point this at a scratch file; the real save is never written by a test run.
@@ -226,7 +227,7 @@ func save_game() -> void:
 		return
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "time": time_of_day}))
+		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
 
 
 func load_game() -> bool:
@@ -243,6 +244,9 @@ func load_game() -> bool:
 	flags = data.get("flags", {})
 	objective = str(data.get("objective", ""))
 	area = str(data.get("area", "village"))
+	dungeon = str(data.get("dungeon", ""))
+	keys = 0
+	boss_key = false
 	time_of_day = float(data.get("time", 9.5))
 	_was_night = is_night()
 	changed.emit()
@@ -257,9 +261,12 @@ func new_game() -> void:
 	max_hearts = 3
 	hearts = 3
 	items = {}
-	flags = {}
+	flags = {}          # (this is also where every dungeon's kept progress lives: flags["dng_<name>"])
+	keys = 0
+	boss_key = false
 	objective = ""
 	area = "village"
+	dungeon = ""
 	time_of_day = 9.5
 	_was_night = false
 	banner = ""

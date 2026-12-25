@@ -122,6 +122,8 @@ var _exit: Interactable
 
 
 func _init() -> void:
+	dungeon_id = "shrine"
+	boss_flag = "warden_down"
 	setup(404, Color(0.44, 0.56, 0.58), Color(0.27, 0.36, 0.44), Color(0.36, 0.46, 0.50), Color(0.20, 0.42, 0.34))
 	banner_color = Color(0.12, 0.40, 0.55)
 	kill_y = -14.0
@@ -170,6 +172,57 @@ func _ready() -> void:
 
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, 0.1, 0.2), PI]
+
+
+## What she has done here for good is put back as she left it (see Dungeon: "progress that is kept").
+## Kept: the watchers, the bells, the mirrored lamps, the three doors, the fires and stones of the Long
+## Water, the Reed Gallery's sealed fight, the Old Pike, keys, locks and chests, every gate dropped by a
+## crystal (treasury, pike's pool), the bar lifted from the hub's west door, and the hub statue.
+## NOT kept, on purpose: the tide. It comes back in at its high mark, as on a first visit - she always
+## starts on the dry upper floor, every tide-stone is where it was, and nothing that is kept depends on
+## the water being out, so high water can strand nobody. The Reed Gallery's timed gate is a timer and
+## also starts shut (it has a crystal on each side). Ordinary cinderlings, moths and eels come back.
+func _restore() -> void:
+	if done("treasury_gate"):
+		_treasury_gate.position.y -= 4.0
+	if done("watchers"):
+		for k: String in _watchers:
+			var w: Dictionary = _watchers[k]
+			w["facing"] = int(VIGIL[k])
+			w["turns"] = int(VIGIL[k])
+			(w["node"] as Node3D).rotation.y = int(VIGIL[k]) * PI / 2.0
+			(w["inter"] as Interactable).enabled = false
+		_set_door(_door_watch, true)
+	if done("bar"):
+		_bar.enabled = false
+		_bar_lever.enabled = false
+		_set_door(_door_west, true)
+	if done("lamps"):
+		_lamps_done = true
+		for k in LAMPS_LIT:
+			_lamps_west[k].set_lit(true)
+		_show_chest(_boss_chest, true)
+	if done("f_reeds"):
+		_reed_state = 2
+		_show_chest(_reed_chest, true)
+	if done("bells"):
+		_bells_done = true
+		_show_chest(_bell_chest, true)
+	if done("pike_gate"):
+		_pike_gate.position.y -= 4.0
+	if done("three"):
+		_three_done = true
+		for k: String in _three:
+			(_three[k]["inter"] as Interactable).enabled = false
+		_set_door(_three["reflection"]["door"] as StaticBody3D, true)
+	if done("piles"):
+		_piles_up = true
+		for t in _fires:
+			_relight(t)
+		for pl in _piles:
+			pl.position.y = 0.0
+	if done("hub_statue"):
+		_hub_statue.enabled = true
 
 
 ## Where she rises if her last heart goes: the last safe ledge, so a sealed fight can never shut her out.
@@ -375,12 +428,14 @@ func _hide_chest(c: Chest) -> void:
 	c._inter.enabled = false
 
 
-func _show_chest(c: Chest) -> void:
+func _show_chest(c: Chest, quiet: bool = false) -> void:
 	if c.visible:
 		return
 	c.visible = true
 	c.collision_layer = 1
-	c._inter.enabled = true
+	c._inter.enabled = not c.taken
+	if quiet:
+		return
 	Sfx.play("item", -8.0, 1.3)
 	var y: float = c.position.y
 	c.position.y = y + 2.5
@@ -399,8 +454,7 @@ func _chest(text: String, pos: Vector3, yaw: float, item: String = "") -> Chest:
 func _coin_chest(flag: String, text: String, pos: Vector3, yaw: float, amount: int) -> Chest:
 	var c := _chest(text, pos, yaw)
 	if GameState.flags.get(flag, false):
-		c._inter.enabled = false
-		c._lid.rotation.x = -1.9
+		c.set_opened()
 	c.opened.connect(func() -> void:
 		GameState.flags[flag] = true
 		GameState.add_sunstones(amount))
@@ -469,7 +523,8 @@ func _build_entry() -> void:
 	_treasury_switch = _switch(Vector3(-18.6, 0, -4))
 	_treasury_switch.struck.connect(func() -> void:
 		if _treasury_gate.position.y > 0.0:
-			_drop_gate(_treasury_gate))
+			_drop_gate(_treasury_gate)
+			mark("treasury_gate"))
 	_treasury_chest = _coin_chest("shrine_treasury", "The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0, 50)
 	pots([Vector3(-18.5, 0, -0.5), Vector3(-17.6, 0, -0.3), Vector3(-11.5, 0, -8.0), Vector3(-18.6, 0, -8.0), Vector3(-11.4, 0, -0.4)])
 	# what the keepers were given, and never spent
@@ -588,6 +643,7 @@ func _turn(id: String) -> void:
 	for k: String in _watchers:
 		(_watchers[k]["inter"] as Interactable).enabled = false
 	_move_door(_door_watch, true)
+	mark("watchers")
 	GameState.show_message("Each watcher finds its vigil. Somewhere below, water begins to move.")
 
 
@@ -597,6 +653,7 @@ func _lift_bar() -> void:
 	_bar.enabled = false
 	_bar_lever.enabled = false
 	_move_door(_door_west, true)
+	mark("bar")
 	GameState.show_message("You heave the bar out of its brackets. The door to the hall of the watchers grinds open: the long way round is now a short one.")
 
 
@@ -643,7 +700,7 @@ func _build_lamp_hall(side: float) -> void:
 		_bar_lever.position = Vector3(-13.6, 1.0, -24)
 		add_child(_bar_lever)
 		_block(Vector3(0.3, 0.3, 4.4), Vector3(-11.1, 1.5, -24), _trim, false)
-		_boss_chest = key_chest(Vector3(-16, 0, -16.6), 0.0, true)
+		_boss_chest = key_chest(Vector3(-16, 0, -16.6), 0.0, true, "bk")
 		_hide_chest(_boss_chest)
 		_say_once("lamp_w", -18, -14, -17, -31, "Flick: \"Oh! It's the lamp room again. Only backwards. Like looking at it in a puddle.\"")
 
@@ -668,6 +725,7 @@ func _on_lamp(i: int) -> void:
 			return
 	_lamps_done = true
 	_show_chest(_boss_chest)
+	mark("lamps")
 	GameState.show_message("Three flames in the west, as in the east. For a moment the two halls are one hall, seen from both sides of the water.\n\nAt the end of the walk, something rises out of the floor.")
 
 
@@ -677,7 +735,7 @@ func _build_reeds() -> void:
 	_shell(14, 32, -37, -53, {"s": [16.0], "e": [-45.0]})
 	_safe(14, 32, -37, -53, Vector3(18.0, 0.3, -41.0))
 	_reed_door = door_at(Vector3(16, 0, -36.5), true, false)
-	_reed_chest = key_chest(Vector3(23, 0, -46.0), 0.0)
+	_reed_chest = key_chest(Vector3(23, 0, -46.0), 0.0, false, "k_reed")
 	_hide_chest(_reed_chest)
 	pots([Vector3(30.5, 0, -38.5), Vector3(29.6, 0, -38.3), Vector3(30.6, 0, -51.5), Vector3(22.0, 0, -52.0), Vector3(23.0, 0, -52.2)])
 	# reeds, standing in stone troughs along the walls
@@ -889,7 +947,7 @@ func _build_cistern() -> void:
 	_low_safe(-4, 0, -58, -66, Vector3(-2.0, LOW + 0.3, -63.0))
 	_low_safe(-4, 0, -80, -84, Vector3(-2.0, LOW + 0.3, -82.0))
 	_tide_stone("vestry", Vector3(10.3, LOW, -45.9))
-	_vestry_chest = key_chest(Vector3(15.9, LOW + 0.25, -48.0), -PI / 2.0)
+	_vestry_chest = key_chest(Vector3(15.9, LOW + 0.25, -48.0), -PI / 2.0, false, "k_vestry")
 	var keep: Node3D = _root
 	var low := Node3D.new()
 	low.position.y = LOW
@@ -957,7 +1015,7 @@ func _build_crypt() -> void:
 		bell.rung.connect(_on_bell)
 		_bells[which] = bell
 	_plaque(Vector3(1.6, LOW, -66.45), 0.0, "THE BELL CRYPT\n\nFour bells called the tide home, and there was one right way to ring them.\n\nThe keeper wrote the round on a tablet and carried it upstairs, out of the wet.").get_parent().rotation.y = PI
-	_bell_chest = key_chest(Vector3(-1.5, LOW, -73.0), PI / 2.0)
+	_bell_chest = key_chest(Vector3(-1.5, LOW, -73.0), PI / 2.0, false, "k_bell")
 	_hide_chest(_bell_chest)
 	_tunnel(-2.0, -80.0, -84.0)
 	_link(Vector3(9, 0, -70), Vector3(14, 0, -70))
@@ -972,6 +1030,7 @@ func _on_bell(which: int) -> void:
 		if _bell_progress == BELL_ORDER.size():
 			_bells_done = true
 			_show_chest(_bell_chest)
+			mark("bells")
 			GameState.show_message("Drop, brook, river, mere - and the drop again. The last note hangs in the wet air a long time.\n\nIn the middle of the crypt floor, a chest stands where there was none.")
 		return
 	_bell_progress = 1 if which == BELL_ORDER[0] else 0
@@ -1087,8 +1146,8 @@ func _build_span() -> void:
 	_pile(Vector3(-30.5, 0, -65.2), 1.5)
 	_safe(-17, -13, -57, -75, Vector3(-15, 0.3, -62.0))
 	_safe(-34, -27, -57, -61, Vector3(-31.5, 0.3, -59.0))
-	_lock_span = locked_door(Vector3(-9.5, 0, -60), false)
-	_lock_pike = locked_door(Vector3(-30, 0, -56.5), true)
+	_lock_span = locked_door(Vector3(-9.5, 0, -60), false, false, "l_span")
+	_lock_pike = locked_door(Vector3(-30, 0, -56.5), true, false, "l_pike")
 	_plaque(Vector3(-13.5, 0, -66.0), -PI / 2.0, "THE SUNKEN SPAN\n\nThe bridge drowned when she did. Whoever carries one of her feathers needs no bridge.")
 	pots([Vector3(-14.0, 0, -73.8), Vector3(-15.0, 0, -74.0), Vector3(-33.0, 0, -58.0)])
 	_spawn("moth", Vector3(-24, 3.2, -68))
@@ -1110,7 +1169,8 @@ func _build_pike() -> void:
 	_pike_switch = _switch(Vector3(-16, 0, -30.0))
 	_pike_switch.struck.connect(func() -> void:
 		if _pike_gate.position.y > 0.0:
-			_drop_gate(_pike_gate))
+			_drop_gate(_pike_gate)
+			mark("pike_gate"))
 	_wand_chest = _chest("You took up the SUNSTONE WAND!\n\nIt fits your hand as if it had been waiting. TAP Q (or B) to throw a bolt of fire. HOLD Q and let go to release a ring of flame all around you.", Vector3(-23, 0, -51.2), 0.0, "wand")
 	_wand_chest.opened.connect(func() -> void:
 		GameState.show_message("Flick: \"A wand! You used to be SO good with - I mean. You look like someone who'd be good with a wand.\"")
@@ -1119,7 +1179,8 @@ func _build_pike() -> void:
 		GameState.show_message("Flick: \"Bars on the way out. And a crystal past the bars. Fire goes through bars, Ember. Just saying.\""))
 	# the painting Flick does not like: on the wall over the chest
 	mural(Vector3(-25.3, 1.9, -52.85), 0.0, "A mural, flaking with damp. A red-haired girl stands at the edge of a pool with a wand held out over it, and the water has drawn back from her feet.\n\nSomeone has painted a tall grey shape close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
-	if GameState.has_item("wand"):
+	if GameState.has_item("wand") or done("pike"):
+		# the Old Pike stays beaten (and if she left without opening its chest, the chest is still there)
 		_pike_state = 2
 	else:
 		_hide_chest(_wand_chest)
@@ -1136,6 +1197,7 @@ func _on_pike_down() -> void:
 	_pike_state = 2
 	_move_door(_pike_door, true)
 	_show_chest(_wand_chest)
+	mark("pike")
 	GameState.show_message("The Old Pike rolls over, pale belly up, and the pool takes it back.\n\nOn the north walk a chest has risen out of the stone.")
 
 
@@ -1185,6 +1247,7 @@ func _choose_door(id: String) -> void:
 		for k: String in _three:
 			(_three[k]["inter"] as Interactable).enabled = false
 		_move_door(_three[id]["door"], true)
+		mark("three")
 		GameState.show_message("You put out your hand, and a hand comes up out of the dark stone to meet it. Left to right. The door sinks away between you.")
 		return
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
@@ -1213,7 +1276,7 @@ func _build_long_water() -> void:
 	_pool(14, 32, -104, -120)
 	_safe(14, 32, -100, -104, Vector3(26.0, 0.3, -102.0))
 	_safe(14, 32, -120, -124, Vector3(19.5, 0.3, -122.0))
-	_lock_long = locked_door(Vector3(28, 0, -100.5), true)
+	_lock_long = locked_door(Vector3(28, 0, -100.5), true, false, "l_long")
 	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThe keepers crossed dry-shod. They lit the near fire and the far fire from where they stood, and the stones came up out of the mere to meet their feet.\n\nMind what else comes up.")
 	_pile(Vector3(16.5, 0, -111.0), 0.9, false)
 	# the far fire stands up on a beacon drum, broad enough to hit from the whole length of the water
@@ -1243,7 +1306,7 @@ func _build_long_water() -> void:
 		eel.position = p
 		add_child(eel)
 		_lurkers.append(eel)
-	_boss_door = locked_door(Vector3(23, 0, -124.5), true, true)
+	_boss_door = locked_door(Vector3(23, 0, -124.5), true, true, "bd")
 	warp_statue(Vector3(15.6, 0, -122.4), PI / 2.0, "Let the stone bird carry you back to the watchers", Vector3(6.0, 0.3, -17.5))
 	pots([Vector3(27.6, 0, -123.0), Vector3(26.6, 0, -123.2), Vector3(15.2, 0, -101.2), Vector3(16.2, 0, -101.0), Vector3(19.0, 0, -123.0)])
 	_link(Vector3(23, 0, -124), Vector3(23, 0, -128))
@@ -1256,6 +1319,7 @@ func _on_fire() -> void:
 	if _piles_up:
 		return
 	_piles_up = true
+	mark("piles")
 	Sfx.play("stone", -3.0, 0.8)
 	for p in _piles:
 		create_tween().tween_property(p, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
@@ -1301,6 +1365,7 @@ func _on_warden_down() -> void:
 	GameState.set_objective(str(GameState.NEXT_GOAL["wand"]))
 	GameState.show_message("The fire in the Warden's chest goes out for the last time. It bows, and comes apart like a held breath let go.\n\nIts stillness passes into you. You gained a HEART.")
 	GameState.show_message("Flick: \"You always do that. Bow back, I mean. Every time.\"")
+	save_progress()
 
 
 # ------------------------------------------------------------------ every frame
@@ -1410,6 +1475,7 @@ func _process(delta: float) -> void:
 			_reed_state = 2
 			_move_door(_reed_door, true)
 			_show_chest(_reed_chest)
+			mark("f_reeds")
 	if _timed > 0.0:
 		_timed -= delta
 		if _timed <= 0.0 and not _in(p, 31.5, 36.5, -43.0, -47.0):
@@ -1429,6 +1495,7 @@ func _process(delta: float) -> void:
 	# the far statue wakes its twin in the hub
 	if not _hub_statue.enabled and _in(p, 14, 32, -120, -124):
 		_hub_statue.enabled = true
+		mark("hub_statue")
 	# the warden
 	if _fight == 0 and _in(p, 12, 34, -130.0, -150) :
 		_fight = 1

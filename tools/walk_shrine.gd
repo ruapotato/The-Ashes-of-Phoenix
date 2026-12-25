@@ -2177,7 +2177,9 @@ func _extras() -> void:
 	# ---- leaving and coming back AFTER completion
 	GameState.keys = 2
 	await _reenter()
-	_x("RE-ENTRY after completion: no second Warden, boss door and vault door open, keys reset", sh._fight == 2 and sh._boss_door.position.y < -1.5 and sh._door_pool_out.position.y < -1.5 and GameState.keys == 0)
+	_x("RE-ENTRY after completion: no second Warden, boss door and vault door open, and keys that were never found (this test conjured two) are not kept", sh._fight == 2 and sh._boss_door.position.y < -1.5 and sh._door_pool_out.position.y < -1.5 and GameState.keys == 0 and not GameState.boss_key)
+	_x("RE-ENTRY: what was solved stays solved - bells, lamps (three flames in the west, chest risen), the reed gallery open with its chest waiting, no pike", sh._bells_done and sh._bell_chest.visible and sh._lamps_done and sh._lamps_west[0].lit and sh._boss_chest.visible and sh._reed_state == 2 and sh._reed_chest.visible and sh._reed_chest._inter.enabled and sh._pike_state == 2 and sh._pike == null)
+	_x("RE-ENTRY: the boss is beaten, so the boss-key chest is empty (no key without a lock)", sh._boss_chest.taken and not sh._boss_chest._inter.enabled)
 	_x("RE-ENTRY: the opened vault chest stays opened (no sunstone farm)", GameState.flags.get("shrine_vault", false) == true)
 	await _put(_v(7.3, -17.6, 0.2))
 	abort = ""
@@ -2200,12 +2202,30 @@ func _extras() -> void:
 	for it in get_tree().get_nodes_in_group("interactable"):
 		if (it as Interactable).prompt == "Unlock the door" and (it as Interactable).enabled and sh.is_ancestor_of(it):
 			locks += 1
-	_x("RE-ENTRY mid-way: keys and boss key reset, all three locks shut, three key chests waiting = still solvable", GameState.keys == 0 and not GameState.boss_key and locks == 3 and sh._reed_chest._inter != null and sh._vestry_chest._inter.enabled and sh._lock_span.position.y > 1.0 and sh._boss_door.position.y > 1.0)
+	_x("RE-ENTRY mid-way: conjured keys are not kept; no lock was ever opened and no key chest emptied, so three locks are shut and three keys wait = still solvable", GameState.keys == 0 and not GameState.boss_key and locks == 3 and sh.keys_left() == 3 and sh.locks_left() == 3 and sh._reed_chest._inter.enabled and sh._bell_chest._inter.enabled and sh._vestry_chest._inter.enabled and sh._lock_span.position.y > 1.0 and sh._boss_door.position.y > 1.0 and sh._boss_chest._inter.enabled)
 	_x("RE-ENTRY mid-way with the wand: no second pike, its room open, wand chest already open, tide back at high", sh._pike_state == 2 and sh._pike == null and sh._pike_door.position.y < 0.0 and not sh._wand_chest._inter.enabled and sh._tide_high)
-	_x("RE-ENTRY mid-way: hub statue asleep again, shortcut door barred again (the loop must be re-opened from the west)", not sh._hub_statue.enabled and sh._door_west.position.y > 1.0)
+	_x("RE-ENTRY mid-way: the hub statue was never woken on this save and the bar never lifted: asleep, barred", not sh._hub_statue.enabled and sh._door_west.position.y > 1.0)
 	await _put(_v(-29.3, -50.3, 0.2))
 	await _wait(60)
 	_x("RE-ENTRY mid-way: walking into the pike's pool seals nothing", sh._pike_door.position.y < 0.0 and GameState.message_text == "")
+	# ---- and what IS earned stays earned: a key taken, a lock opened, the bar lifted, the statue woken
+	sh._reed_chest._inter.action.call()
+	await _clear()
+	for c in sh._lock_span.get_children():
+		if c is Interactable:
+			(c as Interactable).action.call()
+	sh._bell_chest._inter.action.call()
+	await _clear()
+	sh._lift_bar()
+	await _clear()
+	await _put(_v(19.5, -122.0, 0.2))
+	await _wait(20)
+	await _clear()
+	_x("set-up: two keys taken, one lock opened, bar lifted, far statue reached", GameState.keys == 1 and sh._lock_span.position.y < 0.5 and sh._hub_statue.enabled)
+	await _reenter()
+	_x("RE-ENTRY mid-way: one key in hand (two taken, one used), those two chests empty, the Sunken Span's lock open", GameState.keys == 1 and sh._reed_chest.taken and sh._bell_chest.taken and not sh._reed_chest._inter.enabled and sh._lock_span.position.y < -1.5 and sh._lock_pike.position.y > 1.0)
+	_x("RE-ENTRY mid-way: keys in hand + keys still to find = locks still shut (1 + 1 = 2)", GameState.keys + sh.keys_left() == sh.locks_left() and sh.locks_left() == 2, "%d + %d vs %d" % [GameState.keys, sh.keys_left(), sh.locks_left()])
+	_x("RE-ENTRY mid-way: the shortcut stays open and the hub statue stays awake", sh._door_west.position.y < -1.5 and not sh._bar.enabled and sh._hub_statue.enabled)
 	# ---- debug_complete
 	GameState.items.erase("wand")
 	GameState.flags.erase("warden_down")

@@ -2134,7 +2134,11 @@ func _calm() -> void:
 			g.queue_free()
 
 
-func _again(items: Array, hearts: int = 5) -> void:
+## A new visit for the next side check. The forge keeps what was done in it, so by default this also
+## wipes its record (a clean forge); with keep = true it is a plain leave-and-come-back.
+func _again(items: Array, hearts: int = 5, keep: bool = false) -> void:
+	if not keep:
+		Dungeon.forget("forge")
 	GameState.items = {}
 	for id: String in items:
 		GameState.give_item(id)
@@ -2432,7 +2436,7 @@ func _extras() -> void:
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if (n as Interactable).prompt == "Unlock the door" and (n as Interactable).enabled:
 			locks += 1
-	check("re-entry mid-way: no keys carried over, four locks shut, the ash chest already open", GameState.keys == 0 and locks == 4 and not f.chest_ash._inter.enabled and GameState.has_item("ashform"), "keys %d locks %d" % [GameState.keys, locks])
+	check("a clean forge entered with ash form already owned: no keys, four locks shut, the ash chest already open", GameState.keys == 0 and locks == 4 and not f.chest_ash._inter.enabled and GameState.has_item("ashform"), "keys %d locks %d" % [GameState.keys, locks])
 	# with ash form already owned the cell key can be taken FIRST: it must still open the first lock
 	for i in 3:
 		var t: FireTarget = f._targets[i]
@@ -2442,7 +2446,7 @@ func _extras() -> void:
 	var got: bool = await travel("cell_in")
 	if got:
 		await use("Open the chest", Vector3(20.6, 0, -14.0))
-	check("re-entry: with ash owned, key 3 (the cell) can be taken before any other", got and GameState.keys == 1)
+	check("with ash owned, key 3 (the cell) can be taken before any other", got and GameState.keys == 1)
 	_calm()
 	await wait(0.3)
 	_calm()
@@ -2450,11 +2454,21 @@ func _extras() -> void:
 	_calm()
 	await use("Unlock the door", Vector3(11.4, 0, -33.0))
 	await wait(1.2)
-	check("re-entry: that key opens LOCK 1; three keys (anvil, baths, winch) remain for three locks - no key can be stranded", _open(f.lock1) and GameState.keys == 0)
+	check("that key opens LOCK 1; three keys (anvil, baths, winch) remain for three locks - no key can be stranded", _open(f.lock1) and GameState.keys == 0 and f.keys_left() == 3 and f.locks_left() == 3)
 	await travel("c_ne")
 	_calm()
 	var in_vault: bool = await travel("av_s")
-	check("re-entry: with ash she can reach the Ash Vault from the court; the Striker's west door stays shut from that side (no way to skip into a sealed fight)", in_vault and not _open(f._mini_out) and f.mini_state == 0)
+	check("with ash she can reach the Ash Vault from the court; the Striker's west door stays shut from that side (no way to skip into a sealed fight)", in_vault and not _open(f._mini_out) and f.mini_state == 0)
+	# now really leave and come back: all of that must still be done
+	await _again(ALL_ASH, 5, true)
+	var lit := 0
+	for t in f._targets:
+		if t.lit:
+			lit += 1
+	check("re-entry mid-way: the Cold Hearth stays lit and bridged, its door open", lit == 3 and _open(f._door_hearth) and f._bridge.position.y > -0.3, "%d lit" % lit)
+	check("re-entry mid-way: the cell chest stands open and empty, LOCK 1 stays open, no key in hand", f.chest_key3.taken and not f.chest_key3._inter.enabled and _open(f.lock1) and GameState.keys == 0 and not GameState.boss_key)
+	check("re-entry mid-way: three keys still to find for three locks still shut", f.keys_left() == 3 and f.locks_left() == 3 and not _open(f.lock2) and not _open(f.lock3) and not _open(f.lock4), "%d keys, %d locks" % [f.keys_left(), f.locks_left()])
+	check("re-entry mid-way: the Striker was never beaten on this save, so it still waits", f.mini_state == 0 and not _open(f._mini_out))
 
 	await _again(ALL)
 	f.debug_complete()

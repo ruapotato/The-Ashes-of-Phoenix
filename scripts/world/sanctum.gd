@@ -92,6 +92,8 @@ var _hearts_seen := 3
 
 
 func _init() -> void:
+	dungeon_id = "sanctum"
+	boss_flag = "sanctum_boss"
 	setup(99, Color(0.78, 0.63, 0.45), Color(0.55, 0.42, 0.33), Color(0.66, 0.50, 0.38), Color(0.60, 0.44, 0.24))
 	banner_color = Color(0.78, 0.22, 0.06)
 	kill_y = -6.0
@@ -125,6 +127,57 @@ func _ready() -> void:
 
 func spawn_for(_prev: String) -> Array:
 	return [SPAWN, PI]
+
+
+## What she has done here for good is put back as she left it (see Dungeon: "progress that is kept").
+## Kept: the three riddles, every sealed fight once won (the Brute and the Sentinel among them), keys,
+## locks and chests, the damper (so the fire under the Span stays out and the pit door open), and the
+## balcony statue. Not kept: the Flue's timed gate before the damper is hauled (it is a timer), half-lit
+## braziers and half-turned wheels, and the ordinary moths and cinderlings that wake as she walks.
+func _restore() -> void:
+	if done("r1"):
+		_progress = ORDER.size()
+		for k: String in _braziers:
+			_set_lit(k, true)
+		_set_door(_door_riddle, true)
+	if done("urn"):
+		_urn_done = true
+		for k: String in _urns:
+			(_urns[k] as Interactable).enabled = false
+	if done("tally"):
+		_tally_done = true
+		for id: String in _wheels:
+			_wheels[id]["n"] = int(TALLY[id])
+			_show_wheel(id)
+			(_wheels[id]["inter"] as Interactable).enabled = false
+		_reveal(_boss_chest, true)
+	if done("damper"):
+		_damper.enabled = false
+		_gate_done = true
+		_gate_open = true
+		_set_door(_gate, true)
+		_cool_span(true)
+	if done("balcony"):
+		_balcony_seen = true
+		_balcony_warp.enabled = true
+	for f: Dictionary in _fights:
+		var id: String = f["id"]
+		if not (done("f_" + id) or (id == "crown" and _boss_beaten())):
+			continue
+		f["state"] = 2
+		match id:
+			"cinders":
+				_trial_state = 2
+				_reveal(_key1, true)
+			"roost":
+				_reveal(_plume_chest, true)
+				_set_door(_door_roost_exit, true)
+			"niche":
+				_reveal(_shard_chest, true)
+			"undercroft":
+				_set_door(_door_under, true)
+			"crown":
+				_set_door(_door_vault, true)
 
 
 ## Where she rises after falling in battle: outside the room she fell in, with its fight reset.
@@ -196,7 +249,7 @@ func _build_hub() -> void:
 	_arch(Vector3(10.5, 0, -21), false)
 	_revives.append([_rect(-10, 10, -11, -31), Vector3(0, 0.3, -13)])
 	_door_riddle = door_at(Vector3(-10.5, 0, -21), false, true)
-	_lock1 = locked_door(Vector3(10.5, 0, -21), false)
+	_lock1 = locked_door(Vector3(10.5, 0, -21), false, false, "l1")
 	for p: Vector3 in [Vector3(-7, 0, -14), Vector3(7, 0, -14), Vector3(-7, 0, -28), Vector3(7, 0, -28)]:
 		_pillar(p)
 	_tablet(Vector3(0, 0, -15.0), 0.0, "Read the tablet", RIDDLE)
@@ -282,6 +335,7 @@ func _kindle(id: String) -> void:
 		Sfx.play("flame", -4.0)
 		_progress += 1
 		if _progress == ORDER.size():
+			mark("r1")
 			_move_door(_door_riddle, true)
 			GameState.show_message("The four flames burn as one. Stone grinds, and the door in the west wall sinks into the floor.")
 			GameState.set_objective("Find the keys of the Sanctum")
@@ -317,7 +371,7 @@ func _build_cinders() -> void:
 	# (Plinths in rooms with a fight are flat inlays, not steps: a cinderling that hops into the side of
 	# a step loses its stride and bounces on the spot.)
 	_plinth(Vector3(-21, 0, -22.5), 3.0)
-	_key1 = key_chest(Vector3(-21, 0.1, -22.5), PI / 2.0)
+	_key1 = key_chest(Vector3(-21, 0.1, -22.5), PI / 2.0, false, "k1")
 	_stash(_key1)
 	# the balcony under that doorway, and across the hall a perch too tall to climb: small key 3.
 	# Both can be seen from the first visit; neither can be reached until she comes back with wings.
@@ -325,7 +379,7 @@ func _build_cinders() -> void:
 	_block(Vector3(0.25, 0.12, 5.0), Vector3(-24.1, 3.02, -24.5), _gold, false)
 	_floor(-18, -15, -16, -19, PERCH, PERCH, _trim)
 	_block(Vector3(3.2, 0.12, 3.2), Vector3(-16.5, PERCH - 0.04, -17.5), _gold, false)
-	_key3 = key_chest(Vector3(-15.9, PERCH, -17.5), -PI / 2.0)
+	_key3 = key_chest(Vector3(-15.9, PERCH, -17.5), -PI / 2.0, false, "k3")
 	_balcony_warp = warp_statue(Vector3(-22.6, 0, -28.2), 0.0, "Ride the ember up to the balcony", Vector3(-25.5, 3.3, -24.5))
 	_balcony_warp.enabled = false
 	pots([Vector3(-25.6, 0, -14.4), Vector3(-12.6, 0, -27.4), Vector3(-25.8, 0, -17.2), Vector3(-25.6, 3.0, -22.6)])
@@ -361,8 +415,7 @@ func _build_cellar() -> void:
 	hoard.rotation.y = PI
 	_root.add_child(hoard)
 	if GameState.flags.get("sanctum_purse", false):
-		hoard._inter.enabled = false
-		hoard._lid.rotation.x = -1.9
+		hoard.set_opened()
 	hoard.opened.connect(func() -> void:
 		GameState.flags["sanctum_purse"] = true
 		GameState.add_sunstones(20))
@@ -385,7 +438,8 @@ func _build_birds() -> void:
 	_lights(11, 27, -13, -29)
 	_arch(Vector3(19, 0, -29.5), true)
 	_revives.append([_rect(11, 27, -13, -29), Vector3(13, 0.3, -21)])
-	_lock2 = locked_door(Vector3(19, 0, -29.5), true)
+	_lock2 = locked_door(Vector3(19, 0, -29.5), true, false, "l2")
+	key_source("urn")
 	_tablet(Vector3(16.5, 0, -21), -PI / 2.0, "Read the tablet", BIRDS)
 	_bird("dawn", -26.0, Color(1.0, 0.55, 0.45), 3.5)
 	_bird("noon", -21.0, Color(1.0, 0.85, 0.3), 4.6)
@@ -542,8 +596,7 @@ func _reach(id: String) -> void:
 		_urn_done = true
 		for k: String in _urns:
 			(_urns[k] as Interactable).enabled = false
-		GameState.keys += 1
-		GameState.changed.emit()
+		give_key("urn")
 		Sfx.play("pickup", -6.0, 0.8)
 		GameState.show_message("Your fingers close on cold metal. Noon was the liar that gave itself away.\n\nYou found a SMALL KEY.")
 	else:
@@ -791,8 +844,8 @@ func _build_gallery() -> void:
 	_arch(Vector3(10.5, 0, -65), false)
 	_arch(Vector3(0, 0, -73.5), true)
 	_revives.append([_rect(-10, 10, -57, -73), Vector3(0, 0.3, -59)])
-	_lock3 = locked_door(Vector3(-10.5, 0, -65), false)
-	_boss_door = locked_door(Vector3(0, 0, -73.5), true, true)
+	_lock3 = locked_door(Vector3(-10.5, 0, -65), false, false, "l3")
+	_boss_door = locked_door(Vector3(0, 0, -73.5), true, true, "bd")
 	# the feather-lock stands only a hand proud of the door: the camera backs up against this door when
 	# it shuts behind her, and must not end up inside the jewel
 	for c in _boss_door.get_children():
@@ -872,18 +925,22 @@ func _pull_damper() -> void:
 		_gate_open = true
 		_move_door(_gate, true)
 	_cool_span()
+	mark("damper")
 	GameState.show_message("The chain comes down an arm's length and locks. Deep in the walls a great iron throat closes.\n\nSomewhere to the south, a roar you had stopped noticing goes quiet.")
 	GameState.show_message("Flick: \"That was the fire under the bridge. It's out. And there was a door down there, in the pit wall, under the flames. ...Why do I know that? Don't answer that.\"")
 	GameState.set_objective("Climb down into the pit under the Broken Span")
 
 
 ## The fire under the Broken Span goes out: its bed can be walked, and the door in the pit wall opens.
-func _cool_span() -> void:
+func _cool_span(quiet: bool = false) -> void:
 	_span_hot = false
 	_span_lava.visible = false
 	_span_glow.light_energy = 1.2
 	_span_glow.light_color = Color(0.9, 0.6, 0.45)
-	_move_door(_door_bed, true)
+	if quiet:
+		_set_door(_door_bed, true)
+	else:
+		_move_door(_door_bed, true)
 
 
 func _on_crystal() -> void:
@@ -968,7 +1025,7 @@ func _build_tally() -> void:
 	ncs.shape = ncyl
 	nest_body.add_child(ncs)
 	_root.add_child(nest_body)
-	_boss_chest = key_chest(Vector3(-28.0, -1.5, -63.0), PI / 2.0, true)
+	_boss_chest = key_chest(Vector3(-28.0, -1.5, -63.0), PI / 2.0, true, "bk")
 	_stash(_boss_chest)
 	_boss_chest.opened.connect(func() -> void:
 		GameState.set_objective("Open the great door in the Gallery of Ages")
@@ -1036,6 +1093,7 @@ func _pull_chain() -> void:
 		for id: String in _wheels:
 			(_wheels[id]["inter"] as Interactable).enabled = false
 		_reveal(_boss_chest)
+		mark("tally")
 		GameState.show_message("Four fires. Two liars. Three eggs. The wheels lock with a sound like a held breath let go.\n\nAcross the gap, beside the nest, something heavy settles onto the stone.")
 		GameState.show_message("Flick: \"It's lower than us. So it's further than it looks, and that's FINE, because you've got wings. Run, jump, hold on.\"")
 	else:
@@ -1090,6 +1148,7 @@ func _on_boss_down() -> void:
 	GameState.set_objective(GameState.NEXT_GOAL["phoenix_plume"])
 	GameState.show_message("The Sentinel kneels, as if it has finally recognised someone, and goes out like a lamp.\n\nIts warmth passes into you. You gained a HEART. The way north is open.")
 	GameState.show_message("Flick: \"You did it! Again! ...For the first time. Obviously. For the very first time.\"")
+	save_progress()
 
 
 # ------------------------------------------------------------------ 13. the vault of returning
@@ -1193,6 +1252,7 @@ func _process(delta: float) -> void:
 				for d: StaticBody3D in seal2:
 					_move_door(d, true)
 				(f["win"] as Callable).call()
+				mark("f_" + str(f["id"]))
 	_hearts_seen = GameState.hearts
 	if not reading:
 		_run_gate(delta, p)
@@ -1205,6 +1265,7 @@ func _process(delta: float) -> void:
 	if not _balcony_seen and p.y > 2.6 and p.x < -24.0 and p.x > -27.0 and p.z < -22.0 and p.z > -27.0 and ember.is_on_floor():
 		_balcony_seen = true
 		_balcony_warp.enabled = true
+		mark("balcony")
 
 
 func _add_fight(id: String, rect: Rect2, seal: Array, spawn: Callable, win: Callable) -> void:
@@ -1240,11 +1301,12 @@ func _stash(c: Chest) -> void:
 	c._inter.enabled = false
 
 
-func _reveal(c: Chest) -> void:
+func _reveal(c: Chest, quiet: bool = false) -> void:
 	c.visible = true
 	c.collision_layer = 1
-	c._inter.enabled = not (c.item != "" and GameState.has_item(c.item))
-	Sfx.play("item", -10.0, 1.3)
+	c._inter.enabled = not c.taken and not (c.item != "" and GameState.has_item(c.item))
+	if not quiet:
+		Sfx.play("item", -10.0, 1.3)
 
 
 # ------------------------------------------------------------------ construction, local to this dungeon
