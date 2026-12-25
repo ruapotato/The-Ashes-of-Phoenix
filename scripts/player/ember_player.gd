@@ -31,6 +31,16 @@ var _ash_cd := 0.0
 var _ash_fx: CPUParticles3D
 var _charge := 0.0     # how long the wand button has been held
 var _cast := -1.0     # seconds into the casting pose, or < 0
+# animation hooks: what she has, so a new find can be held up; what she last used; whom she faces
+var _item_count := -1
+var _shard_count := 0
+var _key_count := 0
+var _msg_seen := ""
+var _posed := false
+var _used_prompt := ""
+var _used_t := 0.0
+var _face_yaw := 0.0
+var _face_t := 0.0
 
 
 func _init() -> void:
@@ -155,11 +165,13 @@ func hurt(amount: int, from: Vector3) -> void:
 		_invuln = 0.35
 		velocity = -toward.normalized() * 3.0
 		blocked.emit()
+		model.play("block")
 		Sfx.play("block", -4.0, randf_range(0.92, 1.08))
 		_block_fx.global_position = global_position + Vector3(0, 1.05, 0) + global_basis.z * 0.5
 		_block_fx.restart()
 		return
 	_invuln = 1.1
+	model.play("hurt", global_basis.inverse() * (toward.normalized() if toward.length() > 0.01 else global_basis.z))
 	GameState.damage(amount)
 	var away: Vector3 = global_position - from
 	away.y = 0.0
@@ -176,6 +188,7 @@ func flare() -> void:
 		return
 	_flare_cd = 2.5
 	_cast = 0.0
+	model.play("flare")
 	Sfx.play("flare", -3.0)
 	_flare_fx.global_position = global_position + Vector3(0, 0.8, 0)
 	_flare_fx.restart()
@@ -193,6 +206,7 @@ func bolt() -> void:
 		return
 	_flare_cd = 0.45
 	_cast = 0.0
+	model.play("bolt")
 	Sfx.play("flare", -9.0, 1.9)
 	var b := FireBolt.new()
 	b.dir = global_basis.z.normalized()
@@ -207,8 +221,47 @@ func ash_form() -> void:
 		return
 	_ash = ASH_TIME
 	_attack = -1.0
+	model.play("ash_out")
 	collision_mask = 1
 	Sfx.play("flame", -8.0, 0.6)
+
+
+## Watches the story for things worth a pose - a find to hold up, a sign to read, someone speaking -
+## without the world having to tell her.
+func _watch_story(delta: float) -> void:
+	_used_t = maxf(0.0, _used_t - delta)
+	var msg: String = GameState.message_text
+	var n_items: int = GameState.items.size()
+	var found := ""
+	if _item_count >= 0 and msg != "" and msg != _msg_seen and not frozen:
+		if n_items == _item_count + 1:
+			var ids: Array = GameState.items.keys()      # the newest key is the one just given
+			found = str(ids[ids.size() - 1])
+		elif GameState.shards > _shard_count or GameState.keys > _key_count:
+			found = "treasure"
+	_item_count = n_items
+	_shard_count = GameState.shards
+	_key_count = GameState.keys
+	if msg != _msg_seen:
+		_msg_seen = msg
+		if msg == "":
+			if _posed:
+				model.release()
+				_posed = false
+		elif not frozen:
+			_posed = true
+			if found != "":
+				model.held_item = found
+				model.play("item")
+			elif msg.begins_with("Flick"):
+				model.play("flicktalk")
+			elif _used_t > 0.0 and (_used_prompt.begins_with("Read") or _used_prompt.begins_with("Look")):
+				model.play("read")
+			elif _used_t > 0.0:
+				model.play("talk")
+			else:
+				model.release()
+				_posed = false
 
 
 func _in_bars() -> bool:
@@ -254,7 +307,11 @@ func _physics_process(delta: float) -> void:
 		if _ash <= 0.0:
 			collision_mask = 5
 			_ash_cd = 0.9
-		model.visible = false
+			model.play("ash_in")
+		# she is seen curling into ash for the first instant, then only the cloud
+		model.visible = _ash > ASH_TIME - 0.14
+		if model.visible:
+			model.animate(delta, Vector2(velocity.x, velocity.z).length(), not is_on_floor(), velocity.y)
 		var drift: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var cam3: Camera3D = get_viewport().get_camera_3d()
 		var want := Vector3.ZERO
@@ -279,6 +336,9 @@ func _physics_process(delta: float) -> void:
 	model.sword.visible = GameState.has_item("emberblade")
 	model.shield.visible = GameState.has_item("wingshield")
 	model.set_grip(GameState.has_item("wingshield"), GameState.has_item("emberblade"), GameState.has_item("wand"))
+	model.tired = GameState.hearts <= 1 and GameState.max_hearts > 1
+	model.charge = _charge
+	_watch_story(delta)
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
@@ -293,6 +353,9 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -0.5
+		if _face_t > 0.0:
+			_face_t -= delta
+			rotation.y = lerp_angle(rotation.y, _face_yaw, 1.0 - exp(-12.0 * delta))
 		move_and_slide()
 		model.animate(delta, 0.0, not is_on_floor(), velocity.y)
 		return
@@ -302,6 +365,15 @@ func _physics_process(delta: float) -> void:
 	if _ignore_input <= 0.0:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
+			_used_prompt = near.prompt
+			_used_t = 0.4
+			if near.get_parent() is Chest:
+				var to_chest: Vector3 = (near.get_parent() as Node3D).global_position - global_position
+				_face_yaw = atan2(to_chest.x, to_chest.z)
+				_face_t = 0.5
+				model.play("chest")
+			else:
+				model.play("use")
 			near.action.call()
 		elif Input.is_action_just_pressed("ash"):
 			ash_form()

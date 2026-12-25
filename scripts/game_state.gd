@@ -165,6 +165,10 @@ func set_objective(t: String) -> void:
 
 
 func save_game() -> void:
+	# test runs must never touch the real save
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if args.has("play") or args.has("world"):
+		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area}))

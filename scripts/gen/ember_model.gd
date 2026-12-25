@@ -64,6 +64,10 @@ var _m_torso: ShaderMaterial
 var sword: Node3D
 var flick: PhoenixModel          # her companion, nesting in her hair
 var cast := -1.0                 # 0..1 while she is casting with the wand, otherwise < 0
+var charge := 0.0                # seconds the wand button has been held (she draws it and gathers fire)
+var tired := false               # low on hearts: she slumps and breathes hard
+var held_item := ""              # what the "item" pose holds aloft
+var anim: EmberAnim              # all of her motion
 var _wand_hand: Node3D
 var _wand_belt: Node3D
 var _has_wand := false
@@ -111,6 +115,7 @@ func _init() -> void:
 	_build_flick()
 	if HAIR_FIRE > 0.0:
 		_build_sparks()
+	anim = EmberAnim.new(self)
 
 
 # ---------------------------------------------------------------- helpers
@@ -748,7 +753,7 @@ func _build_tail() -> void:
 
 # ---------------------------------------------------------------- animation
 
-## Drive the procedural animation. speed in m/s, vel_y for jump/fall posing.
+## Keeps a hair lock from swinging inward through the head, neck or shoulders.
 func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
 	# d = desired tip displacement per unit length (x, z) in head space. A lock may swing outward
 	# and sideways freely but not inward, so it never passes through the head, neck or shoulders.
@@ -761,169 +766,19 @@ func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
 	piv.rotation.z = d.x
 
 
-## attack: progress 0..1 of a sword swing, or < 0 when not attacking. glide: 0..1.
+## Drive the procedural animation (all of it lives in EmberAnim). speed in m/s, vel_y for jump/fall
+## posing. attack: progress 0..1 of a sword swing, or < 0 when not attacking. glide, guard: 0..1.
 func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0, attack: float = -1.0, glide: float = 0.0, guard: float = 0.0) -> void:
-	_time += delta
-	var accel: float = (speed - _last_speed) / maxf(delta, 0.001)
-	_last_speed = speed
-	_lean = lerpf(_lean, clampf(accel * 0.012, -0.22, 0.22), 1.0 - exp(-8.0 * delta))
-	_run = lerpf(_run, clampf(speed / 5.5, 0.0, 1.0), 1.0 - exp(-10.0 * delta))
-	_air = lerpf(_air, 1.0 if airborne else 0.0, 1.0 - exp(-12.0 * delta))
-	_phase += delta * 11.5 * _run
-	var s: float = sin(_phase)
-	var c: float = cos(_phase)
-	var g: float = _run * (1.0 - _air)
-	var idle: float = (1.0 - _run) * (1.0 - _air)
-	var breath: float = sin(_time * 1.9)
-	var sway: float = sin(_time * 0.55)           # slow weight shift from foot to foot
-	var drift: float = sin(_time * 0.37 + 1.3)
+	anim.update(delta, speed, airborne, vel_y, attack, glide, guard)
 
-	# Hips bounce twice per stride, drop toward the swinging leg and ride over the planted foot.
-	hips.position = Vector3(
-		s * 0.018 * g + sway * 0.016 * idle,
-		HIP_Y + (0.5 - 0.5 * cos(_phase * 2.0)) * 0.048 * g - 0.03 * g + breath * 0.003 - absf(sway) * 0.006 * idle,
-		0.0)
-	hips.rotation = Vector3(0.0, s * 0.16 * g, -s * 0.07 * g + sway * 0.04 * idle)
-	# The torso counter-rotates against the hips, leans into acceleration and breathes.
-	torso.rotation = Vector3(
-		0.14 * g + _lean + breath * 0.012 - _air * 0.1,
-		-s * 0.30 * g + drift * 0.04 * idle,
-		s * 0.05 * g - sway * 0.055 * idle)
-	torso.scale = Vector3(1.0 + breath * 0.006, 1.0, 1.0 + breath * 0.012)
-	head.rotation = Vector3(
-		-0.08 * g - _lean * 0.6 + _air * 0.12 + sin(_time * 0.8) * 0.02 * idle,
-		s * 0.14 * g + sin(_time * 0.43) * 0.12 * idle,
-		sway * 0.03 * idle - s * 0.03 * g)
 
-	for i in 2:
-		var sg: float = 1.0 if i == 0 else -1.0
-		var sw: float = s * sg
-		var relaxed: float = maxf(0.0, -sway * sg)   # the unweighted leg bends a little when idle
-		legs[i].rotation.x = lerpf(-sw * 0.74 * g - 0.08 * g - relaxed * 0.10 * idle, -0.55 if i == 0 else 0.25, _air)
-		knees[i].rotation.x = lerpf((0.14 + maxf(0.0, c * sg) * 1.35) * g + relaxed * 0.24 * idle, 0.95 if i == 0 else 0.45, _air)
-		# Arms swing from the shoulder; the elbow folds more on the forward swing.
-		arms[i].rotation.x = lerpf(sw * 0.95 * g + sin(_time * 0.9 + i * 2.0) * 0.04 * idle, -0.5, _air)
-		arms[i].rotation.z = sg * lerpf(0.09 + 0.03 * g + breath * 0.012 + maxf(0.0, sway * sg) * 0.03 * idle, 0.95, _air)
-		arms[i].rotation.y = -sg * 0.14 * g
-		# set all three axes every frame: the guard IK writes a full orientation here and must not linger
-		elbows[i].rotation = Vector3(lerpf(-0.28 * (1.0 - g) - (1.05 - 0.35 * sw) * g, -0.5, _air), 0.0, 0.0)
+## One-shot actions and reactions: "bolt", "flare", "block", "hurt" (dir = where the blow came from,
+## in her own space), "ash_out", "ash_in", "use", "chest", "item", "read", "talk", "flicktalk",
+## and the idle fidgets "look", "flick", "stretch", "blade", "hip".
+func play(action: String, dir: Vector3 = Vector3.ZERO) -> void:
+	anim.play(action, dir)
 
-	if _has_shield and shield.visible:
-		var carry: float = (1.0 - _air)
-		arms[0].rotation.x = lerpf(arms[0].rotation.x, arms[0].rotation.x * 0.30, carry)
-		arms[0].rotation.y = lerpf(arms[0].rotation.y, 0.0, carry)
-		arms[0].rotation.z = lerpf(arms[0].rotation.z, 0.16, carry)
-		elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.16 - 0.10 * g, carry)
 
-	# Gliding: arms and legs spread, wings of flame unfurl.
-	_glide = lerpf(_glide, glide, 1.0 - exp(-10.0 * delta))
-	if _glide > 0.01:
-		for i in 2:
-			var sg: float = 1.0 if i == 0 else -1.0
-			arms[i].rotation = arms[i].rotation.lerp(Vector3(0.2, 0.0, sg * 1.25), _glide)
-			elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -0.15, _glide)
-			legs[i].rotation.x = lerpf(legs[i].rotation.x, 0.35 + sg * 0.08, _glide)
-			knees[i].rotation.x = lerpf(knees[i].rotation.x, 0.25, _glide)
-			wings[i].rotation.z = sg * sin(_time * 5.0) * 0.08
-		torso.rotation.x = lerpf(torso.rotation.x, 0.45, _glide)
-		head.rotation.x = lerpf(head.rotation.x, -0.35, _glide)
-	for w in wings:
-		w.visible = _glide > 0.02
-		w.scale = Vector3.ONE * _glide
-
-	# Guard: the shield goes to a fixed, upright spot in front of her chest and the arm is solved
-	# (two-bone IK) to reach it, so it is always centred and never passes through her body.
-	_guard = lerpf(_guard, guard, 1.0 - exp(-16.0 * delta))
-	shield.transform = _shield_rest
-	_shield_fittings.visible = shield.visible
-	if _guard > 0.01:
-		torso.rotation.x += 0.14 * _guard
-		hips.position.y -= 0.05 * _guard
-		for i in 2:
-			knees[i].rotation.x += 0.22 * _guard
-			legs[i].rotation.x -= 0.12 * _guard
-		var shoulder: Vector3 = arms[0].position
-		var wrist: Vector3 = GUARD_POS + Vector3(-(FOREARM - SHIELD_MOUNT.y), 0.0, -SHIELD_MOUNT.x)
-		var to: Vector3 = wrist - shoulder
-		var d: float = minf(to.length(), UPPER_ARM + FOREARM - 0.01)
-		var dir: Vector3 = to.normalized()
-		var along: float = (UPPER_ARM * UPPER_ARM - FOREARM * FOREARM + d * d) / (2.0 * d)
-		var out: float = sqrt(maxf(0.0, UPPER_ARM * UPPER_ARM - along * along))
-		# the elbow goes where it must for the forearm to run level across the back of the shield
-		var pole: Vector3 = GUARD_POS + Vector3(SHIELD_MOUNT.y, -0.04, -SHIELD_MOUNT.x) - shoulder
-		pole = (pole - dir * pole.dot(dir)).normalized()
-		var elbow_pos: Vector3 = shoulder + dir * along + pole * out
-		var upper := _aim_basis(elbow_pos - shoulder, Vector3.RIGHT)
-		var fore := _aim_basis(shoulder + dir * d - elbow_pos, Vector3.BACK)   # knuckles forward, into the shield
-		arms[0].basis = Basis(arms[0].basis.get_rotation_quaternion().slerp(upper.get_rotation_quaternion(), _guard))
-		var fore_local: Basis = upper.inverse() * fore
-		elbows[0].basis = Basis(elbows[0].basis.get_rotation_quaternion().slerp(fore_local.get_rotation_quaternion(), _guard))
-		# shield: blend from riding the forearm to its fixed guard position (given in torso space)
-		var held := Transform3D(Basis.from_euler(Vector3(-0.08, 0.10, 0.0)).scaled(Vector3.ONE * 0.80), GUARD_POS)
-		var in_elbow: Transform3D = (arms[0].transform * elbows[0].transform).affine_inverse() * held
-		shield.transform = _shield_rest.interpolate_with(in_elbow, smoothstep(0.0, 1.0, _guard))
-
-	# Sword arm: relaxed with the point low when idle; raised and ready beside her when she guards.
-	var ready: float = _guard if attack < 0.0 else 0.0
-	sword.rotation.x = lerpf(SWORD_REST_TILT, 0.25, maxf(ready, 1.0 if attack >= 0.0 else 0.0))
-	if ready > 0.01:
-		arms[1].rotation = arms[1].rotation.lerp(Vector3(0.20, -0.85, -0.05), ready)
-		elbows[1].rotation.x = lerpf(elbows[1].rotation.x, -1.40, ready)
-
-	# Casting: the wand is in her hand, thrust out in front of her.
-	_wand_hand.visible = cast >= 0.0
-	_wand_belt.visible = _has_wand and cast < 0.0
-	if cast >= 0.0:
-		var thrust: float = sin(clampf(cast, 0.0, 1.0) * PI)
-		sword.visible = false
-		arms[1].rotation = arms[1].rotation.lerp(Vector3(-1.45, 0.0, -0.10), thrust)
-		elbows[1].rotation.x = lerpf(elbows[1].rotation.x, -0.12, thrust)
-		torso.rotation.y += -0.25 * thrust
-
-	# Flick rides in her hair; when he talks he hops up and flaps.
-	_flick_pop = maxf(0.0, _flick_pop - delta)
-	var up: float = sin(clampf(_flick_pop / 1.6, 0.0, 1.0) * PI)
-	flick.position.y = 0.255 + up * 0.10 + absf(sin(_time * 9.0)) * 0.03 * up
-	flick.rotation.y = 0.3 + sin(_time * 1.1) * 0.5
-	flick.animate(delta, 0.0, up)
-
-	# Sword swing: wind up over the shoulder, cut down and through.
-	if attack >= 0.0:
-		var cut: float = smoothstep(0.12, 0.55, attack)
-		arms[1].rotation = Vector3(lerpf(-2.7, 0.45, cut), 0.0, -0.20)
-		elbows[1].rotation.x = lerpf(-1.0, -0.10, cut)
-		torso.rotation.y += lerpf(0.45, -0.40, cut)
-		torso.rotation.x += lerpf(-0.12, 0.28, cut)
-		arms[0].rotation.x = lerpf(-0.4, 0.5, cut)
-
-	var hip_angles := Vector2(legs[0].rotation.x, legs[1].rotation.x)
-	_m_lower.set_shader_parameter("hip_angle", hip_angles)
-	(_m_lower.next_pass as ShaderMaterial).set_shader_parameter("hip_angle", hip_angles)
-
-	# Hair: three spring bones of different stiffness hang off the head; each lock follows one.
-	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * _air
-	var swing: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-	if head.is_inside_tree():
-		var head_inv: Basis = head.global_basis.inverse()
-		var anchor: Vector3 = head.global_transform * Vector3(0, 0.05, -0.05)
-		for k in 3:
-			swing[k] = (head_inv * _hair_springs[k].step(anchor, delta)).limit_length(0.22) * HAIR_SWING
-	for i in hair_back.size():
-		var ph: float = float(i) * 1.7
-		var sp: Vector3 = swing[i % 3]
-		var out: Vector3 = _hair_back_out[i]
-		var d := Vector2(sp.x + 0.03 * sin(_time * 1.3 + ph * 0.7), sp.z - 0.30 * g - lift - 0.03 * sin(_time * 1.6 + ph))
-		d += Vector2(out.x, out.z) * maxf(0.0, sp.y) * 0.7
-		_swing_lock(hair_back[i], out, d)
-	for i in hair_front.size():
-		var sp: Vector3 = swing[i % 3] * 0.6
-		_swing_lock(hair_front[i], _hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * g - lift * 0.5 - 0.03 * sin(_time * 1.7 + i)))
-
-	_jiggle(_m_torso, torso, BUST_CENTER, _bust_springs, BUST_LIMIT, delta)
-
-	_blink -= delta
-	if _blink < -0.12:
-		_blink = _rng.randf_range(2.0, 5.0)
-	var lid: float = 0.12 if _blink < 0.0 else 1.0
-	for e in eyes:
-		e.scale.y = EYE_H * lid
+## Ends a held pose (item held aloft, reading, talking).
+func release() -> void:
+	anim.release()
