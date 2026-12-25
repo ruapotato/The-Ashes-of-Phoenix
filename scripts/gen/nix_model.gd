@@ -47,6 +47,8 @@ var _blink := 2.0
 
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
+const SWORD_REST_TILT := 0.95       # how far the blade droops toward the ground when she is not using it
+const HAND_SCALE := 1.42           # hands were modelled small; scaled up about the wrist
 const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding, in torso space
 const UPPER_ARM := 0.255
 const FOREARM := 0.238
@@ -62,6 +64,7 @@ var sword: Node3D
 var _hands_open: Array[MeshInstance3D] = []
 var _shield_arm_feathers: Array[MeshInstance3D] = []
 var _shield_rest: Transform3D
+var _has_shield := true
 var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
 var wings: Array[Node3D] = []
@@ -218,6 +221,9 @@ func _build_body() -> void:
 		var hand_field: Callable = _hand_field.bind(sx)
 		var open_hand := _mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
 		var fist := _mesh(elbow, _sdf("nix_fist_%d" % i, _fist_field.bind(sx), AABB(Vector3(-0.05, -0.34, -0.045), Vector3(0.10, 0.13, 0.10)), 0.0025), _m_skin)
+		for hand: MeshInstance3D in [open_hand, fist]:
+			hand.scale = Vector3.ONE * HAND_SCALE
+			hand.position = Vector3(0, -0.238 * (1.0 - HAND_SCALE), 0)
 		open_hand.visible = false
 		_hands_open.append(open_hand)
 		_hands_fist.append(fist)
@@ -306,12 +312,13 @@ func _fist_field(p: Vector3, sx: float) -> float:
 	return d
 
 
-## Rotation that points a limb (which hangs along -Y at rest) in direction `dir`.
-func _aim_basis(dir: Vector3) -> Basis:
+## Rotation that points a limb (which hangs along -Y at rest) in direction `dir`, twisted so that its
+## local +X (the back of the hand, on the left arm) leans toward `x_hint`.
+func _aim_basis(dir: Vector3, x_hint: Vector3) -> Basis:
 	var y: Vector3 = -dir.normalized()
-	var x: Vector3 = y.cross(Vector3.BACK)
+	var x: Vector3 = x_hint - y * x_hint.dot(y)
 	if x.length() < 0.01:
-		x = Vector3.RIGHT
+		x = Vector3.RIGHT - y * y.x
 	x = x.normalized()
 	return Basis(x, y, x.cross(y))
 
@@ -322,6 +329,7 @@ func set_grip(left: bool, right: bool) -> void:
 		var closed: bool = left if i == 0 else right
 		_hands_fist[i].visible = closed
 		_hands_open[i].visible = not closed
+	_has_shield = left
 	# the bracer feathers on the shield arm would poke through the shield
 	for f in _shield_arm_feathers:
 		f.visible = not left
@@ -613,7 +621,7 @@ func _build_sparks() -> void:
 
 func _build_gear() -> void:
 	# The Emberblade, carried in her right hand (blade runs along +Z of the hand).
-	sword = _joint(elbows[1], Vector3(0.004, -0.292, 0.012), "Sword")
+	sword = _joint(elbows[1], Vector3(0.004, -0.306, 0.014), "Sword")
 	sword.rotation.x = 0.30
 	var m_blade := Mats.toon(Color(1.0, 0.86, 0.55), {"color2": Color(1.0, 0.45, 0.1), "gradient": 1.0, "emission": Color(0.9, 0.35, 0.05), "spec": 1.0, "rim": 0.8, "outline": 0.004})
 	var blade_pts := PackedVector3Array([Vector3(0, 0, 0.05), Vector3(0, 0, 0.30), Vector3(0, 0, 0.66), Vector3(0, 0, 0.80)])
@@ -622,8 +630,8 @@ func _build_gear() -> void:
 	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.011, 0.011], 8), Mats.toon(LEATHER))
 	_mesh(sword, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
 		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
-	# The Wingshield, strapped to her left forearm (its face looks outward along the forearm's +X).
-	shield = _joint(elbows[0], Vector3(0.050, -0.135, 0.0), "Shield")
+	# The Wingshield, strapped to the outside of her left forearm.
+	shield = _joint(elbows[0], Vector3(0.078, -0.150, 0.0), "Shield")
 	shield.rotation = Vector3(0.0, PI / 2.0, 0.0)
 	shield.scale = Vector3.ONE * 0.80
 	build_shield(shield)
@@ -731,7 +739,15 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		arms[i].rotation.x = lerpf(sw * 0.95 * g + sin(_time * 0.9 + i * 2.0) * 0.04 * idle, -0.5, _air)
 		arms[i].rotation.z = sg * lerpf(0.09 + 0.03 * g + breath * 0.012 + maxf(0.0, sway * sg) * 0.03 * idle, 0.95, _air)
 		arms[i].rotation.y = -sg * 0.14 * g
-		elbows[i].rotation.x = lerpf(-0.28 * (1.0 - g) - (1.05 - 0.35 * sw) * g, -0.5, _air)
+		# set all three axes every frame: the guard IK writes a full orientation here and must not linger
+		elbows[i].rotation = Vector3(lerpf(-0.28 * (1.0 - g) - (1.05 - 0.35 * sw) * g, -0.5, _air), 0.0, 0.0)
+
+	if _has_shield and shield.visible:
+		var carry: float = (1.0 - _air)
+		arms[0].rotation.x = lerpf(arms[0].rotation.x, arms[0].rotation.x * 0.30, carry)
+		arms[0].rotation.y = lerpf(arms[0].rotation.y, 0.0, carry)
+		arms[0].rotation.z = lerpf(arms[0].rotation.z, 0.16, carry)
+		elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.16 - 0.10 * g, carry)
 
 	# Gliding: arms and legs spread, wings of flame unfurl.
 	_glide = lerpf(_glide, glide, 1.0 - exp(-10.0 * delta))
@@ -760,7 +776,7 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 			knees[i].rotation.x += 0.22 * _guard
 			legs[i].rotation.x -= 0.12 * _guard
 		var shoulder: Vector3 = arms[0].position
-		var wrist: Vector3 = GUARD_POS + Vector3(-0.075, -0.005, -0.065)
+		var wrist: Vector3 = GUARD_POS + Vector3(-0.085, 0.0, -0.085)
 		var to: Vector3 = wrist - shoulder
 		var d: float = minf(to.length(), UPPER_ARM + FOREARM - 0.01)
 		var dir: Vector3 = to.normalized()
@@ -769,15 +785,22 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		var pole := Vector3(0.75, -0.65, -0.1)          # the elbow drops down and out to her left
 		pole = (pole - dir * pole.dot(dir)).normalized()
 		var elbow_pos: Vector3 = shoulder + dir * along + pole * out
-		var upper := _aim_basis(elbow_pos - shoulder)
-		var fore := _aim_basis(shoulder + dir * d - elbow_pos)
+		var upper := _aim_basis(elbow_pos - shoulder, Vector3.RIGHT)
+		var fore := _aim_basis(shoulder + dir * d - elbow_pos, Vector3.BACK)   # knuckles forward, into the shield
 		arms[0].basis = Basis(arms[0].basis.get_rotation_quaternion().slerp(upper.get_rotation_quaternion(), _guard))
 		var fore_local: Basis = upper.inverse() * fore
 		elbows[0].basis = Basis(elbows[0].basis.get_rotation_quaternion().slerp(fore_local.get_rotation_quaternion(), _guard))
-		# shield: blend from riding the forearm to its guard position in torso space
+		# shield: blend from riding the forearm to its fixed guard position (given in torso space)
 		var held := Transform3D(Basis.from_euler(Vector3(-0.08, 0.10, 0.0)).scaled(Vector3.ONE * 0.80), GUARD_POS)
 		var in_elbow: Transform3D = (arms[0].transform * elbows[0].transform).affine_inverse() * held
 		shield.transform = _shield_rest.interpolate_with(in_elbow, smoothstep(0.0, 1.0, _guard))
+
+	# Sword arm: relaxed with the point low when idle; raised and ready beside her when she guards.
+	var ready: float = _guard if attack < 0.0 else 0.0
+	sword.rotation.x = lerpf(SWORD_REST_TILT, 0.25, maxf(ready, 1.0 if attack >= 0.0 else 0.0))
+	if ready > 0.01:
+		arms[1].rotation = arms[1].rotation.lerp(Vector3(0.20, -0.85, -0.05), ready)
+		elbows[1].rotation.x = lerpf(elbows[1].rotation.x, -1.40, ready)
 
 	# Sword swing: wind up over the shoulder, cut down and through.
 	if attack >= 0.0:

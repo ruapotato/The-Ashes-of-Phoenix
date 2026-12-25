@@ -313,17 +313,39 @@ func _play() -> void:
 
 
 func _gear() -> void:
-	_studio(Vector2i(560, 760))
+	_studio(Vector2i(480, 700))
 	var nix := NixModel.new()
 	_stage.add_child(nix)
 	var tiles: Array[Image] = []
-	for pose: Array in [[30.0, 0.0], [0.0, 1.0], [35.0, 1.0], [-40.0, 1.0], [90.0, 1.0]]:
+	# idle: front, shield side, rear; guard: front, three-quarter, side
+	for pose: Array in [[20.0, 0.0], [-70.0, 0.0], [180.0, 0.0], [0.0, 1.0], [35.0, 1.0], [90.0, 1.0]]:
 		for i in 30:
 			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, pose[1])
 		nix.rotation_degrees.y = pose[0]
 		_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
 		tiles.append(await _snap())
-	# the shield on its own
+	# running with the shield carried: four moments of the stride from the shield side and from behind
+	for k in 4:
+		for i in (46 if k == 0 else 7):
+			nix.animate(0.016, 5.5)
+		nix.rotation_degrees.y = [-60.0, -110.0, 180.0, 215.0][k]
+		tiles.append(await _snap())
+	# close-ups: both hands at rest, then the shield hand in the guard from behind it
+	for i in 30:
+		nix.animate(0.016, 0.0)
+	for shot: Array in [[-75.0, Vector3(0.0, 0.84, 0.0), 0.0], [75.0, Vector3(0.0, 0.84, 0.0), 0.0], [165.0, Vector3(0.0, 1.20, 0.0), 1.0], [115.0, Vector3(0.0, 1.20, 0.0), 1.0]]:
+		for i in 30:
+			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, shot[2])
+		nix.rotation_degrees.y = shot[0]
+		_aim(shot[1], 1.15, 0.1)
+		tiles.append(await _snap())
+	_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
+	# the shield on its own, and the sword swing
+	for i in 30:
+		nix.animate(0.016, 0.0)
+	nix.animate(0.016, 0.0, false, 0.0, 0.45)
+	nix.rotation_degrees.y = 40.0
+	tiles.append(await _snap())
 	var solo := Node3D.new()
 	_stage.add_child(solo)
 	nix.visible = false
@@ -332,7 +354,7 @@ func _gear() -> void:
 	solo.rotation_degrees.y = 20.0
 	_aim(Vector3(0, 0.96, 0), 1.9, 0.05)
 	tiles.append(await _snap())
-	_sheet(tiles, 3, "nix_gear.png")
+	_sheet(tiles, 6, "nix_gear.png")
 
 
 func _bird() -> void:
