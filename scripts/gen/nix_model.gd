@@ -356,11 +356,10 @@ func _lower_body_field(p: Vector3) -> float:
 	# The blend with the pelvis widens toward the top, so each cheek rises smoothly out of the lower
 	# back and upper hip (no ledge on top) while the fold underneath stays crisp.
 	var rear: float = smoothstep(0.0, -0.05, p.z) * (1.0 - smoothstep(0.085, 0.145, absf(p.x)))
+	# ...but not along the centre line, so the round cheeks still meet in a natural cleft
+	rear *= smoothstep(0.010, 0.050, absf(p.x))
 	var k_top: float = lerpf(0.022, 0.085, smoothstep(-0.085, -0.005, p.y) * rear)
-	var body: float = SdfMesher.smin(leg, core, k_top)
-	# carve the cleft so the two cheeks stay clearly separated from the tailbone down
-	var cleft: float = SdfMesher.ellipsoid(p, Vector3(0, -0.062, -0.116), Vector3(0.011, 0.082, 0.052))
-	return -SdfMesher.smin(-body, cleft, 0.012)
+	return SdfMesher.smin(leg, core, k_top)
 
 
 # ---------------------------------------------------------------- head# ---------------------------------------------------------------- head
