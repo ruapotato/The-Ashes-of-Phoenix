@@ -284,18 +284,12 @@ func _play() -> void:
 	await main.goto("sanctum")
 	await _frames(30)
 	var s: Sanctum = main.area
-	for id: String in ["ash", "egg", "wing", "flame"]:
-		s._braziers[id]["inter"].action.call()
 	GameState.clear_all_messages()
-	ember.global_position = Vector3(0, 0.1, -26.0)
-	await _frames(50)
-	for f: Variant in s._foes.duplicate():
-		if is_instance_valid(f):
-			f.take_hit(ember, 2)
-	await _frames(60)
-	s._chest.action.call()
+	# proven room by room in tools/test_sanctum.gd
+	await _shot("play_5_sanctum.png")
+	s.debug_complete()
 	GameState.clear_all_messages()
-	print("sanctum: riddle ", s._progress == 4, " trial ", s._trial_state == 2, " plume ", GameState.has_item("phoenix_plume"))
+	print("sanctum done: plume ", GameState.has_item("phoenix_plume"))
 	# home, then over the gorge on wings
 	await main.goto("village")
 	await _frames(20)
@@ -370,68 +364,10 @@ func _play() -> void:
 	await _shot("play_13_island.png")
 	await main.goto("shrine")
 	await _frames(30)
-	var sh: Shrine = main.area
-	ember.global_position = Vector3(0, 0.1, -3.5)
-	rig.yaw = 0.0
-	rig.pitch = -0.32
-	await _frames(40)
-	await _shot("play_14_watchers.png")
-	for id: String in ["heron", "frog", "fish", "owl"]:
-		for n in 4:
-			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
-				sh._turn(id)
-	print("watchers solved -> ", GameState.message_text.left(30))
 	GameState.clear_all_messages()
-	# a real glide hop from the ledge to the first pillar
-	ember.global_position = Vector3(-0.6, 0.1, -25.0)
-	rig.yaw = atan2(1.9, 9.5)
-	rig.pitch = -0.3
-	await _frames(20)
-	await _shot("play_15_span.png")
-	Input.action_press("move_forward")
-	jumped = false
-	for i in 300:
-		await get_tree().physics_frame
-		if ember.global_position.z < -27.7 and not jumped:
-			jumped = true
-			Input.action_press("jump")
-		if jumped and ember.global_position.z < -33.6:
-			Input.action_release("jump")          # over the pillar: fold the wings and drop
-			Input.action_release("move_forward")
-		if jumped and ember.is_on_floor() and ember.global_position.z < -30.0:
-			break
-		if ember.global_position.y < -5.0:
-			break
-	Input.action_release("jump")
-	Input.action_release("move_forward")
-	print("span hop -> landed at y ", snappedf(ember.global_position.y, 0.01), " z ", snappedf(ember.global_position.z, 0.1), " (first pillar top is y -0.6, z -34.5)")
-	# falling in returns her to the ledge
-	ember.global_position = Vector3(6, -7.0, -41)
-	await _frames(10)
-	print("after falling in the pit -> z ", snappedf(ember.global_position.z, 0.1), " hearts ", GameState.hearts)
-	GameState.heal_full()
-	# the warden
-	ember.global_position = Vector3(0, -Shrine.DROP + 0.2, -68.0)
-	rig.yaw = 0.0
-	await _frames(40)
-	GameState.clear_all_messages()
-	await _frames(100)
-	await _shot("play_16_warden.png")
-	print("warden: fight state ", sh._fight, "  hp ", sh._warden.hp, "  hearts after its first swing ", GameState.hearts)
-	sh._warden.take_hit(ember, 3)
-	var hp_guarded: int = sh._warden.hp
-	sh._warden._state = "recover"
-	sh._warden._hurt = 0.0
-	sh._warden.take_hit(ember, 8)
-	await _frames(80)
-	print("warden: hp after a hit on its guard ", hp_guarded, ", then struck while recovering -> fight state ", sh._fight, "  max hearts ", GameState.max_hearts)
-	GameState.clear_all_messages()
-	ember.global_position = Vector3(0, -Shrine.DROP + 0.6, -96.3)
-	rig.pitch = -0.2
-	await _frames(40)
-	sh._chest.open()
-	await _frames(40)
-	await _shot("play_17_heartflame.png")
+	# proven room by room in tools/test_shrine.gd
+	await _shot("play_14_shrine.png")
+	(main.area as Shrine).debug_complete()
 	print("has wand: ", GameState.has_item("wand"), "  goal: ", GameState.objective)
 	GameState.clear_all_messages()
 	# back in the field: the Flare burns the rockslide
@@ -468,79 +404,11 @@ func _play() -> void:
 	await _frames(30)
 	GameState.clear_all_messages()
 	var fg: Forge = main.area
-	rig.yaw = 0.0
-	rig.pitch = -0.28
-	await _frames(20)
-	await _shot("play_21_hearth.png")
-	# wake the three braziers with real bolts, fired from the near bank
-	for x: float in [-5.5, 5.5, 0.0]:
-		ember.global_position = Vector3(x, 0.1, -4.5)
-		ember.rotation.y = PI
-		ember._flare_cd = 0.0
-		await _frames(6)
-		ember.bolt()
-		await _frames(50)
-	print("hearth: braziers lit ", fg._targets.map(func(t: FireTarget) -> bool: return t.lit), " | ", GameState.message_text.left(24))
+	# the dungeon itself is proven room by room in tools/test_forge.gd
+	await _shot("play_21_forge.png")
+	fg.debug_complete()
 	GameState.clear_all_messages()
-	await _frames(100)
-	await _shot("play_22_bridge.png")
-	print("hearth: bridge top at y ", snappedf(fg._bridge.position.y + 0.25, 0.01), ", door y ", snappedf(fg._door_hearth.position.y, 0.1))
-	# the bellows hall
-	ember.global_position = Vector3(0, 0.1, -25.5)
-	rig.pitch = -0.38
-	await _frames(30)
-	await _shot("play_23_bellows.png")
-	ember.global_position = Vector3(0, 0.2, -45.0)
-	await _frames(20)
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.prompt == "Open the chest" and n.global_position.distance_to(ember.global_position) < 4.0:
-			n.action.call()
-	await _frames(10)
-	print("ash form: ", GameState.has_item("ashform"), " | ", GameState.message_text.left(24))
-	GameState.clear_all_messages()
-	# without ash form's lift the gap cannot be crossed; with it, the vent carries her over
-	ember.global_position = Vector3(0, 0.2, -47.2)
-	rig.yaw = 0.0
-	rig.pitch = -0.2
-	await _frames(20)
-	Input.action_press("move_forward")
-	var ashed := false
-	for i in 400:
-		await get_tree().physics_frame
-		if ember.global_position.z < -48.9 and not ashed:
-			ashed = true
-			ember.ash_form()
-		if ashed and i % 12 == 0 and ember._ash > 0.9:
-			await _shot("play_24_ash.png")
-		if ashed and ember._ash <= 0.0 and ember.is_on_floor():
-			break
-		if ember.global_position.y < -1.1:
-			break
-	print("vent crossing as ash -> landed at y ", snappedf(ember.global_position.y, 0.01), " z ", snappedf(ember.global_position.z, 0.1), " (far ledge is y 0, z < -56)")
-	# straight on through the grate
-	ember._ash_cd = 0.0
-	for i in 300:
-		await get_tree().physics_frame
-		if ember.global_position.z < -59.2 and ember._ash <= 0.0 and ember._ash_cd <= 0.0:
-			ember.ash_form()
-		if ember.global_position.z < -62.5 and ember._ash <= 0.0:
-			break
-	Input.action_release("move_forward")
-	print("through the grate -> z ", snappedf(ember.global_position.z, 0.1), " (grate is at z -60.5)")
-	# and walking into the same bars in the flesh does nothing
-	ember.global_position = Vector3(0, 0.2, -75.0)
-	rig.pitch = -0.25
-	await _frames(20)
-	GameState.clear_all_messages()
-	await _shot("play_25_bars.png")
-	Input.action_press("move_forward")
-	await _frames(70)
-	Input.action_release("move_forward")
-	print("walking into the bars -> z ", snappedf(ember.global_position.z, 0.1), " (bars at z -77)")
-	ember.global_position = Vector3(0, 0.2, -84.5)
-	rig.yaw = 0.0
-	await _frames(40)
-	await _shot("play_26_mural.png")
+	print("forge done: ash form ", GameState.has_item("ashform"), "  max hearts ", GameState.max_hearts)
 
 
 func _gear() -> void:

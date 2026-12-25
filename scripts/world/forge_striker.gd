@@ -1,0 +1,31 @@
+class_name ForgeStriker
+extends Warden
+## The Striker: the smith's iron helper. Built on the Warden (chase, rear up, slam, recover) with a
+## shockwave on every slam - and whenever it gets back to its feet it coughs a fan of slag.
+
+var _was := "chase"
+
+
+func _init() -> void:
+	super(Color(0.20, 0.17, 0.18), Color(1.0, 0.5, 0.1))
+	shockwave = true
+	hp = 9
+
+
+func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return
+	super(delta)
+	if hp > 0 and _was == "recover" and _state == "chase":
+		var ember: Node3D = get_tree().get_first_node_in_group("player")
+		if ember:
+			var aim: Vector3 = ember.global_position + Vector3(0, 0.9, 0) - (global_position + Vector3(0, 2.0, 0))
+			for k: float in [-0.35, 0.0, 0.35]:
+				var g := ForgeGob.new()
+				g.dir = aim.normalized().rotated(Vector3.UP, k)
+				g.owner_body = self
+				g.speed = 8.0
+				get_parent().add_child(g)
+				g.global_position = global_position + Vector3(0, 2.0, 0) + g.dir * 1.3
+			Sfx.play("flare", -10.0, 0.6)
+	_was = _state

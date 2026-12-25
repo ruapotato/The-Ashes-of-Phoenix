@@ -1,101 +1,473 @@
 class_name Shrine
 extends Dungeon
-## The Mirrormere Shrine, under the island in Mirrormere - the second dungeon.
-##   1. Hall of Four Watchers - turn four statues to face their vigils (a compass riddle).
-##   2. The Sunken Span       - a flooded pit crossed by gliding from pillar to pillar.
-##   3. The Warden's Pool     - the Stillwater Warden.
-##   4. Vault of the Wand     - the Sunstone Wand (fire), and a second mural.
+## The Mirrormere Shrine, under the island in Mirrormere - the second dungeon. Two levels: the dry upper
+## halls (floor y = 0) and the undercroft (y = LOW), which lies under water until the tide is drawn down.
+##
+##                                    [18 Vault]
+##                                    [17 Warden's Pool]
+##                                    [16 The Long Water]
+##    [14 Well of Rising]~~lift~~~~~~>[15 Hall of Three Doors]
+##    [12 Bell Crypt]~~~~lift~~~~~~~~>[13 Keeper's Loft]
+##          | (undercroft tunnel)
+##  [8 Sunken Span]==[7 TIDE CISTERN]--(low)--[7b Drowned Vestry]
+##  [9 Pike's Pool]        |           [5 Reed Gallery]==[6 Heron's Nook]
+##  [10 Hall of the   ]==[3 HUB: Four ]==[4 Hall of the]
+##  [   Reflection    ]  [  Watchers  ]  [    Lamp     ]
+##        [2 Treasury]==[1 Drowned Stair]
+##
+## Riddles: the four watchers (compass), the keeper's round (four bells, the song kept in another room),
+## the two lamp halls (a mirror between two rooms), the three doors (a word riddle).
+## The tide-stones raise and lower the water of the whole undercroft, and every raft with it.
 
 const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nTurn the four watchers to their vigils. The needle in the floor points north."
 const LORE := "Another mural. The same girl, in the dress of a kingdom the lake swallowed, kneeling at the water's edge.\n\nBehind her the painter has put something tall and grey, without a face, where her shadow ought to be."
+const ROUND := "THE KEEPER'S ROUND\nHow the mere comes home, and how the bells below must tell it:\n\nIt begins as one drop, high and thin.\nThe drop becomes a brook, and the brook hums.\nThe brook becomes a river, and the river sings low.\nThe river becomes the mere, and the mere says one deep word.\nThen - for every tide remembers how it began - the one drop falls again.\n\nFive strokes. The smaller the bell, the higher its voice."
+const DOORS := "THREE DOORS, AND ONE OF THEM IS ME\n\nI wear your face, but never your name.\nI kneel wherever water lies tame.\nLift your left hand: I lift my right.\nI do not follow you through the night,\nI do not answer when you call -\nand break the stillness: I'm not there at all.\n\nName me, and walk through me."
+const LAMP_EAST := "THE HALL OF THE LAMP\n\nThree of these five the first keeper lit, and they have never been let go out. No other fire will take here.\n\nThe mere keeps a copy of everything it is shown. It keeps one of this."
+const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nTwo halls, and the mirror stands between them.\nWhat burns in the east must burn in the west - not as you remember it, but as still water would show it.\n\nGive fire to the true lamps and to no others. The mere puts out a false flame, and every true one with it."
+const TIDE := "THE TIDE CISTERN\n\nThe mere breathes in, and the mere breathes out. Strike a tide-stone and it breathes for you - here, and in every room below.\n\nWhat high water hides, low water gives.\nWhat low water leaves behind, high water carries up."
 # facing index: 0 south (+Z), 1 east (+X), 2 north (-Z), 3 west (-X)
 const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
-const DROP := 2.4
+const WATER := -2.2          # the surface of the still pools
+const LOW := -4.3            # floor of the undercroft
+const TIDE_DROP := 4.3       # how far the tide falls
+# the five lamps of each lamp hall: [distance out from the walkway, z]. The halls mirror each other east-west.
+const LAMPS: Array = [[4.0, -17.6], [10.0, -20.8], [6.0, -24.0], [11.0, -27.2], [3.5, -30.4]]
+const LAMPS_LIT: Array[int] = [0, 1, 3]
+const BELL_ORDER: Array[int] = [0, 1, 2, 3, 0]      # bells by size, smallest = 0
 
+var _water: StandardMaterial3D
+var _roof: ShaderMaterial
+var _pools: Array = []              # [Rect2 in xz, y below which she has drowned]
+var _tide_pools: Array = []         # the same, for water that moves with the tide
+var _said: Dictionary = {}
+var _once: Array = []               # [key, Rect2, text]
+
+# 3. the watchers
 var _watchers: Dictionary = {}
 var _door_watch: StaticBody3D
+var _door_west: StaticBody3D
+var _bar: Interactable
+var _bar_lever: Interactable
+var _hub_statue: Interactable
+# 4 / 10. the lamp halls
+var _lamps_east: Array[ShrineLamp] = []
+var _lamps_west: Array[ShrineLamp] = []
+var _lamps_done := false
+var _lamp_fails := 0
+var _boss_chest: Chest
+# 5. the reed gallery
+var _reed_state := 0                # 0 waiting, 1 fighting, 2 cleared
+var _reed_door: StaticBody3D
+var _reed_foes: Array = []
+var _reed_chest: Chest
+var _timed_gate: StaticBody3D
+var _timed_switch: CrystalSwitch
+var _timed := 0.0
+var _nook_chest: Chest
+# 7. the tide
+var _tide_root: Node3D
+var _tide_high := true
+var _tide_busy := false
+var _tide_off := 0.0
+var _rafts: Array[AnimatableBody3D] = []
+var _tide_stones: Dictionary = {}
+var _low_foes: Array = []
+var _vestry_chest: Chest
+# 12. the bells
+var _bells: Array[ShrineBell] = []
+var _bell_progress := 0
+var _bell_fails := 0
+var _bells_done := false
+var _bell_chest: Chest
+# 8 / 9. span and pike
+var _lock_span: StaticBody3D
+var _lock_pike: StaticBody3D
+var _pike_state := 0
+var _pike: ShrineLurker
+var _pike_door: StaticBody3D
+var _pike_gate: Node3D
+var _pike_switch: CrystalSwitch
+var _wand_chest: Chest
+# 1 / 2. treasury
+var _treasury_gate: Node3D
+var _treasury_switch: CrystalSwitch
+var _treasury_chest: Chest
+# 15. three doors
+var _three: Dictionary = {}         # name -> {"door": StaticBody3D, "inter": Interactable}
+var _three_done := false
+var _three_moths: Array = []
+# 16. the long water
+var _lock_long: StaticBody3D
+var _fires: Array[FireTarget] = []
+var _piles: Array[StaticBody3D] = []
+var _piles_up := false
+var _lurkers: Array[ShrineLurker] = []
+var _boss_door: StaticBody3D
+# 17. the warden
+var _fight := 0                     # 0 waiting, 1 fighting, 2 won
+var _warden: ShrineWarden
 var _door_pool_in: StaticBody3D
 var _door_pool_out: StaticBody3D
-var _fight := 0         # 0 waiting, 1 fighting, 2 won
-var _warden: Warden
-var _chest: Chest
+var _exit: Interactable
 
 
 func _init() -> void:
 	setup(404, Color(0.44, 0.56, 0.58), Color(0.27, 0.36, 0.44), Color(0.36, 0.46, 0.50), Color(0.20, 0.42, 0.34))
 	banner_color = Color(0.12, 0.40, 0.55)
-	kill_y = -7.5
-	checkpoint = Vector3(0, 0.3, -25.5)
-
-	# 1. the watchers
-	_room(2.0, -18.0, 18.0, false, true)
-	_room(-18.0, -24.0, 4.0, true, true, true)
-	_door_watch = _door(-18.5, true)
-	var tablet := _block(Vector3(1.6, 2.0, 0.35), Vector3(0, 1.0, -1.5), _stone_dark)
-	tablet.name = "Tablet"
-	for y: float in [1.55, 1.25, 0.95]:
-		_block(Vector3(1.2, 0.12, 0.05), Vector3(0, y, -1.30), _gold, false)
-	var read := Interactable.new("Read the tablet", 2.4, func() -> void: GameState.show_message(RIDDLE))
-	read.position = Vector3(0, 1.0, -0.9)
-	add_child(read)
-	_compass(Vector3(0, 0.02, -9.0))
-	_watcher("heron", Vector3(-5.5, 0, -5.0), 3)
-	_watcher("frog", Vector3(5.5, 0, -5.0), 0)
-	_watcher("fish", Vector3(-5.5, 0, -13.0), 2)
-	_watcher("owl", Vector3(5.5, 0, -13.0), 1)
-
-	# 2. the span: ledges at each end of a flooded pit, three pillars descending between them
-	_span()
-
-	# 3 and 4 sit lower, at the far side of the span
-	begin_section(-DROP)
-	_room(-58.0, -64.0, 4.0, true, true, true)
-	_room(-64.0, -86.0, 20.0, true, true)
-	_room(-86.0, -90.0, 4.0, true, true, true)
-	_room(-90.0, -102.0, 12.0, true, false)
-	_door_pool_in = _door(-63.5, false)
-	_door_pool_out = _door(-86.5, true)
-	for z: float in [-68.0, -82.0, -94.0]:
-		var half: float = 5.4 if z < -90.0 else 9.4
-		_torch(Vector3(-half, 3.0, z))
-		_torch(Vector3(half, 3.0, z))
-	_block(Vector3(5, 0.4, 5), Vector3(0, 0.2, -98), _stone_dark)
-	_chest = Chest.new("wand", "You took up the SUNSTONE WAND!\n\nIt fits your hand as if it had been waiting. TAP Q (or B) to throw a bolt of fire. HOLD Q and let go to release a ring of flame all around you.")
-	_chest.position = Vector3(0, 0.4, -98)
-	_root.add_child(_chest)
-	_sigil(Vector3(0, 3.6, -101.9))
-	mural(Vector3(-5.85, 1.9, -95.0), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
-	_chest.opened.connect(func() -> void:
-		GameState.show_message("Flick: \"A wand! You used to be SO good with - I mean. You look like someone who'd be good with a wand.\"")
-		GameState.show_message("Flick: \"...I don't like the grey one in that painting. I never like the grey one.\""))
-	var out := Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
-	out.position = Vector3(4.5, 1.0, -96.0)
-	_root.add_child(out)
-	_block(Vector3(0.3, 3.6, 2.4), Vector3(5.8, 1.8, -96.0), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
-	dress([[-64.0, -86.0, 20.0], [-90.0, -102.0, 12.0]], [-63.5, -86.5, -89.5])
-
-	_root = self
-	dress([[2.0, -18.0, 18.0]], [-18.5])
-	for z: float in [-3.0, -15.0, -26.0]:
-		_torch(Vector3(-8.4 if z > -20.0 else -7.4, 3.0, z))
-		_torch(Vector3(8.4 if z > -20.0 else 7.4, 3.0, z))
-	var leave := Interactable.new("Climb back to the island", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
-	leave.position = Vector3(0, 1.0, 1.6)
-	add_child(leave)
-	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 2.2), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
+	kill_y = -14.0
+	checkpoint = Vector3(0, 0.3, -2.0)
+	_water = StandardMaterial3D.new()
+	_water.albedo_color = Color(0.10, 0.38, 0.48, 0.72)
+	_water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_water.emission_enabled = true
+	_water.emission = Color(0.02, 0.14, 0.18)
+	_water.roughness = 0.05
+	_water.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_roof = Mats.toon(Color(0.07, 0.10, 0.13), {"outline": 0.0, "rim": 0.0})
+	_tide_root = Node3D.new()
+	add_child(_tide_root)
+	_build_entry()
+	_build_hub()
+	_build_lamp_hall(1.0)
+	_build_lamp_hall(-1.0)
+	_build_reeds()
+	_build_cistern()
+	_build_crypt()
+	_build_loft()
+	_build_well()
+	_build_span()
+	_build_pike()
+	_build_three_doors()
+	_build_long_water()
+	_build_warden()
 
 
 func _ready() -> void:
 	super()
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
+		GameState.show_message("Flick: \"Down we go. Mind the wet - I can't swim either, in case you were going to ask. We sink. We have always sunk.\"")
+	if GameState.flags.get("warden_down", false):
+		_fight = 2
+		for d: StaticBody3D in [_boss_door, _door_pool_out]:
+			d.position.y = -2.2
+			for c in d.get_children():
+				if c is Interactable:
+					(c as Interactable).enabled = false
 
 
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, 0.1, 0.2), PI]
 
 
-# ------------------------------------------------------------------ 1. the watchers
+## Where she rises if her last heart goes: the last safe ledge, so a sealed fight can never shut her out.
+func respawn_point() -> Array:
+	return [checkpoint, PI]
+
+
+## Puts the game in the state of having finished this dungeon (for route tests).
+func debug_complete() -> void:
+	if not GameState.flags.get("warden_down", false):
+		GameState.max_hearts += 1
+	GameState.give_item("wand")
+	GameState.flags["warden_down"] = true
+	GameState.heal_full()
+
+
+# ------------------------------------------------------------------ toolkit of this dungeon
+
+## An upper-level room: walls, a flat dark roof, a cornice, arches on its doorways, torches, a soft fill light.
+func _shell(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, floored: bool = true, pillars: bool = true) -> void:
+	chamber(x0, x1, zs, zn, gaps, [], floored)
+	var cx: float = (x0 + x1) * 0.5
+	var cz: float = (zs + zn) * 0.5
+	var w: float = x1 - x0
+	var l: float = zs - zn
+	_block(Vector3(w + 2.0, 0.4, l + 2.0), Vector3(cx, H + 0.2, cz), _roof, false)
+	_block(Vector3(w, 0.45, 0.4), Vector3(cx, H - 0.5, zn + 0.2), _trim, false)
+	_block(Vector3(w, 0.45, 0.4), Vector3(cx, H - 0.5, zs - 0.2), _trim, false)
+	_block(Vector3(0.4, 0.45, l), Vector3(x0 + 0.2, H - 0.5, cz), _trim, false)
+	_block(Vector3(0.4, 0.45, l), Vector3(x1 - 0.2, H - 0.5, cz), _trim, false)
+	if pillars:
+		for px: float in [x0 + 0.9, x1 - 0.9]:
+			for pz: float in [zs - 0.9, zn + 0.9]:
+				_pillar(Vector3(px, 0, pz))
+	for side: String in ["n", "s", "e", "w"]:
+		var along_x: bool = side == "n" or side == "s"
+		var cuts: Array = gaps.get(side, [])
+		for g: float in cuts:
+			match side:
+				"n": _arch(Vector3(g, 0, zn - 0.5), true)
+				"s": _arch(Vector3(g, 0, zs + 0.5), true)
+				"e": _arch(Vector3(x1 + 0.5, 0, g), false)
+				"w": _arch(Vector3(x0 - 0.5, 0, g), false)
+		var mid: float = cx if along_x else cz
+		var span: float = w if along_x else l
+		for off: float in ([-span * 0.25, span * 0.25] if span > 15.0 else [0.0]):
+			var at: float = mid + off
+			var clear := true
+			for g: float in cuts:
+				if absf(g - at) < 3.2:
+					clear = false
+			if not clear:
+				continue
+			match side:
+				"n": _torch(Vector3(at, 3.3, zn + 0.3))
+				"s": _torch(Vector3(at, 3.3, zs - 0.3))
+				"e": _torch(Vector3(x1 - 0.3, 3.3, at))
+				"w": _torch(Vector3(x0 + 0.3, 3.3, at))
+		# a banner between the torches
+		var clear_mid := span > 15.0
+		for g: float in cuts:
+			if absf(g - mid) < 3.0:
+				clear_mid = false
+		if clear_mid:
+			match side:
+				"n": _banner(Vector3(mid, 0, zn + 0.12), true)
+				"s": _banner(Vector3(mid, 0, zs - 0.12), true)
+				"e": _banner(Vector3(x1 - 0.12, 0, mid), false)
+				"w": _banner(Vector3(x0 + 0.12, 0, mid), false)
+	_fill(Vector3(cx, 4.6, cz), maxf(w, l) * 0.85)
+
+
+func _fill(at: Vector3, reach: float, energy: float = 1.5) -> void:
+	var fill := OmniLight3D.new()
+	fill.light_color = Color(0.55, 0.85, 0.95)
+	fill.light_energy = energy
+	fill.omni_range = reach
+	fill.omni_attenuation = 0.6
+	fill.position = at
+	add_child(fill)
+
+
+func _banner(at: Vector3, along_x: bool) -> void:
+	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
+	var pts := PackedVector3Array([at + Vector3(0, 4.9, 0), at + Vector3(0, 3.8, 0), at + Vector3(0, 2.8, 0), at + Vector3(0, 2.2, 0)])
+	_part(self, MeshKit.tube(pts, [Vector2(0.6, 0.02), Vector2(0.6, 0.02), Vector2(0.55, 0.02), Vector2(0.02, 0.01)], 8, Vector3.RIGHT if along_x else Vector3.BACK), cloth, Vector3.ZERO)
+	var d := Vector3(0.75, 0, 0) if along_x else Vector3(0, 0, 0.75)
+	_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(0, 4.92, 0) - d, at + Vector3(0, 4.92, 0) + d]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
+	_part(self, MeshKit.ring(0.22, 0.22, Vector2(0.03, 0.03), 16), _gold, at + Vector3(0, 3.9, 0)).rotation = Vector3(PI / 2.0, 0, 0) if along_x else Vector3(0, 0, PI / 2.0)
+
+
+## Jamb columns and an arch on both faces of a doorway.
+func _arch(pos: Vector3, along_x: bool) -> void:
+	var holder := Node3D.new()
+	holder.position = pos
+	holder.rotation.y = 0.0 if along_x else PI / 2.0
+	add_child(holder)
+	for az: float in [0.66, -0.66]:
+		for sx: float in [-1.0, 1.0]:
+			_part(holder, MeshKit.column([[0.0, 0.34, 0.34], [0.25, 0.26, 0.26], [3.05, 0.24, 0.24], [3.3, 0.33, 0.33]], 10), _trim, Vector3(sx * 2.25, 0, az))
+		var arch := PackedVector3Array()
+		var radii: Array = []
+		for k in 11:
+			var a: float = PI * k / 10.0
+			arch.append(Vector3(-cos(a) * 2.25, 3.3 + sin(a) * 1.15, az))
+			radii.append(0.27)
+		_part(holder, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
+		_part(holder, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, az), Vector3(0.5, 0.6, 0.3))
+
+
+## A short passage joining two rooms. a and b are the edges of the two rooms' floors (same x or same z).
+func _link(a: Vector3, b: Vector3) -> void:
+	var mid: Vector3 = (a + b) * 0.5
+	var len: float = a.distance_to(b)
+	var along_x: bool = absf(a.x - b.x) > absf(a.z - b.z)
+	_block(Vector3(len, 1.0, 4.0) if along_x else Vector3(4.0, 1.0, len), mid + Vector3(0, -0.5, 0), _stone_dark)
+	if len > 2.05:
+		for s: float in [-2.5, 2.5]:
+			_block(Vector3(len - 2.0, H, 1.0) if along_x else Vector3(1.0, H, len - 2.0), mid + (Vector3(0, H * 0.5, s) if along_x else Vector3(s, H * 0.5, 0)), _stone_dark)
+		_block(Vector3(len - 2.0, 0.4, 4.0) if along_x else Vector3(4.0, 0.4, len - 2.0), mid + Vector3(0, 3.9, 0), _roof, false)
+
+
+## Still water filling a pit: a surface, a dark bed, and masonry sides down to it.
+func _pool(x0: float, x1: float, zs: float, zn: float, surface: float = WATER) -> void:
+	var cx: float = (x0 + x1) * 0.5
+	var cz: float = (zs + zn) * 0.5
+	_block(Vector3(x1 - x0, 0.1, zs - zn), Vector3(cx, surface, cz), _water, false)
+	_block(Vector3(x1 - x0, 1.0, zs - zn), Vector3(cx, surface - 4.0, cz), _stone_dark, false)
+	_wall(x0 - 1.0, x1 + 1.0, zn - 0.48, true, surface - 4.5, -0.04)
+	_wall(x0 - 1.0, x1 + 1.0, zs + 0.48, true, surface - 4.5, -0.04)
+	_wall(zn, zs, x0 - 0.48, false, surface - 4.5, -0.04)
+	_wall(zn, zs, x1 + 0.48, false, surface - 4.5, -0.04)
+	_pools.append([Rect2(x0, zn, x1 - x0, zs - zn), surface - 0.6])
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.2, 0.8, 0.9)
+	glow.light_energy = 1.2
+	glow.omni_range = maxf(x1 - x0, zs - zn) * 0.7
+	glow.position = Vector3(cx, surface + 1.0, cz)
+	add_child(glow)
+
+
+## A round stone pile standing out of the water; `top` is the middle of its walking surface.
+func _pile(top: Vector3, r: float, ringed: bool = true) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = top
+	_part(body, MeshKit.column([[-7.0, r * 0.72, r * 0.72], [-0.5, r * 0.83, r * 0.83], [-0.25, r * 1.05, r * 1.05], [0.0, r, r]], 14), _trim, Vector3.ZERO)
+	if ringed:
+		_part(body, MeshKit.ring(r * 0.82, r * 0.82, Vector2(0.08, 0.02), 24), _gold, Vector3(0, 0.02, 0))
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = r
+	cyl.height = 7.0
+	cs.shape = cyl
+	cs.position.y = -3.5
+	body.add_child(cs)
+	add_child(body)
+	return body
+
+
+## Iron bars across a doorway that can be let down into the floor.
+func _gate(pos: Vector3, along_x: bool) -> Node3D:
+	_grate(pos + Vector3(0, 1.8, 0), Vector3(4.0, 3.6, 0.3) if along_x else Vector3(0.3, 3.6, 4.0))
+	return _root.get_child(_root.get_child_count() - 1) as Node3D
+
+
+func _drop_gate(g: Node3D) -> void:
+	Sfx.play("stone", -6.0, 1.3)
+	create_tween().tween_property(g, "position:y", g.position.y - 4.0, 1.0).set_trans(Tween.TRANS_SINE)
+
+
+func _switch(pos: Vector3) -> CrystalSwitch:
+	var c := CrystalSwitch.new()
+	c.position = pos
+	add_child(c)
+	return c
+
+
+## A standing slab with a bronze plate. yaw 0 = the plate faces +Z (south).
+func _plaque(pos: Vector3, yaw: float, text: String, prompt: String = "Read the plaque", big: bool = false) -> Interactable:
+	var holder := StaticBody3D.new()
+	holder.position = pos
+	holder.rotation.y = yaw
+	add_child(holder)
+	var size := Vector3(1.6, 2.0, 0.35) if big else Vector3(1.1, 1.3, 0.3)
+	_part(holder, MeshKit.round_box(size, 0.06), _stone_dark, Vector3(0, size.y * 0.5, 0))
+	for k in (3 if big else 2):
+		_part(holder, MeshKit.round_box(Vector3(size.x * 0.75, 0.1, 0.05), 0.02), _gold, Vector3(0, size.y - 0.4 - k * 0.3, size.z * 0.5 + 0.01))
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	cs.position.y = size.y * 0.5
+	holder.add_child(cs)
+	var it := Interactable.new(prompt, 2.4, func() -> void: GameState.show_message(text))
+	it.position = Vector3(0, 1.0, 0.7)
+	holder.add_child(it)
+	return it
+
+
+func _hide_chest(c: Chest) -> void:
+	c.visible = false
+	c.collision_layer = 0
+	c._inter.enabled = false
+
+
+func _show_chest(c: Chest) -> void:
+	if c.visible:
+		return
+	c.visible = true
+	c.collision_layer = 1
+	c._inter.enabled = true
+	Sfx.play("item", -8.0, 1.3)
+	var y: float = c.position.y
+	c.position.y = y + 2.5
+	create_tween().tween_property(c, "position:y", y, 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+func _chest(text: String, pos: Vector3, yaw: float, item: String = "") -> Chest:
+	var c := Chest.new(item, text)
+	c.position = pos
+	c.rotation.y = yaw
+	add_child(c)
+	return c
+
+
+func _spawn(kind: String, pos: Vector3) -> Node3D:
+	var e: Node3D
+	match kind:
+		"moth":
+			e = Moth.new()
+		"brute":
+			var b := Cinderling.new()
+			b.make_brute()
+			e = b
+		_:
+			e = Cinderling.new()
+	e.position = pos
+	add_child(e)
+	return e
+
+
+func _safe(x0: float, x1: float, zs: float, zn: float, at: Vector3) -> void:
+	zone(x0, x1, zs, zn, at)
+
+
+func _say_once(key: String, x0: float, x1: float, zs: float, zn: float, text: String) -> void:
+	_once.append([key, Rect2(x0, zn, x1 - x0, zs - zn), text])
+
+
+func _needle(at: Vector3) -> void:
+	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
+	var needle := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.8, 1.8, 2.4), "outline": 0.0})
+	_part(self, MeshKit.ring(1.0, 1.0, Vector2(0.07, 0.02), 28), inlay, at)
+	_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(0, 0.01, 0.8), at + Vector3(0, 0.01, -1.5)]), [Vector2(0.16, 0.025), Vector2(0.02, 0.02)], 6, Vector3.UP), needle, Vector3.ZERO)
+	_part(self, MeshKit.gem(4, 0.5, 0.9, 0.9, 0.1), needle, at + Vector3(0, 0.08, -1.7), Vector3(0.25, 0.14, 0.4))
+
+
+# ------------------------------------------------------------------ 1, 2. the drowned stair and its treasury
+
+func _build_entry() -> void:
+	_shell(-6, 6, 2, -10, {"n": [0.0], "w": [-4.0]})
+	_safe(-6, 6, 2, -10, Vector3(0, 0.3, -2.0))
+	var leave := Interactable.new("Climb back to the island", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
+	leave.position = Vector3(0, 1.0, 1.6)
+	add_child(leave)
+	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 1.95), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
+	_plaque(Vector3(4.2, 0, -8.6), -0.5, "MIRRORMERE SHRINE\n\nFour keep watch. Four bells keep the tide. Two halls keep one flame. One warden keeps the rest.\n\nShe who went down into this water left her fire here, for whoever she would be next.")
+	pots([Vector3(-4.6, 0, -8.6), Vector3(-3.8, 0, -8.9), Vector3(4.8, 0, 0.6), Vector3(-4.8, 0, 0.4)])
+	_link(Vector3(0, 0, -10), Vector3(0, 0, -14))
+	# the treasury: bars, and a crystal far behind them that only fire can reach
+	_link(Vector3(-10, 0, -4), Vector3(-6, 0, -4))
+	_shell(-20, -10, 1, -9, {"e": [-4.0]})
+	_safe(-20, -10, 1, -9, Vector3(-13, 0.3, -4.0))
+	_treasury_gate = _gate(Vector3(-6.5, 0, -4), false)
+	_treasury_switch = _switch(Vector3(-18.6, 0, -4))
+	_treasury_switch.struck.connect(func() -> void:
+		if _treasury_gate.position.y > 0.0:
+			_drop_gate(_treasury_gate))
+	_treasury_chest = _chest("The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0)
+	_treasury_chest.opened.connect(func() -> void: GameState.add_sunstones(50))
+	pots([Vector3(-18.5, 0, -0.5), Vector3(-17.6, 0, -0.3), Vector3(-11.5, 0, -8.0), Vector3(-18.6, 0, -8.0), Vector3(-11.4, 0, -0.4)])
+	_spawn("cinderling", Vector3(-14, 0.3, -1.5))
+	_spawn("cinderling", Vector3(-16.5, 0.3, -6.0))
+
+
+# ------------------------------------------------------------------ 3. the four watchers (the hub)
+
+func _build_hub() -> void:
+	_shell(-10, 10, -14, -34, {"s": [0.0], "n": [0.0], "e": [-24.0], "w": [-24.0]})
+	_safe(-10, 10, -14, -34, Vector3(0, 0.3, -16.0))
+	_door_watch = door_at(Vector3(0, 0, -34.5), true, true)
+	_door_west = door_at(Vector3(-10.5, 0, -24), false, true)
+	var knock := Interactable.new("Try the door", 2.6, Callable())
+	knock.position = Vector3(-9.0, 1.0, -24)
+	add_child(knock)
+	knock.action = func() -> void: GameState.show_message("It does not move. Something heavy is dropped across it on the far side.")
+	_bar = knock
+	_plaque(Vector3(0, 0, -18.0), 0.0, RIDDLE, "Read the tablet", true).get_parent().name = "Tablet"
+	_compass(Vector3(0, 0.02, -24.0))
+	_watcher("heron", Vector3(-5.5, 0, -20.0), 3)
+	_watcher("frog", Vector3(5.5, 0, -20.0), 0)
+	_watcher("fish", Vector3(-5.5, 0, -28.0), 2)
+	_watcher("owl", Vector3(5.5, 0, -28.0), 1)
+	_hub_statue = warp_statue(Vector3(7.6, 0, -16.2), PI, "Let the stone bird carry you to the Long Water", Vector3(17.5, 0.3, -121.0))
+	_hub_statue.enabled = false
+	_link(Vector3(10, 0, -24), Vector3(14, 0, -24))
+	_link(Vector3(-14, 0, -24), Vector3(-10, 0, -24))
+	_link(Vector3(0, 0, -34), Vector3(0, 0, -38))
+
 
 func _compass(at: Vector3) -> void:
 	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
@@ -174,65 +546,606 @@ func _turn(id: String) -> void:
 	GameState.show_message("Each watcher finds its vigil. Somewhere below, water begins to move.")
 
 
-# ------------------------------------------------------------------ 2. the span
-
-func _span() -> void:
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.10, 0.35, 0.45, 0.8)
-	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water.emission_enabled = true
-	water.emission = Color(0.02, 0.12, 0.16)
-	water.roughness = 0.05
-	_block(Vector3(16, 1.0, 4.0), Vector3(0, -0.5, -26.0), _stone)                 # near ledge
-	_block(Vector3(16, 1.0, 4.0), Vector3(0, -DROP - 0.5, -56.0), _stone)         # far ledge
-	_block(Vector3(16, 0.1, 26.0), Vector3(0, -6.0, -41.0), water, false)
-	_block(Vector3(16, 1.0, 34.0), Vector3(0, -9.0, -41.0), _stone_dark, false)
-	for sx: float in [-1.0, 1.0]:
-		_block(Vector3(1.0, H + 9.0, 34.0), Vector3(sx * 8.5, (H - 9.0) * 0.5, -41.0), _stone_dark)
-	_block(Vector3(18.0, H - 3.6, 1.0), Vector3(0, 3.6 + (H - 3.6) * 0.5, -24.5), _stone_dark)
-	for sx: float in [-1.0, 1.0]:
-		_block(Vector3(7.0, H, 1.0), Vector3(sx * 5.5, H * 0.5, -24.5), _stone_dark)
-		_block(Vector3(7.0, H + DROP, 1.0), Vector3(sx * 5.5, (H - DROP) * 0.5, -58.5), _stone_dark)
-	_block(Vector3(18.0, H - 3.6 + DROP, 1.0), Vector3(0, 3.6 - DROP + (H - 3.6 + DROP) * 0.5, -58.5), _stone_dark)
-	_block(Vector3(18, 0.4, 36), Vector3(0, H + 2.7, -41), Mats.toon(Color(0.06, 0.08, 0.11), {"outline": 0.0, "rim": 0.0}), false)
-	# three pillars, each a little lower than the last, so every hop is a short glide
-	var tops: Array[Vector3] = [Vector3(-2.5, -0.6, -34.5), Vector3(3.0, -1.2, -41.5), Vector3(-2.0, -1.8, -48.5)]
-	for top: Vector3 in tops:
-		var body := StaticBody3D.new()
-		body.position = top
-		_part(body, MeshKit.column([[-9.0, 1.3, 1.3], [-0.5, 1.5, 1.5], [-0.25, 1.9, 1.9], [0.0, 1.8, 1.8]], 14), _trim, Vector3.ZERO)
-		_part(body, MeshKit.ring(1.5, 1.5, Vector2(0.08, 0.02), 24), _gold, Vector3(0, 0.02, 0))
-		var cs := CollisionShape3D.new()
-		var cyl := CylinderShape3D.new()
-		cyl.radius = 1.8
-		cyl.height = 9.0
-		cs.shape = cyl
-		cs.position.y = -4.5
-		body.add_child(cs)
-		add_child(body)
-	var hint := Interactable.new("Read the plaque", 2.4, func() -> void: GameState.show_message("THE SUNKEN SPAN\n\nThe bridge drowned with the ember. Those who carry a feather of the First need no bridge."))
-	hint.position = Vector3(3.5, 1.0, -25.6)
-	add_child(hint)
-	_block(Vector3(0.9, 1.1, 0.2), Vector3(3.5, 0.55, -24.95), _gold, false)
-
-
-# ------------------------------------------------------------------ 3. the warden
-
-func _process(delta: float) -> void:
-	super(delta)
-	var ember: Node3D = get_tree().get_first_node_in_group("player")
-	if ember == null:
+func _lift_bar() -> void:
+	if not _bar.enabled:
 		return
-	if ember.global_position.z < -55.0 and ember.global_position.y > -DROP - 0.5:
-		checkpoint = Vector3(0, -DROP + 0.3, -60.0)
-	if _fight == 0 and ember.global_position.z < -67.0:
-		_fight = 1
-		_move_door(_door_pool_in, false)
-		_warden = Warden.new()
-		_warden.position = Vector3(0, 0.1, -80.0)
-		_root.add_child(_warden)
-		_warden.died.connect(_on_warden_down)
-		GameState.show_message("The pool shudders. Something that has stood guard since the first ash fell opens two cold blue eyes.\n\nThe STILLWATER WARDEN. Its stone turns your blade - except in the moments after it strikes.")
+	_bar.enabled = false
+	_bar_lever.enabled = false
+	_move_door(_door_west, true)
+	GameState.show_message("You heave the bar out of its brackets. The door to the hall of the watchers grinds open: the long way round is now a short one.")
+
+
+# ------------------------------------------------------------------ 4, 10. the hall of the lamp, and its reflection
+
+## side = 1: the eastern hall, where three lamps have always burned. side = -1: the western, dark until she lights it.
+func _build_lamp_hall(side: float) -> void:
+	var east: bool = side > 0.0
+	var xa: float = minf(14.0 * side, 32.0 * side)
+	var xb: float = maxf(14.0 * side, 32.0 * side)
+	_shell(xa, xb, -15, -33, {("w" if east else "e"): [-24.0], "n": [16.0 * side]}, false, false)
+	_block(Vector3(4.0, 1.0, 18.0), Vector3(16.0 * side, -0.5, -24.0), _stone)
+	_pool(minf(18.0 * side, 32.0 * side), maxf(18.0 * side, 32.0 * side), -15, -33)
+	_safe(minf(14.0 * side, 18.0 * side), maxf(14.0 * side, 18.0 * side), -15, -33, Vector3(16.0 * side, 0.3, -26.5))
+	_needle(Vector3(16.0 * side, 0.02, -19.5))
+	for i in LAMPS.size():
+		var spec: Array = LAMPS[i]
+		var dx: float = spec[0]
+		var z: float = spec[1]
+		var pos := Vector3((18.0 + dx) * side, 0, z)
+		_pile(pos, 0.8, false)
+		var lamp := ShrineLamp.new()
+		lamp.position = pos
+		add_child(lamp)
+		if east:
+			lamp.fixed = true
+			lamp.set_lit(LAMPS_LIT.has(i))
+			_lamps_east.append(lamp)
+		else:
+			lamp.kindled.connect(_on_lamp.bind(i))
+			_lamps_west.append(lamp)
+	_plaque(Vector3(14.45 * side, 0, -29.5), PI / 2.0 * side, LAMP_EAST if east else LAMP_WEST)
+	pots([Vector3(15.0 * side, 0, -16.0), Vector3(15.9 * side, 0, -15.8), Vector3(15.0 * side, 0, -32.0)])
+	if east:
+		_spawn("cinderling", Vector3(16.5, 0.3, -17.5))
+		_spawn("cinderling", Vector3(15.5, 0.3, -30.5))
+		_link(Vector3(16, 0, -33), Vector3(16, 0, -37))
+		_say_once("lamp_e", 14, 18, -17, -31, "Flick: \"Three lit, two dark. Somebody left those burning on purpose. Remember which - you always say you'll remember which.\"")
+	else:
+		_spawn("cinderling", Vector3(-16.5, 0.3, -18.5))
+		_spawn("moth", Vector3(-20, 3.0, -22))
+		_link(Vector3(-16, 0, -33), Vector3(-16, 0, -37))
+		_bar_lever = Interactable.new("Lift the bar from the door", 2.8, _lift_bar)
+		_bar_lever.position = Vector3(-13.6, 1.0, -24)
+		add_child(_bar_lever)
+		_block(Vector3(0.3, 0.3, 4.4), Vector3(-11.1, 1.5, -24), _trim, false)
+		_boss_chest = key_chest(Vector3(-16, 0, -16.6), 0.0, true)
+		_hide_chest(_boss_chest)
+		_say_once("lamp_w", -18, -14, -17, -31, "Flick: \"Oh! It's the lamp room again. Only backwards. Like looking at it in a puddle.\"")
+
+
+func _on_lamp(i: int) -> void:
+	if _lamps_done:
+		return
+	if not LAMPS_LIT.has(i):
+		_lamp_fails += 1
+		var tw := create_tween()
+		tw.tween_interval(0.7)
+		tw.tween_callback(func() -> void:
+			Sfx.play("stone", -6.0, 2.0)
+			for l in _lamps_west:
+				l.set_lit(false))
+		GameState.show_message("The lamp catches - and the mere breathes out. Cold comes up off the water, and every flame in the hall goes dark.\n\nThat is not how the other hall burns.")
+		if _lamp_fails == 2:
+			GameState.show_message("Flick: \"South is still south in a mirror, Ember. North is still north. It's only the left and the right that swap.\"")
+		return
+	for k in LAMPS_LIT:
+		if not _lamps_west[k].lit:
+			return
+	_lamps_done = true
+	_show_chest(_boss_chest)
+	GameState.show_message("Three flames in the west, as in the east. For a moment the two halls are one hall, seen from both sides of the water.\n\nAt the end of the walk, something rises out of the floor.")
+
+
+# ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
+
+func _build_reeds() -> void:
+	_shell(14, 32, -37, -53, {"s": [16.0], "e": [-45.0]})
+	_safe(14, 32, -37, -53, Vector3(18.0, 0.3, -41.0))
+	_reed_door = door_at(Vector3(16, 0, -36.5), true, false)
+	_reed_chest = key_chest(Vector3(23, 0, -46.0), 0.0)
+	_hide_chest(_reed_chest)
+	pots([Vector3(30.5, 0, -38.5), Vector3(29.6, 0, -38.3), Vector3(30.6, 0, -51.5), Vector3(22.0, 0, -52.0), Vector3(23.0, 0, -52.2)])
+	# reeds, standing in stone troughs along the walls
+	var reed := Mats.toon(Color(0.30, 0.52, 0.30), {"color2": Color(0.62, 0.58, 0.30), "gradient": 1.0, "outline": 0.008})
+	for spot: Vector3 in [Vector3(20, 0, -52.2), Vector3(26, 0, -52.2), Vector3(22, 0, -37.8), Vector3(27, 0, -37.8)]:
+		_block(Vector3(3.0, 0.5, 0.9), spot + Vector3(0, 0.25, 0), _trim)
+		for k in 9:
+			var bx: float = -1.3 + k * 0.32
+			var top := Vector3(bx + _rng.randf_range(-0.2, 0.2), _rng.randf_range(1.6, 2.6), _rng.randf_range(-0.15, 0.15))
+			_part(self, MeshKit.tube(MeshKit.bezier(Vector3(bx, 0.4, 0), Vector3(bx, 1.0, 0), top * Vector3(1, 0.7, 1), top, 5), [0.035, 0.03, 0.03, 0.025, 0.02, 0.01], 5), reed, spot)
+	# a crystal at one end, a gate at the other, and not long between its ring and the gate's fall
+	_timed_gate = door_at(Vector3(32.5, 0, -45), false, true)
+	_timed_switch = _switch(Vector3(15.4, 0, -51.4))
+	_timed_switch.struck.connect(func() -> void:
+		if _timed <= 0.0:
+			_move_door(_timed_gate, true)
+		_timed = 6.0)
+	# and one on the far side, so the gate can never shut her in
+	_switch(Vector3(37.0, 0, -51.6)).struck.connect(func() -> void:
+		if _timed <= 0.0:
+			_move_door(_timed_gate, true)
+		_timed = 6.0)
+	_link(Vector3(32, 0, -45), Vector3(36, 0, -45))
+	# the nook: a long glide, or two shorter ones by way of the pile
+	_shell(36, 52, -37, -53, {"w": [-45.0]}, false, false)
+	_block(Vector3(4.0, 1.0, 16.0), Vector3(38, -0.5, -45), _stone)
+	_block(Vector3(7.5, 1.0, 5.5), Vector3(48.25, -0.5, -50.25), _stone)
+	_block(Vector3(7.5, 6.0, 5.5), Vector3(48.25, -4.0, -50.25), _stone_dark, false)
+	_pool(40, 52, -37, -53)
+	_pile(Vector3(46.0, 0, -41.5), 1.5)
+	_safe(36, 40, -37, -53, Vector3(38, 0.3, -45))
+	_safe(44.5, 52, -47.5, -53, Vector3(47, 0.3, -50.5))
+	_nook_chest = _chest("Inside, wrapped in a heron's feather gone grey with age: an EMBER SHARD.", Vector3(50.2, 0, -50.5), -PI / 2.0, "shrine_shard")
+	_nook_chest.opened.connect(func() -> void: GameState.add_shard())
+	pots([Vector3(50.6, 0, -48.4), Vector3(50.8, 0, -52.2), Vector3(37.0, 0, -38.4)])
+	_spawn("moth", Vector3(44, 3.0, -46))
+
+
+func _start_reeds() -> void:
+	_reed_state = 1
+	_move_door(_reed_door, false)
+	for q: Array in [["cinderling", Vector3(20, 0.3, -48)], ["cinderling", Vector3(27, 0.3, -42)], ["cinderling", Vector3(28, 0.3, -49)], ["moth", Vector3(22, 3.2, -44)], ["moth", Vector3(27, 3.2, -47)]]:
+		var kind: String = q[0]
+		var at: Vector3 = q[1]
+		_reed_foes.append(_spawn(kind, at))
+
+
+# ------------------------------------------------------------------ 7. the tide cistern, the vestry, and the tide itself
+
+## `rest` = the lowest its deck will go (rafts over a floor settle on it when the water leaves).
+func _raft(x: float, z: float, rest: float = -99.0) -> AnimatableBody3D:
+	var raft := AnimatableBody3D.new()
+	raft.set_meta("rest", rest - 0.25)
+	raft.position = Vector3(x, -0.45, z)
+	var wood := Mats.toon(Color(0.42, 0.30, 0.18), {"outline": 0.012, "grain": 0.4, "grain_scale": 5.0})
+	_part(raft, MeshKit.round_box(Vector3(3.0, 0.5, 3.0), 0.08), wood, Vector3.ZERO)
+	for k in 2:
+		_part(raft, MeshKit.round_box(Vector3(3.1, 0.12, 0.3), 0.04), _gold, Vector3(0, 0.22, -1.0 + k * 2.0))
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(3.0, 0.5, 3.0)
+	cs.shape = sh
+	raft.add_child(cs)
+	add_child(raft)
+	_rafts.append(raft)
+	return raft
+
+
+func _tide_stone(id: String, pos: Vector3) -> void:
+	var c := _switch(pos)
+	_part(c, MeshKit.ring(0.55, 0.55, Vector2(0.06, 0.05), 20), Mats.toon(Color(0.4, 0.8, 1.0), {"emission": Color(0.4, 1.2, 1.8), "outline": 0.0}), Vector3(0, 0.05, 0))
+	c.struck.connect(_toggle_tide)
+	_tide_stones[id] = c
+
+
+## Water that rises and falls with the tide (drawn at its high mark).
+func _tide_water(x0: float, x1: float, zs: float, zn: float) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(x1 - x0, 0.1, zs - zn)
+	mi.mesh = bm
+	mi.material_override = _water
+	mi.position = Vector3((x0 + x1) * 0.5, -0.6, (zs + zn) * 0.5)
+	_tide_root.add_child(mi)
+	_tide_pools.append(Rect2(x0, zn, x1 - x0, zs - zn))
+
+
+func _toggle_tide() -> void:
+	if _tide_busy:
+		return
+	_tide_busy = true
+	_tide_high = not _tide_high
+	Sfx.play("stone", -4.0, 0.6)
+	var tw := create_tween()
+	tw.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_interval(1.0)
+	tw.tween_method(_set_tide, _tide_off, 0.0 if _tide_high else -TIDE_DROP, 6.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func() -> void: _tide_busy = false)
+	if _tide_high:
+		for f: Variant in _low_foes:
+			if is_instance_valid(f):
+				(f as Node).queue_free()
+		_low_foes.clear()
+
+
+func _set_tide(off: float) -> void:
+	_tide_off = off
+	_tide_root.position.y = off
+	for r in _rafts:
+		r.position.y = maxf(-0.45 + off, float(r.get_meta("rest")))
+
+
+## Walls of a sunken room, from below its floor up to the upper floor line, with low doorways.
+func _low_walls(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary) -> void:
+	for side: String in ["n", "s", "e", "w"]:
+		var along_x: bool = side == "n" or side == "s"
+		var fixed: float = {"n": zn - 0.5, "s": zs + 0.5, "e": x1 + 0.5, "w": x0 - 0.5}[side]
+		var a: float = (x0 - 1.0) if along_x else zn - 1.0
+		var b: float = (x1 + 1.0) if along_x else zs + 1.0
+		var cuts: Array = gaps.get(side, []).duplicate()
+		cuts.sort()
+		var start: float = a
+		for g: float in cuts:
+			_wall(start, g - 2.0, fixed, along_x, LOW - 1.0, 0.0)
+			_wall(g - 2.0, g + 2.0, fixed, along_x, LOW + 3.2, 0.0)
+			start = g + 2.0
+		_wall(start, b, fixed, along_x, LOW - 1.0, 0.0)
+
+
+## A flooded passage of the undercroft running north-south from z = za to z = zb.
+func _tunnel(xc: float, za: float, zb: float) -> void:
+	var len: float = za - zb
+	var mid: float = (za + zb) * 0.5
+	_block(Vector3(4.0, 1.0, len), Vector3(xc, LOW - 0.5, mid), _stone_dark)
+	for s: float in [-2.5, 2.5]:
+		_block(Vector3(1.0, 4.2, len - 2.0), Vector3(xc + s, LOW + 1.6, mid), _stone_dark)
+	_block(Vector3(6.0, 0.5, len - 2.0), Vector3(xc, LOW + 3.45, mid), _stone_dark)
+	_tide_water(xc - 2.0, xc + 2.0, za, zb)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.3, 0.9, 1.0)
+	glow.light_energy = 1.6
+	glow.omni_range = 7.0
+	glow.position = Vector3(xc, LOW + 2.4, mid)
+	add_child(glow)
+
+
+func _build_cistern() -> void:
+	_shell(-9, 9, -38, -62, {"s": [0.0], "w": [-60.0]}, false, false)
+	_block(Vector3(18, 1.0, 4.0), Vector3(0, -0.5, -40), _stone)
+	_block(Vector3(18, 1.0, 4.0), Vector3(0, -0.5, -60), _stone)
+	_safe(-9, 9, -38, -42, Vector3(0, 0.3, -39.6))
+	_safe(-9, 9, -58, -62, Vector3(-4, 0.3, -60.3))
+	# the basin: deep, with an arch under the north ledge and the vestry's mouth in the east side
+	_block(Vector3(18, 1.0, 16), Vector3(0, -8.5, -50), _stone_dark)
+	_wall(-10, 10, -41.5, true, -8, -1)
+	_wall(-10, -4, -58.5, true, -8, -1)
+	_wall(0, 10, -58.5, true, -8, -1)
+	_wall(-4, 0, -58.5, true, -8, LOW - 0.05)
+	_wall(-4, 0, -58.5, true, LOW + 3.2, -1)
+	_wall(-58, -42, -9.5, false, -8, 0)
+	_wall(-58, -51, 9.5, false, -8, 0)
+	_wall(-45, -42, 9.5, false, -8, 0)
+	_wall(-51, -45, 9.5, false, -8, LOW - 0.05)
+	_wall(-51, -45, 9.5, false, -1.1, 0)
+	_tide_water(-9, 9, -42, -58)
+	_raft(-3.0, -45.5)
+	_raft(1.8, -50.0)
+	_raft(7.3, -48.0)
+	_raft(-2.0, -55.5)
+	_tide_stone("south", Vector3(6.5, 0, -40.0))
+	_tide_stone("north", Vector3(5.5, 0, -60.8))
+	_plaque(Vector3(-5.5, 0, -38.5), PI, TIDE)
+	pots([Vector3(-8.0, 0, -38.8), Vector3(8.0, 0, -38.8), Vector3(8.0, 0, -61.0)])
+	_spawn("moth", Vector3(-4, 3.2, -50))
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(0.2, 0.8, 0.9)
+	glow.light_energy = 2.0
+	glow.omni_range = 16.0
+	glow.position = Vector3(0, -2.5, -50)
+	add_child(glow)
+	_say_once("tide", -9, 9, -38, -42, "Flick: \"See that blue stone? It makes the whole pool go up and down. Don't ask how I know. ...I pecked it once. A long time ago. Possibly several long times ago.\"")
+	# the drowned vestry, under the reed gallery: dry only at low water
+	_block(Vector3(8, 1.0, 6), Vector3(13, LOW - 0.5, -48), _stone)
+	_wall(10, 18, -51.5, true, LOW - 0.5, -1.1)
+	_wall(10, 18, -44.5, true, LOW - 0.5, -1.1)
+	_wall(-52, -44, 17.5, false, LOW - 0.5, -1.1)
+	_block(Vector3(9, 0.5, 8), Vector3(13.5, -0.85, -48), _stone_dark)
+	_tide_water(9, 17, -45, -51)
+	_tide_stone("vestry", Vector3(10.3, LOW, -45.9))
+	_vestry_chest = key_chest(Vector3(15.7, LOW, -48.0), -PI / 2.0)
+	var keep: Node3D = _root
+	var low := Node3D.new()
+	low.position.y = LOW
+	add_child(low)
+	_root = low
+	pots([Vector3(16.2, 0, -45.8), Vector3(16.2, 0, -50.2), Vector3(15.2, 0, -50.4)])
+	_root = keep
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(0.4, 0.9, 1.0)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 9.0
+	lamp.position = Vector3(13.5, LOW + 2.2, -48)
+	add_child(lamp)
+	_link(Vector3(-13, 0, -60), Vector3(-9, 0, -60))
+	# the undercroft passage north, under the ledge
+	_tunnel(-2.0, -58.0, -66.0)
+
+
+# ------------------------------------------------------------------ 12, 13. the bell crypt and the keeper's loft
+
+## A tall room of the undercroft: a sunken floor that floods, and a dry balcony along its east wall with a raft below it.
+func _sunken_room(zs: float, zn: float, low_gaps: Dictionary, door_z: float) -> void:
+	_shell(-9, 9, zs, zn, {"e": [door_z]}, false, false)
+	_low_walls(-9, 9, zs, zn, low_gaps)
+	var cz: float = (zs + zn) * 0.5
+	var l: float = zs - zn
+	_block(Vector3(18, 1.0, l), Vector3(0, LOW - 0.5, cz), _stone)
+	_block(Vector3(4.0, -LOW, l), Vector3(7.0, LOW * 0.5, cz), _stone)
+	_block(Vector3(0.5, 0.3, l), Vector3(5.1, 0.1, cz), _trim, false)
+	_tide_water(-9, 5, zs, zn)
+	_raft(3.3, door_z, LOW + 0.2)
+	_safe(5, 9, zs, zn, Vector3(7.2, 0.3, door_z))
+	_fill(Vector3(-2, LOW + 2.5, cz), 14.0, 1.3)
+
+
+func _build_crypt() -> void:
+	_sunken_room(-66, -80, {"s": [-2.0], "n": [-2.0]}, -70.0)
+	_tide_stone("crypt_low", Vector3(3.3, LOW, -73.3))
+	_tide_stone("crypt_high", Vector3(7.5, 0, -78.6))
+	# four bells along the west wall, not hung in order of size
+	var sizes: Array[float] = [0.55, 0.75, 1.0, 1.3]
+	var tones: Array[float] = [2.0, 1.5, 1.1, 0.72]
+	var hung: Array[int] = [2, 0, 3, 1]          # south to north
+	_bells.resize(4)
+	for k in 4:
+		var which: int = hung[k]
+		var bell := ShrineBell.new(which, sizes[which], tones[which])
+		bell.position = Vector3(-6.6, LOW, -68.6 - k * 3.0)
+		add_child(bell)
+		bell.rung.connect(_on_bell)
+		_bells[which] = bell
+	_plaque(Vector3(1.6, LOW, -66.45), 0.0, "THE BELL CRYPT\n\nFour bells called the tide home, and there was one right way to ring them.\n\nThe keeper wrote the round on a tablet and carried it upstairs, out of the wet.").get_parent().rotation.y = PI
+	_bell_chest = key_chest(Vector3(-1.5, LOW, -73.0), PI / 2.0)
+	_hide_chest(_bell_chest)
+	_tunnel(-2.0, -80.0, -84.0)
+	_link(Vector3(9, 0, -70), Vector3(14, 0, -70))
+
+
+func _on_bell(which: int) -> void:
+	if _bells_done:
+		return
+	if which == BELL_ORDER[_bell_progress]:
+		_bell_progress += 1
+		if _bell_progress == BELL_ORDER.size():
+			_bells_done = true
+			_show_chest(_bell_chest)
+			GameState.show_message("Drop, brook, river, mere - and the drop again. The last note hangs in the wet air a long time.\n\nIn the middle of the crypt floor, a chest stands where there was none.")
+		return
+	_bell_progress = 1 if which == BELL_ORDER[0] else 0
+	_bell_fails += 1
+	Sfx.play("hurt", -10.0, 0.5)
+	if _bell_fails == 1:
+		GameState.show_message("The bells shiver and fall silent. That is not the round.")
+	elif _bell_fails == 4:
+		GameState.show_message("Flick: \"Smallest bell, highest voice. And it goes little, bigger, bigger, BIGGEST - then the little one again. I don't know why I know that.\"")
+
+
+func _build_loft() -> void:
+	_shell(14, 32, -58, -75, {"w": [-70.0]})
+	_safe(14, 32, -58, -75, Vector3(17.0, 0.3, -70.0))
+	_plaque(Vector3(29.0, 0, -66.5), -PI / 2.0, ROUND, "Read the keeper's tablet", true)
+	# the keeper's things: shelves, a table, a great many pots
+	var wood := Mats.toon(Color(0.36, 0.26, 0.17), {"outline": 0.012, "grain": 0.4, "grain_scale": 6.0})
+	for z: float in [-58.4, -74.6]:
+		_block(Vector3(5.2, 3.0, 0.6), Vector3(24, 1.5, z), wood)
+		for y: float in [0.9, 1.8, 2.7]:
+			_block(Vector3(5.4, 0.12, 1.0), Vector3(24, y, z), _trim, false)
+	_block(Vector3(2.4, 0.9, 1.4), Vector3(27.5, 0.45, -70.5), wood)
+	pots([Vector3(30.4, 0, -59.6), Vector3(29.4, 0, -59.4), Vector3(30.6, 0, -60.8), Vector3(30.5, 0, -73.4), Vector3(29.5, 0, -73.6), Vector3(18.0, 0, -59.6), Vector3(19.0, 0, -59.4)])
+	var c := _chest("A purse the keeper never came back for: a DAWN SUNSTONE, worth twenty.", Vector3(30.2, 0, -70.5), -PI / 2.0)
+	c.opened.connect(func() -> void: GameState.add_sunstones(20))
+	_spawn("brute", Vector3(24, 0.9, -66.5))
+	_spawn("moth", Vector3(20, 3.2, -62))
+
+
+# ------------------------------------------------------------------ 14. the well of rising
+
+func _build_well() -> void:
+	_sunken_room(-84, -98, {"s": [-2.0]}, -91.0)
+	# the only tide-stone down here stands behind bars: nothing but fire will reach it
+	_tide_stone("well_low", Vector3(-7.9, LOW, -91.0))
+	for z: float in [-93.5, -88.5]:
+		_block(Vector3(2.7, 3.6, 1.0), Vector3(-7.65, LOW + 1.8, z), _stone_dark)
+	_block(Vector3(2.7, 0.5, 6.0), Vector3(-7.65, LOW + 3.85, -91.0), _stone_dark)
+	var keep: Node3D = _root
+	var low := Node3D.new()
+	low.position.y = LOW
+	add_child(low)
+	_root = low
+	_grate(Vector3(-6.3, 1.8, -91.0), Vector3(0.3, 3.6, 4.0))
+	pots([Vector3(-7.8, 0, -85.2), Vector3(-6.9, 0, -85.0), Vector3(-7.8, 0, -96.8), Vector3(3.6, 0, -96.8)])
+	_root = keep
+	_tide_stone("well_high", Vector3(7.5, 0, -96.6))
+	_plaque(Vector3(1.6, LOW, -84.45), PI, "THE WELL OF RISING\n\nThe keepers went up by water. The stone that calls the water they shut behind iron, so that no hand could reach it.\n\nThey did not use their hands.")
+	_link(Vector3(9, 0, -91), Vector3(14, 0, -91))
+
+
+func _well_foes() -> void:
+	_low_foes.append(_spawn("brute", Vector3(-3, LOW + 0.9, -93)))
+	_low_foes.append(_spawn("cinderling", Vector3(-5, LOW + 0.3, -87)))
+
+
+# ------------------------------------------------------------------ 8. the sunken span
+
+func _build_span() -> void:
+	_shell(-34, -13, -57, -75, {"e": [-60.0], "s": [-30.0]}, false, false)
+	_block(Vector3(4.0, 1.0, 18.0), Vector3(-15, -0.5, -66), _stone)
+	_block(Vector3(7.0, 1.0, 4.0), Vector3(-30.5, -0.5, -59), _stone)
+	_pool(-34, -17, -57, -75)
+	_wall(-67, -56, -26.5, false, -6.0, H)            # the pier that keeps the two ledges apart
+	_pile(Vector3(-23.0, 0, -72.0), 1.5)
+	_pile(Vector3(-30.5, 0, -72.5), 1.5)
+	_pile(Vector3(-30.5, 0, -65.2), 1.5)
+	_safe(-17, -13, -57, -75, Vector3(-15, 0.3, -62.0))
+	_safe(-34, -27, -57, -61, Vector3(-31.5, 0.3, -59.0))
+	_lock_span = locked_door(Vector3(-9.5, 0, -60), false)
+	_lock_pike = locked_door(Vector3(-30, 0, -56.5), true)
+	_plaque(Vector3(-13.5, 0, -66.0), -PI / 2.0, "THE SUNKEN SPAN\n\nThe bridge drowned when she did. Whoever carries one of her feathers needs no bridge.")
+	pots([Vector3(-14.0, 0, -73.8), Vector3(-15.0, 0, -74.0), Vector3(-33.0, 0, -58.0)])
+	_spawn("moth", Vector3(-24, 3.2, -68))
+	_link(Vector3(-30, 0, -53), Vector3(-30, 0, -57))
+
+
+# ------------------------------------------------------------------ 9. the pike's pool (the wand)
+
+func _build_pike() -> void:
+	_shell(-32, -14, -37, -53, {"n": [-30.0], "s": [-16.0]}, false, false)
+	_block(Vector3(18, 1.0, 4.0), Vector3(-23, -0.5, -51), _stone)
+	_block(Vector3(18, 1.0, 4.0), Vector3(-23, -0.5, -39), _stone)
+	_block(Vector3(4.0, 1.0, 8.0), Vector3(-30, -0.5, -45), _stone)
+	_block(Vector3(4.0, 1.0, 8.0), Vector3(-16, -0.5, -45), _stone)
+	_pool(-28, -18, -41, -49)
+	_safe(-32, -14, -37, -53, Vector3(-27.0, 0.3, -51.0))
+	_pike_door = door_at(Vector3(-30, 0, -53.5), true, false)
+	_pike_gate = _gate(Vector3(-16, 0, -36.5), true)
+	_pike_switch = _switch(Vector3(-16, 0, -30.0))
+	_pike_switch.struck.connect(func() -> void:
+		if _pike_gate.position.y > 0.0:
+			_drop_gate(_pike_gate))
+	_wand_chest = _chest("You took up the SUNSTONE WAND!\n\nIt fits your hand as if it had been waiting. TAP Q (or B) to throw a bolt of fire. HOLD Q and let go to release a ring of flame all around you.", Vector3(-23, 0, -51.2), 0.0, "wand")
+	_wand_chest.opened.connect(func() -> void:
+		GameState.show_message("Flick: \"A wand! You used to be SO good with - I mean. You look like someone who'd be good with a wand.\"")
+		GameState.show_message("Flick: \"...I don't like the grey one in that painting. I never like the grey one.\"")
+		GameState.set_objective("Carry the wand's fire deeper into the shrine")
+		GameState.show_message("Flick: \"Bars on the way out. And a crystal past the bars. Fire goes through bars, Ember. Just saying.\""))
+	if GameState.has_item("wand"):
+		_pike_state = 2
+	else:
+		_hide_chest(_wand_chest)
+		_pike = ShrineLurker.new(true)
+		_pike.active = false
+		_pike.spots = [Vector3(-23, 0, -41.9), Vector3(-23, 0, -48.1), Vector3(-27.1, 0, -45), Vector3(-18.9, 0, -45)]
+		_pike.position = Vector3(-23, 0, -48.1)
+		add_child(_pike)
+		_pike.died.connect(_on_pike_down)
+	pots([Vector3(-15.0, 0, -52.0), Vector3(-15.2, 0, -38.2), Vector3(-31.0, 0, -38.2), Vector3(-30.2, 0, -38.0)])
+
+
+func _on_pike_down() -> void:
+	_pike_state = 2
+	_move_door(_pike_door, true)
+	_show_chest(_wand_chest)
+	GameState.show_message("The Old Pike rolls over, pale belly up, and the pool takes it back.\n\nOn the north walk a chest has risen out of the stone.")
+
+
+# ------------------------------------------------------------------ 15. the hall of three doors
+
+func _build_three_doors() -> void:
+	_shell(14, 32, -80, -96, {"w": [-91.0], "n": [18.0, 23.0, 28.0]})
+	_safe(14, 32, -80, -96, Vector3(16.5, 0.3, -91.0))
+	_plaque(Vector3(23, 0, -87.0), 0.0, DOORS, "Read the tablet", true)
+	_door3("shadow", 18.0)
+	_door3("echo", 23.0)
+	_door3("reflection", 28.0)
+	pots([Vector3(30.5, 0, -81.4), Vector3(29.5, 0, -81.2), Vector3(15.2, 0, -81.4), Vector3(15.3, 0, -94.6)])
+	_spawn("brute", Vector3(25, 0.9, -85))
+	_spawn("cinderling", Vector3(20, 0.3, -83))
+	_link(Vector3(28, 0, -96), Vector3(28, 0, -100))
+
+
+func _door3(id: String, x: float) -> void:
+	var d := door_at(Vector3(x, 0, -96.5), true, true)
+	# its emblem, carved large on the face of the door
+	var at := Vector3(0, 0.75, 0.34)
+	var grey := Mats.toon(Color(0.55, 0.55, 0.60), {"outline": 0.0})
+	var bright := Mats.toon(Color(0.6, 0.9, 1.0), {"emission": Color(0.6, 1.4, 1.8), "outline": 0.0})
+	match id:
+		"shadow":
+			_part(d, MeshKit.column([[-0.8, 0.40, 0.40], [0.35, 0.26, 0.26], [0.72, 0.16, 0.16]], 10), grey, at, Vector3(1, 1, 0.08))
+			_part(d, MeshKit.column([[0.0, 0.9, 0.9], [0.03, 0.9, 0.9]], 20), grey, at + Vector3(0.5, -0.82, 0), Vector3(1, 1, 0.08))
+		"echo":
+			for r: float in [0.25, 0.52, 0.80]:
+				_part(d, MeshKit.ring(r, r, Vector2(0.04, 0.04), 24), _gold, at).rotation.x = PI / 2.0
+		"reflection":
+			_part(d, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), _gold, at + Vector3(0, 0.45, 0), Vector3(0.6, 0.42, 0.1))
+			_part(d, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), bright, at + Vector3(0, -0.45, 0), Vector3(0.6, 0.42, 0.1))
+			_part(d, MeshKit.round_box(Vector3(1.8, 0.06, 0.06), 0.02), bright, at)
+	var it := Interactable.new("Step through the door of the %s" % id.to_upper(), 2.8, func() -> void: _choose_door(id))
+	it.position = Vector3(x, 1.0, -95.4)
+	add_child(it)
+	_three[id] = {"door": d, "inter": it}
+
+
+func _choose_door(id: String) -> void:
+	if _three_done:
+		return
+	if id == "reflection":
+		_three_done = true
+		for k: String in _three:
+			(_three[k]["inter"] as Interactable).enabled = false
+		_move_door(_three[id]["door"], true)
+		GameState.show_message("You put out your hand, and a hand comes up out of the dark stone to meet it. Left to right. The door sinks away between you.")
+		return
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember:
+		ember.global_position = Vector3(16.5, 0.3, -91.0)
+		(ember as CharacterBody3D).velocity = Vector3.ZERO
+	Sfx.play("flame", -6.0, 0.6)
+	var live: int = 0
+	for m: Variant in _three_moths:
+		if is_instance_valid(m):
+			live += 1
+	if live < 3:
+		_three_moths.append(_spawn("moth", Vector3(23, 3.4, -90)))
+	if id == "shadow":
+		GameState.show_message("The door is not a door. You step into the dark of it, and the dark sets you down where you came in.\n\nA shadow follows. And something has shaken loose from the ceiling.")
+	else:
+		GameState.show_message("The door is not a door. Your own footsteps come back at you out of it, and you are standing where you came in.\n\nAn echo answers. And something has shaken loose from the ceiling.")
+
+
+# ------------------------------------------------------------------ 16. the long water
+
+func _build_long_water() -> void:
+	_shell(14, 32, -100, -124, {"s": [28.0], "n": [23.0]}, false, false)
+	_block(Vector3(18, 1.0, 4.0), Vector3(23, -0.5, -102), _stone)
+	_block(Vector3(18, 1.0, 4.0), Vector3(23, -0.5, -122), _stone)
+	_pool(14, 32, -104, -120)
+	_safe(14, 32, -100, -104, Vector3(26.0, 0.3, -102.0))
+	_safe(14, 32, -120, -124, Vector3(19.5, 0.3, -122.0))
+	_lock_long = locked_door(Vector3(28, 0, -100.5), true)
+	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThe keepers crossed dry-shod. They lit the near fire and the far fire from where they stood, and the stones came up out of the mere to meet their feet.\n\nMind what else comes up.")
+	_pile(Vector3(16.5, 0, -111.0), 0.9, false)
+	for p: Vector3 in [Vector3(16.5, 0, -111.0), Vector3(29.5, 0, -121.6)]:
+		var t := FireTarget.new()
+		t.position = p
+		add_child(t)
+		t.kindled.connect(_on_fire)
+		_fires.append(t)
+	for p: Vector3 in [Vector3(26.0, 0, -110.0), Vector3(20.0, 0, -114.5)]:
+		var pile := _pile(p + Vector3(0, -3.6, 0), 1.5)
+		_piles.append(pile)
+	for p: Vector3 in [Vector3(21.5, 0, -107.5), Vector3(28.5, 0, -116.5)]:
+		var eel := ShrineLurker.new()
+		eel.position = p
+		add_child(eel)
+		_lurkers.append(eel)
+	_boss_door = locked_door(Vector3(23, 0, -124.5), true, true)
+	warp_statue(Vector3(15.6, 0, -122.4), PI / 2.0, "Let the stone bird carry you back to the watchers", Vector3(6.0, 0.3, -17.5))
+	pots([Vector3(30.8, 0, -122.8), Vector3(30.9, 0, -121.0), Vector3(15.2, 0, -101.2), Vector3(16.2, 0, -101.0), Vector3(19.0, 0, -123.0)])
+	_link(Vector3(23, 0, -124), Vector3(23, 0, -128))
+
+
+func _on_fire() -> void:
+	for t in _fires:
+		if not t.lit:
+			return
+	if _piles_up:
+		return
+	_piles_up = true
+	Sfx.play("stone", -3.0, 0.8)
+	for p in _piles:
+		create_tween().tween_property(p, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
+	GameState.show_message("Near fire and far fire. Out in the mere two great stones shoulder up through the water, streaming.")
+
+
+# ------------------------------------------------------------------ 17, 18. the warden's pool and the vault
+
+func _build_warden() -> void:
+	_shell(12, 34, -128, -150, {"s": [23.0], "n": [23.0]})
+	_safe(12, 34, -128, -150, Vector3(23.0, 0.3, -131.0))
+	_door_pool_in = door_at(Vector3(23, 0, -127.5), true, false)
+	_door_pool_out = door_at(Vector3(23, 0, -150.5), true, true)
+	# a shallow round pool inlaid in the floor: only a finger deep, and the warden stands in the middle of it
+	var shallows := Mats.toon(Color(0.16, 0.44, 0.52), {"emission": Color(0.03, 0.16, 0.2), "outline": 0.0, "spec": 1.0})
+	_part(self, MeshKit.column([[0.0, 7.0, 7.0], [0.03, 7.0, 7.0]], 40), shallows, Vector3(23, 0.0, -139))
+	_part(self, MeshKit.ring(7.0, 7.0, Vector2(0.16, 0.05), 48), _gold, Vector3(23, 0.03, -139))
+	_needle(Vector3(23, 0.05, -139))
+	for p: Vector3 in [Vector3(16, 0, -133), Vector3(30, 0, -133), Vector3(16, 0, -145), Vector3(30, 0, -145)]:
+		_pillar(p)
+	pots([Vector3(13.4, 0, -138), Vector3(13.4, 0, -140), Vector3(32.6, 0, -138), Vector3(32.6, 0, -140), Vector3(20, 0, -148.8), Vector3(26, 0, -148.8)])
+	_link(Vector3(23, 0, -150), Vector3(23, 0, -154))
+	# the vault
+	_shell(17, 29, -154, -166, {"s": [23.0]})
+	_safe(17, 29, -154, -166, Vector3(23.0, 0.3, -157.0))
+	mural(Vector3(17.15, 1.9, -157.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
+	_sigil(Vector3(23, 3.6, -165.9))
+	_block(Vector3(5, 0.4, 5), Vector3(23, 0.2, -162), _stone_dark)
+	var c := _chest("Under the sigil, a keeper's last offering: a ZENITH SUNSTONE, worth fifty.", Vector3(23, 0.4, -162.5), 0.0)
+	c.opened.connect(func() -> void: GameState.add_sunstones(50))
+	_exit = Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
+	_exit.position = Vector3(27.6, 1.0, -163.0)
+	add_child(_exit)
+	_block(Vector3(0.3, 3.6, 2.4), Vector3(28.85, 1.8, -163.0), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
 
 
 func _on_warden_down() -> void:
@@ -242,4 +1155,90 @@ func _on_warden_down() -> void:
 	GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.flags["warden_down"] = true
-	GameState.show_message("The Warden bows, and comes apart like a held breath let go.\n\nIts stillness passes into you. You gained a HEART.")
+	GameState.set_objective(str(GameState.NEXT_GOAL["wand"]))
+	GameState.show_message("The fire in the Warden's chest goes out for the last time. It bows, and comes apart like a held breath let go.\n\nIts stillness passes into you. You gained a HEART.")
+	GameState.show_message("Flick: \"You always do that. Bow back, I mean. Every time.\"")
+
+
+# ------------------------------------------------------------------ every frame
+
+func _in(p: Vector3, x0: float, x1: float, zs: float, zn: float) -> bool:
+	return p.x > x0 and p.x < x1 and p.z < zs and p.z > zn
+
+
+func _dunk(ember: Node3D) -> void:
+	ember.global_position = checkpoint
+	(ember as CharacterBody3D).velocity = Vector3.ZERO
+	if ember.has_method("hurt"):
+		ember.hurt(1, ember.global_position)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember == null:
+		return
+	var p: Vector3 = ember.global_position
+	var flat := Vector2(p.x, p.z)
+	# water
+	for pool: Array in _pools:
+		if p.y < float(pool[1]) and (pool[0] as Rect2).has_point(flat):
+			_dunk(ember)
+			return
+	var tide_kill: float = -0.6 + _tide_off - 0.7
+	if p.y < tide_kill:
+		for r: Rect2 in _tide_pools:
+			if r.has_point(flat):
+				_dunk(ember)
+				return
+	# things Flick says the first time she stands somewhere
+	if GameState.message_text == "" and p.y > -0.5:
+		for o: Array in _once:
+			var key: String = o[0]
+			if not _said.has(key) and (o[1] as Rect2).has_point(flat):
+				_said[key] = true
+				GameState.show_message(str(o[2]))
+	# the reed gallery seals until it is cleared
+	if _reed_state == 0 and _in(p, 15.0, 31.0, -39.5, -52.0):
+		_start_reeds()
+	elif _reed_state == 1:
+		var left: int = 0
+		for f: Variant in _reed_foes:
+			if is_instance_valid(f):
+				if (f as Node3D).global_position.y < -6.0:
+					(f as Node).queue_free()
+				else:
+					left += 1
+		if left == 0:
+			_reed_state = 2
+			_move_door(_reed_door, true)
+			_show_chest(_reed_chest)
+	if _timed > 0.0:
+		_timed -= delta
+		if _timed <= 0.0 and not _in(p, 31.5, 36.5, -43.0, -47.0):
+			_move_door(_timed_gate, false)
+		elif _timed <= 0.0:
+			_timed = 0.5
+	# the old pike wakes when she walks out along its pool
+	if _pike_state == 0 and _in(p, -31.5, -14.5, -38.0, -51.5) and p.y > -0.5:
+		_pike_state = 1
+		_move_door(_pike_door, false)
+		_pike.active = true
+		GameState.show_message("The door drops shut behind you. Under the pool something long and pale turns over.\n\nThe OLD PIKE. Watch the water: rings of ripples show where it will rise. Its neck is in reach of a blade only while it is up.")
+	# the well has company the first time the water is down
+	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -9, 9, -80.0, -98.0):
+		_said["well_foes"] = true
+		_well_foes()
+	# the far statue wakes its twin in the hub
+	if not _hub_statue.enabled and _in(p, 14, 32, -120, -124):
+		_hub_statue.enabled = true
+	# the warden
+	if _fight == 0 and _in(p, 12, 34, -130.0, -150) :
+		_fight = 1
+		_move_door(_door_pool_in, false)
+		_warden = ShrineWarden.new()
+		_warden.position = Vector3(23, 0.1, -142.0)
+		_warden.rotation.y = 0.0
+		add_child(_warden)
+		_warden.died.connect(_on_warden_down)
+		GameState.show_message("The pool shudders. Something that has stood guard since the first ash fell opens two cold blue eyes.\n\nThe STILLWATER WARDEN. Wet stone turns blade and fire alike - but when it rears to strike, its chest splits open on the cold light inside. Put fire IN it, and then your sword will bite.")
