@@ -47,6 +47,7 @@ var _blink := 2.0
 
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
+const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
 const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
 const BUST_SPRING := [105.0, 6.0]
@@ -78,12 +79,16 @@ func _init() -> void:
 	_m_gold = Mats.toon(GOLD, {"spec": 0.8, "rim": 0.5, "emission": Color(0.25, 0.14, 0.0)})
 	_m_hair = Mats.flame(HAIR_ROOT, HAIR_TIP, 0.9)
 	_m_hair.set_shader_parameter("grad_pow", 2.2)
+	for m: ShaderMaterial in [_m_hair, _m_hair.next_pass]:
+		m.set_shader_parameter("fire", HAIR_FIRE)
 	_m_fringe = Mats.toon(HAIR_ROOT, {"color2": Color(0.95, 0.22, 0.04), "gradient": 0.8, "grad_pow": 2.0, "rim": 0.5, "rim_color": Color(1.0, 0.6, 0.3), "outline_color": Color(0.30, 0.03, 0.02)})
 	_build_body()
 	_build_head()
 	_build_hair()
 	_build_tail()
 	_build_gear()
+	if HAIR_FIRE > 0.0:
+		_build_sparks()
 
 
 # ---------------------------------------------------------------- helpers
@@ -434,7 +439,9 @@ func _scalp(theta: float, phi: float, push: float = 0.0) -> Vector3:
 
 
 func _lock(parent: Node3D, pts: PackedVector3Array, root: Vector2, mid: Vector2, hint: Vector3, peak := 0.35) -> MeshInstance3D:
-	return _mesh(parent, MeshKit.tube(pts, MeshKit.taper(pts.size(), root, mid, peak), 10, hint), _m_hair)
+	var mi := _mesh(parent, MeshKit.tube(pts, MeshKit.taper(pts.size(), root, mid, peak), 10, hint), _m_hair)
+	mi.set_instance_shader_parameter("fire_phase", _rng.randf() * TAU)
+	return mi
 
 
 func _curl(piv: Node3D, p1: Vector3, p2: Vector3, p3: Vector3, out: Vector3, amp: float, turns: float, r: float) -> void:
@@ -449,7 +456,7 @@ func _curl(piv: Node3D, p1: Vector3, p2: Vector3, p3: Vector3, out: Vector3, amp
 		var b: Vector3 = tan.cross(a)
 		var k: float = amp * smoothstep(0.0, 0.3, t) * (1.0 + t * 0.6)
 		pts.append(g + (a * cos(ph + t * turns * TAU) + b * sin(ph + t * turns * TAU)) * k)
-	_mesh(piv, MeshKit.tube(pts, MeshKit.taper(pts.size(), Vector2(r * 0.8, r * 0.6), Vector2(r * 1.25, r * 0.85), 0.6), 8, out), _m_hair)
+	_mesh(piv, MeshKit.tube(pts, MeshKit.taper(pts.size(), Vector2(r * 0.8, r * 0.6), Vector2(r * 1.25, r * 0.85), 0.6), 8, out), _m_hair).set_instance_shader_parameter("fire_phase", _rng.randf() * TAU)
 
 
 func _build_hair() -> void:
@@ -502,6 +509,44 @@ func _build_hair() -> void:
 
 
 # ---------------------------------------------------------------- tail feathers
+
+## Sparks that drift up off her hair and are left behind as she moves.
+func _build_sparks() -> void:
+	var sparks := CPUParticles3D.new()
+	sparks.position = Vector3(0, 0.10, -0.10)
+	sparks.amount = 36
+	sparks.lifetime = 1.1
+	sparks.local_coords = false
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparks.emission_sphere_radius = 0.22
+	sparks.direction = Vector3.UP
+	sparks.spread = 35.0
+	sparks.initial_velocity_min = 0.25
+	sparks.initial_velocity_max = 0.9
+	sparks.gravity = Vector3(0, 1.4, 0)
+	sparks.scale_amount_min = 0.5
+	sparks.scale_amount_max = 1.3
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1))
+	shrink.add_point(Vector2(1, 0))
+	sparks.scale_amount_curve = shrink
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.9, 0.5, 1.0))
+	ramp.set_color(1, Color(1.0, 0.25, 0.02, 0.0))
+	sparks.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.022, 0.022)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_color = Color(2.5, 1.4, 0.4)
+	quad.material = sm
+	sparks.mesh = quad
+	head.add_child(sparks)
+
 
 func _build_gear() -> void:
 	# The Emberblade, carried in her right hand (blade runs along +Z of the hand).

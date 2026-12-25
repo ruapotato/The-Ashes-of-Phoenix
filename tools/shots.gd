@@ -167,6 +167,7 @@ func _nix_anim() -> void:
 	# Records Nix standing, breaking into a run, then stopping, as numbered frames in screens/anim_*/
 	# (assemble with ffmpeg). Shows the spring bones, which stills cannot.
 	for view: Array in [["rear", 205.0], ["front", 25.0]]:
+		var clock: float = 0.0
 		_studio(Vector2i(480, 640))
 		var nix := NixModel.new()
 		_stage.add_child(nix)

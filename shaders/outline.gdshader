@@ -39,10 +39,29 @@ vec3 jiggle(vec3 v) {
 	return v + jiggle_a * wa + jiggle_b * wb;
 }
 
+
+// Living fire: locks ripple and lick upward toward their tips, with bright bands running along them.
+// fire_phase is set per mesh so no two locks move together.
+uniform float fire = 0.0;
+instance uniform float fire_phase = 0.0;
+
+vec3 fire_wave(vec3 v, vec2 uv) {
+	float w = uv.y * uv.y * fire;
+	float t = TIME;
+	float p = fire_phase;
+	v.x += (sin(t * 7.3 + uv.y * 9.0 + p) * 0.6 + sin(t * 13.1 + uv.y * 17.0 + p * 2.3) * 0.4) * 0.040 * w;
+	v.z += (cos(t * 6.1 + uv.y * 8.0 + p * 1.7) * 0.6 + sin(t * 11.7 + uv.y * 15.0 + p) * 0.4) * 0.040 * w;
+	v.y += (sin(t * 9.0 + p * 3.1) * 0.5 + 0.5) * 0.045 * w;
+	return v;
+}
+
 void vertex() {
-	if (hip_skin > 0.0 || jiggle_radius > 0.0) {
+	if (hip_skin > 0.0 || jiggle_radius > 0.0 || fire > 0.0) {
 		vec3 rest = (inverse(MODEL_MATRIX) * vec4(VERTEX, 1.0)).xyz;
 		vec3 n = normalize(transpose(mat3(MODEL_MATRIX)) * NORMAL);
+		if (fire > 0.0) {
+			rest = fire_wave(rest, UV);
+		}
 		if (jiggle_radius > 0.0) {
 			rest = jiggle(rest);
 		}
