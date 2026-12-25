@@ -96,6 +96,16 @@ func _draw() -> void:
 
 	var w: float = size.x
 	var h: float = size.y
+	for i in GameState.keys + (1 if GameState.boss_key else 0):
+		var kc := Vector2(48 + i * 30, 206)
+		var boss: bool = GameState.boss_key and i == GameState.keys
+		var col: Color = Color(1.0, 0.35, 0.12) if boss else Color(1.0, 0.78, 0.25)
+		draw_circle(kc, 8.0, Color(0.25, 0.1, 0.0))
+		draw_circle(kc, 6.0, col)
+		draw_circle(kc, 2.5, Color(0.25, 0.1, 0.0))
+		draw_rect(Rect2(kc.x - 2.5, kc.y + 5, 5, 16), col)
+		draw_rect(Rect2(kc.x + 2.5, kc.y + 13, 5, 3), col)
+		draw_rect(Rect2(kc.x + 2.5, kc.y + 18, 4, 3), col)
 	if GameState.has_item("wand"):
 		var c := Vector2(slot + (40.0 if GameState.has_item("phoenix_plume") else 0.0), 156)
 		var fl := PackedVector2Array()

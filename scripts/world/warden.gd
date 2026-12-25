@@ -9,6 +9,9 @@ signal died
 const MAX_HP := 8
 
 var hp: int = MAX_HP
+var shockwave := false     # its slam sends a ring across the floor: be in the air when it arrives
+var _ring: MeshInstance3D
+var _ring_r := -1.0
 var _state := "chase"
 var _timer := 0.0
 var _hurt := 0.0
@@ -16,15 +19,17 @@ var _body: Node3D
 var _arms: Array[Node3D] = []
 var _core_mat: ShaderMaterial
 var _t := 0.0
+var _core := Color(0.4, 0.85, 1.0)
 
 
-func _init() -> void:
+func _init(stone_col: Color = Color(0.42, 0.50, 0.50), core_col: Color = Color(0.4, 0.85, 1.0)) -> void:
 	add_to_group("enemy")
 	collision_mask = 5
-	var stone := Mats.toon(Color(0.42, 0.50, 0.50), {"outline": 0.03, "shade_soft": 0.05})
-	var dark := Mats.toon(Color(0.26, 0.33, 0.36), {"outline": 0.03, "shade_soft": 0.05})
+	var stone := Mats.toon(stone_col, {"outline": 0.03, "shade_soft": 0.05})
+	var dark := Mats.toon(stone_col.darkened(0.35), {"outline": 0.03, "shade_soft": 0.05})
 	var moss := Mats.toon(Color(0.26, 0.42, 0.22), {"outline": 0.0})
-	_core_mat = Mats.toon(Color(0.4, 0.85, 1.0), {"emission": Color(0.6, 1.8, 2.6), "outline": 0.0})
+	_core = core_col
+	_core_mat = Mats.toon(core_col, {"emission": core_col * 2.4, "outline": 0.0})
 	_body = Node3D.new()
 	add_child(_body)
 	_p(_body, MeshKit.round_box(Vector3(2.0, 1.7, 1.3), 0.25, 0.08, 3), stone, Vector3(0, 2.0, 0))
@@ -77,7 +82,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_hurt = maxf(0.0, _hurt - delta)
-	_core_mat.set_shader_parameter("emission", Color(3.0, 3.0, 3.0) if _hurt > 0.0 else (Color(2.6, 1.2, 0.3) if _state == "recover" else Color(0.6, 1.8, 2.6)))
+	_core_mat.set_shader_parameter("emission", Color(3.0, 3.0, 3.0) if _hurt > 0.0 else (Color(2.6, 1.2, 0.3) if _state == "recover" else _core * 2.4))
 	if hp <= 0:
 		return
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
@@ -105,6 +110,8 @@ func _physics_process(delta: float) -> void:
 				var fwd: Vector3 = global_basis.z
 				if dist < 3.8 and fwd.dot(to.normalized()) > 0.25 and ember.has_method("hurt"):
 					ember.hurt(1, global_position)
+				if shockwave:
+					_ring_r = 1.5
 		"slam":
 			raise = -0.35
 			if _timer <= 0.0:
@@ -117,6 +124,24 @@ func _physics_process(delta: float) -> void:
 				_state = "chase"
 	velocity.y = -4.0
 	move_and_slide()
+	# the shockwave: a low ring racing outward across the floor
+	if _ring_r >= 0.0:
+		if _ring == null:
+			_ring = MeshInstance3D.new()
+			_ring.mesh = MeshKit.ring(1.0, 1.0, Vector2(0.10, 0.22), 40)
+			_ring.material_override = Mats.toon(_core, {"emission": _core * 3.0, "outline": 0.0})
+			_ring.top_level = true
+			add_child(_ring)
+		var before: float = _ring_r
+		_ring_r += 11.0 * delta
+		_ring.visible = true
+		_ring.global_position = global_position + Vector3(0, 0.15, 0)
+		_ring.scale = Vector3(_ring_r, 1.0, _ring_r)
+		if dist >= before and dist < _ring_r and (ember as CharacterBody3D).is_on_floor() and ember.has_method("hurt"):
+			ember.hurt(1, global_position)
+		if _ring_r > 16.0:
+			_ring_r = -1.0
+			_ring.visible = false
 	for i in 2:
 		_arms[i].rotation.x = lerpf(_arms[i].rotation.x, -2.6 * raise if raise > 0.0 else 1.2 * -raise * 0.0 - 0.9 * (1.0 if raise < 0.0 else 0.0), 1.0 - exp(-14.0 * delta))
 	_body.position.y = sin(_t * 1.6) * 0.04

@@ -31,7 +31,7 @@ func _init(p_item: String, p_text: String) -> void:
 	_inter = Interactable.new("Open the chest", 2.4, open)
 	_inter.position = Vector3(0, 0.6, 0.6)
 	add_child(_inter)
-	if GameState.has_item(item):
+	if item != "" and GameState.has_item(item):
 		_inter.enabled = false
 		_lid.rotation.x = -1.9
 
@@ -48,6 +48,9 @@ func _m(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance
 func open() -> void:
 	_inter.enabled = false
 	create_tween().tween_property(_lid, "rotation:x", -1.9, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	GameState.give_item(item)
+	if item != "":
+		GameState.give_item(item)
+	else:
+		Sfx.play("pickup", -6.0, 0.8)
 	GameState.show_message(text)
 	opened.emit()

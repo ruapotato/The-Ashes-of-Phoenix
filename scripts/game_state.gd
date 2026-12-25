@@ -14,6 +14,8 @@ var message_text: String = ""
 var prompt_text: String = ""
 var objective: String = ""
 var shards: int = 0
+var keys: int = 0          # small keys held in the current dungeon
+var boss_key: bool = false
 var _queue: Array[String] = []
 var area: String = "village"
 

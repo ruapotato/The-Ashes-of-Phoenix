@@ -86,6 +86,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	super()
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
 

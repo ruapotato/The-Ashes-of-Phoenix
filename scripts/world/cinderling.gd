@@ -5,6 +5,9 @@ extends CharacterBody3D
 signal died
 
 var hp: int = 2
+var size := 1.0        # 1 = ordinary; the brute is far bigger
+var hop_speed := 3.6
+var damage := 1
 var _body: MeshInstance3D
 var _mat: ShaderMaterial
 var _hop: float = 0.0
@@ -52,6 +55,16 @@ func _init() -> void:
 	_hop = _rng.randf_range(0.2, 1.0)
 
 
+## Turns this cinderling into a Cinder Brute: big, tough, slow, and it hits harder.
+func make_brute() -> void:
+	size = 2.4
+	hp = 7
+	hop_speed = 4.6
+	var cs: CollisionShape3D = get_child(get_child_count() - 1) as CollisionShape3D
+	(cs.shape as SphereShape3D).radius = 0.36 * size
+	cs.position.y = 0.36 * size
+
+
 func take_hit(from: Node3D, dmg: int) -> void:
 	if _hurt > 0.0:
 		return
@@ -59,13 +72,17 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	_hurt = 0.3
 	var away: Vector3 = global_position - from.global_position
 	away.y = 0.0
-	velocity = away.normalized() * 6.5 + Vector3(0, 4.0, 0)
+	velocity = away.normalized() * 6.5 / size + Vector3(0, 4.0 / size, 0)
 	if hp <= 0:
 		for i in _rng.randi_range(1, 3):
 			var s := Sunstone.new()
 			s.value = 1
 			get_parent().add_child(s)
 			s.global_position = global_position + Vector3(_rng.randf_range(-0.6, 0.6), 0.0, _rng.randf_range(-0.6, 0.6))
+		if _rng.randf() < 0.25 * size:
+			var h := HeartPickup.new()
+			get_parent().add_child(h)
+			h.global_position = global_position
 		died.emit()
 		queue_free()
 
@@ -82,17 +99,18 @@ func _physics_process(delta: float) -> void:
 			var to: Vector3 = ember.global_position - global_position
 			to.y = 0.0
 			if to.length() < 11.0:
-				velocity = to.normalized() * 3.6 + Vector3(0, 5.0, 0)
+				velocity = to.normalized() * hop_speed + Vector3(0, 5.0 + size, 0)
 				rotation.y = atan2(to.x, to.z)
-			_hop = _rng.randf_range(0.7, 1.1)
+			_hop = _rng.randf_range(0.7, 1.1) * (1.0 + (size - 1.0) * 0.5)
 	else:
 		velocity.y -= 18.0 * delta
 	move_and_slide()
-	if ember and _bite <= 0.0 and ember.global_position.distance_to(global_position) < 0.85:
+	if ember and _bite <= 0.0 and ember.global_position.distance_to(global_position) < 0.85 * size:
 		_bite = 0.6
 		if ember.has_method("hurt"):
-			ember.hurt(1, global_position)
+			ember.hurt(damage, global_position)
 	# squash and stretch with the hop, flash when struck
 	var stretch: float = clampf(velocity.y * 0.03, -0.12, 0.2)
-	_body.scale = Vector3(0.42 - stretch * 0.5, 0.36 + stretch, 0.42 - stretch * 0.5)
+	_body.scale = Vector3(0.42 - stretch * 0.5, 0.36 + stretch, 0.42 - stretch * 0.5) * size
+	_body.position.y = 0.36 * size
 	_mat.set_shader_parameter("emission", Color(1.5, 0.8, 0.4) if _hurt > 0.0 else Color(0.5, 0.12, 0.0))

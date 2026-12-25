@@ -67,6 +67,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	super()
 	if not GameState.has_item("phoenix_plume"):
 		GameState.set_objective("Solve the riddle of the Sanctum")
 

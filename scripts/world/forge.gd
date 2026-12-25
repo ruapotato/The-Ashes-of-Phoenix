@@ -112,6 +112,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	super()
 	if not GameState.has_item("ashform"):
 		GameState.set_objective("Relight the Pyre Forge")
 		GameState.show_message("Flick: \"Oh, it's WARM in here. Finally. Everything's cold, though - the fires, I mean. Somebody put this whole forge out on purpose.\"")

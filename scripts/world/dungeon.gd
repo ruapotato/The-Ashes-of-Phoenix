@@ -17,6 +17,7 @@ var _flame_mat: ShaderMaterial
 var _ball: SphereMesh
 var _rng := RandomNumberGenerator.new()
 var _root: Node3D
+var _zones: Array = []     # [Rect2 in xz, checkpoint] - standing in one makes it the place she returns to
 
 
 ## stone / dark / trim are the three masonry colours of this dungeon.
@@ -33,6 +34,135 @@ func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Col
 	_ball.height = 2.0
 	_ball.radial_segments = 16
 	_ball.rings = 8
+
+
+## A chamber of any shape and place. x0..x1 west to east, z_south > z_north.
+## gaps: {"n": [x, ...], "s": [x, ...], "e": [z, ...], "w": [z, ...]} - a 4 m doorway centred on each.
+## open: sides with no wall at all (for corridors).
+func chamber(x0: float, x1: float, z_south: float, z_north: float, gaps: Dictionary = {}, open: Array = [], floored: bool = true) -> void:
+	if floored:
+		_block(Vector3(x1 - x0, 1.0, z_south - z_north), Vector3((x0 + x1) * 0.5, -0.5, (z_south + z_north) * 0.5), _stone)
+	for side: String in ["n", "s", "e", "w"]:
+		if open.has(side):
+			continue
+		var along_x: bool = side == "n" or side == "s"
+		var fixed: float = {"n": z_north - 0.5, "s": z_south + 0.5, "e": x1 + 0.5, "w": x0 - 0.5}[side]
+		var a: float = (x0 - 1.0) if along_x else z_north - 1.0
+		var b: float = (x1 + 1.0) if along_x else z_south + 1.0
+		var cuts: Array = gaps.get(side, []).duplicate()
+		cuts.sort()
+		var start: float = a
+		for g: float in cuts:
+			_wall(start, g - 2.0, fixed, along_x, 0.0, H)
+			_wall(g - 2.0, g + 2.0, fixed, along_x, 3.6, H)
+			var trim_pos := Vector3(g, 3.6, fixed) if along_x else Vector3(fixed, 3.6, g)
+			_block(Vector3(4.4, 0.3, 1.2) if along_x else Vector3(1.2, 0.3, 4.4), trim_pos, _gold, false)
+			start = g + 2.0
+		_wall(start, b, fixed, along_x, 0.0, H)
+
+
+func _wall(a: float, b: float, fixed: float, along_x: bool, y0: float, y1: float) -> void:
+	if b - a < 0.05:
+		return
+	var mid: float = (a + b) * 0.5
+	var size := Vector3(b - a, y1 - y0, 1.0) if along_x else Vector3(1.0, y1 - y0, b - a)
+	_block(size, Vector3(mid, (y0 + y1) * 0.5, fixed) if along_x else Vector3(fixed, (y0 + y1) * 0.5, mid), _stone_dark)
+
+
+## A sliding door in a doorway at `pos` (floor level). along_x = the wall it sits in runs east-west.
+func door_at(pos: Vector3, along_x: bool, closed: bool) -> StaticBody3D:
+	var d: StaticBody3D = _block(Vector3(4.0, 3.6, 0.6) if along_x else Vector3(0.6, 3.6, 4.0), pos + Vector3(0, 1.8 if closed else -2.2, 0), Mats.toon(Color(0.20, 0.12, 0.13), {"outline": 0.0}))
+	var band := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(4.02, 0.25, 0.66) if along_x else Vector3(0.66, 0.25, 4.02)
+	band.mesh = bm
+	band.material_override = _gold
+	band.position.y = 0.6
+	d.add_child(band)
+	d.set_meta("base_y", pos.y)
+	return d
+
+
+## A door that needs a small key (or, with boss = true, the boss key).
+func locked_door(pos: Vector3, along_x: bool, boss: bool = false) -> StaticBody3D:
+	var d := door_at(pos, along_x, true)
+	var lock := MeshInstance3D.new()
+	lock.mesh = MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1) if boss else MeshKit.round_box(Vector3(0.5, 0.6, 0.5), 0.08)
+	lock.material_override = Mats.toon(Color(1.0, 0.3, 0.1), {"emission": Color(2.2, 0.5, 0.1), "outline": 0.01}) if boss else _gold
+	lock.scale = Vector3.ONE * (1.6 if boss else 1.0)
+	d.add_child(lock)
+	var it := Interactable.new("Open the great door" if boss else "Unlock the door", 3.4, Callable())
+	it.position = Vector3(0, -0.4, 0)
+	d.add_child(it)
+	it.action = func() -> void:
+		if boss and not GameState.boss_key:
+			GameState.show_message("The great door is sealed with a lock shaped like a burning feather. Somewhere in here is the key that fits it.")
+		elif not boss and GameState.keys <= 0:
+			GameState.show_message("Locked. A small key would open it.")
+		else:
+			if boss:
+				GameState.boss_key = false
+			else:
+				GameState.keys -= 1
+			GameState.changed.emit()
+			it.enabled = false
+			_move_door(d, true)
+	return d
+
+
+## A chest holding a small key (or the boss key). Returns it so it can be hidden until earned.
+func key_chest(pos: Vector3, yaw: float, boss: bool = false) -> Chest:
+	var c := Chest.new("", "You found the BOSS KEY! It is warm, and shaped like a feather." if boss else "You found a SMALL KEY.")
+	c.position = pos
+	c.rotation.y = yaw
+	_root.add_child(c)
+	c.opened.connect(func() -> void:
+		if boss:
+			GameState.boss_key = true
+		else:
+			GameState.keys += 1
+		GameState.changed.emit())
+	return c
+
+
+func pots(spots: Array) -> void:
+	for p: Vector3 in spots:
+		var pot := Pot.new()
+		pot.position = p
+		_root.add_child(pot)
+
+
+## A phoenix statue that carries Ember to another spot in the dungeon (a shortcut, like a warp).
+func warp_statue(pos: Vector3, yaw: float, prompt: String, to: Vector3) -> Interactable:
+	var s := StaticBody3D.new()
+	s.position = pos
+	s.rotation.y = yaw
+	_root.add_child(s)
+	_part(s, MeshKit.column([[0.0, 0.6, 0.6], [0.3, 0.45, 0.45], [0.9, 0.35, 0.35]], 10), _trim, Vector3.ZERO)
+	var bird := PhoenixModel.new()
+	bird.position.y = 0.9
+	bird.scale = Vector3.ONE * 1.2
+	s.add_child(bird)
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.6
+	cyl.height = 1.6
+	cs.shape = cyl
+	cs.position.y = 0.8
+	s.add_child(cs)
+	var it := Interactable.new(prompt, 2.6, func() -> void:
+		var who: Node3D = get_tree().get_first_node_in_group("player")
+		if who:
+			who.global_position = to
+			(who as CharacterBody3D).velocity = Vector3.ZERO
+			Sfx.play("flame", -6.0, 1.4))
+	it.position = Vector3(0, 1.0, 0.6)
+	s.add_child(it)
+	return it
+
+
+func zone(x0: float, x1: float, z_south: float, z_north: float, at: Vector3) -> void:
+	_zones.append([Rect2(x0, z_north, x1 - x0, z_south - z_north), at])
 
 
 ## Iron bars. They stop Ember and her enemies - but not ash, and not fire.
@@ -89,8 +219,18 @@ func begin_section(y: float) -> void:
 	add_child(_root)
 
 
+func _ready() -> void:
+	GameState.keys = 0
+	GameState.boss_key = false
+	GameState.changed.emit()
+
+
 func _process(_delta: float) -> void:
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
+	if ember and (ember as CharacterBody3D).is_on_floor():
+		for zn: Array in _zones:
+			if (zn[0] as Rect2).has_point(Vector2(ember.global_position.x, ember.global_position.z)):
+				checkpoint = zn[1]
 	if ember and ember.global_position.y < kill_y:
 		ember.global_position = checkpoint
 		(ember as CharacterBody3D).velocity = Vector3.ZERO
@@ -160,8 +300,9 @@ func _door(z: float, closed: bool) -> StaticBody3D:
 
 
 func _move_door(d: StaticBody3D, open: bool) -> void:
+	var base: float = d.get_meta("base_y", 0.0)
 	Sfx.play("stone", -6.0)
-	create_tween().tween_property(d, "position:y", -2.2 if open else 1.8, 0.9).set_trans(Tween.TRANS_SINE)
+	create_tween().tween_property(d, "position:y", base + (-2.2 if open else 1.8), 0.9).set_trans(Tween.TRANS_SINE)
 
 
 func _flames(parent: Node3D, scale_by: float) -> Node3D:
@@ -237,6 +378,11 @@ func dress(rooms: Array, doors: Array) -> void:
 	var rubble: Array[ArrayMesh] = [MeshKit.blob(5, 0.25, 1.4, 0.5), MeshKit.blob(6, 0.25, 1.4, 0.5)]
 
 	for r: Array in rooms:
+		var keep_root: Node3D = _root
+		var holder := Node3D.new()
+		holder.position.x = float(r[3]) if r.size() > 3 else 0.0
+		keep_root.add_child(holder)
+		_root = holder
 		var zf: float = r[0]
 		var zb: float = r[1]
 		var w: float = r[2]
@@ -298,8 +444,16 @@ func dress(rooms: Array, doors: Array) -> void:
 					var sc: float = _rng.randf_range(0.12, 0.34)
 					_part(_root, rubble[_rng.randi() % 2], _trim, p, Vector3(sc * 1.3, sc * 0.8, sc)).rotation.y = _rng.randf() * TAU
 
+		_root = keep_root
+
 	# every doorway gets a proper arch with jamb columns
-	for z: float in doors:
+	for dz: Variant in doors:
+		var z: float = dz.y if dz is Vector2 else float(dz)
+		var keep2: Node3D = _root
+		var hold2 := Node3D.new()
+		hold2.position.x = dz.x if dz is Vector2 else 0.0
+		keep2.add_child(hold2)
+		_root = hold2
 		for side: float in [0.66, -0.66]:
 			var az: float = z + side
 			for sx: float in [-1.0, 1.0]:
@@ -312,6 +466,7 @@ func dress(rooms: Array, doors: Array) -> void:
 				radii.append(0.27)
 			_part(_root, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
 			_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, az), Vector3(0.5, 0.6, 0.3))
+		_root = keep2
 
 
 func _sigil(pos: Vector3) -> void:
