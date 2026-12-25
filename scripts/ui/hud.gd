@@ -91,6 +91,24 @@ func _draw() -> void:
 
 	var w: float = size.x
 	var h: float = size.y
+	if GameState.has_item("heartflame"):
+		var c := Vector2(slot + (40.0 if GameState.has_item("phoenix_plume") else 0.0), 156)
+		var fl := PackedVector2Array()
+		for i in 20:
+			var t: float = TAU * i / 20.0
+			fl.append(c + Vector2(sin(t) * 12.0 * (0.6 + 0.4 * absf(cos(t))), -cos(t) * 20.0 + (6.0 if cos(t) < 0.0 else 0.0)))
+		draw_colored_polygon(fl, Color(0.5, 0.08, 0.0))
+		var fi := PackedVector2Array()
+		for v in fl:
+			fi.append(c + Vector2(0, 3) + (v - c) * 0.68)
+		draw_colored_polygon(fi, Color(1.0, 0.75, 0.2))
+	if GameState.objective != "":
+		var goal: String = "Goal:  " + GameState.objective
+		var full: float = font.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var gw: float = minf(full, 430.0)
+		var rows: int = int(ceil(full / 430.0))
+		draw_rect(Rect2(w - gw - 44, 22, gw + 28, 14 + rows * 22), Color(0.10, 0.05, 0.06, 0.6))
+		draw_multiline_string(font, Vector2(w - gw - 30, 44), goal, HORIZONTAL_ALIGNMENT_LEFT, 430, 16, -1, Color(1.0, 0.93, 0.7))
 	if GameState.message_text != "":
 		var lines: int = GameState.message_text.count("\n") + 1 + int(GameState.message_text.length() / 70.0)
 		var bh: float = maxf(150.0, 70.0 + lines * 30.0)

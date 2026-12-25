@@ -20,6 +20,10 @@ var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
 var _refused := 0.0
+var water_zones: Array = []   # [centre: Vector2, radius, surface y] - Nix cannot swim
+var _safe := Vector3.ZERO     # last dry ground she stood on
+var _safe_yaw := 0.0
+var _safe_timer := 0.0
 
 
 func setup(seed_: int) -> void:
@@ -72,6 +76,13 @@ func grass_tones() -> Array[Color]:
 
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
+
+
+## Where Nix is put back after falling or drowning: the last dry ground she stood on.
+func respawn_point() -> Array:
+	if _safe == Vector3.ZERO:
+		return spawn_for("")
+	return [_safe + Vector3(0, 0.3, 0), _safe_yaw]
 
 
 # ---------------------------------------------------------------- terrain and growth
@@ -394,6 +405,20 @@ func _process(delta: float) -> void:
 	if nix.global_position.y < kill_y:
 		get_tree().call_group("main", "respawn")
 		return
+	var wet := false
+	for wz: Array in water_zones:
+		var c: Vector2 = wz[0]
+		if Vector2(nix.global_position.x - c.x, nix.global_position.z - c.y).length() < float(wz[1]):
+			if nix.global_position.y < float(wz[2]) - 0.75:
+				GameState.show_message("The water closes over Nix's head. A half-phoenix sinks like a stone - and wakes, coughing steam, back on dry land.")
+				get_tree().call_group("main", "respawn")
+				return
+			wet = wet or nix.global_position.y < float(wz[2]) + 0.6
+	_safe_timer -= delta
+	if _safe_timer <= 0.0 and not wet and (nix as CharacterBody3D).is_on_floor():
+		_safe_timer = 0.4
+		_safe = nix.global_position
+		_safe_yaw = nix.rotation.y
 	_refused = maxf(0.0, _refused - delta)
 	for e: Array in _exits:
 		var p: Vector3 = e[0]

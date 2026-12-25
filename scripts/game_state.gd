@@ -11,6 +11,10 @@ var items: Dictionary = {}
 var flags: Dictionary = {}
 var message_text: String = ""
 var prompt_text: String = ""
+var objective: String = ""
+var area: String = "village"
+
+const SAVE_PATH := "user://save.json"
 
 
 func _enter_tree() -> void:
@@ -23,6 +27,8 @@ func _enter_tree() -> void:
 	_keys("attack", [KEY_J, KEY_F])
 	_mouse("attack", MOUSE_BUTTON_LEFT)
 	_keys("block", [KEY_K, KEY_SHIFT])
+	_keys("flare", [KEY_Q])
+	_button("flare", JOY_BUTTON_B)
 	_mouse("block", MOUSE_BUTTON_RIGHT)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
@@ -63,8 +69,17 @@ func heal_full() -> void:
 	changed.emit()
 
 
+const NEXT_GOAL := {
+	"emberblade": "Go north to the Ashen Hollow and enter the Emberdeep Sanctum",
+	"phoenix_plume": "Cross the broken bridge east of Emberfall - jump, then hold jump to glide",
+	"heartflame": "Burn through the rockslide on the Pyre Pass, north of the Sunstone Circle",
+}
+
+
 func give_item(id: String) -> void:
 	items[id] = true
+	if NEXT_GOAL.has(id):
+		set_objective(NEXT_GOAL[id])
 	Sfx.play("item", -4.0)
 	changed.emit()
 
@@ -81,6 +96,46 @@ func show_message(t: String) -> void:
 func clear_message() -> void:
 	message_text = ""
 	text_changed.emit()
+
+
+func set_objective(t: String) -> void:
+	if t != objective:
+		objective = t
+		text_changed.emit()
+
+
+func save_game() -> void:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"sunstones": sunstones, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area}))
+
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not data is Dictionary:
+		return false
+	sunstones = int(data.get("sunstones", 0))
+	max_hearts = int(data.get("max_hearts", 3))
+	hearts = max_hearts
+	items = data.get("items", {})
+	flags = data.get("flags", {})
+	objective = str(data.get("objective", ""))
+	area = str(data.get("area", "village"))
+	changed.emit()
+	return true
+
+
+func new_game() -> void:
+	sunstones = 0
+	max_hearts = 3
+	hearts = 3
+	items = {}
+	flags = {}
+	objective = ""
+	area = "village"
+	changed.emit()
 
 
 func set_prompt(t: String) -> void:

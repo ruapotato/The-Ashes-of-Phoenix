@@ -14,8 +14,8 @@ const BOOT := Color(0.36, 0.19, 0.11)
 const LEATHER := Color(0.45, 0.25, 0.14)
 
 const HIP_Y := 1.01
-const EYE_W := 0.0255
-const EYE_H := 0.0235
+const EYE_W := 0.0225
+const EYE_H := 0.0205
 
 var hips: Node3D
 var torso: Node3D
@@ -168,8 +168,8 @@ func _build_body() -> void:
 	_mesh(torso, MeshKit.gem(6, 0.5, 0.7, 0.9, 0.05), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "spec": 1.0, "outline": 0.004}),
 		Vector3(0, 0.395, 0.094), Vector3(0.1, 0, 0), Vector3(0.026, 0.030, 0.014))
 	# Belt with buckle, and a short sash at one hip (leaves her silhouette clear).
-	_mesh(torso, MeshKit.ring(0.099, 0.081, Vector2(0.018, 0.009)), m_leather, Vector3(0, 0.140, 0))
-	_ball(torso, _m_gold, Vector3(0, 0.140, 0.084), Vector3(0.022, 0.022, 0.009))
+	_mesh(torso, MeshKit.ring(0.110, 0.089, Vector2(0.018, 0.009)), m_leather, Vector3(0, 0.140, 0))
+	_ball(torso, _m_gold, Vector3(0, 0.140, 0.092), Vector3(0.022, 0.022, 0.009))
 
 	# Legs: full thigh tapering to the knee, shaped calf, heeled knee-high boots.
 	for i in 2:
@@ -182,14 +182,20 @@ func _build_body() -> void:
 		knee.rotation.z = sx * 0.035
 		knees.append(knee)
 		_ball(knee, m_legging, Vector3.ZERO, Vector3(0.051, 0.056, 0.053))
+		# shin and calf in leggings, down to the top of the boot
 		_mesh(knee, MeshKit.shaped_column([
-			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.036, 0.038, 0.042], [-0.230, 0.045, 0.044, 0.058],
-			[-0.140, 0.051, 0.047, 0.068], [-0.075, 0.050, 0.049, 0.060], [-0.040, 0.049, 0.050, 0.054], [-0.025, 0.030, 0.030, 0.030],
+			[-0.300, 0.036, 0.037, 0.043], [-0.230, 0.044, 0.043, 0.057], [-0.140, 0.050, 0.046, 0.067],
+			[-0.075, 0.049, 0.048, 0.059], [-0.035, 0.048, 0.049, 0.053], [-0.015, 0.030, 0.030, 0.030],
+		], 18), m_legging)
+		# mid-calf boot
+		_mesh(knee, MeshKit.shaped_column([
+			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.037, 0.039, 0.043], [-0.250, 0.044, 0.043, 0.056],
+			[-0.170, 0.050, 0.047, 0.067], [-0.135, 0.052, 0.048, 0.069], [-0.125, 0.036, 0.036, 0.040],
 		], 18), m_boot)
 		# folded boot cuff + gold trim
-		_mesh(knee, MeshKit.shaped_column([[-0.128, 0.050, 0.048, 0.060], [-0.122, 0.058, 0.055, 0.076], [-0.085, 0.058, 0.056, 0.073], [-0.040, 0.057, 0.057, 0.064], [-0.030, 0.050, 0.050, 0.054]], 20),
+		_mesh(knee, MeshKit.shaped_column([[-0.228, 0.046, 0.045, 0.058], [-0.222, 0.054, 0.052, 0.068], [-0.185, 0.057, 0.054, 0.074], [-0.142, 0.059, 0.056, 0.077], [-0.132, 0.050, 0.048, 0.066]], 20),
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
-		_mesh(knee, MeshKit.ring(0.058, 0.061, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.038, -0.003))
+		_mesh(knee, MeshKit.ring(0.060, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.140, -0.010))
 		# shaped foot (heel, arch, toe) with a sole
 		_mesh(knee, _sdf("nix_foot", _foot_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.15, 0.23)), 0.004), m_boot)
 		_mesh(knee, _sdf("nix_sole", _sole_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.04, 0.23)), 0.003), m_sole)
@@ -260,7 +266,7 @@ func _sdf(mesh_name: String, field: Callable, box: AABB, cell: float) -> ArrayMe
 func _torso_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)
 	var ribs: float = SdfMesher.ellipsoid(p, Vector3(0, 0.320, -0.002), Vector3(0.124, 0.150, 0.090))
-	var belly: float = SdfMesher.ellipsoid(p, Vector3(0, 0.170, 0.004), Vector3(0.092, 0.115, 0.073))
+	var belly: float = SdfMesher.ellipsoid(p, Vector3(0, 0.170, 0.004), Vector3(0.104, 0.115, 0.081))
 	var d: float = SdfMesher.smin(ribs, belly, 0.06)
 	# shoulder girdle sloping from the neck out to the arm
 	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.055, 0.440, -0.006), Vector3(0.150, 0.426, -0.004), 0.040, 0.044), 0.040)
@@ -422,7 +428,7 @@ func _lower_body_field(p: Vector3) -> float:
 	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.106, -0.075, -0.008), Vector3(0.041, 0.105, 0.044)), 0.040)
 	# pelvis / lower belly, flank, and waist rising into the bodice
 	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.141, 0.118, 0.096))
-	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
+	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.108, 0.085, 0.082))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
 	# The blend with the pelvis widens toward the top, so each cheek rises smoothly out of the lower
 	# back and upper hip (no ledge on top) while the fold underneath stays crisp.

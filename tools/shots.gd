@@ -311,6 +311,130 @@ func _play() -> void:
 		await _frames(45)
 		await _shot(spot[0])
 
+	# ---- chapter two: Mirrormere
+	print("objective in the field: ", GameState.objective)
+	var fld: Field = main.area
+	# wading in drowns her and puts her back on dry land
+	nix.global_position = fld.ground(-2, 70) + Vector3(0, 0.3, 0)
+	await _frames(30)
+	nix.global_position = Vector3(25, -2.5, 110)
+	await _frames(20)
+	print("after falling in the lake -> z: ", snappedf(nix.global_position.z, 0.1), " (dry land is z < 76) | ", GameState.message_text.left(28))
+	GameState.clear_message()
+	# from the top of Heron's Watch, glide to the island with real inputs
+	var top := Vector3(Field.TOWER.x, fld.height_at(Field.TOWER.x, Field.TOWER.y) + 13.6, Field.TOWER.y)
+	nix.global_position = top
+	var to_isle: Vector2 = Field.ISLE - Field.TOWER
+	rig.yaw = atan2(-to_isle.x, -to_isle.y)
+	rig.pitch = -0.35
+	await _frames(30)
+	await _shot("play_11_tower.png")
+	Input.action_press("move_forward")
+	var jumped := false
+	for i in 900:
+		await get_tree().physics_frame
+		var out: float = Vector2(nix.global_position.x - Field.TOWER.x, nix.global_position.z - Field.TOWER.y).length()
+		if out > 5.6 and not jumped:
+			jumped = true
+			Input.action_press("jump")
+		if i == 150:
+			await _shot("play_12_glide.png")
+		if nix.is_on_floor() and out > 20.0:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	var from_isle: float = Vector2(nix.global_position.x - Field.ISLE.x, nix.global_position.z - Field.ISLE.y).length()
+	print("glide from the tower -> landed ", snappedf(from_isle, 0.1), " m from the island's centre, hearts ", GameState.hearts)
+	nix.global_position = fld.ground(Field.ISLE.x, Field.ISLE.y - 3.0) + Vector3(0, 0.3, 0)
+	rig.yaw = 0.0
+	rig.pitch = -0.15
+	await _frames(40)
+	await _shot("play_13_island.png")
+	await main.goto("shrine")
+	await _frames(30)
+	var sh: Shrine = main.area
+	nix.global_position = Vector3(0, 0.1, -3.5)
+	rig.yaw = 0.0
+	rig.pitch = -0.32
+	await _frames(40)
+	await _shot("play_14_watchers.png")
+	for id: String in ["heron", "frog", "fish", "owl"]:
+		for n in 4:
+			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
+				sh._turn(id)
+	print("watchers solved -> ", GameState.message_text.left(30))
+	GameState.clear_message()
+	# a real glide hop from the ledge to the first pillar
+	nix.global_position = Vector3(-0.6, 0.1, -25.0)
+	rig.yaw = atan2(1.9, 9.5)
+	rig.pitch = -0.3
+	await _frames(20)
+	await _shot("play_15_span.png")
+	Input.action_press("move_forward")
+	jumped = false
+	for i in 300:
+		await get_tree().physics_frame
+		if nix.global_position.z < -27.7 and not jumped:
+			jumped = true
+			Input.action_press("jump")
+		if jumped and nix.global_position.z < -33.6:
+			Input.action_release("jump")          # over the pillar: fold the wings and drop
+			Input.action_release("move_forward")
+		if jumped and nix.is_on_floor() and nix.global_position.z < -30.0:
+			break
+		if nix.global_position.y < -5.0:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	print("span hop -> landed at y ", snappedf(nix.global_position.y, 0.01), " z ", snappedf(nix.global_position.z, 0.1), " (first pillar top is y -0.6, z -34.5)")
+	# falling in returns her to the ledge
+	nix.global_position = Vector3(6, -7.0, -41)
+	await _frames(10)
+	print("after falling in the pit -> z ", snappedf(nix.global_position.z, 0.1), " hearts ", GameState.hearts)
+	GameState.heal_full()
+	# the warden
+	nix.global_position = Vector3(0, -Shrine.DROP + 0.2, -68.0)
+	rig.yaw = 0.0
+	await _frames(40)
+	GameState.clear_message()
+	await _frames(100)
+	await _shot("play_16_warden.png")
+	print("warden: fight state ", sh._fight, "  hp ", sh._warden.hp, "  hearts after its first swing ", GameState.hearts)
+	sh._warden.take_hit(nix, 3)
+	var hp_guarded: int = sh._warden.hp
+	sh._warden._state = "recover"
+	sh._warden._hurt = 0.0
+	sh._warden.take_hit(nix, 8)
+	await _frames(80)
+	print("warden: hp after a hit on its guard ", hp_guarded, ", then struck while recovering -> fight state ", sh._fight, "  max hearts ", GameState.max_hearts)
+	GameState.clear_message()
+	nix.global_position = Vector3(0, -Shrine.DROP + 0.6, -96.3)
+	rig.pitch = -0.2
+	await _frames(40)
+	sh._chest.open()
+	await _frames(40)
+	await _shot("play_17_heartflame.png")
+	print("has heartflame: ", GameState.has_item("heartflame"), "  goal: ", GameState.objective)
+	GameState.clear_message()
+	# back in the field: the Flare burns the rockslide
+	await main.goto("field")
+	await _frames(30)
+	fld = main.area
+	nix.global_position = fld.ground(0, Field.PASS_Z + 12.0) + Vector3(0, 0.3, 0)
+	nix.rotation.y = PI
+	rig.yaw = 0.0
+	rig.pitch = -0.12
+	await _frames(40)
+	await _shot("play_18_rockslide.png")
+	nix.flare()
+	await _frames(12)
+	await _shot("play_19_flare.png")
+	await _frames(90)
+	GameState.clear_message()
+	await _frames(10)
+	await _shot("play_20_pass_open.png")
+	print("pyre open: ", GameState.flags.get("pyre_open", false), "  goal: ", GameState.objective)
+
 
 func _gear() -> void:
 	_studio(Vector2i(480, 700))

@@ -27,6 +27,13 @@ func _ready() -> void:
 	hud = Hud.new()
 	layer.add_child(hud)
 	add_child(layer)
+	var testing: bool = OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play")
+	if not testing and not OS.get_cmdline_user_args().has("new") and GameState.load_game():
+		await goto(GameState.area, true)
+		GameState.show_message("Welcome back, Nix.\n\n(Press F9 at any time to start a new game.)")
+		return
+	GameState.new_game()
+	GameState.set_objective("Speak with Elder Cael at the Roost")
 	await goto("village", true)
 	GameState.show_message("Emberfall. Home.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Use / talk: E\n\nThe true phoenixes have been restless all night. Elder Cael is waiting by the Roost.")
 
@@ -46,6 +53,8 @@ func goto(target: String, instant: bool = false) -> void:
 	match target:
 		"sanctum":
 			area = Sanctum.new()
+		"shrine":
+			area = Shrine.new()
 		"hollow", "meadow":
 			target = "hollow"
 			area = Meadow.new()
@@ -64,6 +73,10 @@ func goto(target: String, instant: bool = false) -> void:
 	rig.global_position = player.global_position + Vector3(0, 1.35, 0)
 	rig.yaw = spawn[1] + PI
 	_apply_mood(area.mood)
+	# progress is saved whenever she arrives somewhere under the open sky
+	if area is Outdoor or area is Meadow:
+		GameState.area = target
+		GameState.save_game()
 	await get_tree().physics_frame
 	player.frozen = false
 	if not instant:
@@ -71,8 +84,15 @@ func goto(target: String, instant: bool = false) -> void:
 	_busy = false
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_F9:
+		GameState.new_game()
+		GameState.save_game()
+		get_tree().reload_current_scene()
+
+
 func respawn() -> void:
-	var spawn: Array = area.spawn_for("")
+	var spawn: Array = area.respawn_point() if area.has_method("respawn_point") else area.spawn_for("")
 	player.global_position = spawn[0]
 	player.velocity = Vector3.ZERO
 

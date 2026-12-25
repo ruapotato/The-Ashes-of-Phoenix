@@ -10,6 +10,11 @@ extends Outdoor
 const LAKE := Vector2(25, 118)
 const TOWN_X := 128.0
 const PASS_Z := -128.0
+const ISLE := Vector2(18, 101)
+const TOWER := Vector2(11, 64)
+
+var _slide: Array[Node3D] = []
+var _slide_wall: StaticBody3D
 
 
 func _init() -> void:
@@ -27,9 +32,20 @@ func _init() -> void:
 	_lake()
 	_wayside()
 	exit_to("village", -146.0, 0.0, 7.0)
+	water_zones.append([LAKE, 44.0, -0.6])
+	_watchtower()
+	_island()
+	add_to_group("flare_target")
 
 
-func spawn_for(_prev: String) -> Array:
+func _ready() -> void:
+	if GameState.has_item("phoenix_plume") and not GameState.has_item("heartflame"):
+		GameState.set_objective("Reach the island in Mirrormere, south of the Sunstone Circle")
+
+
+func spawn_for(prev: String) -> Array:
+	if prev == "shrine":
+		return [ground(TOWER.x - 6.0, TOWER.y + 2.0) + Vector3(0, 0.3, 0), 0.0]
 	return [ground(-134, 0) + Vector3(0, 0.3, 0), PI / 2.0]
 
 
@@ -48,7 +64,12 @@ func height_at(x: float, z: float) -> float:
 	var road: float = maxf(1.0 - smoothstep(4.0, 16.0, absf(z)), 1.0 - smoothstep(4.0, 16.0, absf(x)))
 	h = lerpf(h, 0.3, road * 0.85)
 	h = lerpf(h, 0.2, 1.0 - smoothstep(10.0, 24.0, d))
-	h -= 4.0 * (1.0 - smoothstep(30.0, 52.0, Vector2(x - LAKE.x, z - LAKE.y).length()))
+	var lake_d: float = Vector2(x - LAKE.x, z - LAKE.y).length()
+	h -= 4.0 * (1.0 - smoothstep(30.0, 52.0, lake_d))
+	if lake_d < 42.0:
+		h = minf(h, lerpf(-3.0, -0.2, smoothstep(34.0, 42.0, lake_d)))      # no wading across
+	h = lerpf(h, 1.3, 1.0 - smoothstep(6.5, 11.0, Vector2(x - ISLE.x, z - ISLE.y).length()))
+	h = lerpf(h, 0.5, 1.0 - smoothstep(6.0, 12.0, Vector2(x - TOWER.x, z - TOWER.y).length()))
 	# mountains to the north, hills ringing the rest
 	h += pow(smoothstep(-110.0, -165.0, z), 1.4) * 60.0 * smoothstep(3.0, 14.0, absf(x) + maxf(0.0, -118.0 - z) * 2.0)
 	h += pow(smoothstep(150.0, 172.0, maxf(absf(x), z)), 1.5) * 30.0 * (1.0 - (1.0 - smoothstep(5.0, 12.0, absf(z))) * stepf(x, 0.0))
@@ -63,7 +84,9 @@ func path_at(x: float, z: float) -> float:
 
 
 func growable(x: float, z: float) -> bool:
-	if Vector2(x - LAKE.x, z - LAKE.y).length() < 46.0 or Vector2(x, z).length() < 13.0:
+	if Vector2(x - ISLE.x, z - ISLE.y).length() < 6.0:
+		return true
+	if Vector2(x - LAKE.x, z - LAKE.y).length() < 46.0 or Vector2(x, z).length() < 13.0 or Vector2(x - TOWER.x, z - TOWER.y).length() < 8.0:
 		return false
 	return x < TOWN_X - 6.0 and z > PASS_Z + 2.0
 
@@ -163,12 +186,127 @@ func _mountain() -> void:
 	for k in 6:
 		var sc: float = 14.0 + k * 7.0
 		part(peak, _canopy[k % _canopy.size()], Mats.toon(Color(0.35, 0.30, 0.32), {"outline": 0.0, "emission": Color(0.3, 0.1, 0.05)}), Vector3(k * 9.0, 178.0 + k * 16.0, 0), Vector3(sc, sc * 0.6, sc))
-	for k in 16:
-		var x: float = rng.randf_range(-9.0, 9.0)
-		var z: float = PASS_Z + rng.randf_range(-6.0, 4.0)
-		var s: float = rng.randf_range(1.6, 4.0)
-		rock(x, z, s)
-	signpost(5.0, PASS_Z + 9.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in the Hollow lit.\nNo hands will clear this - it wants fire hotter than any forge.")
+	if not GameState.flags.get("pyre_open", false):
+		for k in 18:
+			var x: float = rng.randf_range(-9.0, 9.0)
+			var z: float = PASS_Z + rng.randf_range(-6.0, 4.0)
+			var sc: float = rng.randf_range(1.6, 4.0)
+			var r := MeshInstance3D.new()
+			r.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
+			r.material_override = _rock_mat
+			r.scale = Vector3(sc, sc * rng.randf_range(0.7, 1.1), sc)
+			r.position = ground(x, z) + Vector3(0, sc * 0.3 + rng.randf_range(0.0, 2.5), 0)
+			r.rotation = Vector3(rng.randf(), rng.randf() * TAU, rng.randf())
+			add_child(r)
+			_slide.append(r)
+		_slide_wall = solid(ground(0, PASS_Z) + Vector3(0, 4.0, 0))
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(26.0, 14.0, 9.0)
+		cs.shape = sh
+		_slide_wall.add_child(cs)
+	# the mouth of the pass, beyond the slide
+	var cave := solid(ground(0, PASS_Z - 13.0))
+	var arch := PackedVector3Array()
+	var radii: Array = []
+	for k in 13:
+		var a: float = PI * k / 12.0
+		arch.append(Vector3(-cos(a) * 4.5, sin(a) * 6.0, 0))
+		radii.append(1.3)
+	part(cave, MeshKit.tube(arch, radii, 8, Vector3.BACK), _rock_mat)
+	block(cave, Vector3(8.0, 7.0, 0.6), Vector3(0, 3.0, -0.8), Mats.toon(Color(0.05, 0.03, 0.04), {"outline": 0.0, "rim": 0.0, "emission": Color(0.25, 0.06, 0.0)}), Vector3.ZERO, true)
+	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void:
+		GameState.show_message("Heat rolls out of the dark like breath. Far above, Mount Pyre answers the ember you carry.\n\nThe climb begins here - in the next chapter."))
+	onward.position = Vector3(0, 1.5, 1.5)
+	cave.add_child(onward)
+	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in the Hollow lit.\nNo hands will clear this - it wants fire hotter than any forge.")
+
+
+## The Flare burns the rockslide away and opens the road to Mount Pyre.
+func on_flare(at: Vector3) -> void:
+	if _slide.is_empty() or at.distance_to(ground(0, PASS_Z)) > 17.0:
+		return
+	GameState.flags["pyre_open"] = true
+	GameState.save_game()
+	Sfx.play("stone", -2.0, 0.7)
+	for r in _slide:
+		var tw := create_tween()
+		tw.tween_interval(randf() * 0.5)
+		tw.tween_property(r, "scale", Vector3.ZERO, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_callback(r.queue_free)
+	_slide.clear()
+	_slide_wall.queue_free()
+	GameState.set_objective("Enter the Pyre Pass")
+	GameState.show_message("The stone does not melt. It remembers being fire, and lets go.\n\nThe Pyre Pass is open.")
+
+
+## Heron's Watch: an old lookout on the north shore. A ramp winds to the top - and from the top,
+## the island is one long glide away.
+func _watchtower() -> void:
+	var stone := Mats.toon(Color(0.72, 0.68, 0.60), {"outline": 0.03, "tile_size": 1.2, "grain": 0.22, "grain_scale": 1.4, "moss_amount": 0.9, "shade_soft": 0.06})
+	var base: Vector3 = ground(TOWER.x, TOWER.y) - Vector3(0, 0.4, 0)
+	var height: float = 13.5
+	var t := solid(base)
+	part(t, MeshKit.column([[0.0, 3.6, 3.6], [1.0, 3.25, 3.25], [height - 0.6, 3.2, 3.2], [height, 3.5, 3.5]], 20), stone)
+	cylinder_collider(t, 3.2, height)
+	# helical ramp
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var steps: int = 96
+	var turns: float = 2.6
+	for i in steps + 1:
+		var f: float = float(i) / steps
+		var a: float = PI * 0.5 + turns * TAU * f
+		var y: float = 0.5 + (height - 0.5) * f
+		verts.append(Vector3(cos(a) * 3.1, y, sin(a) * 3.1))
+		verts.append(Vector3(cos(a) * 5.6, y, sin(a) * 5.6))
+		uvs.append(Vector2(0, f))
+		uvs.append(Vector2(1, f))
+	for i in steps:
+		for tri: Array in [[i * 2, i * 2 + 1, i * 2 + 2], [i * 2 + 1, i * 2 + 3, i * 2 + 2]]:
+			var fn: Vector3 = (verts[tri[2]] - verts[tri[0]]).cross(verts[tri[1]] - verts[tri[0]])
+			idx.append_array(PackedInt32Array(tri if fn.y > 0.0 else [tri[0], tri[2], tri[1]]))
+	var ramp: ArrayMesh = MeshKit.build(verts, uvs, idx)
+	var ramp_mat := Mats.toon(Color(0.62, 0.58, 0.52), {"outline": 0.0, "double_sided": true, "tile_size": 0.9, "grain": 0.2})
+	part(t, ramp, ramp_mat)
+	var rc := CollisionShape3D.new()
+	rc.shape = ramp.create_trimesh_shape()
+	(rc.shape as ConcavePolygonShape3D).backface_collision = true
+	t.add_child(rc)
+	var wood := Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
+	for i in range(0, steps + 1, 6):
+		var f: float = float(i) / steps
+		var a: float = PI * 0.5 + turns * TAU * f
+		part(t, MeshKit.column([[-1.2, 0.09, 0.09], [1.0, 0.07, 0.07]], 6), wood, Vector3(cos(a) * 5.5, 0.5 + (height - 0.5) * f, sin(a) * 5.5))
+	# the top: a beacon, and a plank pointing at the island
+	part(t, MeshKit.column([[height, 0.5, 0.5], [height + 0.9, 0.35, 0.35], [height + 1.1, 0.8, 0.8]], 10), stone)
+	for k in 3:
+		part(t, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.4, 0), Vector3(-0.1, 0.8, 0), Vector3(0, 1.3, 0), 6), MeshKit.taper(7, Vector2(0.25, 0.25), Vector2(0.3, 0.3), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(0, height + 1.1, 0), Vector3.ONE, Vector3(0, k * 2.1, 0))
+	var toward: Vector2 = (ISLE - TOWER).normalized()
+	block(t, Vector3(1.6, 0.18, 4.6), Vector3(toward.x * 4.4, height - 0.05, toward.y * 4.4), wood, Vector3(0, atan2(toward.x, toward.y), 0))
+	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.\nIt is further than it looks. It always was.")
+
+
+## The island and the door down into the Stillwater Shrine.
+func _island() -> void:
+	var stone := Mats.toon(Color(0.44, 0.56, 0.58), {"outline": 0.03, "tile_size": 1.1, "grain": 0.22, "grain_scale": 1.4, "moss_amount": 1.0, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.06})
+	var door := solid(ground(ISLE.x, ISLE.y + 2.0))
+	door.rotation.y = PI
+	for sx: float in [-1.0, 1.0]:
+		block(door, Vector3(1.2, 4.0, 1.4), Vector3(sx * 2.0, 2.0, 0), stone)
+	block(door, Vector3(5.6, 1.1, 1.6), Vector3(0, 4.4, 0), stone)
+	block(door, Vector3(2.8, 3.8, 0.5), Vector3(0, 1.9, 0.1), Mats.toon(Color(0.05, 0.12, 0.16), {"outline": 0.0, "emission": Color(0.05, 0.25, 0.35)}))
+	part(door, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), Mats.toon(Color(0.4, 0.85, 1.0), {"emission": Color(0.6, 1.8, 2.6), "outline": 0.0}), Vector3(0, 4.45, -0.85), Vector3(0.7, 0.7, 0.3))
+	var enter := Interactable.new("Descend into the Stillwater Shrine", 3.0, func() -> void: get_tree().call_group("main", "goto", "shrine"))
+	enter.position = Vector3(0, 1.4, -1.2)
+	door.add_child(enter)
+	for k in 5:
+		var a: float = TAU * k / 5.0 + 0.4
+		tree(ISLE.x + sin(a) * 5.5, ISLE.y + cos(a) * 5.5, 0.9, 0)
+	for k in 6:
+		var a: float = TAU * k / 6.0
+		sunstone(ISLE.x + sin(a) * 3.2, ISLE.y - 2.0 + cos(a) * 3.2, 5)
 
 
 ## Mirrormere: a drowned dock and a boat that has seen better days.
@@ -194,6 +332,7 @@ func _lake() -> void:
 func _wayside() -> void:
 	villager(-58.0, 5.0, -1.2, {"robe": Color(0.25, 0.45, 0.50), "hair": Color(0.80, 0.30, 0.12), "hat": "straw"}, [
 		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Emberfall are true.\"",
+		"Peddler Voss: \"If it's the island you want - there's a watchtower on Mirrormere's north shore. Heron's Watch. The ferryman used to stand up top and stare at that island for hours. Never said why.\"",
 		"Peddler Voss: \"Three places the fire sleeps, they say. Under the mountain. Under the lake. Under the bell. I sell maps to none of them.\"",
 		"Peddler Voss: \"I'd sell you something, but my cart's in Sunreach and Sunreach is shut. Ask me again next season.\"",
 	])

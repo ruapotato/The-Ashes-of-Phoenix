@@ -21,6 +21,9 @@ var _sword_area: Area3D
 var _ignore_input := 0.0
 var guarding := false
 var _block_fx: CPUParticles3D
+var _flare_fx: CPUParticles3D
+var _flare_light: OmniLight3D
+var _flare_cd := 0.0
 
 
 func _init() -> void:
@@ -73,6 +76,31 @@ func _init() -> void:
 	quad.material = sm
 	_block_fx.mesh = quad
 	add_child(_block_fx)
+	# the Flare: a ring of phoenix fire
+	_flare_fx = _block_fx.duplicate()
+	_flare_fx.amount = 160
+	_flare_fx.lifetime = 0.6
+	_flare_fx.spread = 6.0
+	_flare_fx.direction = Vector3(1, 0.15, 0)
+	_flare_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	_flare_fx.emission_ring_axis = Vector3.UP
+	_flare_fx.emission_ring_radius = 0.6
+	_flare_fx.emission_ring_inner_radius = 0.4
+	_flare_fx.emission_ring_height = 0.2
+	_flare_fx.radial_accel_min = 22.0
+	_flare_fx.radial_accel_max = 30.0
+	_flare_fx.initial_velocity_min = 0.5
+	_flare_fx.initial_velocity_max = 2.0
+	_flare_fx.gravity = Vector3(0, 2.0, 0)
+	_flare_fx.scale_amount_min = 3.0
+	_flare_fx.scale_amount_max = 7.0
+	add_child(_flare_fx)
+	_flare_light = OmniLight3D.new()
+	_flare_light.light_color = Color(1.0, 0.6, 0.2)
+	_flare_light.light_energy = 0.0
+	_flare_light.omni_range = 12.0
+	_flare_light.position.y = 1.2
+	add_child(_flare_light)
 
 
 ## Called by enemies. Knocks Nix back and grants a moment of invulnerability.
@@ -101,6 +129,22 @@ func hurt(amount: int, from: Vector3) -> void:
 		get_tree().call_group("main", "respawn")
 
 
+## Heartflame: burst of fire around Nix. Hurts enemies, and burns what is marked "flare_target".
+func flare() -> void:
+	if _flare_cd > 0.0 or not GameState.has_item("heartflame"):
+		return
+	_flare_cd = 2.5
+	Sfx.play("flare", -3.0)
+	_flare_fx.global_position = global_position + Vector3(0, 0.8, 0)
+	_flare_fx.restart()
+	_flare_light.light_energy = 8.0
+	create_tween().tween_property(_flare_light, "light_energy", 0.0, 0.7)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node3D and e.global_position.distance_to(global_position) < 4.5 and e.has_method("take_hit"):
+			e.take_hit(self, 2)
+	get_tree().call_group("flare_target", "on_flare", global_position)
+
+
 func start_attack() -> void:
 	if _attack < 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
@@ -124,6 +168,7 @@ func _nearest_interactable() -> Interactable:
 
 func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
+	_flare_cd = maxf(0.0, _flare_cd - delta)
 	_ignore_input = maxf(0.0, _ignore_input - delta)
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
@@ -153,6 +198,8 @@ func _physics_process(delta: float) -> void:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
 			near.action.call()
+		elif Input.is_action_just_pressed("flare"):
+			flare()
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
 			start_attack()
 

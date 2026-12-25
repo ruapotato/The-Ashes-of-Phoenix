@@ -1,0 +1,282 @@
+class_name Dungeon
+extends Node3D
+## Shared toolkit for dungeon interiors: chambers, doors, torches, pillars and architectural dressing.
+## Chambers run along -Z. Call begin_section(y) to build the following rooms at a different floor height.
+
+const H := 6.0
+
+var mood := "dungeon"
+var banner_color := Color(0.72, 0.10, 0.10)
+var kill_y := -30.0            # falling below this returns Nix to `checkpoint`
+var checkpoint := Vector3.ZERO
+var _stone: ShaderMaterial
+var _stone_dark: ShaderMaterial
+var _trim: ShaderMaterial
+var _gold: ShaderMaterial
+var _flame_mat: ShaderMaterial
+var _ball: SphereMesh
+var _rng := RandomNumberGenerator.new()
+var _root: Node3D
+
+
+## stone / dark / trim are the three masonry colours of this dungeon.
+func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Color(0.24, 0.36, 0.16)) -> void:
+	_rng.seed = seed_
+	_root = self
+	_stone = Mats.toon(stone, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 2.0, "rim": 0.0, "grain": 0.15, "grain_scale": 1.4, "moss": moss})
+	_trim = Mats.toon(trim, {"outline": 0.012, "shade_soft": 0.06, "grain": 0.16, "grain_scale": 2.2, "moss_amount": 0.4, "moss": moss})
+	_stone_dark = Mats.toon(dark, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 1.6, "rim": 0.0, "grain": 0.16, "grain_scale": 1.4, "moss_amount": 0.5, "moss": moss})
+	_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
+	_flame_mat = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
+	_ball = SphereMesh.new()
+	_ball.radius = 1.0
+	_ball.height = 2.0
+	_ball.radial_segments = 16
+	_ball.rings = 8
+
+
+## Everything built after this sits on a floor at height y.
+func begin_section(y: float) -> void:
+	_root = Node3D.new()
+	_root.position.y = y
+	add_child(_root)
+
+
+func _process(_delta: float) -> void:
+	var nix: Node3D = get_tree().get_first_node_in_group("player")
+	if nix and nix.global_position.y < kill_y:
+		nix.global_position = checkpoint
+		(nix as CharacterBody3D).velocity = Vector3.ZERO
+		if nix.has_method("hurt"):
+			nix.hurt(1, nix.global_position)
+
+
+# ------------------------------------------------------------------ construction
+
+func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) -> Node3D:
+	var mi := MeshInstance3D.new()
+	if maxf(size.x, maxf(size.y, size.z)) <= 6.0:
+		mi.mesh = MeshKit.round_box(size, 0.07, 0.03, int(size.x * 11.0 + size.z * 5.0 + pos.z))
+	else:
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
+	mi.material_override = mat
+	if not collide:
+		mi.position = pos
+		_root.add_child(mi)
+		return mi
+	var body := StaticBody3D.new()
+	body.position = pos
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	body.add_child(cs)
+	body.add_child(mi)
+	_root.add_child(body)
+	return body
+
+
+## A chamber from z_front (toward the entrance) to z_back. Gaps are 4 m doorways.
+func _room(z_front: float, z_back: float, width: float, gap_front: bool, gap_back: bool, corridor: bool = false) -> void:
+	var length: float = z_front - z_back
+	var zc: float = (z_front + z_back) * 0.5
+	_block(Vector3(width, 1.0, length), Vector3(0, -0.5, zc), _stone_dark if corridor else _stone)
+	for sx: float in [-1.0, 1.0]:
+		_block(Vector3(1.0, H, length), Vector3(sx * (width * 0.5 + 0.5), H * 0.5, zc), _stone_dark)
+	if corridor:
+		return
+	for end: Array in [[z_front + 0.5, gap_front], [z_back - 0.5, gap_back]]:
+		var z: float = end[0]
+		if end[1]:
+			var seg: float = (width - 4.0) * 0.5
+			for sx: float in [-1.0, 1.0]:
+				_block(Vector3(seg + 1.0, H, 1.0), Vector3(sx * (2.0 + (seg + 1.0) * 0.5), H * 0.5, z), _stone_dark)
+			_block(Vector3(4.0, H - 3.6, 1.0), Vector3(0, 3.6 + (H - 3.6) * 0.5, z), _stone_dark)
+			_block(Vector3(4.4, 0.3, 1.2), Vector3(0, 3.6, z), _gold, false)
+		else:
+			_block(Vector3(width + 2.0, H, 1.0), Vector3(0, H * 0.5, z), _stone_dark)
+
+
+func _door(z: float, closed: bool) -> StaticBody3D:
+	var d: StaticBody3D = _block(Vector3(4.0, 3.6, 0.6), Vector3(0, 1.8 if closed else -2.2, z), Mats.toon(Color(0.20, 0.12, 0.13), {"outline": 0.0}))
+	var band := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(4.02, 0.25, 0.66)
+	band.mesh = bm
+	band.material_override = _gold
+	band.position.y = 0.6
+	d.add_child(band)
+	return d
+
+
+func _move_door(d: StaticBody3D, open: bool) -> void:
+	Sfx.play("stone", -6.0)
+	create_tween().tween_property(d, "position:y", -2.2 if open else 1.8, 0.9).set_trans(Tween.TRANS_SINE)
+
+
+func _flames(parent: Node3D, scale_by: float) -> Node3D:
+	var n := Node3D.new()
+	for k in 4:
+		var tip := Vector3(_rng.randf_range(-0.15, 0.15), 0.9 + _rng.randf() * 0.5, _rng.randf_range(-0.15, 0.15))
+		var f := MeshInstance3D.new()
+		f.mesh = MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7), MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8)
+		f.material_override = _flame_mat
+		f.rotation.y = k * 1.6
+		n.add_child(f)
+	n.scale = Vector3.ONE * scale_by
+	parent.add_child(n)
+	return n
+
+
+func _torch(pos: Vector3) -> void:
+	var t := Node3D.new()
+	t.position = pos
+	_root.add_child(t)
+	var cup := MeshInstance3D.new()
+	cup.mesh = MeshKit.column([[-0.25, 0.05, 0.05], [0.0, 0.16, 0.16], [0.08, 0.20, 0.20]], 8)
+	cup.material_override = _gold
+	t.add_child(cup)
+	_flames(t, 0.45).position.y = 0.05
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.3)
+	light.light_energy = 3.2
+	light.omni_range = 12.0
+	light.position.y = 0.5
+	t.add_child(light)
+
+
+func _pillar(pos: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var mi := MeshInstance3D.new()
+	mi.mesh = MeshKit.column([[0.0, 0.62, 0.62], [0.35, 0.50, 0.50], [H - 0.5, 0.44, 0.44], [H, 0.62, 0.62]], 10)
+	mi.material_override = _stone
+	body.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.5
+	cyl.height = H
+	cs.shape = cyl
+	cs.position.y = H * 0.5
+	body.add_child(cs)
+	_root.add_child(body)
+
+
+func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scl
+	parent.add_child(mi)
+	return mi
+
+
+# ------------------------------------------------------------------ architecture and dressing
+
+## Gives chambers their architecture: vault ribs on buttresses, base course and cornice, banners,
+## pots and rubble. rooms: [z_front, z_back, width] each. doors: z of every doorway wall.
+func dress(rooms: Array, doors: Array) -> void:
+	var roof := Mats.toon(Color(0.10, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
+	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
+	var m_pot := Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
+	var pot_meshes: Array[ArrayMesh] = [
+		MeshKit.column([[0.0, 0.16, 0.16], [0.06, 0.24, 0.24], [0.35, 0.34, 0.34], [0.62, 0.26, 0.26], [0.74, 0.15, 0.15], [0.82, 0.20, 0.20], [0.84, 0.17, 0.17]], 12),
+		MeshKit.column([[0.0, 0.12, 0.12], [0.20, 0.24, 0.24], [0.42, 0.17, 0.17], [0.50, 0.11, 0.11], [0.56, 0.15, 0.15]], 12),
+		MeshKit.column([[0.0, 0.20, 0.20], [0.10, 0.30, 0.30], [0.30, 0.33, 0.33], [0.46, 0.22, 0.22], [0.50, 0.25, 0.25]], 12)]
+	var rubble: Array[ArrayMesh] = [MeshKit.blob(5, 0.25, 1.4, 0.5), MeshKit.blob(6, 0.25, 1.4, 0.5)]
+
+	for r: Array in rooms:
+		var zf: float = r[0]
+		var zb: float = r[1]
+		var w: float = r[2]
+		var length: float = zf - zb
+		var zc: float = (zf + zb) * 0.5
+		var half: float = w * 0.5
+		# dark vault overhead, carried on stone ribs that spring from wall buttresses
+		_block(Vector3(w + 2.0, 0.4, length + 2.0), Vector3(0, H + 2.7, zc), roof, false)
+		var bays: int = int(round(length / 4.0))
+		for i in bays + 1:
+			var z: float = zf - length * i / bays
+			var inset: float = 0.45 if (i == 0 or i == bays) else 0.0
+			z += inset if i == bays else -inset
+			var rib := PackedVector3Array()
+			for k in 13:
+				var a: float = PI * k / 12.0
+				rib.append(Vector3(-cos(a) * half, H - 0.6 + sin(a) * 3.0, z))
+			_part(_root, MeshKit.tube(rib, [0.30, 0.28, 0.27, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.27, 0.28, 0.30], 8, Vector3.BACK), _trim, Vector3.ZERO)
+			for sx: float in [-1.0, 1.0]:
+				var x: float = sx * (half - 0.18)
+				_block(Vector3(0.75, H - 0.6, 0.95), Vector3(x, (H - 0.6) * 0.5, z), _trim)
+				_block(Vector3(1.0, 0.45, 1.2), Vector3(x, 0.22, z), _trim, false)
+				_block(Vector3(1.0, 0.35, 1.2), Vector3(x, H - 0.7, z), _trim, false)
+		# base course and cornice along the side walls
+		for sx: float in [-1.0, 1.0]:
+			_block(Vector3(0.36, 0.5, length), Vector3(sx * (half - 0.1), 0.25, zc), _trim, false)
+			_block(Vector3(0.40, 0.4, length), Vector3(sx * (half - 0.1), H - 1.2, zc), _trim, false)
+		# banners hang in the bays between buttresses
+		for i in bays:
+			var z: float = zf - length * (i + 0.5) / bays
+			if i % 2 == 1 and bays > 3:
+				continue
+			for sx: float in [-1.0, 1.0]:
+				var x: float = sx * (half - 0.12)
+				var pts := PackedVector3Array([Vector3(x, 4.7, z), Vector3(x - sx * 0.05, 3.6, z), Vector3(x - sx * 0.02, 2.5, z), Vector3(x - sx * 0.06, 1.9, z)])
+				_part(_root, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
+				_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72, z - 0.7), Vector3(x, 4.72, z + 0.7)]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
+				_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(x - sx * 0.06, 3.7, z), Vector3(0.05, 0.34, 0.34))
+		# pots and rubble gathered in the corners
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [1.0, -1.0]:
+				var corner := Vector3(sx * (half - 1.3), 0, zc + sz * (length * 0.5 - 1.4))
+				for k in _rng.randi_range(2, 4):
+					var p: Vector3 = corner + Vector3(_rng.randf_range(-0.7, 0.7), 0, _rng.randf_range(-0.7, 0.7))
+					var body := StaticBody3D.new()
+					body.position = p
+					var sc: float = _rng.randf_range(0.8, 1.25)
+					_part(body, pot_meshes[_rng.randi() % 3], m_pot, Vector3.ZERO, Vector3.ONE * sc)
+					var cs := CollisionShape3D.new()
+					var cyl := CylinderShape3D.new()
+					cyl.radius = 0.28 * sc
+					cyl.height = 0.7 * sc
+					cs.shape = cyl
+					cs.position.y = 0.35 * sc
+					body.add_child(cs)
+					_root.add_child(body)
+				for k in 3:
+					var p: Vector3 = corner + Vector3(_rng.randf_range(-1.6, 1.6) - sx * 0.8, 0.05, _rng.randf_range(-1.6, 1.6) - sz * 0.8)
+					var sc: float = _rng.randf_range(0.12, 0.34)
+					_part(_root, rubble[_rng.randi() % 2], _trim, p, Vector3(sc * 1.3, sc * 0.8, sc)).rotation.y = _rng.randf() * TAU
+
+	# every doorway gets a proper arch with jamb columns
+	for z: float in doors:
+		for side: float in [0.66, -0.66]:
+			var az: float = z + side
+			for sx: float in [-1.0, 1.0]:
+				_part(_root, MeshKit.column([[0.0, 0.34, 0.34], [0.25, 0.26, 0.26], [3.05, 0.24, 0.24], [3.3, 0.33, 0.33]], 10), _trim, Vector3(sx * 2.25, 0, az))
+			var arch := PackedVector3Array()
+			var radii: Array = []
+			for k in 11:
+				var a: float = PI * k / 10.0
+				arch.append(Vector3(-cos(a) * 2.25, 3.3 + sin(a) * 1.15, az))
+				radii.append(0.27)
+			_part(_root, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
+			_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, az), Vector3(0.5, 0.6, 0.3))
+
+
+func _sigil(pos: Vector3) -> void:
+	var ring := MeshInstance3D.new()
+	ring.mesh = MeshKit.ring(0.95, 0.95, Vector2(0.09, 0.09), 32)
+	ring.material_override = _gold
+	ring.position = pos
+	ring.rotation.x = PI / 2.0
+	_root.add_child(ring)
+	_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(2.4, 0.9, 0.1), "outline": 0.0}), pos, Vector3(1.0, 1.0, 0.4))
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.6, 0.25)
+	light.light_energy = 3.0
+	light.omni_range = 10.0
+	light.position = pos + Vector3(0, 0, 1.0)
+	_root.add_child(light)

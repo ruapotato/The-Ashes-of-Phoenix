@@ -203,10 +203,13 @@ func _bridge() -> void:
 func _people() -> void:
 	villager(0.0, -4.0, 0.0, {"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, [
 		func() -> String:
+			if GameState.has_item("heartflame"):
+				return "Elder Cael: \"One ember woken. I can feel it from here - the Roost has not been this warm in sixty years. The Hollow King will feel it too. Go carefully up the mountain, child.\""
 			if GameState.has_item("phoenix_plume"):
 				return "Elder Cael: \"You carry the Plume... then the Sanctum has judged you its heir. Emberfall is too small to hold you now, child. Cross the gorge. Sunreach Field lies beyond, and past it the three places where the old fire still sleeps.\""
 			if GameState.has_item("emberblade"):
 				return "Elder Cael: \"The Emberblade suits you. Go north to the Ashen Hollow. The Sanctum's gate has not glowed since before I was hatch- ...born. It will ask you a riddle of our kind. Think on how a phoenix lives.\""
+			GameState.set_objective("Find the Emberblade in the hill shrine, west of the Roost")
 			return "Elder Cael: \"Nix. The true phoenixes will not sleep, and the gate in the Hollow burns again. Something is calling the half-blood home. You'll need a blade first - the hill shrine, west of here, has kept one a long time.\"",
 	])
 	villager(3.0, -44.0, 0.2, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [

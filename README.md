@@ -12,7 +12,8 @@ A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — model
     ./godot --path . res://tools/shots.tscn -- <mode>   # render review images to screens/
 
 Controls: WASD / left stick to move, mouse / right stick for the camera, Space to jump (hold while
-falling to glide once you have the Phoenix Plume), left click / J to swing the sword, E to use.
+falling to glide once you have the Phoenix Plume), left click / J to swing the sword, right click / K to
+raise the shield, Q to release a Flare once you have the Heartflame, E to use.
 
 Review modes: `nix`, `nixback`, `nixzoom`, `nixanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
@@ -23,9 +24,19 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   Roads lead to Sunreach, Mount Pyre and Mirrormere; all three are visibly blocked for now.
 
-## The first dungeon: Emberdeep Sanctum (`scripts/world/sanctum.gd`)
-1. Hall of the Cycle - a riddle; kindle four braziers in the order of a phoenix's life.
-2. Hall of Cinders - doors seal until every cinderling is put out.
-3. Vault of the Plume - the Phoenix Plume, which lets Nix glide on wings of flame.
+## Story so far
+The First Phoenix did not die; it divided into three embers - under the water, under the mountain, under the
+bell. While they are cold the Hollow King walks and fire turns to cinder. Nix, half phoenix, is waking them.
+
+## Dungeons (`scripts/world/`, built on `dungeon.gd`)
+- **Emberdeep Sanctum** (`sanctum.gd`) - brazier riddle, sealed trial room. Reward: the Phoenix Plume (glide).
+- **Stillwater Shrine** (`shrine.gd`) - compass riddle of four statues, a flooded span crossed by gliding,
+  the Stillwater Warden (boss, `warden.gd`). Rewards: a heart, and the Heartflame (Flare, press Q).
+
+## Route
+Emberfall -> hill shrine (sword) -> smith (shield) -> Ashen Hollow -> Sanctum -> glide the gorge -> Sunreach
+Field -> Heron's Watch -> glide to the island -> Stillwater Shrine -> Flare the rockslide -> the Pyre Pass (next).
+
+Progress saves automatically when you arrive outdoors. F9 starts a new game.
 
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.

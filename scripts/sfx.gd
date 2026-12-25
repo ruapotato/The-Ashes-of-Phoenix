@@ -87,6 +87,11 @@ func _build() -> void:
 	_make("stone", 0.9, func(t: float) -> float:
 		lp2[0] = lerpf(lp2[0], _noise(), 0.05)
 		return lp2[0] * 2.2 * sin(PI * t / 0.9) * (0.7 + 0.3 * sin(TAU * 23.0 * t)))
+	# flare: a rushing bloom of fire
+	var lp4 := [0.0]
+	_make("flare", 0.9, func(t: float) -> float:
+		lp4[0] = lerpf(lp4[0], _noise(), lerpf(0.5, 0.06, t / 0.9))
+		return (lp4[0] * 1.6 + sin(TAU * lerpf(220.0, 70.0, t / 0.9) * t) * 0.35) * exp(-t * 3.2) * smoothstep(0.0, 0.03, t))
 	# brazier catching
 	var lp3 := [0.0]
 	_make("flame", 0.5, func(t: float) -> float:
