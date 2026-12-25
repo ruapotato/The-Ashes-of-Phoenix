@@ -48,7 +48,7 @@ var _blink := 2.0
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
 const SWORD_REST_TILT := 0.95       # how far the blade droops toward the ground when she is not using it
-const SHIELD_MOUNT := Vector2(0.078, 0.135)   # shield centre: stand-off from the forearm, distance down it
+const SHIELD_MOUNT := Vector2(0.014, 0.135)   # shield centre: stand-off from the forearm, distance down it
 const HAND_SCALE := 1.42           # hands were modelled small; scaled up about the wrist
 const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding, in torso space
 const UPPER_ARM := 0.255
@@ -645,11 +645,11 @@ func _build_gear() -> void:
 		_mesh(_shield_fittings, MeshKit.ring(0.044, 0.045, Vector2(0.020, 0.007), 18), strap, Vector3(0, y, 0))
 		_ball(_shield_fittings, _m_gold, Vector3(-0.046, y, 0.0), Vector3(0.008, 0.012, 0.012))
 		# tabs that run from the strap out to the back of the shield
-		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(0.036, y, 0.0), Vector3(0.062, y, 0.0)]), [Vector2(0.006, 0.020), Vector2(0.006, 0.022)], 6, Vector3.UP), strap)
+		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(0.036, y, 0.0), Vector3(_shield_back_x(y, 0.0), y, 0.0)]), [Vector2(0.006, 0.020), Vector2(0.006, 0.024)], 6, Vector3.UP), strap)
 	# hand grip: a bar through the fist, bracketed to the shield
 	_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(-0.006, -0.306, -0.062), Vector3(-0.006, -0.306, 0.072)]), [0.0095, 0.0095], 8), strap)
 	for z: float in [-0.058, 0.068]:
-		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(-0.006, -0.306, z), Vector3(0.060, -0.300, z)]), [0.007, 0.007], 6), _m_gold)
+		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(-0.006, -0.306, z), Vector3(_shield_back_x(-0.300, z), -0.300, z)]), [0.007, 0.008], 6), _m_gold)
 
 	# Wings of flame: hidden until she glides (granted by the Phoenix Plume).
 	var m_wing := Mats.flame(Color(0.95, 0.20, 0.03), Color(1.0, 0.80, 0.25), 2.0, 0.004)
@@ -664,6 +664,16 @@ func _build_gear() -> void:
 			_mesh(w, MeshKit.tube(pts, MeshKit.taper(9, Vector2(0.018, 0.006), Vector2(0.075, 0.008), 0.55), 8, Vector3.UP), m_wing)
 		w.scale = Vector3.ZERO
 		w.visible = false
+
+
+## Where the back of the carried shield is, measured out from the forearm at a point (y, z) in elbow
+## space. Fittings are built to exactly this length so they meet the shield with no gap.
+func _shield_back_x(y: float, z: float) -> float:
+	var sc: float = 0.80
+	var ly: float = (y + SHIELD_MOUNT.y) / sc
+	var lx: float = -z / sc
+	var t: float = clampf((0.30 - ly) / 0.70, 0.0, 1.0)
+	return SHIELD_MOUNT.x + sc * 0.06 * (1.0 - pow(lx / 0.24, 2.0)) * (1.0 - 0.3 * t) + 0.003
 
 
 ## Builds the Wingshield under `parent` (also used for the one on display at the smithy).
