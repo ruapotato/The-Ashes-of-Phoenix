@@ -212,6 +212,91 @@ static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, ra
 	return mesh
 
 
+## Box with rounded, slightly uneven edges - dressed stone rather than a perfect cube.
+## round = edge radius; rough = how far vertices are nudged in or out (irregular, hand-cut look).
+static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, seed_: int = 1) -> ArrayMesh:
+	var h: Vector3 = size * 0.5
+	var r: float = minf(round, minf(h.x, minf(h.y, h.z)) * 0.9)
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_
+	noise.frequency = 0.9
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var axes: Array = [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
+		[Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
+		[Vector3.BACK, Vector3.RIGHT, Vector3.UP], [Vector3.FORWARD, Vector3.LEFT, Vector3.UP]]
+	for f: Array in axes:
+		var n: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var v: Vector3 = f[2]
+		var hn: float = absf(n.dot(h))
+		var hu: float = absf(u.dot(h))
+		var hv: float = absf(v.dot(h))
+		var us: Array[float] = [-hu, -(hu - r), -(hu - r) * 0.33, (hu - r) * 0.33, hu - r, hu]
+		var vs: Array[float] = [-hv, -(hv - r), -(hv - r) * 0.33, (hv - r) * 0.33, hv - r, hv]
+		var base: int = verts.size()
+		for j in 6:
+			for i in 6:
+				var q: Vector3 = n * hn + u * us[i] + v * vs[j]
+				var c := Vector3(clampf(q.x, -(h.x - r), h.x - r), clampf(q.y, -(h.y - r), h.y - r), clampf(q.z, -(h.z - r), h.z - r))
+				var d: Vector3 = (q - c).normalized()
+				var pnt: Vector3 = c + d * r
+				if rough > 0.0:
+					pnt += d * noise.get_noise_3dv(pnt * 3.0) * rough
+				verts.append(pnt)
+				normals.append(d)
+				uvs.append(Vector2(i / 5.0, j / 5.0))
+		for j in 5:
+			for i in 5:
+				var a0: int = base + j * 6 + i
+				var b0: int = a0 + 1
+				var c0: int = a0 + 6
+				var d0: int = c0 + 1
+				for t: Array in [[a0, b0, c0], [b0, d0, c0]]:
+					var fn: Vector3 = (verts[t[2]] - verts[t[0]]).cross(verts[t[1]] - verts[t[0]])
+					if fn.dot(n) < 0.0:
+						idx.append_array(PackedInt32Array([t[0], t[2], t[1]]))
+					else:
+						idx.append_array(PackedInt32Array(t))
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = normals
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
+
+
+## Lumpy organic sphere (radius ~1): tree canopies, bushes, smooth boulders.
+static func blob(seed_: int = 1, lump: float = 0.28, freq: float = 1.3, flat_bottom: float = 0.0) -> ArrayMesh:
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_
+	noise.frequency = freq
+	noise.fractal_octaves = 2
+	var src := SphereMesh.new()
+	src.radius = 1.0
+	src.height = 2.0
+	src.radial_segments = 20
+	src.rings = 10
+	var arr: Array = src.get_mesh_arrays()
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for i in verts.size():
+		var v: Vector3 = verts[i].normalized()
+		var k: float = 1.0 + noise.get_noise_3dv(v) * lump * 2.0
+		v *= k
+		if flat_bottom > 0.0 and v.y < 0.0:
+			v.y *= 1.0 - flat_bottom
+		verts[i] = v
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	for i in uvs.size():
+		uvs[i] = Vector2(uvs[i].x, clampf(0.5 - verts[i].y * 0.5, 0.0, 1.0))
+	return build(verts, uvs, arr[Mesh.ARRAY_INDEX])
+
+
 ## Elliptical band in the XZ plane (belts, hems, cuffs).
 static func ring(rx: float, rz: float, thick: Vector2, n: int = 28, segs: int = 8) -> ArrayMesh:
 	var pts := PackedVector3Array()

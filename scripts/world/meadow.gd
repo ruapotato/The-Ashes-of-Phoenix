@@ -30,12 +30,131 @@ func _init() -> void:
 	_build_sunstones()
 	_build_birds()
 	_build_foes()
+	_build_dressing()
 
 
 func spawn_for(prev: String) -> Array:
 	if prev == "sanctum":
 		return [Vector3(0, height_at(0, -27.5) + 0.2, -27.5), 0.0]
 	return [Vector3(0, height_at(0, 4) + 0.3, 4), PI]
+
+
+## Ground dressing: bushes, flowers, stepping stones on the path, toppled ruins near the gate.
+func _build_dressing() -> void:
+	var bush_meshes: Array[ArrayMesh] = []
+	for i in 3:
+		bush_meshes.append(MeshKit.blob(90 + i, 0.30, 1.8, 0.55))
+	var bush_mats: Array[ShaderMaterial] = []
+	for c: Color in [Color(0.24, 0.48, 0.18), Color(0.34, 0.56, 0.20), Color(0.62, 0.50, 0.16)]:
+		bush_mats.append(Mats.toon(c, {"color2": c.darkened(0.4), "gradient": 1.0, "outline": 0.02, "outline_color": c.darkened(0.7), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10}))
+	var berry := Mats.toon(Color(0.95, 0.22, 0.12), {"emission": Color(0.5, 0.08, 0.02), "outline": 0.0})
+	var placed := 0
+	while placed < 70:
+		var x: float = _rng.randf_range(-70.0, 70.0)
+		var z: float = _rng.randf_range(-70.0, 70.0)
+		if not _clear_of_landmarks(x, z):
+			continue
+		placed += 1
+		var b := MeshInstance3D.new()
+		b.mesh = bush_meshes[_rng.randi() % 3]
+		b.material_override = bush_mats[_rng.randi() % 3]
+		var sc: float = _rng.randf_range(0.5, 1.2)
+		b.scale = Vector3(sc * _rng.randf_range(1.0, 1.5), sc * 0.75, sc * _rng.randf_range(1.0, 1.5))
+		b.position = Vector3(x, height_at(x, z) + sc * 0.25, z)
+		b.rotation.y = _rng.randf() * TAU
+		add_child(b)
+		if _rng.randf() < 0.4:
+			for k in 5:
+				var d := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.1, 1), _rng.randf_range(-1, 1)).normalized()
+				var bm := MeshInstance3D.new()
+				bm.mesh = _ball
+				bm.material_override = berry
+				bm.position = d * 0.98
+				bm.scale = Vector3.ONE * 0.07 / sc
+				b.add_child(bm)
+
+	# flowers: one MultiMesh per colour
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 6:
+		var a0: float = TAU * k / 6.0
+		var a1: float = TAU * (k + 0.5) / 6.0
+		var a2: float = TAU * (k + 1.0) / 6.0
+		for v: Vector3 in [Vector3(0, 0.30, 0), Vector3(cos(a0) * 0.05, 0.30, sin(a0) * 0.05), Vector3(cos(a1) * 0.13, 0.33, sin(a1) * 0.13),
+				Vector3(0, 0.30, 0), Vector3(cos(a1) * 0.13, 0.33, sin(a1) * 0.13), Vector3(cos(a2) * 0.05, 0.30, sin(a2) * 0.05)]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	var petal: ArrayMesh = st.commit()
+	for col: Color in [Color(1.0, 0.85, 0.25), Color(1.0, 0.45, 0.20), Color(0.98, 0.96, 0.92), Color(0.75, 0.45, 0.95)]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = petal
+		mm.instance_count = 700
+		for i in 700:
+			# flowers grow in drifts, not evenly
+			var cx: float = _rng.randf_range(-60.0, 60.0)
+			var cz: float = _rng.randf_range(-60.0, 60.0)
+			if i % 14 != 0:
+				var prev: Transform3D = mm.get_instance_transform(i - 1)
+				cx = prev.origin.x + _rng.randf_range(-1.6, 1.6)
+				cz = prev.origin.z + _rng.randf_range(-1.6, 1.6)
+			var sc: float = _rng.randf_range(0.8, 1.5)
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, height_at(cx, cz), cz)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		var fm := StandardMaterial3D.new()
+		fm.albedo_color = col
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.emission_enabled = true
+		fm.emission = col * 0.25
+		mmi.material_override = fm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+
+	# worn stepping stones along the path to the gate
+	var m_slab := Mats.toon(Color(0.62, 0.57, 0.52), {"outline": 0.012, "grain": 0.3, "grain_scale": 3.0, "shade_soft": 0.08})
+	var z: float = 1.0
+	var k: int = 0
+	while z > -27.0:
+		var x: float = -sin(z * 0.15) * 2.0 + (0.45 if k % 2 == 0 else -0.45) + _rng.randf_range(-0.15, 0.15)
+		var slab := MeshInstance3D.new()
+		slab.mesh = MeshKit.round_box(Vector3(_rng.randf_range(0.7, 1.1), 0.16, _rng.randf_range(0.6, 0.9)), 0.07, 0.04, k)
+		slab.material_override = m_slab
+		slab.position = Vector3(x, height_at(x, z) + 0.03, z)
+		slab.rotation.y = _rng.randf_range(-0.5, 0.5)
+		add_child(slab)
+		z -= _rng.randf_range(0.85, 1.15)
+		k += 1
+
+	# toppled ruins flanking the approach
+	var m_ruin := Mats.toon(Color(0.66, 0.60, 0.55), {"outline": 0.02, "grain": 0.28, "grain_scale": 1.8, "moss_amount": 1.0, "shade_soft": 0.06})
+	for r: Array in [[Vector3(-7.5, 0, -22), 2.6, 0.0], [Vector3(8.0, 0, -20), 1.4, 0.0], [Vector3(-9.5, 0, -27), 3.4, 0.0], [Vector3(6.5, 0, -25.5), 2.0, 1.45], [Vector3(-5.5, 0, -17), 1.8, 1.5]]:
+		var p: Vector3 = r[0]
+		var hgt: float = r[1]
+		var body := StaticBody3D.new()
+		body.position = Vector3(p.x, height_at(p.x, p.z) - 0.1, p.z)
+		body.rotation = Vector3(0, _rng.randf() * TAU, r[2])
+		var col := MeshInstance3D.new()
+		col.mesh = MeshKit.column([[0.0, 0.50, 0.50], [0.25, 0.42, 0.42], [hgt - 0.15, 0.38, 0.38], [hgt, 0.30, 0.36]], 10)
+		col.material_override = m_ruin
+		body.add_child(col)
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = 0.42
+		cyl.height = hgt
+		cs.shape = cyl
+		cs.position.y = hgt * 0.5
+		body.add_child(cs)
+		add_child(body)
+		for q in 3:
+			var chunk := MeshInstance3D.new()
+			chunk.mesh = MeshKit.round_box(Vector3(_rng.randf_range(0.4, 0.9), _rng.randf_range(0.3, 0.5), _rng.randf_range(0.4, 0.8)), 0.08, 0.06, q + int(p.x))
+			chunk.material_override = m_ruin
+			var cx: float = p.x + _rng.randf_range(-1.6, 1.6)
+			var cz: float = p.z + _rng.randf_range(-1.6, 1.6)
+			chunk.position = Vector3(cx, height_at(cx, cz) + 0.12, cz)
+			chunk.rotation = Vector3(_rng.randf_range(-0.3, 0.3), _rng.randf() * TAU, _rng.randf_range(-0.3, 0.3))
+			add_child(chunk)
 
 
 func _build_foes() -> void:
@@ -88,7 +207,7 @@ func _build_terrain() -> void:
 	var mesh := MeshKit.build(verts, uvs, idx, cols)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35})
+	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	cs.shape = mesh.create_trimesh_shape()
@@ -157,11 +276,14 @@ func _clear_of_landmarks(x: float, z: float) -> bool:
 
 
 func _build_trees() -> void:
-	var m_trunk := Mats.toon(Color(0.36, 0.22, 0.15), {"outline": 0.02})
+	var m_trunk := Mats.toon(Color(0.40, 0.25, 0.17), {"outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
+	var canopy: Array[ArrayMesh] = []
+	for i in 5:
+		canopy.append(MeshKit.blob(40 + i, 0.17, 1.0, 0.35))
 	var leaf_cols: Array[Color] = [Color(0.92, 0.36, 0.08), Color(0.80, 0.16, 0.08), Color(0.98, 0.62, 0.12), Color(0.30, 0.55, 0.20), Color(0.24, 0.47, 0.20)]
 	var leaf_mats: Array[ShaderMaterial] = []
 	for c in leaf_cols:
-		leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.15}))
+		leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.10, "grain": 0.42, "grain_scale": 1.8}))
 	var placed := 0
 	while placed < 90:
 		var x: float = _rng.randf_range(-78.0, 78.0)
@@ -186,7 +308,8 @@ func _build_trees() -> void:
 		var top: Vector3 = bend + Vector3(0, h, 0)
 		for k in 5:
 			var leaf := MeshInstance3D.new()
-			leaf.mesh = _ball
+			leaf.mesh = canopy[_rng.randi() % canopy.size()]
+			leaf.rotation.y = _rng.randf() * TAU
 			leaf.material_override = mat
 			var r: float = _rng.randf_range(0.9, 1.5) * s
 			var off := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.3, 0.8), _rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0)
@@ -204,10 +327,10 @@ func _build_trees() -> void:
 
 
 func _build_rocks() -> void:
-	var m_rock := Mats.toon(Color(0.52, 0.48, 0.47), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.02})
+	var m_rock := Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
 	var meshes: Array[ArrayMesh] = []
 	for i in 5:
-		meshes.append(MeshKit.rock(_rng, 0.22))
+		meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
 	var placed := 0
 	while placed < 45:
 		var x: float = _rng.randf_range(-75.0, 75.0)
@@ -234,9 +357,7 @@ func _build_rocks() -> void:
 
 func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
+	mi.mesh = MeshKit.round_box(size, 0.12, 0.05, int(size.x * 13.0 + size.y * 7.0 + pos.y * 3.0))
 	mi.material_override = mat
 	mi.position = pos
 	mi.rotation = rot
@@ -257,8 +378,8 @@ func _build_gate(at: Vector3) -> void:
 	gate.name = "SanctumGate"
 	gate.position = Vector3(at.x, height_at(at.x, at.z), at.z)
 	add_child(gate)
-	var stone := Mats.toon(Color(0.62, 0.56, 0.52), {"outline": 0.025, "shade_soft": 0.03})
-	var stone_dark := Mats.toon(Color(0.40, 0.35, 0.36), {"outline": 0.025, "shade_soft": 0.03})
+	var stone := Mats.toon(Color(0.66, 0.60, 0.55), {"outline": 0.025, "shade_soft": 0.05, "tile_size": 1.3, "grain": 0.25, "grain_scale": 1.6, "moss_amount": 0.9})
+	var stone_dark := Mats.toon(Color(0.46, 0.41, 0.42), {"outline": 0.025, "shade_soft": 0.05, "tile_size": 1.1, "grain": 0.25, "grain_scale": 1.6, "moss_amount": 1.0})
 	var door := Mats.toon(Color(0.16, 0.10, 0.12), {"outline": 0.02})
 	var gold := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.015})
 	var glow := Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(2.4, 0.9, 0.1), "outline": 0.0})

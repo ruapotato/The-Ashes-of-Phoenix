@@ -307,6 +307,7 @@ func _world(args: PackedStringArray) -> void:
 	add_child(main)
 	for i in 50:
 		await get_tree().process_frame
+	GameState.clear_message()
 	var shots: Array = [["world_start.png", 0.3, -0.22], ["world_gate.png", 3.14, -0.12], ["world_wide.png", -2.2, -0.45]]
 	var rig: Node = main.get_node_or_null("CameraRig")
 	for s: Array in shots:

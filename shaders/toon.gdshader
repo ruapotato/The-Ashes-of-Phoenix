@@ -49,6 +49,34 @@ vec3 jiggle(vec3 v) {
 	return v + jiggle_a * wa + jiggle_b * wb;
 }
 
+// Painted surface texture for static scenery: world-space noise breaks colour into soft dabs and
+// roughens the edge of the shadow. Leave at 0 for anything that moves (the pattern is world-anchored).
+uniform float grain = 0.0;
+uniform float grain_scale = 2.0;
+// Moss / grime creeping up from the ground on masonry.
+uniform vec3 moss : source_color = vec3(0.24, 0.36, 0.16);
+uniform float moss_amount = 0.0;
+
+varying float paint_n;
+
+float hash3(vec3 p) {
+	p = fract(p * 0.3183099 + 0.1);
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float vnoise3(vec3 x) {
+	vec3 i = floor(x);
+	vec3 f = fract(x);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
+		mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+
+float fbm3(vec3 p) {
+	return vnoise3(p) * 0.55 + vnoise3(p * 2.3 + 7.1) * 0.30 + vnoise3(p * 5.1 + 3.7) * 0.15;
+}
+
 // Masonry: tile_size > 0 draws mortar lines and per-stone tint from world position (floors and walls).
 uniform float tile_size = 0.0;
 
@@ -71,19 +99,36 @@ void fragment() {
 	float g = pow(clamp(UV.y, 0.0, 1.0), grad_pow);
 	float under = smoothstep(0.15, -0.75, normalize(world_n).y);
 	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb * (1.0 - under * under_shade);
+	paint_n = 0.5;
+	if (grain > 0.0) {
+		paint_n = fbm3(world_p * grain_scale);
+		float dab = smoothstep(0.38, 0.62, paint_n);
+		ALBEDO *= mix(1.0 - grain, 1.0 + grain * 0.45, dab);
+	}
 	if (tile_size > 0.0) {
 		vec3 n = abs(normalize(world_n));
 		vec2 uv = n.y > 0.5 ? world_p.xz : (n.x > 0.5 ? world_p.zy : world_p.xy);
 		uv /= tile_size;
+		// hand-laid stones: the joints wander instead of running dead straight
+		uv += (vec2(vnoise3(world_p * 0.9), vnoise3(world_p * 0.9 + 31.7)) - 0.5) * 0.16;
 		if (n.y <= 0.5) {
-			uv.y *= 2.0;                              // wall courses are half height...
-			uv.x += floor(uv.y) * 0.5;                // ...and staggered like brickwork
+			uv.y *= 2.0;
+			uv.x += floor(uv.y) * 0.5 + hash3(vec3(floor(uv.y), 3.0, 1.0)) * 0.35;
 		}
 		vec2 cell = floor(uv);
 		vec2 g = abs(fract(uv) - 0.5);
-		float mortar = smoothstep(0.455, 0.49, max(g.x, g.y * (n.y > 0.5 ? 1.0 : 1.0)));
+		float edge = max(g.x, g.y);
+		float mortar = smoothstep(0.445, 0.485, edge);
+		float bevel = smoothstep(0.30, 0.445, edge);
 		float tint = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-		ALBEDO *= mix(0.86 + 0.22 * tint, 0.45, mortar);
+		float chipped = step(0.86, fract(tint * 7.31));
+		ALBEDO *= (0.80 + 0.30 * tint) * (1.0 - bevel * 0.14) * (1.0 - chipped * 0.18);
+		ALBEDO = mix(ALBEDO, ALBEDO * 0.38, mortar);
+	}
+	if (moss_amount > 0.0) {
+		float m = smoothstep(1.6, 0.0, world_p.y + (fbm3(world_p * 1.7) - 0.5) * 2.2) * moss_amount;
+		m *= smoothstep(0.35, 0.6, fbm3(world_p * 0.8 + 11.0));
+		ALBEDO = mix(ALBEDO, moss * (0.7 + 0.6 * paint_n), m);
 	}
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	ROUGHNESS = 1.0;
@@ -91,7 +136,7 @@ void fragment() {
 }
 
 void light() {
-	float ndl = dot(NORMAL, LIGHT);
+	float ndl = dot(NORMAL, LIGHT) + (paint_n - 0.5) * grain * 0.9;
 	float lit = smoothstep(-shade_soft, shade_soft, ndl) * ATTENUATION;
 	vec3 l = LIGHT_COLOR / PI;
 	DIFFUSE_LIGHT += l * lit;

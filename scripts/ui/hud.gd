@@ -77,7 +77,9 @@ func _draw() -> void:
 	var w: float = size.x
 	var h: float = size.y
 	if GameState.message_text != "":
-		var box := Rect2(w * 0.5 - 420, h - 230, 840, 180)
+		var lines: int = GameState.message_text.count("\n") + 1 + int(GameState.message_text.length() / 70.0)
+		var bh: float = maxf(150.0, 70.0 + lines * 30.0)
+		var box := Rect2(w * 0.5 - 420, h - bh - 50, 840, bh)
 		draw_rect(box.grow(4), Color(1.0, 0.72, 0.2))
 		draw_rect(box, Color(0.10, 0.05, 0.06, 0.96))
 		draw_multiline_string(font, box.position + Vector2(28, 44), GameState.message_text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 56, 22, -1, Color(1.0, 0.95, 0.85))

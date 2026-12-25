@@ -12,6 +12,7 @@ const ORDER: Array[String] = ["ash", "egg", "wing", "flame"]
 var mood := "dungeon"
 var _stone: ShaderMaterial
 var _stone_dark: ShaderMaterial
+var _trim: ShaderMaterial
 var _gold: ShaderMaterial
 var _flame_mat: ShaderMaterial
 var _ball: SphereMesh
@@ -29,8 +30,9 @@ var _chest: Interactable
 
 func _init() -> void:
 	_rng.seed = 99
-	_stone = Mats.toon(Color(0.58, 0.50, 0.46), {"outline": 0.0, "shade_soft": 0.05, "tile_size": 2.0, "rim": 0.0})
-	_stone_dark = Mats.toon(Color(0.36, 0.33, 0.40), {"outline": 0.0, "shade_soft": 0.05, "tile_size": 1.6, "rim": 0.0})
+	_stone = Mats.toon(Color(0.60, 0.52, 0.47), {"outline": 0.0, "shade_soft": 0.06, "tile_size": 2.0, "rim": 0.0, "grain": 0.15, "grain_scale": 1.4})
+	_trim = Mats.toon(Color(0.50, 0.45, 0.47), {"outline": 0.012, "shade_soft": 0.06, "grain": 0.16, "grain_scale": 2.2, "moss_amount": 0.4})
+	_stone_dark = Mats.toon(Color(0.38, 0.35, 0.42), {"outline": 0.0, "shade_soft": 0.06, "tile_size": 1.6, "rim": 0.0, "grain": 0.16, "grain_scale": 1.4, "moss_amount": 0.5})
 	_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
 	_flame_mat = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
 	_ball = SphereMesh.new()
@@ -74,6 +76,8 @@ func _init() -> void:
 	_build_chest(Vector3(0, 0.4, -50))
 	_sigil(Vector3(0, 3.6, -53.9))
 
+	_decorate()
+
 	var leave := Interactable.new("Leave the Sanctum", 2.6, func() -> void: get_tree().call_group("main", "goto", "meadow"))
 	leave.position = Vector3(0, 1.0, 1.6)
 	add_child(leave)
@@ -88,9 +92,12 @@ func spawn_for(_prev: String) -> Array:
 
 func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) -> Node3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
+	if maxf(size.x, maxf(size.y, size.z)) <= 6.0:
+		mi.mesh = MeshKit.round_box(size, 0.07, 0.03, int(size.x * 11.0 + size.z * 5.0 + pos.z))
+	else:
+		var bm := BoxMesh.new()
+		bm.size = size
+		mi.mesh = bm
 	mi.material_override = mat
 	if not collide:
 		mi.position = pos
@@ -271,6 +278,107 @@ func _kindle(id: String) -> void:
 			_set_lit(k, false)
 		_progress = 0
 		GameState.show_message("The flame gutters and every brazier goes dark. That was not the order of a phoenix's life.")
+
+
+# ------------------------------------------------------------------ architecture and dressing
+
+func _decorate() -> void:
+	var rooms: Array = [[2.0, -16.0, 16.0], [-22.0, -38.0, 16.0], [-42.0, -54.0, 12.0]]
+	var roof := Mats.toon(Color(0.10, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
+	var cloth := Mats.toon(Color(0.72, 0.10, 0.10), {"color2": Color(0.40, 0.04, 0.08), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
+	var m_pot := Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
+	var pot_meshes: Array[ArrayMesh] = [
+		MeshKit.column([[0.0, 0.16, 0.16], [0.06, 0.24, 0.24], [0.35, 0.34, 0.34], [0.62, 0.26, 0.26], [0.74, 0.15, 0.15], [0.82, 0.20, 0.20], [0.84, 0.17, 0.17]], 12),
+		MeshKit.column([[0.0, 0.12, 0.12], [0.20, 0.24, 0.24], [0.42, 0.17, 0.17], [0.50, 0.11, 0.11], [0.56, 0.15, 0.15]], 12),
+		MeshKit.column([[0.0, 0.20, 0.20], [0.10, 0.30, 0.30], [0.30, 0.33, 0.33], [0.46, 0.22, 0.22], [0.50, 0.25, 0.25]], 12)]
+	var rubble: Array[ArrayMesh] = [MeshKit.blob(5, 0.25, 1.4, 0.5), MeshKit.blob(6, 0.25, 1.4, 0.5)]
+
+	for r: Array in rooms:
+		var zf: float = r[0]
+		var zb: float = r[1]
+		var w: float = r[2]
+		var length: float = zf - zb
+		var zc: float = (zf + zb) * 0.5
+		var half: float = w * 0.5
+		# dark vault overhead, carried on stone ribs that spring from wall buttresses
+		_block(Vector3(w + 2.0, 0.4, length + 2.0), Vector3(0, H + 2.7, zc), roof, false)
+		var bays: int = int(round(length / 4.0))
+		for i in bays + 1:
+			var z: float = zf - length * i / bays
+			var inset: float = 0.45 if (i == 0 or i == bays) else 0.0
+			z += inset if i == bays else -inset
+			var rib := PackedVector3Array()
+			for k in 13:
+				var a: float = PI * k / 12.0
+				rib.append(Vector3(-cos(a) * half, H - 0.6 + sin(a) * 3.0, z))
+			_part(self, MeshKit.tube(rib, [0.30, 0.28, 0.27, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.27, 0.28, 0.30], 8, Vector3.BACK), _trim, Vector3.ZERO)
+			for sx: float in [-1.0, 1.0]:
+				var x: float = sx * (half - 0.18)
+				_block(Vector3(0.75, H - 0.6, 0.95), Vector3(x, (H - 0.6) * 0.5, z), _trim)
+				_block(Vector3(1.0, 0.45, 1.2), Vector3(x, 0.22, z), _trim, false)
+				_block(Vector3(1.0, 0.35, 1.2), Vector3(x, H - 0.7, z), _trim, false)
+		# base course and cornice along the side walls
+		for sx: float in [-1.0, 1.0]:
+			_block(Vector3(0.36, 0.5, length), Vector3(sx * (half - 0.1), 0.25, zc), _trim, false)
+			_block(Vector3(0.40, 0.4, length), Vector3(sx * (half - 0.1), H - 1.2, zc), _trim, false)
+		# banners hang in the bays between buttresses
+		for i in bays:
+			var z: float = zf - length * (i + 0.5) / bays
+			if i % 2 == 1 and bays > 3:
+				continue
+			for sx: float in [-1.0, 1.0]:
+				var x: float = sx * (half - 0.12)
+				var pts := PackedVector3Array([Vector3(x, 4.7, z), Vector3(x - sx * 0.05, 3.6, z), Vector3(x - sx * 0.02, 2.5, z), Vector3(x - sx * 0.06, 1.9, z)])
+				_part(self, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
+				_part(self, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72, z - 0.7), Vector3(x, 4.72, z + 0.7)]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
+				_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(x - sx * 0.06, 3.7, z), Vector3(0.05, 0.34, 0.34))
+		# pots and rubble gathered in the corners
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [1.0, -1.0]:
+				var corner := Vector3(sx * (half - 1.3), 0, zc + sz * (length * 0.5 - 1.4))
+				for k in _rng.randi_range(2, 4):
+					var p: Vector3 = corner + Vector3(_rng.randf_range(-0.7, 0.7), 0, _rng.randf_range(-0.7, 0.7))
+					var body := StaticBody3D.new()
+					body.position = p
+					var sc: float = _rng.randf_range(0.8, 1.25)
+					_part(body, pot_meshes[_rng.randi() % 3], m_pot, Vector3.ZERO, Vector3.ONE * sc)
+					var cs := CollisionShape3D.new()
+					var cyl := CylinderShape3D.new()
+					cyl.radius = 0.28 * sc
+					cyl.height = 0.7 * sc
+					cs.shape = cyl
+					cs.position.y = 0.35 * sc
+					body.add_child(cs)
+					add_child(body)
+				for k in 3:
+					var p: Vector3 = corner + Vector3(_rng.randf_range(-1.6, 1.6) - sx * 0.8, 0.05, _rng.randf_range(-1.6, 1.6) - sz * 0.8)
+					var sc: float = _rng.randf_range(0.12, 0.34)
+					_part(self, rubble[_rng.randi() % 2], _trim, p, Vector3(sc * 1.3, sc * 0.8, sc)).rotation.y = _rng.randf() * TAU
+
+	# every doorway gets a proper arch with jamb columns
+	for z: float in [-16.5, -21.5, -38.5, -41.5]:
+		for side: float in [0.66, -0.66]:
+			var az: float = z + side
+			for sx: float in [-1.0, 1.0]:
+				_part(self, MeshKit.column([[0.0, 0.34, 0.34], [0.25, 0.26, 0.26], [3.05, 0.24, 0.24], [3.3, 0.33, 0.33]], 10), _trim, Vector3(sx * 2.25, 0, az))
+			var arch := PackedVector3Array()
+			var radii: Array = []
+			for k in 11:
+				var a: float = PI * k / 10.0
+				arch.append(Vector3(-cos(a) * 2.25, 3.3 + sin(a) * 1.15, az))
+				radii.append(0.27)
+			_part(self, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
+			_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, az), Vector3(0.5, 0.6, 0.3))
+
+	# floor inlays: the ring of the cycle in the riddle hall, a carpet leading to the vault's dais
+	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
+	_part(self, MeshKit.ring(3.4, 3.4, Vector2(0.10, 0.02), 48), inlay, Vector3(0, 0.02, -9.5))
+	_part(self, MeshKit.ring(1.3, 1.3, Vector2(0.08, 0.02), 32), inlay, Vector3(0, 0.02, -9.5))
+	for k in 8:
+		var a: float = TAU * k / 8.0 + PI / 8.0
+		_part(self, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 1.4, 0.02, -9.5 + sin(a) * 1.4), Vector3(cos(a) * 3.3, 0.02, -9.5 + sin(a) * 3.3)]), [Vector2(0.10, 0.02), Vector2(0.02, 0.02)], 6, Vector3.UP), inlay, Vector3.ZERO)
+	_block(Vector3(2.6, 0.04, 6.0), Vector3(0, 0.02, -45.3), cloth, false)
+	_block(Vector3(2.9, 0.03, 6.3), Vector3(0, 0.012, -45.3), inlay, false)
 
 
 # ------------------------------------------------------------------ the trial

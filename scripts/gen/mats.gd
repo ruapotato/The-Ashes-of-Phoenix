@@ -27,7 +27,7 @@ static func toon(color: Color, opts: Dictionary = {}) -> ShaderMaterial:
 	if opts.has("color2"):
 		m.set_shader_parameter("albedo2", opts["color2"])
 		m.set_shader_parameter("gradient", opts.get("gradient", 1.0))
-	for k: String in ["grad_pow", "emission", "emission_grad", "rim", "rim_color", "spec", "shade_soft", "under_shade", "tile_size"]:
+	for k: String in ["grad_pow", "emission", "emission_grad", "rim", "rim_color", "spec", "shade_soft", "under_shade", "tile_size", "grain", "grain_scale", "moss", "moss_amount"]:
 		if opts.has(k):
 			m.set_shader_parameter(k, opts[k])
 	var w: float = opts.get("outline", 0.006)
