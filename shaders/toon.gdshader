@@ -35,9 +35,26 @@ vec3 hip_bend(vec3 v, vec2 w, bool is_dir) {
 	return v * (1.0 - w.x - w.y) + hip_rot(v, hip_angle.x, is_dir) * w.x + hip_rot(v, hip_angle.y, is_dir) * w.y;
 }
 
+
+// Spring-bone jiggle: vertices near jiggle_center (and its mirror across x) are pushed by an offset
+// that the model's Spring3 simulation supplies each frame.
+uniform float jiggle_radius = 0.0;
+uniform vec3 jiggle_center = vec3(0.0);
+uniform vec3 jiggle_a = vec3(0.0);  // offset for the +X side
+uniform vec3 jiggle_b = vec3(0.0);  // offset for the -X side
+
+vec3 jiggle(vec3 v) {
+	float wa = 1.0 - smoothstep(0.0, jiggle_radius, distance(v, jiggle_center));
+	float wb = 1.0 - smoothstep(0.0, jiggle_radius, distance(v, jiggle_center * vec3(-1.0, 1.0, 1.0)));
+	return v + jiggle_a * wa + jiggle_b * wb;
+}
+
 varying vec3 world_n;
 
 void vertex() {
+	if (jiggle_radius > 0.0) {
+		VERTEX = jiggle(VERTEX);
+	}
 	if (hip_skin > 0.0) {
 		VERTEX = hip_bend(VERTEX, UV2, false);
 		NORMAL = normalize(hip_bend(NORMAL, UV2, true));

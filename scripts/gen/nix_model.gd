@@ -45,6 +45,22 @@ var _run := 0.0
 var _air := 0.0
 var _blink := 2.0
 
+# ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
+# the bounce dies out, limit = maximum travel in metres. Tune freely.
+const HAIR_SPRING := [70.0, 7.0]
+const HAIR_SWING := 3.2          # how far the locks swing per metre of spring offset
+const BUST_SPRING := [230.0, 13.0]
+const BUST_LIMIT := 0.016
+const SEAT_SPRING := [210.0, 13.0]
+const SEAT_LIMIT := 0.014
+const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
+const SEAT_CENTER := Vector3(0.079, -0.060, -0.070)
+
+var _m_torso: ShaderMaterial
+var _hair_springs: Array[Spring3] = []
+var _bust_springs: Array[Spring3] = []
+var _seat_springs: Array[Spring3] = []
+
 
 func _init() -> void:
 	_rng.seed = 7
@@ -113,7 +129,15 @@ func _build_body() -> void:
 	lower.custom_aabb = AABB(Vector3(-0.6, -0.7, -0.6), Vector3(1.2, 1.0, 1.2))
 	_mesh(hips, lower, _m_lower)
 	# Ribcage, waist, bust and shoulders as one blended surface.
-	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_tunic)
+	_m_torso = Mats.toon(TUNIC, {"rim": 0.3})
+	_setup_jiggle(_m_torso, BUST_CENTER, 0.075)
+	_setup_jiggle(_m_lower, SEAT_CENTER, 0.095)
+	for i in 2:
+		_bust_springs.append(Spring3.new(BUST_SPRING[0], BUST_SPRING[1]))
+		_seat_springs.append(Spring3.new(SEAT_SPRING[0], SEAT_SPRING[1]))
+	for i in 3:
+		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
+	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
 	# Neck and collar.
 	_mesh(torso, MeshKit.column([[0.46, 0.044, 0.042], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 14), _m_skin)
 	_mesh(torso, MeshKit.ring(0.062, 0.052, Vector2(0.012, 0.012)), _m_gold, Vector3(0, 0.495, 0.0), Vector3(0.12, 0, 0))
@@ -174,6 +198,24 @@ func _build_body() -> void:
 		# hand with fingers and thumb
 		var hand_field: Callable = _hand_field.bind(sx)
 		_mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
+
+
+func _setup_jiggle(mat: ShaderMaterial, center: Vector3, radius: float) -> void:
+	for m: ShaderMaterial in [mat, mat.next_pass]:
+		m.set_shader_parameter("jiggle_center", center)
+		m.set_shader_parameter("jiggle_radius", radius)
+
+
+## Steps a left/right pair of spring bones and feeds their offsets to the material.
+func _jiggle(mat: ShaderMaterial, parent: Node3D, center: Vector3, springs: Array[Spring3], limit: float, delta: float) -> void:
+	if not parent.is_inside_tree():
+		return
+	var inv: Basis = parent.global_basis.inverse()
+	for i in 2:
+		var c := Vector3(center.x if i == 0 else -center.x, center.y, center.z)
+		var off: Vector3 = (inv * springs[i].step(parent.global_transform * c, delta)).limit_length(limit)
+		for m: ShaderMaterial in [mat, mat.next_pass]:
+			m.set_shader_parameter("jiggle_a" if i == 0 else "jiggle_b", off)
 
 
 func _sdf(mesh_name: String, field: Callable, box: AABB, cell: float) -> ArrayMesh:
@@ -483,12 +525,25 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	(_m_lower.next_pass as ShaderMaterial).set_shader_parameter("hip_angle", hip_angles)
 
 	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * _air
+	# Hair: three spring bones of different stiffness hang off the head; each lock follows one of
+	# them, so the mane lags, overshoots and settles instead of moving as a rigid helmet.
+	var swing: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	if head.is_inside_tree():
+		var head_inv: Basis = head.global_basis.inverse()
+		var anchor: Vector3 = head.global_transform * Vector3(0, 0.05, -0.05)
+		for k in 3:
+			swing[k] = (head_inv * _hair_springs[k].step(anchor, delta)).limit_length(0.22) * HAIR_SWING
 	for i in hair_back.size():
 		var ph: float = float(i) * 1.7
-		hair_back[i].rotation.x = 0.03 * sin(_time * 1.6 + ph) + 0.55 * g + lift + 0.04 * sin(_phase * 2.0 + ph) * g
-		hair_back[i].rotation.z = 0.03 * sin(_time * 1.3 + ph * 0.7)
+		var sp: Vector3 = swing[i % 3]
+		hair_back[i].rotation.x = 0.03 * sin(_time * 1.6 + ph) + 0.30 * g + lift - sp.z + sp.y * 0.6
+		hair_back[i].rotation.z = 0.03 * sin(_time * 1.3 + ph * 0.7) + sp.x
 	for i in hair_front.size():
-		hair_front[i].rotation.x = 0.03 * sin(_time * 1.7 + i) + 0.22 * g + lift * 0.5
+		var sp: Vector3 = swing[i % 3] * 0.6
+		hair_front[i].rotation.x = 0.03 * sin(_time * 1.7 + i) + 0.12 * g + lift * 0.5 - sp.z
+		hair_front[i].rotation.z = sp.x
+	_jiggle(_m_torso, torso, BUST_CENTER, _bust_springs, BUST_LIMIT, delta)
+	_jiggle(_m_lower, hips, SEAT_CENTER, _seat_springs, SEAT_LIMIT, delta)
 	for i in tail.size():
 		tail[i].rotation.x = 0.05 * sin(_time * 2.0 + i * 1.3) + 0.45 * g + lift
 		tail[i].rotation.y = (i - 1) * 0.42 + 0.06 * sin(_time * 1.4 + i)

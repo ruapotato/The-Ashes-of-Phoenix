@@ -20,6 +20,8 @@ func _ready() -> void:
 			await _nix_back()
 		"nixzoom":
 			await _nix_zoom()
+		"nixanim":
+			await _nix_anim()
 		"bird":
 			await _bird()
 		"sunstone":
@@ -154,6 +156,32 @@ func _nix_zoom() -> void:
 		_aim(Vector3(0, 0.38, 0), 1.3, 0.25)
 		tiles.append(await _snap())
 	_sheet(tiles, 3, "nix_zoom.png")
+
+
+func _nix_anim() -> void:
+	# Records Nix standing, breaking into a run, then stopping, as numbered frames in screens/anim_*/
+	# (assemble with ffmpeg). Shows the spring bones, which stills cannot.
+	for view: Array in [["rear", 205.0], ["front", 25.0]]:
+		_studio(Vector2i(480, 640))
+		var nix := NixModel.new()
+		_stage.add_child(nix)
+		var dir: String = OUT + "anim_%s/" % view[0]
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+		var yaw: float = deg_to_rad(view[1])
+		nix.rotation.y = yaw
+		var fwd := Vector3(sin(yaw), 0, cos(yaw))
+		var speed: float = 0.0
+		for f in 150:
+			var want: float = 5.5 if (f > 20 and f < 105) else 0.0
+			speed = move_toward(speed, want, 30.0 / 30.0)
+			nix.position += fwd * speed / 30.0
+			nix.animate(1.0 / 30.0, speed)
+			_cam.position = nix.position + Vector3(0, 1.05, 3.4)
+			_cam.look_at(nix.position + Vector3(0, 0.95, 0))
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			_vp.get_texture().get_image().save_png(dir + "%03d.png" % f)
+		print("saved ", dir)
 
 
 func _bird() -> void:

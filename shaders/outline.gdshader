@@ -26,12 +26,32 @@ vec3 hip_bend(vec3 v, vec2 w, bool is_dir) {
 	return v * (1.0 - w.x - w.y) + hip_rot(v, hip_angle.x, is_dir) * w.x + hip_rot(v, hip_angle.y, is_dir) * w.y;
 }
 
+// Spring-bone jiggle: vertices near jiggle_center (and its mirror across x) are pushed by an offset
+// that the model's Spring3 simulation supplies each frame.
+uniform float jiggle_radius = 0.0;
+uniform vec3 jiggle_center = vec3(0.0);
+uniform vec3 jiggle_a = vec3(0.0);  // offset for the +X side
+uniform vec3 jiggle_b = vec3(0.0);  // offset for the -X side
+
+vec3 jiggle(vec3 v) {
+	float wa = 1.0 - smoothstep(0.0, jiggle_radius, distance(v, jiggle_center));
+	float wb = 1.0 - smoothstep(0.0, jiggle_radius, distance(v, jiggle_center * vec3(-1.0, 1.0, 1.0)));
+	return v + jiggle_a * wa + jiggle_b * wb;
+}
+
 void vertex() {
-	if (hip_skin > 0.0) {
+	if (hip_skin > 0.0 || jiggle_radius > 0.0) {
 		vec3 rest = (inverse(MODEL_MATRIX) * vec4(VERTEX, 1.0)).xyz;
 		vec3 n = normalize(transpose(mat3(MODEL_MATRIX)) * NORMAL);
-		VERTEX = (MODEL_MATRIX * vec4(hip_bend(rest, UV2, false), 1.0)).xyz;
-		NORMAL = mat3(MODEL_MATRIX) * normalize(hip_bend(n, UV2, true));
+		if (jiggle_radius > 0.0) {
+			rest = jiggle(rest);
+		}
+		if (hip_skin > 0.0) {
+			rest = hip_bend(rest, UV2, false);
+			n = normalize(hip_bend(n, UV2, true));
+		}
+		VERTEX = (MODEL_MATRIX * vec4(rest, 1.0)).xyz;
+		NORMAL = mat3(MODEL_MATRIX) * n;
 	}
 	VERTEX += normalize(NORMAL) * width;
 }
