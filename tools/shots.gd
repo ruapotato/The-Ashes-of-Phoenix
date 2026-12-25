@@ -158,9 +158,11 @@ func _nix_zoom() -> void:
 		_aim(Vector3(0, 0.86, 0), 1.25, -0.15 if tiles.size() == 4 else 0.1)
 		tiles.append(await _snap())
 	# boots
-	for yaw: float in [150.0, 30.0, 250.0]:
+	for i in 60:
+		nix.animate(0.016, 0.0)
+	for yaw: float in [20.0, 100.0, 190.0]:
 		nix.rotation_degrees.y = yaw
-		_aim(Vector3(0, 0.38, 0), 1.3, 0.25)
+		_aim(Vector3(0, 0.45, 0), 1.3, 0.15)
 		tiles.append(await _snap())
 	_sheet(tiles, 3, "nix_zoom.png")
 

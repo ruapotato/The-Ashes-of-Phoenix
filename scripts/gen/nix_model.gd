@@ -138,7 +138,7 @@ func _build_body() -> void:
 	hips = _joint(self, Vector3(0, HIP_Y, 0), "Hips")
 	torso = _joint(hips, Vector3.ZERO, "Torso")
 	var m_legging := Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.004})
-	var m_legging_soft := Mats.toon(LEGGING, {"rim": 0.45, "rim_color": Color(0.8, 0.5, 0.6), "outline": 0.003})
+	var m_legging_soft := Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.0})
 	var m_boot := Mats.toon(BOOT, {"rim": 0.2})
 	var m_leather := Mats.toon(LEATHER)
 	var m_sole := Mats.toon(Color(0.16, 0.09, 0.06))
@@ -181,12 +181,13 @@ func _build_body() -> void:
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
 		knee.rotation.z = sx * 0.035
 		knees.append(knee)
-		_ball(knee, m_legging, Vector3.ZERO, Vector3(0.051, 0.056, 0.053))
+		# knee and shin carry no ink outline: where they overlap the thigh, outlines would draw a hard ring
+		_ball(knee, m_legging_soft, Vector3.ZERO, Vector3(0.0495, 0.054, 0.051))
 		# shin and calf in leggings, down to the top of the boot
 		_mesh(knee, MeshKit.shaped_column([
 			[-0.300, 0.036, 0.037, 0.043], [-0.230, 0.044, 0.043, 0.057], [-0.140, 0.050, 0.046, 0.067],
-			[-0.075, 0.049, 0.048, 0.059], [-0.035, 0.048, 0.049, 0.053], [-0.015, 0.030, 0.030, 0.030],
-		], 18), m_legging)
+			[-0.075, 0.0495, 0.048, 0.059], [-0.030, 0.0495, 0.0495, 0.053], [0.005, 0.049, 0.049, 0.050], [0.030, 0.030, 0.030, 0.030],
+		], 18), m_legging_soft)
 		# mid-calf boot
 		_mesh(knee, MeshKit.shaped_column([
 			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.037, 0.039, 0.043], [-0.250, 0.044, 0.043, 0.056],
