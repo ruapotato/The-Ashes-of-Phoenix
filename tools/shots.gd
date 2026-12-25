@@ -330,15 +330,17 @@ func _gear() -> void:
 			nix.animate(0.016, 5.5)
 		nix.rotation_degrees.y = [-60.0, -110.0, 180.0, 215.0][k]
 		tiles.append(await _snap())
-	# close-ups: both hands at rest, then the shield hand in the guard from behind it
-	for i in 30:
-		nix.animate(0.016, 0.0)
-	for shot: Array in [[-75.0, Vector3(0.0, 0.84, 0.0), 0.0], [75.0, Vector3(0.0, 0.84, 0.0), 0.0], [165.0, Vector3(0.0, 1.20, 0.0), 1.0], [115.0, Vector3(0.0, 1.20, 0.0), 1.0]]:
+	# back-of-shield checks with the hair hidden: guard from behind and from her left, carry from her left and behind
+	for h in nix.hair_back + nix.hair_front:
+		h.visible = false
+	for shot: Array in [[180.0, 1.0, 1.22], [240.0, 1.0, 1.22], [285.0, 0.0, 0.95], [200.0, 0.0, 0.95]]:
 		for i in 30:
-			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, shot[2])
+			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, shot[1])
 		nix.rotation_degrees.y = shot[0]
-		_aim(shot[1], 1.15, 0.1)
+		_aim(Vector3(0, shot[2], 0), 1.7, 0.15)
 		tiles.append(await _snap())
+	for h in nix.hair_back + nix.hair_front:
+		h.visible = true
 	_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
 	# the shield on its own, and the sword swing
 	for i in 30:

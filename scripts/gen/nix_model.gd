@@ -48,6 +48,7 @@ var _blink := 2.0
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
 const SWORD_REST_TILT := 0.95       # how far the blade droops toward the ground when she is not using it
+const SHIELD_MOUNT := Vector2(0.078, 0.135)   # shield centre: stand-off from the forearm, distance down it
 const HAND_SCALE := 1.42           # hands were modelled small; scaled up about the wrist
 const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding, in torso space
 const UPPER_ARM := 0.255
@@ -64,6 +65,7 @@ var sword: Node3D
 var _hands_open: Array[MeshInstance3D] = []
 var _shield_arm_feathers: Array[MeshInstance3D] = []
 var _shield_rest: Transform3D
+var _shield_fittings: Node3D
 var _has_shield := true
 var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
@@ -99,6 +101,7 @@ func _init() -> void:
 	_build_hair()
 	_build_tail()
 	_build_gear()
+	set_grip(true, true)
 	if HAIR_FIRE > 0.0:
 		_build_sparks()
 
@@ -631,11 +634,22 @@ func _build_gear() -> void:
 	_mesh(sword, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
 		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
 	# The Wingshield, strapped to the outside of her left forearm.
-	shield = _joint(elbows[0], Vector3(0.078, -0.150, 0.0), "Shield")
+	shield = _joint(elbows[0], Vector3(SHIELD_MOUNT.x, -SHIELD_MOUNT.y, 0.0), "Shield")
 	shield.rotation = Vector3(0.0, PI / 2.0, 0.0)
 	shield.scale = Vector3.ONE * 0.80
 	build_shield(shield)
 	_shield_rest = shield.transform
+	_shield_fittings = _joint(elbows[0], Vector3.ZERO, "ShieldFittings")
+	var strap := Mats.toon(LEATHER, {"outline": 0.004})
+	for y: float in [-0.085, -0.185]:
+		_mesh(_shield_fittings, MeshKit.ring(0.044, 0.045, Vector2(0.020, 0.007), 18), strap, Vector3(0, y, 0))
+		_ball(_shield_fittings, _m_gold, Vector3(-0.046, y, 0.0), Vector3(0.008, 0.012, 0.012))
+		# tabs that run from the strap out to the back of the shield
+		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(0.036, y, 0.0), Vector3(0.062, y, 0.0)]), [Vector2(0.006, 0.020), Vector2(0.006, 0.022)], 6, Vector3.UP), strap)
+	# hand grip: a bar through the fist, bracketed to the shield
+	_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(-0.006, -0.306, -0.062), Vector3(-0.006, -0.306, 0.072)]), [0.0095, 0.0095], 8), strap)
+	for z: float in [-0.058, 0.068]:
+		_mesh(_shield_fittings, MeshKit.tube(PackedVector3Array([Vector3(-0.006, -0.306, z), Vector3(0.060, -0.300, z)]), [0.007, 0.007], 6), _m_gold)
 
 	# Wings of flame: hidden until she glides (granted by the Phoenix Plume).
 	var m_wing := Mats.flame(Color(0.95, 0.20, 0.03), Color(1.0, 0.80, 0.25), 2.0, 0.004)
@@ -670,10 +684,6 @@ func build_shield(parent: Node3D) -> void:
 		var a: float = (k - 1) * 0.28
 		var tip := Vector3(sin(a) * 0.13, -0.26 + absf(a) * 0.12, 0.022)
 		_mesh(parent, MeshKit.tube(MeshKit.bezier(Vector3(0, 0.02, 0.066), Vector3(sin(a) * 0.03, -0.06, 0.06), tip * 0.8 + Vector3(0, 0, 0.02), tip, 6), MeshKit.taper(7, Vector2(0.008, 0.004), Vector2(0.020, 0.005), 0.55), 6, Vector3.RIGHT), trim)
-	# arm straps on the back
-	var strap := Mats.toon(LEATHER, {"outline": 0.0})
-	for y: float in [0.10, -0.08]:
-		_mesh(parent, MeshKit.ring(0.055, 0.045, Vector2(0.018, 0.006), 14), strap, Vector3(0, y, -0.03), Vector3(PI / 2.0, 0, 0))
 
 
 func _build_tail() -> void:
@@ -769,6 +779,7 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	# (two-bone IK) to reach it, so it is always centred and never passes through her body.
 	_guard = lerpf(_guard, guard, 1.0 - exp(-16.0 * delta))
 	shield.transform = _shield_rest
+	_shield_fittings.visible = shield.visible
 	if _guard > 0.01:
 		torso.rotation.x += 0.14 * _guard
 		hips.position.y -= 0.05 * _guard
@@ -776,13 +787,14 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 			knees[i].rotation.x += 0.22 * _guard
 			legs[i].rotation.x -= 0.12 * _guard
 		var shoulder: Vector3 = arms[0].position
-		var wrist: Vector3 = GUARD_POS + Vector3(-0.085, 0.0, -0.085)
+		var wrist: Vector3 = GUARD_POS + Vector3(-(FOREARM - SHIELD_MOUNT.y), 0.0, -SHIELD_MOUNT.x)
 		var to: Vector3 = wrist - shoulder
 		var d: float = minf(to.length(), UPPER_ARM + FOREARM - 0.01)
 		var dir: Vector3 = to.normalized()
 		var along: float = (UPPER_ARM * UPPER_ARM - FOREARM * FOREARM + d * d) / (2.0 * d)
 		var out: float = sqrt(maxf(0.0, UPPER_ARM * UPPER_ARM - along * along))
-		var pole := Vector3(0.75, -0.65, -0.1)          # the elbow drops down and out to her left
+		# the elbow goes where it must for the forearm to run level across the back of the shield
+		var pole: Vector3 = GUARD_POS + Vector3(SHIELD_MOUNT.y, -0.04, -SHIELD_MOUNT.x) - shoulder
 		pole = (pole - dir * pole.dot(dir)).normalized()
 		var elbow_pos: Vector3 = shoulder + dir * along + pole * out
 		var upper := _aim_basis(elbow_pos - shoulder, Vector3.RIGHT)
