@@ -71,8 +71,23 @@ func _draw() -> void:
 	var txt: String = "%03d" % GameState.sunstones
 	draw_string_outline(font, Vector2(72, 109), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, Color(0.2, 0.08, 0.0))
 	draw_string(font, Vector2(72, 109), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.93, 0.7))
+	var slot: float = 44.0
+	if GameState.has_item("wingshield"):
+		var sp := PackedVector2Array()
+		for i in 13:
+			var t: float = i / 12.0
+			sp.append(Vector2(slot + lerpf(-15, 15, t), 136))
+		sp.append(Vector2(slot + 15, 154))
+		sp.append(Vector2(slot, 178))
+		sp.append(Vector2(slot - 15, 154))
+		draw_colored_polygon(sp, Color(1.0, 0.72, 0.2))
+		var inner := PackedVector2Array()
+		for v in sp:
+			inner.append(Vector2(slot, 154) + (v - Vector2(slot, 154)) * 0.76)
+		draw_colored_polygon(inner, Color(0.70, 0.10, 0.10))
+		slot += 40.0
 	if GameState.has_item("phoenix_plume"):
-		_plume(Vector2(44, 156), 22.0)
+		_plume(Vector2(slot, 156), 22.0)
 
 	var w: float = size.x
 	var h: float = size.y

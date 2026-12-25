@@ -213,6 +213,29 @@ func _people() -> void:
 		func() -> String:
 			return "Watchman Brandt: \"Blade or no blade, watch for the cinderlings. Two good knocks puts one out.\"" if GameState.has_item("emberblade") else "Watchman Brandt: \"No one goes north unarmed. Try the hill shrine.\"",
 	])
+	# Orra's smithy: a stall beside the plaza where the Wingshield hangs
+	var stall := solid(ground(9.5, -6.5))
+	stall.rotation.y = -0.9
+	block(stall, Vector3(2.4, 0.9, 1.0), Vector3(0, 0.45, 0), _timber)
+	for sx: float in [-1.15, 1.15]:
+		part(stall, MeshKit.column([[0.0, 0.07, 0.07], [2.5, 0.06, 0.06]], 6), _timber, Vector3(sx, 0, -0.45))
+	part(stall, MeshKit.tube(PackedVector3Array([Vector3(0, 2.5, -0.55), Vector3(0, 2.2, 0.9)]), [Vector2(1.45, 0.03), Vector2(1.45, 0.03)], 8, Vector3.RIGHT), Mats.toon(Color(0.72, 0.10, 0.10), {"color2": Color(0.95, 0.85, 0.6), "gradient": 1.0, "outline": 0.012}))
+	var display := Node3D.new()
+	display.position = Vector3(0.55, 1.28, 0.1)
+	display.rotation = Vector3(-0.35, 0, 0)
+	display.scale = Vector3.ONE * 0.9
+	stall.add_child(display)
+	NixModel.new().build_shield(display)
+	part(stall, MeshKit.round_box(Vector3(0.5, 0.3, 0.3), 0.05), Mats.toon(Color(0.25, 0.24, 0.27), {"outline": 0.012, "spec": 0.6}), Vector3(-0.6, 1.05, 0.0))
+	villager(8.0, -8.0, -0.9 + PI, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05}, [
+		func() -> String:
+			if GameState.has_item("wingshield"):
+				return "Smith Orra: \"Hold BLOCK to put it between you and whatever's biting. It only stops what's in front of you, mind.\""
+			if GameState.spend_sunstones(15):
+				GameState.give_item("wingshield")
+				return "You bought the WINGSHIELD for 15 sunstones!\n\nHold right click, K or the right bumper to raise it. Blows from the front are turned aside."
+			return "Smith Orra: \"That shield on the stall? Phoenix-wing pattern, my own work. Fifteen sunstones and it's yours. You've got %d.\"" % GameState.sunstones,
+	])
 	villager(15.5, 10.5, -1.6, {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20)}, [
 		"Maren: \"Mind the phoenixes, dear. They never forget a face - or a boot.\"",
 		"Maren: \"My gran said the Roost was a sapling when the first ash fell. Trees and phoenixes, they both take their time.\"",

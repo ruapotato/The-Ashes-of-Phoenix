@@ -9,6 +9,8 @@ const GRAVITY := 21.0
 const ATTACK_TIME := 0.42
 const GLIDE_FALL := 1.6
 
+signal blocked
+
 var model: NixModel
 var frozen := false          # set during area transitions
 var _coyote := 0.0
@@ -17,6 +19,7 @@ var _struck: Array = []      # bodies already hit by this swing
 var _invuln := 0.0
 var _sword_area: Area3D
 var _ignore_input := 0.0
+var guarding := false
 
 
 func _init() -> void:
@@ -45,6 +48,14 @@ func _init() -> void:
 ## Called by enemies. Knocks Nix back and grants a moment of invulnerability.
 func hurt(amount: int, from: Vector3) -> void:
 	if _invuln > 0.0 or frozen:
+		return
+	var toward: Vector3 = from - global_position
+	toward.y = 0.0
+	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
+		# caught on the shield: no harm done, just a shove
+		_invuln = 0.35
+		velocity = -toward.normalized() * 3.0
+		blocked.emit()
 		return
 	_invuln = 1.1
 	GameState.damage(amount)
@@ -82,6 +93,7 @@ func _physics_process(delta: float) -> void:
 	_ignore_input = maxf(0.0, _ignore_input - delta)
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
+	model.shield.visible = GameState.has_item("wingshield")
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
@@ -106,7 +118,7 @@ func _physics_process(delta: float) -> void:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
 			near.action.call()
-		elif Input.is_action_just_pressed("attack"):
+		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
 			start_attack()
 
 	var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -121,7 +133,8 @@ func _physics_process(delta: float) -> void:
 		r = r.normalized()
 		dir = r * iv.x - f * iv.y
 	var swinging: bool = _attack >= 0.0
-	var target: Vector3 = dir * SPEED * (0.35 if swinging else 1.0)
+	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging
+	var target: Vector3 = dir * SPEED * (0.35 if (swinging or guarding) else 1.0)
 	var accel: float = ACCEL if is_on_floor() else ACCEL * 0.35
 	if _invuln < 0.8:
 		velocity.x = move_toward(velocity.x, target.x, accel * delta)
@@ -159,6 +172,6 @@ func _physics_process(delta: float) -> void:
 	var hs: float = Vector2(velocity.x, velocity.z).length()
 	if dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * delta))
-	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0)
+	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0, 1.0 if guarding else 0.0)
 	if global_position.y < -30.0:
 		get_tree().call_group("main", "respawn")

@@ -47,6 +47,7 @@ var _blink := 2.0
 
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
+const SHIELD_GUARD_ROLL := 1.25
 const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
 const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
@@ -56,6 +57,7 @@ const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
 var sword: Node3D
+var shield: Node3D
 var wings: Array[Node3D] = []
 var _hair_springs: Array[Spring3] = []
 var _hair_back_out: Array[Vector3] = []
@@ -63,6 +65,7 @@ var _hair_front_out: Array[Vector3] = []
 var _last_speed := 0.0
 var _lean := 0.0
 var _glide := 0.0
+var _guard := 0.0
 var _bust_springs: Array[Spring3] = []
 
 
@@ -146,9 +149,9 @@ func _build_body() -> void:
 	for i in 3:
 		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
 	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
-	# Neck and collar.
-	_mesh(torso, MeshKit.column([[0.46, 0.044, 0.042], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 14), _m_skin)
-	_mesh(torso, MeshKit.ring(0.062, 0.052, Vector2(0.012, 0.012)), _m_gold, Vector3(0, 0.495, 0.0), Vector3(0.12, 0, 0))
+	# Bare neck, widening into the shoulders above the tunic's neckline.
+	_mesh(torso, MeshKit.column([[0.40, 0.085, 0.060], [0.445, 0.066, 0.052], [0.475, 0.046, 0.043], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 16), _m_skin)
+	_mesh(torso, MeshKit.ring(0.074, 0.058, Vector2(0.007, 0.006), 24), _m_gold, Vector3(0, 0.452, 0.002), Vector3(0.16, 0, 0))
 	# Chest emblem: a little sunstone clasp.
 	_mesh(torso, MeshKit.gem(6, 0.5, 0.7, 0.9, 0.05), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "spec": 1.0, "outline": 0.004}),
 		Vector3(0, 0.395, 0.094), Vector3(0.1, 0, 0), Vector3(0.026, 0.030, 0.014))
@@ -166,15 +169,15 @@ func _build_body() -> void:
 		var knee := _joint(leg, Vector3(0, -0.41, 0), "Knee%d" % i)
 		knee.rotation.z = sx * 0.035
 		knees.append(knee)
-		_ball(knee, m_legging, Vector3.ZERO, Vector3(0.045, 0.052, 0.048))
+		_ball(knee, m_legging, Vector3.ZERO, Vector3(0.051, 0.056, 0.053))
 		_mesh(knee, MeshKit.shaped_column([
 			[-0.440, 0.034, 0.038, 0.036], [-0.400, 0.033, 0.036, 0.036], [-0.330, 0.036, 0.038, 0.042], [-0.230, 0.045, 0.044, 0.058],
 			[-0.140, 0.051, 0.047, 0.068], [-0.075, 0.050, 0.049, 0.060], [-0.040, 0.049, 0.050, 0.054], [-0.025, 0.030, 0.030, 0.030],
 		], 18), m_boot)
 		# folded boot cuff + gold trim
-		_mesh(knee, MeshKit.shaped_column([[-0.128, 0.050, 0.048, 0.060], [-0.122, 0.061, 0.058, 0.080], [-0.085, 0.062, 0.060, 0.077], [-0.036, 0.063, 0.063, 0.069], [-0.030, 0.045, 0.045, 0.048]], 20),
+		_mesh(knee, MeshKit.shaped_column([[-0.128, 0.050, 0.048, 0.060], [-0.122, 0.058, 0.055, 0.076], [-0.085, 0.058, 0.056, 0.073], [-0.040, 0.057, 0.057, 0.064], [-0.030, 0.050, 0.050, 0.054]], 20),
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
-		_mesh(knee, MeshKit.ring(0.064, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.034, -0.003))
+		_mesh(knee, MeshKit.ring(0.058, 0.061, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.038, -0.003))
 		# shaped foot (heel, arch, toe) with a sole
 		_mesh(knee, _sdf("nix_foot", _foot_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.15, 0.23)), 0.004), m_boot)
 		_mesh(knee, _sdf("nix_sole", _sole_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.04, 0.23)), 0.003), m_sole)
@@ -239,9 +242,7 @@ func _torso_field(p: Vector3) -> float:
 	var belly: float = SdfMesher.ellipsoid(p, Vector3(0, 0.170, 0.004), Vector3(0.092, 0.115, 0.073))
 	var d: float = SdfMesher.smin(ribs, belly, 0.06)
 	# shoulder girdle sloping from the neck out to the arm
-	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.0, 0.468, -0.006), Vector3(0.150, 0.428, -0.004), 0.050, 0.044), 0.045)
-	# collar rising into the neck
-	d = SdfMesher.smin(d, SdfMesher.cone(p, Vector3(0, 0.44, 0.0), Vector3(0, 0.505, 0.004), 0.058, 0.046), 0.03)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.055, 0.440, -0.006), Vector3(0.150, 0.426, -0.004), 0.040, 0.044), 0.040)
 	# bust: sits on the ribcage at mid upper-arm height, blended so it reads as part of the chest
 	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(0.056, 0.350, 0.054), Vector3(0.050, 0.052, 0.044)), 0.035)
 	return d
@@ -343,23 +344,23 @@ func _skin_lower_body(m: ArrayMesh) -> ArrayMesh:
 func _lower_body_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)
 	# thigh: full at the top, tapering to the knee (matches the leg joint and knee positions)
-	var hip := Vector3(0.086, -0.035, 0.0)
+	var hip := Vector3(0.082, -0.035, 0.0)
 	var mid := Vector3(0.080, -0.270, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
 	var upper := Vector3(0.082, -0.165, 0.008)
-	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.078, 0.063), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
-	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.043), 0.03)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.076, 0.063), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
+	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.050), 0.03)
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.087, -0.230, 0.008), Vector3(0.056, 0.135, 0.060)), 0.035)
 	# gluteal mass: round and lifted, sitting behind the hip joint. It joins the thigh with a tight
 	# blend so the cheek overhangs the back of the leg with a clear fold underneath...
 	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.074, -0.055, -0.050), Vector3(0.066, 0.079, 0.073))
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.270, -0.016), Vector3(0.048, 0.100, 0.044)), 0.035)
 	# crisp fold under the inner part of the cheek, fading to a smooth merge toward the outside of the leg
-	var leg: float = SdfMesher.smin(thigh, glute, lerpf(0.006, 0.060, smoothstep(0.064, 0.114, q.x)))
+	var leg: float = SdfMesher.smin(thigh, glute, lerpf(0.006, 0.060, smoothstep(0.060, 0.108, q.x)))
 	# ...while a flank volume bridges the outside of the cheek into the outer thigh, so the side is seamless
-	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.113, -0.075, -0.008), Vector3(0.042, 0.105, 0.044)), 0.040)
+	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.106, -0.075, -0.008), Vector3(0.041, 0.105, 0.044)), 0.040)
 	# pelvis / lower belly, flank, and waist rising into the bodice
-	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.150, 0.118, 0.096))
+	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.141, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
 	# The blend with the pelvis widens toward the top, so each cheek rises smoothly out of the lower
@@ -571,6 +572,12 @@ func _build_gear() -> void:
 	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.011, 0.011], 8), Mats.toon(LEATHER))
 	_mesh(sword, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
 		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
+	# The Wingshield, strapped to her left forearm (its face looks outward along the forearm's +X).
+	shield = _joint(elbows[0], Vector3(0.050, -0.135, 0.0), "Shield")
+	shield.rotation = Vector3(0.0, PI / 2.0, 0.0)
+	shield.scale = Vector3.ONE * 0.80
+	build_shield(shield)
+
 	# Wings of flame: hidden until she glides (granted by the Phoenix Plume).
 	var m_wing := Mats.flame(Color(0.95, 0.20, 0.03), Color(1.0, 0.80, 0.25), 2.0, 0.004)
 	for i in 2:
@@ -584,6 +591,30 @@ func _build_gear() -> void:
 			_mesh(w, MeshKit.tube(pts, MeshKit.taper(9, Vector2(0.018, 0.006), Vector2(0.075, 0.008), 0.55), 8, Vector3.UP), m_wing)
 		w.scale = Vector3.ZERO
 		w.visible = false
+
+
+## Builds the Wingshield under `parent` (also used for the one on display at the smithy).
+func build_shield(parent: Node3D) -> void:
+	var face := Mats.toon(Color(0.70, 0.10, 0.10), {"color2": Color(0.38, 0.04, 0.08), "gradient": 1.0, "double_sided": true, "spec": 0.4, "rim": 0.5, "outline": 0.0})
+	var trim := Mats.toon(GOLD, {"spec": 0.9, "rim": 0.5, "emission": Color(0.25, 0.14, 0.0), "outline": 0.006})
+	_mesh(parent, MeshKit.shield_face(), face)
+	_mesh(parent, MeshKit.shield_rim(), trim)
+	# emblem: a sunstone with a phoenix's wings spread either side and tail plumes below
+	_mesh(parent, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.8, 0.7, 0.05), "spec": 1.0, "outline": 0.004}),
+		Vector3(0, 0.07, 0.066), Vector3.ZERO, Vector3(0.085, 0.085, 0.03))
+	for sx: float in [1.0, -1.0]:
+		for k in 4:
+			var tip := Vector3(sx * (0.19 - k * 0.022), 0.20 - k * 0.075, 0.03)
+			var pts := MeshKit.bezier(Vector3(sx * 0.03, 0.07, 0.062), Vector3(sx * 0.09, 0.10 + (3 - k) * 0.02, 0.058), tip * Vector3(0.8, 1.0, 1.0) + Vector3(0, 0.02, 0.015), tip, 6)
+			_mesh(parent, MeshKit.tube(pts, MeshKit.taper(7, Vector2(0.008, 0.004), Vector2(0.022, 0.005), 0.5), 6, Vector3.UP), trim)
+	for k in 3:
+		var a: float = (k - 1) * 0.28
+		var tip := Vector3(sin(a) * 0.13, -0.26 + absf(a) * 0.12, 0.022)
+		_mesh(parent, MeshKit.tube(MeshKit.bezier(Vector3(0, 0.02, 0.066), Vector3(sin(a) * 0.03, -0.06, 0.06), tip * 0.8 + Vector3(0, 0, 0.02), tip, 6), MeshKit.taper(7, Vector2(0.008, 0.004), Vector2(0.020, 0.005), 0.55), 6, Vector3.RIGHT), trim)
+	# arm straps on the back
+	var strap := Mats.toon(LEATHER, {"outline": 0.0})
+	for y: float in [0.10, -0.08]:
+		_mesh(parent, MeshKit.ring(0.055, 0.045, Vector2(0.018, 0.006), 14), strap, Vector3(0, y, -0.03), Vector3(PI / 2.0, 0, 0))
 
 
 func _build_tail() -> void:
@@ -606,7 +637,7 @@ func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
 
 
 ## attack: progress 0..1 of a sword swing, or < 0 when not attacking. glide: 0..1.
-func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0, attack: float = -1.0, glide: float = 0.0) -> void:
+func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0, attack: float = -1.0, glide: float = 0.0, guard: float = 0.0) -> void:
 	_time += delta
 	var accel: float = (speed - _last_speed) / maxf(delta, 0.001)
 	_last_speed = speed
@@ -666,6 +697,19 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	for w in wings:
 		w.visible = _glide > 0.02
 		w.scale = Vector3.ONE * _glide
+
+	# Guard: the shield arm comes across the body, she drops her weight behind it.
+	_guard = lerpf(_guard, guard, 1.0 - exp(-16.0 * delta))
+	if _guard > 0.01:
+		arms[0].rotation = arms[0].rotation.lerp(Vector3(-0.95, -1.30, 0.10), _guard)
+		elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.55, _guard)
+		torso.rotation.x += 0.16 * _guard
+		shield.rotation.z = SHIELD_GUARD_ROLL * _guard
+		torso.rotation.y += 0.30 * _guard
+		hips.position.y -= 0.05 * _guard
+		for i in 2:
+			knees[i].rotation.x += 0.22 * _guard
+			legs[i].rotation.x -= 0.12 * _guard
 
 	# Sword swing: wind up over the shoulder, cut down and through.
 	if attack >= 0.0:

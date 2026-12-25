@@ -25,6 +25,8 @@ func _ready() -> void:
 			await _nix_anim()
 		"play":
 			await _play()
+		"gear":
+			await _gear()
 		"bird":
 			await _bird()
 		"sunstone":
@@ -233,6 +235,27 @@ func _play() -> void:
 	await _shot("play_3_shrine.png")
 	print("has emberblade: ", GameState.has_item("emberblade"))
 	GameState.clear_message()
+	# buy the shield from the smith, then take a hit on it
+	GameState.add_sunstones(15)
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n.prompt == "Talk" and n.get_parent().global_position.distance_to(main.area.ground(8.0, -8.0)) < 1.0:
+			n.action.call()
+	print("bought shield: ", GameState.has_item("wingshield"), "  sunstones left: ", GameState.sunstones)
+	GameState.clear_message()
+	nix.global_position = main.area.ground(2.0, 6.0) + Vector3(0, 0.3, 0)
+	nix.rotation.y = 0.0
+	rig.yaw = 2.4
+	Input.action_press("block")
+	await _frames(25)
+	nix.hurt(1, nix.global_position + Vector3(0, 0, 2.0))
+	print("hit from the front while guarding -> hearts: ", GameState.hearts)
+	await _frames(30)
+	nix.hurt(1, nix.global_position + Vector3(0, 0, -2.0))
+	print("hit from behind while guarding -> hearts: ", GameState.hearts)
+	await _shot("play_3b_guard.png")
+	Input.action_release("block")
+	GameState.heal_full()
+	await _frames(70)
 	# north to the hollow, into the sanctum
 	nix.global_position = main.area.ground(0, -56) + Vector3(0, 0.2, 0)
 	await _frames(80)
@@ -287,6 +310,29 @@ func _play() -> void:
 		rig.pitch = -0.12
 		await _frames(45)
 		await _shot(spot[0])
+
+
+func _gear() -> void:
+	_studio(Vector2i(560, 760))
+	var nix := NixModel.new()
+	_stage.add_child(nix)
+	var tiles: Array[Image] = []
+	for pose: Array in [[30.0, 0.0], [-55.0, 0.0], [20.0, 1.0], [-60.0, 1.0], [150.0, 1.0]]:
+		for i in 30:
+			nix.animate(0.016, 0.0, false, 0.0, -1.0, 0.0, pose[1])
+		nix.rotation_degrees.y = pose[0]
+		_aim(Vector3(0, 0.95, 0), 3.6, 0.25)
+		tiles.append(await _snap())
+	# the shield on its own
+	var solo := Node3D.new()
+	_stage.add_child(solo)
+	nix.visible = false
+	nix.build_shield(solo)
+	solo.position = Vector3(0, 1.0, 0)
+	solo.rotation_degrees.y = 20.0
+	_aim(Vector3(0, 0.96, 0), 1.9, 0.05)
+	tiles.append(await _snap())
+	_sheet(tiles, 3, "nix_gear.png")
 
 
 func _bird() -> void:

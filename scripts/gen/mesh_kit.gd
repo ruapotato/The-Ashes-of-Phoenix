@@ -297,6 +297,64 @@ static func blob(seed_: int = 1, lump: float = 0.28, freq: float = 1.3, flat_bot
 	return build(verts, uvs, arr[Mesh.ARRAY_INDEX])
 
 
+## Half-width of a heater shield at height y (top edge at y = top, point at y = -tip).
+static func shield_half_width(y: float, half: float, top: float, tip: float) -> float:
+	if y > top - 0.06:
+		return half * sqrt(maxf(0.0, 1.0 - pow((y - (top - 0.06)) / 0.10, 2.0) * 0.35))
+	if y > 0.0:
+		return half
+	return half * pow(clampf((y + tip) / tip, 0.0, 1.0), 0.62)
+
+
+## Heater shield face: flat top, straight shoulders, sweeping to a point; gently domed toward the viewer (+Z).
+## UV.y runs 0 at the top to 1 at the point. Use with a double-sided material.
+static func shield_face(half: float = 0.24, top: float = 0.30, tip: float = 0.40, dome: float = 0.06) -> ArrayMesh:
+	var rows: int = 18
+	var cols: int = 10
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for j in rows + 1:
+		var t: float = float(j) / rows
+		var y: float = lerpf(top, -tip, t)
+		var hw: float = shield_half_width(y, half, top, tip)
+		for i in cols + 1:
+			var u: float = lerpf(-1.0, 1.0, float(i) / cols)
+			var x: float = u * hw
+			verts.append(Vector3(x, y, dome * (1.0 - pow(x / half, 2.0)) * (1.0 - 0.3 * t)))
+			uvs.append(Vector2(u * 0.5 + 0.5, t))
+	for j in rows:
+		for i in cols:
+			var a0: int = j * (cols + 1) + i
+			var b0: int = a0 + 1
+			var c0: int = a0 + cols + 1
+			var d0: int = c0 + 1
+			for tri: Array in [[a0, b0, c0], [b0, d0, c0]]:
+				var fn: Vector3 = (verts[tri[2]] - verts[tri[0]]).cross(verts[tri[1]] - verts[tri[0]])
+				if fn.z < 0.0:
+					idx.append_array(PackedInt32Array([tri[0], tri[2], tri[1]]))
+				else:
+					idx.append_array(PackedInt32Array(tri))
+	return build(verts, uvs, idx)
+
+
+## The rim that runs round a shield_face.
+static func shield_rim(half: float = 0.24, top: float = 0.30, tip: float = 0.40, dome: float = 0.06, thick: float = 0.014) -> ArrayMesh:
+	var pts := PackedVector3Array()
+	var radii: Array = []
+	var n: int = 22
+	for side: float in [1.0, -1.0]:
+		for j in n + 1:
+			var t: float = float(j) / n if side > 0.0 else 1.0 - float(j) / n
+			var y: float = lerpf(top, -tip, t)
+			var hw: float = shield_half_width(y, half, top, tip)
+			pts.append(Vector3(side * hw, y, dome * (1.0 - pow(hw / half, 2.0)) * (1.0 - 0.3 * t)))
+			radii.append(thick)
+	pts.append(pts[0])
+	radii.append(thick)
+	return tube(pts, radii, 6, Vector3.BACK, false, false)
+
+
 ## Elliptical band in the XZ plane (belts, hems, cuffs).
 static func ring(rx: float, rz: float, thick: Vector2, n: int = 28, segs: int = 8) -> ArrayMesh:
 	var pts := PackedVector3Array()

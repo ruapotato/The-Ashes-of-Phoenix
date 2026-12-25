@@ -22,6 +22,8 @@ func _enter_tree() -> void:
 	_keys("interact", [KEY_E, KEY_ENTER])
 	_keys("attack", [KEY_J, KEY_F])
 	_mouse("attack", MOUSE_BUTTON_LEFT)
+	_keys("block", [KEY_K, KEY_SHIFT])
+	_mouse("block", MOUSE_BUTTON_RIGHT)
 	_axis("move_left", JOY_AXIS_LEFT_X, -1.0)
 	_axis("move_right", JOY_AXIS_LEFT_X, 1.0)
 	_axis("move_forward", JOY_AXIS_LEFT_Y, -1.0)
@@ -33,6 +35,16 @@ func _enter_tree() -> void:
 	_button("jump", JOY_BUTTON_A)
 	_button("attack", JOY_BUTTON_X)
 	_button("interact", JOY_BUTTON_Y)
+	_button("block", JOY_BUTTON_RIGHT_SHOULDER)
+	_axis("block", JOY_AXIS_TRIGGER_LEFT, 1.0)
+
+
+func spend_sunstones(n: int) -> bool:
+	if sunstones < n:
+		return false
+	sunstones -= n
+	changed.emit()
+	return true
 
 
 func add_sunstones(n: int) -> void:
