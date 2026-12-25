@@ -7,9 +7,12 @@ var _dir := Vector3.ZERO
 var _timer := 0.0
 var _home := Vector3.ZERO
 var _flap := 0.0
+var _angry := 0.0
+var _peck := 0.0
 
 
 func _ready() -> void:
+	add_to_group("phoenix")
 	model = PhoenixModel.new()
 	add_child(model)
 	var cs := CollisionShape3D.new()
@@ -23,7 +26,39 @@ func _ready() -> void:
 	rotation.y = randf() * TAU
 
 
+## Strike a true phoenix and every one of them nearby remembers it.
+func take_hit(_from: Node3D, _dmg: int) -> void:
+	velocity.y = 5.0
+	get_tree().call_group("phoenix", "enrage", 9.0)
+
+
+func enrage(seconds: float) -> void:
+	_angry = seconds
+
+
 func _physics_process(delta: float) -> void:
+	if _angry > 0.0:
+		_angry -= delta
+		_peck = maxf(0.0, _peck - delta)
+		var target: Node3D = get_tree().get_first_node_in_group("player")
+		if target:
+			var to: Vector3 = target.global_position - global_position
+			var dist: float = to.length()
+			to.y = 0.0
+			var chase: Vector3 = to.normalized() * 6.2
+			velocity.x = move_toward(velocity.x, chase.x, 30.0 * delta)
+			velocity.z = move_toward(velocity.z, chase.z, 30.0 * delta)
+			if is_on_floor():
+				velocity.y = 3.5
+			else:
+				velocity.y -= 14.0 * delta
+			move_and_slide()
+			rotation.y = lerp_angle(rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-12.0 * delta))
+			if dist < 0.9 and _peck <= 0.0 and target.has_method("hurt"):
+				_peck = 0.9
+				target.hurt(1, global_position)
+		model.animate(delta, 3.0, 1.0)
+		return
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = randf_range(1.0, 3.5)

@@ -1,31 +1,94 @@
 extends Node3D
-## Entry point. Assembles the world, Nix, the camera and the HUD from code.
+## Entry point. Owns Nix, the camera, the HUD and the sky, and swaps world areas in and out.
 
 var player: NixPlayer
 var rig: FollowCamera
+var hud: Hud
+var area: Node3D
+var area_name := ""
+var _env: Environment
+var _sky: Sky
+var _sun: DirectionalLight3D
+var _busy := false
 
 
 func _ready() -> void:
+	add_to_group("main")
 	_build_sky()
-	var meadow := Meadow.new()
-	meadow.name = "Meadow"
-	add_child(meadow)
-
 	player = NixPlayer.new()
 	player.name = "Nix"
-	player.position = Vector3(0, meadow.height_at(0, 4) + 0.3, 4)
-	player.rotation.y = PI
 	add_child(player)
-
 	rig = FollowCamera.new()
 	rig.name = "CameraRig"
 	rig.target = player
-	rig.capture_mouse = not OS.get_cmdline_user_args().has("world")
+	rig.capture_mouse = not (OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play"))
 	add_child(rig)
-
 	var layer := CanvasLayer.new()
-	layer.add_child(Hud.new())
+	hud = Hud.new()
+	layer.add_child(hud)
 	add_child(layer)
+	await goto("meadow", true)
+	GameState.show_message("Nix, daughter of ash and flame.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Sword: left click or J     Use: E\n\nThe sealed gate to the north has begun to glow...")
+
+
+## Swap to another area ("meadow" or "sanctum") with a fade.
+func goto(target: String, instant: bool = false) -> void:
+	if _busy:
+		return
+	_busy = true
+	player.frozen = true
+	if not instant:
+		await create_tween().tween_property(hud, "fade", 1.0, 0.35).finished
+	var prev: String = area_name
+	if area:
+		area.queue_free()
+		await get_tree().process_frame
+	area = Sanctum.new() if target == "sanctum" else Meadow.new()
+	area.name = "Area"
+	area_name = target
+	add_child(area)
+	var spawn: Array = area.spawn_for(prev)
+	player.global_position = spawn[0]
+	player.rotation.y = spawn[1]
+	player.velocity = Vector3.ZERO
+	rig.global_position = player.global_position + Vector3(0, 1.35, 0)
+	rig.yaw = spawn[1] + PI
+	_apply_mood(area.mood)
+	await get_tree().physics_frame
+	player.frozen = false
+	if not instant:
+		await create_tween().tween_property(hud, "fade", 0.0, 0.35).finished
+	_busy = false
+
+
+func respawn() -> void:
+	var spawn: Array = area.spawn_for("")
+	player.global_position = spawn[0]
+	player.velocity = Vector3.ZERO
+
+
+func _apply_mood(mood: String) -> void:
+	if mood == "dungeon":
+		_env.background_mode = Environment.BG_COLOR
+		_env.background_color = Color(0.02, 0.01, 0.02)
+		_env.ambient_light_color = Color(0.45, 0.42, 0.62)
+		_env.ambient_light_energy = 0.30
+		_env.fog_enabled = true
+		_env.fog_light_color = Color(0.10, 0.05, 0.06)
+		_env.fog_density = 0.012
+		_sun.light_energy = 0.22
+		_sun.shadow_enabled = false
+		_sun.rotation_degrees = Vector3(-75, 20, 0)
+	else:
+		_env.background_mode = Environment.BG_SKY
+		_env.ambient_light_color = Color(0.72, 0.66, 0.78)
+		_env.ambient_light_energy = 0.62
+		_env.fog_enabled = true
+		_env.fog_light_color = Color(1.0, 0.78, 0.6)
+		_env.fog_density = 0.0016
+		_sun.light_energy = 1.25
+		_sun.shadow_enabled = true
+		_sun.rotation_degrees = Vector3(-34, -140, 0)
 
 
 func _build_sky() -> void:
@@ -37,32 +100,25 @@ func _build_sky() -> void:
 	sky_mat.ground_horizon_color = Color(1.0, 0.74, 0.52)
 	sky_mat.sun_angle_max = 12.0
 	sky_mat.sun_curve = 0.08
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.72, 0.66, 0.78)
-	env.ambient_light_energy = 0.62
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_bloom = 0.06
-	env.glow_hdr_threshold = 1.0
-	env.fog_enabled = true
-	env.fog_light_color = Color(1.0, 0.78, 0.6)
-	env.fog_density = 0.0016
-	env.fog_sky_affect = 0.0
-	env.ssao_enabled = true
-	env.ssao_intensity = 1.2
+	_sky = Sky.new()
+	_sky.sky_material = sky_mat
+	_env = Environment.new()
+	_env.background_mode = Environment.BG_SKY
+	_env.sky = _sky
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	_env.glow_enabled = true
+	_env.glow_intensity = 0.7
+	_env.glow_bloom = 0.06
+	_env.glow_hdr_threshold = 1.0
+	_env.fog_sky_affect = 0.0
+	_env.ssao_enabled = true
+	_env.ssao_intensity = 1.2
 	var we := WorldEnvironment.new()
-	we.environment = env
+	we.environment = _env
 	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-34, -140, 0)
-	sun.light_color = Color(1.0, 0.90, 0.76)
-	sun.light_energy = 1.25
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 90.0
-	add_child(sun)
+	_sun = DirectionalLight3D.new()
+	_sun.light_color = Color(1.0, 0.90, 0.76)
+	_sun.directional_shadow_max_distance = 90.0
+	add_child(_sun)
+	_apply_mood("day")

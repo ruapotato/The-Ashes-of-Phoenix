@@ -23,6 +23,8 @@ func _ready() -> void:
 			await _nix_zoom()
 		"nixanim":
 			await _nix_anim()
+		"play":
+			await _play()
 		"bird":
 			await _bird()
 		"sunstone":
@@ -184,6 +186,93 @@ func _nix_anim() -> void:
 			await RenderingServer.frame_post_draw
 			_vp.get_texture().get_image().save_png(dir + "%03d.png" % f)
 		print("saved ", dir)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _shot(file: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(OUT + file)
+	print("saved ", file)
+
+
+## Scripted playthrough of the first dungeon: drives the real game objects and captures each beat.
+func _play() -> void:
+	var main: Node = load("res://main.tscn").instantiate()
+	add_child(main)
+	await _frames(40)
+	GameState.clear_message()
+	var nix: NixPlayer = main.player
+	var rig: FollowCamera = main.rig
+	# meadow: sword swing at a cinderling
+	nix.global_position = Vector3(6.2, main.area.height_at(6.2, -17.6) + 0.1, -17.6)
+	nix.rotation.y = atan2(0.8, -1.4)
+	rig.yaw = 2.2
+	rig.pitch = -0.25
+	await _frames(20)
+	nix.start_attack()
+	await _frames(9)
+	await _shot("play_1_sword.png")
+	await _frames(30)
+	print("hearts after meadow fight: ", GameState.hearts, "  sunstones: ", GameState.sunstones)
+	# into the sanctum
+	await main.goto("sanctum")
+	await _frames(30)
+	rig.pitch = -0.30
+	await _frames(10)
+	await _shot("play_2_hall.png")
+	var s: Sanctum = main.area
+	s._braziers["egg"]["inter"].action.call()
+	print("wrong order -> message: ", GameState.message_text.left(40))
+	GameState.clear_message()
+	for id: String in ["ash", "egg", "wing", "flame"]:
+		s._braziers[id]["inter"].action.call()
+	print("riddle solved -> ", GameState.message_text.left(40), " | door y target open: ", s._progress == 4)
+	GameState.clear_message()
+	nix.global_position = Vector3(0, 0.1, -9.5)
+	nix.rotation.y = PI
+	rig.yaw = 0.0
+	await _frames(70)
+	await _shot("play_3_riddle_solved.png")
+	# the trial
+	nix.global_position = Vector3(0, 0.1, -26.0)
+	await _frames(50)
+	await _shot("play_4_trial.png")
+	print("trial state: ", s._trial_state, "  foes: ", s._foes.size())
+	for f: Variant in s._foes.duplicate():
+		if is_instance_valid(f):
+			f.take_hit(nix, 2)
+	await _frames(80)
+	print("trial state after clearing: ", s._trial_state, "  hearts: ", GameState.hearts)
+	# the vault
+	nix.global_position = Vector3(0, 0.5, -48.3)
+	nix.rotation.y = PI
+	await _frames(40)
+	s._chest.action.call()
+	await _frames(40)
+	await _shot("play_5_plume.png")
+	print("has plume: ", GameState.has_item("phoenix_plume"))
+	GameState.clear_message()
+	# back outside, gliding
+	await main.goto("meadow")
+	await _frames(20)
+	nix.global_position = Vector3(0, 14.0, -10.0)
+	nix.velocity = Vector3(0, -3.0, 0)
+	Input.action_press("jump")
+	rig.yaw = 0.6
+	rig.pitch = -0.1
+	await _frames(40)
+	await _shot("play_6_glide.png")
+	print("glide fall speed: ", snappedf(nix.velocity.y, 0.01))
+	Input.action_release("jump")
+	# the phoenixes remember
+	var bird: Node = get_tree().get_first_node_in_group("phoenix")
+	if bird:
+		bird.take_hit(nix, 1)
+		print("phoenix enraged: ", bird._angry > 0.0)
 
 
 func _bird() -> void:

@@ -8,7 +8,18 @@ A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — model
 - **Emberfall Meadow** — starting area with the sealed Emberdeep Sanctum gate (`scripts/world/meadow.gd`)
 
 ## Run
-    ./godot --path .            # play (WASD / left stick, mouse / right stick, Space to jump)
-    ./godot --path . res://tools/shots.tscn -- nix|bird|sunstone|world   # render review images to screens/
+    ./godot --path .            # play
+    ./godot --path . res://tools/shots.tscn -- <mode>   # render review images to screens/
+
+Controls: WASD / left stick to move, mouse / right stick for the camera, Space to jump (hold while
+falling to glide once you have the Phoenix Plume), left click / J to swing the sword, E to use.
+
+Review modes: `nix`, `nixback`, `nixzoom`, `nixanim` (frames for a clip), `bird`, `sunstone`, `world`,
+and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
+
+## The first dungeon: Emberdeep Sanctum (`scripts/world/sanctum.gd`)
+1. Hall of the Cycle - a riddle; kindle four braziers in the order of a phoenix's life.
+2. Hall of Cinders - doors seal until every cinderling is put out.
+3. Vault of the Plume - the Phoenix Plume, which lets Nix glide on wings of flame.
 
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.

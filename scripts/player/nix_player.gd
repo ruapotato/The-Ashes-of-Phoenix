@@ -1,14 +1,22 @@
 class_name NixPlayer
 extends CharacterBody3D
-## Player controller for Nix. Movement is camera-relative.
+## Player controller for Nix: camera-relative movement, sword, interaction, damage, gliding.
 
 const SPEED := 5.5
 const ACCEL := 32.0
 const JUMP := 7.2
 const GRAVITY := 21.0
+const ATTACK_TIME := 0.42
+const GLIDE_FALL := 1.6
 
 var model: NixModel
+var frozen := false          # set during area transitions
 var _coyote := 0.0
+var _attack := -1.0          # seconds into the current swing, or < 0
+var _struck: Array = []      # bodies already hit by this swing
+var _invuln := 0.0
+var _sword_area: Area3D
+var _ignore_input := 0.0
 
 
 func _init() -> void:
@@ -24,9 +32,82 @@ func _init() -> void:
 	add_child(cs)
 	floor_snap_length = 0.3
 	floor_max_angle = deg_to_rad(50.0)
+	_sword_area = Area3D.new()
+	var ss := CollisionShape3D.new()
+	var sph := SphereShape3D.new()
+	sph.radius = 1.0
+	ss.shape = sph
+	_sword_area.add_child(ss)
+	_sword_area.position = Vector3(0, 0.9, 0.95)
+	add_child(_sword_area)
+
+
+## Called by enemies. Knocks Nix back and grants a moment of invulnerability.
+func hurt(amount: int, from: Vector3) -> void:
+	if _invuln > 0.0 or frozen:
+		return
+	_invuln = 1.1
+	GameState.damage(amount)
+	var away: Vector3 = global_position - from
+	away.y = 0.0
+	velocity = away.normalized() * 6.0 + Vector3(0, 4.5, 0)
+	if GameState.hearts <= 0:
+		GameState.heal_full()
+		GameState.show_message("Nix collapses... and rises again from the ashes.")
+		get_tree().call_group("main", "respawn")
+
+
+func start_attack() -> void:
+	if _attack < 0.0:
+		_attack = 0.0
+		_struck.clear()
+
+
+func _nearest_interactable() -> Interactable:
+	var best: Interactable = null
+	var best_d: float = 1e9
+	for n in get_tree().get_nodes_in_group("interactable"):
+		var it := n as Interactable
+		if it == null or not it.enabled or not it.is_inside_tree():
+			continue
+		var d: float = it.global_position.distance_to(global_position + Vector3(0, 0.9, 0))
+		if d < it.reach and d < best_d:
+			best = it
+			best_d = d
+	return best
 
 
 func _physics_process(delta: float) -> void:
+	_invuln = maxf(0.0, _invuln - delta)
+	_ignore_input = maxf(0.0, _ignore_input - delta)
+	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
+	if frozen:
+		velocity = Vector3.ZERO
+		model.animate(delta, 0.0)
+		return
+
+	# A message on screen holds the game until it is dismissed.
+	if GameState.message_text != "":
+		GameState.set_prompt("")
+		if _ignore_input <= 0.0 and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump")):
+			GameState.clear_message()
+			_ignore_input = 0.2
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity.y = velocity.y - GRAVITY * delta if not is_on_floor() else -0.5
+		move_and_slide()
+		model.animate(delta, 0.0, not is_on_floor(), velocity.y)
+		return
+
+	var near: Interactable = _nearest_interactable()
+	GameState.set_prompt(near.prompt if near else "")
+	if _ignore_input <= 0.0:
+		if near and Input.is_action_just_pressed("interact"):
+			_ignore_input = 0.25
+			near.action.call()
+		elif Input.is_action_just_pressed("attack"):
+			start_attack()
+
 	var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var dir := Vector3.ZERO
 	var cam: Camera3D = get_viewport().get_camera_3d()
@@ -38,26 +119,45 @@ func _physics_process(delta: float) -> void:
 		r.y = 0.0
 		r = r.normalized()
 		dir = r * iv.x - f * iv.y
-	var target: Vector3 = dir * SPEED
+	var swinging: bool = _attack >= 0.0
+	var target: Vector3 = dir * SPEED * (0.35 if swinging else 1.0)
 	var accel: float = ACCEL if is_on_floor() else ACCEL * 0.35
-	velocity.x = move_toward(velocity.x, target.x, accel * delta)
-	velocity.z = move_toward(velocity.z, target.z, accel * delta)
+	if _invuln < 0.8:
+		velocity.x = move_toward(velocity.x, target.x, accel * delta)
+		velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
+	var gliding := false
 	if is_on_floor():
 		_coyote = 0.12
 		velocity.y = -0.5
 	else:
 		_coyote -= delta
 		velocity.y -= GRAVITY * delta
-	if Input.is_action_just_pressed("jump") and _coyote > 0.0:
+		# Phoenix Plume: hold jump while falling to spread wings of flame.
+		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0:
+			velocity.y = maxf(velocity.y, -GLIDE_FALL)
+			gliding = true
+	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0:
 		velocity.y = JUMP
 		_coyote = 0.0
 	move_and_slide()
 
+	# Sword: the blade is live through the middle of the swing.
+	var attack_p: float = -1.0
+	if swinging:
+		_attack += delta
+		attack_p = _attack / ATTACK_TIME
+		if attack_p > 0.22 and attack_p < 0.70:
+			for b in _sword_area.get_overlapping_bodies():
+				if b != self and not _struck.has(b) and b.has_method("take_hit"):
+					_struck.append(b)
+					b.take_hit(self, 1)
+		if _attack >= ATTACK_TIME:
+			_attack = -1.0
+
 	var hs: float = Vector2(velocity.x, velocity.z).length()
 	if dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * delta))
-	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y)
+	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0)
 	if global_position.y < -30.0:
-		global_position = Vector3(0, 3, 0)
-		velocity = Vector3.ZERO
+		get_tree().call_group("main", "respawn")

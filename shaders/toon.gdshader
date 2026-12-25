@@ -49,7 +49,11 @@ vec3 jiggle(vec3 v) {
 	return v + jiggle_a * wa + jiggle_b * wb;
 }
 
+// Masonry: tile_size > 0 draws mortar lines and per-stone tint from world position (floors and walls).
+uniform float tile_size = 0.0;
+
 varying vec3 world_n;
+varying vec3 world_p;
 
 void vertex() {
 	if (jiggle_radius > 0.0) {
@@ -60,12 +64,27 @@ void vertex() {
 		NORMAL = normalize(hip_bend(NORMAL, UV2, true));
 	}
 	world_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	float g = pow(clamp(UV.y, 0.0, 1.0), grad_pow);
 	float under = smoothstep(0.15, -0.75, normalize(world_n).y);
 	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb * (1.0 - under * under_shade);
+	if (tile_size > 0.0) {
+		vec3 n = abs(normalize(world_n));
+		vec2 uv = n.y > 0.5 ? world_p.xz : (n.x > 0.5 ? world_p.zy : world_p.xy);
+		uv /= tile_size;
+		if (n.y <= 0.5) {
+			uv.y *= 2.0;                              // wall courses are half height...
+			uv.x += floor(uv.y) * 0.5;                // ...and staggered like brickwork
+		}
+		vec2 cell = floor(uv);
+		vec2 g = abs(fract(uv) - 0.5);
+		float mortar = smoothstep(0.455, 0.49, max(g.x, g.y * (n.y > 0.5 ? 1.0 : 1.0)));
+		float tint = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		ALBEDO *= mix(0.86 + 0.22 * tint, 0.45, mortar);
+	}
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

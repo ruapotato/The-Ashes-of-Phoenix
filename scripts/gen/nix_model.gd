@@ -54,11 +54,14 @@ const BUST_LIMIT := 0.036
 const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
+var sword: Node3D
+var wings: Array[Node3D] = []
 var _hair_springs: Array[Spring3] = []
 var _hair_back_out: Array[Vector3] = []
 var _hair_front_out: Array[Vector3] = []
 var _last_speed := 0.0
 var _lean := 0.0
+var _glide := 0.0
 var _bust_springs: Array[Spring3] = []
 
 
@@ -80,6 +83,7 @@ func _init() -> void:
 	_build_head()
 	_build_hair()
 	_build_tail()
+	_build_gear()
 
 
 # ---------------------------------------------------------------- helpers
@@ -499,6 +503,32 @@ func _build_hair() -> void:
 
 # ---------------------------------------------------------------- tail feathers
 
+func _build_gear() -> void:
+	# The Emberblade, carried in her right hand (blade runs along +Z of the hand).
+	sword = _joint(elbows[1], Vector3(0.004, -0.292, 0.012), "Sword")
+	sword.rotation.x = 0.30
+	var m_blade := Mats.toon(Color(1.0, 0.86, 0.55), {"color2": Color(1.0, 0.45, 0.1), "gradient": 1.0, "emission": Color(0.9, 0.35, 0.05), "spec": 1.0, "rim": 0.8, "outline": 0.004})
+	var blade_pts := PackedVector3Array([Vector3(0, 0, 0.05), Vector3(0, 0, 0.30), Vector3(0, 0, 0.66), Vector3(0, 0, 0.80)])
+	_mesh(sword, MeshKit.tube(blade_pts, [Vector2(0.026, 0.006), Vector2(0.030, 0.006), Vector2(0.024, 0.005), Vector2(0.001, 0.001)], 8, Vector3.UP), m_blade)
+	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, -0.075, 0.045), Vector3(0, 0.075, 0.045)]), [0.010, 0.010], 8), _m_gold)
+	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.011, 0.011], 8), Mats.toon(LEATHER))
+	_mesh(sword, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
+		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
+	# Wings of flame: hidden until she glides (granted by the Phoenix Plume).
+	var m_wing := Mats.flame(Color(0.95, 0.20, 0.03), Color(1.0, 0.80, 0.25), 2.0, 0.004)
+	for i in 2:
+		var sx: float = 1.0 if i == 0 else -1.0
+		var w := _joint(torso, Vector3(sx * 0.07, 0.40, -0.085), "Wing%d" % i)
+		wings.append(w)
+		for k in 7:
+			var t: float = k / 6.0
+			var tip := Vector3(sx * lerpf(0.95, 0.35, t), lerpf(0.30, -0.55, t), -0.10 - 0.10 * sin(t * PI))
+			var pts := MeshKit.bezier(Vector3.ZERO, Vector3(sx * 0.25, 0.22 - t * 0.2, -0.10), tip * 0.7 + Vector3(0, 0.08, -0.05), tip, 8)
+			_mesh(w, MeshKit.tube(pts, MeshKit.taper(9, Vector2(0.018, 0.006), Vector2(0.075, 0.008), 0.55), 8, Vector3.UP), m_wing)
+		w.scale = Vector3.ZERO
+		w.visible = false
+
+
 func _build_tail() -> void:
 	pass  # reserved: phoenix tail plumes may return as a dungeon reward
 
@@ -518,7 +548,8 @@ func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
 	piv.rotation.z = d.x
 
 
-func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0) -> void:
+## attack: progress 0..1 of a sword swing, or < 0 when not attacking. glide: 0..1.
+func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0, attack: float = -1.0, glide: float = 0.0) -> void:
 	_time += delta
 	var accel: float = (speed - _last_speed) / maxf(delta, 0.001)
 	_last_speed = speed
@@ -562,6 +593,31 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 		arms[i].rotation.z = sg * lerpf(0.09 + 0.03 * g + breath * 0.012 + maxf(0.0, sway * sg) * 0.03 * idle, 0.95, _air)
 		arms[i].rotation.y = -sg * 0.14 * g
 		elbows[i].rotation.x = lerpf(-0.28 * (1.0 - g) - (1.05 - 0.35 * sw) * g, -0.5, _air)
+
+	# Gliding: arms and legs spread, wings of flame unfurl.
+	_glide = lerpf(_glide, glide, 1.0 - exp(-10.0 * delta))
+	if _glide > 0.01:
+		for i in 2:
+			var sg: float = 1.0 if i == 0 else -1.0
+			arms[i].rotation = arms[i].rotation.lerp(Vector3(0.2, 0.0, sg * 1.25), _glide)
+			elbows[i].rotation.x = lerpf(elbows[i].rotation.x, -0.15, _glide)
+			legs[i].rotation.x = lerpf(legs[i].rotation.x, 0.35 + sg * 0.08, _glide)
+			knees[i].rotation.x = lerpf(knees[i].rotation.x, 0.25, _glide)
+			wings[i].rotation.z = sg * sin(_time * 5.0) * 0.08
+		torso.rotation.x = lerpf(torso.rotation.x, 0.45, _glide)
+		head.rotation.x = lerpf(head.rotation.x, -0.35, _glide)
+	for w in wings:
+		w.visible = _glide > 0.02
+		w.scale = Vector3.ONE * _glide
+
+	# Sword swing: wind up over the shoulder, cut down and through.
+	if attack >= 0.0:
+		var cut: float = smoothstep(0.12, 0.55, attack)
+		arms[1].rotation = Vector3(lerpf(-2.7, 0.45, cut), 0.0, -0.20)
+		elbows[1].rotation.x = lerpf(-1.0, -0.10, cut)
+		torso.rotation.y += lerpf(0.45, -0.40, cut)
+		torso.rotation.x += lerpf(-0.12, 0.28, cut)
+		arms[0].rotation.x = lerpf(-0.4, 0.5, cut)
 
 	var hip_angles := Vector2(legs[0].rotation.x, legs[1].rotation.x)
 	_m_lower.set_shader_parameter("hip_angle", hip_angles)

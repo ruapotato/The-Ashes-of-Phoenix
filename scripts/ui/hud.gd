@@ -1,16 +1,21 @@
 class_name Hud
 extends Control
-## Hearts and sunstone counter, drawn in code.
+## Hearts, sunstone counter, item icons, interaction prompt and message box - all drawn in code.
 
+var fade: float = 0.0:
+	set(v):
+		fade = v
+		queue_redraw()
 var _pulse := 0.0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	GameState.changed.connect(func() -> void:
 		_pulse = 1.0
 		queue_redraw())
+	GameState.text_changed.connect(queue_redraw)
 
 
 func _process(delta: float) -> void:
@@ -39,14 +44,49 @@ func _gem(center: Vector2, s: float) -> void:
 	draw_colored_polygon(PackedVector2Array([q[0], q[1], center, q[5]]), Color(1.0, 0.92, 0.5))
 
 
+func _plume(center: Vector2, s: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 24:
+		var t: float = float(i) / 23.0
+		pts.append(center + Vector2(sin(t * PI) * s * 0.42, lerpf(s, -s, t)))
+	for i in 24:
+		var t: float = float(i) / 23.0
+		pts.append(center + Vector2(-sin(t * PI) * s * 0.30, lerpf(-s, s, t)))
+	draw_colored_polygon(pts, Color(0.5, 0.08, 0.0))
+	var inner := PackedVector2Array()
+	for v in pts:
+		inner.append(center + (v - center) * 0.78)
+	draw_colored_polygon(inner, Color(1.0, 0.55, 0.1))
+	draw_line(center + Vector2(0, s * 0.9), center + Vector2(0, -s * 0.7), Color(1.0, 0.9, 0.5), 2.0)
+
+
 func _draw() -> void:
+	var font: Font = ThemeDB.fallback_font
 	for i in GameState.max_hearts:
 		var c := Vector2(44 + i * 44, 44)
 		_heart(c, 20.0, Color(0.2, 0.03, 0.03))
 		_heart(c, 16.0, Color(0.95, 0.16, 0.12) if i < GameState.hearts else Color(0.35, 0.12, 0.12))
 	var gs: float = 20.0 + _pulse * 6.0
 	_gem(Vector2(44, 98), gs)
-	var font: Font = ThemeDB.fallback_font
 	var txt: String = "%03d" % GameState.sunstones
 	draw_string_outline(font, Vector2(72, 109), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 8, Color(0.2, 0.08, 0.0))
 	draw_string(font, Vector2(72, 109), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.93, 0.7))
+	if GameState.has_item("phoenix_plume"):
+		_plume(Vector2(44, 156), 22.0)
+
+	var w: float = size.x
+	var h: float = size.y
+	if GameState.message_text != "":
+		var box := Rect2(w * 0.5 - 420, h - 230, 840, 180)
+		draw_rect(box.grow(4), Color(1.0, 0.72, 0.2))
+		draw_rect(box, Color(0.10, 0.05, 0.06, 0.96))
+		draw_multiline_string(font, box.position + Vector2(28, 44), GameState.message_text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 56, 22, -1, Color(1.0, 0.95, 0.85))
+		draw_string(font, box.position + Vector2(box.size.x - 150, box.size.y - 16), "[E] continue", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.72, 0.2))
+	elif GameState.prompt_text != "":
+		var label: String = "[E]  " + GameState.prompt_text
+		var tw: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		var pos := Vector2(w * 0.5 - tw * 0.5, h - 90)
+		draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(0.15, 0.05, 0.0))
+		draw_string(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.93, 0.7))
+	if fade > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))

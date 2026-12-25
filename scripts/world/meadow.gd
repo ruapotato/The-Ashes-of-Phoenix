@@ -9,6 +9,7 @@ var _noise := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
 var _ball: SphereMesh
 var _grass_mat: ShaderMaterial
+var mood := "day"
 
 
 func _init() -> void:
@@ -28,6 +29,20 @@ func _init() -> void:
 	_build_gate(Vector3(0, 0, -34))
 	_build_sunstones()
 	_build_birds()
+	_build_foes()
+
+
+func spawn_for(prev: String) -> Array:
+	if prev == "sanctum":
+		return [Vector3(0, height_at(0, -27.5) + 0.2, -27.5), 0.0]
+	return [Vector3(0, height_at(0, 4) + 0.3, 4), PI]
+
+
+func _build_foes() -> void:
+	for p: Vector3 in [Vector3(7, 0, -19), Vector3(-8, 0, -13)]:
+		var c := Cinderling.new()
+		c.position = Vector3(p.x, height_at(p.x, p.z) + 0.3, p.z)
+		add_child(c)
 
 
 func height_at(x: float, z: float) -> float:
@@ -286,7 +301,10 @@ func _build_gate(at: Vector3) -> void:
 	_block(gate, Vector3(9.6, 1.1, 2.2), Vector3(0, 7.8, -1.0), stone)
 	_block(gate, Vector3(7.0, 0.8, 2.0), Vector3(0, 8.75, -1.0), stone_dark)
 	_block(gate, Vector3(4.0, 0.7, 1.8), Vector3(0, 9.5, -1.0), stone)
-	# sealed door
+	var enter := Interactable.new("Enter the Emberdeep Sanctum", 3.2, func() -> void: get_tree().call_group("main", "goto", "sanctum"))
+	enter.position = Vector3(0, 2.0, -0.6)
+	gate.add_child(enter)
+	# the door
 	_block(gate, Vector3(4.6, 6.4, 0.5), Vector3(0, 3.85, -1.6), door)
 	_block(gate, Vector3(0.12, 6.4, 0.56), Vector3(0, 3.85, -1.6), gold)
 	# phoenix sigil: a sunstone ringed in gold with spread wings
