@@ -275,11 +275,11 @@ func _build_grass() -> void:
 
 
 func _process(_delta: float) -> void:
-	var nix: Node3D = get_tree().get_first_node_in_group("player")
-	if nix and _grass_mat:
-		_grass_mat.set_shader_parameter("player_position", nix.global_position)
+	var amber: Node3D = get_tree().get_first_node_in_group("player")
+	if amber and _grass_mat:
+		_grass_mat.set_shader_parameter("player_position", amber.global_position)
 	# the trail south leads home
-	if nix and nix.global_position.z > 23.0 and absf(nix.global_position.x) < 7.0:
+	if amber and amber.global_position.z > 23.0 and absf(amber.global_position.x) < 7.0:
 		get_tree().call_group("main", "goto", "village")
 
 

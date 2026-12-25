@@ -6,7 +6,7 @@ extends Node3D
 var mood := "day"
 var size := 200.0          # terrain edge length (m)
 var res := 110             # terrain cells per side
-var kill_y := -40.0        # falling below this sends Nix back to the area's start
+var kill_y := -40.0        # falling below this sends Amber back to the area's start
 var rng := RandomNumberGenerator.new()
 var noise := FastNoiseLite.new()
 var ball: SphereMesh
@@ -20,7 +20,7 @@ var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
 var _refused := 0.0
-var water_zones: Array = []   # [centre: Vector2, radius, surface y] - Nix cannot swim
+var water_zones: Array = []   # [centre: Vector2, radius, surface y] - Amber cannot swim
 var _safe := Vector3.ZERO     # last dry ground she stood on
 var _safe_yaw := 0.0
 var _safe_timer := 0.0
@@ -78,7 +78,7 @@ func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
 
 
-## Where Nix is put back after falling or drowning: the last dry ground she stood on.
+## Where Amber is put back after falling or drowning: the last dry ground she stood on.
 func respawn_point() -> Array:
 	if _safe == Vector3.ZERO:
 		return spawn_for("")
@@ -391,44 +391,44 @@ func sunstone(x: float, z: float, value: int = 1) -> void:
 	add_child(s)
 
 
-## Walking into the circle moves Nix to another area. `needs` gates it on an item.
+## Walking into the circle moves Amber to another area. `needs` gates it on an item.
 func exit_to(target: String, x: float, z: float, radius: float, needs: String = "", refusal: String = "") -> void:
 	_exits.append([Vector3(x, 0, z), radius, target, needs, refusal])
 
 
 func _process(delta: float) -> void:
-	var nix: Node3D = get_tree().get_first_node_in_group("player")
-	if nix == null:
+	var amber: Node3D = get_tree().get_first_node_in_group("player")
+	if amber == null:
 		return
 	if _grass_mat:
-		_grass_mat.set_shader_parameter("player_position", nix.global_position)
-	if nix.global_position.y < kill_y:
+		_grass_mat.set_shader_parameter("player_position", amber.global_position)
+	if amber.global_position.y < kill_y:
 		get_tree().call_group("main", "respawn")
 		return
 	var wet := false
 	for wz: Array in water_zones:
 		var c: Vector2 = wz[0]
-		if Vector2(nix.global_position.x - c.x, nix.global_position.z - c.y).length() < float(wz[1]):
-			if nix.global_position.y < float(wz[2]) - 0.75:
-				GameState.show_message("The water closes over Nix's head. A half-phoenix sinks like a stone - and wakes, coughing steam, back on dry land.")
+		if Vector2(amber.global_position.x - c.x, amber.global_position.z - c.y).length() < float(wz[1]):
+			if amber.global_position.y < float(wz[2]) - 0.75:
+				GameState.show_message("The water closes over Amber's head. A half-phoenix sinks like a stone - and wakes, coughing steam, back on dry land.")
 				get_tree().call_group("main", "respawn")
 				return
-			wet = wet or nix.global_position.y < float(wz[2]) + 0.6
+			wet = wet or amber.global_position.y < float(wz[2]) + 0.6
 	_safe_timer -= delta
-	if _safe_timer <= 0.0 and not wet and (nix as CharacterBody3D).is_on_floor():
+	if _safe_timer <= 0.0 and not wet and (amber as CharacterBody3D).is_on_floor():
 		_safe_timer = 0.4
-		_safe = nix.global_position
-		_safe_yaw = nix.rotation.y
+		_safe = amber.global_position
+		_safe_yaw = amber.rotation.y
 	_refused = maxf(0.0, _refused - delta)
 	for e: Array in _exits:
 		var p: Vector3 = e[0]
-		if Vector2(nix.global_position.x - p.x, nix.global_position.z - p.z).length() < float(e[1]):
+		if Vector2(amber.global_position.x - p.x, amber.global_position.z - p.z).length() < float(e[1]):
 			if e[3] != "" and not GameState.has_item(e[3]):
 				if _refused <= 0.0:
 					_refused = 3.0
 					GameState.show_message(e[4])
 					var back: Vector3 = (Vector3(0, 0, 0) - p).normalized() * 6.0
-					(nix as CharacterBody3D).velocity = Vector3(back.x, 3.0, back.z)
+					(amber as CharacterBody3D).velocity = Vector3(back.x, 3.0, back.z)
 			else:
 				get_tree().call_group("main", "goto", e[2])
 			return

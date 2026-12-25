@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 
 
 func _on_body(b: Node3D) -> void:
-	if _taken or not b is NixPlayer:
+	if _taken or not b is AmberPlayer:
 		return
 	_taken = true
 	GameState.add_sunstones(value)

@@ -1,6 +1,6 @@
-class_name NixModel
+class_name AmberModel
 extends Node3D
-## Nix, the half-phoenix heroine. Built entirely from code; faces +Z, feet at y = 0.
+## Amber, the half-phoenix heroine. Built entirely from code; faces +Z, feet at y = 0.
 ## Tweak the palette and proportions below - nothing here comes from an asset file.
 
 const SKIN := Color(0.98, 0.72, 0.58)
@@ -148,8 +148,8 @@ func _build_body() -> void:
 	_m_lower = Mats.toon(LEGGING, {"rim": 0.9, "rim_color": Color(0.85, 0.6, 0.7), "outline": 0.004})
 	for m: ShaderMaterial in [_m_lower, _m_lower.next_pass]:
 		m.set_shader_parameter("hip_skin", 1.0)
-	var key: String = str(hash(FileAccess.get_file_as_string("res://scripts/gen/nix_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
-	var lower: ArrayMesh = SdfMesher.cached("nix_lower", key, func() -> ArrayMesh:
+	var key: String = str(hash(FileAccess.get_file_as_string("res://scripts/gen/amber_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
+	var lower: ArrayMesh = SdfMesher.cached("amber_lower", key, func() -> ArrayMesh:
 		return _skin_lower_body(SdfMesher.mesh(_lower_body_field, AABB(Vector3(-0.22, -0.56, -0.19), Vector3(0.44, 0.78, 0.34)), 0.0065)))
 	lower.custom_aabb = AABB(Vector3(-0.6, -0.7, -0.6), Vector3(1.2, 1.0, 1.2))
 	_mesh(hips, lower, _m_lower)
@@ -160,7 +160,7 @@ func _build_body() -> void:
 		_bust_springs.append(Spring3.new(BUST_SPRING[0], BUST_SPRING[1]))
 	for i in 3:
 		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
-	_mesh(torso, _sdf("nix_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
+	_mesh(torso, _sdf("amber_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
 	# Bare neck, widening into the shoulders above the tunic's neckline.
 	_mesh(torso, MeshKit.column([[0.40, 0.085, 0.060], [0.445, 0.066, 0.052], [0.475, 0.046, 0.043], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 16), _m_skin)
 	_mesh(torso, MeshKit.ring(0.074, 0.058, Vector2(0.007, 0.006), 24), _m_gold, Vector3(0, 0.452, 0.002), Vector3(0.16, 0, 0))
@@ -198,8 +198,8 @@ func _build_body() -> void:
 			Mats.toon(BOOT.lightened(0.12), {"double_sided": true}))
 		_mesh(knee, MeshKit.ring(0.060, 0.067, Vector2(0.006, 0.006), 20), _m_gold, Vector3(0, -0.140, -0.010))
 		# shaped foot (heel, arch, toe) with a sole
-		_mesh(knee, _sdf("nix_foot", _foot_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.15, 0.23)), 0.004), m_boot)
-		_mesh(knee, _sdf("nix_sole", _sole_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.04, 0.23)), 0.003), m_sole)
+		_mesh(knee, _sdf("amber_foot", _foot_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.15, 0.23)), 0.004), m_boot)
+		_mesh(knee, _sdf("amber_sole", _sole_field, AABB(Vector3(-0.06, -0.49, -0.07), Vector3(0.12, 0.04, 0.23)), 0.003), m_sole)
 
 	# Arms.
 	for i in 2:
@@ -207,7 +207,7 @@ func _build_body() -> void:
 		var arm := _joint(torso, Vector3(sx * 0.158, 0.425, 0), "Arm%d" % i)
 		arm.rotation.z = sx * 0.09
 		arms.append(arm)
-		_mesh(arm, _sdf("nix_upper_arm", _upper_arm_field, AABB(Vector3(-0.07, -0.30, -0.07), Vector3(0.14, 0.36, 0.14)), 0.005), _m_skin)
+		_mesh(arm, _sdf("amber_upper_arm", _upper_arm_field, AABB(Vector3(-0.07, -0.30, -0.07), Vector3(0.14, 0.36, 0.14)), 0.005), _m_skin)
 		# short puffed sleeve with gold edge
 		_ball(arm, _m_tunic, Vector3(0, -0.004, 0), Vector3(0.053, 0.052, 0.053))
 		_mesh(arm, MeshKit.ring(0.049, 0.050, Vector2(0.006, 0.006), 18), _m_gold, Vector3(0, -0.050, 0))
@@ -229,8 +229,8 @@ func _build_body() -> void:
 				_shield_arm_feathers.append(fm)
 		# hand with fingers and thumb
 		var hand_field: Callable = _hand_field.bind(sx)
-		var open_hand := _mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
-		var fist := _mesh(elbow, _sdf("nix_fist_%d" % i, _fist_field.bind(sx), AABB(Vector3(-0.05, -0.34, -0.045), Vector3(0.10, 0.13, 0.10)), 0.0025), _m_skin)
+		var open_hand := _mesh(elbow, _sdf("amber_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
+		var fist := _mesh(elbow, _sdf("amber_fist_%d" % i, _fist_field.bind(sx), AABB(Vector3(-0.05, -0.34, -0.045), Vector3(0.10, 0.13, 0.10)), 0.0025), _m_skin)
 		for hand: MeshInstance3D in [open_hand, fist]:
 			hand.scale = Vector3.ONE * HAND_SCALE
 			hand.position = Vector3(0, -0.238 * (1.0 - HAND_SCALE), 0)
@@ -259,7 +259,7 @@ func _jiggle(mat: ShaderMaterial, parent: Node3D, center: Vector3, springs: Arra
 
 func _sdf(mesh_name: String, field: Callable, box: AABB, cell: float) -> ArrayMesh:
 	if _cache_key == "":
-		_cache_key = str(hash(FileAccess.get_file_as_string("res://scripts/gen/nix_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
+		_cache_key = str(hash(FileAccess.get_file_as_string("res://scripts/gen/amber_model.gd") + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
 	return SdfMesher.cached(mesh_name, _cache_key, func() -> ArrayMesh: return SdfMesher.mesh(field, box, cell))
 
 
@@ -407,7 +407,7 @@ func _skin_lower_body(m: ArrayMesh) -> ArrayMesh:
 	return out
 
 
-## Signed distance to Nix's lower body in hip space (metres). Symmetric in x.
+## Signed distance to Amber's lower body in hip space (metres). Symmetric in x.
 ## Each volume is an anatomical mass; smooth unions make them flow into one another.
 func _lower_body_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)

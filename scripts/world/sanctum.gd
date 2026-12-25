@@ -288,10 +288,10 @@ func _decorate() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	var nix: Node3D = get_tree().get_first_node_in_group("player")
-	if nix == null:
+	var amber: Node3D = get_tree().get_first_node_in_group("player")
+	if amber == null:
 		return
-	if _trial_state == 0 and nix.global_position.z < -24.5:
+	if _trial_state == 0 and amber.global_position.z < -24.5:
 		_trial_state = 1
 		_move_door(_door_trial_in, false)
 		for p: Vector3 in [Vector3(-4, 0.3, -31), Vector3(4, 0.3, -29), Vector3(0, 0.3, -35)]:

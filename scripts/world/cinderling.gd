@@ -72,13 +72,13 @@ func take_hit(from: Node3D, dmg: int) -> void:
 func _physics_process(delta: float) -> void:
 	_hurt = maxf(0.0, _hurt - delta)
 	_bite = maxf(0.0, _bite - delta)
-	var nix: Node3D = get_tree().get_first_node_in_group("player")
+	var amber: Node3D = get_tree().get_first_node_in_group("player")
 	if is_on_floor():
 		velocity.x = move_toward(velocity.x, 0.0, 14.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, 14.0 * delta)
 		_hop -= delta
-		if _hop <= 0.0 and nix and _hurt <= 0.0:
-			var to: Vector3 = nix.global_position - global_position
+		if _hop <= 0.0 and amber and _hurt <= 0.0:
+			var to: Vector3 = amber.global_position - global_position
 			to.y = 0.0
 			if to.length() < 11.0:
 				velocity = to.normalized() * 3.6 + Vector3(0, 5.0, 0)
@@ -87,10 +87,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= 18.0 * delta
 	move_and_slide()
-	if nix and _bite <= 0.0 and nix.global_position.distance_to(global_position) < 0.85:
+	if amber and _bite <= 0.0 and amber.global_position.distance_to(global_position) < 0.85:
 		_bite = 0.6
-		if nix.has_method("hurt"):
-			nix.hurt(1, global_position)
+		if amber.has_method("hurt"):
+			amber.hurt(1, global_position)
 	# squash and stretch with the hop, flash when struck
 	var stretch: float = clampf(velocity.y * 0.03, -0.12, 0.2)
 	_body.scale = Vector3(0.42 - stretch * 0.5, 0.36 + stretch, 0.42 - stretch * 0.5)

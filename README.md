@@ -2,7 +2,7 @@
 
 A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — models, terrain, materials, UI — is generated from code.
 
-- **Nix** — half-phoenix heroine (`scripts/gen/nix_model.gd`)
+- **Amber** — half-phoenix heroine (`scripts/gen/amber_model.gd`)
 - **True phoenixes** — the wandering firebirds (`scripts/gen/phoenix_model.gd`)
 - **Sunstones** — currency (`scripts/world/sunstone.gd`)
 - **Emberfall Meadow** — starting area with the sealed Emberdeep Sanctum gate (`scripts/world/meadow.gd`)
@@ -15,7 +15,7 @@ Controls: WASD / left stick to move, mouse / right stick for the camera, Space t
 falling to glide once you have the Phoenix Plume), left click / J to swing the sword, right click / K to
 raise the shield, Q to release a Flare once you have the Heartflame, E to use.
 
-Review modes: `nix`, `nixback`, `nixzoom`, `nixanim` (frames for a clip), `bird`, `sunstone`, `world`,
+Review modes: `amber`, `amberback`, `amberzoom`, `amberanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
@@ -26,7 +26,7 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
 
 ## Story so far
 The First Phoenix did not die; it divided into three embers - under the water, under the mountain, under the
-bell. While they are cold the Hollow King walks and fire turns to cinder. Nix, half phoenix, is waking them.
+bell. While they are cold the Hollow King walks and fire turns to cinder. Amber, half phoenix, is waking them.
 
 ## Dungeons (`scripts/world/`, built on `dungeon.gd`)
 - **Emberdeep Sanctum** (`sanctum.gd`) - brazier riddle, sealed trial room. Reward: the Phoenix Plume (glide).

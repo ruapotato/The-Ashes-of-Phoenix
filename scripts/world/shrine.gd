@@ -221,12 +221,12 @@ func _span() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	var nix: Node3D = get_tree().get_first_node_in_group("player")
-	if nix == null:
+	var amber: Node3D = get_tree().get_first_node_in_group("player")
+	if amber == null:
 		return
-	if nix.global_position.z < -55.0 and nix.global_position.y > -DROP - 0.5:
+	if amber.global_position.z < -55.0 and amber.global_position.y > -DROP - 0.5:
 		checkpoint = Vector3(0, -DROP + 0.3, -60.0)
-	if _fight == 0 and nix.global_position.z < -67.0:
+	if _fight == 0 and amber.global_position.z < -67.0:
 		_fight = 1
 		_move_door(_door_pool_in, false)
 		_warden = Warden.new()

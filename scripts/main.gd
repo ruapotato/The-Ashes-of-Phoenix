@@ -1,7 +1,7 @@
 extends Node3D
-## Entry point. Owns Nix, the camera, the HUD and the sky, and swaps world areas in and out.
+## Entry point. Owns Amber, the camera, the HUD and the sky, and swaps world areas in and out.
 
-var player: NixPlayer
+var player: AmberPlayer
 var rig: FollowCamera
 var hud: Hud
 var area: Node3D
@@ -15,8 +15,8 @@ var _busy := false
 func _ready() -> void:
 	add_to_group("main")
 	_build_sky()
-	player = NixPlayer.new()
-	player.name = "Nix"
+	player = AmberPlayer.new()
+	player.name = "Amber"
 	add_child(player)
 	rig = FollowCamera.new()
 	rig.name = "CameraRig"
@@ -30,7 +30,7 @@ func _ready() -> void:
 	var testing: bool = OS.get_cmdline_user_args().has("world") or OS.get_cmdline_user_args().has("play")
 	if not testing and not OS.get_cmdline_user_args().has("new") and GameState.load_game():
 		await goto(GameState.area, true)
-		GameState.show_message("Welcome back, Nix.\n\n(Press F9 at any time to start a new game.)")
+		GameState.show_message("Welcome back, Amber.\n\n(Press F9 at any time to start a new game.)")
 		return
 	GameState.new_game()
 	GameState.set_objective("Speak with Elder Cael at the Roost")

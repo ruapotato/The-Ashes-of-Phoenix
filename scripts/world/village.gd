@@ -1,6 +1,6 @@
 class_name Village
 extends Outdoor
-## Emberfall - Nix's home. A ring of round thatched huts around the Roost, the great ember tree.
+## Emberfall - Amber's home. A ring of round thatched huts around the Roost, the great ember tree.
 ## North: the path to the Ashen Hollow (the watchman wants you armed first).
 ## East: the gorge and its broken bridge - only wings will get you across to Sunreach Field.
 
@@ -34,7 +34,7 @@ func _init() -> void:
 	_bridge()
 	_people()
 	_details()
-	exit_to("hollow", 0.0, -56.0, 5.0, "emberblade", "\"Hold there, Nix!\" the watchman calls. \"Things with teeth have been crawling out of the Hollow. Nobody goes north without a blade - there's an old one in the hill shrine, west of the Roost.\"")
+	exit_to("hollow", 0.0, -56.0, 5.0, "emberblade", "\"Hold there, Amber!\" the watchman calls. \"Things with teeth have been crawling out of the Hollow. Nobody goes north without a blade - there's an old one in the hill shrine, west of the Roost.\"")
 	exit_to("field", 66.0, 0.0, 6.0)
 
 
@@ -210,7 +210,7 @@ func _people() -> void:
 			if GameState.has_item("emberblade"):
 				return "Elder Cael: \"The Emberblade suits you. Go north to the Ashen Hollow. The Sanctum's gate has not glowed since before I was hatch- ...born. It will ask you a riddle of our kind. Think on how a phoenix lives.\""
 			GameState.set_objective("Find the Emberblade in the hill shrine, west of the Roost")
-			return "Elder Cael: \"Nix. The true phoenixes will not sleep, and the gate in the Hollow burns again. Something is calling the half-blood home. You'll need a blade first - the hill shrine, west of here, has kept one a long time.\"",
+			return "Elder Cael: \"Amber. The true phoenixes will not sleep, and the gate in the Hollow burns again. Something is calling the half-blood home. You'll need a blade first - the hill shrine, west of here, has kept one a long time.\"",
 	])
 	villager(3.0, -44.0, 0.2, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [
 		func() -> String:
@@ -228,7 +228,7 @@ func _people() -> void:
 	display.rotation = Vector3(-0.35, 0, 0)
 	display.scale = Vector3.ONE * 0.9
 	stall.add_child(display)
-	NixModel.new().build_shield(display)
+	AmberModel.new().build_shield(display)
 	part(stall, MeshKit.round_box(Vector3(0.5, 0.3, 0.3), 0.05), Mats.toon(Color(0.25, 0.24, 0.27), {"outline": 0.012, "spec": 0.6}), Vector3(-0.6, 1.05, 0.0))
 	villager(8.0, -8.0, -0.9 + PI, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05}, [
 		func() -> String:
@@ -252,7 +252,7 @@ func _people() -> void:
 		"Old Tolle: \"The fish here are very small. I respect them.\"",
 	])
 	villager(-10.0, 22.0, 0.6, {"robe": Color(0.78, 0.36, 0.42), "hair": Color(0.30, 0.18, 0.30)}, [
-		"Ysolde: \"Your hair's been brighter lately, Nix. Everyone's noticed. It's like you're catching.\"",
+		"Ysolde: \"Your hair's been brighter lately, Amber. Everyone's noticed. It's like you're catching.\"",
 	])
 
 
@@ -260,7 +260,7 @@ func _details() -> void:
 	for p: Vector2 in [Vector2(6, 9), Vector2(-7, 8), Vector2(7, -3), Vector2(-7, -3), Vector2(0, 13), Vector2(3, -30), Vector2(26, 2.5), Vector2(-18, -14)]:
 		lantern(p.x, p.y)
 	signpost(3.6, -18.0, 0.3, "NORTH: the Ashen Hollow and the Emberdeep Sanctum.\nWEST: the hill shrine.\nEAST: the gorge.")
-	signpost(-8.5, 14.5, 2.4, "Nix's house.\n(Hand-painted underneath: \"NO BIRDS ON THE ROOF. This means you.\")")
+	signpost(-8.5, 14.5, 2.4, "Amber's house.\n(Hand-painted underneath: \"NO BIRDS ON THE ROOF. This means you.\")")
 	# fences
 	var rail := Mats.toon(Color(0.52, 0.36, 0.22), {"outline": 0.01, "grain": 0.35, "grain_scale": 7.0})
 	for run: Array in [[Vector2(4, -22), Vector2(4, -42)], [Vector2(-4, -22), Vector2(-4, -42)], [Vector2(12, 14), Vector2(12, 20)], [Vector2(-20, 6), Vector2(-26, 14)]]:
