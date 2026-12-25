@@ -514,8 +514,8 @@ func _build_hair() -> void:
 func _build_sparks() -> void:
 	var sparks := CPUParticles3D.new()
 	sparks.position = Vector3(0, 0.10, -0.10)
-	sparks.amount = 36
-	sparks.lifetime = 1.1
+	sparks.amount = 140
+	sparks.lifetime = 0.9
 	sparks.local_coords = false
 	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
 	sparks.emission_sphere_radius = 0.22
@@ -524,8 +524,8 @@ func _build_sparks() -> void:
 	sparks.initial_velocity_min = 0.25
 	sparks.initial_velocity_max = 0.9
 	sparks.gravity = Vector3(0, 1.4, 0)
-	sparks.scale_amount_min = 0.5
-	sparks.scale_amount_max = 1.3
+	sparks.scale_amount_min = 0.4
+	sparks.scale_amount_max = 1.2
 	var shrink := Curve.new()
 	shrink.add_point(Vector2(0, 1))
 	shrink.add_point(Vector2(1, 0))
@@ -535,13 +535,25 @@ func _build_sparks() -> void:
 	ramp.set_color(1, Color(1.0, 0.25, 0.02, 0.0))
 	sparks.color_ramp = ramp
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.022, 0.022)
+	quad.size = Vector2(0.011, 0.011)
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.vertex_color_use_as_albedo = true
+	# soft round motes rather than square flecks
+	var dot_ramp := Gradient.new()
+	dot_ramp.set_color(0, Color(1, 1, 1, 1))
+	dot_ramp.set_color(1, Color(1, 1, 1, 0))
+	var dot := GradientTexture2D.new()
+	dot.gradient = dot_ramp
+	dot.fill = GradientTexture2D.FILL_RADIAL
+	dot.fill_from = Vector2(0.5, 0.5)
+	dot.fill_to = Vector2(1.0, 0.5)
+	dot.width = 32
+	dot.height = 32
+	sm.albedo_texture = dot
 	sm.albedo_color = Color(2.5, 1.4, 0.4)
 	quad.material = sm
 	sparks.mesh = quad

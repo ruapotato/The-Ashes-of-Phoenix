@@ -43,11 +43,12 @@ vec3 jiggle(vec3 v) {
 // Living fire: locks ripple and lick upward toward their tips, with bright bands running along them.
 // fire_phase is set per mesh so no two locks move together.
 uniform float fire = 0.0;
+uniform float fire_speed = 2.2;   // how quickly the flames change shape
 instance uniform float fire_phase = 0.0;
 
 vec3 fire_wave(vec3 v, vec2 uv) {
 	float w = uv.y * uv.y * fire;
-	float t = TIME;
+	float t = TIME * fire_speed;
 	float p = fire_phase;
 	v.x += (sin(t * 7.3 + uv.y * 9.0 + p) * 0.6 + sin(t * 13.1 + uv.y * 17.0 + p * 2.3) * 0.4) * 0.040 * w;
 	v.z += (cos(t * 6.1 + uv.y * 8.0 + p * 1.7) * 0.6 + sin(t * 11.7 + uv.y * 15.0 + p) * 0.4) * 0.040 * w;
