@@ -48,7 +48,7 @@ func _ready() -> void:
 	GameState.new_game()
 	GameState.set_objective("Speak with Elder Cael at the Roost")
 	await goto("village", true)
-	GameState.show_message("Hearthvale. Home.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Use / talk: E     Ask Flick: T\nMap and errands: Tab     Music on / off: M")
+	GameState.show_message("Hearthvale. Home.\n\nMove: {move}     Camera: {cam}\nJump: {jump}     Use / talk: {interact}     Ask Flick: {hint}\nMap and errands: {map}     Music on / off: {mute_music}\n\n(Keyboard and mouse or a controller - the game follows whichever you touch.)")
 	GameState.show_message("Flick: \"Cheep. You're up. Good. The others were shouting all night and the old man by the tree wants you. I live in your hair now, by the way. We discussed this.\"")
 
 
@@ -93,6 +93,7 @@ func goto(target: String, instant: bool = false) -> void:
 	_apply_mood(area.mood)
 	if area.mood != "dungeon" and not GameState.bare:
 		_apply_time()
+	_fight_cue = ""
 	_update_audio()
 	if AREA_PLACE.has(target) and not instant:
 		var place: String = AREA_PLACE[target]
@@ -125,7 +126,42 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().reload_current_scene()
 
 
+var _fight_cue := ""
+var _cue_t := 0.0
+var _cue_hold := 0.0
+
+
+## Mini-bosses and bosses carry a music_cue ("combat" / "boss"); while one is near and alive its music plays.
+func _watch_fights(delta: float) -> void:
+	_cue_t -= delta
+	_cue_hold -= delta
+	if _cue_t > 0.0 or player == null or not is_instance_valid(player):
+		return
+	_cue_t = 0.4
+	var cue := ""
+	for e: Node in get_tree().get_nodes_in_group("enemy"):
+		var c: Variant = e.get("music_cue")
+		if typeof(c) != TYPE_STRING or str(c) == "" or not (e is Node3D) or not (e as Node3D).is_visible_in_tree():
+			continue
+		var hp: Variant = e.get("hp")
+		if typeof(hp) == TYPE_INT and int(hp) <= 0:
+			continue
+		var d: Vector3 = (e as Node3D).global_position - player.global_position
+		if absf(d.y) < 6.0 and Vector2(d.x, d.z).length() < (22.0 if str(c) == "boss" else 15.0):
+			if cue != "boss":
+				cue = str(c)
+	if cue != "":
+		_cue_hold = 2.5
+	elif _cue_hold > 0.0:
+		return
+	if cue != _fight_cue:
+		_fight_cue = cue
+		_update_audio()
+
+
 func _process(delta: float) -> void:
+	if area != null and is_instance_valid(area) and area.mood == "dungeon":
+		_watch_fights(delta)
 	if area == null or not is_instance_valid(area) or area.mood == "dungeon":
 		return
 	if GameState.bare:
@@ -150,11 +186,14 @@ func _process(delta: float) -> void:
 
 ## Music and the steady ambient beds for where she is and the hour (weather and water are layered on by WorldLife).
 func _update_audio() -> void:
-	if area == null or area.mood == "dungeon":
+	if area == null:
 		GameState.sfx("set_scene", ["", {}])
 		return
+	if area.mood == "dungeon":
+		GameState.sfx("set_scene", [_fight_cue if _fight_cue != "" else area_name, {}])
+		return
 	var night: bool = GameState.is_night()
-	var theme: String = {"village": "village", "hollow": "village", "field": "field", "town": "town"}.get(area_name, "field")
+	var theme: String = {"village": "village", "hollow": "northvale", "field": "field", "town": "town"}.get(area_name, "field")
 	var beds: Dictionary = {"wind": -24.0 if area_name == "field" else -30.0}
 	if night:
 		theme = "night"

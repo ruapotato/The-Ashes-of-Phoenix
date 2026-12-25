@@ -42,7 +42,7 @@ func use() -> void:
 			_line.visible = true
 			_inter.prompt = "Pull!"
 			Sfx.play("splash", -16.0, 1.6)
-			GameState.set_banner("Fishing...  pull (E) when the float goes under")
+			GameState.set_banner("Fishing...  pull ({interact}) when the float goes under")
 		"waiting":
 			_reset()
 			GameState.show_message("Too soon. Whatever was nosing at the hook is gone with a flick.")

@@ -22,12 +22,17 @@ var _thread: Thread
 var _abort := false
 var _long: Dictionary = {}       # "music_<theme>" / "bed_<name>" -> AudioStreamWAV
 var _beds: Dictionary = {}       # name -> [AudioStreamPlayer, target dB, current dB]
+var _file: Dictionary = {}       # theme -> recorded track from assets/music (takes the place of the generated one)
 var _music: Array[AudioStreamPlayer] = []
 var _music_db: Array[float] = [OFF_DB, OFF_DB]
 var _music_on := 0               # which of the two music players carries the current theme
 var _step_dist := 0.0
 var _step_last := Vector3.ZERO
 var _step_have := false
+
+
+## Recorded themes (by the game's author, from The Legend of Tux and Rhabdos; see assets/music/README.md).
+const FILE_THEMES: Array[String] = ["village", "northvale", "field", "town", "night", "sanctum", "shrine", "forge", "combat", "boss"]
 
 
 func _ready() -> void:
@@ -42,6 +47,13 @@ func _ready() -> void:
 		m.volume_db = OFF_DB
 		add_child(m)
 		_music.append(m)
+	for th: String in FILE_THEMES:
+		var path: String = "res://assets/music/%s.ogg" % th
+		if ResourceLoader.exists(path):
+			var st: AudioStreamOggVorbis = load(path) as AudioStreamOggVorbis
+			if st:
+				st.loop = true
+				_file[th] = st
 	for b: String in Music.BEDS:
 		var bp := AudioStreamPlayer.new()
 		bp.volume_db = OFF_DB
@@ -83,6 +95,8 @@ func _render_long() -> void:
 	for th: String in Music.THEMES:
 		if _abort:
 			return
+		if _file.has(th):
+			continue
 		out["music_" + th] = Music.render(th)
 	_long_done.call_deferred(out, (Time.get_ticks_msec() - t0) / 1000.0)
 
@@ -94,18 +108,18 @@ func _long_done(out: Dictionary, seconds: float) -> void:
 	for b: String in _beds:
 		var e: Array = _beds[b]
 		(e[0] as AudioStreamPlayer).stream = _long["bed_" + b]
-	if current_music != "":
+	if current_music != "" and not _file.has(current_music):
 		_start_music(current_music)
 
 
 ## Crossfades to a theme: "village", "field", "town", "night", or "" for silence.
 func set_music(theme: String) -> void:
-	if theme != "" and not Music.THEMES.has(theme):
+	if theme != "" and not Music.THEMES.has(theme) and not _file.has(theme):
 		theme = ""
 	if theme == current_music:
 		return
 	current_music = theme
-	if long_ready:
+	if long_ready or _file.has(theme):
 		_start_music(theme)
 
 
@@ -114,20 +128,20 @@ func _start_music(theme: String) -> void:
 		return     # both players simply fade out in _process
 	_music_on = 1 - _music_on
 	var p: AudioStreamPlayer = _music[_music_on]
-	p.stream = _long["music_" + theme]
+	p.stream = _file[theme] if _file.has(theme) else _long["music_" + theme]
 	_music_db[_music_on] = OFF_DB
 	p.volume_db = OFF_DB
 	p.play()
 
 
 func music_playing() -> bool:
-	return long_ready and current_music != "" and not music_muted and _music[_music_on].playing
+	return (long_ready or _file.has(current_music)) and current_music != "" and not music_muted and _music[_music_on].playing
 
 
 func toggle_music() -> void:
 	music_muted = not music_muted
-	GameState.toast("Music off  (M)" if music_muted else "Music on")
-	if not music_muted and long_ready and current_music != "":
+	GameState.toast("Music off  ({mute_music})" if music_muted else "Music on")
+	if not music_muted and (long_ready or _file.has(current_music)) and current_music != "":
 		_start_music(current_music)
 
 
@@ -159,8 +173,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not long_ready:
-		return
 	for i in 2:
 		var p: AudioStreamPlayer = _music[i]
 		var want: float = MUSIC_DB if (i == _music_on and current_music != "" and not music_muted) else OFF_DB
@@ -168,6 +180,8 @@ func _process(delta: float) -> void:
 		p.volume_db = _music_db[i]
 		if p.playing and want <= OFF_DB and _music_db[i] <= OFF_DB + 0.5:
 			p.stop()
+	if not long_ready:
+		return
 	for b: String in _beds:
 		var e: Array = _beds[b]
 		var bp: AudioStreamPlayer = e[0]

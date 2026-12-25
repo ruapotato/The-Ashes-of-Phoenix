@@ -950,7 +950,7 @@ func _part_sound() -> void:
 	check("footsteps: dirt road, grass, the wooden dock, the stone bridge", f.surface_at(f.ground(-60, 0)) == "dirt" and f.surface_at(f.ground(-60, 30)) == "grass" and f.surface_at(Vector3(0, 0, 75)) == "wood" and f.surface_at(Vector3(56, 1, 0)) == "stone")
 	await main.goto("sanctum", true)
 	await _frames(240)
-	check("dungeons are left quiet (no outdoor music or beds)", Sfx.current_music == "" and not Sfx.bed_playing("wind") and not Sfx.bed_playing("birds"))
+	check("dungeons play their own theme, with no outdoor beds", Sfx.current_music == "sanctum" and Sfx.music_playing() and not Sfx.bed_playing("wind") and not Sfx.bed_playing("birds"), Sfx.current_music)
 	await _go("village")
 
 

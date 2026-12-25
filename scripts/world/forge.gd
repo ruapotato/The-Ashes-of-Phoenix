@@ -1103,7 +1103,7 @@ func _build_striker() -> void:
 	# the ash vault
 	_R(8, 17, -48, -60, {"e": [-54.0], "s": [10.0]})
 	_block(Vector3(3.6, 0.3, 3.6), Vector3(12.5, 0.15, -55.5), _stone_dark)
-	chest_ash = Chest.new("ashform", "You remember ASH FORM.\n\nPress C (or the left bumper) to let go of your shape and drift as ash for a breath. Nothing can strike what is already burnt. Bars cannot hold it. And rising air will carry it.")
+	chest_ash = Chest.new("ashform", "You remember ASH FORM.\n\nPress {ash} to let go of your shape and drift as ash for a breath. Nothing can strike what is already burnt. Bars cannot hold it. And rising air will carry it.")
 	chest_ash.position = Vector3(12.5, 0.3, -55.5)
 	add_child(chest_ash)
 	chest_ash.opened.connect(func() -> void:

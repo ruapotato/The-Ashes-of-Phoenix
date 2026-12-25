@@ -174,7 +174,7 @@ func _shrine() -> void:
 		var col := solid(top + Vector3(sin(a) * 2.7, 0.2, cos(a) * 2.7))
 		part(col, MeshKit.column([[0.0, 0.34, 0.34], [0.2, 0.26, 0.26], [hgt - 0.2, 0.24, 0.24], [hgt, 0.32, 0.30]], 10), stone)
 		cylinder_collider(col, 0.3, hgt)
-	var chest := Chest.new("emberblade", "You took up the EMBERBLADE!\n\nThe shrine's old sword warms in your grip, as if it remembers fire. Swing it with left click or J.")
+	var chest := Chest.new("emberblade", "You took up the EMBERBLADE!\n\nThe shrine's old sword warms in your grip, as if it remembers fire. Swing it with {attack}.")
 	chest.position = top + Vector3(0, 0.25, 0)
 	chest.rotation.y = atan2(-SHRINE.x, -SHRINE.y)
 	add_child(chest)
@@ -245,7 +245,7 @@ func _people() -> void:
 				return "Smith Orra: \"Hold BLOCK to put it between you and whatever's biting. It only stops what's in front of you, mind.\""
 			if GameState.spend_sunstones(15):
 				GameState.give_item("wingshield")
-				return "You bought the WINGSHIELD for 15 sunstones!\n\nHold right click, K or the right bumper to raise it. Blows from the front are turned aside."
+				return "You bought the WINGSHIELD for 15 sunstones!\n\nHold {block} to raise it. Blows from the front are turned aside."
 			return "Smith Orra: \"That shield on the stall? Phoenix-wing pattern, my own work. Fifteen sunstones and it's yours. You've got %d.\"" % GameState.sunstones,
 	])
 	villager(15.5, 10.5, -1.6, {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20)}, [

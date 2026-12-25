@@ -612,7 +612,7 @@ func _ride_input() -> Vector3:
 			if near.prompt.begins_with(w):
 				door = true
 	if near != null:
-		GameState.set_prompt(NAME + " will not go in - Space to dismount" if door else near.prompt)
+		GameState.set_prompt(NAME + " will not go in - {jump} to dismount" if door else near.prompt)
 	else:
 		GameState.set_prompt("Dismount" if speed < 1.0 else "")
 	if Input.is_action_just_pressed("block"):
@@ -653,7 +653,7 @@ func refuse(why: String) -> void:
 			"cliff":
 				GameState.show_message("Flick: \"That's a cliff. %s can count the drop in body-lengths and she doesn't like the answer. You'll have to get down and do something reckless on your own.\"" % NAME)
 			"door":
-				GameState.show_message("Flick: \"%s doesn't do doors. Or stairs. Or dark holes full of things that bite. Get down (Space) - she'll wait out here, and come when you whistle.\"" % NAME)
+				GameState.show_message("Flick: \"%s doesn't do doors. Or stairs. Or dark holes full of things that bite. Get down ({jump}) - she'll wait out here, and come when you whistle.\"" % NAME)
 
 
 ## What an unridden earwig wants to do this frame: [direction (world, 0..1), top speed].

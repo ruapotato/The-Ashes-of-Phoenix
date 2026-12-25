@@ -38,7 +38,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if GameState.toast_serial != _toast_seen:
 		_toast_seen = GameState.toast_serial
-		_toast_shown = GameState.toast_text
+		_toast_shown = GameState.keys_text(GameState.toast_text)
 		_toast_t = TOAST_TIME
 	if _toast_t > 0.0:
 		_toast_t = maxf(0.0, _toast_t - delta)
@@ -51,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map"):
 		toggle_map()
 		get_viewport().set_input_as_handled()
-	elif map_open and event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+	elif map_open and ((event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.is_action_pressed("flare"))):
 		toggle_map()
 		get_viewport().set_input_as_handled()
 
@@ -263,10 +263,10 @@ func _draw() -> void:
 	_carried()
 	_clock(Vector2(w * 0.5, 50.0))
 	if GameState.banner != "":
-		var bw: float = font.get_string_size(GameState.banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		var bw: float = font.get_string_size(GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))
 		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 96.0, bw + 36.0, 2.0), Color(1.0, 0.72, 0.2))
-		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0), GameState.banner, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
+		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0), GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
 	if _toast_t > 0.0 and _toast_shown != "" and not map_open:
 		var ta: float = minf(1.0, _toast_t / 0.8) * minf(1.0, (TOAST_TIME - _toast_t) / 0.35)
 		var tw2: float = font.get_string_size(_toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
@@ -275,16 +275,17 @@ func _draw() -> void:
 		draw_line(Vector2(w * 0.5 - tw2 * 0.5 - 28.0, ty + 10.0), Vector2(w * 0.5 + tw2 * 0.5 + 28.0, ty + 10.0), Color(1.0, 0.72, 0.2, ta), 2.0)
 		draw_string_outline(font, Vector2(w * 0.5 - tw2 * 0.5, ty), _toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0.15, 0.05, 0.0, ta))
 		draw_string(font, Vector2(w * 0.5 - tw2 * 0.5, ty), _toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1.0, 0.95, 0.8, ta))
-	if GameState.message_text != "":
-		var lines: int = GameState.message_text.count("\n") + 1 + int(GameState.message_text.length() / 70.0)
+	var msg: String = GameState.keys_text(GameState.message_text)
+	if msg != "":
+		var lines: int = msg.count("\n") + 1 + int(msg.length() / 70.0)
 		var bh: float = maxf(150.0, 70.0 + lines * 30.0)
 		var box := Rect2(w * 0.5 - 420, h - bh - 50, 840, bh)
 		draw_rect(box.grow(4), Color(1.0, 0.72, 0.2))
 		draw_rect(box, Color(0.10, 0.05, 0.06, 0.96))
-		draw_multiline_string(font, box.position + Vector2(28, 44), GameState.message_text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 56, 22, -1, Color(1.0, 0.95, 0.85))
-		draw_string(font, box.position + Vector2(box.size.x - 150, box.size.y - 16), "[E] continue", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.72, 0.2))
+		draw_multiline_string(font, box.position + Vector2(28, 44), msg, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 56, 22, -1, Color(1.0, 0.95, 0.85))
+		draw_string(font, box.position + Vector2(box.size.x - 200, box.size.y - 16), "[%s] continue" % GameState.key_label("interact"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1.0, 0.72, 0.2))
 	elif GameState.prompt_text != "":
-		var label: String = "[E]  " + GameState.prompt_text
+		var label: String = "[%s]  %s" % [GameState.key_label("interact"), GameState.keys_text(GameState.prompt_text)]
 		var tw: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		var pos := Vector2(w * 0.5 - tw * 0.5, h - 90)
 		draw_string_outline(font, pos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 8, Color(0.15, 0.05, 0.0))

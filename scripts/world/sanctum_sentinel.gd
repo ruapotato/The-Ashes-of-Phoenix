@@ -25,6 +25,7 @@ var _stung := 0
 func _init() -> void:
 	super(Color(0.66, 0.50, 0.36), Color(1.0, 0.50, 0.12))
 	hp = HP
+	music_cue = "boss"
 	shockwave = false         # the Warden's own ring can be caught on a shield; this one's cannot
 	_fire_mat = Mats.toon(Color(1.0, 0.5, 0.12), {"emission": Color(3.0, 1.3, 0.3), "outline": 0.0})
 	_ring_mesh = MeshKit.ring(1.0, 1.0, Vector2(0.12, 0.26), 48)

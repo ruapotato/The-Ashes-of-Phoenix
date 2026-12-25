@@ -11,7 +11,7 @@ const GOLD := Color(1.0, 0.72, 0.2)
 const MAP_MIN := Vector2(-335, -262)
 const MAP_MAX := Vector2(245, 185)
 const ITEM_NAMES := {"emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form"}
-const CONTROLS := "Move WASD    Jump / Glide Space    Sword J / click    Shield K / right-click    Wand Q    Ash C    Flick T    Use E    Map Tab    Music M    New game F9"
+const CONTROLS_RAW := "Move {move}    Camera {cam}    Jump / Glide {jump}    Sword {attack}    Shield {block}    Wand {flare}    Ash {ash}    Flick {hint}    Use {interact}    Whistle {whistle}    Map {map}    Music {mute_music}    New game F9"
 
 var _t := 0.0
 var _origin := Vector2.ZERO
@@ -388,6 +388,7 @@ func _draw() -> void:
 
 	# ---- controls
 	var cs: int = 13
+	var CONTROLS: String = GameState.keys_text(CONTROLS_RAW)
 	var cw: float = font.get_string_size(CONTROLS, HORIZONTAL_ALIGNMENT_LEFT, -1, cs).x
 	if cw > w - 40.0:
 		cs = 11

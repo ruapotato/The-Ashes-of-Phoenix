@@ -106,7 +106,100 @@ func _enter_tree() -> void:
 	_axis("block", JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_keys("map", [KEY_TAB])
 	_button("map", JOY_BUTTON_BACK)
+	_button("map", JOY_BUTTON_START)
 	_keys("mute_music", [KEY_M])
+	_button("mute_music", JOY_BUTTON_RIGHT_STICK)
+	_axis("attack", JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	Input.joy_connection_changed.connect(_on_joy_connection)
+
+
+# ---------------------------------------------------------------- keyboard / controller
+
+## True while the last thing touched was a controller: on-screen button names follow it.
+var pad_active := false
+var pad_device := 0
+
+const KEY_LABELS := {
+	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
+	"block": "right click or Shift", "flare": "Q", "ash": "C", "hint": "T", "whistle": "H",
+	"map": "Tab", "mute_music": "M",
+}
+const PAD_LABELS := {
+	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
+	"block": "RB", "flare": "B", "ash": "LB", "hint": "D-pad up", "whistle": "D-pad down",
+	"map": "Start", "mute_music": "R3",
+}
+## The same buttons as they are printed on other pads (Godot numbers buttons by position).
+const PAD_STYLES := {
+	"ps": {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "Start": "Options"},
+	"nintendo": {"A": "B", "B": "A", "X": "Y", "Y": "X", "LB": "L", "RB": "R", "Start": "+"},
+}
+
+
+func _input(event: InputEvent) -> void:
+	var pad: bool = pad_active
+	if event is InputEventJoypadButton:
+		pad = true
+		pad_device = event.device
+	elif event is InputEventJoypadMotion:
+		if absf((event as InputEventJoypadMotion).axis_value) < 0.5:
+			return
+		pad = true
+		pad_device = event.device
+	elif event is InputEventKey or event is InputEventMouseButton:
+		pad = false
+	elif event is InputEventMouseMotion:
+		if (event as InputEventMouseMotion).relative.length() < 4.0:
+			return
+		pad = false
+	else:
+		return
+	if pad != pad_active:
+		pad_active = pad
+		text_changed.emit()
+		changed.emit()
+
+
+func _on_joy_connection(device: int, connected: bool) -> void:
+	if connected:
+		toast("Controller connected")
+	elif device == pad_device and pad_active:
+		pad_active = false
+		toast("Controller disconnected")
+		text_changed.emit()
+
+
+func pad_style() -> String:
+	var n: String = Input.get_joy_name(pad_device).to_lower()
+	for k: String in ["ps3", "ps4", "ps5", "playstation", "dualshock", "dualsense", "sony"]:
+		if n.contains(k):
+			return "ps"
+	for k: String in ["nintendo", "switch", "joy-con", "pro controller"]:
+		if n.contains(k):
+			return "nintendo"
+	return "xbox"
+
+
+## What the button for an action is called on whatever the player is holding.
+func key_label(action: String) -> String:
+	if not pad_active:
+		return str(KEY_LABELS.get(action, action))
+	var l: String = str(PAD_LABELS.get(action, action))
+	return str((PAD_STYLES.get(pad_style(), {}) as Dictionary).get(l, l))
+
+
+## Fills in {jump}, {interact}... in on-screen text with the right button names.
+func keys_text(t: String) -> String:
+	if not t.contains("{"):
+		return t
+	for a: String in KEY_LABELS:
+		t = t.replace("{" + a + "}", key_label(a))
+	return t
+
+
+func rumble(weak: float, strong: float, seconds: float) -> void:
+	if pad_active:
+		Input.start_joy_vibration(pad_device, weak, strong, seconds)
 
 
 func spend_sunstones(n: int) -> bool:
@@ -124,6 +217,7 @@ func add_sunstones(n: int) -> void:
 
 func damage(n: int) -> void:
 	Sfx.play("hurt", -6.0)
+	rumble(0.5, 0.8, 0.22)
 	hearts = maxi(0, hearts - n)
 	changed.emit()
 

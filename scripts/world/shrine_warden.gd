@@ -28,6 +28,7 @@ var _wave_mat: ShaderMaterial
 func _init() -> void:
 	super(Color(0.36, 0.50, 0.52), Color(0.4, 0.85, 1.0))
 	hp = 12
+	music_cue = "boss"
 	add_to_group("flare_target")
 	_wave_mat = Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.9, 2.2, 2.8), "outline": 0.0})
 

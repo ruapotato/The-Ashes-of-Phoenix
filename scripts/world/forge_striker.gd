@@ -10,6 +10,7 @@ func _init() -> void:
 	super(Color(0.20, 0.17, 0.18), Color(1.0, 0.5, 0.1))
 	shockwave = true
 	hp = 9
+	music_cue = "combat"
 
 
 func _physics_process(delta: float) -> void:

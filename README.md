@@ -8,12 +8,36 @@ A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — model
 - **Hearthvale Meadow** — starting area with the sealed Emberdeep Sanctum gate (`scripts/world/meadow.gd`)
 
 ## Run
-    ./godot --path .            # play
-    ./godot --path . res://tools/shots.tscn -- <mode>   # render review images to screens/
+Needs Godot 4.8 (standard build). On a fresh clone:
 
-Controls: WASD / left stick to move, mouse / right stick for the camera, Space to jump (hold while
-falling to glide once you have the Phoenix Plume), left click / J to swing the sword, right click / K to
-raise the shield, Q for the wand (tap = bolt, hold = burst), C for ash form, T to ask Flick, E to use.
+    git clone https://github.com/ruapotato/The-Ashes-of-Phoenix.git
+    cd The-Ashes-of-Phoenix
+    ln -s /path/to/Godot_v4.8-stable_linux.x86_64 godot    # or put `godot` 4.8 on your PATH and use that
+    ./godot --headless --path . --import                    # once: imports the music
+    ./godot --path .                                        # play
+
+The first launch builds the character meshes and caches them, so it takes a little longer.
+`./godot --path . res://tools/shots.tscn -- <mode>` renders review images to `screens/`.
+
+## Controls
+Keyboard and mouse or a controller; the on-screen button names follow whichever you touched last
+(Xbox, PlayStation and Nintendo names are recognised). Controllers can be plugged in while playing.
+
+| | Keyboard / mouse | Controller |
+|---|---|---|
+| Move | WASD / arrows | left stick |
+| Camera | mouse | right stick |
+| Jump, hold to glide | Space | A |
+| Sword | left click / J / F | X or right trigger |
+| Shield (spur, when riding) | right click / K / Shift | RB or left trigger |
+| Wand (tap = bolt, hold = burst) | Q | B |
+| Ash form | C / middle click | LB |
+| Use / talk | E / Enter | Y |
+| Ask Flick | T | D-pad up |
+| Whistle for Pinch | H | D-pad down |
+| Map and pause | Tab (Esc closes) | Start or Back (B closes) |
+| Music on / off | M | click the right stick |
+| New game | F9 | - |
 
 Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
@@ -55,9 +79,14 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - Sunreach town (open by day): market, shops, notice board, the Dawnbell, a shooting gallery.
 - Seven errands, four hidden caches, eight caged phoenixes, night enemies (wisps, thornbacks).
 - Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
-- Extra keys: Tab map and errands, M music on/off, H whistle for Pinch; riding: Shift spur, attack = pincers, E/Space dismount.
+- Riding: shield button spurs, attack = pincers, use or jump dismounts.
+- Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
 
 ## Tests (all take `-- play`, which also stops them touching the save)
 - `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
+- `./godot --headless --fixed-fps 60 -s tools/test_input.gd -- play` - controller and keyboard bindings, button names, music files.
+
+## Licence
+GPL-3.0 - see `LICENSE`. Code, generated art and the music (the author's own, from The Legend of Tux and Rhabdos) are all under it.

@@ -14,6 +14,7 @@ const MAX_HP := 9
 const CAGE := 3.0            # half-width of the cage; this node sits at its centre, on the floor
 
 var hp: int = MAX_HP
+var music_cue := "boss"
 var half := Vector2(12, 12)  # half-size of the arena floor
 var state := "sleep"
 var floods := 0              # how many times it has breathed fire (for tests)

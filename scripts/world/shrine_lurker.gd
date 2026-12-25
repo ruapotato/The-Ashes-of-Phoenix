@@ -8,7 +8,11 @@ extends StaticBody3D
 signal died
 
 var hp := 2
-var big := false
+var big := false:
+	set(v):
+		big = v
+		music_cue = "combat" if v else ""
+var music_cue := ""
 var active := true
 var spots: Array[Vector3] = []     # places it may surface (floor height); empty = where it was put
 var water_y := -2.2                # the water surface, relative to the floor it rises beside

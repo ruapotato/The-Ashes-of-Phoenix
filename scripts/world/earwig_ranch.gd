@@ -347,7 +347,7 @@ func _tansy_says() -> String:
 		3:
 			return "Rancher Tansy: \"What are you doing down here? The sand's running! Under the beacons, then back to me.\""
 	var tips: Array[String] = [
-		"Rancher Tansy: \"Whistle and she'll come - clear across the field, she's got ears like... well. Like an earwig. Shift gives her a honeydrop; they grow back if you let her breathe.\"",
+		"Rancher Tansy: \"Whistle and she'll come - clear across the field, she's got ears like... well. Like an earwig. {block} gives her a honeydrop; they grow back if you let her breathe.\"",
 		"Rancher Tansy: \"She won't swim, won't jump off a cliff and won't go down a hole. Everything else, she'll have a go at. Low fences she takes in her stride if you give her a run at them.\"",
 		"Rancher Tansy: \"See that ironbriar on my strongbox, round the back of the paddock? No blade'll touch it. Her pincers go through it like shears through wool. ...I'd forgotten that when I planted it, so help yourself.\"",
 		"Rancher Tansy: \"Mother earwigs tuck their young in, did you know? Only bug that does. She'll look after you the same. Mind her feelers near that little bird, though.\"",
@@ -376,7 +376,7 @@ func _on_mounted() -> void:
 	if stage == 2:
 		stage = 3
 		_start_trial()
-		GameState.show_message("%s shifts under you, then settles.\n\nSteer: move          Spur: Shift (spends a honeydrop)\nPincers: attack     Get down: E or Space" % Earwig.NAME.to_upper())
+		GameState.show_message("%s shifts under you, then settles.\n\nSteer: move          Spur: {block} (spends a honeydrop)\nPincers: {attack}     Get down: {interact} or {jump}" % Earwig.NAME.to_upper())
 
 
 func _start_trial() -> void:
@@ -399,7 +399,7 @@ func _earn() -> void:
 	GameState.save_game()
 	Sfx.play("item", -4.0)
 	GameState.show_message("Rancher Tansy: \"Clean round, and sand to spare! She's yours, Ember. Feed her a sunpetal now and then, whistle when you want her, and don't ask her to swim.\"")
-	GameState.show_message("%s the earwig will carry you.\n\nWhistle for her: H          Spur: Shift (honeydrops grow back)\nPincers: attack - they cut ironbriar no sword will touch." % Earwig.NAME.to_upper())
+	GameState.show_message("%s the earwig will carry you.\n\nWhistle for her: {whistle}          Spur: {block} (honeydrops grow back)\nPincers: {attack} - they cut ironbriar no sword will touch." % Earwig.NAME.to_upper())
 	GameState.show_message("Flick: \"Fine. She can stay. But I ride up front, I am still the favourite, and if she pats me with that feeler one more time I'm biting it.\"")
 
 

@@ -9,6 +9,7 @@ signal died
 const MAX_HP := 8
 
 var hp: int = MAX_HP
+var music_cue := ""       # "combat" / "boss": the music played while this one is near and alive
 var shockwave := false     # its slam sends a ring across the floor: be in the air when it arrives
 var _ring: MeshInstance3D
 var _ring_r := -1.0

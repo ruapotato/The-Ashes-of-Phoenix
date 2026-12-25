@@ -5,6 +5,7 @@ extends CharacterBody3D
 signal died
 
 var hp: int = 2
+var music_cue := ""
 var size := 1.0        # 1 = ordinary; the brute is far bigger
 var hop_speed := 3.6
 var damage := 1
@@ -66,6 +67,7 @@ func _init() -> void:
 func make_brute() -> void:
 	size = 2.4
 	hp = 7
+	music_cue = "combat"
 	hop_speed = 4.6
 	var cs: CollisionShape3D = get_child(get_child_count() - 1) as CollisionShape3D
 	(cs.shape as SphereShape3D).radius = 0.36 * size

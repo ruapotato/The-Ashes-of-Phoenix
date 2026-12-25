@@ -1,0 +1,141 @@
+extends SceneTree
+## Controller + keyboard coverage:  ./godot --headless -s tools/test_input.gd -- play
+var fails := 0
+func check(name: String, ok: bool, note: String = "") -> void:
+	print(("PASS  " if ok else "FAIL  ") + name + ("   [" + note + "]" if note != "" else ""))
+	if not ok:
+		fails += 1
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var main: Node = (load("res://main.tscn") as PackedScene).instantiate()
+	root.add_child(main)
+	for i in 30:
+		await physics_frame
+	var gs: Node = root.get_node("GameState")
+	var sfx: Node = root.get_node("Sfx")
+	# every gameplay action has a key/mouse binding and a controller binding
+	for a: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact", "attack", "block", "flare", "ash", "hint", "whistle", "map", "mute_music"]:
+		var kb := false
+		var pad := false
+		for e: InputEvent in InputMap.action_get_events(a):
+			if e is InputEventKey or e is InputEventMouseButton:
+				kb = true
+			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+				pad = true
+		check("action '%s' has keyboard/mouse and controller bindings" % a, kb and pad)
+	for a: String in ["cam_left", "cam_right", "cam_up", "cam_down"]:
+		check("camera action '%s' is on the right stick" % a, InputMap.action_get_events(a).size() > 0)
+	# no two actions share a controller button
+	var seen := {}
+	var clash := ""
+	for a: StringName in InputMap.get_actions():
+		if str(a).begins_with("ui_"):
+			continue
+		for e: InputEvent in InputMap.action_get_events(a):
+			if e is InputEventJoypadButton:
+				var k: int = (e as InputEventJoypadButton).button_index
+				if seen.has(k) and seen[k] != a:
+					clash += "%s/%s on %d  " % [seen[k], a, k]
+				seen[k] = a
+	check("no controller button does two things", clash == "", clash)
+	# the device switch follows the last thing touched
+	var jb := InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_A
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await physics_frame
+	await physics_frame
+	check("pressing a pad button switches prompts to the controller", gs.pad_active and gs.key_label("jump") == "A" and gs.keys_text("Hold {block}") == "Hold RB", gs.keys_text("{jump} {block} {map}"))
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_A
+	Input.parse_input_event(jb)
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_W
+	k.pressed = true
+	Input.parse_input_event(k)
+	await physics_frame
+	await physics_frame
+	check("pressing a key switches them back", not gs.pad_active and gs.key_label("jump") == "Space", gs.keys_text("{jump} {block} {map}"))
+	k = InputEventKey.new()
+	k.physical_keycode = KEY_W
+	Input.parse_input_event(k)
+	# left stick walks her, analogue
+	gs.message_text = ""
+	var p: CharacterBody3D = get_first_node_in_group("player")
+	for i in 20:
+		await physics_frame
+	var from: Vector3 = p.global_position
+	var jm := InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_LEFT_Y
+	jm.axis_value = -1.0
+	Input.parse_input_event(jm)
+	for i in 60:
+		await physics_frame
+	var moved: float = (p.global_position - from).length()
+	jm = InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_LEFT_Y
+	jm.axis_value = 0.0
+	Input.parse_input_event(jm)
+	check("left stick walks Ember", moved > 2.0, "%.2f m in 1 s" % moved)
+	# right stick turns the camera
+	var cam: Node3D = main.get("camera_rig") as Node3D if main.get("camera_rig") else null
+	if cam == null:
+		for n: Node in main.find_children("*", "Node3D", true, false):
+			if n.get("yaw") != null and n.get("pitch") != null:
+				cam = n
+				break
+	var yaw0: float = float(cam.get("yaw"))
+	jm = InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_RIGHT_X
+	jm.axis_value = 1.0
+	Input.parse_input_event(jm)
+	for i in 30:
+		await process_frame
+	jm = InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_RIGHT_X
+	Input.parse_input_event(jm)
+	check("right stick turns the camera", absf(float(cam.get("yaw")) - yaw0) > 0.3, "%.2f rad" % (float(cam.get("yaw")) - yaw0))
+	# Start opens the pause map, B closes it
+	var hud: Node = main.get("hud")
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_START
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await process_frame
+	await process_frame
+	var opened: bool = hud.map_open and paused
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_START
+	Input.parse_input_event(jb)
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_B
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await process_frame
+	await process_frame
+	check("Start opens the map and pauses; B closes it", opened and not hud.map_open and not paused)
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_B
+	Input.parse_input_event(jb)
+	# no leftover {tokens} that the labels do not know
+	var bad := ""
+	var re := RegEx.new()
+	re.compile("\\{([a-z_]+)\\}")
+	var dir := ["res://scripts", "res://scripts/world", "res://scripts/ui", "res://scripts/player"]
+	for d: String in dir:
+		for f: String in DirAccess.get_files_at(d):
+			if f.ends_with(".gd"):
+				for m: RegExMatch in re.search_all(FileAccess.get_file_as_string(d + "/" + f)):
+					if not gs.KEY_LABELS.has(m.get_string(1)) or not gs.PAD_LABELS.has(m.get_string(1)):
+						bad += f + ":" + m.get_string(1) + " "
+	check("every {button} named in the text has a keyboard and a controller name", bad == "", bad)
+	# recorded music
+	for th: String in sfx.FILE_THEMES:
+		sfx.set_music(th)
+		await process_frame
+		check("music '%s' loads from file and plays, looping" % th, sfx.music_playing() and (sfx._file[th] as AudioStreamOggVorbis).loop)
+	print("ALL PASS" if fails == 0 else "%d FAILED" % fails)
+	quit(1 if fails else 0)

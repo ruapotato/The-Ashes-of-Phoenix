@@ -379,7 +379,7 @@ func _gallery() -> void:
 
 func play_targets() -> String:
 	if targets.running:
-		return "Barker Quill: \"Clock's running! Tap Q and let fly!\""
+		return "Barker Quill: \"Clock's running! Tap {flare} and let fly!\""
 	if not GameState.has_item("wand"):
 		return "Barker Quill: \"Sparks at the Fair! Eight targets before the bell! ...You'll want something that throws sparks, mind. Come back when you've got a bit of fire about you.\""
 	if GameState.is_night():
@@ -389,7 +389,7 @@ func play_targets() -> String:
 	if GameState.quest("targets") == 0:
 		GameState.set_quest("targets", 1)
 	targets.start()
-	return "Barker Quill: \"Eight targets! Stay behind the rail, tap Q, mind the swingers - and... GO!\""
+	return "Barker Quill: \"Eight targets! Stay behind the rail, tap {flare}, mind the swingers - and... GO!\""
 
 
 func _targets_done(won: bool) -> void:
