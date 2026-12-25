@@ -158,7 +158,7 @@ func _ready() -> void:
 	super()
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
-		GameState.show_message("Flick: \"Down we go. Mind the wet - I can't swim either, in case you were going to ask. We sink. We have always sunk.\"")
+		GameState.show_message("Flick: \"Down we go. Mind the water, Ember. That's not lake down there. It's dead still, and it doesn't hold you up - anything with a heartbeat goes straight to the bottom. So: NO swimming.\"")
 	_hearts_seen = GameState.hearts
 	if GameState.flags.get("warden_down", false):
 		_fight = 2

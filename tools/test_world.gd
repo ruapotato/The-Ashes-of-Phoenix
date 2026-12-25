@@ -1137,7 +1137,7 @@ func _part_save() -> void:
 	GameState.time_scale = 0.0
 	# the clock itself
 	GameState.set_time(19.9)
-	GameState.time_scale = 600.0
+	GameState.time_scale = 30.0          # about an hour a second (600 came round a whole day in these frames)
 	await _go("village")
 	await _frames(60)
 	check("the clock runs outdoors and dusk falls", GameState.is_night(), "%.1f h" % GameState.time_of_day)

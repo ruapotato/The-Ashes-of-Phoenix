@@ -28,6 +28,16 @@ const HOP_BACK := Vector2(5.5, 6.6)
 # gives is judged against where she was facing a moment ago: push the stick aside or back and jump
 # within this long, and she hops that way still looking where she was; later, it is a leap forward.
 const FACE_MEMORY := 0.3
+# swimming (areas answer water_level(point), see Outdoor)
+const SWIM_SPEED := 3.6
+const DIVE_SPEED := 3.1
+const DIVE_RISE := 2.6
+const FLOAT_DEPTH := 1.42    # how far her feet hang below the surface when she floats
+const SWIM_IN := 1.36        # out of her depth: she swims
+const SWIM_OUT := 1.20       # her feet find the bottom: she wades
+const CLIMB_MAX := 0.5       # the highest edge above the water she can pull herself up onto
+const CLIMB_TIME := 0.5
+const BREATH := 22.0         # seconds under water
 
 signal blocked
 
@@ -70,6 +80,17 @@ var _yaw_was: Array[float] = []      # her facing over the last FACE_MEMORY seco
 var _hop_yaw := 0.0
 var _lift := 0.0             # just after take-off: the floor does not get to claim her back for a moment
 var _hit_shape: CylinderShape3D
+var swimming := false
+var diving := false          # she went down on purpose, and stays down until she comes up
+var under := false           # her head is below the surface
+var breath := BREATH
+var _surface := -INF         # the water's level where she is
+var _gasp := false           # out of air: up she goes, whatever she would rather do
+var _swim_tilt := 0.0
+var _climb_t := -1.0
+var _climb_from := Vector3.ZERO
+var _climb_to := Vector3.ZERO
+var _swim_fx: SwimFx
 
 
 func _init() -> void:
@@ -180,6 +201,8 @@ func _init() -> void:
 	_ash_fx.local_coords = false
 	add_child(_ash_fx)
 	collision_mask = 5      # the world, and iron bars (layer 3)
+	_swim_fx = SwimFx.new()
+	add_child(_swim_fx)
 	# the Flare: a ring of phoenix fire
 	_flare_fx = _block_fx.duplicate()
 	_flare_fx.amount = 160
@@ -329,6 +352,188 @@ func _watch_story(delta: float) -> void:
 				_posed = false
 
 
+# ---------------------------------------------------------------- swimming
+
+## The level of the water at this spot, or -INF where there is none she can swim in.
+func water_here(p: Vector3) -> float:
+	var y := -INF
+	for a in get_tree().get_nodes_in_group("swim_area"):
+		if not a.is_queued_for_deletion():
+			y = maxf(y, float(a.call("water_level", p)))
+	return y
+
+
+func _stop_swimming() -> void:
+	swimming = false
+	diving = false
+	under = false
+	_gasp = false
+	_climb_t = -1.0
+
+
+## Watches the water every frame: whether she is in it, out of her depth, or out of air.
+func _watch_water(delta: float) -> void:
+	_surface = water_here(global_position) if mount == null else -INF
+	var depth: float = _surface - global_position.y
+	if mount != null:
+		_stop_swimming()
+	elif not swimming:
+		if depth > SWIM_IN and not frozen:
+			swimming = true
+			diving = false
+			_end_moves()
+			guarding = false
+			_charge = 0.0
+			if _ash > 0.0:
+				_ash = 0.0           # wet ash does not drift
+				collision_mask = 5
+				_ash_cd = 0.9
+				model.play("ash_in")
+			_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), clampf(-velocity.y / 12.0, 0.1, 1.0))
+	elif _climb_t < 0.0 and depth < SWIM_OUT and (is_on_floor() or depth < 0.9):
+		_stop_swimming()
+	var was_under: bool = under
+	under = swimming and depth > FLOAT_DEPTH + 0.3
+	if was_under and not under and swimming:
+		_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), 0.15)
+	if under:
+		if GameState.message_text == "" and not frozen:
+			breath = maxf(0.0, breath - delta)
+	else:
+		breath = minf(BREATH, breath + delta * BREATH / 1.6)
+		_gasp = false
+	if breath <= 0.0 and not _gasp:
+		_gasp = true
+		diving = false
+		model.play("hurt", Vector3.BACK)
+		GameState.damage(1)
+		if GameState.hearts <= 0:
+			GameState.heal_full()
+			breath = BREATH
+			_stop_swimming()
+			GameState.show_message("The last of her fire goes out in the dark water... and somewhere on the bank, a coal takes light.")
+			get_tree().call_group("main", "respawn")
+	# how she lies in the water: upright when she treads it, nearly flat when she swims
+	var sp: float = Vector2(velocity.x, velocity.z).length()
+	var tilt := 0.0
+	if swimming and _climb_t < 0.0:
+		tilt = lerpf(0.10, 1.22, smoothstep(0.3, 2.2, sp))
+		if under:
+			tilt = clampf(atan2(maxf(sp, 0.35), velocity.y), 0.15, 2.5) if velocity.length() > 0.6 else 0.5
+	_swim_tilt = lerpf(_swim_tilt, tilt, 1.0 - exp(-(6.0 if swimming else 14.0) * delta))
+	if absf(_swim_tilt) < 0.002:
+		_swim_tilt = 0.0
+	var lie := Basis(Vector3.RIGHT, _swim_tilt)
+	var pivot := Vector3(0, 1.2, 0)
+	model.basis = lie
+	model.position = pivot - lie * pivot
+	model.set_swim(delta, swimming and _climb_t < 0.0, clampf(maxf(sp, absf(velocity.y) if under else 0.0) / SWIM_SPEED, 0.0, 1.0))
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var cam_wet := false
+	if cam and (swimming or _swim_fx.murk > 0.0):
+		cam_wet = cam.global_position.y < water_here(cam.global_position)
+	_swim_fx.tick(delta, swimming, under, sp, _surface, model.head.global_position, cam, cam_wet)
+
+
+## An edge in front of her that she can pull herself out onto, or Vector3.INF.
+func _bank_ahead(dir: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	for reach: float in [0.5, 0.75, 1.0]:
+		var at: Vector3 = global_position + dir * reach
+		var q := PhysicsRayQueryParameters3D.create(Vector3(at.x, _surface + CLIMB_MAX + 0.9, at.z), Vector3(at.x, _surface - 0.5, at.z), collision_mask, [get_rid()])
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+			continue
+		var top: Vector3 = hit["position"]
+		if top.y > _surface + CLIMB_MAX + 0.02:
+			continue
+		var room := PhysicsShapeQueryParameters3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.24
+		cap.height = 1.6
+		room.shape = cap
+		room.transform = Transform3D(Basis.IDENTITY, top + Vector3(0, 0.95, 0))
+		room.collision_mask = collision_mask
+		room.exclude = [get_rid()]
+		if space.intersect_shape(room, 1).is_empty():
+			return top + Vector3(0, 0.03, 0)
+	return Vector3.INF
+
+
+func _swim_tick(delta: float) -> void:
+	var reading: bool = GameState.message_text != ""
+	if _climb_t >= 0.0:
+		_climb_t += delta
+		var u: float = clampf(_climb_t / CLIMB_TIME, 0.0, 1.0)
+		var flat: Vector3 = _climb_from.lerp(_climb_to, smoothstep(0.35, 1.0, u))
+		global_position = Vector3(flat.x, lerpf(_climb_from.y, _climb_to.y, smoothstep(0.0, 0.75, u)), flat.z)
+		velocity = Vector3.ZERO
+		model.animate(delta, 0.0)
+		if u >= 1.0:
+			_stop_swimming()
+			_coyote = 0.1
+		return
+	var dir := Vector3.ZERO
+	var rise := 0.0
+	if reading:
+		GameState.set_prompt("")
+		if _ignore_input <= 0.0 and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump")):
+			GameState.clear_message()
+			_ignore_input = 0.2
+	else:
+		# in the water her hands are busy: she can only take hold of what lies in it
+		var near: Interactable = _nearest_interactable()
+		if near and not near.has_meta("sunken"):
+			near = null
+		GameState.set_prompt(near.prompt if near else "")
+		if _ignore_input <= 0.0:
+			if near and Input.is_action_just_pressed("interact"):
+				_ignore_input = 0.25
+				near.action.call()
+			elif Input.is_action_just_pressed("hint"):
+				GameState.show_message(GameState.hint())
+		var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		if cam and iv.length() > 0.01:
+			var f: Vector3 = -cam.global_basis.z
+			f.y = 0.0
+			var r: Vector3 = cam.global_basis.x
+			r.y = 0.0
+			dir = r.normalized() * iv.x - f.normalized() * iv.y
+		if not _gasp:
+			if Input.is_action_pressed("block"):
+				diving = true
+				rise -= 1.0
+			if Input.is_action_pressed("jump") and under:
+				rise += 1.0
+	if diving and rise >= 0.0 and not under:
+		diving = false
+	var speed: float = DIVE_SPEED if under else SWIM_SPEED
+	var want: Vector3 = dir * speed
+	for a in get_tree().get_nodes_in_group("swim_area"):
+		if a.has_method("current_at"):
+			want += a.call("current_at", global_position) as Vector3
+	velocity.x = move_toward(velocity.x, want.x, 9.0 * delta)
+	velocity.z = move_toward(velocity.z, want.z, 9.0 * delta)
+	var up: float
+	if diving:
+		up = rise * DIVE_RISE
+	else:
+		up = clampf((_surface - FLOAT_DEPTH - global_position.y) * 5.0, -3.0, 4.0 if _gasp else 3.0)
+	velocity.y = move_toward(velocity.y, up, (40.0 if velocity.y < -4.0 else 14.0) * delta)
+	move_and_slide()
+	if dir.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-7.0 * delta))
+	model.animate(delta, 0.0)
+	if not under and not diving and dir.length() > 0.4 and _surface - global_position.y < FLOAT_DEPTH + 0.15:
+		var bank: Vector3 = _bank_ahead(dir.normalized())
+		if bank != Vector3.INF:
+			_climb_t = 0.0
+			_climb_from = global_position
+			_climb_to = bank
+			_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), 0.1)
+
+
 func _in_bars() -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
 	var probe := SphereShape3D.new()
@@ -463,6 +668,7 @@ func _nearest_interactable() -> Interactable:
 
 func _physics_process(delta: float) -> void:
 	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
+	_watch_water(delta)
 	if mount != null:
 		if is_instance_valid(mount):
 			_ride_tick(delta)
@@ -514,6 +720,11 @@ func _physics_process(delta: float) -> void:
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
+		return
+
+	if swimming:
+		_coyote = 0.0
+		_swim_tick(delta)
 		return
 
 	# A message on screen holds the game until it is dismissed.

@@ -21,6 +21,7 @@ const BASE := 2.5                    # the level of the open country
 const LAKE := Vector2(25, 404)       # Mirrormere's north bay (the dock, the Watch and the island keep their old distances)
 const LAKE_R := 44.0
 const ISLE := Vector2(18, 387)
+const DEEP := Vector2(40, 408)       # the hole in the bay's floor, worth a long breath
 const TOWER := Vector2(11, 350)
 const SEA_Z := 452.0                 # where the open water starts, south of the bay
 const TOWN_X := 384.0
@@ -396,7 +397,8 @@ static func _height(x: float, z: float, road_d: float) -> float:
 	h -= 4.0 * (1.0 - smoothstep(30.0, 52.0, lake_d))
 	if lake_d < 42.0:
 		h = minf(h, lerpf(-3.0, -0.2, smoothstep(34.0, 42.0, lake_d)))      # no wading across
-	h = lerpf(h, 1.3, 1.0 - smoothstep(6.5, 11.0, Vector2(x - ISLE.x, z - ISLE.y).length()))
+	h = lerpf(h, -8.5, 1.0 - smoothstep(3.0, 15.0, Vector2(x - DEEP.x, z - DEEP.y).length()))
+	h = lerpf(h, 1.3, 1.0 - smoothstep(7.2, 9.9, Vector2(x - ISLE.x, z - ISLE.y).length()))
 	h = lerpf(h, 0.5, 1.0 - smoothstep(6.0, 12.0, Vector2(x - TOWER.x, z - TOWER.y).length()))
 	var sd: float = z - shore_z(x)
 	if sd > -8.0:

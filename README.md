@@ -31,6 +31,7 @@ Keyboard and mouse or a controller; the on-screen button names follow whichever 
 | Sword (in mid-air: jump strike, double damage) | left click / J / F | X or right trigger |
 | Shield (spur, when riding) | right click / K / Shift | RB or left trigger |
 | Hop aside / flip back / leap forward | Jump with the shield up, walking that way | same |
+| Swim: dive / rise | hold the shield button / hold Jump (walk in, no button needed to swim) | same |
 | Wand (tap = bolt, hold = burst) | Q | B |
 | Ash form | C / middle click | LB |
 | Use / talk | E / Enter | Y |
@@ -104,6 +105,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   (not `play`: it tests the real start-up, with the save and settings pointed at scratch files). Add `shots windowed nograb`
   without `--headless` to render `screens/menu_*.png`.
 - `./godot --headless --fixed-fps 60 -s tools/test_combat.gd -- play` - jump strike, shield hops, the sword on low things and slopes.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_swim.tscn -- play` - swimming, diving, breath and climbing out, in the pond, the cistern and Mirrormere (name `pond`, `cistern`, `lake` or `shrine` to run only that; `shots` renders it).
 
 ## Licence
 GPL-3.0 - see `LICENSE`. Code, generated art and the music (the author's own, from The Legend of Tux and Rhabdos) are all under it.

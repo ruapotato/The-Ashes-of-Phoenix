@@ -394,7 +394,7 @@ func _part_courses() -> void:
 		peak = maxf(peak, ember.global_position.y)
 		if i == 2:
 			Input.action_release("jump")
-	check("pond: the rock and the far posts cannot be jumped onto out of the water", peak < wy + 0.5, "a jump off the bed peaks %.2f above the surface" % (peak - wy))
+	check("pond: the rock and the far posts cannot be jumped onto out of the water", peak < wy + 0.5, "the best she does is %.2f above the surface" % (peak - wy))
 	# the roofs: crates, Ember's thatch, three perches, the far roof, its crown
 	stones = GameState.sunstones
 	var c0: Vector2 = VillageBuild.hut_centre(0)
@@ -669,7 +669,7 @@ func _part_pond() -> void:
 	var w: VillageBuild = _works()
 	var c: Vector2 = Village.POND
 	var wy: float = VillageBuild.WATER_Y
-	check("the pond is a basin: over a metre deep in the middle, shelving at the bank", wy - v.height_at(c.x + 2.0, c.y + 2.0) > 1.0 and wy - v.height_at(c.x + 5.5, c.y) < 0.6 and v.height_at(c.x + 9.0, c.y) > wy, "middle %.2f, near the bank %.2f" % [wy - v.height_at(c.x + 2.0, c.y + 2.0), wy - v.height_at(c.x + 5.5, c.y)])
+	check("the pond is a basin: over her head in the middle, shelving at the bank", wy - v.height_at(c.x + 1.0, c.y + 1.0) > 2.0 and wy - v.height_at(c.x + 5.5, c.y) < 0.6 and v.height_at(c.x + 9.0, c.y) > wy, "middle %.2f, near the bank %.2f" % [wy - v.height_at(c.x + 2.0, c.y + 2.0), wy - v.height_at(c.x + 5.5, c.y)])
 	# on land: how far 60 frames of running takes her
 	_put(v.ground(0, 14) + Vector3(0, 0.3, 0))
 	await _frames(15)
@@ -682,9 +682,9 @@ func _part_pond() -> void:
 	# in the deep middle
 	Input.action_release("move_forward")
 	_put(Vector3(c.x - 2.2, wy, c.y + 0.6))
-	await _frames(30)
+	await _frames(100)          # down with the splash and up again
 	var depth: float = wy - ember.global_position.y
-	var rings: int = w.ripples
+	var rings: int = ember._swim_fx._n
 	from = ember.global_position
 	Input.action_press("move_forward")
 	for i in 60:
@@ -692,9 +692,9 @@ func _part_pond() -> void:
 		await get_tree().physics_frame
 	Input.action_release("move_forward")
 	var wet: float = _xz(ember.global_position, from)
-	check("Ember wades: she stands on the bed with her head above water, and is not thrown back to the bank", depth > 0.9 and depth < 1.4 and main.area_name == "village" and GameState.message_text == "", "%.2f m deep" % depth)
-	check("wading is slow going", wet < dry * 0.75 and wet > dry * 0.3, "%.1f m in the time %.1f m takes on land" % [wet, dry])
-	check("she leaves rings on the water", w.ripples > rings + 1 and (w._rings[0].visible or w._rings[1].visible), "%d rings" % (w.ripples - rings))
+	check("Ember swims: she floats with her head above water, and is not thrown back to the bank", depth > 1.3 and depth < 1.55 and main.area_name == "village" and GameState.message_text == "", "%.2f m deep" % depth)
+	check("swimming is slower than running", wet < dry * 0.75 and wet > dry * 0.3, "%.1f m in the time %.1f m takes on land" % [wet, dry])
+	check("she leaves rings on the water", ember._swim_fx._n > rings + 1, "%d rings" % (ember._swim_fx._n - rings))
 	# true phoenixes float
 	var bird := TruePhoenix.new()
 	v.add_child(bird)
@@ -755,7 +755,7 @@ func _part_barrow() -> void:
 	var hearts: int = GameState.hearts
 	_put(Vector3(4.0, 0.5, -20.0))
 	await _frames(90)
-	check("cistern: falling in puts her back on the last ledge, unhurt", ember.global_position.y > -0.3 and ember.global_position.z < -26.0 and GameState.hearts == hearts, "%s" % ember.global_position)
+	check("cistern: falling in is a swim, unhurt", ember.swimming and GameState.hearts == hearts, "%s" % ember.global_position)
 	GameState.clear_all_messages()
 	# the watchers
 	check("watchers: the way is shut, and none of the three looks into the fire", b.way.position.y > 1.0 and b.watching() == 0, "%d watching" % b.watching())

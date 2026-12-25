@@ -46,6 +46,7 @@ func _init() -> void:
 	_lake()
 	_wayside()
 	exit_to("village", WEST_X - 4.0, 0.0, 9.0)
+	add_to_group("swim_area")
 	water_zones.append([LAKE, FieldLand.LAKE_R, FieldLand.WATER_Y])
 	water_zones.append([Vector2(0, FieldLand.SEA_Z - 20.0 + 20000.0), 20000.0, FieldLand.WATER_Y])
 	_watchtower()
@@ -138,6 +139,16 @@ func on_road(road: String, dist: float, side: float = 0.0) -> Vector2:
 	return Vector2(p.x, p.y)
 
 
+## One level of water under the whole country: wherever the ground dips below it, there is something to swim in.
+func water_level(p: Vector3) -> float:
+	return FieldLand.WATER_Y if FieldLand.height(p.x, p.z) < FieldLand.WATER_Y else -INF
+
+
+## Far out on the open mere the water carries her back: nobody swims off the edge of the country.
+func current_at(p: Vector3) -> Vector3:
+	return Vector3(0, 0, -clampf((p.z - 492.0) * 0.35, 0.0, 6.0))
+
+
 ## The terrain: 64 chunks cut from FieldLand's grid, so what is behind the camera is not drawn. Built once
 ## per run and kept (walking back into the field costs nothing).
 func build_terrain() -> void:
@@ -225,6 +236,7 @@ func _water() -> void:
 	m.metallic = 0.3
 	m.emission_enabled = true
 	m.emission = Color(0.05, 0.18, 0.25)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED      # the surface is seen from below as well
 	var half: float = FieldLand.HALF
 	var y: float = FieldLand.WATER_Y
 	var verts := PackedVector3Array([Vector3(-half, y, -half), Vector3(half, y, -half), Vector3(half, y, half), Vector3(-half, y, half),
@@ -445,7 +457,9 @@ func _watchtower() -> void:
 		part(t, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.4, 0), Vector3(-0.1, 0.8, 0), Vector3(0, 1.3, 0), 6), MeshKit.taper(7, Vector2(0.25, 0.25), Vector2(0.3, 0.3), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(0, height + 1.1, 0), Vector3.ONE, Vector3(0, k * 2.1, 0))
 	var toward: Vector2 = (ISLE - TOWER).normalized()
 	block(t, Vector3(1.6, 0.18, 4.6), Vector3(toward.x * 4.4, height - 0.05, toward.y * 4.4), wood, Vector3(0, atan2(toward.x, toward.y), 0))
-	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.\nIt is further than it looks. It always was.")
+	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.\nIt is further than it looks. It always was.
+
+No landing on the island: sheer rock all the way round. He never did say how he got ashore.")
 
 
 ## The island and the door down into the Mirrormere Shrine.
@@ -461,6 +475,10 @@ func _island() -> void:
 	var enter := Interactable.new("Descend into the Mirrormere Shrine", 3.0, func() -> void: get_tree().call_group("main", "goto", "shrine"))
 	enter.position = Vector3(0, 1.4, -1.2)
 	door.add_child(enter)
+	# sheer all the way round: nobody climbs out of the water here, she has to come down from above
+	var crag := solid(Vector3(ISLE.x, 0, ISLE.y))
+	part(crag, MeshKit.column([[-4.5, 10.6, 10.4], [-2.0, 10.0, 10.2], [-0.7, 9.7, 9.6], [0.3, 9.75, 9.5], [1.0, 9.35, 9.4], [1.27, 8.9, 8.9]], 17), _rock_mat)
+	WorldProps.cyl(crag, 9.4, 5.75, Vector3(0, -4.5, 0))
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.4
 		tree(ISLE.x + sin(a) * 5.5, ISLE.y + cos(a) * 5.5, 0.9, 0)

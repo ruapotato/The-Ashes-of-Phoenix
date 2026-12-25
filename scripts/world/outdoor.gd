@@ -21,7 +21,7 @@ var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
 var _refused := 0.0
-var water_zones: Array = []   # [centre: Vector2, radius, surface y] - Ember cannot swim
+var water_zones: Array = []   # [centre: Vector2, radius, surface y] - deep enough to swim in; mounts will not enter
 var _safe := Vector3.ZERO     # last dry ground she stood on
 var _safe_yaw := 0.0
 var _safe_timer := 0.0
@@ -104,6 +104,14 @@ func terrain_hole(_x: float, _z: float) -> bool:
 ## False where standing does not count as safe ground to be put back on (a ledge down a gorge).
 func safe_ground(_p: Vector3) -> bool:
 	return true
+
+
+## The level of the water at this spot, or -INF where there is none (EmberPlayer asks, to know when to swim).
+func water_level(p: Vector3) -> float:
+	for wz: Array in water_zones:
+		if Vector2(p.x, p.z).distance_to(wz[0] as Vector2) < float(wz[1]):
+			return float(wz[2])
+	return -INF
 
 
 ## Where Ember is put back after falling or drowning: the last dry ground she stood on.
@@ -447,6 +455,7 @@ func water(center: Vector3, radius: float) -> void:
 	m.metallic = 0.3
 	m.emission_enabled = true
 	m.emission = Color(0.05, 0.18, 0.25)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED      # the surface is seen from below as well
 	var pts := PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, 0, 0)])
 	part(self, MeshKit.tube(pts, [radius, radius], 48), m, center)
 
@@ -538,10 +547,6 @@ func _process(delta: float) -> void:
 	for wz: Array in water_zones:
 		var c: Vector2 = wz[0]
 		if Vector2(ember.global_position.x - c.x, ember.global_position.z - c.y).length() < float(wz[1]):
-			if ember.global_position.y < float(wz[2]) - 0.75:
-				GameState.show_message("The water closes over Ember's head. A half-phoenix sinks like a stone - and wakes, coughing steam, back on dry land.")
-				get_tree().call_group("main", "respawn")
-				return
 			wet = wet or ember.global_position.y < float(wz[2]) + 0.6
 	_safe_timer -= delta
 	if _safe_timer <= 0.0 and not wet and (ember as CharacterBody3D).is_on_floor() and safe_ground(ember.global_position):

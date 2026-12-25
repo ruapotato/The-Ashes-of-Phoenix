@@ -769,6 +769,12 @@ func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:
 	piv.rotation.z = d.x
 
 
+## In the water or not, and how hard she is swimming (0..1). Called every frame by the player.
+func set_swim(delta: float, on: bool, moving: float) -> void:
+	anim.swim_w = move_toward(anim.swim_w, 1.0 if on else 0.0, delta / 0.25)
+	anim.swim_go = lerpf(anim.swim_go, moving, 1.0 - exp(-6.0 * delta))
+
+
 ## Drive the procedural animation (all of it lives in EmberAnim). speed in m/s, vel_y for jump/fall
 ## posing. attack: progress 0..1 of a sword swing, or < 0 when not attacking. glide, guard: 0..1.
 func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 0.0, attack: float = -1.0, glide: float = 0.0, guard: float = 0.0) -> void:

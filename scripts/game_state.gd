@@ -302,7 +302,7 @@ func hint() -> String:
 		return "Flick: \"North, Ember! Past the watchman, into Northvale. That big stone door has been humming all night. It's a riddle door. I hate riddle doors.\""
 	if not has_item("wand"):
 		if area == "field":
-			return "Flick: \"The island in the lake! You can't swim - trust me, we've checked - but there's a tower on the north shore tall enough to glide from.\""
+			return "Flick: \"The island in the lake! Swim to it if you like, but it's sheer rock all the way round. There's a tower on the north shore tall enough to glide from.\""
 		return "Flick: \"The broken bridge, east of home. Jump FIRST, then hold jump to spread your wings. Don't look down. I never do.\""
 	if not flags.get("pyre_open", false):
 		return "Flick: \"North of the stone circle there's a rockslide across the mountain road. Point the wand at it. Rocks hate that.\""

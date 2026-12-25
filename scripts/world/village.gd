@@ -32,6 +32,8 @@ func _init() -> void:
 	build_grass(62.0, 8.0)
 	scatter(74.0, 70, 26, 60)
 	flowers(48.0, 600)
+	add_to_group("swim_area")
+	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
 	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
 	for h: Array in HUTS:
 		_hut(h[0], h[1], h[2], h[3])
@@ -82,8 +84,8 @@ func land_at(x: float, z: float) -> float:
 	h *= 1.0 - maxf(north, east) * 0.8
 	# the shrine hill, the pond bed, the rise to the bridge and the gorge beyond it
 	h += 6.5 * exp(-Vector2(x - SHRINE.x, z - SHRINE.y).length_squared() / 84.0)
-	# the pond is a proper basin: a shelving bank, then deep enough in the middle to wade to the shoulders
-	h = lerpf(h, VillageBuild.POND_BED, 1.0 - smoothstep(3.0, 7.6, pond))
+	# the pond is a proper basin: a shelving bank, then deep enough in the middle to swim and dive
+	h = lerpf(h, VillageBuild.POND_BED, 1.0 - smoothstep(2.2, 6.9, pond))
 	h += 1.6 * smoothstep(28.0, 42.0, x) * (1.0 - smoothstep(44.0, 45.0, x)) * east
 	return h
 

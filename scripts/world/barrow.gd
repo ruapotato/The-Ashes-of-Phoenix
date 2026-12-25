@@ -114,6 +114,7 @@ func _well_bottom() -> void:
 # ------------------------------------------------------------------ 2. the cistern
 
 func _cistern() -> void:
+	add_to_group("swim_area")
 	chamber(-6, 6, -5, -29, {"n": [0.0]}, ["s"], false)
 	for sx: float in [-1.0, 1.0]:
 		_block(Vector3(2.0, H, 1.0), Vector3(sx * 6.0, H * 0.5, -4.5), _stone_dark)
@@ -138,6 +139,11 @@ func _cistern() -> void:
 	water.position = Vector3(0, WATER, -17.0)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
+	# steps out of the water, on the near side only
+	_block(Vector3(2.2, 4.0, 1.8), Vector3(4.9, -3.0, -8.9), _stone)
+	_block(Vector3(2.2, 4.0, 0.8), Vector3(4.9, -2.5, -8.4), _stone)
+	# and something shining on the bottom
+	VillageBuild.kept_stone(self, "bw_deep", 5, Vector3(-4.2, -5.0, -20.0))      # (named apart: the others are numbered in order)
 	# what is left of the walkway: six piers, none at the height of the last
 	var piers: Array = [Vector3(0.0, 0.0, -10.3), Vector3(-2.6, 0.3, -12.6), Vector3(-0.4, 0.6, -15.4), Vector3(2.6, 0.3, -17.6), Vector3(0.6, 0.0, -20.4), Vector3(-1.8, 0.4, -23.0)]
 	for i in piers.size():
@@ -342,17 +348,18 @@ func _blade_taken() -> void:
 	mark("blade")
 
 
+func water_level(p: Vector3) -> float:
+	return WATER if absf(p.x) < 6.0 and p.z < -8.0 and p.z > -26.0 else -INF
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if _fire:
 		_fire.light_energy = 4.0 + sin(_t * 8.0) * 0.3 + sin(_t * 21.0) * 0.2
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
-	# the cistern: she does not swim, and nothing down here means her harm - she is simply put back
+	# the cistern: a miss is a swim back to the steps by the way in
 	if ember and ember.global_position.y < WATER - 0.5 and ember.global_position.z < -7.5 and ember.global_position.z > -26.5:
-		ember.global_position = checkpoint
-		(ember as CharacterBody3D).velocity = Vector3.ZERO
-		Sfx.play("splash", -8.0, 0.9)
 		if not _dunked:
 			_dunked = true
-			GameState.show_message("Flick: \"You SINK. We have been over this. Phoenixes: fire. Not: water. Run at it, jump late, don't stop on the piers.\"")
+			GameState.show_message("Flick: \"HISS. That's us, that noise. There are steps back by the way we came in. Next time run at it, jump late, don't stop on the piers.\"\n\n(Dive with {block}, rise with {jump}.)")
 	super._process(delta)

@@ -16,7 +16,7 @@ const DOOR_PROMPT := {"home": "Go into your house", "smithy": "Go into the smith
 const WELL := Vector2(-95.0 + 58.0 * 190.0 / 120.0, -95.0 + 63.0 * 190.0 / 120.0)
 const WELL_R := 0.82           # the shaft's inner radius
 const WATER_Y := -0.3          # the pond's surface
-const POND_BED := -1.45        # its bed in the middle: Ember wades there up to her shoulders
+const POND_BED := -3.1         # its bed in the middle: well over Ember's head
 const GATE_Z := -64.0
 const BARROW_DOOR := Vector2(-21.0, -15.0)
 const SHIELD_PRICE := 50
@@ -569,7 +569,7 @@ func _physics_process(delta: float) -> void:
 			(_rings[i].material_override as StandardMaterial3D).albedo_color.a = 0.65 * (1.0 - t)
 			_rings[i].visible = t < 1.0
 	_ring_next -= delta
-	if depth > 0.08 and depth < 1.9 and _ring_next <= 0.0:
+	if depth > 0.08 and not e.swimming and _ring_next <= 0.0:
 		_ring_next = 0.28 if speed > 0.5 else 1.1
 		var k: int = ripples % _rings.size()
 		ripples += 1

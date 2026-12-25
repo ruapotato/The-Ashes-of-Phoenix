@@ -163,6 +163,7 @@ func _init(field: Field) -> void:
 	_sleepers()
 	_wreck()
 	_stage()
+	_sunken()
 	# nothing under the ground is drawn unless she is down there with it
 	for room in _rooms:
 		WorldProps.cull_beyond(room, 60.0)
@@ -757,6 +758,25 @@ func _wreck() -> void:
 	WorldProps.collider(boat, Vector3(1.8, 0.7, 4.2), Vector3(0, 0.1, 0))
 	WorldProps.part(boat, MeshKit.column([[0.0, 0.05, 0.05], [3.0, 0.04, 0.04]], 6), wood, Vector3(0.3, 0, 1.0), Vector3.ONE, Vector3(0.9, 0.3, 0))
 	_trove("wreck", Vector3(c.x + 1.6, maxf(c.y, -0.45), c.z + 0.6), "Open the ferryman's tin", "The ferryman had two boats. This one he rowed into the reeds himself and left.\n\nUnder the thwart, a tin with his takings - 35 SUNSTONES - and his day-book. The last page:\n\n\"Took the red-haired girl over to the island again. She paid with the same coin as last time. My grandfather had one like it in a drawer and said HIS grandfather was given it for a crossing. I am not taking her over a third time. I am not sure I took her back.\"", false, 35)
+
+
+## Under the bay: the ferryman's other boat, lying at the bottom of the deep, and a trail of sunstones down to it.
+func _sunken() -> void:
+	var c: Vector2 = FieldLand.DEEP
+	var bed: Vector3 = f.ground(c.x, c.y)
+	var wood := Mats.toon(Color(0.30, 0.27, 0.22), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0, "moss_amount": 1.0, "moss": Color(0.16, 0.38, 0.30)})
+	var boat := WorldProps.body(f, bed + Vector3(0, 0.45, 0), 0.7)
+	boat.set_meta("nobake", true)
+	WorldProps.part(boat, MeshKit.shaped_column([[-2.6, 0.05, 0.3, 0.02], [-1.8, 0.8, 0.55, 0.1], [0.0, 1.1, 0.7, 0.1], [1.8, 0.8, 0.55, 0.1], [2.7, 0.05, 0.4, 0.02]], 14), wood, Vector3.ZERO, Vector3.ONE, Vector3(PI / 2.0, 0, 0.35))
+	WorldProps.collider(boat, Vector3(1.9, 0.8, 4.8), Vector3.ZERO)
+	var box := _trove("sunken", bed + Vector3(2.0, 0.1, 1.4), "Open the drowned strongbox", "A strongbox, lashed shut. It was never locked: the rope is on the outside, tied by somebody who wanted it to stay down.\n\nInside: 50 SUNSTONES, and a ferryman's token - the same face on both sides. A girl's.\n---\nFlick: \"Glub. ...I said, she's got your NOSE.\"", false, 50)
+	for n in box.get_children():
+		if n is Interactable:
+			n.set_meta("sunken", true)
+	for k in 6:
+		var a: float = 2.6 + k * 0.75
+		var r: float = 19.0 - k * 2.6
+		f.sunstone(c.x + sin(a) * r, c.y + cos(a) * r, 5)
 
 
 ## An old fishing stage on stilts over the open mere, a long way round from the dock. The big ones are out here.

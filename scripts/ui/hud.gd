@@ -27,6 +27,7 @@ var _unpause_frame := 0
 var _unpause_t := 0.0
 var _goal_shown := ""
 var _goal_t := 0.0
+var _air := 1.0        # breath left under water, 0..1
 
 # the opening's text cards
 var cards_on := false
@@ -65,6 +66,7 @@ const ITEM_TIPS := {
 	"wingshield": ["Hold {block} to raise the Wingshield.", "block"],
 	"phoenix_plume": ["Glide: jump, then hold {jump} in the air.", "jump"],
 	"wand": ["Wand: tap {flare} for a bolt.  Hold it, then let go, for a burst.", "flare"],
+	"swim": ["Swimming: hold {block} to dive.  Rise with {jump}.", "block"],
 	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
@@ -102,6 +104,11 @@ func _process(delta: float) -> void:
 		_toast_t = TOAST_TIME
 	if _toast_t > 0.0:
 		_toast_t = maxf(0.0, _toast_t - delta)
+		queue_redraw()
+	var swimmer := get_tree().get_first_node_in_group("player") as EmberPlayer
+	var air: float = swimmer.breath / EmberPlayer.BREATH if swimmer else 1.0
+	if air != _air:
+		_air = air
 		queue_redraw()
 	if absf(GameState.time_of_day - _clock_drawn) > 0.05:
 		queue_redraw()
@@ -308,6 +315,9 @@ func tips_settle() -> void:
 
 
 func _next_tip() -> String:
+	var p := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if p and p.swimming and not GameState.flags.get("tip_swim", false):
+		return "swim"
 	for tip: Array in TIPS:
 		if not GameState.flags.get("tip_" + str(tip[0]), false):
 			return str(tip[0])
@@ -569,6 +579,13 @@ func _draw() -> void:
 		var c := Vector2(48 + GameState.max_hearts * 44 + i * 16, 44)
 		var lit: bool = i < GameState.shards % 4
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(6, 0), c + Vector2(0, 8), c + Vector2(-6, 0)]), Color(1.0, 0.55, 0.12) if lit else Color(0.25, 0.10, 0.08, 0.7))
+	# breath: a ring of air beside the middle of the screen, only while it is not full
+	if _air < 0.999:
+		var bc := Vector2(size.x * 0.5 + 90.0, size.y * 0.5 - 40.0)
+		var low: bool = _air < 0.3
+		draw_circle(bc, 25.0, Color(0.03, 0.10, 0.14, 0.6))
+		draw_arc(bc, 19.0, -PI / 2.0, -PI / 2.0 + TAU * _air, 40, Color(1.0, 0.45, 0.2) if low else Color(0.65, 0.93, 1.0), 7.0, true)
+		draw_arc(bc, 6.0, 0.0, TAU, 18, Color(0.85, 0.97, 1.0, 0.9), 1.5, true)
 	var gs: float = 20.0 + _pulse * 6.0
 	_gem(Vector2(44, 98), gs)
 	var txt: String = "%03d" % GameState.sunstones
