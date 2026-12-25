@@ -334,28 +334,28 @@ func _skin_lower_body(m: ArrayMesh) -> ArrayMesh:
 func _lower_body_field(p: Vector3) -> float:
 	var q := Vector3(absf(p.x), p.y, p.z)
 	# thigh: full at the top, tapering to the knee (matches the leg joint and knee positions)
-	var hip := Vector3(0.094, -0.035, 0.0)
-	var mid := Vector3(0.083, -0.270, 0.004)
+	var hip := Vector3(0.086, -0.035, 0.0)
+	var mid := Vector3(0.080, -0.270, 0.004)
 	var knee := Vector3(0.073, -0.490, 0.0)
-	var upper := Vector3(0.086, -0.165, 0.008)
-	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.083, 0.064), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
+	var upper := Vector3(0.082, -0.165, 0.008)
+	var thigh: float = SdfMesher.smin(SdfMesher.cone(q, hip, upper, 0.078, 0.063), SdfMesher.cone(q, upper, mid, 0.064, 0.058), 0.03)
 	thigh = SdfMesher.smin(thigh, SdfMesher.cone(q, mid, knee, 0.057, 0.043), 0.03)
-	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.092, -0.230, 0.008), Vector3(0.057, 0.135, 0.060)), 0.035)
+	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.087, -0.230, 0.008), Vector3(0.056, 0.135, 0.060)), 0.035)
 	# gluteal mass: round and lifted, sitting behind the hip joint. It joins the thigh with a tight
 	# blend so the cheek overhangs the back of the leg with a clear fold underneath...
-	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.079, -0.055, -0.050), Vector3(0.068, 0.079, 0.073))
+	var glute: float = SdfMesher.ellipsoid(q, Vector3(0.074, -0.055, -0.050), Vector3(0.066, 0.079, 0.073))
 	thigh = SdfMesher.smin(thigh, SdfMesher.ellipsoid(q, Vector3(0.084, -0.270, -0.016), Vector3(0.048, 0.100, 0.044)), 0.035)
 	# crisp fold under the inner part of the cheek, fading to a smooth merge toward the outside of the leg
-	var leg: float = SdfMesher.smin(thigh, glute, lerpf(0.006, 0.060, smoothstep(0.070, 0.125, q.x)))
+	var leg: float = SdfMesher.smin(thigh, glute, lerpf(0.006, 0.060, smoothstep(0.064, 0.114, q.x)))
 	# ...while a flank volume bridges the outside of the cheek into the outer thigh, so the side is seamless
-	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.126, -0.075, -0.008), Vector3(0.044, 0.105, 0.044)), 0.040)
+	leg = SdfMesher.smin(leg, SdfMesher.ellipsoid(q, Vector3(0.113, -0.075, -0.008), Vector3(0.042, 0.105, 0.044)), 0.040)
 	# pelvis / lower belly, flank, and waist rising into the bodice
-	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.166, 0.118, 0.096))
+	var pelvis: float = SdfMesher.ellipsoid(p, Vector3(0, -0.010, 0.004), Vector3(0.150, 0.118, 0.096))
 	var waist: float = SdfMesher.ellipsoid(p, Vector3(0, 0.080, 0.004), Vector3(0.097, 0.085, 0.074))
 	var core: float = SdfMesher.smin(pelvis, waist, 0.05)
 	# The blend with the pelvis widens toward the top, so each cheek rises smoothly out of the lower
 	# back and upper hip (no ledge on top) while the fold underneath stays crisp.
-	var rear: float = smoothstep(0.0, -0.05, p.z) * (1.0 - smoothstep(0.085, 0.145, absf(p.x)))
+	var rear: float = smoothstep(0.0, -0.05, p.z) * (1.0 - smoothstep(0.078, 0.132, absf(p.x)))
 	# ...but not along the centre line, so the round cheeks still meet in a natural cleft
 	rear *= smoothstep(0.010, 0.050, absf(p.x))
 	var k_top: float = lerpf(0.022, 0.085, smoothstep(-0.085, -0.005, p.y) * rear)
