@@ -109,13 +109,15 @@ func _nix() -> void:
 	nix.rotation_degrees.y = 12.0
 	_aim(Vector3(0, 1.66, 0), 1.25, 0.02)
 	tiles.append(await _snap())
-	nix.rotation_degrees.y = 215.0
-	_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
+	# face in profile
+	nix.rotation_degrees.y = 80.0
+	_aim(Vector3(0, 1.66, 0), 1.25, 0.02)
 	tiles.append(await _snap())
 	# run pose
 	for i in 46:
 		nix.animate(0.016, 5.5)
 	nix.rotation_degrees.y = 55.0
+	_aim(Vector3(0, 0.92, 0), 4.4, 0.25)
 	tiles.append(await _snap())
 	_sheet(tiles, 3, "nix_sheet.png")
 

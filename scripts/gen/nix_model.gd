@@ -404,7 +404,13 @@ func _build_head() -> void:
 			[Vector2(0.0018, 0.003), Vector2(0.0018, 0.0034), Vector2(0.0016, 0.0026), 0.0008], 6, Vector3.BACK)
 		_mesh(face, brow, m_brow)
 	# button nose
-	_ball(face, Mats.toon(SKIN, {"outline": 0.0}), Vector3(0, -0.058, 0.0915), Vector3(0.0060, 0.0075, 0.008), Vector3(-0.3, 0, 0))
+	var m_nose := Mats.toon(SKIN, {"outline": 0.0, "rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "shade_soft": 0.55, "under_shade": 0.32})
+	# bridge sloping out to a small rounded, slightly upturned tip, with soft wings
+	_mesh(face, MeshKit.tube(PackedVector3Array([Vector3(0, -0.012, 0.0935), Vector3(0, -0.034, 0.0970), Vector3(0, -0.052, 0.1015)]),
+		[Vector2(0.0042, 0.0035), Vector2(0.0052, 0.0050), Vector2(0.0064, 0.0062)], 10), m_nose)
+	_ball(face, m_nose, Vector3(0, -0.0545, 0.1010), Vector3(0.0076, 0.0070, 0.0078))
+	for sx: float in [1.0, -1.0]:
+		_ball(face, m_nose, Vector3(sx * 0.0066, -0.0585, 0.0950), Vector3(0.0048, 0.0044, 0.0056))
 	# small soft smile
 	var m_lip := Mats.toon(Color(0.86, 0.38, 0.38), {"outline": 0.0, "rim": 0.2})
 	var mouth := MeshKit.tube(PackedVector3Array([
