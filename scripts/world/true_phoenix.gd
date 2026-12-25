@@ -13,6 +13,7 @@ var _peck := 0.0
 
 func _ready() -> void:
 	add_to_group("phoenix")
+	collision_mask = 5
 	model = PhoenixModel.new()
 	add_child(model)
 	var cs := CollisionShape3D.new()

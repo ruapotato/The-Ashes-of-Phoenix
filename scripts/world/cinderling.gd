@@ -15,6 +15,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _init() -> void:
 	add_to_group("enemy")
+	collision_mask = 5
 	_rng.randomize()
 	_mat = Mats.toon(Color(0.20, 0.13, 0.12), {"emission": Color(0.5, 0.12, 0.0), "rim": 0.9, "rim_color": Color(1.0, 0.45, 0.1), "outline": 0.012, "shade_soft": 0.02})
 	_body = MeshInstance3D.new()

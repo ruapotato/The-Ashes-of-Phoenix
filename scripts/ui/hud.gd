@@ -107,6 +107,12 @@ func _draw() -> void:
 		for v in fl:
 			fi.append(c + Vector2(0, 3) + (v - c) * 0.68)
 		draw_colored_polygon(fi, Color(1.0, 0.75, 0.2))
+	if GameState.has_item("ashform"):
+		var ac := Vector2(slot + (40.0 if GameState.has_item("phoenix_plume") else 0.0) + (40.0 if GameState.has_item("wand") else 0.0), 158)
+		for i in 9:
+			var a: float = i * 2.4
+			var rr: float = 3.0 + i * 1.6
+			draw_circle(ac + Vector2(cos(a), sin(a)) * rr, 3.4 - i * 0.2, Color(0.75, 0.72, 0.72) if i % 3 else Color(1.0, 0.6, 0.2))
 	if GameState.objective != "":
 		var goal: String = "Goal:  " + GameState.objective
 		var full: float = font.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x

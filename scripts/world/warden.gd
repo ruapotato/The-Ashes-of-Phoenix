@@ -20,6 +20,7 @@ var _t := 0.0
 
 func _init() -> void:
 	add_to_group("enemy")
+	collision_mask = 5
 	var stone := Mats.toon(Color(0.42, 0.50, 0.50), {"outline": 0.03, "shade_soft": 0.05})
 	var dark := Mats.toon(Color(0.26, 0.33, 0.36), {"outline": 0.03, "shade_soft": 0.05})
 	var moss := Mats.toon(Color(0.26, 0.42, 0.22), {"outline": 0.0})

@@ -13,7 +13,7 @@ A Zelda-like 3D adventure built in Godot 4.8 where (nearly) everything — model
 
 Controls: WASD / left stick to move, mouse / right stick for the camera, Space to jump (hold while
 falling to glide once you have the Phoenix Plume), left click / J to swing the sword, right click / K to
-raise the shield, Q for the wand (tap = bolt, hold = burst), T to ask Flick, E to use.
+raise the shield, Q for the wand (tap = bolt, hold = burst), C for ash form, T to ask Flick, E to use.
 
 Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
@@ -39,11 +39,11 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | start | Hearthvale | Emberblade (hill shrine), Wingshield (smith) | built |
 | 1 | Northvale - the Sanctum | Phoenix Plume: glide | built |
 | 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built |
-| 3 | Mount Pyre | Ash form: crumble to ash, pass through bars and blows | next |
-| 4 | to be placed | Phoenix egg: set it down, burn up, re-form at the egg | planned |
-| 5 | to be placed | Rekindle: restore something broken to what it was | planned |
-| 6 | to be placed | Updraft: rise while gliding | planned |
-| 7 | to be placed | Wand: heal herself, or raise a fallen foe to fight for her | planned |
+| 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built |
+| 4 | Nestwood, a forest of abandoned nests | Phoenix egg: set it down, burn up, re-form at the egg | next |
+| 5 | a burnt-out keep across the field | Rekindle: restore something broken to what it was | planned |
+| 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | planned |
+| 7 | the catacombs under Sunreach | Wand: heal herself, or raise a fallen foe to fight for her | planned |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
 
 Progress saves automatically when you arrive outdoors. F9 starts a new game.

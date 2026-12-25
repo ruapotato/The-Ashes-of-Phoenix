@@ -56,6 +56,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Sanctum.new()
 		"shrine":
 			area = Shrine.new()
+		"forge":
+			area = Forge.new()
 		"hollow", "meadow":
 			target = "hollow"
 			area = Meadow.new()

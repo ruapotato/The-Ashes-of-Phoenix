@@ -463,6 +463,85 @@ func _play() -> void:
 	await _shot("play_20_pass_open.png")
 	print("pyre open: ", GameState.flags.get("pyre_open", false), "  goal: ", GameState.objective)
 
+	# ---- chapter three: the Pyre Forge
+	await main.goto("forge")
+	await _frames(30)
+	GameState.clear_all_messages()
+	var fg: Forge = main.area
+	rig.yaw = 0.0
+	rig.pitch = -0.28
+	await _frames(20)
+	await _shot("play_21_hearth.png")
+	# wake the three braziers with real bolts, fired from the near bank
+	for x: float in [-5.5, 5.5, 0.0]:
+		ember.global_position = Vector3(x, 0.1, -4.5)
+		ember.rotation.y = PI
+		ember._flare_cd = 0.0
+		await _frames(6)
+		ember.bolt()
+		await _frames(50)
+	print("hearth: braziers lit ", fg._targets.map(func(t: FireTarget) -> bool: return t.lit), " | ", GameState.message_text.left(24))
+	GameState.clear_all_messages()
+	await _frames(100)
+	await _shot("play_22_bridge.png")
+	print("hearth: bridge top at y ", snappedf(fg._bridge.position.y + 0.25, 0.01), ", door y ", snappedf(fg._door_hearth.position.y, 0.1))
+	# the bellows hall
+	ember.global_position = Vector3(0, 0.1, -25.5)
+	rig.pitch = -0.38
+	await _frames(30)
+	await _shot("play_23_bellows.png")
+	ember.global_position = Vector3(0, 0.2, -45.0)
+	await _frames(20)
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n.prompt == "Open the chest" and n.global_position.distance_to(ember.global_position) < 4.0:
+			n.action.call()
+	await _frames(10)
+	print("ash form: ", GameState.has_item("ashform"), " | ", GameState.message_text.left(24))
+	GameState.clear_all_messages()
+	# without ash form's lift the gap cannot be crossed; with it, the vent carries her over
+	ember.global_position = Vector3(0, 0.2, -47.2)
+	rig.yaw = 0.0
+	rig.pitch = -0.2
+	await _frames(20)
+	Input.action_press("move_forward")
+	var ashed := false
+	for i in 400:
+		await get_tree().physics_frame
+		if ember.global_position.z < -48.9 and not ashed:
+			ashed = true
+			ember.ash_form()
+		if ashed and i % 12 == 0 and ember._ash > 0.9:
+			await _shot("play_24_ash.png")
+		if ashed and ember._ash <= 0.0 and ember.is_on_floor():
+			break
+		if ember.global_position.y < -1.1:
+			break
+	print("vent crossing as ash -> landed at y ", snappedf(ember.global_position.y, 0.01), " z ", snappedf(ember.global_position.z, 0.1), " (far ledge is y 0, z < -56)")
+	# straight on through the grate
+	ember._ash_cd = 0.0
+	for i in 300:
+		await get_tree().physics_frame
+		if ember.global_position.z < -59.2 and ember._ash <= 0.0 and ember._ash_cd <= 0.0:
+			ember.ash_form()
+		if ember.global_position.z < -62.5 and ember._ash <= 0.0:
+			break
+	Input.action_release("move_forward")
+	print("through the grate -> z ", snappedf(ember.global_position.z, 0.1), " (grate is at z -60.5)")
+	# and walking into the same bars in the flesh does nothing
+	ember.global_position = Vector3(0, 0.2, -75.0)
+	rig.pitch = -0.25
+	await _frames(20)
+	GameState.clear_all_messages()
+	await _shot("play_25_bars.png")
+	Input.action_press("move_forward")
+	await _frames(70)
+	Input.action_release("move_forward")
+	print("walking into the bars -> z ", snappedf(ember.global_position.z, 0.1), " (bars at z -77)")
+	ember.global_position = Vector3(0, 0.2, -84.5)
+	rig.yaw = 0.0
+	await _frames(40)
+	await _shot("play_26_mural.png")
+
 
 func _gear() -> void:
 	_studio(Vector2i(480, 700))

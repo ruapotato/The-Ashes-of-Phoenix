@@ -8,6 +8,8 @@ const JUMP := 7.2
 const GRAVITY := 21.0
 const ATTACK_TIME := 0.42
 const GLIDE_FALL := 1.6
+const ASH_TIME := 1.7
+const ASH_SPEED := 1.4       # how much faster she drifts than she runs
 
 signal blocked
 
@@ -24,6 +26,9 @@ var _block_fx: CPUParticles3D
 var _flare_fx: CPUParticles3D
 var _flare_light: OmniLight3D
 var _flare_cd := 0.0
+var _ash := 0.0        # seconds of ash form left
+var _ash_cd := 0.0
+var _ash_fx: CPUParticles3D
 var _charge := 0.0     # how long the wand button has been held
 var _cast := -1.0     # seconds into the casting pose, or < 0
 
@@ -79,6 +84,39 @@ func _init() -> void:
 	quad.material = sm
 	_block_fx.mesh = quad
 	add_child(_block_fx)
+	# ash form: a drifting cloud of grey ash shot through with sparks
+	_ash_fx = _block_fx.duplicate()
+	_ash_fx.top_level = false
+	_ash_fx.one_shot = false
+	_ash_fx.explosiveness = 0.0
+	_ash_fx.amount = 220
+	_ash_fx.lifetime = 0.7
+	_ash_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_ash_fx.emission_sphere_radius = 0.45
+	_ash_fx.spread = 180.0
+	_ash_fx.initial_velocity_min = 0.2
+	_ash_fx.initial_velocity_max = 1.2
+	_ash_fx.gravity = Vector3(0, 0.6, 0)
+	_ash_fx.scale_amount_min = 1.5
+	_ash_fx.scale_amount_max = 4.0
+	_ash_fx.position.y = 0.95
+	var ash_ramp := Gradient.new()
+	ash_ramp.set_color(0, Color(1.0, 0.6, 0.25, 0.9))
+	ash_ramp.add_point(0.3, Color(0.55, 0.52, 0.52, 0.8))
+	ash_ramp.set_color(2, Color(0.3, 0.28, 0.28, 0.0))
+	_ash_fx.color_ramp = ash_ramp
+	var ash_quad := QuadMesh.new()
+	ash_quad.size = Vector2(0.03, 0.03)
+	var ash_mat := StandardMaterial3D.new()
+	ash_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ash_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	ash_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ash_mat.vertex_color_use_as_albedo = true
+	ash_quad.material = ash_mat
+	_ash_fx.mesh = ash_quad
+	_ash_fx.local_coords = false
+	add_child(_ash_fx)
+	collision_mask = 5      # the world, and iron bars (layer 3)
 	# the Flare: a ring of phoenix fire
 	_flare_fx = _block_fx.duplicate()
 	_flare_fx.amount = 160
@@ -108,7 +146,7 @@ func _init() -> void:
 
 ## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
 func hurt(amount: int, from: Vector3) -> void:
-	if _invuln > 0.0 or frozen:
+	if _invuln > 0.0 or frozen or _ash > 0.0:
 		return
 	var toward: Vector3 = from - global_position
 	toward.y = 0.0
@@ -163,6 +201,26 @@ func bolt() -> void:
 	b.global_position = global_position + Vector3(0, 1.15, 0) + b.dir * 0.7
 
 
+## Ash form: for a breath she is a cloud of ash. Untouchable, unbarred, and light enough to ride hot air.
+func ash_form() -> void:
+	if _ash > 0.0 or _ash_cd > 0.0 or not GameState.has_item("ashform"):
+		return
+	_ash = ASH_TIME
+	_attack = -1.0
+	collision_mask = 1
+	Sfx.play("flame", -8.0, 0.6)
+
+
+func _in_bars() -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var probe := SphereShape3D.new()
+	probe.radius = 0.3
+	q.shape = probe
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
+	q.collision_mask = 4
+	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
 func start_attack() -> void:
 	if _attack < 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
@@ -187,6 +245,35 @@ func _nearest_interactable() -> Interactable:
 func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_flare_cd = maxf(0.0, _flare_cd - delta)
+	_ash_cd = maxf(0.0, _ash_cd - delta)
+	_ash_fx.emitting = _ash > 0.0
+	if _ash > 0.0 and not frozen:
+		_ash -= delta
+		if _ash <= 0.0 and _in_bars():
+			_ash = 0.08                     # never re-form inside a grate
+		if _ash <= 0.0:
+			collision_mask = 5
+			_ash_cd = 0.9
+		model.visible = false
+		var drift: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		var cam3: Camera3D = get_viewport().get_camera_3d()
+		var want := Vector3.ZERO
+		if cam3 and drift.length() > 0.01:
+			var f3: Vector3 = -cam3.global_basis.z
+			f3.y = 0.0
+			var r3: Vector3 = cam3.global_basis.x
+			r3.y = 0.0
+			want = (r3.normalized() * drift.x - f3.normalized() * drift.y) * SPEED * ASH_SPEED
+		velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
+		velocity.z = move_toward(velocity.z, want.z, ACCEL * delta)
+		velocity.y = maxf(velocity.y - 7.0 * delta, -2.6)      # ash sinks slowly
+		for d in get_tree().get_nodes_in_group("draft"):
+			if (d as Draft).contains(global_position + Vector3(0, 0.9, 0)):
+				velocity += (d as Draft).push * delta
+				velocity.y = minf(velocity.y, 6.0)
+		move_and_slide()
+		GameState.set_prompt("")
+		return
 	_ignore_input = maxf(0.0, _ignore_input - delta)
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
@@ -216,6 +303,8 @@ func _physics_process(delta: float) -> void:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
 			near.action.call()
+		elif Input.is_action_just_pressed("ash"):
+			ash_form()
 		elif Input.is_action_just_pressed("hint"):
 			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):

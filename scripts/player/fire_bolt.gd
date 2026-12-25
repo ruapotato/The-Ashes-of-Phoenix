@@ -34,7 +34,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_life -= delta
 	var step: Vector3 = dir * 22.0 * delta
-	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step)
+	var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step, 1)   # layer 1 only: fire passes through bars
 	if caster:
 		q.exclude = [caster.get_rid()]
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)

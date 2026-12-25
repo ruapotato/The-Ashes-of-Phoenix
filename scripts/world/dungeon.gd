@@ -35,6 +35,30 @@ func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Col
 	_ball.rings = 8
 
 
+## Iron bars. They stop Ember and her enemies - but not ash, and not fire.
+func _grate(pos: Vector3, size: Vector3) -> void:
+	var g := StaticBody3D.new()
+	g.position = pos
+	g.collision_layer = 4      # layer 3: solid to bodies, ignored by Ember in ash form
+	g.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	g.add_child(cs)
+	var iron := Mats.toon(Color(0.16, 0.14, 0.15), {"outline": 0.008, "spec": 0.6})
+	var along_x: bool = size.x >= size.z
+	var span: float = size.x if along_x else size.z
+	var bars: int = int(span / 0.28)
+	for i in bars + 1:
+		var o: float = -span * 0.5 + span * i / bars
+		_part(g, MeshKit.column([[-size.y * 0.5, 0.035, 0.035], [size.y * 0.5, 0.035, 0.035]], 6), iron, Vector3(o, 0, 0) if along_x else Vector3(0, 0, o))
+	for y: float in [-size.y * 0.5 + 0.15, 0.0, size.y * 0.5 - 0.15]:
+		var a := Vector3(-span * 0.5, y, 0) if along_x else Vector3(0, y, -span * 0.5)
+		_part(g, MeshKit.tube(PackedVector3Array([a, -a + Vector3(0, 2.0 * y, 0)]), [0.05, 0.05], 6, Vector3.UP), iron, Vector3.ZERO)
+	_root.add_child(g)
+
+
 ## A painted wall panel: the same red-haired girl, in another age. `shadow` adds the tall grey figure.
 ## The panel faces +Z before `yaw` is applied.
 func mural(pos: Vector3, yaw: float, text: String, robe: Color, shadow: bool = false) -> void:
@@ -102,10 +126,11 @@ func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) ->
 
 
 ## A chamber from z_front (toward the entrance) to z_back. Gaps are 4 m doorways.
-func _room(z_front: float, z_back: float, width: float, gap_front: bool, gap_back: bool, corridor: bool = false) -> void:
+func _room(z_front: float, z_back: float, width: float, gap_front: bool, gap_back: bool, corridor: bool = false, floored: bool = true) -> void:
 	var length: float = z_front - z_back
 	var zc: float = (z_front + z_back) * 0.5
-	_block(Vector3(width, 1.0, length), Vector3(0, -0.5, zc), _stone_dark if corridor else _stone)
+	if floored:
+		_block(Vector3(width, 1.0, length), Vector3(0, -0.5, zc), _stone_dark if corridor else _stone)
 	for sx: float in [-1.0, 1.0]:
 		_block(Vector3(1.0, H, length), Vector3(sx * (width * 0.5 + 0.5), H * 0.5, zc), _stone_dark)
 	if corridor:
