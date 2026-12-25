@@ -47,7 +47,7 @@ var _blink := 2.0
 
 # ---- spring bones (secondary motion). Stiffness = how fast it snaps back, damping = how quickly
 # the bounce dies out, limit = maximum travel in metres. Tune freely.
-const SHIELD_GUARD_ROLL := 1.25
+const SHIELD_GUARD_ROLL := 2.15
 const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
 const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
@@ -57,6 +57,8 @@ const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
 var sword: Node3D
+var _hands_open: Array[MeshInstance3D] = []
+var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
 var wings: Array[Node3D] = []
 var _hair_springs: Array[Spring3] = []
@@ -208,7 +210,11 @@ func _build_body() -> void:
 			fm.scale = Vector3.ONE * (1.0 - k * 0.1)
 		# hand with fingers and thumb
 		var hand_field: Callable = _hand_field.bind(sx)
-		_mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
+		var open_hand := _mesh(elbow, _sdf("nix_hand_%d" % i, hand_field, AABB(Vector3(-0.045, -0.375, -0.04), Vector3(0.09, 0.15, 0.10)), 0.0025), _m_skin)
+		var fist := _mesh(elbow, _sdf("nix_fist_%d" % i, _fist_field.bind(sx), AABB(Vector3(-0.05, -0.34, -0.045), Vector3(0.10, 0.13, 0.10)), 0.0025), _m_skin)
+		open_hand.visible = false
+		_hands_open.append(open_hand)
+		_hands_fist.append(fist)
 
 
 func _setup_jiggle(mat: ShaderMaterial, center: Vector3, radius: float) -> void:
@@ -275,6 +281,31 @@ func _hand_field(p: Vector3, sx: float) -> float:
 	d = SdfMesher.smin(d, SdfMesher.cone(q, t0, t1, 0.0085, 0.0070), 0.010)
 	d = SdfMesher.smin(d, SdfMesher.cone(q, t1, t2, 0.0070, 0.0055), 0.004)
 	return d
+
+
+## Closed fist in elbow space: fingers curled into the palm, thumb locked across them.
+func _fist_field(p: Vector3, sx: float) -> float:
+	var q := Vector3(p.x * sx, p.y, p.z)
+	var d: float = SdfMesher.cone(q, Vector3(0, -0.225, 0.0), Vector3(0, -0.262, 0.002), 0.021, 0.018)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(-0.003, -0.286, 0.004), Vector3(0.016, 0.026, 0.026)), 0.012)
+	for f in 4:
+		var z: float = [-0.014, -0.005, 0.004, 0.013][f] + 0.004
+		var knuckle := Vector3(0.006, -0.307, z)
+		var fold := Vector3(-0.016, -0.312, z)
+		var tip := Vector3(-0.019, -0.290, z)
+		d = SdfMesher.smin(d, SdfMesher.cone(q, knuckle, fold, 0.0072, 0.0064), 0.005)
+		d = SdfMesher.smin(d, SdfMesher.cone(q, fold, tip, 0.0064, 0.0056), 0.004)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(-0.002, -0.268, 0.024), Vector3(-0.016, -0.286, 0.028), 0.0085, 0.0075), 0.008)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(-0.016, -0.286, 0.028), Vector3(-0.024, -0.300, 0.014), 0.0075, 0.006), 0.004)
+	return d
+
+
+## Close a hand into a fist when it is holding something (left = shield arm, right = sword arm).
+func set_grip(left: bool, right: bool) -> void:
+	for i in 2:
+		var closed: bool = left if i == 0 else right
+		_hands_fist[i].visible = closed
+		_hands_open[i].visible = not closed
 
 
 ## Boot foot in knee space (ankle around y = -0.40, ground at y = -0.476).
@@ -701,11 +732,11 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 	# Guard: the shield arm comes across the body, she drops her weight behind it.
 	_guard = lerpf(_guard, guard, 1.0 - exp(-16.0 * delta))
 	if _guard > 0.01:
-		arms[0].rotation = arms[0].rotation.lerp(Vector3(-0.95, -1.30, 0.10), _guard)
-		elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.55, _guard)
+		arms[0].rotation = arms[0].rotation.lerp(Vector3(-1.05, -1.72, 0.05), _guard)
+		elbows[0].rotation.x = lerpf(elbows[0].rotation.x, -0.70, _guard)
 		torso.rotation.x += 0.16 * _guard
 		shield.rotation.z = SHIELD_GUARD_ROLL * _guard
-		torso.rotation.y += 0.30 * _guard
+		torso.rotation.y += 0.18 * _guard
 		hips.position.y -= 0.05 * _guard
 		for i in 2:
 			knees[i].rotation.x += 0.22 * _guard

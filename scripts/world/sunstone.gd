@@ -76,6 +76,7 @@ func _on_body(b: Node3D) -> void:
 		return
 	_taken = true
 	GameState.add_sunstones(value)
+	Sfx.play("pickup", -10.0, 1.0 + minf(value, 20) * 0.01)
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_gem, "position:y", 1.9, 0.35).set_ease(Tween.EASE_OUT)
 	tw.tween_property(_gem, "scale", Vector3.ZERO, 0.35).set_ease(Tween.EASE_IN)

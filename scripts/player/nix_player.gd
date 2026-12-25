@@ -20,6 +20,7 @@ var _invuln := 0.0
 var _sword_area: Area3D
 var _ignore_input := 0.0
 var guarding := false
+var _block_fx: CPUParticles3D
 
 
 func _init() -> void:
@@ -43,6 +44,35 @@ func _init() -> void:
 	_sword_area.add_child(ss)
 	_sword_area.position = Vector3(0, 0.9, 0.95)
 	add_child(_sword_area)
+	# a burst of sparks where a blow meets the shield
+	_block_fx = CPUParticles3D.new()
+	_block_fx.top_level = true
+	_block_fx.emitting = false
+	_block_fx.one_shot = true
+	_block_fx.explosiveness = 1.0
+	_block_fx.amount = 28
+	_block_fx.lifetime = 0.35
+	_block_fx.direction = Vector3.UP
+	_block_fx.spread = 180.0
+	_block_fx.initial_velocity_min = 1.5
+	_block_fx.initial_velocity_max = 4.5
+	_block_fx.gravity = Vector3(0, -9.0, 0)
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.95, 0.7, 1.0))
+	ramp.set_color(1, Color(1.0, 0.4, 0.05, 0.0))
+	_block_fx.color_ramp = ramp
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.03, 0.03)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	sm.vertex_color_use_as_albedo = true
+	sm.albedo_color = Color(3.0, 2.0, 0.8)
+	quad.material = sm
+	_block_fx.mesh = quad
+	add_child(_block_fx)
 
 
 ## Called by enemies. Knocks Nix back and grants a moment of invulnerability.
@@ -56,6 +86,9 @@ func hurt(amount: int, from: Vector3) -> void:
 		_invuln = 0.35
 		velocity = -toward.normalized() * 3.0
 		blocked.emit()
+		Sfx.play("block", -4.0, randf_range(0.92, 1.08))
+		_block_fx.global_position = global_position + Vector3(0, 1.05, 0) + global_basis.z * 0.5
+		_block_fx.restart()
 		return
 	_invuln = 1.1
 	GameState.damage(amount)
@@ -71,6 +104,7 @@ func hurt(amount: int, from: Vector3) -> void:
 func start_attack() -> void:
 	if _attack < 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
+		Sfx.play("swing", -9.0, randf_range(0.9, 1.1))
 		_struck.clear()
 
 
@@ -94,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
 	model.shield.visible = GameState.has_item("wingshield")
+	model.set_grip(GameState.has_item("wingshield"), GameState.has_item("emberblade"))
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
@@ -166,6 +201,7 @@ func _physics_process(delta: float) -> void:
 				if b != self and not _struck.has(b) and b.has_method("take_hit"):
 					_struck.append(b)
 					b.take_hit(self, 1)
+					Sfx.play("hit", -5.0, randf_range(0.9, 1.1))
 		if _attack >= ATTACK_TIME:
 			_attack = -1.0
 

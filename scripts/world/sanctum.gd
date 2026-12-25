@@ -149,6 +149,7 @@ func _door(z: float, closed: bool) -> StaticBody3D:
 
 
 func _move_door(d: StaticBody3D, open: bool) -> void:
+	Sfx.play("stone", -6.0)
 	create_tween().tween_property(d, "position:y", -2.2 if open else 1.8, 0.9).set_trans(Tween.TRANS_SINE)
 
 
@@ -269,6 +270,7 @@ func _set_lit(id: String, lit: bool) -> void:
 func _kindle(id: String) -> void:
 	if ORDER[_progress] == id:
 		_set_lit(id, true)
+		Sfx.play("flame", -4.0)
 		_progress += 1
 		if _progress == ORDER.size():
 			_move_door(_door_riddle, true)

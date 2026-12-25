@@ -53,6 +53,7 @@ func add_sunstones(n: int) -> void:
 
 
 func damage(n: int) -> void:
+	Sfx.play("hurt", -6.0)
 	hearts = maxi(0, hearts - n)
 	changed.emit()
 
@@ -64,6 +65,7 @@ func heal_full() -> void:
 
 func give_item(id: String) -> void:
 	items[id] = true
+	Sfx.play("item", -4.0)
 	changed.emit()
 
 
