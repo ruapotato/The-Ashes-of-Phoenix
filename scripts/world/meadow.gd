@@ -1,6 +1,6 @@
 class_name Meadow
 extends Node3D
-## Emberfall Meadow: the starting overworld area. Terrain, foliage, props - all generated.
+## The Ashen Hollow: a quiet valley north of Emberfall that holds the gate of the Emberdeep Sanctum.
 
 const SIZE := 180.0
 const RES := 120
@@ -31,12 +31,27 @@ func _init() -> void:
 	_build_birds()
 	_build_foes()
 	_build_dressing()
+	# trail gate marking the way back to the village
+	var wood := Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
+	var arch := StaticBody3D.new()
+	arch.position = Vector3(0, height_at(0, 21), 21)
+	add_child(arch)
+	for sx: float in [-3.0, 3.0]:
+		var post := MeshInstance3D.new()
+		post.mesh = MeshKit.column([[-0.3, 0.2, 0.2], [3.6, 0.16, 0.16]], 8)
+		post.material_override = wood
+		post.position.x = sx
+		arch.add_child(post)
+	_block(arch, Vector3(7.2, 0.35, 0.4), Vector3(0, 3.5, 0), wood)
+	var back := Interactable.new("Read the sign", 2.4, func() -> void: GameState.show_message("SOUTH: Emberfall.\nNORTH: the Emberdeep Sanctum. Enter only if called."))
+	back.position = Vector3(3.0, 1.2, 0.4)
+	arch.add_child(back)
 
 
 func spawn_for(prev: String) -> Array:
 	if prev == "sanctum":
 		return [Vector3(0, height_at(0, -27.5) + 0.2, -27.5), 0.0]
-	return [Vector3(0, height_at(0, 4) + 0.3, 4), PI]
+	return [Vector3(0, height_at(0, 15) + 0.3, 15), PI]
 
 
 ## Ground dressing: bushes, flowers, stepping stones on the path, toppled ruins near the gate.
@@ -263,6 +278,9 @@ func _process(_delta: float) -> void:
 	var nix: Node3D = get_tree().get_first_node_in_group("player")
 	if nix and _grass_mat:
 		_grass_mat.set_shader_parameter("player_position", nix.global_position)
+	# the trail south leads home
+	if nix and nix.global_position.z > 23.0 and absf(nix.global_position.x) < 7.0:
+		get_tree().call_group("main", "goto", "village")
 
 
 func _clear_of_landmarks(x: float, z: float) -> bool:

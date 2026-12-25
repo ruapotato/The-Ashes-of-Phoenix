@@ -17,6 +17,12 @@ falling to glide once you have the Phoenix Plume), left click / J to swing the s
 Review modes: `nix`, `nixback`, `nixzoom`, `nixanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
+## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
+- **Emberfall** (`village.gd`) - home. Huts around the Roost, villagers, the hill shrine with the Emberblade.
+- **The Ashen Hollow** (`meadow.gd`) - north of the village; the gate of the first dungeon.
+- **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
+  Roads lead to Sunreach, Mount Pyre and Mirrormere; all three are visibly blocked for now.
+
 ## The first dungeon: Emberdeep Sanctum (`scripts/world/sanctum.gd`)
 1. Hall of the Cycle - a riddle; kindle four braziers in the order of a phoenix's life.
 2. Hall of Cinders - doors seal until every cinderling is put out.

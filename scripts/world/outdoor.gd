@@ -1,0 +1,409 @@
+class_name Outdoor
+extends Node3D
+## Shared toolkit for open-air areas: terrain from a height function, grass, foliage, water,
+## signposts, villagers and the walk-through exits that connect one area to the next.
+
+var mood := "day"
+var size := 200.0          # terrain edge length (m)
+var res := 110             # terrain cells per side
+var kill_y := -40.0        # falling below this sends Nix back to the area's start
+var rng := RandomNumberGenerator.new()
+var noise := FastNoiseLite.new()
+var ball: SphereMesh
+var _grass_mat: ShaderMaterial
+var _canopy: Array[ArrayMesh] = []
+var _leaf_mats: Array[ShaderMaterial] = []
+var _trunk_mat: ShaderMaterial
+var _rock_meshes: Array[ArrayMesh] = []
+var _rock_mat: ShaderMaterial
+var _bush_meshes: Array[ArrayMesh] = []
+var _bush_mats: Array[ShaderMaterial] = []
+var _exits: Array = []     # [position, radius, target area, required item, refusal text]
+var _refused := 0.0
+
+
+func setup(seed_: int) -> void:
+	rng.seed = seed_
+	noise.seed = seed_
+	noise.frequency = 0.018
+	noise.fractal_octaves = 4
+	ball = SphereMesh.new()
+	ball.radius = 1.0
+	ball.height = 2.0
+	ball.radial_segments = 14
+	ball.rings = 7
+	_trunk_mat = Mats.toon(Color(0.40, 0.25, 0.17), {"outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
+	for i in 5:
+		_canopy.append(MeshKit.blob(40 + i, 0.17, 1.0, 0.35))
+	for c: Color in leaf_palette():
+		_leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.10, "grain": 0.42, "grain_scale": 1.8}))
+	for i in 4:
+		_rock_meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
+	_rock_mat = Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
+	for i in 3:
+		_bush_meshes.append(MeshKit.blob(90 + i, 0.30, 1.8, 0.55))
+	for c: Color in [Color(0.24, 0.48, 0.18), Color(0.34, 0.56, 0.20), Color(0.62, 0.50, 0.16)]:
+		_bush_mats.append(Mats.toon(c, {"color2": c.darkened(0.4), "gradient": 1.0, "outline": 0.02, "outline_color": c.darkened(0.7), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10}))
+
+
+# ---------------------------------------------------------------- hooks for each area
+
+func height_at(_x: float, _z: float) -> float:
+	return 0.0
+
+
+## 0..1: how strongly a worn dirt path shows at this point.
+func path_at(_x: float, _z: float) -> float:
+	return 0.0
+
+
+## False where nothing should grow (water, buildings, plazas).
+func growable(_x: float, _z: float) -> bool:
+	return true
+
+
+func leaf_palette() -> Array[Color]:
+	return [Color(0.92, 0.36, 0.08), Color(0.80, 0.16, 0.08), Color(0.98, 0.62, 0.12), Color(0.30, 0.55, 0.20), Color(0.24, 0.47, 0.20)]
+
+
+func grass_tones() -> Array[Color]:
+	return [Color(0.31, 0.52, 0.17), Color(0.42, 0.58, 0.20)]
+
+
+func spawn_for(_prev: String) -> Array:
+	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
+
+
+# ---------------------------------------------------------------- terrain and growth
+
+func stepf(edge: float, x: float) -> float:
+	return 1.0 if x >= edge else 0.0
+
+
+func slope_at(x: float, z: float) -> float:
+	var h: float = height_at(x, z)
+	return absf(height_at(x + 1.0, z) - h) + absf(height_at(x, z + 1.0) - h)
+
+
+func ground(x: float, z: float) -> Vector3:
+	return Vector3(x, height_at(x, z), z)
+
+
+func build_terrain() -> void:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var n: int = res + 1
+	var tones: Array[Color] = grass_tones()
+	for j in n:
+		for i in n:
+			var x: float = (float(i) / res - 0.5) * size
+			var z: float = (float(j) / res - 0.5) * size
+			var h: float = height_at(x, z)
+			verts.append(Vector3(x, h, z))
+			uvs.append(Vector2(i, j))
+			var patch: float = noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
+			var c: Color = tones[0].lerp(tones[1], patch)
+			c = c.lerp(Color(0.50, 0.42, 0.38), smoothstep(0.75, 1.3, slope_at(x, z)))
+			c = c.lerp(Color(0.62, 0.48, 0.32), path_at(x, z) * 0.9)
+			cols.append(c.srgb_to_linear())
+	for j in res:
+		for i in res:
+			var a: int = j * n + i
+			idx.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
+	var mesh := MeshKit.build(verts, uvs, idx, cols)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = mesh.create_trimesh_shape()
+	body.add_child(cs)
+	body.add_child(mi)
+	add_child(body)
+
+
+func build_grass(extent: float, per_m2: float = 9.0) -> void:
+	var clump: ArrayMesh = MeshKit.grass_clump()
+	_grass_mat = ShaderMaterial.new()
+	_grass_mat.shader = load("res://shaders/grass.gdshader")
+	var cell: float = 14.0
+	var half: int = int(ceil(extent / cell))
+	for cz in range(-half, half):
+		for cx in range(-half, half):
+			var origin := Vector3((cx + 0.5) * cell, 0, (cz + 0.5) * cell)
+			origin.y = height_at(origin.x, origin.z)
+			var xforms: Array[Transform3D] = []
+			for i in int(cell * cell * per_m2):
+				var x: float = origin.x + rng.randf_range(-0.5, 0.5) * cell
+				var z: float = origin.z + rng.randf_range(-0.5, 0.5) * cell
+				if not growable(x, z) or path_at(x, z) > 0.35 + rng.randf() * 0.3 or slope_at(x, z) > 0.85:
+					continue
+				var sc: float = rng.randf_range(0.7, 1.45)
+				xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(x, height_at(x, z), z) - origin))
+			if xforms.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = clump
+			mm.instance_count = xforms.size()
+			for i in xforms.size():
+				mm.set_instance_transform(i, xforms[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.material_override = _grass_mat
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.position = origin
+			mmi.visibility_range_end = 80.0
+			mmi.extra_cull_margin = 2.0
+			add_child(mmi)
+
+
+func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
+	var t := StaticBody3D.new()
+	t.position = Vector3(x, height_at(x, z) - 0.15, z)
+	var h: float = rng.randf_range(2.6, 4.2) * s
+	var bend := Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
+	var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0, h * 0.4, 0), bend * 0.5 + Vector3(0, h * 0.7, 0), bend + Vector3(0, h, 0), 6)
+	var radii: Array = []
+	for k in pts.size():
+		radii.append(lerpf(0.34, 0.14, float(k) / (pts.size() - 1)) * s * (1.25 if k == 0 else 1.0))
+	var trunk := MeshInstance3D.new()
+	trunk.mesh = MeshKit.tube(pts, radii, 8)
+	trunk.material_override = _trunk_mat
+	t.add_child(trunk)
+	var mat: ShaderMaterial = _leaf_mats[leaf if leaf >= 0 else rng.randi() % _leaf_mats.size()]
+	var top: Vector3 = bend + Vector3(0, h, 0)
+	for k in 5:
+		var lf := MeshInstance3D.new()
+		lf.mesh = _canopy[rng.randi() % _canopy.size()]
+		lf.material_override = mat
+		var r: float = rng.randf_range(0.9, 1.5) * s
+		lf.position = top + Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4 * s, 0)
+		lf.scale = Vector3(r, r * 0.8, r)
+		lf.rotation.y = rng.randf() * TAU
+		t.add_child(lf)
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.36 * s
+	cyl.height = h
+	cs.shape = cyl
+	cs.position.y = h * 0.5
+	t.add_child(cs)
+	add_child(t)
+
+
+func rock(x: float, z: float, s: float) -> void:
+	var r := StaticBody3D.new()
+	r.position = Vector3(x, height_at(x, z) + s * 0.2, z)
+	r.rotation.y = rng.randf() * TAU
+	var mi := MeshInstance3D.new()
+	mi.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
+	mi.material_override = _rock_mat
+	mi.scale = Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2))
+	r.add_child(mi)
+	var cs := CollisionShape3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = s * 0.8
+	cs.shape = sh
+	r.add_child(cs)
+	add_child(r)
+
+
+func bush(x: float, z: float) -> void:
+	var b := MeshInstance3D.new()
+	b.mesh = _bush_meshes[rng.randi() % 3]
+	b.material_override = _bush_mats[rng.randi() % 3]
+	var sc: float = rng.randf_range(0.5, 1.2)
+	b.scale = Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
+	b.position = Vector3(x, height_at(x, z) + sc * 0.25, z)
+	b.rotation.y = rng.randf() * TAU
+	add_child(b)
+
+
+## Scatters trees, rocks and bushes wherever `growable` allows and the ground is not too steep.
+func scatter(extent: float, trees: int, rocks: int, bushes: int) -> void:
+	for kind: Array in [["tree", trees], ["rock", rocks], ["bush", bushes]]:
+		var placed := 0
+		var tries := 0
+		while placed < int(kind[1]) and tries < 6000:
+			tries += 1
+			var x: float = rng.randf_range(-extent, extent)
+			var z: float = rng.randf_range(-extent, extent)
+			if not growable(x, z) or path_at(x, z) > 0.05 or slope_at(x, z) > 0.9:
+				continue
+			placed += 1
+			match kind[0]:
+				"tree":
+					tree(x, z, rng.randf_range(0.8, 1.5))
+				"rock":
+					rock(x, z, rng.randf_range(0.4, 1.8))
+				"bush":
+					bush(x, z)
+
+
+func flowers(extent: float, per_colour: int = 700) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 6:
+		var a0: float = TAU * k / 6.0
+		var a1: float = TAU * (k + 0.5) / 6.0
+		var a2: float = TAU * (k + 1.0) / 6.0
+		for v: Vector3 in [Vector3(0, 0.30, 0), Vector3(cos(a0) * 0.05, 0.30, sin(a0) * 0.05), Vector3(cos(a1) * 0.13, 0.33, sin(a1) * 0.13),
+				Vector3(0, 0.30, 0), Vector3(cos(a1) * 0.13, 0.33, sin(a1) * 0.13), Vector3(cos(a2) * 0.05, 0.30, sin(a2) * 0.05)]:
+			st.set_normal(Vector3.UP)
+			st.add_vertex(v)
+	var petal: ArrayMesh = st.commit()
+	for col: Color in [Color(1.0, 0.85, 0.25), Color(1.0, 0.45, 0.20), Color(0.98, 0.96, 0.92), Color(0.75, 0.45, 0.95)]:
+		var xf: Array[Transform3D] = []
+		var cx: float = 0.0
+		var cz: float = 0.0
+		for i in per_colour:
+			if i % 14 == 0:
+				cx = rng.randf_range(-extent, extent)
+				cz = rng.randf_range(-extent, extent)
+			else:
+				cx += rng.randf_range(-1.6, 1.6)
+				cz += rng.randf_range(-1.6, 1.6)
+			if not growable(cx, cz) or path_at(cx, cz) > 0.3:
+				continue
+			var sc: float = rng.randf_range(0.8, 1.5)
+			xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), ground(cx, cz)))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = petal
+		mm.instance_count = xf.size()
+		for i in xf.size():
+			mm.set_instance_transform(i, xf[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		var fm := StandardMaterial3D.new()
+		fm.albedo_color = col
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.emission_enabled = true
+		fm.emission = col * 0.25
+		mmi.material_override = fm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+
+
+# ---------------------------------------------------------------- props
+
+func part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE, rot: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.scale = scl
+	mi.rotation = rot
+	parent.add_child(mi)
+	return mi
+
+
+## Rounded stone / timber block with a matching box collider.
+func block(parent: Node3D, bsize: Vector3, pos: Vector3, mat: Material, rot: Vector3 = Vector3.ZERO, collide: bool = true) -> MeshInstance3D:
+	var mi := part(parent, MeshKit.round_box(bsize, minf(0.12, minf(bsize.x, minf(bsize.y, bsize.z)) * 0.3), 0.04, int(bsize.x * 13.0 + bsize.y * 7.0 + pos.y * 3.0)), mat, pos, Vector3.ONE, rot)
+	if collide:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = bsize
+		cs.shape = sh
+		cs.position = pos
+		cs.rotation = rot
+		parent.add_child(cs)
+	return mi
+
+
+func solid(pos: Vector3) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.position = pos
+	add_child(b)
+	return b
+
+
+func cylinder_collider(parent: Node3D, radius: float, height: float) -> void:
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = radius
+	cyl.height = height
+	cs.shape = cyl
+	cs.position.y = height * 0.5
+	parent.add_child(cs)
+
+
+func water(center: Vector3, radius: float) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.25, 0.62, 0.78, 0.72)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.08
+	m.metallic = 0.3
+	m.emission_enabled = true
+	m.emission = Color(0.05, 0.18, 0.25)
+	var pts := PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0, 0, 0)])
+	part(self, MeshKit.tube(pts, [radius, radius], 48), m, center)
+
+
+func signpost(x: float, z: float, yaw: float, text: String) -> void:
+	var wood := Mats.toon(Color(0.50, 0.32, 0.18), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
+	var s := solid(ground(x, z))
+	s.rotation.y = yaw
+	part(s, MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.055, 0.055]], 8), wood)
+	block(s, Vector3(0.95, 0.42, 0.07), Vector3(0, 1.25, 0.06), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 0, rng.randf_range(-0.06, 0.06)), false)
+	cylinder_collider(s, 0.12, 1.5)
+	var it := Interactable.new("Read the sign", 2.2, func() -> void: GameState.show_message(text))
+	it.position = Vector3(0, 1.0, 0.3)
+	s.add_child(it)
+
+
+func lantern(x: float, z: float) -> void:
+	var wood := Mats.toon(Color(0.40, 0.26, 0.16), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
+	var s := solid(ground(x, z))
+	part(s, MeshKit.column([[0.0, 0.08, 0.08], [2.2, 0.06, 0.06]], 8), wood)
+	part(s, MeshKit.tube(PackedVector3Array([Vector3(0, 2.15, 0), Vector3(0.35, 2.3, 0), Vector3(0.5, 2.15, 0)]), [0.035, 0.035, 0.03], 6), wood)
+	part(s, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(2.2, 0.9, 0.15), "outline": 0.006}), Vector3(0.5, 1.9, 0), Vector3(0.22, 0.22, 0.22))
+	cylinder_collider(s, 0.1, 2.2)
+
+
+func villager(x: float, z: float, yaw: float, look: Dictionary, lines: Array) -> Villager:
+	var v := Villager.new(look, lines)
+	v.position = ground(x, z)
+	v.rotation.y = yaw
+	add_child(v)
+	return v
+
+
+func sunstone(x: float, z: float, value: int = 1) -> void:
+	var s := Sunstone.new()
+	s.value = value
+	s.position = ground(x, z)
+	add_child(s)
+
+
+## Walking into the circle moves Nix to another area. `needs` gates it on an item.
+func exit_to(target: String, x: float, z: float, radius: float, needs: String = "", refusal: String = "") -> void:
+	_exits.append([Vector3(x, 0, z), radius, target, needs, refusal])
+
+
+func _process(delta: float) -> void:
+	var nix: Node3D = get_tree().get_first_node_in_group("player")
+	if nix == null:
+		return
+	if _grass_mat:
+		_grass_mat.set_shader_parameter("player_position", nix.global_position)
+	if nix.global_position.y < kill_y:
+		get_tree().call_group("main", "respawn")
+		return
+	_refused = maxf(0.0, _refused - delta)
+	for e: Array in _exits:
+		var p: Vector3 = e[0]
+		if Vector2(nix.global_position.x - p.x, nix.global_position.z - p.z).length() < float(e[1]):
+			if e[3] != "" and not GameState.has_item(e[3]):
+				if _refused <= 0.0:
+					_refused = 3.0
+					GameState.show_message(e[4])
+					var back: Vector3 = (Vector3(0, 0, 0) - p).normalized() * 6.0
+					(nix as CharacterBody3D).velocity = Vector3(back.x, 3.0, back.z)
+			else:
+				get_tree().call_group("main", "goto", e[2])
+			return

@@ -58,7 +58,7 @@ func hurt(amount: int, from: Vector3) -> void:
 
 
 func start_attack() -> void:
-	if _attack < 0.0:
+	if _attack < 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
 		_struck.clear()
 
@@ -81,6 +81,7 @@ func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_ignore_input = maxf(0.0, _ignore_input - delta)
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
+	model.sword.visible = GameState.has_item("emberblade")
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)

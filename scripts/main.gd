@@ -27,11 +27,11 @@ func _ready() -> void:
 	hud = Hud.new()
 	layer.add_child(hud)
 	add_child(layer)
-	await goto("meadow", true)
-	GameState.show_message("Nix, daughter of ash and flame.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Sword: left click or J     Use: E\n\nThe sealed gate to the north has begun to glow...")
+	await goto("village", true)
+	GameState.show_message("Emberfall. Home.\n\nMove: WASD / left stick     Camera: mouse / right stick\nJump: Space     Use / talk: E\n\nThe true phoenixes have been restless all night. Elder Cael is waiting by the Roost.")
 
 
-## Swap to another area ("meadow" or "sanctum") with a fade.
+## Swap to another area ("village", "hollow", "sanctum" or "field") with a fade.
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
@@ -43,7 +43,17 @@ func goto(target: String, instant: bool = false) -> void:
 	if area:
 		area.queue_free()
 		await get_tree().process_frame
-	area = Sanctum.new() if target == "sanctum" else Meadow.new()
+	match target:
+		"sanctum":
+			area = Sanctum.new()
+		"hollow", "meadow":
+			target = "hollow"
+			area = Meadow.new()
+		"field":
+			area = Field.new()
+		_:
+			target = "village"
+			area = Village.new()
 	area.name = "Area"
 	area_name = target
 	add_child(area)
