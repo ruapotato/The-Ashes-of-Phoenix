@@ -7,6 +7,7 @@ extends CharacterBody3D
 ##   - it has weight: anything that asks for group "egg" (EggPlate) feels it, as it feels Ember;
 ##   - it rides: moving floors (AnimatableBody3D) carry it;
 ##   - it floats: anything in group "swim_area" that answer water_level(p) and current_at(p) carry it off;
+##   - the wind carries it (Wind): up a rising column at half her speed, and rolling along before a cross wind;
 ##   - it is small: it goes through any opening 0.5 m high, but not through bars (layers 1 and 3);
 ##   - hatching lets go a burst of fire at the egg: every "flare_target" there hears on_flare(where);
 ##   - it cannot be broken. If it falls out of the world, or a "no_egg" rule takes it, it is back in her hands.
@@ -100,6 +101,16 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, drift.z, 14.0 * delta)
 		_shell.rotation = Vector3(0, 0, sin(_t * 21.0) * 0.05 * beat)
 	drift = Vector3.ZERO
+	var air: Vector3 = Wind.at(get_tree(), global_position + Vector3(0, 0.3, 0))
+	if air != Vector3.ZERO and not afloat:
+		# a rising wind bears it up, slowly; a cross wind rolls it along
+		if air.y > 2.0:
+			velocity.y = move_toward(velocity.y, air.y * 0.45, 30.0 * delta)
+			floor_snap_length = 0.0
+		velocity.x = move_toward(velocity.x, air.x * 0.5, 26.0 * delta)
+		velocity.z = move_toward(velocity.z, air.z * 0.5, 26.0 * delta)
+	else:
+		floor_snap_length = 0.35
 	move_and_slide()
 	if global_position.y < KILL_Y:
 		take_back("Flick: \"It fell off the edge of everything, and now it's in your bag again. I've decided not to ask.\"")

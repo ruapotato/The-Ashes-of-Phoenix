@@ -195,8 +195,8 @@ func _lake() -> void:
 		if ember.global_position.y > wy + 0.2:
 			ashore += 1
 	check("the island cannot be climbed out onto from any of 12 sides", ashore == 0 and closest > 8.5, "%d ashore, closest %.1f m" % [ashore, closest])
-	await _put(f.ground(isle.x + 7.5, isle.z) + Vector3(0, 0.3, 0))
-	check("its top is dry and level to the brink", ember.is_on_floor() and ember.global_position.y > 1.0)
+	await _put(f.ground(isle.x + 6.7, isle.z + 4.0) + Vector3(0, 0.3, 0))
+	check("its top is dry and level to the brink", ember.is_on_floor() and ember.global_position.y > 1.0, "%s on floor %s" % [ember.global_position - isle, ember.is_on_floor()])
 	await _put(Vector3(isle.x - 12.0, wy - 1.0, isle.z - 10.0))
 	await _toward(dock, 700, 1.5)
 	await _toward(f.ground(-2.0, Field.LAKE.y - 52.0), 500, 1.5)

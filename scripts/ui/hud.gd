@@ -70,6 +70,7 @@ const ITEM_TIPS := {
 	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
 	"egg": ["Phoenix egg: set it down with {egg}. Press {egg} again to burn up and hatch there.", "egg"],
 	"rekindle": ["Rekindle: face something broken and press {rekindle}. You can hold one thing whole at a time.", "rekindle"],
+	"updraft": ["Updraft: while you glide, let go of {jump} and tap it again to climb. Three beats to a flight.", "jump"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 
@@ -660,6 +661,15 @@ func _draw() -> void:
 			var a: float = TAU * i / 3.0 - 0.5
 			var off: Vector2 = Vector2.ZERO if holding else Vector2(cos(a + 1.0), sin(a + 1.0)) * 3.0
 			draw_arc(rc + off, 12.0, a, a + TAU / 3.0 - (0.0 if holding else 0.35), 12, Color(1.0, 0.76, 0.3) if holding else Color(0.86, 0.42, 0.16), 5.0, true)
+	var flyer := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if GameState.has_item("updraft") and flyer != null and (flyer.gliding or flyer._wings_t < 0.7):
+		# three small feathers beside her while she flies: the wingbeats she has left
+		for i in EmberPlayer.BEATS:
+			var fc := Vector2(w * 0.5 + 62.0 + i * 17.0, h * 0.5 + 6.0)
+			var quill := PackedVector2Array([fc + Vector2(0, -13), fc + Vector2(6, -2), fc + Vector2(2, 11), fc + Vector2(-2, 11), fc + Vector2(-6, -2)])
+			draw_colored_polygon(quill, Color(1.0, 0.76, 0.3) if i < flyer.beats else Color(0.25, 0.14, 0.12, 0.6))
+			quill.append(quill[0])
+			draw_polyline(quill, Color(0.45, 0.10, 0.02), 1.5, true)
 	_draw_goal(w)
 	_carried()
 	_clock(Vector2(w * 0.5, 50.0))

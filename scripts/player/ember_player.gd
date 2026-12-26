@@ -8,6 +8,10 @@ const JUMP := 7.2
 const GRAVITY := 21.0
 const ATTACK_TIME := 0.42
 const GLIDE_FALL := 1.6
+# updraft: a second tap of jump with the wings open is a wingbeat. So many to a flight; the ground, or any wind, gives them back
+const BEATS := 3
+const BEAT_UP := 10.6        # about 2.7 m of climb
+const BEAT_AGAIN := 0.28
 const ASH_TIME := 1.7
 const ASH_SPEED := 1.4       # how much faster she drifts than she runs
 # the sword strikes everything in a tall drum in front of her, from below her feet to over her head,
@@ -60,6 +64,10 @@ var _ash_cd := 0.0
 var _ash_fx: CPUParticles3D
 var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
+var gliding := false         # her wings are open
+var beats := BEATS
+var _wings_t := 9.0          # since they last were
+var _beat_t := 9.0
 var _charge := 0.0     # how long the wand button has been held
 var _cast := -1.0     # seconds into the casting pose, or < 0
 # animation hooks: what she has, so a new find can be held up; what she last used; whom she faces
@@ -993,13 +1001,17 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, target.x, accel * delta)
 		velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
-	var gliding := false
+	gliding = false
+	_wings_t += delta
+	_beat_t += delta
 	# (a capsule resting on the ground now and then sits a few millimetres into it; lifting off on such
 	# a frame still reports the floor, and without this the jump was swallowed)
 	_lift = maxf(0.0, _lift - delta)
 	if is_on_floor() and _lift <= 0.0:
 		_coyote = 0.12
 		velocity.y = -0.5
+		beats = BEATS
+		_wings_t = 9.0
 	else:
 		_coyote -= delta
 		velocity.y -= GRAVITY * delta * (JUMP_ATK_GRAVITY if jump_attack == 1 else 1.0)
@@ -1007,6 +1019,28 @@ func _physics_process(delta: float) -> void:
 		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			gliding = true
+		elif GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and _wings_t < 0.7 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
+			gliding = true               # climbing, on a wingbeat or on the wind, with the wings still open
+		if gliding:
+			var air: Vector3 = Wind.at(get_tree(), global_position + Vector3(0, 0.9, 0))
+			if air != Vector3.ZERO:
+				_wings_t = 0.0
+				beats = BEATS
+				if air.y > 0.5:
+					velocity.y = move_toward(velocity.y, maxf(air.y, velocity.y), 26.0 * delta)
+				velocity.x += clampf(target.x + air.x - velocity.x, -22.0 * delta, 22.0 * delta)
+				velocity.z += clampf(target.z + air.z - velocity.z, -22.0 * delta, 22.0 * delta)
+			if velocity.y < 0.0:
+				_wings_t = 0.0
+		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and _wings_t < 0.7 and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+			beats -= 1
+			_beat_t = 0.0
+			_wings_t = 0.0
+			velocity.y = BEAT_UP
+			Sfx.play("flame", -7.0, 1.5)
+			Sfx.play("swing", -6.0, 0.6)
+			_flare_fx.global_position = global_position + Vector3(0, 0.5, 0)
+			_flare_fx.restart()
 	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
 		_coyote = 0.0
 		_lift = 0.1
