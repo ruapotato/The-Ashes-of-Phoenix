@@ -40,6 +40,7 @@ const CLIMB_TIME := 0.5
 const BREATH := 22.0         # seconds under water
 
 signal blocked
+signal egg_moved(what: String)      # "set", "taken" or "hatched"
 
 var model: EmberModel
 var frozen := false          # set during area transitions
@@ -57,6 +58,8 @@ var _flare_cd := 0.0
 var _ash := 0.0        # seconds of ash form left
 var _ash_cd := 0.0
 var _ash_fx: CPUParticles3D
+var hatching := false        # burning up on the way to the egg
+var _egg_hold := 0.0
 var _charge := 0.0     # how long the wand button has been held
 var _cast := -1.0     # seconds into the casting pose, or < 0
 # animation hooks: what she has, so a new find can be held up; what she last used; whom she faces
@@ -312,6 +315,108 @@ func ash_form() -> void:
 	model.play("ash_out")
 	collision_mask = 1
 	Sfx.play("flame", -8.0, 0.6)
+
+
+## One press of the egg button: set it down, pick it up if it is at her feet, or go to it.
+func use_egg() -> void:
+	if hatching or _ash > 0.0 or not GameState.has_item("egg"):
+		return
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg == null:
+		if not is_on_floor():
+			return
+		var at: Vector3 = global_position + global_basis.z * 0.62
+		# set it in front of her if there is room and a floor there, else at her own feet
+		var space := get_world_3d().direct_space_state
+		var eye: Vector3 = global_position + Vector3(0, 0.6, 0)
+		var wall := PhysicsRayQueryParameters3D.create(eye, at + global_basis.z * 0.3 + Vector3(0, 0.6, 0), 5)
+		wall.exclude = [get_rid()]
+		var under := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.6, 0), at - Vector3(0, 0.9, 0), 5)
+		under.exclude = [get_rid()]
+		var hit: Dictionary = space.intersect_ray(under)
+		var wet: float = water_here(at)
+		if not space.intersect_ray(wall).is_empty():
+			at = global_position
+		elif not hit.is_empty():
+			at = hit["position"]
+		elif wet > at.y - 1.2:
+			at.y = wet                      # over the edge of a bank: it is lowered into the water
+		else:
+			at = global_position
+		egg = PhoenixEgg.new()
+		var host: Node = get_parent()
+		var place: Variant = host.get("area")
+		egg.position = at + Vector3(0, 0.03, 0)
+		((place as Node) if place is Node else host).add_child(egg)
+		model.play("use")
+		Sfx.play("pickup", -8.0, 1.4)
+		egg_moved.emit("set")
+	elif egg.global_position.distance_to(global_position) < 1.5:
+		egg.take_back()
+		model.play("use")
+		egg_moved.emit("taken")
+	else:
+		_burn_to(egg)
+
+
+## She goes up in flame where she stands, and is born out of the egg.
+func _burn_to(egg: PhoenixEgg) -> void:
+	hatching = true
+	frozen = true
+	_end_moves()
+	_charge = 0.0
+	velocity = Vector3.ZERO
+	Sfx.play("flare", -5.0, 0.8)
+	_flare_fx.global_position = global_position + Vector3(0, 0.8, 0)
+	_flare_fx.restart()
+	model.play("ash_out")
+	await get_tree().create_timer(0.16).timeout
+	model.visible = false
+	await get_tree().create_timer(0.24).timeout
+	if not is_instance_valid(egg) or egg.is_queued_for_deletion():
+		model.visible = true         # it was taken away while she burned: she is still where she was
+		frozen = false
+		hatching = false
+		return
+	var at: Vector3 = egg.global_position
+	egg.remove_from_group("egg")
+	egg.queue_free()
+	global_position = _room_to_stand(at)
+	_flare_fx.global_position = at + Vector3(0, 0.6, 0)
+	_flare_fx.restart()
+	_flare_light.light_energy = 8.0
+	create_tween().tween_property(_flare_light, "light_energy", 0.0, 0.7)
+	Sfx.play("flame", -3.0, 1.2)
+	Sfx.play("chirp", -8.0, 0.7)
+	_invuln = 1.0
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node3D and (e as Node3D).global_position.distance_to(at) < 3.5 and e.has_method("take_hit"):
+			e.take_hit(self, 2)
+	get_tree().call_group("flare_target", "on_flare", at + Vector3(0, 0.8, 0))
+	model.visible = true
+	model.play("ash_in")
+	frozen = false
+	hatching = false
+	egg_moved.emit("hatched")
+
+
+## Where she can stand up out of an egg lying at `at`: right there, or a step to the side if a wall is close.
+func _room_to_stand(at: Vector3) -> Vector3:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.28
+	cap.height = 1.5
+	q.shape = cap
+	q.collision_mask = 5
+	q.exclude = [get_rid()]
+	var space := get_world_3d().direct_space_state
+	for r: float in [0.0, 0.3, 0.6]:
+		for k in (1 if r == 0.0 else 8):
+			var p: Vector3 = at + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * r
+			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
+			if space.intersect_shape(q, 1).is_empty():
+				return p + Vector3(0, 0.05, 0)
+	return at + Vector3(0, 0.05, 0)
 
 
 ## Watches the story for things worth a pose - a find to hold up, a sign to read, someone speaking -
@@ -762,6 +867,8 @@ func _physics_process(delta: float) -> void:
 			Earwig.whistle(self)
 		elif Input.is_action_just_pressed("ash"):
 			ash_form()
+		elif Input.is_action_just_pressed("egg") and GameState.has_item("egg"):
+			_egg_hold = 0.001
 		elif Input.is_action_just_pressed("hint"):
 			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
@@ -769,6 +876,20 @@ func _physics_process(delta: float) -> void:
 				start_jump_attack()
 			elif jump_attack == 0:
 				start_attack()
+
+	# the egg: a tap sets it down, or burns her up to it; held, it comes back to her hand unhatched
+	if _egg_hold > 0.0:
+		if Input.is_action_pressed("egg"):
+			_egg_hold += delta
+			if _egg_hold > 0.55:
+				_egg_hold = 0.0
+				var far_egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+				if far_egg != null:
+					far_egg.take_back()
+					egg_moved.emit("taken")
+		else:
+			_egg_hold = 0.0
+			use_egg()
 
 	# wand: a tap throws a bolt, a hold-and-release lets go a burst
 	if GameState.has_item("wand") and _ignore_input <= 0.0:

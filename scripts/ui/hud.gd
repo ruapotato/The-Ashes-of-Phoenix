@@ -68,6 +68,7 @@ const ITEM_TIPS := {
 	"wand": ["Wand: tap {flare} for a bolt.  Hold it, then let go, for a burst.", "flare"],
 	"swim": ["Swimming: hold {block} to dive.  Rise with {jump}.", "block"],
 	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
+	"egg": ["Phoenix egg: set it down with {egg}. Press {egg} again to burn up and hatch there.", "egg"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 
@@ -638,6 +639,18 @@ func _draw() -> void:
 			var a: float = i * 2.4
 			var rr: float = 3.0 + i * 1.6
 			draw_circle(ac + Vector2(cos(a), sin(a)) * rr, 3.4 - i * 0.2, Color(0.75, 0.72, 0.72) if i % 3 else Color(1.0, 0.6, 0.2))
+	if GameState.has_item("egg"):
+		# the egg in her bag; only its outline while it is out in the world
+		var ec := Vector2(slot + (40.0 if GameState.has_item("phoenix_plume") else 0.0) + (40.0 if GameState.has_item("wand") else 0.0) + (40.0 if GameState.has_item("ashform") else 0.0), 158)
+		var shell := PackedVector2Array()
+		for i in 24:
+			var t: float = TAU * i / 24.0
+			shell.append(ec + Vector2(sin(t) * (12.5 + cos(t) * -2.5), -cos(t) * 17.0))
+		if PhoenixEgg.out(get_tree()) == null:
+			draw_colored_polygon(shell, Color(0.98, 0.62, 0.26))
+			draw_circle(ec + Vector2(-4, -5), 3.0, Color(1.0, 0.92, 0.7))
+		shell.append(shell[0])
+		draw_polyline(shell, Color(0.5, 0.10, 0.0) if PhoenixEgg.out(get_tree()) == null else Color(1.0, 0.72, 0.3), 2.0, true)
 	_draw_goal(w)
 	_carried()
 	_clock(Vector2(w * 0.5, 50.0))

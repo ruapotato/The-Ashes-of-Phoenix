@@ -90,6 +90,9 @@ func _enter_tree() -> void:
 	_keys("ash", [KEY_C])
 	_mouse("ash", MOUSE_BUTTON_MIDDLE)
 	_button("ash", JOY_BUTTON_LEFT_SHOULDER)
+	_keys("egg", [KEY_X])
+	_mouse("egg", MOUSE_BUTTON_XBUTTON1)
+	_button("egg", JOY_BUTTON_DPAD_RIGHT)
 	_button("hint", JOY_BUTTON_DPAD_UP)
 	_button("flare", JOY_BUTTON_B)
 	_mouse("block", MOUSE_BUTTON_RIGHT)
@@ -124,12 +127,12 @@ var pad_device := 0
 
 const KEY_LABELS := {
 	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
-	"block": "right click or Shift", "flare": "Q", "ash": "C", "hint": "T", "whistle": "H",
+	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "hint": "T", "whistle": "H",
 	"map": "Tab", "pause": "Esc", "mute_music": "M",
 }
 const PAD_LABELS := {
 	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
-	"block": "RB", "flare": "B", "ash": "LB", "hint": "D-pad up", "whistle": "D-pad down",
+	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "hint": "D-pad up", "whistle": "D-pad down",
 	"map": "Back", "pause": "Start", "mute_music": "R3",
 }
 ## The same buttons as they are printed on other pads (Godot numbers buttons by position).
