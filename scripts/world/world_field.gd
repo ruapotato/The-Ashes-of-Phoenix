@@ -753,6 +753,42 @@ func _spread(n: int, seed_: int, rule: Callable, min_h: float = 0.3) -> Array[Ve
 	return out
 
 
+func _flat(x: float, z: float) -> bool:
+	return FieldLand.slope(x, z) < 0.22 and FieldLand.height(x, z) > 0.6
+
+
+func _put_foe(n: Node3D, p: Vector2) -> void:
+	n.position = f.ground(p.x, p.y) + Vector3(0, 0.1, 0)
+	f.add_child(n)
+
+
+## Each region's own kind of trouble: twiglings under the trees, sinkers in the ash of the slopes, huffers up on the
+## windy downs, somebody still minding the doors of the Burnt Keep, shadows on the moor and in the fen, skimmers on the mere.
+func _strangers() -> void:
+	for p: Vector2 in _spread(7, 71, func(x: float, z: float, road: float) -> float:
+			return 0.0 if road < 22.0 or not _flat(x, z) else smoothstep(0.25, 0.7, FieldLand.wood_at(x, z))):
+		FoeTwigling.pack(f, f.ground(p.x, p.y) + Vector3(0, 0.1, 0), 3)
+	for p2: Vector2 in _spread(8, 72, func(x: float, z: float, road: float) -> float:
+			return 1.0 if road > 14.0 and _flat(x, z) and FieldLand.scorch_at(x, z) > 0.3 else 0.0):
+		_put_foe(FoeSinker.new(), p2)
+	for p3: Vector2 in _spread(7, 73, func(x: float, z: float, road: float) -> float:
+			var windy: bool = (x < -120.0 and z > 90.0) or Vector2(x - FieldLand.SCAR.x, z - FieldLand.SCAR.y).length() < 70.0
+			return 1.0 if windy and road > 18.0 and FieldLand.wood_at(x, z) < 0.4 and Vector2(x - KITE.x, z - KITE.y).length() > 45.0 else 0.0):
+		_put_foe(FoeHuffer.new(), p3)
+	for p4: Vector2 in _spread(4, 74, func(x: float, z: float, road: float) -> float:
+			var d: float = Vector2(x - KEEP.x, z - KEEP.y).length()
+			return 1.0 if d > 26.0 and d < 80.0 and road > 8.0 and FieldLand.slope(x, z) < 0.5 else 0.0):
+		_put_foe(FoeDoorman.new(), p4)
+	for p5: Vector2 in _spread(9, 75, func(x: float, z: float, road: float) -> float:
+			var moor: bool = Vector2(x - KEEP.x, z - KEEP.y).length() < 130.0
+			return 1.0 if road > 14.0 and _flat(x, z) and (moor or FieldLand.fen_at(x, z) > 0.35) else 0.0):
+		_put_foe(FoeGloam.new(), p5)
+	for p6: Vector2 in [Vector2(-8, 412), Vector2(58, 398)]:
+		var k := FoeSkimmer.new()
+		k.position = Vector3(p6.x, FieldLand.WATER_Y, p6.y)
+		f.add_child(k)
+
+
 func _creatures() -> void:
 	heron = WorldHeron.new()
 	heron.position = Vector3(Field.TOWER.x - 2.5, f.height_at(Field.TOWER.x, Field.TOWER.y) + 13.1, Field.TOWER.y - 1.4)
@@ -778,6 +814,7 @@ func _creatures() -> void:
 		var c9 := Cinderling.new()
 		c9.position = f.ground(p9.x, p9.y) + Vector3(0, 0.3, 0)
 		f.add_child(c9)
+	_strangers()
 	# At night the field belongs to other things. Wisps gather over the fen and round the keep; moths in the
 	# open; more cinderlings come down off the slopes. The roads are the safest place to be, and not safe.
 	var night: Array = []

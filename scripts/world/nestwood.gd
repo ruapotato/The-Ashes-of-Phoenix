@@ -49,6 +49,7 @@ func _init() -> void:
 	village = NestwoodVillage.new(self)
 	_shine()
 	_finds()
+	_foes()
 	WorldProps.cull_small_things(self)
 	WorldProps.merge_static(self, _crowns)
 	exit_to("field", L.DOOR.x, L.DOOR.y, 6.0)
@@ -555,6 +556,29 @@ func _mother_tree() -> void:
 		part(slab, MeshKit.tube(MeshKit.bezier(Vector3(x5 * 0.6, 2.12, 0.27), Vector3(x5 * 1.5, 2.4, 0.27), Vector3(x5 * 2.8, 2.45, 0.27), Vector3(x5 * 3.0, 2.75 - absf(x5) * 0.6, 0.26), 6), MeshKit.taper(7, Vector2(0.05, 0.02), Vector2(0.08, 0.02), 0.4), 6, Vector3.RIGHT), hair)
 	part(slab, ball, gold, Vector3(0.42, 1.5, 0.27), Vector3(0.12, 0.16, 0.05))
 	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "A girl in a green forester's smock, red hair standing up like fire, setting an egg down in a nest as carefully as you would set down a full cup.\n---\nFlick: \"...She looks like she's done it before.\"", 2.6)
+
+
+# ---------------------------------------------------------------- what else lives here
+
+## Trouble keeps out of the glades that have to be read, off the village's green, and clear of every place
+## the mist sets her down.
+func _foes() -> void:
+	for p: Vector2 in [Vector2(-103, -103), Vector2(61, -8), Vector2(-33, 63), Vector2(-52, 74), Vector2(88, -44), Vector2(98, 100)]:
+		var d := FoeDropnest.new()
+		d.position = ground(p.x, p.y) + Vector3(0, 0.1, 0)
+		add_child(d)
+	for q: Vector2 in [Vector2(104, -24), Vector2(68, 98)]:
+		FoeTwigling.pack(self, ground(q.x, q.y) + Vector3(0, 0.1, 0), 3)
+	var s := FoeSitter.new()
+	s.position = ground(103, 72) + Vector3(0, 0.1, 0)
+	s.rotation.y = -PI * 0.5
+	add_child(s)
+	var k := FoeSkimmer.new()
+	k.position = Vector3(L.POOL.x - 5.0, L.POOL_Y, L.POOL.y - 5.0)
+	add_child(k)
+	var g := FoeGloam.new()                  # by day it is only a shadow
+	g.position = ground(90, -20) + Vector3(0, 0.1, 0)
+	add_child(g)
 
 
 # ---------------------------------------------------------------- light through the crowns, and things to find
