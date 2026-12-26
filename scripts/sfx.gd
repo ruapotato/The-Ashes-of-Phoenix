@@ -32,7 +32,8 @@ var _step_have := false
 
 
 ## Recorded themes (by the game's author, from The Legend of Tux and Rhabdos; see assets/music/README.md).
-const FILE_THEMES: Array[String] = ["village", "northvale", "field", "town", "night", "sanctum", "shrine", "forge", "combat", "boss"]
+const FILE_THEMES: Array[String] = ["village", "northvale", "field", "town", "night", "sanctum", "shrine", "forge", "combat", "boss",
+	"title", "nestwood", "heartwood", "grounds", "keep", "canyon", "aerie", "pyre", "mine", "shore", "understair", "thehollow", "last"]
 
 
 func _ready() -> void:

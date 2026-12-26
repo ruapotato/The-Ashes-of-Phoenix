@@ -15,8 +15,20 @@ and a theme with no file falls back to the generated music in `scripts/gen/music
 | sanctum.ogg | The Sanctum | Legend of Tux: dungeon_first |
 | shrine.ogg | Mirrormere Shrine | Legend of Tux: mirelake |
 | forge.ogg | The Pyre Forge | Legend of Tux: burnt_hollow |
+| title.ogg | the title screen | Legend of Tux: title |
+| nestwood.ogg | Nestwood by day | Legend of Tux: wyrdwood |
+| heartwood.ogg | The Heartwood | Legend of Tux: wyrdkin_glade |
+| grounds.ogg | The Burnt Keep's grounds | Rhabdos: dead surface |
+| keep.ogg | The Burnt Keep | Legend of Tux: sigilkeep |
+| canyon.ogg | The Rising Canyon | Rhabdos: frozen_surface |
+| aerie.ogg | The Aerie | Rhabdos: astral |
+| pyre.ogg | Mount Pyre | Legend of Tux: stoneroost |
+| mine.ogg | the old mine | Rhabdos: molten_surface |
+| shore.ogg | the far shore of Mirrormere | Rhabdos: surface |
+| understair.ogg | The Under-Stair | Rhabdos: deep |
+| thehollow.ogg | The Hollow | Rhabdos: toxic_surface |
+| last.ogg | the last fight | Rhabdos: the_hunt |
 | combat.ogg | mini-bosses | Legend of Tux: combat |
 | boss.ogg | dungeon bosses | Legend of Tux: boss |
 
-Still unused and available: wyrdwood, wyrdkin_glade, sigilkeep, stoneroost, title (Tux);
-astral, the_hunt, deep, danger, the surface themes, and the stings (Rhabdos).
+All are brought to about the same loudness (-22 dB mean).

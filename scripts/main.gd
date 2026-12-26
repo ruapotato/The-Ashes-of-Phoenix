@@ -33,6 +33,9 @@ const OPENING: Array[String] = [
 
 ## Where each outdoor area sits on the world map: [offset, scale].
 const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14]}
+## What each place plays. (An area may still say otherwise with meta "music"; anything not named here does.)
+const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
+	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds"}
 
 
@@ -195,6 +198,7 @@ func _show_title() -> void:
 	_title_a = 2.2
 	_orbit_title(0.0)
 	_title_cam.make_current()
+	_update_audio()
 	hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
 	hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
 	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
@@ -215,6 +219,7 @@ func _leave_title() -> void:
 	if _title_cam:
 		_title_cam.queue_free()
 		_title_cam = null
+		_update_audio()
 	rig.camera.make_current()
 	player.visible = true
 	GameState.save_path = _kept_save_path
@@ -311,16 +316,23 @@ func _process(delta: float) -> void:
 		_stars.global_position = cam.global_position
 
 
+func _theme() -> String:
+	return str(AREA_THEME.get(area_name, area.get_meta("music", area_name if area.mood == "dungeon" else "field")))
+
+
 ## Music and the steady ambient beds for where she is and the hour (weather and water are layered on by WorldLife).
 func _update_audio() -> void:
 	if area == null:
 		GameState.sfx("set_scene", ["", {}])
 		return
 	if area.mood == "dungeon":
-		GameState.sfx("set_scene", [_fight_cue if _fight_cue != "" else str(area.get_meta("music", area_name)), {}])
+		GameState.sfx("set_scene", [_fight_cue if _fight_cue != "" else _theme(), {}])
 		return
 	var night: bool = GameState.is_night()
-	var theme: String = str(area.get_meta("music", {"village": "village", "hollow": "northvale", "field": "field", "town": "town"}.get(area_name, "field")))
+	var theme: String = _theme()
+	if _title_cam != null:
+		GameState.sfx("set_scene", ["title", {"wind": -30.0, "birds": -24.0}])
+		return
 	var beds: Dictionary = {"wind": -24.0 if area_name == "field" else -30.0}
 	if night:
 		theme = "night"
