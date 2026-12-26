@@ -17,7 +17,7 @@ func _run() -> void:
 	var gs: Node = root.get_node("GameState")
 	var sfx: Node = root.get_node("Sfx")
 	# every gameplay action has a key/mouse binding and a controller binding
-	for a: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact", "attack", "block", "flare", "ash", "egg", "hint", "whistle", "map", "pause", "mute_music"]:
+	for a: String in ["move_left", "move_right", "move_forward", "move_back", "jump", "interact", "attack", "block", "flare", "ash", "egg", "rekindle", "hint", "whistle", "map", "pause", "mute_music"]:
 		var kb := false
 		var pad := false
 		for e: InputEvent in InputMap.action_get_events(a):

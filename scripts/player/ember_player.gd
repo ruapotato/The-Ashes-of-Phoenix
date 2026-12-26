@@ -317,6 +317,51 @@ func ash_form() -> void:
 	Sfx.play("flame", -8.0, 0.6)
 
 
+## The broken thing she is looking at and could mend (or let go of) from here, or null. It is judged by the
+## camera, so that a thing across a gap can be picked out by looking at it.
+func broken_ahead() -> Broken:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if cam == null:
+		return null
+	var best: Broken = null
+	var best_s := 0.55
+	var chest: Vector3 = global_position + Vector3(0, 1.0, 0)
+	var look: Vector3 = -cam.global_basis.z
+	for n in get_tree().get_nodes_in_group("broken"):
+		var b := n as Broken
+		if b == null or not b.in_reach(chest) or (b.on and b.keeps):
+			continue
+		var at: Vector3 = b.to_global(b.centre)
+		var d: Vector3 = at - chest
+		var score: float = look.dot((at - cam.global_position).normalized()) - d.length() * 0.012
+		if d.length() < 2.2:
+			score = maxf(score, 0.75)          # right beside it, she need not aim
+		if b.on:
+			score -= 0.05
+		if score > best_s:
+			best = b
+			best_s = score
+	return best
+
+
+## Makes the broken thing ahead of her whole; or, if it is whole already, lets it go.
+func rekindle() -> void:
+	var b: Broken = broken_ahead()
+	if b == null:
+		Sfx.play("pop", -12.0, 0.6)
+		return
+	var to: Vector3 = b.to_global(b.centre) - global_position
+	if Vector2(to.x, to.z).length() > 0.3:
+		_face_yaw = atan2(to.x, to.z)
+		_face_t = 0.35
+	_cast = 0.0
+	model.play("bolt")
+	if b.on:
+		b.crumble()
+	else:
+		b.mend()
+
+
 ## One press of the egg button: set it down, pick it up if it is at her feet, or go to it.
 func use_egg() -> void:
 	if hatching or _ash > 0.0 or not GameState.has_item("egg"):
@@ -869,6 +914,8 @@ func _physics_process(delta: float) -> void:
 			ash_form()
 		elif Input.is_action_just_pressed("egg") and GameState.has_item("egg"):
 			_egg_hold = 0.001
+		elif Input.is_action_just_pressed("rekindle") and GameState.has_item("rekindle"):
+			rekindle()
 		elif Input.is_action_just_pressed("hint"):
 			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
@@ -876,6 +923,11 @@ func _physics_process(delta: float) -> void:
 				start_jump_attack()
 			elif jump_attack == 0:
 				start_attack()
+
+	if GameState.has_item("rekindle") and _ash <= 0.0:
+		var was: Broken = broken_ahead()
+		if was != null:
+			was.show_ghost()
 
 	# the egg: a tap sets it down, or burns her up to it; held, it comes back to her hand unhatched
 	if _egg_hold > 0.0:

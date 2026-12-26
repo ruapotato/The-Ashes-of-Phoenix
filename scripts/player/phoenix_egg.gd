@@ -6,7 +6,7 @@ extends CharacterBody3D
 ## What it is good for, and what dungeons may rely on:
 ##   - it has weight: anything that asks for group "egg" (EggPlate) feels it, as it feels Ember;
 ##   - it rides: moving floors (AnimatableBody3D) carry it;
-##   - it floats: areas in group "swim_area" that answer water_level(p) and current_at(p) carry it off;
+##   - it floats: anything in group "swim_area" that answer water_level(p) and current_at(p) carry it off;
 ##   - it is small: it goes through any opening 0.5 m high, but not through bars (layers 1 and 3);
 ##   - hatching lets go a burst of fire at the egg: every "flare_target" there hears on_flare(where);
 ##   - it cannot be broken. If it falls out of the world, or a "no_egg" rule takes it, it is back in her hands.
@@ -21,7 +21,6 @@ var afloat := false
 var _t := 0.0
 var _shell: Node3D
 var _light: OmniLight3D
-var _area: Node = null
 
 
 func _init() -> void:
@@ -72,7 +71,6 @@ static func out(tree: SceneTree) -> PhoenixEgg:
 
 
 func _ready() -> void:
-	_area = get_parent()
 	_shell.scale = Vector3.ONE * 0.2
 	create_tween().tween_property(_shell, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -83,10 +81,13 @@ func _physics_process(delta: float) -> void:
 	_light.light_energy = 1.3 + beat * 1.4
 	var wy := -INF
 	var flow := Vector3.ZERO
-	if _area != null and _area.has_method("water_level") and _area.is_in_group("swim_area"):
-		wy = _area.call("water_level", global_position)
-		if _area.has_method("current_at"):
-			flow = _area.call("current_at", global_position)
+	for a in get_tree().get_nodes_in_group("swim_area"):
+		if a.is_queued_for_deletion():
+			continue
+		var y: float = a.call("water_level", global_position)      # the highest water here is the one it floats on
+		if y > wy:
+			wy = y
+			flow = a.call("current_at", global_position) if a.has_method("current_at") else Vector3.ZERO
 	afloat = wy > -INF and global_position.y < wy - 0.12
 	if afloat:
 		velocity.y = move_toward(velocity.y, clampf((wy - 0.24 - global_position.y) * 5.0, -2.0, 2.0), 12.0 * delta)

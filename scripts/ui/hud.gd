@@ -69,6 +69,7 @@ const ITEM_TIPS := {
 	"swim": ["Swimming: hold {block} to dive.  Rise with {jump}.", "block"],
 	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
 	"egg": ["Phoenix egg: set it down with {egg}. Press {egg} again to burn up and hatch there.", "egg"],
+	"rekindle": ["Rekindle: face something broken and press {rekindle}. You can hold one thing whole at a time.", "rekindle"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 
@@ -651,6 +652,14 @@ func _draw() -> void:
 			draw_circle(ec + Vector2(-4, -5), 3.0, Color(1.0, 0.92, 0.7))
 		shell.append(shell[0])
 		draw_polyline(shell, Color(0.5, 0.10, 0.0) if PhoenixEgg.out(get_tree()) == null else Color(1.0, 0.72, 0.3), 2.0, true)
+	if GameState.has_item("rekindle"):
+		# a ring in three pieces; closed and bright while she is holding something whole
+		var rc := Vector2(slot + 40.0 * (int(GameState.has_item("phoenix_plume")) + int(GameState.has_item("wand")) + int(GameState.has_item("ashform")) + int(GameState.has_item("egg"))), 158)
+		var holding: bool = Broken.held != null and is_instance_valid(Broken.held)
+		for i in 3:
+			var a: float = TAU * i / 3.0 - 0.5
+			var off: Vector2 = Vector2.ZERO if holding else Vector2(cos(a + 1.0), sin(a + 1.0)) * 3.0
+			draw_arc(rc + off, 12.0, a, a + TAU / 3.0 - (0.0 if holding else 0.35), 12, Color(1.0, 0.76, 0.3) if holding else Color(0.86, 0.42, 0.16), 5.0, true)
 	_draw_goal(w)
 	_carried()
 	_clock(Vector2(w * 0.5, 50.0))
