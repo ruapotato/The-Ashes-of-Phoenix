@@ -3,7 +3,7 @@ extends Node
 ## feels under (and into) each pot, chest, cage, cache, villager, foe and brazier.
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]
 
-const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "shore", "seacave", "aerie", "understair", "thehollow", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
+const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "shore", "seacave", "aerie", "understair", "thehollow", "ashlands", "glasshouse", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
 
 var fails := 0
 var main: Node
@@ -65,6 +65,10 @@ func _look(t: Node3D) -> String:
 	for c in main.area.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is FoeTwigling.Coal) + main.area.find_children("*", "CharacterBody3D", true, false):
 		skip.append((c as CollisionObject3D).get_rid())          # (what somebody is holding is not a wall)
 	var at: Vector3 = t.global_position
+	if main.area is Ashlands and main.area.ash_at(at.x, at.z) > 1.0 and at.y < main.area.height_at(at.x, at.z) - 0.9:
+		return ""                      # under the ash, for the moment
+	if t is Villager and t.get_parent() is Node3D and not t.find_parent("ShoreFerry") == null:
+		return ""                      # sitting in a boat
 	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.45, 0), at - Vector3(0, 6.0, 0), 5)
 	q.exclude = skip
 	var hit: Dictionary = space.intersect_ray(q)

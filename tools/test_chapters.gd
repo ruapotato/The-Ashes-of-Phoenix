@@ -47,6 +47,8 @@ func _ready() -> void:
 	await _aerie_door()
 	await _town_mouth()
 	await _split_root()
+	await _ash_gate()
+	await _ridden_indoors()
 	await _title_again()
 	if not had and FileAccess.file_exists(Chapters.SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Chapters.SAVE))
@@ -197,3 +199,65 @@ func _title_again() -> void:
 	await _frames(200)
 	check("back at the title, Continue is the real journey again", GameState.sunstones == 77 and GameState.save_path == mine, "%d %s" % [GameState.sunstones, GameState.save_path])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(mine))
+
+
+func _walk_to(p: Vector3, name_: String) -> bool:
+	Input.action_press("move_forward")
+	for i in 900:
+		var d: Vector3 = p - main.player.global_position
+		main.rig.yaw = atan2(-d.x, -d.z)
+		if GameState.message_text != "":
+			GameState.clear_all_messages()
+		await get_tree().physics_frame
+		if main.area_name == name_ or main._busy:
+			break
+	Input.action_release("move_forward")
+	return await _reach(name_)
+
+
+## The gate in the south-west of the field: shut to her before the Aerie, a way through after it, and back again.
+func _ash_gate() -> void:
+	Chapters.begin(9)
+	await main.goto("ashlands", true)
+	await _frames(60)
+	GameState.clear_all_messages()
+	check("the Ashlands are there, and Flick has a word for them", main.area is Ashlands and main.player.is_on_floor() and GameState.hint() == Ashlands.hint(), GameState.hint().left(70))
+	await main.goto("field", true)
+	await _frames(60)
+	GameState.clear_all_messages()
+	var here: Vector3 = main.player.global_position
+	check("back in the field she stands by the gate", main.player.is_on_floor() and Vector2(here.x + 471.0, here.z - 300.0).length() < 16.0, str(here.round()))
+	check("and can walk through it again", await _walk_to(Vector3(-476.0, here.y, 300.0), "ashlands"), str(main.player.global_position.round()))
+	var gate: Vector2 = AshLand.GATE
+	check("out by the same gate, on foot", await _walk_to(Vector3(gate.x, 0, gate.y) + Vector3(gate.x, 0, gate.y).normalized() * 8.0, "field"))
+	here = main.player.global_position
+	check("...and on her feet beside it in the field", main.player.is_on_floor() and Vector2(here.x + 471.0, here.z - 300.0).length() < 16.0, str(here.round()))
+	GameState.clear_all_messages()
+	await main.goto("glasshouse", true)
+	await _frames(40)
+	check("the glasshouse is there", main.area is AshGlasshouse and main.player.is_on_floor() and GameState.hint().begins_with("Flick"))
+	GameState.clear_all_messages()
+
+
+## Riding Pinch (or sitting in the boat) when the place under her goes away: she must land on her own feet wherever she is.
+func _ridden_indoors() -> void:
+	for to: String in ["keep", "sanctum", "mine", "village", "town"]:
+		Chapters.begin(6)
+		await main.goto("field", true)
+		await _frames(60)
+		GameState.clear_all_messages()
+		var bug: Node = null
+		for e in get_tree().get_nodes_in_group("earwig"):
+			if e is Earwig and (e as Earwig).mountable:
+				bug = e
+		if bug == null:
+			check("Pinch is in the field", false)
+			return
+		bug.seat_now(main.player)
+		await _frames(10)
+		var rode: bool = main.player.is_mounted()
+		await main.goto(to, true)
+		await _frames(90)
+		GameState.clear_all_messages()
+		var e2: EmberPlayer = main.player
+		check("ridden into %s, she stands on something" % to, rode and (e2.is_mounted() or (e2.is_on_floor() and not e2._body_shape.disabled)), "%s, %s" % [e2.global_position.round(), "still riding" if e2.is_mounted() else "on foot"])

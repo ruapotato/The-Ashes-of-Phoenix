@@ -945,11 +945,11 @@ func _nearest_interactable() -> Interactable:
 func _physics_process(delta: float) -> void:
 	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
 	_watch_water(delta)
-	if mount != null:
-		if is_instance_valid(mount):
-			_ride_tick(delta)
-			return
-		set_mount(null)           # the area it lived in has gone
+	if is_mounted():
+		_ride_tick(delta)
+		return
+	if _body_shape.disabled:
+		set_mount(null)           # the area it lived in has gone (a freed mount already reads as null, so ask the collider)
 	_invuln = maxf(0.0, _invuln - delta)
 	_flare_cd = maxf(0.0, _flare_cd - delta)
 	_ash_cd = maxf(0.0, _ash_cd - delta)

@@ -56,6 +56,9 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **The Ashlands** (`ashlands.gd`, `ash_*.gd`) - past a gate in the south-west of the field, once the Aerie's wind is loose. A grey desert where the ash
+  goes to whatever is warmest: light a road-fire and the hills get up and move. Under Lamp Row is the glasshouse (area `glasshouse`).
+  `tools/test_ashlands.tscn` plays it.
 - **The Far Shore** (`shore.gd`, `shore_*.gd`) - across Mirrormere by ferry, once she has the wand: the village of Slackwater, a boat of her own to sail,
   a drowned road, and the sea cave (area `seacave`), where the tide has been stuck for eleven years. `tools/test_shore.tscn` plays it.
 - **Mount Pyre** (`pyre.gd`, `pyre_*.gd`) - between the field and the Forge: the mining town of Cinderford, a stream to be walked home until it turns

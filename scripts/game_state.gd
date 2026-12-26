@@ -52,11 +52,13 @@ const QUESTS := {
 	"oldkite": {"title": "The Old Lady", "who": "Sukie, the Rising Canyon", "what": "Bring Sukie's oldest kite down from the canyon's rim.", "reward": "an ember shard"},
 	"bath": {"title": "Something Hot", "who": "Dilly Farrow, Cinderford", "what": "Bring a live clinker from the Forge's yard to the baths before it goes cold.", "reward": "60 sunstones"},
 	"tally": {"title": "Number Seventeen", "who": "Old Enoch, Cinderford", "what": "Find Amos's brass tally in Number Two and hang it on the board.", "reward": "an ember shard"},
+	"hottea": {"title": "One Hot Cup", "who": "Dorcas, the Ashlands", "what": "Get the ash off Dorcas's stove, and light it.", "reward": "60 sunstones"},
+	"letter": {"title": "Number Six", "who": "Ned, Lamp Row", "what": "Deliver Ned's last letter to Number Six, Lamp Row.", "reward": "an ember shard"},
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 13        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 17
+const CAGES := 14        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 20
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -82,6 +84,10 @@ const PLACES := {
 	"canyon_camp": {"title": "The Wind Camp", "pos": Vector2(83, -122)},
 	"canyon_garden": {"title": "The Hanging Garden", "pos": Vector2(89, -130)},
 	"aerie_door": {"title": "The Aerie's Doorstep", "pos": Vector2(85, -147)},
+	"ashlands": {"title": "The Ashlands", "pos": Vector2(-215, 130)},
+	"lamp_row": {"title": "Lamp Row", "pos": Vector2(-212, 125)},
+	"the_snag": {"title": "The Snag", "pos": Vector2(-228, 143)},
+	"dorcas": {"title": "Dorcas's Step", "pos": Vector2(-200, 122)},
 	"far_shore": {"title": "The Far Shore", "pos": Vector2(40, 162)},
 	"slackwater": {"title": "Slackwater", "pos": Vector2(40, 165)},
 	"lamp_rock": {"title": "Lamp Rock", "pos": Vector2(48, 168)},
@@ -343,6 +349,10 @@ func hint() -> String:
 		if has_item("updraft"):
 			return "Flick: \"There's a WIND in there now. Glide over it and give a tap - up, up, up! And if you can't tell which way it's blowing, ask a ribbon.\""
 		return "Flick: \"It isn't gone, it's stuck. Somebody's shut it in, or left something in the way. Watch the streamers: they never lie. They haven't got the brains.\""
+	if dungeon == "glasshouse":
+		return AshGlasshouse.hint()
+	if area == "ashlands":
+		return Ashlands.hint()
 	if dungeon == "seacave":
 		return SeaCave.hint()
 	if area == "shore":
