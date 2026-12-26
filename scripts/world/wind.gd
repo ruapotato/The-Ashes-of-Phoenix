@@ -55,6 +55,9 @@ func _init(p_size: Vector3 = Vector3(5, 12, 5), p_flow: Vector3 = Vector3(0, 6, 
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if absf(dir.y) > 0.7 else BaseMaterial3D.BILLBOARD_DISABLED
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA      # (right in front of the eye they look like planks)
+	m.distance_fade_min_distance = 2.0
+	m.distance_fade_max_distance = 6.0
 	q.material = m
 	_streaks.mesh = q
 	add_child(_streaks)

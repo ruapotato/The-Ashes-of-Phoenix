@@ -37,7 +37,7 @@ const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250,
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 ## Doors that already exist, to places that do not yet.
-const UNBUILT: Array[String] = ["aerie", "thehollow", "understair"]
+const UNBUILT: Array[String] = ["thehollow", "understair"]
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre", "shore": "far_shore"}
 
 
@@ -114,6 +114,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Nestwood.new()
 		"canyon":
 			area = Canyon.new()
+		"aerie":
+			area = Aerie.new()
 		"shore":
 			area = FarShore.new()
 		"seacave":

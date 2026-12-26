@@ -89,7 +89,7 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 24 rooms, 4 levels, 5 riddles, target 40-50 min |
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
-| 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | next |
+| 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
 | 7 | the catacombs under Sunreach | Wand: heal herself, or raise a fallen foe to fight for her | planned |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
 

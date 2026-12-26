@@ -327,6 +327,12 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "aerie":
+		if flag("aerie_done"):
+			return "Flick: \"Listen to it! All the way up and out of the top. ...Town next, I think. I keep hearing a bell in the wind that isn't ringing.\""
+		if has_item("updraft"):
+			return "Flick: \"There's a WIND in there now. Glide over it and give a tap - up, up, up! And if you can't tell which way it's blowing, ask a ribbon.\""
+		return "Flick: \"It isn't gone, it's stuck. Somebody's shut it in, or left something in the way. Watch the streamers: they never lie. They haven't got the brains.\""
 	if dungeon == "seacave":
 		return SeaCave.hint()
 	if area == "shore":

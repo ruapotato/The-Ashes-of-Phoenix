@@ -77,6 +77,8 @@ func lap(what: String) -> void:
 
 
 func _ready() -> void:
+	if GameState.flag("cn_door"):
+		door_open()          # (opened on an earlier day)
 	for p in start_later:
 		p.emitting = true
 	if after and not GameState.flag("cn_after"):
@@ -345,6 +347,8 @@ func spawn_for(prev: String) -> Array:
 
 ## The feathered door stands open: walking in under it goes on to the dungeon.
 func door_open() -> void:
+	if _ways.any(func(e: Array) -> bool: return e[2] == "aerie"):
+		return
 	_ways.append([K.mouth("door")[0] + Vector3(0, 0, -2.4), 2.6, "aerie"])
 	goal()
 

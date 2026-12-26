@@ -3,7 +3,7 @@ extends Node
 ## feels under (and into) each pot, chest, cage, cache, villager, foe and brazier.
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]
 
-const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "shore", "seacave", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
+const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "shore", "seacave", "aerie", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
 
 var fails := 0
 var main: Node
