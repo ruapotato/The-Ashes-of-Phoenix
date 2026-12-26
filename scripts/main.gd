@@ -373,6 +373,15 @@ func _apply_time() -> void:
 	_star_mat.albedo_color = Color(1, 1, 1, (1.0 - smoothstep(0.1, 0.6, day)) * (1.0 - weather_dim))
 
 
+## The part of the graphics setting that lives in the sky and the sun (see Settings.apply_graphics).
+func apply_graphics() -> void:
+	if _env == null or _sun == null:
+		return
+	var g: Dictionary = Settings.look()
+	_env.ssao_enabled = bool(g["ssao"])
+	_sun.directional_shadow_max_distance = float(g["shadow"])
+
+
 func respawn() -> void:
 	var spawn: Array = area.respawn_point() if area.has_method("respawn_point") else area.spawn_for("")
 	player.global_position = spawn[0]
@@ -471,3 +480,4 @@ func _build_sky() -> void:
 	_sun.directional_shadow_blend_splits = true
 	add_child(_sun)
 	_apply_mood("day")
+	apply_graphics()

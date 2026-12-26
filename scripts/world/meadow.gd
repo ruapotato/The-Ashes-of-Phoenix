@@ -139,7 +139,7 @@ func _build_dressing() -> void:
 				cx = prev.origin.x + _rng.randf_range(-1.6, 1.6)
 				cz = prev.origin.z + _rng.randf_range(-1.6, 1.6)
 			var sc: float = _rng.randf_range(0.8, 1.5)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, height_at(cx, cz), cz)))
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, drawn_at(cx, cz) - 0.02, cz)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		var fm := StandardMaterial3D.new()
@@ -218,6 +218,21 @@ func height_at(x: float, z: float) -> float:
 	return lerpf(h, 0.6, gate)
 
 
+var _grid := PackedFloat32Array()
+
+## The height of the ground as it is drawn (flat triangles between grid points), which is where plants must stand.
+func drawn_at(x: float, z: float) -> float:
+	var n: int = RES + 1
+	var gx: float = clampf((x / SIZE + 0.5) * RES, 0.0, RES - 0.001)
+	var gz: float = clampf((z / SIZE + 0.5) * RES, 0.0, RES - 0.001)
+	var k: int = int(gz) * n + int(gx)
+	var fx: float = gx - int(gx)
+	var fz: float = gz - int(gz)
+	if fx + fz <= 1.0:
+		return _grid[k] + (_grid[k + 1] - _grid[k]) * fx + (_grid[k + n] - _grid[k]) * fz
+	return _grid[k + n + 1] + (_grid[k + n] - _grid[k + n + 1]) * (1.0 - fx) + (_grid[k + 1] - _grid[k + n + 1]) * (1.0 - fz)
+
+
 func _build_terrain() -> void:
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -230,6 +245,7 @@ func _build_terrain() -> void:
 			var z: float = (float(j) / RES - 0.5) * SIZE
 			var h: float = height_at(x, z)
 			verts.append(Vector3(x, h, z))
+			_grid.append(h)
 			uvs.append(Vector2(i, j))
 			var slope: float = absf(height_at(x + 1.0, z) - h) + absf(height_at(x, z + 1.0) - h)
 			var patch: float = _noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
@@ -283,7 +299,7 @@ func _build_grass() -> void:
 					continue
 				var sc: float = _rng.randf_range(0.7, 1.45)
 				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc))
-				xforms.append(Transform3D(basis, Vector3(x, y, z) - origin))
+				xforms.append(Transform3D(basis, Vector3(x, drawn_at(x, z), z) - origin))
 			if xforms.is_empty():
 				continue
 			var mm := MultiMesh.new()
@@ -299,6 +315,8 @@ func _build_grass() -> void:
 			mmi.position = origin
 			mmi.visibility_range_end = 80.0
 			mmi.extra_cull_margin = 2.0
+			mmi.add_to_group("grass")
+			Settings.thin(mmi)
 			add_child(mmi)
 
 

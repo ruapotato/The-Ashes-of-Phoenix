@@ -155,7 +155,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- options (controller), persistence
 	check("pad: D-pad reaches Options", await pick("options"))
 	await pad(JOY_BUTTON_A)
-	check("pad: A opens the Options page", menu.page == "options" and menu.item_ids() == ["fullscreen", "music", "sound", "cam_sens", "invert_y", "back"], str(menu.item_ids()))
+	check("pad: A opens the Options page", menu.page == "options" and menu.item_ids() == ["fullscreen", "music", "sound", "cam_sens", "invert_y", "graphics", "back"], str(menu.item_ids()))
 	await pick("music")
 	for i in 3:
 		await pad(JOY_BUTTON_DPAD_LEFT)
@@ -181,6 +181,14 @@ func _run() -> void:
 		check("F11 goes back to fullscreen", st.fullscreen and mode_is(Window.MODE_FULLSCREEN), mode_note())
 		await key(KEY_ENTER, true)
 		check("Alt+Enter leaves it again (and does not press the menu)", not st.fullscreen and mode_is(Window.MODE_WINDOWED) and menu.page == "options", mode_note())
+	# graphics: each step takes effect at once
+	var was: int = st.graphics
+	st.set_value("graphics", 0)
+	var low: Window = root
+	check("Low graphics: a smaller picture, short shadows", low.scaling_3d_scale < 0.7 and low.msaa_3d == Viewport.MSAA_DISABLED and st.look()["shadow"] < 50.0)
+	st.set_value("graphics", 2)
+	check("High graphics: the full picture", is_equal_approx(low.scaling_3d_scale, 1.0) and low.msaa_3d == Viewport.MSAA_4X)
+	st.set_value("graphics", was)
 	await shot("menu_options.png")
 	var cfg := ConfigFile.new()
 	check("the options are written to their own file", cfg.load(tmp_cfg) == OK and is_equal_approx(float(cfg.get_value("audio", "music", -1.0)), 0.5) and bool(cfg.get_value("camera", "invert_y", false)))

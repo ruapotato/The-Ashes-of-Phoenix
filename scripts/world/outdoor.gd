@@ -211,6 +211,8 @@ func build_grass(extent: float, per_m2: float = 9.0) -> void:
 			mmi.position = origin
 			mmi.visibility_range_end = 80.0
 			mmi.extra_cull_margin = 2.0
+			mmi.add_to_group("grass")
+			Settings.thin(mmi)
 			add_child(mmi)
 
 

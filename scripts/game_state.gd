@@ -51,6 +51,9 @@ const QUESTS := {
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
+const CAGES := 9        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 6
+
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
 	"roost": {"title": "The Roost", "pos": Vector2(-250, -12)},

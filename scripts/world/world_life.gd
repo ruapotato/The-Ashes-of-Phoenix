@@ -487,7 +487,9 @@ func _sky(delta: float, ep: Vector3) -> void:
 		else:
 			weather = "rain" if _rng.randf() < 0.45 else "clear"
 			weather_left = _rng.randf_range(45.0, 75.0) if weather == "rain" else _rng.randf_range(90.0, 160.0)
-	_rain.emitting = raining
+	# it does not rain underground (grottoes, dens)
+	var covered: bool = ep.y < area.height_at(ep.x, ep.z) - 1.2
+	_rain.emitting = raining and not covered
 	_rain.global_position = ep + Vector3(0, 11.0, 0)
 	if _main and "weather_dim" in _main:
 		_main.weather_dim = move_toward(float(_main.weather_dim), 1.0 if raining else 0.0, delta * 0.35)
@@ -497,7 +499,7 @@ func _sky(delta: float, ep: Vector3) -> void:
 		var ac: Vector2 = az[0]
 		var d: float = Vector2(ep.x - ac.x, ep.z - ac.y).length()
 		ash_on = d < float(az[2])
-	_ash.emitting = ash_on
+	_ash.emitting = ash_on and not covered
 	_ash.global_position = ep + Vector3(0, 6.0, 0)
 
 

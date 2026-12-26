@@ -32,7 +32,7 @@ var _t := 0.0
 
 func _init() -> void:
 	dungeon_id = "barrow"
-	set_meta("music", "night")
+	set_meta("music", "sanctum")
 	setup(77, Color(0.50, 0.53, 0.50), Color(0.33, 0.36, 0.36), Color(0.45, 0.43, 0.38))
 	banner_color = Color(0.24, 0.34, 0.30)
 	checkpoint = Vector3(0, 0.3, 1.0)

@@ -981,6 +981,13 @@ func _part_map() -> void:
 
 
 # ---------------------------------------------------------------- frame rate
+	var bumped := ""
+	var spots: Array[Rect2] = main.hud.map_screen.label_spots if "map_screen" in main.hud else ([] as Array[Rect2])
+	for a in spots.size():
+		for b in range(a + 1, spots.size()):
+			if spots[a].intersects(spots[b]):
+				bumped += "%s/%s " % [spots[a], spots[b]]
+	check("map: no two names are written over each other", bumped == "" and not spots.is_empty(), "%d names %s" % [spots.size(), bumped])
 
 func _fps(label: String, x: float, z: float, yaw: float) -> float:
 	_put(x, z)

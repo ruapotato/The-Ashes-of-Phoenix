@@ -131,6 +131,7 @@ func _build() -> void:
 			_items.append({"id": "sound", "label": "Sound volume", "kind": "slider", "min": 0.0, "max": 1.0, "step": 0.1})
 			_items.append({"id": "cam_sens", "label": "Camera sensitivity", "kind": "slider", "min": 0.3, "max": 2.0, "step": 0.1})
 			_items.append({"id": "invert_y", "label": "Invert camera Y", "kind": "toggle"})
+			_items.append({"id": "graphics", "label": "Graphics", "kind": "choice", "names": Settings.GRAPHICS_NAMES})
 			_items.append(_btn("back", "Back"))
 		"controls":
 			_items.append(_btn("back", "Back"))
@@ -157,7 +158,7 @@ func _sheet() -> Rect2:
 	var sz := Vector2(440, 520)
 	match page:
 		"options":
-			sz = Vector2(680, 500)
+			sz = Vector2(680, 558)
 		"controls":
 			sz = Vector2(880, minf(size.y - 70.0, 640.0))
 		"confirm_new":
@@ -337,6 +338,10 @@ func _adjust(d: int) -> void:
 		"toggle":
 			Settings.set_value(str(it["id"]), not bool(Settings.get_value(str(it["id"]))))
 			_blip("pickup", -16.0)
+		"choice":
+			var count: int = (it["names"] as Array).size()
+			Settings.set_value(str(it["id"]), posmod(int(Settings.get_value(str(it["id"]))) + d, count))
+			_blip("pickup", -16.0)
 		"slider":
 			var step: float = float(it["step"])
 			var v: float = float(Settings.get_value(str(it["id"]))) + d * step
@@ -385,7 +390,7 @@ func _back() -> void:
 func _activate() -> void:
 	var it: Dictionary = _items[sel]
 	var id: String = str(it["id"])
-	if str(it["kind"]) == "toggle":
+	if str(it["kind"]) in ["toggle", "choice"]:
 		_adjust(1)
 		return
 	if str(it["kind"]) == "slider":
@@ -535,6 +540,17 @@ func _row(i: int) -> void:
 		if bool(v):
 			draw_polyline(PackedVector2Array([box.position + Vector2(4, 12), box.position + Vector2(10, 19), box.position + Vector2(25, -3)]), GOLD if on else EMBER, 3.5, true)
 		draw_string(font, Vector2(box.end.x + 16.0, base_y), "On" if bool(v) else "Off", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
+	elif kind == "choice":
+		var names: Array = it["names"]
+		var x: float = r.position.x + r.size.x * 0.52
+		for k in names.size():
+			var picked: bool = k == int(v)
+			var word: String = str(names[k])
+			var ww: float = font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+			draw_string(font, Vector2(x, base_y), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col if picked else Color(col, 0.42))
+			if picked:
+				draw_line(Vector2(x, base_y + 6.0), Vector2(x + ww, base_y + 6.0), GOLD if on else EMBER, 2.5)
+			x += ww + 26.0
 	else:
 		var tr: Rect2 = _track(i)
 		var f: float = inverse_lerp(float(it["min"]), float(it["max"]), float(v))

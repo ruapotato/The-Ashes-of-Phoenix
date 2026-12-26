@@ -89,6 +89,9 @@ func _tree(p: Vector2, s: float, col: Color) -> void:
 	draw_circle(c + Vector2(0, -k * 1.2), k * 0.7 - 1.3, col)
 
 
+var label_spots: Array[Rect2] = []      # where names were last written (tests look for overlaps)
+
+
 func _label(p: Vector2, text: String, fs: int = 14, dy: float = 0.0) -> void:
 	var font: Font = ThemeDB.fallback_font
 	var c: Vector2 = _m(p)
@@ -246,16 +249,33 @@ func _draw() -> void:
 
 	# ---- names: only what she has seen
 	var label_off := {"roost": -24.0, "hearthvale": 34.0, "hill_shrine": 20.0, "gorge": 82.0, "northvale": 10.0, "sanctum": -12.0, "field": 10.0, "circle": -10.0, "herons_watch": -18.0, "mirrormere": 14.0, "kite_hill": 26.0, "burnt_keep": 22.0, "mill": 24.0, "nestwood": 42.0, "canyon": 28.0, "pyre_pass": 16.0, "mount_pyre": 36.0, "sunreach": 70.0}
-	for id: String in GameState.PLACES:
+	# the big names first, where they belong; the small ones step aside for whatever is already written
+	const BIG := ["hearthvale", "northvale", "field", "sunreach", "mirrormere", "mount_pyre", "nestwood"]
+	var taken: Array[Rect2] = []
+	var ids: Array = GameState.PLACES.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool: return (a in BIG) and not (b in BIG))
+	for id: String in ids:
 		var place: Dictionary = GameState.PLACES[id]
-		var pos: Vector2 = place["pos"]
 		var dy: float = label_off.get(id, 16.0)
-		if _seen(id):
-			var big: bool = id in ["hearthvale", "northvale", "field", "sunreach", "mirrormere", "mount_pyre", "nestwood"]
-			_label(pos, str(place["title"]), 15 if big else 12, dy)
-		elif not id in ["hearthvale", "field", "northvale"]:
-			var qp: Vector2 = _m(pos) + Vector2(-4.0, dy)
-			draw_string(font, qp, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(INK, 0.35))
+		var seen: bool = _seen(id)
+		if not seen and id in ["hearthvale", "field", "northvale"]:
+			continue
+		var fs: int = 15 if id in BIG else (12 if seen else 14)
+		var text: String = str(place["title"]) if seen else "?"
+		var tw3: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var c3: Vector2 = _m(place["pos"])
+		var at := Rect2()
+		for step: float in [0.0, 13.0, -13.0, 26.0, -26.0, 39.0, -39.0, 52.0]:
+			at = Rect2(c3.x - tw3 * 0.5, c3.y + dy + step - fs * 0.8, tw3, fs)
+			if not taken.any(func(r: Rect2) -> bool: return r.grow(1.0).intersects(at)):
+				dy += step
+				break
+		taken.append(at)
+		if seen:
+			_label(place["pos"], text, fs, dy)
+		else:
+			draw_string(font, c3 + Vector2(-4.0, dy), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(INK, 0.35))
+	label_spots = taken
 
 	# ---- Ember
 	var me: Vector2 = _m(GameState.map_pos.clamp(MAP_MIN + Vector2(6, 6), MAP_MAX - Vector2(6, 6)))
@@ -308,11 +328,11 @@ func _draw() -> void:
 	for k: String in GameState.flags:
 		if k.begins_with("freed_") and GameState.flags[k]:
 			freed += 1
-		elif k.begins_with("cache_") and GameState.flags[k]:
+		elif k.begins_with("cache_") and GameState.flags[k] and not WorldFinds.SITES.any(func(e: Array) -> bool: return "cache_" + str(e[0]) == k):
 			caches += 1
-	draw_string(font, Vector2(tx, y), "Caged phoenixes freed  %d of 8" % freed, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
+	draw_string(font, Vector2(tx, y), "Caged phoenixes freed  %d of %d" % [freed, GameState.CAGES], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
 	y += 20.0
-	draw_string(font, Vector2(tx, y), "Secrets found  %d of 4     Field finds  %d of %d" % [caches, WorldFinds.total_found(), WorldFinds.SITES.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
+	draw_string(font, Vector2(tx, y), "Secrets found  %d of %d     Field finds  %d of %d" % [caches, GameState.CACHES, WorldFinds.total_found(), WorldFinds.SITES.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, cream)
 	y += 14.0
 	draw_line(Vector2(tx, y), Vector2(tx + tw, y), Color(GOLD, 0.5), 1.0)
 	y += 22.0

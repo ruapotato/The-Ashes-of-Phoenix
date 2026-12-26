@@ -121,16 +121,28 @@ func _ride() -> void:
 
 
 func _fps() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("graphics="):
+			Settings.graphics = int(a.trim_prefix("graphics="))
+			Settings.apply_graphics()
+			print("     graphics: ", Settings.GRAPHICS_NAMES[Settings.graphics])
 	GameState.flags["nest_known"] = true
 	await _go("nestwood")
 	for e: Array in [["hollow", wood.ground(-35, -6), 0.1], ["first glade", wood.ground(-91, -91), 0.0], ["lookout", Vector3(26.0, 16.2, 8.6), -0.15]]:
 		await _put(e[1] + Vector3(0, 0.4, 0))
 		rig.pitch = e[2]
+		if OS.get_cmdline_user_args().has("snap"):
+			await _snap("graphics_%d" % Settings.graphics)
+			continue
+		var vp: RID = get_viewport().get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(vp, true)
+		var gpu := 0.0
 		var t: int = Time.get_ticks_usec()
 		for i in 240:
 			rig.yaw += TAU / 240.0
 			await get_tree().process_frame
-		print("     %-12s %.0f frames a second, turning a full circle; %d draw calls" % [e[0], 240e6 / (Time.get_ticks_usec() - t), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+			gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		print("     %-12s %.0f frames a second, turning a full circle; graphics card busy %.2f ms a frame; %d draw calls" % [e[0], 240e6 / (Time.get_ticks_usec() - t), gpu / 240.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 
 
 func _gate() -> void:

@@ -489,6 +489,8 @@ func _adopt(key: Vector2i, r: Array) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = 84.0
 		mmi.extra_cull_margin = 2.0
+		mmi.add_to_group("grass")
+		Settings.thin(mmi)
 		holder.add_child(mmi)
 	if int(r[5]) > 0:
 		var fm := MultiMesh.new()
