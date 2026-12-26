@@ -43,8 +43,6 @@ func _beat() -> float:
 	var top: float = y0
 	for i in 45:
 		await get_tree().physics_frame
-		if OS.get_cmdline_user_args().has("dbg") and i % 6 == 0:
-			print("   ", i, " y ", snappedf(ember.global_position.y, 0.01), " v ", ember.velocity, " wings ", snappedf(ember._wings_t, 0.01), " beats ", ember.beats, " frozen ", ember.frozen)
 		top = maxf(top, ember.global_position.y)
 	return top - y0
 
@@ -77,6 +75,7 @@ func _ready() -> void:
 	await _frames(3)
 	GameState.clear_all_messages()
 	await _drop(Vector3(0, 30, 0))
+	check("opening her wings costs no beat", ember.beats == EmberPlayer.BEATS and ember.velocity.y < 0.0)
 	gain = await _beat()
 	check("a wingbeat climbs", gain > 2.2 and gain < 3.4, "%.2f m" % gain)
 	await _frames(30)
@@ -126,10 +125,6 @@ func _ready() -> void:
 	stream.position = Vector3(0, 10, 40)
 	tank.add_child(stream)
 	await _drop(Vector3(-10, 13, 40))
-	if OS.get_cmdline_user_args().has("dbg"):
-		for i in 12:
-			await _frames(4)
-			print("   stream ", ember.global_position, " v ", ember.velocity, " glide ", ember.gliding, " air ", Wind.at(get_tree(), ember.global_position + Vector3(0, 0.9, 0)))
 	await _frames(70)
 	check("a stream carries her along", ember.global_position.x > -3.0, "x %.1f" % ember.global_position.x)
 	Input.action_release("jump")

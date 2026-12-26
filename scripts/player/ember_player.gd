@@ -68,6 +68,7 @@ var gliding := false         # her wings are open
 var beats := BEATS
 var _wings_t := 9.0          # since they last were
 var _beat_t := 9.0
+var _open_t := 0.0           # how long they have been open this flight
 var _charge := 0.0     # how long the wand button has been held
 var _cast := -1.0     # seconds into the casting pose, or < 0
 # animation hooks: what she has, so a new find can be held up; what she last used; whom she faces
@@ -1015,6 +1016,9 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote -= delta
 		velocity.y -= GRAVITY * delta * (JUMP_ATK_GRAVITY if jump_attack == 1 else 1.0)
+		# (the press that opens her wings is not also a wingbeat: they must have been open a moment)
+		_open_t = _open_t + delta if _wings_t < 0.7 else 0.0
+		var were_open: bool = _open_t > 0.1
 		# Phoenix Plume: hold jump while falling to spread wings of flame.
 		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
@@ -1027,12 +1031,12 @@ func _physics_process(delta: float) -> void:
 				_wings_t = 0.0
 				beats = BEATS
 				if air.y > 0.5:
-					velocity.y = move_toward(velocity.y, maxf(air.y, velocity.y), 26.0 * delta)
+					velocity.y = move_toward(velocity.y, maxf(air.y, velocity.y), (GRAVITY + 20.0) * delta)
 				velocity.x += clampf(target.x + air.x - velocity.x, -22.0 * delta, 22.0 * delta)
 				velocity.z += clampf(target.z + air.z - velocity.z, -22.0 * delta, 22.0 * delta)
 			if velocity.y < 0.0:
 				_wings_t = 0.0
-		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and _wings_t < 0.7 and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and were_open and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
 			beats -= 1
 			_beat_t = 0.0
 			_wings_t = 0.0

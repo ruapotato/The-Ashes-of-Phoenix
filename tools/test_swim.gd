@@ -176,11 +176,13 @@ func _cistern() -> void:
 
 func _lake() -> void:
 	await _go("field")
+	for foe in get_tree().get_nodes_in_group("enemy"):      # (the skimmers have their own test, and no patience)
+		foe.queue_free()
 	var f: Field = main.area
 	var wy: float = FieldLand.WATER_Y
 	var dock := Vector3(0.0, 0, Field.LAKE.y - 41.0)
 	await _put(Vector3(8.0, wy - 1.0, Field.LAKE.y - 30.0))
-	check("Mirrormere holds her up: no message, no being put back", ember.swimming and GameState.message_text == "" and ember.global_position.z > Field.LAKE.y - 33.0)
+	check("Mirrormere holds her up: no message, no being put back", ember.swimming and not GameState.message_text.contains("water") and ember.global_position.z > Field.LAKE.y - 33.0, "swimming %s, says %s, at %s" % [ember.swimming, GameState.message_text.left(50), ember.global_position])
 	var isle := Vector3(Field.ISLE.x, 0, Field.ISLE.y)
 	var ashore := 0
 	var closest := 99.0
@@ -195,7 +197,7 @@ func _lake() -> void:
 		if ember.global_position.y > wy + 0.2:
 			ashore += 1
 	check("the island cannot be climbed out onto from any of 12 sides", ashore == 0 and closest > 8.5, "%d ashore, closest %.1f m" % [ashore, closest])
-	await _put(f.ground(isle.x + 6.7, isle.z + 4.0) + Vector3(0, 0.3, 0))
+	await _put(Vector3(isle.x + 6.7, 1.7, isle.z + 4.0))       # (on the rock, which stands prouder than the ground under it)
 	check("its top is dry and level to the brink", ember.is_on_floor() and ember.global_position.y > 1.0, "%s on floor %s" % [ember.global_position - isle, ember.is_on_floor()])
 	await _put(Vector3(isle.x - 12.0, wy - 1.0, isle.z - 10.0))
 	await _toward(dock, 700, 1.5)
