@@ -91,6 +91,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Shrine.new()
 		"forge":
 			area = Forge.new()
+		"heartwood":
+			area = Heartwood.new()      # inside the Mother Tree
 		"hollow", "meadow":
 			target = "hollow"
 			area = Meadow.new()

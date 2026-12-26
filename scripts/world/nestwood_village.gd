@@ -465,6 +465,8 @@ func _people() -> void:
 
 
 func _ysolde() -> String:
+	if GameState.flag("heartwood_done") and GameState.flag("nw_thanked"):
+		return "Nestwarden Ysolde: \"Forty years I swept those nests, and this morning one of them SHOUTED at me for being in it.\"\n\nShe has been crying, and would like it known that it was the dust."
 	if GameState.flag("nw_road_down"):
 		if not GameState.flag("nw_thanked"):
 			GameState.flags["nw_thanked"] = true

@@ -1,0 +1,612 @@
+class_name HeartwoodBoughs
+extends HeartwoodGalleries
+## The Heartwood, fourth level: the Hollow Boughs (floor y = 9). Wind, gaps, and a long way down.
+##
+##   the High Ring (top of the lift) -> the Windgate -> the Hanging Nests -> the Far Perch (key 5)
+##   -> the Whistling Hollow -> the Two Nests (third tap) -> the Counterweight Loft -> up to the Crown
+
+const HIGH := 9.0
+const PIPES: Array[float] = [-26.0, -23.0, -20.0]       # west, middle, east
+const LOFT_A := Vector2(-3.6, -65.6)       # the pan with the long drop under it
+const LOFT_B := Vector2(2.5, -62.3)        # the pan that goes up
+const LOFT_RISE := 9.0
+const DOOR_TIME := 6.0
+const GUST := 5.6                  # a lull and a gust, together
+
+const T_RING := "THE HIGH RING\n\nEAST, the open boughs. Mind the wind; it is not on anybody's side.\nWEST, the whistling hollow.\n\nThe cock in the wall lets the shelves out, down to the gallery. We took them in when THEY moved in upstairs."
+const T_WIND := "THE WINDGATE\n\nIt blows, and it stops to breathe. So do you."
+const T_NESTS := "The last of the hanging nests. Someone has worn a smooth place in the rim, sitting and looking north.\n\nBelow, a long glide off: the FAR PERCH. A chest, and no way back up. Not a root, not a branch.\n\nCut in the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
+const T_WHISTLE := "THE WHISTLING HOLLOW\n\nThree holes go north through the wood to the next room, and the tree breathes through all three.\nOne only breathes OUT. One only breathes IN. One cannot make up its mind.\n\nA thing no bigger than an egg may go where the breath goes."
+const T_TWO := "THE TWO NESTS\n\nThe nest on this floor holds the gate at the bottom of the pit. It takes an egg, not boots.\nThe key to THIS floor's door is at the bottom of the pit too: a spring, behind the gate. It runs for as long as a held breath.\n\nTHINK WHAT YOU NEED FROM DOWN THERE BEFORE YOU COME BACK UP.\nWhen you come back to an egg, there is no egg."
+const T_LOFT := "THE COUNTERWEIGHT\n\nTwo pans on one root. The WEST pan hangs over a hole that goes down as far as you like. The EAST pan goes up to the crown.\n\nThe heavy one goes down. The light one goes up.\nThe trouble is always the same: whoever is heavy enough to work it is on the wrong side."
+const T_CROWN := "THE CROWN DOOR\n\nI have set a hollow in it, the size and shape of what opens it. There is only one thing that fits, and only one person who would be carrying it.\n\n(Under that, later, shakily:)  Something has put its own egg in."
+
+# the high ring
+var cock_it: Interactable
+# the windgate
+var gust := 0.0                    # -1..1: which way it is blowing just now, and how hard
+var _gust_t := 0.0
+var _streaks: Array[CPUParticles3D] = []
+# the hanging nests
+var swings_: Array = []             # {body, rest, load}
+var chest_k5: Chest
+# the whistling hollow
+var lock_whistle: StaticBody3D
+var _pipe_t := 0.0
+var _pipe_fx: Array = []
+var _pipe_ribbons: Array[Node3D] = []
+var door_hollow: StaticBody3D
+# the two nests
+var two_plate: EggPlate
+var door_pit: StaticBody3D
+var door_two: StaticBody3D
+var spring_it: Interactable
+var _spring_arm: Node3D
+var two_t := 0.0
+var _tick_wait := 0.0
+var _tap3_node: Node3D
+var tap3_it: Interactable
+# the loft
+var pan_a: AnimatableBody3D
+var pan_b: AnimatableBody3D
+var loft_d := 0.0                  # how far the west pan has gone down, and the east pan up
+var _loft_wait := 0.0
+var _loft_ropes: Array[MeshInstance3D] = []
+var door_loft: StaticBody3D
+var _loft_wheel: Node3D
+var _lost_t := 0.0
+
+
+func _build_boughs() -> void:
+	_make_sky()
+	_high_ring()
+	_windgate()
+	_hanging_nests()
+	_far_perch()
+	_whistling()
+	_two_nests()
+	_loft()
+
+
+func _make_sky() -> void:
+	_sky = MeshInstance3D.new()
+	var sph := SphereMesh.new()
+	sph.radius = 170.0
+	sph.height = 340.0
+	sph.radial_segments = 48
+	sph.rings = 24
+	_sky.mesh = sph
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/heartwood_sky.gdshader")
+	var day: float = GameState.daylight()
+	m.set_shader_parameter("top", Color(0.05, 0.07, 0.20).lerp(Color(0.20, 0.30, 0.56), day))
+	m.set_shader_parameter("low", Color(0.32, 0.26, 0.46).lerp(Color(1.0, 0.64, 0.44), day))
+	m.set_shader_parameter("leaves", Color(0.03, 0.05, 0.08).lerp(Color(0.13, 0.21, 0.16), day))
+	m.set_shader_parameter("stars", 1.0 - day * 0.85)
+	_sky.material_override = m
+	_sky.position = Vector3(30, 14, -40)
+	_sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sky.visible = false
+	add_child(_sky)
+	# the outside of the tree itself: only ever seen from out on the boughs (from within it has no back)
+	var trunk := MeshKit.column([[-70.0, 44, 42], [-40.0, 35, 34], [-10.0, 31, 31], [8.0, 29.5, 30], [16.4, 30, 31], [17.0, 27, 28], [16.8, 1, 1]], 60)
+	var arr: Array = trunk.surface_get_arrays(0)
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for i in uv.size():
+		uv[i] = Vector2(uv[i].x * 180.0, vs[i].y) * 0.45
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var mi := MeshInstance3D.new()
+	mi.mesh = am
+	mi.material_override = bark("bough")
+	mi.position = Vector3(-45, 0, -24)
+	_sky.add_child(mi)
+	mi.position -= Vector3(0, 14, 0) - Vector3(0, 0, 10)
+
+
+# ====================================================================== the high ring
+
+func _high_ring() -> void:
+	var r: Room = enter("upper")
+	r.back = Vector3(9.0, HIGH + 0.3, -36.6)
+	# a root pier out to the lift
+	var o := (BOWL - Vector2(0, -30)).normalized()
+	var s := Vector2(-o.y, o.x)
+	var c := Vector2(0, -30)
+	slab([PackedVector2Array([c + o * 6.95 + s * 0.8, c + o * 10.4 + s * 1.5, c + o * 10.4 - s * 1.5, c + o * 6.95 - s * 0.8])], HIGH, 0.5, rings("bough", Vector2(3, -20), 0.4))
+	root(PackedVector3Array([Vector3(c.x + o.x * 7.1, HIGH - 0.45, c.y + o.y * 7.1), Vector3(c.x + o.x * 9.0, HIGH - 0.9, c.y + o.y * 9.0), Vector3(c.x + o.x * 11.5, HIGH - 2.4, c.y + o.y * 11.5), Vector3(c.x + o.x * 13.2, HIGH - 4.6, c.y + o.y * 13.2)]), 0.20, 0.55, "bough")
+	carving(Vector3(9.8, HIGH, -38.2), -0.7, T_RING)
+	var lv: Array = lever(Vector3(11.4, HIGH, -34.6), -PI * 0.5, "Turn the cock in the wall", func() -> void:
+		if done("shelves"):
+			tell("The shelves are out. They will stay out.")
+			return
+		mark("shelves")
+		throw_arm(_cock_arm, true)
+		_set_shelves(true, false)
+		tell("Below you the shaft fills with a sound like a hundred doors being opened politely. One after another, broad shelves of fungus push out into the air, all the way down to the gallery.\n---\nFlick: \"STAIRS! Actual STAIRS! I take back everything I said.\""), 2.0)
+	cock_it = lv[0]
+	_cock_arm = lv[1]
+	dress_room("upper", 6)
+	litter(r, 20, 101)
+	pots([Vector3(-6.0, HIGH, -40.2), Vector3(-6.9, HIGH, -39.5), Vector3(5.6, HIGH, -19.4)])
+	beam(Vector3(3, HIGH + 7.4, -27), Vector3(-3, HIGH - 8.0, -33), 0.8, 3.4, Color(0.86, 0.88, 1.0), 0.10)
+	_light(Vector3(0, HIGH + 5.0, -30), Color(0.84, 0.86, 1.0), 2.4, 16.0)
+	_say("upper", "Flick: \"You just hatched off a FOUNTAIN. I want you to know I'm keeping a list.\"")
+	_pack("upper", "upper", [["m", Vector3(-9, HIGH + 3.4, -24)], ["m", Vector3(-10, HIGH + 3.4, -34)], ["c", Vector3(-11, HIGH + 0.3, -28)]])
+
+
+var _cock_arm: Node3D
+
+
+# ====================================================================== the windgate
+
+func _windgate() -> void:
+	var r: Room = enter("windgate")
+	r.back = Vector3(16.4, HIGH + 0.3, -30.0)
+	carving(Vector3(17.0, HIGH, -32.8), 0.2 - PI * 0.5 + 1.2, T_WIND)
+	for x: float in [20.6, 27.4, 33.0]:
+		var fx: CPUParticles3D = FoeKit.motes(Color(0.92, 0.94, 1.0, 0.8), 46, 10.0, 0.10, 0.9)
+		fx.position = Vector3(x, HIGH + 1.4, -36.4)
+		fx.direction = Vector3(0, 0, 1)
+		fx.spread = 7.0
+		fx.gravity = Vector3.ZERO
+		fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		fx.emission_box_extents = Vector3(3.0, 1.1, 0.3)
+		fx.initial_velocity_min = 11.0
+		fx.initial_velocity_max = 15.0
+		fx.damping_min = 0.0
+		fx.damping_max = 0.0
+		_root.add_child(fx)
+		_streaks.append(fx)
+	# a rag of old nest on a thread at each end of the narrow way: it stands out straight before a gust
+	for x: float in [19.6, 29.0]:
+		var rag := Node3D.new()
+		rag.position = Vector3(x, HIGH + 4.4, -30)
+		_root.add_child(rag)
+		_part(rag, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.02, -0.7, 0), Vector3(0, -1.4, 0.03), Vector3(0, -2.0, 0)]), [Vector2(0.02, 0.02), Vector2(0.10, 0.015), Vector2(0.17, 0.015), Vector2(0.05, 0.01)], 7), paint("rag", Color(0.80, 0.30, 0.18), {"outline": 0.008, "double_sided": true}), Vector3.ZERO)
+		_rags.append(rag)
+	for x: float in [18.8, 24.6, 31.4]:
+		_light(Vector3(x, HIGH + 3.6, -30), Color(1.0, 0.80, 0.70), 2.0, 9.0)
+	hanging(r, 5, 1.6, 102)
+	dress_room("windgate", 4)
+	_say("windgate", "Flick: \"The red rag's a tell-tale. When it lifts, hold on to something. When it drops, GO.\"")
+
+
+var _rags: Array[Node3D] = []
+
+
+## It blows from the north for a while, breathes, and blows from the south.
+func _tick_wind(ember: EmberPlayer, delta: float) -> void:
+	_gust_t = fposmod(_gust_t + delta, GUST * 2.0)
+	var u: float = fposmod(_gust_t, GUST)
+	var sgn: float = 1.0 if _gust_t < GUST else -1.0
+	gust = sgn * smoothstep(3.3, 3.9, u) * (1.0 - smoothstep(5.2, GUST, u))
+	var warn: float = sgn * smoothstep(2.6, 3.3, u) * (1.0 - smoothstep(5.2, GUST, u))
+	for rag in _rags:
+		rag.rotation.x = lerpf(rag.rotation.x, -warn * 1.25 + sin(_gust_t * 14.0) * 0.12 * absf(warn), 1.0 - exp(-6.0 * delta))
+	var on: bool = absf(gust) > 0.3
+	for fx in _streaks:
+		if on and not fx.emitting:
+			fx.position.z = -30.0 - sgn * 6.4
+			fx.direction = Vector3(0, 0, sgn)
+			if here == "windgate":
+				Sfx.play("wisp", -10.0, 0.45)
+		fx.emitting = on
+	if here != "windgate" or GameState.message_text != "":
+		return
+	var p: Vector3 = ember.global_position
+	if on and p.x > 18.4 and p.x < 34.6 and not ember.frozen:
+		# a raised shield leans into it; ash goes wherever it is sent
+		var hold: float = 0.25 if ember.guarding else (1.5 if ember._ash > 0.0 else 1.0)
+		FoeKit.carry(ember, Vector3(0, 0, gust * 3.9 * hold * delta))
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg != null and on and R("windgate").has(egg.global_position):
+		egg.drift += Vector3(0, 0, gust * 3.0)
+
+
+# ====================================================================== the hanging nests, the far perch
+
+func _hanging_nests() -> void:
+	var r: Room = enter("hanging")
+	r.back = Vector3(37.4, HIGH + 0.3, -30.0)
+	# the lip of the broken bough
+	slab([PackedVector2Array([Vector2(35.0, -32.6), Vector2(37.6, -32.2), Vector2(39.0, -30.6), Vector2(38.8, -28.8), Vector2(37.2, -27.6), Vector2(35.0, -27.4)])], HIGH, 0.8, rings("bough", Vector2(30, -30), 0.4))
+	for k in 6:
+		var a: float = k * 1.05
+		root(PackedVector3Array([Vector3(33.0, HIGH + 1.4 + sin(a) * 2.4, -30 + cos(a) * 3.4), Vector3(35.6, HIGH + 1.6 + sin(a) * 3.2, -30 + cos(a) * 3.9), Vector3(37.6 + (k % 3), HIGH + 2.2 + sin(a) * 4.4, -30 + cos(a) * 4.9)]), 0.55, 0.05, "bough")
+	# the great branch they hang from, and its fellows
+	var limb := func(pts: Array, r0: float, r1: float) -> void:
+		root(MeshKit.bezier(pts[0], pts[1], pts[2], pts[3], 14), r0, r1, "bough")
+	limb.call([Vector3(14, 19, -30), Vector3(32, 24, -26), Vector3(50, 23, -30), Vector3(70, 27, -26)], 2.2, 0.5)
+	limb.call([Vector3(46, 23.4, -29.4), Vector3(52, 24, -36), Vector3(56, 22, -42), Vector3(60, 25, -52)], 1.1, 0.25)
+	limb.call([Vector3(34, 22, -28.5), Vector3(40, 24, -20), Vector3(48, 22, -15), Vector3(58, 25, -8)], 1.0, 0.2)
+	limb.call([Vector3(56, 23.6, -28.0), Vector3(62, 25, -32), Vector3(66, 24, -38), Vector3(74, 28, -44)], 0.8, 0.2)
+	for e: Array in [[Vector3(43.4, HIGH + 0.1, -28.2), 1.55], [Vector3(48.6, HIGH + 0.3, -31.4), 1.45], [Vector3(53.8, HIGH + 0.5, -28.6), 1.55]]:
+		_hung_nest(e[0], e[1])
+	# a stub of bough half way, solid
+	slab([disc_poly(Vector2(60.0, -32.6), 2.9, 22)], HIGH + 0.5, 0.9, rings("bough", Vector2(60, -32), 0.3))
+	root(MeshKit.bezier(Vector3(60.0, HIGH - 0.9, -32.6), Vector3(62, HIGH - 1.9, -31.6), Vector3(67, HIGH - 1.0, -29.6), Vector3(78, HIGH + 3.0, -26.0), 10), 1.9, 2.4, "bough")
+	_hung_nest(Vector3(56.8, HIGH + 0.7, -39.2), 2.1)
+	# (it hangs with the nest, and stands to one side of the way north)
+	_root = swings_[3]["body"]
+	carving(Vector3(-1.35, -0.06, 0.1), PI * 0.5, T_NESTS, "Read the rim", 1.9)
+	_root = r.node
+	for p: Vector3 in [Vector3(44, 12, -24), Vector3(54, 13, -34), Vector3(60, 12, -30), Vector3(56, 12.5, -40)]:
+		_light(p, Color(1.0, 0.80, 0.66), 2.6, 13.0)
+	# dressing: small nests nobody could reach, hung all along the limbs
+	var g := RandomNumberGenerator.new()
+	g.seed = 5
+	for i in 16:
+		var p := Vector3(g.randf_range(40, 66), g.randf_range(14, 19), g.randf_range(-42, -14))
+		nest(p, g.randf_range(0.5, 1.0))
+		root(PackedVector3Array([p + Vector3(0, 7, 0), p + Vector3(0.1, 3, 0), p + Vector3(0, 0.3, 0)]), 0.025, 0.02, "bough")
+	_say("hanging", "Flick: \"OUTSIDE! Look at it! Look at the size of - don't look down. I looked down. Don't.\"")
+	# (nobody waits out here: to be knocked off by a moth in mid-hop is bad luck, not a mistake)
+
+
+func _hung_nest(at: Vector3, rad: float) -> void:
+	var b: AnimatableBody3D = mover(at, rad, 0.4)
+	nest(Vector3(0, -0.36, 0), rad * 1.02, [], b)
+	_part(b, MeshKit.column([[-0.5, 0.2, 0.2], [-0.34, rad * 0.75, rad * 0.75], [-0.03, rad * 0.95, rad * 0.95], [0.0, rad * 0.9, rad * 0.9]], 20), paint("down2", Color(0.66, 0.54, 0.38), {"outline": 0.0, "grain": 0.0}), Vector3.ZERO)
+	for k in 3:
+		var a: float = TAU * k / 3.0 + at.x
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * rad, -0.05, sin(a) * rad), Vector3(cos(a) * rad * 0.5, 2.6, sin(a) * rad * 0.5), Vector3(0, 5.0, 0), Vector3(0, 13.5, 0)]), [0.05, 0.04, 0.05, 0.05], 5), paint("cord", Color(0.72, 0.60, 0.42), {"outline": 0.0}), Vector3.ZERO)
+	swings_.append({"body": b, "rest": at, "load": 0.0, "rad": rad})
+
+
+func _far_perch() -> void:
+	var r: Room = enter("perch")
+	r.back = R("hanging").back
+	slab([disc_poly(Vector2(52, -57), 4.6, 26)], 5.0, 0.9, rings("bough", Vector2(52.6, -57), 0.36))
+	root(MeshKit.bezier(Vector3(52, 4.2, -57), Vector3(48, 2.6, -60), Vector3(38, 0.6, -62), Vector3(20, -4, -64), 12), 2.6, 3.2, "bough")
+	for k in 5:
+		var a: float = 2.0 + k * 0.7
+		root(MeshKit.bezier(Vector3(52 + cos(a) * 3.8, 4.7, -57 + sin(a) * 3.8), Vector3(52 + cos(a) * 5.0, 6.2, -57 + sin(a) * 5.0), Vector3(52 + cos(a) * 4.6, 8.4, -57 + sin(a) * 4.6), Vector3(52 + cos(a) * 5.8, 10.6 + (k % 2), -57 + sin(a) * 5.8), 8), 0.34, 0.04, "bough")
+	nest(Vector3(53.8, 5.0, -59.6), 1.2)
+	chest_k5 = key_chest(Vector3(51.2, 5.0, -59.4), 0.25, false, "k5")
+	carving(Vector3(49.0, 5.0, -56.8), PI * 0.4, "The end of the north bough. Below it, a very long way below, all of Nestwood is going about its evening.\n\nFlick: \"There's Highbough! There's our lamps! They look like - well. They look like lamps. From here everybody looks like they're all right.\"\n---\n(It is a long way back up. If you left something of yours above, now is the time to remember it. If you did not: the drop off the edge is quick, and only hurts a bit.)", "Look out over the wood")
+	_light(Vector3(52, 8, -56), Color(1.0, 0.80, 0.66), 2.6, 11.0)
+	spill([Vector3(50.0, 5.0, -54.6), Vector3(54.6, 5.0, -55.0), Vector3(55.2, 5.0, -57.4)], 5)
+
+
+func _tick_swings(ember: EmberPlayer, delta: float) -> void:
+	if here != "hanging" and here != "perch" and here != "windgate":
+		return
+	var t: float = Time.get_ticks_msec() * 0.001
+	for s: Dictionary in swings_:
+		var b: AnimatableBody3D = s["body"]
+		var d: Vector3 = ember.global_position - b.global_position
+		var on: bool = ember.is_on_floor() and Vector2(d.x, d.z).length() < float(s["rad"]) + 0.2 and absf(d.y) < 0.4
+		s["load"] = move_toward(float(s["load"]), 1.0 if on else 0.0, delta * (0.22 if on else 0.5))
+		var rest: Vector3 = s["rest"]
+		b.position = rest + Vector3(sin(t * 0.8 + rest.x) * 0.10, -0.8 * smoothstep(0.0, 1.0, s["load"]) + sin(t * 1.1 + rest.z) * 0.04, cos(t * 0.7 + rest.z) * 0.10)
+
+
+# ====================================================================== the whistling hollow
+
+func _whistling() -> void:
+	var r: Room = enter("whistle")
+	r.back = Vector3(-18.8, HIGH + 0.3, -30.0)
+	lock_whistle = way_lock("upper", "whistle", "l_whistle", 0.5)
+	carving(Vector3(-24.6, HIGH, -34.8), PI * 0.0 + 0.1, T_WHISTLE)
+	for i in 3:
+		var x: float = PIPES[i]
+		var z: float = r.wall_at("n", x)
+		var fx: CPUParticles3D = FoeKit.motes(Color(0.95, 0.95, 1.0, 0.9), 26, 3.0, 0.07, 0.8)
+		fx.gravity = Vector3.ZERO
+		fx.emission_sphere_radius = 0.28
+		fx.spread = 9.0
+		fx.damping_max = 0.5
+		fx.position = Vector3(x, HIGH + 0.4, z + 0.2)
+		_root.add_child(fx)
+		_pipe_fx.append(fx)
+		var rib := Node3D.new()
+		rib.position = Vector3(x, HIGH + 1.05, z + 0.55)
+		_root.add_child(rib)
+		_part(rib, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.02, -0.25, 0), Vector3(0, -0.5, 0.0), Vector3(0, -0.72, 0)]), [Vector2(0.012, 0.012), Vector2(0.06, 0.01), Vector2(0.09, 0.01), Vector2(0.02, 0.006)], 7), paint("rag", Color(0.80, 0.30, 0.18), {"outline": 0.008, "double_sided": true}), Vector3.ZERO)
+		_pipe_ribbons.append(rib)
+	door_hollow = way_door("whistle", "twonests", true, 0.7)
+	_light(Vector3(-26, HIGH + 4.6, -30), Color(0.84, 0.88, 1.0), 2.6, 13.0)
+	_light(Vector3(-23, HIGH + 1.8, -34.4), Color(1.0, 0.82, 0.64), 1.8, 7.0)
+	dress_room("whistle", 6, [Vector3(-26, 0, -38), Vector3(-20, 0, -36)])
+	litter(r, 14, 110)
+	pots([Vector3(-33.6, HIGH, -27.4), Vector3(-33.0, HIGH, -26.6), Vector3(-19.4, HIGH, -25.4)])
+	_say("whistle", "Flick: \"Whatever you do, don't put me in one of those.\"")
+	_pack("whistle", "whistle", [["u", Vector3(-29.0, HIGH + 0.1, -26.4)], ["c", Vector3(-30, HIGH + 0.3, -33)], ["c", Vector3(-24, HIGH + 0.3, -25)]])
+
+
+## Which way pipe i is breathing: 1 in (north), -1 out (south).
+func breath(i: int) -> float:
+	match i:
+		0:
+			return -1.0
+		1:
+			return 1.0
+	return 1.0 if fposmod(_pipe_t, 3.6) < 1.8 else -1.0
+
+
+func _tick_pipes(delta: float) -> void:
+	_pipe_t += delta
+	if here != "whistle" and here != "twonests":
+		return
+	for i in 3:
+		var b: float = breath(i)
+		var fx: CPUParticles3D = _pipe_fx[i]
+		fx.emitting = here == "whistle"
+		fx.direction = Vector3(0, 0.05, -b)
+		fx.position.z = R("whistle").wall_at("n", PIPES[i]) + (1.7 if b > 0.0 else -0.2) if fx.get_meta("b", 0.0) != b else fx.position.z
+		fx.set_meta("b", b)
+		_pipe_ribbons[i].rotation.x = lerpf(_pipe_ribbons[i].rotation.x, b * 1.0 + sin(_pipe_t * 9.0 + i) * 0.12, 1.0 - exp(-7.0 * delta))
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg == null or egg.global_position.y < HIGH - 0.6 or egg.global_position.y > HIGH + 1.5:
+		return
+	var p: Vector3 = egg.global_position
+	for i in 3:
+		if absf(p.x - PIPES[i]) > 0.75:
+			continue
+		var z0: float = R("whistle").wall_at("n", PIPES[i])
+		var z1: float = R("twonests").wall_at("s", PIPES[i])
+		if p.z < z0 + 1.9 and p.z > z1 - 0.7:
+			egg.drift += Vector3(clampf((PIPES[i] - p.x) * 3.0, -1.2, 1.2), 0, -breath(i) * 3.0)
+
+
+# ====================================================================== the two nests
+
+func _two_nests() -> void:
+	var r: Room = enter("twonests")
+	r.back = Vector3(-22.0, HIGH + 0.3, -48.6)
+	var bar: Array = lever(Vector3(-28.8, HIGH, -48.0), PI * 0.8, "Lift the bar on the door", func() -> void:
+		if not done("hollow"):
+			mark("hollow")
+			_move_door(door_hollow, true)
+			tell("The bar comes up, and the door back to the hollow stands open."))
+	bar[0].reach = 1.8
+	carving(Vector3(-23.6, HIGH, -51.6), 0.1, T_TWO)
+	two_plate = EggPlate.new(0.8, true)
+	dull(two_plate)
+	two_plate.position = Vector3(-19.6, HIGH, -55.2)
+	_root.add_child(two_plate)
+	door_two = way_door("twonests", "loft", true, 0.25)
+	_light(Vector3(-20, HIGH + 4.6, -54), Color(0.88, 0.88, 1.0), 2.6, 13.0)
+	hanging(r, 5, 1.6, 120)
+	dress_room("twonests", 6)
+	litter(r, 14, 121)
+	pots([Vector3(-17.4, HIGH, -51.2), Vector3(-18.0, HIGH, -50.2)])
+	_pack("twonests", "twonests", [["c", Vector3(-18.5, HIGH + 0.3, -52)], ["c", Vector3(-20.5, HIGH + 0.3, -59.4)]])
+	var pt: Room = enter("pit")
+	pt.back = Vector3(-27.5, 5.3, -54.8)
+	door_pit = way_door("pit", "cell3", true, 0.5)
+	two_plate.changed.connect(func(down: bool) -> void: _move_door(door_pit, down))
+	# warm air comes up out of the pit, so that nobody made of ash need ever stay down there
+	var d := Draft.new(Vector3(3.0, 8.0, 3.0), Vector3(0, 30, 0))
+	d.position = Vector3(-25.7, 8.6, -58.3)
+	add_child(d)
+	_light(Vector3(-27.5, 7.6, -56.8), Color(1.0, 0.72, 0.44), 2.2, 7.0)
+	var c3: Room = enter("cell3")
+	c3.back = pt.back
+	_tap3_node = HeartwoodProps.tap_wheel(self, Vector3(-39.6, 5.0, -56.8), PI * 0.5)
+	tap3_it = Interactable.new("Turn the tap", 1.9, _turn_tap3)
+	tap3_it.position = Vector3(0, 1.0, 1.4)
+	_tap3_node.add_child(tap3_it)
+	var lv: Array = lever(Vector3(-36.4, 5.0, -59.0), 0.0, "Wind the spring of the upper door", _wind_spring, 1.6)
+	spring_it = lv[0]
+	_spring_arm = lv[1]
+	_light(Vector3(-37.4, 8.4, -56.8), Color(1.0, 0.80, 0.60), 2.0, 7.0)
+
+
+func _turn_tap3() -> void:
+	if done("tap3"):
+		tell("It is open as far as it goes.")
+		return
+	mark("tap3")
+	_spin(_tap3_node)
+	HeartwoodProps.tap_stream(_tap3_node)
+	_light_vein()
+	_free_door(false)
+	tell("The third tap. It turns under one finger.\n\nThe sap goes up past you with a rush you can feel in your teeth: up the bough, up the shaft, up into the crown. A long way above, something grey and cold that had been wedged where it had no business being gives way, and is washed out of a door.\n---\nFlick: \"That's ALL of them. It's AWAKE, Ember. It's looking at us. In a nice way! I think in a nice way.\"")
+	GameState.set_objective("The Mother Tree is awake: go up to the crown door")
+
+
+## The crown clears its door when the last tap is turned.
+func _free_door(_at_once: bool) -> void:
+	pass
+
+
+func _wind_spring() -> void:
+	throw_arm(_spring_arm, true)
+	get_tree().create_timer(0.8, false).timeout.connect(func() -> void: throw_arm(_spring_arm, false))
+	if done("two"):
+		tell("The spring winds, and lets go. The door above is open already.")
+		return
+	two_t = DOOR_TIME
+	_tick_wait = 0.0
+	_move_door(door_two, true)
+	if not _said.has("spring"):
+		_said["spring"] = true
+		tell("You wind it as far as it will go, and let go of it. Up on the floor above a door grinds open - and a spring begins, quite fast, to run down.\n---\nFlick: \"That's not long! That's not nearly long enough to go ROUND!\"")
+
+
+func _tick_two(ember: EmberPlayer, delta: float) -> void:
+	if done("two") or two_t <= 0.0 or GameState.message_text != "":
+		return
+	two_t -= delta
+	_tick_wait -= delta
+	if _tick_wait <= 0.0:
+		_tick_wait = 0.5 if two_t > 2.0 else 0.22
+		Sfx.play("step_wood", -4.0, 1.7)
+	var p: Vector3 = ember.global_position
+	var gate: float = door_two.position.x
+	if p.y > HIGH - 0.5 and absf(p.z + 58.0) < 2.2 and p.x > gate - 0.9:
+		mark("two")
+		tell("You are through. Behind you the spring runs out with a snap, and the door, having nobody left to keep out, stays where it is.")
+	elif two_t <= 0.0:
+		_move_door(door_two, false)
+
+
+# ====================================================================== the counterweight loft
+
+func _loft() -> void:
+	var r: Room = enter("loft")
+	r.back = Vector3(3.0, HIGH + 0.3, -58.6)
+	carving(Vector3(-1.4, HIGH, -58.6), 0.3, T_LOFT)
+	pan_a = _pan(Vector3(LOFT_A.x, HIGH + 0.12, LOFT_A.y))
+	pan_b = _pan(Vector3(LOFT_B.x, HIGH + 0.12, LOFT_B.y))
+	door_loft = way_door("upper", "loft", true, 0.9)
+	var bar: Array = lever(Vector3(5.8, HIGH, -59.6), -PI * 0.75, "Lift the bar on the south door", func() -> void:
+		if not done("loft_door"):
+			mark("loft_door")
+			_move_door(door_loft, true)
+			tell("The bar comes up. Beyond it a long straight way runs south, back to the high ring."))
+	bar[0].reach = 1.9
+	dress_room("loft", 6)
+	pots([Vector3(-5.4, HIGH, -60.6), Vector3(6.4, HIGH, -66.4), Vector3(5.6, HIGH, -67.6)])
+	litter(r, 12, 130)
+	_pack("loft", "loft", [["t", Vector3(0.6, HIGH + 0.1, -67.0)]])
+	enter("well")
+	R("well").back = Vector3(LOFT_A.x, 0.4, LOFT_A.y)
+	_light(Vector3(LOFT_A.x, 3.0, LOFT_A.y), Color(1.0, 0.70, 0.44), 1.6, 6.0)
+	var lt: Room = enter("lofttop")
+	lt.back = Vector3(0, 18.3, -58.0)
+	# the landing in the crown, and the root the whole thing hangs over
+	var outline := PackedVector2Array()
+	for i in 60:
+		outline.append(lt.edge(TAU * i / 60.0, 0.5))
+	slab(Geometry2D.intersect_polygons(outline, rect_poly(-12, 12, -60.75, -50)), 18.0, 0.8, rings("crown", Vector2(0, -60), 0.4))
+	_loft_wheel = Node3D.new()
+	_loft_wheel.position = Vector3(-0.5, 23.6, -64.0)
+	_root.add_child(_loft_wheel)
+	_part(_loft_wheel, MeshKit.column([[-0.5, 1.1, 1.1], [-0.35, 0.85, 0.85], [0.35, 0.85, 0.85], [0.5, 1.1, 1.1]], 18), wood("bough"), Vector3.ZERO).rotation = Vector3(PI * 0.5, 0, 0.0)
+	for k in 4:
+		_part(_loft_wheel, MeshKit.tube(PackedVector3Array([Vector3(-1.0, 0, 0.55), Vector3(1.0, 0, 0.55)]), [0.07, 0.07], 6), _gold, Vector3.ZERO).rotation.z = k * PI * 0.25
+	root(PackedVector3Array([Vector3(-0.5, 23.6, -72.4), Vector3(-0.5, 23.7, -66), Vector3(-0.5, 23.6, -61), Vector3(-0.4, 24.2, -55.6)]), 0.5, 0.42, "bough")
+	for k in 2:
+		var c: Vector2 = [LOFT_A, LOFT_B][k]
+		var top := _part(_root, MeshKit.column([[0.0, 0.045, 0.045], [1.0, 0.045, 0.045]], 6), paint("cord", Color(0.72, 0.60, 0.42), {"outline": 0.0}), Vector3(c.x, HIGH, c.y))
+		_loft_ropes.append(top)
+	var peg: Array = lever(Vector3(4.6, 18.0, -58.2), -PI * 0.6, "Peg the beam", func() -> void:
+		if done("peg"):
+			tell("The beam is pegged. The east pan will take anybody now, up or down.")
+			return
+		mark("peg")
+		tell("You knock the peg home. From now on the EAST pan answers to anyone who stands on it, up or down, egg or no egg."), 1.9)
+	peg[0].reach = 1.9
+	_light(Vector3(0, 22.6, -61), Color(1.0, 0.80, 0.66), 2.4, 12.0)
+	shelves(lt, 0.4, 1.6, 4, 0.5, Color(0.82, 0.80, 0.74), 0.35)
+	shelves(lt, 2.8, 1.8, 4, 0.5, Color(0.82, 0.80, 0.74), 0.35)
+	R("lofttop").node.visible = true
+
+
+func _pan(at: Vector3) -> AnimatableBody3D:
+	var b: AnimatableBody3D = mover(at, 1.12, 0.24)
+	_part(b, MeshKit.column([[-0.26, 0.5, 0.5], [-0.20, 1.0, 1.0], [-0.02, 1.14, 1.14], [0.0, 1.10, 1.10]], 24), door_wood(), Vector3.ZERO)
+	_part(b, MeshKit.ring(1.13, 1.13, Vector2(0.06, 0.07), 28), _gold, Vector3.ZERO)
+	for k in 3:
+		var a: float = TAU * k / 3.0 + 0.4
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 1.08, 0, sin(a) * 1.08), Vector3(0, 3.6, 0)]), [0.035, 0.035], 5), paint("cord", Color(0.72, 0.60, 0.42), {"outline": 0.0}), Vector3.ZERO)
+	return b
+
+
+func _rides(who: Node3D, pan: Node3D) -> bool:
+	if who == null:
+		return false
+	var d: Vector3 = who.global_position - pan.global_position
+	return Vector2(d.x, d.z).length() < 1.15 and d.y > -0.35 and d.y < 0.6
+
+
+var _peg_up := false
+
+
+func _tick_loft(ember: EmberPlayer, delta: float) -> void:
+	if not here in ["loft", "lofttop", "well", "crownstair", "twonests"]:
+		return
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	var she_a: bool = ember._ash <= 0.0 and _rides(ember, pan_a)
+	var she_b: bool = ember._ash <= 0.0 and _rides(ember, pan_b)
+	var want := 0.0
+	if she_a and _rides(egg, pan_b):
+		want = LOFT_RISE
+		_loft_wait = 2.2
+	elif done("peg") and she_b:
+		# pegged: it goes to the other end from wherever she got on
+		if not _peg_ride:
+			_peg_ride = true
+			_peg_up = loft_d < LOFT_RISE * 0.5
+			_loft_wait = 0.6
+		_loft_wait -= delta
+		want = loft_d if _loft_wait > 0.0 else (LOFT_RISE if _peg_up else 0.0)
+	elif _loft_wait > 0.0 and not she_a:
+		_loft_wait -= delta
+		want = loft_d                      # she has just come out of the egg up there: time to step off
+	elif done("peg") and ember.global_position.y > 16.0:
+		want = LOFT_RISE                   # it waits for her where she is
+	if not she_b:
+		_peg_ride = false
+	var was: float = loft_d
+	loft_d = move_toward(loft_d, want, delta * (2.2 if want > loft_d else 1.9))
+	pan_a.position.y = HIGH + 0.12 - loft_d
+	pan_b.position.y = HIGH + 0.12 + loft_d
+	_loft_wheel.rotation.z += (loft_d - was) * 0.9
+	for k in 2:
+		var y: float = [pan_a, pan_b][k].position.y + 3.5
+		_loft_ropes[k].position.y = y
+		_loft_ropes[k].scale.y = maxf(0.1, 24.2 - y)
+
+
+var _peg_ride := false
+
+
+# ====================================================================== falling off, and losing the egg
+
+func _tick_falls(ember: EmberPlayer, delta: float) -> void:
+	var p: Vector3 = ember.global_position
+	var floor_: float = -INF
+	match here:
+		"windgate":
+			floor_ = HIGH - 1.2
+		"hanging":
+			floor_ = HIGH - 1.2 if p.x < 39.5 else 3.2
+		"perch":
+			floor_ = 3.2
+	if p.y < floor_ and not ember.frozen:
+		Sfx.play("swing", -4.0, 0.5)
+		put_back(ember, R(here).back, true)
+		if not _said.has("fell"):
+			_said["fell"] = true
+			tell("You fall. You fall for quite some time.\n\nA branch catches you, with bad grace, and hands you back up.\n---\nFlick: \"The TREE did that. Did you see? Say thank you.\"")
+	# an egg that has got to somewhere that is not anywhere comes home by itself
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg == null or ember.hatching or egg.has_meta("swallowed") or in_tree(egg.global_position):
+		_lost_t = 0.0
+		return
+	_lost_t += delta
+	if _lost_t > 1.2:
+		_lost_t = 0.0
+		egg.take_back("Flick: \"The egg went over the edge, and now it's in your bag. It's quicker at stairs than we are.\"")
+
+
+## Whether a point is in some room, or in a way between two.
+func in_tree(p: Vector3) -> bool:
+	if room_at(p) != "":
+		var r: Room = R(room_at(p))
+		return r.walled or r.id == "crown" or p.y > r.c.y - 2.0
+	for hl: Dictionary in _halls:
+		var span: Vector2 = way_span(hl)
+		var ns: bool = str(hl["side"]) in ["n", "s"]
+		var s: float = p.z if ns else p.x
+		var o: float = p.x if ns else p.z
+		if s > minf(span.x, span.y) - 1.0 and s < maxf(span.x, span.y) + 1.0 and absf(o - float(hl["g"])) < float(hl["w"]) + 0.6 and absf(p.y - R(hl["a"]).c.y - 0.5) < 2.5:
+			return true
+	return false
+
+
+func _restore_boughs() -> void:
+	if done("hollow"):
+		_set_door(door_hollow, true)
+	if done("tap3"):
+		HeartwoodProps.tap_stream(_tap3_node)
+	if done("two"):
+		_set_door(door_two, true)
+	if done("loft_door"):
+		_set_door(door_loft, true)

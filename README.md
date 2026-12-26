@@ -59,7 +59,7 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
 - **Nestwood** (`nestwood.gd`) - south-east of the field, through a briar gate that only ash can pass the first time.
   A dim old forest, 300 m across, of sunken lanes under giant trees: three glades that turn strangers round until they
   read them right, **Highbough**, the village in the treetops (`nestwood_village.gd`: five night-lamps to light, then the
-  High Road out over the crowns), the Still Pool, the Cuttings, and the Mother Tree, where the fourth dungeon will be.
+  High Road out over the crowns), the Still Pool, the Cuttings, and the Mother Tree, which is the fourth dungeon (`heartwood*.gd`).
   The land is `nestwood_land.gd`; `tools/test_nestwood.tscn` plays it.
 
 ## Story
@@ -78,8 +78,8 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 1 | Northvale - the Sanctum | Phoenix Plume: glide | built: 15 rooms, 3 riddles, target 20-30 min |
 | 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 18 rooms, tide, 4 riddles, target 30-40 min |
 | 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 24 rooms, 4 levels, 5 riddles, target 40-50 min |
-| 4 | Nestwood, a forest of abandoned nests | Phoenix egg: set it down, burn up, re-form at the egg | next |
-| 5 | a burnt-out keep across the field | Rekindle: restore something broken to what it was | planned |
+| 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
+| 5 | a burnt-out keep across the field | Rekindle: restore something broken to what it was | next |
 | 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | planned |
 | 7 | the catacombs under Sunreach | Wand: heal herself, or raise a fallen foe to fight for her | planned |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
@@ -99,6 +99,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
 
 ## Tests (all take `-- play`, which also stops them touching the save)
+- `tools/test_heartwood.tscn -- play [before|works|boughs|boss|keep]` - dungeon four, in five parts that can run side by side; `walk_heartwood` plays it through.
 - `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).

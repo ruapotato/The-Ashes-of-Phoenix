@@ -13,6 +13,7 @@ var focus_override := -1
 var mouse_held := false
 var _clicked_in := false     # she clicked in the window: counts as focus even if the window manager never said so
 
+const ONLY_CAMERA := 256      # a collision layer nothing but the camera feels (ceilings nobody can touch)
 const RIDE_ZOOM := 1.5       # how much further back the camera sits while she rides
 
 var _zoom := 1.0
@@ -27,6 +28,7 @@ func _init() -> void:
 	sh.radius = 0.25
 	_arm.shape = sh
 	_arm.margin = 0.1
+	_arm.collision_mask = 1 | ONLY_CAMERA
 	add_child(_arm)
 	camera = Camera3D.new()
 	camera.fov = 58.0

@@ -52,17 +52,28 @@ func _init() -> void:
 	_foes()
 	WorldProps.cull_small_things(self)
 	WorldProps.merge_static(self, _crowns)
+	if GameState.flag("heartwood_done"):
+		# the true phoenixes have come home
+		for q: Vector2 in [Vector2(66, 74), Vector2(74, 64), Vector2(92, 62), Vector2(-6, 18), Vector2(4, 13), Vector2(-24, 10)]:
+			var b := TruePhoenix.new()
+			b.position = ground(q.x, q.y) + Vector3(0, 0.2, 0)
+			add_child(b)
 	exit_to("field", L.DOOR.x, L.DOOR.y, 6.0)
 	places = [[L.HOLLOW, 40.0, "highbough"], [L.MOTHER, 26.0, "mother_tree"]]
 	surface_zones.append([L.MOTHER, 9.0, "wood"])
-	life = WorldLife.new(self, {"butterflies": 16, "fireflies": 44, "clouds": 0, "flocks": [Vector2(-8, 34), Vector2(90, -24), Vector2(-86, -80)],
+	life = WorldLife.new(self, {"butterflies": 16, "fireflies": 44, "clouds": 0, "flocks": [Vector2(-8, 34), Vector2(90, -24), Vector2(-86, -80)] + ([Vector2(70, 72), Vector2(98, 70), Vector2(-4, 14)] if GameState.flag("heartwood_done") else []),
 		"fish": [L.POOL, 9.0, L.POOL_Y], "water": [[L.POOL, L.POOL_R]],
 		"night_foes": [[Vector2(-18, 40), "moth"], [Vector2(96, -40), "wisp"], [Vector2(-34, 62), "wisp"], [Vector2(62, -8), "moth"]]})
 	add_child(life)
 
 
 func _ready() -> void:
-	if GameState.has_item("ashform") and not GameState.flag("nest_known"):
+	if GameState.flag("heartwood_done"):
+		if not GameState.flag("nw_after"):
+			GameState.flags["nw_after"] = true
+			GameState.set_objective("Go back to Sunreach Field: the Burnt Keep, in the north-west")
+			_say("Outside, there is a noise you have not heard in Nestwood before. It takes you a moment. It is birds.\n---\nFlick: \"They're back. Ember. They're BACK. They're arguing about who gets which nest. Oh, it's beautiful, listen to them, they're furious.\"")
+	elif GameState.has_item("ashform") and not GameState.flag("nest_known"):
 		GameState.set_objective("Find a way through Nestwood")
 
 
@@ -100,7 +111,9 @@ func safe_ground(p: Vector3) -> bool:
 	return L.edge(p.x, p.z) < 1.0 or p.y > L.height(p.x, p.z) + 2.0
 
 
-func spawn_for(_prev: String) -> Array:
+func spawn_for(prev: String) -> Array:
+	if prev == "heartwood":
+		return [ground(L.MOTHER.x - 9.0, L.MOTHER.y - 9.0) + Vector3(0, 0.3, 0), -PI * 0.75]
 	return [ground(-113.5, -117.0) + Vector3(0, 0.3, 0), PI * 0.25]
 
 
@@ -542,8 +555,9 @@ func _mother_tree() -> void:
 	for k4 in 8:
 		var a4: float = TAU * k4 / 8.0
 		part(t, MeshKit.tube(PackedVector3Array([Vector3(cos(a4) * 1.2, 3.0 + sin(a4) * 1.5, 7.0), Vector3(cos(a4) * 2.0, 3.0 + sin(a4) * 2.6, 6.95)]), [0.06, 0.015], 5), gold)
-	WorldProps.plaque(t, Vector3(0, 1.7, 8.0), "Put a hand on the door", func() -> String:
-		return "Under the bark, very slow: warm. Not warm. Warm.\n---\nIn the middle of the door is a hollow the size and shape of an egg. There is nothing in it. It has been waiting a long time to have something in it.\n---\nFlick: \"Not yet. It isn't locked, it's... holding its breath. (This dungeon is still being built. The tree told me. Don't tell anyone.)\"", 3.0)
+	var door := Interactable.new("Go into the Mother Tree", 3.0, _enter_tree_door)
+	door.position = Vector3(0, 1.7, 8.0)
+	t.add_child(door)
 	# a flat stone, and the girl on it
 	var slab := WorldProps.body(self, ground(L.MOTHER.x - 15.5, L.MOTHER.y - 5.0), face + 0.35)
 	WorldProps.box(slab, Vector3(2.6, 3.2, 0.5), Vector3(0, 1.4, 0), WorldProps.mat("old_stone"))
@@ -556,6 +570,17 @@ func _mother_tree() -> void:
 		part(slab, MeshKit.tube(MeshKit.bezier(Vector3(x5 * 0.6, 2.12, 0.27), Vector3(x5 * 1.5, 2.4, 0.27), Vector3(x5 * 2.8, 2.45, 0.27), Vector3(x5 * 3.0, 2.75 - absf(x5) * 0.6, 0.26), 6), MeshKit.taper(7, Vector2(0.05, 0.02), Vector2(0.08, 0.02), 0.4), 6, Vector3.RIGHT), hair)
 	part(slab, ball, gold, Vector3(0.42, 1.5, 0.27), Vector3(0.12, 0.16, 0.05))
 	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "A girl in a green forester's smock, red hair standing up like fire, setting an egg down in a nest as carefully as you would set down a full cup.\n---\nFlick: \"...She looks like she's done it before.\"", 2.6)
+
+
+## The door has no handle and wants none: it knows a lit lamp when it sees one.
+func _enter_tree_door() -> void:
+	if village.lit_count() < NestwoodVillage.LAMPS.size():
+		_say("Under the bark, very slow: warm. Not warm. Warm.\n---\nIn the middle of the door is a hollow the size and shape of an egg, with nothing in it. The wood does not move.\n---\nFlick: \"It's holding its breath. All those lamps in Highbough used to mean 'come in, somebody's home'. How many are lit?\"")
+		return
+	if not GameState.flag("nw_door_open"):
+		GameState.flags["nw_door_open"] = true
+		_say("Far behind you, over the tops of the trees, five lamps are burning. Under your hand the wood lets go of a breath it has been holding for a hundred years.\n---\nThe door opens. The egg-shaped hollow in it goes past, empty, as if it were looking at you.")
+	get_tree().call_group("main", "goto", "heartwood")
 
 
 # ---------------------------------------------------------------- what else lives here
@@ -628,5 +653,5 @@ func _finds() -> void:
 			hedge.regrow = false
 			hedge.burnt = false
 			_say("Flick: \"Oh. Oh, that's a TREE. ...The thorns on the low road just sighed, did you hear? I think they'd burn properly now.\"")
-			GameState.set_objective("Find out what the Mother Tree is waiting for"))
+			GameState.set_objective("Go into the Mother Tree"))
 	add_child(free)

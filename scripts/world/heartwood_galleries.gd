@@ -1,0 +1,473 @@
+class_name HeartwoodGalleries
+extends HeartwoodSapworks
+## The Heartwood, third level: the Galleries (floor y = 0). The way in, and the great shaft that everything
+## hangs from. Five storeys look into it.
+##
+##   Threshold -> the Shaft -> the Nursery (key 1), the Choir -> the Feather Walk (key 2), the Forester's Room
+
+const SONGS: Array = [[0, 2, 1], [1, 3, 2, 4], [0, 1, 3, 2, 4]]        # what the chick sings (0 = lowest)
+const MOTHERS: Array[String] = [
+	"The FIRST nest, by the door.\n\n\"The egg that isn't ours? It is not at either end of the row.\"",
+	"The SECOND nest.\n\n\"It's in a nest right beside mine. I can feel the cold off it.\"",
+	"The THIRD nest.\n\n\"It's further along than me. Fourth or fifth. I'd swear to it.\"",
+	"The FOURTH nest.\n\n\"It isn't mine. And it isn't the first one's. I know her.\"",
+	"The FIFTH nest, by the far wall.\n\n\"It's nearer the door than I am.\""]
+const CUCKOO := 2                 # the third nest
+
+const T_SHAFT := "THE HEART OF THE TREE\n\nWEST, the nursery. EAST, the choir.\nNORTH, the forester's room, behind her own bars.\nDOWN, the works, and the roots under the works.\nUP, the boughs, and the great nest.\n\nThree taps feed the vein in the wall. When all of it is lit, the great door can breathe."
+const T_NURSERY := "THE NURSERY\n\nFive mothers, five nests, five eggs. One of the five was laid here by a stranger while its owner was out.\n\nThe mothers do not lie. But the one who came home to a stranger's egg has been sitting on it ever since, and it has got into her head: SHE SAYS THE OPPOSITE OF WHAT IS SO.\n\nListen to all five. Then turn out the egg that does not belong."
+const T_CHOIR := "THE CHOIR\n\nWind the chick, and sing back what he sings.\nTwice, that will do him.\n\nThe third time he is singing for his mother, and she ALWAYS ANSWERED UPSIDE DOWN: where he went up she came down, and his lowest was her highest."
+const T_WALK := "THE FEATHER WALK\n\nThe birds never used the floor. Up the root, spread your wings, and mind the nests that are not nests."
+const T_DIARY := "The forester's day-book. The hand is round and careful, and a good deal like yours.\n---\n\"Seventh year. Counted out the rings with the little ones. A fire is a black ring, and the birds always leave us the year after one. I don't blame them.\"\n---\n\"Eighth year. The second fire. Everything went that could.\"\n---\n\"Ninth year. They came BACK. The very next summer, when they never do, the whole flock of them - and I came with them, they say, walking out of the ash with no shoes on. I don't remember. It's very annoying.\"\n---\n\"The summer after that I grew the tree a door, with a place in it for an egg. So that whatever happens to me there will be a way back in.\"\n---\nFlick: \"...Funny thing to write down. (I'd remember the bit about the door, though. The summer AFTER they came back.)\""
+
+# the threshold
+var plug: HeartwoodProps.DeadNest
+# the shaft
+var _vein: Array = []           # three lengths of the vein, each [meshes, lights]
+var shelves_up := false
+var _shelf_parts: Array = []
+# the nursery
+var chest_k1: Chest
+var _turned_out := false
+var egg_cuckoo: Node3D
+var nursery_its: Array[Interactable] = []
+# the choir
+var lock_choir: StaticBody3D
+var birds: Array[HeartwoodProps.SongBird] = []
+var chick_it: Interactable
+var verse := 0                   # songs sung back so far
+var _sung: Array[int] = []
+var _singing := false
+var _want: Array[int] = []
+var door_choir: StaticBody3D
+var _choir_fails := 0
+# the feather walk
+var chest_k2: Chest
+var door_walk: StaticBody3D
+
+
+func _build_galleries() -> void:
+	_threshold()
+	_shaft()
+	_nursery()
+	_forester()
+	_choir()
+	_feather_walk()
+
+
+func _threshold() -> void:
+	var r: Room = enter("threshold")
+	r.back = Vector3(0, 0.3, -2.5)
+	plug = HeartwoodProps.DeadNest.new(Vector3(4.0, 3.4, 1.2))
+	plug.position = way_point("threshold", "ring", 0.1)
+	_root.add_child(plug)
+	plug.burnt.connect(func() -> void:
+		mark("plug")
+		tell("They burn like paper: years and years of old nests, stuffed into the doorway from the INSIDE.\n---\nFlick: \"Somebody didn't want visitors. Or somebody didn't want something getting OUT. ...I should have said that before you burnt it.\""))
+	var leave := Interactable.new("Go back out to Nestwood", 1.3, func() -> void: get_tree().call_group("main", "goto", "nestwood"))
+	leave.position = Vector3(0, 1.0, 0.35)
+	_root.add_child(leave)
+	# the crack of the front door, with the evening behind it
+	_part(_root, _ball, glow_mat("dusk", Color(1.0, 0.72, 0.46), 1.3), Vector3(0, 1.5, 0.95), Vector3(0.75, 1.75, 0.10))
+	for sx: float in [-1.0, 1.0]:
+		root(MeshKit.bezier(Vector3(sx * 1.7, -0.1, 0.4), Vector3(sx * 1.25, 1.2, 0.7), Vector3(sx * 1.05, 2.6, 0.7), Vector3(-sx * 0.25, 3.7, 0.6), 10), 0.42, 0.20, "gallery")
+	beam(Vector3(0, 2.0, 0.7), Vector3(0, 0.1, -6.0), 0.8, 1.9, Color(1.0, 0.76, 0.5), 0.22)
+	_light(Vector3(0, 2.2, -0.8), Color(1.0, 0.76, 0.52), 2.4, 9.0)
+	hanging(r, 6, 1.8, 1)
+	litter(r, 30, 2, Color(0.90, 0.84, 0.74))
+	nest(Vector3(-4.0, 0, -8.0), 0.8, [])
+	nest(Vector3(4.4, 0, -7.0), 0.7, [])
+	nest(Vector3(4.9, 0, -5.0), 0.55, [])
+	carving(Vector3(-2.9, 0, -9.0), 0.2, "Cut round the arch, in letters a child might have been let do:\n\nCOME IN IF YOU ARE COMING BACK.\n\nThe way under it is stuffed solid with old dead nests.\n---\nFlick: \"Tinder, that's all that is. Just saying.\"")
+	dress_room("threshold", 6, [Vector3(0, 0, 1)])
+	pots([Vector3(-5.2, 0, -3.4), Vector3(5.2, 0, -2.6), Vector3(4.6, 0, -1.7)])
+
+
+func _shaft() -> void:
+	var r: Room = enter("ring")
+	r.back = Vector3(0, 0.3, -19.0)
+	carving(Vector3(-2.8, 0, -19.4), 0.2, T_SHAFT)
+	dress_room("ring", 7)
+	litter(r, 22, 44)
+	pots([Vector3(-9.4, 0, -37.6), Vector3(9.6, 0, -22.4), Vector3(-10.2, 0, -23.6)])
+	_say("ring", "Flick: \"Oh. Oh, it goes all the way UP. And all the way down. I've never lived in a house with a middle before.\"")
+	_say("ring", "Flick: \"See up there? A ledge, and doors off it. And no stairs. There's ALWAYS no stairs. If you fall in the hole there's a ramp back, at least. I looked. I look at everything, in case we fall in it.\"")
+	_pack("ring", "ring", [["t", Vector3(-9.5, 0.1, -26)]])
+	# the vein: a great pipe of the tree's own, up the south-east wall from the pool to the crown
+	for k in 3:
+		var y0: float = [-9.0, -0.4, 8.6][k]
+		var y1: float = [-0.4, 8.6, 16.6][k]
+		var parts: Array = []
+		var m := Mats.toon(Color(0.30, 0.20, 0.14), {"color2": Color(0.40, 0.27, 0.18), "gradient": 1.0, "outline": 0.0, "spec": 0.6})
+		_root = R(["foot", "ring", "upper"][k]).node
+		for j in 3:
+			var pts := PackedVector3Array()
+			var rad: Array = []
+			for i in 15:
+				var u: float = i / 14.0
+				var y: float = lerpf(y0, y1, u)
+				var a: float = 0.86 + (j - 1) * 0.13 * (1.0 + 0.4 * sin(y * 0.7)) + 0.05 * sin(y * 0.9 + j * 2.0)
+				var e: Vector2 = R("ring").edge(a, -0.62)
+				pts.append(Vector3(e.x, y, e.y))
+				rad.append((0.36 if j == 1 else 0.20) * (1.0 + 0.10 * sin(y * 2.0 + j)))
+			parts.append(_part(_root, MeshKit.tube(pts, rad, 10, Vector3.RIGHT), m, Vector3.ZERO))
+		var e2: Vector2 = R("ring").edge(0.86, -2.2)
+		var lamp: OmniLight3D = _light(Vector3(e2.x, (y0 + y1) * 0.5, e2.y), Color(1.0, 0.62, 0.22), 0.0, 13.0)
+		_vein.append([m, lamp])
+	# the way up: shelves the tree has pulled in, until somebody at the top lets them out
+	_root = r.node
+	winding(Vector2(0, -30), 7.7, 10.2, deg_to_rad(-6), deg_to_rad(282), 0.0, 9.0, "gallery", _shelf_parts)
+	for i in range(2, 36, 3):
+		var u: float = i / 36.0
+		var a: float = lerpf(deg_to_rad(-6), deg_to_rad(282), u)
+		var y: float = 9.0 * minf(u / 0.92, 1.0) - 0.38
+		var hold := Node3D.new()
+		hold.position = Vector3(cos(a) * 10.0, y, -30 + sin(a) * 10.0)
+		hold.rotation.y = atan2(cos(a), sin(a))
+		_root.add_child(hold)
+		for j in 3:
+			_part(hold, _fungus_mesh(), _mat("shelf", func() -> ShaderMaterial: return Mats.toon(Color(0.86, 0.56, 0.30), {"color2": Color(1.0, 0.82, 0.58), "gradient": 1.0, "outline": 0.012, "emission": Color(0.10, 0.05, 0.02)})), Vector3((j - 1) * 0.9, -0.10 * j, -0.3), Vector3(1.0, 0.8, 1.0) * (0.9 - 0.14 * j))
+		_shelf_parts.append(hold)
+	_set_shelves(false, true)
+
+
+func _light_vein() -> void:
+	for k in 3:
+		if not done("tap%d" % (k + 1)):
+			continue
+		var m: ShaderMaterial = _vein[k][0]
+		if not _live:
+			_vein_glow(m, _vein[k][1], 1.0)
+		elif (_vein[k][1] as OmniLight3D).light_energy < 0.1:
+			create_tween().tween_method(func(v: float) -> void: _vein_glow(m, _vein[k][1], v), 0.0, 1.0, 3.0)
+
+
+func _vein_glow(m: ShaderMaterial, l: OmniLight3D, v: float) -> void:
+	m.set_shader_parameter("emission", Color(1.5, 0.62, 0.10) * v)
+	m.set_shader_parameter("albedo", Color(0.30, 0.20, 0.14).lerp(Color(1.0, 0.60, 0.16), v))
+	l.light_energy = 2.6 * v
+
+
+## The winding shelves between the galleries and the high ring.
+func _set_shelves(out: bool, at_once: bool) -> void:
+	shelves_up = out
+	for i in _shelf_parts.size():
+		var n: Node3D = _shelf_parts[i]
+		if not n.has_meta("rest_y"):
+			n.set_meta("rest_y", n.position.y)
+		var y: float = float(n.get_meta("rest_y")) - (0.0 if out else 14.0)
+		if n is StaticBody3D:
+			(n as StaticBody3D).collision_layer = 1 if out else 0
+		if at_once:
+			n.position.y = y
+			n.visible = out
+		else:
+			n.visible = true
+			create_tween().tween_property(n, "position:y", y, 1.4).set_delay(0.05 * (i % 40)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+# ====================================================================== the nursery
+
+func _nursery() -> void:
+	var r: Room = enter("nursery")
+	r.back = Vector3(-20.4, 0.3, -30.0)
+	carving(Vector3(-20.8, 0, -34.0), -0.5, T_NURSERY)
+	for i in 5:
+		var x: float = -21.8 - i * 3.0
+		var z: float = -25.2 + 1.25 * sin(PI * i / 4.0)
+		var stand := StaticBody3D.new()
+		stand.position = Vector3(x, 0, z)
+		_root.add_child(stand)
+		_part(stand, MeshKit.column([[0.0, 1.0, 0.95], [0.2, 0.70, 0.66], [0.6, 0.62, 0.60], [0.85, 0.86, 0.82]], 13), wood("gallery"), Vector3.ZERO)
+		WorldProps.cyl(stand, 0.78, 0.95)
+		nest(Vector3(x, 0.78, z), 0.92, [Color(0.88, 0.80, 0.66)])
+		for k in i + 1:
+			_part(_root, _ball, _gold, Vector3(x + (k - i * 0.5) * 0.17, 0.52, z - 0.63), Vector3.ONE * 0.055)
+		# her portrait: a little wooden mother, sitting over the back of her nest
+		var hue: Color = Color.from_hsv(0.02 + 0.04 * i, 0.75, 0.85 - 0.06 * i)
+		var hen := Node3D.new()
+		hen.position = Vector3(x, 1.62, z + 0.95)
+		hen.rotation.y = PI
+		_root.add_child(hen)
+		var hm := paint("hen%d" % i, hue, {"outline": 0.012, "grain": 0.35, "grain_scale": 8.0})
+		root(PackedVector3Array([Vector3(x, 0, z + 1.05), Vector3(x + 0.08, 0.8, z + 1.1), Vector3(x, 1.5, z + 1.0)]), 0.16, 0.10, "gallery")
+		_part(hen, _ball, hm, Vector3(0, 0.16, 0), Vector3(0.30, 0.26, 0.38))
+		_part(hen, _ball, hm, Vector3(0, 0.46, 0.24), Vector3(0.18, 0.18, 0.19))
+		_part(hen, MeshKit.gem(4, 0.5, 1.2, 0.2, 0.05), _gold, Vector3(0, 0.44, 0.42), Vector3(0.10, 0.16, 0.10)).rotation.x = PI * 0.5
+		for sx: float in [-1.0, 1.0]:
+			_part(hen, _ball, paint("eye", Color(0.05, 0.03, 0.03), {"outline": 0.0}), Vector3(sx * 0.13, 0.51, 0.35), Vector3.ONE * 0.028)
+		var it := Interactable.new("Listen to the %s mother" % NAMES[i], 1.45, func() -> void: _mother(i))
+		it.position = Vector3(x, 1.0, z - 1.5)
+		_root.add_child(it)
+		nursery_its.append(it)
+	egg_cuckoo = null
+	key_source("k1")
+	_light(Vector3(-28, 4.6, -29.0), Color(1.0, 0.80, 0.52), 2.6, 12.0)
+	beam(Vector3(-30, 6.6, -32), Vector3(-27.5, 0.1, -28.0), 0.5, 2.0, Color(1.0, 0.84, 0.56), 0.16)
+	dress_room("nursery", 6)
+	hanging(r, 6, 1.6, 51)
+	litter(r, 30, 52)
+	pots([Vector3(-35.6, 0, -33.6), Vector3(-34.8, 0, -34.6)])
+	_say("nursery", "Flick: \"This is where I'd have been, if I'd been hatched somewhere NICE.\"")
+
+
+var _heard: Dictionary = {}
+
+
+func _mother(i: int) -> void:
+	if _turned_out:
+		tell("The wooden mother has nothing to add. She looks better for it.")
+		return
+	if not _heard.has(i):
+		_heard[i] = true
+		nursery_its[i].prompt = "Turn out the %s egg" % NAMES[i]
+		tell(MOTHERS[i])
+		if _heard.size() == 5:
+			tell("Flick: \"That's all five. Four of them are right and one's got it backwards, and the one who's got it backwards is the one who's GOT it. My head hurts.\"")
+		return
+	if _heard.size() < 5:
+		tell(MOTHERS[i] + "\n\n(There are others still to be heard.)")
+		return
+	if i == CUCKOO:
+		_turned_out = true
+		Sfx.play("shatter", -5.0, 0.8)
+		mark("nursery")
+		chest_k1 = _k1_chest()
+		_watch_chests(self)
+		for it in nursery_its:
+			it.prompt = "Look at the wooden mother"
+		tell("You tip the third egg out. It lands with no weight at all, and goes to a puff of grey, and is not there.\n\nThe third mother's head comes up with a click. In the middle of the floor, a lid of wood unscrews itself.\n---\n\"It was HERE,\" says the third mother. \"It was mine. Fancy that.\"")
+	else:
+		tell("You put your hand on the %s egg. It is warm, and it is most certainly hers, and all five mothers shriek at once.\n\nThat was not the stranger's. Hear them again." % NAMES[i])
+		for k in 5:
+			nursery_its[k].prompt = "Listen to the %s mother" % NAMES[k]
+		_heard.clear()
+		var list: Array = foes.get("nursery", [])
+		if alive(list) < 2:
+			list.append_array(_spawn("m", Vector3(-32, 3.2, -32)))
+			list.append_array(_spawn("m", Vector3(-25, 3.2, -34)))
+			foes["nursery"] = list
+
+
+func _k1_chest() -> Chest:
+	_root = R("nursery").node
+	var c := key_chest(Vector3(-28.0, 0, -31.8), PI, false, "k1")
+	_root = self
+	return c
+
+
+# ====================================================================== the forester's room
+
+func _forester() -> void:
+	var r: Room = enter("forester")
+	r.back = Vector3(-5, 0.3, -47.0)
+	bars(way_point("ring", "forester", 0.55) + Vector3(0, 1.8, 0), Vector3(4.0, 3.6, 0.3))
+	var desk := StaticBody3D.new()
+	desk.position = Vector3(-8.2, 0, -51.4)
+	desk.rotation.y = PI * 0.5
+	_root.add_child(desk)
+	_part(desk, MeshKit.round_box(Vector3(2.0, 0.12, 1.0), 0.05, 0.03, 3), door_wood(), Vector3(0, 0.86, 0))
+	for sx: float in [-0.8, 0.8]:
+		_part(desk, MeshKit.column([[0.0, 0.16, 0.30], [0.4, 0.09, 0.22], [0.82, 0.14, 0.34]], 9), wood("gallery"), Vector3(sx, 0, 0))
+	WorldProps.collider(desk, Vector3(2.0, 0.95, 1.0), Vector3(0, 0.47, 0))
+	_part(desk, MeshKit.round_box(Vector3(0.62, 0.05, 0.44), 0.015), paint("page", Color(0.93, 0.87, 0.72), {"outline": 0.008}), Vector3(0.1, 0.95, 0.05)).rotation.y = 0.2
+	_part(desk, MeshKit.column([[0.0, 0.05, 0.05], [0.16, 0.045, 0.045], [0.17, 0.01, 0.01]], 8), paint("candle", Color(0.95, 0.90, 0.75), {"emission": Color(0.4, 0.25, 0.1), "outline": 0.006}), Vector3(-0.7, 0.92, -0.2))
+	_flames(desk, 0.14).position = Vector3(-0.7, 1.09, -0.2)
+	_light(Vector3(-7.6, 1.8, -51.4), Color(1.0, 0.72, 0.42), 2.2, 7.0)
+	var diary := Interactable.new("Read the day-book", 1.9, func() -> void:
+		_said["diary"] = true
+		tell(T_DIARY))
+	diary.position = Vector3(-7.3, 1.0, -51.4)
+	_root.add_child(diary)
+	# a green smock on a peg, and a bed grown out of the wall
+	var peg: Transform3D = wall_spot(r, 5.4, 0.35, 1.9)
+	var smock := Node3D.new()
+	smock.transform = peg
+	_root.add_child(smock)
+	var green := paint("smock", Color(0.26, 0.46, 0.26), {"color2": Color(0.16, 0.32, 0.18), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 6.0})
+	_part(smock, MeshKit.tube(PackedVector3Array([Vector3(0, 0.30, 0), Vector3(0, 0.05, 0.02), Vector3(0, -0.45, 0.02), Vector3(0, -1.0, 0.05)]), [Vector2(0.20, 0.06), Vector2(0.30, 0.10), Vector2(0.27, 0.10), Vector2(0.46, 0.14)], 12, Vector3.RIGHT), green, Vector3.ZERO)
+	for sx: float in [-1.0, 1.0]:
+		_part(smock, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.2, 0.18, 0), Vector3(sx * 0.42, -0.12, 0.05), Vector3(sx * 0.46, -0.48, 0.08)]), [0.10, 0.09, 0.10], 8), green, Vector3.ZERO)
+	var sm := Interactable.new("Look at the smock", 1.7, func() -> void: tell("A forester's green smock, darned at both elbows in red thread. It has been hanging here longer than there has been a Nestwood.\n---\nFlick: \"Red thread. That's not thread, Ember. That's HAIR.\""))
+	sm.position = peg * Vector3(0, -0.8, 1.0)
+	_root.add_child(sm)
+	_coins("hw_forester", "Under the bed, in a sock: 20 SUNSTONES.", Vector3(-2.0, 0, -53.4), -0.5, 20)
+	dress_room("forester", 4, [peg.origin])
+	litter(r, 10, 66)
+	_say("forester", "Flick: \"Bars on her own room. Not to keep her in. Look, she could just - whoosh. Same as you.\"")
+
+
+# ====================================================================== the choir
+
+func _choir() -> void:
+	var r: Room = enter("choir")
+	r.back = Vector3(19.2, 0.3, -30.0)
+	lock_choir = way_lock("ring", "choir", "l_choir", 0.5)
+	for i in 5:
+		var b := HeartwoodProps.SongBird.new(i, 0.7 + i * 0.42)
+		var a: float = -0.52 + i * 0.36
+		b.position = Vector3(27 + cos(a) * 6.6, 0, -30 + sin(a) * 6.6)
+		b.rotation.y = atan2(-cos(a), -sin(a))
+		_root.add_child(b)
+		b.sang.connect(_on_sang)
+		birds.append(b)
+	# steps under them, like the seats of a small round theatre
+	for k in 2:
+		var ps := PackedVector2Array()
+		for i in 13:
+			var a: float = lerpf(-0.85, 1.25, i / 12.0)
+			ps.append(Vector2(27 + cos(a) * (8.0 + k * 0.9), -30 + sin(a) * (8.0 + k * 0.9)))
+		for i in 13:
+			var a: float = lerpf(1.25, -0.85, i / 12.0)
+			ps.append(Vector2(27 + cos(a) * 12.0, -30 + sin(a) * 12.0))
+		slab([ps], 0.25 + k * 0.25, 0.5, rings("gallery", Vector2(27, -30), 0.6))
+	# the chick, on a post in the middle
+	var post := StaticBody3D.new()
+	post.position = Vector3(27, 0, -30)
+	_root.add_child(post)
+	_part(post, MeshKit.column([[0.0, 0.7, 0.7], [0.2, 0.42, 0.42], [0.8, 0.30, 0.30], [0.95, 0.46, 0.46]], 13), wood("gallery"), Vector3.ZERO)
+	WorldProps.cyl(post, 0.5, 1.4)
+	nest(Vector3(0, 0.92, 0), 0.5, [], post)
+	var fluff := paint("chick", Color(1.0, 0.76, 0.30), {"outline": 0.01, "emission": Color(0.15, 0.08, 0.0)})
+	_part(post, _ball, fluff, Vector3(0, 1.22, 0), Vector3(0.21, 0.20, 0.23))
+	_part(post, _ball, fluff, Vector3(0, 1.46, 0.08), Vector3(0.15, 0.15, 0.15))
+	_part(post, MeshKit.ring(0.16, 0.16, Vector2(0.03, 0.03), 14), _gold, Vector3(0.40, 1.15, 0)).rotation.z = PI * 0.5
+	chick_it = Interactable.new("Wind the wooden chick", 1.9, _wind)
+	chick_it.position = Vector3(-0.5, 1.0, 0)
+	post.add_child(chick_it)
+	carving(Vector3(22.6, 0, -26.2), PI - 0.6, T_CHOIR)
+	door_choir = way_door("choir", "walk", true, 0.4)
+	_light(Vector3(27, 5.2, -30), Color(1.0, 0.82, 0.58), 2.4, 13.0)
+	dress_room("choir", 6)
+	hanging(r, 5, 1.4, 70)
+	litter(r, 16, 71)
+	pots([Vector3(20.8, 0, -36.4), Vector3(28.8, 0, -21.6)])
+	_say("choir", "Flick: \"Five of them and none of them's breathing. I don't like it when they're good likenesses.\"")
+
+
+func _wind() -> void:
+	if _singing:
+		return
+	if verse >= 3:
+		tell("The chick sings his song all through, by himself, and is happy.")
+		return
+	_singing = true
+	_sung.clear()
+	_want.clear()
+	for n: int in SONGS[verse]:
+		_want.append(4 - n if verse == 2 else n)
+	chick_it.enabled = false
+	Sfx.play("chirp", -8.0, 1.2)
+	await get_tree().create_timer(0.8, false).timeout
+	for n: int in SONGS[verse]:
+		birds[n].sing()
+		await get_tree().create_timer(0.62, false).timeout
+	chick_it.enabled = true
+	_singing = false
+
+
+func _on_sang(which: int) -> void:
+	if _singing:
+		return
+	if verse >= 3 or _want.is_empty():
+		birds[which].sing()
+		if verse < 3 and not _said.has("wind"):
+			_said["wind"] = true
+			tell("The wooden bird sings one clear note, and waits. Nobody has given it a song to answer.")
+		return
+	var ok: bool = which == _want[_sung.size()]
+	birds[which].sing(not ok)
+	if not ok:
+		_sung.clear()
+		_choir_fails += 1
+		_want.clear()
+		var hint: String = "\n\nWind him again, and watch the lights as well as listen." if verse < 2 else "\n\nThat is what HE sang. She answered him upside down."
+		tell("Sour. All five birds shut their beaks." + hint)
+		var list: Array = foes.get("choir", [])
+		if alive(list) < 1:
+			list.append_array(_spawn("m", Vector3(24, 3.6, -35)))
+			foes["choir"] = list
+		return
+	_sung.append(which)
+	if _sung.size() < _want.size():
+		return
+	_want.clear()
+	_sung.clear()
+	verse += 1
+	Sfx.play("quest", -6.0)
+	match verse:
+		1:
+			tell("The chick bounces in his nest. That was right. He has another.")
+		2:
+			tell("Right again. The chick looks up, at an empty perch a long way above him.\n\nThe last one is for his mother.")
+		3:
+			mark("choir")
+			_move_door(door_choir, true)
+			_unclench(false)
+			tell("High where he was low, and low where he was high. For the length of a breath the two songs fit together, and the whole tree rings with it.\n\nIn the north wall a door sinks out of the way. And a long way down, at the foot of the shaft, on the south side, something that has been clenched for years lets go.\n---\nFlick: \"I know that song. I know that SONG. I was in an egg!\"")
+
+
+# ====================================================================== the feather walk
+
+func _feather_walk() -> void:
+	var r: Room = enter("walk")
+	r.back = Vector3(24.2, 0.3, -47.6)
+	carving(Vector3(27.0, 0, -47.4), PI + 0.4, T_WALK)
+	# up the root at the east end...
+	var ramp := StaticBody3D.new()
+	_root.add_child(ramp)
+	var a := Vector3(28.8, 0.0, -51.6)
+	var b := Vector3(22.6, 3.3, -52.0)
+	var d: Vector3 = b - a
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(d.length() + 0.6, 0.5, 2.2)
+	cs.shape = sh
+	cs.basis = Basis(d.normalized(), d.normalized().cross(Vector3.BACK).normalized() * -1.0, Vector3.BACK).orthonormalized()
+	cs.position = (a + b) * 0.5 - Vector3(0, 0.24, 0)
+	ramp.add_child(cs)
+	for k in 5:
+		var o: float = (k - 2) * 0.46
+		root(PackedVector3Array([a + Vector3(0.9, -0.5, o), a.lerp(b, 0.3) + Vector3(0, -0.20 + 0.05 * (k % 2), o), a.lerp(b, 0.65) + Vector3(0, -0.24 + 0.05 * (k % 2), o * 1.05), b + Vector3(0, -0.22, o)]), 0.30, 0.27, "gallery")
+	slab([PackedVector2Array([Vector2(20.4, -53.4), Vector2(22.45, -53.4), Vector2(22.45, -50.6), Vector2(20.4, -50.6)])], 3.3, 0.4, rings("gallery", Vector2(18, -52), 0.4))
+	root(PackedVector3Array([Vector3(21.2, -0.3, -53.0), Vector3(21.0, 1.6, -52.4), Vector3(21.4, 3.0, -52.0)]), 0.55, 0.42, "gallery", true)
+	# ...and across on the wing to the old perch at the west end
+	var ledge := PackedVector2Array([Vector2(3.0, -48.0), Vector2(11.4, -49.6), Vector2(12.2, -51.4), Vector2(11.0, -53.4), Vector2(3.0, -56.0)])
+	slab(Geometry2D.intersect_polygons(ledge, disc_poly(Vector2(18, -50.5), 13.2, 40)), 1.75, 2.1, rings("gallery", Vector2(8, -52), 0.4))
+	chest_k2 = key_chest(Vector3(7.2, 1.75, -51.4), PI * 0.5, false, "k2")
+	door_walk = way_door("walk", "ring", true, 0.5)
+	var bar: Array = lever(Vector3(10.6, 0, -47.6), PI * 0.85, "Lift the bar on the door", func() -> void:
+		if not done("walk_door"):
+			mark("walk_door")
+			_move_door(door_walk, true)
+			tell("The bar comes up, and the door to the shaft swings open. It was never locked. It was only ever shut."))
+	bar[0].reach = 1.7
+	for i in 9:
+		var x: float = 9.0 + i * 2.3
+		var y: float = 5.0 - 0.5 * absf(i - 4.0) * 0.4
+		var z: float = -50.5 + sin(i * 2.4) * 2.6
+		root(PackedVector3Array([Vector3(x, 6.3, z), Vector3(x + 0.1, (y + 6.3) * 0.5, z), Vector3(x, y - 0.5, z)]), 0.03, 0.03, "gallery")
+		nest(Vector3(x, y - 0.9, z), 0.55 + 0.12 * (i % 3))
+	_light(Vector3(12, 4.6, -50.5), Color(1.0, 0.82, 0.56), 2.2, 11.0)
+	_light(Vector3(24, 4.8, -50.5), Color(1.0, 0.82, 0.56), 2.2, 11.0)
+	dress_room("walk", 8)
+	litter(r, 40, 80)
+	pots([Vector3(14.6, 0, -47.0), Vector3(28.6, 0, -48.4)])
+	_pack("walk", "walk", [["d", Vector3(24.0, 0.05, -48.2)], ["d", Vector3(16.4, 0.05, -51.5)], ["d", Vector3(13.8, 0.05, -48.4)]])
+
+
+func _restore_galleries() -> void:
+	if done("plug"):
+		plug.clear()
+	if done("nursery"):
+		_turned_out = true
+		chest_k1 = _k1_chest()
+		for it in nursery_its:
+			it.prompt = "Look at the wooden mother"
+	if done("choir"):
+		verse = 3
+		_set_door(door_choir, true)
+	if done("walk_door"):
+		_set_door(door_walk, true)
+	if done("shelves"):
+		_set_shelves(true, true)

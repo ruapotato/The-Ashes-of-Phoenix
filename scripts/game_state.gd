@@ -323,7 +323,13 @@ func hint() -> String:
 		return "Flick: \"There's a whole village up those trees! The stair winds round the first big trunk. Find whoever's in charge. It's always the one with the stick.\""
 	if not flag("nw_road_down"):
 		return "Flick: \"Five lamps: the Stair Tree, the lookout, the islet in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Point the wand and don't sneeze.\""
-	return "Flick: \"The High Road's down! From the lookout, over the tops of the trees, to the Mother Tree. (After that... it isn't built yet. Don't tell anyone I said that.)\""
+	if dungeon == "heartwood":
+		if not has_item("egg"):
+			return "Flick: \"Read the carvings - whoever lived here couldn't stop writing things down. And the big hole in the middle goes DOWN. Things you lose go down. So do things somebody hid.\""
+		return "Flick: \"Three taps to wake the tree, and a stripe on the shaft wall for each. If you can't get somewhere, ask whether the EGG can: it floats, it's heavy, and it fits where you don't.\""
+	if not flag("heartwood_done"):
+		return "Flick: \"The Mother Tree! Take the High Road from the lookout, over the tops of the trees, and glide down. Five lamps lit - it'll be expecting us.\""
+	return "Flick: \"Next is that burnt old keep, north-west across the field. (It isn't built yet. Don't tell anyone I said that.)\""
 
 
 func set_objective(t: String) -> void:

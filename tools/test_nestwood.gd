@@ -356,6 +356,23 @@ func _lamps() -> void:
 	check("and a glide down to the Mother Tree", _in(L.MOTHER, 24.0) and ember.global_position.y < 3.0, "at %s" % ember.global_position)
 	check("...which loosens the low road", GameState.flag("nw_low_road"))
 	GameState.clear_all_messages()
+	# to the door, and in; and out again by the way the dungeon sends her
+	await _put(wood.ground(L.MOTHER.x - 7.4, L.MOTHER.y - 7.4) + Vector3(0, 0.4, 0))
+	await _toward(wood.ground(L.MOTHER.x, L.MOTHER.y), 40, 8.4)
+	check("the door offers itself", GameState.prompt_text.contains("Mother Tree"), GameState.prompt_text)
+	Input.action_press("interact")
+	await _frames(3)
+	Input.action_release("interact")
+	for i in 400:
+		await get_tree().physics_frame
+		if main.area_name == "heartwood" and not main._busy:
+			break
+	check("the Mother Tree lets her in", main.area is Heartwood and ember.is_on_floor())
+	GameState.clear_all_messages()
+	main.area.debug_complete()
+	await _go("nestwood")
+	check("she comes out by the tree, not at the forest gate", _in(L.MOTHER, 16.0) and ember.is_on_floor())
+	check("and the birds are home", main.area.get_children().any(func(n: Node) -> bool: return n is TruePhoenix))
 
 
 # ---------------------------------------------------------------- pictures
