@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode depth_draw_never, shadows_disabled, specular_disabled, cull_disabled;
 
 uniform int mode = 0;
+uniform vec3 ink : source_color = vec3(0.15, 0.13, 0.14);      // what it is drawn in
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 instance uniform float seed_ = 0.0;
 
@@ -27,7 +28,7 @@ float oval(vec2 p, vec2 c, vec2 r) {
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float n = vnoise(p * 3.0 + seed_ * 7.3) * 0.6 + vnoise(p * 9.0 + seed_ * 3.1) * 0.4;
-	vec3 col = vec3(0.020, 0.016, 0.018);
+	vec3 col = ink;
 	float a;
 	if (mode == 0) {
 		float d = length(p * vec2(1.0, 0.94)) + (n - 0.5) * 0.55 - max(0.0, -p.y) * 0.10;

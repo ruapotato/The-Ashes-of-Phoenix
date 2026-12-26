@@ -433,16 +433,46 @@ static func ruin_column(area: Node3D, x: float, z: float, hgt: float, material: 
 ## A campfire with a warm light.
 static func campfire(area: Node3D, x: float, z: float) -> void:
 	var b := body(area, gnd(area, x, z))
-	part(b, mesh("fire_ring", func() -> Mesh: return MeshKit.column([[0.0, 0.5, 0.5], [0.12, 0.4, 0.4]], 10)), mat("old_stone"))
-	for k in 3:
-		part(b, mesh("fire_tongue", func() -> Mesh: return MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.3, 0), Vector3(-0.1, 0.55, 0), Vector3(0, 0.8, 0), 6), MeshKit.taper(7, Vector2(0.14, 0.14), Vector2(0.17, 0.17), 0.3), 6)), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(0, 0.1, 0), Vector3.ONE, Vector3(0, k * 2.1, 0))
+	# a scorched bed, a ring of stones that do not match, and logs leaned together over it
+	part(b, mesh("fire_bed", func() -> Mesh: return MeshKit.column([[-0.10, 0.56, 0.56], [0.015, 0.50, 0.50], [0.05, 0.22, 0.22]], 14)), mat("burnt"))
+	for k in 9:
+		var a: float = TAU * k / 9.0 + 0.1 * sin(k * 3.7)
+		var s: float = 0.15 + 0.035 * sin(k * 2.3)
+		part(b, mesh("fire_stone%d" % (k % 3), func() -> Mesh: return MeshKit.blob(60 + k % 3, 0.24, 1.5, 0.45)), mat("old_stone"), Vector3(cos(a) * 0.56, 0.05, sin(a) * 0.56), Vector3(s * 1.25, s * 0.95, s), Vector3(0, -a, 0.1))
+	for k2 in 5:
+		var a2: float = TAU * k2 / 5.0 + 0.4
+		var o := Vector3(cos(a2), 0, sin(a2))
+		part(b, MeshKit.tube(PackedVector3Array([o * 0.44 + Vector3(0, 0.05, 0), o * 0.18 + Vector3(0, 0.24, 0), -o * 0.06 + Vector3(0, 0.44 + 0.05 * (k2 % 2), 0)]), [0.066, 0.060, 0.035], 7), mat("dark_wood"))
+	part(b, mesh("fire_coals", func() -> Mesh: return MeshKit.blob(12, 0.35, 2.4, 0.5)), _fire_mat("coals"), Vector3(0, 0.08, 0), Vector3(0.27, 0.10, 0.27))
+	for k3 in 7:
+		var a3: float = k3 * 2.4
+		var tall: float = [0.92, 0.62, 0.74, 0.46, 0.56, 0.40, 0.34][k3]
+		var from := Vector3(cos(a3), 0, sin(a3)) * (0.0 if k3 == 0 else 0.06 + 0.022 * k3)
+		var lean := Vector3(cos(a3), 0, sin(a3)) * 0.10
+		var tongue := part(b, MeshKit.tube(MeshKit.bezier(from, from + lean * 0.9 + Vector3(0, tall * 0.35, 0), from - lean * 0.7 + Vector3(0, tall * 0.7, 0), from * 0.4 + lean * 0.5 + Vector3(0, tall, 0), 7), MeshKit.taper(8, Vector2(0.05, 0.05), Vector2(0.115, 0.115) * (0.6 + tall * 0.6), 0.3), 7), _fire_mat("flame"), Vector3(0, 0.10, 0))
+		tongue.set_meta("nobake", true)            # (each flickers by itself)
+		tongue.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		tongue.set_instance_shader_parameter("fire_phase", k3 * 1.9)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.25)
 	l.light_energy = 1.6
 	l.omni_range = 8.0
 	l.position.y = 1.0
 	b.add_child(l)
-	cyl(b, 0.45, 0.3)
+	cyl(b, 0.55, 0.32)
+
+
+static func _fire_mat(id: String) -> ShaderMaterial:
+	if not _mats.has("fire_" + id):
+		var m: ShaderMaterial
+		if id == "coals":
+			m = Mats.toon(Color(0.95, 0.26, 0.05), {"emission": Color(1.7, 0.42, 0.05), "outline": 0.0, "grain": 0.6, "grain_scale": 9.0})
+		else:
+			m = Mats.flame(Color(1.0, 0.24, 0.03), Color(1.0, 0.80, 0.28), 1.7, 0.0)
+			m.set_shader_parameter("fire", 0.16)
+			m.set_shader_parameter("fire_speed", 2.6)
+		_mats["fire_" + id] = m
+	return _mats["fire_" + id]
 
 
 ## A scarecrow in somebody's old coat.

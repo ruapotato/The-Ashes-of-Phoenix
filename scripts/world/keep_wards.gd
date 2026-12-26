@@ -227,14 +227,31 @@ func _great_gate() -> void:
 	here.y = g.height_at(here.x, here.z)
 	g.spots["Gate"] = [here, yaw + PI]
 	for sx3: float in [-1.0, 1.0]:
-		var sole := WorldProps.part(w, WorldProps.ball(), K.mat("clean"), Vector3(sx3 * 0.13, g.height_at(here.x, here.z) - gy + 0.035, 1.58), Vector3(0.075, 0.02, 0.155), Vector3(0, sx3 * 0.12, 0))
+		var sole := _stain(w, 1, Vector2(0.21, 0.40), Vector3(sx3 * 0.14, g.height_at(here.x, here.z) - gy + 0.050, 1.55), Color(0.80, 0.74, 0.64), 1.0)
+		sole.rotation.y = sx3 * 0.12
 		sole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	WorldProps.part(w, MeshKit.column([[0.0, 1.5, 1.2], [0.022, 1.42, 1.12]], 26), K.mat("soot"), Vector3(0, g.height_at(here.x, here.z) - gy - 0.004, 1.5))
+	_stain(w, 0, Vector2(4.6, 3.9), Vector3(0, g.height_at(here.x, here.z) - gy + 0.035, 1.45), Color(0.10, 0.09, 0.10), 0.95)
 	WorldProps.plaque(w, Vector3(0.2, 1.3, 0.75), "Look at the wall", func() -> String:
 		var t := "The wall behind the gate's windlass is black from end to end, and in the middle of the black there is a clean place, the shape of somebody standing. Arms out to the wheel. Hair every which way. The fire went round.\n---\nOn the flags under it, two clean boot-prints, side by side."
 		if KeepWatch.step() >= KeepWatch.LAST:
 			return t + "\n---\nThey are the size of yours. Lots of people have feet that size. Flick has said so twice."
 		return t + "\n---\nFlick: \"Soldier's boots. Bit big for her, I'd say - see how they turned in at the heel?\"", 2.0)
+
+
+## Something left on the flags: a cloud of soot (kind 0) or a boot-print with its toe toward the wall (kind 1).
+func _stain(w: Node3D, kind: int, size: Vector2, at: Vector3, ink: Color, strength: float) -> MeshInstance3D:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/burntkeep_soot.gdshader")
+	m.set_shader_parameter("mode", kind)
+	m.set_shader_parameter("ink", ink)
+	m.set_shader_parameter("strength", strength)
+	m.render_priority = kind
+	var q := PlaneMesh.new()
+	q.size = size
+	var mi := WorldProps.part(w, q, m, at)
+	mi.set_meta("nobake", true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
 
 
 ## A pale silhouette on black stone, hardly thicker than paint.
