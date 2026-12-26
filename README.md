@@ -56,6 +56,8 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **The Far Shore** (`shore.gd`, `shore_*.gd`) - across Mirrormere by ferry, once she has the wand: the village of Slackwater, a boat of her own to sail,
+  a drowned road, and the sea cave (area `seacave`), where the tide has been stuck for eleven years. `tools/test_shore.tscn` plays it.
 - **Mount Pyre** (`pyre.gd`, `pyre_*.gd`) - between the field and the Forge: the mining town of Cinderford, a stream to be walked home until it turns
   the old wheel and the lift runs, and the mine Number Two (area `mine`), where blue air burns. `tools/test_pyre.tscn` plays it.
 - **The Rising Canyon** (`canyon.gd`, `canyon_*.gd`) - north-east of the field, past a wind that throws people out. Sixty metres deep; a camp of

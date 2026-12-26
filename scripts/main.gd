@@ -32,13 +32,13 @@ const OPENING: Array[String] = [
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14], "canyon": [Vector2(85, -128), 0.14], "pyre": [Vector2(0, -162), 0.26]}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14], "canyon": [Vector2(85, -128), 0.14], "pyre": [Vector2(0, -162), 0.26], "shore": [Vector2(40, 172), 0.09]}
 ## What each place plays. (An area may still say otherwise with meta "music"; anything not named here does.)
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 ## Doors that already exist, to places that do not yet.
 const UNBUILT: Array[String] = ["aerie", "thehollow", "understair"]
-const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre"}
+const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre", "shore": "far_shore"}
 
 
 func _ready() -> void:
@@ -114,6 +114,10 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Nestwood.new()
 		"canyon":
 			area = Canyon.new()
+		"shore":
+			area = FarShore.new()
+		"seacave":
+			area = SeaCave.new()
 		"pyre":
 			area = MountPyre.new()
 		"mine":

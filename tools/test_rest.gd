@@ -3,7 +3,7 @@ extends Node
 ## feels under (and into) each pot, chest, cage, cache, villager, foe and brazier.
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]
 
-const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
+const AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "mine", "shore", "seacave", "home", "smithy", "house_maren", "house_pip", "house_tolle", "barrow", "sanctum", "shrine", "forge", "heartwood", "keep"]
 
 var fails := 0
 var main: Node
@@ -46,7 +46,7 @@ func _kind(t: Node) -> String:
 func _gather(n: Node, out: Array) -> void:
 	for c in n.get_children():
 		if c is Pot or c is Chest or c is CagedPhoenix or c is WorldCache or c is Villager or c is FireTarget or c is Cinderling or c is WorldThornback or c is EggPlate \
-				or (c is FoeKit and not c is FoeSkimmer and not c is FoeDropnest and not c is FoeHuffer):
+				or (c is FoeKit and not c is FoeSkimmer and not c is FoeDropnest and not c is FoeHuffer and not c is ShoreFoeBlinker):
 			if (c as Node3D).is_visible_in_tree():
 				out.append(c)
 		_gather(c, out)

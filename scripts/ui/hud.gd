@@ -110,7 +110,7 @@ func _process(delta: float) -> void:
 		_toast_t = maxf(0.0, _toast_t - delta)
 		queue_redraw()
 	var swimmer := get_tree().get_first_node_in_group("player") as EmberPlayer
-	var air: float = swimmer.breath / EmberPlayer.BREATH if swimmer else 1.0
+	var air: float = swimmer.breath / EmberPlayer.lungs() if swimmer else 1.0
 	if air != _air:
 		_air = air
 		queue_redraw()

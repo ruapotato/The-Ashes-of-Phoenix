@@ -642,6 +642,11 @@ func _stop_swimming() -> void:
 	_climb_t = -1.0
 
 
+## How long she can stay under, in seconds: twice as long with the Tide Pearl from the sea cave.
+static func lungs() -> float:
+	return BREATH * (2.0 if GameState.has_item("tide_pearl") else 1.0)
+
+
 ## Watches the water every frame: whether she is in it, out of her depth, or out of air.
 func _watch_water(delta: float) -> void:
 	_surface = water_here(global_position) if mount == null else -INF
@@ -671,7 +676,7 @@ func _watch_water(delta: float) -> void:
 		if GameState.message_text == "" and not frozen:
 			breath = maxf(0.0, breath - delta)
 	else:
-		breath = minf(BREATH, breath + delta * BREATH / 1.6)
+		breath = minf(lungs(), breath + delta * lungs() / 1.6)
 		_gasp = false
 	if breath <= 0.0 and not _gasp:
 		_gasp = true
@@ -680,7 +685,7 @@ func _watch_water(delta: float) -> void:
 		GameState.damage(1)
 		if GameState.hearts <= 0:
 			GameState.heal_full()
-			breath = BREATH
+			breath = lungs()
 			_stop_swimming()
 			GameState.show_message("The last of her fire goes out in the dark water... and somewhere on the bank, a coal takes light.")
 			get_tree().call_group("main", "respawn")

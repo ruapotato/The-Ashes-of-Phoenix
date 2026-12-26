@@ -55,8 +55,8 @@ const QUESTS := {
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 12        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 14
+const CAGES := 13        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 17
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -82,6 +82,13 @@ const PLACES := {
 	"canyon_camp": {"title": "The Wind Camp", "pos": Vector2(83, -122)},
 	"canyon_garden": {"title": "The Hanging Garden", "pos": Vector2(89, -130)},
 	"aerie_door": {"title": "The Aerie's Doorstep", "pos": Vector2(85, -147)},
+	"far_shore": {"title": "The Far Shore", "pos": Vector2(40, 162)},
+	"slackwater": {"title": "Slackwater", "pos": Vector2(40, 165)},
+	"lamp_rock": {"title": "Lamp Rock", "pos": Vector2(48, 168)},
+	"gannet_head": {"title": "Gannet Head", "pos": Vector2(32, 173)},
+	"drowned_road": {"title": "The Drowned Road", "pos": Vector2(40, 174)},
+	"two_sisters": {"title": "The Two Sisters", "pos": Vector2(46, 175)},
+	"the_throat": {"title": "The Throat", "pos": Vector2(41, 181)},
 	"cinderford": {"title": "Cinderford", "pos": Vector2(0, -160)},
 	"forge_door": {"title": "The Forge's Door", "pos": Vector2(0, -188)},
 	"pyre_crater": {"title": "The Crater", "pos": Vector2(-18, -187)},
@@ -320,6 +327,10 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "seacave":
+		return SeaCave.hint()
+	if area == "shore":
+		return FarShore.hint()
 	if dungeon == "mine":
 		return "Flick: \"Blue air goes BANG. So: light it when it's next to a wall, and we're not.\""
 	if dungeon == "heartwood":

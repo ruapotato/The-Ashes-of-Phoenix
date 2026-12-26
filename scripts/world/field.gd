@@ -44,6 +44,7 @@ func _init() -> void:
 	_town()
 	_mountain()
 	_lake()
+	add_child(ShoreFerry.new())
 	_wayside()
 	exit_to("village", WEST_X - 4.0, 0.0, 9.0)
 	add_to_group("swim_area")
@@ -89,6 +90,8 @@ func _ready() -> void:
 
 
 func spawn_for(prev: String) -> Array:
+	if prev == "shore":
+		return ShoreFerry.landing(self)
 	if prev == "forge" or prev == "pyre":
 		return [ground(0, PASS_Z + 6.0) + Vector3(0, 0.3, 0), 0.0]
 	if prev == "shrine":
