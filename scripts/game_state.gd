@@ -48,11 +48,13 @@ const QUESTS := {
 	"rings": {"title": "The Kite Hill Run", "who": "Jory, Kite Hill", "what": "Glide from the top of Kite Hill through every ring before the sand runs out.", "reward": "an ember shard"},
 	"targets": {"title": "Sparks at the Fair", "who": "Barker Quill, Sunreach market", "what": "Hit eight targets with the wand before the bell.", "reward": "an ember shard"},
 	"cull": {"title": "Notice: Cinderlings", "who": "The notice board, Sunreach", "what": "Put out five cinderlings in Sunreach Field, then claim the bounty at the board.", "reward": "40 sunstones"},
+	"vanes": {"title": "Three Readings", "who": "Barney, the Rising Canyon", "what": "Read Barney's three cup-wheels: in the hanging garden, in the slot, and on Wilf's perch.", "reward": "60 sunstones"},
+	"oldkite": {"title": "The Old Lady", "who": "Sukie, the Rising Canyon", "what": "Bring Sukie's oldest kite down from the canyon's rim.", "reward": "an ember shard"},
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 10        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 10
+const CAGES := 11        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 12
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -75,6 +77,9 @@ const PLACES := {
 	"keep_inner": {"title": "The Inner Ward", "pos": Vector2(-95, -101)},
 	"keep_garden": {"title": "The Dead Garden", "pos": Vector2(-105, -97)},
 	"keep_graves": {"title": "The Graveyard", "pos": Vector2(-85, -101)},
+	"canyon_camp": {"title": "The Wind Camp", "pos": Vector2(83, -122)},
+	"canyon_garden": {"title": "The Hanging Garden", "pos": Vector2(89, -130)},
+	"aerie_door": {"title": "The Aerie's Doorstep", "pos": Vector2(85, -147)},
 	"canyon": {"title": "The Rising Canyon", "pos": Vector2(85, -128)},
 	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
 	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
@@ -360,7 +365,17 @@ func hint() -> String:
 			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
 	if not flag("keep_done"):
 		return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
-	return "Flick: \"North-east next: the canyon where all the wind goes UP. (It isn't built yet. Don't tell anyone I said that.)\""
+	if not flag("cn_mouth"):
+		return "Flick: \"North-east, where the wind throws people out. It stops for breath, though! Put a wall up, hide, wait, run.\""
+	if not flag("cn_met"):
+		return "Flick: \"Somebody's flying kites off that ledge. Let's ask them about the big door.\""
+	if not flag("cn_reed"):
+		return "Flick: \"One wind, and it goes out by the first open door. So shut the first one. It had a lid, once.\""
+	if not flag("cn_crown"):
+		return "Flick: \"Grandfather wants something heavy left in his dish. And something's nested in the last one. You've got a wand.\""
+	if not flag("cn_door"):
+		return "Flick: \"All three shut at once, and don't mend anything else! Then up on the last wind.\""
+	return "Flick: \"The big stone feathers are open. Up there! ...I'm not nervous. YOU'RE nervous.\""
 
 
 func set_objective(t: String) -> void:

@@ -805,7 +805,7 @@ func _part_secrets() -> void:
 	_put(WorldField.CANYON_X, WorldField.CANYON_Z - 16.0)
 	await _frames(10)
 	await _walk_to(Vector3(WorldField.CANYON_X, 0, WorldField.CANYON_Z - 50.0), 1.0, 400)
-	check("canyon: the wind will not let her in", ember.global_position.z > WorldField.CANYON_Z - 34.0 and GameState.message_text.contains("wind"), "z %.0f" % ember.global_position.z)
+	check("canyon: the wind will not let her in", ember.global_position.z > WorldField.CANYON_Z - 46.0 and main.area_name == "field", "z %.0f" % ember.global_position.z)
 	GameState.clear_all_messages()
 
 

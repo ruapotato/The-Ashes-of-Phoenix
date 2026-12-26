@@ -93,6 +93,8 @@ func spawn_for(prev: String) -> Array:
 		return [ground(0, PASS_Z + 6.0) + Vector3(0, 0.3, 0), 0.0]
 	if prev == "shrine":
 		return [ground(TOWER.x - 6.0, TOWER.y + 2.0) + Vector3(0, 0.3, 0), 0.0]
+	if prev == "canyon":
+		return CanyonMouth.way_out(self)
 	if prev == "grounds":
 		return KeepDrain.way_out(self)
 	if prev == "nestwood":

@@ -34,8 +34,6 @@ var tufts: WorldTufts
 var heron: WorldHeron
 var finds: WorldFinds
 var thornbacks: Array[WorldThornback] = []
-var _wind_told := 0.0
-var _wind_fx: CPUParticles3D
 var _t := 0.0
 var _sleep_t := 0.0
 var _nest_crowns: Array[Node3D] = []
@@ -123,6 +121,7 @@ func _init(field: Field) -> void:
 	_cull_props()
 	f._lap("  merging")
 	f.add_child(KeepDrain.at_keep(f))          # the way in under the wall (built after the merging: it moves)
+	f.add_child(CanyonMouth.new(f))            # the windbreaks in the canyon's mouth
 	f.exit_to("town", Field.TOWN_X - 4.2, 0.0, 3.2, "@day", "\"Gate's shut till sun-up,\" the guard calls down. \"Nobody in after dusk - there are things walking the field. Find a fire and wait for morning.\"")
 
 
@@ -469,29 +468,6 @@ func _canyon() -> void:
 		var horn := WorldProps.body(f, f.ground(CANYON_X + sx * 13.0, CANYON_Z - 11.0) - Vector3(0, 2.0, 0))
 		WorldProps.part(horn, MeshKit.column([[0.0, 6.0, 5.0], [8.0, 4.2, 4.6], [17.0, 3.0, 2.6], [24.0, 1.6, 1.8], [28.0, 0.3, 0.3]], 9), f._rock_mat, Vector3.ZERO, Vector3.ONE, Vector3(0, sx, sx * 0.08))
 		WorldProps.cyl(horn, 4.4, 14.0)
-	_wind_fx = CPUParticles3D.new()
-	_wind_fx.amount = 90
-	_wind_fx.lifetime = 2.2
-	_wind_fx.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_wind_fx.emission_box_extents = Vector3(7.0, 4.0, 2.0)
-	_wind_fx.direction = Vector3(0, 0.05, 1)
-	_wind_fx.spread = 6.0
-	_wind_fx.initial_velocity_min = 14.0
-	_wind_fx.initial_velocity_max = 20.0
-	_wind_fx.gravity = Vector3.ZERO
-	var streak := QuadMesh.new()
-	streak.size = Vector2(0.03, 1.6)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.albedo_color = Color(1, 1, 1, 0.35)
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	streak.material = sm
-	_wind_fx.mesh = streak
-	_wind_fx.particle_flag_align_y = true
-	_wind_fx.position = Vector3(CANYON_X, f.height_at(CANYON_X, CANYON_Z - 40.0) + 4.0, CANYON_Z - 42.0)
-	_wind_fx.visibility_aabb = AABB(Vector3(-20, -10, -10), Vector3(40, 30, 70))
-	add_child(_wind_fx)
 	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nThe wind in there only goes one way: OUT, and up.\nCarts, mules and three surveyors have been returned to this sign. Do not be the fourth.")
 	for k in 5:
 		WorldProps.pennant(f, CANYON_X - 7.0 + k * 3.5, CANYON_Z - 16.0 - (k % 2) * 3.0, Color(0.9, 0.9, 0.85), 3.0 + (k % 3))
@@ -906,19 +882,3 @@ func _process(delta: float) -> void:
 	if _sleep_t <= 0.0:
 		_sleep_t = 0.35
 		_sleepers()
-
-
-func _physics_process(delta: float) -> void:
-	# the canyon's wind: the further in, the harder it throws her back
-	var ember: Node3D = get_tree().get_first_node_in_group("player")
-	if ember == null:
-		return
-	_wind_told = maxf(0.0, _wind_told - delta)
-	var p: Vector3 = ember.global_position
-	if absf(p.x - CANYON_X) < 14.0 and p.z < CANYON_Z - 18.0:
-		var push: float = smoothstep(CANYON_Z - 18.0, CANYON_Z - 28.0, p.z) * 11.0
-		ember.global_position.z += push * delta
-		if push > 5.0 and _wind_told <= 0.0:
-			_wind_told = 25.0
-			Sfx.play("wisp", -8.0, 0.6)
-			GameState.show_message("The wind out of the canyon picks Ember up by the coat and sets her down where she started.\n---\nFlick: \"It's going UP in there. All of it. You'd need to be lighter than you are, and I'd need to be braver than I am.\"")

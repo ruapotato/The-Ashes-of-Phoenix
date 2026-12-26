@@ -32,11 +32,13 @@ const OPENING: Array[String] = [
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14]}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14], "canyon": [Vector2(85, -128), 0.14]}
 ## What each place plays. (An area may still say otherwise with meta "music"; anything not named here does.)
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
-const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds"}
+## Doors that already exist, to places that do not yet.
+const UNBUILT: Array[String] = ["aerie"]
+const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon"}
 
 
 func _ready() -> void:
@@ -79,6 +81,9 @@ func _ready() -> void:
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
+	if target in UNBUILT:
+		GameState.toast("Nothing beyond here yet: still being built")
+		return
 	_busy = true
 	player.frozen = true
 	if not instant:
@@ -107,6 +112,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Town.new()
 		"nestwood":
 			area = Nestwood.new()
+		"canyon":
+			area = Canyon.new()
 		"grounds":
 			area = KeepGrounds.new()    # inside the Burnt Keep's walls
 		"home", "smithy", "house_maren", "house_pip", "house_tolle":
