@@ -2107,10 +2107,10 @@ func _s_last() -> bool:
 	Input.action_release("interact")
 	for i in 240:
 		await get_tree().physics_frame
-		if main.area_name == "field":
+		if main.area_name == "pyre":
 			break
-	check("the exit leads out to the field, and the forge is marked done", main.area_name == "field" and GameState.flags.get("forge_done", false))
-	return main.area_name == "field"
+	check("the exit leads out onto the mountain, and the forge is marked done", main.area_name == "pyre" and GameState.flags.get("forge_done", false))
+	return main.area_name == "pyre"
 
 
 # ====================================================================== extras (set up by teleport)

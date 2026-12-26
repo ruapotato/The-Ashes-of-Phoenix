@@ -561,14 +561,7 @@ func _mother_tree() -> void:
 	# a flat stone, and the girl on it
 	var slab := WorldProps.body(self, ground(L.MOTHER.x - 15.5, L.MOTHER.y - 5.0), face + 0.35)
 	WorldProps.box(slab, Vector3(2.6, 3.2, 0.5), Vector3(0, 1.4, 0), WorldProps.mat("old_stone"))
-	var hair := Mats.toon(Color(0.70, 0.22, 0.10), {"outline": 0.0, "grain": 0.4, "grain_scale": 8.0})
-	var paint := Mats.toon(Color(0.86, 0.78, 0.62), {"outline": 0.0, "grain": 0.4, "grain_scale": 8.0})
-	part(slab, ball, paint, Vector3(0, 2.0, 0.25), Vector3(0.17, 0.2, 0.05))
-	part(slab, MeshKit.column([[0.0, 0.42, 0.05], [0.9, 0.14, 0.05]], 10), Mats.toon(Color(0.28, 0.42, 0.30), {"outline": 0.0, "grain": 0.4, "grain_scale": 8.0}), Vector3(0, 0.9, 0.25))
-	for k5 in 6:
-		var x5: float = (k5 - 2.5) * 0.11
-		part(slab, MeshKit.tube(MeshKit.bezier(Vector3(x5 * 0.6, 2.12, 0.27), Vector3(x5 * 1.5, 2.4, 0.27), Vector3(x5 * 2.8, 2.45, 0.27), Vector3(x5 * 3.0, 2.75 - absf(x5) * 0.6, 0.26), 6), MeshKit.taper(7, Vector2(0.05, 0.02), Vector2(0.08, 0.02), 0.4), 6, Vector3.RIGHT), hair)
-	part(slab, ball, gold, Vector3(0.42, 1.5, 0.27), Vector3(0.12, 0.16, 0.05))
+	WorldProps.painting(slab, Vector3(0, 1.62, 0.262), Vector2(2.35, 2.35), Color(0.24, 0.42, 0.24), 4, false, 0.8)
 	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "A girl in a green forester's smock, red hair standing up like fire, setting an egg down in a nest as carefully as you would set down a full cup.\n---\nFlick: \"...She looks like she's done it before.\"", 2.6)
 
 

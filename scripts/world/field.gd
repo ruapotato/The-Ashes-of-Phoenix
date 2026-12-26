@@ -89,7 +89,7 @@ func _ready() -> void:
 
 
 func spawn_for(prev: String) -> Array:
-	if prev == "forge":
+	if prev == "forge" or prev == "pyre":
 		return [ground(0, PASS_Z + 6.0) + Vector3(0, 0.3, 0), 0.0]
 	if prev == "shrine":
 		return [ground(TOWER.x - 6.0, TOWER.y + 2.0) + Vector3(0, 0.3, 0), 0.0]
@@ -395,7 +395,7 @@ func _mountain() -> void:
 		radii.append(1.3)
 	part(cave, MeshKit.tube(arch, radii, 8, Vector3.BACK), _rock_mat)
 	block(cave, Vector3(8.0, 7.0, 0.6), Vector3(0, 3.0, -0.8), Mats.toon(Color(0.05, 0.03, 0.04), {"outline": 0.0, "rim": 0.0, "emission": Color(0.25, 0.06, 0.0)}), Vector3.ZERO, true)
-	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void: get_tree().call_group("main", "goto", "forge"))
+	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void: get_tree().call_group("main", "goto", "pyre"))
 	onward.position = Vector3(0, 1.5, 1.5)
 	cave.add_child(onward)
 	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in Northvale lit.\nNo hands will clear this - it wants fire hotter than any forge.")

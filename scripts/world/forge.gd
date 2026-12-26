@@ -613,7 +613,7 @@ func _build_hearth() -> void:
 	_plate(Vector3(3.0, 0, -5.2), 0.0, T_HEARTH)
 	pots([Vector3(-6.8, 0, 0.6), Vector3(-6.0, 0, 1.0), Vector3(6.6, 0, 0.8), Vector3(-6.9, 0, -5.0)])
 	# short reach: a thumb still dismissing Flick's greeting at the spawn point must not walk her out
-	var leave := Interactable.new("Go back down the pass", 1.3, func() -> void: get_tree().call_group("main", "goto", "field"))
+	var leave := Interactable.new("Go back down the pass", 1.3, func() -> void: get_tree().call_group("main", "goto", "pyre"))
 	leave.position = Vector3(0, 1.0, 1.7)
 	add_child(leave)
 	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 2.2), Mats.toon(Color(0.9, 0.75, 0.5), {"emission": Color(1.2, 0.9, 0.5), "outline": 0.0}), false)
@@ -1228,7 +1228,7 @@ func _build_crucible() -> void:
 	mural(Vector3(0, 2.1, -103.9), 0.0, MURAL, Color(0.42, 0.26, 0.16), true)
 	exit_it = Interactable.new("Follow the smoke out", 2.6, func() -> void:
 		GameState.flags["forge_done"] = true
-		get_tree().call_group("main", "goto", "field"))
+		get_tree().call_group("main", "goto", "pyre"))
 	exit_it.position = Vector3(6.4, 1.0, -98.0)
 	add_child(exit_it)
 	_block(Vector3(0.3, 3.6, 2.4), Vector3(7.85, 1.8, -98.0), Mats.toon(Color(1.0, 0.8, 0.5), {"emission": Color(1.6, 1.0, 0.4), "outline": 0.0}), false)

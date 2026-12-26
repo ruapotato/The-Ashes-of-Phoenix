@@ -687,7 +687,7 @@ func _forge() -> void:
 	GameState.clear_all_messages()
 	ok("forge part one played: hearth, anvil verse, keys 1 and 2, locks 1 and 2, bell-stone, furnace wheels, both pilots, the baths, the Striker, ASH FORM", is_open(f._door_hearth) and f._anvil_done and is_open(f.lock1) and is_open(f.lock2) and f.step_up and f.furnace_open and f.furnace_lit and f.tempered and f.mini_state == 2 and GameState.has_item("ashform") and GameState.keys == 0)
 
-	await out_and_in("forge", "Go back down the pass", "field")
+	await out_and_in("forge", "Go back down the pass", "pyre")
 	f = main.area
 	await _forge_kept("(a) forge", f, false)
 
@@ -769,7 +769,7 @@ func _forge() -> void:
 	f.exit_it.action.call()
 	for i in 900:
 		await get_tree().physics_frame
-		if main.area_name == "field" and not main._busy:
+		if main.area_name == "pyre" and not main._busy:
 			break
 	await enter("forge")
 	f = main.area

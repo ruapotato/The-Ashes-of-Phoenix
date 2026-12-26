@@ -153,6 +153,23 @@ static func plaque(parent: Node3D, pos: Vector3, prompt: String, text: Variant, 
 	return it
 
 
+## The red-haired girl, painted on something flat (shaders/mural.gdshader says what each `thing` is). Faces +Z.
+static func painting(parent: Node3D, pos: Vector3, size: Vector2, robe: Color, thing: int, grey: bool = false, age: float = 0.7) -> MeshInstance3D:
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://shaders/mural.gdshader")
+	paint.set_shader_parameter("robe", robe)
+	paint.set_shader_parameter("grey", grey)
+	paint.set_shader_parameter("thing", thing)
+	paint.set_shader_parameter("age", age)
+	paint.set_shader_parameter("seed_", fposmod(pos.x * 3.1 + size.x * 7.7 + thing * 5.0, 40.0))
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := part(parent, q, paint, pos)
+	mi.set_meta("nobake", true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 # ---------------------------------------------------------------- country props
 
 ## A post-and-rail fence along a run of points. `solid` gives it a collider (keeps birds in a pen).

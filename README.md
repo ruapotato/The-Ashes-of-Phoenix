@@ -56,6 +56,8 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **Mount Pyre** (`pyre.gd`, `pyre_*.gd`) - between the field and the Forge: the mining town of Cinderford, a stream to be walked home until it turns
+  the old wheel and the lift runs, and the mine Number Two (area `mine`), where blue air burns. `tools/test_pyre.tscn` plays it.
 - **The Rising Canyon** (`canyon.gd`, `canyon_*.gd`) - north-east of the field, past a wind that throws people out. Sixty metres deep; a camp of
   kite-flyers, and one wind that leaves by the first open mouth it finds. `tools/test_canyon.tscn` plays it.
 - **The Burnt Keep's grounds** (`keep_grounds.gd`, `keep_*.gd`) - inside the melted gate, in the north-west of the field; the egg

@@ -708,7 +708,7 @@ func _run() -> void:
 	ok("debug_complete leaves the finished state (and does not give a second heart)", GameState.has_item("ashform") and GameState.flags.get("forge_done", false) and GameState.max_hearts == 6)
 	f.exit_it.action.call()
 	await _frames(150)
-	ok("the exit leads back to the field", main.area_name == "field")
+	ok("the exit leads back out onto the mountain", main.area_name == "pyre")
 
 	# ---------------------------------------------------------------- how far is it?
 	var route: Array = [

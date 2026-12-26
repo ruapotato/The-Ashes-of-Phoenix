@@ -50,11 +50,13 @@ const QUESTS := {
 	"cull": {"title": "Notice: Cinderlings", "who": "The notice board, Sunreach", "what": "Put out five cinderlings in Sunreach Field, then claim the bounty at the board.", "reward": "40 sunstones"},
 	"vanes": {"title": "Three Readings", "who": "Barney, the Rising Canyon", "what": "Read Barney's three cup-wheels: in the hanging garden, in the slot, and on Wilf's perch.", "reward": "60 sunstones"},
 	"oldkite": {"title": "The Old Lady", "who": "Sukie, the Rising Canyon", "what": "Bring Sukie's oldest kite down from the canyon's rim.", "reward": "an ember shard"},
+	"bath": {"title": "Something Hot", "who": "Dilly Farrow, Cinderford", "what": "Bring a live clinker from the Forge's yard to the baths before it goes cold.", "reward": "60 sunstones"},
+	"tally": {"title": "Number Seventeen", "who": "Old Enoch, Cinderford", "what": "Find Amos's brass tally in Number Two and hang it on the board.", "reward": "an ember shard"},
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 11        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 12
+const CAGES := 12        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 14
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -80,6 +82,10 @@ const PLACES := {
 	"canyon_camp": {"title": "The Wind Camp", "pos": Vector2(83, -122)},
 	"canyon_garden": {"title": "The Hanging Garden", "pos": Vector2(89, -130)},
 	"aerie_door": {"title": "The Aerie's Doorstep", "pos": Vector2(85, -147)},
+	"cinderford": {"title": "Cinderford", "pos": Vector2(0, -160)},
+	"forge_door": {"title": "The Forge's Door", "pos": Vector2(0, -188)},
+	"pyre_crater": {"title": "The Crater", "pos": Vector2(-18, -187)},
+	"pyre_workings": {"title": "The Old Workings", "pos": Vector2(-7, -152)},
 	"canyon": {"title": "The Rising Canyon", "pos": Vector2(85, -128)},
 	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
 	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
@@ -314,6 +320,8 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "mine":
+		return "Flick: \"Blue air goes BANG. So: light it when it's next to a wall, and we're not.\""
 	if dungeon == "heartwood":
 		if not has_item("egg"):
 			return "Flick: \"Read the carvings - whoever lived here couldn't stop writing things down. And the big hole in the middle goes DOWN. Things you lose go down. So do things somebody hid.\""
@@ -336,6 +344,10 @@ func hint() -> String:
 		return "Flick: \"The broken bridge, east of home. Jump FIRST, then hold jump to spread your wings. Don't look down. I never do.\""
 	if not flags.get("pyre_open", false):
 		return "Flick: \"North of the stone circle there's a rockslide across the mountain road. Point the wand at it. Rocks hate that.\""
+	if area == "pyre" and not has_item("ashform") and not flag("py_met"):
+		return "Flick: \"There's a lift behind the town. Ask the woman standing next to it looking cross.\""
+	if area == "pyre" and not has_item("ashform") and not flag("py_wheel"):
+		return "Flick: \"Water goes where it's let. Start at the tarn and walk along with it - and if it's ice, well. Wand.\""
 	if not has_item("ashform"):
 		return "Flick: \"Into the mountain. And if something's too far to reach - you've got a wand. Point it.\""
 	if quest("chick") == 1 and not flags.get("chick_carried", false):
