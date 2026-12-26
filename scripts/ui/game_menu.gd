@@ -8,6 +8,7 @@ signal resumed                ## pause menu: back to the game
 signal map_requested          ## pause menu: open the map and errands
 signal title_requested        ## pause menu: quit to the title screen
 signal continue_chosen        ## title: load the save
+signal chapter_chosen(n: int)    ## title: begin at Chapters.LIST[n] (-1: go on from where the last chapter was left)
 signal new_game_chosen        ## title: start over (already confirmed if a save exists)
 
 enum Mode { TITLE, PAUSE }
@@ -37,6 +38,7 @@ var mode: Mode = Mode.PAUSE
 var page := "root"
 var sel := 0
 var has_save := false
+var unbuilt: Array[String] = []      # areas that do not exist yet: chapters starting there are not offered
 ## Black over everything, 0..1 (the title fades through it).
 var fade := 0.0:
 	set(v):
@@ -116,6 +118,7 @@ func _build() -> void:
 				if has_save:
 					_items.append(_btn("continue", "Continue"))
 				_items.append(_btn("new", "New Game"))
+				_items.append(_btn("chapters", "Chapters"))
 				_items.append(_btn("options", "Options"))
 				_items.append(_btn("controls", "Controls"))
 				_items.append(_btn("quit", "Quit"))
@@ -134,6 +137,13 @@ func _build() -> void:
 			_items.append({"id": "cam_sens", "label": "Camera sensitivity", "kind": "slider", "min": 0.3, "max": 2.0, "step": 0.1})
 			_items.append({"id": "invert_y", "label": "Invert camera Y", "kind": "toggle"})
 			_items.append({"id": "graphics", "label": "Graphics", "kind": "choice", "names": Settings.GRAPHICS_NAMES})
+			_items.append(_btn("back", "Back"))
+		"chapters":
+			if FileAccess.file_exists(Chapters.SAVE):
+				_items.append(_btn("chapter_-1", "Go on from where you left the last one"))
+			for i in Chapters.LIST.size():
+				if Chapters.offered(i, unbuilt):
+					_items.append(_btn("chapter_%d" % i, str(Chapters.LIST[i][0])))
 			_items.append(_btn("back", "Back"))
 		"controls":
 			_items.append(_btn("back", "Back"))
@@ -163,6 +173,8 @@ func _sheet() -> Rect2:
 			sz = Vector2(680, 558)
 		"controls":
 			sz = Vector2(880, minf(size.y - 70.0, 640.0))
+		"chapters":
+			sz = Vector2(640, minf(size.y - 60.0, 640.0))
 		"confirm_new":
 			sz = Vector2(580, 320)
 	return Rect2((size - sz) * 0.5 + Vector2(0, -6), sz)
@@ -182,6 +194,10 @@ func _layout() -> void:
 		"confirm_new":
 			for i in _items.size():
 				_rects.append(Rect2(sh.position.x + 70.0, sh.position.y + 168.0 + i * 52.0, sh.size.x - 140.0, 44.0))
+		"chapters":
+			var step: float = minf(44.0, (sh.size.y - 150.0) / _items.size())
+			for i in _items.size():
+				_rects.append(Rect2(sh.position.x + 50.0, sh.position.y + 96.0 + i * step, sh.size.x - 100.0, step - 4.0))
 		"options":
 			for i in _items.size():
 				_rects.append(Rect2(sh.position.x + 44.0, sh.position.y + 104.0 + i * 58.0 + (10.0 if i == _items.size() - 1 else 0.0), sh.size.x - 88.0, 48.0))
@@ -403,7 +419,7 @@ func _activate() -> void:
 			_later(func() -> void: resumed.emit())
 		"map":
 			map_requested.emit()
-		"options", "controls":
+		"options", "controls", "chapters":
 			_goto(id)
 		"save":
 			GameState.save_game()
@@ -423,6 +439,8 @@ func _activate() -> void:
 				_goto("confirm_new")
 			else:
 				_later(func() -> void: new_game_chosen.emit())
+		_ when id.begins_with("chapter_"):
+			_later(func() -> void: chapter_chosen.emit(int(id.trim_prefix("chapter_"))))
 		"yes_new":
 			_later(func() -> void: new_game_chosen.emit())
 		"back":
@@ -714,6 +732,12 @@ func _draw() -> void:
 				for i in _items.size():
 					_row(i)
 				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 26.0), "F11 or Alt+Enter switches fullscreen at any time.", 13, Color(INK, 0.7))
+				_footer()
+			"chapters":
+				_heading(sheet, "CHAPTERS")
+				for i in _items.size():
+					_row(i)
+				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 24.0), "These keep a save of their own. Your real journey is not touched.", 13, Color(INK, 0.7))
 				_footer()
 			"controls":
 				_draw_controls(sheet)

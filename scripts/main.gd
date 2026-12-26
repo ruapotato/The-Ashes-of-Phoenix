@@ -37,7 +37,7 @@ const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250,
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 ## Doors that already exist, to places that do not yet.
-const UNBUILT: Array[String] = ["aerie"]
+const UNBUILT: Array[String] = ["aerie", "thehollow", "understair"]
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon"}
 
 
@@ -208,6 +208,8 @@ func _show_title() -> void:
 	_update_audio()
 	hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
 	hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
+	hud.menu.unbuilt = UNBUILT
+	hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
 	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
 
 
@@ -242,6 +244,23 @@ func _on_continue() -> void:
 	hud.tips_settle()
 	await create_tween().tween_property(hud, "fade", 0.0, 0.8).finished
 	GameState.toast("Welcome back, Ember")
+
+
+## Begins at a chapter, in a save of its own (n = -1: goes on from where the last one was left).
+func _on_chapter(n: int) -> void:
+	await _leave_title()
+	GameState.save_path = Chapters.SAVE
+	if n < 0 and GameState.load_game():
+		await goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
+	else:
+		n = maxi(n, 0)
+		Chapters.begin(n)
+		area_name = str(Chapters.LIST[n][2])
+		await goto(str(Chapters.LIST[n][1]), true)
+		GameState.clear_all_messages()
+	hud.tips_settle()
+	await create_tween().tween_property(hud, "fade", 0.0, 0.8).finished
+	GameState.toast(str(Chapters.LIST[n][0]).get_slice("  (", 0) if n >= 0 else "Welcome back, Ember")
 
 
 func _on_new_game() -> void:

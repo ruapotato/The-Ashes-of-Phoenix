@@ -141,7 +141,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- title
 	var up: bool = await wait_for(func() -> bool: return hud.title_mode and menu.visible and menu.fade < 0.02)
 	check("the game opens on the title screen", up and menu.mode == 0 and menu.page == "root")
-	check("...with no Continue when there is no save", menu.item_ids() == ["new", "options", "controls", "quit"], str(menu.item_ids()))
+	check("...with no Continue when there is no save", menu.item_ids() == ["new", "chapters", "options", "controls", "quit"], str(menu.item_ids()))
 	check("...the world behind it is running, not paused", not paused)
 	check("...the save cannot be written from behind it", gs.save_path == "" and not FileAccess.file_exists(tmp_save))
 	check("...Ember is hidden and held still", not main.player.visible and main.player.frozen)
@@ -210,6 +210,11 @@ func _run() -> void:
 	check("mouse: clicking the music slider sets it", is_equal_approx(st.music, 0.3), str(st.music))
 	await pad(JOY_BUTTON_B)
 	check("pad: B goes back to the title list", menu.page == "root" and menu.selected_id() == "options")
+	await pick("chapters")
+	await pad(JOY_BUTTON_A)
+	check("pad: the Chapters page lists places to begin", menu.page == "chapters" and menu.item_ids().size() > 7 and menu.item_ids().has("chapter_3"), str(menu.item_ids()))
+	await shot("menu_chapters.png")
+	await pad(JOY_BUTTON_B)
 
 	# ---------------------------------------------------------------- controls page
 	await pick("controls")
@@ -345,7 +350,7 @@ func _run() -> void:
 	_attach()
 	up = await wait_for(func() -> bool: return hud.title_mode and menu.visible and menu.fade < 0.02)
 	check("Quit to title restarts at the title screen, unpaused", up and not paused)
-	check("...with Continue first, now that there is a save", menu.item_ids() == ["continue", "new", "options", "controls", "quit"] and menu.selected_id() == "continue", str(menu.item_ids()))
+	check("...with Continue first, now that there is a save", menu.item_ids() == ["continue", "new", "chapters", "options", "controls", "quit"] and menu.selected_id() == "continue", str(menu.item_ids()))
 	check("the options survived the restart", is_equal_approx(st.music, 0.3) and is_equal_approx(st.sound, 0.7) and is_equal_approx(st.cam_sens, 1.2) and st.invert_y, "music %.1f sound %.1f sens %.1f invert %s" % [st.music, st.sound, st.cam_sens, st.invert_y])
 	if not shots:
 		check("...and so did windowed mode", not st.fullscreen and mode_is(Window.MODE_WINDOWED), mode_note())
