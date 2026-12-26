@@ -136,7 +136,7 @@ func _battlements() -> void:
 		_light(Vector3(cos(a) * 13.6, TOP + 2.6, -30 + sin(a) * 13.6), Color(1.0, 0.72, 0.54), 2.4, 12.0)
 	ashfall(Vector3(0, TOP + 5.0, -26), Vector3(17, 5, 17), 130)
 	heap(Vector3(cos(3.4) * 15.2, TOP, -30 + sin(3.4) * 15.2), 0.9, 9, 140, "tower")
-	pots([Vector3(-5.6, TOP, -15.0), Vector3(14.6, TOP, -34.2)])
+	pots([Vector3(-5.1, TOP, -16.3), Vector3(14.6, TOP, -34.2)])
 
 
 func _mid(a0: float, a1: float) -> Vector3:
@@ -167,7 +167,7 @@ func _merlons(c: Vector2, a0: float, a1: float) -> void:
 		if absf(sin(a)) * 16.5 < 2.7 or p.z > -14.4 and absf(p.x) < 6.6:
 			continue
 		var tall: float = (1.9 if i % 2 == 0 else 1.0) * g.randf_range(0.85, 1.1)
-		list.append([MeshKit.round_box(Vector3(0.8, tall, 2.12), 0.10, 0.09, i), Transform3D(Basis(Vector3.UP, -a), p + Vector3(0, tall * 0.5, 0))])
+		list.append([MeshKit.round_box(Vector3(0.8, tall + 1.0, 2.12), 0.10, 0.09, i), Transform3D(Basis(Vector3.UP, -a), p + Vector3(0, tall * 0.5 - 0.5, 0))])
 		WorldProps.collider(body, Vector3(0.8, 3.4, 2.2), p + Vector3(0, 1.7, 0), Vector3(0, -a, 0))
 	if not list.is_empty():
 		_part(_root, bunch(list), stone("tower"), Vector3.ZERO)

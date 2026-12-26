@@ -437,7 +437,7 @@ func _foes() -> void:
 		put.call(Cinderling.new(), c.x, c.y)
 	for gl: Vector2 in [Vector2(80, -48), Vector2(90, -36), Vector2(-86, -28), Vector2(22, 60)]:
 		put.call(FoeGloam.new(), gl.x, gl.y)
-	FoeTwigling.pack(self, ground(-46, -54) + Vector3(0, 0.1, 0), 3)
+	FoeTwigling.pack(self, ground(-37, -43) + Vector3(0, 0.1, 0), 3)
 	put.call(FoeHark.new(), -20.0, -95.0)
 
 

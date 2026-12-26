@@ -140,7 +140,7 @@ func _ready() -> void:
 		for k in 3:
 			var a: float = TAU * k / 3.0 + 0.5
 			var c := Cinderling.new()
-			c.position = _g(sin(a) * 4.5, cos(a) * 4.5) + Vector3(0, 0.3, 0)
+			c.position = _g(sin(a) * 4.5, cos(a) * 4.5) + Vector3(0, 0.04, 0)
 			add_child(c)
 			foes.append(c)
 

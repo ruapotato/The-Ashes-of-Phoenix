@@ -139,7 +139,7 @@ func _shots(args: PackedStringArray) -> void:
 	# name, where she stands, which way the camera looks, pitch, what is held whole
 	var list: Array = [
 		["01_gatehouse", Vector3(0, 0.1, -3.6), N, -0.15, null], ["02_ward", Vector3(0, 0.1, -19.6), N, -0.02, null], ["03_ward_up", Vector3(3.4, 0.1, -21.0), N + 0.35, 0.38, "b_bridge"],
-		["04_ward_stair", Vector3(1.0, 0.1, -22.6), E + 0.35, 0.1, "b_stair1"], ["05_guard", Vector3(-20.6, 0.1, -30.0), W, -0.15, null], ["06_guard_shadows", Vector3(-28.0, 0.1, -27.6), S, -0.05, null],
+		["03b_corbels", Vector3(8.5, 0.1, -22.4), E + 0.5, 0.42, null], ["03c_corbels", Vector3(-9.0, 0.1, -26.5), S - 0.2, 0.35, null], ["04_ward_stair", Vector3(1.0, 0.1, -22.6), E + 0.35, 0.1, "b_stair1"], ["05_guard", Vector3(-20.6, 0.1, -30.0), W, -0.15, null], ["06_guard_shadows", Vector3(-28.0, 0.1, -27.6), S, -0.05, null],
 		["07_kitchen", Vector3(20.2, 0.1, -30.0), E, -0.15, null], ["08_kitchen_west", Vector3(33.0, 0.1, -31.0), W - 0.3, -0.15, null], ["09_bake", Vector3(28, 0.1, -47.6), N, -0.12, null],
 		["10_hall", Vector3(-28.0, 0.1, -48.6), N + 0.4, -0.02, null], ["11_hall_table", Vector3(-30.0, 0.1, -55.6), N + 0.2, -0.12, "b_chairs"],
 		["12_under", Vector3(21.0, LOW + 0.1, -33.0), E - 0.35, -0.1, null], ["13_under_stair", Vector3(26.0, LOW + 0.1, -30.6), S - 0.6, 0.0, null], ["14_gaol", Vector3(28.0, LOW + 0.1, -49.0), N, -0.12, null],

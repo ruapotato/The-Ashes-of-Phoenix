@@ -200,7 +200,7 @@ func _build_dressing() -> void:
 func _build_foes() -> void:
 	for p: Vector3 in [Vector3(7, 0, -19), Vector3(-8, 0, -13)]:
 		var c := Cinderling.new()
-		c.position = Vector3(p.x, height_at(p.x, p.z) + 0.3, p.z)
+		c.position = Vector3(p.x, height_at(p.x, p.z) + 0.04, p.z)
 		add_child(c)
 
 

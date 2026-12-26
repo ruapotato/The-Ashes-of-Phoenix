@@ -116,6 +116,8 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   without `--headless` to render `screens/menu_*.png`.
 - `./godot --headless --fixed-fps 60 -s tools/test_combat.gd -- play` - jump strike, shield hops, the sword on low things and slopes.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
+- `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rekindle.tscn -- play` - rekindling (`scripts/world/broken.gd`): one broken thing held whole at a time.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_egg.tscn -- play` - the phoenix egg: setting it down, burning to it, plates, water, bars, lifts.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_swim.tscn -- play` - swimming, diving, breath and climbing out, in the pond, the cistern and Mirrormere (name `pond`, `cistern`, `lake` or `shrine` to run only that; `shots` renders it).

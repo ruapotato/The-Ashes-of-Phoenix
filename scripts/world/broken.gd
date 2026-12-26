@@ -134,11 +134,52 @@ func mend() -> void:
 	_tween = create_tween()
 	_tween.tween_method(_place, 0.02, 1.0, TIME)
 	# it can bear weight a little before the last piece is home
-	_tween.parallel().tween_callback(_settle).set_delay(TIME * 0.7)
+	_tween.parallel().tween_callback(func() -> void:
+		_settle()
+		_step_clear()).set_delay(TIME * 0.7)
 	_tween.tween_callback(func() -> void:
 		busy = false
 		Sfx.play("block", -9.0, 0.8)
 		mended.emit(true))
+
+
+## If it has come together round her, she is set down beside it (or on top of it), never walled up in it.
+func _step_clear() -> void:
+	await get_tree().physics_frame
+	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if ember == null or not on or ember.is_mounted():
+		return
+	var q := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.24
+	cap.height = 1.4
+	q.shape = cap
+	q.exclude = [ember.get_rid()]
+	var space := get_world_3d().direct_space_state
+	var from: Vector3 = ember.global_position
+	var mine := func(p: Vector3) -> bool:
+		q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.82, 0))
+		q.collision_mask = 1
+		return space.intersect_shape(q, 8).any(func(h: Dictionary) -> bool: return h["collider"] == whole)
+	if not mine.call(from):
+		return
+	for r: float in [0.5, 0.8, 1.2, 1.7, 2.3]:
+		for lift: float in [0.0, 0.7]:
+			for k in 12:
+				var p: Vector3 = from + Vector3(cos(k * TAU / 12.0) * r, lift, sin(k * TAU / 12.0) * r)
+				q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.82, 0))
+				q.collision_mask = 5
+				if not space.intersect_shape(q, 1).is_empty():
+					continue
+				# not through a wall, and not over a drop
+				var way := PhysicsRayQueryParameters3D.create(from + Vector3(0, 1.0, 0), p + Vector3(0, 1.0, 0), 5)
+				way.exclude = [ember.get_rid(), whole.get_rid()]
+				var under := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.3, 0), p - Vector3(0, 1.4, 0), 5)
+				under.exclude = [ember.get_rid()]
+				if space.intersect_ray(way).is_empty() and not space.intersect_ray(under).is_empty():
+					ember.global_position = p + Vector3(0, 0.03, 0)
+					ember.velocity = Vector3.ZERO
+					return
 
 
 func crumble() -> void:

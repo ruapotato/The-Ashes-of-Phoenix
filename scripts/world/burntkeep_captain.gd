@@ -55,7 +55,8 @@ var _ring: MeshInstance3D
 var _ash: CPUParticles3D
 var _dust: CPUParticles3D
 var _mark: MeshInstance3D
-var _sink := 0.0
+var _knee := 0.0                  # 0 standing, 1 down on one knee
+var _cloak: MeshInstance3D
 
 
 func _init() -> void:
@@ -66,8 +67,8 @@ func _init() -> void:
 	_suit.give_halberd()
 	_suit.give_shield()
 	add_child(_suit)
-	var cloak := WorldProps.part(_suit.at["torso"], BurntKeepKit.rag_mesh(0.86, 1.45, Color(0.40, 0.05, 0.05), Color(0.76, 0.52, 0.18), 5, "tower"), Mats.toon(Color.WHITE, {"outline": 0.0, "double_sided": true}), Vector3(0, 0.52, -0.25))
-	cloak.rotation = Vector3(-0.12, PI, 0)
+	_cloak = WorldProps.part(_suit.at["torso"], BurntKeepKit.rag_mesh(0.66, 1.36, Color(0.40, 0.05, 0.05), Color(0.76, 0.52, 0.18), 5, "tower"), Mats.toon(Color.WHITE, {"outline": 0.0, "double_sided": true}), Vector3(0, 0.47, -0.23))
+	_cloak.rotation = Vector3(-0.12, PI, 0)
 	# what is in the helm when the helm is off: a coal, and a good deal of ash
 	_coal = WorldProps.part(_suit.at["torso"], MeshKit.blob(3, 0.3, 1.5), Mats.toon(Color(1.0, 0.44, 0.12), {"emission": Color(2.6, 0.95, 0.16), "outline": 0.0}), Vector3(0, 0.60, 0.0), Vector3.ONE * 0.12)
 	_light = OmniLight3D.new()
@@ -494,17 +495,17 @@ func _pose(delta: float, pace: float, lift: float, guard: float) -> void:
 	var k: float = 1.0 - exp(-8.0 * delta)
 	var head: Node3D = _suit.at["head"]
 	var torso: Node3D = _suit.at["torso"]
-	var sink := 0.0
+	var down := 0.0
 	var bow := 0.0
 	var off := 0.0
 	match state:
 		"down":
-			sink = -0.52
-			bow = 0.75
+			down = 1.0
+			bow = 0.62
 			off = 1.0
 		"kneel":
-			sink = -0.52
-			bow = 0.42
+			down = 1.0
+			bow = 0.24
 		"sleep":
 			bow = 0.10
 		"lost":
@@ -515,17 +516,16 @@ func _pose(delta: float, pace: float, lift: float, guard: float) -> void:
 			torso.rotation.y = lerpf(torso.rotation.y, -0.9, k)
 	if _hurt > 0.0 and open_():
 		bow += 0.1 * sin(_t * 60.0)
-	_sink = lerpf(_sink, sink * BIG, k)
-	_suit.position.y += _sink
+	_knee = lerpf(_knee, down, k)
+	_suit.kneel(_knee)
+	_cloak.scale.y = lerpf(1.0, 0.72, _knee)          # it pools on the flags behind him
 	torso.rotation.x = lerpf(torso.rotation.x, bow, k)
-	head.position = head.position.lerp(Vector3(0, 1.60 - bow * 0.16, 0.02 + bow * 0.42) + Vector3(0.62, -0.95, 0.35) * off, k)
-	head.rotation.x = lerpf(head.rotation.x, bow * 0.8 + off * 0.8, k)
+	head.position = head.position.lerp(Vector3(0, 1.60 - bow * 0.16, 0.02 + bow * 0.42) if off == 0.0 else Vector3(0.92, 0.56, 0.70), k)      # (knocked off, it lies on its side by his foot)
+	head.rotation.x = lerpf(head.rotation.x, bow * 0.8 * (1.0 - off), k)
+	head.rotation.z = lerpf(head.rotation.z, -1.45 * off, k)
 	head.rotation.y = lerpf(head.rotation.y, sin(_t * 5.0) * 0.9 if _wise > 0.0 and state == "hunt" else (sin(_t * 2.4) * 0.5 if state == "lost" else 0.0), k)
 	for n: String in ["arm_l", "arm_r"]:
 		(_suit.at[n] as Node3D).position = (BurntKeepArmour.PIVOTS[n] as Vector3) + Vector3(0, -bow * 0.10, bow * 0.34)
-	if sink < 0.0:
-		(_suit.at["leg_l"] as Node3D).rotation.x = lerpf((_suit.at["leg_l"] as Node3D).rotation.x, -1.35, k)
-		(_suit.at["leg_r"] as Node3D).rotation.x = lerpf((_suit.at["leg_r"] as Node3D).rotation.x, 0.9, k)
 	var glow: float = (2.6 if state == "down" else 1.6) if open_() else 0.9
 	_light.light_energy = lerpf(_light.light_energy, glow + 0.2 * sin(_t * 6.0), k)
 	_coal.scale = _coal.scale.lerp(Vector3.ONE * (0.20 if off > 0.0 else 0.11), k)
@@ -537,8 +537,9 @@ func _going(delta: float) -> void:
 	var k: float = 1.0 - exp(-4.0 * delta)
 	(_suit.at["torso"] as Node3D).rotation = (_suit.at["torso"] as Node3D).rotation.lerp(Vector3.ZERO, k)
 	_suit.walk(delta, 0.0, 0.42 if _timer > 1.4 else 0.0)
-	_sink = lerpf(_sink, 0.0, k)
-	_suit.position.y += _sink
+	_knee = lerpf(_knee, 0.0, k)
+	_suit.kneel(_knee)
+	_cloak.scale.y = lerpf(1.0, 0.72, _knee)
 	for n: String in ["head", "arm_l", "arm_r"]:
 		(_suit.at[n] as Node3D).position = (_suit.at[n] as Node3D).position.lerp(BurntKeepArmour.PIVOTS[n], k)
 	(_suit.at["head"] as Node3D).rotation = (_suit.at["head"] as Node3D).rotation.lerp(Vector3.ZERO, k)

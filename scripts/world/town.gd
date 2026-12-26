@@ -538,7 +538,7 @@ func _people() -> void:
 		"Carter Bram: \"I haul for the mill. Used to haul to Hearthvale too, before the bridge. Good people. Odd tree.\"",
 		Villager.by_story([["night", "Carter Bram: \"Home to bed. You should be too.\""], ["", "Carter Bram: \"Keep to the road after dark. Cinderlings I can outrun. The pale lights, I don't like at all.\""]]),
 	])
-	b.routine = [[0.0, _ring(62.0, 20.5)], [6.0, Vector2(-30.0, 1.5)], [9.0, Vector2(6.0, 9.0)], [12.0, Vector2(26.0, -2.0)], [16.0, Vector2(-30.0, 1.5)], [19.0, _ring(62.0, 20.5)]]
+	b.routine = [[0.0, _ring(62.0, 20.5)], [6.0, Vector2(-30.0, 1.5)], [9.0, Vector2(1.6, 12.2)], [12.0, Vector2(26.0, -2.0)], [16.0, Vector2(-30.0, 1.5)], [19.0, _ring(62.0, 20.5)]]
 	b.indoors_at_night = true
 	for kid: Array in [["Tibb", Color(0.86, 0.50, 0.20), Color(0.30, 0.18, 0.10), Vector2(4, 6)], ["Sorrel", Color(0.40, 0.60, 0.80), Color(0.85, 0.55, 0.20), Vector2(-5, 6.5)]]:
 		var nm: String = kid[0]

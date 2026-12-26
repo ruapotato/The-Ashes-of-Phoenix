@@ -80,7 +80,7 @@ func _dressing() -> void:
 				spots.append(q)
 	tufts = WorldTufts.new(m, spots)
 	m.add_child(tufts)
-	for p: Vector2 in [Vector2(6.5, -30.5), Vector2(7.3, -31.2), Vector2(-7.0, -30.8), Vector2(-22.0, -6.4)]:
+	for p: Vector2 in [Vector2(8.3, -30.0), Vector2(9.0, -30.8), Vector2(-8.4, -30.4), Vector2(-22.0, -6.4)]:
 		var pot := Pot.new()
 		pot.position = WorldProps.gnd(m, p.x, p.y)
 		m.add_child(pot)

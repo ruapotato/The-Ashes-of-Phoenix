@@ -286,7 +286,7 @@ func _strong() -> void:
 	steps_straight(b_vault.whole, VAULT_A, VAULT_B, 2.3, stone("ward"), 0.55)
 	var seam := PackedVector3Array()
 	for k in 14:
-		seam.append(VAULT_A.lerp(VAULT_B, (k + 0.4) / 14.0) + Vector3(0, 0.40, 0.55 * sin(k * 1.9)))
+		seam.append(VAULT_A.lerp(VAULT_B, (k + 0.2) / 16.0) + Vector3(0, 0.40, 0.55 * sin(k * 1.9)))
 	gild(b_vault, [seam])
 	heap(Vector3(-5.0, LOW, -25.6), 1.6, 16, 60, "ward", false, b_vault.ruin)
 	heap(Vector3(0.8, LOW, -25.3), 1.4, 14, 61, "ward", false, b_vault.ruin)
@@ -340,13 +340,19 @@ func _powder() -> void:
 		tongues.position = Vector3(LANE, LOW, zn + 0.7)
 		_root.add_child(tongues)
 		var reach_: float = (-47.6 if long else SCREEN_Z - 0.5) - tongues.position.z
-		for k in 16:
-			var x: float = -1.5 + (k % 6) * 0.6
-			var z0: float = reach_ * float(k / 6) * 0.30
-			var ln: float = minf(reach_ * 0.46, reach_ - z0)
-			var y: float = 0.45 + 0.55 * (k % 3)
-			var mi := _part(tongues, MeshKit.tube(MeshKit.bezier(Vector3(x, y, z0), Vector3(x + 0.25, y + 0.3, z0 + ln * 0.3), Vector3(x - 0.25, y + 0.1, z0 + ln * 0.7), Vector3(x + 0.1, y + 0.75, z0 + ln), 9), MeshKit.taper(10, Vector2(0.30, 0.22), Vector2(0.46, 0.34), 0.35), 8), _blaze_mat(), Vector3.ZERO)
-			mi.set_instance_shader_parameter("fire_phase", k * 1.7)
+		# sheets of it, crossed through one another, so that from any side it has a body
+		for k in 11:
+			var sheet := PlaneMesh.new()
+			sheet.orientation = PlaneMesh.FACE_Y
+			sheet.size = Vector2(reach_, 2.3 if k < 5 else 2.0)
+			var hold := Node3D.new()
+			tongues.add_child(hold)
+			hold.position = Vector3(-1.2 + 0.6 * k, 1.15, reach_ * 0.5) if k < 5 else Vector3(-0.7 + 0.7 * ((k - 5) % 3), 0.55 + 0.5 * int((k - 5) / 3) + 0.25 * ((k - 5) % 3), reach_ * 0.5)
+			hold.rotation = Vector3(0, -PI * 0.5, 0)
+			var mi := _part(hold, sheet, _blaze_mat(), Vector3.ZERO)
+			mi.rotation.x = PI * 0.5 if k < 5 else [0.0, 0.6, -0.6][(k - 5) % 3]
+			mi.set_instance_shader_parameter("seed_", k * 1.7)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_tongues.append(tongues)
 	_light(Vector3(LANE, LOW + 2.2, zn + 2.4), Color(1.0, 0.48, 0.16), 4.0, 11.0)
 	_blaze.append(_light(Vector3(LANE, LOW + 2.0, -52.5), Color(1.0, 0.48, 0.16), 3.0, 9.0))
@@ -389,9 +395,8 @@ func _powder() -> void:
 
 func _blaze_mat() -> ShaderMaterial:
 	return _mat("blaze", func() -> ShaderMaterial:
-		var m: ShaderMaterial = Mats.flame(Color(1.0, 0.13, 0.02), Color(1.0, 0.46, 0.08), 0.9, 0.0)
-		m.set_shader_parameter("fire", 2.6)
-		m.set_shader_parameter("fire_speed", 1.5)
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/burntkeep_jet.gdshader")
 		return m)
 
 

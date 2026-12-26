@@ -299,7 +299,7 @@ func _circle() -> void:
 	signpost(5.5, 5.5, 0.8, "THE SUNSTONE CIRCLE\n\nWEST - Hearthvale, over the gorge. Tansy's ranch, the Burnt Keep and Kite Hill lie off this road.\nEAST - Sunreach, city of the dawn, past the Millbrook bridge.\nNORTH - the Cinder Slopes and the Pyre Pass.\nSOUTH - the fen, and Mirrormere.")
 	for p: Vector2 in [Vector2(-18, 14), Vector2(20, -16), Vector2(16, 20)]:
 		var c := Cinderling.new()
-		c.position = ground(p.x, p.y) + Vector3(0, 0.3, 0)
+		c.position = ground(p.x, p.y) + Vector3(0, 0.04, 0)
 		add_child(c)
 	for k in 9:
 		var a: float = TAU * k / 9.0 + 0.35
@@ -537,7 +537,7 @@ func _wayside() -> void:
 		add_child(cage)
 		for k in 2:
 			var guard := Cinderling.new()
-			guard.position = ground(q.x + 2.5 - k * 5.0, q.y + 2.0) + Vector3(0, 0.3, 0)
+			guard.position = ground(q.x + 2.5 - k * 5.0, q.y + 2.0) + Vector3(0, 0.04, 0)
 			add_child(guard)
 	# lamps along the two great roads, and the first stretch of the others
 	for road: Array in [["west", 26.0, 42.0], ["east", 30.0, 42.0], ["north", 40.0, 120.0], ["south", 40.0, 120.0]]:
@@ -553,7 +553,7 @@ func _wayside() -> void:
 		if height_at(p.x, p.y) < 0.2:
 			continue
 		var c := Cinderling.new()
-		c.position = ground(p.x, p.y) + Vector3(0, 0.3, 0)
+		c.position = ground(p.x, p.y) + Vector3(0, 0.04, 0)
 		add_child(c)
 	var birds := 0
 	while birds < 9:

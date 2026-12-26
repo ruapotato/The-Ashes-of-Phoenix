@@ -129,6 +129,15 @@ func _ready() -> void:
 	await _frames(70)
 	check("a thing that keeps does not use her one hold", kept.on and pillar.on and Broken.held == pillar)
 
+	# a pillar that comes together round her
+	if pillar.on:
+		pillar.crumble()
+	await _frames(50)
+	await _put(Vector3(4.0, 0.2, 8.0), 0.0)
+	pillar.mend()
+	await _frames(80)
+	var off: float = Vector2(ember.global_position.x - 4.0, ember.global_position.z - 8.0).length()
+	check("mended round her, it sets her down beside it", off > 0.7 and off < 2.5 and ember.is_on_floor(), "%.2f m off" % off)
 	# caught out in the middle
 	bridge.mend()
 	await _frames(70)

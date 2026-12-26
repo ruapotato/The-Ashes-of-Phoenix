@@ -509,7 +509,7 @@ func _build_entry() -> void:
 	add_child(leave)
 	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 1.95), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
 	_plaque(Vector3(4.2, 0, -8.6), -0.5, "MIRRORMERE SHRINE\n\nFour keep watch. Four bells keep the tide. Two halls keep one flame. One warden keeps the rest.\n\nShe who went down into this water left her fire here, for whoever she would be next.")
-	pots([Vector3(-4.6, 0, -8.6), Vector3(-3.8, 0, -8.9), Vector3(4.8, 0, 0.6), Vector3(-4.8, 0, 0.4)])
+	pots([Vector3(-4.6, 0, -8.6), Vector3(-3.8, 0, -8.9), Vector3(4.3, 0, 0.1), Vector3(-4.8, 0, 0.4)])
 	_needle(Vector3(0, 0.02, -5.5))
 	# the stair she came down: wet steps climbing into the light
 	for k in 4:
@@ -526,7 +526,7 @@ func _build_entry() -> void:
 			_drop_gate(_treasury_gate)
 			mark("treasury_gate"))
 	_treasury_chest = _coin_chest("shrine_treasury", "The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0, 50)
-	pots([Vector3(-18.5, 0, -0.5), Vector3(-17.6, 0, -0.3), Vector3(-11.5, 0, -8.0), Vector3(-18.6, 0, -8.0), Vector3(-11.4, 0, -0.4)])
+	pots([Vector3(-18.5, 0, -0.5), Vector3(-17.6, 0, -0.3), Vector3(-11.5, 0, -8.0), Vector3(-18.0, 0, -7.5), Vector3(-11.4, 0, -0.4)])
 	# what the keepers were given, and never spent
 	var coin := Mats.toon(Color(1.0, 0.78, 0.25), {"spec": 1.0, "emission": Color(0.35, 0.2, 0.0), "outline": 0.008})
 	for heap: Array in [[Vector3(-12.6, 0, -6.4), 0.7], [Vector3(-18.9, 0, -2.4), 1.0], [Vector3(-19.0, 0, -6.2), 0.8], [Vector3(-11.3, 0, -2.0), 0.6]]:
@@ -1210,7 +1210,7 @@ func _build_three_doors() -> void:
 	_door3("shadow", 18.0)
 	_door3("echo", 23.0)
 	_door3("reflection", 28.0)
-	pots([Vector3(30.5, 0, -81.4), Vector3(29.5, 0, -81.2), Vector3(15.2, 0, -81.4), Vector3(15.3, 0, -94.6)])
+	pots([Vector3(30.5, 0, -81.4), Vector3(29.5, 0, -81.2), Vector3(15.9, 0, -82.0), Vector3(15.3, 0, -94.6)])
 	_spawn("brute", Vector3(25, 0.9, -85))
 	_spawn("cinderling", Vector3(20, 0.3, -83))
 	_link(Vector3(28, 0, -96), Vector3(28, 0, -100))

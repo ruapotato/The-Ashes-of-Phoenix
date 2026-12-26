@@ -83,7 +83,15 @@ func _wall_walk() -> void:
 			continue
 		var e: Vector2 = r.edge(a)
 		var inn: Vector2 = (Vector2(0, -30) - e).normalized()
-		_part(R("ward").node, MeshKit.tube(PackedVector3Array([Vector3(e.x, UP - 2.6, e.y), Vector3(e.x + inn.x * 1.0, UP - 1.9, e.y + inn.y * 1.0), Vector3(e.x + inn.x * 2.9, UP - 1.0, e.y + inn.y * 2.9)]), [0.20, 0.34, 0.24], 6), stone("ward"), Vector3.ZERO)
+		# three stones, each standing further out of the ward's wall than the one below it
+		for step in 3:
+			var out: float = 0.75 + 0.62 * step
+			var mid: Vector2 = e + inn * (out * 0.5 - 0.30)
+			var hold := Node3D.new()
+			hold.position = Vector3(mid.x, UP - 2.18 + 0.48 * step, mid.y)
+			hold.rotation.y = atan2(inn.x, inn.y)
+			R("ward").node.add_child(hold)
+			_part(hold, MeshKit.round_box(Vector3(0.62 + 0.05 * step, 0.50, out + 0.6), 0.10, 0.06, k + step * 7), stone("ward"), Vector3.ZERO)
 	# stumps of the parapet it had
 	var g := RandomNumberGenerator.new()
 	g.seed = 5
@@ -120,7 +128,7 @@ func _wall_walk() -> void:
 	hanging_cloth(r, 0.75, 4.6, 1.8, 3.4, "bird", Color(0.56, 0.10, 0.08), Color(0.86, 0.62, 0.22))
 	hanging_cloth(r, 3.75, 4.6, 1.8, 3.4, "tower", Color(0.56, 0.10, 0.08), Color(0.86, 0.62, 0.22))
 	timber(Vector3(-11.6, UP, -34.0), Vector3(-9.8, UP + 4.0, -37.4), 0.36)
-	pots([Vector3(7.6, UP, -20.6), Vector3(6.6, UP, -20.0), Vector3(-10.8, UP, -26.4)])
+	pots([Vector3(7.6, UP, -20.6), Vector3(6.6, UP, -20.0), Vector3(-11.1, UP, -33.0)])
 	_pack("wallwalk", "wallwalk", [["m", Vector3(8, UP + 3.4, -24)], ["m", Vector3(-10, UP + 3.4, -30)]])
 
 
@@ -512,7 +520,7 @@ func _gallery() -> void:
 	for sz: float in [-1.0, 1.0]:
 		_part(_root, MeshKit.round_box(Vector3(17.0, 0.045, 0.14), 0.02, 0.0), paint("braid", Color(0.80, 0.64, 0.28), {"outline": 0.0, "grain": 0.4}), Vector3(-27.6, UP + 0.022, -30 + sz * 1.0))
 	for k in 9:
-		_part(_root, _ball, soot_mat(), Vector3(-35.2 + k * 1.7, UP + 0.045, -30 + 0.3 * (1 if k % 2 == 0 else -1)), Vector3(0.30, 0.012, 0.15))
+		boot_print(Vector3(-35.2 + k * 1.7, UP + 0.055, -30 + 0.17 * (1 if k % 2 == 0 else -1)), -PI * 0.5, k % 2 == 0, 1.0, true, 1.0)
 	for x: float in [-31.0, -25.0]:
 		_light(Vector3(x, UP + 4.2, -30), Color(1.0, 0.88, 0.62), 2.6, 11.0)
 	window(r, PI, 2.5, 1.8, 3.0, [Color(0.75, 0.9, 0.35), Color(1.0, 0.85, 0.45), Color(0.4, 0.6, 0.25)], 2.0)
@@ -610,7 +618,7 @@ func _minstrels() -> void:
 		piece(b_chand, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 1.9, y0 + 0.1, sin(a) * 1.9), Vector3(cos(a) * 0.4, y0 + 5.0, sin(a) * 0.4), Vector3(0, y0 + 8.8, 0)]), [0.04, 0.04, 0.05], 5), iron(), Vector3.ZERO)
 	WorldProps.cyl(b_chand.whole, 2.05, 0.3, Vector3(0, y0 - 0.12, 0))
 	heap(Vector3(0, 0, 0), 1.6, 12, 120, "hall", false, b_chand.ruin)
-	_part(b_chand.ruin, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.12), 34, 7), iron(), Vector3(0, 0.5, 0)).rotation = Vector3(0.35, 0, 0.22)
+	_part(b_chand.ruin, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.12), 34, 7), iron(), Vector3(0, 0.46, 0)).rotation = Vector3(0.14, 0, 0.09)      # one side on the boards, the other on the heap
 	b_chand.mended.connect(func(on: bool) -> void:
 		if on and once("chand"):
 			tell("Flick: \"You're going to jump on it. You are. You've got the face on.\""))

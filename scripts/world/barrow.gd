@@ -332,7 +332,7 @@ func _rest() -> void:
 		get_tree().call_group("main", "goto", "village"))
 	slab.position = Vector3(4.3, 1.1, -50.0)
 	add_child(slab)
-	pots([Vector3(-3.6, 0, -47.0), Vector3(-4.0, 0, -47.9), Vector3(-3.2, 0, -53.4), Vector3(3.6, 0, -53.4)])
+	pots([Vector3(-4.0, 0, -48.8), Vector3(-3.9, 0, -51.3), Vector3(4.0, 0, -48.8), Vector3(3.9, 0, -51.3)])
 	_stone_here(1, Vector3(-3.0, 0, -50.5))
 	_stone_here(1, Vector3(2.6, 0, -47.0))
 	_torch(Vector3(-4.4, 3.0, -46.5))

@@ -282,7 +282,10 @@ func _guardroom() -> void:
 	for i in 5:
 		var x: float = -32.4 + i * 2.2
 		var zw: float = r.wall_at("s", x)
-		_part(_root, MeshKit.blob(i + 2, 0.18, 1.2), soot_mat(), Vector3(x, 1.75, zw - 0.22), Vector3(1.05, 1.15, 0.05))
+		# the wall curves: what is painted on it lies along it
+		var turn: float = atan2(r.wall_at("s", x + 0.6) - r.wall_at("s", x - 0.6), 1.2)
+		var off := Vector3(sin(turn), 0, -cos(turn))
+		soot_cloud(_root, Vector3(x, 2.05, zw) + off * 0.29, Vector2(3.0, 3.1), i * 1.9 + 0.4, PI - turn)
 		var pl := StaticBody3D.new()
 		pl.position = Vector3(x, 0, zw - 1.15)
 		_root.add_child(pl)
@@ -290,7 +293,8 @@ func _guardroom() -> void:
 		_part(pl, MeshKit.round_box(Vector3(1.06, 0.12, 0.80), 0.04, 0.03, i + 5), oak(), Vector3(0, 0.84, 0))
 		WorldProps.collider(pl, Vector3(1.0, 0.95, 0.8), Vector3(0, 0.46, 0))
 		var sh := Node3D.new()
-		sh.position = Vector3(x, 1.30, zw - 0.30)
+		sh.position = Vector3(x, 1.62, zw) + off * 0.35
+		sh.rotation.y = -turn
 		sh.scale = Vector3(1.35, 1.35, 0.03)
 		_root.add_child(sh)
 		_thing(sh, THINGS[i], pale)

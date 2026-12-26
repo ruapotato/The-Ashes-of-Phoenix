@@ -347,7 +347,7 @@ func _bell_tower() -> void:
 	WorldProps.cyl(b, 0.8, 1.1, Vector3(0.5, y, 0.3))
 	WorldProps.plaque(b, Vector3(0.5, y + 1.0, 0.3), "Look at the bell", "The watch bell, where it came down. The mouth of it has slumped shut, like somebody who has decided not to say.", 1.8)
 	var c := WorldCache.new("kg_bell", true, 0, "Behind the bell, where the ringer kept his dinner.")
-	c.position = b.position + b.basis * Vector3(-1.9, y, 1.7)
+	c.position = b.position + b.basis * Vector3(-2.1, y, 0.2)
 	c.rotation.y = BELL_A + PI - 0.6
 	g.add_child(c)
 	g.bell = b.position + Vector3(0, y, 0)

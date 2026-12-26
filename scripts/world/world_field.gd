@@ -66,6 +66,9 @@ static func clear(x: float, z: float) -> bool:
 		return false
 	if Vector2(x - NEST_GATE.x, z - NEST_GATE.y).length() < 10.0:
 		return false
+	for camp in _camps:
+		if absf(camp.x - x) < 3.4 and absf(camp.y - z) < 3.4:
+			return false
 	if Vector2(x - KEEP.x - 3.0, z - KEEP.y - 23.0).length() < 13.0:
 		return false                  # the drain on the keep's south side
 	# Tansy's ranch: the paddock, the yard, the nook and the trial's gates
@@ -634,7 +637,7 @@ func _wayside() -> void:
 				spots.append(q)
 	tufts = WorldTufts.new(f, spots)
 	f.add_child(tufts)
-	for p: Vector2 in [Vector2(Field.TOWN_X - 16.0, 17.2), Vector2(Field.TOWN_X - 15.0, 17.8), Vector2(-3.4, FieldLand.LAKE.y - 48.0), Vector2(-4.0, FieldLand.LAKE.y - 47.1), Vector2(-143.8, 9.4), Vector2(FARM.x - 5.6, FARM.y + 2.0), Vector2(FARM.x - 6.4, FARM.y + 2.6)]:
+	for p: Vector2 in [Vector2(Field.TOWN_X - 16.0, 17.2), Vector2(Field.TOWN_X - 16.8, 17.9), Vector2(-3.4, FieldLand.LAKE.y - 48.0), Vector2(-4.0, FieldLand.LAKE.y - 47.1), Vector2(-143.8, 9.4), Vector2(FARM.x - 5.6, FARM.y + 2.0), Vector2(FARM.x - 6.4, FARM.y + 2.6)]:
 		var pot := Pot.new()
 		pot.position = f.ground(p.x, p.y)
 		f.add_child(pot)
@@ -761,6 +764,9 @@ func _spread(n: int, seed_: int, rule: Callable, min_h: float = 0.3) -> Array[Ve
 	return out
 
 
+static var _camps: Array[Vector2] = []      # no tree or bush grows in these
+
+
 func _flat(x: float, z: float) -> bool:
 	return FieldLand.slope(x, z) < 0.22 and FieldLand.height(x, z) > 0.6
 
@@ -776,6 +782,7 @@ func _strangers() -> void:
 	for p: Vector2 in _spread(7, 71, func(x: float, z: float, road: float) -> float:
 			return 0.0 if road < 22.0 or not _flat(x, z) else smoothstep(0.25, 0.7, FieldLand.wood_at(x, z))):
 		FoeTwigling.pack(f, f.ground(p.x, p.y) + Vector3(0, 0.1, 0), 3)
+		_camps.append(p)
 	for p2: Vector2 in _spread(8, 72, func(x: float, z: float, road: float) -> float:
 			return 1.0 if road > 14.0 and _flat(x, z) and FieldLand.scorch_at(x, z) > 0.3 else 0.0):
 		_put_foe(FoeSinker.new(), p2)
@@ -798,6 +805,7 @@ func _strangers() -> void:
 
 
 func _creatures() -> void:
+	_camps.clear()
 	heron = WorldHeron.new()
 	heron.position = Vector3(Field.TOWER.x - 2.5, f.height_at(Field.TOWER.x, Field.TOWER.y) + 13.1, Field.TOWER.y - 1.4)
 	heron.centre = Vector3(Field.LAKE.x - 8.0, 0, Field.LAKE.y - 20.0)
@@ -814,13 +822,15 @@ func _creatures() -> void:
 			if road < 28.0 or FieldLand.wood_at(x, z) > 0.6:
 				return 0.0
 			return clampf(0.03 + FieldLand.scorch_at(x, z) + smoothstep(-120.0, -260.0, z) * 0.2 + smoothstep(60.0, 160.0, road) * 0.08, 0.0, 1.0)):
+		_camps.append(p2)
 		var c := Cinderling.new()
-		c.position = f.ground(p2.x, p2.y) + Vector3(0, 0.3, 0)
+		c.position = f.ground(p2.x, p2.y) + Vector3(0, 0.04, 0)
 		f.add_child(c)
 	for p9: Vector2 in _spread(12, 67, func(x: float, z: float, road: float) -> float:
 			return 1.0 if FieldLand.scorch_at(x, z) > 0.45 and road > 18.0 else 0.0):
+		_camps.append(p9)
 		var c9 := Cinderling.new()
-		c9.position = f.ground(p9.x, p9.y) + Vector3(0, 0.3, 0)
+		c9.position = f.ground(p9.x, p9.y) + Vector3(0, 0.04, 0)
 		f.add_child(c9)
 	_strangers()
 	# At night the field belongs to other things. Wisps gather over the fen and round the keep; moths in the

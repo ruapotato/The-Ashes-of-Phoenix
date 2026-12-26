@@ -59,7 +59,7 @@ func _plan() -> void:
 	# ---- ground
 	_chamber("gatehouse", "Gatehouse", "gate", Vector3(0, 0, -5.5), 7.6, 6.5, 7.0, {"p": 4.6})
 	_chamber("ward", "Inner Ward", "ward", Vector3(0, 0, -30), 13, 13, 9, {"tube": true, "sides": 12, "sd": 2.0, "piers": 0, "sky": true})
-	_chamber("guard", "Guardroom", "guard", Vector3(-28, 0, -30), 10, 8.5, 7.0)
+	_chamber("guard", "Guardroom", "guard", Vector3(-28, 0, -30), 10, 8.5, 7.0, {"bare": Rect2(-34.0, -25.0, 12.0, 8.0)})
 	_chamber("kitchen", "Kitchen", "kitchen", Vector3(28, 0, -30), 10.5, 9, 7.4, {"sd": 5.0})
 	_chamber("bake", "Bakehouse", "kitchen", Vector3(28, 0, -51.5), 8, 6.5, 6.4, {"p": 2.6, "piers": 6})
 	_chamber("hall", "Red Hall", "hall", Vector3(-32, 0, -55), 13.5, 9, 9, {"tube": true, "p": 5.0, "sd": 3.0, "sky": true, "piers": 0})
@@ -174,7 +174,9 @@ func _build_court() -> void:
 	_boss_out = way_door("court", "gate", not _boss_beaten(), 0.5)
 	# the beat: a hundred years of the same two lines of footprints, worn into the flags
 	for k in 26:
-		_part(_root, _ball, paint("tread", Color(0.17, 0.14, 0.14), {"outline": 0.0, "rim": 0.0}), Vector3(0.24 if k % 2 == 0 else -0.24, 0.010, COURT.z - 9.0 + k * 0.72), Vector3(0.13, 0.010, 0.27))
+		for back: bool in [false, true]:       # up the beat on one side, and down it on the other
+			var z: float = COURT.z - 9.0 + k * 0.72 + (0.3 if back else 0.0)
+			boot_print(Vector3((-0.42 if back else 0.42) + (0.17 if k % 2 == 0 else -0.17), 0.018, z), PI if back else 0.0, (k % 2 == 0) != back, 1.35, false, 0.62)
 	# the arch
 	var piers := StaticBody3D.new()
 	piers.position = COURT

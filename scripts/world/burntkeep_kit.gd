@@ -13,6 +13,7 @@ class Cell extends HeartwoodKit.Room:
 	var sides := 0
 	var crown := false           # no roof: the walls end in a broken line against the sky
 	var piers := 8
+	var bare := Rect2()        # (x, z): no pillars where the wall runs through this
 	var sky := false             # the sky can be seen from in here
 
 	func wob(a: float) -> float:
@@ -146,6 +147,35 @@ func soot_mat() -> ShaderMaterial:
 	return _mat("soot", func() -> ShaderMaterial: return Mats.toon(Color(0.035, 0.03, 0.035), {"outline": 0.0, "rim": 0.0, "grain": 0.5, "grain_scale": 3.0}))
 
 
+func _soot(mode: int, strength: float) -> ShaderMaterial:
+	return _mat("soot%d_%.2f" % [mode, strength], func() -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/burntkeep_soot.gdshader")
+		m.set_shader_parameter("mode", mode)
+		m.set_shader_parameter("strength", strength)
+		return m)
+
+
+## A boot-print on a floor at `pos`, toe toward `yaw`. `burnt`: gone right through a carpet, instead of trodden in.
+func boot_print(pos: Vector3, yaw: float, left: bool, size: float = 1.0, burnt: bool = false, strength: float = 0.8) -> void:
+	var q := QuadMesh.new()
+	q.size = Vector2(0.19, 0.40) * size
+	var mi := _part(_root, q, _soot(2 if burnt else 1, strength), pos)
+	mi.basis = Basis(Vector3.UP, yaw + PI) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.BACK, 0.12 if left else -0.12)
+	mi.set_instance_shader_parameter("seed_", fposmod(pos.x * 3.1 + pos.z * 1.7, 50.0))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A cloud of soot on a wall, soft at its edges. The quad faces +Z of `parent`.
+func soot_cloud(parent: Node3D, pos: Vector3, size: Vector2, seed_: float, yaw: float = 0.0) -> void:
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := _part(parent, q, _soot(0, 1.0), pos)
+	mi.rotation.y = yaw
+	mi.set_instance_shader_parameter("seed_", seed_)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func sign_wood() -> ShaderMaterial:
 	return _mat("parch", func() -> ShaderMaterial: return Mats.toon(Color(0.84, 0.74, 0.54), {"outline": 0.010, "grain": 0.35, "grain_scale": 6.0, "emission": Color(0.12, 0.09, 0.04)}))
 
@@ -189,6 +219,7 @@ func _chamber(id: String, title: String, wing: String, c: Vector3, rx: float, rz
 	r.p = float(opts.get("p", 4.2))
 	r.sides = int(opts.get("sides", 0))
 	r.piers = int(opts.get("piers", 8))
+	r.bare = opts.get("bare", Rect2())
 	r.node = Node3D.new()
 	r.node.name = "Room_" + id
 	add_child(r.node)
@@ -404,6 +435,8 @@ func _shafts(r: Cell, hw: float) -> void:
 		for o: Dictionary in r.openings:
 			if _faces(r, o, e) and absf(_along(o, e) - float(o["g"])) < float(o["w"]) + 1.0:
 				ok = false
+		if r.bare.has_point(e):
+			ok = false                  # something on this wall has to be seen
 		if not ok:
 			continue
 		var inn: Vector2 = (mid - e).normalized()
@@ -986,7 +1019,7 @@ func soot_shadow(r: Room, a: float, y: float, shapes: Array, size: Vector2 = Vec
 	var hold := Node3D.new()
 	hold.transform = wall_spot(r, a, 0.30, y)
 	_root.add_child(hold)
-	_part(hold, MeshKit.blob(int(a * 10.0) % 7, 0.26, 1.4), soot_mat(), Vector3(0, 0, -0.02), Vector3(size.x * 0.5, size.y * 0.5, 0.05))
+	soot_cloud(hold, Vector3(0, 0, 0.01), size * 1.35, a * 10.0)
 	var pale := paint("pale", Color(0.66, 0.60, 0.54), {"outline": 0.0, "rim": 0.0, "grain": 0.3, "grain_scale": 5.0})
 	for e: Array in shapes:
 		_part(hold, e[0], pale, Vector3((e[1] as Vector3).x, (e[1] as Vector3).y, 0.045), (e[2] as Vector3) * Vector3(1, 1, 0.02))

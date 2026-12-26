@@ -592,7 +592,7 @@ func _foes() -> void:
 		var d := FoeDropnest.new()
 		d.position = ground(p.x, p.y) + Vector3(0, 0.1, 0)
 		add_child(d)
-	for q: Vector2 in [Vector2(104, -24), Vector2(68, 98)]:
+	for q: Vector2 in [Vector2(103, -26), Vector2(68, 98)]:
 		FoeTwigling.pack(self, ground(q.x, q.y) + Vector3(0, 0.1, 0), 3)
 	var s := FoeSitter.new()
 	s.position = ground(103, 72) + Vector3(0, 0.1, 0)

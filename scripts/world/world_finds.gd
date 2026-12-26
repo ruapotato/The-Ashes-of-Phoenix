@@ -322,7 +322,7 @@ func _grotto_ring() -> void:
 	_chest("grotto_ring", Vector3(0, 0, -3.6), 0.0, "Somebody's savings, from before anybody now living was born: 50 SUNSTONES, and a note gone too soft to read.", false, 50, room)
 	for k in 5:
 		var pot := Pot.new()
-		pot.position = Vector3(-4.2 + k * 0.9, 0, -4.6 + absf(k - 2) * 0.5)
+		pot.position = Vector3(-3.9 + k * 0.62, 0, -4.4 + absf(k - 2) * 0.4)
 		room.add_child(pot)
 	sites["grotto_ring"] = room.position + Vector3(0, 0, -2.6)
 
@@ -662,6 +662,7 @@ func _scar_cave() -> void:
 	for k in 3:
 		var pot := Pot.new()
 		pot.position = c + cave.basis * Vector3(1.4 - k * 0.7, 0, -2.6 + absf(k - 1) * 0.3)
+		pot.position.y = f.height_at(pot.position.x, pot.position.z)
 		f.add_child(pot)
 
 

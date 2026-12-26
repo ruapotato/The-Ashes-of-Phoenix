@@ -6,7 +6,9 @@ extends Node3D
 
 const PIVOTS := {"hips": Vector3(0, 0.98, 0), "torso": Vector3(0, 1.02, 0), "head": Vector3(0, 1.60, 0.02), "arm_l": Vector3(0.36, 1.42, 0), "arm_r": Vector3(-0.36, 1.42, 0), "leg_l": Vector3(0.16, 0.96, 0), "leg_r": Vector3(-0.16, 0.96, 0)}
 
-var at: Dictionary = {}              # pivot name -> Node3D
+const KNEE := Vector3(0, -0.46, 0.0)   # from the hip
+
+var at: Dictionary = {}              # pivot name -> Node3D ("shin_l" and "shin_r" hang from the legs)
 var mats: Dictionary = {}
 var eyes: ShaderMaterial
 var stride := 0.0
@@ -38,8 +40,10 @@ static func pieces(captain: bool = false) -> Array:
 		add.call(a, MeshKit.column([[-0.05, 0.10, 0.10], [0.02, 0.075, 0.075]], 10), "trim", Vector3(sx * 0.05, -0.58, 0.055))
 		add.call(l, MeshKit.tube(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0.0, -0.24, 0.02), Vector3(0, -0.42, 0.01)]), [0.12, 0.115, 0.085], 11), "steel", Vector3.ZERO)
 		add.call(l, WorldProps.ball(), "steel", Vector3(0, -0.46, 0.03), Vector3.ZERO, Vector3(0.095, 0.085, 0.105))
-		add.call(l, MeshKit.tube(PackedVector3Array([Vector3(0, -0.50, 0.0), Vector3(0, -0.64, -0.015), Vector3(0, -0.88, 0.0)]), [0.08, 0.088, 0.06], 11), "steel", Vector3.ZERO)
+		add.call(l, MeshKit.tube(PackedVector3Array([Vector3(0, -0.47, 0.0), Vector3(0, -0.64, -0.015), Vector3(0, -0.88, 0.0)]), [0.075, 0.088, 0.06], 11), "steel", Vector3.ZERO)
+		(p[-1] as Array).append(true)          # below the knee: it hangs from the shin
 		add.call(l, MeshKit.tube(PackedVector3Array([Vector3(0, -0.90, -0.08), Vector3(0, -0.88, 0.05), Vector3(0, -0.92, 0.22)]), [Vector2(0.06, 0.05), Vector2(0.075, 0.06), Vector2(0.03, 0.025)], 9), "steel", Vector3.ZERO)
+		(p[-1] as Array).append(true)
 	# the helm: a barrel with a beak to it, and nothing behind the slot but dark
 	add.call("head", MeshKit.column([[0.0, 0.135, 0.14], [0.10, 0.150, 0.165], [0.22, 0.150, 0.165], [0.32, 0.115, 0.13], [0.38, 0.05, 0.06], [0.40, 0.01, 0.01]], 16), "steel", Vector3.ZERO)
 	add.call("head", MeshKit.tube(PackedVector3Array([Vector3(0, 0.02, 0.10), Vector3(0, 0.10, 0.205), Vector3(0, 0.175, 0.16)]), [Vector2(0.10, 0.03), Vector2(0.085, 0.035), Vector2(0.11, 0.02)], 8), "steel", Vector3.ZERO)
@@ -47,9 +51,9 @@ static func pieces(captain: bool = false) -> Array:
 	add.call("head", MeshKit.tube(PackedVector3Array([Vector3(0, 0.24, 0.165), Vector3(0, 0.37, 0.09), Vector3(0, 0.39, -0.05), Vector3(0, 0.26, -0.165)]), [0.014, 0.022, 0.024, 0.012], 6), "trim", Vector3.ZERO)
 	if captain:
 		for k in 11:         # what is left of a plume
-			var b: float = (k - 5) * 0.055
-			var ln: float = 0.55 + 0.25 * absf(sin(k * 2.3))
-			add.call("head", MeshKit.tube(MeshKit.bezier(Vector3(b * 0.3, 0.36, 0.02), Vector3(b * 0.8, 0.62, -0.02), Vector3(b * 1.8, 0.62, -0.28), Vector3(b * 2.6, 0.55 - ln * 0.6, -0.30 - ln * 0.35), 7), MeshKit.taper(8, Vector2(0.02, 0.012), Vector2(0.055, 0.014), 0.5), 5), "plume", Vector3.ZERO)
+			var b: float = (k - 5) * 0.030
+			var ln: float = 0.36 + 0.20 * absf(sin(k * 2.3))
+			add.call("head", MeshKit.tube(MeshKit.bezier(Vector3(b * 0.3, 0.36, 0.02), Vector3(b * 0.8, 0.56, -0.02), Vector3(b * 1.6, 0.54, -0.24), Vector3(b * 2.4, 0.46 - ln * 0.8, -0.28 - ln * 0.35), 7), MeshKit.taper(8, Vector2(0.02, 0.012), Vector2(0.050, 0.014), 0.5), 5), "plume", Vector3.ZERO)
 		for sx: float in [1.0, -1.0]:
 			for k in 3:
 				add.call("arm_l" if sx > 0.0 else "arm_r", MeshKit.gem(5, 0.5, 1.4, 0.2, 0.05), "trim", Vector3(sx * (0.06 + 0.07 * k), 0.13 - 0.05 * k, 0.0), Vector3(0, 0, -sx * (0.3 + 0.3 * k)), Vector3(0.05, 0.10, 0.05))
@@ -78,8 +82,14 @@ func _init(rust: float = 0.0, lit: bool = true, captain: bool = false) -> void:
 		n.position = PIVOTS[k]
 		add_child(n)
 		at[k] = n
+	for side: String in ["l", "r"]:
+		var shin := Node3D.new()
+		shin.position = KNEE
+		(at["leg_" + side] as Node3D).add_child(shin)
+		at["shin_" + side] = shin
 	for e: Array in pieces(captain):
-		WorldProps.part(at[e[0]], e[1], mats[e[2]], e[3], e[5], e[4])
+		var low: bool = e.size() > 6
+		WorldProps.part(at[str(e[0]).replace("leg", "shin") if low else e[0]], e[1], mats[e[2]], (e[3] as Vector3) - (KNEE if low else Vector3.ZERO), e[5], e[4])
 
 
 ## Puts the same pieces, standing at rest, straight into a broken thing.
@@ -95,7 +105,7 @@ func give_halberd() -> void:
 	weapon.position = Vector3(-0.045, -0.70, 0.10)
 	(at["arm_r"] as Node3D).add_child(weapon)
 	var wood_ := Mats.toon(Color(0.24, 0.14, 0.10), {"color2": Color(0.34, 0.21, 0.14), "gradient": 1.0, "outline": 0.01})
-	WorldProps.part(weapon, MeshKit.tube(PackedVector3Array([Vector3(0, -0.85, 0), Vector3(0, 0.4, 0), Vector3(0, 1.55, 0)]), [0.032, 0.030, 0.026], 8), wood_)
+	WorldProps.part(weapon, MeshKit.tube(PackedVector3Array([Vector3(0, -0.70, 0), Vector3(0, 0.4, 0), Vector3(0, 1.55, 0)]), [0.032, 0.030, 0.026], 8), wood_)
 	WorldProps.part(weapon, MeshKit.tube(PackedVector3Array([Vector3(0, 1.45, 0), Vector3(0, 1.75, 0), Vector3(0, 2.15, 0)]), [Vector2(0.03, 0.02), Vector2(0.06, 0.02), Vector2(0.004, 0.004)], 6), mats["steel"])
 	WorldProps.part(weapon, MeshKit.tube(PackedVector3Array([Vector3(0, 1.52, 0.02), Vector3(0, 1.54, 0.18), Vector3(0, 1.52, 0.36)]), [Vector2(0.018, 0.10), Vector2(0.018, 0.17), Vector2(0.004, 0.26)], 8, Vector3.RIGHT), mats["steel"])
 	WorldProps.part(weapon, MeshKit.tube(PackedVector3Array([Vector3(0, 1.56, 0), Vector3(0, 1.55, -0.16), Vector3(0, 1.44, -0.28)]), [0.03, 0.028, 0.004], 6), mats["steel"])
@@ -123,3 +133,30 @@ func walk(delta: float, speed: float, lift: float = 0.0, guard: float = 0.0) -> 
 	(get_.call("arm_r") as Node3D).rotation.x = lerpf((get_.call("arm_r") as Node3D).rotation.x, sw * 0.30 - 0.15 - lift * 2.3, 1.0 - exp(-14.0 * delta))
 	(get_.call("torso") as Node3D).rotation.y = lerpf((get_.call("torso") as Node3D).rotation.y, sw * 0.10, k)
 	position.y = absf(cos(stride)) * 0.035 * minf(1.0, speed)
+	for side: String in ["l", "r"]:            # the knee gives as the leg comes through
+		var shin: Node3D = at["shin_" + side]
+		shin.rotation.x = lerpf(shin.rotation.x, maxf(0.0, cos(stride) * (-1.0 if side == "l" else 1.0)) * 0.7 * minf(1.0, speed * 0.5), k)
+
+
+## Down on his right knee, w = 0 (standing) to 1 (kneeling): the left foot flat in front of him, the shield grounded
+## at his side, the halberd upright in his fist. Call it after walk(), every frame. It lowers the suit just as far
+## as the bent legs reach, so nothing goes into the floor.
+func kneel(w: float) -> void:
+	if w < 0.001:
+		return
+	position.y -= 0.405 * w * scale.y
+	var put := func(n: String, x: float) -> void:
+		var j: Node3D = at[n]
+		j.rotation.x = lerpf(j.rotation.x, x, w)
+	put.call("leg_l", -1.44)
+	put.call("shin_l", 1.44)
+	put.call("leg_r", 0.04)
+	put.call("shin_r", 1.50)
+	put.call("arm_l", -0.95)
+	put.call("arm_r", -1.12)
+	(at["arm_l"] as Node3D).rotation.y = lerpf((at["arm_l"] as Node3D).rotation.y, 0.35, w)
+	if weapon:
+		weapon.rotation.x = 1.12 * w
+	if shield:
+		shield.rotation.x = 0.95 * w
+		shield.position = Vector3(0.07, -0.56, 0.16).lerp(Vector3(0.10, -0.88, 0.10), w)      # out in front of the fist

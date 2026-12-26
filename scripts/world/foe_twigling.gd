@@ -191,7 +191,10 @@ static func pack(area: Node3D, at: Vector3, many: int = 3) -> Array[FoeTwigling]
 		area.add_child(f)
 		f.position = at + Vector3(sin(a) * 1.25, 0.1, cos(a) * 1.25)
 		if area.has_method("height_at"):
-			f.position.y = maxf(f.position.y, float(area.call("height_at", f.position.x, f.position.z)) + 0.1)
+			# each on its own bit of ground (unless the lot of them were put up on something built)
+			var h: float = float(area.call("height_at", f.position.x, f.position.z))
+			if h > f.position.y or f.position.y - h < 2.2:
+				f.position.y = h + 0.04
 		f.rotation.y = a + PI
 		g.coal.add_collision_exception_with(f)
 		f.add_collision_exception_with(g.coal)
