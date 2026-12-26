@@ -445,6 +445,7 @@ static func gem(sides: int = 6, radius: float = 0.5, top: float = 0.9, bottom: f
 		_tri(st, apex_b, l0, l1)
 		_tri(st, u0, u1, l0)
 		_tri(st, u1, l1, l0)
+	st.index()          # (or merging it with indexed meshes would drop it)
 	return st.commit()
 
 
@@ -472,4 +473,5 @@ static func rock(rng: RandomNumberGenerator, rough: float = 0.25) -> ArrayMesh:
 				jitter[key] = 1.0 + rng.randf_range(-rough, rough)
 			out.append(v * float(jitter[key]))
 		_tri(st, out[0], out[1], out[2])
+	st.index()          # (or merging it with indexed meshes would drop it)
 	return st.commit()

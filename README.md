@@ -118,6 +118,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_breath.tscn -- play` - the Second Breath: healing, and raising the fallen (`scripts/player/remains.gd`, `raised.gd`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_wind.tscn -- play` - wind (`scripts/world/wind.gd`) and the updraft: columns, streams, gusts, wingbeats, the egg on the wind.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rekindle.tscn -- play` - rekindling (`scripts/world/broken.gd`): one broken thing held whole at a time.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_egg.tscn -- play` - the phoenix egg: setting it down, burning to it, plates, water, bars, lifts.

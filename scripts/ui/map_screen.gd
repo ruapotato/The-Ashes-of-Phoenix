@@ -10,7 +10,7 @@ const WATER := Color(0.42, 0.62, 0.70)
 const GOLD := Color(1.0, 0.72, 0.2)
 const MAP_MIN := Vector2(-335, -262)
 const MAP_MAX := Vector2(245, 185)
-const ITEM_NAMES := {"emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form", "egg": "Phoenix Egg - burn up, hatch there", "rekindle": "Rekindle - make one broken thing whole", "updraft": "Updraft - climb on her own wings"}
+const ITEM_NAMES := {"emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form", "egg": "Phoenix Egg - burn up, hatch there", "rekindle": "Rekindle - make one broken thing whole", "updraft": "Updraft - climb on her own wings", "breath": "Second Breath - heal, or raise the fallen"}
 const CONTROLS_RAW := "Move {move}    Camera {cam}    Jump / Glide {jump}    Sword {attack}    Shield {block}    Wand {flare}    Ash {ash}    Flick {hint}    Use {interact}    Whistle {whistle}    Close map {map}    Pause menu {pause}    Music {mute_music}"
 
 var _t := 0.0

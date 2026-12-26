@@ -71,6 +71,7 @@ const ITEM_TIPS := {
 	"egg": ["Phoenix egg: set it down with {egg}. Press {egg} again to burn up and hatch there.", "egg"],
 	"rekindle": ["Rekindle: face something broken and press {rekindle}. You can hold one thing whole at a time.", "rekindle"],
 	"updraft": ["Updraft: while you glide, let go of {jump} and tap it again to climb. Three beats to a flight.", "jump"],
+	"breath": ["Second Breath: tap {breath} to heal.  Hold it by a fallen foe to raise it; hold again to make it stay.", "breath"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 
@@ -662,6 +663,19 @@ func _draw() -> void:
 			var off: Vector2 = Vector2.ZERO if holding else Vector2(cos(a + 1.0), sin(a + 1.0)) * 3.0
 			draw_arc(rc + off, 12.0, a, a + TAU / 3.0 - (0.0 if holding else 0.35), 12, Color(1.0, 0.76, 0.3) if holding else Color(0.86, 0.42, 0.16), 5.0, true)
 	var flyer := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if GameState.has_item("breath") and flyer != null:
+		# a small flask of cold light that fills as she wins
+		var bc := Vector2(slot + 40.0 * (int(GameState.has_item("phoenix_plume")) + int(GameState.has_item("wand")) + int(GameState.has_item("ashform")) + int(GameState.has_item("egg")) + int(GameState.has_item("rekindle"))), 158)
+		var full: bool = flyer.breath_left >= 1.0
+		draw_circle(bc, 14.0, Color(0.10, 0.12, 0.18, 0.9))
+		if flyer.breath_left > 0.02:
+			var pts := PackedVector2Array()
+			var level: float = 13.0 - 26.0 * clampf(flyer.breath_left, 0.0, 1.0)
+			for i in 25:
+				var a: float = TAU * i / 24.0
+				pts.append(bc + Vector2(cos(a) * 12.0, maxf(sin(a) * 12.0, level)))
+			draw_colored_polygon(pts, Color(0.55, 0.85, 1.0) if full else Color(0.30, 0.45, 0.62))
+		draw_arc(bc, 14.0, 0.0, TAU, 28, Color(1.0, 0.76, 0.3) if full else Color(0.45, 0.42, 0.45), 2.0, true)
 	if GameState.has_item("updraft") and flyer != null and (flyer.gliding or flyer._wings_t < 0.7):
 		# three small feathers beside her while she flies: the wingbeats she has left
 		for i in EmberPlayer.BEATS:

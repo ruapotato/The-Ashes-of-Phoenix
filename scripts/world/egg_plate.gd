@@ -37,6 +37,10 @@ func _physics_process(_delta: float) -> void:
 	if not only_egg and not now:
 		var p := get_tree().get_first_node_in_group("player") as EmberPlayer
 		now = p != null and p._ash <= 0.0 and p.is_on_floor() and _feels(p)
+	if not only_egg and not now:
+		for r in get_tree().get_nodes_in_group("raised"):
+			if (r as Raised).is_on_floor() and _feels(r as Node3D):
+				now = true
 	if now == down:
 		return
 	down = now

@@ -66,6 +66,12 @@ var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
 var gliding := false         # her wings are open
 var beats := BEATS
+var breath_left := 1.0       # the Second Breath: 1 is a whole one. A foe put down is a third of one
+var raised: Raised = null    # whoever is up again on her account
+var _breath_hold := 0.0
+var _known: Dictionary = {}  # foes seen near her: instance id -> [the foe, its likeness, where it last stood, whether it flies]
+var _known_t := 0.0
+var _known_area: Node = null
 var _wings_t := 9.0          # since they last were
 var _beat_t := 9.0
 var _open_t := 0.0           # how long they have been open this flight
@@ -369,6 +375,112 @@ func rekindle() -> void:
 		b.crumble()
 	else:
 		b.mend()
+
+
+## The Second Breath. Watches who falls near her, so that they leave something to be raised; fills up as she wins
+## (and slowly by itself); and tells a tap (heal) from a hold (raise, or stay / come along).
+func _breath_tick(delta: float) -> void:
+	if not GameState.has_item("breath"):
+		return
+	breath_left = minf(1.0, breath_left + delta / 75.0)
+	_known_t -= delta
+	if _known_t <= 0.0:
+		_known_t = 0.15
+		_watch_fallen()
+	if _breath_hold > 0.0:
+		if Input.is_action_pressed("breath"):
+			_breath_hold += delta
+			if _breath_hold > 0.4:
+				_breath_hold = 0.0
+				_raise_fallen()
+		else:
+			_breath_hold = 0.0
+			_heal_self()
+
+
+func _watch_fallen() -> void:
+	var home: Variant = get_parent().get("area")
+	if home != _known_area:
+		_known.clear()
+		_known_area = home as Node
+	for key: int in _known.keys():
+		var e: Array = _known[key]
+		var gone: bool = not is_instance_valid(e[0])
+		if not gone:
+			var foe: Node3D = e[0]
+			gone = foe.is_queued_for_deletion() or int(foe.get("hp")) <= 0
+			if not gone:
+				e[2] = foe.global_position
+				if foe.global_position.distance_to(global_position) > 24.0:
+					_known.erase(key)
+				continue
+		_known.erase(key)
+		if (e[2] as Vector3).distance_to(global_position) < 22.0 and _known_area != null and is_instance_valid(_known_area):
+			breath_left = minf(1.0, breath_left + 0.34)
+			var r := Remains.new(e[1])
+			r.flies = e[3]
+			_known_area.add_child(r)
+			var under := PhysicsRayQueryParameters3D.create((e[2] as Vector3) + Vector3(0, 0.6, 0), (e[2] as Vector3) - Vector3(0, 6.0, 0), 1)
+			var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(under)
+			r.global_position = hit["position"] if not hit.is_empty() else e[2]
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var foe := n as Node3D
+		if foe == null or _known.has(foe.get_instance_id()) or typeof(foe.get("hp")) != TYPE_INT or int(foe.get("hp")) <= 0 or int(foe.get("hp")) > 8:
+			continue
+		if str(foe.get("music_cue")) == "boss" or foe.global_position.distance_to(global_position) > 15.0:
+			continue
+		_known[foe.get_instance_id()] = [foe, Remains.likeness(foe), foe.global_position, foe is Moth or foe is WorldWisp]
+
+
+func _heal_self() -> void:
+	if breath_left < 1.0:
+		Sfx.play("pop", -12.0, 0.6)
+		return
+	if GameState.hearts >= GameState.max_hearts:
+		GameState.toast("Nothing hurts")
+		return
+	breath_left = 0.0
+	GameState.hearts = mini(GameState.max_hearts, GameState.hearts + 3)
+	GameState.changed.emit()
+	_cast = 0.0
+	model.play("flare")
+	Sfx.play("item", -9.0, 1.3)
+	Sfx.play("chirp", -10.0, 0.8)
+	var motes_: CPUParticles3D = FoeKit.motes(Color(0.55, 0.85, 1.0), 40, 2.2, 0.14, 1.0)
+	motes_.one_shot = true
+	motes_.position.y = 0.6
+	add_child(motes_)
+	motes_.restart()
+	get_tree().create_timer(2.0).timeout.connect(motes_.queue_free)
+
+
+func _raise_fallen() -> void:
+	if raised != null and is_instance_valid(raised) and raised.is_in_group("raised"):
+		raised.staying = not raised.staying
+		GameState.toast("It stays" if raised.staying else "It comes along")
+		Sfx.play("pop", -9.0, 0.8 if raised.staying else 1.2)
+		return
+	var best: Remains = null
+	var best_d := 5.5
+	for n in get_tree().get_nodes_in_group("remains"):
+		var r := n as Remains
+		if r != null and r.can_rise() and r.global_position.distance_to(global_position) < best_d:
+			best = r
+			best_d = r.global_position.distance_to(global_position)
+	if best == null:
+		GameState.toast("Nobody here to raise")
+		return
+	if breath_left < 1.0:
+		GameState.toast("Not enough breath yet")
+		return
+	breath_left = 0.0
+	var to: Vector3 = best.global_position - global_position
+	if Vector2(to.x, to.z).length() > 0.2:
+		_face_yaw = atan2(to.x, to.z)
+		_face_t = 0.4
+	_cast = 0.0
+	model.play("bolt")
+	raised = best.raise()
 
 
 ## One press of the egg button: set it down, pick it up if it is at her feet, or go to it.
@@ -925,6 +1037,8 @@ func _physics_process(delta: float) -> void:
 			_egg_hold = 0.001
 		elif Input.is_action_just_pressed("rekindle") and GameState.has_item("rekindle"):
 			rekindle()
+		elif Input.is_action_just_pressed("breath") and GameState.has_item("breath"):
+			_breath_hold = 0.001
 		elif Input.is_action_just_pressed("hint"):
 			GameState.show_message(GameState.hint())
 		elif Input.is_action_just_pressed("attack") and not Input.is_action_pressed("block"):
@@ -937,6 +1051,8 @@ func _physics_process(delta: float) -> void:
 		var was: Broken = broken_ahead()
 		if was != null:
 			was.show_ghost()
+
+	_breath_tick(delta)
 
 	# the egg: a tap sets it down, or burns her up to it; held, it comes back to her hand unhatched
 	if _egg_hold > 0.0:

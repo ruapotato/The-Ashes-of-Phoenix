@@ -505,6 +505,18 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 
 # ---------------------------------------------------------------- baking
 
+## Adds a surface to a mesh being merged. SurfaceTool forgets any mesh without an index once another has one,
+## so those are given one first. Always merge through this.
+static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D) -> void:
+	if m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
+		var t := SurfaceTool.new()
+		t.create_from(m, surface)
+		t.index()
+		st.append_from(t.commit(), 0, xf)
+	else:
+		st.append_from(m, surface, xf)
+
+
 ## Merges the plain mesh children of `root` into one mesh per material, so a prop built from fifty parts
 ## costs a handful of draws (and a handful of the renderer's per-instance slots) instead of fifty.
 ## Plain Node3D pivots underneath are baked each on their own, so anything that turns or sways still can.
@@ -531,7 +543,7 @@ static func bake(root: Node3D) -> void:
 		var shadows: int = (list[0] as MeshInstance3D).cast_shadow
 		for mi2: MeshInstance3D in list:
 			for s in mi2.mesh.get_surface_count():
-				st.append_from(mi2.mesh, s, mi2.transform)
+				append(st, mi2.mesh, s, mi2.transform)
 			root.remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
@@ -599,7 +611,7 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 		for e2: Array in list:
 			var mi2: MeshInstance3D = e2[0]
 			for s in mi2.mesh.get_surface_count():
-				st.append_from(mi2.mesh, s, e2[1])
+				append(st, mi2.mesh, s, e2[1])
 			mi2.get_parent().remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()

@@ -28,6 +28,7 @@ const CONTROL_ROWS := [
 	["egg", "Egg: set down / burn to it. Hold = call it back", "egg"],
 	["rekindle", "Rekindle: make one broken thing whole", "rekindle"],
 	["jump", "Updraft: tap again while gliding", "updraft"],
+	["breath", "Second Breath: tap = heal, hold = raise the fallen", "breath"],
 	["whistle", "Whistle for your mount", "pinch"], ["map", "Map and errands", ""], ["pause", "Pause", ""],
 	["mute_music", "Music on / off", ""],
 ]
