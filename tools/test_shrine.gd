@@ -204,7 +204,7 @@ func _run() -> void:
 			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
 				await _use("Turn the %s" % id)
 				await _frames(25)
-	await _frames(70)
+	await _frames(125)
 	_ok("riddle 1 (watchers) solved, north door open", sh._door_watch.position.y < -1.5)
 	_ok("west hub door is barred from this side", sh._door_west.position.y > 1.0)
 	# ---- 4. hall of the lamp
@@ -224,14 +224,14 @@ func _run() -> void:
 
 	# ---- 5. reed gallery
 	await _go(Vector3(16, 0.1, -41.0))
-	await _frames(70)
+	await _frames(125)
 	_ok("reed gallery seals and spawns foes", sh._reed_state == 1 and sh._reed_door.position.y > 1.0 and sh._reed_foes.size() == 5)
 	_ok("key chest hidden until the room is cleared", not sh._reed_chest.visible)
 	await _shot(Vector3(17, 0.1, -39.5), Vector3(1, 0, -1), -0.3)
 	for f: Variant in sh._reed_foes.duplicate():
 		await _kill(f, 2)
 	await _frames(80)
-	_ok("gallery cleared: door open, chest shown", sh._reed_state == 2 and sh._reed_door.position.y < -1.5 and sh._reed_chest.visible)
+	_ok("gallery cleared: chest shown; the way back stays shut (the way on is the timed gate)", sh._reed_state == 2 and sh._reed_door.position.y > 1.0 and sh._reed_chest.visible)
 	await _go(Vector3(23, 0.1, -44.6))
 	await _use("Open the chest")
 	_ok("KEY 1 (reed gallery)", GameState.keys == 1)
@@ -240,7 +240,7 @@ func _run() -> void:
 	# ---- 6. timed gate and the nook (optional)
 	await _go(Vector3(16.6, 0.1, -50.6), false)
 	sh._timed_switch.take_hit(ember, 1)
-	await _frames(70)
+	await _frames(125)
 	_ok("timed gate opens when the crystal rings", sh._timed_gate.position.y < -1.5)
 	await _frames(400)
 	_ok("timed gate falls shut again after 6 s", sh._timed_gate.position.y > 1.0)
@@ -260,6 +260,32 @@ func _run() -> void:
 	_ok("optional: ember shard in the heron's nook", GameState.shards == sh0 + 1)
 	GameState.clear_all_messages()
 	last_wp = Vector3(23, 0.1, -44.6)
+
+	# ---- 6b. the weir, and over the hall of the lamp
+	await _go(Vector3(49.5, 0.1, -39.0), false)
+	await _go(Vector3(49.5, 0.1, -31.0))
+	await _frames(30)
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e.global_position.x > 35.0 and e.global_position.z > -34.0:
+			await _kill(e, 2)
+	await _shot(Vector3(47.0, 0.1, -31.5), Vector3(-0.3, 0, 1), -0.15)
+	ember.global_position = Vector3(49.8, 0.1, -28.4)
+	await _frames(10)
+	var w1: bool = await _glide(Vector3(49.8, 0, -25.8), 0.3)
+	_ok("REAL INPUT: the first terrace of the weir caught and climbed", w1 and absf(ember.global_position.y - 1.45) < 0.1, "at %s" % ember.global_position)
+	ember.global_position = Vector3(50.6, 1.55, -20.4)
+	await _frames(10)
+	var w2: bool = await _glide(Vector3(50.6, 0, -17.6), 0.3)
+	_ok("REAL INPUT: ...and the second", w2 and absf(ember.global_position.y - 2.9) < 0.1, "at %s" % ember.global_position)
+	await _go(Vector3(38.0, 3.0, -23.0), false)
+	await _shot(Vector3(33.4, 3.0, -22.4), Vector3(-1, 0, 0), -0.4)
+	ember.global_position = Vector3(34.6, 3.0, -22.4)
+	await _frames(10)
+	var w3: bool = await _glide(Vector3(16.4, 0, -22.4), 1.9, 0.25, 6.0)
+	_ok("REAL GLIDE over the Hall of the Lamp from the opening in its east wall", w3 and absf(ember.global_position.y) < 0.2, "at %s" % ember.global_position)
+	await _frames(80)
+	_ok("round and back: the reed gallery's door is up", sh._reed_door.position.y < -1.5)
+	last_wp = ember.global_position
 
 	# ---- 7. the tide cistern
 	await _go(Vector3(16, 0.1, -24))
@@ -293,11 +319,12 @@ func _run() -> void:
 	_ok("REAL GLIDE down from the ledge to the low raft", g1 and absf(ember.global_position.y + 4.5) < 0.15, "at %s raft y %.2f" % [str(ember.global_position), sh._rafts[0].position.y])
 	await _shot(Vector3(1.8, -4.4, -50.0), Vector3(1, 0, 0.3), -0.25)
 	await _go(Vector3(7.3, -4.4, -48.0))
-	await _go(Vector3(14.2, -4.2, -48.0))
-	await _shot(Vector3(11.5, -4.2, -48.6), Vector3(1, 0, 0.15), -0.2)
-	await _go(Vector3(14.2, -4.2, -48.0), false)
-	await _use("Open the chest")
-	_ok("KEY 2 (drowned vestry, low water only)", GameState.keys == 2)
+	await _go(Vector3(12.4, -4.2, -48.0))
+	await _shot(Vector3(10.6, -4.2, -48.6), Vector3(1, 0, 0.1), -0.15)
+	ember.global_position = Vector3(16.4, -4.2, -48.0)
+	_face(Vector3(1, 0, 0))
+	await _frames(20)
+	_ok("the vestry's bars are down across its far side, its three wicks dark", sh.deeps.vestry_gate.position.y > Shrine.LOW and not (sh.deeps.wicks["vestry"][0] as ShrineDeeps.Wick).kept)
 	# ride the raft back up
 	await _go(Vector3(8.4, -4.4, -47.0))
 	_ok("vestry tide-stone is in sword reach from the raft", ember.global_position.distance_to(sh._tide_stones["vestry"].global_position) < 2.3)
@@ -321,7 +348,10 @@ func _run() -> void:
 	await _wait_tide()
 	last_wp = Vector3(7.3, -4.4, -48.0)
 	await _go(Vector3(-2.0, -4.4, -55.5))
-	await _go(Vector3(-2.0, -4.2, -62.0))
+	await _go(Vector3(-2.0, -4.2, -61.4))
+	_ok("LOCK 1 (undercroft tunnel) opened with key 1", await _use("Unlock the door") and GameState.keys == 0)
+	await _frames(125)
+	await _go(Vector3(-2.0, -4.2, -62.4))
 	await _frames(20)
 	_ok("undercroft tunnel is walkable at low water", ember.is_on_floor() and absf(ember.global_position.y - Shrine.LOW) < 0.1, "y %.2f" % ember.global_position.y)
 	await _go(Vector3(-2.0, -4.2, -69.0))
@@ -333,6 +363,7 @@ func _run() -> void:
 		sh._bells[b].take_hit(ember, 1)
 		await _frames(35)
 	GameState.clear_all_messages()
+	_ok("...and she is told how far she got", sh._bell_fails == 1)
 	_ok("WRONG round rejected (drop, brook, mere)", sh._bell_progress == 0 and not sh._bell_chest.visible and not sh._bells_done)
 	await _go(Vector3(3.3, -4.0, -70.6))
 	sh._tide_stones["crypt_low"].take_hit(ember, 1)
@@ -361,7 +392,10 @@ func _run() -> void:
 	await _frames(60)
 	await _go(Vector3(-0.4, -4.2, -73.0))
 	await _use("Open the chest")
-	_ok("KEY 3 (bell crypt)", GameState.keys == 3)
+	_ok("KEY 2 (bell crypt)", GameState.keys == 1)
+	await _go(Vector3(1.6, -4.2, -68.0), false)
+	_ok("the crypt's plaque now repeats the round she has read upstairs", await _use("Read the plaque") and GameState.message_text.contains("You remember the tablet"))
+	GameState.clear_all_messages()
 	# the well cannot be used yet
 	await _go(Vector3(-2.0, -4.2, -82.0))
 	await _go(Vector3(3.3, -4.2, -91.0), false)
@@ -374,33 +408,39 @@ func _run() -> void:
 	await _shot(Vector3(1.0, -4.2, -91.0), Vector3(-1, 0, 0.0), -0.2)
 	for f: Variant in sh._low_foes.duplicate():
 		await _kill(f, 7)
-	# back to the cistern and up
-	last_wp = Vector3(-2.0, -4.2, -82.0)
-	await _go(Vector3(-2.0, -4.2, -62.0))
-	await _go(Vector3(-2.0, -4.4, -55.5))
-	await _go(Vector3(8.4, -4.4, -47.0))
-	sh._tide_stones["vestry"].take_hit(ember, 1)
-	await _wait_tide()
-	# ---- cross the cistern on the rafts with real jumps
-	ember.global_position = Vector3(-3.0, 0.1, -40.4)
-	last_wp = ember.global_position
-	await _frames(20)
+	# ---- 12b. the lily stair
 	var hop_ok := true
-	for hop: Array in [[Vector3(-3.0, 0, -45.5), 1.2], [Vector3(1.8, 0, -50.0), 0.9], [Vector3(-2.0, 0, -55.5), 0.9], [Vector3(-2.0, 0, -59.8), 1.0]]:
-		var tgt: Vector3 = hop[0]
-		var r: float = hop[1]
-		var okh: bool = await _glide(tgt, r)
-		hop_ok = hop_ok and okh
-		if not okh:
-			print("      hop to ", tgt, " ended at ", ember.global_position)
-			ember.global_position = tgt + Vector3(0, 0.3, 0)
-			await _frames(20)
-	_ok("REAL INPUTS: across the cistern on four rafts at high water", hop_ok and ember.global_position.z < -58.0)
+	last_wp = Vector3(-2.0, -4.2, -76.0)
+	await _go(Vector3(-11.0, -4.2, -78.6))
+	await _go(Vector3(-15.0, -4.2, -81.0))
+	await _shot(Vector3(-14.0, -4.2, -83.4), Vector3(-1, 0, -0.3), -0.1)
+	await _swat()
+	ember.global_position = Vector3(-16.4, -4.2, -83.4)
+	await _frames(20)
+	var climbed := true
+	for i in 7:
+		var at: Vector3 = (sh.deeps.lilies[i]["body"] as Node3D).global_position if i < 6 else Vector3(-19.4, 0, -78.6)
+		if i == 3:
+			await _frames(6)
+		if not await _glide(at, 0.3 if i > 0 else 0.6, 0.2, 9.0):
+			climbed = false
+			print("      lily %d: ended at %s" % [i, ember.global_position])
+			break
+	_ok("REAL INPUTS: up six sinking lilies to the ledge above", climbed and ember.global_position.y > -0.2, "at %s" % ember.global_position)
+	ember.global_position = (sh.deeps.lilies[2]["body"] as Node3D).global_position + Vector3(0, 0.1, 0)
+	GameState.heal_full()
+	await _frames(260)
+	_ok("whoever stands about on a lily goes down with it", ember.global_position.distance_to((sh.deeps.lilies[2]["body"] as Node3D).global_position) > 4.0 and ember.is_on_floor(), "thrown back to %s" % ember.global_position)
+	GameState.heal_full()
+	last_wp = Vector3(-15.5, 0.1, -78.4)
+	await _go(Vector3(-15.5, 0.1, -73.0), false)
+	await _go(Vector3(-12.6, 0.1, -60.0), false)
+	_ok("the bar on the cistern's door lifts from this side", await _use("Lift the bar"))
+	await _frames(80)
+	_ok("...and the door stands open", sh.deeps.span_door.position.y < -1.5)
+	GameState.clear_all_messages()
 
 	# ---- 8. the span
-	await _go(Vector3(-7.0, 0.1, -60.0))
-	_ok("LOCK A opened with a small key", await _use("Unlock the door") and GameState.keys == 2)
-	await _frames(70)
 	await _go(Vector3(-15.0, 0.1, -60.0))
 	await _swat()
 	await _shot(Vector3(-16.2, 0.1, -64.0), Vector3(-0.35, 0, -1), -0.3)
@@ -421,8 +461,8 @@ func _run() -> void:
 	_ok("REAL GLIDES: the sunken span, pile to pile (three 4.3-4.5 m gaps)", hop_ok and GameState.hearts == GameState.max_hearts)
 	GameState.heal_full()
 	await _go(Vector3(-30.0, 0.1, -58.6))
-	_ok("LOCK C opened with a small key", await _use("Unlock the door") and GameState.keys == 1)
-	await _frames(70)
+	_ok("LOCK 2 (the pike's door) opened with key 2", await _use("Unlock the door") and GameState.keys == 0)
+	await _frames(125)
 
 	# ---- 9. the old pike
 	await _go(Vector3(-30.0, 0.1, -50.5))
@@ -492,7 +532,7 @@ func _run() -> void:
 			await _kill(e, 2)
 	await _go(Vector3(-15.0, 0.1, -24.0))
 	_ok("lifting the bar opens the loop back into the hub", await _use("Lift the bar") and true)
-	await _frames(70)
+	await _frames(125)
 	_ok("hub west door now open", sh._door_west.position.y < -1.5)
 	GameState.clear_all_messages()
 	await _shot(Vector3(-16.5, 0.1, -31.5), Vector3(-0.45, 0, 1), -0.3)
@@ -526,9 +566,16 @@ func _run() -> void:
 	var before_side: float = path
 	ember.global_position = Vector3(-3.0, 0.1, -4.0)
 	await _frames(20)
-	_ok("treasury bars closed until fire reaches the crystal", sh._treasury_gate.position.y > 0.0)
-	await _bolt(Vector3(-1, 0, 0))
-	_ok("REAL BOLT: treasury bars drop", sh._treasury_gate.position.y < -1.5)
+	_ok("treasury bars closed until the wicks burn together", sh._treasury_gate.position.y > 0.0)
+	ember.global_position = Vector3(-3.2, 0.1, -4.0)
+	var one: Node3D = sh.deeps.wicks["treasury"][0]
+	await _bolt(one.global_position - ember.global_position)
+	_ok("a bolt at one wick opens nothing", sh._treasury_gate.position.y > 0.0)
+	GameState.clear_all_messages()
+	ember._flare_cd = 0.0
+	ember.flare()
+	await _frames(80)
+	_ok("REAL BURST among the three: the treasury bars drop", sh._treasury_gate.position.y < -1.5)
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e.global_position.x < -9 and e.global_position.z > -10:
 			await _kill(e, 2)
@@ -541,13 +588,61 @@ func _run() -> void:
 	path = before_side
 	last_wp = Vector3(0, 0.1, -24.0)
 
-	# ---- 14. the well of rising
+	# ---- 7c. through the vestry's bars: the drowned cells, the mill
 	await _go(Vector3(0, 0.1, -39.5))
 	await _go(Vector3(5.4, 0.1, -40.0))
-	sh._tide_stones["south"].take_hit(ember, 1)
-	await _wait_tide()
-	await _go(Vector3(-3.0, -4.4, -45.5))
-	await _go(Vector3(-2.0, -4.4, -55.5))
+	if sh._tide_high:
+		sh._tide_stones["south"].take_hit(ember, 1)
+		await _wait_tide()
+	await _go(Vector3(7.3, -4.4, -48.0))
+	await _go(Vector3(13.6, -4.2, -48.0))
+	ember._flare_cd = 0.0
+	ember.flare()
+	await _frames(80)
+	GameState.clear_all_messages()
+	_ok("REAL BURST: the vestry's three wicks, and its bars drop", sh.deeps.vestry_gate.position.y < Shrine.LOW - 1.5)
+	await _go(Vector3(20.0, -4.2, -47.2))
+	await _frames(30)
+	_ok("the drowned cells have company", sh._low_foes.size() >= 4)
+	await _shot(Vector3(19.4, -4.2, -51.4), Vector3(1, 0, 0.7), -0.08)
+	for f: Variant in sh._low_foes.duplicate():
+		await _kill(f, 7)
+	await _go(Vector3(28.0, -4.2, -47.2))
+	await _go(Vector3(28.0, -4.2, -58.0))
+	await _go(Vector3(39.4, -4.2, -58.2))
+	for n in 3:
+		await _frames(40)
+		GameState.clear_all_messages()
+		for f: Variant in sh._low_foes.duplicate():
+			await _kill(f, 7)
+		await _swat()
+	GameState.heal_full()
+	await _shot(Vector3(39.4, -4.2, -57.0), Vector3(0.8, 0, -1), 0.0)
+	var b: AnimatableBody3D = sh.deeps.buckets[0]
+	while b.global_position.y > -3.8:
+		await _frames(1)
+	ember.global_position = b.global_position + Vector3(0, 0.1, 0)
+	for i in 900:
+		await get_tree().physics_frame
+		if ember.global_position.y > 3.6:
+			break
+	_ok("the mill-wheel lifts her", ember.global_position.y > 3.5 and ember.global_position.distance_to(b.global_position) < 0.9, "at %s" % ember.global_position)
+	var off: bool = await _glide(Vector3(ember.global_position.x, 0, -70.6), 0.5, 0.25, 4.0)
+	_ok("REAL GLIDE from the top of the wheel to the gallery", off and absf(ember.global_position.y - 2.7) < 0.1, "at %s" % ember.global_position)
+	await _go(Vector3(51.0, 2.8, -72.0), false)
+	await _use("Open the chest")
+	_ok("KEY 3 (the head of the mill)", GameState.keys == 1)
+	GameState.clear_all_messages()
+	await _go(Vector3(33.6, 2.8, -71.0), false)
+	rig.yaw = PI * 0.5
+	Input.action_press("move_forward")
+	await _frames(40)
+	Input.action_release("move_forward")
+	await _frames(40)
+	_ok("out of the wall and down into the keeper's loft", ember.global_position.y < 0.2 and ember.global_position.x < 32.0 and ember.global_position.x > 14.0, "at %s" % ember.global_position)
+
+	# ---- 14. the well of rising
+	last_wp = Vector3(7.2, 0.1, -70.0)
 	await _go(Vector3(-2.0, -4.2, -82.0))
 	await _go(Vector3(3.3, -4.0, -91.0))
 	await _bolt(Vector3(-1, 0, 0))
@@ -575,25 +670,21 @@ func _run() -> void:
 	last_wp = ember.global_position
 	await _go(Vector3(28, 0.1, -94.6))
 	_ok("riddle 4 (three doors): the door of the REFLECTION opens", await _use("Step through the door of the REFLECTION") and sh._three_done)
-	await _frames(70)
+	await _frames(125)
 	GameState.clear_all_messages()
 	await _go(Vector3(28, 0.1, -98.4))
-	_ok("LOCK B opened with the last small key", await _use("Unlock the door") and GameState.keys == 0)
-	await _frames(70)
+	_ok("LOCK 3 opened with the last small key", await _use("Unlock the door") and GameState.keys == 0)
+	await _frames(125)
 
 	# ---- 16. the long water
 	await _go(Vector3(28, 0.1, -102.0))
 	await _shot(Vector3(27.5, 0.1, -101.2), Vector3(-0.35, 0, -1), -0.35)
-	_ok("stepping stones are sunk until both fires burn", sh._piles[0].position.y < -3.0)
-	await _go(Vector3(16.5, 0.1, -102.5))
-	await _bolt(Vector3(0, 0, -1))
-	_ok("REAL BOLT 3: the near fire across the water", sh._fires[0].lit and not sh._piles_up)
-	await _go(Vector3(29.5, 0.1, -102.5))
-	await _bolt(Vector3(0, 0, -1))
-	if not sh._fires[1].lit:
-		await _bolt(Vector3(0, 0, -1))      # an eel's head can take a bolt meant for the brazier
-	await _frames(120)
-	_ok("REAL BOLT 4: the far fire, 19 m off - the stones rise", sh._fires[1].lit and sh._piles_up and absf(sh._piles[0].position.y) < 0.05)
+	_ok("the barge lies dark at the near bank", not sh.deeps.barge_fire.lit and sh.deeps.barge.global_position.z > -107.0)
+	await _go(Vector3(27.0, 0.1, -102.4))
+	await _bolt(sh.deeps.barge_fire.global_position - ember.global_position)
+	if not sh.deeps.barge_fire.lit:
+		await _bolt(sh.deeps.barge_fire.global_position - ember.global_position)
+	_ok("REAL BOLT 3: the barge's bowl takes fire; it waits for her", sh.deeps.barge_fire.lit and sh.deeps.barge.global_position.z > -107.0)
 	GameState.clear_all_messages()
 	# an eel, killed with fire while it is up
 	var eel: ShrineLurker = sh._lurkers[0]
@@ -617,17 +708,17 @@ func _run() -> void:
 	ember.global_position = Vector3(26.0, 0.1, -103.2)
 	last_wp = ember.global_position
 	await _frames(20)
-	hop_ok = true
-	for hop: Array in [[Vector3(26.0, 0, -110.0), 0.5], [Vector3(20.0, 0, -114.5), 1.1], [Vector3(20.0, 0, -121.6), 1.1]]:
-		var tgt: Vector3 = hop[0]
-		var r: float = hop[1]
-		var okh: bool = await _glide(tgt, r)
-		hop_ok = hop_ok and okh
-		if not okh:
-			print("      hop to ", tgt, " ended at ", ember.global_position)
-			ember.global_position = tgt + Vector3(0, 0.3, 0)
-			await _frames(20)
-	_ok("REAL GLIDES: the long water on the risen stones", hop_ok)
+	ember.global_position = sh.deeps.barge.global_position + Vector3(0.6, 0.2, 0.8)
+	for i in 2400:
+		await get_tree().physics_frame
+		GameState.clear_all_messages()
+		if GameState.hearts < 3:
+			GameState.heal_full()
+		if sh._piles_up:
+			break
+	_ok("the barge carries her over the Long Water, standing on it", sh._piles_up and sh.deeps.aboard(ember) and ember.global_position.z < -116.0, "at %s" % ember.global_position)
+	hop_ok = await _glide(Vector3(24.0, 0, -121.8), 1.0)
+	_ok("REAL INPUT: off the barge onto the far ledge", hop_ok)
 	await _frames(20)
 	_ok("hub statue woken by reaching the far ledge", sh._hub_statue.enabled)
 	# softlock check: back to the hub and out again by the statues
@@ -647,7 +738,7 @@ func _run() -> void:
 	_ok("boss door refuses her without the boss key", sh._boss_door.position.y > 1.0 and GameState.message_text.contains("burning feather"))
 	GameState.boss_key = true
 	_ok("BOSS DOOR opened with the boss key", await _use("Open the great door") and not GameState.boss_key)
-	await _frames(70)
+	await _frames(125)
 	await _go(Vector3(23, 0.1, -131.5))
 	await _frames(60)
 	_ok("warden's pool seals; the Stillwater Warden wakes with its intro", sh._fight == 1 and sh._warden != null and sh._door_pool_in.position.y > 0.5 and GameState.message_text.contains("STILLWATER WARDEN"))

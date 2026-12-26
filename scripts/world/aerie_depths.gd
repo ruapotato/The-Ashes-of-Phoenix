@@ -317,6 +317,10 @@ func _turn_cowl() -> void:
 	elif once("cowl%d" % cowl_dir):
 		if cowl_dir == 0:
 			tell("Now the cowl looks where the streamers are pointing. The wind goes past it and takes no notice.\n---\nFlick: \"It's looking where the wind's GOING.\"")
+		else:
+			tell("The cowl stands side-on. The wind blows across its mouth, and it hoots, once, and gets nothing.\n---\nFlick: \"It wants it straight in the FACE.\"")
+	else:
+		GameState.toast("The wind goes past it")
 
 
 ## East, south, west, north: the way its mouth looks.
@@ -413,9 +417,8 @@ func _build_fledge() -> void:
 		var to: Vector3 = t * Vector3(0, y + 0.08, 1.9 + 0.2 * k)
 		_part(_root, MeshKit.tube(PackedVector3Array([from, from.lerp(to, 0.4), from.lerp(to, 0.7), to]), [0.12, 0.10, 0.07, 0.10], 8), pole(), Vector3.ZERO)
 		_part(_root, MeshKit.tube(PackedVector3Array([t * Vector3(0, y - 0.9, 0.0), t * Vector3(0, y - 0.05, 0.9)]), [0.07, 0.06], 6), pole(), Vector3.ZERO)
-		for j in 3:          # a down-soft lining to each, and a dab of paint for its number
-			_part(_root, _ball, paint("perch%d" % j, [RUST, GOLDEN, CREAM][j], {"outline": 0.0}), t * Vector3(0, y + 0.10, 0.45 + j * 0.16), Vector3(0.05, 0.05, 0.05)).visible = j <= k % 3
-		streamer(to + Vector3(0, -0.05, 0), 0.8, [RUST, GOLDEN, BLUE, CREAM, RUST][k], CREAM, 0.12)
+		# (no numbers and no colours on them: there is nothing here to work out)
+		streamer(to + Vector3(0, -0.05, 0), 0.8, CREAM, CREAM, 0.12)
 		if k == 2:
 			nest(t * Vector3(0, y + 0.02, 0.62), 0.34)
 	names_it = carving(Vector3(3.9, 0, -23.6), -0.5, T_NAMES + "\n---\nFlick has read it too. You can tell because he hasn't said anything.\n---\nFlick: \"...They were nice, here.\"", "Read the names")

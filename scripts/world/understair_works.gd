@@ -523,7 +523,7 @@ func _judge() -> void:
 			_standing[k] = null
 			(laid_out[placed[k]] as Remains).visible = true
 			placed[k] = ""
-	tell("The ringer opens one eye, and clears his throat.\n\n%s get out of line, very embarrassed, and lie down again." % "The " + " and the ".join(out_))
+	tell("The ringer opens one eye, and clears his throat.\n\n%s get out of line, very embarrassed, and lie down again." % ("The " + " and the ".join(out_)))
 
 
 func _name(who: String) -> String:

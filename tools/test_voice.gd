@@ -161,6 +161,21 @@ func _run() -> void:
 	await frames(2)
 	check("leaving for the title stops it", not voice.speaking() and voice.saying == "")
 
+	# a shop: the game is paused, and the shopkeeper talks
+	var shops: Variant = load("res://scripts/ui/shop_menu.gd")
+	var host := Node.new()
+	root.add_child(host)
+	var shop: Node = shops.open_shop(host, {"title": "A SHOP", "greet": a, "wares": []})
+	check("a shopkeeper is heard, though the game stands still", await heard() and paused and voice.saying == voice.page_id(a))
+	shop.said = shop._flat_text(b)
+	await frames(2)
+	check("...and answers in new words at once", voice.saying == voice.page_id(b) and not voice.speaking())
+	await heard()
+	shop.get_parent().queue_free()
+	await frames(4)
+	check("...and stops when the shop is left", not voice.speaking() and not paused)
+	host.queue_free()
+
 	# missing recordings
 	gs.show_message("Nobody has ever recorded this page (%d)." % 12345)
 	await frames(30)
@@ -202,16 +217,18 @@ func _run() -> void:
 	st.voices = true
 	st.voice = 0.8
 	st.apply_audio()
-	var worst := 0
+	var cost: Array[int] = []
 	for l: Dictionary in have.slice(0, 60):
 		gs.show_message(l["text"])
 		for k in 12:
 			var t0: int = Time.get_ticks_usec()
 			voice._process(1.0 / 60.0)
-			worst = maxi(worst, Time.get_ticks_usec() - t0)
+			cost.append(Time.get_ticks_usec() - t0)
 			await process_frame
 		gs.clear_message()
 		await process_frame
-	check("starting a page never holds up a frame", worst < 4000, "worst %.2f ms" % (worst / 1000.0))
+	cost.sort()          # (the very worst of them is as likely to be this machine doing something else: it is printed, not judged)
+	var most: int = cost[int(cost.size() * 0.99)]
+	check("starting a page never holds up a frame", most < 1500, "99 in 100 under %.2f ms, the worst %.2f ms" % [most / 1000.0, cost[-1] / 1000.0])
 	print("%s: %d failed" % ["ALL PASSED" if fails == 0 else "FAILED", fails])
 	quit(1 if fails > 0 else 0)

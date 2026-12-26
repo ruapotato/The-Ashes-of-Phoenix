@@ -90,7 +90,7 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 |---|---|---|---|
 | start | Hearthvale | Emberblade (down the well, in the barrow), Wingshield (50 sunstones at the smithy); the north gate wants both | built |
 | 1 | Northvale - the Sanctum | Phoenix Plume: glide | built: 22 rooms, 3 riddles, target 30-40 min (`sanctum.gd`, `sanctum_steps.gd`, `sanctum_returns.gd`, `sanctum_kit.gd`) |
-| 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 18 rooms, tide, 4 riddles, target 30-40 min |
+| 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 22 rooms (new ones in `shrine_deeps.gd`), tide, 4 riddles, target 30-40 min |
 | 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 30 rooms, 4 levels, 5 riddles, target 40-50 min (`forge.gd`; the rooms between the locks are `forge_steps.gd`) |
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |

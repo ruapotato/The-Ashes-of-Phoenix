@@ -171,7 +171,7 @@ func gave_up(f: FoeKit, name_: String, secs: float = 14.0) -> void:
 	check(name_ + ": it gives her up when she leaves, and goes home", ok and d < 4.0 and alive(f), "state %s, %.1f m from home" % [f.state, d])
 
 
-func killed(f: FoeKit, name_: String, died: Array, before: int) -> void:
+func killed(f: Variant, name_: String, died: Array, before: int) -> void:
 	await frames(3)
 	check(name_ + ": it dies, says so, and drops sunstones", not alive(f) and died[0] == 1 and stones() > before, "died %d times, %d stones" % [died[0], stones() - before])
 	await frames(70)
@@ -1209,6 +1209,7 @@ func finish(n: Node3D, by: Node3D) -> void:
 			(n as ShrineWarden).burning = 5.0
 	elif n is ShrineLurker:
 		n.set("_state", "up")
+		(n.get("_neck") as Node3D).position.y = 0.0
 	elif n is HeartwoodBeetle:
 		n.set("state", "stuck")
 	n.set("hp", 1)
@@ -1346,6 +1347,8 @@ func _elite(id: String) -> void:
 	var h: int = GameState.hearts
 	for i in 2400:
 		await _back_in(f)
+		_only(f)
+		var flying: bool = not get_tree().get_nodes_in_group("elite_shot").is_empty()      # (thrown a while ago: its warning was then)
 		face(f.global_position)
 		var c: String = f.coming()
 		if c == "":
@@ -1356,7 +1359,7 @@ func _elite(id: String) -> void:
 		far = maxf(far, Vector2(f.global_position.x, f.global_position.z).length())
 		if GameState.hearts < h:
 			hits += 1
-			if tell_at >= 0:
+			if tell_at >= 0 and not flying:
 				warned = minf(warned, (i - tell_at) / 60.0)
 			h = GameState.hearts
 		if hits >= 4:
@@ -1526,6 +1529,8 @@ func _elite_shots(args: Array) -> void:
 			seen = ["stalk", f.tells.keys()[0], f.openings[0]]
 		for k: String in seen:
 			f.global_position = Vector3(0, Y, 0)
+			if f is EliteFiredog and k == "heap":
+				(f as EliteFiredog)._fall_apart(ember)
 			await hold(f, k, 34 if k != "stalk" else 60)
 			var mid := Vector3(0, Y + f.head_y * 0.48, 0)
 			look(cam, mid, f.head_y * 2.6, PI + 0.55, 0.22)

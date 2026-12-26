@@ -225,8 +225,6 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
-	if block and ember.guarding and err(d) > 0.6:
-		block = false            # (behind the shield she does not turn: lower it, turn, raise it again)
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not _held.get("attack", false))

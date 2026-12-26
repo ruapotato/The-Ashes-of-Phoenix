@@ -62,6 +62,7 @@ var _slag_mat: ShaderMaterial
 var _iron: ShaderMaterial
 var _plate_mat: ShaderMaterial
 var _roof_mat: ShaderMaterial
+var _slag_at := -1000           # the physics frame of her last burn in it
 var _pools: Array = []          # [{rect, on, mesh, light}] - slag that sends her back to the last ledge
 var _packs: Array = []          # enemies that appear when she first walks into a room
 var _says: Array = []           # Flick's remarks, by place
@@ -1590,9 +1591,13 @@ func _process(delta: float) -> void:
 		for pool: Dictionary in _pools:
 			if pool["on"] and p.y < float(pool.get("y", -1.2)) and (pool["rect"] as Rect2).has_point(xz):
 				ember.global_position = checkpoint
-				(ember as CharacterBody3D).velocity = Vector3.ZERO
-				if ember.has_method("hurt"):
+				# one mistake, one heart: whoever still holds the stick and walks straight back in is only put back
+				var now: int = Engine.get_physics_frames()
+				if now - _slag_at > 150 and ember.has_method("hurt"):
+					_slag_at = now
 					ember.hurt(1, ember.global_position)
+				# (standing: the hop of the blow would carry her, wings out, off the ledge again)
+				(ember as CharacterBody3D).velocity = Vector3.ZERO
 				return
 	# cinder that hops into live slag goes back into it: down there nothing could reach it, and a
 	# room would never count as cleared

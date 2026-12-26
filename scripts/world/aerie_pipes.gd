@@ -70,11 +70,11 @@ func _build_organ() -> void:
 	var r: Room = enter("organ")
 	r.back = Vector3(-18.8, D3 + 0.3, 0)
 	var o := ORG
-	balcony("organ", 312, 386, 4.2, 9.0, 1.6)
-	# three flutes: [mouth, far end, holes along it]
-	_flute(0, o + Vector3(-6.6, 0.75, 5.6), o + Vector3(8.0, 0.75, 5.6), [0.14, 0.40, 0.66, 0.92], 10.4)
+	# three flutes, all on the floor: [mouth, far end, holes along it]. (The third used to stand on a balcony that
+	# she rode the first one's breath up to; the next room is all riding, and this one is all listening.)
+	_flute(0, o + Vector3(-6.6, 0.75, 5.6), o + Vector3(8.0, 0.75, 5.6), [0.14, 0.40, 0.66, 0.92], 5.0)
 	_flute(1, o + Vector3(-8.6, 0.75, 3.4), o + Vector3(-7.4, 0.75, -6.4), [0.14, 0.40, 0.66, 0.92], 6.0)
-	_flute(2, o + Vector3(8.6, 9.75, 1.6), o + Vector3(6.6, 9.75, -6.2), [0.10, 0.37, 0.64, 0.91], 4.0)
+	_flute(2, o + Vector3(9.0, 0.75, -2.5), o + Vector3(4.4, 0.75, -7.2), [0.10, 0.37, 0.64, 0.91], 4.0)
 	# one cover of the second flute is in bits
 	var h: Vector3 = _hole(1, 2)
 	b_lid = broken("flute_lid", h + Vector3(0, 0.42, 0))
@@ -90,11 +90,11 @@ func _build_organ() -> void:
 	var dt: Transform3D = on_wall("organ", 270, 0.75, 4.4)
 	for k in 3:
 		_glass(dt * Vector3(-1.5 + k * 1.5, 0.0, 0), k, dt.basis.get_euler().y, CHORD[k], true)
-	carving(o + Vector3(3.0, 0, -6.6), -0.3, T_ORGAN, "Read how it goes")
+	carving(o + Vector3(-3.4, 0, -6.9), 0.3, T_ORGAN, "Read how it goes")
 	_light(o + Vector3(0, 8.0, 0), Color(0.80, 1.0, 0.94), 3.6, 18.0)
 	_light(o + Vector3(-6, 3.0, 4), Color(1.0, 0.80, 0.56), 2.0, 9.0)
-	_light(o + Vector3(6, 11.5, -2), Color(1.0, 0.84, 0.60), 2.0, 9.0)
-	dress_room("organ", 7, [spot("organ", 350, 0), spot("organ", 30, 0), spot("organ", 60, 0), spot("organ", 90, 0), spot("organ", 180, 0), spot("organ", 200, 0)])
+	_light(o + Vector3(6, 3.4, -4), Color(1.0, 0.84, 0.60), 2.0, 9.0)
+	dress_room("organ", 7, [spot("organ", 350, 0), spot("organ", 334, 0), spot("organ", 318, 0), spot("organ", 302, 0), spot("organ", 30, 0), spot("organ", 60, 0), spot("organ", 90, 0), spot("organ", 180, 0), spot("organ", 200, 0)])
 	pots([spot("organ", 128, 1.4), spot("organ", 134, 1.5)])
 	_say("organ", "It isn't a room with an organ in it. It's an organ with a room in it.\n---\nFlick: \"Don't touch any - you're going to touch all of them.\"")
 	_blow_flutes()

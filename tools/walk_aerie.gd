@@ -226,8 +226,6 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
-	if block and ember.guarding and err(d) > 0.6:
-		block = false            # (behind the shield she does not turn: lower it, turn, raise it again)
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not _held.get("attack", false))
@@ -580,6 +578,22 @@ func take_off(to: Vector3, brink: bool = false) -> void:
 	hold("jump", true)
 	for i in 10:
 		await tick()
+
+
+## Runs at something to climb, jumps when its face is near, catches the edge and pulls up: true once she stands on it.
+func hoist(to: Vector3, top: float) -> bool:
+	for i in 420:
+		var d: Vector3 = flat(to)
+		steer(d)
+		hold("move_forward", d.length() > 0.25 or ember.global_position.y < top - 0.1)
+		if ember.is_on_floor() and ember.global_position.y > top - 0.12 and d.length() < 1.0:
+			release_all()
+			await wait(0.2)
+			return true
+		hold("jump", ember.is_on_floor() and d.length() < 2.3 and i % 24 < 6 or not ember.is_on_floor() and Input.is_action_pressed("jump") and ember.velocity.y > 0.0)
+		await tick()
+	release_all()
+	return false
 
 
 ## Rides a wind at `at` until she is above y. False if it does not take her.
@@ -1003,13 +1017,10 @@ func _s_sails() -> bool:
 	await wait(2.0)
 	if not await mend(f.b_sail, false):
 		return false
-	var v: Vector3 = f.loft_vent.global_position
 	for tries in 4:
 		if f.done("ballast"):
 			break
-		await go(v + Vector3(0.6, 0, 0.6), 0.6)
-		await take_off(v)
-		if await ride(v, v.y + 7.0) and await land(f.bag_it.global_position + Vector3(-0.2, -1.0, -0.2)):
+		if await hoist(f.spot("sails", 214, 4.4), 13.4) and await hoist(f.spot("sails", 229, 4.1), 14.8) and await hoist(f.spot("sails", 238, 1.9), 16.2):
 			await use("Unhook", f.bag_it.global_position, 0.8)
 	if not f.done("ballast"):
 		return false
@@ -1149,25 +1160,10 @@ func _s_organ() -> bool:
 		return true
 	if not await path([Vector3(-9.0, 0, 0.4), Vector3(-13.4, 0, 0), Vector3(-19.4, 0, 0)]):
 		return false
-	if not await use("Read how", Vector3(-25.2, 0, -5.4), 0.5):
+	if not await use("Read how", Vector3(-31.1, 0, -5.7), 0.5):
 		return false
-	# the low note first: that is the wind that goes up to the gallery
-	for e: Array in [[0, 0, false], [0, 2, false], [0, 3, true]]:
-		if not await _toggle(e[0], e[1], e[2]):
-			return false
-	var h: Vector3 = f._hole(0, 3)
-	for tries in 4:
-		await go(h + Vector3(-1.3, 0, -1.3), 0.4)
-		await wait(0.5)
-		await take_off(h)
-		if await ride(h, 24 + 10.6) and await land(f.spot("organ", 8, 1.8, 9.0)):
-			break
-	if ember.global_position.y < 32.0:
-		return false
-	if not await _toggle(2, 0, false):
-		return false
-	await drop(Vector3(-25.0, 0, 0), 24.0)
-	for e: Array in [[0, 3, false], [0, 1, true], [1, 0, false]]:
+	# all three stand on the floor: shut what sounds too soon, open what sounds right
+	for e: Array in [[2, 0, false], [0, 0, false], [0, 2, false], [0, 1, true], [1, 0, false]]:
 		if not await _toggle(e[0], e[1], e[2]):
 			return false
 	await go(Vector3(-32.0, 0, 0.0), 0.6)

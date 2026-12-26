@@ -423,9 +423,9 @@ func _shrine() -> void:
 	await tp(Vector3(5.4, 0.1, -40.0), 20)
 	await kill_all()
 	await _tide(sh, "south")
-	await tp(Vector3(14.2, -4.2, -48.0), 20)
-	sh._vestry_chest._inter.action.call()
-	GameState.clear_all_messages()
+	await tp(Vector3(-2.0, -4.2, -61.0), 20)
+	lock_of(sh._lock_span).action.call()
+	await _frames(120)
 	await tp(Vector3(-5.0, -4.2, -73.0), 20)
 	for b: int in Shrine.BELL_ORDER:
 		sh._bells[b].take_hit(ember, 1)
@@ -434,9 +434,10 @@ func _shrine() -> void:
 	GameState.clear_all_messages()
 	sh._bell_chest._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(-7.0, 0.1, -60.0), 20)
-	lock_of(sh._lock_span).action.call()
-	await _frames(120)
+	await tp(Vector3(-12.4, 0.1, -60.0), 20)
+	sh.deeps.open_span()
+	await _frames(70)
+	GameState.clear_all_messages()
 	await tp(Vector3(-30.0, 0.1, -58.6), 20)
 	await kill_all()
 	lock_of(sh._lock_pike).action.call()
@@ -470,13 +471,23 @@ func _shrine() -> void:
 	await _frames(70)
 	GameState.clear_all_messages()
 	await tp(Vector3(-3.0, 0.1, -4.0), 20)
-	sh._treasury_switch.on_flare(sh._treasury_switch.global_position)
+	for w in sh.deeps.wicks["treasury"]:
+		w.on_flare(Vector3(-3.2, 0.1, -4.0))
 	await _frames(70)
 	await kill_all()
 	var st0: int = GameState.sunstones
 	sh._treasury_chest._inter.action.call()
 	GameState.clear_all_messages()
-	var paid: int = GameState.sunstones - st0
+	# the vestry's wicks, and the key at the head of the mill
+	await tp(Vector3(13.6, -4.2, -48.0), 20)
+	for w in sh.deeps.wicks["vestry"]:
+		w.on_flare(Vector3(13.6, -4.2, -48.0))
+	await _frames(70)
+	GameState.clear_all_messages()
+	await tp(Vector3(48.0, 2.8, -72.0), 20)
+	sh._vestry_chest._inter.action.call()
+	GameState.clear_all_messages()
+	var paid: int = 50 if sh._treasury_chest.taken and GameState.sunstones - st0 >= 50 else 0
 	ok("shrine part one played: watchers, reed gallery, 3 keys, bells, 2 locks, the Old Pike, the WAND, both crystal gates, the bar, the treasury (%d); tide left LOW" % paid, is_open(sh._door_watch) and sh._reed_state == 2 and sh._bells_done and is_open(sh._lock_span) and is_open(sh._lock_pike) and sh._pike_state == 2 and GameState.has_item("wand") and sh._pike_gate.position.y < 0.0 and is_open(sh._door_west) and paid == 50 and GameState.keys == 1 and not sh._tide_high)
 
 	await out_and_in("shrine", "Climb back to the island", "field")
@@ -507,7 +518,7 @@ func _shrine() -> void:
 	GameState.clear_all_messages()
 	ok("(a) shrine: the NEXT STEP proceeds - the west lamps take fire, the chest rises, the BOSS KEY is taken", sh._lamps_done and GameState.boss_key)
 
-	await quit_and_load("shrine", Vector3(-16.0, 0.1, -26.0), ["watchers", "f_reeds", "k_reed", "k_vestry", "bells", "k_bell", "l_span", "l_pike", "pike", "pike_gate", "bar", "treasury_gate", "lamps", "bk"])
+	await quit_and_load("shrine", Vector3(-16.0, 0.1, -26.0), ["watchers", "f_reeds", "k_reed", "k_vestry", "vestry_gate", "span_bar", "bells", "k_bell", "l_span", "l_pike", "pike", "pike_gate", "bar", "treasury_gate", "lamps", "bk"])
 	sh = main.area
 	await _shrine_kept("(b) shrine", sh, true)
 
@@ -520,15 +531,22 @@ func _shrine() -> void:
 	lock_of(sh._lock_long).action.call()
 	await _frames(120)
 	await tp(Vector3(26.0, 0.1, -102.0), 20)
-	for t in sh._fires:
-		t.on_flare(t.global_position + Vector3(0, 0.8, 0))
-	await _frames(120)
+	sh.deeps.barge_fire.on_flare(sh.deeps.barge_fire.global_position + Vector3(0, 0.6, 0))
+	await _frames(20)
+	GameState.clear_all_messages()
+	await tp(sh.deeps.barge.global_position + Vector3(0.8, 0.2, 0.6), 0)
+	for i in 2400:
+		GameState.clear_all_messages()
+		GameState.hearts = GameState.max_hearts
+		await get_tree().physics_frame
+		if sh._piles_up:
+			break
 	GameState.clear_all_messages()
 	for eel in sh._lurkers:
 		if is_instance_valid(eel):
 			eel.active = false
 	await tp(Vector3(19.5, 0.3, -122.0), 30)
-	ok("finish: the three doors answered, the last lock opens with the kept key, the Long Water's stones rise, the hub statue wakes; no small key left over", sh._three_done and is_open(sh._lock_long) and sh._piles_up and sh._hub_statue.enabled and GameState.keys == 0 and shut_locks() == 0)
+	ok("finish: the three doors answered, the last lock opens with the kept key, the barge takes fire and carries her over the Long Water, the hub statue wakes; no small key left over", sh._three_done and is_open(sh._lock_long) and sh._piles_up and sh._hub_statue.enabled and GameState.keys == 0 and shut_locks() == 0)
 	lock_of(sh._boss_door).action.call()
 	await _frames(120)
 	var hearts0: int = GameState.max_hearts
@@ -577,7 +595,7 @@ func _shrine() -> void:
 	GameState.clear_all_messages()
 	await tp(Vector3(23, 0.1, -140.0), 90)
 	ok("after completion, entered again: the Warden stays beaten (its pool seals nothing), no second heart, the vault chest (%d) pays nothing more" % paid, sh._fight == 2 and sh._warden == null and is_open(sh._boss_door) and is_open(sh._door_pool_out) and sh._door_pool_in.position.y < 0.0 and GameState.max_hearts == hearts0 + 1 and paid == 50 and GameState.sunstones == st0)
-	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find; three doors, stones and statue as left", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and sh.keys_left() == 0 and sh.locks_left() == 0 and sh._three_done and sh._piles_up and sh._piles[0].position.y > -0.1 and sh._fires[0].lit and sh._hub_statue.enabled)
+	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find; three doors, stones and statue as left", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and sh.keys_left() == 0 and sh.locks_left() == 0 and sh._three_done and sh._piles_up and sh.deeps.barge_fire.lit and sh._hub_statue.enabled)
 
 
 func _shrine_kept(tag: String, sh: Shrine, later: bool) -> void:
@@ -590,6 +608,7 @@ func _shrine_kept(tag: String, sh: Shrine, later: bool) -> void:
 	ok("%s: the Sunken Span's and the Pike's locks stay open, the Long Water's lock and the great door stay shut" % tag, is_open(sh._lock_span) and not lock_of(sh._lock_span).enabled and is_open(sh._lock_pike) and not is_open(sh._lock_long) and lock_of(sh._lock_long).enabled and not is_open(sh._boss_door))
 	ok("%s: the three key chests, the wand chest and the treasury stand open and empty" % tag, sh._reed_chest.visible and sh._reed_chest.taken and not sh._reed_chest._inter.enabled and sh._vestry_chest.taken and sh._bell_chest.taken and not sh._bell_chest._inter.enabled and sh._wand_chest.visible and not sh._wand_chest._inter.enabled and not sh._treasury_chest._inter.enabled)
 	ok("%s: the WAND is kept" % tag, GameState.has_item("wand"))
+	ok("%s: the vestry's bars stay down and its wicks lit, the bar stays off the span's door" % tag, sh.deeps.vestry_gate.position.y < Shrine.LOW and (sh.deeps.wicks["vestry"][0] as ShrineDeeps.Wick).kept and is_open(sh.deeps.span_door))
 	ok("%s: mechanisms stay set - the pike's bars and the treasury's bars down, the bar off the hub's west door (shortcut open)" % tag, sh._pike_gate.position.y < 0.0 and sh._treasury_gate.position.y < 0.0 and is_open(sh._door_west) and not sh._bar.enabled and not sh._bar_lever.enabled)
 	await tp(Vector3(20, 0.1, -45.0), 60)
 	var reeds_ok: bool = sh._reed_state == 2 and sh._reed_door.position.y < -1.5

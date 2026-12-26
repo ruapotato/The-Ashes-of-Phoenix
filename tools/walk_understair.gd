@@ -225,8 +225,6 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
-	if block and ember.guarding and err(d) > 0.6:
-		block = false            # (behind the shield she does not turn: lower it, turn, raise it again)
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not _held.get("attack", false))
@@ -963,7 +961,6 @@ func strike_slab(col: int, row: int) -> bool:
 		await tap("attack", 3)
 		_jumped = true
 		await wait(1.6)
-		print("   DBG strike try ", tries, " at ", at, " she is ", ember.global_position, " k3 ", f.done("k3"), " keys ", GameState.keys, " beat ", ember.jump_attack, " blade ", ember.strike(0) if false else 0)
 		if ember.global_position.y < -2.0 or f.done("k3"):
 			return true
 	problem("the slab at %d, %d held (she is at %s)" % [col, row, ember.global_position])

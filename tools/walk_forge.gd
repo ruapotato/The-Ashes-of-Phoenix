@@ -657,8 +657,8 @@ func walk_to(target: Vector3, tol: float = 0.35, fight_ok: bool = true, timeout:
 		if gob != null and not ashen and fight_ok:
 			var aim := Vector3(-gob.dir.x, 0, -gob.dir.z)
 			steer(aim)
-			hold("block", true)
-			hold("move_forward", _err(aim) > 0.3)
+			hold("block", _err(aim) < 0.7)
+			hold("move_forward", _err(aim) >= 0.7)
 			best_f = live
 			await tick()
 			continue

@@ -494,9 +494,11 @@ func _lofts() -> void:
 	fresh()
 	ok("four bags are one too many", f.b_sail.on and f._gate_up > 0.2 and f._gate_up < 0.5, "%.2f" % f._gate_up)
 	await mend(f.b_sail)
-	await tp(f.loft_vent.global_position + Vector3(1.0, 0.3, 0.8), N)
-	up = await fly(f.bag_it.global_position + Vector3(-0.2, -1.0, 0), 0, 14.0, f.loft_vent.global_position, D2 + 6.2)
-	ok("with the sail let go, the vent lifts her to the ballast", up, "%s" % ember.global_position)
+	await tp(f.spot("sails", 200, 5.4) + Vector3(0, 0.1, 0), N)
+	up = await _hoist(f.spot("sails", 214, 4.4), D2 + 1.4)
+	up = up and await _hoist(f.spot("sails", 229, 4.1), D2 + 2.8)
+	up = up and await _hoist(f.spot("sails", 238, 1.9), D2 + 4.2)
+	ok("up the bales to the ballast, by her hands", up, "%s" % ember.global_position)
 	await use(f.bag_it, 70)
 	fresh()
 	await tp(f.LOFT + Vector3(-2.0, 0.1, 4.6), N)
@@ -680,9 +682,7 @@ func _pipes() -> void:
 	await _set_hole(0, 3, true)
 	ok("the longest way is the lowest note", f.note(0) == 1)
 	await _frames(60)
-	await tp(f._hole(0, 3) + Vector3(-1.2, -0.6, -1.2), S)
-	up = await fly(f.spot("organ", 12, 1.8, 9.0), 0, 16.0, f._hole(0, 3), D3 + 10.4)
-	ok("and its wind goes up to the third flute", up or ember.global_position.y > D3 + 8.8, "%s" % ember.global_position)
+	ok("the third flute stands on the floor with the others", absf(f._hole(2, 0).y - f._hole(0, 0).y) < 0.1)
 	await _set_hole(2, 0, false)
 	ok("the third flute sounds two", f.note(2) == 2, "%d" % f.note(2))
 	await _set_hole(0, 1, true)
@@ -895,7 +895,10 @@ func _still() -> void:
 	ok("no wind of any kind in the still rooms", Wind.at(get_tree(), Vector3(0, D3 + 3, -28)) == Vector3.ZERO and Wind.at(get_tree(), Vector3(0, D3 + 3, -56)) == Vector3.ZERO)
 	await tp(Vector3(0, D3 + 0.1, -19.6), N)
 	await _curtains()
-	ok("over the first curtain, under the second, on three beats", ember.global_position.z < -35.0 and ember.global_position.y > D3 - 0.4, "%s" % ember.global_position)
+	ok("over the first curtain, under the second, on three beats, without stopping", ember.global_position.z < -35.0 and ember.global_position.y > D3 - 0.4, "%s" % ember.global_position)
+	await tp(Vector3(0, D3 + 0.1, -19.6), N)
+	await _curtains(false)
+	ok("...and by somebody who stops against the first curtain, and beats up it from there", ember.global_position.z < -35.0 and ember.global_position.y > D3 - 0.4, "%s" % ember.global_position)
 	await tp(Vector3(0, D3 + 0.4, -24.0), N, 160)
 	ok("fall, and it is only the floor below, or the one below that", f.here in ["ropes", "fledge"] and GameState.hearts == GameState.max_hearts, f.here)
 	# the quiet room
@@ -952,13 +955,36 @@ func _still() -> void:
 	ok("foot to head of the Windpipe in one breath", up, "%s" % ember.global_position)
 
 
+## Runs at something to climb, jumps by its face, catches the edge, pulls up.
+func _hoist(to: Vector3, top: float) -> bool:
+	var done_ := false
+	for i in 420:
+		var d: Vector3 = to - ember.global_position
+		d.y = 0.0
+		_steer(ember.global_position + d)
+		Input.action_press("move_forward")
+		if ember.is_on_floor() and ember.global_position.y > top - 0.12 and d.length() < 1.0:
+			done_ = true
+			break
+		if ember.is_on_floor() and d.length() < 2.3 and i % 24 < 6:
+			Input.action_press("jump")
+		elif ember.velocity.y <= 0.0:
+			Input.action_release("jump")
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	await _frames(12)
+	return done_
+
+
 ## The Bunk Loft: up over the first curtain, down under the second.
-func _curtains() -> void:
+func _curtains(quick: bool = true) -> void:
 	Input.action_press("move_forward")
 	Input.action_press("jump")
+	var shut := false                # wings held shut, to drop between the curtains: let go once, and press once
 	for i in 900:
 		GameState.clear_all_messages()
-		Input.action_press("jump")
 		var p: Vector3 = ember.global_position
 		_steer(p + Vector3(-p.x, 0, -3.0))
 		var over: bool = p.z > -26.0
@@ -967,9 +993,16 @@ func _curtains() -> void:
 			Input.action_release("move_forward")
 		else:
 			Input.action_press("move_forward")
-		if not over and p.z > -31.6 and p.y > D3 + 1.2:
-			Input.action_release("jump")
-		elif p.y < want and ember.gliding and ember.velocity.y < 0.6 and ember.beats > 0 and ember._open_t > 0.15:
+		var drop: bool = not over and p.z > -31.6 and p.y > D3 + (1.6 if shut else 2.2)
+		if drop != shut:
+			shut = drop
+			if shut:
+				Input.action_release("jump")
+			else:
+				Input.action_press("jump")
+		if shut:
+			pass
+		elif p.y < want and ember.gliding and ember.velocity.y < (6.5 if over and quick else 0.6) and ember.beats > 0 and ember._open_t > 0.15:
 			Input.action_release("jump")
 			await _frames(3)
 			Input.action_press("jump")

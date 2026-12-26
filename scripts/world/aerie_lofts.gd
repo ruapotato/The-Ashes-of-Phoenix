@@ -267,6 +267,12 @@ func _turn_reel(k: int) -> void:
 	reels[k] = (reels[k] + 1) % REEL.size()
 	Sfx.play("ring", -12.0, 1.4)
 	_fly(k, false)
+	# a kite over its own rock pulls: its line sings, and she is told once what that means
+	if REEL[reels[k]] == FLOWN[SPIRES[k]]:
+		get_tree().create_timer(1.5, false).timeout.connect(func() -> void:
+			Sfx.play("ring", -5.0, 0.7)
+			if not done("kites") and once("sings"):
+				tell("That one goes up over its rock, and leans, and the line begins to sing.\n---\nFlick: \"It LIKES it there. The others only flap.\""))
 	if _kites_right():
 		mark("kites")
 		get_tree().create_timer(1.0, false).timeout.connect(func() -> void: _kites_done(false))
@@ -333,7 +339,7 @@ func _build_sailloft() -> void:
 	r.back = Vector3(19.4, D2 + 0.3, 0)
 	way_lock("shaft2", "sails", "l_sails", 0.45)
 	var c := LOFT
-	loft_vent = vent(c + Vector3(1.0, 0, 0.8), 1.75, 7.6, 7.0, false)
+	loft_vent = vent(c + Vector3(1.0, 0, 0.8), 1.75, 2.8, 7.0, false)      # (enough to fill a sail, not to lift her: she climbs in here)
 	pedal = EggPlate.new(0.85)
 	pedal.position = c + Vector3(-5.4, 0, 3.6)
 	_root.add_child(pedal)
@@ -369,7 +375,7 @@ func _build_sailloft() -> void:
 	for k in 3:
 		_part(b_sail.ruin, MeshKit.tube(PackedVector3Array([Vector3(0.2 * k, 5.4, 0), Vector3(0.3 * k - 0.4, 4.2, 0.2), Vector3(0.5 * k - 0.6, 3.4 - 0.3 * k, 0.1)]), [Vector2(0.10, 0.02), Vector2(0.26, 0.02), Vector2(0.03, 0.01)], 6), cloth(CREAM), Vector3.ZERO)
 	b_sail.mended.connect(func(on: bool) -> void:
-		loft_vent.wind.size.y = 2.2 if on else 7.6            # (the sail has the wind now, and there is none above it)
+		loft_vent.wind.size.y = 2.2 if on else 2.8            # (the sail has the wind now, and there is none above it)
 		loft_vent.wind.position.y = loft_vent.wind.size.y * 0.5)
 	# the rig: a line from the sail over two blocks to the gate, and the ballast on its hook
 	var blk := c + Vector3(1.0, 8.6, 0.8)
@@ -401,6 +407,9 @@ func _build_sailloft() -> void:
 		_bags.append(bag)
 	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(25.4, D2 + 5.76, -7.0), Vector3(26.6, D2 + 5.9, -7.3), gate_top]), _same(0.03, 3), 5), rope(), Vector3.ZERO)
 	balcony("sails", 226, 252, 3.0, 4.2)
+	# the way up to the ballast: bales of sailcloth, stacked as such things are, each an arm's reach over the last
+	_bale(spot("sails", 214, 4.4), 0.35, 1.0, 1.4)
+	_bale(spot("sails", 229, 4.1), -0.25, 1.05, 2.8)
 	bag_it = Interactable.new("Unhook a bag of ballast", 2.2, func() -> void:
 		if done("ballast"):
 			return
@@ -431,6 +440,26 @@ func _build_sailloft() -> void:
 	pots([spot("sails", 150, 1.4), spot("sails", 157, 1.5)])
 	_say("sails", "This is where they made them. There is a table as long as a boat, and chalk on the floor in the shape of a wing.")
 	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -1)], ["u", c + Vector3(3, 0.2, 5)]])
+
+
+## Bolts of sailcloth roped into a stack, `tall` high, that can be climbed onto.
+func _bale(at: Vector3, yaw: float, half: float, tall: float) -> void:
+	var b := StaticBody3D.new()
+	b.position = at
+	b.rotation.y = yaw
+	_root.add_child(b)
+	WorldProps.collider(b, Vector3(half * 2.0, tall, half * 2.0), Vector3(0, tall * 0.5, 0))
+	var rows: int = int(round(tall / 0.35))
+	for r in rows:
+		var y: float = (r + 0.5) * tall / rows
+		for k in 3:
+			var o: float = (k - 1) * half * 0.66
+			var end := Vector3(half * 0.98, 0, 0) if r % 2 == 0 else Vector3(0, 0, half * 0.98)
+			var mid := Vector3(0, y, o) if r % 2 == 0 else Vector3(o, y, 0)
+			_part(b, MeshKit.tube(PackedVector3Array([mid - end, mid - end * 0.9, mid, mid + end * 0.9, mid + end]), [Vector2(0.14, 0.10), Vector2(half * 0.34, tall / rows * 0.52), Vector2(half * 0.35, tall / rows * 0.54), Vector2(half * 0.34, tall / rows * 0.52), Vector2(0.14, 0.10)], 11, Vector3(0, 0, 1) if r % 2 == 0 else Vector3(1, 0, 0)), cloth([CREAM, RUST, Color(0.12, 0.54, 0.56), GOLDEN][(r * 2 + k) % 4]), Vector3.ZERO)
+	for sx: float in [-0.5, 0.5]:
+		var h: float = half * 1.03
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * half, 0.02, h), Vector3(sx * half, tall + 0.02, h * 0.96), Vector3(sx * half, tall + 0.03, -h * 0.96), Vector3(sx * half, 0.02, -h)]), _same(0.035, 4), 6), rope(), Vector3.ZERO)
 
 
 func _drop_bag(at_once: bool) -> void:

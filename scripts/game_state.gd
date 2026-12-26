@@ -378,6 +378,8 @@ func hint() -> String:
 	# inside a dungeon, the dungeon comes first
 	if dungeon == "sanctum":
 		return Sanctum.hint()
+	if dungeon == "shrine":
+		return Shrine.hint()
 	if dungeon == "forge":
 		return Forge.hint()
 	if dungeon == "thehollow":

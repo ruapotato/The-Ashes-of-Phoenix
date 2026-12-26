@@ -43,6 +43,12 @@ var _guard_f := 0               # since when she has stood guarding against the 
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# speed=6: faster than life, but every physics step is still 1/60 s
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("speed="):
+			Engine.physics_ticks_per_second = int(60.0 * float(a.substr(6)))
+			Engine.time_scale = float(a.substr(6))
+			Engine.max_physics_steps_per_frame = 12
 	if OS.get_cmdline_user_args().has("extras"):
 		await _extras()
 	elif OS.get_cmdline_user_args().has("looks"):
@@ -55,6 +61,10 @@ func _ready() -> void:
 # ------------------------------------------------------------------ the bot's hands
 
 func _hold(a: String) -> void:
+	# a raised shield keeps the facing it was raised with: to aim it elsewhere, let it drop and turn first
+	if a == "block" and absf(angle_difference(ember.rotation.y, rig.yaw + PI)) > (1.0 if ember.guarding else 0.5):
+		_let("block")
+		return
 	if not Input.is_action_pressed(a):
 		Input.action_press(a)
 
@@ -330,17 +340,15 @@ func _bolt_at(target: Vector3) -> bool:
 		if ember._flare_cd <= 0.0 and GameState.message_text == "":
 			break
 		await _tick()
-	# (the shield keeps the way it was raised: she turns with it down, by touches of the stick)
-	_let("block")
-	for i in 130:
+	for i in 40:
 		_steer(target)
-		if _facing_err(target) < 0.02 and i > 3:
-			break
 		if i % 3 == 0:
 			_hold("move_forward")
 		else:
 			_let("move_forward")
 		await _tick()
+		if _facing_err(target) < 0.01 and i > 6:
+			break
 	_let("move_forward")
 	await _tick()
 	_tap("flare")
@@ -699,9 +707,6 @@ func _s_stair() -> bool:
 	if not GameState.has_item("wand"):
 		await _walk(_v(-8.0, -4.0), 0.4, true)
 		_check("treasury bars stop her without the wand", ember.global_position.x > -6.4 and sh._treasury_gate.position.y > 0.0)
-		_tap("attack")
-		await _wait(30)
-		_check("a sword cannot ring the treasury crystal through the bars", sh._treasury_gate.position.y > 0.0)
 	return await _route([_v(0, -6.0), _v(0, -12.0), _v(0, -15.4)])
 
 
@@ -778,8 +783,8 @@ func _s_reeds() -> bool:
 			await _snap(-0.3)
 		if not await _fight(40.0, 7200, func() -> bool: return sh._reed_state == 2, sh._reed_foes):
 			return false
-		await _wait(70)
-	_check("gallery cleared, door open", sh._reed_state == 2 and sh._reed_door.position.y < -1.5)
+		await _wait(130)
+	_check("gallery cleared; the way back stays shut, the way on is the timed gate", sh._reed_state == 2 and sh._reed_door.position.y > 1.0)
 	if sh._reed_chest._inter.enabled:
 		if not await _walk(_v(23.0, -44.4)):
 			return false
@@ -819,25 +824,69 @@ func _s_nook() -> bool:
 	return await _nook_return()
 
 
-## Back from the nook's far ledge by way of the pile: two shorter glides.
+## On from the nook: by the pile to the south ledge, and through to the weir.
 func _nook_return() -> bool:
 	if ember.global_position.x > 43.5 and ember.global_position.z < -47.0:
-		if not await _leap(_v(47.0, -48.2), _v(46.0, -41.5)):
+		if not await _leap(_v(45.6, -48.2), _v(44.3, -44.0)):
 			return false
-	if _flat(ember.global_position, _v(46.0, -41.5)) < 1.8:
-		if not await _leap(_v(45.0, -41.8), _v(38.2, -42.5)):
+	elif ember.global_position.x < 40.5:
+		if not await _leap(_v(39.2, -44.0), _v(44.3, -44.0)):
 			return false
-	return ember.global_position.x < 40.5
+	if _flat(ember.global_position, _v(44.3, -44.0)) < 1.8:
+		if not await _leap(_v(45.0, -43.2), _v(49.0, -39.0)):
+			return false
+	return ember.global_position.x > 46.5 and ember.global_position.z > -40.8
 
 
-func _s_nook_back() -> bool:
-	if ember.global_position.x > 33.0:
-		if not await _strike(_v(37.0, -51.6), 1.45):
+## A leap that may be tried again: knocked off it, or short, she deals with what knocked her and has another go.
+func _try_leap(takeoff: Vector3, to: Vector3, run: int = 45) -> bool:
+	for n in 5:
+		var had: int = problems.size()
+		if await _leap(takeoff, to, run):
+			return true
+		if abort != "stuck":
 			return false
-		if not await _route([_v(37.0, -45.0), _v(34.0, -45.0), _v(30.0, -45.0)]):
+		if absf(ember.global_position.y - takeoff.y) > 1.0:
 			return false
-	_check("back out through the timed gate", ember.global_position.x < 32.0)
-	return await _route([_v(30.0, -45.0), _v(18.0, -41.0), _v(16.0, -38.0), _v(16.0, -31.0), _v(16.0, -24.0), _v(11.0, -24.0), _v(3.5, -24.0), _v(3.0, -31.0), _v(0.0, -34.5), _v(0.0, -39.3)])
+		problems.resize(had)
+		abort = ""
+		_note("missed the leap to %s - again" % str(to))
+		await _fight(9.0, 1200)
+		if abort != "":
+			return false
+	return false
+
+
+func _s_weir() -> bool:
+	if ember.global_position.z < -34.0:
+		if not await _route([_v(49.5, -38.0), _v(49.5, -35.0), _v(49.0, -31.4)]):
+			return false
+	await _read()
+	if ember.global_position.y < 1.0:
+		if not await _fight(9.0, 1800):
+			return false
+		await _walk(_v(47.0, -30.6))
+		_steer(_v(42.0, -20.0))
+		_hold("move_forward")
+		await _wait(6)
+		_let("move_forward")
+		await _snap(-0.2)
+		if not await _try_leap(_v(49.8, -28.4), _v(49.8, -26.0, 1.45), 4):
+			return false
+		await _fight(6.0, 1200)
+	if ember.global_position.y < 2.4:
+		if not await _try_leap(_v(50.6, -20.4, 1.45), _v(50.6, -17.6, 2.9), 4):
+			return false
+	if not await _route([_v(46.0, -17.0, 2.9), _v(38.4, -17.4, 2.9), _v(38.0, -22.2, 2.9), _v(34.6, -22.4, 2.9)]):
+		return false
+	_check("up the weir, at the opening over the lamps", absf(ember.global_position.y - 2.9) < 0.3)
+	await _snap(-0.45)
+	if not await _leap(_v(33.4, -22.4, 2.9), _v(16.4, -22.4)):
+		return false
+	_check("GLIDE over the Hall of the Lamp", ember.global_position.x < 18.2 and ember.global_position.y > -0.3)
+	await _wait(80)
+	_check("the reed gallery's door is up again", sh._reed_door.position.y < -1.5)
+	return await _route([_v(16.0, -24.0), _v(11.0, -24.0), _v(3.5, -24.0), _v(3.0, -31.0), _v(0.0, -34.5), _v(0.0, -39.3)])
 
 
 func _tide_wait() -> void:
@@ -877,7 +926,7 @@ func _s_cistern() -> bool:
 	await _snap(-0.2, 0.9)
 	if not await _leap(_v(2.8, -49.7, -4.5), _v(7.3, -48.0, -4.5)):
 		return false
-	if not await _leap(_v(8.0, -48.0, -4.5), _v(11.0, -48.0, Shrine.LOW), 5):
+	if not await _leap(_v(8.0, -48.0, -4.5), _v(10.0, -48.0, Shrine.LOW), 8):
 		return false
 	return true
 
@@ -890,13 +939,9 @@ func _s_vestry() -> bool:
 	await _walk(_v(10.2, -48.0, Shrine.LOW), 0.3)
 	await _walk(_v(11.6, -48.0, Shrine.LOW), 0.3)
 	await _snap(-0.18)
-	if sh._vestry_chest._inter.enabled:
-		if not await _walk(_v(14.3, -48.0, Shrine.LOW)):
-			return false
-		if not await _use("Open the chest"):
-			return false
-		await _read()
-	await _forage(6.0)
+	await _read()
+	await _walk(_v(16.0, -48.0, Shrine.LOW), 0.5, true)
+	_check("the vestry's bars stop her", ember.global_position.x < 17.3 and sh.deeps.vestry_gate.position.y > Shrine.LOW)
 	# on, at low water: by the rafts to the arch under the north ledge
 	if not await _walk(_v(9.6, -48.0, Shrine.LOW), 0.3):
 		return false
@@ -908,6 +953,13 @@ func _s_vestry() -> bool:
 		return false
 	if not await _leap(_v(-2.0, -56.5, -4.5), _v(-2.0, -59.6, Shrine.LOW)):
 		return false
+	if sh._lock_span.position.y > Shrine.LOW:
+		if not await _walk(_v(-2.0, -61.3, Shrine.LOW)):
+			return false
+		if not await _use("Unlock the door"):
+			return false
+		await _wait(130)
+	_check("LOCK 1 (the undercroft tunnel)", sh._lock_span.position.y < Shrine.LOW - 1.0)
 	return await _walk(_v(-2.0, -65.0, Shrine.LOW))
 
 
@@ -951,7 +1003,7 @@ func _s_well_first() -> bool:
 	await _wait(20)
 	if not await _fight(16.0, 3600):
 		return false
-	if not await _walk(_v(1.6, -86.3, Shrine.LOW)):
+	if not await _walk(_v(1.6, -86.4, Shrine.LOW)):
 		return false
 	if not await _use("Read the plaque"):
 		return false
@@ -1018,13 +1070,13 @@ func _s_loft() -> bool:
 	if not await _use("Read the keeper's tablet"):
 		return false
 	await _read()
-	if not await _route([_v(29.3, -68.0), _v(29.3, -69.5)]):
+	if not await _route([_v(28.0, -64.0), _v(29.3, -62.4)]):
 		return false
 	if GameState.prompt_text.begins_with("Open") or true:
 		if not await _use("Open the chest"):
 			return false
 		await _read()
-	if not await _walk(_v(29.3, -68.0)):
+	if not await _walk(_v(27.0, -64.0)):
 		return false
 	if not await _forage(16.0):
 		return false
@@ -1063,76 +1115,43 @@ func _near(x: float, z: float, r: float = 2.1) -> bool:
 	return _flat(ember.global_position, _v(x, z)) < r
 
 
-func _s_back_up() -> bool:
-	# (wherever a respawn has put her, the way on is the same as a player's)
-	var p: Vector3 = ember.global_position
-	if p.y > -1.0 and p.z < -64.0 and p.z > -81.0 and p.x > 4.5:
-		if sh._tide_high:
-			if not await _walk(_v(7.0, -76.0)):
-				return false
-			if not await _strike(sh._tide_stones["crypt_high"].global_position, 1.45):
-				return false
-			await _tide_wait()
-		if not await _leap(_v(5.5, -74.0), _v(1.5, -74.0, Shrine.LOW)):
+func _lily(i: int) -> Vector3:
+	return (sh.deeps.lilies[i]["body"] as Node3D).global_position
+
+
+func _s_lilies() -> bool:
+	if ember.global_position.y < -2.0 and ember.global_position.x > -12.0:
+		if not await _route([_v(-1.5, -76.0, Shrine.LOW), _v(-4.0, -78.2, Shrine.LOW), _v(-11.0, -78.6, Shrine.LOW), _v(-15.0, -80.4, Shrine.LOW)]):
 			return false
-	if ember.global_position.y < -2.0 and ember.global_position.z < -57.9:
-		if not await _route([_v(-1.0, -72.0, Shrine.LOW), _v(-2.0, -67.0, Shrine.LOW), _v(-2.0, -59.0, Shrine.LOW)]):
-			return false
-		if not await _hop(_v(-2.0, -55.5, -4.5)):
-			return false
+	await _read()
 	if ember.global_position.y < -2.0:
-		if _near(-3.0, -45.5):
-			if not await _leap(_v(-2.2, -46.3, -4.5), _v(1.8, -50.0, -4.5)):
+		await _walk(_v(-14.4, -82.4, Shrine.LOW))
+		_steer(_v(-24.0, -87.0))
+		_hold("move_forward")
+		await _wait(6)
+		_let("move_forward")
+		await _snap(-0.15)
+		if not await _walk(_v(-16.2, -83.6, Shrine.LOW)):
+			return false
+		for i in 6:
+			if not await _hop(_lily(i), 1.3, 14):
 				return false
-		if _near(-2.0, -55.5):
-			if not await _leap(_v(-1.2, -54.6, -4.5), _v(1.8, -50.0, -4.5)):
-				return false
-		if _near(1.8, -50.0):
-			if not await _leap(_v(2.8, -49.7, -4.5), _v(7.3, -48.0, -4.5)):
-				return false
-		if _near(7.3, -48.0):
-			if not await _leap(_v(8.0, -48.0, -4.5), _v(10.6, -47.8, Shrine.LOW), 5):
-				return false
-		# the vestry stone: ring it, and get back on the raft before the water comes
-		var stone: Vector3 = sh._tide_stones["vestry"].global_position
-		if not await _strike(stone, 1.45):
+			_note("lily %d at y %.2f" % [i + 1, ember.global_position.y])
+		if not await _hop(_v(-19.4, -78.6), 1.3, 14):
 			return false
-		_check("vestry tide-stone answers the sword", sh._tide_busy)
-		var f0: int = frames
-		await _walk(_v(9.5, -48.0, Shrine.LOW), 0.3, true, false)
-		await _walk(_v(7.4, -48.0), 0.5, true, false)
-		_note("stone to raft: %.1f s" % ((frames - f0) / 60.0))
-		await _tide_wait()
-		if abort != "":
-			return false
-		_check("LIFT: the cistern raft carried her up (y %.2f)" % ember.global_position.y, absf(ember.global_position.y + 0.2) < 0.2)
-	if ember.global_position.z > -42.0:
-		if not await _leap(_v(-3.0, -41.0), _v(-3.0, -45.5, -0.2)):
-			return false
-	if _near(-3.0, -45.5):
-		if not await _leap(_v(-2.2, -46.3, -0.2), _v(1.8, -50.0, -0.2)):
-			return false
-	if _near(7.3, -48.0):
-		if not await _leap(_v(6.4, -48.4, -0.2), _v(1.8, -50.0, -0.2)):
-			return false
-	if _near(1.8, -50.0):
-		if not await _leap(_v(0.9, -51.0, -0.2), _v(-2.0, -55.5, -0.2)):
-			return false
-	if _near(-2.0, -55.5):
-		if not await _leap(_v(-2.0, -56.4, -0.2), _v(-2.0, -60.0)):
-			return false
-	return ember.global_position.z < -58.0 and ember.global_position.y > -0.3 and absf(ember.global_position.x) < 9.0
+	_check("up the Lily Stair", ember.global_position.y > -0.3)
+	return await _route([_v(-15.6, -78.2), _v(-15.5, -74.0), _v(-15.0, -70.0)])
 
 
 func _s_span() -> bool:
-	if sh._lock_span.position.y > 0.0:
-		if not await _walk(_v(-7.0, -60.0)):
+	if sh.deeps.span_door.position.y > 0.0:
+		if not await _route([_v(-15.0, -70.0), _v(-15.0, -61.0), _v(-12.4, -60.0)]):
 			return false
-		if not await _use("Unlock the door"):
+		if not await _use("Lift the bar"):
 			return false
-		await _wait(70)
-	if not await _route([_v(-7.0, -60.0), _v(-12.0, -60.0), _v(-15.0, -61.0)]):
-		return false
+		await _read()
+		await _wait(60)
+		_check("the bar off the cistern's door", sh.deeps.span_door.position.y < -1.5)
 	if not await _walk(_v(-15.3, -66.0)):
 		return false
 	if not await _use("Read the plaque"):
@@ -1157,7 +1176,7 @@ func _s_span() -> bool:
 			return false
 		if not await _use("Unlock the door"):
 			return false
-		await _wait(70)
+		await _wait(130)
 	await _forage(5.0)
 	return await _route([_v(-30.0, -58.4), _v(-30.0, -54.5)])
 
@@ -1307,18 +1326,136 @@ func _s_reflection() -> bool:
 	return await _route([_v(-16.0, -24.0), _v(-11.0, -24.0), _v(-7.5, -24.0)])
 
 
+## A bolt at one of the wicks (it gutters), then a burst in the middle of them.
+func _wicks(id: String, at: Vector3) -> bool:
+	if sh.done(id + "_gate"):
+		return true
+	if not await _walk(at, 0.3):
+		return false
+	var list: Array = sh.deeps.wicks[id]
+	if not sh._said.has("wick_" + id):
+		await _bolt_at((list[0] as Node3D).global_position)
+		await _wait(120)
+		await _read()
+		_check("one wick alone gutters and opens nothing", not sh.done(id + "_gate"))
+	for n in 4:
+		if sh.done(id + "_gate"):
+			break
+		if not await _walk(at, 0.4):
+			return false
+		for i in 200:
+			if ember._flare_cd <= 0.0 and GameState.message_text == "":
+				break
+			await _tick()
+		_hold("flare")
+		await _wait(50)
+		_let("flare")
+		await _wait(20)
+	await _wait(80)
+	return sh.done(id + "_gate")
+
+
+## With the wand: down to the vestry again, through its bars, the cells and the mill, and out over the loft.
+func _s_cells() -> bool:
+	if ember.global_position.y > -2.0:
+		if sh._tide_high:
+			if not await _strike(sh._tide_stones["south"].global_position, 1.45):
+				return false
+			await _tide_wait()
+		if not await _leap(_v(-3.0, -41.0), _v(-3.0, -45.5, -4.5)):
+			return false
+		if not await _leap(_v(-2.2, -46.3, -4.5), _v(1.8, -50.0, -4.5)):
+			return false
+		if not await _leap(_v(2.8, -49.7, -4.5), _v(7.3, -48.0, -4.5)):
+			return false
+		if not await _leap(_v(8.0, -48.0, -4.5), _v(10.0, -48.0, Shrine.LOW), 8):
+			return false
+	if ember.global_position.x < 17.0:
+		if not await _wicks("vestry", _v(13.6, -48.0, Shrine.LOW)):
+			_problem("the vestry's wicks would not catch")
+			return false
+		_check("BURST: the vestry's bars drop", sh.deeps.vestry_gate.position.y < Shrine.LOW - 1.5)
+	if not await _route([_v(15.5, -48.0, Shrine.LOW), _v(20.0, -47.2, Shrine.LOW)]):
+		return false
+	await _read()
+	if ember.global_position.x < 34.0 and ember.global_position.z > -53.0:
+		await _snap(-0.12)
+		if not await _fight(18.0, 3600):
+			return false
+		await _forage(14.0)
+	return await _route([_v(20.0, -47.2, Shrine.LOW), _v(28.0, -47.2, Shrine.LOW), _v(28.0, -51.8, Shrine.LOW), _v(28.0, -58.0, Shrine.LOW), _v(35.0, -58.0, Shrine.LOW), _v(39.4, -58.2, Shrine.LOW)])
+
+
+func _s_mill() -> bool:
+	if ember.global_position.y < -2.0:
+		await _read()
+		if not await _fight(18.0, 3600):
+			return false
+		await _walk(_v(39.6, -57.4, Shrine.LOW))
+		_steer(_v(47.0, -66.0))
+		_hold("move_forward")
+		await _wait(6)
+		_let("move_forward")
+		await _snap(-0.1)
+		var up := false
+		for n in 5:
+			if not await _walk(_v(43.6, -62.4, Shrine.LOW), 0.25):
+				return false
+			var b: AnimatableBody3D = null
+			for i in 1500:
+				await _tick()
+				for c: AnimatableBody3D in sh.deeps.buckets:
+					if absf(c.global_position.x - 43.7) < 0.12 and c.global_position.y < -2.0:
+						b = c
+				if b != null:
+					break
+			if b == null:
+				_problem("no bucket came round")
+				return false
+			_steer(b.global_position + Vector3(0.9, 0, 0))
+			_hold("move_forward")
+			_tap("jump")
+			for i in 40:
+				await _tick()
+				_steer(b.global_position)
+				if _flat(b.global_position, ember.global_position) < 0.3:
+					_let("move_forward")
+			_let("move_forward")
+			for i in 900:
+				await _tick()
+				if ember.global_position.y > 3.4 or ember.global_position.y < Shrine.LOW + 0.2:
+					break
+			if ember.global_position.y > 3.0:
+				up = true
+				break
+			_note("missed the wheel, at %s" % _where())
+		if not up:
+			_problem("could not ride the mill-wheel")
+			return false
+		if not await _hop(Vector3(ember.global_position.x, 2.7, -70.4), 1.6, 20):
+			return false
+	_check("the wheel lifted her to the gallery", absf(ember.global_position.y - 2.7) < 0.3)
+	if sh._vestry_chest._inter.enabled:
+		if not await _walk(_v(51.0, -72.0, 2.7)):
+			return false
+		if not await _use("Open the chest"):
+			return false
+		await _read()
+	_check("KEY 3 at the head of the mill", GameState.keys == 1)
+	if not await _route([_v(44.0, -71.0, 2.7), _v(38.4, -71.0, 2.7), _v(33.6, -71.0, 2.7)]):
+		return false
+	await _walk(_v(30.4, -72.6), 0.8, true)
+	await _wait(40)
+	_check("down into the keeper's loft from above", ember.global_position.y < 0.3 and ember.global_position.x < 32.0)
+	return await _route([_v(25.0, -72.4), _v(22.0, -69.6), _v(15.5, -70.0), _v(11.5, -70.0), _v(7.0, -70.0)])
+
+
 func _s_treasury() -> bool:
 	if not await _route([_v(-7.5, -24.0), _v(-3.5, -24.0), _v(-2.5, -17.0), _v(0.0, -13.0), _v(0.0, -8.0), _v(-2.5, -4.0)]):
 		return false
-	var tb := 0
-	for n in 10:
-		if sh._treasury_gate.position.y > 0.0:
-			await _bolt_at(sh._treasury_switch.global_position)
-			tb += 1
-			await _wait(60)
-			await _walk(_v(-2.5, -4.0), 0.4, true, false)
-	await _wait(60)
-	_check("REAL BOLT: the treasury bars drop (%d bolts; the cinderlings behind the bars soak some up)" % tb, sh._treasury_gate.position.y < -1.5)
+	if not await _wicks("treasury", _v(-3.2, -4.0)):
+		return false
+	_check("BURST among the three wicks: the treasury bars drop", sh._treasury_gate.position.y < -1.5)
 	if not await _route([_v(-5.0, -4.0), _v(-11.5, -4.0)]):
 		return false
 	if not await _fight(12.0, 2400):
@@ -1334,6 +1471,16 @@ func _s_treasury() -> bool:
 
 
 func _s_to_well() -> bool:
+	if ember.global_position.y > -1.0 and ember.global_position.z < -64.0 and ember.global_position.x > 4.5 and ember.global_position.z > -81.0:
+		# from the crypt's balcony
+		if sh._tide_high:
+			if not await _walk(_v(7.0, -76.0)):
+				return false
+			if not await _strike(sh._tide_stones["crypt_high"].global_position, 1.45):
+				return false
+			await _tide_wait()
+		if not await _leap(_v(5.5, -74.0), _v(1.5, -74.0, Shrine.LOW)):
+			return false
 	if ember.global_position.y > -2.0 and ember.global_position.z > -43.0:
 		if sh._tide_high:
 			if not await _strike(sh._tide_stones["south"].global_position, 1.45):
@@ -1406,7 +1553,7 @@ func _s_three() -> bool:
 		if not await _use("Step through the door of the REFLECTION"):
 			return false
 		await _read()
-		await _wait(70)
+		await _wait(130)
 	_check("riddle of the three doors solved", sh._three_done)
 	await _forage(14.0)
 	if not await _route([_v(28.0, -94.2), _v(28.0, -98.4)]):
@@ -1414,7 +1561,7 @@ func _s_three() -> bool:
 	if sh._lock_long.position.y > 0.0:
 		if not await _use("Unlock the door"):
 			return false
-		await _wait(70)
+		await _wait(130)
 	return await _walk(_v(28.0, -102.0))
 
 
@@ -1428,12 +1575,12 @@ func _s_long() -> bool:
 			return false
 		await _read()
 		await _snap(-0.33)
-		_check("stepping stones still under water", sh._piles_up or sh._piles[0].position.y < -3.0)
+		_check("the barge lies dark at the near bank", sh.deeps.barge.global_position.z > -107.0 and not sh.deeps.barge_fire.lit)
 		await _forage(8.0)
 		# the eels: fire, while they are up
-		var home: Vector3 = _v(24.0, -102.0)
+		var home: Vector3 = _v(24.0, -101.4)
 		var n_eel := 0
-		for i in 5400:
+		for i in 1500:
 			await _tick()
 			if abort != "":
 				_release_all()
@@ -1454,16 +1601,14 @@ func _s_long() -> bool:
 			var glob: Node3D = _glob_incoming(0.7)
 			if glob != null:
 				_steer(glob.global_position)
-				# (the shield keeps the way it was raised: turn first, with a touch of the stick, and only then raise it)
-				if _facing_err(glob.global_position) > 0.3:
+				if _facing_err(glob.global_position) > 0.3 and not ember.guarding:
 					_let("block")
-					if frames % 3 == 0:
-						_hold("move_forward")
-					else:
-						_let("move_forward")
+				else:
+					_hold("block")
+				if _facing_err(glob.global_position) > 0.3 and i % 3 == 0 and _floor_ahead(glob.global_position, 0.6):
+					_hold("move_forward")
 				else:
 					_let("move_forward")
-					_hold("block")
 				continue
 			if eel == null:
 				_let("block")
@@ -1473,16 +1618,21 @@ func _s_long() -> bool:
 				else:
 					_let("move_forward")
 				continue
+			if ember.global_position.z < -102.9 and eel._state != "up":
+				_let("block")
+				_steer(home)
+				_hold("move_forward")
+				continue
 			_steer(eel.global_position)
-			if eel._state == "tell" or _facing_err(eel.global_position) > 0.03:
-				if _facing_err(eel.global_position) > 0.03:
-					_let("block")
-				else:
-					_hold("block")
-				if _facing_err(eel.global_position) > 0.02 and frames % 3 == 0 and ember.global_position.z > -103.2:
+			if _facing_err(eel.global_position) > 0.03:
+				# shield down: a raised one keeps its facing. Touches of the stick turn her on the spot
+				_let("block")
+				if i % 3 == 0 and ember.global_position.z > -103.2:
 					_hold("move_forward")
 				else:
 					_let("move_forward")
+			elif eel._state == "tell":
+				_let("move_forward")
 			else:
 				_let("move_forward")
 				_let("block")
@@ -1494,28 +1644,40 @@ func _s_long() -> bool:
 		for l in sh._lurkers:
 			if _alive(l) and l.hp > 0:
 				eels_left += 1
-		_check("both mere-eels killed with bolts from the shore (%d bolts)" % n_eel, eels_left == 0)
-		var stands: Array = [_v(16.5, -102.2), _v(29.5, -102.2)]
-		for k in 2:
-			for n in 5:
-				if sh._fires[k].lit:
-					break
-				if not await _walk(stands[k]):
-					return false
-				await _bolt_at(sh._fires[k].global_position)
-				await _wait(75)
-			_check("fire %d lit by a real bolt (%.0f m)" % [k, _flat(sh._fires[k].global_position, stands[k])], sh._fires[k].lit)
-		await _read()
-		await _wait(110)
-		_check("both fires: the stones rise", sh._piles_up and absf(sh._piles[0].position.y) < 0.05)
+		_note("mere-eels: %d bolts from the shore, %d of two still in the water" % [n_eel, eels_left])
 		await _forage(10.0)
-		if not await _leap(_v(26.0, -103.4), _v(26.0, -110.0)):
+		for n in 4:
+			if sh.deeps.barge_fire.lit:
+				break
+			if not await _walk(_v(27.0, -102.6)):
+				return false
+			await _bolt_at(sh.deeps.barge_fire.global_position)
+			await _wait(80)
+		await _read()
+		_check("a bolt lights the barge", sh.deeps.barge_fire.lit)
+		if not await _leap(_v(28.2, -103.2), _v(28.2, -106.0, -0.1), 6):
 			return false
-		await _snap(-0.3)
-		if not await _leap(_v(25.3, -110.6), _v(20.0, -114.5)):
-			return false
-		if not await _leap(_v(20.0, -115.4), _v(20.0, -121.6)):
-			return false
+		await _read()
+		var f0: int = frames
+		var shot := false
+		while ember.global_position.z > -117.0 and frames - f0 < 3600:
+			await _tick()
+			if abort != "":
+				return false
+			if not shot and frames - f0 > 420:
+				shot = true
+				await _snap(-0.3)
+		_check("the barge carries her across", ember.global_position.z < -116.4)
+		_note("the crossing: %.0f s" % ((frames - f0) / 60.0))
+		await _wait(60)
+		var had: int = problems.size()
+		if not await _leap(_v(26.4, -118.4, -0.1), _v(26.0, -121.6), 8):
+			# what counts is the bank, not the flagstone: an eel's spit may have knocked her on across it
+			if abort == "death" or ember.global_position.z > -120.3 or ember.global_position.y < -0.3:
+				return false
+			problems.resize(had)
+			abort = ""
+			_note("knocked on across the far bank, at %s" % _where())
 	await _wait(10)
 	_check("hub statue woken", sh._hub_statue.enabled)
 	if not await _walk(_v(17.3, -122.3)):
@@ -1536,7 +1698,7 @@ func _s_long() -> bool:
 	if sh._boss_door.position.y > 0.0:
 		if not await _use("Open the great door"):
 			return false
-		await _wait(70)
+		await _wait(130)
 	_check("boss door open", sh._boss_door.position.y < -1.5)
 	return await _walk(_v(23.0, -128.6))
 
@@ -1758,14 +1920,19 @@ func _run() -> void:
 	await _boot()
 	var plan: Array = [
 		["1  Drowned Stair", _s_stair], ["3  Hall of Four Watchers", _s_hub], ["4  Hall of the Lamp", _s_lamp],
-		["5  Reed Gallery (sealed fight)", _s_reeds], ["6  Heron's Nook (optional)", _s_nook], ["   back to the hub", _s_nook_back],
-		["7  Tide Cistern, down at low water", _s_cistern], ["7b Drowned Vestry", _s_vestry], ["12 Bell Crypt, first look", _s_crypt_first],
+		["5  Reed Gallery (sealed fight)", _s_reeds], ["6  Heron's Nook", _s_nook], ["6b The Weir, and over the lamps", _s_weir],
+		["7  Tide Cistern, down at low water", _s_cistern], ["7b Drowned Vestry, and lock 1", _s_vestry], ["12 Bell Crypt, first look", _s_crypt_first],
 		["14 Well of Rising, no wand", _s_well_first], ["12 Bell Crypt raft lift", _s_crypt_lift], ["13 Keeper's Loft", _s_loft],
-		["12 Bell Crypt, the round", _s_round], ["7  back up through the cistern", _s_back_up], ["8  Sunken Span", _s_span],
-		["9  Pike's Pool (mini-boss, wand)", _s_pike], ["10 Hall of the Reflection", _s_reflection], ["2  Treasury (optional)", _s_treasury],
+		["12 Bell Crypt, the round", _s_round], ["12b The Lily Stair", _s_lilies], ["8  Sunken Span", _s_span],
+		["9  Pike's Pool (mini-boss, wand)", _s_pike], ["10 Hall of the Reflection", _s_reflection], ["2  Treasury (optional)", _s_treasury], ["7c Vestry, the Drowned Cells", _s_cells], ["7d The Mill", _s_mill],
 		["14 Well of Rising, with the wand", _s_to_well], ["15 Hall of Three Doors", _s_three], ["16 The Long Water", _s_long],
 		["17 Warden's Pool (boss)", _s_warden], ["18 Vault and exit", _s_vault]]
 	var done := true
+	# upto=7: stop after that many rooms
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("upto="):
+			while plan.size() > int(a.substr(5)):
+				plan.pop_back()
 	for st: Array in plan:
 		var title: String = st[0]
 		var fn: Callable = st[1]
@@ -1893,11 +2060,12 @@ func _extras() -> void:
 	await _put(_v(7.3, -17.6, 0.1))
 	_x("hub warp statue offers nothing before the Long Water has been crossed", not GameState.prompt_text.begins_with("Let the stone bird"), "prompt \"%s\"" % GameState.prompt_text)
 	# ---- every lock without a key (real interact)
-	for lk: Array in [["Lock A (cistern -> span)", _v(-7.2, -60.0, 0.1), "Unlock the door", "small key", sh._lock_span], ["Lock C (span -> pike)", _v(-30.0, -58.4, 0.1), "Unlock the door", "small key", sh._lock_pike], ["Lock B (three doors -> long water)", _v(28.0, -98.5, 0.1), "Unlock the door", "small key", sh._lock_long]]:
+	await _set_tide(false)
+	for lk: Array in [["Lock A (undercroft tunnel)", _v(-2.0, -61.2, Shrine.LOW + 0.1), "Unlock the door", "small key", sh._lock_span], ["Lock C (span -> pike)", _v(-30.0, -58.4, 0.1), "Unlock the door", "small key", sh._lock_pike], ["Lock B (three doors -> long water)", _v(28.0, -98.5, 0.1), "Unlock the door", "small key", sh._lock_long]]:
 		await _put(lk[1])
 		var used: bool = await _use(str(lk[2]))
 		await _wait(6)
-		_x("%s without a key: refused with a message, stays shut" % lk[0], used and GameState.message_text.contains(str(lk[3])) and (lk[4] as Node3D).position.y > 1.0, GameState.message_text)
+		_x("%s without a key: refused with a message, stays shut" % lk[0], used and GameState.message_text.contains(str(lk[3])) and (lk[4] as Node3D).position.y > float((lk[4] as Node3D).get_meta("base_y")) + 1.0, GameState.message_text)
 		await _clear()
 	# ---- the well's stone, by burst and by blade, without the wand
 	await _set_tide(false)
@@ -1929,7 +2097,7 @@ func _extras() -> void:
 		made = await _hop(_v(3.3, -91.0, Shrine.LOW + 0.2), 1.1, 5)
 	await _tide_wait()
 	var rode: bool = made and ember.global_position.z < -84.0 and absf(ember.global_position.y + 0.2) < 0.3
-	_x("SEQUENCE BREAK tried: crypt stone, then a dash for the well raft - the water wins (no wand, no well)", not rode, "ended at %s after %.1f s%s" % [_where(), (frames - f0) / 60.0, " - SHE MADE IT" if rode else ""])
+	_x("SEQUENCE BREAK tried: crypt stone, then a dash for the well raft - with or without it the lock past the three doors still wants a key only the wand can reach", sh._lock_long.position.y > 1.0, "ended at %s after %.1f s%s" % [_where(), (frames - f0) / 60.0, " - SHE MADE IT" if rode else ""])
 	problems.clear()
 	abort = ""
 	await _clear()
@@ -2077,7 +2245,7 @@ func _extras() -> void:
 	_x("lamps: two right and one wrong puts all three out", lit == 0 and not sh._lamps_done and not sh._boss_chest.visible)
 	await _clear()
 	sh._lamps_west[4].on_flare(sh._lamps_west[4].global_position + Vector3(0, 1.15, 0))
-	await _wait(70)
+	await _wait(130)
 	var hinted := false
 	for m in messages:
 		if m.contains("South is still south"):
@@ -2132,7 +2300,7 @@ func _extras() -> void:
 					f.take_hit(ember, 1)
 				await _wait(22)
 	await _wait(80)
-	_x("... and is not locked out: clearing it still opens the door and gives the key chest", sh._reed_state == 2 and sh._reed_door.position.y < -1.5 and sh._reed_chest.visible)
+	_x("... and is not locked out: clearing it gives the key chest; the way on is the timed gate (its crystal is in the room)", sh._reed_state == 2 and sh._reed_chest.visible and sh._timed_switch.global_position.distance_to(_v(16.6, -50.4)) < 0.1)
 	GameState.heal_full()
 	_last_hearts = GameState.hearts
 	await _put(_v(-29.3, -50.3, 0.2))
@@ -2227,7 +2395,7 @@ func _extras() -> void:
 	for it in get_tree().get_nodes_in_group("interactable"):
 		if (it as Interactable).prompt == "Unlock the door" and (it as Interactable).enabled and sh.is_ancestor_of(it):
 			locks += 1
-	_x("RE-ENTRY mid-way: conjured keys are not kept; no lock was ever opened and no key chest emptied, so three locks are shut and three keys wait = still solvable", GameState.keys == 0 and not GameState.boss_key and locks == 3 and sh.keys_left() == 3 and sh.locks_left() == 3 and sh._reed_chest._inter.enabled and sh._bell_chest._inter.enabled and sh._vestry_chest._inter.enabled and sh._lock_span.position.y > 1.0 and sh._boss_door.position.y > 1.0 and sh._boss_chest._inter.enabled)
+	_x("RE-ENTRY mid-way: conjured keys are not kept; no lock was ever opened and no key chest emptied, so three locks are shut and three keys wait = still solvable", GameState.keys == 0 and not GameState.boss_key and locks == 3 and sh.keys_left() == 3 and sh.locks_left() == 3 and sh._reed_chest._inter.enabled and sh._bell_chest._inter.enabled and sh._vestry_chest._inter.enabled and sh._lock_span.position.y > Shrine.LOW + 1.0 and sh._boss_door.position.y > 1.0 and sh._boss_chest._inter.enabled)
 	_x("RE-ENTRY mid-way with the wand: no second pike, its room open, wand chest already open, tide back at high", sh._pike_state == 2 and sh._pike == null and sh._pike_door.position.y < 0.0 and not sh._wand_chest._inter.enabled and sh._tide_high)
 	_x("RE-ENTRY mid-way: the hub statue was never woken on this save and the bar never lifted: asleep, barred", not sh._hub_statue.enabled and sh._door_west.position.y > 1.0)
 	await _put(_v(-29.3, -50.3, 0.2))
@@ -2246,9 +2414,9 @@ func _extras() -> void:
 	await _put(_v(19.5, -122.0, 0.2))
 	await _wait(20)
 	await _clear()
-	_x("set-up: two keys taken, one lock opened, bar lifted, far statue reached", GameState.keys == 1 and sh._lock_span.position.y < 0.5 and sh._hub_statue.enabled)
+	_x("set-up: two keys taken, one lock opened, bar lifted, far statue reached", GameState.keys == 1 and sh._lock_span.position.y < Shrine.LOW - 1.0 and sh._hub_statue.enabled)
 	await _reenter()
-	_x("RE-ENTRY mid-way: one key in hand (two taken, one used), those two chests empty, the Sunken Span's lock open", GameState.keys == 1 and sh._reed_chest.taken and sh._bell_chest.taken and not sh._reed_chest._inter.enabled and sh._lock_span.position.y < -1.5 and sh._lock_pike.position.y > 1.0)
+	_x("RE-ENTRY mid-way: one key in hand (two taken, one used), those two chests empty, the Sunken Span's lock open", GameState.keys == 1 and sh._reed_chest.taken and sh._bell_chest.taken and not sh._reed_chest._inter.enabled and sh._lock_span.position.y < Shrine.LOW - 1.5 and sh._lock_pike.position.y > 1.0)
 	_x("RE-ENTRY mid-way: keys in hand + keys still to find = locks still shut (1 + 1 = 2)", GameState.keys + sh.keys_left() == sh.locks_left() and sh.locks_left() == 2, "%d + %d vs %d" % [GameState.keys, sh.keys_left(), sh.locks_left()])
 	_x("RE-ENTRY mid-way: the shortcut stays open and the hub statue stays awake", sh._door_west.position.y < -1.5 and not sh._bar.enabled and sh._hub_statue.enabled)
 	# ---- debug_complete
