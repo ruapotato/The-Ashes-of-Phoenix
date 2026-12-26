@@ -69,6 +69,7 @@ const SIGNS := {
 }
 const COATS := {"tower": [Color(0.10, 0.22, 0.70), Color(0.94, 0.92, 0.86)], "key": [Color(0.62, 0.06, 0.08), Color(1.0, 0.78, 0.24)], "bird": [Color(1.0, 0.76, 0.22), Color(0.74, 0.08, 0.05)], "flame": [Color(0.10, 0.07, 0.10), Color(1.0, 0.46, 0.08)]}
 
+var hide_seam := false          # (see _grow_wall; the Hollow turns it on)
 var _said: Dictionary = {}
 var _roofs: Node3D
 
@@ -272,6 +273,13 @@ func _grow_wall(room: Room) -> void:
 				cols[i][2] = true
 				cols[i].resize(4)
 				cols[i][3] = float(o["h"])
+	# the two ends of the wall's skin never quite match: let them meet over a doorway, not in the middle of a bare wall
+	if hide_seam and not r.crown:
+		for i in m:
+			if cols[i][2] and cols[(i + ARCH_U.size() / 2) % m][2]:
+				var from: int = (i + ARCH_U.size() / 2) % m
+				cols = cols.slice(from) + cols.slice(0, from)
+				break
 	var low := 8
 	var straight: bool = r.tube or r.crown
 	var top: int = 2 if r.crown else (1 if r.tube else 7)

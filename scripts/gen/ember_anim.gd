@@ -61,6 +61,8 @@ var fkw := 0.0                   # 1 = an action is posing the legs itself (keys
 # ---- state
 var time := 0.0
 var phase := 0.0
+var push := 0.0                # 1 while she has both hands on something heavy and is moving it
+var push_w := 0.0
 var step_yaw := 0.0            # which way she walks, measured from the way she faces (behind a raised shield they differ)
 var _step := 0.0              # ...eased, as a turn of the hips
 var _gait := 1.0              # 1 = the legs run forward, -1 = backward
@@ -273,6 +275,12 @@ func release() -> void:
 	_queued = ""
 
 
+## Lets go of a held pose at once (an edge she drops from).
+func drop_act() -> void:
+	_act_released = true
+	_cancel_act()
+
+
 func _cancel_act() -> void:
 	if _act != "":
 		_act_cancel = true
@@ -320,9 +328,21 @@ func _start_act(action: String) -> void:
 			_act_out = 0.10
 			_act_blend = 0.08
 		"ledge":
+			_act_hold = 0.30          # she hangs there until release() (or drop_act())
 			_act_fade = 0.05
 			_act_out = 0.16
 			_act_blend = 0.06
+		"step_up":
+			_act_fade = 0.04
+			_act_out = 0.12
+			_act_blend = 0.05
+		"stab":
+			_act_fade = 0.03
+			_act_out = 0.14
+			_act_blend = 0.04
+		"collapse":
+			_act_fade = 0.12
+			_act_hold = 1.10
 		"haul":
 			_act_fade = 0.10
 			_act_out = 0.30
@@ -522,17 +542,45 @@ func _build(action: String) -> Array:
 				[0.36, held],
 				[0.62, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
 			])
-		"hop_left", "hop_right":    # a quick sideways hop; arms are left alone, so the guard stays up
+		"hop_left", "hop_right":    # a leap to the side: she coils, throws herself over off the far leg, knees up, and lands low.
+			# The arms are left alone, so the guard stays up all the way.
 			var sd: float = 1.0 if action == "hop_left" else -1.0     # +X is her left
 			var lead: String = "f0" if sd > 0.0 else "f1"
-			var trail: String = "f1" if sd > 0.0 else "f0"
+			var near_leg := V(-1.20, -0.55) if sd > 0.0 else V(-0.55, -1.20)
+			var near_knee := V(1.55, 1.05) if sd > 0.0 else V(1.05, 1.55)
 			return _fill([
-				[0.0, {}],
-				[0.07, {"hp": V(-sd * 0.030, -0.075, 0.0), "hr": V(0.0, 0.0, -sd * 0.05), "tr": V(0.05, 0.0, -sd * 0.07), "hd": V(0.0, sd * 0.16, sd * 0.05), lead: V(sd * 0.02, 0.02, 0.0)}, "out"],
-				[0.17, {"hp": V(sd * 0.012, 0.11, 0.0), "hr": V(0.0, 0.0, sd * 0.07), "tr": V(0.02, 0.0, sd * 0.10), "hd": V(0.0, sd * 0.20, -sd * 0.07), lead: V(sd * 0.14, 0.15, 0.0), trail: V(sd * 0.08, 0.20, 0.0)}],
-				[0.26, {"hp": V(sd * 0.020, -0.085, 0.0), "hr": V(0.0, 0.0, sd * 0.04), "tr": V(0.08, 0.0, sd * 0.05), "hd": V(0.0, sd * 0.10, -sd * 0.03), lead: V(sd * 0.06, 0.0, 0.0), trail: V(sd * 0.02, 0.03, 0.0)}, "in"],
-				[0.35, {}],
+				[0.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+				[0.05, {"hp": V(-sd * 0.06, -0.16, 0.0), "hr": V(0.0, 0.0, -sd * 0.12), "tr": V(0.12, 0.0, -sd * 0.18), "hd": V(0.0, sd * 0.22, sd * 0.10), "lg": V(-0.45, -0.45), "kn": V(0.9, 0.9)}, "out"],
+				[0.15, {"hp": V(sd * 0.05, 0.10, 0.0), "hr": V(0.0, 0.0, sd * 0.42), "tr": V(0.05, 0.0, sd * 0.22), "hd": V(0.0, sd * 0.25, -sd * 0.30), "fk": V(1.0), "lg": near_leg, "kn": near_knee}, "out"],
+				[0.30, {"hp": V(sd * 0.04, 0.06, 0.0), "hr": V(0.0, 0.0, sd * 0.24), "tr": V(0.08, 0.0, sd * 0.12), "hd": V(0.0, sd * 0.20, -sd * 0.18), "fk": V(1.0), "lg": V(-0.75, -0.70), "kn": V(1.05, 1.00)}],
+				[0.42, {"hp": V(sd * 0.03, -0.24, 0.0), "hr": V(0.0, 0.0, -sd * 0.08), "tr": V(0.20, 0.0, -sd * 0.10), "hd": V(-0.05, sd * 0.10, sd * 0.04), lead: V(sd * 0.12, 0.0, 0.0), "lg": V(-0.6, -0.6), "kn": V(1.2, 1.2)}, "in"],
+				[0.56, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
 			], false)
+		"step_up":        # an edge no higher than her shins: one knee up, and over
+			return _fill([
+				[0.0, {"lg": V(-0.3, 0.1), "kn": V(0.5, 0.4)}],
+				[0.09, {"tr": V(0.26, 0, 0), "hd": V(0.10, 0, 0), "fk": V(1.0), "lg": V(-1.35, 0.25), "kn": V(1.55, 0.35)}, "out"],
+				[0.20, {"tr": V(0.20, 0, 0), "hp": V(0, -0.06, 0), "fk": V(0.6), "lg": V(-0.55, 0.10), "kn": V(0.75, 0.70)}],
+				[0.34, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			], false)
+		"stab":           # past the edge of the shield: drawn back at the hip, then straight out from the shoulder
+			return _fill([
+				[0.0, {"a1": V(0.30, -0.45, -0.20), "e1": V(-1.30), "sw": V(1.45)}],
+				[0.06, {"a1": V(0.55, -0.20, -0.26), "e1": V(-1.75), "sw": V(1.50), "tr": V(0.02, -0.22, 0), "hp": V(0, -0.02, -0.05)}, "out"],
+				[0.14, {"a1": V(-1.42, 0.10, -0.12), "e1": V(-0.04), "sw": V(1.57), "tr": V(0.20, 0.42, 0), "hr": V(0, 0.16, 0), "hp": V(0, -0.07, 0.13), "hd": V(-0.08, -0.26, 0)}, "in"],
+				[0.21, {"a1": V(-1.36, 0.10, -0.12), "e1": V(-0.12), "sw": V(1.57), "tr": V(0.18, 0.36, 0), "hr": V(0, 0.14, 0), "hp": V(0, -0.06, 0.11), "hd": V(-0.06, -0.22, 0)}],
+				[0.40, {"a1": V(0.20, -0.85, -0.05), "e1": V(-0.6), "sw": V(1.2)}],
+			], false)
+		"collapse":       # her knees go, then her arms, then her head: kneeling, bowed, she stays so until the ash takes her
+			var limp: Dictionary = {"a0": V(0.05, 0.0, 0.14), "e0": V(-0.12), "a1": V(0.05, 0.0, -0.14), "e1": V(-0.12), "sw": V(0.9)}
+			return _fill([
+				[0.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+				[0.16, {"tr": V(-0.22, 0.10, 0.06), "hd": V(-0.30, 0.0, 0.10), "hp": V(0, -0.05, -0.06), "a0": V(-0.5, 0, 0.5), "e0": V(-0.7), "a1": V(-0.4, 0, -0.55), "e1": V(-0.6), "sw": V(1.0), "lg": V(-0.2, -0.1), "kn": V(0.4, 0.3)}, "out"],
+				[0.52, {"tr": V(0.16, 0.0, 0.0), "hd": V(0.10, 0.0, 0.0), "hp": V(0, -0.45, 0.0), "fk": V(1.0), "lg": V(-0.10, 0.04), "kn": V(1.62, 1.50)}.merged(limp), "in"],
+				[0.70, {"tr": V(0.30, 0.0, 0.03), "hd": V(0.25, 0.0, 0.05), "hp": V(0, -0.50, -0.05), "fk": V(1.0), "lg": V(-0.30, -0.20), "kn": V(1.90, 1.80)}.merged(limp)],
+				[1.10, {"tr": V(0.74, 0.0, 0.05), "hd": V(0.62, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
+				[1.60, {"tr": V(0.74, 0.0, 0.05), "hd": V(0.62, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
+			])
 		"ledge":          # hands catch the edge, she swings in under it, hauls up, a knee over, and stands (EmberPlayer._grab_tick)
 			return _fill([
 				# (her feet hang EmberPlayer.HANG below the edge; with the shins folded back she sinks the rest of an arm's length)
@@ -804,7 +852,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	var accel: float = (speed - _last_speed) / maxf(delta, 0.001)
 	_last_speed = speed
 	_lean.step(clampf(accel * 0.011, -0.22, 0.22), 62.0, 9.5, delta)
-	run = lerpf(run, clampf(speed / 5.5, 0.0, 1.0), 1.0 - exp(-10.0 * delta))
+	push_w = move_toward(push_w, push, delta * 6.0)
+	run = lerpf(run, clampf(speed / 5.5 * (1.0 + 1.2 * push_w), 0.0, 1.0), 1.0 - exp(-10.0 * delta))
 	air = lerpf(air, 1.0 if airborne else 0.0, 1.0 - exp(-12.0 * delta))
 	var back: bool = absf(step_yaw) > 1.75
 	_gait = move_toward(_gait, -1.0 if back else 1.0, delta * 9.0)
@@ -1045,6 +1094,20 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			sg * (lerpf(1.25, 0.0, _ss(0.0, 0.9, gw)) * (1.0 - fl) - 0.55 * fl),
 			sg * (sin(time * 4.2 + 0.6) * 0.11 + burst * 0.55 - 0.25 * fl))
 
+	# ---- pushing: all her weight behind both hands, low, leaning in, driving off the back foot
+	if push_w > 0.01:
+		var pw: float = _ss(0.0, 1.0, push_w)
+		var heave: float = sin(phase * 2.0) * 0.035
+		tr.x = lerpf(tr.x, 0.60 + heave, pw)
+		tr.y *= 1.0 - 0.7 * pw
+		hd.x = lerpf(hd.x, -0.40, pw)
+		hp += Vector3(0.0, -0.12 + heave * 0.4, -0.10) * pw
+		for i in 2:
+			var sgp: float = 1.0 if i == 0 else -1.0
+			ar[i] = ar[i].lerp(Vector3(-1.95 - heave, sgp * -0.08, sgp * 0.10), pw)
+			el[i] = el[i].lerp(Vector3(-0.28 + heave * 2.0, 0, 0), pw)
+			kn[i] += 0.28 * pw
+			lg[i] -= 0.10 * pw
 	# ---- guard: braced behind the shield, weight low, left foot forward
 	if guard_w > 0.01:
 		var rc: float = _recoil.x
@@ -1114,7 +1177,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		hr.x -= TAU * fu * fu * (3.0 - 2.0 * fu)
 		if fu >= 1.0:
 			_flip_t = -1.0
-	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (_act in ["chest", "whistle", "ledge", "haul"] or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
+	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (push_w > 0.3 or _act in ["chest", "whistle", "ledge", "haul", "collapse"] or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
 	_stow = move_toward(_stow, 1.0 if hand_busy else 0.0, delta / 0.10)
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
 	_prop_w = move_toward(_prop_w, 1.0 if show_prop else 0.0, delta * 5.0)

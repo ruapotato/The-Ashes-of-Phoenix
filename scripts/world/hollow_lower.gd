@@ -55,10 +55,10 @@ var folk: Array[Interactable] = []
 
 
 func _plan_lower() -> void:
-	_chamber("landing", "The Landing", "ash", Vector3(28, Y4, -58), 7.6, 7.6, 10.0, {"p": 2.0, "piers": 0, "tube": true, "sd": 9.0})
+	_chamber("landing", "The Landing", "ash", Vector3(28, Y4, -58), 7.6, 7.6, 10.0, {"p": 5.0, "piers": 0, "tube": true, "sd": 9.0})
 	_chamber("glass", "The Long Glass", "mirror", GLASS, 12.0, 10.0, 8.0, {"p": 3.4, "piers": 6})
 	_chamber("air", "The Still Air", "aerie", AIR, 11.0, 10.0, 16.6, {"p": 2.2, "piers": 0, "floored": false, "low": 1.0})
-	_chamber("ledge4", "The Fourth Ledge", "ash", Vector3(0, Y4, -31), 9.0, 9.0, 8.4, {"p": 2.8})
+	_chamber("ledge4", "The Fourth Ledge", "ash", Vector3(0, Y4, -31), 9.0, 9.0, 8.4, {"p": 2.8, "sides": 5, "piers": 5})      # five-sided, like something in a hive
 	_chamber("loop", "The Stair", "stair", Vector3(-28, Y4, -31), 8.4, 8.4, 8.4, {"p": 2.0, "piers": 0, "floored": false, "low": 1.0, "sd": 2.0})
 
 	_chamber("foot", "The Foot", "stair", Vector3(-28, Y5, -31), 8.4, 8.4, 10.0, {"p": 2.0, "piers": 0, "tube": true, "sd": 2.0})
@@ -153,6 +153,8 @@ func _tick_glass(ember: EmberPlayer) -> void:
 	if here != "glass" or absf(p.y - Y4) > 5.0 or p.z > -77.0:       # (step back to the door, and it begins again)
 		if echo.awake:
 			echo.awake = false
+			if not done("glass"):
+				GameState.toast("Behind the bars she has gone back to the start as well")
 			echo.global_position = echo.home
 			echo.rotation.y = 0.0
 		return

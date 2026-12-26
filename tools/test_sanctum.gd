@@ -204,6 +204,25 @@ func _run() -> void:
 	await shot(Vector3(36.0, 0.1, -2.0), -PI * 0.25, 0.3)
 	await shot(Vector3(39.5, 9.1, -13.6), 0.0, -0.1)
 	check("four censers swing across the high walk", s.censers.size() == 4 and absf(s.censers[0].rotation.z) + absf(s.censers[1].rotation.z) > 0.01)
+	for q: Vector3 in [Vector3(37.0, 8.6, -20.0), Vector3(42.2, 8.6, -30.0), Vector3(38.0, 8.6, -37.6)]:
+		GameState.heal_full()
+		tp(q)
+		await _frames(50)
+		GameState.clear_all_messages()
+		check("the slag beside the walk costs a heart and sends her back to its head", GameState.hearts == GameState.max_hearts - 1 and ember.global_position.distance_to(s.WALK_HEAD) < 1.0, "at %s" % ember.global_position)
+		await _frames(80)
+	GameState.heal_full()
+	for z: float in s.RESTS:
+		tp(Vector3(39.5, 9.15, z))
+		await _frames(260)
+		check("a round flag is out of reach of the bowls", GameState.hearts == GameState.max_hearts and absf(ember.global_position.z - z) < 0.3)
+	for x: float in [38.55, 40.45]:
+		GameState.heal_full()
+		tp(Vector3(x, 9.1, -21.4))
+		await _frames(200)
+		check("the edge of the path under a bowl is not", GameState.hearts < GameState.max_hearts)
+	GameState.heal_full()
+	await _frames(80)
 	tp(s.AVIARY + Vector3(0, 0.1, 3.4))
 	await _frames(20)
 	GameState.clear_all_messages()
@@ -243,6 +262,21 @@ func _run() -> void:
 	await _frames(60)
 	GameState.clear_all_messages()
 	check("the ball goes by the niche without touching her, breaks at the bottom, and opens the bad old wall", s._run_state == 2 and GameState.hearts == h1 and s.done("run") and s._run_wall.is_empty(), "%.1f s" % (i2 / 60.0))
+	for q: Vector3 in [Vector3(50.95, 5.2, -34.0), Vector3(55.05, 5.2, -34.0), Vector3(50.5, 0.1, -14.6), Vector3(55.5, 0.1, -14.6)]:
+		GameState.heal_full()
+		tp(q)
+		await _frames(70)
+		s.slag.start()
+		s.slag._hit = 0.0
+		i2 = 0
+		while s.slag.going and i2 < 900:
+			GameState.clear_all_messages()
+			await get_tree().physics_frame
+			i2 += 1
+		check("against the wall or in a corner, the ball finds her", GameState.hearts == GameState.max_hearts - 1, "from %s" % q)
+		await _frames(80)
+		GameState.clear_all_messages()
+	GameState.heal_full()
 	var ok0: bool = await walk(Vector3(52.0, 0, -17.6), 0.6)
 	ok0 = ok0 and await walk(Vector3(45.6, 0, -17.6), 0.6)
 	check("she can walk through where it was", ok0)
@@ -255,15 +289,18 @@ func _run() -> void:
 	check("the shelf cannot be caught from the floor", ember.global_position.y < 0.5, "at %s" % ember.global_position)
 	tp(Vector3(44.2, 0.1, -28.6))
 	await _frames(10)
+	var pushed := 0
 	Input.action_press("move_forward")
 	for i in 900:
 		GameState.clear_all_messages()
 		rig.yaw = PI / 2.0
 		await get_tree().physics_frame
+		pushed += 1 if ember.model.anim != null and ember._push_t > 0.0 else 0
 		if s.coffer.position.x < 36.02:
 			break
 	Input.action_release("move_forward")
 	var corner: Vector3 = s.coffer.position
+	check("she has her hands on it all the way", pushed > 180, "%d frames" % pushed)
 	tp(Vector3(36.0, 0.1, -26.8))
 	await _frames(10)
 	Input.action_press("move_forward")
@@ -605,7 +642,11 @@ func _run() -> void:
 	GameState.hearts = 1
 	ember._invuln = 0.0
 	ember.hurt(1, ember.global_position + Vector3(0, 0, -1))
-	await _frames(80)
+	await _frames(30)
+	while ember.dying:
+		GameState.clear_all_messages()
+		await _frames(1)
+	await _frames(40)
 	GameState.clear_all_messages()
 	check("dying to the boss is not a soft-lock: she rises in the gallery, door open, fight reset", ember.global_position.z > -73.0 and int(f["state"]) == 0 and door_open(s._boss_door) and get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e is Warden and not e.is_queued_for_deletion()).is_empty(), "at %s" % ember.global_position)
 	tp(Vector3(0, 0.1, -80.0))

@@ -18,9 +18,9 @@ const HOLE_Y := 4.9
 const FLUE := Vector3(28, Y2, -91.6)
 
 const T_UNDER := "On the underside of the root, where nobody could have stood to do it:\n\nSO WAS I"
-const T_HALL := "It is pressed in upside down. You have to put your head on one side.\n\nWHAT IS BORN WITH NO MOTHER\nAND IS ITS OWN DAUGHTER\n\nThere is no answer under it. There is only: ASK HER."
+const T_HALL := "It is pressed in upside down. You have to put your head on one side.\n\nWHAT IS BORN WITH NO MOTHER\nAND IS ITS OWN DAUGHTER\n\nThere is no answer under it. There is only: ASK HER.\n---\nFlick: \"That's not a riddle for getting in anywhere. I think he just wants to know.\"\n\nHe looks up at the two cold lamps.\n\nFlick: \"Those want lighting, though.\""
 const T_CLOAK := "EVERY ONE SHE EVER WAS.\n\nI have kept them nice. One peg is empty."
-const T_BARS := "SOMEBODY HAS TO STAND THERE.\nSOMEBODY HAS TO GO.\n\nIt was always me that had to stand there."
+const T_BARS := "SOMEBODY HAS TO STAND ON THIS SIDE.\nSOMEBODY HAS TO STAND ON THAT.\n\nIt was always me that had to stand there."
 const T_FONT := "THERE WAS WATER.\n\nI remember that there was water. I do not remember what it was IN."
 const T_FORGE := "IT TOOK THREE OF THEM TO KEEP IT GOING.\n\nTwo to stand on the bellows, and one to have the idea."
 const T_QUIET := "SHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\n\nIt goes on to the ceiling, and across it."
@@ -28,7 +28,9 @@ const T_QUIET := "SHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\nSHE COMES B
 var exit_it: Interactable
 # hall
 var hang: Array[FireTarget] = []
-var hall_draft: Draft
+var gallery: Node3D                # what the chest and the coal are on; it comes down when both lamps burn
+var gallery_down := false
+var _gallery_bars: Array[Node3D] = []
 var chest_k1: Chest
 var lock_cloak: StaticBody3D
 # cloakroom
@@ -36,6 +38,7 @@ var peg: FootPlate
 var cloak_door: StaticBody3D
 # bars
 var bar_plate: FootPlate
+var bar_plate2: FootPlate          # its fellow, on the other side of the bars
 var bar_door: StaticBody3D
 # font
 var b_font: Broken
@@ -156,7 +159,7 @@ func _plan_upper() -> void:
 	_chamber("turn", "The Turn", "ash", Vector3(-27, Y2, -83), 7.6, 7.6, 10.0, {"p": 2.0, "piers": 0, "tube": true, "sd": 4.0})
 	_chamber("shrine", "The Font", "shrine", Vector3(0, Y2, -86), 11.0, 10.0, 8.8, {"p": 3.2, "piers": 0})
 	_chamber("forge", "The Cold Forge", "forge", Vector3(28, Y2, -86), 10.0, 10.0, 13.6, {"p": 3.6, "piers": 6, "bare": Rect2(20, -98, 16, 6)})
-	_chamber("ledge2", "The Second Ledge", "ash", Vector3(28, Y2, -58), 9.5, 9.5, 8.6, {"p": 2.8})
+	_chamber("ledge2", "The Second Ledge", "ash", Vector3(28, Y2, -58), 9.5, 6.6, 6.8, {"p": 4.6, "piers": 6})      # long, and low
 	_chamber("quiet", "The Quiet Room", "ash", Vector3(28, Y2, -31), 8.0, 7.5, 6.4, {"p": 2.4, "piers": 5})
 
 	_way("under", "n", "ledge1", 0.0)
@@ -286,15 +289,20 @@ func _hall() -> void:
 		t.kindled.connect(_hall_warm)
 		hang.append(t)
 	# the gallery the chest is on (it thinks it is a floor), and bars down the front of it
+	# When both lamps are lit the room remembers which way is down, and all of that comes to the floor.
 	var y5: float = Y1 + 5.2
+	var room_: Node3D = _root
+	gallery = Node3D.new()
+	room_.add_child(gallery)
+	_root = gallery
 	slab([PackedVector2Array([Vector2(33.0, -36.2), Vector2(38.4, -36.2), Vector2(38.4, -25.8), Vector2(33.0, -25.8)])], y5, 0.9, rings("hall", Vector2(27, -31)))
-	for z: float in [-35.4, -31.0, -26.6]:
-		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(37.0, Y1 + 2.6, z), Vector3(35.6, Y1 + 3.6, z), Vector3(33.5, y5 - 0.8, z)]), [0.42, 0.34, 0.30], 8), stone("hall"), Vector3.ZERO)
-	bars(Vector3(33.2, y5 + 1.7, -31.0), Vector3(0.12, 3.6, 10.6))
-	bars(Vector3(35.6, y5 + 1.7, -36.1), Vector3(5.0, 3.6, 0.12))
-	bars(Vector3(35.6, y5 + 1.7, -25.9), Vector3(5.0, 3.6, 0.12))
+	for e: Array in [[Vector3(33.2, y5 + 1.7, -31.0), Vector3(0.12, 3.6, 10.6)], [Vector3(35.6, y5 + 1.7, -36.1), Vector3(5.0, 3.6, 0.12)], [Vector3(35.6, y5 + 1.7, -25.9), Vector3(5.0, 3.6, 0.12)]]:
+		_gallery_bars.append(bars(e[0], e[1]))
+	for z: float in [-35.4, -31.0, -26.6]:          # (what holds it up goes down with it, through the floor)
+		_gallery_bars.append(_part(_root, MeshKit.tube(PackedVector3Array([Vector3(37.0, Y1 + 2.6, z), Vector3(35.6, Y1 + 3.6, z), Vector3(33.5, y5 - 0.8, z)]), [0.42, 0.34, 0.30], 8), stone("hall"), Vector3.ZERO))
 	chest_k1 = key_chest(Vector3(35.6, y5, -33.4), -PI * 0.5, false, "k1")
 	coal("hall", Vector3(35.0, y5, -28.4), "The whole room lets out its breath. It is still the wrong way up. It is just not frightened about it.\n---\nFlick: \"It's RED. It was red the whole time. Do another one.\"")
+	_root = room_
 	carving(Vector3(22.0, Y1, -35.6), 0.35, T_HALL)
 	_light(Vector3(26, Y1 + 5.4, -31), Color(1.0, 0.70, 0.42), 3.2, 15.0)
 	_light(Vector3(35.0, y5 + 2.0, -31), Color(1.0, 0.72, 0.42), 1.8, 7.0)
@@ -315,18 +323,32 @@ func _roof_at(r: Room, dx: float, dz: float) -> float:
 	return hw + (r.h - hw) * sqrt(maxf(0.0, 1.0 - f * f))
 
 
+## Both lamps burning: the gallery, which has been hanging on to the ceiling, lets itself down.
 func _hall_warm() -> void:
-	if not (hang[0].lit and hang[1].lit) or hall_draft != null:
+	if not (hang[0].lit and hang[1].lit) or gallery_down:
 		return
+	gallery_down = true
 	mark("hall_fire")
-	var keep_: Node3D = _root
-	enter("hall")
-	hall_draft = Draft.new(Vector3(3.4, 8.4, 3.4), Vector3(0, 26, 0))
-	hall_draft.position = Vector3(31.0, Y1 + 4.2, -31.0)
-	_root.add_child(hall_draft)
-	_root = keep_
-	if _live:
-		tell("The fire runs down out of both of them and breaks on the floor, and the heat has nowhere to go but up.")
+	var low: float = -5.2 + 0.02
+	if not _live:
+		gallery.position.y = low
+		for b in _gallery_bars:
+			b.queue_free()
+		_gallery_bars.clear()
+		return
+	var ember: EmberPlayer = player()
+	if ember != null and here == "hall" and ember.global_position.x > 32.2 and ember.global_position.y < Y1 + 4.4:
+		ember.global_position.x = 31.4             # (not on top of her)
+	Sfx.play("stone", -2.0, 0.5)
+	var tw := create_tween()
+	tw.tween_interval(0.5)
+	tw.tween_property(gallery, "position:y", low, 3.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func() -> void:
+		Sfx.play("hit", -2.0, 0.4)
+		for b in _gallery_bars:
+			b.queue_free()
+		_gallery_bars.clear())
+	tell("The fire runs down out of both lamps and breaks on the floor. And for a moment the room remembers which way is down.\n\nHigh up on the far wall something lets go of the ceiling, and starts, very carefully, to come to you.\n---\nFlick: \"The FLOOR'S coming down!\"")
 
 
 ## A long rail of dresses, and a peg with nothing on it.
@@ -413,12 +435,20 @@ func _bars_() -> void:
 		_part(_root, MeshKit.column([[0.0, 0.5, 0.5], [0.3, 0.32, 0.32], [6.6, 0.26, 0.26], [7.4, 0.5, 0.5]], 9), stone("ash"), c + Vector3(x, 0, 0.4))
 	bar_plate = foot_plate(c + Vector3(4.2, 0, 4.6), PI)
 	bar_door = way_door("bars", "head1", true, 0.4)
-	bar_plate.changed.connect(func(down: bool) -> void:
-		if done("bars"):
-			return
-		_move_door(bar_door, down)
-		if down and bar_plate.by in ["leaving", "dead"]:
-			mark("bars"))
+	# two plates, one on each side, and both at once. (It used to be one plate and one door, which is what the
+	# Cloakroom next door has just asked.)
+	bar_plate2 = foot_plate(c + Vector3(-4.2, 0, -4.8), 0.0)
+	for p: FootPlate in [bar_plate, bar_plate2]:
+		p.changed.connect(func(down: bool) -> void:
+			if done("bars") or not down:
+				return
+			if bar_plate.down and bar_plate2.down:
+				mark("bars")
+				_move_door(bar_door, true)
+				tell("One of you on this side of the bars, and one of you on that. The far door goes down and does not come up again.\n---\nFlick: \"Don't wave. Don't WAVE at her. ...She waved.\"")
+			elif once("one_plate"):
+				Sfx.play("stone", -9.0, 1.3)
+				tell("The far door shivers from top to bottom, and stays where it is.\n---\nFlick: \"There's another one of these. On the OTHER side. He wants one of you on each.\""))
 	carving(c + Vector3(-4.4, 0, 4.6), PI - 0.4, T_BARS)
 	_light(c + Vector3(0, 4.6, 5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
 	_light(c + Vector3(0, 4.6, -5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
@@ -679,7 +709,7 @@ func _forge() -> void:
 	# anvils, and what was being made
 	for e: Array in [[28.0, -84.6, 0.5], [25.4, -88.6, 2.2]]:
 		_anvil(Vector3(e[0], Y2, e[1]), e[2])
-	lock_ledge2 = way_lock("forge", "ledge2", "l2", 0.4)
+	lock_ledge2 = way_lock("forge", "ledge2", "l2", 0.3)
 	_light(c + Vector3(0, 8.0, 1.0), Color(1.0, 0.58, 0.30), 3.2, 18.0)
 	_light(Vector3(28, y5 + 2.2, -95), Color(1.0, 0.60, 0.32), 1.6, 6.0)
 	dress_room("forge", 6, [Vector3(28, 0, -96), Vector3(22, 0, -94), Vector3(34, 0, -94), Vector3(21, 0, -80)])
@@ -719,8 +749,16 @@ func _anvil(at: Vector3, yaw: float) -> void:
 	WorldProps.collider(b, Vector3(0.7, 0.9, 1.0), Vector3(0, 0.45, 0))
 
 
+var _was_lit: Array[bool] = [false, false]
+
+
 func _forge_heat() -> void:
 	var on: bool = fires[0].lit and fires[1].lit
+	# a hearth that dies when its bellows stops says so, the first time
+	for i in 2:
+		if _live and _was_lit[i] and not fires[i].lit and not on and once("hearth_out"):
+			tell("The hearth sighs, and goes dark again: it only burned while the bellows was held down.\n---\nFlick: \"Two bellows AND somebody to go up the middle. That's THREE people. We're one. Two if you count me, and you shouldn't, I don't weigh anything.\"")
+		_was_lit[i] = fires[i].lit
 	if on and forge_draft == null:
 		var keep_: Node3D = _root
 		enter("forge")
@@ -746,7 +784,7 @@ func _ledge2() -> void:
 	_light(Vector3(18.5, Y2 + 2.4, -58), Color(0.7, 0.8, 1.0), 1.4, 8.0)
 	still(Vector3(26, Y2 + 3, -58), Vector3(8, 3, 8))
 	dress_room("ledge2", 7, [Vector3(18.5, 0, -58)])
-	pots([Vector3(34.0, Y2, -64.0), Vector3(35.0, Y2, -63.0)])
+	pots([Vector3(35.2, Y2, -62.4), Vector3(34.3, Y2, -62.9)])
 	_pack("ledge2", "ledge2", [["D", Vector3(27, Y2 + 0.1, -57)], ["c", Vector3(31, Y2 + 0.2, -54)]])
 
 

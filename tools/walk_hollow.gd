@@ -225,8 +225,6 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
-	if block and ember.guarding and err(d) > 0.6:
-		block = false            # (behind the shield she does not turn: lower it, turn, raise it again)
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not _held.get("attack", false))
@@ -828,18 +826,17 @@ func _s_hall() -> bool:
 		return false
 	if not await shoot(Vector3(26.2, 0, -27.4), Vector3(31.0, 0, -27.4), func() -> bool: return f.hang[1].lit):
 		return false
-	if not await ride(Vector3(31.0, 0, -31.0), Vector3(34.6, 0, -31.0), Y1 + 5.6):
+	await wait(4.2)                  # the gallery comes down to her
+	if not f._gallery_bars.is_empty() or f.gallery.position.y > -5.0:
+		return false
+	if not await path([Vector3(31.0, 0, -31.0), Vector3(34.0, 0, -31.0)]):
 		return false
 	if not f.done("k1") and not await chest(f.chest_k1):
 		return false
 	if not await shoot(Vector3(34.9, 0, -31.2), f.coals["hall"].global_position, func() -> bool: return f.right("hall")):
 		return false
 	await wait(4.0)
-	if not await go(Vector3(34.4, 0, -31.0)):
-		return false
-	await ash_to(Vector3(30.0, 0, -31.0))
-	await wait(1.0)
-	return await path([Vector3(24.0, 0, -31.0), Vector3(12.0, 0, -31.0), Vector3(0, 0, -31.0)])
+	return await path([Vector3(34.0, 0, -31.0), Vector3(24.0, 0, -31.0), Vector3(12.0, 0, -31.0), Vector3(0, 0, -31.0)])
 
 
 func _s_cloak() -> bool:
@@ -889,6 +886,9 @@ func _s_bars() -> bool:
 		await wait(0.8)
 		if not await hatch():
 			return false
+		if not await go(f.bar_plate2.global_position, 0.3):      # ...and herself on the other
+			return false
+		await wait(0.6)
 	await opened(f.bar_door)
 	return await path([Vector3(-27.0, 0, -64.6), Vector3(-27.0, 0, -71.0), Vector3(-27.0, 0, -77.0)])
 
@@ -1235,7 +1235,7 @@ func _s_glass() -> bool:
 	await wait(2.2)
 	if not f.done("k4") and not await chest(f.chest_k4):
 		return false
-	return await path([Vector3(28.0, 0, -78.0), Vector3(28.0, 0, -71.0), Vector3(28.0, 0, -65.4), Vector3(23.6, 0, -61.0), Vector3(23.0, 0, -56.0), Vector3(26.0, 0, -52.0), Vector3(28.0, 0, -49.0), Vector3(28.0, 0, -44.0)])
+	return await path([Vector3(28.0, 0, -78.0), Vector3(28.0, 0, -71.0), Vector3(28.0, 0, -65.0), Vector3(31.4, 0, -62.4), Vector3(32.4, 0, -58.0), Vector3(31.0, 0, -53.2), Vector3(28.0, 0, -50.6), Vector3(28.0, 0, -44.0)])      # (round by the east, under the stair)
 
 
 func _s_air() -> bool:
@@ -1289,9 +1289,13 @@ func _s_air() -> bool:
 		problem("the still air never came right")
 		return false
 	await wait(4.0)
-	await go(f.PILLAR + Vector3(0.4, 0, -1.2), 0.3, 4.0, true)
-	if not await fly(Vector3(19.0, Y4, -34.0), 0, true, 2.0):
-		await go(Vector3(20.0, 0, -34.0), 1.0, 6.0, true)
+	if ember.global_position.y > Y4 + 5.0:
+		await go(f.PILLAR + Vector3(0.4, 0, -1.2), 0.3, 4.0, true)
+		await fly(Vector3(19.0, Y4, -34.0), 0, true, 2.0)
+	await until(func() -> bool: return ember.is_on_floor(), 8.0, "her feet on something")
+	# (blown off, and handed back at the way in: then it is round by the shelf, not straight over the drop)
+	if ember.global_position.z < -35.5 and not await path([Vector3(27.6, 0, -38.9), Vector3(24.2, 0, -37.8), Vector3(21.3, 0, -35.4)]):
+		return false
 	return await path([Vector3(18.6, 0, -31.0), Vector3(13.0, 0, -31.0), Vector3(7.0, 0, -31.0)])
 
 

@@ -471,6 +471,8 @@ func forage(all: bool = false) -> void:
 	var here: String = room
 	kids(s, list, func(c: Node) -> bool: return c is Pot)
 	list = list.filter(func(c: Node3D) -> bool: return room_of(c.global_position) == here and absf(c.global_position.y - ember.global_position.y) < 1.0)
+	if here.begins_with("09") and not s._gate_done and not s._gate_open:
+		list = list.filter(func(c: Variant) -> bool: return is_instance_valid(c) and (c as Node3D).global_position.z > -67.0)       # (the others are behind the gate)
 	var broke := 0
 	while not list.is_empty():
 		if not all and GameState.hearts >= GameState.max_hearts:
@@ -492,8 +494,8 @@ func forage(all: bool = false) -> void:
 		await steps(4)
 		var hearts: Array = []
 		kids(s, hearts, func(c: Node) -> bool: return c is HeartPickup)
-		for h: Node3D in hearts:
-			if is_instance_valid(h) and h.global_position.distance_to(at) < 1.0 and GameState.hearts < GameState.max_hearts:
+		for h: Variant in hearts:
+			if is_instance_valid(h) and (h as Node3D).global_position.distance_to(at) < 1.0 and GameState.hearts < GameState.max_hearts:
 				var gone: WeakRef = weakref(h)
 				await go(h.global_position, {"time": 4.0, "tol": 0.3, "safe": true, "until": func() -> bool: return gone.get_ref() == null})
 	if broke > 0:

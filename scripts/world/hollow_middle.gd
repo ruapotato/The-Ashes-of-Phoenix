@@ -39,13 +39,13 @@ var web3: Curtain
 
 
 func _plan_middle() -> void:
-	_chamber("ledge3", "The Third Ledge", "ash", Vector3(-28, Y3, -58), 9.5, 9.5, 8.6, {"p": 2.8})
+	_chamber("ledge3", "The Third Ledge", "ash", Vector3(-28, Y3, -58), 9.5, 7.8, 14.5, {"p": 2.0, "piers": 8})      # a chimney of a place
 	_chamber("swept", "The Swept Room", "ash", Vector3(-28, Y3, -31), 9.0, 8.0, 7.2, {"p": 3.4})
 	_chamber("nest", "The Nest", "nest", NEST, 10.0, 9.5, 17.0, {"p": 2.2, "piers": 0})
 	_chamber("gate", "The Gate", "gate", Vector3(-28, Y3, -85), 8.0, 10.0, 7.6, {"p": 4.6, "piers": 0})
 	_chamber("likeness", "The Likenesses", "gallery", Vector3(0, Y3, -87), 11.5, 7.5, 7.4, {"p": 3.6, "piers": 0})
 	_chamber("black", "The Black Floor", "mirror", BLACK, 12.0, 12.0, 8.6, {"p": 2.0, "piers": 9})
-	_chamber("candle", "The Candle", "ash", Vector3(28, Y3, -58), 7.6, 7.6, 7.4, {"p": 2.0, "piers": 0, "floored": false, "low": 1.0, "sd": 9.0})
+	_chamber("candle", "The Candle", "ash", Vector3(28, Y3, -58), 7.6, 7.6, 7.4, {"p": 5.0, "piers": 0, "floored": false, "low": 1.0, "sd": 9.0})
 	_way("ledge3", "s", "swept", -28.0)
 	_way("swept", "e", "nest", -31.0)
 	_way("ledge3", "n", "gate", -28.0)
@@ -77,7 +77,7 @@ func _ledge3() -> void:
 	_light(Vector3(-18.5, Y3 + 2.4, -58), Color(0.7, 0.8, 1.0), 1.4, 8.0)
 	still(Vector3(-26, Y3 + 3, -58), Vector3(8, 3, 8))
 	dress_room("ledge3", 7, [Vector3(-18.5, 0, -58)])
-	pots([Vector3(-35.0, Y3, -63.0), Vector3(-34.4, Y3, -52.6)])
+	pots([Vector3(-34.0, Y3, -61.4), Vector3(-33.6, Y3, -53.6)])
 	_say("ledge3", "Flick: \"Seven little houses hanging in the dark. No. Look. The ones we've done have got a LIGHT on.\"", func() -> bool: return coals_lit() > 0)
 	_pack("ledge3", "ledge3", [["h", Vector3(-31, Y3 + 0.1, -55)], ["h", Vector3(-31, Y3 + 0.1, -61)]])
 
@@ -280,7 +280,7 @@ func _likeness() -> void:
 	still(c + Vector3(0, 3, 0), Vector3(9, 2, 6), 40)
 	flakes(r, 9, 1.2, 14)
 	lock_black = way_lock("likeness", "black", "l3", 0.35)
-	_say("likeness", "Pictures. You have seen all of them before, on other walls. These are copies, from memory, by somebody who has not got very steady hands.")
+	_say("likeness", "Pictures. You have seen all of them before, on other walls. These are copies, from memory, by somebody who has not got very steady hands.\n---\nFlick: \"They're not in any order. I checked. He just couldn't stop.\"")
 	_pack("likeness", "likeness", [["g", c + Vector3(3, 0.1, 1.5)], ["g", c + Vector3(-2, 0.1, 2.0)]])
 
 
@@ -358,7 +358,7 @@ func _candle() -> void:
 	var r: Room = enter("candle")
 	var c := Vector2(28, -58)
 	r.back = Vector3(28, Y3 + 0.3, -63.4)
-	slab([sector2(c, 0.0, 8.0, 215.0, 325.0)], Y3, 0.8, rings("ash", c))
+	slab([sector2(c, 0.0, 11.0, 215.0, 325.0)], Y3, 0.8, rings("ash", c))
 	# one real candle, on a real saucer. It has been burning for some time
 	var at := Vector3(24.4, Y3, -61.6)
 	_part(_root, MeshKit.blob(3, 0.2, 1.3, 0.5), stone("ash"), at, Vector3(0.6, 0.55, 0.6))

@@ -691,6 +691,8 @@ func _s_down() -> bool:
 	await go(Vector3(-6.0, 0, -23.0), 0.8)
 	await use("Read", Vector3(-2.4, 0, -19.2))
 	if not f.done("l_stair"):
+		await go(Vector3(6.0, 0, -19.4), 0.8, 5.0, true)
+		await clear_room()             # (two pots with hearts in them, before the stair)
 		if not await use("Unlock", Vector3(0, 0, -16.6)):
 			return false
 		await opened(f.lock_stair)
@@ -712,6 +714,7 @@ func _s_blind() -> bool:
 func _s_cistern() -> bool:
 	await clear_room()
 	await path([Vector3(-25, 0, -18.4), Vector3(-25, 0, -21.4)])
+	await clear_room()
 	await use("Read", Vector3(-20.4, 0, -36.6)) if await _round_pool(50.0 - 90.0) else false
 	await _round_pool(0.0)
 	return await go(Vector3(-15.6, 0, -30.0))
@@ -804,6 +807,7 @@ func _s_cell() -> bool:
 		if not await path([Vector3(17.4, 0, -52.5), Vector3(11, 0, -52.5), Vector3(4.5, 0, -52.0), Vector3(0, 0, -47.0), Vector3(0, 0, -42), Vector3(-1.5, 0, -36), Vector3(-5.0, 0, -30), Vector3(-15.4, 0, -30)]):
 			return false
 		await _round_pool(-90.0 + 180.0)
+		await clear_room()             # (what lives here bites whoever stands still by the water)
 		await wait(2.0)
 		if not await lay(Vector3(-25, 0, -25.4), Vector3(-25, 0, -22.0), 0.45):
 			return false

@@ -499,6 +499,21 @@ func _lofts() -> void:
 	up = up and await _hoist(f.spot("sails", 229, 4.1), D2 + 2.8)
 	up = up and await _hoist(f.spot("sails", 238, 1.9), D2 + 4.2)
 	ok("up the bales to the ballast, by her hands", up, "%s" % ember.global_position)
+	# a huffer that wants to be over the bales, or behind the long table, does not get there
+	for goal: Vector3 in [f.spot("sails", 229, 4.1), Vector3(36.9, D2, 6.6)]:
+		var u: FoeHuffer = f._spawn("u", Vector3(29.0, D2 + 0.2, 1.0))[0]
+		await _frames(3)
+		u.home = goal
+		var top := 0.0
+		var close := 99.0
+		for i in 900:
+			GameState.clear_all_messages()
+			u.go("idle")
+			await get_tree().physics_frame
+			top = maxf(top, u.global_position.y - D2)
+			close = minf(close, Vector2(u.global_position.x - goal.x, u.global_position.z - goal.z).length())
+		ok("a huffer stays low and out in the open", top < 1.7 and close > 1.5 and close < 4.5, "rose %.2f, came within %.2f" % [top, close])
+		u.queue_free()
 	await use(f.bag_it, 70)
 	fresh()
 	await tp(f.LOFT + Vector3(-2.0, 0.1, 4.6), N)

@@ -238,8 +238,39 @@ class Censer extends Node3D:
 			Sfx.play("swing", -21.0, 0.45)
 		_last = s
 		var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
-		if ember != null and bob.global_position.distance_to(ember.global_position + Vector3(0, 0.95, 0)) < reach:
-			ember.hurt(1, Vector3(bob.global_position.x - signf(cos((_t / period + phase) * TAU)) * 0.6, ember.global_position.y, ember.global_position.z))
+		if ember == null:
+			return
+		# the bowl, and the fire standing up out of it: there is no hopping over
+		var at: Vector3 = ember.global_position + Vector3(0, 0.95, 0)
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(at, bob.global_position, bob.global_position + bob.global_basis.y * 1.5)
+		if near.distance_to(at) < reach:
+			ember.guarding = false              # (it weighs as much as a cow: no shield turns it)
+			# it throws her back the way she came at it, to where she stood waiting - not over the side
+			var side: float = ember.global_position.z - global_position.z
+			if absf(side) < 0.25:
+				side = -ember.global_basis.z.z
+			ember.hurt(1, ember.global_position - Vector3(0, 0, signf(side) * 0.6))
+
+
+const SLAG_Y := RAFTERS - 1.45
+const RESTS: Array[float] = [-14.6, -19.2, -33.1, -37.4]
+const WALK_HEAD := Vector3(39.5, RAFTERS + 0.1, -11.8)
+
+
+## In the slag beside the walk: it burns, and she is back at the head of the passage.
+func _tick_walk() -> void:
+	var ember := _kept_player()
+	if ember == null or ember.dying or ember.frozen:
+		return
+	var p: Vector3 = ember.global_position
+	if p.x < 36.0 or p.x > 43.0 or p.z > -13.0 or p.z < -39.0 or p.y > SLAG_Y - 0.15 or p.y < 6.0:
+		return
+	Sfx.play("flame", -4.0, 0.7)
+	ember.global_position = WALK_HEAD
+	ember.velocity = Vector3.ZERO
+	ember.rotation.y = PI
+	ember.reset_physics_interpolation()
+	ember.hurt(1, ember.global_position)
 
 
 func _build_censers() -> void:
@@ -249,7 +280,15 @@ func _build_censers() -> void:
 	var x0 := 36.0
 	var x1 := 43.0
 	_passage(37.5, 41.5, -11.6, -13.2, y, false)
-	_floor(x0, x1, -13.0, -39.0, low, 0.9, _stone_dark)
+	# slag on both sides, from the path to the wall. Whoever goes in begins the walk again (_tick_walk)
+	_block(Vector3(x1 - x0, 0.2, 26.0), Vector3(39.5, SLAG_Y - 0.1, -26.0), _lava, false)
+	_floor(x0, x1, -13.0, -39.0, SLAG_Y - 0.6, 0.4, _stone_dark)       # (a bed under it, so that nobody falls through)
+	for z: float in [-17.0, -26.0, -35.0]:
+		for sx: float in [-1.0, 1.0]:
+			_glow(Vector3(39.5 + sx * 2.6, SLAG_Y + 0.7, z), Color(1.0, 0.36, 0.10), 1.0, 4.6)
+	for k in 12:
+		var crust := Vector3(39.5 + (2.75 if k % 2 == 0 else -2.75) + 0.35 * sin(k * 2.3), SLAG_Y - 0.10, -14.2 - 2.1 * k)
+		_part(_root, MeshKit.blob(k + 3, 0.3, 1.4, 0.4), _stone_dark, crust, Vector3(0.42, 0.16, 0.5) * (0.8 + 0.5 * absf(sin(k * 1.7))))
 	for x: float in [x0 - 0.5, x1 + 0.5]:
 		_block(Vector3(1.0, 6.8, 28.0), Vector3(x, low + 2.5, -26.0), _stone_dark)
 	for e: Array in [[-12.5, 1], [-39.5, 1]]:
@@ -261,6 +300,10 @@ func _build_censers() -> void:
 	# the way itself, two paces wide, with a landing half-way
 	_floor(38.35, 40.65, -13.0, -39.0, y, 1.55, _trim)
 	_floor(37.0, 42.0, -24.4, -27.6, y - 0.01, 1.5, _trim)
+	# where the bowls do not reach there is a round flag to stand and breathe on
+	for z: float in RESTS:
+		_disc(Vector3(39.5, 0, z), 1.2, y + 0.03, 1.5, _stone)
+		_part(_root, MeshKit.ring(1.02, 1.02, Vector2(0.05, 0.02), 36), _gold, Vector3(39.5, y + 0.035, z))
 	for sx: float in [-1.0, 1.0]:
 		for e: Vector2 in [Vector2(-13.0, -24.4), Vector2(-27.6, -39.0)]:
 			_block(Vector3(0.16, 0.10, e.x - e.y), Vector3(39.5 + sx * 1.10, y + 0.01, (e.x + e.y) * 0.5), _gold, false)
@@ -295,17 +338,15 @@ func _build_censers() -> void:
 		_flames(c.bob, 0.55).position.y = -0.05
 		var glow := OmniLight3D.new()
 		glow.light_color = Color(1.0, 0.55, 0.2)
-		glow.light_energy = 2.4
+		glow.light_energy = 1.3
 		glow.omni_range = 6.5
 		c.bob.add_child(glow)
 	for z: float in [-14.6, -25.8, -38.0]:
-		_glow(Vector3(39.5, y + 2.8, z), Color(1.0, 0.72, 0.42), 1.5, 7.0)
-	for q: Vector3 in [Vector3(36.8, low, -16.0), Vector3(42.2, low, -23.0), Vector3(36.9, low, -33.6), Vector3(42.0, low, -36.6)]:
-		_ash_heap(q, 0.8)
-	pots([Vector3(37.4, y, -25.0), Vector3(37.4, y, -27.0), Vector3(36.7, low, -14.2), Vector3(42.3, low, -37.6)])
+		_glow(Vector3(39.5, y + 2.8, z), Color(1.0, 0.72, 0.42), 0.6, 7.0)
+	pots([Vector3(37.4, y, -25.0), Vector3(37.4, y, -27.0), Vector3(41.6, y, -25.0), Vector3(41.6, y, -27.0)])
 	_rise(_rect(x0, x1, -12.5, -39.5), Vector3(39.5, y + 0.3, -11.2), low - 0.5, 14.0)
 	_when(_rect(x0, x1, -13.0, -39.5), func() -> void:
-		GameState.show_message("Flick: \"They only go back and forth. Back - and forth. You go on the forth. Or is it the back?\"\n\n(It is no great way down on either side, and you can climb out again.)"), low, 14.0)
+		GameState.show_message("Flick: \"They only go back and forth. Back - and forth. You go on the forth. Or is it the back?\"\n---\nFlick: \"And that down there isn't a carpet. Stay on the round stones till you're sure.\""), low, 14.0)
 	_own_stone()
 
 
@@ -314,7 +355,7 @@ func _build_censers() -> void:
 ## The clinker of a thousand years, rolled up into a ball. It goes down hill.
 class SlagBall extends Node3D:
 	signal landed
-	const R := 1.55
+	const R := 2.35                   # the passage is 5 m wide: there is no standing beside it
 	var going := false
 	var speed := 0.0
 	var foot := Vector3.ZERO
@@ -335,7 +376,7 @@ class SlagBall extends Node3D:
 	func start() -> void:
 		going = true
 		visible = true
-		speed = 2.0
+		speed = 1.0                    # (it takes its time to get going: that is her start)
 		along = 0.0
 		_place()
 
@@ -351,7 +392,7 @@ class SlagBall extends Node3D:
 		if not going or GameState.message_text != "":
 			return
 		var long: float = Vector2(foot.x - head.x, foot.z - head.z).length()
-		speed = minf(speed + 3.2 * delta, 5.35)
+		speed = minf(speed + 2.2 * delta, 4.7)
 		along += speed * delta
 		_place()
 		_ball.rotate_x(speed * delta / R)
@@ -361,13 +402,20 @@ class SlagBall extends Node3D:
 			_rumble = 0.34
 			Sfx.play("stone", -5.0, 0.55 + 0.1 * randf())
 		var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
-		if ember != null and _hit <= 0.0 and ember.global_position.distance_to(global_position - Vector3(0, R * 0.55, 0)) < R + 0.42:
+		if ember != null and _hit <= 0.0 and _under(ember.global_position, long):
 			_hit = 99.0                        # (once is enough: it goes on without her)
 			ember.guarding = false              # (no shield turns this)
 			ember.hurt(1, global_position)
-		if along > long + 4.4:
+		if along > long + 3.6:
 			going = false
 			landed.emit()
+
+	## Wall to wall, whatever is where it is, it is on. At the bottom only the niche is out of its way.
+	func _under(p: Vector3, long: float) -> bool:
+		if p.x < 50.2 or p.x > 56.1 or absf(p.y - (global_position.y - R)) > 3.4:
+			return false
+		var dz: float = p.z - global_position.z
+		return absf(dz) < R * 0.82 or along > long + 1.6 and dz > -R * 0.82
 
 
 func _build_run() -> void:
@@ -392,6 +440,9 @@ func _build_run() -> void:
 	_block(Vector3(1.0, 10.4, 4.4), Vector3(56.5, 8.8, -19.5), _stone_dark)
 	_block(Vector3(8.0, 15.0, 1.0), Vector3(53.0, 6.5, -13.5), _stone_dark)
 	_block(Vector3(8.0, 6.0, 1.0), Vector3(53.0, 11.0, -55.0), _stone_dark)
+	# the passage is no wider than what comes down it
+	for sx: float in [-1.0, 1.0]:
+		_block(Vector3(0.55, 15.0, 24.2), Vector3(53.0 + sx * 2.775, 6.5, -33.8), _stone_dark)
 	# the roof follows the slope down
 	var roof := Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0})
 	var tilt: float = atan2(RAFTERS, 26.0)
@@ -404,14 +455,15 @@ func _build_run() -> void:
 		var fat: Array = []
 		for i in 11:
 			var a: float = PI * i / 10.0
-			rib.append(c + Vector3(-cos(a) * 3.0, 2.5 + sin(a) * 2.4, 0))
+			rib.append(c + Vector3(-cos(a) * 2.62, 2.5 + sin(a) * 2.55, 0))
 			fat.append(0.24)
 		_part(_root, MeshKit.tube(rib, fat, 8, Vector3.BACK), _trim, Vector3.ZERO)
 		for sx: float in [-1.0, 1.0]:
-			_part(_root, MeshKit.column([[-0.6, 0.34, 0.34], [0.4, 0.26, 0.26], [2.6, 0.23, 0.23]], 9), _trim, c + Vector3(sx * 2.95, 0, 0))
+			_part(_root, MeshKit.column([[-0.6, 0.34, 0.34], [0.4, 0.26, 0.26], [2.6, 0.23, 0.23]], 9), _trim, c + Vector3(sx * 2.64, 0, 0))
 	for e: Array in [[-24.5, 1.0], [-31.5, -1.0], [-38.5, 1.0], [-45.0, -1.0], [-52.0, 1.0]]:
 		var h: float = clampf((-float(e[0]) - 20.0) / 26.0, 0.0, 1.0) * RAFTERS
-		_torch(Vector3(53.0 + 2.55 * float(e[1]), h + 2.9, float(e[0])))
+		var on_slope: bool = float(e[0]) > -46.0
+		_torch(Vector3(53.0 + (2.15 if on_slope else 2.55) * float(e[1]), h + (4.0 if on_slope else 2.9), float(e[0])))
 	_torch(Vector3(50.6, 2.9, -15.0))
 	# the groove it has worn, and three pillars that came down across it
 	for sx: float in [-0.55, 0.55]:
@@ -422,11 +474,11 @@ func _build_run() -> void:
 		var b := StaticBody3D.new()
 		b.position = Vector3(53.0, h + 0.30, z)
 		b.rotation = Vector3(0, 0.05 * sin(z), 0)
-		var log_ := _part(b, MeshKit.column([[-2.9, 0.46, 0.46], [-2.4, 0.38, 0.38], [2.3, 0.36, 0.36], [2.9, 0.42, 0.44]], 11), _stone, Vector3.ZERO)
+		var log_ := _part(b, MeshKit.column([[-2.56, 0.46, 0.46], [-2.2, 0.38, 0.38], [2.1, 0.36, 0.36], [2.56, 0.42, 0.44]], 11), _stone, Vector3.ZERO)
 		log_.rotation.z = PI * 0.5
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
-		sh.size = Vector3(5.9, 0.72, 0.72)
+		sh.size = Vector3(5.2, 0.72, 0.72)
 		cs.shape = sh
 		b.add_child(cs)
 		_root.add_child(b)
@@ -459,7 +511,7 @@ func _build_run() -> void:
 	_run_wall.append(plug)
 	_block(Vector3(1.3, 0.3, 4.4), Vector3(49.5, 3.62, -17.05), _gold, false)
 	slag = SlagBall.new()
-	slag.head = Vector3(53.0, RAFTERS, -52.4)
+	slag.head = Vector3(53.0, RAFTERS, -52.0)
 	slag.foot = foot
 	_root.add_child(slag)
 	var clinker := Mats.toon(Color(0.24, 0.17, 0.16), {"outline": 0.02, "grain": 0.6, "grain_scale": 1.8})
@@ -468,11 +520,11 @@ func _build_run() -> void:
 		var y: float = 1.0 - 2.0 * (k + 0.5) / 26.0
 		var rr: float = sqrt(1.0 - y * y)
 		var o := Vector3(cos(k * 2.4) * rr, y, sin(k * 2.4) * rr)
-		_part(slag.body(), MeshKit.blob(k % 5 + 80, 0.35, 2.0), _lava if k % 4 == 0 else clinker, o * SlagBall.R * 0.93, Vector3.ONE * (0.20 + 0.14 * absf(sin(k * 1.9))))
+		_part(slag.body(), MeshKit.blob(k % 5 + 80, 0.35, 2.0), _lava if k % 2 == 0 else clinker, o * SlagBall.R * 0.93, Vector3.ONE * (0.20 + 0.14 * absf(sin(k * 1.9))))
 	var hot := OmniLight3D.new()
 	hot.light_color = Color(1.0, 0.45, 0.15)
-	hot.light_energy = 2.6
-	hot.omni_range = 7.0
+	hot.light_energy = 3.4
+	hot.omni_range = 9.0
 	slag.add_child(hot)
 	slag.landed.connect(_on_slag)
 	_rise(_rect(49.5, 59, -13.5, -55), Vector3(45.6, RAFTERS + 0.3, -49.5), -2.0, 20.0)
@@ -484,9 +536,10 @@ func _loose() -> void:
 	if done("run") or _run_state != 0:
 		return
 	_run_state = 1
+	_set_door(_door_run, false)            # (no going back to stand in the doorway while it passes)
 	Sfx.play("stone", 0.0, 0.42)
 	GameState.show_message("Something very heavy, a long way up behind you, has just made up its mind.")
-	GameState.show_message("Flick: \"Oh no. Oh NO. Run. RUN! And when you get to the bottom go SIDEWAYS!\"")
+	GameState.show_message("Flick: \"Oh no. Oh NO. Run. RUN! And when you get to the bottom go SIDEWAYS! There's a hole in the wall - it can't follow you in there!\"")
 	slag.start()
 
 
@@ -514,6 +567,7 @@ func _rubble(n: int, wide: float) -> Array:
 
 func _on_slag() -> void:
 	_run_state = 2
+	_move_door(_door_run, true)
 	slag.visible = false
 	Sfx.play("stone", 2.0, 0.4)
 	Sfx.play("shatter", 0.0, 0.4)
@@ -558,6 +612,7 @@ class Coffer extends AnimatableBody3D:
 	var there := false
 	var _lean := 0.0
 	var _grind := 0.0
+	var _dust: CPUParticles3D
 
 	func _init(points: Array[Vector3]) -> void:
 		path = points
@@ -569,6 +624,11 @@ class Coffer extends AnimatableBody3D:
 		cs.shape = sh
 		cs.position.y = TALL * 0.5
 		add_child(cs)
+		_dust = FoeKit.motes(Color(0.72, 0.64, 0.52, 0.8), 26, 0.9, 0.16, 0.8)
+		_dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		_dust.emission_box_extents = Vector3(HALF, 0.04, HALF)
+		_dust.emitting = false
+		add_child(_dust)
 
 	func long() -> float:
 		var d := 0.0
@@ -590,6 +650,7 @@ class Coffer extends AnimatableBody3D:
 		there = true
 
 	func _physics_process(delta: float) -> void:
+		_dust.emitting = false
 		if there or GameState.message_text != "":
 			return
 		var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
@@ -603,11 +664,8 @@ class Coffer extends AnimatableBody3D:
 		var way := Vector3(signf(off.x), 0, 0) if absf(off.x) > absf(off.z) else Vector3(0, 0, signf(off.z))
 		var gap: float = maxf(absf(off.x), absf(off.z)) - HALF
 		var aside: float = minf(absf(off.x), absf(off.z))
-		if gap > 0.62 or aside > HALF or ember.global_basis.z.dot(way) < 0.7:
+		if gap > 0.78 or aside > HALF or ember.global_basis.z.dot(way) < 0.7:
 			_lean = 0.0
-			return
-		_lean += delta
-		if _lean < 0.22:
 			return
 		var here: Vector3 = at(s)
 		var step: float = 0.0
@@ -616,13 +674,26 @@ class Coffer extends AnimatableBody3D:
 			if next != s and (at(next) - here).normalized().dot(way) > 0.9:
 				step = sign_
 		if step == 0.0:
+			_lean = 0.0
 			return
-		s = clampf(s + step * PACE * delta, 0.0, long())
+		ember.pushing = way                   # (hands on it, and her weight behind them)
+		_lean += delta
+		if _lean < 0.22:
+			return
+		# it starts heavy, and then it goes
+		s = clampf(s + step * PACE * smoothstep(0.15, 0.7, _lean) * delta, 0.0, long())
 		position = at(s)
+		# an arm's length from it, and no quicker than it goes
+		var stand: Vector3 = position - way * (HALF + 0.62)
+		var off_by: float = (stand - ember.global_position).dot(way)
+		ember.global_position += way * clampf(off_by, -4.0 * delta - 0.1, 4.0 * delta)
+		ember.velocity -= way * maxf(0.0, ember.velocity.dot(way) - PACE)
+		_dust.emitting = true
+		_dust.position = way * HALF + Vector3(0, 0.08, 0)
 		_grind -= delta
 		if _grind <= 0.0:
-			_grind = 0.5
-			Sfx.play("stone", -9.0, 0.9)
+			_grind = 0.32
+			Sfx.play("stone", -9.0, randf_range(0.72, 0.88))
 		if s >= long() - 0.02:
 			settle()
 			Sfx.play("hit", -3.0, 0.5)
@@ -708,3 +779,4 @@ func _build_coffer() -> void:
 
 func _tick_east() -> void:
 	_tick_run()
+	_tick_walk()

@@ -75,6 +75,10 @@ func leap(p: Vector3, run: int, shot: String = "") -> bool:
 				if out == null:
 					out = Image.create(w * 6, im.get_height(), false, Image.FORMAT_RGB8)
 				out.blit_rect(im, Rect2i((im.get_width() - w) / 2, 0, w, im.get_height()), Vector2i(w * at, 0))
+			if ember._grab_mode == "hang" and ember._grab_t > 0.35:
+				Input.action_press("jump")
+			elif ember._grab_mode == "climb":
+				Input.action_release("jump")
 		elif caught or (i > 20 and ember.is_on_floor() and ember.global_position.y > Y + 0.9):
 			Input.action_release(go)
 	Input.action_release(go)
@@ -144,6 +148,28 @@ func _ready() -> void:
 		k += 1
 	check("1.5 m: she catches the edge and climbs it", tops[1][1] and absf(tops[1][2] - 1.5) < 0.1, str(tops[1]))
 	check("so she does at 1.7 m", tops[2][1] and absf(tops[2][2] - 1.7) < 0.1, str(tops[2]))
+	# ---- hanging: a jump climbs, anything else lets go
+	for way: String in ["move_back", "attack", "none"]:
+		# (falling past the edge of a two-metre block she came off, as at the rim of the well)
+		await put(Vector3(4, Y + 0.1, -5.6))
+		Input.action_press("move_forward")
+		ember.global_position = Vector3(4, Y + 1.15, -5.72)
+		ember.velocity = Vector3(0, -0.5, 0)
+		ember._floor_y = Y + 2.0
+		ember._coyote = 0.0
+		for i in 60:
+			await get_tree().physics_frame
+			if ember._grab_mode == "hang":
+				break
+		Input.action_release("move_forward")
+		await frames(40)
+		var held: bool = ember._grab_mode == "hang"
+		if way != "none":
+			Input.action_press(way)
+			await frames(3)
+			Input.action_release(way)
+		await frames(40)
+		check("she hangs there; %s" % ("and goes on hanging" if way == "none" else "%s lets go" % way), held and ((ember._grab_mode == "hang") == (way == "none")) and (way == "none" or ember.is_on_floor() and ember.global_position.y < Y + 0.1), "%s %s" % [ember._grab_mode, ember.global_position])
 	check("1.1 m is an ordinary jump", absf(tops[0][2] - 1.1) < 0.1, str(tops[0]))
 	check("2.0 m is out of reach", not tops[3][1] and tops[3][2] < 0.2, str(tops[3]))
 	check("what is marked no_grab cannot be caught", not tops[4][1] and tops[4][2] < 0.2, str(tops[4]))

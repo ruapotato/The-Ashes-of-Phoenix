@@ -410,6 +410,8 @@ func _build_sailloft() -> void:
 	# the way up to the ballast: bales of sailcloth, stacked as such things are, each an arm's reach over the last
 	_bale(spot("sails", 214, 4.4), 0.35, 1.0, 1.4)
 	_bale(spot("sails", 229, 4.1), -0.25, 1.05, 2.8)
+	no_huffers(spot("sails", 214, 4.4), 1.7)
+	no_huffers(spot("sails", 229, 4.1), 1.8)
 	bag_it = Interactable.new("Unhook a bag of ballast", 2.2, func() -> void:
 		if done("ballast"):
 			return
@@ -431,6 +433,8 @@ func _build_sailloft() -> void:
 	carving(Vector3(31.4, D2, -5.4), 0.0 - 0.4, T_SAILS, "Read the notice")
 	# the cutting floor: a long table, cloth over it, sails hung to be looked at
 	trestle(c + Vector3(6.4, 0, 3.2), Vector3(3.6, 0.88, 1.5), 0.5, CREAM)
+	no_huffers(c + Vector3(6.4, 0, 3.2), 1.9)               # (nor over the table, or in the corner behind it)
+	no_huffers(c + Vector3(8.4, 0, 6.2), 2.6)
 	for e: Array in [[62.0, RUST], [118.0, Color(0.12, 0.54, 0.56)], [20.0, CREAM]]:
 		var t: Transform3D = on_wall("sails", e[0], 1.0, 5.4)
 		sail(_root, t.origin, 4.0, 3.8, e[1], 0.5, t.basis.get_euler().y)

@@ -442,6 +442,7 @@ func grey_person(pos: Vector3, yaw: float, look: Dictionary, line: String, promp
 # ====================================================================== materials
 
 func _set_up() -> void:
+	hide_seam = true
 	setup(808, Color(0.42, 0.42, 0.44), Color(0.24, 0.24, 0.27), Color(0.46, 0.46, 0.49))
 	_gold = _tint_for("ash", "gilt", Color(0.62, 0.60, 0.56), {"spec": 0.5, "pale": 0.9})
 	_flame_mat = Mats.flame(Color(1.0, 0.30, 0.05), Color(1.0, 0.85, 0.36), 1.9, 0.0)
@@ -1099,6 +1100,25 @@ func _make_pot(at: Vector3, parent: Node3D, heart: bool = false) -> Pot:
 
 
 ## The end of a beam, a run of steps, half a chair: things he got part of the way into, standing out of a wall.
+## The dark inside an arch: its outline at depth `front`; or the sides of it, that run back to `back`, into the wall.
+static func _dark_of(pts: PackedVector3Array, front: float, back: float, sides: bool) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for p in pts:
+		for q: Vector3 in [Vector3(p.x, p.y, front), Vector3(p.x, p.y, back), Vector3(p.x, -0.1, front)]:
+			v.append(q)
+			uv.append(Vector2(q.x, q.y))
+	for i in pts.size() - 1:
+		var a: int = i * 3
+		var b: int = a + 3
+		for t: Array in ([[a, a + 1, b], [b, a + 1, b + 1]] if sides else [[a, b, a + 2], [b, b + 2, a + 2]]):
+			idx.append_array(PackedInt32Array([t[0], t[1], t[2]]))
+			if not sides:
+				idx.append_array(PackedInt32Array([t[0], t[2], t[1]]))      # (the dark is dark from both sides)
+	return MeshKit.build(v, uv, idx)
+
+
 func half_things(r: Room, a: float, g: RandomNumberGenerator) -> void:
 	var t: Transform3D = wall_spot(r, a, 0.0, 0.0)
 	var hold := Node3D.new()
@@ -1117,11 +1137,12 @@ func half_things(r: Room, a: float, g: RandomNumberGenerator) -> void:
 		2:      # a doorway with nothing behind it
 			var pts := PackedVector3Array()
 			for k in 15:
-				pts.append(Vector3(ARCH_U[k] * 0.85, 2.5 * (0.62 + 0.38 * pow(1.0 - absf(ARCH_U[k]), 0.62)), 0.10))
-			pts.insert(0, Vector3(-0.85, 0, 0.12))
-			pts.append(Vector3(0.85, 0, 0.12))
-			list.append([MeshKit.tube(pts, _same(0.20, pts.size()), 8), Transform3D.IDENTITY])
-			_part(hold, MeshKit.shield_face(0.80, 0.5, 1.9, 0.02), soot_mat(), Vector3(0, 1.95, 0.10))
+				pts.append(Vector3(ARCH_U[k] * 0.85, 2.5 * (0.62 + 0.38 * pow(1.0 - absf(ARCH_U[k]), 0.62)), 0.42))
+			pts.insert(0, Vector3(-0.85, -0.1, 0.42))
+			pts.append(Vector3(0.85, -0.1, 0.42))
+			list.append([MeshKit.tube(pts, _same(0.22, pts.size()), 8), Transform3D.IDENTITY])
+			_part(hold, _dark_of(pts, 0.36, -0.3, false), soot_mat(), Vector3.ZERO)
+			_part(hold, _dark_of(pts, 0.36, -0.3, true), stone(r.wing), Vector3.ZERO)
 		_:      # shelves, with the shape of things on them and no things
 			for y: float in [0.8, 1.5, 2.2]:
 				list.append([MeshKit.round_box(Vector3(1.7 - y * 0.15, 0.10, 0.5), 0.04, 0.04, int(y * 3.0)), Transform3D(Basis(Vector3.BACK, 0.05 * sin(y * 7.0)), Vector3(0, y, 0.22))])

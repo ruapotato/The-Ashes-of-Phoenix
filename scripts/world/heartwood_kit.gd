@@ -1155,6 +1155,25 @@ func _say(room: String, text: String, when: Callable = Callable()) -> void:
 	_says.append({"room": room, "text": text, "when": when, "done": false})
 
 
+## A layer that only huffers feel: where they could float up onto something, out of a sword's reach.
+const NO_HUFFERS := 1 << 10
+
+
+## An upright drum of air no huffer goes into. She, the egg and the camera do not notice it.
+func no_huffers(at: Vector3, radius: float, tall: float = 6.0) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = NO_HUFFERS
+	b.collision_mask = 0
+	b.position = at + Vector3(0, tall * 0.5, 0)
+	var sh := CylinderShape3D.new()
+	sh.radius = radius
+	sh.height = tall
+	var cs := CollisionShape3D.new()
+	cs.shape = sh
+	b.add_child(cs)
+	_root.add_child(b)
+
+
 func _spawn(kind: String, at: Vector3) -> Array:
 	var e: Node3D
 	match kind:
@@ -1175,6 +1194,7 @@ func _spawn(kind: String, at: Vector3) -> Array:
 			(e as FoeHark).leash = 10.2          # its own room, and not the next one (its usual 26 m is for open country)
 		"u":
 			e = FoeHuffer.new()
+			(e as FoeHuffer).collision_mask |= NO_HUFFERS
 		"t":
 			return FoeTwigling.pack(self, at, 3)
 		"kiln", "stilt", "temper", "mantis", "firedog", "vane", "sexton", "mourner":
