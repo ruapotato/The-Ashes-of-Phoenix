@@ -327,6 +327,10 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "thehollow":
+		if flag("game_done"):
+			return "Flick: \"It's warmer down here than it was. Have you noticed? I noticed.\""
+		return "Flick: \"What you burn stays standing, down here. So you can be in two places. And the dark rooms have got a cold coal in them. You know what coals like.\""
 	if dungeon == "understair":
 		if flag("understair_done"):
 			return "Flick: \"They're asleep. All of them. ...Those roots, Ember. On the floor in there. I know that tree. I can see it from my BED.\""
@@ -400,6 +404,10 @@ func hint() -> String:
 			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
 	if not flag("keep_done"):
 		return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
+	if flag("game_done"):
+		return "Flick: \"Nothing wants saving. It's lovely. ...There's bits of map we haven't poked, though.\""
+	if flag("understair_done") and area == "village":
+		return "Flick: \"The tree's split. Round the back, down by the roots. I don't want to look. Let's look.\""
 	if flag("understair_done"):
 		return "Flick: \"Home. All those roots go home. ...I don't like it. Let's go and see that everybody's all right.\""
 	if flag("understair_open"):
@@ -422,7 +430,9 @@ func hint() -> String:
 ## What to do next, told as she comes out of doors with one of the late dungeons behind her.
 func late_goal() -> String:
 	if flag("understair_done"):
-		return "" if flag("game_done") else "Go home to Hearthvale"
+		if flag("game_done"):
+			return ""
+		return "Look at the split root, at the foot of the Roost" if area == "village" else "Go home to Hearthvale"
 	if flag("understair_open"):
 		return "Go down the Under-Stair, by the Dawnbell in Sunreach"
 	if flag("aerie_done"):
@@ -444,6 +454,12 @@ func save_game() -> void:
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
+
+
+## One flag out of the save, without loading it.
+func saved_flag(id: String) -> bool:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path)) if FileAccess.file_exists(save_path) else null
+	return data is Dictionary and bool((data.get("flags", {}) as Dictionary).get(id, false))
 
 
 func load_game() -> bool:

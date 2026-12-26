@@ -1,0 +1,521 @@
+class_name TheHollow
+extends HollowLower
+## The Hollow, under the Roost in Hearthvale - the eighth dungeon, and the last. Six levels, thirty rooms, going
+## down round one great dark, with a light left on at the bottom of it.
+##
+##   y 40   Under the Roost, the First Ledge, the Hall, the Cloakroom, the Bars, the Attic, the Stair Head
+##   y 30   the Turn, the Font, the Cold Forge, the Second Ledge, the Quiet Room
+##   y 20   the Third Ledge, the Swept Room, the Nest, the Gate, the Likenesses, the Black Floor, the Candle
+##   y 10   the Landing, the Long Glass, the Still Air, the Fourth Ledge, the Stair
+##   y 0    the Foot, the Kin, the Warm Room, Hearthvale, Home
+##   y -12  the Bottom of the Dark
+##
+## Every room is a memory of somewhere she has been, made out of ash by something that was only ever there as what was
+## left over. Seven of them have a coal in them that has gone out. When all seven are lit the last web comes down.
+##
+## What is new here is not something she is given. It is that whatever she burns stays standing where she stood (see
+## HollowKit.Leaving). It can be used, over and over; and it can be taken back, by putting out a hand. That is how this
+## ends as well.
+##
+## One file to a stretch: hollow_kit <- _upper <- _middle <- _lower <- this. HollowOther and HollowKing are who is in it.
+
+const BOTTOM := Vector3(0, Y6, -58)
+const LEDGES: Array = [["ledge1", Y1], ["ledge2", Y2], ["ledge3", Y3], ["ledge4", Y4]]
+
+var king: HollowKing
+var king_state := 0              # 0 waiting, 1 fighting, 2 he has stopped, 3 it is over
+var king_part := 1
+var take_it: Interactable
+var columns: Array = []          # [wind, what has to be done for it to blow]
+var vents: Array[Wind] = []
+var islands: Array[StaticBody3D] = []
+var lamps5: Array[FireTarget] = []
+var sleepers: Array[Remains] = []
+var _flood: MeshInstance3D
+var _flood_y := -0.6
+var _bite := 0.0
+var _heart_light: OmniLight3D
+var _lost := 0.0
+var _egg_lost := 0.0
+var _fade_t := 0.0
+
+
+func _init() -> void:
+	dungeon_id = "thehollow"
+	boss_flag = "hollow_king"
+	set_meta("music", "thehollow")
+	kill_y = -26.0
+	add_to_group("swim_area")
+	checkpoint = Vector3(0, Y1 + 0.3, -5.0)
+	_set_up()
+	_void = Node3D.new()
+	_void.name = "Dark"
+	add_child(_void)
+	_plan_upper()
+	_plan_middle()
+	_plan_lower()
+	_chamber("bottom", "The Bottom of the Dark", "ash", BOTTOM, 15.5, 15.5, 5.0, {"p": 2.0, "piers": 0, "crown": true})
+	join("plaza", "bottom")
+	_grow()
+	_build_void()
+	_build_upper()
+	_build_middle()
+	_build_lower()
+	_build_bottom()
+	_root = self
+
+
+func _ready() -> void:
+	super()
+	_live = true
+	GameState.set_objective("Find out who has been living under the Roost" if coals_lit() < 7 else "Go down to the bottom of the dark")
+
+
+func spawn_for(_prev: String) -> Array:
+	return [Vector3(0, Y1 + 0.1, -5.2), PI]
+
+
+## Kept: doors, keys, chests, coals, how far down she has been, who has been met; and the part of the last fight she
+## has got to. Not kept: her leaving, what is mended, stray fires, ordinary company.
+func _restore() -> void:
+	_restore_coals()
+	_restore_upper()
+	_restore_middle()
+	_restore_lower()
+	if done("ledge2") and web3 != null and not web3.gone:
+		web3.part(true)
+	for n in [2, 3, 4]:
+		if done("king%d" % n):
+			king_part = n
+	if _boss_beaten():
+		king_state = 3
+		if king != null:
+			king.queue_free()
+			king = null
+	_blow_columns()
+
+
+func respawn_point() -> Array:
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg != null:
+		egg.take_back()
+	if king_state == 1 and king != null:
+		king.begin.call_deferred(king.phase)
+		return [BOTTOM + Vector3(0, 0.3, 11.0), PI]
+	return [checkpoint, PI]
+
+
+func debug_complete() -> void:
+	GameState.flags["hollow_king"] = true
+	for w in SEVEN:
+		mark("m_" + w)
+	GameState.heal_full()
+	GameState.set_objective("Go home")
+	GameState.changed.emit()
+
+
+# ====================================================================== the dark
+
+func _build_void() -> void:
+	_root = _void
+	var g := RandomNumberGenerator.new()
+	g.seed = 88
+	# the great root of the Roost, that comes down one side of the dark and feels its way to the bottom
+	var pts := MeshKit.bezier(Vector3(6.0, 88.0, -68.0), Vector3(16.0, 48.0, -75.0), Vector3(8.5, 14.0, -73.0), Vector3(11.0, -13.0, -69.0), 16)
+	root(pts, 2.3, 0.9, "root", true)
+	for k in 9:
+		var u: float = 0.12 + k * 0.095
+		var from: Vector3 = pts[int(u * 15.0)]
+		var a: float = g.randf() * TAU
+		var out := Vector3(cos(a), 0, sin(a))
+		root(MeshKit.bezier(from, from + out * 2.6 + Vector3(0, 0.6, 0), from + out * 4.6 - Vector3(0, 3.0, 0), from + out * 5.0 - Vector3(0, 7.0 + g.randf() * 5.0, 0), 9), 0.55, 0.05, "root")
+	# lesser roots, let down from the roof of it, all the way round
+	for k in 40:
+		var a: float = TAU * k / 40.0 + g.randf_range(-0.08, 0.08)
+		if absf(sin(a * 2.0)) < 0.72:
+			continue                 # (none in front of a ledge)
+		var rr: float = g.randf_range(15.4, 19.5)
+		var top := Vector3(EYE.x + cos(a) * rr, 88.0, EYE.y + sin(a) * rr)
+		var ln: float = g.randf_range(42.0, 78.0)
+		var s := Vector3(g.randf_range(-1.5, 1.5), 0, g.randf_range(-1.5, 1.5))
+		root(MeshKit.bezier(top, top - Vector3(0, ln * 0.3, 0) + s, top - Vector3(0, ln * 0.7, 0) - s, top - Vector3(0, ln, 0) + s * 0.5, 10), g.randf_range(0.16, 0.5), 0.02, "root")
+	for y: float in [34.0, 24.0, 12.0, 2.0]:
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.42, 0.54, 0.90)
+		l.light_energy = 1.6
+		l.omni_range = 24.0
+		l.position = Vector3(EYE.x, y, EYE.y)
+		_void.add_child(l)
+	# (what holds the warm water hangs down between two rooms: it is wrapped, like everything else)
+	var pod := MeshInstance3D.new()
+	var pp: Array = [[-6.4, 0.15, 0.15], [-5.6, 3.4, 1.3], [-4.6, 6.6, 2.7], [-2.6, 8.8, 3.3], [-0.92, 9.2, 3.5]]
+	pod.mesh = _wrap_uv(MeshKit.column(pp, 26, true, false))
+	pod.material_override = _wall_mat("ash")
+	pod.position = Vector3(-18.0, Y5, -88.0)
+	_void.add_child(pod)
+	still(Vector3(EYE.x, 22, EYE.y), Vector3(15, 26, 15), 240)
+	# where the dark breathes out: once she has been down, it will carry her up
+	for e: Array in [[24.0, 45.0, "ledge3"], [14.0, 24.0, "ledge3"], [4.0, 14.0, "ledge4"], [-11.0, 4.0, "boss"]]:
+		var w := Wind.new(Vector3(7.0, float(e[1]) - float(e[0]), 7.0), Vector3(0, 7.5, 0), Color(0.60, 0.74, 1.0))
+		w.position = Vector3(EYE.x, (float(e[0]) + float(e[1])) * 0.5, EYE.y)
+		w.on = false
+		w.strength = 0.0
+		add_child(w)
+		columns.append([w, e[2]])
+	_root = self
+
+
+func _blow_columns() -> void:
+	for e: Array in columns:
+		(e[0] as Wind).on = (_boss_beaten() if e[1] == "boss" else bool(done(e[1]))) and king_state != 1
+
+
+func _tick_dark(ember: EmberPlayer, delta: float) -> void:
+	var p: Vector3 = ember.global_position
+	for e: Array in LEDGES:
+		if here == e[0] and ember.is_on_floor() and not done(e[0]) and R(here).has(p):
+			mark(e[0])
+			if e[0] == "ledge2":
+				web2.part(false)
+				if web3 != null and not web3.gone:
+					web3.part(false)
+				tell("The web across the opening comes to bits when you walk up to it. Over on the far side of the dark, and lower, so does another.")
+			_blow_columns()
+			if e[0] == "ledge3":
+				tell("Behind you the dark breathes out: up, and up, and up.\n---\nFlick: \"Oh, good. A way home. I wasn't worried.\"")
+	if done("great"):
+		_find_lost(ember, delta)
+		return
+	var limit: float = Y4 - 6.0 if done("ledge4") else (Y3 - 6.0 if done("ledge2") else Y1 - 8.0)
+	if p.y < limit and p.y > -20.0 and room_at(p) == "" and flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < 21.0 and not in_keep(p):
+		_hand_back(ember)
+		return
+	_find_lost(ember, delta)
+
+
+func _hand_back(ember: EmberPlayer) -> void:
+	put_back(ember, checkpoint, false)
+	Sfx.play("wisp", -6.0, 0.6)
+	_fade_t = 0.8
+	if once("handed"):
+		tell("The dark hands you back.\n---\nFlick: \"Did it just - it DID. It put us down quite nicely.\"")
+
+
+## Between the rooms, on top of one, or gone out through a crack: nobody stays lost in here.
+func _find_lost(ember: EmberPlayer, delta: float) -> void:
+	var p: Vector3 = ember.global_position
+	var in_dark: bool = flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < 19.0 and p.y > Y6 - 2.0
+	if ember.hatching or ember.frozen or in_keep(p) or here in ["warm", "plaza"] and p.y < 0.5 or in_dark and not ember.is_on_floor():
+		_lost = 0.0
+	else:
+		_lost += delta
+		if _lost > (5.0 if in_dark else 1.6):
+			_lost = 0.0
+			_hand_back(ember)
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg == null or in_keep(egg.global_position) or egg.global_position.y > -1.0 and here == "warm":
+		_egg_lost = 0.0
+		return
+	_egg_lost += delta
+	if _egg_lost > 2.0:
+		_egg_lost = 0.0
+		egg.take_back("Flick: \"The egg's back. It went somewhere dark, and it didn't like it, and it's back.\"")
+
+
+func _on_right(_wing_: String, at_once: bool) -> void:
+	if _wing_ == "aerie" and not at_once:
+		for gl: Gale in [gale_bridge, gale_lift, gale_top]:
+			gl.for_good = true
+			gl.wake(1.0)
+	if _wing_ == "forge" and not at_once:
+		for f in fires:
+			f.stoke()
+	if not _seven.is_empty():
+		_show_seven()
+	if coals_lit() == 7 and not at_once:
+		GameState.set_objective("Go down to the bottom of the dark")
+
+
+func _tick_great(ember: EmberPlayer) -> void:
+	if done("great") or here != "plaza" or coals_lit() < 7:
+		return
+	if ember.global_position.distance_to(Vector3(0, Y5, GREAT_Z - 1.0)) < 5.5 and GameState.message_text == "":
+		mark("great")
+		great_it.enabled = false
+		great.part(false)
+		_blow_columns()
+		Sfx.play("bell", -4.0, 0.6)
+		tell("All seven are burning. The web looks at them for a moment, and lets go.\n---\nIt is not very far down, now.\n---\nFlick gets right in under your hair and holds on with both feet.\n\nFlick: \"When this is done,\" he says, \"can we go home? The real one?\"")
+
+
+# ====================================================================== the bottom
+
+func _build_bottom() -> void:
+	var r: Room = enter("bottom")
+	r.back = BOTTOM + Vector3(0, 0.3, 11.0)
+	# a nest, built by hand by something with very long hands, out of everything that ever burned
+	var g := RandomNumberGenerator.new()
+	g.seed = 61
+	var burnt := Mats.toon(Color(0.050, 0.042, 0.046), {"color2": Color(0.17, 0.13, 0.125), "gradient": 1.0, "outline": 0.0, "grain": 0.6, "grain_scale": 2.4, "rim": 0.5, "rim_color": Color(1.0, 0.62, 0.36)})
+	var list: Array = []
+	for i in 120:
+		var a: float = i * 2.399
+		var y: float = -0.3 + 4.4 * fposmod(i * 0.377, 1.0)
+		var rr: float = 13.7 + 1.1 * (y / 4.4) + g.randf_range(-0.4, 0.5)
+		var ln: float = g.randf_range(0.30, 0.55)
+		var tilt: float = g.randf_range(-1.6, 1.6)
+		var pts := PackedVector3Array()
+		for k in 6:
+			var u: float = k / 5.0 - 0.5
+			pts.append(Vector3(cos(a + u * ln * 2.0) * (rr + 0.5 * absf(u)), maxf(y + tilt * u, 0.06), sin(a + u * ln * 2.0) * (rr + 0.5 * absf(u))))
+		var w: float = g.randf_range(0.10, 0.30)
+		list.append([MeshKit.tube(pts, [w * 0.4, w, w * 1.05, w * 0.95, w * 0.7, w * 0.15], 6, Vector3.UP), Transform3D(Basis.IDENTITY, BOTTOM)])
+	# and round the rim of it, points
+	for i in 19:
+		var a: float = TAU * i / 19.0
+		var tall: float = 6.0 + 4.2 * absf(sin(i * 1.9))
+		var o := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-sin(a), 0, cos(a)) * g.randf_range(-1.2, 1.2)
+		var pts := MeshKit.bezier(o * 15.0 + Vector3(0, -0.4, 0), o * 16.6 + Vector3(0, tall * 0.35, 0) + side * 0.4, o * 15.8 + Vector3(0, tall * 0.7, 0) + side, o * (13.0 + g.randf() * 1.4) + Vector3(0, tall, 0) + side * 1.6, 9)
+		var w: float = g.randf_range(0.34, 0.62)
+		list.append([MeshKit.tube(pts, [w * 1.3, w * 1.1, w, w * 0.9, w * 0.8, w * 0.66, w * 0.5, w * 0.34, w * 0.18, 0.02], 7), Transform3D(Basis.IDENTITY, BOTTOM)])
+		if i % 2 == 0:
+			var from: Vector3 = pts[5]
+			list.append([MeshKit.tube(PackedVector3Array([from, from + side.normalized() * 1.0 + Vector3(0, 1.0, 0), from + side.normalized() * 1.5 - o * 0.4 + Vector3(0, 2.6, 0)]), [w * 0.45, w * 0.3, 0.02], 6), Transform3D(Basis.IDENTITY, BOTTOM)])
+	_part(_root, bunch(list), burnt, Vector3.ZERO)
+	# it is as solid as it looks, and wide enough on top to come down on
+	var rim_ := StaticBody3D.new()
+	_root.add_child(rim_)
+	for i in 36:
+		var a: float = TAU * i / 36.0
+		WorldProps.collider(rim_, Vector3(2.8, 4.2, 2.8), BOTTOM + Vector3(cos(a) * 14.75, 2.0, sin(a) * 14.75), Vector3(0, -a, 0))
+	# the light he left on
+	var bed: Array = []
+	for k in 16:
+		var a: float = k * 2.4
+		bed.append([MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.35, 0.10, sin(a) * 0.35), Vector3(cos(a) * 0.75, 0.16, sin(a) * 0.75), Vector3(cos(a) * 1.15, 0.05, sin(a) * 1.15)]), [0.05, 0.06, 0.015], 5), Transform3D(Basis.IDENTITY, BOTTOM + Vector3(0, 0, 0.2))])
+	_part(_root, bunch(bed), burnt, Vector3.ZERO)
+	_part(_root, MeshKit.blob(3, 0.24, 1.4), Mats.toon(Color(1.0, 0.52, 0.16), {"emission": Color(3.0, 1.2, 0.22), "outline": 0.0}), BOTTOM + Vector3(0, 0.22, 0.2), Vector3(0.30, 0.24, 0.30))
+	var pool_ := FoeKit.blot(Color(1.0, 0.52, 0.18, 0.40))
+	(pool_.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pool_.top_level = false
+	pool_.position = BOTTOM + Vector3(0, 0.05, 0.2)
+	pool_.scale = Vector3.ONE * 3.4
+	_root.add_child(pool_)
+	_heart_light = OmniLight3D.new()
+	_heart_light.light_color = Color(1.0, 0.62, 0.30)
+	_heart_light.light_energy = 3.2
+	_heart_light.omni_range = 19.0
+	_heart_light.omni_attenuation = 0.9
+	_heart_light.position = BOTTOM + Vector3(0, 2.4, 0.4)
+	_root.add_child(_heart_light)
+	for a: float in [0.8, 2.4, 3.9, 5.5]:
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.60, 0.70, 1.0)
+		l.light_energy = 1.5
+		l.omni_range = 12.0
+		l.position = BOTTOM + Vector3(cos(a) * 9.0, 5.0, sin(a) * 9.0)
+		_root.add_child(l)
+	still(BOTTOM + Vector3(0, 4, 0), Vector3(12, 4, 12), 90)
+	# ---- the cold that comes up, what stands above it, and where the dark breathes
+	_flood = MeshInstance3D.new()
+	_flood.mesh = MeshKit.column([[0.0, 15.2, 15.2], [0.02, 15.2, 15.2]], 48)
+	_flood.material_override = ash_mat("flood", 0.9, 0.0, Color(0.50, 0.53, 0.62), Color(0.20, 0.22, 0.28))
+	_flood.position = BOTTOM + Vector3(0, -0.6, 0)
+	_flood.visible = false
+	_root.add_child(_flood)
+	for k in 5:
+		var a: float = TAU * k / 5.0 + 0.94
+		var b := StaticBody3D.new()
+		b.position = BOTTOM + Vector3(cos(a) * 8.4, -1.5, sin(a) * 8.4)
+		b.set_meta("at", b.position + Vector3(0, 1.5, 0))
+		_root.add_child(b)
+		var sticks: Array = []
+		for i in 22:
+			var c: float = i * 2.399
+			var rr: float = 1.45 * sqrt(fposmod(i * 0.41, 1.0))
+			var y: float = 0.18 + 0.62 * fposmod(i * 0.29, 1.0)
+			var o := Vector3(cos(c) * rr * 0.5, y, sin(c) * rr * 0.5)
+			var d := Vector3(cos(c + 1.4), 0, sin(c + 1.4)) * (1.7 - rr * 0.35)
+			sticks.append([MeshKit.tube(PackedVector3Array([o - d, o + Vector3(0, 0.10, 0), o + d]), [0.05, 0.14, 0.03], 6, Vector3.UP), Transform3D.IDENTITY])
+		_part(b, bunch(sticks), burnt, Vector3.ZERO)
+		WorldProps.cyl(b, 1.6, 0.95)
+		islands.append(b)
+	for k in 3:
+		var a: float = TAU * k / 3.0 + 0.30
+		var w := Wind.new(Vector3(3.6, 15.0, 3.6), Vector3(0, 8.5, 0), Color(0.70, 0.84, 1.0))
+		w.position = BOTTOM + Vector3(cos(a) * 5.6, 7.0, sin(a) * 5.6)
+		w.pulse = Vector2(5.0, 2.5)
+		w.phase = k * 2.5
+		w.on = false
+		w.strength = 0.0
+		_root.add_child(w)
+		vents.append(w)
+	# ---- the last lights
+	for k in 5:
+		var a: float = TAU * k / 5.0 + PI * 0.5 + 0.63
+		var t := FireTarget.new()
+		t.position = BOTTOM + Vector3(cos(a) * 10.8, 0, sin(a) * 10.8)
+		_root.add_child(t)
+		t.visible = false
+		(t.get_child(t.get_child_count() - 1) as CollisionShape3D).disabled = true
+		lamps5.append(t)
+	king = HollowKing.new(self)
+	king.home = BOTTOM
+	king.position = BOTTOM + Vector3(0, 0.02, -2.2)
+	king.lamps = lamps5
+	add_child(king)
+	king.phase_began.connect(_on_part)
+	king.quiet_now.connect(_on_still)
+	take_it = Interactable.new("Take him back", 2.9, _take_him_back)
+	take_it.enabled = false
+	take_it.position = Vector3(0, 1.0, 1.5)
+	king.add_child(take_it)
+
+
+func _tick_king(ember: EmberPlayer, delta: float) -> void:
+	if king == null or not is_instance_valid(king) or king_state >= 2:
+		return
+	var p: Vector3 = ember.global_position
+	var inside: bool = p.y < Y6 + 26.0 and flat_dist(p, BOTTOM) < 16.5 and not (ember.is_on_floor() and p.y > Y6 + 9.0 and flat_dist(p, BOTTOM) > 12.6)
+	if king_state == 0 and p.y < Y6 + 1.5 and flat_dist(p, BOTTOM) < 13.0 and ember.is_on_floor() and GameState.message_text == "":
+		king_state = 1
+		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+		if egg != null:
+			egg.take_back()
+		_blow_columns()
+		if king_part == 1:
+			tell("He was asleep, or he was waiting. He gets up: it takes some time, there is a great deal of him.\n---\n\"You came down,\" he says.\n\nIt is your voice. It is only a long way off, and it has been out in the cold.\n---\nTHE HOLLOW KING\nwhat was left over\n---\n\"It is my turn,\" he says.")
+		king.begin(king_part)
+	elif king_state == 1:
+		if not inside and not ember.hatching:
+			king_state = 0
+			king_part = king.phase
+			king.rest()
+			_arrange(0)
+			_blow_columns()
+			return
+		_tick_flood(ember, delta)
+		if king.phase == 4:
+			for l in lamps5:
+				if l.lit and flat_dist(l.global_position, p) < 3.4:
+					ember.breath_left = minf(1.0, ember.breath_left + delta * 0.22)
+
+
+func _on_part(n: int) -> void:
+	if n > 1:
+		mark("king%d" % n)
+		GameState.heal_full()
+	king_part = n
+	_arrange(n)
+	match n:
+		2:
+			if once("part2"):
+				tell("He looks at the cracks in his hands. Then he goes up, off the floor, the way ash does, and the floor goes cold.\n---\nFlick: \"It's coming UP! Get on something! And - Ember, the dark's breathing. Over there. And there!\"")
+		3:
+			if once("part3"):
+				tell("The cold goes back down through the floor.\n\n\"You always go,\" he says. \"And I am always what is there after.\"\n---\n\"Stay.\"")
+		4:
+			var ember: EmberPlayer = player()
+			if ember != null:
+				ember.breath_left = 1.0
+			if once("part4"):
+				tell("He is not angry any more. He only comes after you, with both his hands out.\n---\nRound the edge of the floor, five small lights. And on the floor, three drifts of ash that you had not looked at properly. They have got your shoulders.\n---\nFlick: \"They're YOU. They're the ones he kept. ...You've got breath. You've got enough for them. Haven't you?\"")
+
+
+## Sets the floor for a part of the fight.
+func _arrange(n: int) -> void:
+	for w in vents:
+		w.on = n == 2
+	for b in islands:
+		var at: Vector3 = b.get_meta("at")
+		create_tween().tween_property(b, "position:y", at.y if n == 2 else at.y - 1.6, 1.2).set_trans(Tween.TRANS_SINE)
+	for l in lamps5:
+		l.visible = n == 4
+		(l.get_child(l.get_child_count() - 1) as CollisionShape3D).disabled = n != 4
+		if n == 4:
+			_relight(l)
+		else:
+			l.lit = false
+			l._flames.visible = false
+			l._light.light_energy = 0.0
+	for s in sleepers:
+		if is_instance_valid(s):
+			s.queue_free()
+	sleepers.clear()
+	for h in king.get_children():
+		if h.has_meta("holder"):
+			h.queue_free()
+	if n == 4:
+		for k in 3:
+			var a: float = TAU * k / 3.0 + PI * 0.5
+			var rm := lie_down(her_shape(), 1.7, BOTTOM + Vector3(cos(a) * 6.4, 0.03, sin(a) * 6.4))
+			sleepers.append(rm)
+	create_tween().tween_property(_heart_light, "light_energy", [3.2, 3.2, 2.4, 2.8, 1.8][n], 1.5)
+
+
+func _tick_flood(ember: EmberPlayer, delta: float) -> void:
+	var up: bool = king.phase == 2 and not king.state in ["tumble", "fallen"]
+	_flood_y = move_toward(_flood_y, 0.42 if up else -0.6, delta * (0.5 if up else 1.4))
+	_flood.position.y = BOTTOM.y + _flood_y
+	_flood.visible = _flood_y > -0.1
+	if _flood_y > 0.3 and ember.is_on_floor() and ember.global_position.y < Y6 + 0.35 and ember._ash <= 0.0 and GameState.message_text == "":
+		_bite += delta
+		var v := Vector2(ember.velocity.x, ember.velocity.z).limit_length(3.6)
+		ember.velocity.x = v.x
+		ember.velocity.z = v.y
+		if _bite > 2.2:
+			_bite = 0.6
+			ember.hurt(1, ember.global_position + ember.global_basis.z)
+	else:
+		_bite = maxf(0.0, _bite - delta * 2.0)
+
+
+func _on_still() -> void:
+	king_state = 2
+	take_it.enabled = true
+	GameState.heal_full()
+	tell("He stops.\n\nHe stands there with three of you holding on to him, and he looks at them, one after another. Then he holds out his hands to you. There is nothing in them.\n---\nFlick has got hold of your ear. He does not make a joke.\n\n\"I'm here,\" he says. \"Whatever it is. I'm here.\"")
+
+
+func _take_him_back() -> void:
+	if king_state != 2:
+		return
+	king_state = 3
+	take_it.enabled = false
+	var main_: Node = get_tree().get_first_node_in_group("main")
+	if main_ == null:
+		return
+	var e := HollowEnding.new()
+	e.main = main_
+	e.hollow = self
+	main_.add_child(e)
+	e.play()
+
+
+# ====================================================================== every frame
+
+func _process(delta: float) -> void:
+	super(delta)
+	var ember: EmberPlayer = player()
+	if ember == null or king_state == 3 and not _boss_beaten():
+		return
+	_tick_leaving(ember)
+	_tick_kit(ember)
+	_tick_things(ember, delta)
+	_tick_dark(ember, delta)
+	_tick_gate(ember, delta)
+	_tick_black(ember)
+	_tick_glass(ember)
+	_tick_air(ember)
+	_tick_loop(ember)
+	_tick_kin(ember)
+	_tick_great(ember)
+	_tick_king(ember, delta)
+
+
+func _physics_process(delta: float) -> void:
+	var ember: EmberPlayer = player()
+	if ember != null:
+		_tick_nest(ember, delta)
+		_tick_font()

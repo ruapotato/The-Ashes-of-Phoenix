@@ -5,6 +5,8 @@ extends RefCounted
 
 const SAVE := "user://chapter.json"
 
+static var real_save := ""          # where the real journey is kept while a chapter is being played
+
 ## [title, where it starts, the place she is taken to have come from, items she has gained since the entry before,
 ##  flags set since then, hearts in all, what to do, (the dungeon it is about, where that is not where it starts)]
 const LIST: Array = [

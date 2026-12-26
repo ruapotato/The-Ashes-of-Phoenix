@@ -46,6 +46,8 @@ func _ready() -> void:
 			get_viewport().get_texture().get_image().save_png("res://screens/chapter_%02d.png" % n)
 	await _aerie_door()
 	await _town_mouth()
+	await _split_root()
+	await _title_again()
 	if not had and FileAccess.file_exists(Chapters.SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Chapters.SAVE))
 	print("\nALL PASS" if fails == 0 else "\n%d FAILED" % fails)
@@ -145,3 +147,53 @@ func _town_mouth() -> void:
 	main.goto("town")
 	check("the way out is in Sunreach, by the mouth", await _reach("town") and main.player.is_on_floor() and _prompt("Go down the Under-Stair").global_position.distance_to(main.player.global_position) < 9.0, str(main.player.global_position.round()))
 	check("and then: home", GameState.objective.contains("Hearthvale"), GameState.objective)
+
+
+## The split root in Hearthvale: only there when the Under-Stair is done; down it, and back up.
+func _split_root() -> void:
+	Chapters.begin(9)
+	await main.goto("village", true)
+	await _frames(20)
+	check("no split root before its time", _prompt("Go down into the split") == null)
+	Chapters.begin(10)
+	await main.goto("field", true)
+	await _frames(20)
+	check("from anywhere else, home is where to go", GameState.objective.contains("Hearthvale"), GameState.objective)
+	await main.goto("village", true)
+	await _frames(20)
+	GameState.clear_all_messages()
+	var d: Interactable = _prompt("Go down into the split")
+	check("then the root has split", d != null and GameState.objective.contains("split root"), GameState.objective)
+	if d == null:
+		return
+	d.action.call()
+	await _read_all()
+	d.action.call()
+	check("and leads down into the Hollow", await _reach("thehollow") and main.area is TheHollow and main.player.is_on_floor())
+	GameState.clear_all_messages()
+	await main.goto("village")
+	await _reach("village")
+	check("coming up she stands beside it", main.player.is_on_floor() and _prompt("Go down into the split").global_position.distance_to(main.player.global_position) < 5.0, str(main.player.global_position))
+
+
+## Playing a chapter must never touch the real journey, nor take its place under Continue.
+func _title_again() -> void:
+	var mine := "user://test_real_journey.json"
+	GameState.new_game()
+	GameState.save_path = mine
+	GameState.sunstones = 77
+	GameState.area = "village"
+	GameState.flags["game_done"] = true
+	GameState.save_game()
+	await main._show_title()
+	check("the title offers Continue, with its flame", main.hud.menu.has_save and main.hud.menu.finished_once)
+	main.hud.menu.chapter_chosen.emit(2)
+	await _reach("field")
+	await _frames(80)
+	check("a chapter saves in its own place", GameState.save_path == Chapters.SAVE and not GameState.flag("game_done"))
+	GameState.save_game()
+	await main._show_title()
+	main.hud.menu.continue_chosen.emit()
+	await _frames(200)
+	check("back at the title, Continue is the real journey again", GameState.sunstones == 77 and GameState.save_path == mine, "%d %s" % [GameState.sunstones, GameState.save_path])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(mine))

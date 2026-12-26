@@ -91,7 +91,7 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
 | 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
 | 7 | The Under-Stair, the catacombs beneath Sunreach | Second Breath: heal herself, or raise a fallen foe to fight for her | built: 27 rooms, 4 levels, 10 riddles, target 45-75 min (`tools/test_understair.tscn`, `tools/walk_understair.tscn`) |
-| 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
+| 8 | The Hollow, under the Roost | The Hollow King; the ending | built: 30 rooms, 6 levels, target ~60 min (`tools/test_hollow.tscn`, `tools/walk_hollow.tscn`) |
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.
 Options (fullscreen, volumes, camera) are kept in `user://settings.cfg`, apart from the save. F9 is a debug

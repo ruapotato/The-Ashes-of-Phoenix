@@ -38,6 +38,7 @@ var mode: Mode = Mode.PAUSE
 var page := "root"
 var sel := 0
 var has_save := false
+var finished_once := false            # the save has seen the ending: a small flame stands by Continue
 var unbuilt: Array[String] = []      # areas that do not exist yet: chapters starting there are not offered
 ## Black over everything, 0..1 (the title fades through it).
 var fade := 0.0:
@@ -547,6 +548,8 @@ func _row(i: int) -> void:
 		var label: String = str(it["label"])
 		if centre:
 			_centered(font, Vector2(r.position.x + r.size.x * 0.5, base_y), label, 22, col)
+			if finished_once and str(it["id"]) == "continue":
+				_flame(Vector2(r.end.x - 26.0, r.position.y + r.size.y * 0.5 + 1.0), 9.0, Color(0.75, 0.2, 0.05), GOLD)
 		else:
 			draw_string(font, Vector2(r.position.x + 48.0, base_y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, col)
 		if _note != "" and str(it["id"]) == "save":

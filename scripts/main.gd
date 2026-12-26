@@ -37,7 +37,7 @@ const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250,
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 ## Doors that already exist, to places that do not yet.
-const UNBUILT: Array[String] = ["thehollow"]
+const UNBUILT: Array[String] = []
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre", "shore": "far_shore"}
 
 
@@ -103,6 +103,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Heartwood.new()      # inside the Mother Tree
 		"keep":
 			area = BurntKeep.new()      # dungeon five, behind the great door of the grounds
+		"thehollow":
+			area = TheHollow.new()      # dungeon eight, under the Roost
 		"understair":
 			area = UnderStair.new()     # dungeon seven, under Sunreach: down the barred mouth by the Dawnbell
 		"hollow", "meadow":
@@ -201,8 +203,11 @@ func _restart() -> void:
 
 ## The title: Hearthvale in the early light, the camera drifting round the Roost, the menu over it.
 func _show_title() -> void:
+	if GameState.save_path == Chapters.SAVE:
+		GameState.save_path = Chapters.real_save          # (back from a chapter: Continue means the real journey)
 	_kept_save_path = GameState.save_path
 	var has_save: bool = FileAccess.file_exists(GameState.save_path)
+	hud.menu.finished_once = has_save and GameState.saved_flag("game_done")
 	GameState.save_path = ""            # nothing that happens behind the title may write the save
 	GameState.new_game()
 	GameState.set_time(TITLE_HOUR)
@@ -263,6 +268,7 @@ func _on_continue() -> void:
 ## Begins at a chapter, in a save of its own (n = -1: goes on from where the last one was left).
 func _on_chapter(n: int) -> void:
 	await _leave_title()
+	Chapters.real_save = GameState.save_path
 	GameState.save_path = Chapters.SAVE
 	if n < 0 and GameState.load_game():
 		await goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
@@ -317,8 +323,9 @@ func _watch_fights(delta: float) -> void:
 		if typeof(hp) == TYPE_INT and int(hp) <= 0:
 			continue
 		var d: Vector3 = (e as Node3D).global_position - player.global_position
-		if absf(d.y) < 6.0 and Vector2(d.x, d.z).length() < (22.0 if str(c) == "boss" else 15.0):
-			if cue != "boss":
+		var big: bool = str(c) in ["boss", "last"]
+		if absf(d.y) < (14.0 if big else 6.0) and Vector2(d.x, d.z).length() < (26.0 if big else 15.0):
+			if not cue in ["boss", "last"]:
 				cue = str(c)
 	if cue != "":
 		_cue_hold = 2.5

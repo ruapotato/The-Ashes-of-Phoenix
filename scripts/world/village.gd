@@ -50,6 +50,7 @@ func _init() -> void:
 	set_meta("world_from", get_child_count())
 	if not GameState.bare:
 		add_child(WorldVillage.new(self))
+		add_child(HollowDoor.new(self))
 	# MOUNT begin
 	EarwigRanch.place_notice(self, 30.0, 4.2, PI)      # a notice on the bridge road, pointing riders at the ranch
 	# MOUNT end
@@ -62,6 +63,8 @@ func spawn_for(prev: String) -> Array:
 	match prev:
 		"hollow":
 			return [ground(0, VillageBuild.GATE_Z + 4.0) + Vector3(0, 0.3, 0), 0.0]      # just inside the gate, walking away from it
+		"thehollow":
+			return [ground(6.4, -4.4) + Vector3(0, 0.3, 0), 0.85]      # beside the split root
 		"field":
 			return [ground(61.5, 0) + Vector3(0, 0.3, 0), -PI / 2.0]      # the far side of the gorge: the old high span leads home
 	# a new day starts on the path outside her own door, looking across the plaza at the Roost
