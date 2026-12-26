@@ -56,6 +56,8 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **The Gorge Floor** (`gorge.gd`, `gorge_*.gd`) - under the broken bridge, down a stair from Hearthvale or the field. A river that carries her one way,
+  a song that is the key to a gate, and the family who are sorry about the bridge. `tools/test_gorge.tscn` plays it.
 - **The Ashlands** (`ashlands.gd`, `ash_*.gd`) - past a gate in the south-west of the field, once the Aerie's wind is loose. A grey desert where the ash
   goes to whatever is warmest: light a road-fire and the hills get up and move. Under Lamp Row is the glasshouse (area `glasshouse`).
   `tools/test_ashlands.tscn` plays it.

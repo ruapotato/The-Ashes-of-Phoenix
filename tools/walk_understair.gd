@@ -1490,6 +1490,8 @@ func _s_farbank() -> bool:
 	return await path([Vector3(-28.0, LOW, -62.0), Vector3(-28.0, LOW, -54.0), Vector3(-21.0, LOW, -48.0), Vector3(-9.6, LOW, -48.0)])
 
 
+var _slip_at := Vector3.INF
+var _slip_since := 0
 const GRATES: Array[Vector3] = [Vector3(-11.4, -9, -82.1), Vector3(11.4, -9, -82.1), Vector3(4.0, -9, -68.3)]
 
 func _s_boss() -> bool:
@@ -1609,6 +1611,14 @@ func _slip(c: UnderStairChandler, to: Vector3) -> void:
 	var o: Vector3 = (ember.global_position - f.SLEEP) * Vector3(1, 0, 1)
 	if (o + way).length() > 12.4:
 		way = (way - o.normalized() * way.dot(o.normalized())).normalized()
+	# pushing at the corner of a bed gets nobody anywhere: step round it, one side and then the other
+	if ember.global_position.distance_to(_slip_at) > 0.25:
+		_slip_at = ember.global_position
+		_slip_since = frames
+	elif frames - _slip_since > 40:
+		way = way.rotated(Vector3.UP, 1.7 if ((frames - _slip_since) / 70) % 2 == 0 else -1.7)
+		if frames - _slip_since > 320:
+			_slip_since = frames
 	steer(way)
 	hold("block", false)
 	hold("move_forward", g.length() > 0.25)

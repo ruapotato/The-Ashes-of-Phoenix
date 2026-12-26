@@ -54,11 +54,13 @@ const QUESTS := {
 	"tally": {"title": "Number Seventeen", "who": "Old Enoch, Cinderford", "what": "Find Amos's brass tally in Number Two and hang it on the board.", "reward": "an ember shard"},
 	"hottea": {"title": "One Hot Cup", "who": "Dorcas, the Ashlands", "what": "Get the ash off Dorcas's stove, and light it.", "reward": "60 sunstones"},
 	"letter": {"title": "Number Six", "who": "Ned, Lamp Row", "what": "Deliver Ned's last letter to Number Six, Lamp Row.", "reward": "an ember shard"},
+	"boats": {"title": "The Trestle Fleet", "who": "Bea, under the broken bridge", "what": "Find Bea's three boats, one down each way the raftmen's song does not go.", "reward": "an ember shard"},
+	"sound": {"title": "Sound Timber", "who": "Clem, under the broken bridge", "what": "Hit the three props along the catwalk, listen, and tell Clem if one is wrong.", "reward": "60 sunstones"},
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 14        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 20
+const CAGES := 15        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 23
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -84,6 +86,12 @@ const PLACES := {
 	"canyon_camp": {"title": "The Wind Camp", "pos": Vector2(83, -122)},
 	"canyon_garden": {"title": "The Hanging Garden", "pos": Vector2(89, -130)},
 	"aerie_door": {"title": "The Aerie's Doorstep", "pos": Vector2(85, -147)},
+	"gorge_floor": {"title": "The Gorge Floor", "pos": Vector2(-196, 9)},
+	"underbridge": {"title": "Underbridge", "pos": Vector2(-201, 0)},
+	"gorge_head": {"title": "The Head", "pos": Vector2(-199, -39)},
+	"old_man": {"title": "The Old Man", "pos": Vector2(-199, -12)},
+	"wicket": {"title": "The Wicket", "pos": Vector2(-205, 20)},
+	"stoneyard": {"title": "The Stoneyard", "pos": Vector2(-215, 19)},
 	"ashlands": {"title": "The Ashlands", "pos": Vector2(-215, 130)},
 	"lamp_row": {"title": "Lamp Row", "pos": Vector2(-212, 125)},
 	"the_snag": {"title": "The Snag", "pos": Vector2(-228, 143)},
@@ -351,6 +359,8 @@ func hint() -> String:
 		return "Flick: \"It isn't gone, it's stuck. Somebody's shut it in, or left something in the way. Watch the streamers: they never lie. They haven't got the brains.\""
 	if dungeon == "glasshouse":
 		return AshGlasshouse.hint()
+	if area == "gorge":
+		return Gorge.hint()
 	if area == "ashlands":
 		return Ashlands.hint()
 	if dungeon == "seacave":

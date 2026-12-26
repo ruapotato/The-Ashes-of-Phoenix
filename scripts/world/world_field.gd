@@ -124,6 +124,7 @@ func _init(field: Field) -> void:
 	f._lap("  merging")
 	f.add_child(KeepDrain.at_keep(f))          # the way in under the wall (built after the merging: it moves)
 	f.add_child(CanyonMouth.new(f))            # the windbreaks in the canyon's mouth
+	f.add_child(GorgeStair.new(f))             # the stair down beside the broken bridge
 	f.add_child(AshlandsGate.new(f))           # the gate in the south-west rim
 	f.exit_to("town", Field.TOWN_X - 4.2, 0.0, 3.2, "@day", "\"Gate's shut till sun-up,\" the guard calls down. \"Nobody in after dusk - there are things walking the field. Find a fire and wait for morning.\"")
 

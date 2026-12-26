@@ -697,6 +697,7 @@ func _part_road() -> void:
 	await _frames(40)
 	check("...and is not sent back in", went.is_empty())
 	# the long way home
+	await _read()                  # (the Aerie said something as she came by: it is a real place now)
 	await _toward(L.bench(L.HEAD, 1, 1.0, 0.1), 300, 1.0)
 	await _fly(L.bench(L.WEST, 0, 46.0, 0.45), 2400)
 	check("the homeward wind takes her back to the camp", ember.global_position.z > 15.0, "%s" % ember.global_position)

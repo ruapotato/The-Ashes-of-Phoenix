@@ -145,7 +145,7 @@ func tick(delta: float, swimming: bool, under: bool, moving: float, surface: flo
 			(_rings[i].material_override as StandardMaterial3D).albedo_color.a = 0.6 * maxf(0.0, 1.0 - t)
 			_rings[i].visible = t < 1.0
 	_next = minf(_next - delta, 0.4) if moving > 0.2 else _next - delta
-	if swimming and not under and _next <= 0.0:
+	if swimming and not under and _next <= 0.0 and surface > -INF:
 		_next = 0.4 if moving > 0.2 else 1.2
 		ring(Vector3(head.x, surface + 0.02, head.z))
 	_steam.emitting = swimming and not under

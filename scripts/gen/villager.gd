@@ -23,6 +23,9 @@ var inside := false
 var _inter: Interactable
 var _shape: CollisionShape3D
 var _wander_to := Vector2.ZERO
+var _side := 1.0             # which way round things this one goes
+var _round_t := 0.0          # how long it has been going round something
+var _push_on := 0.0          # walking straight on regardless, for this much longer
 var _wander_t := 0.0
 var _stride := 0.0
 var _idle := 0.0
@@ -198,6 +201,43 @@ func _set_inside(v: bool) -> void:
 		_inter.enabled = not v
 
 
+## The way to go to get past whatever stands in the way: a stall, a cart, somebody else. Keeps to one side until it is
+## past. After ten seconds of that it gives up and walks straight on, so nobody is ever late for good.
+func _round_things(dir: Vector2, far: float, delta: float) -> Vector2:
+	_push_on = maxf(0.0, _push_on - delta)
+	if _push_on > 0.0:
+		return dir
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var from: Vector3 = global_position + Vector3(0, 0.6, 0)
+	var turns: Array[float] = [0.0, 0.45, 0.9, 1.35, 1.8, 2.3, -0.45, -0.9, -1.35, -1.8]
+	for t: float in turns:
+		var way: Vector2 = dir.rotated(t * _side)
+		var ahead := Vector3(way.x, 0, way.y)
+		var free := true
+		for off: float in [-0.3, 0.3]:             # (as wide as she is, not a line)
+			var o: Vector3 = from + Vector3(-way.y, 0, way.x) * off
+			var q := PhysicsRayQueryParameters3D.create(o, o + ahead * minf(1.0, far + 0.3), 1, [get_rid()])
+			var hit: Dictionary = space.intersect_ray(q)
+			if not hit.is_empty() and absf((hit["normal"] as Vector3).y) < 0.5 and not hit["collider"] is EmberPlayer:
+				free = false
+				break
+		if free:
+			if t == 0.0:
+				_round_t = maxf(0.0, _round_t - delta)
+			else:
+				_round_t += delta
+				if t < 0.0:
+					_side = -_side
+				if wander_radius > 0.0 and _round_t > 1.0:
+					_wander_t = 0.0                # (a child at play simply runs somewhere else)
+			if _round_t > 10.0:
+				_round_t = 0.0
+				_push_on = 3.0
+			return way
+	_push_on = 1.0
+	return dir
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
@@ -219,6 +259,17 @@ func _process(delta: float) -> void:
 				_wander_t = randf_range(0.8, 2.2)
 				var a: float = randf() * TAU
 				_wander_to = goal + Vector2(sin(a), cos(a)) * randf_range(0.3, 1.0) * wander_radius
+				if dist < 45.0:
+					var ball := SphereShape3D.new()
+					ball.radius = 0.4
+					var look := PhysicsShapeQueryParameters3D.new()
+					look.shape = ball
+					look.transform = Transform3D(Basis.IDENTITY, Vector3(_wander_to.x, global_position.y + 0.9, _wander_to.y))
+					look.collision_mask = 1
+					look.exclude = [get_rid()]
+					if not get_world_3d().direct_space_state.intersect_shape(look, 1).is_empty():
+						_wander_to = Vector2(position.x, position.z)
+						_wander_t = 0.1
 			goal = _wander_to
 		var here := Vector2(position.x, position.z)
 		var to: Vector2 = goal - here
@@ -229,13 +280,16 @@ func _process(delta: float) -> void:
 			if not chatting:
 				walking = true
 				var pace: float = speed * (2.3 if wander_radius > 0.0 else 1.0)
-				var step: Vector2 = to.normalized() * minf(pace * delta, to.length())
+				var dir: Vector2 = to.normalized()
+				if dist < 45.0:
+					dir = _round_things(dir, to.length(), delta)
+				var step: Vector2 = dir * minf(pace * delta, to.length())
 				position.x += step.x
 				position.z += step.y
 				var host: Node = get_parent()
 				if host and host.has_method("height_at"):
 					position.y = host.height_at(position.x, position.z)
-				_rest_yaw = atan2(to.x, to.y)
+				_rest_yaw = atan2(dir.x, dir.y)
 				_stride += delta * pace * 5.0
 		elif indoors_at_night and night and wander_radius <= 0.0:
 			_set_inside(true)

@@ -90,6 +90,8 @@ func _ready() -> void:
 
 
 func spawn_for(prev: String) -> Array:
+	if prev == "gorge":
+		return GorgeStair.way_out(self)
 	if prev == "ashlands":
 		return AshlandsGate.way_out(self)
 	if prev == "shore":

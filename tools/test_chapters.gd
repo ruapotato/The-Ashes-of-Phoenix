@@ -48,6 +48,7 @@ func _ready() -> void:
 	await _town_mouth()
 	await _split_root()
 	await _ash_gate()
+	await _gorge_stairs()
 	await _ridden_indoors()
 	await _title_again()
 	if not had and FileAccess.file_exists(Chapters.SAVE):
@@ -261,3 +262,38 @@ func _ridden_indoors() -> void:
 		GameState.clear_all_messages()
 		var e2: EmberPlayer = main.player
 		check("ridden into %s, she stands on something" % to, rode and (e2.is_mounted() or (e2.is_on_floor() and not e2._body_shape.disabled)), "%s, %s" % [e2.global_position.round(), "still riding" if e2.is_mounted() else "on foot"])
+
+
+## Down the stair from either side of the gorge, and out where she came in.
+func _gorge_stairs() -> void:
+	Chapters.begin(3)
+	for side: String in ["village", "field"]:
+		main.area_name = side
+		await main.goto("gorge", true)
+		await _frames(60)
+		GameState.clear_all_messages()
+		check("the gorge floor, from the %s" % side, main.area is Gorge and main.player.is_on_floor() and GameState.hint() == Gorge.hint(), str(main.player.global_position.round()))
+		await main.goto(side, true)
+		await _frames(60)
+		GameState.clear_all_messages()
+		var e: EmberPlayer = main.player
+		var stair: Node3D = main.area.find_children("*", "GorgeStair", true, false)[0] if not main.area.find_children("*", "GorgeStair", true, false).is_empty() else null
+		check("and out by its stair", stair != null and e.is_on_floor(), str(e.global_position.round()))
+		if stair == null:
+			return
+		var fwd: float = main.rig.yaw
+		check("...and back down it on foot", await _walk_back_down(fwd), main.area_name)
+
+
+## Turns round and walks the way she came out of.
+func _walk_back_down(yaw: float) -> bool:
+	Input.action_press("move_forward")
+	for i in 500:
+		main.rig.yaw = yaw + PI
+		if GameState.message_text != "":
+			GameState.clear_all_messages()
+		await get_tree().physics_frame
+		if main._busy or main.area_name == "gorge":
+			break
+	Input.action_release("move_forward")
+	return await _reach("gorge")
