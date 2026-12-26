@@ -28,6 +28,7 @@ var _bottomless := false
 func _init(p_height: float = 7.0) -> void:
 	super()
 	height = p_height
+	death = "keel"
 	hp = 3
 	notice = 8.0
 	stones = Vector2i(2, 4)

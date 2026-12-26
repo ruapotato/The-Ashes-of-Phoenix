@@ -522,11 +522,11 @@ func _physics_process(delta: float) -> void:
 		return
 	if p.y < KILL:
 		_stuck = 0.0
-		get_tree().call_group("main", "respawn")
-	elif ember.is_on_floor() and p.y < _land(p.x, p.z) - 3.0:
+		get_tree().call_group("main", "fell")
+	elif ember.is_on_floor() and p.y < _land(p.x, p.z) - 1.5:      # (deeper than she can jump)
 		_stuck += delta
 		if _stuck > 0.6:
 			_stuck = 0.0
-			get_tree().call_group("main", "respawn")
+			get_tree().call_group("main", "fell")
 	else:
 		_stuck = 0.0

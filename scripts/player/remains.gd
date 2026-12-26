@@ -17,6 +17,8 @@ var raised_now: Raised = null
 var _t := 0.0
 var _glow: OmniLight3D
 var _heap: Node3D
+var _over: FoeDeath = null       # its own body, still coming down: the ash is not ash until that is done
+var _asked := false
 
 
 ## Takes the likeness of a foe (standing in the world or not) without keeping hold of it.
@@ -77,10 +79,31 @@ static func _mat() -> ShaderMaterial:
 
 
 func can_rise() -> bool:
-	return is_inside_tree() and (raised_now == null or not is_instance_valid(raised_now)) and is_visible_in_tree()
+	return is_inside_tree() and not still_falling() and (raised_now == null or not is_instance_valid(raised_now)) and is_visible_in_tree()
+
+
+## Whoever it was has not finished falling. (Looked for once, when it has been put in its place.)
+func still_falling() -> bool:
+	if not _asked and is_inside_tree() and not lasting:
+		_asked = true
+		var near := 2.6
+		for n in get_tree().get_nodes_in_group("falling"):
+			var d := n as FoeDeath
+			if d != null and not d.has_meta("claimed") and d.global_position.distance_to(global_position) < near:
+				near = d.global_position.distance_to(global_position)
+				_over = d
+		if _over != null:
+			_over.set_meta("claimed", true)
+	return is_instance_valid(_over) and not _over.is_queued_for_deletion()
 
 
 func _process(delta: float) -> void:
+	if still_falling():
+		_heap.visible = false
+		_glow.light_energy = 0.0
+		if _over.lies() != Vector3.INF:
+			global_position = _over.lies()
+		return
 	_t += delta
 	var up: bool = not can_rise()
 	_heap.visible = not up

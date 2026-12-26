@@ -430,7 +430,7 @@ func _build_sailloft() -> void:
 	dress_room("sails", 6, [Vector3(24, 0, -8), Vector3(31, 0, -9), spot("sails", 62, 0), spot("sails", 118, 0), spot("sails", 20, 0)])
 	pots([spot("sails", 150, 1.4), spot("sails", 157, 1.5)])
 	_say("sails", "This is where they made them. There is a table as long as a boat, and chalk on the floor in the shape of a wing.")
-	_pack("sails", "sails", [["c", c + Vector3(5, 0.3, -3)], ["c", c + Vector3(6, 0.3, 1)], ["u", c + Vector3(3, 0.2, 5)]])
+	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -1)], ["u", c + Vector3(3, 0.2, 5)]])
 
 
 func _drop_bag(at_once: bool) -> void:
@@ -497,7 +497,7 @@ func _build_drying() -> void:
 	_light(DRY + Vector3(7, 3.0, 6), Color(1.0, 0.80, 0.56), 1.8, 11.0)
 	_light(DRY + Vector3(-7, 3.0, -6), Color(0.80, 0.90, 1.0), 1.6, 11.0)
 	dress_room("dry", 8, [])
-	pots([spot("dry", 60, 1.4), spot("dry", 66, 1.6), spot("dry", 240, 1.4), spot("dry", 246, 1.6), spot("dry", 150, 1.5)])
+	fight_pots("patches", [spot("dry", 60, 1.4), spot("dry", 66, 1.6), spot("dry", 240, 1.4), spot("dry", 234, 1.6), spot("dry", 150, 1.5)], func() -> int: return 2 if done("patches") else dry_state)
 
 
 func _tick_dry(ember: EmberPlayer) -> void:

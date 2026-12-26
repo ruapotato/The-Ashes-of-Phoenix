@@ -481,13 +481,33 @@ func _island() -> void:
 	var stone := Mats.toon(Color(0.44, 0.56, 0.58), {"outline": 0.03, "tile_size": 1.1, "grain": 0.22, "grain_scale": 1.4, "moss_amount": 1.0, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.06})
 	var door := solid(ground(ISLE.x, ISLE.y + 2.0))
 	door.rotation.y = PI
+	door.set_meta("nobake", true)          # its doors swing
 	for sx: float in [-1.0, 1.0]:
 		block(door, Vector3(1.2, 4.0, 1.4), Vector3(sx * 2.0, 2.0, 0), stone)
+		block(door, Vector3(1.1, 3.9, 2.8), Vector3(sx * 2.05, 1.95, 1.9), stone)
 	block(door, Vector3(5.6, 1.1, 1.6), Vector3(0, 4.4, 0), stone)
-	block(door, Vector3(2.8, 3.8, 0.5), Vector3(0, 1.9, 0.1), Mats.toon(Color(0.05, 0.12, 0.16), {"outline": 0.0, "emission": Color(0.05, 0.25, 0.35)}))
+	# a little house of stone behind it, over the head of the stair
+	block(door, Vector3(5.2, 0.7, 3.2), Vector3(0, 4.15, 1.9), stone)
+	block(door, Vector3(5.2, 4.0, 0.6), Vector3(0, 2.0, 3.3), stone)
+	var inner := Mats.toon(Color(0.03, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
+	part(door, MeshKit.shield_face(1.0, 1.5, 1.9, 0.02), inner, Vector3(0, 1.75, 2.94), Vector3.ONE, Vector3(0, PI, PI))
+	var rim := Mats.toon(Color(0.30, 0.50, 0.50), {"outline": 0.012, "grain": 0.3, "grain_scale": 3.0, "spec": 0.4})
+	part(door, MeshKit.shield_rim(1.04, 1.54, 1.96, 0.02, 0.10), rim, Vector3(0, 1.75, 2.90), Vector3.ONE, Vector3(0, PI, PI))
 	part(door, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), Mats.toon(Color(0.4, 0.85, 1.0), {"emission": Color(0.6, 1.8, 2.6), "outline": 0.0}), Vector3(0, 4.45, -0.85), Vector3(0.7, 0.7, 0.3))
-	var enter := Interactable.new("Descend into the Mirrormere Shrine", 3.0, func() -> void: get_tree().call_group("main", "goto", "shrine"))
+	var shut := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(2.8, 3.8, 0.4)
+	shut.shape = slab
+	shut.position = Vector3(0, 1.9, 0)
+	door.add_child(shut)
+	var leaves: Array = []
+	for sx: float in [-1.0, 1.0]:
+		leaves.append([_shrine_leaf(door, sx, rim), sx * 1.42])
+	var enter := Interactable.new("Descend into the Mirrormere Shrine", 3.0, Callable())
 	enter.position = Vector3(0, 1.4, -1.2)
+	enter.action = func() -> void:
+		Threshold.enter(self, "shrine", {"at": door.global_position, "way": door.global_basis.z, "leaves": leaves, "shut": [shut], "glow": Color(0.42, 0.86, 1.0), "warm": [[inner, Color(0.35, 1.15, 1.6)]], "deep": 1.8,
+			"sounds": [[0.0, "stone", -4.0, 0.85], [0.5, "stone", -8.0, 1.05], [0.35, "splash", -14.0, 0.5], [0.6, "wisp", -12.0, 0.7]]})
 	door.add_child(enter)
 	# sheer all the way round: nobody climbs out of the water here, she has to come down from above
 	var crag := solid(Vector3(ISLE.x, 0, ISLE.y))
@@ -499,6 +519,40 @@ func _island() -> void:
 	for k in 6:
 		var a: float = TAU * k / 6.0
 		sunstone(ISLE.x + sin(a) * 3.2, ISLE.y - 2.0 + cos(a) * 3.2, 5)
+
+
+## One leaf of the shrine's door: green bronze staves, with water cut across them and half of a drop at the edge.
+func _shrine_leaf(door: Node3D, sx: float, rim: Material) -> Node3D:
+	var hinge := Node3D.new()
+	hinge.position = Vector3(sx * 1.38, 0.05, 0.0)
+	door.add_child(hinge)
+	var bronze := Mats.toon(Color(0.16, 0.34, 0.34), {"color2": Color(0.07, 0.16, 0.20), "gradient": 1.0, "outline": 0.010, "spec": 0.5, "grain": 0.45, "grain_scale": 4.0, "moss_amount": 0.4})
+	var gold := Mats.toon(Color(0.86, 0.70, 0.36), {"spec": 0.8, "outline": 0.010, "grain": 0.25, "grain_scale": 5.0})
+	for k in 4:
+		part(hinge, MeshKit.round_box(Vector3(0.335, 3.74, 0.20 + 0.03 * (k % 2)), 0.05, 0.02, k + 3), bronze, Vector3(-sx * (0.18 + k * 0.342), 1.88, 0))
+	for sz: float in [-1.0, 1.0]:
+		for y: float in [0.45, 3.30]:
+			part(hinge, MeshKit.round_box(Vector3(1.34, 0.20, 0.07), 0.03, 0.02, int(y * 5.0)), rim, Vector3(-sx * 0.68, y, sz * 0.135))
+			for k in 3:
+				part(hinge, ball, gold, Vector3(-sx * (0.22 + k * 0.45), y, sz * 0.18), Vector3(0.05, 0.05, 0.035))
+		for row in 4:                     # water
+			var pts := PackedVector3Array()
+			for i in 13:
+				var x: float = 0.06 + 1.26 * i / 12.0
+				pts.append(Vector3(-sx * x, 0.86 + row * 0.27 + 0.055 * sin(x * 9.4 + row * 1.6), sz * 0.135))
+			var fat: Array = []
+			fat.resize(13)
+			fat.fill(Vector2(0.032, 0.024))
+			part(hinge, MeshKit.tube(pts, fat, 6, Vector3.UP), gold if row == 3 else rim)
+		var drop := PackedVector3Array()  # half of a drop, that the two leaves make between them
+		var dr: Array = []
+		for i in 13:
+			var t: float = PI * i / 12.0
+			drop.append(Vector3(-sx * (1.37 - 0.30 * sin(t) * pow(sin(t * 0.5), 1.2)), 2.92 - 0.42 * (1.0 - cos(t)), sz * 0.15))
+			dr.append(0.040)
+		part(hinge, MeshKit.tube(drop, dr, 7, Vector3.BACK), gold)
+	part(hinge, MeshKit.ring(0.13, 0.13, Vector2(0.026, 0.026), 18), gold, Vector3(-sx * 1.18, 1.80, -0.20), Vector3.ONE, Vector3(PI * 0.5 + 0.12, 0, 0))
+	return hinge
 
 
 ## Mirrormere: a drowned dock and a boat that has seen better days.

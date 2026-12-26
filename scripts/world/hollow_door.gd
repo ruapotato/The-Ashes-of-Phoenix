@@ -69,7 +69,8 @@ func _go_down() -> void:
 		for s: String in ["Cold air comes up out of the split. There is a smell of old fires.\n\nThe true phoenixes, all of them, have gone and stood on the far side of the tree.", "Flick: \"It's under our TREE, Ember. It's been under our tree the whole time.\"\n\nHe gets a good hold.\n\nFlick: \"Go on, then. Before I think about it.\""]:
 			GameState.show_message(s)
 		return
-	get_tree().call_group("main", "goto", "thehollow")
+	var hold := door.get_parent() as Node3D
+	Threshold.enter(self, "thehollow", {"at": hold.to_global(Vector3(0, 0.1, 0.5)), "way": -hold.global_basis.z, "glow": Color(0.62, 0.70, 1.0), "power": 0.5, "deep": 1.0, "stand": 0.9, "sounds": [[0.0, "wisp", -7.0, 0.4], [0.3, "rustle", -10.0, 0.5]]})
 
 
 ## Who has come to look, and is not standing too close.

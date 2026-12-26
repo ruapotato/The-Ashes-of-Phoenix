@@ -171,7 +171,14 @@ func _drop(m: Dictionary) -> void:
 	if ember and GameState.has_item("breath"):
 		ember.breath_left = minf(1.0, ember.breath_left + 0.34)
 	var tw := create_tween()
-	tw.tween_property(n, "scale", Vector3(1.4, 0.04, 1.4), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# he lets go of his corner, sits down backwards, and is a heap of what he was
+	tw.tween_property(n, "rotation:x", 0.35, 0.16).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "rotation:x", -1.45, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		Sfx.play("hit", -7.0, 0.5)
+		FoeKit.puff_in(self, n.global_position + Vector3(0, 0.2, 0), Color(0.66, 0.64, 0.66), 22, 2.2, 0.26))
+	tw.tween_interval(0.25)
+	tw.tween_property(n, "scale", Vector3(1.25, 1.0, 0.05), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void: n.visible = false)
 	if up_men() == 2 or up_men() == 0:
 		go("stand" if up_men() == 0 else "creak")

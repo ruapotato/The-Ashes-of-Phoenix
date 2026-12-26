@@ -234,6 +234,7 @@ func respawn_point() -> Array:
 	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
 	if egg != null and (boss_state == 1 or dry_state == 1):
 		egg.take_back()
+	refill_fights()
 	return [checkpoint, PI]
 
 

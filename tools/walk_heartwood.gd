@@ -6,6 +6,7 @@ extends Node
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/walk_heartwood.tscn -- play
 
 const DT := 1.0 / 60.0
+const ElitePlay := preload("res://tools/elite_play.gd")
 const READ_FRAMES := 24
 
 var main: Node
@@ -97,6 +98,9 @@ func _watch() -> void:
 	if GameState.hearts < _hearts:
 		lost += _hearts - GameState.hearts
 		print("   -%d heart (%d left) in %s" % [_hearts - GameState.hearts, GameState.hearts, f.here])
+		for e: Node in get_tree().get_nodes_in_group("enemy"):
+			if e is Node3D and flat((e as Node3D).global_position).length() < 6.0 and absf((e as Node3D).global_position.y - ember.global_position.y) < 5.0:
+				print("      near: %s %.1f m off, state %s" % [(e.get_script() as Script).get_global_name(), flat((e as Node3D).global_position).length(), str(e.get("state"))])
 	_hearts = GameState.hearts
 	var p: Vector3 = ember.global_position
 	if p.distance_to(_was) > 3.0 and not _jumped:
@@ -183,6 +187,13 @@ func fight_step(t: Node3D) -> void:
 				steer(away)
 			else:
 				fwd = dist > 0.3
+	elif t is FoeElite:
+		var m: Dictionary = ElitePlay.step(t, ember)
+		steer(m["aim"])
+		fwd = m["fwd"]
+		block = m["block"]
+		atk = m["atk"] and not block
+		hold("jump", m["jump"])
 	elif t is Moth:
 		# wait for it with the blade ready, and cut as it comes down
 		fwd = dist > 2.6 or err(d) > 0.3
@@ -213,7 +224,7 @@ func fight(r: float, seconds: float = 40.0) -> void:
 		if t.get_instance_id() != cur:
 			cur = t.get_instance_id()
 			since = frames
-		if (frames - since) * DT > 16.0:
+		if (frames - since) * DT > (70.0 if t is FoeElite else 16.0):
 			_left[cur] = true            # cannot get at it: leave it be
 			print("   gave up on a ", t.get_script().get_global_name(), " at ", t.global_position)
 		fight_step(t)
@@ -391,13 +402,14 @@ func ash_to(to: Vector3) -> bool:
 
 ## Turns to face a spot exactly, the way a player does: shield up, leaning a little.
 func aim(at: Vector3) -> void:
-	for i in 50:
+	# (the shield keeps the way it was raised, so she turns with it down: touches of the stick, hardly leaving the spot)
+	hold("block", false)
+	for i in 130:
 		var d: Vector3 = flat(at)
 		steer(d)
 		if err(d) < 0.02 and i > 3:
 			break
-		hold("block", true)
-		hold("move_forward", true)
+		hold("move_forward", err(d) > 0.02 and i % 3 == 0)
 		await tick()
 	release_all()
 	await tick()
@@ -522,7 +534,7 @@ func _walk() -> void:
 		["10 Deathwatch Court: mid-boss", _s_court], ["11 First Nest: the egg, the plate", _s_nest], ["12 Taproot: first tap", _s_tap1],
 		["13 Cistern to Lamp Cell by egg, key 3", _s_cell], ["14 Back up to the Pool", _s_up], ["15 Sluice Room: lock 3, levers", _s_sluice],
 		["16 Amber Hall: pack, then the egg down the stream", _s_amber], ["17 Weigh Room: nine eggs, key 4", _s_weigh], ["18 Year Room: lock 4, second tap", _s_years],
-		["19 The Store (optional): ember shard", _s_store], ["20 Sluices again, and up the lift", _s_lift], ["21 High Ring: pack, shelves", _s_high],
+		["19 The Store (optional, by ash): ember shard", _s_store], ["20 Sluices again, and up the lift", _s_lift], ["21 High Ring: pack, shelves", _s_high],
 		["22 Windgate", _s_wind], ["23 Hanging Nests, Far Perch, key 5, and home by egg", _s_hanging], ["24 Whistling Hollow: lock 5, the breathing hole", _s_whistle],
 		["25 Two Nests: pit, third tap, the spring door", _s_two], ["26 Counterweight Loft", _s_loft], ["27 Crown Stair: the great door", _s_stair],
 		["28 THE BROODLESS", _s_boss], ["29 Empty Nest: mural, way out", _s_empty]]
@@ -793,7 +805,7 @@ func _s_cell() -> bool:
 			return false
 		await _round_pool(-90.0 + 180.0)
 		await wait(2.0)
-		if not await lay(Vector3(-25, 0, -25.1), Vector3(-25, 0, -22.0)):
+		if not await lay(Vector3(-25, 0, -25.4), Vector3(-25, 0, -22.0), 0.45):
 			return false
 		if not await until(func() -> bool: return egg() != null and egg().global_position.z < -49.0, 40.0, "the egg to float into the cell"):
 			return false
@@ -969,12 +981,10 @@ func _round(c: Vector2, a: float, r: float) -> bool:
 func _s_store() -> bool:
 	if egg() != null:
 		await call_home()
-	await round_to(20.0, 9.6)
-	if not await lay(Vector3(8.4, 0, -27.65), Vector3(8.4, 0, -25.0)):
-		return false
-	if not await until(func() -> bool: return egg() != null and egg().global_position.x > 20.1, 40.0, "the egg to float into the store"):
-		return false
-	if not await hatch():
+	await round_to(-20.0, 10.2)
+	var gate: Vector3 = f.door_store.global_position
+	await path([Vector3(gate.x - 2.4, 0, gate.z)])
+	if not await ash_to(Vector3(gate.x + 2.6, 0, gate.z)):       # between the bars, as smoke
 		return false
 	await use("Lift the bar", Vector3(21.2, 0, -31.6))
 	await path([Vector3(24, 0, -31.6)])

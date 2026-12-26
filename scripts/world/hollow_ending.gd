@@ -18,6 +18,8 @@ const CREDITS: Array = [
 	["", 20, 0.6],
 	["music from\nThe Legend of Tux  and  Rhabdos", 24, 0.5],
 	["", 20, 0.6],
+	["voices made with Zonos, by Zyphra", 24, 0.5],
+	["", 20, 0.6],
 	["free software, under the GPL-3.0", 24, 0.5],
 	["", 40, 1.2],
 	["Thank you for playing.", 34, 2.0],
@@ -105,7 +107,7 @@ class Bird extends Node3D:
 	func _init() -> void:
 		var red := Mats.flame(Color(0.80, 0.07, 0.02), Color(1.0, 0.44, 0.07), 0.85, 0.02)
 		var gold := Mats.flame(Color(0.92, 0.20, 0.03), Color(1.0, 0.78, 0.26), 1.15, 0.02)
-		var pale := Mats.flame(Color(1.0, 0.50, 0.10), Color(1.0, 0.92, 0.56), 1.3, 0.0)
+		var pale := Mats.flame(Color(1.0, 0.50, 0.10), Color(1.0, 0.92, 0.56), 1.3, 0.001)
 		for m: ShaderMaterial in [red, gold, pale]:
 			m.set_shader_parameter("fire", 1.0)
 			m.set_shader_parameter("fire_speed", 1.2)
@@ -367,6 +369,7 @@ func _veil(c: Color, a: float, s: float) -> void:
 
 func _say(text: String, s: float) -> void:
 	_screen.line = text
+	s = maxf(s, Voice.say(text) + 0.7)
 	var u := 0.0
 	while u < s and not _skip:
 		await get_tree().process_frame

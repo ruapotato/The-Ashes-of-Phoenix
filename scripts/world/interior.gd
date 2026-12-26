@@ -3,7 +3,7 @@ extends Node3D
 ## The inside of a Hearthvale hut: one round room under the thatch, a hearth, and whoever lives there.
 ## main.goto(<id>) builds one; the door leads back to that hut's doorstep in the village.
 ##   home         Ember's own house: her bed (sleep to change the hour), her savings, Flick's nest
-##   smithy       Smith Orra's shop: the Wingshield on the counter, forge-tea once it is sold
+##   smithy       Smith Orra's shop: one menu (ShopMenu) from her or from anywhere along the counter
 ##   house_maren  Maren and Bram's kitchen
 ##   house_pip    Hesta's, where Pip and Wren sleep in a bunk
 ##   house_tolle  Old Tolle's, full of nets
@@ -12,6 +12,7 @@ extends Node3D
 const IDS: Array[String] = ["home", "smithy", "house_maren", "house_pip", "house_tolle"]
 const R := 4.6
 const WALL := 2.7
+const SHOP_PROMPT := "See what Orra sells"
 
 var mood := "day"
 var id := ""
@@ -87,7 +88,7 @@ func _flames(parent: Node3D, pos: Vector3, s: float) -> void:
 	var mat: ShaderMaterial = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
 	for k in 4:
 		var tip := Vector3(sin(k * 2.1) * 0.12, 0.8 + (k % 3) * 0.2, cos(k * 1.7) * 0.12)
-		var f := WorldProps.part(parent, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7), MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8), mat, pos, Vector3.ONE * s, Vector3(0, k * 1.6, 0))
+		var f := WorldProps.part(parent, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7), MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8), mat, pos + Vector3(cos(k * 1.6), 0, sin(k * 1.6)) * 0.09 * s, Vector3.ONE * s * (1.0 - 0.09 * k), Vector3(0, k * 1.6, 0))
 		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -357,9 +358,22 @@ func _smithy() -> void:
 	var slate := WorldProps.part(counter, MeshKit.round_box(Vector3(0.5, 0.4, 0.04), 0.01), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.008}), Vector3(-1.3, 1.2, 0.1), Vector3.ONE, Vector3(-0.25, 0, 0))
 	for k in 3:
 		WorldProps.part(slate, MeshKit.round_box(Vector3(0.34 - k * 0.06, 0.02, 0.01), 0.004), Mats.toon(Color(0.92, 0.92, 0.88), {"outline": 0.0}), Vector3(-0.02, 0.1 - k * 0.1, 0.024))
-	WorldProps.plaque(counter, Vector3(-1.3, 1.1, 0.75), "Read the slate", func() -> String:
-		var first: String = "WINGSHIELD - SOLD (don't ask, I'm not making another till spring)" if GameState.has_item("wingshield") else "WINGSHIELD, phoenix-wing pattern - %d sunstones" % VillageBuild.SHIELD_PRICE
-		return "ORRA - SMITH\n\n%s\nFORGE-TEA, mends what ails you - 5\nSHARPENING - ask\nCREDIT - no" % first, 1.7)
+	# one prompt, all along the front of the counter: what she sells is all in the one menu
+	for x: float in [-1.8, 0.0, 1.8]:
+		var ask := Interactable.new(SHOP_PROMPT, 2.6, orra_shop)
+		ask.position = Vector3(x, 0.5, 0.8)
+		counter.add_child(ask)
+	# griddle cakes under a cloth, and a bag of feed
+	var cakes := Node3D.new()
+	cakes.position = Vector3(-0.72, 1.0, 0.1)
+	cakes.scale = Vector3.ONE * 0.62
+	counter.add_child(cakes)
+	ShopPics.griddle_cakes(cakes)
+	var bag := Node3D.new()
+	bag.position = Vector3(2.05, 1.0, -0.02)
+	bag.scale = Vector3.ONE * 0.85
+	counter.add_child(bag)
+	ShopPics.feed(bag)
 	WorldProps.part(counter, MeshKit.column([[1.0, 0.13, 0.13], [1.14, 0.16, 0.16], [1.24, 0.07, 0.07]], 10), _iron, Vector3(-0.3, 0, 0.05))
 	WorldProps.part(counter, MeshKit.column([[1.0, 0.05, 0.05], [1.09, 0.06, 0.06]], 8), Mats.toon(Color(0.90, 0.86, 0.78), {"outline": 0.006}), Vector3(0.05, 0, 0.2))
 	# wares on the walls: tongs and hammers behind her, horseshoes and scythe blades out front
@@ -385,8 +399,11 @@ func _smithy() -> void:
 	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "Scythe blades, a billhook, two hay knives. Farm iron, every piece.\n\nA card is tucked behind them: \"NOT SWORDS. I do not make swords. Hearthvale has one sword and it is older than my anvil. - O.\"", 1.7)
 	_rug(Vector3(0, 0, 1.9), 1.7, 1.2, Color(0.30, 0.26, 0.30))
 	_pots([at(0.75, 3.9), at(-0.72, 3.9)])
-	keeper = _person(Vector3(0.2, 0, -1.6), 0.0, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05, "apron": true}, [orra_says])
+	keeper = _person(Vector3(0.2, 0, -1.6), 0.0, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05, "apron": true}, [func() -> String:
+		orra_shop()
+		return ""])
 	keeper.name = "Orra"
+	keeper.prompt(SHOP_PROMPT)
 
 
 func _show_stock() -> void:
@@ -395,23 +412,56 @@ func _show_stock() -> void:
 	_sold_tag.visible = sold
 
 
-## Talking to Orra is how the shield is bought; once it is sold she sells forge-tea instead.
-func orra_says() -> String:
+## What she says as the shop opens.
+func orra_greets() -> String:
 	if not GameState.has_item("wingshield"):
-		if GameState.spend_sunstones(VillageBuild.SHIELD_PRICE):
-			GameState.give_item("wingshield")
-			if GameState.has_item("emberblade"):
-				GameState.set_objective("Go north into Northvale and enter the Sanctum")
-			_show_stock()
-			GameState.save_game()
-			return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. Blows from the front are turned aside.\n\nWith the shield up, {jump} hops the way you are walking: to either side, or a flip back." % VillageBuild.SHIELD_PRICE
-		return "Smith Orra: \"The Wingshield? Phoenix-wing pattern, my own work, and the only one I have. %d sunstones and it's on your arm. You've got %d.\n\nThere's more of them about this village than people think. Roofs. The pond. Up the Roost. Birds like shiny things and they are NOT tidy.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
-	if GameState.hearts < GameState.max_hearts:
-		if GameState.spend_sunstones(5):
-			GameState.heal_full()
-			return "Orra pours a cup of forge-tea from the kettle on the counter and takes 5 sunstones for it. It tastes of iron and honey.\n\nYour hearts are whole."
+		return "Smith Orra: \"The Wingshield? Phoenix-wing pattern, my own work, and the only one I have. %d sunstones and it's on your arm. You've got %d.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
+	if not GameState.whole():
 		return "Smith Orra: \"You look chewed. Forge-tea's five sunstones and you've %d. ...Go and sit by my fire a minute. That's free.\"" % GameState.sunstones
-	return "Smith Orra: \"The shield's SOLD - to you, so stop eyeing the stand. Hold {block} to put it between you and whatever's biting; it only stops what's in front of you, mind.\n\nCome back chewed and there's forge-tea. Five sunstones a cup.\""
+	return "Smith Orra: \"The shield's SOLD - to you, so stop eyeing the stand. Come back chewed and there's forge-tea. Sharpening, ask. Credit, no.\""
+
+
+## Talking to Orra, or using her counter from either end.
+func orra_shop() -> void:
+	var well := func() -> String:
+		return "Smith Orra: \"You're in one piece. Keep your stones.\"" if GameState.whole() else ""
+	ShopMenu.open_shop(self, {"title": "ORRA - SMITH", "greet": orra_greets(), "wares": [
+		{"id": "wingshield", "name": "Wingshield", "price": VillageBuild.SHIELD_PRICE, "pic": ShopPics.shield, "closes": true,
+			"what": "Phoenix-wing pattern. Hold {block} to raise it: blows from the front are turned aside.",
+			"sold": func() -> bool: return GameState.has_item("wingshield"),
+			"gone": "Smith Orra: \"SOLD. Don't ask, I'm not making another till spring.\"",
+			"poor": func() -> String: return "Smith Orra: \"%d, and you've %d. There's more of them about this village than people think. Roofs. The pond. Up the Roost. Birds like shiny things and they are NOT tidy.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones],
+			"buy": _sell_shield},
+		{"id": "tea", "name": "Forge-tea", "price": 5, "pic": ShopPics.forge_tea, "no": well,
+			"what": "Mends what ails you: all your hearts. Drunk here, at the counter.",
+			"poor": func() -> String: return "Smith Orra: \"Five for the tea and you've %d. Go and sit by my fire a minute. That's free.\"" % GameState.sunstones,
+			"buy": func() -> String:
+				GameState.heal_full()
+				return "Orra pours a cup of forge-tea from the kettle on the counter. It tastes of iron and honey. Your hearts are whole."},
+		{"id": "cake", "name": "Griddle cake", "price": 2, "pic": ShopPics.griddle_cakes, "no": well,
+			"what": "Done on the flat of a shovel. Mends one heart.",
+			"poor": "Smith Orra: \"Two for a cake. I'm a smith, not a charity.\"",
+			"buy": func() -> String:
+				for q in 4:
+					GameState.mend()
+				return "Hot, black at the edges, and very slightly magnetic. One heart restored."},
+		{"id": "feed", "name": "Phoenix feed", "price": 3, "pic": ShopPics.feed,
+			"what": "Scatter a pinch, and every true phoenix you have annoyed lets it go.",
+			"no": func() -> String: return "Smith Orra: \"Have you hit one? No? Then they like you as you are. Save your stones.\"" if TruePhoenix.strikes == 0 else "",
+			"poor": "Smith Orra: \"Three the bag. You should have thought of that before you hit one.\"",
+			"buy": func() -> String:
+				TruePhoenix.strikes = 0
+				return "You scatter a pinch on the doorstep. Somewhere, every true phoenix you have ever annoyed decides to let it go. This once."},
+	]})
+
+
+func _sell_shield() -> String:
+	GameState.give_item("wingshield")
+	if GameState.has_item("emberblade"):
+		GameState.set_objective("Go north into Northvale and enter the Sanctum")
+	_show_stock()
+	GameState.save_game()
+	return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. Blows from the front are turned aside.\n\nWith the shield up, {jump} hops the way you are walking: to either side, or a flip back." % VillageBuild.SHIELD_PRICE
 
 
 # ---------------------------------------------------------------- Maren and Bram

@@ -54,7 +54,9 @@ func _ready() -> void:
 	_home = global_position
 
 
-func take_hit(_from: Node3D, dmg: int) -> void:
+func take_hit(from: Node3D, dmg: int) -> void:
+	if hp <= 0:
+		return
 	hp -= dmg
 	if hp <= 0:
 		if randf() < 0.35:
@@ -67,7 +69,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 			var at: Vector3 = hit["position"] if not hit.is_empty() else Vector3(_home.x, _home.y - 2.2, _home.z)
 			h.global_position = at
 		died.emit()
-		queue_free()
+		FoeDeath.fall(self, from, "flutter")
 
 
 func _physics_process(delta: float) -> void:

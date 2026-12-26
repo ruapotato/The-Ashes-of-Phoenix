@@ -131,6 +131,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if hp <= 0:
 		remove_from_group("enemy")
 		state = "dead"
+		collision_layer = 0
 		_timer = 1.6
 		died.emit()
 	elif _dealt >= 4:
@@ -173,7 +174,7 @@ func _physics_process(delta: float) -> void:
 			_face(to, 3.4, delta)
 			stride = 0.4
 			velocity = velocity.move_toward(Vector3.ZERO, 20.0 * delta)
-			if to.length() < 2.4 and _timer < 0.8 and ember._invuln <= 0.0 and absf(ember.global_position.y - global_position.y) < 1.6:
+			if to.length() < 2.4 and _timer < 0.8 and not ember.untouchable() and absf(ember.global_position.y - global_position.y) < 1.6:
 				ember.hurt(1, global_position)       # leaning on it is not wise
 			if _timer <= 0.0:
 				if hp <= MAX_HP * 0.7 and not _dug:
@@ -207,7 +208,7 @@ func _physics_process(delta: float) -> void:
 			stride = 2.6
 			if to.length() < 2.0 and _dir.dot(to.normalized()) > -0.2 and absf(ember.global_position.y - global_position.y) < 1.7:
 				# a shield will not stop this: it only makes it kinder
-				if ember._ash <= 0.0 and ember._invuln <= 0.0:
+				if not ember.untouchable():
 					var side: Vector3 = _dir.cross(Vector3.UP) * (1.0 if _dir.cross(Vector3.UP).dot(to) > 0.0 else -1.0)
 					ember.hurt(1, ember.global_position - side)
 			if _timer <= 0.0:
@@ -256,10 +257,9 @@ func _physics_process(delta: float) -> void:
 		"dead":
 			velocity = Vector3.ZERO
 			roll = 1.0
-			_body.scale = Vector3.ONE * maxf(0.05, minf(1.0, _timer / 0.9))
-			if _timer <= 0.0:
-				_burst(global_position + Vector3(0, 0.4, 0), 2.0)
-				queue_free()
+			_body.position.y += 0.012 * sin(_timer * 40.0) * maxf(0.0, _timer - 0.5)       # its legs going, slower
+			if _timer <= 0.35:
+				FoeDeath.fall(self, null, "still")
 				return
 	var under: bool = state == "under" or state == "knock_under"
 	_shape.disabled = under

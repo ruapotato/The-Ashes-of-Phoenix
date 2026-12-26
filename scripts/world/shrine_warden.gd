@@ -61,7 +61,7 @@ func _ignite() -> void:
 	_timer = BURN_TIME
 
 
-func take_hit(_from: Node3D, _dmg: int) -> void:
+func take_hit(from: Node3D, _dmg: int) -> void:
 	if _hurt > 0.0 or hp <= 0:
 		return
 	_hurt = 0.25
@@ -77,9 +77,7 @@ func take_hit(_from: Node3D, _dmg: int) -> void:
 			(w[0] as Node).queue_free()
 		_waves.clear()
 		died.emit()
-		var tw := create_tween()
-		tw.tween_property(_body, "scale", Vector3(1.2, 0.05, 1.2), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		tw.tween_callback(queue_free)
+		FoeDeath.fall(self, from, "kneel")
 	elif _burn_hits >= HITS_PER_BURN:
 		# the pool in it puts the fire out - and it heaves the water off itself, twice (three times once it is hurt)
 		burning = 0.0

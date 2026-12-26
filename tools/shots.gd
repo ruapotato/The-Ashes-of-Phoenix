@@ -246,6 +246,8 @@ func _play() -> void:
 	await _frames(20)
 	GameState.add_sunstones(VillageBuild.SHIELD_PRICE)
 	(main.area as Interior).keeper.talk()
+	ShopMenu.current.buy()
+	await _frames(60)
 	print("bought shield: ", GameState.has_item("wingshield"), "  sunstones left: ", GameState.sunstones)
 	GameState.clear_all_messages()
 	await main.goto("village")

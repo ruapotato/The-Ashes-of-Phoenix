@@ -182,7 +182,14 @@ func take_hit(from: Node3D, dmg: int) -> void:
 				(a as Node).queue_free()
 		died.emit()
 		var tw := create_tween()
+		# the fire makes one last rush at the bars, gets nowhere, and goes down gulp by gulp
 		tw.tween_property(_core, "scale", Vector3.ONE * 1.5, 0.25)
+		tw.tween_callback(func() -> void:
+			Sfx.play("flare", 0.0, 0.5)
+			FoeKit.puff_in(get_parent(), _core.global_position, Color(1.0, 0.55, 0.15), 60, 7.0, 0.3))
+		tw.tween_property(_core, "scale", Vector3(0.9, 1.7, 0.9), 0.18)
+		tw.tween_property(_core, "scale", Vector3(1.2, 0.6, 1.2), 0.20)
+		tw.tween_property(_core, "scale", Vector3(0.6, 1.1, 0.6), 0.20)
 		tw.tween_property(_core, "scale", Vector3.ZERO, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(_light, "light_energy", 0.0, 0.9)
 		tw.tween_callback(queue_free)

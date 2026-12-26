@@ -227,6 +227,7 @@ func _restore() -> void:
 
 ## Where she rises if her last heart goes: the last safe ledge, so a sealed fight can never shut her out.
 func respawn_point() -> Array:
+	refill_fights()
 	return [checkpoint, PI]
 
 
@@ -470,6 +471,9 @@ func _spawn(kind: String, pos: Vector3) -> Node3D:
 			var b := Cinderling.new()
 			b.make_brute()
 			e = b
+		"stilt":
+			e = EliteStilt.new()
+			(e as EliteStilt).roam = 6.4
 		_:
 			e = Cinderling.new()
 	e.position = pos
@@ -737,7 +741,7 @@ func _build_reeds() -> void:
 	_reed_door = door_at(Vector3(16, 0, -36.5), true, false)
 	_reed_chest = key_chest(Vector3(23, 0, -46.0), 0.0, false, "k_reed")
 	_hide_chest(_reed_chest)
-	pots([Vector3(30.5, 0, -38.5), Vector3(29.6, 0, -38.3), Vector3(30.6, 0, -51.5), Vector3(22.0, 0, -52.0), Vector3(23.0, 0, -52.2)])
+	fight_pots("reeds", [Vector3(30.5, 0, -38.5), Vector3(29.6, 0, -38.3), Vector3(30.7, 0, -50.4), Vector3(15.6, 0, -39.4), Vector3(23.0, 0, -52.2)], func() -> int: return _reed_state)
 	# reeds, standing in stone troughs along the walls
 	var reed := Mats.toon(Color(0.30, 0.52, 0.30), {"color2": Color(0.62, 0.58, 0.30), "gradient": 1.0, "outline": 0.008})
 	for spot: Vector3 in [Vector3(20, 0, -52.2), Vector3(26, 0, -52.2), Vector3(22, 0, -37.8), Vector3(27, 0, -37.8)]:
@@ -777,10 +781,12 @@ func _build_reeds() -> void:
 func _start_reeds() -> void:
 	_reed_state = 1
 	_move_door(_reed_door, false)
-	for q: Array in [["cinderling", Vector3(20, 0.3, -48)], ["cinderling", Vector3(27, 0.3, -42)], ["cinderling", Vector3(28, 0.3, -49)], ["moth", Vector3(22, 3.2, -44)], ["moth", Vector3(27, 3.2, -47)]]:
+	for q: Array in [["cinderling", Vector3(20, 0.3, -48)], ["cinderling", Vector3(27, 0.3, -42)], ["moth", Vector3(22, 3.2, -44)], ["moth", Vector3(27, 3.2, -47)], ["stilt", Vector3(24.4, 0.1, -45)]]:
 		var kind: String = q[0]
 		var at: Vector3 = q[1]
 		_reed_foes.append(_spawn(kind, at))
+	# it stands among the reeds like something made to stand there, till the small ones are nearly done
+	(_reed_foes.back() as EliteStilt).hold_back(_reed_foes.slice(0, 4))
 
 
 # ------------------------------------------------------------------ 7. the tide cistern, the vestry, and the tide itself
@@ -1190,7 +1196,7 @@ func _build_pike() -> void:
 		_pike.position = Vector3(-23, 0, -48.1)
 		add_child(_pike)
 		_pike.died.connect(_on_pike_down)
-	pots([Vector3(-15.0, 0, -52.0), Vector3(-15.2, 0, -38.2), Vector3(-31.0, 0, -38.2), Vector3(-30.2, 0, -38.0)])
+	fight_pots("pike", [Vector3(-15.0, 0, -52.0), Vector3(-15.2, 0, -38.2), Vector3(-31.0, 0, -38.2), Vector3(-30.2, 0, -38.0)], func() -> int: return _pike_state)
 
 
 func _on_pike_down() -> void:
@@ -1211,7 +1217,7 @@ func _build_three_doors() -> void:
 	_door3("echo", 23.0)
 	_door3("reflection", 28.0)
 	pots([Vector3(30.5, 0, -81.4), Vector3(29.5, 0, -81.2), Vector3(15.9, 0, -82.0), Vector3(15.3, 0, -94.6)])
-	_spawn("brute", Vector3(25, 0.9, -85))
+	_spawn("stilt", Vector3(24, 0.1, -86.5))
 	_spawn("cinderling", Vector3(20, 0.3, -83))
 	_link(Vector3(28, 0, -96), Vector3(28, 0, -100))
 
@@ -1340,7 +1346,7 @@ func _build_warden() -> void:
 	_needle(Vector3(23, 0.05, -139))
 	for p: Vector3 in [Vector3(16, 0, -133), Vector3(30, 0, -133), Vector3(16, 0, -145), Vector3(30, 0, -145)]:
 		_pillar(p)
-	pots([Vector3(13.4, 0, -138), Vector3(13.4, 0, -140), Vector3(32.6, 0, -138), Vector3(32.6, 0, -140), Vector3(20, 0, -148.8), Vector3(26, 0, -148.8)])
+	fight_pots("warden", [Vector3(13.4, 0, -138), Vector3(13.4, 0, -140), Vector3(32.6, 0, -138), Vector3(32.6, 0, -140), Vector3(20, 0, -148.8), Vector3(26, 0, -148.8)], func() -> int: return _fight)
 	_link(Vector3(23, 0, -150), Vector3(23, 0, -154))
 	# the vault
 	_shell(17, 29, -154, -166, {"s": [23.0]})

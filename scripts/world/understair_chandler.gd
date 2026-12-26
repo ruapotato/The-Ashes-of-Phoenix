@@ -493,7 +493,7 @@ func _dark_stand() -> Node3D:
 
 ## Two wet fingers, and the flame that is Ember goes down to nearly nothing. Never quite to nothing.
 func _pinch(ember: EmberPlayer) -> void:
-	if ember._invuln > 0.0 or ember.frozen or ember._ash > 0.0:
+	if ember.untouchable():
 		return
 	pinched += 1
 	var take: int = clampi(GameState.hearts - 1, 0, 3)

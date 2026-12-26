@@ -785,16 +785,16 @@ func _part_finds() -> void:
 	await _frames(3)
 	check("wayfarer: a rumour about something not yet found, and meeting him counts", heard.contains("Ansel") and WorldFinds.is_found("camp"), heard.left(60))
 	GameState.sunstones = 10
-	var pitch: String = fd._pell()
+	fd._pell()
 	await _frames(3)
-	check("pedlar: no sale without the stones", not GameState.flag("pell_sold") and pitch.contains("Come back heavier") and WorldFinds.is_found("pedlar"))
+	var pack: ShopMenu = ShopMenu.current
+	check("pedlar: no sale without the stones", pack != null and not pack.buy() and not GameState.flag("pell_sold") and pack.said.contains("Come back heavier") and WorldFinds.is_found("pedlar"))
 	GameState.sunstones = 200
-	fd._pell()
 	shards = GameState.shards
-	fd._pell()
-	await _frames(3)
+	pack.buy()
+	await _frames(60)
 	GameState.clear_all_messages()
-	check("pedlar: asked twice with 120 to spare, he sells his shard - once", GameState.flag("pell_sold") and GameState.sunstones == 80 and GameState.shards == shards + 1 and fd._pell().contains("Nothing left"))
+	check("pedlar: with 120 to spare, he sells his shard - once", GameState.flag("pell_sold") and GameState.sunstones == 80 and GameState.shards == shards + 1 and fd._pell().contains("Nothing left") and not ShopMenu.is_open())
 	var pd: Vector2 = field.on_road("east", 50.0, 3.0)
 	check("pedlar: he keeps hours on the roads", fd.pedlar.routine.size() >= 5 and Vector2(fd.pedlar.position.x - pd.x, fd.pedlar.position.z - pd.y).length() < 60.0)
 

@@ -23,6 +23,8 @@ var _kite_base: Array[Basis] = []
 var _old_kite: Node3D
 var _tell_t := 0.0
 var _vane: WorldSway
+var _stall: StaticBody3D
+var _greeted := 0
 
 
 func _init(canyon: Node3D) -> void:
@@ -212,16 +214,12 @@ func _shop() -> void:
 	nine.visible = not GameState.flag("cn_bought_shard")
 	b.set_meta("nine", nine)
 	g.spots["counter"] = [p + Vector3(1.5, 0, 0), -PI * 0.5]
-	var one := Interactable.new("Kite Number Nine: %d sunstones" % SHARD_PRICE, 1.35, func() -> void: _buy_nine(nine))
-	one.position = Vector3(1.15, 1.0, 1.0)
-	one.enabled = not GameState.flag("cn_bought_shard")
-	b.add_child(one)
-	b.set_meta("one", one)
-	var two := Interactable.new("Tell-tale kites: %d sunstones" % TELL_PRICE, 1.35, func() -> void: _buy_tells(b))
-	two.position = Vector3(-0.95, 1.0, 1.0)
-	two.enabled = not GameState.flag("cn_bought_tell")
-	b.add_child(two)
-	b.set_meta("two", two)
+	var it := Interactable.new("See what Gil sells", 2.1, open_shop)
+	it.position = Vector3(0.1, 1.0, 1.0)
+	it.enabled = not _sold_out()
+	b.add_child(it)
+	b.set_meta("counter", it)
+	_stall = b
 	b.name = "GilsStall"
 
 
@@ -234,33 +232,44 @@ static func _short_kite(s: float) -> CanyonKit.Cloth:
 	return c
 
 
-func _buy_nine(nine: Node3D) -> void:
-	if GameState.flag("cn_bought_shard"):
-		return
-	if not GameState.spend_sunstones(SHARD_PRICE):
-		GameState.show_message("Gil: \"Number Nine. Never came down on its own, that one; I had to go and get it. There's something in the middle of it, where the sticks cross. It's warm. I don't like to pick at it.\n\nSeventy. ...No, you've not got seventy, have you.\"")
-		return
+func _sold_out() -> bool:
+	return GameState.flag("cn_bought_shard") and GameState.flag("cn_bought_tell")
+
+
+## Gil's shop: from the front of the plank or from Gil.
+func open_shop() -> void:
+	_greeted += 1
+	ShopMenu.open_shop(self, {"title": "GIL'S KITES", "greet": ["Gil: \"Kites, mostly. Sailcloth if you've a ship. Prices are what they are. It's not as if I get a lot of passing trade. It passes, but it's generally about forty feet up.\"",
+			"Gil: \"I sold a kite to a mule once. Long story. Short mule.\""][(_greeted - 1) % 2],
+		"wares": [
+			{"id": "tells", "name": "Tell-tale kites", "price": TELL_PRICE, "pic": ShopPics.tell_tales, "closes": true, "what": "Little yellow ones, the set. One goes up over anything in this canyon that is hidden or stuck.",
+				"sold": func() -> bool: return GameState.flag("cn_bought_tell"),
+				"gone": "Gil: \"They're up. Look for the little yellow ones.\"",
+				"poor": "Gil: \"Tell-tales. Little yellow ones. I put one up over anything in this canyon that's hidden or stuck or that nobody's got round to, and it stays up till somebody has. Forty the set. It's the climbing you're paying for.\"",
+				"buy": _sell_tells},
+			{"id": "nine", "name": "Kite Number Nine", "price": SHARD_PRICE, "pic": ShopPics.kite_nine, "closes": true, "what": "Never came down on its own. There is something warm in the middle, where the sticks cross.",
+				"sold": func() -> bool: return GameState.flag("cn_bought_shard"),
+				"gone": "Gil: \"There was only the one Number Nine. That's how the numbers work.\"",
+				"poor": "Gil: \"Number Nine. Never came down on its own, that one; I had to go and get it. There's something in the middle of it, where the sticks cross. It's warm. I don't like to pick at it. Seventy. ...No, you've not got seventy, have you.\"",
+				"buy": _sell_nine, "then": func() -> void:
+					GameState.add_shard()
+					GameState.save_game()},
+		]})
+
+
+func _sell_nine() -> String:
 	GameState.flags["cn_bought_shard"] = true
-	nine.visible = false
-	(nine.get_parent().get_meta("one") as Interactable).enabled = false
-	Sfx.play("pickup", -5.0)
-	g.say("Gil: \"Sold. Mind the - oh, it's come apart in your hand. It does that. Kites are ninety parts opinion.\"\n---\nIn among the sticks and the string is a warm red coal the size of a plum stone.")
-	GameState.add_shard()
-	GameState.save_game()
+	(_stall.get_meta("nine") as Node3D).visible = false
+	(_stall.get_meta("counter") as Interactable).enabled = not _sold_out()
+	return "Gil: \"Sold. Mind the - oh, it's come apart in your hand. It does that. Kites are ninety parts opinion.\"\n---\nIn among the sticks and the string is a warm red coal the size of a plum stone."
 
 
-func _buy_tells(b: StaticBody3D) -> void:
-	if GameState.flag("cn_bought_tell"):
-		return
-	if not GameState.spend_sunstones(TELL_PRICE):
-		GameState.show_message("Gil: \"Tell-tales. Little yellow ones. I put one up over anything in this canyon that's hidden or stuck or that nobody's got round to, and it stays up till somebody has.\n\nForty the set. It's the climbing you're paying for.\"")
-		return
+func _sell_tells() -> String:
 	GameState.flags["cn_bought_tell"] = true
-	(b.get_meta("two") as Interactable).enabled = false
-	Sfx.play("pickup", -5.0)
+	(_stall.get_meta("counter") as Interactable).enabled = not _sold_out()
 	_tell_tales()
-	GameState.show_message("Gil: \"Done. ...What? I'm QUICK. Look up: anywhere there's a little yellow kite, there's something under it, or behind it, or stuck to it. When it comes down, you've had it.\"")
 	GameState.save_game()
+	return "Gil: \"Done. ...What? I'm QUICK. Look up: anywhere there's a little yellow kite, there's something under it, or behind it, or stuck to it. When it comes down, you've had it.\""
 
 
 ## Nance's frame: a great striped sail half made, and the bales of what it is made of.
@@ -510,10 +519,12 @@ func _people() -> void:
 			g.goal.call_deferred()
 		return ""
 	_person("gil", 57.6, 0.80, PI * 0.5, {"robe": Color(0.22, 0.44, 0.50), "hair": Color(0.18, 0.13, 0.11), "hat": "cap", "scale": 1.05}, [
-		Villager.by_story([
-			["flag:cn_bought_shard&flag:cn_bought_tell", "Gil: \"You've cleaned me out. I shall have to make something. I hate that.\""],
-			["", "Gil: \"Kites, mostly. Sailcloth if you've a ship. Have a look along the plank: left end's the tell-tales, right end's Number Nine.\n\nPrices are what they are. It's not as if I get a lot of passing trade. It passes, but it's generally about forty feet up.\""]]),
-		"Gil: \"I sold a kite to a mule once. Long story. Short mule.\""])
+		func() -> String:
+			if _sold_out():
+				return "Gil: \"You've cleaned me out. I shall have to make something. I hate that.\""
+			open_shop()
+			return ""])
+	(folk["gil"] as Villager).prompt("See what Gil sells")
 	_person("nance", 28.4, 0.50, 2.4, {"robe": Color(0.80, 0.58, 0.24), "hair": Color(0.40, 0.18, 0.10), "scale": 0.98}, [
 		"Nance: \"Sailcloth. Forty threads to the inch, waxed twice. There isn't a sea for two hundred miles. People do ask.\"",
 		Villager.by_story([

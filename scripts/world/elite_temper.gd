@@ -1,0 +1,372 @@
+class_name EliteTemper
+extends FoeElite
+## THE JOURNEYMAN (the Forge) - an iron smith's hand, riveted together out of offcuts, that was told to keep the heat up.
+## Iron is black when it is cold, and rings; iron is orange when it is hot, and gives. Read the metal.
+##   Cold, it swings its hammer once at a time, or flicks slag off its tongs, and no blade marks it. When that has got it
+##   nowhere it beats its own chest until it glows, and comes on with three blows running. Hold the shield through all
+##   three (or be ash) and it has spent itself: it stands there bright and soft, and that is when it can be cut. Then it
+##   blows off steam and goes black again.
+##   A burst of the wand, or a bolt, brings it up to heat at once.
+
+var heat := 0.0
+var _trunk: Node3D
+var _head: Node3D
+var _hammer: Node3D
+var _tongs: Node3D
+var _legs: Array[Node3D] = []
+var _steam: CPUParticles3D
+var _coals: OmniLight3D
+var _grille: ShaderMaterial
+var _stride := 0.0
+var _tries := 0
+var _n := 0
+var _flicked := false
+var _dunk := 0.0
+
+
+func _init() -> void:
+	super()
+	death = "topple"
+	hp = 7
+	thick = 0.62
+	head_y = 2.45
+	open_cuts = 4
+	after = "quench"
+	chips = Color(1.0, 0.55, 0.15)
+	turn_rate = 2.4
+	tells = {"lift": "shield", "slam": "shield", "wind": "shield", "swing": "shield", "flick": "shield"}
+	openings = ["spent"]
+	collider(capsule_shape(0.56, 1.95), Vector3(0, 0.975, 0))
+
+
+func sculpt() -> void:
+	var iron := Color(0.30, 0.30, 0.34)
+	var dark := Color(0.15, 0.15, 0.18)
+	var rust := Color(0.42, 0.24, 0.16)
+	var hide_ := Color(0.38, 0.23, 0.14)
+	var brass := Color(0.72, 0.52, 0.22)
+	_grille = Mats.toon(Color(1.0, 0.42, 0.08), {"emission": Color(1.4, 0.4, 0.05), "outline": 0.0})
+	_trunk = pivot(body, Vector3(0, 0.74, 0))
+	part(_trunk, shape("temper_trunk", func() -> Array:
+		var g := RandomNumberGenerator.new()
+		g.seed = 9
+		var b: Array = [bit(MeshKit.column([[-0.10, 0.30, 0.27], [0.0, 0.36, 0.33], [0.22, 0.44, 0.40], [0.50, 0.55, 0.46], [0.72, 0.56, 0.45], [0.88, 0.44, 0.36], [0.98, 0.24, 0.22]], 20), Vector3.ZERO, Vector3.ONE, Vector3(0.10, 0, 0), dark, iron)]
+		# plates lapped over one another, no two alike, each with its row of rivets
+		for row in 3:
+			for i in 7:
+				var a: float = TAU * (i + 0.5 * (row % 2)) / 7.0 + 0.2
+				if row == 1 and cos(a) > 0.75:
+					continue                 # the firebox door goes here
+				var y: float = 0.14 + row * 0.27
+				var r0: float = [0.44, 0.53, 0.54][row]
+				var tilt: float = [-0.30, -0.12, 0.42][row]
+				var way := Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, tilt)
+				var at := Vector3(sin(a) * r0, y + cos(a) * -0.03, cos(a) * r0 * 0.86)
+				b.append(bit(MeshKit.round_box(Vector3(0.44, 0.31, 0.05), 0.025, 0.02, 70 + i + row * 9), at, Vector3.ONE, way.get_euler(), iron.lerp(rust, g.randf() * 0.7), iron.lerp(dark, g.randf())))
+				for q: Vector2 in [Vector2(-0.17, 0.11), Vector2(0.17, 0.11), Vector2(-0.17, -0.11), Vector2(0.17, -0.11)]:
+					b.append(lump(at + way * Vector3(q.x, q.y, 0.032), Vector3.ONE * 0.026, iron.lightened(0.25)))
+		for sx: float in [1.0, -1.0]:       # the straps and a leather apron, burnt along the hem
+			b.append(bit(MeshKit.tube(MeshKit.bezier(Vector3(sx * 0.20, 0.36, 0.49), Vector3(sx * 0.26, 0.86, 0.56), Vector3(sx * 0.26, 1.08, 0.12), Vector3(sx * 0.20, 0.70, -0.46), 9), FoeElite.radii(9, 0.03, 0.035, 0.03), 6), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, hide_))
+		for i in 7:
+			var x: float = (i - 3) * 0.115
+			b.append(blade(Vector3(x, 0.34, 0.47 - absf(x) * 0.20), Vector3(x * 1.2, -0.44 + g.randf_range(-0.07, 0.09), 0.45 - absf(x) * 0.25), 0.085, hide_, hide_.darkened(0.55), Vector3(0, 0, 0.09), Vector3.RIGHT, 0.022, 0.6))
+		b.append(bit(MeshKit.ring(0.40, 0.37, Vector2(0.035, 0.045), 24, 6), Vector3(0, 0.02, 0.0), Vector3.ONE, Vector3(0.06, 0, 0), hide_.darkened(0.2)))
+		b.append(bit(MeshKit.round_box(Vector3(0.15, 0.12, 0.05), 0.02, 0.01, 4), Vector3(0, 0.04, 0.40), Vector3.ONE, Vector3.ZERO, brass))
+		# the flue on its back
+		b.append(bit(MeshKit.column([[0.0, 0.11, 0.11], [0.30, 0.10, 0.10], [0.62, 0.095, 0.095], [0.66, 0.14, 0.14], [0.74, 0.13, 0.13], [0.72, 0.08, 0.08]], 14), Vector3(0.16, 0.66, -0.40), Vector3.ONE, Vector3(-0.22, 0, -0.10), dark, rust))
+		for y: float in [0.16, 0.44]:
+			b.append(bit(MeshKit.ring(0.115, 0.115, Vector2(0.016, 0.022), 14, 5), Vector3(0.16, 0.66, -0.40) + Basis.from_euler(Vector3(-0.22, 0, -0.10)) * Vector3(0, y, 0), Vector3.ONE, Vector3(-0.22, 0, -0.10), brass))
+		# bars of the firebox door
+		b.append(bit(MeshKit.ring(0.17, 0.15, Vector2(0.03, 0.04), 20, 6), Vector3(0, 0.50, 0.49), Vector3.ONE, Vector3(PI * 0.5 - 0.1, 0, 0), iron.lightened(0.1)))
+		for i in 4:
+			b.append(stick(Vector3((i - 1.5) * 0.072, 0.37, 0.50), Vector3((i - 1.5) * 0.072, 0.63, 0.50), 0.017, 0.017, dark, Vector3(0, 0, 0.02), 6))
+		return b), skin)
+	part(_trunk, WorldProps.ball(), _grille, Vector3(0, 0.50, 0.42), Vector3(0.155, 0.135, 0.06))
+	_head = pivot(_trunk, Vector3(0, 0.98, 0.10))
+	part(_head, shape("temper_head", func() -> Array:
+		var b: Array = [bit(MeshKit.column([[-0.04, 0.13, 0.13], [0.02, 0.20, 0.21], [0.10, 0.215, 0.225], [0.26, 0.20, 0.21], [0.36, 0.14, 0.15], [0.40, 0.05, 0.05]], 16), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, iron, dark)]
+		b.append(bit(MeshKit.ring(0.222, 0.232, Vector2(0.016, 0.026), 22, 6), Vector3(0, 0.10, 0), Vector3.ONE, Vector3.ZERO, brass))
+		b.append(blade(Vector3(0, 0.38, -0.02), Vector3(0, 0.05, 0.245), 0.05, iron.lightened(0.15), iron, Vector3(0, 0.09, 0.09), Vector3.RIGHT, 0.03, 0.4))
+		# a welder's visor, tipped down, with a slot in it
+		b.append(bit(MeshKit.round_box(Vector3(0.33, 0.085, 0.05), 0.025, 0.012, 8), Vector3(0, 0.235, 0.205), Vector3.ONE, Vector3(-0.22, 0, 0), iron.lightened(0.05)))
+		b.append(bit(MeshKit.round_box(Vector3(0.31, 0.12, 0.05), 0.03, 0.015, 9), Vector3(0, 0.055, 0.215), Vector3.ONE, Vector3(0.12, 0, 0), iron, dark))
+		for i in 3:
+			b.append(stick(Vector3((i - 1) * 0.075, 0.02, 0.243), Vector3((i - 1) * 0.075, 0.085, 0.243), 0.011, 0.011, Color(0.04, 0.03, 0.04), Vector3.ZERO, 5))
+		for sx: float in [1.0, -1.0]:
+			b.append(lump(Vector3(sx * 0.215, 0.17, 0.03), Vector3(0.04, 0.055, 0.055), brass))
+		return b), skin)
+	part(_head, shape("temper_slot", func() -> Array: return [bit(MeshKit.round_box(Vector3(0.29, 0.075, 0.03), 0.01, 0.0, 2), Vector3(0, 0.155, 0.205), Vector3.ONE, Vector3.ZERO, Color(0.03, 0.02, 0.02))], 0.0), skin)
+	for sx: float in [1.0, -1.0]:
+		part(_head, WorldProps.ball(), _grille, Vector3(sx * 0.075, 0.155, 0.218), Vector3(0.036, 0.020, 0.012))
+	for sx: float in [-1.0, 1.0]:
+		var arm: Node3D = pivot(_trunk, Vector3(sx * 0.56, 0.78, 0.02))
+		part(arm, shape("temper_arm_%d" % int(sx), func() -> Array:
+			var elbow := Vector3(sx * 0.10, -0.36, 0.02)
+			var hand := Vector3(sx * 0.02, -0.50, 0.40)
+			var b: Array = [lump(Vector3.ZERO, Vector3(0.20, 0.19, 0.20), iron, dark, 0.05), bit(MeshKit.ring(0.19, 0.19, Vector2(0.02, 0.03), 18, 6), Vector3(sx * 0.03, -0.03, 0), Vector3.ONE, Vector3(0, 0, sx * 0.4), brass)]
+			b.append(stick(Vector3(0, -0.08, 0), elbow, 0.105, 0.085, dark, Vector3.ZERO, 10, iron))
+			b.append(lump(elbow, Vector3(0.115, 0.105, 0.115), iron.lightened(0.05)))
+			b.append(stick(elbow, hand, 0.10, 0.125, iron, Vector3(0, -0.02, 0), 10, rust))
+			b.append(bit(MeshKit.ring(0.13, 0.13, Vector2(0.022, 0.03), 16, 6), hand - Vector3(0, -0.02, 0.10), Vector3.ONE, Vector3(1.25, 0, 0), hide_))
+			b.append(lump(hand, Vector3(0.125, 0.115, 0.13), hide_, hide_.darkened(0.3), 0.08, 6))
+			for f in 4:
+				b.append(stick(hand + Vector3((f - 1.5) * 0.055, 0.06, 0.08), hand + Vector3((f - 1.5) * 0.055, -0.07, 0.115), 0.030, 0.026, hide_, Vector3(0, 0, 0.045), 7))
+			if sx < 0.0:      # the hammer
+				b.append(stick(hand + Vector3(0, -0.22, 0.02), hand + Vector3(0, 0.80, 0.02), 0.038, 0.032, Color(0.46, 0.32, 0.18), Vector3.ZERO, 8, Color(0.30, 0.19, 0.11)))
+				var hd: Vector3 = hand + Vector3(0, 0.84, 0.02)
+				b.append(bit(MeshKit.round_box(Vector3(0.27, 0.25, 0.58), 0.05, 0.02, 33), hd, Vector3.ONE, Vector3.ZERO, iron, dark))
+				for sz: float in [1.0, -1.0]:
+					b.append(bit(MeshKit.round_box(Vector3(0.32, 0.30, 0.11), 0.04, 0.02, 34), hd + Vector3(0, 0, sz * 0.30), Vector3.ONE, Vector3.ZERO, iron.lightened(0.18)))
+				b.append(bit(MeshKit.round_box(Vector3(0.30, 0.10, 0.12), 0.02, 0.01, 35), hd, Vector3.ONE, Vector3.ZERO, brass))
+				b.append(lump(hd + Vector3(0, 0.14, 0), Vector3(0.05, 0.04, 0.04), Color(0.46, 0.32, 0.18)))
+			else:             # the tongs, and what is in them
+				for s: float in [1.0, -1.0]:
+					b.append(stick(hand + Vector3(s * 0.05, 0.0, -0.18), hand + Vector3(-s * 0.03, 0.02, 0.30), 0.022, 0.020, dark, Vector3(0, 0, 0), 6))
+					b.append(stick(hand + Vector3(-s * 0.03, 0.02, 0.30), hand + Vector3(-s * 0.04, 0.03, 0.56), 0.022, 0.026, iron, Vector3(-s * 0.05, 0, 0), 6))
+				b.append(lump(hand + Vector3(0, 0.02, 0.30), Vector3.ONE * 0.034, brass))
+			return b), skin)
+		if sx < 0.0:
+			_hammer = arm
+		else:
+			_tongs = arm
+			part(arm, WorldProps.mesh("temper_slag", func() -> Mesh: return MeshKit.blob(5, 0.3, 1.8)), Mats.toon(Color(1.0, 0.45, 0.1), {"emission": Color(2.4, 0.8, 0.1), "outline": 0.0}), Vector3(0.02, -0.47, 0.96), Vector3(0.10, 0.09, 0.12))
+	for sx: float in [1.0, -1.0]:
+		var leg: Node3D = pivot(body, Vector3(sx * 0.24, 0.68, 0))
+		part(leg, shape("temper_leg", func() -> Array:
+			var b: Array = [lump(Vector3.ZERO, Vector3(0.17, 0.16, 0.17), dark), stick(Vector3.ZERO, Vector3(0, -0.34, 0.02), 0.13, 0.11, iron, Vector3.ZERO, 10, dark), lump(Vector3(0, -0.32, 0.06), Vector3(0.115, 0.11, 0.10), iron.lightened(0.12))]
+			b.append(bit(MeshKit.column([[0.0, 0.17, 0.17], [0.06, 0.18, 0.18], [0.22, 0.13, 0.13], [0.34, 0.12, 0.12]], 14), Vector3(0, -0.66, 0), Vector3.ONE, Vector3.ZERO, dark, iron))
+			b.append(lump(Vector3(0, -0.60, 0.16), Vector3(0.16, 0.085, 0.20), iron, dark, 0.06, 12))
+			b.append(bit(MeshKit.ring(0.145, 0.145, Vector2(0.016, 0.02), 16, 5), Vector3(0, -0.44, 0), Vector3.ONE, Vector3.ZERO, brass))
+			return b), skin)
+		_legs.append(leg)
+	_steam = motes(Color(0.85, 0.85, 0.88), 34, 3.4, 0.42, 0.9)
+	_steam.position = Vector3(0.12, 1.40, -0.55)
+	_trunk.add_child(_steam)
+	_coals = OmniLight3D.new()
+	_coals.light_color = Color(1.0, 0.45, 0.12)
+	_coals.omni_range = 5.0
+	_coals.light_energy = 0.5
+	_coals.position = Vector3(0, 0.6, 0.9)
+	_trunk.add_child(_coals)
+
+
+func wake() -> void:
+	Sfx.play("block", -4.0, 0.4)
+
+
+## Hot iron takes a mark. Cold iron does not.
+## (But while the hammer is going there is no getting past it from in front.)
+func armour(from: Node3D, dmg: int) -> int:
+	if heat <= 0.55 or state in ["wind", "swing"] and not is_behind(from, 0.2):
+		return 0
+	return dmg
+
+
+func felt(from: Node3D, dmg: int) -> void:
+	super(from, dmg)
+	Sfx.play("block", -9.0, 0.45)
+
+
+func turned(from: Node3D) -> void:
+	super(from)
+	Sfx.play("block", -4.0, 0.8)
+
+
+func scorched() -> void:
+	if heat > 0.5 or _dunk > 0.0:
+		return
+	heat = 1.0
+	Sfx.play("flame", -2.0, 0.7)
+	puff(global_position + Vector3(0, 1.2, 0), Color(1.0, 0.6, 0.2), 24, 3.6, 0.16)
+	go("spent")
+
+
+func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
+	prowl(to, dist, 2.8, 2.2, delta)
+	if rest > 0.0 or st < 0.3 or not in_front(to, 0.75):
+		return
+	if _tries >= 2 and dist < 5.5:
+		if begin("stoke"):
+			_tries = 0
+			Sfx.play("flare", -9.0, 0.5)
+	elif dist < 3.3:
+		if begin("lift"):
+			_tries += 1
+			Sfx.play("stone", -11.0, 1.9)
+	elif dist > 4.6 and dist < 11.0 and rng.randf() < 0.03:
+		if begin("flick"):
+			_tries += 1
+			_flicked = false
+
+
+func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
+	_dunk = maxf(0.0, _dunk - delta)
+	match state:
+		"lift":
+			stand(delta)
+			if st < 0.55:
+				turn(to, 2.8, delta)
+			if st > 0.80:
+				go("slam")
+				velocity = global_basis.z * 4.0
+				Sfx.play("swing", -2.0, 0.42)
+		"slam":
+			stand(delta)
+			if st > 0.10 and not _struck:
+				_hit_floor(blow(ember, 2.75, damage, 0.55))
+				_struck = true
+			if st > 0.55:
+				rest = 0.55
+				go("stalk")
+		"flick":
+			stand(delta)
+			turn(to, 4.0, delta)
+			if st > 0.72 and not _flicked:
+				_flicked = true
+				throw(ember, global_position + global_basis * Vector3(0.5, 1.2, 0.9), 10.0, Color(1.0, 0.45, 0.08), Color(3.0, 1.0, 0.1), 0.18)
+				Sfx.play("flare", -11.0, 0.8)
+			if st > 1.0:
+				rest = 0.7
+				go("stalk")
+		"stoke":
+			stand(delta)
+			turn(to, 2.4, delta)
+			var was: int = int((st - delta) / 0.24)
+			if int(st / 0.24) != was and st < 1.0:
+				Sfx.play("block", -3.0, 0.42 + 0.07 * int(st / 0.24))
+				puff(global_position + global_basis.z * 0.6 + Vector3(0, 1.3, 0), Color(1.0, 0.6, 0.2), 7, 3.0, 0.1)
+			heat = maxf(heat, minf(1.0, st / 1.0))
+			if st > 1.1:
+				_n = 0
+				go("wind")
+		"wind":
+			turn(to, 4.4, delta)
+			walk(to, 3.6 if dist > 2.0 else 0.0, delta)
+			if st > (0.60 if _n == 0 else 0.46):
+				go("swing")
+				Sfx.play("swing", -2.0, 0.5 + 0.08 * _n)
+		"swing":
+			stand(delta)
+			if st > 0.08 and not _struck:
+				_hit_floor(blow(ember, 2.75, damage, 0.45))
+				_struck = true
+			if st > 0.22:
+				_n += 1
+				go("spent" if _n >= 3 else "wind")
+				if state == "spent":
+					Sfx.play("flame", -5.0, 0.6)
+		"spent":
+			stand(delta)
+			heat = maxf(0.6, 1.0 - st * 0.14)
+			if st > 2.8:
+				go("quench")
+		"quench":
+			stand(delta)
+			if st - delta <= 0.0:
+				Sfx.play("flame", -2.0, 2.0)
+				Sfx.play("rustle", -4.0, 1.4)
+				_dunk = 5.0
+			heat = maxf(0.0, 1.0 - st * 2.2) * 0.5
+			if st > 0.8:
+				heat = 0.0
+				rest = 0.5
+				go("stalk")
+
+
+func _hit_floor(_got: String) -> void:
+	Sfx.play("stone", -3.0, 1.7)
+	puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), Color(1.0, 0.65, 0.3) if heat > 0.5 else Color(0.5, 0.46, 0.45), 16, 3.6, 0.16)
+
+
+func die() -> void:
+	super()
+	_steam.emitting = false
+
+
+func stance(delta: float) -> void:
+	_dunk = maxf(0.0, _dunk - delta * 0.5)
+	var pace: float = Vector2(velocity.x, velocity.z).length()
+	_stride += pace * delta * 3.4
+	var sw: float = sin(_stride) * minf(1.0, pace * 0.7)
+	var y: float = 0.74 - absf(sw) * 0.03 + sin(t * 2.0) * 0.012
+	var lean := Vector3(0.06, sw * 0.10, sw * 0.05)
+	var ham := Vector3(-0.15 - sw * 0.35, 0, -0.08)          # carried upright at its side
+	var tng := Vector3(0.10 + sw * 0.35, 0, 0.10)
+	var head := Vector3(0.05, sin(t * 0.8) * 0.2, 0)
+	var rate := 11.0
+	match state:
+		"idle":
+			lean = Vector3(0.22, 0, 0)
+			ham = Vector3(0.25, 0, -0.05)
+			tng = Vector3(0.4, 0, 0.05)
+			head = Vector3(0.45, 0, 0)
+			y = 0.70
+		"wake":
+			head = Vector3(-0.2, 0, sin(st * 22.0) * 0.06)
+			ham = Vector3(-0.6 * sin(minf(st / 0.8, 1.0) * PI), 0, -0.2)
+		"lift":
+			var k: float = smoothstep(0.0, 0.6, st)
+			lean = Vector3(-0.26 * k, -0.30 * k, 0)
+			ham = Vector3(-1.75 * k, 0, -0.12)
+			y += 0.05 * k + sin(st * 44.0) * 0.006 * k
+		"slam":
+			lean = Vector3(0.52, 0.22, 0)
+			ham = Vector3(1.05, 0, 0.12)
+			y = 0.62
+			rate = 30.0 if st < 0.3 else 8.0
+		"flick":
+			var k: float = smoothstep(0.0, 0.55, st)
+			lean = Vector3(-0.1 * k, 0.55 * k, 0)
+			tng = Vector3(-0.2 * k, 0.6 * k, 0.2)
+			if st > 0.68:
+				lean = Vector3(0.2, -0.5, 0)
+				tng = Vector3(-0.8, -0.5, 0)
+				rate = 26.0
+		"stoke":
+			var beat: float = absf(sin(st * PI / 0.24 * 0.5))
+			lean = Vector3(-0.18, 0, sin(st * 26.0) * 0.03)
+			tng = Vector3(-0.35 - beat * 0.5, -1.05 * beat, 0.1)
+			ham = Vector3(-0.5, 0, -0.25)
+			head = Vector3(-0.35, 0, 0)
+			rate = 26.0
+		"wind":
+			var s: float = 1.0 if _n % 2 == 0 else -1.0
+			lean = Vector3(-0.12, -0.62 * s, -0.10 * s)
+			ham = Vector3(-1.55, 0, -0.35 * s)
+			rate = 15.0
+		"swing":
+			var s: float = 1.0 if _n % 2 == 0 else -1.0
+			lean = Vector3(0.42, 0.62 * s, 0.06 * s)
+			ham = Vector3(1.0, 0, 0.35 * s)
+			y = 0.64
+			rate = 34.0
+		"spent":
+			var puffing: float = sin(st * 6.5)
+			lean = Vector3(0.52 + 0.07 * puffing, 0, 0.05 * sin(st * 3.0))
+			ham = Vector3(0.95, 0, -0.10)
+			tng = Vector3(0.75, 0, 0.15)
+			head = Vector3(0.35 + 0.08 * puffing, 0, 0)
+			y = 0.58 + 0.025 * puffing
+		"quench":
+			lean = Vector3(-0.30, 0, sin(st * 40.0) * 0.03)
+			ham = Vector3(-0.2, 0, -0.5)
+			tng = Vector3(-0.2, 0, 0.5)
+			head = Vector3(-0.4, 0, 0)
+			rate = 18.0
+	_steam.emitting = state == "quench" and st < 0.55
+	if state != "stoke" and state != "wind" and state != "swing" and state != "spent" and state != "quench":
+		heat = maxf(0.0, heat - delta * 1.5)
+	# black, then cherry, then orange: the whole hide of it
+	var h: float = heat * (1.0 + 0.10 * sin(t * 13.0))
+	glow = Color(h * 1.05, h * h * 0.40, h * h * 0.05)
+	_grille.set_shader_parameter("emission", Color(1.0 + h * 2.6, 0.28 + h * 1.1, 0.04 + h * 0.2))
+	_coals.light_energy = 0.4 + h * 2.6
+	_trunk.position.y = near_to(_trunk.position.y, y, rate, delta)
+	bend(_trunk, lean, rate, delta)
+	bend(_hammer, ham, rate, delta)
+	bend(_tongs, tng, rate, delta)
+	bend(_head, head, rate, delta)
+	for i in 2:
+		var s: float = 1.0 if i == 0 else -1.0
+		_legs[i].rotation.x = near_to(_legs[i].rotation.x, sw * s * 0.65, 18.0, delta)
+		_legs[i].position.y = 0.68 + maxf(0.0, sw * s) * 0.05

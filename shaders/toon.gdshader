@@ -88,11 +88,12 @@ varying vec3 world_p;
 // fire_phase is set per mesh so no two locks move together.
 uniform float fire = 0.0;
 uniform float fire_speed = 2.2;   // how quickly the flames change shape
+uniform float fire_clock = -1.0;   // 0 or more: the flames keep this time instead of the engine's
 instance uniform float fire_phase = 0.0;
 
 vec3 fire_wave(vec3 v, vec2 uv) {
 	float w = uv.y * uv.y * fire;
-	float t = TIME * fire_speed;
+	float t = fire_clock >= 0.0 ? fire_clock : TIME * fire_speed;
 	float p = fire_phase;
 	v.x += (sin(t * 7.3 + uv.y * 9.0 + p) * 0.6 + sin(t * 13.1 + uv.y * 17.0 + p * 2.3) * 0.4) * 0.040 * w;
 	v.z += (cos(t * 6.1 + uv.y * 8.0 + p * 1.7) * 0.6 + sin(t * 11.7 + uv.y * 15.0 + p) * 0.4) * 0.040 * w;
@@ -152,8 +153,9 @@ void fragment() {
 	}
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	if (fire > 0.0) {
-		float band = sin(UV.y * 15.0 - TIME * 8.5 * fire_speed + fire_phase) * 0.5 + 0.5;
-		float flick = sin(TIME * 17.0 * fire_speed + fire_phase * 5.0) * 0.5 + 0.5;
+		float ft = fire_clock >= 0.0 ? fire_clock : TIME * fire_speed;
+		float band = sin(UV.y * 15.0 - ft * 8.5 + fire_phase) * 0.5 + 0.5;
+		float flick = sin(ft * 17.0 + fire_phase * 5.0) * 0.5 + 0.5;
 		float heat = g * fire * (band * 0.8 + flick * 0.35);
 		ALBEDO = mix(ALBEDO, vec3(1.0, 0.70, 0.18), heat * 0.40);
 		EMISSION += vec3(1.0, 0.40, 0.05) * heat;

@@ -22,6 +22,9 @@ const VERSE := "NESTWOOD\n\nThree times the wood will turn you round\nbefore it 
 var haze := 3.2                     # main thickens the air by this much
 var gloom := 0.62                   # ...and dims the light: the crowns close overhead
 var village: NestwoodVillage
+var _tree: Node3D                 # the Mother Tree, its door's two halves, and the dark behind them
+var _tree_leaves: Array = []
+var _tree_dark: ShaderMaterial
 var turning := false
 var _lost := 0
 var _mist_mat: ShaderMaterial
@@ -541,28 +544,61 @@ func _mother_tree() -> void:
 		var perch: Vector3 = bough[5]
 		part(t, WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), nest, perch + Vector3(0, 0.8, 0), Vector3(1.8, 1.9, 1.8))
 	# the door: a tall pointed hollow, a ring of gold set round an egg-shaped nothing
-	var arch := PackedVector3Array()
-	var radii: Array = []
-	for k3 in 15:
-		var f: float = k3 / 14.0
-		var a3: float = PI * f
-		arch.append(Vector3(-cos(a3) * 2.3, 0.7 + sin(a3) * 5.4, 7.0 - sin(a3) * 0.55))
-		radii.append(0.55)
-	part(t, MeshKit.tube(arch, radii, 9, Vector3.BACK), bark)
-	part(t, ball, dark, Vector3(0, 2.3, 6.1), Vector3(2.2, 3.8, 0.9))
-	part(t, MeshKit.ring(0.78, 1.05, Vector2(0.10, 0.10), 30), gold, Vector3(0, 3.0, 7.05), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
-	part(t, MeshKit.ring(1.15, 1.45, Vector2(0.05, 0.05), 30), gold, Vector3(0, 3.0, 7.0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
-	for k4 in 8:
-		var a4: float = TAU * k4 / 8.0
-		part(t, MeshKit.tube(PackedVector3Array([Vector3(cos(a4) * 1.2, 3.0 + sin(a4) * 1.5, 7.0), Vector3(cos(a4) * 2.0, 3.0 + sin(a4) * 2.6, 6.95)]), [0.06, 0.015], 5), gold)
+	# (the trunk swells toward its foot, so the way in stands out from it like a hood: arch behind arch)
+	for deep in 4:
+		var arch := PackedVector3Array()
+		var radii: Array = []
+		for k3 in 17:
+			var a3: float = PI * k3 / 16.0
+			arch.append(Vector3(-cos(a3) * (2.35 + 0.10 * deep), 0.35 + sin(a3) * (5.75 + 0.10 * deep), 8.10 - 0.62 * deep + 0.08 * sin(k3 * 2.0 + deep)))
+			radii.append(0.50 + 0.06 * sin(k3 * 1.7 + deep * 2.0))
+		part(t, MeshKit.tube(arch, radii, 9, Vector3.BACK), bark)
+	part(t, ball, dark, Vector3(0, 0.35, 7.82), Vector3(2.3, 5.7, 0.10))
+	for sx: float in [-1.0, 1.0]:
+		_tree_leaves.append([_tree_leaf(t, sx, gold), sx * 1.30])
+	_tree_dark = dark
+	_tree = t
 	var door := Interactable.new("Go into the Mother Tree", 3.0, _enter_tree_door)
-	door.position = Vector3(0, 1.7, 8.0)
+	door.position = Vector3(0, 1.7, 8.9)
 	t.add_child(door)
 	# a flat stone, and the girl on it
 	var slab := WorldProps.body(self, ground(L.MOTHER.x - 15.5, L.MOTHER.y - 5.0), face + 0.35)
 	WorldProps.box(slab, Vector3(2.6, 3.2, 0.5), Vector3(0, 1.4, 0), WorldProps.mat("old_stone"))
 	WorldProps.painting(slab, Vector3(0, 1.62, 0.262), Vector2(2.35, 2.35), Color(0.24, 0.42, 0.24), 4, false, 0.8)
 	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "A girl in a green forester's smock, red hair standing up like fire, setting an egg down in a nest as carefully as you would set down a full cup.\n---\nFlick: \"...She looks like she's done it before.\"", 2.6)
+
+
+## One half of the tree's own door: staves of heartwood, cut to the arch, with half of the gold that goes round the
+## egg-shaped hollow. The two halves open outward, the way a bud does.
+func _tree_leaf(t: Node3D, sx: float, gold: Material) -> Node3D:
+	var hinge := Node3D.new()
+	hinge.set_meta("nobake", true)
+	hinge.position = Vector3(sx * 2.05, 0, 8.12)
+	t.add_child(hinge)
+	var heart := Mats.toon(Color(0.52, 0.33, 0.19), {"color2": Color(0.30, 0.17, 0.10), "gradient": 1.0, "outline": 0.014, "grain": 0.6, "grain_scale": 3.0})
+	var pale := Mats.toon(Color(0.66, 0.45, 0.26), {"color2": Color(0.38, 0.22, 0.13), "gradient": 1.0, "outline": 0.012, "grain": 0.6, "grain_scale": 3.4})
+	for k in 5:
+		var x: float = 0.21 + k * 0.405
+		var from_mid: float = 2.05 - x
+		var top: float = 0.55 + 5.25 * sqrt(maxf(0.0, 1.0 - pow(from_mid / 2.3, 2.0)))
+		var pts := PackedVector3Array([Vector3(-sx * x, 0.3, 0), Vector3(-sx * x, lerpf(0.3, top, 0.35), 0.04 * sin(k * 2.0)), Vector3(-sx * x, lerpf(0.3, top, 0.7), 0.03 * sin(k * 3.0)), Vector3(-sx * (x + 0.04), top, -0.16)])
+		part(hinge, MeshKit.tube(pts, [Vector2(0.215, 0.13), Vector2(0.222, 0.15), Vector2(0.215, 0.14), Vector2(0.16, 0.09)], 9, Vector3.RIGHT), heart if k % 2 == 0 else pale)
+	# half of the hollow, and the gold round it, on the edge where they meet
+	for ring: Array in [[0.78, 1.05, 0.10], [1.15, 1.45, 0.05]]:
+		var pts := PackedVector3Array()
+		var fat: Array = []
+		for i in 15:
+			var a: float = -PI * 0.5 + PI * i / 14.0
+			pts.append(Vector3(-sx * (2.03 - cos(a) * float(ring[0])), 3.0 + sin(a) * float(ring[1]), 0.21))
+			fat.append(ring[2])
+		part(hinge, MeshKit.tube(pts, fat, 8, Vector3.BACK), gold)
+	var hollow := Mats.toon(Color(0.07, 0.04, 0.03), {"outline": 0.0, "rim": 0.0})
+	var bowl := part(hinge, MeshKit.shaped_column([[-0.98, 0.10, 0.03, 0.0], [-0.6, 0.30, 0.03, 0.0], [0.0, 0.36, 0.03, 0.0], [0.6, 0.27, 0.03, 0.0], [0.98, 0.08, 0.03, 0.0]], 14), hollow, Vector3(-sx * 1.68, 3.0, 0.20))
+	bowl.scale.z = 1.0
+	for i in 5:
+		var a: float = -PI * 0.5 + PI * (i + 0.5) / 5.0
+		part(hinge, MeshKit.tube(PackedVector3Array([Vector3(-sx * (2.03 - cos(a) * 1.22), 3.0 + sin(a) * 1.55, 0.18), Vector3(-sx * (2.03 - cos(a) * 1.85), 3.0 + sin(a) * 2.35, 0.14)]), [0.06, 0.015], 5), gold)
+	return hinge
 
 
 ## The door has no handle and wants none: it knows a lit lamp when it sees one.
@@ -573,7 +609,8 @@ func _enter_tree_door() -> void:
 	if not GameState.flag("nw_door_open"):
 		GameState.flags["nw_door_open"] = true
 		_say("Far behind you, over the tops of the trees, five lamps are burning. Under your hand the wood lets go of a breath it has been holding for a hundred years.\n---\nThe door opens. The egg-shaped hollow in it goes past, empty, as if it were looking at you.")
-	get_tree().call_group("main", "goto", "heartwood")
+	Threshold.enter(self, "heartwood", {"at": _tree.to_global(Vector3(0, 0.8, 8.0)), "way": -_tree.global_basis.z, "leaves": _tree_leaves, "warm": [[_tree_dark, Color(0.95, 0.52, 0.14)]], "glow": Color(1.0, 0.76, 0.38), "deep": 0.5, "stand": 2.2,
+		"sounds": [[0.0, "step_wood", -4.0, 0.35], [0.1, "stone", -9.0, 0.55], [0.35, "step_wood", -7.0, 0.42], [0.6, "rustle", -8.0, 0.5], [0.7, "wisp", -14.0, 0.6]]})
 
 
 # ---------------------------------------------------------------- what else lives here

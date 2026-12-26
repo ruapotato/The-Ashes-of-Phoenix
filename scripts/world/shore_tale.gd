@@ -39,7 +39,8 @@ var _both := false
 var _entering := false
 var _t := 0.0
 var _slow := 0.0
-var _sail_seen := false
+var _rail: StaticBody3D
+var _rail_it: Interactable
 
 
 func _init(shore: FarShore) -> void:
@@ -404,7 +405,30 @@ func _corm() -> String:
 func _merrin() -> String:
 	if flag("sail"):
 		return "Merrin: \"How does she draw? I cut her from the old festival awning. It's seen more dancing than most sails.\""
-	return "Merrin: \"Rope, tar, hooks, hats. And that. The red one. I made it for Eben's boat, and he never came for it.\n\n%d sunstones, and she'll go a third faster. It's on the rail there, have a look. You can't hurt it.\"" % SAIL_PRICE
+	open_shop()
+	return ""
+
+
+## Merrin's shop: from her, or from the sail on its rail.
+func open_shop() -> void:
+	ShopMenu.open_shop(self, {"title": "MERRIN - CHANDLER", "greet": "Merrin: \"Rope, tar, hooks, hats. And that. The red one. I made it for Eben's boat, and he never came for it.\"",
+		"wares": [{"id": "sail", "name": "The red sail", "price": SAIL_PRICE, "pic": ShopPics.red_sail, "closes": true,
+			"what": "Heavy red canvas, sewn small and double, and soft as an old coat. The Dabchick goes a third faster under it.",
+			"sold": func() -> bool: return flag("sail"),
+			"poor": "Merrin: \"%d. I can wait. It's been waiting.\"" % SAIL_PRICE,
+			"buy": func() -> String:
+				keep("sail")
+				s.boat.set_red(true)
+				if _rail != null:
+					_rail.queue_free()
+				if _rail_it != null:
+					_rail_it.queue_free()
+				_say_merrin("Talk")
+				return "The RED SAIL is yours. Merrin has it bent on to the Dabchick before you have finished counting.\n\nShe goes a third faster."}]})
+
+
+func _say_merrin(words: String) -> void:
+	(village.souls["Merrin"]["v"] as Villager).prompt(words)
 
 
 func _halden() -> String:
@@ -498,7 +522,28 @@ func _whistles() -> void:
 			s.boat.come(Vector3(q.x, 0, q.y)), 1.7)
 
 
+## What tells Merrin's from the houses: a sign on a post, and rope, corks and hats out by the door.
+func _chandlery() -> void:
+	var post := WorldProps.body(s, village.at("shop", 2.7, -2.2), -PI * 0.5 - 0.1)
+	VillageHomes.shop_sign(post, func(n: Node3D) -> void:
+		n.scale = Vector3.ONE * 0.72
+		n.position.z += 0.02
+		VillageHomes.anchor(n))
+	var b := WorldProps.body(s, village.at("shop", 0.15, -2.35), PI * 0.5)
+	for k in 4:
+		WorldProps.part(b, MeshKit.ring(0.34 - 0.02 * k, 0.34 - 0.02 * k, Vector2(0.05, 0.05), 20, 6), WorldProps.mat("rope"), Vector3(0.75 + 0.02 * sin(k * 2.0), 0.05 + 0.09 * k, 0.1))
+	for k2 in 3:
+		WorldProps.part(b, MeshKit.ring(0.24, 0.24, Vector2(0.04, 0.04), 18, 6), VillageHomes.mat("8a6a4a"), Vector3(0.70, 0.045 + 0.075 * k2, 0.85))
+	WorldProps.box(b, Vector3(1.15, 0.72, 0.62), Vector3(-0.35, 0.36, 0.1), WorldProps.mat("wood"), Vector3.ZERO, true, 0.03)
+	WorldProps.box(b, Vector3(1.25, 0.07, 0.72), Vector3(-0.35, 0.75, 0.1), WorldProps.mat("pale_wood"), Vector3.ZERO, false, 0.02)
+	for k3 in 3:                 # hats: one straw, two for weather
+		var hat := Vector3(-0.74 + k3 * 0.39, 0.79, 0.1 + 0.05 * (k3 % 2))
+		WorldProps.part(b, MeshKit.column([[0.0, 0.20, 0.20], [0.02, 0.19, 0.19], [0.03, 0.115, 0.115], [0.12, 0.10, 0.10], [0.15, 0.03, 0.03]], 18), [WorldProps.mat("hay"), VillageHomes.mat("e0a32c"), VillageHomes.mat("2f5f7e")][k3], hat, Vector3.ONE, Vector3(0.04 * k3, 0, 0.05))
+	WorldProps.cyl(b, 0.34, 0.4, Vector3(0.75, 0, 0.1))
+
+
 func _places() -> void:
+	_chandlery()
 	# the red sail, on Merrin's rail
 	if not flag("sail"):
 		var r := StaticBody3D.new()
@@ -515,21 +560,9 @@ func _places() -> void:
 			cl.append(Vector3(0, 0.52 + absf(v - 0.5) * -0.0 + 0.92 * sin(minf(1.0, minf(v, 1.0 - v) * 2.6) * PI * 0.5), lerpf(-0.13, 0.13, v)))
 		WorldProps.part(r, MeshKit.tube(cl, [Vector2(0.58, 0.02), Vector2(0.62, 0.03), Vector2(0.64, 0.03), Vector2(0.66, 0.03), Vector2(0.66, 0.03), Vector2(0.66, 0.03), Vector2(0.64, 0.03), Vector2(0.62, 0.03), Vector2(0.56, 0.02)], 8, Vector3.RIGHT), ShoreKit.mat("sail_red"))
 		WorldProps.collider(r, Vector3(1.8, 1.4, 0.3), Vector3(0, 0.7, 0))
-		var it: Interactable = look_at_thing(r.position + Vector3(0, 1.0, 0), "Look at the red sail", Callable(), 2.1)
-		it.action = func() -> void:
-			if not _sail_seen:
-				_sail_seen = true
-				it.prompt = "Buy the red sail (%d sunstones)" % SAIL_PRICE
-				GameState.show_message("Heavy red canvas, sewn small and double, and soft as an old coat. The Dabchick would go a third faster under it.\n\nMerrin wants %d SUNSTONES. You have %d." % [SAIL_PRICE, GameState.sunstones])
-			elif not GameState.spend_sunstones(SAIL_PRICE):
-				GameState.show_message("Merrin: \"%d. I can wait. It's been waiting.\"" % SAIL_PRICE)
-			else:
-				keep("sail")
-				s.boat.set_red(true)
-				it.enabled = false
-				r.queue_free()
-				Sfx.play("item", -5.0)
-				GameState.show_message("The RED SAIL is yours. Merrin has it bent on to the Dabchick before you have finished counting.\n\nShe goes a third faster.")
+		_rail = r
+		_rail_it = look_at_thing(r.position + Vector3(0, 1.0, 0), "See what Merrin sells", open_shop, 2.1)
+		_say_merrin("See what Merrin sells")
 	# the hammock
 	look_at_thing(village.hammock + Vector3(0, 1.0, 0), "Lie in the hammock", func() -> void:
 		GameState.heal_full()

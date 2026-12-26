@@ -366,7 +366,10 @@ func _process(delta: float) -> void:
 	for e: Array in _ways:
 		var off: Vector3 = ember.global_position - (e[0] as Vector3)
 		if Vector2(off.x, off.z).length() < float(e[1]) and off.y > -2.0 and off.y < 5.0:
-			get_tree().call_group("main", "goto", e[2])
+			if e[2] == "aerie":              # in under the feathers, which already stand open
+				Threshold.enter(self, "aerie", {"at": e[0], "way": Vector3(0, 0, -1), "glow": Color(0.86, 0.95, 1.0), "power": 0.7, "deep": 2.4, "stand": 0.0, "sounds": [[0.0, "swing", -5.0, 0.35], [0.25, "wisp", -9.0, 0.8]]})
+			else:
+				get_tree().call_group("main", "goto", e[2])
 			return
 	# past the last cliff there is only sky, and a very long way to walk back
 	if not _lifting and ember.global_position.y > 68.0 and height_at(ember.global_position.x, ember.global_position.z) > 66.0 and not ember.frozen:

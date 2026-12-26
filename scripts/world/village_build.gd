@@ -20,7 +20,6 @@ const POND_BED := -3.1         # its bed in the middle: well over Ember's head
 const GATE_Z := -64.0
 const BARROW_DOOR := Vector2(-21.0, -15.0)
 const SHIELD_PRICE := 50
-const ROOF: Array = [[2.2, 3.75], [2.55, 3.55], [3.6, 2.4], [4.7, 1.2], [5.5, 0.35], [5.9, 0.05]]
 const BIRD_LAYER := 128        # only true phoenixes collide with this: they float on the pond
 const STACKS: Array = [[0, -2.0], [1, 1.9], [3, PI]]                             # [hut, bearing]: crates up to a roof
 const PERCHES: Array = [[6.35, 0.9, 2.6], [8.55, -0.9, 2.85], [10.4, 0.7, 3.1]]   # [along, aside, height] from hut 0 to hut 4
@@ -152,6 +151,11 @@ static func clear(x: float, z: float) -> bool:
 		_zones.append([Vector2(0, GATE_Z), 11.0])
 		_zones.append([PLAY, 5.2])
 		_zones.append([WELL, 3.1])
+		_zones.append([Vector2(1.5, 19.0), 5.0])                                    # the view down to the two far houses
+		for i2 in Village.HUTS.size():
+			_zones.append([hut_centre(i2), 6.6])                                    # nor does anything stand in front of a house
+			for t: float in [0.2, 0.36, 0.52]:
+				_zones.append([hut_centre(i2).lerp(Vector2(0, 2), t), 3.8])
 	for zn: Array in _zones:
 		if Vector2(x, z).distance_to(zn[0]) < float(zn[1]):
 			return false
@@ -191,19 +195,20 @@ func _huts() -> void:
 		var yaw: float = h[2]
 		var s: float = h[3]
 		var base: Vector3 = v.ground(c.x, c.y) - Vector3(0, 0.15, 0)
-		# the thatch: a cone she can run up, with eaves that are really there
+		# the roof: something she can run up, with eaves that are really there (VillageHomes draws it from the same shape)
 		var roof := v.solid(base)
-		var pts := PackedVector3Array()
-		for ring: Array in ROOF:
-			for k in 12:
-				var a: float = TAU * k / 12.0
-				pts.append(Vector3(sin(a) * float(ring[1]), float(ring[0]), cos(a) * float(ring[1])) * s)
-		var cs := CollisionShape3D.new()
-		var hull := ConvexPolygonShape3D.new()
-		hull.points = pts
-		cs.shape = hull
-		roof.add_child(cs)
-		WorldProps.collider(roof, Vector3(0.6, 1.4, 0.6) * s, Basis(Vector3.UP, yaw) * (Vector3(-1.5, 4.3, -0.8) * s), Vector3(0, yaw, 0))
+		roof.rotation.y = yaw
+		for pts: PackedVector3Array in VillageHomes.hulls(i):
+			for k in pts.size():
+				pts[k] *= s
+			var cs := CollisionShape3D.new()
+			var hull := ConvexPolygonShape3D.new()
+			hull.points = pts
+			cs.shape = hull
+			roof.add_child(cs)
+		if VillageHomes.CHIMNEYS.has(i):
+			var ch: Array = VillageHomes.CHIMNEYS[i]
+			WorldProps.collider(roof, (ch[1] as Vector3) * s, (ch[0] as Vector3) * s)
 		var out := Vector3(sin(yaw), 0, cos(yaw))
 		var door: Vector3 = base + out * 3.3 * s + Vector3(0, 1.15, 0)
 		if HOUSES.has(i):
@@ -222,7 +227,7 @@ func _huts() -> void:
 	holder.rotation.y = float(sm[2])
 	v.add_child(holder)
 	var emblem := Node3D.new()
-	emblem.position = Vector3(0, 2.75, 3.1)
+	emblem.position = Vector3(0, 2.66, 4.02)
 	emblem.rotation.x = -0.25
 	emblem.scale = Vector3.ONE * 1.5
 	holder.add_child(emblem)
@@ -449,7 +454,7 @@ func _perch_run() -> void:
 		var i: int = r[0]
 		var s: float = float((Village.HUTS[i] as Array)[3])
 		var c: Vector2 = hut_centre(i)
-		stone(c.x, c.y, int(r[1]), 5.9 * s - 0.15 - 0.25, str(r[2]))
+		stone(c.x, c.y, int(r[1]), VillageHomes.crown(i) * s - 0.15 - (0.0 if i in VillageHomes.FLAT_TOP else 0.25), str(r[2]))
 
 
 # ---------------------------------------------------------------- the hill shrine and the door under it
@@ -595,13 +600,3 @@ func _physics_process(delta: float) -> void:
 				GameState.show_message(brandt_says())
 			e.global_position = v.ground(0.0, GATE_Z + 3.0) + Vector3(0, 0.3, 0)
 			e.velocity = Vector3.ZERO
-
-
-## A washing line that stops her: the cloth hangs too low to duck and too high to jump.
-static func clothesline(area: Node3D, a: Vector2, b: Vector2) -> void:
-	WorldProps.laundry(area, a, b)
-	var ga: Vector3 = WorldProps.gnd(area, a.x, a.y)
-	var gb: Vector3 = WorldProps.gnd(area, b.x, b.y)
-	var body := WorldProps.body(area, (ga + gb) * 0.5, atan2(gb.x - ga.x, gb.z - ga.z))
-	body.name = "Clothesline"
-	WorldProps.collider(body, Vector3(0.14, 1.4, a.distance_to(b)), Vector3(0, 1.45, 0))

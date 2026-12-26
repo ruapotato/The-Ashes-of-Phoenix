@@ -38,7 +38,9 @@ func _ready() -> void:
 	_home = global_position
 
 
-func take_hit(_from: Node3D, dmg: int) -> void:
+func take_hit(from: Node3D, dmg: int) -> void:
+	if hp <= 0:
+		return
 	hp -= dmg
 	if hp > 0:
 		return
@@ -49,7 +51,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		get_parent().add_child(s)
 		s.global_position = Vector3(global_position.x + randf_range(-0.5, 0.5), global_position.y - 1.2, global_position.z + randf_range(-0.5, 0.5))
 	died.emit()
-	queue_free()
+	FoeDeath.fall(self, from, "gutter")
 
 
 func _physics_process(delta: float) -> void:

@@ -28,6 +28,8 @@ var _tank_bar: Interactable
 var _bucket: Node3D
 var _tray: Node3D
 var _door_glow: ShaderMaterial
+var _leaves: Array = []           # the Forge's doors, for Threshold
+var _door_at: Node3D
 var _said := {}
 var _look_t := 0.0
 
@@ -313,7 +315,9 @@ func _court() -> void:
 		var leaf := Node3D.new()
 		leaf.position = Vector3(sx2 * 2.35, 0, 0.0)
 		leaf.rotation.y = sx2 * 0.62
+		leaf.set_meta("nobake", true)
 		d.add_child(leaf)
+		_leaves.append([leaf, sx2 * 0.95])          # (ajar; they are hauled wide when she goes in)
 		WorldProps.box(leaf, Vector3(2.05, 5.75, 0.2), Vector3(-sx2 * 1.03, 2.88, 0), K.mat("iron_dull"), Vector3.ZERO, false, 0.03)
 		for ky in 5:
 			WorldProps.box(leaf, Vector3(2.1, 0.2, 0.28), Vector3(-sx2 * 1.03, 0.45 + ky * 1.22, 0), K.mat("rust"), Vector3.ZERO, false, 0.02)
@@ -328,6 +332,7 @@ func _court() -> void:
 	var go := Interactable.new("Go into the Pyre Forge", 2.7, _go_in)
 	go.position = Vector3(0, 1.2, 1.3)
 	d.add_child(go)
+	_door_at = d
 	g.spots["door"] = [Vector3(L.DOOR.x, y + 0.2, L.DOOR.y + 5.6), PI]
 	# the yard: flagstones, an anvil outside for travellers, a trough, a horseshoe heap, the live clinkers
 	for i in 24:
@@ -371,7 +376,8 @@ func _court() -> void:
 
 
 func _go_in() -> void:
-	get_tree().call_group("main", "goto", "forge")
+	Threshold.enter(self, "forge", {"at": _door_at.global_position + Vector3(0, 0.1, 0.6), "way": -_door_at.global_basis.z, "leaves": _leaves, "warm": [[_door_glow, Color(0.95, 0.27, 0.04)]], "glow": Color(1.0, 0.50, 0.16), "deep": 1.0, "stand": 1.7,
+		"sounds": [[0.0, "block", -9.0, 0.38], [0.05, "stone", -4.0, 0.6], [0.45, "block", -14.0, 0.55], [0.4, "flare", -10.0, 0.6]]})
 
 
 # ---------------------------------------------------------------- the look-out (rekindle)

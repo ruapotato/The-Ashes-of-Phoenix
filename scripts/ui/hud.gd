@@ -9,6 +9,8 @@ signal quit_to_title
 var fade: float = 0.0:
 	set(v):
 		fade = v
+		if minimap != null:
+			minimap.modulate.a = 1.0 - clampf(v, 0.0, 1.0)
 		queue_redraw()
 var _pulse := 0.0
 var map_open := false
@@ -17,6 +19,7 @@ var pause_open := false
 var title_mode := false
 var map_screen: MapScreen
 var menu: GameMenu
+var minimap: Minimap           # the small round chart, bottom right
 var _toast_seen := 0
 var _toast_t := 0.0
 var _toast_shown := ""
@@ -82,6 +85,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS       # the menus pause the game, not the HUD
 	_toast_seen = GameState.toast_serial
 	tips_on = not Settings.testing()
+	minimap = Minimap.new()
+	minimap.hud = self
+	add_child(minimap)
 	map_screen = MapScreen.new()
 	map_screen.visible = false
 	add_child(map_screen)
@@ -121,6 +127,7 @@ func _process(delta: float) -> void:
 	if goal != _goal_shown:
 		_goal_shown = goal
 		_goal_t = GOAL_FLASH if goal != "" else 0.0
+		minimap.notice()
 		queue_redraw()
 	if _goal_t > 0.0 and not get_tree().paused and not title_mode:
 		_goal_t = maxf(0.0, _goal_t - delta)
@@ -272,7 +279,7 @@ func play_cards(lines: Array) -> void:
 			break
 		_card_text = line
 		_card_skip = false
-		var hold: float = 2.6 + line.length() * 0.045
+		var hold: float = maxf(2.6 + line.length() * 0.045, Voice.say(line) + 0.7)
 		var t := 0.0
 		while t < hold and not _card_skip and not _card_skip_all:
 			await get_tree().process_frame
@@ -288,6 +295,7 @@ func play_cards(lines: Array) -> void:
 			queue_redraw()
 	_card_text = ""
 	_card_a = 0.0
+	Voice.stop()
 	cards_on = false
 	queue_redraw()
 
@@ -541,6 +549,17 @@ func _heart(center: Vector2, s: float, col: Color) -> void:
 	draw_colored_polygon(pts, col)
 
 
+## The last of her hearts, with only `quarters` of it left (1..3).
+func _part_heart(center: Vector2, s: float, col: Color, quarters: int) -> void:
+	for q: PackedVector2Array in MapScreen.heart_pieces(center, s, quarters):
+		draw_colored_polygon(q, col)
+	# a dark seam where the rest has come away
+	var seam := Color(0.2, 0.03, 0.03)
+	draw_line(center + Vector2(0, -s * 0.30), center + Vector2(0, 0 if quarters != 2 else s), seam, 1.6, true)
+	if quarters != 2:
+		draw_line(center, center + Vector2(s if quarters == 3 else -s, 0) * 0.86, seam, 1.6, true)
+
+
 func _gem(center: Vector2, s: float) -> void:
 	var p := PackedVector2Array([center + Vector2(0, -s), center + Vector2(s * 0.62, -s * 0.15), center + Vector2(s * 0.62, s * 0.15), center + Vector2(0, s), center + Vector2(-s * 0.62, s * 0.15), center + Vector2(-s * 0.62, -s * 0.15)])
 	draw_colored_polygon(p, Color(0.45, 0.2, 0.0))
@@ -577,7 +596,10 @@ func _draw() -> void:
 	for i in GameState.max_hearts:
 		var c := Vector2(44 + i * 44, 44)
 		_heart(c, 20.0, Color(0.2, 0.03, 0.03))
-		_heart(c, 16.0, Color(0.95, 0.16, 0.12) if i < GameState.hearts else Color(0.35, 0.12, 0.12))
+		var last: bool = i == GameState.hearts - 1 and GameState.chips > 0
+		_heart(c, 16.0, Color(0.95, 0.16, 0.12) if i < GameState.hearts and not last else Color(0.35, 0.12, 0.12))
+		if last:
+			_part_heart(c, 16.0, Color(0.95, 0.16, 0.12), 4 - GameState.chips)
 	# ember shards toward the next heart
 	for i in 4:
 		var c := Vector2(48 + GameState.max_hearts * 44 + i * 16, 44)
@@ -686,7 +708,11 @@ func _draw() -> void:
 			draw_polyline(quill, Color(0.45, 0.10, 0.02), 1.5, true)
 	_draw_goal(w)
 	_carried()
-	_clock(Vector2(w * 0.5, 50.0))
+	# the hour is told on the rim of the small map; without that map it keeps a little dial of its own in the same corner
+	if not Settings.minimap:
+		_clock(Vector2(w - 62.0, h - 34.0))
+	else:
+		_clock_drawn = GameState.time_of_day
 	if GameState.banner != "":
 		var bw: float = font.get_string_size(GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))

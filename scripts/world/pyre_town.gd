@@ -23,6 +23,7 @@ var _hearth_fire: Node3D
 var _hearth_light: OmniLight3D
 var _hearth_t := 0.0
 var _hat_show: Node3D
+var _greeted := 0
 var _tally: Node3D
 var _leeks: Node3D
 var _trough_show: Node3D
@@ -209,12 +210,9 @@ func _shop() -> void:
 	var out := func(x: float, z: float) -> Vector3: return at + Vector3(x, 0, z).rotated(Vector3.UP, yaw)
 	g.spots["hat"] = [out.call(0.35, 4.75) + Vector3(0, 0.1, 0), yaw + PI]
 	g.spots["pasty"] = [out.call(1.75, 4.75) + Vector3(0, 0.1, 0), yaw + PI]
-	var hi := Interactable.new("Look at the tin hat", 1.35, _buy_hat)
-	hi.position = Vector3(0.35, 1.0, 4.2)
-	b.add_child(hi)
-	var pi := Interactable.new("Look at the pasties", 1.35, _buy_pasty)
-	pi.position = Vector3(1.75, 1.0, 4.2)
-	b.add_child(pi)
+	var it := Interactable.new("See what Cuthbert sells", 2.1, open_shop)
+	it.position = Vector3(1.05, 1.0, 4.2)
+	b.add_child(it)
 
 
 ## A tin hat with a candle on the front of it.
@@ -224,30 +222,32 @@ static func hat_mesh(parent: Node3D) -> void:
 	WorldProps.part(parent, MeshKit.column([[0.0, 0.026, 0.026], [0.09, 0.024, 0.024]], 8), PyreKit.mat("chalk"), Vector3(0, 0.09, 0.21))
 
 
-func _buy_hat() -> void:
-	if GameState.flag("py_hat"):
-		g.say("There is a hat-shaped place on the counter with no dust on it.")
-		return
-	if not GameState.spend_sunstones(HAT):
-		g.say("A TIN HAT, only slightly dented. %d sunstones.\n\n\"Falling rocks go PONK and you go on walking. As worn by my late uncle, who died in bed.\"\n---\nYou have %d." % [HAT, GameState.sunstones])
-		return
-	GameState.flags["py_hat"] = true
-	_hat_show.visible = false
-	Sfx.play("item", -4.0)
-	g.say("You bought the TIN HAT.\n\nRocks that fall on you, on this mountain or in it, go PONK.\n---\nIt will not go on over the hair. After some discussion, Flick is wearing it.\n---\nFlick: \"Rap on it. Go on. Harder. HA! Nothing! I'm INVINCIBLE!\"")
-	GameState.save_game()
-
-
-func _buy_pasty() -> void:
-	if GameState.hearts >= GameState.max_hearts:
-		g.say("PASTIES, %d sunstones. Turnip at one end and jam at the other, so it is a whole dinner if you go straight through.\n\nYou are not hungry enough to be that brave." % PASTY)
-		return
-	if not GameState.spend_sunstones(PASTY):
-		g.say("PASTIES, %d sunstones. You have %d, and a rumble in your middle." % [PASTY, GameState.sunstones])
-		return
-	GameState.heal_full()
-	Sfx.play("pickup", -5.0, 0.8)
-	g.say("Turnip. Turnip. Turnip. Something that might be either. JAM.\n\nYour hearts are whole.")
+## The shop: from the front of the counter, or from Cuthbert.
+func open_shop() -> void:
+	_greeted += 1
+	var greet: String = "Cuthbert Rowe: \"The top road's been coming down on people since the frost got in it. A tin hat's sixty sunstones. A head's more.\""
+	if _greeted % 2 == 1 or GameState.flag("py_hat"):
+		greet = str(Villager.by_story([
+			["ashform", "Cuthbert Rowe: \"I've sold out of blankets. I sold out of blankets the day BEFORE it got warm. I want that remembered, as a piece of business.\""],
+			["flag:py_hat", "Cuthbert Rowe: \"Is that - is that bird wearing my HAT?\"\n---\nFlick: \"MY hat.\""],
+			["", "Cuthbert Rowe: \"Tin hats at that end, pasties at this end. Don't mix them up. A gentleman did.\""]]).call())
+	ShopMenu.open_shop(self, {"title": "CUTHBERT ROWE", "greet": greet, "wares": [
+		{"id": "hat", "name": "Tin hat", "price": HAT, "pic": ShopPics.tin_hat, "closes": true, "what": "Only slightly dented. Falling rocks go PONK and you go on walking.",
+			"sold": func() -> bool: return GameState.flag("py_hat"),
+			"gone": "There is a hat-shaped place on the counter with no dust on it.",
+			"poor": func() -> String: return "A TIN HAT, only slightly dented. %d sunstones. \"Falling rocks go PONK and you go on walking. As worn by my late uncle, who died in bed.\" You have %d." % [HAT, GameState.sunstones],
+			"buy": func() -> String:
+				GameState.flags["py_hat"] = true
+				_hat_show.visible = false
+				GameState.save_game()
+				return "You bought the TIN HAT.\n\nRocks that fall on you, on this mountain or in it, go PONK.\n---\nIt will not go on over the hair. After some discussion, Flick is wearing it.\n---\nFlick: \"Rap on it. Go on. Harder. HA! Nothing! I'm INVINCIBLE!\""},
+		{"id": "pasty", "name": "Pasty", "price": PASTY, "pic": ShopPics.pasties, "what": "Turnip at one end and jam at the other, a whole dinner if you go straight through. Fills all your hearts.",
+			"no": func() -> String: return "You are not hungry enough to be that brave." if GameState.whole() else "",
+			"poor": func() -> String: return "PASTIES, %d sunstones. You have %d, and a rumble in your middle." % [PASTY, GameState.sunstones],
+			"buy": func() -> String:
+				GameState.heal_full()
+				return "Turnip. Turnip. Turnip. Something that might be either. JAM. Your hearts are whole."},
+	]})
 
 
 # ---------------------------------------------------------------- the baths
@@ -702,11 +702,9 @@ func _people() -> void:
 		"Dilly Farrow: \"You can swim in it, if you don't mind an audience. It's deeper than it looks. Most things are.\""])
 	dilly.lead = _dilly
 	_person("cuthbert", 40.4, -1.8, -0.2, {"robe": Color(0.62, 0.50, 0.28), "hair": Color(0.20, 0.16, 0.14), "apron": true, "scale": 1.05}, [
-		Villager.by_story([
-			[W, "Cuthbert Rowe: \"I've sold out of blankets. I sold out of blankets the day BEFORE it got warm. I want that remembered, as a piece of business.\""],
-			["flag:py_hat", "Cuthbert Rowe: \"Is that - is that bird wearing my HAT?\"\n---\nFlick: \"MY hat.\""],
-			["", "Cuthbert Rowe: \"Tin hats at that end, pasties at this end. Don't mix them up. A gentleman did.\""]]),
-		"Cuthbert Rowe: \"The top road's been coming down on people since the frost got in it. A tin hat's sixty sunstones. A head's more.\""], [[0.0, Vector2(40.4, -1.8)]])
+		func() -> String:
+			open_shop()
+			return ""], [[0.0, Vector2(40.4, -1.8)]]).prompt("See what Cuthbert sells")
 	_person("winnow", 22.6, -1.4, 0.2, {"robe": Color(0.48, 0.28, 0.42), "hair": Color(0.86, 0.84, 0.80), "apron": true, "scale": 0.96}, [
 		Villager.by_story([
 			[W, "Mrs Winnow: \"Every hearth in the town's lit and they STILL all come and sit round mine. I've had to buy chairs.\""],

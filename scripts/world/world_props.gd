@@ -252,35 +252,45 @@ static func cart(area: Node3D, x: float, z: float, yaw: float, loaded: bool = tr
 	collider(b, Vector3(1.6, 1.2, 2.4), Vector3(0, 0.7, 0))
 
 
-## A washing line between two posts with clothes hung along it.
-static func laundry(area: Node3D, a: Vector2, b: Vector2) -> void:
+## A washing line between two posts, with the washing pegged along the middle of it (WorldWash). Only the posts are
+## solid: by either post she walks under the bare rope, and in the middle the cloth lies over her and lets her by.
+static func laundry(area: Node3D, a: Vector2, b: Vector2) -> Array[WorldWash]:
+	var out: Array[WorldWash] = []
 	var ga: Vector3 = gnd(area, a.x, a.y)
 	var gb: Vector3 = gnd(area, b.x, b.y)
-	var post: Mesh = mesh("wash_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.06, 0.06], [2.2, 0.05, 0.05]], 6))
+	var yaw: float = atan2(gb.x - ga.x, gb.z - ga.z)
 	for g: Vector3 in [ga, gb]:
-		var pb := body(area, g)
-		part(pb, post, mat("wood"))
-		cyl(pb, 0.08, 2.0)
+		var pb := body(area, g, yaw)
+		part(pb, mesh("wash_post2", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(0, -0.25, 0), Vector3(0.02, 0.9, 0), Vector3(-0.01, 2.0, 0), Vector3(0, 2.32, 0)]), [0.075, 0.06, 0.05, 0.045], 8)), mat("wood"))
+		part(pb, mesh("wash_arm", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(-0.34, 2.17, 0), Vector3(0, 2.2, 0), Vector3(0.34, 2.17, 0)]), [0.03, 0.04, 0.03], 6)), mat("pale_wood"))
+		part(pb, mesh("wash_knot", func() -> Mesh: return MeshKit.ring(0.06, 0.06, Vector2(0.018, 0.03), 12)), mat("rope"), Vector3(0, 2.1, 0))
+		cyl(pb, 0.08, 2.2)
 	var top_a: Vector3 = ga + Vector3(0, 2.1, 0)
 	var top_b: Vector3 = gb + Vector3(0, 2.1, 0)
-	var mid: Vector3 = (top_a + top_b) * 0.5 - Vector3(0, 0.35, 0)
-	var line: PackedVector3Array = MeshKit.bezier(top_a, top_a.lerp(mid, 0.66), top_b.lerp(mid, 0.66), top_b, 10)
-	part(area, MeshKit.tube(line, [0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015, 0.015], 4), mat("rope"))
-	var yaw: float = atan2(gb.x - ga.x, gb.z - ga.z)
+	var mid: Vector3 = (top_a + top_b) * 0.5 - Vector3(0, 0.30, 0)
+	var line: PackedVector3Array = MeshKit.bezier(top_a, top_a.lerp(mid, 0.66), top_b.lerp(mid, 0.66), top_b, 24)
+	var thick: Array = []
+	for k in line.size():
+		thick.append(0.013)
+	part(area, MeshKit.tube(line, thick, 5), mat("rope"))
+	# she must have a clear way under the rope beside each post: nothing is pegged within a metre and a bit of one
+	var far: float = a.distance_to(b)
 	var cols: Array[Color] = [Color(0.95, 0.94, 0.88), Color(0.78, 0.30, 0.26), Color(0.36, 0.52, 0.70), Color(0.92, 0.80, 0.42), Color(0.95, 0.94, 0.88), Color(0.50, 0.66, 0.42)]
-	for k in range(1, 9, 1):
-		if k % 4 == 0:
-			continue
-		var p: Vector3 = line[k]
-		var w: float = 0.5 + (k % 3) * 0.12
-		var h: float = 0.55 + (k % 2) * 0.35
-		var flap := WorldSway.new()
-		flap.position = p
-		flap.rotation.y = yaw
-		flap.amount = 0.16
-		flap.rate = 1.6 + k * 0.13
-		area.add_child(flap)
-		part(flap, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0, -h * 0.5, 0.03), Vector3(0, -h, 0)]), [Vector2(0.012, w * 0.5), Vector2(0.012, w * 0.5), Vector2(0.012, w * 0.42)], 6, Vector3.RIGHT), cloth(cols[k % cols.size()]))
+	var kinds: Array[String] = ["sheet", "shirt", "trousers", "towel", "sheet", "sock", "shirt", "sock"]
+	var along: float = 1.35
+	var n: int = int(absf(a.x * 3.0 + a.y))
+	while true:
+		var kind: String = kinds[n % kinds.size()]
+		var w: float = {"sheet": 1.0, "shirt": 0.78, "trousers": 0.52, "towel": 0.46, "sock": 0.24}[kind]
+		if along + w > far - 1.35:
+			break
+		var h: float = {"sheet": 0.92, "shirt": 0.70, "trousers": 0.86, "towel": 0.60, "sock": 0.36}[kind]
+		var u: float = (along + w * 0.5) / far * (line.size() - 1)
+		var i: int = mini(int(u), line.size() - 2)
+		out.append(WorldWash.hang(area, line[i].lerp(line[i + 1], u - i), yaw, kind, w, h, cols[n % cols.size()], n))
+		along += w + 0.16
+		n += 1
+	return out
 
 
 ## A market stall: counter, posts, a striped awning and goods. Faces local +Z. Returns the body.
@@ -475,8 +485,10 @@ static func campfire(area: Node3D, x: float, z: float) -> void:
 	l.light_energy = 1.6
 	l.omni_range = 8.0
 	l.position.y = 1.0
+	l.add_to_group("flicker")
 	b.add_child(l)
 	cyl(b, 0.55, 0.32)
+	b.add_to_group("campfire")       # solid to everybody but Ember, who may walk right into it (EmberPlayer._find_fires)
 
 
 static func _fire_mat(id: String) -> ShaderMaterial:
@@ -486,8 +498,6 @@ static func _fire_mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.95, 0.26, 0.05), {"emission": Color(1.7, 0.42, 0.05), "outline": 0.0, "grain": 0.6, "grain_scale": 9.0})
 		else:
 			m = Mats.flame(Color(1.0, 0.24, 0.03), Color(1.0, 0.80, 0.28), 1.7, 0.0)
-			m.set_shader_parameter("fire", 0.16)
-			m.set_shader_parameter("fire_speed", 2.6)
 		_mats["fire_" + id] = m
 	return _mats["fire_" + id]
 
@@ -543,7 +553,7 @@ static func bake(root: Node3D) -> void:
 	for c in root.get_children():
 		if c is MeshInstance3D:
 			var mi := c as MeshInstance3D
-			if mi.mesh == null or mi.get_child_count() > 0 or mi.get_script() != null or mi.has_meta("nobake") or mi.material_override == null or not mi.visible:
+			if mi.mesh == null or mi.get_child_count() > 0 or mi.get_script() != null or mi.has_meta("nobake") or mi.material_override == null or not mi.visible or Mats.is_fire(mi.material_override):
 				continue
 			var key: Material = mi.material_override
 			if not groups.has(key):
@@ -581,7 +591,7 @@ static func _gather(n: Node3D, xf: Transform3D, out: Array) -> void:
 	for c in n.get_children():
 		if c is MeshInstance3D:
 			var mi := c as MeshInstance3D
-			if mi.mesh != null and mi.get_child_count() == 0 and mi.get_script() == null and not mi.has_meta("nobake") and mi.material_override != null and mi.visible:
+			if mi.mesh != null and mi.get_child_count() == 0 and mi.get_script() == null and not mi.has_meta("nobake") and mi.material_override != null and mi.visible and not Mats.is_fire(mi.material_override):
 				out.append([mi, xf * mi.transform])
 		elif c.get_class() == "Node3D" and c.get_script() == null and not c.has_meta("nobake"):
 			_gather(c as Node3D, xf * (c as Node3D).transform, out)

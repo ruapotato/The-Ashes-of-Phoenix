@@ -24,6 +24,9 @@ var st := 0.0                 # seconds in this state
 var t := 0.0
 var home := Vector3.INF
 var dying := false
+var last_blow: Node3D        # whoever struck it last
+var death := ""              # one of FoeDeath's ways to go; "" plays its own die_pose()
+var fall_time := 0.75         # seconds from its last blow until nothing is left of it
 var body: Node3D              # everything that is posed hangs from this
 var skin: ShaderMaterial
 var rng := RandomNumberGenerator.new()
@@ -92,6 +95,14 @@ func settle() -> void:
 
 # ---------------------------------------------------------------- the frame
 
+## Whether it is still somebody to be fought. (What has been put down may lie about for a moment yet: no door waits for it.)
+static func on_its_feet(e: Variant) -> bool:
+	if not is_instance_valid(e) or (e as Node).is_queued_for_deletion() or e is FoeKit and (e as FoeKit).dying:
+		return false
+	var left: Variant = (e as Node).get("hp")
+	return typeof(left) != TYPE_INT or int(left) > 0
+
+
 func who() -> EmberPlayer:
 	return get_tree().get_first_node_in_group("player") as EmberPlayer
 
@@ -108,15 +119,16 @@ func _physics_process(delta: float) -> void:
 		_nap -= delta
 		return
 	if home == Vector3.INF:
+		_make_room()
 		home = global_position
 		_footing = home
 		settle()
 	t += delta
 	if dying:
 		_dead_t += delta
-		die_pose(minf(_dead_t / 0.75, 1.0))
+		die_pose(minf(_dead_t / fall_time, 1.0))
 		_shine()
-		if _dead_t >= 0.75:
+		if _dead_t >= fall_time:
 			queue_free()
 		return
 	var ember: EmberPlayer = who()
@@ -139,6 +151,35 @@ func _physics_process(delta: float) -> void:
 	think(delta, ember, to, to.length())
 	pose(delta)
 	_shine()
+
+
+## Put down inside something (a rock that grew where nobody looked): it begins beside it instead.
+func _make_room() -> void:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball_shape(0.42)
+	q.collision_mask = 1
+	var skip: Array[RID] = [get_rid()]
+	if who() != null:
+		skip.append(who().get_rid())
+	q.exclude = skip
+	for ring_ in 7:
+		for i in (1 if ring_ == 0 else 8):
+			var p: Vector3 = global_position + Vector3(cos(i * TAU / 8.0), 0, sin(i * TAU / 8.0)) * ring_ * 0.8
+			if ring_ > 0:
+				var under: Dictionary = floor_at(p, 1.6, 2.0)
+				if under.is_empty():
+					continue
+				p = under["position"]
+			var full := false
+			for h: float in [0.75, 1.4]:
+				q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, h, 0))
+				for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 4):
+					full = full or not hit["collider"] is CharacterBody3D
+			if not full:
+				if ring_ > 0:
+					global_position = p + Vector3(0, 0.05, 0)
+					reset_physics_interpolation()
+				return
 
 
 func _shine() -> void:
@@ -293,13 +334,14 @@ func strike(ember: EmberPlayer, from: Vector3, amount: int = -1) -> String:
 
 
 static func land_blow(ember: EmberPlayer, from: Vector3, amount: int) -> String:
-	if ember._invuln > 0.0 or ember.frozen or ember._ash > 0.0:
+	if ember.untouchable():
 		return ""
-	var toward: Vector3 = from - ember.global_position
-	toward.y = 0.0
-	var caught: bool = not ember.is_mounted() and ember.guarding and toward.length() > 0.01 and ember.global_basis.z.dot(toward.normalized()) > 0.15
+	var caught: Array[bool] = [false]
+	var on_shield := func() -> void: caught[0] = true
+	ember.blocked.connect(on_shield)
 	ember.hurt(amount, from)
-	return "blocked" if caught else "hit"
+	ember.blocked.disconnect(on_shield)
+	return "blocked" if caught[0] else "hit"
 
 
 ## Moves her along with a wind or a current: over the ground, and never through a wall.
@@ -322,6 +364,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		turned(from)
 		return
 	hp -= d
+	last_blow = from
 	_hurt = 0.28
 	_blow_t = 0.0
 	_flash = 0.14
@@ -348,6 +391,9 @@ func die() -> void:
 	puff(global_position + Vector3(0, 0.6, 0), Color(0.55, 0.52, 0.52), 22, 1.8)
 	Sfx.play("rustle", -5.0, 0.6)
 	died.emit()
+	if death != "":
+		skin.set_shader_parameter("emission", glow)
+		FoeDeath.fall(self, last_blow if is_instance_valid(last_blow) else null, death)
 
 
 ## k runs 0 to 1. By default: a last hop, then it falls in on itself as a heap of ash.

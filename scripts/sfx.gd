@@ -261,21 +261,28 @@ func _build() -> void:
 	# blade landing: thump plus crackle
 	_make("hit", 0.14, func(t: float) -> float:
 		return (sin(TAU * 150.0 * t * (1.0 - t * 2.0)) * 0.8 + _noise() * 0.5) * exp(-t * 28.0))
-	# shield: an inharmonic metallic ring
-	_make("block", 0.45, func(t: float) -> float:
-		var v: float = 0.0
-		for f: float in [820.0, 1290.0, 2140.0, 3370.0]:
-			v += sin(TAU * f * t) * 0.25
-		return (v + _noise() * 0.3 * exp(-t * 60.0)) * exp(-t * 9.0))
+	# shield: a knock on something solid first, and only then the rim ringing, short and low
+	_make("block", 0.34, func(t: float) -> float:
+		var knock: float = sin(TAU * (185.0 - 190.0 * t) * t) * exp(-t * 30.0) * 0.85 + _noise() * exp(-t * 150.0) * 0.55
+		var ring: float = 0.0
+		var k := 0
+		for f: float in [523.0, 1187.0, 1811.0, 2630.0]:
+			ring += sin(TAU * f * t) * [0.30, 0.22, 0.13, 0.07][k] * exp(-t * (13.0 + k * 7.0))
+			k += 1
+		return knock + ring * smoothstep(0.0, 0.004, t))
 	# sunstone: two bright rising notes
 	_make("pickup", 0.28, func(t: float) -> float:
 		var f: float = 1320.0 if t < 0.08 else 1760.0
 		var local: float = t if t < 0.08 else t - 0.08
 		return (sin(TAU * f * t) + sin(TAU * f * 2.0 * t) * 0.3) * exp(-local * 14.0) * 0.6)
-	# taking damage: a falling buzz
-	_make("hurt", 0.26, func(t: float) -> float:
-		var f: float = lerpf(420.0, 150.0, t / 0.26)
-		return signf(sin(TAU * f * t)) * 0.45 * exp(-t * 7.0))
+	# taking damage: a body blow, soft and low, with the breath going out of her after it
+	var lph := [0.0]
+	_make("hurt", 0.34, func(t: float) -> float:
+		lph[0] = lerpf(lph[0], _noise(), 0.16)
+		var thud: float = sin(TAU * (125.0 - 120.0 * t) * t) * exp(-t * 17.0)
+		var gasp: float = lph[0] * 1.7 * smoothstep(0.03, 0.08, t) * exp(-t * 13.0)
+		var cry: float = sin(TAU * (610.0 - 780.0 * t) * t) * 0.24 * smoothstep(0.01, 0.04, t) * exp(-t * 14.0)
+		return thud + gasp + cry)
 	# new item: a rising four-note flourish
 	_make("item", 1.1, func(t: float) -> float:
 		var notes: Array[float] = [523.25, 659.25, 783.99, 1046.5]

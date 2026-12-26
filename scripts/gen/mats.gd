@@ -40,6 +40,19 @@ static func toon(color: Color, opts: Dictionary = {}) -> ShaderMaterial:
 	return m
 
 
+## Lava and slag: crust drifting on the glow (shaders/molten.gdshader). `flow` is the way it runs, metres a second.
+static func molten(flow: Vector2 = Vector2(0.05, 0.11), size: float = 1.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/molten.gdshader")
+	m.set_shader_parameter("flow", flow)
+	m.set_shader_parameter("size", size)
+	return m
+
+
+static func is_fire(m: Material) -> bool:
+	return m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path == "res://shaders/fire.gdshader"
+
+
 static func eye(side: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/eye.gdshader")
@@ -47,8 +60,16 @@ static func eye(side: float) -> ShaderMaterial:
 	return m
 
 
-## Flame palette shared by hair, feathers and the true phoenixes.
+## Flame palette shared by hair, feathers and the true phoenixes. With no outline it is not a likeness of fire
+## but fire itself: it burns (shaders/fire.gdshader), and Ember can warm herself in it (EmberPlayer.in_fire).
 static func flame(root: Color, tip: Color, glow: float = 1.6, outline: float = 0.006) -> ShaderMaterial:
+	if outline <= 0.0:
+		var f := ShaderMaterial.new()
+		f.shader = load("res://shaders/fire.gdshader")
+		f.set_shader_parameter("albedo", root)
+		f.set_shader_parameter("albedo2", tip)
+		f.set_shader_parameter("glow", glow)
+		return f
 	return toon(root, {
 		"color2": tip, "gradient": 1.0, "grad_pow": 1.4,
 		"emission": Color(tip.r * glow, tip.g * glow, tip.b * glow), "emission_grad": 1.0,

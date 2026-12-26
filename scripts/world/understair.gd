@@ -168,6 +168,7 @@ func respawn_point() -> Array:
 		egg.take_back()
 	if ally() != null:
 		ally().let_go()
+	refill_fights()
 	return [checkpoint, PI]
 
 
@@ -221,6 +222,7 @@ func _build_sleep() -> void:
 	draught(SLEEP + Vector3(-11.4, 0, -2.6))
 	draught(SLEEP + Vector3(11.4, 0, -2.6))
 	draught(SLEEP + Vector3(4.0, 0, 11.2))
+	fight_pots("boss", [SLEEP + Vector3(-3.3, 0, 12.6), SLEEP + Vector3(-4.1, 0, 13.1), SLEEP + Vector3(-3.3, 0, -12.6), SLEEP + Vector3(-4.1, 0, -13.1), SLEEP + Vector3(3.2, 0, -13.3)], func() -> int: return 2 if _boss_beaten() else boss_state)
 	if not _boss_beaten():
 		chandler = UnderStairChandler.new()
 		chandler.arena = SLEEP

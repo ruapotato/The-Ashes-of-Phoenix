@@ -52,7 +52,7 @@ func _init() -> void:
 
 
 func take_hit(from: Node3D, dmg: int) -> void:
-	if _hurt > 0.0:
+	if _hurt > 0.0 or hp <= 0:
 		return
 	_wake()
 	hp -= 3 if dmg >= 2 else dmg       # a burst of fire finishes it at once
@@ -71,7 +71,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			get_parent().add_child(h)
 			h.global_position = global_position
 		died.emit()
-		queue_free()
+		FoeDeath.fall(self, from, "keel", Color(0.40, 0.44, 0.28))
 
 
 func _wake() -> void:

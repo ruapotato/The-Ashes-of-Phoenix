@@ -128,7 +128,10 @@ func _glide(to: Vector3, run: float, short: float = 0.25, drop: float = 2.0) -> 
 func _kill(e: Variant, hits: int) -> void:
 	for i in hits:
 		if is_instance_valid(e):
-			e.take_hit(ember, 1)
+			if e is FoeElite:
+				(e as FoeElite).put_down(ember)
+			else:
+				e.take_hit(ember, 1)
 			await _frames(24)
 
 
@@ -136,7 +139,10 @@ func _kill(e: Variant, hits: int) -> void:
 func _swat() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Moth and e.global_position.distance_to(ember.global_position) < 26.0:
-			e.take_hit(ember, 1)
+			if e is FoeElite:
+				(e as FoeElite).put_down(ember)
+			else:
+				e.take_hit(ember, 1)
 	await _frames(4)
 
 

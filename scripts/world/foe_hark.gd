@@ -30,6 +30,7 @@ var _fresh := false
 
 func _init() -> void:
 	super()
+	death = "crumple"
 	hp = 4
 	notice = 16.0
 	leash = 26.0

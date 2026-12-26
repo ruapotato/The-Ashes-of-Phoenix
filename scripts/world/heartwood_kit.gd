@@ -1172,13 +1172,40 @@ func _spawn(kind: String, at: Vector3) -> Array:
 			e = FoeDropnest.new(5.5)
 		"h":
 			e = FoeHark.new()
+			(e as FoeHark).leash = 10.2          # its own room, and not the next one (its usual 26 m is for open country)
 		"u":
 			e = FoeHuffer.new()
 		"t":
 			return FoeTwigling.pack(self, at, 3)
+		"kiln", "stilt", "temper", "mantis", "firedog", "vane", "sexton", "mourner":
+			e = _great_one(kind, at)
 	e.position = at
 	add_child(e)
 	return [e]
+
+
+## One of the signature elites, one to a dungeon. The ring it keeps to is the room it is put in, clear of the walls.
+func _great_one(kind: String, at: Vector3) -> FoeElite:
+	var e: FoeElite
+	match kind:
+		"kiln": e = EliteKiln.new()
+		"stilt": e = EliteStilt.new()
+		"temper": e = EliteTemper.new()
+		"mantis": e = EliteMantis.new()
+		"firedog": e = EliteFiredog.new()
+		"vane": e = EliteVane.new()
+		"sexton": e = EliteSexton.new()
+		_: e = EliteMourner.new()
+	var id: String = room_at(at)
+	if id != "":
+		var r: Room = R(id)
+		e.roam = clampf(minf(r.rx, r.rz) - 1.5 - Vector2(at.x - r.c.x, at.z - r.c.z).length(), 3.2, 9.0)
+	return e
+
+
+## For a pack that is a second wave: it comes when no more than `left` of the first are still up.
+func once_down(name_: String, left: int = 0) -> Callable:
+	return func() -> bool: return foes.has(name_) and alive(foes[name_]) <= left
 
 
 func alive(list: Array) -> int:

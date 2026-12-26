@@ -9,6 +9,7 @@ var id: String
 var regrow := false
 var ash_passes := false          # a cloud of ash can drift through it
 var width: float
+var depth: float
 var height: float
 var burnt := false
 var _shape: CollisionShape3D
@@ -19,6 +20,7 @@ func _init(p_id: String, p_width: float = 4.0, p_height: float = 3.0, p_depth: f
 	id = p_id
 	width = p_width
 	height = p_height
+	depth = p_depth
 	add_to_group("flare_target")
 	_mesh_root = Node3D.new()
 	add_child(_mesh_root)
@@ -45,6 +47,22 @@ func _physics_process(_delta: float) -> void:
 		# to a cloud of ash it is only bars (layer 3); to everybody else it is a wall
 		var p := get_tree().get_first_node_in_group("player") as EmberPlayer
 		collision_layer = 4 if p != null and p._ash > 0.0 else 1
+	if not burnt:
+		_prick(Vector3(width * 0.5, height, depth * 0.5))
+
+
+## Thorns are thorns: walking into them costs her a quarter of a heart and a step back.
+func _prick(half: Vector3) -> void:
+	var e := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if e == null or e.global_position.distance_squared_to(global_position) > 144.0:
+		return
+	var p: Vector3 = to_local(e.global_position)
+	if absf(p.x) < half.x + 0.34 and absf(p.z) < half.z + 0.34 and p.y > -1.6 and p.y < half.y:
+		var side: float = 1.0 if p.z >= 0.0 else -1.0
+		var push := Vector3(0, 0, side)
+		if absf(p.x) > half.x and absf(p.x) - half.x > absf(p.z) - half.z:
+			push = Vector3(signf(p.x), 0, 0)
+		e.prick(1, global_basis.orthonormalized() * push)
 
 
 func on_flare(at: Vector3) -> void:

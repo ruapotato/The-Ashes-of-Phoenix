@@ -978,16 +978,6 @@ func turn_door(d: AnimatableBody3D, open: bool, at_once: bool = false) -> void:
 	create_tween().tween_property(d, "rotation:y", want + (TAU if open else 0.0), 2.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func way_lock(a: String, b: String, id: String, t: float = 0.5) -> StaticBody3D:
-	var d: StaticBody3D = locked_door(way_point(a, b, t), way_ns(a, b), false, id)
-	for sz: float in [-1.0, 1.0]:
-		_part(d, MeshKit.round_box(Vector3(0.66, 0.80, 0.12), 0.05), brass(), Vector3(0, -0.35, sz * 0.24))
-		_part(d, _ball, soot_mat(), Vector3(0, -0.28, sz * 0.31), Vector3(0.08, 0.08, 0.03))
-		_part(d, MeshKit.round_box(Vector3(0.06, 0.2, 0.03), 0.01), soot_mat(), Vector3(0, -0.40, sz * 0.31))
-		_part(d, MeshKit.tube(PackedVector3Array([Vector3(-1.9, 0.3, sz * 0.22), Vector3(-0.3, -0.25, sz * 0.27), Vector3(0.3, -0.25, sz * 0.27), Vector3(1.9, 0.3, sz * 0.22)]), _same(0.04, 4), 6), rope(), Vector3.ZERO)
-	return d
-
-
 # ====================================================================== the air
 
 ## A strip of cloth on whatever it is tied to. It shows what the air is doing where it hangs.

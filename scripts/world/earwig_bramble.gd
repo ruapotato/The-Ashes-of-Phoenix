@@ -111,6 +111,25 @@ func _ready() -> void:
 		queue_free()
 
 
+func _physics_process(_delta: float) -> void:
+	if cuts < 2:
+		_prick(Vector3(width * 0.5, HEIGHT, DEPTH * 0.5))
+
+
+## Thorns are thorns: walking into them costs her a quarter of a heart and a step back.
+func _prick(half: Vector3) -> void:
+	var e := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if e == null or e.global_position.distance_squared_to(global_position) > 144.0:
+		return
+	var p: Vector3 = to_local(e.global_position)
+	if absf(p.x) < half.x + 0.34 and absf(p.z) < half.z + 0.34 and p.y > -1.6 and p.y < half.y:
+		var side: float = 1.0 if p.z >= 0.0 else -1.0
+		var push := Vector3(0, 0, side)
+		if absf(p.x) > half.x and absf(p.x) - half.x > absf(p.z) - half.z:
+			push = Vector3(signf(p.x), 0, 0)
+		e.prick(1, global_basis.orthonormalized() * push)
+
+
 func is_cleared() -> bool:
 	return cuts >= 2
 

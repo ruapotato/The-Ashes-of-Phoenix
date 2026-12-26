@@ -58,7 +58,7 @@ func _init() -> void:
 	_timer = randf_range(1.2, 2.4)
 
 
-func take_hit(_from: Node3D, dmg: int) -> void:
+func take_hit(from: Node3D, dmg: int) -> void:
 	if _hurt > 0.0 or hp <= 0:
 		return
 	hp -= dmg
@@ -76,7 +76,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 			get_parent().add_child(h)
 			h.global_position = global_position
 		died.emit()
-		queue_free()
+		FoeDeath.fall(self, from, "topple")
 
 
 func _physics_process(delta: float) -> void:

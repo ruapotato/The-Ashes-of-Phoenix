@@ -342,7 +342,10 @@ func _process(delta: float) -> void:
 			var off: Vector3 = ember.global_position - (e[0] as Vector3)
 			if Vector2(off.x, off.z).length() < float(e[1]) and off.y > -2.0 and off.y < 3.0:
 				KeepDrain.by_gate = e[0] == _gate_at
-				get_tree().call_group("main", "goto", e[2])
+				if e[2] == "keep":           # in under the great door, which already stands open
+					Threshold.enter(self, "keep", {"at": e[0], "way": Vector3(0, 0, -1), "glow": Color(1.0, 0.62, 0.34), "power": 0.7, "deep": 2.2, "stand": 0.0, "sounds": [[0.0, "stone", -9.0, 0.5], [0.3, "wisp", -12.0, 0.5]]})
+				else:
+					get_tree().call_group("main", "goto", e[2])
 				return
 	var day: float = GameState.daylight()
 	if yards.moon_mat != null:

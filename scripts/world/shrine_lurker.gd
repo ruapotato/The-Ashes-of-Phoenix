@@ -202,8 +202,17 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 			s.global_position = at + Vector3(_rng.randf_range(-1.2, 1.2), 0.1, _rng.randf_range(-1.2, 1.2))
 		died.emit()
 		_state = "dead"
+		remove_from_group("enemy")
 		var tw := create_tween()
-		tw.tween_property(_neck, "position:y", -7.0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		# it rears, thrashes from side to side, and goes over into the water
+		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
+		tw.tween_property(_neck, "position:y", _neck.position.y + 0.45, 0.14).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_neck, "rotation:z", -0.45 * side, 0.14)
+		tw.tween_property(_neck, "rotation:z", 0.55 * side, 0.18)
+		tw.tween_property(_neck, "rotation:z", -0.35 * side, 0.16)
+		tw.tween_callback(Sfx.play.bind("splash", -3.0, 0.7))
+		tw.tween_property(_neck, "rotation:z", 1.75 * side, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_neck, "position:y", -4.5, 0.80).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(queue_free)
 	elif big:
 		_timer = minf(_timer, 0.6)      # stung, it goes under again

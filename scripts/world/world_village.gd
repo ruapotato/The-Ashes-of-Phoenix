@@ -21,6 +21,7 @@ var granny: Villager
 var kids: Array[Villager] = []
 var span_top := Vector3.ZERO
 var tufts: WorldTufts
+var lines: Array = []          # the washing on each line: [[WorldWash, ...], ...]
 
 
 ## False where scattered trees and rocks should keep off something built here.
@@ -304,14 +305,13 @@ func _story() -> void:
 
 
 func _dressing() -> void:
-	# washing lines stop her (VillageBuild.clothesline adds the collider); neither crosses anybody's daily walk
-	VillageBuild.clothesline(v, Vector2(-2.2, 25.5), Vector2(3.8, 27.0))
-	VillageBuild.clothesline(v, Vector2(18.5, 0.5), Vector2(21.5, -5.5))
+	# washing lines: she walks under them (WorldWash); neither crosses anybody's daily walk
+	lines = [WorldProps.laundry(v, Vector2(-2.2, 25.5), Vector2(3.8, 27.0)), WorldProps.laundry(v, Vector2(18.5, 0.5), Vector2(21.5, -5.5))]
 	WorldProps.cart(v, 12.6, -3.2, 0.9)
 	WorldProps.haystack(v, -24.0, 1.5, 1.0)
 	WorldProps.haystack(v, -26.5, -1.0, 0.8)
-	WorldProps.crates(v, 11.4, -9.6, 3)
-	WorldProps.crates(v, -3.4, 21.0, 2)
+	WorldProps.crates(v, 23.2, -14.6, 3)
+	WorldProps.crates(v, -1.2, 19.8, 2)
 	WorldProps.bench(v, 5.2, 10.6, 3.6)
 	WorldProps.bench(v, -6.4, -0.2, 1.3)
 	# a kitchen garden with a scarecrow
@@ -323,8 +323,8 @@ func _dressing() -> void:
 		WorldProps.part(v, v._bush_meshes[k % 3], v._bush_mats[k % 2], WorldProps.gnd(v, q.x, q.y) + Vector3(0, 0.12, 0), Vector3(0.32, 0.24, 0.32))
 	# woodpile by the smithy
 	for k in 7:
-		WorldProps.part(v, WorldProps.mesh("log", func() -> Mesh: return MeshKit.column([[-0.6, 0.13, 0.13], [0.6, 0.12, 0.12]], 7)), WorldProps.mat("wood"), WorldProps.gnd(v, 12.6, -11.4) + Vector3(0, 0.14 + (k / 3) * 0.24, (k % 3) * 0.27 - 0.27 + (k / 3) * 0.13), Vector3.ONE, Vector3(0, 0, PI / 2.0))
-	for p: Vector2 in [Vector2(-10.6, 6.4), Vector2(-11.3, 7.2), Vector2(16.6, 9.6), Vector2(-21.6, -8.0), Vector2(6.0, 27.4), Vector2(-4.4, 29.0), Vector2(19.8, -9.4)]:
+		WorldProps.part(v, WorldProps.mesh("log", func() -> Mesh: return MeshKit.column([[-0.6, 0.13, 0.13], [0.6, 0.12, 0.12]], 7)), WorldProps.mat("wood"), WorldProps.gnd(v, 22.0, -12.2) + Vector3(0, 0.14 + (k / 3) * 0.24, (k % 3) * 0.27 - 0.27 + (k / 3) * 0.13), Vector3.ONE, Vector3(0, 0, PI / 2.0))
+	for p: Vector2 in [Vector2(-10.6, 6.4), Vector2(-11.3, 7.2), Vector2(16.6, 9.6), Vector2(-21.6, -8.0), Vector2(7.6, 28.4), Vector2(-4.4, 29.0), Vector2(20.0, -16.6)]:
 		var pot := Pot.new()
 		pot.position = WorldProps.gnd(v, p.x, p.y)
 		v.add_child(pot)

@@ -63,7 +63,6 @@ var _sister_step := 0
 var _sister_glow: Array[MeshInstance3D] = []
 var _region := ""
 var _tick := 0.0
-var _offer := 0.0
 var _rooms: Array[StaticBody3D] = []
 
 
@@ -453,6 +452,8 @@ func rumour() -> String:
 func _pedlar() -> void:
 	var p: Vector2 = where("pedlar")
 	pedlar = f.villager(p.x, p.y, 0.0, {"robe": Color(0.70, 0.46, 0.20), "hair": Color(0.20, 0.16, 0.14), "hat": "straw", "scale": 0.96}, [_pell])
+	if not GameState.flag("pell_sold"):
+		pedlar.prompt("See what Pell sells")
 	var stops: Array = [f.on_road("east", 50.0, 3.0), f.on_road("east", 150.0, -3.0), f.on_road("south", 90.0, 3.0), f.on_road("west", 420.0, -3.0), f.on_road("north", 70.0, 3.0)]
 	pedlar.routine = [[0.0, stops[0]], [6.0, stops[1]], [9.0, stops[0]], [11.0, stops[2]], [14.0, stops[3]], [16.5, stops[4]], [19.0, stops[0]]]
 	WorldProps.part(pedlar, MeshKit.round_box(Vector3(0.5, 0.7, 0.3), 0.08), WorldProps.cloth(Color(0.44, 0.30, 0.20)), Vector3(0, 1.15, -0.28))
@@ -463,16 +464,16 @@ func _pell() -> String:
 	mark.call_deferred("pedlar")
 	if GameState.flag("pell_sold"):
 		return "Pell: \"Nothing left you'd want, miss. Pins, ribbon, a cure for warts that isn't. ...That shard was the best thing I ever carried and I never knew what it was for.\""
-	var now: float = Time.get_ticks_msec() / 1000.0
-	if now < _offer and GameState.sunstones >= 120:
-		GameState.spend_sunstones(120)
-		GameState.flags["pell_sold"] = true
-		GameState.add_shard.call_deferred()
-		return "Pell: \"Done! A hundred and twenty, and I'll throw in the cloth it's wrapped in.\"\n\nHe counts the stones twice, and hands the thing over as if it were hot. It is."
-	_offer = now + 25.0
-	if GameState.sunstones < 120:
-		return "Pell: \"Pell. Pins, ribbon, needful things. And ONE thing that isn't needful at all - found it in the ash below the pass, still warm. A hundred and twenty sunstones. You've %d. Come back heavier.\"" % GameState.sunstones
-	return "Pell: \"Pell. Pins, ribbon, needful things. And ONE thing that isn't - found it in the ash below the pass, still warm. A hundred and twenty sunstones and it's yours. Say the word.\"\n\n(Talk to him again to buy it.)"
+	ShopMenu.open_shop(self, {"title": "PELL THE PEDLAR", "greet": "Pell: \"Pell. Pins, ribbon, needful things. And ONE thing that isn't needful at all.\"",
+		"wares": [{"id": "shard", "name": "Something warm", "price": 120, "pic": ShopPics.warm_stone, "closes": true, "what": "Wrapped in a cloth, and too warm to hold for long.",
+			"sold": func() -> bool: return GameState.flag("pell_sold"),
+			"poor": func() -> String: return "Pell: \"Found it in the ash below the pass, still warm. A hundred and twenty sunstones. You've %d. Come back heavier.\"" % GameState.sunstones,
+			"buy": func() -> String:
+				GameState.flags["pell_sold"] = true
+				pedlar.prompt("Talk")
+				return "Pell: \"Done! A hundred and twenty, and I'll throw in the cloth it's wrapped in.\"\n\nHe counts the stones twice, and hands the thing over as if it were hot. It is.",
+			"then": GameState.add_shard}]})
+	return ""
 
 
 # ---------------------------------------------------------------- Gorge March

@@ -1,19 +1,26 @@
 class_name Forge
 extends Dungeon
-## The Pyre Forge, inside Mount Pyre - the third dungeon. Four levels, twenty-four rooms.
+## The Pyre Forge, inside Mount Pyre - the third dungeon. Four levels, thirty rooms.
+## (The rooms marked * are built in forge_steps.gd: the climbing, riding, dodging and gliding between the locks.)
 ##
 ##   UNDERCROFT (y -4)   the bed of the Slag Race once drained -> Cinder Pit -> Fire Walk -> Clinker Vault (boss key)
-##   WORKING FLOOR (y 0) Cold Hearth, Anvil Court (hub), Smith's Wall, Smith's Rest, Slack Tub, Slag Race,
-##                       Great Furnace, Firebox, Tempering Room, Coal Cellar, Striker's Floor, Ash Vault,
-##                       Barred Cell, Bellows Hall, Smith's Door, the Crucible (boss), the Smith's Last Room
-##   GALLERIES (y 4.5)   Bellows Hall high ledge, Bellows Loft, Three Flues
-##   CHIMNEY TOPS (y 9)  Smoke Gallery, Winch Loft
+##                       -> *Hoist Shaft, climbed from here to y 6.5
+##   WORKING FLOOR (y 0) Cold Hearth, Anvil Court (hub), Smith's Wall, Smith's Rest, Slack Tub, *Ash Yard, *Hammers,
+##                       Slag Race, Great Furnace, Firebox, Tempering Room, Coal Cellar, *Ladle Chain, *Casting Floor,
+##                       Striker's Floor, Ash Vault, Barred Cell, Bellows Hall, Smith's Door, the Crucible (boss),
+##                       the Smith's Last Room
+##   GALLERIES (y 4.5)   Bellows Hall high ledge, Bellows Loft, Three Flues; the *Crane over the Race (y 6.5)
+##   CHIMNEY TOPS (y 9)  Smoke Gallery, Winch Loft -> *Cold Stack, down to a balcony in the Ash Yard
 ##
-## Riddles: the three braziers (wand), the anvil verse, the furnace wheels (counted on the Smith's
-## Wall, two rooms away), the three baths (an order worked out by elimination), the three flues
-## (one plate in three tells the truth).
-## Things that reach across rooms: the Great Furnace, once relit, heats the Tempering Room and works
-## every bellows in the mountain (the Drafts); the winch at the chimney tops drains the Slag Race.
+## The way through, with the rooms between a key (k) and its lock (l):
+##   hearth, court, over the wall, rest k1 | yard, hammers, (court,) race | l1 furnace, firebox, baths k2 |
+##   ladle chain, casting floor | l2 Striker, ash vault, cell k3 | bellows hall, loft | l3 flues, gallery, winch k4 |
+##   cold stack, yard again from above, the bed of the race | l4 pit, fire walk, clinker bk | hoist, crane | bd
+##
+## Riddles: the three braziers (wand), the anvil verse, the furnace wheels (counted on the racks in the same
+## room), the three baths (an order worked out by elimination), the three flues (one plate in three tells the truth).
+## Things that reach across rooms: the Great Furnace, once relit, heats the Tempering Room, turns the Ladle Chain
+## and works every bellows in the mountain (the Drafts); the winch at the chimney tops drains the Slag Race.
 
 const MURAL := "A third mural, scorched at the edges. The same girl, in the leather apron of a smith, standing in a furnace mouth. She is on fire.\n\nShe is smiling. The grey shape behind her is not."
 const LOW := -4.0
@@ -26,12 +33,12 @@ const FLUES: Array[float] = [-61.0, -56.0, -51.0]
 
 const T_HEARTH := "Stamped into an iron plate:\n\nNO HAND LIGHTS THIS FORGE. THE SMITH LIT IT FROM WHERE SHE STOOD."
 const T_COURT := "THE ANVIL COURT\n\nWest: my wall, and my rest.\nEast: the race, the great furnace, the baths.\nNorth: no.\n\nUnder that, scratched in later with a nail: I MEAN IT."
-const T_WALL := "THE SMITH'S WALL\n\nA peg for everything, and everything on its peg - or it was, when she left."
+const T_WALL := "THE SMITH'S WALL\n\nI built it to keep the heat out of my bed.\nUp the shelves, over the top, mind the drop. There are no shelves on the far side: I come home by the hammers."
 const T_ANVIL := "Cut into the lintel, in a smith's square hand:\n\nI am struck ten thousand times and never once strike back.\nI have a horn that makes no sound, a face without an eye, a heel that never took a step.\nEvery blade this forge has made was born upon my back.\n\nLAY YOUR HAND ON WHAT I AM."
 const T_SLATE := "The smith's slate. The chalk has gone grey:\n\nPut out the hearth. Put out the race. Put out the great furnace - hang the tools up first, you will want them again.\nThe last fire will not go out. I have shut it in iron instead.\nIf it wakes and I am not here: it only opens its heart when it has spent its breath. Be smoke when it breathes. Be inside the iron when it is done.\n\nThe handwriting is very like your own."
 const T_RACE := "THE SLAG RACE\n\nThe stepping-stone sleeps until the bell-stone rings. She never once walked over to ring it."
-const T_FURNACE := "THE GREAT FURNACE - riveted to the door:\n\nThree wheels: HAMMER, TONGS, SHOE.\nSet each to the number my wall holds.\nI hang up what I mean to use again. What lies on the floor is finished, and I do not count it."
-const T_PILOT := "Behind the bars, the furnace's pilot bowl, cold as a stone.\n\nBeaten into the bars: FED FROM HERE - THE BATHS, AND EVERY BELLOWS IN THE MOUNTAIN."
+const T_FURNACE := "THE GREAT FURNACE - riveted to the door:\n\nThree wheels: HAMMER, TONGS, SHOE.\nSet each to the number that HANGS on its rack, here in this room.\nI hang up what I mean to use again. What lies on the floor is finished, and I do not count it."
+const T_PILOT := "Behind the bars, the furnace's pilot bowl, grey to the brim.\n\nBeaten into the bars: FED FROM HERE - THE BATHS, THE CHAIN, AND EVERY BELLOWS IN THE MOUNTAIN.\nI never put her out. I banked her, under her own ash. She does not want fire. She wants BREATH.\nJump on the board. Keep jumping."
 const T_BATHS := "THE TEMPERING ROOM - three baths, and the order is the whole of the craft:\n\nWater on white-hot steel cracks it: never water first.\nBrine on white-hot steel pits it: never brine first.\nAnd brine will not follow water - it only washes off.\n\nQuench the blank three times, once in each."
 const T_COAL := "COAL.\n\nThe door stays shut while the pilot is cold. Don't reach through the bars for it - you'll lose the hand.\nFire goes where hands can't."
 const T_BELLOWS := "THE BELLOWS HALL\n\nThe smith never used the stair. There is no stair. She went up with the smoke."
@@ -59,6 +66,7 @@ var _pools: Array = []          # [{rect, on, mesh, light}] - slag that sends he
 var _packs: Array = []          # enemies that appear when she first walks into a room
 var _says: Array = []           # Flick's remarks, by place
 var _hushed := false
+var steps: ForgeSteps           # the rooms between (forge_steps.gd)
 var foes: Dictionary = {}       # pack name -> Array of the enemies it spawned
 
 # 1. the cold hearth
@@ -137,10 +145,12 @@ func _init() -> void:
 	setup(733, Color(0.40, 0.33, 0.33), Color(0.24, 0.20, 0.22), Color(0.33, 0.26, 0.26), Color(0.30, 0.14, 0.08))
 	kill_y = -30.0          # slag is handled pool by pool (one of them can be drained)
 	checkpoint = Vector3(0, 0.3, -2.0)
-	_slag_mat = Mats.toon(Color(1.0, 0.45, 0.08), {"emission": Color(3.2, 1.0, 0.1), "outline": 0.0, "grain": 0.5, "grain_scale": 0.9})
+	_slag_mat = Mats.molten(Vector2(0.10, 0.16), 1.3)
 	_iron = ForgeProps.iron()
 	_plate_mat = Mats.toon(Color(0.22, 0.18, 0.18), {"outline": 0.01, "spec": 0.6})
 	_roof_mat = Mats.toon(Color(0.10, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
+	steps = ForgeSteps.new(self)
+	add_child(steps)
 	# each wing flies its own colour, so that a glance at the walls says where in the mountain she is
 	banner_color = WING_HEART
 	_build_hearth()
@@ -166,7 +176,43 @@ func _init() -> void:
 	begin_section(TOP)
 	_build_tops()
 	_root = self
+	steps.build_yard()
+	steps.build_hammers()
+	steps.build_firebox()
+	steps.build_chain()
+	steps.build_casting()
+	steps.build_stack()
+	steps.build_hoist()
+	steps.build_crane()
+	_root = self
 	_build_signs()
+
+
+## What Flick says when Ember asks: the next thing there is to do, going by what has been done.
+static func hint() -> String:
+	var rec: Variant = GameState.flags.get("dng_forge")
+	var d: Dictionary = rec if rec is Dictionary else {}
+	if GameState.flag("forge_boss"):
+		return "Flick: \"It's out. Properly out, this time. The way out's up north, past her picture.\""
+	for step: Array in [
+		["hearth", "Three cold bowls, one of you, one wand. She never walked over there to light them, and neither do we."],
+		["k1", "West, over the wall with the shelves. She left a riddle by her bed, and it wants a HAND on the answer. It's in the same room. It's got a horn and no voice."],
+		["loop", "You can't go back over that wall. Out through her yard, and under the hammers. They shiver before they drop. Go as soon as one lifts."],
+		["l1", "East from the big anvil, over the stones. If a stone's missing, ring that blue bell with a bolt. The lock's on the far bank."],
+		["furnace_open", "Three wheels, three racks, all in the furnace room. Count what's hanging up. What's on the floor doesn't count, she said so."],
+		["furnace_lit", "In behind the furnace door: jump on the board. And again, before it fades. And AGAIN."],
+		["k2", "Three baths, east of the furnace. Cross out every order the verse says is wrong. There's only one left over, I checked. I had help."],
+		["l2", "North out of the baths, and round on the ladles. Where they go under the wall, you go over it. Then mind the floor. It cooks."],
+		["striker", "The iron fellow behind that lock: when his hammer comes down, jump. Then hit him while he's getting his breath."],
+		["k3", "Bars don't mean much to you now, do they? There was a key behind some, right by the way we came in."],
+		["l3", "Over the wall again and west: the hall with the slag and the sparks going UP. Be ash, and be over the sparks. Then hop across the bellows."],
+		["race_dry", "One of the three plates tells the truth. ONE. So if two of them agree, they're both fibbing. Then up, and find what the chain's for."],
+		["l4", "The race is dry! There's a quick way down behind the winch, if you like flying. Then down the ramp at the race, to the door in the bed of it."],
+		["bk", "Under the race: fight whatever gets up, and go through the fire as ash. One breath for each curtain."],
+	]:
+		if not bool(d.get(step[0], false)):
+			return "Flick: \"%s\"" % step[1]
+	return "Flick: \"We've got the big key. Up the shaft past where you found it, over the crane, and it's the big door by the big anvil. ...I still don't like that door.\""
 
 
 func _ready() -> void:
@@ -185,8 +231,9 @@ func spawn_for(_prev: String) -> Array:
 ## the bell-stone's stepping-stone, the furnace wheels and door, both pilots (so the Great Furnace stays
 ## lit: warm baths, working drafts, the coal cellar open), the tempered key, the Striker, the Cinder Pit,
 ## the winch (the Slag Race stays dry), keys, locks and chests. Ordinary packs come back, as do Flick's
-## remarks; a quench half done and wheels half turned do not survive.
+## remarks; the bar of the hammers' door ("loop") stays lifted; a quench half done and wheels half turned do not survive.
 func _restore() -> void:
+	steps.restore()
 	if done("hearth"):
 		for t in _targets:
 			_relight(t)
@@ -235,6 +282,7 @@ func _restore() -> void:
 
 ## Where she rises again if her hearts run out: the last safe ledge, not the front door.
 func respawn_point() -> Array:
+	refill_fights()
 	return [checkpoint, PI]
 
 
@@ -360,6 +408,12 @@ func _vault(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}) -
 			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72, z - 0.7), Vector3(x, 4.72, z + 0.7)]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
 
 
+## Pots with a heart in them, always: before a long climb, a course over slag, or a great door.
+func heart_pots(spots: Array) -> void:
+	for p: Vector3 in spots:
+		_make_pot(p, _root, true)
+
+
 ## An iron plate on a stone stand. Faces +Z before yaw.
 func _plate(pos: Vector3, yaw: float, text: String, prompt: String = "Read the plate") -> Interactable:
 	var n := Node3D.new()
@@ -430,6 +484,9 @@ func _spawn(kind: String, at: Vector3) -> Node3D:
 			b.size = 2.0
 			b.hp = 6
 			e = b
+		"temper":
+			e = EliteTemper.new()
+			(e as EliteTemper).roam = 5.6
 		"m":
 			e = Moth.new()
 		_:
@@ -442,7 +499,7 @@ func _spawn(kind: String, at: Vector3) -> Node3D:
 func _alive(list: Array) -> int:
 	var n := 0
 	for e: Variant in list:
-		if is_instance_valid(e) and not (e as Node).is_queued_for_deletion():
+		if FoeKit.on_its_feet(e):
 			n += 1
 	return n
 
@@ -570,13 +627,17 @@ func _build_signs() -> void:
 	var pz := Vector3(0, 0, 1)
 	var list: Array = [
 		# the working floor
-		[Vector3(0, 0, -18.5), pz, "anvil"], [Vector3(0, 0, -21.5), -pz, "flame"], [Vector3(8.5, 0, -16), -px, "bars"], [Vector3(11.5, 0, -16), px, "flame"],
-		[Vector3(-13.5, 0, -33), px, "hammer"], [Vector3(-16.5, 0, -33), -px, "anvil"], [Vector3(13.5, 0, -33), -px, "slag"], [Vector3(16.5, 0, -33), px, "anvil"],
+		[Vector3(0, 0, -18.5), pz, "anvil"], [Vector3(0, 0, -21.5), -pz, "flame"], [Vector3(8.5, 0, -16), -px, "key"], [Vector3(11.5, 0, -16), px, "flame"],
+		[Vector3(-13.5, 0, -33), px, "shoe"], [Vector3(-16.5, 0, -33), -px, "anvil"], [Vector3(13.5, 0, -33), -px, "slag"], [Vector3(16.5, 0, -33), px, "anvil"],
+		[Vector3(-10, 0, -44.5), pz, "hammer"], [Vector3(-10, 0, -47.5), -pz, "anvil"], [Vector3(-16.3, 0, -59.5), pz, "coal"], [Vector3(-16.3, 0, -62.5), -pz, "hammer"],
+		[Vector3(-30, 0, -59.5), pz, "coal"], [Vector3(-30, 0, -62.5), -pz, "tongs"], [Vector3(66.5, 0, -59.5), pz, "chain"], [Vector3(66.5, 0, -63.5), -pz, "drop"],
+		[Vector3(55.5, 0, -79), px, "tub"], [Vector3(42.5, 0, -79), -px, "chain"], [Vector3(32, 0, -68.5), -pz, "striker"], [Vector3(-32.5, TOP, -88), -px, "smoke"],
+		[Vector3(72, LOW, -18.5), pz, "chain"], [Vector3(72, LOW, -23.5), -pz, "key"],
 		[Vector3(10, 0, -44.5), pz, "ash"], [Vector3(10, 0, -47.5), -pz, "anvil"], [Vector3(0, 0, -44.5), pz, "boss"],
-		[Vector3(-25, 0, -42.5), pz, "tongs"], [Vector3(-25, 0, -45.5), -pz, "hammer"], [Vector3(-33.5, 0, -33), px, "bellows"], [Vector3(-36.5, 0, -33), -px, "hammer"],
+		[Vector3(-25, 0, -42.5), pz, "tongs"], [Vector3(-25, 0, -45.5), -pz, "shoe"], [Vector3(-33.5, 0, -33), px, "bellows"], [Vector3(-36.5, 0, -33), -px, "shoe"],
 		[Vector3(-33.5, 0, -53), px, "tub"], [Vector3(-36.5, 0, -53), -px, "tongs"],
 		[Vector3(44, 0, -42.5), pz, "wheel"], [Vector3(44, 0, -45.5), -pz, "slag"], [Vector3(53, 0, -45.5), -pz, "coal"], [Vector3(53, 0, -44.5), pz, "wheel"],
-		[Vector3(55.5, 0, -54), -px, "drop"], [Vector3(58.5, 0, -54), px, "wheel"], [Vector3(38.5, 0, -54), px, "striker"],
+		[Vector3(55.5, 0, -54), -px, "drop"], [Vector3(58.5, 0, -54), px, "wheel"],
 		[Vector3(20.5, 0, -54), px, "ash"], [Vector3(17.5, 0, -54), -px, "striker"], [Vector3(47, 0, -62.5), pz, "flame"],
 		[Vector3(0, 0, -47.5), -pz, "anvil"], [Vector3(0, 0, -60.5), pz, "boss"], [Vector3(0, 0, -88.5), pz, "smoke"],
 		# the galleries and the chimney tops
@@ -620,9 +681,8 @@ func _build_hearth() -> void:
 	zone(-8, 8, 2, -6, Vector3(0, 0.3, -2.0))
 	zone(-8, 8, -14, -18, Vector3(0, 0.3, -16.0))
 	_hall(-2, 2, -18, -22, true)
-	# the barred way east, seen on the first visit and passed on the second
+	# the way east, to the cell: she sees the key there long before she can have it
 	_hall(8, 12, -14, -18, false)
-	_grate(Vector3(10.0, 1.8, -16.0), Vector3(0.3, 3.6, 4.0))
 
 
 func _on_kindled() -> void:
@@ -638,14 +698,18 @@ func _on_kindled() -> void:
 # ====================================================================== 2. the anvil court (hub)
 
 func _build_court() -> void:
-	_R(-13, 13, -22, -44, {"s": [0.0], "n": [0.0, 10.0], "w": [-33.0], "e": [-33.0]})
+	_R(-13, 13, -22, -44, {"s": [0.0], "n": [-10.0, 0.0, 10.0], "w": [-33.0], "e": [-33.0]})
 	_block(Vector3(5.0, 0.3, 4.0), Vector3(0, 0.15, -33.0), _stone_dark)
 	_prop(ForgeProps.anvil(2.4), Vector3(0, 0.3, -33.0), 0.0, Vector3(3.0, 2.3, 1.6))
+	var great := Interactable.new("Lay a hand on the great anvil", 2.4, func() -> void:
+		GameState.show_message("It hums under your palm, very low, and that is all. It is too big to have been anybody's favourite.\n\nThe one the smith talked to will be nearer her bed."))
+	great.position = Vector3(0, 1.0, -31.6)
+	add_child(great)
 	for p: Vector3 in [Vector3(-7, 0, -27), Vector3(7, 0, -27), Vector3(-7, 0, -39), Vector3(7, 0, -39)]:
 		_pillar(p)
 	_plate(Vector3(-3.4, 0, -25.0), 0.0, T_COURT)
 	_plate(Vector3(3.6, 0, -42.6), 0.0, T_DOOR, "Read the chalk")
-	pots([Vector3(-11.6, 0, -23.4), Vector3(-10.8, 0, -23.2), Vector3(11.6, 0, -23.4), Vector3(-11.6, 0, -42.6), Vector3(5.2, 0, -42.8)])
+	pots([Vector3(-11.6, 0, -23.4), Vector3(-10.8, 0, -23.2), Vector3(11.6, 0, -23.4), Vector3(-5.6, 0, -42.9), Vector3(5.2, 0, -42.8)])
 	boss_door = locked_door(Vector3(0, 0, -44.5), true, true, "bd")
 	if GameState.flags.get("forge_boss", false):
 		# the Last Fire is out: the great door stands open for anyone coming back to look
@@ -653,7 +717,6 @@ func _build_court() -> void:
 		for ch in boss_door.get_children():
 			if ch is Interactable:
 				(ch as Interactable).enabled = false
-	lock1 = locked_door(Vector3(13.5, 0, -33.0), false, false, "l1")
 	key_source("k1")
 	key_source("k2")
 	zone(-13, 13, -22, -44, Vector3(0, 0.3, -25.0))
@@ -671,28 +734,26 @@ func _build_court() -> void:
 func _build_west() -> void:
 	# the smith's wall
 	_R(-33, -17, -24, -42, {"e": [-33.0], "w": [-33.0], "n": [-25.0]})
-	_rack(Vector3(-20.0, 0, -41.95), 0.0, "hammer", 4, 2)
-	_rack(Vector3(-21.0, 0, -24.05), PI, "tongs", 2, 2)
-	_rack(Vector3(-29.0, 0, -24.05), PI, "shoe", 5, 1)
-	_plate(Vector3(-19.2, 0, -29.5), -PI / 2.0, T_WALL)
+	steps.build_shelves()
+	_plate(Vector3(-18.2, 0, -36.6), -PI / 2.0, T_WALL)
 	pots([Vector3(-31.6, 0, -40.6), Vector3(-30.7, 0, -40.9), Vector3(-18.4, 0, -25.4), Vector3(-31.8, 0, -37.6)])
-	zone(-33, -17, -24, -42, Vector3(-19.5, 0.3, -33.0))
-	_pack("wall", -33, -19, -24, -42, [["c", Vector3(-27, 0.3, -30)], ["c", Vector3(-24, 0.3, -37)], ["s", Vector3(-31, 0.1, -39.5)], ["m", Vector3(-25, 3.0, -33)]])
-	_say(-31, -19, -26, -40, "Flick: \"She hung everything up. EVERYTHING. Who does that? ...You do that. You line your boots up.\"")
+	zone(-20, -17, -24, -42, Vector3(-18.6, 0.3, -33.0))
+	zone(-33, -27, -24, -42, Vector3(-30.0, 0.3, -34.0))
+	_pack("wall", -33, -25.4, -24, -42, [["c", Vector3(-27, 0.3, -30)], ["c", Vector3(-24, 0.3, -37)], ["s", Vector3(-31, 0.1, -39.5)], ["m", Vector3(-25, 3.0, -33)]])
+	_say(-21, -17, -24, -42, "Flick: \"Who builds a wall INSIDE a room? ...Those shelves look strong. Jump, catch the edge, pull. You're good at that.\"")
 	_hall(-27, -23, -42, -46, true)
-	# the grate west, into the bellows hall
+	# west, into the bellows hall
 	_hall(-37, -33, -31, -35, false)
-	_grate(Vector3(-35.0, 1.8, -33.0), Vector3(0.3, 3.6, 4.0))
 
 	# the smith's rest
-	_R(-33, -17, -46, -60, {"s": [-25.0], "w": [-53.0]})
+	_R(-33, -20, -46, -60, {"s": [-25.0], "w": [-53.0], "n": [-30.0]})
 	_plate(Vector3(-25.0, 0, -51.5), 0.0, T_ANVIL, "Read the verse")
-	_plate(Vector3(-18.6, 0, -49.0), -PI / 2.0, T_SLATE, "Read the slate")
-	var things: Array = [["hammer", -30.5], ["bellows", -26.8], ["anvil", -23.2], ["trough", -19.5]]
+	_plate(Vector3(-21.2, 0, -47.8), -PI / 2.0, T_SLATE, "Read the slate")
+	var things: Array = [["hammer", Vector3(-26.4, 0, -58.4)], ["bellows", Vector3(-23.4, 0, -58.4)], ["anvil", Vector3(-21.5, 0, -55.2)], ["trough", Vector3(-21.5, 0, -51.6)]]
 	for th: Array in things:
 		var id: String = th[0]
-		var x: float = th[1]
-		_block(Vector3(1.8, 0.4, 1.8), Vector3(x, 0.2, -57.5), _stone_dark)
+		var at: Vector3 = th[1]
+		_block(Vector3(1.8, 0.4, 1.8), at + Vector3(0, 0.2, 0), _stone_dark)
 		var model: Node3D
 		match id:
 			"hammer":
@@ -704,21 +765,22 @@ func _build_west() -> void:
 				model = ForgeProps.anvil(1.0)
 			_:
 				model = ForgeProps.tub(Color(0.15, 0.3, 0.5), Color(0.0, 0.1, 0.3), 0.9)
-		_prop(model, Vector3(x, 0.4, -57.5), 0.0, Vector3(1.0, 1.0, 0.8))
+		_prop(model, at + Vector3(0, 0.4, 0), 0.0 if at.z < -57.0 else -PI * 0.5, Vector3(1.0, 1.0, 0.8))
 		var it := Interactable.new("Lay a hand on the " + id, 2.0, func() -> void: _lay_hand(id))
-		it.position = Vector3(x, 1.0, -56.5)
+		it.position = at + (Vector3(0, 1.0, 1.0) if at.z < -57.0 else Vector3(-1.0, 1.0, 0))
 		add_child(it)
 		_touch[id] = it
 	# a cot, and an apron on a hook
 	_block(Vector3(1.1, 0.5, 2.2), Vector3(-31.8, 0.25, -48.6), Mats.toon(Color(0.45, 0.30, 0.2), {"outline": 0.012}))
 	_part(self, MeshKit.round_box(Vector3(0.9, 1.2, 0.08), 0.04), Mats.toon(Color(0.42, 0.26, 0.16), {"outline": 0.012, "grain": 0.3}), Vector3(-32.9, 2.0, -48.4)).rotation.y = PI / 2.0
-	pots([Vector3(-18.3, 0, -58.8), Vector3(-18.4, 0, -47.2), Vector3(-31.9, 0, -46.9)])
-	zone(-33, -17, -46, -60, Vector3(-25.0, 0.3, -48.0))
-	_say(-33, -17, -47, -54, "Flick: \"There's an apron on that hook. Smith's apron. ...It'd fit you. I'm not saying anything. I'm just saying it would fit you.\"")
+	pots([Vector3(-32.0, 0, -56.6), Vector3(-28.0, 0, -46.9), Vector3(-31.9, 0, -50.5)])
+	zone(-33, -20, -46, -60, Vector3(-25.0, 0.3, -48.0))
+	_say(-33, -20, -47, -54, "Flick: \"There's an apron on that hook. Smith's apron. ...It'd fit you. I'm not saying anything. I'm just saying it would fit you.\"")
 
-	# the slack tub: seen through bars from the rest, reached as ash
+	# the slack tub: through a hatch in the wall, a metre and a half up - an edge to be caught
 	_hall(-37, -33, -51, -55, false)
-	_grate(Vector3(-35.0, 1.8, -53.0), Vector3(0.3, 3.6, 4.0))
+	_block(Vector3(1.3, 1.5, 3.96), Vector3(-33.6, 0.75, -53.0), _stone)
+	_block(Vector3(1.5, 0.16, 4.0), Vector3(-33.6, 1.44, -53.0), _trim, false)
 	_R(-46, -37, -48, -58, {"e": [-53.0]})
 	_prop(ForgeProps.tub(Color(0.08, 0.08, 0.10), Color(0, 0, 0), 2.2), Vector3(-43.0, 0, -55.0), 0.0, Vector3(2.4, 1.7, 2.4))
 	var shard := Chest.new("forge_shard", "Inside, wrapped in a smith's glove: an EMBER SHARD.")
@@ -732,13 +794,12 @@ func _build_west() -> void:
 
 
 ## A wall rack. `hung` tools hang on their pegs; `fallen` lie on the floor under empty pegs.
-func _rack(pos: Vector3, yaw: float, kind: String, hung: int, fallen: int) -> void:
+func _rack(pos: Vector3, yaw: float, kind: String, hung: int, fallen: int, wide: float = 4.6) -> void:
 	var n := Node3D.new()
 	n.position = pos
 	n.rotation.y = yaw
 	add_child(n)
 	var pegs: int = hung + fallen
-	var wide: float = 4.6
 	_part(n, MeshKit.round_box(Vector3(wide, 1.9, 0.12), 0.04), Mats.toon(Color(0.30, 0.19, 0.12), {"outline": 0.012, "grain": 0.35, "grain_scale": 5.0}), Vector3(0, 2.2, 0.06))
 	_part(n, MeshKit.round_box(Vector3(wide + 0.2, 0.12, 0.2), 0.03), _iron, Vector3(0, 3.2, 0.08))
 	var rng := RandomNumberGenerator.new()
@@ -768,7 +829,7 @@ func _rack(pos: Vector3, yaw: float, kind: String, hung: int, fallen: int) -> vo
 	n.add_child(light)
 	var names: Dictionary = {"hammer": "hammers", "tongs": "tongs", "shoe": "horseshoes"}
 	var what: String = names[kind]
-	var it := Interactable.new("Look at the rack", 2.2, func() -> void: GameState.show_message("A rack for %s. Some still hang where the smith left them. Some pegs are bare, and what hung there lies on the floor." % what))
+	var it := Interactable.new("Look at the rack", 2.2, func() -> void: GameState.show_message("A rack for %s. Some still hang where the smith left them. Some pegs are bare, and what hung there lies on the floor, finished with." % what))
 	it.position = Vector3(0, 1.0, 1.0)
 	n.add_child(it)
 
@@ -788,15 +849,19 @@ func _lay_hand(id: String) -> void:
 		GameState.show_message("Nothing answers. Then, from the corners, something does.\n\nThat was not what the verse meant.")
 		if _alive(foes.get("rest", [])) < 3:
 			var list: Array = foes.get("rest", [])
-			list.append(_spawn("c", Vector3(-31, 0.3, -47.5)))
-			list.append(_spawn("c", Vector3(-19, 0.3, -47.5)))
+			list.append(_spawn("c", Vector3(-31, 0.3, -48.6)))
+			list.append(_spawn("c", Vector3(-23, 0.3, -48.6)))
 			foes["rest"] = list
 
 
 # ====================================================================== 6. the slag race
 
 func _build_race() -> void:
-	_R(17, 47, -24, -42, {"w": [-33.0], "n": [44.0]}, false)
+	# (as high as a church: a broken crane runs across it far above, see forge_steps.gd)
+	steps.tall_room(17, 47, -24, -42, 0.0, 13.0, {"w": [[-33.0, 0.0]], "n": [[44.0, 0.0]], "e": [[-28.0, ForgeSteps.CRANE_Y]]})
+	for at: Vector3 in [Vector3(17.62, 3.0, -28.5), Vector3(17.62, 3.0, -37.5), Vector3(46.38, 3.0, -28.5), Vector3(46.38, 3.0, -37.5), Vector3(30.0, 4.6, -41.38)]:
+		_torch(at)
+	lock1 = locked_door(Vector3(44.0, 0, -42.5), true, false, "l1")
 	_block(Vector3(4, 5.0, 18), Vector3(19, -2.5, -33), _stone)
 	_block(Vector3(8, 5.0, 18), Vector3(43, -2.5, -33), _stone)
 	# the bed of the race, four metres down, and the walls of its channel
@@ -886,13 +951,13 @@ func _drain() -> void:
 				tw.tween_property(lamp, "light_energy", 3.0, 3.0)
 	Sfx.play("stone", -2.0, 0.6)
 	GameState.show_message("The winch turns like it was oiled yesterday. Far below, iron shrieks, and a long hot breath goes out of the mountain.\n\nThe SLAG RACE is running dry.")
-	GameState.show_message("Flick: \"East side. The room with the stepping-stones. There was a ramp going down INTO the slag, remember? I wondered about that. I wonder about everything.\"")
+	GameState.show_message("Flick: \"East side. The room with the stepping-stones. There was a ramp going down INTO the slag, remember? And I think that door behind the winch is the quick way down. Quick for birds.\"")
 
 
 # ====================================================================== 7-10. the great furnace
 
 func _build_furnace() -> void:
-	_R(39, 55, -46, -62, {"s": [44.0, 53.0], "w": [-54.0], "n": [47.0], "e": [-54.0]})
+	_R(39, 55, -46, -62, {"s": [44.0, 53.0], "n": [47.0], "e": [-54.0]})
 	# the furnace front: three wheels, a lever, a door
 	_block(Vector3(6.4, 1.2, 0.3), Vector3(47.0, 5.2, -61.8), _plate_mat, false)
 	for i in 3:
@@ -906,6 +971,10 @@ func _build_furnace() -> void:
 	lever.position = Vector3(0, 1.0, 0.6)
 	lv.add_child(lever)
 	_plate(Vector3(52.6, 0, -60.6), 0.0, T_FURNACE)
+	# the three racks whose tools the wheels ask after, on three walls of this same room
+	_rack(Vector3(39.72, 0, -55.2), PI / 2.0, "hammer", 4, 2)
+	_rack(Vector3(54.28, 0, -49.0), -PI / 2.0, "tongs", 2, 2)
+	_rack(Vector3(48.5, 0, -46.05), PI, "shoe", 5, 1, 3.7)
 	_door_furnace = door_at(Vector3(47.0, 0, -62.5), true, true)
 	# the coal cellar's pilot, behind bars in the corner
 	coal_pilot = FireTarget.new()
@@ -918,10 +987,10 @@ func _build_furnace() -> void:
 		mark("coal")
 		_move_door(_door_coal, true)
 		GameState.show_message("The pilot catches behind its bars. In the south wall a door slides down into the floor."))
-	_plate(Vector3(50.2, 0, -47.0), PI, T_COAL)
-	pots([Vector3(53.8, 0, -60.8), Vector3(39.8, 0, -51.0), Vector3(54.0, 0, -50.5)])
+	_plate(Vector3(42.9, 0, -49.6), PI / 2.0, T_COAL)
+	pots([Vector3(54.2, 0, -59.4), Vector3(39.9, 0, -51.4), Vector3(54.2, 0, -57.2)])
 	zone(39, 55, -46, -62, Vector3(44.0, 0.3, -48.0))
-	_pack("furnace", 39, 55, -48, -62, [["b", Vector3(47, 0.4, -56)], ["c", Vector3(42, 0.3, -58)], ["c", Vector3(52, 0.3, -57)]])
+	_pack("furnace", 39, 55, -48, -62, [["temper", Vector3(47, 0.1, -55)], ["c", Vector3(42, 0.3, -58)], ["c", Vector3(52, 0.3, -57)]])
 	_hall(45, 49, -62, -64, true)
 
 	# the firebox
@@ -949,8 +1018,9 @@ func _build_furnace() -> void:
 
 	# the tempering room
 	_hall(55, 59, -52, -56, false)
-	_R(59, 71, -48, -60, {"w": [-54.0]})
-	_plate(Vector3(61.0, 0, -49.0), PI, T_BATHS, "Read the verse")
+	_R(59, 71, -48, -60, {"w": [-54.0], "n": [66.5]})
+	steps.cut_corner(59, -48, -1, 1, 2.0)
+	_plate(Vector3(63.0, 0, -49.0), PI, T_BATHS, "Read the verse")
 	var liquids: Dictionary = {"OIL": [Color(0.05, 0.04, 0.03), Color(0, 0, 0)], "WATER": [Color(0.2, 0.45, 0.8), Color(0.0, 0.15, 0.5)], "BRINE": [Color(0.92, 0.92, 0.86), Color(0.3, 0.3, 0.25)]}
 	var order: Array[String] = ["WATER", "OIL", "BRINE"]
 	for i in 3:
@@ -964,10 +1034,10 @@ func _build_furnace() -> void:
 		add_child(it)
 		baths[id] = it
 	# the rack of blanks
-	_block(Vector3(2.4, 0.9, 0.8), Vector3(64.0, 0.45, -58.8), _stone_dark)
+	_block(Vector3(2.4, 0.9, 0.8), Vector3(62.2, 0.45, -58.9), _stone_dark)
 	for k in 4:
-		_part(self, MeshKit.round_box(Vector3(0.12, 0.05, 0.6), 0.01), ForgeProps.steel(), Vector3(63.2 + k * 0.5, 0.93, -58.8))
-	pots([Vector3(60.2, 0, -58.8), Vector3(61.1, 0, -59.0)])
+		_part(self, MeshKit.round_box(Vector3(0.12, 0.05, 0.6), 0.01), ForgeProps.steel(), Vector3(61.4 + k * 0.5, 0.93, -58.9))
+	pots([Vector3(60.1, 0, -58.9), Vector3(60.2, 0, -58.0)])
 	zone(59, 71, -48, -60, Vector3(61.0, 0.3, -54.0))
 
 
@@ -1021,9 +1091,18 @@ func _pull_lever() -> void:
 		return
 	_wrong_tries += 1
 	Sfx.play("block", -4.0, 0.5)
-	GameState.show_message("The lever drops and the door does not move. Something inside the furnace turns over, and coughs.")
+	var right := 0
+	var off := -1
+	for i in 3:
+		if dials[i] == COMBO[i]:
+			right += 1
+		elif off < 0:
+			off = i
+	GameState.show_message(["The lever drops. Behind the door three bolts sit where they are.", "The lever drops. Behind the door ONE bolt draws back, waits for the other two, and falls to again.", "The lever drops. Behind the door TWO bolts draw back, wait for the third, and fall to again."][right] + " Something inside the furnace turns over, and coughs.")
 	if _wrong_tries == 1:
-		GameState.show_message("Flick: \"Wheels with pictures. Hammer, tongs, shoe. We passed a wall of those - west of the big anvil. I wasn't counting. I was looking at the shiny ones.\"")
+		GameState.show_message("Flick: \"Wheels with pictures. Hammer, tongs, shoe. And racks with hammers, tongs and shoes. In the same room. I'm only a bird, but.\"")
+	elif _wrong_tries >= 2:
+		GameState.show_message("Flick: \"The %s one didn't budge. Count what's HANGING on that rack. Not what's on the floor.\"" % ["hammer", "tongs", "shoe"][off])
 	var list: Array = foes.get("cough", [])
 	if _alive(list) < 3:
 		list.append(_spawn("c", Vector3(46, 0.3, -59.5)))
@@ -1080,8 +1159,13 @@ func _dip(id: String) -> void:
 		Sfx.play("item", -4.0)
 		GameState.show_message("Oil, then brine, then water. The steel sings all the way down the scale and goes quiet.\n\nWhat you lift out of the last bath is not a blade. It is a SMALL KEY, and it is still warm.")
 	else:
+		var why := "The WATER went first, on white-hot steel: it cracked."
+		if _dips[0] == "BRINE":
+			why = "The BRINE went first, on white-hot steel: it pitted, and split along the pits."
+		elif _dips[0] == "OIL":
+			why = "The oil was right. But the BRINE went on after the WATER, and only washed off."
 		_dips.clear()
-		GameState.show_message("There is a sound like a small bone breaking. The blank comes out of the bath in two pieces.\n\nThere are more on the rack. Read the verse again.")
+		GameState.show_message("There is a sound like a small bone breaking. The blank comes out of the bath in two pieces.\n\n" + why + "\n\nThere are more on the rack.")
 		var list: Array = foes.get("baths", [])
 		if _alive(list) < 2:
 			list.append(_spawn("c", Vector3(62, 0.3, -57)))
@@ -1091,14 +1175,13 @@ func _dip(id: String) -> void:
 # ====================================================================== 11-12. the striker, and the ash vault
 
 func _build_striker() -> void:
-	_R(21, 37, -46, -62, {"e": [-54.0], "w": [-54.0]})
-	_block(Vector3(2.0, 1.0, 4.0), Vector3(38, -0.5, -54), _stone_dark)
-	lock2 = locked_door(Vector3(38.5, 0, -54.0), false, false, "l2")
-	_mini_in = door_at(Vector3(37.5, 0, -54.0), false, false)
+	_R(21, 37, -46, -62, {"n": [32.0], "w": [-54.0]})
+	lock2 = locked_door(Vector3(32.0, 0, -68.5), true, false, "l2")
+	_mini_in = door_at(Vector3(32.0, 0, -62.5), true, false)
 	_mini_out = door_at(Vector3(20.5, 0, -54.0), false, true)
 	for p: Vector3 in [Vector3(24, 0, -49), Vector3(34, 0, -49), Vector3(24, 0, -59), Vector3(34, 0, -59)]:
 		_pillar(p)
-	pots([Vector3(22.2, 0, -47.2), Vector3(35.8, 0, -47.2), Vector3(22.2, 0, -60.8), Vector3(35.8, 0, -60.8)])
+	fight_pots("striker", [Vector3(22.2, 0, -47.2), Vector3(35.8, 0, -47.2), Vector3(22.2, 0, -60.8), Vector3(35.8, 0, -60.8)], func() -> int: return mini_state)
 	_hall(17, 21, -52, -56, false)
 	# the ash vault
 	_R(8, 17, -48, -60, {"e": [-54.0], "s": [10.0]})
@@ -1114,10 +1197,10 @@ func _build_striker() -> void:
 
 
 func _tick_striker(p: Vector3) -> void:
-	var inside: bool = p.x > 20.0 and p.x < 38.3 and p.z < -46.0 and p.z > -62.0
+	var inside: bool = p.x > 20.0 and p.x < 37.5 and p.z < -46.0 and p.z > -62.9
 	match mini_state:
 		0:
-			if inside and p.x < 35.4 and GameState.message_text == "":
+			if inside and p.z > -60.2 and GameState.message_text == "":
 				mini_state = 1
 				_mini_pending = true
 				_move_door(_mini_in, false)
@@ -1199,7 +1282,8 @@ func _build_bellows_hall() -> void:
 func _build_crucible() -> void:
 	_hall(-2, 2, -44, -48, true)
 	_R(-5, 5, -48, -60, {"s": [0.0], "n": [0.0]})
-	pots([Vector3(-4.0, 0, -49.0), Vector3(4.0, 0, -49.0), Vector3(-4.0, 0, -59.0), Vector3(4.0, 0, -59.0)])
+	# (Flick promises hearts in these, and she comes to them from the climb and the crane: every one has one)
+	heart_pots([Vector3(-4.0, 0, -49.0), Vector3(4.0, 0, -49.0), Vector3(-4.0, 0, -59.0), Vector3(4.0, 0, -59.0)])
 	for sx: float in [-1.0, 1.0]:
 		_prop(ForgeProps.anvil(1.3), Vector3(sx * 3.6, 0, -54.0), PI / 2.0, Vector3(1.0, 1.3, 1.6))
 	zone(-5, 5, -48, -60, Vector3(0, 0.3, -52.0))
@@ -1208,6 +1292,7 @@ func _build_crucible() -> void:
 	_R(-12, 12, -64, -88, {"s": [0.0], "n": [0.0]})
 	_boss_in = door_at(Vector3(0, 0, -63.5), true, false)
 	_boss_out = door_at(Vector3(0, 0, -88.5), true, not GameState.flags.get("forge_boss", false))
+	fight_pots("boss", [Vector3(-10.8, 0, -65.4), Vector3(-9.9, 0, -65.2), Vector3(10.8, 0, -65.4), Vector3(-10.8, 0, -86.6), Vector3(10.8, 0, -86.6)], func() -> int: return 2 if _boss_beaten() else boss_state)
 	# the cage
 	var c := Vector3(0, 0, -76.0)
 	_block(Vector3(6.6, 0.1, 6.6), c + Vector3(0, 0.03, 0), _plate_mat, false)
@@ -1280,10 +1365,10 @@ func _build_undercroft() -> void:
 	_R(26, 42, -6, -20, {"n": [34.0], "e": [-13.0]})
 	_pit_in = door_at(Vector3(34.0, 0, -20.5), true, false)
 	_pit_out = door_at(Vector3(42.5, 0, -13.0), false, true)
-	for p: Vector3 in [Vector3(30, 0, -9.5), Vector3(38, 0, -9.5), Vector3(30, 0, -16.5), Vector3(38, 0, -16.5)]:
-		_pillar(p)
-	_plate(Vector3(27.2, 0, -18.6), PI / 2.0, T_PIT, "Read the scratches")
-	pots([Vector3(27.0, 0, -7.2), Vector3(27.9, 0, -7.0), Vector3(41.0, 0, -7.2), Vector3(41.0, 0, -18.8)])
+	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		steps.cut_corner(26.0 if q.x < 0.0 else 42.0, -6.0 if q.y > 0.0 else -20.0, q.x, q.y, 2.6)
+	_plate(Vector3(27.2, 0, -9.2), PI / 2.0, T_PIT, "Read the scratches")
+	fight_pots("pit", [Vector3(30.4, 0, -6.9), Vector3(31.3, 0, -7.0), Vector3(38.0, 0, -6.9), Vector3(38.2, 0, -19.1)], func() -> int: return pit_state)
 	_hall(42, 46, -11, -15, false)
 	# the fire walk
 	_R(46, 62, -9, -17, {"w": [-13.0], "e": [-13.0]})
@@ -1291,12 +1376,13 @@ func _build_undercroft() -> void:
 		_curtain(x)
 	_hall(62, 66, -11, -15, false)
 	# the clinker vault
-	_R(66, 78, -7, -19, {"w": [-13.0]})
+	_R(66, 78, -7, -19, {"w": [-13.0], "n": [72.0]})
+	steps.cut_corner(78, -7, 1, 1, 3.0)
+	steps.cut_corner(66, -7, -1, 1, 3.0)
 	_block(Vector3(4.0, 0.3, 4.0), Vector3(74.0, 0.15, -13.0), _stone_dark)
 	chest_boss = key_chest(Vector3(74.0, 0.3, -13.0), -PI / 2.0, true, "bk")
-	warp_statue(Vector3(68.5, 0, -8.5), 0.0, "Ride the smoke up to the Anvil Court", Vector3(0, 0.3, -26.0))
 	_gems([Vector3(70, 0, -17), Vector3(72, 0, -9), Vector3(76, 0, -17)], 5)
-	pots([Vector3(77.0, 0, -8.2), Vector3(76.1, 0, -8.0), Vector3(77.0, 0, -17.8)])
+	pots([Vector3(71.4, 0, -8.0), Vector3(72.3, 0, -7.9), Vector3(77.0, 0, -17.8)])
 	zone(26, 42, -6, -20, Vector3(34.0, LOW + 0.3, -22.0))
 	zone(46, 49.5, -9, -17, Vector3(47.5, LOW + 0.3, -13.0))
 	zone(66, 78, -7, -19, Vector3(68.0, LOW + 0.3, -13.0))
@@ -1377,9 +1463,9 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 					for q: Vector3 in [Vector3(34, 3.0, -9), Vector3(34, 3.0, -17)]:
 						pit_foes.append(_spawn("m", q + Vector3(0, y, 0)))
 				3:
-					# one brute and its litter (two brutes at once was a wall, not a fight)
-					pit_foes.append(_spawn("b", Vector3(34, 0.5 + y, -8)))
-					for q: Vector3 in [Vector3(28, 0.3, -13), Vector3(40, 0.3, -13), Vector3(34, 0.3, -18)]:
+					# the one who has been keeping them warm, and what is left of them
+					pit_foes.append(_spawn("temper", Vector3(34, 0.1 + y, -12.5)))
+					for q: Vector3 in [Vector3(28, 0.3, -13), Vector3(40, 0.3, -13)]:
 						pit_foes.append(_spawn("c", q + Vector3(0, y, 0)))
 				_:
 					pit_state = 2
@@ -1398,13 +1484,13 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 
 func _build_galleries() -> void:
 	_hall(-58, -54, -42, -46, true)
-	lock3 = locked_door(Vector3(-56.0, 0, -42.5), true, false, "l3")
+	lock3 = locked_door(Vector3(-56.0, 0, -58.5), true, false, "l3")
 	pots([Vector3(-58.2, 0, -25.0), Vector3(-57.4, 0, -25.2), Vector3(-54.0, 0, -41.0)])
 	# the bellows loft
-	_R(-64, -48, -46, -58, {"s": [-56.0], "n": [-56.0]})
-	for q: Array in [[Vector3(-61.5, 0, -49.0), 0.6], [Vector3(-50.5, 0, -49.5), -0.7], [Vector3(-61.0, 0, -55.5), 2.2]]:
-		_prop(ForgeProps.bellows(1.5), q[0], q[1], Vector3(1.8, 1.7, 2.4))
-	pots([Vector3(-49.2, 0, -56.8), Vector3(-50.1, 0, -57.0), Vector3(-62.8, 0, -52.5)])
+	_R(-64, -48, -46, -58, {"s": [-56.0], "n": [-56.0]}, false)
+	steps.build_boards()
+	pots([Vector3(-49.2, 0, -57.0), Vector3(-50.1, 0, -57.2)])
+	heart_pots([Vector3(-62.8, 0, -46.9), Vector3(-61.9, 0, -46.8)])
 	_hall(-58, -54, -58, -62, true)
 	# the three flues
 	_R(-64, -48, -62, -76, {"s": [-56.0], "n": [-61.0, -56.0, -51.0]})
@@ -1422,9 +1508,11 @@ func _build_galleries() -> void:
 	for x: float in [-63.5, -58.5, -53.5, -48.5]:
 		_wall(-81, -77, x, false, 0.0, 10.5)
 	_wall(-64, -48, -81.5, true, 0.0, TOP - UP)
-	zone(-64, -48, -46, -58, Vector3(-56.0, UP + 0.3, -48.0))
+	zone(-64, -48, -46, -48.8, Vector3(-56.0, UP + 0.3, -47.2))
+	zone(-64, -48, -55.8, -58, Vector3(-56.0, UP + 0.3, -57.0))
 	zone(-64, -48, -62, -76, Vector3(-56.0, UP + 0.3, -64.0))
-	_pack("loft", -64, -48, -47.5, -58, [["c", Vector3(-59, UP + 0.3, -54)], ["c", Vector3(-53, UP + 0.3, -54)], ["s", Vector3(-62.5, UP + 0.1, -57.0)]])
+	_pack("loft", -64, -48, -46, -58, [["s", Vector3(-62.5, UP + 0.1, -57.0)]])
+	_say(-64, -48, -46, -49, "Flick: \"The bellows are the FLOOR. Look at them breathe. Wait for one to come up, and go with it.\"")
 	_pack("flues", -64, -48, -63.5, -76, [["b", Vector3(-56, UP + 0.4, -72)], ["m", Vector3(-60, UP + 3.0, -70)], ["m", Vector3(-52, UP + 3.0, -70)]])
 
 
@@ -1446,12 +1534,15 @@ func _tick_flues(ember: Node3D, p: Vector3) -> void:
 
 func _build_tops() -> void:
 	_R(-64, -48, -82, -94, {"s": [-61.0], "e": [-88.0]})
-	pots([Vector3(-49.2, 0, -83.2), Vector3(-50.0, 0, -83.0), Vector3(-62.8, 0, -92.8)])
+	steps.cut_corner(-48, -82, 1, 1, 2.4)
+	steps.cut_corner(-48, -94, 1, -1, 2.4)
+	steps.cut_corner(-64, -94, -1, -1, 2.4)
+	pots([Vector3(-52.6, 0, -82.9), Vector3(-53.5, 0, -83.0), Vector3(-57.5, 0, -93.1)])
 	_hall(-48, -44, -86, -90, false)
-	_R(-44, -32, -82, -94, {"w": [-88.0]})
+	_R(-44, -32, -82, -94, {"w": [-88.0], "e": [-88.0]})
 	# the winch
 	var w := Node3D.new()
-	w.position = Vector3(-35.0, 0, -88.0)
+	w.position = Vector3(-35.0, 0, -91.4)
 	_root.add_child(w)
 	_part(w, MeshKit.round_box(Vector3(1.6, 0.5, 2.6), 0.06), _stone_dark, Vector3(0, 0.25, 0))
 	for sz: float in [-1.0, 1.0]:
@@ -1469,13 +1560,12 @@ func _build_tops() -> void:
 	winch = Interactable.new("Wind the winch", 2.4, _drain)
 	winch.position = Vector3(-1.3, 1.0, 0)
 	w.add_child(winch)
-	_plate(Vector3(-37.5, 0, -92.6), 0.0, T_WINCH)
+	_plate(Vector3(-38.6, 0, -92.6), 0.0, T_WINCH)
 	chest_key4 = key_chest(Vector3(-38.0, 0, -83.4), PI, false, "k4")
-	warp_statue(Vector3(-42.5, 0, -92.5), 0.0, "Ride the smoke down to the Anvil Court", Vector3(0, 0.3, -26.0))
-	pots([Vector3(-33.2, 0, -83.2), Vector3(-34.0, 0, -83.0), Vector3(-33.2, 0, -92.8)])
+	pots([Vector3(-33.2, 0, -83.2), Vector3(-34.0, 0, -83.0), Vector3(-42.9, 0, -92.8)])
 	zone(-64, -48, -82, -94, Vector3(-61.0, TOP + 0.3, -84.5))
 	zone(-44, -32, -82, -94, Vector3(-42.0, TOP + 0.3, -88.0))
-	_pack("gallery", -64, -48, -84, -94, [["s", Vector3(-50.5, TOP + 0.1, -92.0)], ["s", Vector3(-62.0, TOP + 0.1, -92.5)], ["c", Vector3(-55, TOP + 0.3, -90)], ["c", Vector3(-57, TOP + 0.3, -87)], ["m", Vector3(-54, TOP + 3.0, -88)]])
+	_pack("gallery", -64, -48, -84, -94, [["s", Vector3(-50.5, TOP + 0.1, -92.0)], ["s", Vector3(-62.0, TOP + 0.1, -92.5)], ["temper", Vector3(-56, TOP + 0.1, -88)], ["m", Vector3(-54, TOP + 3.0, -88)]])
 	_say(-44, -32, -82, -94, "Flick: \"Top of the mountain, nearly. You can smell outside from here. ...That's a very big winch for someone who worked alone.\"")
 
 
@@ -1496,9 +1586,9 @@ func _process(delta: float) -> void:
 			if e is Cinderling or e is Moth or e is ForgeSpitter:
 				(e as Node).set_physics_process(not talking)
 	# slag
-	if p.y < -1.2:
+	if p.y < UP - 2.0:
 		for pool: Dictionary in _pools:
-			if pool["on"] and (pool["rect"] as Rect2).has_point(xz):
+			if pool["on"] and p.y < float(pool.get("y", -1.2)) and (pool["rect"] as Rect2).has_point(xz):
 				ember.global_position = checkpoint
 				(ember as CharacterBody3D).velocity = Vector3.ZERO
 				if ember.has_method("hurt"):

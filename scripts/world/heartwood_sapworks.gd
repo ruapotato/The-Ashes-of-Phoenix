@@ -15,11 +15,12 @@ const FIRES: Array[int] = [4, 8]
 const EMPTY: Array[int] = [1, 5, 11]   # years with no gold in them (the first is the seed)
 
 const T_POOL := "THE POOL\n\nNORTH, the sluices. SOUTH, the root stair.\nWEST, the years. EAST, the store.\nUP, if you weigh nothing at all."
-const T_STORE := "Cut over a door with no handle on it:\n\nTHE STORE. BARRED FROM INSIDE.\n\nAnd lower down, in a different hand: By WHO?"
+const T_STORE := "Cut over a door with no handle on it:\n\nTHE STORE. BARRED FROM INSIDE.\n\nAnd lower down, in a different hand: By WHO?\n\n(It is only bars. There is a draught through them, and a smell of old jam.)"
 const T_SLUICE := "THE SLUICE ROOM\n\nThree gates: the HEART gate parts the stream west or east.\nThe WEST gate sends its half on to the weigh room - or down the drain.\nThe EAST gate sends its half on to the pool, and the lift - or down the drain.\n\nThree levers, and not one of them minds its own business:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns the east gate, and nothing else, and is proud of it."
 const T_AMBER := "THE AMBER HALL\n\nThings that were slower than sap.\n\nThe grating in the stream lifts while somebody stands in the nest by the north wall. Boots will do. It is the stream that must do the walking."
 const T_WEIGH := "THE WEIGH ROOM\n\nNine eggs. Eight are honest, and have gone to stone with waiting. The ninth was laid here by somebody who is not a phoenix, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nThe beam will swing three times, and then it wants a rest, and the eggs will have moved.\nWhen you are sure: put that one egg ALONE in the west pan, and let the knocker fall on it."
-const T_YEARS := "THE YEAR ROOM\n\nOne ring, one year. Count out from the heart; the seed is the first.\nA black ring is a fire. Gold leaves are nests: a ring with no gold is a year the birds did not come.\n\nLAY THE EGG IN THE YEAR I ASK FOR, AND STAND BACK FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, and there had been no fire to blame.\nIII.  The year the door was grown. The forester wrote that one down."
+const T_YEARS := "THE YEAR ROOM\n\nOne ring, one year. Count out from the heart; the seed is the first.\nA black ring is a fire. Gold leaves are nests: a ring with no gold is a year the birds did not come.\n\nLAY THE EGG IN THE YEAR I ASK FOR, AND STAND BACK FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, and there had been no fire to blame.\nIII.  The year the door was grown.\n\n(A page has been torn out of somebody's day-book and pinned up beside it.)"
+const T_PAGE := "A page out of a day-book, in a round, careful hand.\n---\n\"Eighth year. The second fire. Everything went that could.\"\n---\n\"Ninth year. They came BACK. The very next summer.\"\n---\n\"And the summer after THAT I grew the tree a door.\""
 const T_LIFT := "THE LIFT\n\nThe bowl goes up with the sap: to the high ring, past everything.\nIt will carry an egg. It will not carry boots. It has been asked."
 const T_TAP2 := "THE SECOND TAP\n\nThe one in the ring. Mind the years."
 
@@ -100,7 +101,8 @@ func _pool_room() -> void:
 	_column = _part(_root, MeshKit.column([[0.0, 0.50, 0.50], [0.2, 0.36, 0.36], [0.85, 0.32, 0.32], [1.0, 0.40, 0.40]], 14), _mat("amber", func() -> ShaderMaterial: return Mats.toon(Color(1.0, 0.58, 0.14), {"color2": Color(1.0, 0.76, 0.30), "gradient": 1.0, "emission": Color(1.1, 0.42, 0.05), "outline": 0.0, "spec": 1.0, "rim": 0.8})), Vector3(BOWL.x, WORKS - 0.6, BOWL.y))
 	_column.visible = false
 	dress_room("foot", 7)
-	pots([Vector3(-10.4, WORKS, -36.0), Vector3(-9.6, WORKS, -36.9), Vector3(10.6, WORKS, -23.4), Vector3(9.8, WORKS, -22.4)])
+	pots([Vector3(-10.4, WORKS, -36.0), Vector3(-9.6, WORKS, -36.9)])
+	heart_pots([Vector3(10.6, WORKS, -23.4), Vector3(9.8, WORKS, -22.4)])      # (she comes down here hurt, and the Blind Roots are next)
 	litter(r, 18, 6)
 	_say("foot", "Flick: \"All the pipes and channels, and not a drop in them. It's like a kitchen after everybody's moved out.\"", func() -> bool: return not done("tap1"))
 	_say("foot", "Flick: \"LOOK at it! It's full! It GLOWS! Can I drink it? ...I've drunk some. It's very slow.\"", func() -> bool: return done("tap1"))
@@ -146,11 +148,24 @@ func _tick_lift(ember: EmberPlayer, delta: float) -> void:
 	bowl.position.y = y
 	_column.visible = y > WORKS + 0.3 or (lift_ready() and has_egg)
 	_column.scale = Vector3(1, maxf(0.05, y - (WORKS - 0.6) - 0.3), 1)
+	# an egg in the bowl, and nothing doing: it says what is the matter
+	if has_egg and not lift_ready() and not ember.hatching:
+		_lift_dud += delta
+		if _lift_dud > 1.4 and _lift_dud - delta <= 1.4:
+			if not done("tap2"):
+				tell("The bowl gives a small hopeful lurch, and settles. There is sap under it, but nothing behind the sap.\n---\nFlick: \"It wants a second tap. There's one in the room with all the rings.\"")
+			elif gates[0]:
+				tell("The bowl gives a small hopeful lurch, and settles. No sap is coming this way at all.\n---\nFlick: \"It's all going WEST. The big gate, in the sluice room. The HEART one.\"")
+			else:
+				tell("The bowl gives a small hopeful lurch, and settles. Sap is coming east - and going down the drain.\n---\nFlick: \"The EAST gate. In the sluice room. It's pouring it all away.\"")
+	else:
+		_lift_dud = 0.0
 	if boots and y < WORKS + 0.3 and lift_ready() and not _said.has("boots"):
 		_said["boots"] = true
 		tell("The bowl looks at your boots, in so far as a bowl can, and stays where it is.")
 
 
+var _lift_dud := 0.0             # how long an egg has sat in the bowl with nothing under it
 var _said: Dictionary = {}
 
 
@@ -323,7 +338,8 @@ func _amber_hall() -> void:
 	dress_room("amber", 7)
 	litter(r, 12, 16)
 	pots([Vector3(-31.0, WORKS, -57.8), Vector3(-17.2, WORKS, -58.0)])
-	_pack("amber", "amber", [["c", Vector3(-27, WORKS + 0.3, -58)], ["c", Vector3(-22, WORKS + 0.3, -52)], ["m", Vector3(-24, WORKS + 3.2, -58)], ["m", Vector3(-27, WORKS + 3.2, -60)]])
+	_pack("amber", "amber", [["c", Vector3(-22, WORKS + 0.3, -52)], ["m", Vector3(-24, WORKS + 3.2, -58)], ["m", Vector3(-27, WORKS + 3.2, -60)]])
+	_pack("amber2", "amber", [["mantis", Vector3(-26, WORKS + 0.1, -59.6)]], once_down("amber", 1))
 
 
 # ====================================================================== the weigh room
@@ -547,6 +563,8 @@ func _year_room() -> void:
 				var leaf := _part(_root, WorldProps.mesh("hw_leaf", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(-0.20, 0, 0), Vector3(-0.05, 0.012, 0.02), Vector3(0.10, 0.012, 0.02), Vector3(0.24, 0, -0.01)]), [Vector2(0.01, 0.02), Vector2(0.012, 0.085), Vector2(0.012, 0.07), Vector2(0.004, 0.006)], 7, Vector3.UP)), glow_mat("leafgold", Color(1.0, 0.74, 0.22), 0.55), Vector3(c.x, WORKS + 0.035, c.y) + o)
 				leaf.rotation.y = -a + PI * 0.5
 	carving(Vector3(-22.6, WORKS, -39.0), 0.35, T_YEARS, "Read the carving")
+	# (the third year used to be written down only in the forester's room, a floor up and behind bars)
+	carving(Vector3(-20.6, WORKS, -37.9), 0.75, T_PAGE, "Read the torn page")
 	# the tap sleeps under the heart of it
 	_tap2_node = HeartwoodProps.tap_wheel(self, Vector3(-34.4, WORKS, -30.5), PI * 0.5)
 	tap2_it = Interactable.new("Turn the tap", 2.3, _turn_tap2)
@@ -668,7 +686,10 @@ func _store() -> void:
 	var r: Room = enter("store")
 	r.back = Vector3(20.6, WORKS + 0.3, -31.0)
 	sap("store_basin", "store", disc_poly(Vector2(21.4, -28.0), 1.5, 18), Vector3(0.7, 0, 0))
-	door_store = way_door("foot", "store", true, 0.6)
+	# bars, not boards: she goes in as smoke, and lifts the bar from inside. (It used to take the egg floating in by
+	# the side stream, straight after the Year Room and straight before the lift: the same trick three times running.)
+	door_store = bars(way_point("foot", "store", 0.6) + Vector3(0, 1.8, 0), Vector3(0.3, 3.6, 4.0)) as StaticBody3D
+	door_store.set_meta("base_y", WORKS)
 	var lv: Array = lever(Vector3(20.2, WORKS, -31.6), PI * 0.5, "Lift the bar", func() -> void:
 		if not done("store"):
 			mark("store")

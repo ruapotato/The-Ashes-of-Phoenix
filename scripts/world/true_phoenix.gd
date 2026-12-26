@@ -93,6 +93,20 @@ func enrage(seconds: float) -> void:
 		_angry = seconds
 
 
+## She went down (Main.respawn): honour is satisfied, and it stops there and then.
+func forgive() -> void:
+	strikes = 0
+	if _angry <= 0.0:
+		return
+	if avenger:
+		_angry = 0.001           # its next step takes it back into the sky
+	else:
+		_angry = 0.0
+		_peck = 0.0
+		velocity = Vector3.ZERO
+		_timer = 0.0
+
+
 ## A flockmate was struck nearby: scatter.
 func startle(from: Vector3) -> void:
 	if _angry <= 0.0 and global_position.distance_to(from) < 9.0:
@@ -131,7 +145,7 @@ func _physics_process(delta: float) -> void:
 				velocity.y -= (5.0 if avenger and global_position.y > target.global_position.y + 2.0 else 14.0) * delta
 			move_and_slide()
 			rotation.y = lerp_angle(rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-12.0 * delta))
-			if dist < 0.9 and _peck <= 0.0 and target.has_method("hurt"):
+			if _angry > 0.0 and dist < 0.9 and _peck <= 0.0 and target.has_method("hurt"):
 				_peck = 0.9
 				target.hurt(1, global_position)
 		model.animate(delta, 3.0, 1.0)

@@ -7,6 +7,7 @@ extends Node
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/walk_aerie.tscn -- play
 
 const DT := 1.0 / 60.0
+const ElitePlay := preload("res://tools/elite_play.gd")
 const READ_FRAMES := 24
 
 var main: Node
@@ -187,6 +188,13 @@ func fight_step(t: Node3D) -> void:
 				steer(away)
 			else:
 				fwd = dist > 0.3
+	elif t is FoeElite:
+		var m: Dictionary = ElitePlay.step(t, ember)
+		steer(m["aim"])
+		fwd = m["fwd"]
+		block = m["block"]
+		atk = m["atk"] and not block
+		hold("jump", m["jump"])
 	elif t is Moth:
 		# wait for it with the blade ready, and cut as it comes down
 		fwd = dist > 2.6 or err(d) > 0.3
@@ -218,6 +226,8 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
+	if block and ember.guarding and err(d) > 0.6:
+		block = false            # (behind the shield she does not turn: lower it, turn, raise it again)
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not _held.get("attack", false))
@@ -234,7 +244,7 @@ func fight(r: float, seconds: float = 40.0) -> void:
 		if t.get_instance_id() != cur:
 			cur = t.get_instance_id()
 			since = frames
-		if (frames - since) * DT > 16.0:
+		if (frames - since) * DT > (70.0 if t is FoeElite else 16.0):
 			_left[cur] = true            # cannot get at it: leave it be
 			print("   gave up on a ", t.get_script().get_global_name(), " at ", t.global_position)
 		await fight_step(t)
@@ -398,13 +408,14 @@ func ash_to(to: Vector3) -> bool:
 
 ## Turns to face a spot exactly, the way a player does: shield up, leaning a little.
 func aim(at: Vector3) -> void:
-	for i in 50:
+	# (the shield keeps the way it was raised, so she turns with it down: touches of the stick, hardly leaving the spot)
+	hold("block", false)
+	for i in 130:
 		var d: Vector3 = flat(at)
 		steer(d)
 		if err(d) < 0.02 and i > 3:
 			break
-		hold("block", true)
-		hold("move_forward", true)
+		hold("move_forward", err(d) > 0.02 and i % 3 == 0)
 		await tick()
 	release_all()
 	await tick()

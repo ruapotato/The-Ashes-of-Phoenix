@@ -65,7 +65,7 @@ func _p(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, 
 	parent.add_child(mi)
 
 
-func take_hit(_from: Node3D, dmg: int) -> void:
+func take_hit(from: Node3D, dmg: int) -> void:
 	if _hurt > 0.0 or hp <= 0:
 		return
 	# its stone turns most blows; it only truly feels them while it is recovering from a slam
@@ -75,9 +75,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		Sfx.play("block", -8.0, 0.6)
 	if hp <= 0:
 		died.emit()
-		var tw := create_tween()
-		tw.tween_property(_body, "scale", Vector3(1.2, 0.05, 1.2), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		tw.tween_callback(queue_free)
+		FoeDeath.fall(self, from, "kneel")
 
 
 func _physics_process(delta: float) -> void:

@@ -8,6 +8,7 @@ signal flick_spoke
 var sunstones: int = 0
 var hearts: int = 3
 var max_hearts: int = 3
+var chips: int = 0                 # quarters missing from the last of her hearts, 0..3
 var items: Dictionary = {}
 var flags: Dictionary = {}
 var message_text: String = ""
@@ -96,13 +97,13 @@ const PLACES := {
 	"lamp_row": {"title": "Lamp Row", "pos": Vector2(-212, 125)},
 	"the_snag": {"title": "The Snag", "pos": Vector2(-228, 143)},
 	"dorcas": {"title": "Dorcas's Step", "pos": Vector2(-200, 122)},
-	"far_shore": {"title": "The Far Shore", "pos": Vector2(40, 162)},
-	"slackwater": {"title": "Slackwater", "pos": Vector2(40, 165)},
-	"lamp_rock": {"title": "Lamp Rock", "pos": Vector2(48, 168)},
-	"gannet_head": {"title": "Gannet Head", "pos": Vector2(32, 173)},
-	"drowned_road": {"title": "The Drowned Road", "pos": Vector2(40, 174)},
-	"two_sisters": {"title": "The Two Sisters", "pos": Vector2(46, 175)},
-	"the_throat": {"title": "The Throat", "pos": Vector2(41, 181)},
+	"far_shore": {"title": "The Far Shore", "pos": Vector2(40, 204)},
+	"slackwater": {"title": "Slackwater", "pos": Vector2(40, 189)},
+	"lamp_rock": {"title": "Lamp Rock", "pos": Vector2(58, 196)},
+	"gannet_head": {"title": "Gannet Head", "pos": Vector2(22, 205)},
+	"drowned_road": {"title": "The Drowned Road", "pos": Vector2(40, 208)},
+	"two_sisters": {"title": "The Two Sisters", "pos": Vector2(53, 210)},
+	"the_throat": {"title": "The Throat", "pos": Vector2(42, 224)},
 	"cinderford": {"title": "Cinderford", "pos": Vector2(0, -160)},
 	"forge_door": {"title": "The Forge's Door", "pos": Vector2(0, -188)},
 	"pyre_crater": {"title": "The Crater", "pos": Vector2(-18, -187)},
@@ -268,11 +269,44 @@ func damage(n: int) -> void:
 	Sfx.play("hurt", -6.0)
 	rumble(0.5, 0.8, 0.22)
 	hearts = maxi(0, hearts - n)
+	if hearts == 0:
+		chips = 0
 	changed.emit()
+
+
+## A scratch: so many quarters of a heart.
+func chip(quarters: int) -> void:
+	Sfx.play("hurt", -11.0, 1.3)
+	rumble(0.3, 0.3, 0.12)
+	chips += quarters
+	while chips >= 4:
+		chips -= 4
+		hearts = maxi(0, hearts - 1)
+	if hearts == 0:
+		chips = 0
+	changed.emit()
+
+
+## Gives back a quarter of a heart. False if nothing was missing.
+func mend() -> bool:
+	if whole():
+		return false
+	if chips > 0:
+		chips -= 1
+	else:
+		hearts += 1
+		chips = 3
+	changed.emit()
+	return true
+
+
+func whole() -> bool:
+	return hearts >= max_hearts and chips == 0
 
 
 func heal_full() -> void:
 	hearts = max_hearts
+	chips = 0
 	changed.emit()
 
 
@@ -332,6 +366,7 @@ func add_shard() -> void:
 	if shards % 4 == 0:
 		max_hearts += 1
 		hearts = max_hearts
+		chips = 0
 		show_message("Four EMBER SHARDS fuse into one warm coal and sink into your chest.\n\nYou gained a HEART.")
 	else:
 		show_message("You found an EMBER SHARD (%d of 4). It is warm, and it knows your name." % (shards % 4))
@@ -341,6 +376,10 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "sanctum":
+		return Sanctum.hint()
+	if dungeon == "forge":
+		return Forge.hint()
 	if dungeon == "thehollow":
 		if flag("game_done"):
 			return "Flick: \"It's warmer down here than it was. Have you noticed? I noticed.\""
@@ -492,6 +531,7 @@ func load_game() -> bool:
 	shards = int(data.get("shards", 0))
 	max_hearts = int(data.get("max_hearts", 3))
 	hearts = max_hearts
+	chips = 0
 	items = data.get("items", {})
 	flags = data.get("flags", {})
 	objective = str(data.get("objective", ""))
@@ -512,6 +552,7 @@ func new_game() -> void:
 	message_text = ""
 	max_hearts = 3
 	hearts = 3
+	chips = 0
 	items = {}
 	flags = {}          # (this is also where every dungeon's kept progress lives: flags["dng_<name>"])
 	keys = 0

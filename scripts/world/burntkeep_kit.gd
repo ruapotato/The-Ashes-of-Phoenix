@@ -673,15 +673,6 @@ func door_at(pos: Vector3, along_x: bool, closed: bool) -> StaticBody3D:
 	return d
 
 
-func way_lock(a: String, b: String, id: String, t: float = 0.5) -> StaticBody3D:
-	var d: StaticBody3D = super(a, b, id, t)
-	for sz: float in [-1.0, 1.0]:
-		_part(d, MeshKit.round_box(Vector3(0.62, 0.78, 0.10), 0.05), brass(), Vector3(0, -0.35, sz * 0.27))
-		_part(d, _ball, soot_mat(), Vector3(0, -0.28, sz * 0.32), Vector3(0.08, 0.08, 0.03))
-		_part(d, MeshKit.round_box(Vector3(0.06, 0.2, 0.03), 0.01), soot_mat(), Vector3(0, -0.40, sz * 0.32))
-	return d
-
-
 ## Iron bars across a doorway: they stop her, and the egg, but not ash.
 func way_bars(a: String, b: String, t: float = 0.5, tall: float = DOOR_H) -> Node3D:
 	var p: Vector3 = way_point(a, b, t) + Vector3(0, tall * 0.5, 0)

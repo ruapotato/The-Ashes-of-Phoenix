@@ -464,7 +464,8 @@ func _kitchen() -> void:
 	dress_room("kitchen", 9, [Vector3(38, 0, -30), Vector3(21, 0, -37), Vector3(33, 0, -21), Vector3(37, 0, -27), Vector3(37, 0, -33)])
 	pots([Vector3(20.6, 0, -24.6), Vector3(21.4, 0, -23.8), Vector3(36.2, 0, -35.2), Vector3(35.4, 0, -36.2)])
 	_say("kitchen", "Flick: \"Somebody LOVED this kitchen. Look at the tiles!\"")
-	_pack("kitchen", "kitchen", [["c", Vector3(31, 0.3, -27)], ["c", Vector3(31, 0.3, -33.5)], ["t", Vector3(25.5, 0.1, -36.4)]])
+	_pack("kitchen", "kitchen", [["c", Vector3(31, 0.3, -33.5)], ["t", Vector3(25.5, 0.1, -36.4)]])
+	_pack("kitchen2", "kitchen", [["firedog", Vector3(31, 0.1, -28.5)]], once_down("kitchen", 1))
 
 
 func _on_hearth() -> void:
@@ -616,7 +617,7 @@ func _red_hall() -> void:
 	sparks(Vector3(-32, 0.6, -54), Vector3(10, 0.5, 5), 40)
 	pots([Vector3(-43.0, 0, -51.4), Vector3(-42.4, 0, -50.4), Vector3(-20.4, 0, -59.6), Vector3(-21.2, 0, -60.6)])
 	_say("hall", "Flick: \"They were having their SUPPER.\"")
-	_pack("hall", "hall", [["c", Vector3(-35, 0.3, -54)], ["c", Vector3(-30, 0.3, -56)], ["D", Vector3(-33, 0.1, -57)]])
+	_pack("hall", "hall", [["firedog", Vector3(-33, 0.1, -55)], ["D", Vector3(-30, 0.1, -57)]])
 
 
 func _chair(i: int, at: Vector3) -> void:

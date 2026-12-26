@@ -99,6 +99,7 @@ func respawn_point() -> Array:
 	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
 	if egg != null:
 		egg.take_back()
+	refill_fights()
 	if king_state == 1 and king != null:
 		king.begin.call_deferred(king.phase)
 		return [BOTTOM + Vector3(0, 0.3, 11.0), PI]
@@ -360,6 +361,10 @@ func _build_bottom() -> void:
 		t.visible = false
 		(t.get_child(t.get_child_count() - 1) as CollisionShape3D).disabled = true
 		lamps5.append(t)
+	var stand: Array = []
+	for a: float in [0.28, 0.35, 2.84, 2.91, 4.10, 5.35]:
+		stand.append(BOTTOM + Vector3(cos(a) * 12.3, 0, sin(a) * 12.3))
+	fight_pots("king", stand, func() -> int: return 2 if _boss_beaten() else king_state)
 	king = HollowKing.new(self)
 	king.home = BOTTOM
 	king.position = BOTTOM + Vector3(0, 0.02, -2.2)

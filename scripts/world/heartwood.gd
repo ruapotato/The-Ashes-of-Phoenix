@@ -194,6 +194,7 @@ func respawn_point() -> Array:
 	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
 	if egg != null and (boss_state == 1 or egg.has_meta("swallowed")):
 		egg.take_back()
+	refill_fights()
 	return [checkpoint, PI]
 
 
@@ -315,6 +316,10 @@ func _great_nest() -> void:
 		if absf(p.x) > 3.2:
 			root(MeshKit.bezier(p, p + Vector3(cos(a) * 1.2, 1.8, sin(a) * 1.2), p + Vector3(cos(a + 0.2) * 2.0, 3.2, sin(a + 0.2) * 2.0), p + Vector3(cos(a + 0.3) * 3.4, 4.2 + 2.2 * absf(sin(i * 2.1)), sin(a + 0.3) * 3.4), 6), 0.26, 0.03, "crown")
 	litter(r, 70, 210, Color(0.60, 0.58, 0.60))
+	var stand: Array = []
+	for a: float in [0.30, 0.37, 2.80, 3.48, 5.95]:
+		stand.append(Vector3(cos(a) * 12.7, TOP, -30 + sin(a) * 12.7))
+	fight_pots("boss", stand, func() -> int: return 2 if _boss_beaten() else boss_state)
 	# in the very middle, a bed of down with small things in it
 	slab([disc_poly(Vector2(0, -30), 3.0, 26)], TOP + 0.06, 0.2, paint("ashdown", Color(0.46, 0.44, 0.46), {"outline": 0.0, "grain": 0.5, "grain_scale": 5.0}))
 	for i in 7:

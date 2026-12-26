@@ -433,7 +433,7 @@ func _feather_walk() -> void:
 	root(PackedVector3Array([Vector3(21.2, -0.3, -53.0), Vector3(21.0, 1.6, -52.4), Vector3(21.4, 3.0, -52.0)]), 0.55, 0.42, "gallery", true)
 	# ...and across on the wing to the old perch at the west end
 	var ledge := PackedVector2Array([Vector2(3.0, -48.0), Vector2(11.4, -49.6), Vector2(12.2, -51.4), Vector2(11.0, -53.4), Vector2(3.0, -56.0)])
-	slab(Geometry2D.intersect_polygons(ledge, disc_poly(Vector2(18, -50.5), 13.2, 40)), 1.75, 2.1, rings("gallery", Vector2(8, -52), 0.4))
+	slab(Geometry2D.intersect_polygons(ledge, disc_poly(Vector2(18, -50.5), 13.2, 40)), 1.75, 2.1, rings("gallery", Vector2(8, -52), 0.4)).set_meta("no_grab", true)      # (she is to come over the root and across, not up from the floor)
 	chest_k2 = key_chest(Vector3(7.2, 1.75, -51.4), PI * 0.5, false, "k2")
 	door_walk = way_door("walk", "ring", true, 0.5)
 	var bar: Array = lever(Vector3(10.6, 0, -47.6), PI * 0.85, "Lift the bar on the door", func() -> void:

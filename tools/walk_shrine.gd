@@ -5,6 +5,7 @@ extends Node
 ## Usage: ./godot --path . --fixed-fps 60 res://tools/walk_shrine.tscn -- play            (the walk)
 ##        ./godot --path . --fixed-fps 60 res://tools/walk_shrine.tscn -- play extras     (fault tests)
 
+const ElitePlay := preload("res://tools/elite_play.gd")
 const OUT := "res://screens/"
 const ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right", "jump", "attack", "block", "flare", "interact"]
 
@@ -178,7 +179,7 @@ func _foe(radius: float, moths: bool = true, among: Array = []) -> Node3D:
 	for n: Variant in (among if not among.is_empty() else get_tree().get_nodes_in_group("enemy")):
 		if not _alive(n) or _ignored.has(n.get_instance_id()):
 			continue
-		if not (n is Cinderling or n is Moth) or (n is Moth and not moths):
+		if not (n is Cinderling or n is Moth or n is FoeElite) or (n is Moth and not moths):
 			continue
 		var e := n as Node3D
 		if absf(e.global_position.y - ember.global_position.y) > 5.0:
@@ -329,16 +330,18 @@ func _bolt_at(target: Vector3) -> bool:
 		if ember._flare_cd <= 0.0 and GameState.message_text == "":
 			break
 		await _tick()
-	_steer(target)
-	_hold("block")
-	_hold("move_forward")
-	for i in 26:
-		await _tick()
-		_steer(target)
-		if _facing_err(target) < 0.01 and i > 6:
-			break
-	_let("move_forward")
+	# (the shield keeps the way it was raised: she turns with it down, by touches of the stick)
 	_let("block")
+	for i in 130:
+		_steer(target)
+		if _facing_err(target) < 0.02 and i > 3:
+			break
+		if i % 3 == 0:
+			_hold("move_forward")
+		else:
+			_let("move_forward")
+		await _tick()
+	_let("move_forward")
 	await _tick()
 	_tap("flare")
 	await _wait(4)
@@ -494,6 +497,17 @@ func _combat_step(e: Node3D) -> void:
 		else:
 			_let("move_forward")
 		return
+	if e is FoeElite:
+		var play: Dictionary = ElitePlay.step(e, ember)
+		_steer(me + (play["aim"] as Vector3))
+		for a: Array in [["block", play["block"]], ["move_forward", play["fwd"] and _floor_ahead(me + (play["aim"] as Vector3), 0.6)]]:
+			if a[1]:
+				_hold(a[0])
+			else:
+				_let(a[0])
+		if play["atk"] and ready and not play["block"]:
+			_tap("attack")
+		return
 	var c := e as Cinderling
 	var r: float = 0.36 * c.size
 	if c.size > 1.5:
@@ -571,7 +585,7 @@ func _fight(radius: float, limit: int = 2400, until: Callable = Callable(), amon
 	if n >= limit:
 		# what cannot be reached is left alone, as a player would leave it
 		for m in get_tree().get_nodes_in_group("enemy"):
-			if _alive(m) and (m is Moth or m is Cinderling) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0 and _sees(m as Node3D):
+			if _alive(m) and (m is Moth or m is Cinderling or m is FoeElite) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0 and _sees(m as Node3D):
 				_ignored[m.get_instance_id()] = true
 				_note("gave up on a %s at %s" % ["moth" if m is Moth else "cinderling", str((m as Node3D).global_position.snapped(Vector3(0.1, 0.1, 0.1)))])
 	return true
@@ -1440,11 +1454,16 @@ func _s_long() -> bool:
 			var glob: Node3D = _glob_incoming(0.7)
 			if glob != null:
 				_steer(glob.global_position)
-				_hold("block")
-				if _facing_err(glob.global_position) > 0.3 and _floor_ahead(glob.global_position, 0.6):
-					_hold("move_forward")
+				# (the shield keeps the way it was raised: turn first, with a touch of the stick, and only then raise it)
+				if _facing_err(glob.global_position) > 0.3:
+					_let("block")
+					if frames % 3 == 0:
+						_hold("move_forward")
+					else:
+						_let("move_forward")
 				else:
 					_let("move_forward")
+					_hold("block")
 				continue
 			if eel == null:
 				_let("block")
@@ -1456,8 +1475,11 @@ func _s_long() -> bool:
 				continue
 			_steer(eel.global_position)
 			if eel._state == "tell" or _facing_err(eel.global_position) > 0.03:
-				_hold("block")
-				if _facing_err(eel.global_position) > 0.02 and ember.global_position.z > -103.2:
+				if _facing_err(eel.global_position) > 0.03:
+					_let("block")
+				else:
+					_hold("block")
+				if _facing_err(eel.global_position) > 0.02 and frames % 3 == 0 and ember.global_position.z > -103.2:
 					_hold("move_forward")
 				else:
 					_let("move_forward")
@@ -1806,7 +1828,7 @@ func _clear() -> void:
 ## The ordinary cinderlings and moths are not the subject of these tests.
 func _sweep() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if (e is Cinderling or e is Moth) and _alive(e):
+		if (e is Cinderling or e is Moth or e is FoeElite) and _alive(e):
 			(e as Node).queue_free()
 
 
@@ -2104,7 +2126,10 @@ func _extras() -> void:
 	for f: Variant in sh._reed_foes.duplicate():
 		for n in 3:
 			if _alive(f):
-				f.take_hit(ember, 1)
+				if f is FoeElite:
+					(f as FoeElite).put_down(ember)
+				else:
+					f.take_hit(ember, 1)
 				await _wait(22)
 	await _wait(80)
 	_x("... and is not locked out: clearing it still opens the door and gives the key chest", sh._reed_state == 2 and sh._reed_door.position.y < -1.5 and sh._reed_chest.visible)
@@ -2258,7 +2283,7 @@ func _looks() -> void:
 			sh._pike.spots = [Vector3(-23, 0, -41.9)]
 		await _put(sp[1])
 		for e in get_tree().get_nodes_in_group("enemy"):
-			if (e is Cinderling or e is Moth) and _alive(e):
+			if (e is Cinderling or e is Moth or e is FoeElite) and _alive(e):
 				(e as Node).queue_free()
 		_steer(sp[2])
 		_hold("move_forward")

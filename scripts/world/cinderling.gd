@@ -75,7 +75,7 @@ func make_brute() -> void:
 
 
 func take_hit(from: Node3D, dmg: int) -> void:
-	if _hurt > 0.0:
+	if _hurt > 0.0 or hp <= 0:
 		return
 	hp -= dmg
 	_hurt = 0.3
@@ -94,7 +94,8 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			get_parent().add_child(h)
 			h.global_position = global_position
 		died.emit()
-		queue_free()
+		_body.rotation.y = 0.0
+		FoeDeath.fall(self, from, "tumble" if size < 1.5 else "topple", Color(0.42, 0.38, 0.38))
 
 
 func _physics_process(delta: float) -> void:

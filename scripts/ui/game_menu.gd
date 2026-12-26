@@ -135,9 +135,12 @@ func _build() -> void:
 			_items.append({"id": "fullscreen", "label": "Fullscreen", "kind": "toggle"})
 			_items.append({"id": "music", "label": "Music volume", "kind": "slider", "min": 0.0, "max": 1.0, "step": 0.1})
 			_items.append({"id": "sound", "label": "Sound volume", "kind": "slider", "min": 0.0, "max": 1.0, "step": 0.1})
+			_items.append({"id": "voices", "label": "Voices", "kind": "toggle"})
+			_items.append({"id": "voice", "label": "Voice volume", "kind": "slider", "min": 0.0, "max": 1.0, "step": 0.1})
 			_items.append({"id": "cam_sens", "label": "Camera sensitivity", "kind": "slider", "min": 0.3, "max": 2.0, "step": 0.1})
 			_items.append({"id": "invert_y", "label": "Invert camera Y", "kind": "toggle"})
 			_items.append({"id": "graphics", "label": "Graphics", "kind": "choice", "names": Settings.GRAPHICS_NAMES})
+			_items.append({"id": "minimap", "label": "Small map on screen", "kind": "toggle"})
 			_items.append(_btn("back", "Back"))
 		"chapters":
 			if FileAccess.file_exists(Chapters.SAVE):
@@ -171,7 +174,7 @@ func _sheet() -> Rect2:
 	var sz := Vector2(440, 520)
 	match page:
 		"options":
-			sz = Vector2(680, 558)
+			sz = Vector2(680, minf(size.y - 50.0, 166.0 + _items.size() * 54.0))
 		"controls":
 			sz = Vector2(880, minf(size.y - 70.0, 640.0))
 		"chapters":
@@ -200,8 +203,9 @@ func _layout() -> void:
 			for i in _items.size():
 				_rects.append(Rect2(sh.position.x + 50.0, sh.position.y + 96.0 + i * step, sh.size.x - 100.0, step - 4.0))
 		"options":
+			var row: float = minf(54.0, (sh.size.y - 150.0) / _items.size())      # (however many there come to be)
 			for i in _items.size():
-				_rects.append(Rect2(sh.position.x + 44.0, sh.position.y + 104.0 + i * 58.0 + (10.0 if i == _items.size() - 1 else 0.0), sh.size.x - 88.0, 48.0))
+				_rects.append(Rect2(sh.position.x + 44.0, sh.position.y + 96.0 + i * row + (6.0 if i == _items.size() - 1 else 0.0), sh.size.x - 88.0, row - 5.0))
 		_:
 			for i in _items.size():
 				_rects.append(Rect2(sh.position.x + 56.0, sh.position.y + 108.0 + i * 52.0, sh.size.x - 112.0, 44.0))

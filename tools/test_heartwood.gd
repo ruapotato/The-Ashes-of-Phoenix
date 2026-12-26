@@ -356,7 +356,7 @@ func by_prompt(prompt: String) -> Interactable:
 
 func unlock(label: String, d: StaticBody3D) -> void:
 	var k: int = GameState.keys
-	await use(inter(d), 70)
+	await use(inter(d), 120)
 	ok(label, f.is_open(d) and GameState.keys == k - 1, "keys %d -> %d" % [k, GameState.keys])
 
 
@@ -797,15 +797,18 @@ func _works() -> void:
 	ok("...and can be walked, all the way from the gallery to the high ring", ember.global_position.y > 8.6, str(ember.global_position))
 	# ---- the store
 	fresh()
-	await lay(Vector3(6.0, -9, -28.5), S)
-	await tp(Vector3(9, -8.9, -24), S)
-	for i in 1300:
-		await get_tree().physics_frame
-		if egg() == null or egg().global_position.x > 20.2:
-			break
-	await _frames(40)
-	await hatch()
-	ok("the store: a side stream takes the egg in", f.here == "store", str(ember.global_position))
+	var gate: Vector3 = f.door_store.global_position
+	await tp(gate + Vector3(-1.6, -1.7, 0), E)
+	Input.action_press("move_forward")
+	await _frames(50)
+	ok("the store's bars stop her boots", ember.global_position.x < gate.x, str(ember.global_position))
+	Input.action_press("ash")
+	await _frames(3)
+	Input.action_release("ash")
+	await _frames(100)
+	Input.action_release("move_forward")
+	await _frames(20)
+	ok("the store: she goes in between its bars as smoke", ember.global_position.x > gate.x + 0.3, str(ember.global_position))
 	await use(f.store_it, 80)
 	ok("...and it opens from inside", f.done("store") and f.is_open(f.door_store))
 	fresh()

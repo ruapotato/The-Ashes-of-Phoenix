@@ -484,7 +484,7 @@ func _top() -> void:
 	await tp(Vector3(21, TOP + 4.4, -25.0), S)
 	await go(S, 60, Callable(), true)
 	ok("and out again", ember.global_position.z > -24.0)
-	await use(f.lock_well.find_children("*", "Interactable", true, false)[0] as Interactable, 70)
+	await use(f.lock_well.find_children("*", "Interactable", true, false)[0] as Interactable, 120)
 	ok("the stair opens", out(f.lock_well) and GameState.keys == 0)
 	for e: Array in [[f.sampler_it, "MABEL"], [f.orders_it, "Wick"], [f.frieze_it, "bell-ringer"], [f.rope_it, "scissors"]]:
 		await use(e[0])

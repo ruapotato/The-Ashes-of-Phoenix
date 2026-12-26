@@ -1092,12 +1092,10 @@ func carving(pos: Vector3, yaw: float, text: Variant, prompt: String = "Read wha
 	return it
 
 
-func pots(spots: Array) -> void:
-	for p: Vector3 in spots:
-		var pot := Pot.new()
-		pot.position = p
-		_root.add_child(pot)
-		(pot.get_child(0) as MeshInstance3D).material_override = tint("pot", Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "pale": 0.6})
+func _make_pot(at: Vector3, parent: Node3D, heart: bool = false) -> Pot:
+	var pot: Pot = super(at, parent, heart)
+	(pot.get_child(0) as MeshInstance3D).material_override = tint("pot", Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "pale": 0.6})
+	return pot
 
 
 ## The end of a beam, a run of steps, half a chair: things he got part of the way into, standing out of a wall.
@@ -1257,6 +1255,9 @@ func _spawn(kind: String, at: Vector3) -> Array:
 	var list: Array = super(kind, at)
 	if kind != "g":
 		for e: Variant in list:
+			if e is FoeElite:
+				(e as FoeElite).skin.set_shader_parameter("albedo", Color(0.66, 0.71, 0.84))      # as it is remembered; its own light stays
+				continue
 			make_ash(e as Node, ash_mat("foe", 6.0))
 	return list
 

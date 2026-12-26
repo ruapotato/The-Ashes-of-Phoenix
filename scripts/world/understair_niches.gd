@@ -407,7 +407,7 @@ func _garden() -> void:
 	roots_in(r, 9, 2.6, 21)
 	dress_room("garden", 5, [Vector3(17, 0, -41), Vector3(39, 0, -48)])
 	_say("garden", "Somebody has made a garden where nothing was ever going to grow. It has grown.\n---\nFlick: \"Oh. Oh, that's NICE. Who does the watering?\"")
-	_pack("garden", "garden", [["m", Vector3(33, MID + 2.2, -42)], ["c", Vector3(23, MID + 0.3, -52)], ["c", Vector3(34, MID + 0.3, -53.0)]])
+	_pack("garden", "garden", [["sexton", Vector3(29.5, MID + 0.1, -48.5)], ["m", Vector3(33, MID + 2.2, -42)]])
 
 
 func _pale_tree(at: Vector3, s: float) -> void:

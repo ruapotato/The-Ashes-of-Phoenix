@@ -377,6 +377,14 @@ func _folk() -> void:
 	for who: String in ["Ishbel", "Corm", "Merrin", "Dob", "Hessie", "Moll"]:
 		var v2: Villager = f.village.souls[who]["v"]
 		await _put(v2.global_position + (Vector3(1.4, 0.1, 0.3) if who == "Moll" else Vector3(sin(v2.rotation.y), 0.1, cos(v2.rotation.y)) * 1.3))
+		if who == "Merrin":
+			await _use("Merrin sells")
+			await _frames(3)
+			check("Merrin sells one red sail", ShopMenu.is_open() and ShopMenu.current.item_ids() == ["sail", "leave"] and ShopMenu.current.said.contains("Rope, tar, hooks, hats"))
+			if ShopMenu.is_open():
+				ShopMenu.current.leave()
+			await _frames(60)
+			continue
 		await _use("Talk")
 		var said: String = await _read()
 		check("%s has something to say" % who, said.contains(who) or said.length() > 30, said.left(60).replace("\n", " "))
@@ -397,11 +405,19 @@ func _folk() -> void:
 	for tries in 2:
 		await _put(f.village.at("shop", 2.0, 2.4) + Vector3(0, 0.2, 0))
 		await _toward(f.village.at("shop", 2.7, 1.0), 60, 1.1)
-		await _use("red sail")
-		await _read()
+		await _use("Merrin sells")
+		await _frames(2)
+		if ShopMenu.is_open():
+			ShopMenu.current.buy()
+			ShopMenu.current.leave()
+		await _frames(60)
 	check("59 sunstones do not buy it", not GameState.flag("sh_sail") and GameState.sunstones == 59)
 	GameState.sunstones = 60
-	await _use("Buy the red sail")
+	await _use("Merrin sells")
+	await _frames(2)
+	if ShopMenu.is_open():
+		ShopMenu.current.buy()
+	await _frames(60)
 	await _read()
 	check("60 do", GameState.flag("sh_sail") and GameState.sunstones == 0)
 	GameState.hearts = 1

@@ -100,7 +100,7 @@ func _swept() -> void:
 	_light(c + Vector3(0, 4.4, 0), Color(0.72, 0.82, 1.0), 2.6, 13.0)
 	dress_room("swept", 6)
 	pots([c + Vector3(-6.4, 0, 2.0), c + Vector3(-6.8, 0, 0.8), c + Vector3(5.6, 0, 4.4)])
-	_pack("swept", "swept", [["D", c + Vector3(-1, 0.1, 0.4)], ["g", c + Vector3(-4, 0.1, -2)], ["c", c + Vector3(3, 0.2, 2)]])
+	_pack("swept", "swept", [["mourner", c + Vector3(-0.5, 0.1, 0.4)], ["g", c + Vector3(-4, 0.1, -2)]])
 
 
 ## The nest hangs from the roof with a perch at the other end of the rope. What is heavy goes down, and what is light
@@ -313,6 +313,11 @@ func _black() -> void:
 	_light(BLACK + Vector3(7, 3.0, -5), Color(0.62, 0.74, 1.0), 1.8, 10.0)
 	still(BLACK + Vector3(0, 3, 0), Vector3(10, 3, 10), 70)
 	flakes(r, 12, 1.4, 90)
+	var stand: Array = []
+	for a: float in [0.74, 2.31, 3.88, 5.45]:
+		var at: Vector2 = r.edge(a, -1.3)
+		stand.append(Vector3(at.x, Y3, at.y))
+	fight_pots("other", stand, func() -> int: return 2 if done("other") else other_state)
 	if not done("other"):
 		other = HollowOther.new()
 		other.home = BLACK

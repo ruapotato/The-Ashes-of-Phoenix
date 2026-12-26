@@ -305,7 +305,11 @@ func _bearers_court() -> void:
 	carving(Vector3(-3.4, 0, -28.6), 0.5, T_BIER)
 	_light(BIER + Vector3(0, 5.6, 0), Color(0.92, 0.80, 1.0), 3.0, 17.0)
 	_light(BIER + Vector3(-6, 3.0, 4), Color(1.0, 0.76, 0.46), 2.0, 10.0)
-	dress_room("bearers", 6, [Vector3(12, 0, -19), Vector3(8, 0, -9), Vector3(0, 0, -7), Vector3(-8, 0, -9)])
+	var stand: Array = []
+	for a: float in [3.10, 3.17, 4.15, 5.25]:
+		stand.append(BIER + Vector3(cos(a) * 10.6, 0, sin(a) * 10.6))
+	dress_room("bearers", 6, [Vector3(12, 0, -19), Vector3(8, 0, -9), Vector3(0, 0, -7), Vector3(-8, 0, -9)] + stand)
+	fight_pots("bearers", stand, func() -> int: return 2 if done("bearers") else bier_state)
 
 
 func _tick_bearers(ember: EmberPlayer) -> void:
@@ -617,7 +621,8 @@ func _scales() -> void:
 	_light(Vector3(-28, 5.4, -74), Color(0.80, 0.86, 1.0), 2.4, 13.0)
 	dress_room("scales", 6, [Vector3(-37, 0, -72), Vector3(-36, 0, -76), Vector3(-19, 0, -79), Vector3(-25, 0, -66)])
 	_say("scales", "The great lamp of the niches stands here on an iron pan. It is much too bright to go near.")
-	_pack("scales", "scales", [["h", Vector3(-33, 0.1, -78)], ["c", Vector3(-22, 0.3, -70)], ["c", Vector3(-30, 0.3, -78)], ["u", Vector3(-26, 0.2, -80)]])
+	_pack("scales", "scales", [["h", Vector3(-33, 0.1, -78)], ["c", Vector3(-22, 0.3, -70)], ["c", Vector3(-30, 0.3, -78)]])
+	_pack("scales2", "scales", [["sexton", Vector3(-26, 0.1, -76)], ["u", Vector3(-26, 0.2, -80)]], once_down("scales", 1))
 
 
 func _restore_works() -> void:

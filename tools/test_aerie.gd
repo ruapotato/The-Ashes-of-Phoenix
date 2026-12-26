@@ -284,7 +284,7 @@ func unlock(id: String) -> bool:
 	for e: Dictionary in f._locks:
 		if e["id"] == id:
 			(e["inter"] as Interactable).action.call()
-			await _frames(70)
+			await _frames(120)
 			GameState.clear_all_messages()
 			return f.done(id) and f.is_open(e["door"])
 	return false

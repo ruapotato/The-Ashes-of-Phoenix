@@ -19,6 +19,7 @@ var _told := false
 func _init(p_ring: float = 2.2, tint: Color = Color(0.45, 0.80, 1.0)) -> void:
 	super()
 	ring = p_ring
+	death = "burst"
 	hp = 1
 	collision_layer = 0
 	collision_mask = 0
@@ -80,6 +81,3 @@ func pose(delta: float) -> void:
 		_arms[i].rotation = Vector3(sin(t * 1.4 + i) * 0.25, 0, cos(t * 1.1 + i * 1.7) * 0.25)
 
 
-func die_pose(k: float) -> void:
-	body.scale = Vector3.ONE * (1.0 + k * 0.6) * maxf(0.02, 1.0 - k * k)
-	_light.light_energy = (1.0 - k) * 3.0

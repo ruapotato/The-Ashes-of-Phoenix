@@ -435,22 +435,48 @@ func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := V
 	return mi
 
 
-## Entrance to the first dungeon: the Sanctum. Sealed for now.
+## Entrance to the first dungeon: the Sanctum. Two tall leaves with a phoenix across them, that swing in on a
+## short passage when she goes in (Threshold).
 func _build_gate(at: Vector3) -> void:
 	var gate := StaticBody3D.new()
 	gate.name = "SanctumGate"
+	gate.set_meta("nobake", true)        # its doors swing
 	gate.position = Vector3(at.x, height_at(at.x, at.z), at.z)
 	add_child(gate)
 	var stone := Mats.toon(Color(0.66, 0.60, 0.55), {"outline": 0.025, "shade_soft": 0.05, "tile_size": 1.3, "grain": 0.25, "grain_scale": 1.6, "moss_amount": 0.9})
 	var stone_dark := Mats.toon(Color(0.46, 0.41, 0.42), {"outline": 0.025, "shade_soft": 0.05, "tile_size": 1.1, "grain": 0.25, "grain_scale": 1.6, "moss_amount": 1.0})
-	var door := Mats.toon(Color(0.16, 0.10, 0.12), {"outline": 0.02})
 	var gold := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.015})
 	var glow := Mats.toon(Color(1.0, 0.5, 0.1), {"emission": Color(2.4, 0.9, 0.1), "outline": 0.0})
 	# steps and dais
 	_block(gate, Vector3(14, 0.5, 9), Vector3(0, 0.0, 1.0), stone_dark)
 	_block(gate, Vector3(11, 0.5, 7), Vector3(0, 0.4, 0.5), stone)
-	# back wall built into the hill
-	_block(gate, Vector3(13, 9, 3), Vector3(0, 4.9, -3.2), stone_dark)
+	# back wall built into the hill, and the passage through it
+	for sx: float in [-1.0, 1.0]:
+		_block(gate, Vector3(4.1, 9, 3), Vector3(sx * 4.45, 4.9, -3.2), stone_dark)
+		for z: float in [-2.6, -4.0]:
+			_block(gate, Vector3(0.34, 6.3, 0.42), Vector3(sx * 2.34, 3.8, z), stone)
+	_block(gate, Vector3(4.9, 2.5, 3), Vector3(0, 8.15, -3.2), stone_dark)
+	_block(gate, Vector3(4.9, 0.5, 2.4), Vector3(0, 0.402, -3.7), stone)
+	_block(gate, Vector3(5.4, 7.4, 0.4), Vector3(0, 3.9, -4.85), stone_dark)
+	var inner := Mats.toon(Color(0.10, 0.05, 0.04), {"outline": 0.0, "rim": 0.0})
+	var back := MeshInstance3D.new()
+	back.mesh = MeshKit.shield_face(1.75, 2.6, 3.1, 0.02)
+	back.rotation.z = PI
+	back.position = Vector3(0, 3.35, -4.62)
+	back.material_override = inner
+	gate.add_child(back)
+	var arch := PackedVector3Array([Vector3(-1.8, 0.6, -4.5)])
+	for k in 13:
+		var a: float = PI * k / 12.0
+		arch.append(Vector3(-cos(a) * 1.8, 3.9 + sin(a) * 2.3, -4.5))
+	arch.append(Vector3(1.8, 0.6, -4.5))
+	var fat: Array = []
+	fat.resize(arch.size())
+	fat.fill(0.22)
+	var rib := MeshInstance3D.new()
+	rib.mesh = MeshKit.tube(arch, fat, 9, Vector3.BACK)
+	rib.material_override = gold
+	gate.add_child(rib)
 	# pillars
 	for sx: float in [-1.0, 1.0]:
 		_block(gate, Vector3(1.6, 0.6, 1.6), Vector3(sx * 3.4, 0.95, -1.0), stone_dark)
@@ -485,33 +511,71 @@ func _build_gate(at: Vector3) -> void:
 	_block(gate, Vector3(9.6, 1.1, 2.2), Vector3(0, 7.8, -1.0), stone)
 	_block(gate, Vector3(7.0, 0.8, 2.0), Vector3(0, 8.75, -1.0), stone_dark)
 	_block(gate, Vector3(4.0, 0.7, 1.8), Vector3(0, 9.5, -1.0), stone)
-	var enter := Interactable.new("Enter the Sanctum", 3.2, func() -> void: get_tree().call_group("main", "goto", "sanctum"))
-	enter.position = Vector3(0, 2.0, -0.6)
-	gate.add_child(enter)
-	# the door
-	_block(gate, Vector3(4.6, 6.4, 0.5), Vector3(0, 3.85, -1.6), door)
-	_block(gate, Vector3(0.12, 6.4, 0.56), Vector3(0, 3.85, -1.6), gold)
-	# phoenix sigil: a sunstone ringed in gold with spread wings
-	var ring := MeshInstance3D.new()
-	ring.mesh = MeshKit.ring(0.95, 0.95, Vector2(0.09, 0.09), 32)
-	ring.material_override = gold
-	ring.position = Vector3(0, 4.6, -1.3)
-	ring.rotation.x = PI / 2.0
-	gate.add_child(ring)
-	var gem := MeshInstance3D.new()
-	gem.mesh = MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08)
-	gem.material_override = glow
-	gem.position = Vector3(0, 4.6, -1.3)
-	gem.scale = Vector3(1.0, 1.0, 0.4)
-	gate.add_child(gem)
+	# the doors
+	var shut := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(4.6, 6.4, 0.5)
+	shut.shape = slab
+	shut.position = Vector3(0, 3.85, -1.6)
+	gate.add_child(shut)
+	var leaves: Array = []
 	for sx: float in [-1.0, 1.0]:
-		for k in 4:
-			var pts := MeshKit.bezier(Vector3(sx * 0.9, 0, 0), Vector3(sx * 1.3, 0.2 + k * 0.1, 0), Vector3(sx * 1.7, 0.9 - k * 0.25, 0), Vector3(sx * (2.05 - k * 0.12), 1.3 - k * 0.55, 0), 7)
-			var f := MeshInstance3D.new()
-			f.mesh = MeshKit.tube(pts, MeshKit.taper(8, Vector2(0.03, 0.05), Vector2(0.04, 0.13), 0.5), 8, Vector3.BACK)
-			f.material_override = gold
-			f.position = Vector3(0, 4.6, -1.3)
-			gate.add_child(f)
+		leaves.append([_leaf(gate, sx, gold, glow), sx * -1.42])
+	var enter := Interactable.new("Enter the Sanctum", 3.2, Callable())
+	enter.position = Vector3(0, 2.0, -0.6)
+	enter.action = func() -> void:
+		Threshold.enter(self, "sanctum", {"at": gate.global_position + Vector3(0, 0.65, -1.6), "way": Vector3(0, 0, -1), "leaves": leaves, "shut": [shut], "warm": [[inner, Color(1.05, 0.50, 0.15)]], "power": 0.8})
+	gate.add_child(enter)
+
+
+## One leaf of the Sanctum's doors, hung at its outer edge: old dark bronze in panels, strapped and studded, with
+## one wing of the phoenix on it. The bird's heart sits on the right-hand leaf, half of its ring on each.
+func _leaf(gate: Node3D, sx: float, gold: Material, glow: Material) -> Node3D:
+	var hinge := Node3D.new()
+	hinge.position = Vector3(sx * 2.28, 0.68, -1.6)
+	gate.add_child(hinge)
+	var bronze := Mats.toon(Color(0.27, 0.17, 0.15), {"color2": Color(0.13, 0.08, 0.10), "gradient": 1.0, "outline": 0.012, "spec": 0.35, "grain": 0.45, "grain_scale": 3.5, "moss_amount": 0.25})
+	var panel := Mats.toon(Color(0.38, 0.22, 0.15), {"color2": Color(0.20, 0.11, 0.11), "gradient": 1.0, "outline": 0.010, "spec": 0.45, "grain": 0.40, "grain_scale": 5.0})
+	var put := func(mesh: Mesh, mat: Material, pos: Vector3, rot: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = mat
+		mi.position = pos
+		mi.rotation = rot
+		mi.scale = scl
+		hinge.add_child(mi)
+	var mid: float = -sx * 1.14
+	put.call(MeshKit.round_box(Vector3(2.26, 6.2, 0.24), 0.04, 0.03, 5), bronze, Vector3(mid, 3.1, 0))
+	for sz: float in [-1.0, 1.0]:                # a frame, and three panels standing out of it, on both faces
+		for x: float in [-1.02, 1.02]:
+			put.call(MeshKit.round_box(Vector3(0.20, 6.16, 0.10), 0.03, 0.02, 7), panel, Vector3(mid + x, 3.1, sz * 0.13))
+		for y: float in [0.16, 1.92, 4.62, 6.04]:
+			put.call(MeshKit.round_box(Vector3(1.9, 0.24, 0.10), 0.03, 0.02, int(y * 3.0)), panel, Vector3(mid, y, sz * 0.13))
+		for e: Vector2 in [Vector2(1.04, 1.18), Vector2(5.33, 0.86)]:
+			put.call(MeshKit.round_box(Vector3(1.42, e.y, 0.12), 0.06, 0.03, int(e.x * 5.0)), panel, Vector3(mid, e.x, sz * 0.12))
+			put.call(MeshKit.gem(4, 0.5, 0.35, 0.35, 0.06), gold, Vector3(mid, e.x, sz * 0.19), Vector3.ZERO, Vector3(0.62, e.y * 0.62, 0.16))
+	for y: float in [0.62, 3.05, 5.72]:          # the straps it hangs by
+		put.call(MeshKit.tube(PackedVector3Array([Vector3(-sx * 0.02, y, 0.19), Vector3(-sx * 0.9, y + 0.02, 0.21), Vector3(-sx * 1.55, y, 0.20), Vector3(-sx * 1.80, y + 0.05, 0.19)]), [Vector2(0.13, 0.035), Vector2(0.10, 0.035), Vector2(0.065, 0.03), Vector2(0.01, 0.01)], 8, Vector3.UP), gold, Vector3.ZERO)
+		put.call(MeshKit.column([[-0.24, 0.10, 0.10], [-0.2, 0.13, 0.13], [0.2, 0.13, 0.13], [0.24, 0.10, 0.10]], 10), gold, Vector3(0, y, 0.10))
+		for k in 3:
+			put.call(MeshKit.column([[0.0, 0.05, 0.05], [0.03, 0.035, 0.035], [0.045, 0.01, 0.01]], 8), bronze, Vector3(-sx * (0.36 + k * 0.42), y, 0.235), Vector3(PI * 0.5, 0, 0))
+	put.call(MeshKit.ring(0.20, 0.20, Vector2(0.035, 0.035), 20), gold, Vector3(-sx * 2.0, 2.30, 0.24), Vector3(PI * 0.5 - 0.12, 0, 0))
+	put.call(MeshKit.column([[0.0, 0.11, 0.11], [0.05, 0.08, 0.08], [0.09, 0.03, 0.03]], 10), gold, Vector3(-sx * 2.0, 2.50, 0.13), Vector3(PI * 0.5, 0, 0))
+	# the phoenix: half of the ring, and a wing
+	var heart := Vector3(-sx * 2.28, 3.30, 0.24)
+	var half := PackedVector3Array()
+	var fat: Array = []
+	for k in 13:
+		var a: float = -PI * 0.5 + PI * k / 12.0
+		half.append(Vector3(sx * cos(a) * 0.80, sin(a) * 0.80, 0))
+		fat.append(0.085)
+	put.call(MeshKit.tube(half, fat, 8, Vector3.BACK), gold, heart)
+	for k in 5:
+		var pts := MeshKit.bezier(Vector3(sx * 0.78, 0.1 - k * 0.12, 0), Vector3(sx * 1.15, 0.28 + k * 0.02, 0.02), Vector3(sx * 1.50, 0.95 - k * 0.26, 0.02), Vector3(sx * (1.98 - k * 0.13), 1.28 - k * 0.50, -0.02), 9)
+		put.call(MeshKit.tube(pts, MeshKit.taper(10, Vector2(0.03, 0.05), Vector2(0.04, 0.14), 0.5), 8, Vector3.BACK), gold, heart)
+	if sx > 0.0:
+		put.call(MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), glow, heart + Vector3(0, 0, 0.02), Vector3.ZERO, Vector3(0.86, 0.86, 0.36))
+	return hinge
 
 
 ## A handful, each found once: a few along the road, one good one at the Sanctum's step, the rest tucked

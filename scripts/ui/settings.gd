@@ -8,6 +8,7 @@ extends RefCounted
 const PATH := "user://settings.cfg"
 const MUSIC_BUS := &"Music"
 const SOUND_BUS := &"Sfx"
+const VOICE_BUS := &"Voice"
 ## The volume a slider sits at when nothing has been changed (the game's own mix, 0 dB).
 const VOLUME_DEFAULT := 0.8
 
@@ -16,8 +17,11 @@ static var path: String = PATH
 static var fullscreen := true
 static var music := VOLUME_DEFAULT       # 0..1
 static var sound := VOLUME_DEFAULT       # 0..1
+static var voices := true                # the text box is read out loud (scripts/voice.gd)
+static var voice := VOLUME_DEFAULT       # 0..1
 static var cam_sens := 1.0               # 0.3..2.0, multiplies mouse and stick camera speed
 static var invert_y := false
+static var minimap := true               # the small round chart on the play screen
 ## 0 = Low, 1 = Medium, 2 = High. The first time the game runs it is chosen by the kind of graphics chip.
 static var graphics := 2
 const GRAPHICS_NAMES: Array[String] = ["Low", "Medium", "High"]
@@ -47,8 +51,11 @@ static func load_settings() -> void:
 	fullscreen = true
 	music = VOLUME_DEFAULT
 	sound = VOLUME_DEFAULT
+	voices = true
+	voice = VOLUME_DEFAULT
 	cam_sens = 1.0
 	invert_y = false
+	minimap = true
 	graphics = 2 if testing() else guess_graphics()
 	if _sealed():
 		return
@@ -58,8 +65,11 @@ static func load_settings() -> void:
 	fullscreen = bool(cfg.get_value("window", "fullscreen", true))
 	music = clampf(float(cfg.get_value("audio", "music", VOLUME_DEFAULT)), 0.0, 1.0)
 	sound = clampf(float(cfg.get_value("audio", "sound", VOLUME_DEFAULT)), 0.0, 1.0)
+	voices = bool(cfg.get_value("audio", "voices", true))
+	voice = clampf(float(cfg.get_value("audio", "voice", VOLUME_DEFAULT)), 0.0, 1.0)
 	cam_sens = clampf(float(cfg.get_value("camera", "sensitivity", 1.0)), 0.3, 2.0)
 	invert_y = bool(cfg.get_value("camera", "invert_y", false))
+	minimap = bool(cfg.get_value("window", "minimap", true))
 	graphics = clampi(int(cfg.get_value("window", "graphics", graphics)), 0, 2)
 
 
@@ -71,8 +81,11 @@ static func save_settings() -> void:
 	cfg.set_value("window", "graphics", graphics)
 	cfg.set_value("audio", "music", music)
 	cfg.set_value("audio", "sound", sound)
+	cfg.set_value("audio", "voices", voices)
+	cfg.set_value("audio", "voice", voice)
 	cfg.set_value("camera", "sensitivity", cam_sens)
 	cfg.set_value("camera", "invert_y", invert_y)
+	cfg.set_value("window", "minimap", minimap)
 	cfg.save(path)
 
 
@@ -165,6 +178,7 @@ static func _set_bus(bus: StringName, v: float) -> void:
 static func apply_audio() -> void:
 	_set_bus(MUSIC_BUS, music)
 	_set_bus(SOUND_BUS, sound)
+	_set_bus(VOICE_BUS, voice)
 
 
 static func get_value(key: String) -> Variant:
@@ -175,10 +189,16 @@ static func get_value(key: String) -> Variant:
 			return music
 		"sound":
 			return sound
+		"voices":
+			return voices
+		"voice":
+			return voice
 		"cam_sens":
 			return cam_sens
 		"invert_y":
 			return invert_y
+		"minimap":
+			return minimap
 		"graphics":
 			return graphics
 	return null
@@ -197,10 +217,17 @@ static func set_value(key: String, v: Variant) -> void:
 		"sound":
 			sound = clampf(float(v), 0.0, 1.0)
 			apply_audio()
+		"voices":
+			voices = bool(v)
+		"voice":
+			voice = clampf(float(v), 0.0, 1.0)
+			apply_audio()
 		"cam_sens":
 			cam_sens = clampf(float(v), 0.3, 2.0)
 		"invert_y":
 			invert_y = bool(v)
+		"minimap":
+			minimap = bool(v)
 		"graphics":
 			graphics = clampi(int(v), 0, 2)
 			apply_graphics()

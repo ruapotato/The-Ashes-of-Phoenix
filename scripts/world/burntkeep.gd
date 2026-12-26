@@ -151,6 +151,7 @@ func respawn_point() -> Array:
 	if egg != null and boss_state == 1:
 		egg.take_back()
 	riding = false
+	refill_fights()
 	return [checkpoint, PI]
 
 
@@ -215,6 +216,10 @@ func _build_court() -> void:
 		var p := Vector3(cos(float(e[0])) * 13.0, 0, COURT.z + sin(float(e[0])) * 13.0)
 		heap(p, 1.5, 14, e[1], "gate", true)
 		timber(p + Vector3(0.6, 0, -0.5), p + Vector3(-0.2, 3.6, 0.8), 0.4)
+	var stand: Array = []
+	for a: float in [0.10, 0.17, 3.02, 3.09, 6.10]:
+		stand.append(COURT + Vector3(cos(a) * 12.9, 0, sin(a) * 12.9))
+	fight_pots("boss", stand, func() -> int: return 2 if _boss_beaten() else boss_state)
 	_light(COURT + Vector3(0, 9.0, 0), Color(1.0, 0.68, 0.50), 4.4, 24.0)
 	_light(COURT + Vector3(-8, 5.0, 6), Color(0.70, 0.70, 1.0), 1.8, 14.0)
 	ashfall(COURT + Vector3(0, 6, 0), Vector3(12, 5, 12), 140)

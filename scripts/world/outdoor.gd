@@ -548,7 +548,7 @@ func _process(delta: float) -> void:
 	if not GameState.bare and not has_meta("no_living"):
 		_living(delta, ember)
 	if ember.global_position.y < kill_y:
-		get_tree().call_group("main", "respawn")
+		get_tree().call_group("main", "fell")
 		return
 	var wet := false
 	for wz: Array in water_zones:

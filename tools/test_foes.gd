@@ -3,10 +3,14 @@ extends Node
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play
 ## Name parts to run only those: dropnest twigling sitter doorman gloam huffer hark sinker skimmer ledge field placed
 ## (they are independent, so they can run side by side). Most happen on a bare floor far above the village.
+## The signature elites (scripts/world/elite_*.gd) are parts too: kiln stilt temper mantis firedog vane sexton mourner,
+## or "elites" for all eight; "deaths" puts down one of everything ("dshots" photographs three moments of each); "eshots" photographs them (screens/elite_*.png).
 ## Add "cost" to print what each takes to make.
 ## Pictures: ./godot --path . --fixed-fps 60 --disable-vsync res://tools/test_foes.tscn -- play shots [parts] [sheet]
 
 const Y := 500.0
+const ElitePlay := preload("res://tools/elite_play.gd")
+const ELITES: Array[String] = ["kiln", "stilt", "temper", "mantis", "firedog", "vane", "sexton", "mourner"]
 
 var fails := 0
 var main: Node
@@ -192,10 +196,19 @@ func _ready() -> void:
 	var args: Array = Array(OS.get_cmdline_user_args())
 	if args.has("shots"):
 		await _shots(args)
+	elif args.has("dshots"):
+		await _death_shots(args)
+	elif args.has("eshots"):
+		await _elite_shots(args)
 	else:
 		_cost()
 		await sweep()
 		var parts: Dictionary = {"dropnest": _dropnest, "twigling": _twigling, "sitter": _sitter, "doorman": _doorman, "gloam": _gloam, "huffer": _huffer, "hark": _hark, "sinker": _sinker, "skimmer": _skimmer, "ledge": _ledge, "field": _field, "placed": _placed}
+		for id: String in ELITES:
+			parts[id] = _elite.bind(id)
+		parts["deaths"] = _deaths
+		if args.has("elites"):
+			args.append_array(ELITES)
 		var asked: Array = args.filter(func(x: String) -> bool: return parts.has(x))
 		for part: String in (parts.keys() if asked.is_empty() else asked):
 			await sweep()
@@ -1133,3 +1146,407 @@ func _placed() -> void:
 				short += k + " "
 		check("%s: every kind has its place" % spot[0], short == "", "%s %s" % [short, count])
 		check("%s: all of them on their feet" % spot[0], lost == "", lost)
+
+
+# ================================================================ how each of them goes
+
+const MORTAL: Array[String] = ["cinderling", "brute", "moth", "wisp", "thornback", "spitter", "warden", "sentinel", "striker", "swarden", "lurker", "beetle", "lull", "blinker", "lodger", "dropnest", "twigling", "sitter", "doorman", "gloam", "huffer", "hark", "sinker", "skimmer", "kiln", "stilt", "temper", "mantis", "firedog", "vane", "sexton", "mourner"]
+
+
+## One of anything that can be put down.
+func one_of(id: String) -> Node3D:
+	match id:
+		"cinderling": return Cinderling.new()
+		"brute":
+			var b := Cinderling.new()
+			b.make_brute()
+			return b
+		"moth": return Moth.new()
+		"wisp": return WorldWisp.new()
+		"thornback": return WorldThornback.new()
+		"spitter": return ForgeSpitter.new()
+		"warden": return Warden.new()
+		"sentinel": return SanctumSentinel.new()
+		"striker": return ForgeStriker.new()
+		"swarden": return ShrineWarden.new()
+		"lurker": return ShrineLurker.new()
+		"beetle": return HeartwoodBeetle.new()
+		"lull": return AerieLull.new()
+		"blinker": return ShoreFoeBlinker.new()
+		"lodger": return ShoreFoeLodger.new()
+	if id in ELITES:
+		return elite(id)
+	return null
+
+
+func stand_one(id: String, p: Vector3) -> Node3D:
+	if id in CAST:
+		var k: FoeKit = make(id, p, 0.0)
+		if k is FoeGloam:
+			k.go.call_deferred("up")
+		return k
+	var n: Node3D = one_of(id)
+	if n is ShrineLurker:
+		n.call_deferred("set", "_state", "up")
+		n.set_deferred("_timer", 8.0)
+	n.position = p + Vector3(0, {"moth": 1.6, "wisp": 1.4, "brute": 0.2}.get(id, 0.02), 0)
+	arena.add_child(n)
+	return n
+
+
+## Gives it its death blow, whatever it would have said about that.
+func finish(n: Node3D, by: Node3D) -> void:
+	n.set("_hurt", 0.0)
+	if n is FoeKit:
+		var f := n as FoeKit
+		f.hp = 0
+		f.last_blow = by
+		f.die()
+		return
+	if n is Warden:
+		n.set("_state", "recover")
+		if n is ShrineWarden:
+			(n as ShrineWarden).burning = 5.0
+	elif n is ShrineLurker:
+		n.set("_state", "up")
+	elif n is HeartwoodBeetle:
+		n.set("state", "stuck")
+	n.set("hp", 1)
+	n.call("take_hit", by, 1)
+
+
+func _deaths() -> void:
+	GameState.items["breath"] = true
+	for id: String in MORTAL:
+		await sweep()
+		await put(Vector3(0, Y + 0.1, 1.7), Vector3(0, Y, 0))
+		for r in get_tree().get_nodes_in_group("remains"):
+			r.free()
+		var n: Node3D = stand_one(id, Vector3(0, Y, 0))
+		await frames(12)
+		ember._invuln = 99.0
+		await frames(8)
+		var died := [0]
+		n.connect("died", func() -> void: died[0] += 1)
+		if n is FoeDropnest:
+			n.global_position.y = Y
+		var others: Array = get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e != n)
+		finish(n, ember)
+		var out: bool = not is_instance_valid(n) or not n.is_in_group("enemy")
+		var solid: bool = is_instance_valid(n) and n is CollisionObject3D and not n.is_queued_for_deletion() and (n as CollisionObject3D).collision_layer != 0 and not n is ShrineLurker
+		var once: int = died[0]
+		if is_instance_valid(n):
+			n.call("take_hit", ember, 3)
+		# she stands in it while it goes, with nothing to protect her
+		ember._invuln = 0.0
+		GameState.heal_full()
+		for e: Node in others:
+			if is_instance_valid(e):
+				e.queue_free()
+		var t0 := 0
+		var heap_early := false
+		var shown := false
+		for i in 260:
+			await get_tree().physics_frame
+			var body_: bool = is_instance_valid(n) and not n.is_queued_for_deletion() or not get_tree().get_nodes_in_group("falling").is_empty()
+			var heap: bool = get_tree().get_nodes_in_group("remains").any(func(r: Node) -> bool: return (r as Remains).can_rise())
+			if body_:
+				t0 = i
+				heap_early = heap_early or (heap and not get_tree().get_nodes_in_group("falling").is_empty())
+			shown = shown or heap
+			if not body_ and i > t0 + 70:
+				break
+		var secs: float = t0 / 60.0
+		check("%s goes: out of the fight at once, once, no harm in it, and it takes its time (%.2f s)" % [id, secs], out and not solid and once == 1 and died[0] == 1 and GameState.hearts == GameState.max_hearts and secs > 0.4 and secs < 3.2, "out %s solid %s died %d/%d hearts %d" % [out, solid, once, died[0], GameState.hearts])
+		if not id in ["lurker", "beetle", "sentinel", "striker", "swarden"]:       # (too great to be raised)
+			check("%s: its ash can be raised, and not before it has fallen" % id, not heap_early and (shown or id == "skimmer"), "early %s shown %s" % [heap_early, shown])
+	# and if the place is left half way through
+	await sweep()
+	var room := Node3D.new()
+	arena.add_child(room)
+	for i in 6:
+		var c := Cinderling.new()
+		room.add_child(c)
+		c.global_position = Vector3(i, Y + 0.3, -3)
+	await frames(5)
+	for c: Node in room.get_children():
+		(c as Cinderling)._hurt = 0.0
+		(c as Cinderling).take_hit(ember, 9)
+	await frames(8)
+	var some: int = get_tree().get_nodes_in_group("falling").size()
+	room.queue_free()
+	await frames(4)
+	check("leaving in the middle of it leaves nothing behind", some == 6 and get_tree().get_nodes_in_group("falling").is_empty(), "%d were falling" % some)
+	GameState.items.erase("breath")
+
+
+func _death_shots(args: Array) -> void:
+	DirAccess.make_dir_recursive_absolute("res://screens")
+	main.hud.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 38.0
+	add_child(cam)
+	cam.current = true
+	box(Vector3(0, Y - 1.0, -40), Vector3(300, 1, 200), Color(0.42, 0.40, 0.38))
+	GameState.set_time(10.0)
+	var asked: Array = args.filter(func(x: String) -> bool: return x in MORTAL)
+	for id: String in (MORTAL if asked.is_empty() else asked):
+		await sweep()
+		await put(Vector3(0, Y + 0.1, -2.2), Vector3(0, Y, 0))
+		ember.frozen = true
+		var n: Node3D = stand_one(id, Vector3(0, Y, 0))
+		await frames(24)
+		if n is FoeDropnest:
+			n.global_position.y = Y
+		var tall: float = Remains.new(Remains.likeness(n)).tall
+		finish(n, ember)
+		var long := 1.0
+		var fd: Array = get_tree().get_nodes_in_group("falling")
+		if not fd.is_empty():
+			long = (fd[0] as FoeDeath)._long + 0.3
+		elif n is FoeKit:
+			long = (n as FoeKit).fall_time
+		look(cam, Vector3(0, Y + tall * 0.4, 1.0), 4.2 + tall * 1.7, PI * 0.5 + 0.5, 0.28)
+		var at := 0
+		for k: float in [0.22, 0.52, 0.86]:
+			while at < int(long * k * 60.0):
+				at += 1
+				await get_tree().physics_frame
+			get_tree().paused = true
+			await get_tree().process_frame
+			await snap("death_%s_%d" % [id, int(k * 100)])
+			get_tree().paused = false
+		ember.frozen = false
+
+
+# ================================================================ the signature elites
+
+static func elite(id: String) -> FoeElite:
+	return (load("res://scripts/world/elite_%s.gd" % id) as GDScript).new() as FoeElite
+
+
+## The same questions asked of every one of them.
+func _elite(id: String) -> void:
+	await put(Vector3(24, Y + 0.1, 0))
+	var f: FoeElite = elite(id)
+	var died := [0]
+	f.died.connect(func() -> void: died[0] += 1)
+	add(f, Vector3(0, Y, 0))
+	await frames(60)
+	check(id + ": it waits until somebody comes", f.state == "idle" and absf(f.global_position.y - Y) < 0.15, "%s, %.2f up" % [f.state, f.global_position.y - Y])
+	var like: Array = Remains.likeness(f)
+	check(id + ": it can be raised again (a likeness to keep, few enough wounds)", like.size() > 3 and like.size() < 90 and f.hp <= 8, "%d pieces, %d wounds" % [like.size(), f.hp])
+	# no shield, standing where it can get at her
+	GameState.max_hearts = 40
+	await put(Vector3(0, Y + 0.1, 5), Vector3(0, Y, 0))
+	var warned := 1e9
+	var tell_at := -1
+	var hits := 0
+	var far := 0.0
+	var h: int = GameState.hearts
+	for i in 2400:
+		await _back_in(f)
+		face(f.global_position)
+		var c: String = f.coming()
+		if c == "":
+			tell_at = -1
+		elif tell_at < 0:
+			tell_at = i
+		await get_tree().physics_frame
+		far = maxf(far, Vector2(f.global_position.x, f.global_position.z).length())
+		if GameState.hearts < h:
+			hits += 1
+			if tell_at >= 0:
+				warned = minf(warned, (i - tell_at) / 60.0)
+			h = GameState.hearts
+		if hits >= 4:
+			break
+	check(id + ": it hurts somebody who only stands there", hits >= 3, "%d blows, state %s" % [hits, f.state])
+	check(id + ": it always gives warning, half a second or more", warned >= 0.5 and warned < 9.0, "%.2f s at the least" % warned)
+	# hacking at it from in front, on its guard, does nothing
+	var turned_ := 0
+	var bit_ := 0
+	for i in 2400:
+		if not alive(f) or turned_ + bit_ >= 6:
+			break
+		await _back_in(f)
+		_only(f)
+		if f.state == "stalk" and flat(f) < 3.2 and f._hurt <= 0.0 and not f.is_behind(ember, 0.45):
+			face(f.global_position)
+			var hp0: int = f.hp
+			f.take_hit(ember, 1)
+			if f.hp < hp0:
+				bit_ += 1
+			else:
+				turned_ += 1
+		elif flat(f) > 2.6:
+			face(f.global_position)
+			Input.action_press("move_forward")
+		else:
+			Input.action_release("move_forward")
+		await get_tree().physics_frame
+	release()
+	check(id + ": on its guard, from in front, a blade does nothing", turned_ >= 5 and bit_ == 0, "%d turned, %d felt" % [turned_, bit_])
+	# behind the shield
+	await put(Vector3(0, Y + 0.1, 5), f.global_position)
+	h = GameState.hearts
+	var blocks := [0]
+	var count := func() -> void: blocks[0] += 1
+	ember.blocked.connect(count)
+	var states: Dictionary = {}
+	var unfair := ""
+	Input.action_press("block")
+	for i in 2700:
+		await _back_in(f)
+		_only(f)
+		await shield_to(f.blow_from())
+		if f.coming() == "dodge":
+			ember._invuln = 0.3              # (its one blow from underneath is another matter: see below)
+		states[f.state] = true
+		await get_tree().physics_frame
+		far = maxf(far, Vector2(f.global_position.x, f.global_position.z).length())
+		if GameState.hearts < h:
+			unfair += f.state + " "
+			h = GameState.hearts
+	release()
+	ember.blocked.disconnect(count)
+	check(id + ": a raised shield stops everything it does", blocks[0] >= 4 and unfair == "", "%d blocked%s" % [blocks[0], "" if unfair == "" else ", hurt by " + unfair])
+	var unseen: Array = f.tells.keys().filter(func(k: String) -> bool: return not states.has(k) and f.tells[k] == "shield")
+	check(id + ": and it has more than one thing to do", states.size() >= 6, "never saw %s" % [unseen])
+	check(id + ": it stayed in its ring", far <= f.roam + 0.6, "%.1f m out of %.1f" % [far, f.roam])
+	await gave_up(f, id, 20.0)
+	# and beaten, the way it is meant to be
+	f.queue_free()
+	await sweep()
+	var secs: Array[float] = []
+	var lost: Array[int] = []
+	for round_ in 3:
+		f = elite(id)
+		died = [0]
+		f.died.connect(func() -> void: died[0] += 1)
+		add(f, Vector3(0, Y, 0))
+		var before: int = stones()
+		await put(Vector3(0, Y + 0.1, 6), Vector3(0, Y, 0))
+		h = GameState.hearts
+		var n := 0
+		while n < 5400 and alive(f):
+			n += 1
+			await elite_frame(f)
+		release()
+		secs.append(snappedf(n / 60.0, 0.1))
+		lost.append(h - GameState.hearts)
+		if round_ == 0:
+			await frames(3)
+			check(id + ": it can be beaten; it says so once, and drops sunstones", not alive(f) and died[0] == 1 and stones() > before, "died %d, %d stones" % [died[0], stones() - before])
+			await frames(110)
+			check(id + ": nothing of it is left behind", not is_instance_valid(f) and get_tree().get_nodes_in_group("elite_shot").is_empty())
+		else:
+			await frames(100)
+		await sweep()
+	check(id + ": a careful player loses little by it", lost.max() <= 3 and secs.max() < 80.0, "seconds %s, hearts %s" % [secs, lost])
+	GameState.max_hearts = 8
+	GameState.heal_full()
+
+
+## Whoever it has called up is another matter.
+func _only(f: FoeElite) -> void:
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Cinderling and arena.is_ancestor_of(e) and e != f:
+			(e as Node).queue_free()
+
+
+## The shield stays where it was raised, so to turn it she lowers it for a moment.
+func shield_to(at: Vector3) -> void:
+	var d: Vector3 = at - ember.global_position
+	if ember.guarding and absf(angle_difference(ember.rotation.y, atan2(d.x, d.z))) < 0.9:
+		return
+	if ember.guarding:
+		Input.action_release("block")
+		await frames(2)
+	face(at)
+	Input.action_press("block")
+
+
+## Knocked out of its ring, she is no trouble to it: back in she goes.
+func _back_in(f: FoeElite) -> void:
+	if Vector2(ember.global_position.x, ember.global_position.z).length() > 6.5:
+		var h: int = GameState.hearts
+		await put(Vector3(0, Y + 0.1, 4.5 if f.global_position.z < 0.0 else -4.5), f.global_position, 2)
+		GameState.hearts = h
+
+
+## One frame of a careful player, by the shared idea of how it is beaten.
+func elite_frame(f: FoeElite) -> void:
+	var m: Dictionary = ElitePlay.step(f, ember)
+	face_way(m["aim"])
+	press("move_forward", m["fwd"])
+	press("block", m["block"])
+	press("jump", m["jump"])
+	press("attack", m["atk"] and not m["block"] and not Input.is_action_pressed("attack"))
+	if m.has("leap") and ember.is_on_floor():
+		release()
+		await leap_at(f)
+		return
+	await get_tree().physics_frame
+
+
+func face_way(d: Vector3) -> void:
+	if Vector2(d.x, d.z).length() > 0.02:
+		rig.yaw = atan2(d.x, d.z) + PI
+
+
+func press(a: String, on: bool) -> void:
+	if on and not Input.is_action_pressed(a):
+		Input.action_press(a)
+	elif not on and Input.is_action_pressed(a):
+		Input.action_release(a)
+
+
+## Each at rest (front, and from behind), in every tell, and open.
+func _elite_shots(args: Array) -> void:
+	DirAccess.make_dir_recursive_absolute("res://screens")
+	main.hud.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 38.0
+	add_child(cam)
+	cam.current = true
+	box(Vector3(0, Y - 1.0, -40), Vector3(300, 1, 200), Color(0.42, 0.40, 0.38))
+	GameState.set_time(10.0)
+	var asked: Array = args.filter(func(x: String) -> bool: return x in ELITES)
+	for id: String in (ELITES if asked.is_empty() else asked):
+		await sweep()
+		await put(Vector3(0, Y + 0.1, 40))
+		var f: FoeElite = elite(id)
+		add(f, Vector3(0, Y, 0), PI)
+		await frames(8)
+		var seen: Array = ["stalk"]
+		for k: String in f.tells.keys() + f.openings:
+			seen.append(k)
+		if args.has("brief"):
+			seen = ["stalk", f.tells.keys()[0], f.openings[0]]
+		for k: String in seen:
+			f.global_position = Vector3(0, Y, 0)
+			await hold(f, k, 34 if k != "stalk" else 60)
+			var mid := Vector3(0, Y + f.head_y * 0.48, 0)
+			look(cam, mid, f.head_y * 2.6, PI + 0.55, 0.22)
+			await frames(3)
+			await snap("elite_%s_%s" % [id, k])
+			if k == "stalk":
+				look(cam, mid, f.head_y * 2.6, 0.7, 0.35)
+				await frames(3)
+				await snap("elite_%s_back" % id)
+				look(cam, mid + Vector3(0, f.head_y * 0.24, 0), f.head_y * 1.25, PI - 0.35, 0.12)
+				await frames(3)
+				await snap("elite_%s_close" % id)
+		# with her in front of it, for the size of it, mid-blow
+		f.set_physics_process(true)
+		f.go("stalk")
+		await put(Vector3(0, Y + 0.1, -3.0), Vector3(0, Y, 0))
+		await until(900, func() -> bool: return f.coming() != "" and f.st > 0.45)
+		get_tree().paused = true
+		var side: Vector3 = f.global_position - ember.global_position
+		look(cam, (f.global_position + ember.global_position) * 0.5 + Vector3(0, 1.0, 0), 7.5, atan2(side.x, side.z) + 1.2, 0.3)
+		for i in 3:
+			await get_tree().process_frame
+		await snap("elite_%s_and_her" % id)
+		get_tree().paused = false

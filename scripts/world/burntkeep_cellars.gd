@@ -238,7 +238,11 @@ func _drill() -> void:
 	dress_room("drill", 6, [Vector3(-9, 0, -49), Vector3(-12, 0, -57)])
 	drips(r, 9, 1.8, 51)
 	sparks(Vector3(0, LOW + 1.0, -57), Vector3(9, 0.8, 8), 40)
-	pots([Vector3(9.4, LOW, -64.0), Vector3(8.4, LOW, -65.0), Vector3(-8.8, LOW, -64.2)])
+	var stand: Array = []
+	for a: float in [0.60, 0.70, 2.42, 2.52]:
+		var at: Vector2 = r.edge(a, -1.7)
+		stand.append(Vector3(at.x, LOW, at.y))
+	fight_pots("quarter", stand, func() -> int: return 2 if done("quarter") else quarter_state)
 	_say("drill", "Flick: \"It's gone very quiet for somewhere that big.\"", func() -> bool: return done("quarter"))
 
 

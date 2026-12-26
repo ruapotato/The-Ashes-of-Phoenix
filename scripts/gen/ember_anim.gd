@@ -61,6 +61,9 @@ var fkw := 0.0                   # 1 = an action is posing the legs itself (keys
 # ---- state
 var time := 0.0
 var phase := 0.0
+var step_yaw := 0.0            # which way she walks, measured from the way she faces (behind a raised shield they differ)
+var _step := 0.0              # ...eased, as a turn of the hips
+var _gait := 1.0              # 1 = the legs run forward, -1 = backward
 var run := 0.0
 var air := 0.0
 var guard_w := 0.0
@@ -316,6 +319,13 @@ func _start_act(action: String) -> void:
 			_act_fade = 0.05
 			_act_out = 0.10
 			_act_blend = 0.08
+		"ledge":
+			_act_fade = 0.05
+			_act_out = 0.16
+			_act_blend = 0.06
+		"haul":
+			_act_fade = 0.10
+			_act_out = 0.30
 		"backflip":
 			_act_fade = 0.06
 			_act_out = 0.09
@@ -523,6 +533,29 @@ func _build(action: String) -> Array:
 				[0.26, {"hp": V(sd * 0.020, -0.085, 0.0), "hr": V(0.0, 0.0, sd * 0.04), "tr": V(0.08, 0.0, sd * 0.05), "hd": V(0.0, sd * 0.10, -sd * 0.03), lead: V(sd * 0.06, 0.0, 0.0), trail: V(sd * 0.02, 0.03, 0.0)}, "in"],
 				[0.35, {}],
 			], false)
+		"ledge":          # hands catch the edge, she swings in under it, hauls up, a knee over, and stands (EmberPlayer._grab_tick)
+			return _fill([
+				# (her feet hang EmberPlayer.HANG below the edge; with the shins folded back she sinks the rest of an arm's length)
+				[0.0, {"a0": V(-2.6, 0.0, 0.16), "e0": V(-0.30), "a1": V(-2.6, 0.0, -0.16), "e1": V(-0.30), "hp": V(0, -0.10, 0), "fk": V(1.0), "lg": V(-0.1, 0.1), "kn": V(0.6, 0.5)}],
+				[0.14, {"a0": V(-3.02, 0.0, 0.12), "e0": V(-0.08), "a1": V(-3.02, 0.0, -0.12), "e1": V(-0.08), "tr": V(-0.08, 0, 0), "hd": V(-0.42, 0, 0), "hp": V(0, -0.40, -0.02), "fk": V(1.0), "lg": V(0.0, 0.16), "kn": V(1.35, 1.10)}, "out"],
+				[0.32, {"a0": V(-2.96, 0.0, 0.12), "e0": V(-0.16), "a1": V(-2.96, 0.0, -0.12), "e1": V(-0.16), "tr": V(-0.02, 0, 0), "hd": V(-0.40, 0, 0), "hp": V(0, -0.38, -0.02), "fk": V(1.0), "lg": V(0.10, 0.0), "kn": V(1.20, 1.35)}],
+				[0.41, {"a0": V(-2.15, 0.0, 0.26), "e0": V(-1.45), "a1": V(-2.15, 0.0, -0.26), "e1": V(-1.45), "tr": V(0.14, 0, 0), "hd": V(-0.25, 0, 0), "hp": V(0, -0.26, 0), "fk": V(1.0), "lg": V(0.0, 0.10), "kn": V(1.10, 0.90)}],
+				[0.48, {"a0": V(-0.95, 0.0, 0.34), "e0": V(-1.05), "a1": V(-0.95, 0.0, -0.34), "e1": V(-1.05), "tr": V(0.42, 0, 0), "hd": V(-0.22, 0, 0), "hp": V(0, -0.12, 0), "fk": V(1.0), "lg": V(-0.30, 0.10), "kn": V(0.90, 0.60)}],
+				[0.56, {"a0": V(-0.70, 0.0, 0.24), "e0": V(-0.12), "a1": V(-0.70, 0.0, -0.24), "e1": V(-0.12), "tr": V(0.66, 0, 0), "hd": V(-0.28, 0, 0), "hp": V(0, -0.06, 0), "fk": V(1.0), "lg": V(-1.10, 0.20), "kn": V(1.50, 0.50)}],
+				[0.66, {"a0": V(-0.45, 0.0, 0.26), "e0": V(-0.30), "a1": V(-0.45, 0.0, -0.26), "e1": V(-0.30), "tr": V(0.62, 0, 0), "hd": V(-0.25, 0, 0), "fk": V(1.0), "lg": V(-1.55, 0.20), "kn": V(1.75, 0.60)}],
+				[0.80, {"tr": V(0.36, 0, 0), "hp": V(0, -0.14, 0), "fk": V(0.4), "lg": V(-0.9, -0.2), "kn": V(1.1, 0.6)}],
+				[1.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			])
+		"haul":           # both hands on something overhead, and all her weight on it
+			var grip: Dictionary = {"a0": V(-2.75, -0.05, -0.04), "e0": V(-0.25), "a1": V(-2.75, 0.05, 0.04), "e1": V(-0.25)}
+			return _fill([
+				[0.0, {}],
+				[0.35, {"tr": V(-0.10, 0, 0), "hd": V(-0.45, 0, 0), "hp": V(0, 0.02, 0)}.merged(grip), "out"],
+				[0.60, {"tr": V(-0.06, 0, 0), "hd": V(-0.35, 0, 0), "hp": V(0, 0.0, -0.02)}.merged(grip)],
+				[1.10, {"tr": V(0.30, 0, 0), "hd": V(-0.10, 0, 0), "hp": V(0, -0.30, -0.12), "a0": V(-1.95, -0.05, -0.02), "e0": V(-0.70), "a1": V(-1.95, 0.05, 0.02), "e1": V(-0.70)}, "in"],
+				[1.45, {"tr": V(0.36, 0, 0), "hd": V(-0.05, 0, 0), "hp": V(0, -0.36, -0.14), "a0": V(-1.80, -0.05, -0.02), "e0": V(-0.75), "a1": V(-1.80, 0.05, 0.02), "e1": V(-0.75)}],
+				[2.0, {}],
+			])
 		"backflip":       # crouch, throw the arms up and back, tuck through the turn, land low
 			var a_back: Dictionary = {"a0": V(0.45, 0.0, 0.30), "e0": V(-0.5), "a1": V(0.50, 0.0, -0.30), "e1": V(-0.5), "sw": V(1.0)}
 			var a_up: Dictionary = {"a0": V(-2.30, 0.0, 0.40), "e0": V(-0.45), "a1": V(-2.40, 0.0, -0.45), "e1": V(-0.40), "sw": V(1.0)}
@@ -773,7 +806,10 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	_lean.step(clampf(accel * 0.011, -0.22, 0.22), 62.0, 9.5, delta)
 	run = lerpf(run, clampf(speed / 5.5, 0.0, 1.0), 1.0 - exp(-10.0 * delta))
 	air = lerpf(air, 1.0 if airborne else 0.0, 1.0 - exp(-12.0 * delta))
-	phase += delta * 11.5 * run
+	var back: bool = absf(step_yaw) > 1.75
+	_gait = move_toward(_gait, -1.0 if back else 1.0, delta * 9.0)
+	_step = lerp_angle(_step, clampf(wrapf(step_yaw - (PI if back else 0.0), -PI, PI), -1.1, 1.1), 1.0 - exp(-12.0 * delta))
+	phase = fposmod(phase + delta * 11.5 * run * _gait, TAU * 64.0)
 	var s: float = sin(phase)
 	var c: float = cos(phase)
 	# a hop, a flip or a jump strike takes the legs over: the run cycle stands down while it plays
@@ -874,6 +910,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	hp = Vector3(s * 0.018 * g, step_up * RUN_BOB * g - 0.03 * g, 0.0)
 	hr = Vector3(0.0, s * 0.16 * g, -s * 0.07 * g)
 	tr = Vector3(0.14 * g + _lean.x + breath * 0.010 + nod * 0.016 * g, -s * 0.30 * g, s * 0.05 * g)
+	hr.y += _step * 0.80 * g             # her hips go where she is going; chest, shield and eyes stay on what she faces
+	tr.y -= _step * 0.72 * g
 	hd = Vector3(-0.08 * g - _lean.x * 0.6 - breath * 0.006 + nod * 0.034 * g, s * 0.14 * g, -s * 0.03 * g)
 	eye = Vector3.ZERO
 	sw = Vector3(lerpf(1.08, 1.22, g), 0.0, 0.0)
@@ -1076,7 +1114,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		hr.x -= TAU * fu * fu * (3.0 - 2.0 * fu)
 		if fu >= 1.0:
 			_flip_t = -1.0
-	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (_act == "chest" or _act == "whistle" or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
+	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (_act in ["chest", "whistle", "ledge", "haul"] or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
 	_stow = move_toward(_stow, 1.0 if hand_busy else 0.0, delta / 0.10)
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
 	_prop_w = move_toward(_prop_w, 1.0 if show_prop else 0.0, delta * 5.0)
@@ -1489,6 +1527,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	m.flick.rotation = Vector3(-jostle.z * 6.0, 0.3 + sin(time * 1.1) * 0.5, jostle.x * 6.0)
 	m.flick.animate(delta, 0.0, maxf(up, clampf(absf(jostle.y) * 30.0 - 0.3, 0.0, 0.7)))
 
+	m._tick_hair(delta)
 	# ---- hair: three spring bones of different stiffness hang off the head; each lock follows one
 	var lift: float = clampf(-vel_y * 0.04, -0.4, 0.6) * air
 	var stream: float = rw * clampf(ride_speed * 1.15, 0.0, 1.7)      # hair streaming behind her in the saddle

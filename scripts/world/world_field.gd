@@ -754,6 +754,19 @@ func _flat(x: float, z: float) -> bool:
 func _put_foe(n: Node3D, p: Vector2) -> void:
 	n.position = f.ground(p.x, p.y) + Vector3(0, 0.1, 0)
 	f.add_child(n)
+	_give_room.call_deferred(n)
+
+
+## Once everything is in its place: a foe that was put where a rock or a ruin came to stand moves over.
+func _give_room(n: Node3D) -> void:
+	for i in 3:
+		for c in f.get_children():
+			if not c is StaticBody3D:
+				continue
+			var off := Vector2(n.position.x - (c as Node3D).position.x, n.position.z - (c as Node3D).position.z)
+			if off.length() < 4.0 and absf(n.position.y - (c as Node3D).position.y) < 5.0:
+				off = off.normalized() * 4.6 if off.length() > 0.1 else Vector2(4.6, 0)
+				n.position = f.ground((c as Node3D).position.x + off.x, (c as Node3D).position.z + off.y) + Vector3(0, 0.1, 0)
 
 
 ## Each region's own kind of trouble: twiglings under the trees, sinkers in the ash of the slopes, huffers up on the

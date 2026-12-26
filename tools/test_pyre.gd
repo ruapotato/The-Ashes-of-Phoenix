@@ -138,6 +138,12 @@ func _use(want: String) -> bool:
 	return true
 
 
+func _leave_shop() -> void:
+	if ShopMenu.is_open():
+		ShopMenu.current.leave()
+	await _frames(60)
+
+
 func _read() -> String:
 	var all := ""
 	for i in 60:
@@ -570,8 +576,10 @@ func _shop() -> void:
 	await _enter()
 	await _read()
 	await _spot("hat")
-	check("the hat can be looked at", await _use("hat"))
-	check("she cannot have it for nothing", (await _read()).contains("60") and not GameState.flag("py_hat"))
+	check("the counter offers the shop", await _use("Cuthbert sells"))
+	await _frames(2)
+	check("she cannot have the hat for nothing", ShopMenu.current.selected_id() == "hat" and not ShopMenu.current.buy() and ShopMenu.current.said.contains("60") and not GameState.flag("py_hat"))
+	await _leave_shop()
 	var f: PyreVent.Falls = g.road.falls[1]
 	var hit := func() -> int:
 		GameState.heal_full()
@@ -594,14 +602,20 @@ func _shop() -> void:
 	check("she can get out from under it in the time it gives her", GameState.hearts >= dodge)
 	GameState.sunstones = 200
 	await _spot("hat")
-	await _use("hat")
+	await _use("Cuthbert sells")
+	await _frames(2)
+	ShopMenu.current.buy()
+	await _frames(60)
 	await _read()
 	check("sixty sunstones buy it", GameState.flag("py_hat") and GameState.sunstones == 140)
 	check("then a rock only goes ponk", await hit.call() == 0 and f.ponks > 0)
 	GameState.hearts = 2
 	await _spot("pasty")
-	await _use("past")
-	await _read()
+	await _use("Cuthbert sells")
+	await _frames(2)
+	ShopMenu.current.sel = ShopMenu.current.find("pasty")
+	ShopMenu.current.buy()
+	await _leave_shop()
 	check("a pasty mends her", GameState.hearts == GameState.max_hearts and GameState.sunstones == 128)
 	var v: PyreVent = g.road.vents[1]
 	GameState.flags["py_vented"] = true

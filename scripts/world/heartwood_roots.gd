@@ -142,7 +142,7 @@ func _court() -> void:
 	_light(Vector3(0, LOW + 5.6, -30), Color(0.72, 0.86, 0.86), 3.4, 15.0)
 	beam(Vector3(2.0, LOW + 6.6, -32.0), Vector3(0, LOW + 0.1, -30), 0.6, 3.0, Color(0.70, 0.90, 0.88), 0.12)
 	litter(r, 16, 21, Color(0.42, 0.40, 0.42))
-	pots([Vector3(-8.0, LOW, -36.6), Vector3(8.0, LOW, -36.6), Vector3(8.4, LOW, -23.6), Vector3(-8.2, LOW, -23.4)])
+	fight_pots("beetle", [Vector3(-8.0, LOW, -36.6), Vector3(8.0, LOW, -36.6), Vector3(8.4, LOW, -23.6), Vector3(-8.2, LOW, -23.4)], func() -> int: return beetle_state)
 	enter("cistern")
 	carving(Vector3(-15.6, LOW, -26.4), -PI * 0.5, T_COURT, "Read the warning")
 
@@ -240,7 +240,7 @@ func _taproot() -> void:
 	hanging(r, 6, 2.2, 6)
 	dress_room("taproot", 5)
 	pots([Vector3(18.4, LOW, -57.4), Vector3(17.8, LOW, -56.6), Vector3(20.4, LOW, -47.4)])
-	_pack("taproot", "taproot", [["c", Vector3(21, LOW + 0.3, -49)], ["c", Vector3(23, LOW + 0.3, -56)], ["c", Vector3(24, LOW + 0.3, -48.5)]])
+	_pack("taproot", "taproot", [["mantis", Vector3(22.6, LOW + 0.1, -52.0)], ["c", Vector3(24, LOW + 0.3, -48.5)]])
 
 
 func _turn_tap1() -> void:

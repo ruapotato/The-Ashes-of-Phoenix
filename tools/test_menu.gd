@@ -155,7 +155,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- options (controller), persistence
 	check("pad: D-pad reaches Options", await pick("options"))
 	await pad(JOY_BUTTON_A)
-	check("pad: A opens the Options page", menu.page == "options" and menu.item_ids() == ["fullscreen", "music", "sound", "cam_sens", "invert_y", "graphics", "back"], str(menu.item_ids()))
+	check("pad: A opens the Options page", menu.page == "options" and menu.item_ids() == ["fullscreen", "music", "sound", "voices", "voice", "cam_sens", "invert_y", "graphics", "minimap", "back"], str(menu.item_ids()))
 	await pick("music")
 	for i in 3:
 		await pad(JOY_BUTTON_DPAD_LEFT)

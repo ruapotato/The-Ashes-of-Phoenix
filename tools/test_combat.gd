@@ -333,25 +333,25 @@ func _run() -> void:
 		check("%s held, walking forward + jump: an ordinary jump forward" % mode, no_hop and vy > 5.0 and moved.z > 2.0, "hop '%s', vy %.1f, went %.2f m" % [ember.hop, vy, moved.z])
 		release_all()
 		await frames(6)
-	# shield up and walking one way for a while, she has turned to face it: the jump is a leap that way
+	# shield up she keeps the facing she raised it with, however long she walks: the jump is still a hop to the side
 	await place(Vector3(0, Y, 0), 0.0)
 	Input.action_press("block")
 	await frames(12)
 	from = ember.global_position
 	Input.action_press("move_left")
 	await frames(50)
-	var turned: float = angle_off(ember.rotation.y, PI * 0.5)
+	var turned: float = angle_off(ember.rotation.y, 0.0)
 	var at: Vector3 = ember.global_position
 	Input.action_press("jump")
 	await frames(3)
 	Input.action_release("jump")
-	var leap: bool = ember.hop == "" and ember.velocity.y > 5.0
+	var leap: bool = ember.hop == "hop_left"
 	for i in 120:
 		await physics_frame
 		if ember.is_on_floor():
 			break
 	moved = ember.global_position - at
-	check("shield up, walking left for a while: she turns with it (the shield is aimed by walking), and jump leaps that way", turned < 0.05 and leap and moved.x > 2.5 and absf(moved.z) < 0.5, "facing off %.2f, leapt %s" % [turned, str(moved)])
+	check("shield up, walking left for a while: she still faces what she faced, and jump hops that way", turned < 0.05 and leap and moved.x > 1.5 and absf(moved.z) < 0.5, "facing off %.2f, leapt %s" % [turned, str(moved)])
 	release_all()
 	await frames(6)
 	# and with neither held, a jump is just a jump whichever way she walks

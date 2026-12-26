@@ -6,6 +6,24 @@ const SPEED := 5.5
 const ACCEL := 32.0
 const JUMP := 7.2
 const GRAVITY := 21.0
+const KNOCK := Vector2(7.2, 3.8)      # a blow that lands: speed away from it, speed up
+const SHOVE := 2.4                    # a blow on the shield
+# catching an edge: one she jumped for and did not quite make
+const GRAB_LOW := 0.12                # the edge is at least this far above her feet...
+const GRAB_HIGH := 0.55               # ...and at most this (a jump takes her feet to 1.23 m, so an edge 1.75 m up is the limit)
+const HANG := 1.55                    # how far below the edge her feet hang
+const GRAB_CATCH := 0.16              # seconds to swing in under it, to hang there, and to pull herself up
+const GRAB_HOLD := 0.16
+const GRAB_PULL := 0.46
+# gliding: she steers like something with wings, not like something with feet
+const GLIDE_TURN := 2.7               # radians a second
+const GLIDE_SPEED_UP := 11.2
+const GLIDE_HOVER := 2.8              # below this speed she is quick and direct...
+const GLIDE_NIMBLE := 11.2            # ...and picks up speed at this rate
+const GLIDE_BRAKE := 11.2              # pulling back against the way she flies
+const GLIDE_DRIFT := 11.2              # nothing held: she comes to a stop within a couple of metres, over what she means to land on
+const FIRE_REACH := 0.95              # how near the middle of a fire counts as standing in it
+const FIRE_MEND := 0.8                # seconds to a quarter of a heart
 const ATTACK_TIME := 0.42
 const GLIDE_FALL := 1.6
 # updraft: a second tap of jump with the wings open is a wingbeat. So many to a flight; the ground, or any wind, gives them back
@@ -28,9 +46,9 @@ const JUMP_ATK_RECOVER := 0.32
 # shield hops
 const HOP_SIDE := Vector2(7.0, 4.6)      # speed along the ground, speed up
 const HOP_BACK := Vector2(5.5, 6.6)
-# Shield up she still turns the way she walks (that is how the shield is aimed). So which hop a jump
-# gives is judged against where she was facing a moment ago: push the stick aside or back and jump
-# within this long, and she hops that way still looking where she was; later, it is a leap forward.
+# Shield up she keeps the facing she raised it with, and walks backward or sideways behind it; to aim it
+# elsewhere she lowers it and raises it again. Which hop a jump gives is judged against that facing (as it was
+# this long ago, so that raising the shield and hopping in one movement still goes by where she was looking).
 const FACE_MEMORY := 0.3
 # swimming (areas answer water_level(point), see Outdoor)
 const SWIM_SPEED := 3.6
@@ -51,7 +69,24 @@ var frozen := false          # set during area transitions
 var _coyote := 0.0
 var _attack := -1.0          # seconds into the current swing, or < 0
 var _struck: Array = []      # bodies already hit by this swing
-var _invuln := 0.0
+var _invuln := 0.0            # nothing touches her (and she blinks) after a real hit
+var _guard_t := 0.0           # nothing touches her after a blow on the shield either, but that does not show
+var _grab_t := -1.0          # seconds into catching an edge and climbing it, or < 0
+var _grab_from := Vector3.ZERO
+var _grab_hang := Vector3.ZERO
+var _grab_to := Vector3.ZERO
+var _grab_wait := 0.0
+var _bank := 0.0              # how far she leans into a turn on the wing
+var _reel := 0.0              # knocked back: her feet are not her own
+var in_fire := false          # standing in the flames: they mend her
+var _fires: Array = []        # every fire of this area: [its tongues, where, how far it reaches]
+var _fires_of: Node = null
+var _flicker: Array = []      # firelight: [the light, how bright it is, its own time]
+var _light_t := 0.0
+var _fire_t := 0.0
+var _fire_wait := 0.0
+var _fire_fx: CPUParticles3D
+var _clang: MeshInstance3D
 var _sword_area: Area3D
 var _ignore_input := 0.0
 var guarding := false
@@ -65,6 +100,9 @@ var _ash_fx: CPUParticles3D
 var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
 var gliding := false         # her wings are open
+var _shut_t := 0.0           # how long she has been dropping with her wings shut
+var _windborne := false      # on a wind, last time she looked
+var _on_wing := false        # ...and were, last frame
 var beats := BEATS
 var breath_left := 1.0       # the Second Breath: 1 is a whole one. A foe put down is a third of one
 var raised: Raised = null    # whoever is up again on her account
@@ -248,10 +286,16 @@ func _init() -> void:
 	add_child(_flare_light)
 
 
+## True while nothing can touch her: just hit, just blocked, or a cloud of ash.
+func untouchable() -> bool:
+	return _invuln > 0.0 or _guard_t > 0.0 or _ash > 0.0 or frozen
+
+
 ## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
 func hurt(amount: int, from: Vector3) -> void:
-	if _invuln > 0.0 or frozen or _ash > 0.0:
+	if _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0:
 		return
+	_fire_wait = 2.0
 	var toward: Vector3 = from - global_position
 	toward.y = 0.0
 	if is_mounted():
@@ -261,19 +305,20 @@ func hurt(amount: int, from: Vector3) -> void:
 		GameState.damage(amount)
 		if GameState.hearts <= 0:
 			mount.call("eject")
-			GameState.heal_full()
-			GameState.show_message("Ember collapses... and rises again from the ashes.")
-			get_tree().call_group("main", "respawn")
+		_check_alive()
 		return
 	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
 		# caught on the shield: no harm done, just a shove
-		_invuln = 0.35
-		velocity = -toward.normalized() * 3.0
+		_guard_t = 0.35
+		_reel = 0.08
+		velocity = -toward.normalized() * SHOVE
 		blocked.emit()
 		model.play("block")
 		Sfx.play("block", -4.0, randf_range(0.92, 1.08))
 		_block_fx.global_position = global_position + Vector3(0, 1.05, 0) + global_basis.z * 0.5
 		_block_fx.restart()
+		_ring_out()
+		GameState.rumble(0.35, 0.1, 0.1)
 		return
 	_invuln = 1.1
 	_end_moves()
@@ -281,11 +326,144 @@ func hurt(amount: int, from: Vector3) -> void:
 	GameState.damage(amount)
 	var away: Vector3 = global_position - from
 	away.y = 0.0
-	velocity = away.normalized() * 6.0 + Vector3(0, 4.5, 0)
+	velocity = away.normalized() * KNOCK.x + Vector3(0, KNOCK.y, 0)
+	_lift = 0.1
+	_reel = 0.34
+	_check_alive()
+
+
+func _check_alive() -> void:
 	if GameState.hearts <= 0:
+		_reel = 0.0
 		GameState.heal_full()
 		GameState.show_message("Ember collapses... and rises again from the ashes.")
 		get_tree().call_group("main", "respawn")
+
+
+## She fell, and has just been put back on safe ground (Main.fell, Dungeon): a heart gone, and a moment's grace.
+func fall_hurt() -> void:
+	_end_moves()
+	_reel = 0.0
+	_fire_wait = 2.0
+	_invuln = 1.6
+	velocity = Vector3.ZERO
+	model.play("hurt", Vector3.BACK)
+	GameState.damage(1)
+	_check_alive()
+
+
+## Something sharp that she walked into: quarters of a heart, and a small push along `away`.
+func prick(quarters: int, away: Vector3) -> void:
+	if _invuln > 0.0 or frozen or _ash > 0.0 or is_mounted() or GameState.message_text != "":
+		return
+	_end_moves()
+	_invuln = 0.7
+	_fire_wait = 2.0
+	_reel = 0.16
+	velocity = Vector3(away.x, 0.0, away.z).normalized() * 4.6 + Vector3(0, 1.6, 0)
+	_lift = 0.1
+	model.play("hurt", global_basis.inverse() * -away)
+	GameState.chip(quarters)
+	_check_alive()
+
+
+## A ring of light that jumps off the face of the shield where a blow landed.
+func _ring_out() -> void:
+	if _clang == null:
+		_clang = MeshInstance3D.new()
+		_clang.mesh = MeshKit.ring(0.34, 0.34, Vector2(0.012, 0.012), 36)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_clang.material_override = m
+		_clang.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_clang.rotation.x = PI / 2.0
+		add_child(_clang)
+	var mat := _clang.material_override as StandardMaterial3D
+	_clang.visible = true
+	_clang.position = Vector3(0, 1.05, 0.55)
+	_clang.scale = Vector3.ONE * 0.5
+	mat.albedo_color = Color(1.0, 0.74, 0.34, 0.85)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_clang, "scale", Vector3.ONE * 1.35, 0.14).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.14)
+	tw.chain().tween_callback(func() -> void: _clang.visible = false)
+
+
+# ---------------------------------------------------------------- standing in the fire
+
+## Every fire of the area she is in, tongues that burn together counted as one. (Fires that walk are foes, not hearths.)
+func _find_fires(area: Node) -> void:
+	_fires.clear()
+	_flicker.clear()
+	for l in get_tree().get_nodes_in_group("flicker"):
+		_flicker.append([l, (l as OmniLight3D).light_energy, randf() * 100.0])
+	for n in area.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if not Mats.is_fire(mi.material_override) or mi.mesh == null:
+			continue
+		var up: Node = mi.get_parent()
+		while up != area and up != null and not up is CharacterBody3D and not up.is_in_group("enemy"):
+			up = up.get_parent()
+		if up != area:
+			continue
+		var at: Vector3 = mi.global_transform * mi.mesh.get_aabb().get_center()
+		at.y = mi.global_position.y
+		var known := false
+		for f: Array in _fires:
+			if (f[1] as Vector3).distance_to(at) < 0.7:
+				(f[0] as Array).append(mi)
+				known = true
+				break
+		if not known:
+			_fires.append([[mi], at])
+	for b in get_tree().get_nodes_in_group("campfire"):
+		add_collision_exception_with(b)
+
+
+## Fire does not burn a phoenix. Standing in one, she is mended slowly: a quarter of a heart at a time.
+func _fire_tick(delta: float) -> void:
+	var area: Variant = get_parent().get("area")
+	if is_instance_valid(area) and area is Node and area != _fires_of and (area as Node).is_inside_tree():
+		_fires_of = area
+		_find_fires(_fires_of)
+	_light_t += delta
+	for e: Array in _flicker:
+		if is_instance_valid(e[0]) and (e[0] as Node3D).global_position.distance_squared_to(global_position) < 900.0:
+			var ft: float = _light_t + float(e[2])
+			(e[0] as OmniLight3D).light_energy = float(e[1]) * (1.0 + 0.10 * sin(ft * 9.0) + 0.07 * sin(ft * 14.3) + 0.05 * sin(ft * 23.0))
+	_fire_wait = maxf(0.0, _fire_wait - delta)
+	var was: bool = in_fire
+	in_fire = false
+	if not swimming and _ash <= 0.0:
+		for f: Array in _fires:
+			var d: Vector3 = (f[1] as Vector3) - global_position
+			if d.x * d.x + d.z * d.z > FIRE_REACH * FIRE_REACH or d.y < -0.7 or d.y > 1.35:
+				continue
+			for t: Variant in f[0]:
+				if is_instance_valid(t) and (t as Node3D).is_visible_in_tree():
+					in_fire = true
+					break
+			if in_fire:
+				break
+	model.in_fire = in_fire
+	if _fire_fx == null and in_fire:
+		_fire_fx = FoeKit.motes(Color(1.0, 0.62, 0.2), 26, 1.1, 0.10, 1.0)
+		_fire_fx.position.y = 0.3
+		add_child(_fire_fx)
+	if _fire_fx != null:
+		_fire_fx.emitting = in_fire and not GameState.whole()
+	if in_fire and not was and not GameState.whole():
+		Sfx.play("flame", -12.0, 1.3)
+	if not in_fire or _fire_wait > 0.0 or frozen or GameState.message_text != "":
+		_fire_t = 0.0
+		return
+	_fire_t += delta
+	if _fire_t >= FIRE_MEND:
+		_fire_t = 0.0
+		if GameState.mend():
+			Sfx.play("pickup", -20.0, 0.55 if GameState.chips > 0 else 0.8)
 
 
 ## Wand, held then released: a burst of fire all around Ember. Hurts enemies, and burns what is marked "flare_target".
@@ -436,12 +614,12 @@ func _heal_self() -> void:
 	if breath_left < 1.0:
 		Sfx.play("pop", -12.0, 0.6)
 		return
-	if GameState.hearts >= GameState.max_hearts:
+	if GameState.whole():
 		GameState.toast("Nothing hurts")
 		return
 	breath_left = 0.0
-	GameState.hearts = mini(GameState.max_hearts, GameState.hearts + 3)
-	GameState.changed.emit()
+	for k in 12:
+		GameState.mend()
 	_cast = 0.0
 	model.play("flare")
 	Sfx.play("item", -9.0, 1.3)
@@ -699,7 +877,9 @@ func _watch_water(delta: float) -> void:
 	_swim_tilt = lerpf(_swim_tilt, tilt, 1.0 - exp(-(6.0 if swimming else 14.0) * delta))
 	if absf(_swim_tilt) < 0.002:
 		_swim_tilt = 0.0
-	var lie := Basis(Vector3.RIGHT, _swim_tilt)
+	if swimming or is_on_floor():
+		_bank = lerpf(_bank, 0.0, 1.0 - exp(-12.0 * delta))
+	var lie := Basis(Vector3.BACK, _bank) * Basis(Vector3.RIGHT, _swim_tilt)
 	var pivot := Vector3(0, 1.2, 0)
 	model.basis = lie
 	model.position = pivot - lie * pivot
@@ -808,6 +988,114 @@ func _swim_tick(delta: float) -> void:
 			_climb_from = global_position
 			_climb_to = bank
 			_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), 0.1)
+
+
+# ---------------------------------------------------------------- catching an edge
+
+## An edge in front of her that she can catch hold of, or Vector3.INF: a real top with room to stand on it, a little
+## above her feet, with something under it to hang against. A body with the meta "no_grab" cannot be caught.
+func _edge_ahead(dir: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var skip: Array[RID] = [get_rid()]
+	# the face of it, at the height of her shins
+	var low: Vector3 = global_position + Vector3(0, 0.06, 0)
+	var face: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(low, low + dir * 0.62, 1, skip))
+	if face.is_empty() or absf((face["normal"] as Vector3).y) > 0.35:
+		return Vector3.INF
+	var body: Object = face["collider"]
+	if not body is StaticBody3D or body.has_meta("no_grab") or dir.dot(-(face["normal"] as Vector3)) < 0.5:
+		return Vector3.INF
+	var into: Vector3 = -(face["normal"] as Vector3)
+	into.y = 0.0
+	into = into.normalized()
+	var at: Vector3 = (face["position"] as Vector3) + into * 0.30
+	var top: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(at.x, global_position.y + GRAB_HIGH + 0.02, at.z), Vector3(at.x, global_position.y + GRAB_LOW, at.z), 1, skip))
+	if top.is_empty() or (top["normal"] as Vector3).y < 0.8 or (top["collider"] as Object).has_meta("no_grab"):
+		return Vector3.INF
+	var stand: Vector3 = top["position"]
+	var room := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.24
+	cap.height = 1.6
+	room.shape = cap
+	room.transform = Transform3D(Basis.IDENTITY, stand + Vector3(0, 0.90, 0))
+	room.collision_mask = collision_mask
+	room.exclude = skip
+	if not space.intersect_shape(room, 1).is_empty():
+		return Vector3.INF
+	_grab_hang = (face["position"] as Vector3) - into * 0.30
+	_grab_hang.y = stand.y - HANG
+	# (never down through the ground, if the edge is a low one)
+	var under: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, 0.3, 0), Vector3(global_position.x, _grab_hang.y, global_position.z), 1, skip))
+	if not under.is_empty():
+		_grab_hang.y = maxf(_grab_hang.y, (under["position"] as Vector3).y + 0.02)
+	_grab_hang.y = minf(_grab_hang.y, global_position.y)
+	_face_yaw = atan2(into.x, into.z)
+	return stand + Vector3(0, 0.02, 0)
+
+
+func _try_grab(dir: Vector3) -> bool:
+	if is_on_floor() or _coyote > 0.0 or _grab_wait > 0.0 or _reel > 0.0 or dir.length() < 0.4 or velocity.y > 1.2 or hop != "" or jump_attack != 0 or _attack >= 0.0 or _ignore_input > 0.0:
+		return false
+	var edge: Vector3 = _edge_ahead(dir.normalized())
+	if edge == Vector3.INF:
+		return false
+	_grab_t = 0.0
+	_grab_from = global_position
+	_grab_to = edge
+	velocity = Vector3.ZERO
+	gliding = false
+	guarding = false
+	_charge = 0.0
+	model.play("ledge")
+	Sfx.play("hit", -16.0, 1.5)
+	return true
+
+
+func _grab_tick(delta: float) -> void:
+	_grab_t += delta
+	GameState.set_prompt("")
+	velocity = Vector3.ZERO
+	rotation.y = lerp_angle(rotation.y, _face_yaw, 1.0 - exp(-18.0 * delta))
+	if _grab_t < GRAB_CATCH + GRAB_HOLD:
+		global_position = _grab_from.lerp(_grab_hang, smoothstep(0.0, GRAB_CATCH, _grab_t))
+	else:
+		# up first, and only then over
+		var u: float = clampf((_grab_t - GRAB_CATCH - GRAB_HOLD) / GRAB_PULL, 0.0, 1.0)
+		var flat: Vector3 = _grab_hang.lerp(_grab_to, smoothstep(0.50, 1.0, u))
+		global_position = Vector3(flat.x, lerpf(_grab_hang.y, _grab_to.y, smoothstep(0.0, 0.78, u)), flat.z)
+		if u >= 1.0:
+			_grab_t = -1.0
+			_coyote = 0.1
+			model.animate(delta, 0.0)
+			return
+	model.animate(delta, 0.0, true, 0.0)
+
+
+## Steering on the wing: she comes round in a curve and leans into it; pulled straight back, she slows first.
+func _glide_steer(want: Vector3, delta: float) -> void:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	var speed: float = flat.length()
+	var turn := 0.0
+	if want.length() < 0.3:
+		if not _windborne:                # (a wind may carry her as it likes)
+			flat = flat.move_toward(Vector3.ZERO, GLIDE_DRIFT * delta)
+	elif speed < GLIDE_HOVER:
+		flat = flat.move_toward(want, GLIDE_NIMBLE * delta)      # all but hovering: she goes where she is pointed at once
+	else:
+		var off: float = flat.signed_angle_to(want, Vector3.UP)
+		if absf(off) > 2.3:
+			flat = flat.move_toward(Vector3.ZERO, GLIDE_BRAKE * delta)
+		else:
+			# (the slower she flies the tighter she can turn, and a hard turn slows her: or she would circle what she aims at)
+			var most: float = GLIDE_TURN * clampf(SPEED / maxf(speed, 1.0), 1.0, 2.0)
+			turn = clampf(off * 4.0, -most, most)
+			flat = flat.rotated(Vector3.UP, turn * delta)
+			var pace: float = want.length() * (1.0 - 0.5 * smoothstep(0.7, 1.9, absf(off)))
+			flat = flat.normalized() * move_toward(speed, pace, GLIDE_SPEED_UP * delta)
+	velocity.x = flat.x
+	velocity.z = flat.z
+	_bank = lerpf(_bank, -turn / GLIDE_TURN * 0.42, 1.0 - exp(-6.0 * delta))
 
 
 func _in_bars() -> bool:
@@ -921,6 +1209,10 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 
 
 func _end_moves() -> void:
+	if _grab_t >= 0.0:
+		_grab_t = -1.0
+		_grab_wait = 0.5
+		model.release()
 	if jump_attack != 0:
 		model.release()
 	_attack = -1.0
@@ -943,6 +1235,9 @@ func _nearest_interactable() -> Interactable:
 
 
 func _physics_process(delta: float) -> void:
+	_guard_t = maxf(0.0, _guard_t - delta)
+	_reel = maxf(0.0, _reel - delta)
+	_fire_tick(delta)
 	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
 	_watch_water(delta)
 	if is_mounted():
@@ -1001,6 +1296,10 @@ func _physics_process(delta: float) -> void:
 	if swimming:
 		_coyote = 0.0
 		_swim_tick(delta)
+		return
+
+	if _grab_t >= 0.0:
+		_grab_tick(delta)
 		return
 
 	# A message on screen holds the game until it is dismissed.
@@ -1119,10 +1418,14 @@ func _physics_process(delta: float) -> void:
 		velocity.z = _hop_vel.z
 	elif jump_attack == 1:
 		pass                              # so is the lunge
-	elif _invuln < 0.8:
+	elif _on_wing and not is_on_floor():
+		_glide_steer(target, delta)
+	elif _reel <= 0.0:
 		velocity.x = move_toward(velocity.x, target.x, accel * delta)
 		velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
+	if not _on_wing:
+		_bank = lerpf(_bank, 0.0, 1.0 - exp(-8.0 * delta))
 	gliding = false
 	_wings_t += delta
 	_beat_t += delta
@@ -1139,7 +1442,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= GRAVITY * delta * (JUMP_ATK_GRAVITY if jump_attack == 1 else 1.0)
 		# (the press that opens her wings is not also a wingbeat: they must have been open a moment)
 		_open_t = _open_t + delta if _wings_t < 0.7 else 0.0
-		var were_open: bool = _open_t > 0.1
+		# (nor is the one that opens them again after she has let herself drop: that spends nothing)
+		var were_open: bool = _open_t > 0.1 and _shut_t < 0.3
 		# Phoenix Plume: hold jump while falling to spread wings of flame.
 		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
@@ -1148,13 +1452,14 @@ func _physics_process(delta: float) -> void:
 			gliding = true               # climbing, on a wingbeat or on the wind, with the wings still open
 		if gliding:
 			var air: Vector3 = Wind.at(get_tree(), global_position + Vector3(0, 0.9, 0))
+			_windborne = air != Vector3.ZERO
 			if air != Vector3.ZERO:
 				_wings_t = 0.0
 				beats = BEATS
 				if air.y > 0.5:
 					velocity.y = move_toward(velocity.y, maxf(air.y, velocity.y), (GRAVITY + 20.0) * delta)
-				velocity.x += clampf(target.x + air.x - velocity.x, -22.0 * delta, 22.0 * delta)
-				velocity.z += clampf(target.z + air.z - velocity.z, -22.0 * delta, 22.0 * delta)
+				velocity.x += clampf(target.x + air.x - velocity.x, -13.0 * delta, 13.0 * delta)
+				velocity.z += clampf(target.z + air.z - velocity.z, -13.0 * delta, 13.0 * delta)
 			if velocity.y < 0.0:
 				_wings_t = 0.0
 		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and were_open and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
@@ -1196,7 +1501,12 @@ func _physics_process(delta: float) -> void:
 			swinging = false
 			model.play(way)
 			Sfx.play("swing", -14.0, 1.4)
+	_on_wing = gliding
+	_shut_t = _shut_t + delta if not gliding and velocity.y < 0.0 and not is_on_floor() else 0.0
+	_grab_wait = maxf(0.0, _grab_wait - delta)
 	move_and_slide()
+	if _try_grab(dir):
+		return
 	if hop != "":
 		_hop_t += delta
 		if _hop_t > 0.1 and is_on_floor():
@@ -1233,8 +1543,13 @@ func _physics_process(delta: float) -> void:
 	var hs: float = Vector2(velocity.x, velocity.z).length()
 	if hop != "":
 		rotation.y = lerp_angle(rotation.y, _hop_yaw, 1.0 - exp(-24.0 * delta))      # a hop keeps her eyes where they were
+	elif gliding and hs > 0.8:
+		rotation.y = lerp_angle(rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-7.0 * delta))      # she looks where she flies
+	elif guarding:
+		pass                              # behind the shield she faces what she faces
 	elif dir.length() > 0.1 and jump_attack == 0:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * delta))
+	model.anim.step_yaw = wrapf(atan2(velocity.x, velocity.z) - rotation.y, -PI, PI) if guarding and hs > 0.3 else 0.0
 	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0, 1.0 if guarding else 0.0)
 	if global_position.y < -30.0:
-		get_tree().call_group("main", "respawn")
+		get_tree().call_group("main", "fell")

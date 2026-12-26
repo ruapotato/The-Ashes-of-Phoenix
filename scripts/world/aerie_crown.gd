@@ -150,6 +150,7 @@ func _build_harp() -> void:
 		streamer(Vector3(e.x, D4 + 8.2, e.y), 2.6, [RUST, BLUE, GOLDEN][k % 3], CREAM, 0.30)
 	for k in 5:
 		fluff(spot("harp", 30 + k * 72, 2.2), 1.5, 200 + k)
+	fight_pots("boss", [spot("harp", 0, 2.4), spot("harp", 5, 2.5), spot("harp", 180, 2.4), spot("harp", 185, 2.5), spot("harp", 62, 2.4)], func() -> int: return 2 if _boss_beaten() else boss_state)
 	_light(c + Vector3(0, 9.0, 8), Color(1.0, 0.92, 0.78), 3.4, 22.0)
 	_light(c + Vector3(-10, 5.0, -6), Color(0.80, 0.88, 1.0), 2.0, 14.0)
 	_light(c + Vector3(10, 5.0, -6), Color(1.0, 0.84, 0.62), 2.0, 14.0)

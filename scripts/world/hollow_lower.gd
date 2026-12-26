@@ -405,7 +405,7 @@ func _kin_room() -> void:
 	_light(c + Vector3(-6, 2.6, -5), Color(1.0, 0.70, 0.50), 1.4, 8.0)
 	dress_room("kin", 7)
 	still(c + Vector3(0, 3, 0), Vector3(9, 3, 8))
-	pots([c + Vector3(7.6, 0, 3.0), c + Vector3(8.0, 0, 1.8), c + Vector3(-8.0, 0, -2.6)])
+	fight_pots("kin", [c + Vector3(7.6, 0, 3.0), c + Vector3(8.0, 0, 1.8), c + Vector3(-8.0, 0, -2.6), c + Vector3(-7.6, 0, 2.2)], func() -> int: return 2 if done("kin") else mini(kin_wave, 1))
 	_say("kin", "It is warmer. It ought not to be.", func() -> bool: return done("kin"))
 
 
@@ -441,7 +441,7 @@ func _wave_of(n: int) -> void:
 	kin_wave = n
 	_kin.clear()
 	var c := Vector3(-28, Y5, -58)
-	var list: Array = [["c", Vector3(-6, 0.2, -4)], ["c", Vector3(6, 0.2, -4)], ["c", Vector3(0, 0.2, -7)], ["h", Vector3(4, 0.1, -6)]] if n == 1 else [["D", Vector3(0, 0.1, -6)], ["b", Vector3(-6, 0.2, -3)], ["c", Vector3(6, 0.2, 0)], ["m", Vector3(2, 3.0, -4)]]
+	var list: Array = [["c", Vector3(-6, 0.2, -4)], ["c", Vector3(6, 0.2, -4)], ["c", Vector3(0, 0.2, -7)], ["h", Vector3(4, 0.1, -6)]] if n == 1 else [["mourner", Vector3(0, 0.1, -3.4)], ["c", Vector3(-6, 0.2, -3)], ["m", Vector3(2, 3.0, -4)]]
 	for e: Array in list:
 		_kin.append_array(_spawn(e[0], c + (e[1] as Vector3)))
 	Sfx.play("wisp", -4.0, 0.6)

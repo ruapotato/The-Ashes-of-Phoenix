@@ -98,6 +98,22 @@ func _prompt(part: String) -> Interactable:
 	return null
 
 
+## Goes in as a player does: stands her in front of it, sees that it is offered, and presses the button.
+func _press(it: Interactable, out: Vector3) -> bool:
+	main.player.global_position = it.global_position + out * 1.1 + Vector3(0, 0.2, 0)
+	main.player.velocity = Vector3.ZERO
+	await _frames(40)
+	GameState.clear_all_messages()
+	await _frames(20)
+	if GameState.prompt_text != it.prompt:
+		print("      (offered instead: \"%s\", she is at %s, it is at %s)" % [GameState.prompt_text, main.player.global_position, it.global_position])
+		return false
+	Input.action_press("interact")
+	await _frames(3)
+	Input.action_release("interact")
+	return true
+
+
 func _reach(name_: String) -> bool:
 	for i in 600:
 		await get_tree().physics_frame
@@ -143,7 +159,7 @@ func _town_mouth() -> void:
 	check("it is still open the next time", down != null)
 	if down == null:
 		return
-	down.action.call()
+	check("a player at the bars is offered the way down, and takes it", await _press(down, (down.get_parent() as Node3D).global_basis.z))
 	check("and leads down", await _reach("understair") and main.area is UnderStair and main.player.is_on_floor())
 	GameState.clear_all_messages()
 	main.area.debug_complete()
@@ -169,9 +185,10 @@ func _split_root() -> void:
 	check("then the root has split", d != null and GameState.objective.contains("split root"), GameState.objective)
 	if d == null:
 		return
-	d.action.call()
+	var out: Vector3 = (d.get_parent() as Node3D).global_basis.z
+	check("a player at the split is offered it", await _press(d, out))
 	await _read_all()
-	d.action.call()
+	check("...and again, once that has been read", await _press(d, out))
 	check("and leads down into the Hollow", await _reach("thehollow") and main.area is TheHollow and main.player.is_on_floor())
 	GameState.clear_all_messages()
 	await main.goto("village")

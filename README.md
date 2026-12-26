@@ -46,7 +46,7 @@ Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip)
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
-- **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`).
+- **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`). Each of the six is dressed as whoever lives in it (`village_homes.gd`: roofs are drawn and made solid from one shape).
 - **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon.
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   A kilometre across (about two and a half minutes by road on foot, half that on Pinch), in eight regions:
@@ -89,9 +89,9 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | # | Place | Reward | Status |
 |---|---|---|---|
 | start | Hearthvale | Emberblade (down the well, in the barrow), Wingshield (50 sunstones at the smithy); the north gate wants both | built |
-| 1 | Northvale - the Sanctum | Phoenix Plume: glide | built: 15 rooms, 3 riddles, target 20-30 min |
+| 1 | Northvale - the Sanctum | Phoenix Plume: glide | built: 22 rooms, 3 riddles, target 30-40 min (`sanctum.gd`, `sanctum_steps.gd`, `sanctum_returns.gd`, `sanctum_kit.gd`) |
 | 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 18 rooms, tide, 4 riddles, target 30-40 min |
-| 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 24 rooms, 4 levels, 5 riddles, target 40-50 min |
+| 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 30 rooms, 4 levels, 5 riddles, target 40-50 min (`forge.gd`; the rooms between the locks are `forge_steps.gd`) |
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
 | 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
@@ -111,11 +111,22 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
 - Riding: shield button spurs, attack = pincers, use or jump dismounts.
 - Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
+- Voices: every page of the text box can be read out loud (`scripts/voice.gd`; Options has a switch and a volume). A page
+  finds its recording, `voice/<id>.ogg`, by its own words, so text can be changed freely: it is silent until
+  `tools/voice/run.sh` has been run again (then `--import`). `tools/voice/extract.py` finds the text, `cast.json` has the
+  cast, `overrides.json` what cannot be worked out from the source, `weak.txt` the pages that failed the clarity check.
+  `-- voicelog` writes every page shown without a recording to `user://voice_missing.txt`.
+
+- Everything sold is sold through one menu (`scripts/ui/shop_menu.gd`; pictures in `shop_pics.gd`): Orra, Vessa and Oda, Gil, Cuthbert, Merrin, Pell.
+- Washing lines (`world_wash.gd`) are walked under by the posts, and through in the middle: the cloth lies over her and swings.
 
 ## Tests (all take `-- play`, which also stops them touching the save)
 - `tools/test_burntkeep.tscn -- play [ground|cellars|upper|roofs|boss|broken|keep]` - dungeon five; `walk_burntkeep` plays it through.
 - `tools/test_heartwood.tscn -- play [before|works|boughs|boss|keep]` - dungeon four, in five parts that can run side by side; `walk_heartwood` plays it through.
 - `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_rooms.tscn -- play [sanctum ...]` - what every dungeon's rooms owe her: chains on locked doors (`scripts/world/door_lock.gd`), heart pots in every sealed fight.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_entrances.tscn -- play [sanctum ...]` - going in at each dungeon's door (`scripts/world/threshold.gd`); `shots` and a window render `screens/enter_*.png`.
+- `tools/dungeon_plans.md` - every dungeon room by room: shape, idea, critical path, repeats and riddle faults.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
@@ -125,8 +136,13 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 -s tools/test_menu.gd -- menutest` - title screen, opening, pause menu, options, pointer rules
   (not `play`: it tests the real start-up, with the save and settings pointed at scratch files). Add `shots windowed nograb`
   without `--headless` to render `screens/menu_*.png`.
+- `./godot --headless --fixed-fps 60 -s tools/test_voice.gd -- play` - the voices: every recording loads and matches a page, the player stops when it should.
 - `./godot --headless --fixed-fps 60 -s tools/test_combat.gd -- play` - jump strike, shield hops, the sword on low things and slopes.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.
+  The signature elites, one to a dungeon (`foe_elite.gd`, `elite_*.gd`), and how everything dies (`foe_death.gd`) are parts too: `kiln stilt temper
+  mantis firedog vane sexton mourner`, `elites`, `deaths`; in a window, `eshots` and `dshots` photograph them.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_fights.tscn -- play [dungeon] [room]` - how hard each designed fight is: a careful
+  bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
@@ -138,3 +154,6 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 
 ## Licence
 GPL-3.0 - see `LICENSE`. Code, generated art and the music (the author's own, from The Legend of Tux and Rhabdos) are all under it.
+
+The voices were made with [Zonos](https://github.com/Zyphra/Zonos) v0.1 by Zyphra (Apache-2.0), run locally. They are invented
+voices: no real person's was used (`tools/voice/refs/README.md`).

@@ -112,6 +112,12 @@ func _villager_at(x: float, z: float, r: float = 1.5) -> Villager:
 func _say(v: Villager) -> String:
 	GameState.clear_all_messages()
 	v.talk()
+	if ShopMenu.is_open():          # (a shopkeeper: hear the greeting, and shut the shop again at once)
+		var greet: String = ShopMenu.current.said
+		ShopMenu.current.leaving = true
+		ShopMenu.current._finish()
+		GameState.clear_all_messages()
+		return greet
 	var t: String = GameState.message_text
 	return t
 
@@ -539,12 +545,39 @@ func _part_quests() -> void:
 	# the shop
 	GameState.hearts = 1
 	stones = GameState.sunstones
-	(town.shop["tea"] as Interactable).action.call()
-	check("shop: ember tea refills hearts for 5", GameState.hearts == GameState.max_hearts and GameState.sunstones == stones - 5)
+	(town.shop["vessa"] as Interactable).action.call()
+	await _frames(3)
+	var menu: ShopMenu = ShopMenu.current
+	check("shop: Vessa's stall opens the shop menu", menu != null and menu.item_ids() == ["tea", "shard", "feed", "leave"])
+	if menu != null:
+		menu.sel = 0
+		menu.buy()
+		check("shop: ember tea refills hearts for 5", GameState.hearts == GameState.max_hearts and GameState.sunstones == stones - 5)
+		var purse: int = GameState.sunstones
+		var had: int = GameState.shards
+		GameState.sunstones = 59
+		menu.sel = 1
+		check("shop: the warm stone is not to be had for 59", not menu.buy() and not GameState.flag("bought_shard"))
+		GameState.sunstones = 60
+		check("shop: for 60 it is", menu.buy() and GameState.flag("bought_shard") and GameState.sunstones == 0)
+		for i in 60:
+			await get_tree().process_frame
+		check("shop: ...and it is an ember shard, and the stall has shut again", GameState.shards == had + 1 and not ShopMenu.is_open() and not get_tree().paused)
+		GameState.sunstones = purse
+		GameState.clear_all_messages()
+	town.open_oda()
+	await _frames(3)
+	menu = ShopMenu.current
+	GameState.hearts = 1
+	check("shop: a sunbun is 2 and mends a heart", menu != null and menu.buy() and GameState.hearts == 2)
+	if menu != null:
+		menu.leave()
+	for i in 60:
+		await get_tree().process_frame
 	GameState.clear_all_messages()
 	GameState.set_time(23.0)
-	(town.shop["tea"] as Interactable).action.call()
-	check("shop: shut at night", GameState.message_text.contains("shuttered"))
+	(town.shop["vessa"] as Interactable).action.call()
+	check("shop: shut at night", GameState.message_text.contains("shuttered") and not ShopMenu.is_open())
 	GameState.clear_all_messages()
 	GameState.set_time(10.0)
 	await _go("field")
@@ -771,7 +804,7 @@ func _part_secrets() -> void:
 	check("roof garden: without the plume she falls short", absf(land.y - roof.y) > 2.0, "landed at y %.1f, roof %.1f" % [land.y, roof.y])
 	_give(["phoenix_plume"])
 	land = await _leap(bell_top, roof)
-	check("roof garden: a glide from the Dawnbell lands on it (real inputs)", absf(land.y - roof.y) < 0.8 and Vector2(land.x - roof.x, land.z - roof.z).length() < 4.0, "landed y %.1f (roof %.1f), %.1f m from centre" % [land.y, roof.y, Vector2(land.x - roof.x, land.z - roof.z).length()])
+	check("roof garden: a glide from the Dawnbell lands on it, or on the cage in the middle of it (real inputs)", land.y > roof.y - 0.8 and land.y < roof.y + 1.6 and Vector2(land.x - roof.x, land.z - roof.z).length() < 4.0, "landed y %.1f (roof %.1f), %.1f m from centre" % [land.y, roof.y, Vector2(land.x - roof.x, land.z - roof.z).length()])
 	shards = GameState.shards
 	for n in get_tree().get_nodes_in_group("interactable"):
 		if (n as Interactable).prompt == "Break the cage open" and (n.get_parent() as CagedPhoenix).id == "town_roof":

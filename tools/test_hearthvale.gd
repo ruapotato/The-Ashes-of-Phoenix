@@ -180,7 +180,10 @@ func _roof_y(i: int, r: float) -> float:
 	var s: float = float((Village.HUTS[i] as Array)[3])
 	var c: Vector2 = VillageBuild.hut_centre(i)
 	var base: float = main.area.height_at(c.x, c.y) - 0.15
-	var prof: Array = VillageBuild.ROOF
+	var prof: Array = VillageHomes.ROOFS[i]
+	if prof.is_empty():              # the boat: ask the thing itself
+		var hit: Dictionary = _ray(Vector3(c.x + r, base + 12.0, c.y), Vector3(c.x + r, base, c.y))
+		return (hit["position"] as Vector3).y if not hit.is_empty() else base
 	for k in prof.size() - 1:
 		var r0: float = float(prof[k][1]) * s
 		var r1: float = float(prof[k + 1][1]) * s
@@ -288,6 +291,68 @@ func _part_doors() -> void:
 
 # ---------------------------------------------------------------- the shop
 
+func _key(code: Key, hold: int = 2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(hold)
+
+
+func _pad_press(button: JoyButton, hold: int = 2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(hold)
+
+
+func _click(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.position = get_viewport().get_final_transform() * at
+		e.global_position = e.position
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(2)
+
+
+## Opens the smith's shop the way a player does: standing at the counter, pressing the use button.
+func _ask(x: float = 0.0) -> ShopMenu:
+	_put(Vector3(x, 0.05, 0.35))
+	await _frames(14)
+	await _key(KEY_E)
+	await _wait_real(0.4)
+	return ShopMenu.current
+
+
+## The menu counts real frames, not physics frames, and the game is paused while it is up.
+func _wait_real(seconds: float) -> void:
+	var t := 0.0
+	while t < seconds:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+
+
+func _shut() -> void:
+	for i in 90:
+		if not ShopMenu.is_open() and not get_tree().paused:
+			break
+		await get_tree().process_frame
+	await _frames(3)
+
+
+func _choose(m: ShopMenu, id: String) -> void:
+	for i in 12:
+		if m.selected_id() == id:
+			return
+		await _key(KEY_DOWN)
+
+
 func _part_shop() -> void:
 	await _go("village")
 	var orra_out := false
@@ -295,32 +360,119 @@ func _part_shop() -> void:
 		if c is Villager and (_say(c).begins_with("Smith Orra") or _say(c).contains("WINGSHIELD")):
 			orra_out = true
 	check("nobody sells a shield out of doors any more", not orra_out)
+	var price: int = VillageBuild.SHIELD_PRICE
+	GameState.sunstones = price - 1
 	await _go("smithy")
 	var shop: Interior = main.area
 	check("the smith stands behind her counter", shop.keeper != null and shop.keeper.position.z < -1.0 and shop._shield_show.visible and not shop._sold_tag.visible)
-	var price: int = VillageBuild.SHIELD_PRICE
 	check("the Wingshield costs a good deal more than it did", price >= 40, "%d" % price)
-	GameState.sunstones = price - 1
-	var line: String = _say(shop.keeper)
-	check("one sunstone short: no sale, and she names the price", not GameState.has_item("wingshield") and line.contains(str(price)) and GameState.sunstones == price - 1, line.left(60))
+	# from the door to the counter there is one prompt, and it is the shop
+	var wrong: Array = []
+	for x: float in [-2.4, -1.3, -0.3, 0.6, 1.2, 2.4]:
+		_put(Vector3(x, 0.05, 0.35))
+		await _frames(8)
+		if GameState.prompt_text != Interior.SHOP_PROMPT:
+			wrong.append("%.1f: %s" % [x, GameState.prompt_text])
+	check("all along the counter the prompt is the shop, and nothing else", wrong.is_empty(), str(wrong))
+	_put(Vector3(0, 0.05, 2.0))
+	await _frames(8)
+	check("three steps in from the door it is already offered", GameState.prompt_text == Interior.SHOP_PROMPT, GameState.prompt_text)
+	var slate := false
+	for it in get_tree().get_nodes_in_group("interactable"):
+		slate = slate or (shop.is_ancestor_of(it) and (it as Interactable).prompt.contains("slate"))
+	check("the slate no longer asks to be read", not slate)
+	# open it
+	var m: ShopMenu = await _ask()
+	check("pressing use at the counter opens the shop menu", m != null and m.item_ids() == ["wingshield", "tea", "cake", "feed", "leave"], str(m.item_ids() if m else "nothing"))
+	if m == null:
+		return
+	check("the world stands still while it is open", get_tree().paused)
+	check("the shield is under her hand first", m.selected_id() == "wingshield" and m.state_of(0) == "poor")
+	var at: Vector3 = ember.global_position
+	Input.action_press("move_forward")
+	await _wait_real(0.4)
+	Input.action_release("move_forward")
+	check("she does not walk while it is open", ember.global_position.distance_to(at) < 0.01)
+	await _key(KEY_ENTER)
+	check("one sunstone short: no sale, and she says where to look", not GameState.has_item("wingshield") and GameState.sunstones == price - 1 and m.said.contains("Roofs. The pond.") and ShopMenu.is_open(), m.said.left(60))
+	await _choose(m, "tea")
+	await _key(KEY_ENTER)
+	check("whole and well, she is not sold tea", GameState.sunstones == price - 1 and m.state_of(1) == "no" and m.said.contains("one piece"), m.said)
+	# leaving with the key that is also a jump: nothing leaks
+	await _choose(m, "leave")
+	await _key(KEY_SPACE, 6)
+	await _shut()
+	var hopped := false
+	for i in 25:
+		await get_tree().physics_frame
+		hopped = hopped or ember.velocity.y > 0.5 or not ember.is_on_floor()
+	check("Leave, chosen with the jump key, closes it and does not make her jump", not ShopMenu.is_open() and not get_tree().paused and not hopped and GameState.message_text == "")
+	m = await _ask(-2.0)
+	await _key(KEY_ESCAPE, 6)
+	await _shut()
+	check("Esc leaves, and does not open the pause menu", not ShopMenu.is_open() and not main.hud.pause_open and not get_tree().paused)
+	# with the price in hand
 	GameState.add_sunstones(1)
-	line = _say(shop.keeper)
-	check("with the price in hand the shield is bought", GameState.has_item("wingshield") and GameState.sunstones == 0 and line.contains("WINGSHIELD"), line.left(40))
+	m = await _ask()
+	await _click(m._rects[0].get_center())
+	await _shut()
+	var line: String = GameState.message_text
+	check("with the price in hand a click buys the shield", GameState.has_item("wingshield") and GameState.sunstones == 0 and line.contains("WINGSHIELD"), line.left(40))
 	check("the tutorial names buttons by token, not by key", line.contains("{block}") and not line.contains("Shift"))
+	check("the click that bought it is not a swing", ember._attack < 0.0)
 	check("the shield is gone from the stand and marked sold", not shop._shield_show.visible and shop._sold_tag.visible)
-	line = _say(shop.keeper)
-	check("afterwards the smith says it is sold, and does not sell it again", line.contains("SOLD") and GameState.sunstones == 0, line.left(60))
-	_use("Read the slate")
-	check("the price slate reads SOLD", GameState.message_text.contains("SOLD"), GameState.message_text.left(60))
 	GameState.clear_all_messages()
-	GameState.add_sunstones(7)
+	await _frames(20)
+	m = await _ask()
+	check("afterwards the shield is marked sold and the next thing is chosen", m.state_of(0) == "sold" and m.selected_id() == "tea" and m.said.contains("SOLD"), m.said.left(60))
+	GameState.add_sunstones(80)
+	await _key(KEY_UP)
+	await _key(KEY_ENTER)
+	check("it cannot be bought twice", GameState.sunstones == 80 and m.said.contains("SOLD"))
+	await _key(KEY_ESCAPE, 4)
+	await _shut()
+	# hurt: tea and cake, by controller
+	GameState.sunstones = 10
+	GameState.max_hearts = 4
 	GameState.hearts = 1
-	line = _say(shop.keeper)
-	check("hurt, she is sold forge-tea for 5 instead", GameState.hearts == GameState.max_hearts and GameState.sunstones == 2, line.left(50))
+	GameState.chips = 2
+	_put(Vector3(0.6, 0.05, 0.35))
+	await _frames(14)
+	await _pad_press(JOY_BUTTON_Y)
+	await _wait_real(0.4)
+	m = ShopMenu.current
+	check("a controller opens it too", m != null and GameState.pad_active)
+	if m != null:
+		await _pad_press(JOY_BUTTON_DPAD_DOWN)
+		check("the D-pad moves down the list", m.selected_id() == "cake", m.selected_id())
+		await _pad_press(JOY_BUTTON_A)
+		check("a griddle cake is 2 and mends one heart", GameState.sunstones == 8 and GameState.hearts == 2 and GameState.chips == 2, "%d stones, %d hearts less %d quarters" % [GameState.sunstones, GameState.hearts, GameState.chips])
+		await _pad_press(JOY_BUTTON_DPAD_UP)
+		await _pad_press(JOY_BUTTON_A)
+		check("forge-tea is 5 and mends them all, and the shop stays open", GameState.whole() and GameState.sunstones == 3 and ShopMenu.is_open())
+		check("phoenix feed is only sold to those who need it", m.state_of(3) == "no")
+		TruePhoenix.strikes = 2
+		await _pad_press(JOY_BUTTON_DPAD_DOWN)
+		await _pad_press(JOY_BUTTON_DPAD_DOWN)
+		await _pad_press(JOY_BUTTON_A)
+		check("...and then it is 3, and the birds let it go", GameState.sunstones == 0 and TruePhoenix.strikes == 0, "%d" % GameState.sunstones)
+		GameState.items["wand"] = true
+		await _pad_press(JOY_BUTTON_B, 6)
+		await _shut()
+		await _frames(20)
+		check("B leaves, and does not set off the wand", not ShopMenu.is_open() and ember._charge <= 0.0 and ember._flare_cd <= 0.0)
+		GameState.items.erase("wand")
+	await _key(KEY_SHIFT)
 	await _go("village")
 	await _go("smithy")
 	shop = main.area
-	check("coming back later, the stand is still empty", not shop._shield_show.visible and shop._sold_tag.visible and _say(shop.keeper).contains("SOLD"))
+	check("coming back later, the stand is still empty", not shop._shield_show.visible and shop._sold_tag.visible)
+	shop.keeper.talk()
+	await _frames(2)
+	check("talking to Orra herself opens the same menu", ShopMenu.is_open())
+	if ShopMenu.is_open():
+		ShopMenu.current.leave()
+	await _shut()
 
 
 # ---------------------------------------------------------------- the economy
@@ -640,25 +792,120 @@ func _part_roofs() -> void:
 		var mid := Vector3(c.x, gy + 2.3 * s, c.y)
 		var eave: Dictionary = _ray(mid + out * 6.0 * s, mid)
 		var rim: float = _xz(eave["position"], mid) if not eave.is_empty() else -1.0
-		check("hut %d: the thatch holds her, and the eaves are solid out to the rim" % i, stood and absf(rim - 3.7 * s) < 0.25, "stood at %.2f (roof %.2f), rim at %.2f of %.2f" % [ember.global_position.y, want, rim, 3.7 * s])
-	var lines := 0
-	for c2 in v.get_children():
-		if c2 is StaticBody3D and str(c2.name).begins_with("Clothesline"):
-			lines += 1
-			var b: StaticBody3D = c2
-			var across: Vector3 = b.global_basis.x
-			var mid: Vector3 = b.global_position + Vector3(0, 1.4, 0)
-			var hit: Dictionary = _ray(mid + across * 2.0, mid - across * 2.0)
-			check("washing line %d stops her" % lines, not hit.is_empty() and hit["collider"] == b)
-			_put(b.global_position + across * 1.5 + Vector3(0, 0.3, 0))
-			await _frames(10)
-			Input.action_press("move_forward")
-			for i in 90:
-				_aim_at(b.global_position - across * 3.0)
-				await get_tree().physics_frame
-			Input.action_release("move_forward")
-			check("washing line %d: she cannot run through the washing (real inputs)" % lines, (ember.global_position - b.global_position).dot(across) > 0.2, "%.2f m short of it" % (ember.global_position - b.global_position).dot(across))
-	check("both washing lines were found", lines == 2, "%d" % lines)
+		check("hut %d: the roof holds her, and the eaves are solid out to the rim" % i, stood and absf(rim - 3.75 * s) < 0.3, "stood at %.2f (roof %.2f), rim at %.2f of %.2f" % [ember.global_position.y, want, rim, 3.75 * s])
+		# what is drawn is what is solid: the drawn roof, looked at from above, against the ground of the hull
+		var worst := 0.0
+		for k in 24:
+			var a: float = TAU * k / 24.0 + 0.05
+			for f: float in [0.35, 0.6, 0.85]:
+				var p := Vector3(c.x + sin(a) * 3.6 * s * f, gy + 14.0, c.y + cos(a) * 3.6 * s * f)
+				if VillageHomes.CHIMNEYS.has(i):
+					var ch: Vector3 = Vector3(c.x, 0, c.y) + Basis(Vector3.UP, yaw) * ((VillageHomes.CHIMNEYS[i][0] as Vector3) * s)
+					if _xz(ch, p) < 0.75:
+						continue
+				var solid_y: float = _roof_only(v, i, p)
+				var drawn_y: float = _drawn_roof(i, p, Vector3(c.x, gy - 0.15, c.y), yaw, s)
+				worst = maxf(worst, absf(solid_y - drawn_y))
+		check("hut %d: the roof she stands on is the roof that is drawn" % i, worst < 0.16, "%.2f m apart at worst" % worst)
+	await _washing(v)
+
+
+## The solid roof's height under a point: whatever else is in the way is looked through.
+func _roof_only(v: Village, i: int, p: Vector3) -> float:
+	var c: Vector2 = VillageBuild.hut_centre(i)
+	var q := PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 13, 0), 1)
+	var skip: Array[RID] = [ember.get_rid()]
+	for n in 8:
+		q.exclude = skip
+		var hit: Dictionary = ember.get_world_3d().direct_space_state.intersect_ray(q)
+		if hit.is_empty():
+			break
+		var b: CollisionObject3D = hit["collider"]
+		if b.get_parent() == v and not str(b.name).begins_with("Hut") and _xz(b.position, Vector3(c.x, 0, c.y)) < 0.01:
+			return (hit["position"] as Vector3).y
+		skip.append(b.get_rid())
+	return -99.0
+
+
+## Where the drawn roof is over the same point, from the shape VillageHomes draws it by.
+func _drawn_roof(i: int, p: Vector3, base: Vector3, yaw: float, s: float) -> float:
+	var l: Vector3 = (Basis(Vector3.UP, -yaw) * (p - base)) / s
+	l.y = 0.0
+	if i == 5:
+		var t: float = -l.x / VillageHomes.BOAT_L
+		var beam: float = VillageHomes._boat(t, 0.0).z
+		return base.y + VillageHomes._boat(t, acos(clampf(l.z / beam, -1.0, 1.0))).y * s
+	var a: float = atan2(l.x, l.z)
+	var lo := 0.0
+	var hi := 1.0
+	for n in 24:
+		var mid: float = (lo + hi) * 0.5
+		var q2: Vector3 = VillageHomes._on_roof(VillageHomes.ROOFS[i], mid, a, 8 if i == 3 else 0)
+		if Vector2(q2.x, q2.z).length() > l.length():
+			lo = mid
+		else:
+			hi = mid
+	return base.y + VillageHomes._on_roof(VillageHomes.ROOFS[i], lo, a, 8 if i == 3 else 0).y * s
+
+
+## Walks her across the line at a point `u` of the way along it, with real inputs.
+## Returns [metres she got past the line, frames it took to get there (or -1), the furthest any cloth was pushed].
+func _under(a: Vector3, b: Vector3, u: float, cloths: Array) -> Array:
+	var at: Vector3 = a.lerp(b, u)
+	var along: Vector3 = (b - a).normalized()
+	var over := Vector3(-along.z, 0, along.x)
+	_put(main.area.ground(at.x - over.x * 1.8, at.z - over.z * 1.8) + Vector3(0, 0.1, 0))
+	await _frames(12)
+	Input.action_press("move_forward")
+	var took := -1
+	var pushed := 0.0
+	for i in 80:
+		_aim_at(at + over * 6.0)
+		await get_tree().physics_frame
+		await get_tree().process_frame
+		for w: WorldWash in cloths:
+			pushed = maxf(pushed, absf(w.lean))
+		if (ember.global_position - at).dot(over) > 1.2:
+			took = i
+			break
+	Input.action_release("move_forward")
+	await _frames(4)
+	return [(ember.global_position - at).dot(over), took, pushed]
+
+
+func _washing(v: Village) -> void:
+	var wv: WorldVillage = v.get_node("WorldVillage")
+	check("two washing lines in the village", wv.lines.size() == 2)
+	var spots: Array = [[Vector2(-2.2, 25.5), Vector2(3.8, 27.0)], [Vector2(18.5, 0.5), Vector2(21.5, -5.5)]]
+	for n in wv.lines.size():
+		var cloths: Array = wv.lines[n]
+		var a: Vector3 = v.ground(spots[n][0].x, spots[n][0].y)
+		var b: Vector3 = v.ground(spots[n][1].x, spots[n][1].y)
+		var far: float = a.distance_to(b)
+		for w: WorldWash in cloths:
+			w.brushed = 0
+		for e: Array in [["one post", 0.75 / far], ["the other post", 1.0 - 0.75 / far]]:
+			for w2: WorldWash in cloths:
+				w2.lean = 0.0
+				w2._speed = 0.0
+			var r: Array = await _under(a, b, e[1], cloths)
+			var brushes := 0
+			for w3: WorldWash in cloths:
+				brushes += w3.brushed
+			check("line %d: beside %s she walks under the bare rope and touches nothing" % [n + 1, e[0]], int(r[1]) > 0 and brushes == 0, "%.1f m past it in %d frames, %d cloths touched" % [r[0], r[1], brushes])
+		var open: Array = await _under(a + Vector3(0, 0, 0), b, 0.75 / far, cloths)
+		# through the middle of the biggest thing on the line
+		var big: WorldWash = cloths[0]
+		for w4: WorldWash in cloths:
+			if w4.drop * w4.width > big.drop * big.width:
+				big = w4
+		var hem: float = big.global_position.y - big.drop - v.height_at(big.global_position.x, big.global_position.z)
+		check("line %d: in the middle the washing really does hang at head height" % (n + 1), hem < 1.6 and hem > 0.7, "hem %.2f m up, her head at 1.7" % hem)
+		var u: float = (Vector3(big.global_position.x, a.y, big.global_position.z) - a).dot((b - a).normalized()) / far
+		var mid: Array = await _under(a, b, u, cloths)
+		check("line %d: there it lies over her, lets her by, and swings" % (n + 1), int(mid[1]) > 0 and big.brushed > 0 and float(mid[2]) > 0.6, "%.1f m past it in %d frames (%d at the edge), cloth pushed out %.2f rad" % [mid[0], mid[1], open[1], mid[2]])
+		await _frames(420)
+		check("line %d: and hangs straight again after" % (n + 1), absf(big.lean) < 0.35, "%.2f rad" % big.lean)
 
 
 # ---------------------------------------------------------------- the pond

@@ -28,6 +28,8 @@ var _key_ids: Array[String] = []    # everything that hands over a small key (ch
 var _boss_key_id := ""
 var _boss_lock_id := ""
 var _restored := false
+var _no_pots: Array = []            # places where dress() must not stand a pot: something else is there already
+var _fight_pots: Array = []         # {id, spots, pots, root, state, was} - see fight_pots()
 
 
 ## stone / dark / trim are the three masonry colours of this dungeon.
@@ -97,11 +99,13 @@ func door_at(pos: Vector3, along_x: bool, closed: bool) -> StaticBody3D:
 ## With an `id` the lock is remembered: once opened it stays open on every later visit.
 func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "") -> StaticBody3D:
 	var d := door_at(pos, along_x, true)
-	var lock := MeshInstance3D.new()
-	lock.mesh = MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1) if boss else MeshKit.round_box(Vector3(0.5, 0.6, 0.5), 0.08)
-	lock.material_override = Mats.toon(Color(1.0, 0.3, 0.1), {"emission": Color(2.2, 0.5, 0.1), "outline": 0.01}) if boss else _gold
-	lock.scale = Vector3.ONE * (1.6 if boss else 1.0)
-	d.add_child(lock)
+	# crossed chains and a padlock, on both faces (scripts/world/door_lock.gd): no other door in the game has them
+	var chains := DoorLock.new(boss)
+	chains.position = pos
+	chains.rotation.y = 0.0 if along_x else PI * 0.5
+	_root.add_child(chains)
+	d.set_meta("lock", chains)
+	chains.undone.connect(func() -> void: _move_door(d, true))
 	var it := Interactable.new("Open the great door" if boss else "Unlock the door", 3.4, Callable())
 	it.position = Vector3(0, -0.4, 0)
 	d.add_child(it)
@@ -109,9 +113,11 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "
 		if not it.enabled:
 			return          # already open: it takes no second key
 		if boss and not GameState.boss_key:
-			GameState.show_message("The great door is sealed with a lock shaped like a burning feather. Somewhere in here is the key that fits it.")
+			chains.rattle()
+			GameState.show_message("Locked: three gold chains, and a great lock with a burning feather on it. The chains do not even swing.\n\nSomewhere in here is the key that fits it.")
 		elif not boss and GameState.keys <= 0:
-			GameState.show_message("Locked. A small key would open it.")
+			chains.rattle()
+			GameState.show_message("Locked. The chains rattle, and the padlock holds. A small key would open it.")
 		else:
 			if boss:
 				GameState.boss_key = false
@@ -119,7 +125,8 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "
 				GameState.keys -= 1
 			GameState.changed.emit()
 			it.enabled = false
-			_move_door(d, true)
+			var who: Node3D = get_tree().get_first_node_in_group("player")
+			chains.undo(who.global_position if who else d.global_position)
 			mark(id)
 	if id != "":
 		var entry := {"id": id, "door": d, "inter": it, "boss": boss}
@@ -129,6 +136,12 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "
 		if _restored:
 			_restore_lock(entry)
 	return d
+
+
+## The chains on a locked door, or null on a door that has none (any more).
+func chains_on(d: StaticBody3D) -> DoorLock:
+	var c: Variant = d.get_meta("lock") if d.has_meta("lock") else null
+	return c as DoorLock if is_instance_valid(c) and (c as DoorLock).locked else null
 
 
 ## A chest holding a small key (or the boss key). Returns it so it can be hidden until earned.
@@ -155,9 +168,56 @@ func key_chest(pos: Vector3, yaw: float, boss: bool = false, id: String = "") ->
 
 func pots(spots: Array) -> void:
 	for p: Vector3 in spots:
-		var pot := Pot.new()
-		pot.position = p
-		_root.add_child(pot)
+		_make_pot(p, _root)
+
+
+## Pots with a heart in them for certain, where there is no fight to shut her in but she may well come in hurt.
+func heart_pots(spots: Array) -> void:
+	for p: Vector3 in spots:
+		_make_pot(p, _root, true)
+
+
+## One pot (a dungeon may paint its own).
+func _make_pot(at: Vector3, parent: Node3D, heart: bool = false) -> Pot:
+	var pot := Pot.new(heart)
+	pot.position = at
+	parent.add_child(pot)
+	return pot
+
+
+## The pots of a room whose doors shut on a fight. Each has a red heart glazed on it, and a heart in it, always;
+## and they are whole again when the fight has to be begun again. `state` says how it stands: 0 not begun,
+## 1 fighting, 2 (or more) won. Stand them against the walls, out of the way of whatever charges about in there.
+func fight_pots(id: String, spots: Array, state: Callable) -> void:
+	var list: Array = []
+	for p: Vector3 in spots:
+		list.append(_make_pot(p, _root, true))
+	_fight_pots.append({"id": id, "spots": spots, "pots": list, "root": _root, "state": state, "was": 0,
+		"clay": (list[0] as Node).get_child(0).get("material_override")})
+
+
+## Every fight that is not won yet has its pots back. (Called as she rises from a fall: see respawn_point().)
+func refill_fights() -> void:
+	for f: Dictionary in _fight_pots:
+		if int((f["state"] as Callable).call()) < 2:
+			_refill(f)
+
+
+func _refill(f: Dictionary) -> void:
+	var list: Array = f["pots"]
+	for i in list.size():
+		if not is_instance_valid(list[i]) or (list[i] as Pot).broken:
+			var pot: Pot = _make_pot(f["spots"][i], f["root"] as Node3D, true)
+			(pot.get_child(0) as MeshInstance3D).material_override = f["clay"]
+			list[i] = pot
+
+
+func _tick_fight_pots() -> void:
+	for f: Dictionary in _fight_pots:
+		var now: int = (f["state"] as Callable).call()
+		if now == 0 and int(f["was"]) == 1:
+			_refill(f)
+		f["was"] = now
 
 
 ## A phoenix statue that carries Ember to another spot in the dungeon (a shortcut, like a warp).
@@ -341,6 +401,9 @@ func _restore_lock(entry: Dictionary) -> void:
 	if done(str(entry["id"])) or (bool(entry["boss"]) and _boss_beaten()):
 		_set_door(entry["door"] as StaticBody3D, true)
 		(entry["inter"] as Interactable).enabled = false
+		var chains: DoorLock = chains_on(entry["door"] as StaticBody3D)
+		if chains != null:
+			chains.vanish()
 
 
 func _restore_chest(entry: Dictionary) -> void:
@@ -403,6 +466,7 @@ func _relight(t: FireTarget) -> void:
 
 
 func _process(_delta: float) -> void:
+	_tick_fight_pots()
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember and (ember as CharacterBody3D).is_on_floor():
 		for zn: Array in _zones:
@@ -411,8 +475,8 @@ func _process(_delta: float) -> void:
 	if ember and ember.global_position.y < kill_y:
 		ember.global_position = checkpoint
 		(ember as CharacterBody3D).velocity = Vector3.ZERO
-		if ember.has_method("hurt"):
-			ember.hurt(1, ember.global_position)
+		if ember.has_method("fall_hurt"):
+			ember.fall_hurt()
 
 
 # ------------------------------------------------------------------ construction
@@ -490,6 +554,8 @@ func _flames(parent: Node3D, scale_by: float) -> Node3D:
 		f.mesh = MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.3, 0), Vector3(-0.1, 0.6, 0.05), tip, 7), MeshKit.taper(8, Vector2(0.2, 0.2), Vector2(0.24, 0.24), 0.25), 8)
 		f.material_override = _flame_mat
 		f.rotation.y = k * 1.6
+		f.position = Vector3(cos(k * 1.6), 0, sin(k * 1.6)) * 0.09        # (one inside another, their skins would fight)
+		f.scale = Vector3.ONE * (1.0 - 0.09 * k)
 		n.add_child(f)
 	n.scale = Vector3.ONE * scale_by
 	parent.add_child(n)
@@ -510,6 +576,7 @@ func _torch(pos: Vector3) -> void:
 	light.light_energy = 3.2
 	light.omni_range = 12.0
 	light.position.y = 0.5
+	light.add_to_group("flicker")
 	t.add_child(light)
 
 
@@ -547,11 +614,6 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, scl: Vector3
 func dress(rooms: Array, doors: Array) -> void:
 	var roof := Mats.toon(Color(0.10, 0.08, 0.11), {"outline": 0.0, "rim": 0.0})
 	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
-	var m_pot := Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
-	var pot_meshes: Array[ArrayMesh] = [
-		MeshKit.column([[0.0, 0.16, 0.16], [0.06, 0.24, 0.24], [0.35, 0.34, 0.34], [0.62, 0.26, 0.26], [0.74, 0.15, 0.15], [0.82, 0.20, 0.20], [0.84, 0.17, 0.17]], 12),
-		MeshKit.column([[0.0, 0.12, 0.12], [0.20, 0.24, 0.24], [0.42, 0.17, 0.17], [0.50, 0.11, 0.11], [0.56, 0.15, 0.15]], 12),
-		MeshKit.column([[0.0, 0.20, 0.20], [0.10, 0.30, 0.30], [0.30, 0.33, 0.33], [0.46, 0.22, 0.22], [0.50, 0.25, 0.25]], 12)]
 	var rubble: Array[ArrayMesh] = [MeshKit.blob(5, 0.25, 1.4, 0.5), MeshKit.blob(6, 0.25, 1.4, 0.5)]
 
 	for r: Array in rooms:
@@ -602,20 +664,14 @@ func dress(rooms: Array, doors: Array) -> void:
 		for sx: float in [-1.0, 1.0]:
 			for sz: float in [1.0, -1.0]:
 				var corner := Vector3(sx * (half - 1.3), 0, zc + sz * (length * 0.5 - 1.4))
+				# (real pots, every one: a pot that will not break is a lie)
+				var stood: Array[Vector3] = []
 				for k in _rng.randi_range(2, 4):
 					var p: Vector3 = corner + Vector3(_rng.randf_range(-0.7, 0.7), 0, _rng.randf_range(-0.7, 0.7))
-					var body := StaticBody3D.new()
-					body.position = p
-					var sc: float = _rng.randf_range(0.8, 1.25)
-					_part(body, pot_meshes[_rng.randi() % 3], m_pot, Vector3.ZERO, Vector3.ONE * sc)
-					var cs := CollisionShape3D.new()
-					var cyl := CylinderShape3D.new()
-					cyl.radius = 0.28 * sc
-					cyl.height = 0.7 * sc
-					cs.shape = cyl
-					cs.position.y = 0.35 * sc
-					body.add_child(cs)
-					_root.add_child(body)
+					var clear_: bool = _no_pots.all(func(q: Vector3) -> bool: return Vector2(q.x - p.x - holder.position.x, q.z - p.z).length() > 0.7)
+					if clear_ and stood.all(func(q: Vector3) -> bool: return q.distance_to(p) > 0.72):
+						stood.append(p)
+						_make_pot(p, _root)
 				for k in 3:
 					var p: Vector3 = corner + Vector3(_rng.randf_range(-1.6, 1.6) - sx * 0.8, 0.05, _rng.randf_range(-1.6, 1.6) - sz * 0.8)
 					var sc: float = _rng.randf_range(0.12, 0.34)

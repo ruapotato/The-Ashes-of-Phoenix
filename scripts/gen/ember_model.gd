@@ -54,6 +54,7 @@ const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding
 const UPPER_ARM := 0.255
 const FOREARM := 0.238
 const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
+const HAIR_SPEED := 2.2          # how fast the flames in it change shape when she stands in a fire
 const HAIR_SPRING := [70.0, 7.0]
 const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
 const BUST_SPRING := [105.0, 14.0]      # these two bones move straight up and down only (see _build_body)
@@ -80,6 +81,9 @@ var _has_shield := true
 var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
 var wings: Array[Node3D] = []
+var in_fire := false
+var _hair_pace := 0.5
+var _hair_clock := 0.0
 var _hair_springs: Array[Spring3] = []
 var _hair_back_out: Array[Vector3] = []
 var _hair_front_out: Array[Vector3] = []
@@ -113,8 +117,6 @@ func _init() -> void:
 	_build_gear()
 	set_grip(true, true)
 	_build_flick()
-	if HAIR_FIRE > 0.0:
-		_build_sparks()
 	anim = EmberAnim.new(self)
 
 
@@ -595,56 +597,6 @@ func _build_hair() -> void:
 
 # ---------------------------------------------------------------- tail feathers
 
-## Sparks that drift up off her hair and are left behind as she moves.
-func _build_sparks() -> void:
-	var sparks := CPUParticles3D.new()
-	sparks.position = Vector3(0, 0.10, -0.10)
-	sparks.amount = 140
-	sparks.lifetime = 0.9
-	sparks.local_coords = false
-	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	sparks.emission_sphere_radius = 0.22
-	sparks.direction = Vector3.UP
-	sparks.spread = 35.0
-	sparks.initial_velocity_min = 0.25
-	sparks.initial_velocity_max = 0.9
-	sparks.gravity = Vector3(0, 1.4, 0)
-	sparks.scale_amount_min = 0.4
-	sparks.scale_amount_max = 1.2
-	var shrink := Curve.new()
-	shrink.add_point(Vector2(0, 1))
-	shrink.add_point(Vector2(1, 0))
-	sparks.scale_amount_curve = shrink
-	var ramp := Gradient.new()
-	ramp.set_color(0, Color(1.0, 0.9, 0.5, 1.0))
-	ramp.set_color(1, Color(1.0, 0.25, 0.02, 0.0))
-	sparks.color_ramp = ramp
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.011, 0.011)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	sm.vertex_color_use_as_albedo = true
-	# soft round motes rather than square flecks
-	var dot_ramp := Gradient.new()
-	dot_ramp.set_color(0, Color(1, 1, 1, 1))
-	dot_ramp.set_color(1, Color(1, 1, 1, 0))
-	var dot := GradientTexture2D.new()
-	dot.gradient = dot_ramp
-	dot.fill = GradientTexture2D.FILL_RADIAL
-	dot.fill_from = Vector2(0.5, 0.5)
-	dot.fill_to = Vector2(1.0, 0.5)
-	dot.width = 32
-	dot.height = 32
-	sm.albedo_texture = dot
-	sm.albedo_color = Color(2.5, 1.4, 0.4)
-	quad.material = sm
-	sparks.mesh = quad
-	head.add_child(sparks)
-
-
 func _build_wand(parent: Node3D) -> void:
 	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.06), Vector3(0, 0, 0.10), Vector3(0, 0, 0.27)]), [0.011, 0.009, 0.007], 8), Mats.toon(Color(0.36, 0.22, 0.14), {"outline": 0.004}))
 	_mesh(parent, MeshKit.ring(0.012, 0.012, Vector2(0.004, 0.004), 12), _m_gold, Vector3(0, 0, 0.02), Vector3(PI / 2.0, 0, 0))
@@ -755,6 +707,16 @@ func _build_tail() -> void:
 
 
 # ---------------------------------------------------------------- animation
+
+## Moves the fire in her hair on: at full speed when she stands in a fire, at half that otherwise. (Counted here
+## rather than in the shader, so that a change of pace never makes the flames jump.)
+func _tick_hair(delta: float) -> void:
+	_hair_pace = lerpf(_hair_pace, 1.0 if in_fire else 0.5, 1.0 - exp(-3.0 * delta))
+	_hair_clock = fposmod(_hair_clock + delta * HAIR_SPEED * _hair_pace, 10000.0)
+	_m_hair.set_shader_parameter("fire_clock", _hair_clock)
+	if _m_hair.next_pass != null:
+		(_m_hair.next_pass as ShaderMaterial).set_shader_parameter("fire_clock", _hair_clock)
+
 
 ## Keeps a hair lock from swinging inward through the head, neck or shoulders.
 func _swing_lock(piv: Node3D, out: Vector3, d: Vector2) -> void:

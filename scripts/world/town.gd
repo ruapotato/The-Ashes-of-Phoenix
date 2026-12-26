@@ -339,7 +339,7 @@ func _vault() -> void:
 	WorldProps.plaque(v, Vector3(1.0, 1.3, 0.0), "Look at the painting", "Paint on plaster, flaking. A procession carrying lamps down a stair - and at the front of it a red-haired girl in a bell-ringer's long coat, looking back over her shoulder, straight out of the wall.\n\nShe is not carrying a lamp. She does not seem to need one.\n---\nFlick: \"...She's got your nose. I'm just saying. That's your nose.\"", 2.0)
 	var open_: bool = GameState.flag("aerie_done") and GameState.flag("understair_open")
 	if open_:
-		bars.queue_free()
+		bars.position.y = -2.9        # down in the step, where they went when he turned the key
 	var out := Interactable.new("Go down the Under-Stair" if open_ else "Look through the bars", 2.4, Callable())
 	out.action = func() -> void:
 		if not GameState.flag("aerie_done"):
@@ -355,7 +355,7 @@ func _vault() -> void:
 			create_tween().tween_property(bars, "position:y", -2.9, 1.4).set_trans(Tween.TRANS_SINE)
 			out.prompt = "Go down the Under-Stair"
 		else:
-			get_tree().call_group("main", "goto", "understair")
+			Threshold.enter(self, "understair", {"at": v.to_global(Vector3(0, 0.15, 2.2)), "way": -v.global_basis.z, "glow": Color(0.62, 0.76, 1.0), "power": 0.6, "deep": 2.6, "stand": 0.9, "sounds": [[0.0, "wisp", -9.0, 0.5], [0.4, "step_stone", -6.0, 0.5]]})
 	out.position = Vector3(0, 1.3, 2.9)
 	v.add_child(out)
 	var lamp := OmniLight3D.new()
@@ -438,19 +438,66 @@ func _keeper(i: int, look: Dictionary, lines: Array) -> Villager:
 	return v
 
 
-## Something on a counter that can be bought. `buy` returns the text to show.
-func _ware(id: String, stall_i: int, side: float, prompt: String, buy: Callable) -> void:
+## A stall she can buy at: from the front of the counter or from whoever keeps it, the same menu (ShopMenu).
+func _counter(id: String, stall_i: int, prompt: String, open: Callable) -> void:
 	var p: Vector2 = _ring(STALLS[stall_i][0], 9.4)
-	var yaw: float = _face_in(p)
-	var right := Vector3(cos(yaw), 0, -sin(yaw))
-	var it := Interactable.new(prompt, 1.9, func() -> void:
+	var it := Interactable.new(prompt, 2.2, func() -> void:
 		if GameState.is_night():
 			GameState.show_message("The stall is shuttered for the night. A chalked slate says: BACK AT SUN-UP.")
 			return
-		GameState.show_message(buy.call()))
-	it.position = ground(p.x, p.y) + right * side + Vector3(0, 1.0, 0)
+		open.call())
+	it.position = ground(p.x, p.y) + Vector3(0, 1.0, 0)
 	add_child(it)
 	shop[id] = it
+
+
+## Shopkeepers have more than one thing to say: a different one each time the shop opens.
+func _next_line(who: String, lines: Array) -> String:
+	var n: int = int(get_meta("greet_" + who, 0))
+	set_meta("greet_" + who, n + 1)
+	var l: Variant = lines[n % lines.size()]
+	return str((l as Callable).call()) if l is Callable else str(l)
+
+
+func open_vessa() -> void:
+	var first: String = "Vessa: \"The hat's a great success. Three people have asked me if I'm well.\"" if GameState.quest("parcel") == 2 else "Vessa: \"Tea to put the colour back in you, and one or two things I oughtn't to have. Have a look.\""
+	ShopMenu.open_shop(self, {"title": "VESSA'S STALL", "greet": _next_line("vessa", [first,
+			Villager.by_story([["ashform", "Vessa: \"You smell of the mountain. Smoke and old iron. ...It suits you, is the strange thing.\""], ["", "Vessa: \"My brother Voss camps out on the west road. If you see him, tell him his sister is not angry. She is merely keeping count.\""]])]),
+		"wares": [
+			{"id": "tea", "name": "Ember tea", "price": 5, "pic": ShopPics.ember_tea, "what": "Tastes like a hearth in winter. Fills all your hearts.",
+				"no": func() -> String: return "Vessa: \"You're the picture of health. Keep your stones.\"" if GameState.whole() else "",
+				"poor": func() -> String: return "Vessa: \"Five sunstones for the tea. You've %d.\"" % GameState.sunstones,
+				"buy": func() -> String:
+					GameState.heal_full()
+					return "You drink the EMBER TEA. It tastes like a hearth in winter. Your hearts are full."},
+			{"id": "shard", "name": "Warm stone", "price": 60, "pic": ShopPics.warm_stone, "closes": true, "what": "Came in a job lot from a house clearance. It's warm, and it won't stop being warm.",
+				"sold": func() -> bool: return GameState.flag("bought_shard"),
+				"gone": "Vessa: \"That was the only one. I don't know where things like that come from. I only know what they cost.\"",
+				"poor": func() -> String: return "Vessa: \"That? Came in a job lot from a house clearance. It's warm, and it won't stop being warm. Sixty sunstones. You've %d.\"" % GameState.sunstones,
+				"buy": func() -> String:
+					GameState.flags["bought_shard"] = true
+					return "Vessa: \"Sixty, and it's yours. ...It was humming at you the whole time you stood there, you know.\"",
+				"then": func() -> void:
+					GameState.add_shard()
+					GameState.save_game()},
+			{"id": "feed", "name": "Phoenix feed", "price": 3, "pic": ShopPics.feed, "what": "Scatter a pinch, and every true phoenix you have annoyed lets it go.",
+				"poor": "Vessa: \"Three sunstones the bag.\"",
+				"buy": func() -> String:
+					TruePhoenix.strikes = 0
+					return "You bought a bag of PHOENIX FEED and scatter a pinch. Somewhere, every true phoenix you have ever annoyed decides to let it go. This once."},
+		]})
+
+
+func open_oda() -> void:
+	ShopMenu.open_shop(self, {"title": "ODA'S BREAD", "greet": _next_line("oda", ["Oda: \"Sunbuns! Baked on a stone that's never gone cold. Two sunstones, and they mend what ails you. Mostly.\"",
+			"Oda: \"My oven-stone came out of the old wall when they rebuilt it. Warm as the day it was laid. Nine hundred years! Nobody lit it. It just IS.\""]),
+		"wares": [{"id": "bun", "name": "Sunbun", "price": 2, "pic": ShopPics.sunbun, "what": "Baked this morning. Mends one heart.",
+			"no": func() -> String: return "Oda: \"You look fed. Come back hungry.\"" if GameState.whole() else "",
+			"poor": "Oda: \"Two sunstones, love.\"",
+			"buy": func() -> String:
+				for q in 4:
+					GameState.mend()
+				return "You eat the SUNBUN. One heart restored."}]})
 
 
 func _people() -> void:
@@ -465,45 +512,21 @@ func _people() -> void:
 				GameState.add_sunstones(30)
 				GameState.save_game()
 				return "Vessa: \"From Voss? He remembered! ...It's a hat. It's a terrible hat. I love it.\"\n\nShe counts THIRTY SUNSTONES into your hand. \"For the carrying. He'd have dropped it in the Millbrook.\""
-			if GameState.quest("parcel") == 2:
-				return "Vessa: \"The hat's a great success. Three people have asked me if I'm well.\""
-			return "Vessa: \"Tea to put the colour back in you, and one or two things I oughtn't to have. Look along the counter.\"",
-		Villager.by_story([["ashform", "Vessa: \"You smell of the mountain. Smoke and old iron. ...It suits you, is the strange thing.\""], ["", "Vessa: \"My brother Voss camps out on the west road. If you see him, tell him his sister is not angry. She is merely keeping count.\""]]),
+			open_vessa()
+			return "",
 	])
-	_ware("tea", 0, -0.9, "Buy ember tea (5 sunstones)", func() -> String:
-		if GameState.hearts >= GameState.max_hearts:
-			return "Vessa: \"You're the picture of health. Keep your stones.\""
-		if not GameState.spend_sunstones(5):
-			return "Vessa: \"Five sunstones for the tea. You've %d.\"" % GameState.sunstones
-		GameState.heal_full()
-		return "You drink the EMBER TEA. It tastes like a hearth in winter.\n\nYour hearts are full.")
-	_ware("shard", 0, 0.0, "Buy the warm stone (60 sunstones)", func() -> String:
-		if GameState.flag("bought_shard"):
-			return "Vessa: \"That was the only one. I don't know where things like that come from. I only know what they cost.\""
-		if not GameState.spend_sunstones(60):
-			return "Vessa: \"That? Came in a job lot from a house clearance. It's warm, and it won't stop being warm. Sixty sunstones. You've %d.\"" % GameState.sunstones
-		GameState.flags["bought_shard"] = true
-		GameState.add_shard()
-		GameState.save_game()
-		return "Vessa: \"Sixty, and it's yours. ...It was humming at you the whole time you stood there, you know.\"")
-	_ware("feed", 0, 0.9, "Buy phoenix feed (3 sunstones)", func() -> String:
-		if not GameState.spend_sunstones(3):
-			return "Vessa: \"Three sunstones the bag.\""
-		TruePhoenix.strikes = 0
-		return "You bought a bag of PHOENIX FEED and scatter a pinch.\n\nSomewhere, every true phoenix you have ever annoyed decides to let it go. This once.")
+	vessa.prompt("See what Vessa sells")
+	_counter("vessa", 0, "See what Vessa sells", func() -> void: vessa.talk())
 	# Oda the baker heals a heart cheaply; Brill buys fish
 	oda = _keeper(1, {"robe": Color(0.86, 0.80, 0.66), "hair": Color(0.45, 0.30, 0.20), "apron": true, "hat": "cap", "scale": 1.05}, [
-		Villager.by_story([["night", "Oda: \"Ovens are banked. Bread's at dawn.\""], ["", "Oda: \"Sunbuns! Baked on a stone that's never gone cold. Two sunstones, and they mend what ails you. Mostly.\""]]),
-		"Oda: \"My oven-stone came out of the old wall when they rebuilt it. Warm as the day it was laid. Nine hundred years! Nobody lit it. It just IS.\"",
+		func() -> String:
+			if GameState.is_night():
+				return "Oda: \"Ovens are banked. Bread's at dawn.\""
+			open_oda()
+			return "",
 	])
-	_ware("bun", 1, 0.0, "Buy a sunbun (2 sunstones)", func() -> String:
-		if GameState.hearts >= GameState.max_hearts:
-			return "Oda: \"You look fed. Come back hungry.\""
-		if not GameState.spend_sunstones(2):
-			return "Oda: \"Two sunstones, love.\""
-		GameState.hearts = mini(GameState.max_hearts, GameState.hearts + 1)
-		GameState.changed.emit()
-		return "You eat the SUNBUN. One heart restored.")
+	oda.prompt("See what Oda has baked")
+	_counter("oda", 1, "See what Oda has baked", open_oda)
 	brill = _keeper(2, {"robe": Color(0.30, 0.42, 0.55), "hair": Color(0.20, 0.20, 0.24), "beard": true, "apron": true}, [
 		func() -> String:
 			var n: int = int(GameState.flags.get("fish", 0))

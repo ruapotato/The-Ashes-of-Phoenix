@@ -1,23 +1,24 @@
 class_name Sanctum
-extends Dungeon
-## The Sanctum - the first dungeon, and the house of the phoenix's life-cycle. Fifteen rooms on
-## two levels (the upper floor at y = 0, the undercroft at y = -4.5):
+extends SanctumReturns
+## The Sanctum - the first dungeon, and the house of the phoenix's life-cycle. Twenty-two rooms:
 ##
-##                          [15 Vault of Returning]   mural, hoard, way out
-##                                    |
-##                          [14 The Pyre Crown]       BOSS: the Pyre Sentinel
-##                                    | boss door
-##    [13 Tally Vault]=L3=[ 8 Gallery of Ages ]==[ 9 The Flue ]   timed gate, the DAMPER
-##      riddle 3, boss key            |                              (cools the fire under the Span)
-##    [ 7b Ember Niche]---[ 7 The Broken Span ]<--[ 6 Brute's Roost ]  MINI-BOSS, the Phoenix Plume
-##      ember shard          | pit bed (lower)           | L2
-##  [11 Stair]--[10 Undercroft]                          |
-##    | up to a balcony                                  |
-##    [ 3 Hall of Cinders]--[ 2 Hall of the Cycle ]=L1=[ 5 Three Birds ]  riddle 2, small key 2
-##      key 1; key 3 on a perch   riddle 1 (hub)
-##    [ 4 Potter's Cellar]  [ 1 Threshold ]
+##                                      [15 Vault of Returning]  mural, hoard, way out
+##                                                |
+##                                      [14 The Pyre Crown]      BOSS: the Pyre Sentinel
+##                                                | boss door
+##  [13 Tally]-[13b Wheel]-[13a Shutters]=L3=[ 8 Gallery of Ages ]==[ 9 The Flue ]  walls of fire; the DAMPER
+##   riddle 3   over the    mirrors               |                     (cools the fire under the Span)
+##   boss key   wall        [ 7b Ember Niche]-[ 7 The Broken Span ]<--[ 6 Brute's Roost ]  MINI-BOSS, the PLUME
+##                            ember shard          | pit bed (lower)          = L2
+##  [11 Stair of Ash]------[10 Undercroft]---------+               [5e Coffer Court]  push   (under 5c)
+##    | key 3 at the top, and a balcony                                       |
+##  [ 3 Hall of Cinders ]--[ 2 Hall of the Cycle ]=L1=[5a Drowsing Stones] [5d Slag Run]  run!
+##    key 1; purse on a perch   riddle 1 (hub)            |                   |
+##  [ 4 Potter's Cellar ]  [ 1 Threshold ]            [5b Kiln Throat]-[5c Censer Walk]-[ 5 Three Birds ]
+##                                                      a climb          (9 m up)        riddle 2, key 2
 ##
-## North is -Z. Launch ledges stand at +1, the Cinders balcony at +3, the nest island at -1.5.
+## North is -Z. The east wing (5a-5e) is in sanctum_steps.gd, the west wing (13a, 13b, 13) in sanctum_returns.gd, and
+## what they are all built with in sanctum_kit.gd. The Cinders balcony stands at +3, rooms 5c and 5 at +9.
 
 const RIDDLE := "THE HALL OF THE CYCLE\n\nBorn of what remains when fire dies,\nI sleep in a shell beneath the skies.\nOn golden wings I greet the sun,\nthen burn - and end where I'd begun.\n\nWake the four braziers in the order of my life."
 const ORDER: Array[String] = ["ash", "egg", "wing", "flame"]
@@ -28,8 +29,6 @@ const SAYS := {
 	"dusk": "The bird of DUSK has one eye on its neighbour:\n\n\"The key does not sleep in Dawn's urn.\"",
 }
 const KEY_URN := "noon"
-const TALLY_TEXT := "THE TALLY OF RETURNS\n\nI have burned more times than I can count, so I taught the stone to count for me.\n\nLet FLAME show a mark for every brazier in the Hall of the Cycle.\nLet WING show a mark for every bird that lied to you.\nLet EGG show a mark for every egg in the nest across the gap.\n\nThen pull the chain. The house remembers those who guess."
-const TALLY := {"flame": 4, "wing": 2, "egg": 3}
 const MURAL := "A mural, older than the stone it is painted on. A girl with hair like a brushfire stands exactly where you are standing, one hand on this same chest.\n\nThe paint has been restored many times. The girl has not changed."
 const MURAL_AGES := "A long mural, repainted by many hands. The same red-haired girl walks into a fire with her eyes open. In the next panel a small bird climbs out of the ash.\n\nBut not all of the ash. Where the rest of it fell the painter has left a tall grey shape with no face, and has not dared give it a name."
 const SPAWN := Vector3(0, 0.1, 0.2)
@@ -49,22 +48,15 @@ var _lock2: StaticBody3D
 var _lock3: StaticBody3D
 var _boss_door: StaticBody3D
 var _key1: Chest
-var _key3: Chest
-var _boss_chest: Chest
+var _key3: Chest                # at the head of the Stair of Ash
+var _perch_chest: Chest         # up on the block in the Hall of Cinders: a treat for wings, not a key
 var _plume_chest: Chest
 var _shard_chest: Chest
 var _chest: Interactable        # the plume chest's handle
 var _trial_state: int = 0       # Hall of Cinders: 0 waiting, 1 fighting, 2 cleared
-var _foes: Array = []           # whoever is alive in the sealed room she is fighting in
-var _fights: Array = []         # sealed rooms: {id, rect, seal, spawn, win, state, foes}
-var _triggers: Array = []       # [Rect2, Callable, fired]
-var _revives: Array = []        # [Rect2, Vector3] - where she rises if she falls in battle there
-var _revive := SPAWN
+var _kiln_told := false         # she has been told what a kilnguard is
 var _urns: Dictionary = {}      # id -> Interactable
 var _urn_done := false
-var _wheels: Dictionary = {}    # id -> {n, pips, inter}
-var _tally_done := false
-var _tally_misses := 0
 var _crystal: CrystalSwitch
 var _gate: StaticBody3D
 var _gate_t := 0.0
@@ -75,9 +67,6 @@ var _brute: Cinderling
 var _brute_shed := false
 var _sentinel: Warden
 var _sentinel_shed := false
-var _pip_on: ShaderMaterial
-var _pip_off: ShaderMaterial
-var _lava: ShaderMaterial
 var _door_bed: StaticBody3D
 var _door_under: StaticBody3D
 var _span_hot := true
@@ -85,6 +74,7 @@ var _span_lava: Node3D
 var _span_glow: OmniLight3D
 var _span_pit: Rect2
 var _damper: Interactable
+var _damper_chain: Node3D
 var _balcony_warp: Interactable
 var _balcony_seen := false
 var _hushed := false
@@ -100,12 +90,13 @@ func _init() -> void:
 	checkpoint = SPAWN + Vector3(0, 0.2, 0)
 	_pip_on = Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(2.6, 1.1, 0.15), "outline": 0.0})
 	_pip_off = Mats.toon(Color(0.22, 0.17, 0.15), {"outline": 0.0})
-	_lava = Mats.toon(Color(1.0, 0.35, 0.05), {"emission": Color(2.2, 0.6, 0.08), "outline": 0.0, "rim": 0.0})
+	_lava = Mats.molten()
 
 	_build_threshold()
 	_build_hub()
 	_build_cinders()
 	_build_cellar()
+	_build_east()
 	_build_birds()
 	_build_roost()
 	_build_span()
@@ -114,7 +105,7 @@ func _init() -> void:
 	_build_stair()
 	_build_gallery()
 	_build_flue()
-	_build_tally()
+	_build_west()
 	_build_crown()
 	_build_vault()
 
@@ -123,6 +114,42 @@ func _ready() -> void:
 	super()
 	if not GameState.has_item("phoenix_plume"):
 		GameState.set_objective("Solve the riddles of the Sanctum")
+
+
+## What Flick says in here when he is asked: whatever is next to be done.
+static func hint() -> String:
+	var rec: Variant = GameState.flags.get("dng_sanctum")
+	var did: Dictionary = rec if rec is Dictionary else {}
+	var t := "One door left, and something behind it that hits the floor. Be in the AIR when the fire comes. And break the pots first."
+	if GameState.flag("sanctum_boss"):
+		t = "It's done! North, and out into the light. ...There's a scarf in that chest. I'm just saying."
+	elif not did.has("r1"):
+		t = "Four fires, and it wants them in the order of a phoenix's life. So: what are you when it's over? Start THERE. Then what do you hatch out of?"
+	elif not did.has("k1"):
+		t = "West, through the door that went down. There's a lot of ash in there, and I think some of it is watching us."
+	elif not did.has("l1"):
+		t = "We've got a key! There's a door in chains on the east side of the hall with the four fires."
+	elif not did.has("urn"):
+		t = "East, and up. Don't stand about on the stones, jump at any edge your fingers can reach, and when you get to the three birds: only ONE of them is telling the truth. Pretend it's each of them in turn, and see if the other two come out as liars."
+	elif not did.has("run"):
+		t = "Down the steep passage. Whatever comes after us, there's a little niche at the bottom. SIDEWAYS."
+	elif not did.has("coffer"):
+		t = "That block's in a groove. Walk up against it and keep walking. It wants to be under the shelf."
+	elif not GameState.has_item("phoenix_plume"):
+		t = "Over the shelf, through the lock, and - oh, it's big. It's slow, though. Step aside, THEN hit it."
+	elif not did.has("damper"):
+		t = "North, over the big gap, and then the east room, with the floor that breathes fire. Ring the crystal, and go through when it breathes in."
+	elif not did.has("k3"):
+		t = "The fire's out under the broken bridge. There's a door down there in the side of the pit."
+	elif not did.has("l3"):
+		t = "The door in chains is up north, on the west side of the hall with the long mural."
+	elif not did.has("shutters"):
+		t = "Turn the first mirror till the fire hits the second one. Then the second. The eye by the door wants to be looked at."
+	elif not did.has("tally"):
+		t = "Count what's across the gap. Only the bowls that are BURNING. Only the birds with their wings OPEN. All of the eggs. Then the wheels, then the chain."
+	elif not did.has("bk"):
+		t = "There's a chest across the gap, by the nest. Run, jump, hold on."
+	return "Flick: \"%s\"" % t
 
 
 func spawn_for(_prev: String) -> Array:
@@ -144,15 +171,11 @@ func _restore() -> void:
 		_urn_done = true
 		for k: String in _urns:
 			(_urns[k] as Interactable).enabled = false
-	if done("tally"):
-		_tally_done = true
-		for id: String in _wheels:
-			_wheels[id]["n"] = int(TALLY[id])
-			_show_wheel(id)
-			(_wheels[id]["inter"] as Interactable).enabled = false
-		_reveal(_boss_chest, true)
+	_restore_east()
+	_restore_west()
 	if done("damper"):
 		_damper.enabled = false
+		_damper_chain.position.y = -0.62
 		_gate_done = true
 		_gate_open = true
 		_set_door(_gate, true)
@@ -200,6 +223,7 @@ func respawn_point() -> Array:
 	_sentinel_shed = false
 	if _trial_state == 1:
 		_trial_state = 0
+	refill_fights()
 	return [_revive, PI]
 
 
@@ -242,7 +266,8 @@ func _build_hub() -> void:
 	banner_color = Color(0.80, 0.16, 0.05)
 	chamber(-10, 10, -11, -31, {"s": [0.0], "n": [0.0], "w": [-21.0], "e": [-21.0]})
 	_adorn(-10, 10, -11, -31, {"w": [-21.0], "e": [-21.0]})
-	_lights(-10, 10, -11, -31)
+	for q: Vector3 in [Vector3(-9.4, 3.0, -17.4), Vector3(9.4, 3.0, -17.4), Vector3(-9.4, 3.0, -24.6), Vector3(9.4, 3.0, -24.6)]:
+		_torch(q)
 	_arch(Vector3(0, 0, -10.5), true)
 	_arch(Vector3(0, 0, -31.5), true)
 	_arch(Vector3(-10.5, 0, -21), false)
@@ -264,7 +289,8 @@ func _build_hub() -> void:
 	for k in 8:
 		var a: float = TAU * k / 8.0 + PI / 8.0
 		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 1.4, 0.02, -21.5 + sin(a) * 1.4), Vector3(cos(a) * 3.3, 0.02, -21.5 + sin(a) * 3.3)]), [Vector2(0.10, 0.02), Vector2(0.02, 0.02)], 6, Vector3.UP), inlay, Vector3.ZERO)
-	pots([Vector3(8.6, 0, -12.4), Vector3(-8.6, 0, -12.4), Vector3(8.6, 0, -29.6), Vector3(-8.4, 0, -29.4), Vector3(-7.8, 0, -29.8)])
+	_cut_corners(-10, 10, -11, -31, 4.6)
+	pots([Vector3(9.0, 0, -17.0), Vector3(-9.0, 0, -16.8), Vector3(9.0, 0, -25.2), Vector3(-9.0, 0, -25.4), Vector3(-8.9, 0, -24.5)])
 
 
 ## A brazier with a carved emblem beside it showing which stage of the cycle it stands for.
@@ -296,27 +322,6 @@ func _brazier(id: String, pos: Vector3, inward: float) -> void:
 	inter.position = pos + Vector3(0, 1.0, 0)
 	_root.add_child(inter)
 	_braziers[id] = {"flames": fl, "light": light, "inter": inter, "lit": false}
-
-
-## The four signs of the cycle (ash, egg, wing, flame), carved small enough to sit on a plinth.
-func _emblem(on: Node3D, id: String, top: Vector3) -> void:
-	match id:
-		"ash":
-			var m_ash := Mats.toon(Color(0.55, 0.53, 0.52), {"outline": 0.01})
-			_part(on, _ball, m_ash, top + Vector3(0, 0.05, 0), Vector3(0.30, 0.12, 0.30))
-			_part(on, _ball, m_ash, top + Vector3(0.05, 0.14, 0.02), Vector3(0.18, 0.09, 0.18))
-			_part(on, _ball, Mats.toon(Color(0.3, 0.28, 0.28), {"outline": 0.0}), top + Vector3(-0.12, 0.08, 0.1), Vector3(0.08, 0.05, 0.08))
-		"egg":
-			_part(on, _ball, Mats.toon(Color(0.98, 0.92, 0.80), {"outline": 0.012, "spec": 0.5}), top + Vector3(0, 0.30, 0), Vector3(0.22, 0.30, 0.22))
-			_part(on, MeshKit.ring(0.21, 0.21, Vector2(0.025, 0.012), 20), _gold, top + Vector3(0, 0.26, 0))
-		"wing":
-			var m_feather := Mats.flame(Color(0.95, 0.35, 0.05), Color(1.0, 0.85, 0.3), 1.2, 0.006)
-			for k in 5:
-				var a: float = (k - 2) * 0.38
-				var tip := Vector3(sin(a) * 0.38, 0.55 - absf(a) * 0.18, 0)
-				_part(on, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, tip * 0.3, tip * 0.7, tip, 6), MeshKit.taper(7, Vector2(0.02, 0.01), Vector2(0.07, 0.012), 0.5), 6, Vector3.BACK), m_feather, top)
-		"flame":
-			_flames(on, 0.42).position = top
 
 
 func _set_lit(id: String, lit: bool) -> void:
@@ -373,21 +378,32 @@ func _build_cinders() -> void:
 	_plinth(Vector3(-21, 0, -22.5), 3.0)
 	_key1 = key_chest(Vector3(-21, 0.1, -22.5), PI / 2.0, false, "k1")
 	_stash(_key1)
-	# the balcony under that doorway, and across the hall a perch too tall to climb: small key 3.
-	# Both can be seen from the first visit; neither can be reached until she comes back with wings.
+	# the balcony under that doorway, and across the hall a perch too tall to climb, with a purse on it. Both
+	# can be seen from the first visit; neither can be reached until she comes back with wings. (There used to be
+	# a second KEY up here. A room should hand over one: key 3 is now at the head of the Stair of Ash.)
 	_floor(-27, -24, -22, -27, 3.0, 3.0, _trim)
 	_block(Vector3(0.25, 0.12, 5.0), Vector3(-24.1, 3.02, -24.5), _gold, false)
 	_floor(-18, -15, -16, -19, PERCH, PERCH, _trim)
 	_block(Vector3(3.2, 0.12, 3.2), Vector3(-16.5, PERCH - 0.04, -17.5), _gold, false)
-	_key3 = key_chest(Vector3(-15.9, PERCH, -17.5), -PI / 2.0, false, "k3")
+	_perch_chest = Chest.new("", "A leather purse, dry as a leaf, with a feather burnt into the flap: 30 SUNSTONES.\n\nWhoever left it up here knew that only one sort of person would ever come and get it.")
+	_perch_chest.position = Vector3(-15.9, PERCH, -17.5)
+	_perch_chest.rotation.y = -PI / 2.0
+	_root.add_child(_perch_chest)
+	_perch_chest.opened.connect(func() -> void: GameState.add_sunstones(30))
+	keep_chest(_perch_chest, "perch")
 	_balcony_warp = warp_statue(Vector3(-22.6, 0, -28.2), 0.0, "Ride the ember up to the balcony", Vector3(-25.5, 3.3, -24.5))
 	_balcony_warp.enabled = false
-	pots([Vector3(-25.6, 0, -14.4), Vector3(-12.6, 0, -27.4), Vector3(-25.8, 0, -17.2), Vector3(-25.6, 3.0, -22.6)])
+	fight_pots("cinders", [Vector3(-25.6, 0, -14.4), Vector3(-12.6, 0, -27.4), Vector3(-25.8, 0, -18.6), Vector3(-13.0, 0, -14.4)], _how("cinders"))
+	pots([Vector3(-25.6, 3.0, -22.6)])
 	for a: Array in [[-13.2, -15.0, 1.5], [-16.5, -24.5, 1.1], [-24.0, -20.0, 0.9], [-19.5, -27.6, 1.3], [-13.0, -24.0, 0.8], [-21.5, -14.2, 1.2], [-17.0, -14.0, 0.7]]:
 		_ash_heap(Vector3(float(a[0]), 0, float(a[1])), float(a[2]))
-	_add_fight("cinders", _rect(-27, -13.5, -13, -29), [_door_riddle, _door_cellar], func() -> Array:
+	var floor_: Rect2 = _rect(-27, -13.5, -13, -29)
+	_add_fight("cinders", floor_, [_door_riddle, _door_cellar], func() -> Array:
 		_trial_state = 1
-		return [_foe("cinderling", Vector3(-24, 0.3, -17)), _foe("cinderling", Vector3(-22, 0.3, -27)), _foe("cinderling", Vector3(-18, 0.3, -27)), _foe("moth", Vector3(-22, 3.4, -21))],
+		var small: Array = [_foe("cinderling", _spot(floor_, -0.26, 0.66, 0.3)), _foe("cinderling", _spot(floor_, -0.2, -0.66, 0.3)), _foe("moth", _spot(floor_, -0.25, 0.0, 3.4))]
+		var urn: EliteKiln = _kiln(_spot(floor_, -0.2, 0.0, 0.1), _ring_in(floor_), true)
+		urn.hold_back(small)
+		return small + [urn],
 	func() -> void:
 		_trial_state = 2
 		_reveal(_key1)
@@ -432,57 +448,75 @@ func _build_cellar() -> void:
 # ------------------------------------------------------------------ 5. the three birds (riddle 2, key 2)
 
 func _build_birds() -> void:
+	_own_stone(Color(0.86, 0.76, 0.58), Color(0.76, 0.66, 0.52), Color(0.92, 0.82, 0.62))
 	banner_color = Color(0.86, 0.62, 0.10)
-	chamber(11, 27, -13, -29, {"n": [19.0]}, ["w"])
-	_adorn(11, 27, -13, -29, {"w": [-21.0]})
-	_lights(11, 27, -13, -29)
-	_arch(Vector3(19, 0, -29.5), true)
-	_revives.append([_rect(11, 27, -13, -29), Vector3(13, 0.3, -21)])
-	_lock2 = locked_door(Vector3(19, 0, -29.5), true, false, "l2")
+	# round, and high up: the aviary at the top of the east wing
+	_disc(AVIARY, 9.6, RAFTERS, 1.0, _stone)
+	_round_wall(AVIARY, 9.0, RAFTERS - 1.0, RAFTERS + 6.4, [[90.0, RAFTERS, RAFTERS + 3.6], [0.0, RAFTERS, RAFTERS + 3.6]])
+	_passage(37.5, 41.5, -39.5, -41.0, RAFTERS, false)
+	var lid := Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0})
+	_part(_root, MeshKit.column([[6.3, 9.9, 9.9], [6.35, 9.9, 9.9], [9.6, 4.0, 4.0], [10.6, 0.5, 0.5]], 32), lid, AVIARY)
+	for k in 8:
+		var a: float = TAU * (k + 0.5) / 8.0
+		var o := Vector3(cos(a), 0, sin(a))
+		_part(_root, MeshKit.tube(PackedVector3Array([AVIARY + o * 8.9 + Vector3(0, 0, 0), AVIARY + o * 8.85 + Vector3(0, 5.4, 0), AVIARY + o * 7.0 + Vector3(0, 7.6, 0), AVIARY + o * 3.4 + Vector3(0, 9.5, 0), AVIARY + Vector3(0, 10.2, 0)]), [0.36, 0.28, 0.24, 0.20, 0.16], 9), _trim, Vector3.ZERO)
+	for y: float in [0.22, 4.7]:
+		_part(_root, MeshKit.ring(8.95, 8.95, Vector2(0.18, 0.20), 56), _trim, AVIARY + Vector3(0, y, 0))
+	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
+	_part(_root, MeshKit.ring(5.2, 5.2, Vector2(0.09, 0.02), 60), inlay, AVIARY + Vector3(0, 0.02, 0))
+	for deg: float in [22.5, 67.5, 112.5, 157.5, 180.0]:
+		var o := Vector3(cos(deg_to_rad(deg)), 0, sin(deg_to_rad(deg)))
+		_torch(AVIARY + o * 8.3 + Vector3(0, 3.0, 0))
+	_glow(AVIARY + Vector3(0, 6.6, 0), Color(1.0, 0.86, 0.62), 2.6, 13.0)
+	_rise(_rect(30, 49, -40.2, -59), Vector3(39.5, RAFTERS + 0.3, -37.8), RAFTERS - 1.0, 20.0)
 	key_source("urn")
-	_tablet(Vector3(16.5, 0, -21), -PI / 2.0, "Read the tablet", BIRDS)
-	_bird("dawn", -26.0, Color(1.0, 0.55, 0.45), 3.5)
-	_bird("noon", -21.0, Color(1.0, 0.85, 0.3), 4.6)
-	_bird("dusk", -16.0, Color(0.65, 0.35, 0.85), 3.5)
-	pots([Vector3(12.6, 0, -14.6), Vector3(12.4, 0, -27.6), Vector3(13.3, 0, -27.9), Vector3(25.6, 0, -13.9)])
-	_triggers.append([_rect(12, 27, -13, -29), func() -> void:
-		GameState.show_message("Flick: \"Three stone birds. I don't trust any of them. Birds lie, Ember. Not me. Other birds.\""), false])
+	_tablet(AVIARY + Vector3(-1.8, 0, 3.0), 0.35, "Read the tablet", BIRDS)
+	_bird("dawn", -30.0, Color(1.0, 0.55, 0.45), 3.5)
+	_bird("noon", -90.0, Color(1.0, 0.85, 0.3), 4.6)
+	_bird("dusk", -150.0, Color(0.65, 0.35, 0.85), 3.5)
+	pots([AVIARY + Vector3(5.6, 0, 5.8), AVIARY + Vector3(-5.8, 0, 5.6), AVIARY + Vector3(-6.4, 0, 4.8), AVIARY + Vector3(-7.9, 0, 0.8)])
+	_when(_rect(31, 48.4, -41.5, -58), func() -> void:
+		GameState.show_message("Flick: \"Three stone birds. I don't trust any of them. Birds lie, Ember. Not me. Other birds.\""), RAFTERS - 1.0, 20.0)
+	_own_stone()
 
 
-func _bird(id: String, z: float, sun: Color, sun_y: float) -> void:
+## A stone bird, its hour painted on the wall behind it and its urn in front, `deg` round the aviary (0 = east,
+## -90 = north). They are laid out along local +X, outward from the middle.
+func _bird(id: String, deg: float, sun: Color, sun_y: float) -> void:
 	var title: String = id.to_upper()
-	_block(Vector3(1.9, 0.9, 1.9), Vector3(25.0, 0.45, z), _stone_dark)
-	_block(Vector3(2.1, 0.14, 2.1), Vector3(25.0, 0.9, z), _gold, false)
+	var hold := Node3D.new()
+	hold.position = AVIARY
+	hold.rotation.y = -deg_to_rad(deg)
+	add_child(hold)
+	var keep: Node3D = _root
+	_root = hold
+	_block(Vector3(1.9, 0.9, 1.9), Vector3(6.9, 0.45, 0), _stone_dark)
+	_block(Vector3(2.1, 0.14, 2.1), Vector3(6.9, 0.9, 0), _gold, false)
 	var bird := PhoenixModel.new()
-	bird.position = Vector3(25.0, 0.95, z)
+	bird.position = Vector3(6.9, 0.95, 0)
 	bird.rotation.y = -PI / 2.0
 	bird.scale = Vector3.ONE * 5.0
 	bird.process_mode = Node.PROCESS_MODE_DISABLED
-	_root.add_child(bird)
+	hold.add_child(bird)
 	_petrify(bird, Mats.toon(Color(0.62, 0.52, 0.44), {"outline": 0.012, "grain": 0.2, "grain_scale": 3.0}))
-	var hue := OmniLight3D.new()
-	hue.light_color = sun
-	hue.light_energy = 2.2
-	hue.omni_range = 5.5
-	hue.position = Vector3(24.2, 3.0, z)
-	_root.add_child(hue)
+	_glow(Vector3(6.1, 3.0, 0), sun, 2.2, 5.5)
 	# its hour, painted on the wall behind it
 	var m_sun := Mats.toon(sun, {"emission": sun * 1.8, "outline": 0.0})
-	_part(_root, _ball, m_sun, Vector3(26.95, sun_y, z), Vector3(0.06, 0.62, 0.62))
+	_part(hold, _ball, m_sun, Vector3(8.88, sun_y, 0), Vector3(0.10, 0.62, 0.62))
 	if id == "noon":
 		for k in 8:
 			var a: float = TAU * k / 8.0
-			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(26.93, sun_y + sin(a) * 0.8, z + cos(a) * 0.8), Vector3(26.93, sun_y + sin(a) * 1.25, z + cos(a) * 1.25)]), [0.07, 0.02], 6), m_sun, Vector3.ZERO)
+			_part(hold, MeshKit.tube(PackedVector3Array([Vector3(8.86, sun_y + sin(a) * 0.8, cos(a) * 0.8), Vector3(8.86, sun_y + sin(a) * 1.25, cos(a) * 1.25)]), [0.07, 0.02], 6), m_sun, Vector3.ZERO)
 	else:
-		_block(Vector3(0.3, 0.75, 2.2), Vector3(26.9, sun_y - 0.4, z), _stone_dark, false)
-		_block(Vector3(0.34, 0.1, 2.4), Vector3(26.9, sun_y, z), _gold, false)
+		_block(Vector3(0.3, 0.75, 2.1), Vector3(8.84, sun_y - 0.4, 0), _stone_dark, false)
+		_block(Vector3(0.34, 0.1, 2.3), Vector3(8.84, sun_y, 0), _gold, false)
 	var hear := Interactable.new("Listen to the bird of %s" % title, 2.4, func() -> void: GameState.show_message(SAYS[id]))
-	hear.position = Vector3(23.7, 1.5, z)
-	_root.add_child(hear)
+	hear.position = Vector3(5.6, 1.5, 0)
+	hold.add_child(hear)
 	# its urn
 	var urn := StaticBody3D.new()
-	urn.position = Vector3(21.2, 0, z)
-	_root.add_child(urn)
+	urn.position = Vector3(3.4, 0, 0)
+	hold.add_child(urn)
 	_part(urn, MeshKit.column([[0.0, 0.26, 0.26], [0.1, 0.40, 0.40], [0.6, 0.55, 0.55], [1.05, 0.40, 0.40], [1.2, 0.24, 0.24], [1.32, 0.32, 0.32], [1.36, 0.28, 0.28]], 14), Mats.toon(sun.darkened(0.35), {"color2": Color(0.3, 0.2, 0.15), "gradient": 1.0, "outline": 0.012}), Vector3.ZERO)
 	_part(urn, MeshKit.ring(0.42, 0.42, Vector2(0.04, 0.03), 20), _gold, Vector3(0, 1.0, 0))
 	var cs := CollisionShape3D.new()
@@ -493,46 +527,10 @@ func _bird(id: String, z: float, sun: Color, sun_y: float) -> void:
 	cs.position.y = 0.68
 	urn.add_child(cs)
 	var reach := Interactable.new("Reach into the urn of %s" % title, 2.0, func() -> void: _reach(id))
-	reach.position = Vector3(20.6, 1.0, z)
-	_root.add_child(reach)
+	reach.position = Vector3(2.8, 1.0, 0)
+	hold.add_child(reach)
 	_urns[id] = reach
-
-
-## A low square of dark stone with a gold border, to set a chest on. No collision: it is walked over.
-func _plinth(pos: Vector3, side: float) -> void:
-	_block(Vector3(side, 0.1, side), pos + Vector3(0, 0.05, 0), _stone_dark, false)
-	_block(Vector3(side + 0.24, 0.07, side + 0.24), pos + Vector3(0, 0.035, 0), _gold, false)
-
-
-## A stone phoenix on a plinth: dressing, but solid.
-func _stone_bird(pos: Vector3, yaw: float, scale_by: float) -> void:
-	_block(Vector3(1.3, 0.8, 1.3), pos + Vector3(0, 0.4, 0), _stone_dark)
-	_block(Vector3(1.45, 0.12, 1.45), pos + Vector3(0, 0.8, 0), _gold, false)
-	var bird := PhoenixModel.new()
-	bird.position = pos + Vector3(0, 0.84, 0)
-	bird.rotation.y = yaw
-	bird.scale = Vector3.ONE * scale_by
-	bird.process_mode = Node.PROCESS_MODE_DISABLED
-	_root.add_child(bird)
-	_petrify(bird, Mats.toon(Color(0.62, 0.52, 0.44), {"outline": 0.012, "grain": 0.2, "grain_scale": 3.0}))
-
-
-## A drift of cold ash on the floor (no collision).
-func _ash_heap(pos: Vector3, r: float) -> void:
-	var m_ash := Mats.toon(Color(0.52, 0.50, 0.50), {"color2": Color(0.30, 0.28, 0.29), "gradient": 1.0, "outline": 0.0, "grain": 0.35, "grain_scale": 7.0})
-	_part(_root, MeshKit.blob(int(absf(pos.x * 7.0 + pos.z)), 0.25, 1.6, 0.4), m_ash, pos + Vector3(0, 0.01, 0), Vector3(r, r * 0.22, r * 0.8)).rotation.y = pos.x
-	_part(_root, MeshKit.blob(int(absf(pos.z * 5.0)), 0.3, 2.0, 0.4), m_ash, pos + Vector3(r * 0.5, 0.01, r * 0.3), Vector3(r * 0.5, r * 0.14, r * 0.45))
-
-
-## An iron chain hanging from the vault, a broken shackle at its end (no collision).
-func _chain(top: Vector3, length: float) -> void:
-	var iron := Mats.toon(Color(0.16, 0.14, 0.15), {"outline": 0.008, "spec": 0.6})
-	var link: ArrayMesh = MeshKit.ring(0.07, 0.11, Vector2(0.025, 0.025), 10, 6)
-	var n: int = int(length / 0.17)
-	for i in n:
-		var l := _part(_root, link, iron, top - Vector3(0, i * 0.17, 0))
-		l.rotation = Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)
-	_part(_root, MeshKit.ring(0.2, 0.2, Vector2(0.04, 0.05), 14), iron, top - Vector3(0, n * 0.17 + 0.16, 0)).rotation.x = PI / 2.0
+	_root = keep
 
 
 ## A shelf of jars against a side wall, 2 m long (solid as one box; the jars are not worth breaking).
@@ -558,35 +556,6 @@ func _shelf(pos: Vector3) -> void:
 				_part(_root, jar, clay, pos + Vector3(0, y + 0.04, -0.8 + k * 0.4), Vector3.ONE * sc)
 
 
-## A pyre bowl that is always burning (solid).
-func _fire_bowl(pos: Vector3) -> void:
-	var b := StaticBody3D.new()
-	b.position = pos
-	_root.add_child(b)
-	_part(b, MeshKit.column([[0.0, 0.40, 0.40], [0.14, 0.22, 0.22], [0.8, 0.18, 0.18], [0.95, 0.55, 0.55], [1.2, 0.70, 0.70]], 12), _gold, Vector3.ZERO)
-	var cs := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.6
-	cyl.height = 1.3
-	cs.shape = cyl
-	cs.position.y = 0.65
-	b.add_child(cs)
-	_flames(b, 1.3).position.y = 1.1
-	var light := OmniLight3D.new()
-	light.light_color = Color(1.0, 0.5, 0.18)
-	light.light_energy = 2.6
-	light.omni_range = 9.0
-	light.position.y = 2.0
-	b.add_child(light)
-
-
-func _petrify(n: Node, mat: Material) -> void:
-	if n is MeshInstance3D:
-		(n as MeshInstance3D).material_override = mat
-	for c in n.get_children():
-		_petrify(c, mat)
-
-
 func _reach(id: String) -> void:
 	if _urn_done:
 		return
@@ -597,21 +566,32 @@ func _reach(id: String) -> void:
 		for k: String in _urns:
 			(_urns[k] as Interactable).enabled = false
 		give_key("urn")
+		_move_door(_door_run, true)
 		Sfx.play("pickup", -6.0, 0.8)
-		GameState.show_message("Your fingers close on cold metal. Noon was the liar that gave itself away.\n\nYou found a SMALL KEY.")
+		GameState.show_message("Your fingers close on cold metal. Noon was the liar that gave itself away.\n\nYou found a SMALL KEY. And in the east wall, a door you had taken for a wall goes down.")
 	else:
 		GameState.show_message("Not a key. Something hot and furious, and it bites.\n\nThink again. Only ONE of the three birds is telling the truth.")
-		_foe("cinderling", it.position + Vector3(-1.6, 0.2, 0))
+		_foe("cinderling", it.global_position + (AVIARY - it.global_position).normalized() * 1.4 * Vector3(1, 0, 1) - Vector3(0, 0.8, 0))
 
 
 # ------------------------------------------------------------------ 6. the brute's roost (mini-boss, the plume)
 
 func _build_roost() -> void:
 	banner_color = Color(0.85, 0.36, 0.05)
-	chamber(11, 27, -30, -46, {}, ["s", "w"])
-	_adorn(11, 27, -30, -46, {"w": [-35.0]})
-	_lights(11, 27, -30, -46)
-	_revives.append([_rect(11, 27, -30, -46), Vector3(19, 0.3, -26.5)])
+	chamber(11, 27, -30, -46, {}, ["w", "e"])
+	_wall(-36.0, -29.0, 27.5, false, 0.0, H)
+	_wall(-47.0, -40.0, 27.5, false, 0.0, H)
+	_wall(-40.0, -36.0, 27.5, false, 0.0, 1.95)
+	_adorn(11, 27, -30, -46, {"w": [-35.0], "e": [-38.0], "e_high": [-38.0]})
+	_cut_corners(11, 27, -30, -46, 2.6, ["sw"])
+	_cut_corners(11, 27, -30, -46, 4.4, ["se", "ne", "nw"])
+	for q: Vector3 in [Vector3(11.6, 3.0, -38.6), Vector3(26.4, 3.0, -35.3), Vector3(26.4, 3.0, -40.7), Vector3(17.0, 3.0, -30.6)]:
+		_torch(q)
+	# she comes in on a perch at the side of it, through the second lock, and has to jump down
+	_floor(24.4, 27.6, -36.0, -40.0, 2.9, 2.9, _trim)
+	_block(Vector3(0.2, 0.14, 4.0), Vector3(24.45, 2.87, -38.0), _gold, false)
+	_lock2 = locked_door(Vector3(29.6, 2.9, -38.0), false, false, "l2")
+	_rise(_rect(11, 27.4, -30, -46), Vector3(33.6, 3.2, -38.2))
 	_plinth(Vector3(19, 0, -42.5), 5.0)
 	_plume_chest = Chest.new("phoenix_plume", "You found the PHOENIX PLUME!\n\nA single feather that never stops burning. Hold JUMP while falling to spread wings of flame and glide.")
 	_plume_chest.position = Vector3(19, 0.1, -42.5)
@@ -632,7 +612,7 @@ func _build_roost() -> void:
 		GameState.show_message("Flick: \"Wings! Well - borrowed ones. Hold jump when you're falling and try not to scream. You never scream. I mean you never WOULD.\"")
 		GameState.show_message("Flick: \"The west door's open. There was a very large hole out that way. I'm just mentioning it.\"")
 		GameState.set_objective("Glide across the Broken Span"))
-	pots([Vector3(12.6, 0, -31.4), Vector3(25.6, 0, -31.4), Vector3(25.4, 0, -44.6), Vector3(12.5, 0, -44.5), Vector3(13.4, 0, -44.8), Vector3(24.6, 0, -44.9)])
+	fight_pots("roost", [Vector3(12.0, 0, -39.4), Vector3(12.0, 0, -40.2), Vector3(20.4, 0, -31.0), Vector3(21.2, 0, -31.0), Vector3(15.8, 0, -31.0)], _how("roost"))
 	_add_fight("roost", _rect(11.5, 27, -32.5, -46), [_lock2], func() -> Array:
 		_brute = _foe("brute", Vector3(19, 0.6, -41.5)) as Cinderling
 		_brute_shed = false
@@ -705,10 +685,11 @@ func _build_span() -> void:
 
 ## A raised ledge at a pit's edge with a ramp up to it, and a gold feather pointing the way to leap.
 func _launch(x0: float, x1: float, z_s: float, z_n: float, foot: Vector3, top: Vector3, leap: Vector3) -> void:
-	_floor(x0, x1, z_s, z_n, 1.0, 1.0, _trim)
-	_ramp(foot, top, absf(x1 - x0) if absf(top.z - foot.z) > absf(top.x - foot.x) else absf(z_s - z_n))
+	# (a hand in from the floor's own edges, and sunk into it: faces that lie exactly on one another flicker)
+	_floor(x0 + 0.05, x1 - 0.05, z_s - 0.05, z_n + 0.05, 1.0, 1.3, _trim)
+	_ramp(foot, top, (absf(x1 - x0) if absf(top.z - foot.z) > absf(top.x - foot.x) else absf(z_s - z_n)) - 0.24)
 	var c := Vector3((x0 + x1) * 0.5, 1.03, (z_s + z_n) * 0.5)
-	_part(_root, MeshKit.tube(PackedVector3Array([c - leap * 1.1, c + leap * 1.2]), [Vector2(0.10, 0.02), Vector2(0.45, 0.02), Vector2(0.02, 0.02)], 6, Vector3.UP), _gold, Vector3.ZERO)
+	_part(_root, MeshKit.tube(PackedVector3Array([c - leap * 1.1, c + leap * 1.2]), [Vector2(0.02, 0.10), Vector2(0.02, 0.45), Vector2(0.02, 0.02)], 6, Vector3.UP), _gold, Vector3.ZERO)
 
 
 # ------------------------------------------------------------------ 11. the ember niche (optional, shard)
@@ -727,7 +708,7 @@ func _build_niche() -> void:
 	_shard_chest.rotation.y = PI / 2.0
 	_root.add_child(_shard_chest)
 	_shard_chest.opened.connect(func() -> void: GameState.add_shard())
-	pots([Vector3(-20.6, 0, -47.2), Vector3(-20.6, 0, -53.8), Vector3(-12.6, 0, -47.2)])
+	fight_pots("niche", [Vector3(-20.6, 0, -47.2), Vector3(-20.6, 0, -53.8), Vector3(-12.6, 0, -47.2)], _how("niche"))
 	var coal := Mats.toon(Color(1.0, 0.32, 0.08), {"emission": Color(1.8, 0.45, 0.06), "outline": 0.006, "spec": 0.8})
 	for c: Array in [[-21.2, -50.5, 1.0], [-21.3, -49.3, 0.6], [-21.3, -51.6, 0.7], [-16.0, -54.5, 0.8], [-17.0, -54.6, 0.5], [-15.5, -46.5, 0.7], [-16.6, -46.4, 0.45]]:
 		_part(_root, MeshKit.gem(5, 0.5, 1.6, 0.3, 0.1), coal, Vector3(float(c[0]), 0.1, float(c[1])), Vector3.ONE * float(c[2])).rotation = Vector3(0.2 * float(c[2]), float(c[0]), 0.25)
@@ -739,8 +720,9 @@ func _build_niche() -> void:
 	_root.add_child(warm)
 	if not GameState.has_item("sanctum_shard"):
 		_stash(_shard_chest)
-		_add_fight("niche", _rect(-22, -13.5, -46, -55), [_door_niche], func() -> Array:
-			return [_foe("cinderling", Vector3(-20, 0.3, -48)), _foe("cinderling", Vector3(-20, 0.3, -53)), _foe("moth", Vector3(-18, 3.2, -50.5))],
+		var floor_: Rect2 = _rect(-22, -13.5, -46, -55)
+		_add_fight("niche", floor_, [_door_niche], func() -> Array:
+			return [_kiln(_spot(floor_, -0.1, 0.0, 0.1), _ring_in(floor_)), _foe("cinderling", _spot(floor_, -0.5, -0.55, 0.3)), _foe("moth", _spot(floor_, 0.0, 0.4, 3.2))],
 		func() -> void:
 			_reveal(_shard_chest))
 
@@ -769,7 +751,7 @@ func _build_undercroft() -> void:
 		_part(_root, MeshKit.blob(k + 40, 0.3, 1.5, 0.4), iron, Vector3(-19.5 + cos(a) * 3.6, 0.05, -37.0 + sin(a) * 3.2), Vector3(0.35, 0.12, 0.22)).rotation.y = a
 	_part(_root, _ball, Mats.toon(Color(0.42, 0.42, 0.45), {"outline": 0.0}), Vector3(-19.5, 0.02, -37.0), Vector3(2.2, 0.03, 2.2))
 	_tablet(Vector3(-19.5, 0, -33.0), 0.0, "Read the tablet", "THE UNDERCROFT\n\nEach time she burned, most of her rose. What would not rise was swept down here, and the fire above was lit to keep it in.\n\nThe iron seal in this floor is broken. It was broken from the inside. The room is swept clean.")
-	pots([Vector3(-25.6, 0, -32.4), Vector3(-13.4, 0, -32.4), Vector3(-25.6, 0, -39.0), Vector3(-13.4, 0, -44.0), Vector3(-14.2, 0, -44.2)])
+	fight_pots("undercroft", [Vector3(-25.6, 0, -32.4), Vector3(-13.4, 0, -32.4), Vector3(-25.6, 0, -39.0), Vector3(-13.4, 0, -44.0), Vector3(-14.2, 0, -44.2)], _how("undercroft"))
 	for c: Vector3 in [Vector3(-22.3, 0, -35.2), Vector3(-16.7, 0, -35.2), Vector3(-22.3, 0, -38.8), Vector3(-16.7, 0, -38.8)]:
 		_chain(c + Vector3(0, 8.4, 0), 5.6 + fmod(absf(c.x + c.z), 1.0) * 1.2)
 	var cold := OmniLight3D.new()
@@ -787,9 +769,14 @@ func _build_undercroft() -> void:
 		_root.add_child(s)
 	_root = self
 	_revives.append([_rect(-27, -12, -31, -45), Vector3(-8, -4.2, -42.5)])
-	_add_fight("undercroft", _rect(-27, -14.5, -31, -45), [_door_bed], func() -> Array:
+	var floor_: Rect2 = _rect(-27, -14.5, -31, -45)
+	_add_fight("undercroft", floor_, [_door_bed], func() -> Array:
 		GameState.show_message("Flick: \"I don't like it down here. It smells like you. Like you, but cold. ...And we're not alone.\"")
-		return [_foe("cinderling", Vector3(-24, -4.2, -34)), _foe("cinderling", Vector3(-24, -4.2, -40)), _foe("cinderling", Vector3(-19, -4.2, -33)), _foe("moth", Vector3(-21, -1.2, -37)), _foe("moth", Vector3(-17, -1.0, -39))],
+		# one of them comes at once, with company; the other sees how that goes
+		var first: Array = [_kiln(_spot(floor_, -0.15, 0.1, -4.4), _ring_in(floor_)), _foe("cinderling", _spot(floor_, -0.5, -0.4, -4.2)), _foe("moth", _spot(floor_, 0.3, 0.0, -1.1))]
+		var second: EliteKiln = _kiln(_spot(floor_, 0.2, 0.55, -4.4), _ring_in(floor_))
+		second.hold_back(first)
+		return first + [second],
 	func() -> void:
 		_move_door(_door_under, true)
 		GameState.set_objective("Climb the Stair of Ash"))
@@ -829,8 +816,13 @@ func _build_stair() -> void:
 	_torch(Vector3(-32.4, 5.8, -24.5))
 	_torch(Vector3(-29.6, 0.5, -38.0))
 	_revives.append([_rect(-33, -29, -22.5, -45), Vector3(-31, -4.2, -43)])
+	# small key 3, at the head of the stair: in front of her all the way up
+	_block(Vector3(1.7, 0.1, 1.3), Vector3(-31, 3.05, -23.2), _stone_dark, false)
+	_block(Vector3(1.9, 0.07, 1.5), Vector3(-31, 3.035, -23.2), _gold, false)
+	_key3 = key_chest(Vector3(-31, 3.1, -23.2), PI, false, "k3")
+	_key3.opened.connect(func() -> void: GameState.set_objective("Take the key to the west door of the Gallery of Ages"))
 	_triggers.append([_rect(-33, -29, -22.5, -30), func() -> void:
-		GameState.show_message("Flick: \"I know this doorway. We saw it from underneath, hours ago, in the hall with the cinders. That chest on the tall block - it's a glide from here. A good one.\""), false])
+		GameState.show_message("Flick: \"I know this doorway. We saw it from underneath, hours ago, in the hall with the cinders. And that chest, over on the tall block - it's a glide from here. A good one.\""), false])
 
 
 # ------------------------------------------------------------------ 8. the gallery of ages (second hub)
@@ -846,11 +838,6 @@ func _build_gallery() -> void:
 	_revives.append([_rect(-10, 10, -57, -73), Vector3(0, 0.3, -59)])
 	_lock3 = locked_door(Vector3(-10.5, 0, -65), false, false, "l3")
 	_boss_door = locked_door(Vector3(0, 0, -73.5), true, true, "bd")
-	# the feather-lock stands only a hand proud of the door: the camera backs up against this door when
-	# it shuts behind her, and must not end up inside the jewel
-	for c in _boss_door.get_children():
-		if c is MeshInstance3D and (c as MeshInstance3D).scale.x > 1.5:
-			(c as MeshInstance3D).scale = Vector3(1.6, 1.6, 0.84)
 	for p: Vector3 in [Vector3(-5, 0, -61), Vector3(5, 0, -61), Vector3(-5, 0, -69), Vector3(5, 0, -69)]:
 		_pillar(p)
 	_carpet(Vector3(0, 0, -65.0), Vector3(2.6, 0.04, 15.0))
@@ -871,14 +858,13 @@ func _build_flue() -> void:
 	banner_color = Color(0.20, 0.30, 0.42)
 	chamber(11, 29, -57, -73, {}, ["w"], false)
 	_adorn(11, 29, -57, -73, {"w": [-65.0]}, true)
-	_floor(11, 17, -57, -73, 0.0, 8.0)
-	_floor(24, 29, -57, -73, 0.0, 8.0)
-	_pit(17, 24, -57, -73, ["n", "s"])
+	_floor(11, 17, -57, -73, 0.0, 1.0)
+	_floor(24, 29, -57, -73, 0.0, 1.0)
+	_grid_floor()
 	for z: float in [-59.0, -71.0]:
 		_torch(Vector3(28.4, 3.0, z))
 	_torch(Vector3(11.6, 3.0, -59.5))
 	_torch(Vector3(11.6, 3.0, -70.5))
-	_launch(14, 17, -57, -61, Vector3(15.5, 0, -63.75), Vector3(15.5, 1, -61), Vector3(1, 0, 0))
 	zone(11, 17, -57, -73, Vector3(13, 0.3, -65))
 	zone(24, 29, -57, -73, Vector3(26.5, 0.3, -61))
 	_revives.append([_rect(11, 29, -57, -73), Vector3(8, 0.3, -65)])
@@ -886,7 +872,7 @@ func _build_flue() -> void:
 	_crystal.position = Vector3(12.6, 0, -71.2)
 	_root.add_child(_crystal)
 	_crystal.struck.connect(_on_crystal)
-	_tablet(Vector3(12.0, 0, -61.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nBehind the far gate hangs the DAMPER. Haul it down and the great fire under the Span starves.\n\nStrike the crystal and the gate opens - for a dozen heartbeats, no more. The floor is not coming back. Use the ledge.")
+	_tablet(Vector3(12.0, 0, -61.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nBehind the far gate hangs the DAMPER. Haul it down and the great fire under the Span starves.\n\nStrike the crystal and the gate opens - for a dozen heartbeats, no more. The floor breathes. Three rows of it, one after another. Go when it breathes in.")
 	# the far ledge: a gated alcove behind bars, and a statue to carry her back
 	_wall(24.0, 24.5, -67.0, true, 0.0, H)
 	_wall(28.5, 29.0, -67.0, true, 0.0, H)
@@ -896,14 +882,21 @@ func _build_flue() -> void:
 	# the damper chain
 	var iron := Mats.toon(Color(0.16, 0.14, 0.15), {"outline": 0.008, "spec": 0.6})
 	_part(_root, MeshKit.round_box(Vector3(1.6, 2.2, 0.2), 0.05), iron, Vector3(26.5, 3.6, -72.85))
-	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(26.5, 4.4, -72.5), Vector3(26.5, 1.6, -72.5)]), [0.06, 0.06], 6), iron, Vector3.ZERO)
-	_part(_root, MeshKit.ring(0.22, 0.22, Vector2(0.05, 0.05), 16), _gold, Vector3(26.5, 1.4, -72.5)).rotation.x = PI / 2.0
+	# the chain runs down out of a slot over the plate and ends in a ring at the height of her raised hands;
+	# hauled, it comes down as one piece (_haul)
+	_damper_chain = Node3D.new()
+	_damper_chain.position = Vector3(26.5, 0, -72.42)
+	_root.add_child(_damper_chain)
+	var link: ArrayMesh = MeshKit.ring(0.055, 0.085, Vector2(0.017, 0.017), 10)
+	for k in 34:
+		_part(_damper_chain, link, iron, Vector3(0, 2.32 + k * 0.125, 0)).rotation = Vector3(PI / 2.0, 0, 0) if k % 2 == 0 else Vector3(PI / 2.0, PI / 2.0, 0)
+	_part(_damper_chain, MeshKit.ring(0.17, 0.17, Vector2(0.032, 0.032), 20), _gold, Vector3(0, 2.06, 0)).rotation.x = PI / 2.0
+	_block(Vector3(0.7, 0.5, 0.5), Vector3(26.5, 5.55, -72.6), _trim, false)
 	_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _pip_on, Vector3(26.5, 4.0, -72.7), Vector3(0.5, 0.5, 0.2))
 	_damper = Interactable.new("Haul down the damper chain", 2.4, _pull_damper)
 	_damper.position = Vector3(26.5, 1.2, -72.0)
 	_damper.name = "Damper"
 	_root.add_child(_damper)
-	warp_statue(Vector3(27.6, 0, -58.4), PI, "Ride the ember back across", Vector3(13, 0.3, -65))
 	_part(_root, MeshKit.column([[5.6, 4.4, 4.4], [5.9, 4.2, 4.2], [7.6, 1.6, 1.6], [8.7, 1.4, 1.4]], 4), iron, Vector3(20.5, 0, -65.0)).rotation.y = PI / 4.0
 	_part(_root, MeshKit.ring(4.25, 4.25, Vector2(0.14, 0.14), 4), _gold, Vector3(20.5, 5.75, -65.0)).rotation.y = PI / 4.0
 	for px: float in [18.2, 19.6, 21.4, 22.8]:
@@ -916,19 +909,119 @@ func _build_flue() -> void:
 	_triggers.append([_rect(11, 17, -57, -73), func() -> void: _foe("moth", Vector3(13.5, 3.4, -68.0)), false])
 
 
+const ROWS: Array[float] = [18.3, 20.5, 22.7]      # where the flue breathes out (x)
+const BREATH := 3.3                                # seconds from one breath to the next
+const BLAZE := 1.35                                # ...of which it burns this long
+
+var _jets: Array = []                              # [the fires of a row, its light]
+var _breath_t := 0.0
+
+
+## An iron grating over the flue, and three rows of slots in it that the great fire breathes out of.
+func _grid_floor() -> void:
+	var iron := Mats.toon(Color(0.19, 0.16, 0.17), {"outline": 0.008, "spec": 0.6, "grain": 0.35, "grain_scale": 5.0})
+	_block(Vector3(7.0, 1.0, 16.0), Vector3(20.5, -0.56, -65.0), Mats.toon(Color(0.12, 0.08, 0.08), {"outline": 0.0, "rim": 0.0}))
+	_block(Vector3(7.0, 0.06, 16.0), Vector3(20.5, -0.05, -65.0), _lava, false)
+	for k in 25:
+		_block(Vector3(6.96, 0.09, 0.30), Vector3(20.5, -0.035, -57.35 - k * 0.6375), iron, false)
+	for x: float in [17.1, 19.4, 21.6, 23.9]:
+		_block(Vector3(0.62, 0.10, 15.9), Vector3(x, -0.02, -65.0), iron, false)
+	for x: float in ROWS:
+		var fires: Array = []
+		for sx: float in [-0.42, 0.42]:
+			_block(Vector3(0.12, 0.12, 15.9), Vector3(x + sx, 0.0, -65.0), _gold, false)
+		for k in 11:
+			var f: Node3D = _flames(_root, 1.0)
+			f.position = Vector3(x, -0.05, -58.0 - 1.4 * k)
+			f.scale = Vector3.ONE * 0.12
+			fires.append(f)
+		var l := _glow(Vector3(x, 1.4, -65.0), Color(1.0, 0.5, 0.18), 0.6, 9.0)
+		_jets.append([fires, l])
+
+
+## The three rows breathe in turn, west to east, so that somebody who follows the first of them in can cross.
+func _breathe(delta: float, ember: CharacterBody3D) -> void:
+	_breath_t += delta
+	for i in ROWS.size():
+		var fires: Array = _jets[i][0]
+		var t: float = fposmod(_breath_t - 0.42 * i, BREATH)
+		var h := 0.0
+		if _span_hot:
+			h = smoothstep(0.0, 0.18, t) * (1.0 - smoothstep(BLAZE - 0.15, BLAZE + 0.12, t))
+			if h == 0.0 and t > BREATH - 0.45:
+				h = 0.16                       # it draws itself up first, for whoever is watching
+		for k in fires.size():
+			(fires[k] as Node3D).scale = Vector3(0.55 + 0.6 * h, 0.10 + 1.75 * h * (1.0 + 0.12 * sin(_breath_t * 17.0 + k * 2.0)), 0.55 + 0.6 * h)
+			(fires[k] as Node3D).visible = _span_hot
+		(_jets[i][1] as OmniLight3D).light_energy = (0.5 + 3.4 * h) if _span_hot else 0.0
+		if _span_hot and t < delta and absf(ember.global_position.x - 20.5) < 10.0 and ember.global_position.z < -56.0 and ember.global_position.x > 10.0:
+			Sfx.play("flame", -9.0, 0.7)
+		var p: Vector3 = ember.global_position
+		if h > 0.55 and absf(p.x - ROWS[i]) < 0.62 and p.y < 2.3 and p.y > -0.5 and p.z < -57.0 and p.z > -73.0:
+			ember.call("hurt", 1, Vector3(ROWS[i] + 0.4, p.y, p.z))
+
+
 func _pull_damper() -> void:
 	if not _span_hot:
 		return
+	_span_hot = false
 	_damper.enabled = false
 	_gate_done = true
 	if not _gate_open:
 		_gate_open = true
 		_move_door(_gate, true)
-	_cool_span()
 	mark("damper")
+	await _haul()
+	if not is_inside_tree():
+		return
 	GameState.show_message("The chain comes down an arm's length and locks. Deep in the walls a great iron throat closes.\n\nSomewhere to the south, a roar you had stopped noticing goes quiet.")
 	GameState.show_message("Flick: \"That was the fire under the bridge. It's out. And there was a door down there, in the pit wall, under the flames. ...Why do I know that? Don't answer that.\"")
 	GameState.set_objective("Climb down into the pit under the Broken Span")
+
+
+## She takes the ring in both hands and hangs her weight on it; the chain comes down, the throat over the pit
+## shuts, and we are shown what that did: far off, the fire under the Span sinks and dies and a door opens in its bed.
+func _haul() -> void:
+	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
+	var home: Camera3D = get_viewport().get_camera_3d()
+	if ember == null or home == null:
+		_cool_span()
+		return
+	ember.frozen = true
+	var tw := create_tween()
+	tw.tween_property(ember, "global_position", Vector3(26.5, ember.global_position.y, -72.12), 0.25)
+	tw.parallel().tween_property(ember, "rotation:y", ember.rotation.y + angle_difference(ember.rotation.y, PI), 0.25)
+	await tw.finished
+	ember.model.play("haul")
+	var eye := Camera3D.new()
+	eye.fov = 52.0
+	add_child(eye)
+	eye.look_at_from_position(Vector3(24.95, 1.7, -69.2), Vector3(26.5, 1.75, -72.3))
+	eye.make_current()
+	await get_tree().create_timer(0.62).timeout
+	Sfx.play("block", -5.0, 0.55)
+	var pull := create_tween()
+	pull.tween_property(_damper_chain, "position:y", -0.62, 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await pull.finished
+	Sfx.play("stone", -2.0, 0.6)
+	Sfx.play("block", -4.0, 0.4)
+	await get_tree().create_timer(0.75).timeout
+	# the Span
+	eye.look_at_from_position(Vector3(5.2, 1.3, -42.9), Vector3(-10.5, -3.3, -42.5))
+	await get_tree().create_timer(0.35).timeout
+	Sfx.play("flame", -2.0, 0.5)
+	var out := create_tween().set_parallel()
+	out.tween_property(_span_lava, "position:y", -4.75, 1.3).set_trans(Tween.TRANS_SINE)
+	out.tween_property(_span_glow, "light_energy", 1.2, 1.3)
+	out.tween_property(_span_glow, "light_color", Color(0.9, 0.6, 0.45), 1.3)
+	await out.finished
+	_move_door(_door_bed, true)
+	await get_tree().create_timer(1.35).timeout
+	_cool_span(true)
+	if is_instance_valid(home):
+		home.make_current()
+	eye.queue_free()
+	ember.frozen = false
 
 
 ## The fire under the Broken Span goes out: its bed can be walked, and the door in the pit wall opens.
@@ -970,163 +1063,29 @@ func _run_gate(delta: float, at: Vector3) -> void:
 			_move_door(_gate, false)
 
 
-# ------------------------------------------------------------------ 10. the tally vault (riddle 3, boss key)
-
-func _build_tally() -> void:
-	banner_color = Color(0.12, 0.42, 0.40)
-	chamber(-31, -11, -57, -73, {}, ["e"], false)
-	_adorn(-31, -11, -57, -73, {"e": [-65.0]}, true)
-	_floor(-17, -11, -57, -73, 0.0, 8.0)
-	_floor(-31, -25, -57, -73, -1.5, 6.5)
-	_pit(-25, -17, -57, -73, [])
-	_block(Vector3(16, 8, 1), Vector3(-24, -4, -73.5), _stone_dark)
-	_block(Vector3(16, 8, 1), Vector3(-24, -4, -56.5), _stone_dark)
-	_block(Vector3(1, 8, 18), Vector3(-31.5, -4, -65), _stone_dark)
-	_torch(Vector3(-11.6, 3.0, -59.0))
-	_torch(Vector3(-11.6, 3.0, -71.0))
-	_torch(Vector3(-30.4, 1.8, -60.0))
-	_torch(Vector3(-30.4, 1.8, -70.0))
-	zone(-17, -11, -57, -73, Vector3(-13, 0.3, -65))
-	zone(-31, -25, -57, -73, Vector3(-28, -1.2, -61))
-	_revives.append([_rect(-31, -11, -57, -73), Vector3(-13, 0.3, -65)])
-	_tablet(Vector3(-11.7, 0, -60.5), -PI / 2.0, "Read the tablet", TALLY_TEXT)
-	_wheel("flame", Vector3(-16.0, 0, -71.6))
-	_wheel("wing", Vector3(-14.0, 0, -71.6))
-	_wheel("egg", Vector3(-12.0, 0, -71.6))
-	# the chain that asks the wheels
-	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(-14.5, 4.2, -57.3), Vector3(-14.5, 1.5, -57.3)]), [0.04, 0.04], 6), _gold, Vector3.ZERO)
-	_part(_root, MeshKit.ring(0.16, 0.16, Vector2(0.04, 0.04), 16), _gold, Vector3(-14.5, 1.35, -57.3)).rotation.x = PI / 2.0
-	_block(Vector3(0.5, 0.3, 0.3), Vector3(-14.5, 4.3, -57.15), _trim, false)
-	var pull := Interactable.new("Pull the chain", 2.2, _pull_chain)
-	pull.position = Vector3(-14.5, 1.2, -57.8)
-	pull.name = "TallyChain"
-	_root.add_child(pull)
-	# across the gap, a hand lower: the nest
-	var twig := Mats.toon(Color(0.42, 0.26, 0.14), {"outline": 0.012, "grain": 0.4, "grain_scale": 8.0})
-	var nest := Vector3(-28.0, -1.5, -67.5)
-	_part(_root, MeshKit.ring(1.15, 1.15, Vector2(0.26, 0.20), 20), twig, nest + Vector3(0, 0.16, 0))
-	_part(_root, MeshKit.ring(0.95, 0.95, Vector2(0.20, 0.16), 18), twig, nest + Vector3(0, 0.36, 0)).rotation.y = 0.4
-	var shell := Mats.toon(Color(1.0, 0.93, 0.78), {"emission": Color(0.55, 0.40, 0.22), "spec": 0.5, "outline": 0.014})
-	for k in int(TALLY["egg"]):
-		# side by side as seen from the ledge, so none hides behind another
-		_part(_root, _ball, shell, nest + Vector3(0.15 * absf(k - 1.0), 0.66, (k - 1.0) * 0.66), Vector3(0.30, 0.44, 0.30))
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.8, 0.5)
-	glow.light_energy = 3.0
-	glow.omni_range = 8.0
-	glow.position = nest + Vector3(0, 2.6, 0)
-	_root.add_child(glow)
-	var nest_body := StaticBody3D.new()
-	nest_body.position = nest + Vector3(0, 0.4, 0)
-	var ncs := CollisionShape3D.new()
-	var ncyl := CylinderShape3D.new()
-	ncyl.radius = 1.3
-	ncyl.height = 0.8
-	ncs.shape = ncyl
-	nest_body.add_child(ncs)
-	_root.add_child(nest_body)
-	_boss_chest = key_chest(Vector3(-28.0, -1.5, -63.0), PI / 2.0, true, "bk")
-	_stash(_boss_chest)
-	_boss_chest.opened.connect(func() -> void:
-		GameState.set_objective("Open the great door in the Gallery of Ages")
-		GameState.show_message("Flick: \"Feather-shaped. Told you. ...I mean, the DOOR told you. The statue will carry us back up.\""))
-	warp_statue(Vector3(-28.0, -1.5, -58.6), PI, "Ride the ember back to the ledge", Vector3(-13, 0.3, -65))
-	# more times than she can count: fives, scratched into the wall above the wheels
-	var scratch: ArrayMesh = MeshKit.round_box(Vector3(0.06, 0.5, 0.05), 0.02)
-	var m_scratch := Mats.toon(Color(0.24, 0.17, 0.14), {"outline": 0.0})
-	for row in 3:
-		for g in 7:
-			var gx: float = -16.6 + g * 0.82
-			var gy: float = 2.5 + row * 0.75
-			if row == 2 and g > 3:
-				continue
-			for m in 4:
-				_part(_root, scratch, m_scratch, Vector3(gx + m * 0.13, gy, -72.96)).rotation.z = 0.06 * ((m + g) % 3 - 1)
-			_part(_root, scratch, m_scratch, Vector3(gx + 0.2, gy, -72.95), Vector3(1.0, 1.5, 1.0)).rotation.z = 1.05
-	pots([Vector3(-12.2, 0, -58.0), Vector3(-29.8, -1.5, -72.0), Vector3(-26.0, -1.5, -72.0), Vector3(-30.0, -1.5, -61.0)])
-	_triggers.append([_rect(-17, -11, -57, -73), func() -> void:
-		GameState.show_message("Flick: \"Counting. Oh good. I can count. One, two, lots.\""), false])
-
-
-## A counting wheel: six pips on its face, one to six of them lit. Using it turns it on by one.
-func _wheel(id: String, pos: Vector3) -> void:
-	var drum := _block(Vector3(1.0, 1.3, 0.9), pos + Vector3(0, 0.65, 0), _stone_dark)
-	_emblem(drum, id, Vector3(0, 0.65, 0))
-	_part(drum, MeshKit.round_box(Vector3(0.9, 0.3, 0.06), 0.02), _trim, Vector3(0, 0.25, 0.46))
-	var pips: Array = []
-	for i in 6:
-		pips.append(_part(drum, MeshKit.gem(4, 0.5, 0.5, 0.5, 0.1), _pip_off, Vector3(-0.35 + i * 0.14, 0.25, 0.5), Vector3(0.11, 0.2, 0.06)))
-	var it := Interactable.new("", 2.0, func() -> void: _turn_wheel(id))
-	it.position = pos + Vector3(0, 1.0, 0.7)
-	_root.add_child(it)
-	_wheels[id] = {"n": 1, "pips": pips, "inter": it}
-	_show_wheel(id)
-
-
-func _show_wheel(id: String) -> void:
-	var w: Dictionary = _wheels[id]
-	var n: int = w["n"]
-	var pips: Array = w["pips"]
-	for i in pips.size():
-		(pips[i] as MeshInstance3D).material_override = _pip_on if i < n else _pip_off
-	(w["inter"] as Interactable).prompt = "Turn the wheel of %s (it shows %d)" % [id.to_upper(), n]
-
-
-func _turn_wheel(id: String) -> void:
-	if _tally_done:
-		return
-	var w: Dictionary = _wheels[id]
-	w["n"] = int(w["n"]) % 6 + 1
-	Sfx.play("stone", -12.0, 2.2)
-	_show_wheel(id)
-
-
-func _pull_chain() -> void:
-	if _tally_done:
-		return
-	var right := true
-	for id: String in TALLY:
-		if int(_wheels[id]["n"]) != int(TALLY[id]):
-			right = false
-	if right:
-		_tally_done = true
-		for id: String in _wheels:
-			(_wheels[id]["inter"] as Interactable).enabled = false
-		_reveal(_boss_chest)
-		mark("tally")
-		GameState.show_message("Four fires. Two liars. Three eggs. The wheels lock with a sound like a held breath let go.\n\nAcross the gap, beside the nest, something heavy settles onto the stone.")
-		GameState.show_message("Flick: \"It's lower than us. So it's further than it looks, and that's FINE, because you've got wings. Run, jump, hold on.\"")
-	else:
-		_tally_misses += 1
-		for id: String in _wheels:
-			_wheels[id]["n"] = 1
-			_show_wheel(id)
-		Sfx.play("block", -4.0, 0.5)
-		GameState.show_message("The chain goes slack. All three wheels spin back to a single mark, and something in the rafters wakes up.\n\nThat was not the count.")
-		if get_tree().get_nodes_in_group("enemy").size() < 3:
-			_foe("moth", Vector3(-14, 3.6, -65))
-
-
 # ------------------------------------------------------------------ 12. the pyre crown (boss)
 
 func _build_crown() -> void:
 	banner_color = Color(0.86, 0.50, 0.08)
 	chamber(-10, 10, -74, -96, {"n": [0.0]}, ["s"])
 	_adorn(-10, 10, -74, -96)
-	_lights(-10, 10, -74, -96)
+	_cut_corners(-10, 10, -74, -96, 5.6)
 	_torch(Vector3(-9.4, 3.0, -85))
 	_torch(Vector3(9.4, 3.0, -85))
 	_arch(Vector3(0, 0, -96.5), true)
 	_revives.append([_rect(-10, 10, -74, -96), Vector3(0, 0.3, -70.5)])
 	_door_vault = door_at(Vector3(0, 0, -96.5), true, true)
-	for c: Vector3 in [Vector3(-8.3, 0, -77.8), Vector3(8.3, 0, -77.8), Vector3(-8.3, 0, -93.2), Vector3(8.3, 0, -93.2)]:
+	for c: Vector3 in [Vector3(-6.4, 0, -78.2), Vector3(6.4, 0, -78.2), Vector3(-6.4, 0, -92.0), Vector3(6.4, 0, -92.0)]:
 		_fire_bowl(c)
-	_sigil(Vector3(-5.5, 3.4, -95.9))
-	_sigil(Vector3(5.5, 3.4, -95.9))
+	_sigil(Vector3(-3.4, 3.4, -95.9))
+	_sigil(Vector3(3.4, 3.4, -95.9))
+	for z: float in [-81.0, -89.0]:
+		_torch(Vector3(-9.4, 3.0, z))
+		_torch(Vector3(9.4, 3.0, z))
 	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
 	_part(_root, MeshKit.ring(7.0, 7.0, Vector2(0.12, 0.02), 64), inlay, Vector3(0, 0.02, -85))
 	_part(_root, MeshKit.ring(3.0, 3.0, Vector2(0.10, 0.02), 40), inlay, Vector3(0, 0.02, -85))
-	pots([Vector3(-8.8, 0, -75.2), Vector3(8.8, 0, -75.2), Vector3(-8.8, 0, -94.8), Vector3(8.8, 0, -94.8), Vector3(-8.0, 0, -75.0), Vector3(8.0, 0, -94.9)])
+	fight_pots("crown", [Vector3(-9.0, 0, -82.6), Vector3(9.0, 0, -82.6), Vector3(-9.0, 0, -87.4), Vector3(9.0, 0, -87.4), Vector3(-9.0, 0, -86.6), Vector3(9.0, 0, -83.4)], _how("crown"))
 	_add_fight("crown", _rect(-10, 10, -77.5, -96), [_boss_door], func() -> Array:
 		_sentinel = SanctumSentinel.new()
 		_sentinel_shed = false
@@ -1203,10 +1162,10 @@ func _process(delta: float) -> void:
 	_hushed = reading
 	if ember.is_on_floor():
 		for r: Array in _revives:
-			if (r[0] as Rect2).has_point(at):
+			if in_zone(r, 2, p):
 				_revive = r[1]
 	for t: Array in _triggers:
-		if not t[2] and (t[0] as Rect2).has_point(at) and p.y > -3.0:
+		if not t[2] and p.y > -3.0 and in_zone(t, 3, p):
 			t[2] = true
 			(t[1] as Callable).call()
 	for f: Dictionary in _fights:
@@ -1223,7 +1182,7 @@ func _process(delta: float) -> void:
 			for e: Variant in f["foes"]:
 				if is_instance_valid(e) and (e as Node3D).global_position.y < kill_y - 4.0:
 					(e as Node).queue_free()
-			var alive: Array = (f["foes"] as Array).filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Node).is_queued_for_deletion())
+			var alive: Array = (f["foes"] as Array).filter(func(e: Variant) -> bool: return FoeKit.on_its_feet(e))
 			f["foes"] = alive
 			_foes = alive
 			if f["id"] == "roost" and is_instance_valid(_brute) and GameState.hearts < _hearts_seen and p.distance_to(_brute.global_position) < 2.8:
@@ -1238,8 +1197,8 @@ func _process(delta: float) -> void:
 				_brute_shed = true
 				for sx: float in [-1.5, 1.5]:
 					var spot: Vector3 = _brute.global_position + Vector3(sx, 0.3, 1.0)
-					spot.x = clampf(spot.x, 12.4, 25.6)        # never inside a wall: nothing is under the walls
-					spot.z = clampf(spot.z, -44.6, -31.4)
+					spot.x = clampf(spot.x, 13.4, 23.6)        # never inside a wall: nothing is under the walls
+					spot.z = clampf(spot.z, -43.6, -32.4)
 					alive.append(_foe("cinderling", spot))
 			if f["id"] == "crown" and not _sentinel_shed and is_instance_valid(_sentinel) and _sentinel.hp > 0 and _sentinel.hp * 2 <= SanctumSentinel.HP:
 				# hurt past half, it calls two cinders out of the pyre bowls behind it
@@ -1256,6 +1215,9 @@ func _process(delta: float) -> void:
 	_hearts_seen = GameState.hearts
 	if not reading:
 		_run_gate(delta, p)
+		_breathe(delta, ember)
+	_tick_east()
+	_tick_west(delta)
 	# the fire under the Span, while it burns
 	if _span_hot and p.y < -3.0 and _span_pit.has_point(at):
 		ember.global_position = checkpoint
@@ -1268,220 +1230,31 @@ func _process(delta: float) -> void:
 		mark("balcony")
 
 
-func _add_fight(id: String, rect: Rect2, seal: Array, spawn: Callable, win: Callable) -> void:
-	_fights.append({"id": id, "rect": rect, "seal": seal, "spawn": spawn, "win": win, "state": 0, "foes": []})
+## A place on the floor of a fight, by how far it is from the middle of it towards the walls (-1 to 1, west to east and
+## north to south): the fight goes along when its rect is moved.
+func _spot(r: Rect2, u: float, v: float, y: float) -> Vector3:
+	return Vector3(r.get_center().x + u * r.size.x * 0.5, y, r.get_center().y + v * r.size.y * 0.5)
 
 
-func fight(id: String) -> Dictionary:
-	for f: Dictionary in _fights:
-		if f["id"] == id:
-			return f
-	return {}
+## How far round the middle of it one of the great ones may walk: clear of the walls, and the pots along them.
+func _ring_in(r: Rect2) -> float:
+	return maxf(3.0, minf(r.size.x, r.size.y) * 0.5 - 1.5)
 
 
-func _foe(kind: String, pos: Vector3) -> Node3D:
-	var e: Node3D
-	match kind:
-		"moth":
-			e = Moth.new()
-		"brute":
-			var b := Cinderling.new()
-			b.make_brute()
-			e = b
-		_:
-			e = Cinderling.new()
-	e.position = pos
-	_root.add_child(e)
-	return e
-
-
-func _stash(c: Chest) -> void:
-	c.visible = false
-	c.collision_layer = 0
-	c._inter.enabled = false
-
-
-func _reveal(c: Chest, quiet: bool = false) -> void:
-	c.visible = true
-	c.collision_layer = 1
-	c._inter.enabled = not c.taken and not (c.item != "" and GameState.has_item(c.item))
-	if not quiet:
-		Sfx.play("item", -10.0, 1.3)
-
-
-# ------------------------------------------------------------------ construction, local to this dungeon
-
-func _rect(x0: float, x1: float, z_south: float, z_north: float) -> Rect2:
-	return Rect2(x0, z_north, x1 - x0, z_south - z_north)
-
-
-## A slab of floor whose top is at `top`.
-func _floor(x0: float, x1: float, z_south: float, z_north: float, top: float = 0.0, depth: float = 1.0, mat: Material = null) -> void:
-	_block(Vector3(x1 - x0, depth, z_south - z_north), Vector3((x0 + x1) * 0.5, top - depth * 0.5, (z_south + z_north) * 0.5), mat if mat else _stone)
-
-
-## A walkable slope from `foot` to `top` (both on its upper surface, at the middle of its width).
-func _ramp(foot: Vector3, top: Vector3, width: float) -> void:
-	var d: Vector3 = top - foot
-	var zdir: Vector3 = d.normalized()
-	var flat: Vector3 = Vector3(d.x, 0, d.z).normalized()
-	var xdir: Vector3 = Vector3.UP.cross(flat).normalized()
-	var ydir: Vector3 = zdir.cross(xdir).normalized()
-	var body := StaticBody3D.new()
-	body.transform = Transform3D(Basis(xdir, ydir, zdir), (foot + top) * 0.5 - ydir * 0.5)
-	var size := Vector3(width, 1.0, d.length())
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = size
-	cs.shape = sh
-	body.add_child(cs)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = _trim
-	body.add_child(mi)
-	for sx: float in [-1.0, 1.0]:
-		_part(body, MeshKit.round_box(Vector3(0.14, 0.1, size.z), 0.03), _gold, Vector3(sx * (width * 0.5 - 0.12), 0.5, 0))
-	_root.add_child(body)
-
-
-## A fire pit: a bed of embers far below, and stone lining under the named walls.
-func _pit(x0: float, x1: float, z_south: float, z_north: float, liners: Array) -> void:
-	var w: float = x1 - x0
-	var l: float = z_south - z_north
-	var c := Vector3((x0 + x1) * 0.5, 0, (z_south + z_north) * 0.5)
-	_block(Vector3(w, 0.2, l), c + Vector3(0, -7.0, 0), _lava, false)
-	for k in 14:
-		var s: float = _rng.randf_range(0.5, 1.3)
-		_part(_root, MeshKit.blob(k + 3, 0.3, 1.4, 0.4), _stone_dark, c + Vector3(_rng.randf_range(-w, w) * 0.45, -6.95, _rng.randf_range(-l, l) * 0.45), Vector3(s, s * 0.5, s))
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(1.0, 0.45, 0.12)
-	glow.light_energy = 4.0
-	glow.omni_range = 16.0
-	glow.position = c + Vector3(0, -3.0, 0)
-	_root.add_child(glow)
-	for side: String in liners:
-		match side:
-			"n":
-				_block(Vector3(w, 8, 1), Vector3(c.x, -4, z_north - 0.5), _stone_dark)
-			"s":
-				_block(Vector3(w, 8, 1), Vector3(c.x, -4, z_south + 0.5), _stone_dark)
-			"e":
-				_block(Vector3(1, 8, l), Vector3(x1 + 0.5, -4, c.z), _stone_dark)
-			"w":
-				_block(Vector3(1, 8, l), Vector3(x0 - 0.5, -4, c.z), _stone_dark)
-
-
-## A standing stone tablet. yaw 0 = its face looks south (+Z).
-func _tablet(pos: Vector3, yaw: float, prompt: String, text: String) -> void:
-	var t := _block(Vector3(1.6, 2.0, 0.35), pos + Vector3(0, 1.0, 0), _stone_dark)
-	t.rotation.y = yaw
-	for y: float in [0.55, 0.25, -0.05]:
-		_part(t, MeshKit.round_box(Vector3(1.3 if y > 0.0 else 1.0, 0.12, 0.05), 0.02), _gold, Vector3(0, y, 0.19))
-	var read := Interactable.new(prompt, 2.4, func() -> void: GameState.show_message(text))
-	read.position = Vector3(0, 0.0, 0.7)
-	t.add_child(read)
-
-
-func _carpet(pos: Vector3, size: Vector3) -> void:
-	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.5), "gradient": 1.0, "outline": 0.0})
-	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
-	_block(size, pos + Vector3(0, 0.02, 0), cloth, false)
-	_block(size + Vector3(0.3, -0.01, 0.3), pos + Vector3(0, 0.012, 0), inlay, false)
-
-
-## Torches high on the side walls near each end of a room.
-func _lights(x0: float, x1: float, z_south: float, z_north: float) -> void:
-	for z: float in [z_south - 2.2, z_north + 2.2]:
-		_torch(Vector3(x0 + 0.6, 3.0, z))
-		_torch(Vector3(x1 - 0.6, 3.0, z))
-
-
-## The doorway at `pos`: a floor sill through the wall, and an arch on jamb columns on both faces.
-## `faces` picks which side(s) of the wall get the arch - one only, where the far side is a thick wall.
-func _arch(pos: Vector3, along_x: bool, faces: Array = [0.66, -0.66]) -> void:
-	_block(Vector3(4.0, 1.0, 1.0) if along_x else Vector3(1.0, 1.0, 4.0), pos + Vector3(0, -0.5, 0), _stone_dark)
-	var hold := Node3D.new()
-	hold.position = pos
-	hold.rotation.y = 0.0 if along_x else PI / 2.0
-	_root.add_child(hold)
-	for side: float in faces:
-		for sx: float in [-1.0, 1.0]:
-			_part(hold, MeshKit.column([[0.0, 0.34, 0.34], [0.25, 0.26, 0.26], [3.05, 0.24, 0.24], [3.3, 0.33, 0.33]], 10), _trim, Vector3(sx * 2.25, 0, side))
-		var arch := PackedVector3Array()
-		var radii: Array = []
-		for k in 11:
-			var a: float = PI * k / 10.0
-			arch.append(Vector3(-cos(a) * 2.25, 3.3 + sin(a) * 1.15, side))
-			radii.append(0.27)
-		_part(hold, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
-		_part(hold, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, side), Vector3(0.5, 0.6, 0.3))
-
-
-func _near(list: Array, v: float, within: float) -> bool:
-	for d: float in list:
-		if absf(d - v) < within:
-			return true
-	return false
-
-
-## Architecture for a room anywhere: a dark vault on stone ribs, buttresses (never across a side
-## doorway, and none over a pit), cornice, base course, banners. side_doors: {"e": [z..], "w": [z..]}.
-func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Dictionary = {}, pit: bool = false) -> void:
-	var roof := Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0})
-	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
-	var w: float = x1 - x0
-	var length: float = z_south - z_north
-	var xc: float = (x0 + x1) * 0.5
-	var zc: float = (z_south + z_north) * 0.5
-	var half: float = w * 0.5
-	_block(Vector3(w + 2.0, 0.4, length + 2.0), Vector3(xc, H + 2.7, zc), roof, false)
-	# the walls run on up to the vault, so no black shows between wall-top and roof
-	for sx: float in [-1.0, 1.0]:
-		_block(Vector3(1.0, 2.7, length + 2.0), Vector3(xc + sx * (half + 0.5), H + 1.35, zc), _stone_dark, false)
-	for z: float in [z_south + 0.5, z_north - 0.5]:
-		_block(Vector3(w, 2.7, 1.0), Vector3(xc, H + 1.35, z), _stone_dark, false)
-	var bays: int = int(round(length / 4.0))
-	for i in bays + 1:
-		var z: float = z_south - length * i / bays
-		if i == 0:
-			z -= 0.45
-		elif i == bays:
-			z += 0.45
-		var rib := PackedVector3Array()
-		for k in 13:
-			var a: float = PI * k / 12.0
-			rib.append(Vector3(xc - cos(a) * half, H - 0.6 + sin(a) * 3.0, z))
-		_part(_root, MeshKit.tube(rib, [0.30, 0.28, 0.27, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.27, 0.28, 0.30], 8, Vector3.BACK), _trim, Vector3.ZERO)
-		for sx: float in [-1.0, 1.0]:
-			var x: float = xc + sx * (half - 0.18)
-			var doors: Array = side_doors.get("w" if sx < 0.0 else "e", [])
-			if not _near(side_doors.get("w_high" if sx < 0.0 else "e_high", []), z, 2.4):
-				_block(Vector3(1.0, 0.35, 1.2), Vector3(x, H - 0.7, z), _trim, false)
-			if pit or _near(doors, z, 2.75):
-				continue
-			_block(Vector3(0.75, H - 0.6, 0.95), Vector3(x, (H - 0.6) * 0.5, z), _trim)
-			_block(Vector3(1.0, 0.45, 1.2), Vector3(x, 0.22, z), _trim, false)
-	for sx: float in [-1.0, 1.0]:
-		var doors: Array = side_doors.get("w" if sx < 0.0 else "e", [])
-		# the cornice breaks where a doorway stands high in the wall
-		var high: Array = side_doors.get("w_high" if sx < 0.0 else "e_high", [])
-		if high.is_empty():
-			_block(Vector3(0.40, 0.4, length), Vector3(xc + sx * (half - 0.1), H - 1.2, zc), _trim, false)
-		for i in bays:
-			var z: float = z_south - length * (i + 0.5) / bays
-			var bay: float = length / bays
-			if not high.is_empty() and not _near(high, z, bay * 0.5 + 1.9):
-				_block(Vector3(0.40, 0.4, bay), Vector3(xc + sx * (half - 0.1), H - 1.2, z), _trim, false)
-			if _near(doors, z, bay * 0.5 + 2.0):
-				continue
-			if not pit:
-				_block(Vector3(0.36, 0.5, bay), Vector3(xc + sx * (half - 0.1), 0.25, z), _trim, false)
-			if i == 0 or i == bays - 1 or (i % 2 == 0 and bays > 4):
-				continue
-			var x: float = xc + sx * (half - 0.12)
-			var pts := PackedVector3Array([Vector3(x, 4.7, z), Vector3(x - sx * 0.05, 3.6, z), Vector3(x - sx * 0.02, 2.5, z), Vector3(x - sx * 0.06, 1.9, z)])
-			_part(_root, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
-			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72, z - 0.7), Vector3(x, 4.72, z + 0.7)]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
-			_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(x - sx * 0.06, 3.7, z), Vector3(0.05, 0.34, 0.34))
+## A kilnguard, facing the way she comes in (east), with `ring` metres of floor to call its own. The very first sits
+## there like any other urn until the cinders are down to one, and Flick says what there is to say about it.
+func _kiln(pos: Vector3, ring: float, first: bool = false) -> EliteKiln:
+	var k := EliteKiln.new()
+	k.position = pos
+	k.rotation.y = PI * 0.5
+	k.roam = ring
+	_root.add_child(k)
+	if first:
+		k.woke.connect(func() -> void:
+			if _kiln_told:
+				GameState.toast("Hold {block} and let it hit the shield")
+			else:
+				_kiln_told = true
+				GameState.show_message("One of the urns gets up.\n\nA KILNGUARD. It was set here to watch the door, and it is fired clay from its feet to its lid.")
+				GameState.show_message("Flick: \"You can't cut a POT, Ember! Hold up your shield and let it hit THAT. When its lid flies open - then!\"\n\n(Hold {block} to keep the shield up. It stays facing the way you raised it: let go and hold it again to turn it.)"))
+	return k

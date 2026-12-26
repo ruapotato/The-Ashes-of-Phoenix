@@ -73,7 +73,10 @@ func kill_small() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Warden or e is ForgeBoss or not is_instance_valid(e):
 			continue
-		e.take_hit(ember, 99)
+		if e is FoeElite:
+			(e as FoeElite).put_down(ember)
+		else:
+			e.take_hit(ember, 99)
 	for g in f.get_children():
 		if g is ForgeGob:
 			g.queue_free()
@@ -117,6 +120,60 @@ func go(yaw: float, frames: int, stop: Callable = Callable(), ash_at: int = -1, 
 	await _frames(2)
 
 
+## Run at a point and jump when it is `d` away; the edge is caught if it is too high to land on.
+func climb(to: Vector3, d: float) -> void:
+	var left := false
+	var air := 0
+	Input.action_press("move_forward")
+	for i in 300:
+		GameState.clear_all_messages()
+		var way := Vector2(to.x - ember.global_position.x, to.z - ember.global_position.z)
+		rig.yaw = atan2(-way.x, -way.y)
+		rig.rotation.y = rig.yaw
+		if left:
+			air += 1
+		if air > 9 and ember.is_on_floor():
+			break
+		if not left and way.length() < d:
+			left = true
+			Input.action_press("jump")
+		elif left:
+			Input.action_release("jump")
+		if way.length() < 0.35:
+			Input.action_release("move_forward")
+		await get_tree().physics_frame
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	await _frames(12)
+
+
+## Wings out along a line of points; the last is where she lands.
+func fly(points: Array, jump_when: Callable) -> void:
+	var i := 0
+	var jumped := false
+	for n in 700:
+		GameState.clear_all_messages()
+		var way := Vector2(points[i].x - ember.global_position.x, points[i].z - ember.global_position.z)
+		if i < points.size() - 1 and way.length() < 1.3:
+			i += 1
+			continue
+		rig.yaw = atan2(-way.x, -way.y)
+		rig.rotation.y = rig.yaw
+		if way.length() > 0.4:
+			Input.action_press("move_forward")
+		else:
+			Input.action_release("move_forward")
+		if not jumped and jump_when.call():
+			jumped = true
+			Input.action_press("jump")
+		await get_tree().physics_frame
+		if jumped and ember.is_on_floor() and n > 40:
+			break
+	Input.action_release("jump")
+	Input.action_release("move_forward")
+	await _frames(12)
+
+
 func bolt_at(from: Vector3, target: Vector3) -> void:
 	await tp(from, N, 12)
 	face(target)
@@ -131,7 +188,7 @@ func unlock(door: StaticBody3D, label: String) -> void:
 	var it: Interactable = inter(door)
 	var before: int = GameState.keys
 	it.action.call()
-	await _frames(70)
+	await _frames(120)
 	ok(label, not it.enabled and GameState.keys == before - 1 and door.position.y < -1.0, "keys %d -> %d" % [before, GameState.keys])
 	if not it.enabled:
 		locks_opened += 1
@@ -179,10 +236,11 @@ func _run() -> void:
 	await tp(Vector3(0, 0.1, -4.0), N, 10)
 	await go(N, 300, func() -> bool: return ember.global_position.z < -20.0)
 	ok("walked over the bridge and through the door on real input", ember.global_position.z < -20.0 and ember.global_position.y > -0.2, "z %.1f" % ember.global_position.z)
-	# the grate in the hearth stops her in the flesh
-	await tp(Vector3(5.0, 0.1, -16.0), E, 10)
-	await go(E, 90)
-	ok("hearth grate stops her without ash form", ember.global_position.x < 10.0, "x %.2f" % ember.global_position.x)
+	# the cell is seen early; its bars stop her in the flesh
+	await tp(Vector3(5.0, 0.1, -14.8), E, 10)
+	await go(E, 220)
+	ok("she can walk to the bars of the cell and see the key; they stop her without ash form", ember.global_position.x > 15.0 and ember.global_position.x < 18.5, "x %.2f" % ember.global_position.x)
+	kill_small()
 
 	# ---------------------------------------------------------------- 2. the anvil court
 	# walk in (no tp(): that would wipe the message before it could be read)
@@ -198,10 +256,16 @@ func _run() -> void:
 	ok("court enemies appear (3 cinderlings + a spitter)", f.foes.has("court") and (f.foes["court"] as Array).size() == 4)
 	await _shot("forge_2_court.png")
 	inter(f.boss_door).action.call()
-	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text.begins_with("The great door is sealed"))
+	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text.contains("Locked"))
+	GameState.clear_all_messages()
+	by_prompt("Lay a hand on the great anvil").action.call()
+	ok("the great anvil says it is not the one", GameState.message_text.contains("nearer her bed"))
 	GameState.clear_all_messages()
 	inter(f.lock1).action.call()
-	ok("east door refuses without a key", inter(f.lock1).enabled and GameState.message_text.begins_with("Locked"))
+	ok("lock 1 refuses without a key", inter(f.lock1).enabled and GameState.message_text.begins_with("Locked"))
+	GameState.clear_all_messages()
+	by_prompt("Try the door").action.call()
+	ok("the hammers' door is barred from the far side", GameState.message_text.begins_with("Barred") and f.steps.loop_door.position.y > 1.0)
 	GameState.clear_all_messages()
 	kill_small()
 	await tp(Vector3(9.0, 0.1, -41.0), N, 10)
@@ -212,10 +276,18 @@ func _run() -> void:
 	fresh()
 	await tp(Vector3(-22.0, 0.1, -33.0), N, 30)
 	kill_small()
-	await tp(Vector3(-20.0, 0.1, -36.5), N, 20)
-	await _shot("forge_3_wall_hammers.png")
-	await tp(Vector3(-25.0, 0.1, -30.5), S, 20)
-	await _shot("forge_4_wall_south.png")
+	await tp(Vector3(-18.6, 0.1, -27.0), Vector3(-1, 0, 1.2).angle_to(Vector3(0, 0, -1)), 20)
+	await _shot("forge_3_wall.png")
+	# up the shelves with real input: jump, catch the edge, pull
+	await tp(Vector3(-20.6, 0.1, -26.6), N, 10)
+	for lg: Array in [[Vector3(-23.7, 1.5, -27.3), 2.6], [Vector3(-22.5, 3.0, -31.2), 2.9], [Vector3(-23.9, 4.4, -31.7), 2.0]]:
+		await climb(lg[0], lg[1])
+	ok("the shelves of the Smith's Wall can be climbed", ember.global_position.y > 4.2, "pos %s" % ember.global_position)
+	await go(W, 150, func() -> bool: return ember.global_position.x < -27.0 and ember.is_on_floor())
+	kill_small()
+	ok("...and she drops down on the far side", ember.global_position.x < -25.5 and ember.global_position.y < 0.3, "pos %s" % ember.global_position)
+	await go(E, 200, Callable(), -1, func() -> bool: return ember.is_on_floor())
+	ok("...from where it cannot be climbed back (4.4 m sheer)", ember.global_position.x < -23.0 and ember.global_position.y < 1.5, "pos %s" % ember.global_position)
 	await tp(Vector3(-25.0, 0.1, -47.5), N, 30)
 	await _shot("forge_5_rest.png")
 	(f._touch["hammer"] as Interactable).action.call()
@@ -231,15 +303,48 @@ func _run() -> void:
 	keys_found += 1
 	ok("KEY 1 from the anvil chest", GameState.keys == 1)
 	GameState.clear_all_messages()
-	await tp(Vector3(-30.0, 0.1, -53.0), W, 10)
-	await go(W, 90)
-	ok("slack tub grate stops her in the flesh", ember.global_position.x > -35.0, "x %.2f" % ember.global_position.x)
+	await tp(Vector3(-30.4, 0.1, -53.0), W, 10)
+	await climb(Vector3(-33.6, 1.5, -53.0), 2.4)
+	ok("the hatch to the Slack Tub can be caught and climbed", ember.global_position.y > 1.3, "pos %s" % ember.global_position)
+
+	# ---------------------------------------------------------------- the ash yard, the hammers
+	fresh()
+	await tp(Vector3(-30.0, 0.1, -58.5), N, 5)
+	await go(N, 200, func() -> bool: return ember.global_position.z < -65.5)
+	ok("walked out of the Smith's Rest into the Ash Yard", ember.global_position.z < -64.0, "pos %s" % ember.global_position)
+	await _frames(20)
+	kill_small()
+	await tp(Vector3(-31.0, 0.1, -64.0), N, 20)
+	await _shot("forge_5b_yard.png")
+	fresh()
+	await tp(Vector3(-15.9, 0.1, -59.2), S, 10)
+	await _shot("forge_5c_hammers.png")
+	var lost: int = GameState.hearts
+	await tp(Vector3(-15.9, 0.1, -57.2), S, 170)
+	ok("a trip-hammer strikes whoever stands under it", GameState.hearts < lost, "hearts %d -> %d" % [lost, GameState.hearts])
+	fresh()
+	await _frames(100)
+	lost = GameState.hearts
+	for leg: Array in [[0, Vector3(-15.9, 0, -59.1), S, Vector3(-15.9, 0, -55.4)], [1, Vector3(-15.9, 0, -55.4), S, Vector3(-15.6, 0, -50.6)], [2, Vector3(-15.6, 0, -50.5), E, Vector3(-10.4, 0, -50.5)]]:
+		await tp((leg[1] as Vector3) + Vector3(0, 0.1, 0), leg[2], 5)
+		for k in 400:
+			var t: float = f.steps.hammers[leg[0]]["t"]
+			if t > 0.85 and t < 1.3:
+				break
+			await _frames(1)
+		var goal: Vector3 = leg[3]
+		await go(leg[2], 90, func() -> bool: return Vector2(goal.x - ember.global_position.x, goal.z - ember.global_position.z).length() < 0.6)
+	ok("...and all three can be passed on the rise, unhurt", GameState.hearts == lost and ember.global_position.x > -11.4, "pos %s" % ember.global_position)
+	f.steps.loop_bar.action.call()
+	await _frames(80)
+	await tp(Vector3(-10.0, 0.1, -47.0), S, 5)
+	await go(S, 200, func() -> bool: return ember.global_position.z > -41.5)
+	ok("the bar lifts: out into the Anvil Court", f.done("loop") and ember.global_position.z > -42.5, "pos %s" % ember.global_position)
 
 	# ---------------------------------------------------------------- 6. the slag race
 	await tp(Vector3(10.0, 0.1, -33.0), E, 10)
-	await unlock(f.lock1, "LOCK 1 (court east door) opens with key 1")
 	await go(E, 200, func() -> bool: return ember.global_position.x > 18.5)
-	ok("walked through lock 1 into the slag race", ember.global_position.x > 18.0)
+	ok("the way east to the slag race is open", ember.global_position.x > 18.0)
 	await _frames(20)
 	kill_small()
 	fresh()
@@ -285,13 +390,17 @@ func _run() -> void:
 
 	# ---------------------------------------------------------------- 7-10. the great furnace
 	fresh()
+	await tp(Vector3(44.0, 0.1, -40.0), N, 10)
+	await unlock(f.lock1, "LOCK 1 (north of the race) opens with key 1")
+	await go(N, 200, func() -> bool: return ember.global_position.z < -47.0)
+	ok("walked through lock 1 into the Great Furnace", ember.global_position.z < -46.5)
 	await tp(Vector3(44.0, 0.1, -48.5), N, 30)
 	kill_small()
 	await tp(Vector3(45.5, 0.1, -55.5), N, 20)
 	await _shot("forge_7_furnace.png")
 	f.lever.action.call()
 	await _frames(5)
-	ok("furnace wheels: WRONG combination (0-0-0) rejected", not f.furnace_open and f._door_furnace.position.y > 1.0 and f.foes.has("cough"))
+	ok("furnace wheels: WRONG combination (0-0-0) rejected", not f.furnace_open and f._door_furnace.position.y > 1.0 and f.foes.has("cough") and GameState.message_text.contains("three bolts sit where they are"), GameState.message_text.left(60))
 	GameState.clear_all_messages()
 	kill_small()
 	for i in 3:
@@ -306,10 +415,24 @@ func _run() -> void:
 	ok("baths refuse to work while the furnace is cold", not f.tempered and f._dips.is_empty() and GameState.message_text.begins_with("The blanks on the rack are cold"))
 	GameState.clear_all_messages()
 	ok("no drafts anywhere before the furnace is lit", f.drafts.is_empty() and get_tree().get_nodes_in_group("draft").is_empty())
-	await bolt_at(Vector3(47.0, 0.1, -66.0), Vector3(47.0, 0, -70.6))
-	ok("a real wand bolt through the firebox bars relights the Great Furnace", f.pilot.lit and f.furnace_lit)
+	await bolt_at(Vector3(44.0, 0.1, -66.0), Vector3(47.0, 0, -70.6))
+	ok("a bolt does not wake the banked pilot", not f.pilot.lit and not f.furnace_lit)
+	await tp(Vector3(47.0, 1.2, -66.5), N, 30)
+	for i in 12:
+		if f.furnace_lit:
+			break
+		Input.action_press("jump")
+		await _frames(3)
+		Input.action_release("jump")
+		for k in 80:
+			GameState.clear_all_messages()
+			await _frames(1)
+			if ember.is_on_floor() and k > 12:
+				break
+		await _frames(8)
+	ok("jumping on the bellows board (real input) relights the Great Furnace", f.pilot.lit and f.furnace_lit, "heat %.1f" % f.steps.heat)
 	ok("...and the bellows start: 4 drafts now exist in other rooms", f.drafts.size() == 4)
-	await tp(Vector3(47.0, 0.1, -65.5), N, 20)
+	await tp(Vector3(44.0, 0.1, -64.8), N, 20)
 	await _shot("forge_8_firebox.png")
 	await bolt_at(Vector3(45.0, 0.1, -47.4), Vector3(40.4, 0, -47.4))
 	await _frames(60)
@@ -331,11 +454,40 @@ func _run() -> void:
 	keys_found += 1
 	ok("KEY 2 tempered in the baths (oil, brine, water)", f.tempered and GameState.keys == 1)
 
+	# ---------------------------------------------------------------- the ladle chain, the casting floor
+	fresh()
+	await tp(Vector3(66.5, 0.1, -58.0), N, 5)
+	await go(N, 200, func() -> bool: return ember.global_position.z < -66.0)
+	ok("walked north out of the baths to the Ladle Chain", ember.global_position.z < -65.0)
+	kill_small()
+	await tp(Vector3(65.0, 0.1, -65.6), N, 20)
+	await _shot("forge_10b_chain.png")
+	var l: AnimatableBody3D = f.steps.ladles[0]
+	var from: Vector3 = l.global_position
+	await tp(from + Vector3(0, 0.1, 0), N, 60)
+	ok("a ladle carries her", l.global_position.distance_to(from) > 1.5 and ember.global_position.distance_to(l.global_position) < 0.8, "ladle moved %.1f, she is %.2f from it" % [l.global_position.distance_to(from), ember.global_position.distance_to(l.global_position)])
+	fresh()
+	await tp(Vector3(54.0, 0.1, -79.0), W, 5)
+	await go(W, 300, func() -> bool: return ember.global_position.x < 40.5)
+	ok("walked from the chain's west ledge to the Casting Floor", ember.global_position.x < 41.0)
+	await _frames(30)
+	kill_small()
+	await _shot("forge_10c_casting.png")
+	lost = GameState.hearts
+	await tp(ForgeSteps.CAST + Vector3(0, 0.1, 0), S, 400)
+	ok("the channels run hot and burn whoever stands on them", GameState.hearts < lost)
+	fresh()
+	for i in 8:
+		kill_small()
+		await tp(ForgeSteps.CAST + Vector3(2.4, 0.1, 2.4), S, 50)
+	ok("...and nobody who does not", GameState.hearts == GameState.max_hearts, "%d of %d at %s, foes %d" % [GameState.hearts, GameState.max_hearts, ember.global_position, get_tree().get_nodes_in_group("enemy").size()])
+
 	# ---------------------------------------------------------------- 11-12. the striker, the ash vault
 	fresh()
-	await tp(Vector3(42.0, 0.1, -54.0), W, 10)
-	await unlock(f.lock2, "LOCK 2 (furnace west door) opens with key 2")
-	await go(W, 200, func() -> bool: return f.mini_state == 1)
+	await tp(Vector3(32.0, 0.1, -71.0), S, 10)
+	kill_small()
+	await unlock(f.lock2, "LOCK 2 (casting floor, south) opens with key 2")
+	await go(S, 260, func() -> bool: return f.mini_state == 1)
 	ok("walking in seals the Striker's Floor and names the mini-boss", f.mini_state == 1 and GameState.message_text.contains("THE STRIKER"))
 	GameState.clear_all_messages()
 	await _frames(100)
@@ -376,9 +528,9 @@ func _run() -> void:
 	# ---------------------------------------------------------------- 13. back to the hearth: the barred cell
 	fresh()
 	await _frames(60)
-	await tp(Vector3(4.0, 0.1, -16.0), E, 10)
-	await go(E, 200, func() -> bool: return ember.global_position.x > 19.5 and ember.get("_ash") <= 0.0, 25)
-	ok("revisit 1: ash carries her through the hearth grate AND the cell's inner bars", ember.global_position.x > 19.0, "x %.2f" % ember.global_position.x)
+	await tp(Vector3(15.0, 0.1, -14.0), E, 10)
+	await go(E, 200, func() -> bool: return ember.global_position.x > 19.5 and ember.get("_ash") <= 0.0, 8)
+	ok("revisit 1: ash carries her through the bars of the cell", ember.global_position.x > 19.0, "x %.2f" % ember.global_position.x)
 	await _shot("forge_13_cell.png")
 	f.chest_key3.open()
 	keys_found += 1
@@ -392,7 +544,7 @@ func _run() -> void:
 	await _frames(60)
 	await tp(Vector3(-30.0, 0.1, -33.0), W, 10)
 	await go(W, 150, func() -> bool: return ember.global_position.x < -38.0 and ember.get("_ash") <= 0.0, 10)
-	ok("revisit 2: ash through the Smith's Wall grate into the Bellows Hall", ember.global_position.x < -37.0, "x %.2f" % ember.global_position.x)
+	ok("revisit 2: west from the Smith's Wall into the Bellows Hall", ember.global_position.x < -37.0, "x %.2f" % ember.global_position.x)
 	await _frames(30)
 	kill_small()
 	await tp(Vector3(-38.0, 0.1, -36.5), W, 20)
@@ -467,12 +619,25 @@ func _run() -> void:
 	# ---------------------------------------------------------------- 15-16. the loft, the three flues
 	fresh()
 	await tp(Vector3(-56.0, 4.6, -40.0), N, 10)
-	await unlock(f.lock3, "LOCK 3 (high ledge door) opens with key 3")
-	await go(N, 300, func() -> bool: return ember.global_position.z < -50.0)
-	ok("walked through lock 3 into the Bellows Loft", ember.global_position.z < -49.5 and ember.global_position.y > 4.3)
+	await go(N, 300, func() -> bool: return ember.global_position.z < -47.0)
+	ok("walked north from the high ledge into the Bellows Loft", ember.global_position.z < -46.5 and ember.global_position.y > 4.3)
 	await _frames(20)
 	kill_small()
 	await _shot("forge_16_loft.png")
+	var lo := 99.0
+	var hi := -99.0
+	for i in 400:
+		lo = minf(lo, f.steps.boards[1].global_position.y)
+		hi = maxf(hi, f.steps.boards[1].global_position.y)
+		await _frames(1)
+	ok("the boards breathe, up past the floor and down again", hi > 4.7 and lo < 3.2, "%.2f to %.2f, floor 4.50" % [lo, hi])
+	fresh()
+	hearts_before = GameState.hearts
+	await tp(Vector3(-62.8, 4.6, -53.0), N, 90)
+	ok("the slag under the loft puts her back on its south ledge", GameState.hearts == hearts_before - 1 and ember.global_position.distance_to(Vector3(-56, 4.8, -47.2)) < 1.5, "pos %s" % ember.global_position)
+	fresh()
+	await tp(Vector3(-56.0, 4.6, -56.8), N, 10)
+	await unlock(f.lock3, "LOCK 3 (north of the loft) opens with key 3")
 	fresh()
 	await tp(Vector3(-56.0, 4.6, -64.5), N, 30)
 	kill_small()
@@ -511,9 +676,23 @@ func _run() -> void:
 	await _frames(200)
 	ok("winding the winch drains the Slag Race, four rooms away", f.race_dry)
 	GameState.clear_all_messages()
-	by_prompt("Ride the smoke down to the Anvil Court").action.call()
-	await _frames(20)
-	ok("warp statue returns her to the Anvil Court", ember.global_position.distance_to(Vector3(0, 0.3, -26.0)) < 1.5)
+	# down the cold stack on the wing, in two flights
+	fresh()
+	await tp(Vector3(-34.0, 9.1, -88.0), E, 5)
+	await go(E, 200, func() -> bool: return ember.global_position.x > -27.6)
+	ok("walked east out of the Winch Loft onto the top ledge of the Cold Stack", ember.global_position.x > -28.6 and ember.global_position.y > 8.8, "pos %s" % ember.global_position)
+	await _shot("forge_19b_stack.png")
+	hearts_before = GameState.hearts
+	await tp(Vector3(-27.0, 9.1, -90.6), N, 5)
+	await fly([Vector3(-26.8, 0, -94.0), Vector3(-23.6, 0, -98.4)], func() -> bool: return ember.global_position.z < -91.6)
+	ok("glided to the shelf behind the chimney", ember.global_position.distance_to(Vector3(-23.0, 6.8, -98.4)) < 3.0, "pos %s" % ember.global_position)
+	await tp(Vector3(-19.4, 6.9, -98.4), S, 5)
+	await fly([Vector3(-17.2, 0, -94.0), Vector3(-17.0, 0, -85.6)], func() -> bool: return ember.global_position.z > -97.3)
+	ok("...and on, down to the way out", absf(ember.global_position.y - 4.5) < 0.3 and ember.global_position.z > -88.2 and GameState.hearts == hearts_before, "pos %s" % ember.global_position)
+	await go(S, 300, func() -> bool: return ember.global_position.z > -76.0)
+	await _shot("forge_19c_yard_above.png")
+	await go(S, 200, func() -> bool: return ember.global_position.z > -71.0 and ember.is_on_floor())
+	ok("out over the Ash Yard, on its balcony, and down", ember.global_position.y < 2.2 and ember.global_position.z > -74.0, "pos %s" % ember.global_position)
 
 	# ---------------------------------------------------------------- the race, drained; the undercroft
 	fresh()
@@ -581,16 +760,35 @@ func _run() -> void:
 	f.chest_boss.open()
 	ok("BOSS KEY from the Clinker Vault", GameState.boss_key)
 	GameState.clear_all_messages()
-	by_prompt("Ride the smoke up to the Anvil Court").action.call()
+	fresh()
+	await tp(Vector3(72.0, -3.9, -17.5), N, 5)
+	await go(N, 200, func() -> bool: return ember.global_position.z < -25.0)
+	ok("walked north out of the Clinker Vault to the foot of the Hoist Shaft", ember.global_position.z < -24.0 and ember.global_position.y < -3.5)
+	await _shot("forge_23b_hoist.png")
 	await _frames(20)
-	ok("warp statue returns her from the vault to the Anvil Court", ember.global_position.distance_to(Vector3(0, 0.3, -26.0)) < 1.5)
+	kill_small()
+	await tp(Vector3(73.0, -3.9, -31.0), E, 40)
+	kill_small()
+	await tp(Vector3(73.0, -3.9, -31.0), E, 5)
+	for lg: Array in [[Vector3(76.4, -2.5, -31.0), 2.9], [Vector3(76.4, -1.0, -37.6), 4.6], [Vector3(71.4, 0.5, -39.4), 4.7], [Vector3(66.2, 2.0, -39.2), 4.7], [Vector3(65.4, 3.5, -33.4), 4.7], [Vector3(69.9, 5.0, -31.4), 4.5], [Vector3(65.6, 6.5, -29.0), 4.7]]:
+		await climb(lg[0], lg[1])
+	ok("climbed the Hoist Shaft, seven ledges, on real input", ember.global_position.y > 6.3, "pos %s" % ember.global_position)
+	await tp(Vector3(62.0, 6.6, -28.0), W, 5)
+	await go(W, 300, func() -> bool: return ember.global_position.x < 45.6)
+	await _frames(30)
+	kill_small()
+	ok("...and through to the Crane, high over the race", ember.global_position.x < 46.5 and ember.global_position.y > 6.3 and f.foes.has("crane"), "pos %s" % ember.global_position)
+	await _shot("forge_23c_crane.png")
+	for lg: Array in [[Vector3(39.6, 6.5, -28.0), 4.0], [Vector3(33.0, 6.5, -28.0), 4.2], [Vector3(26.8, 6.5, -28.0), 3.9], [Vector3(20.4, 6.5, -28.0), 4.6]]:
+		await climb(lg[0], lg[1])
+	ok("hopped the broken deck to its west end", ember.global_position.x < 21.6 and ember.global_position.y > 6.3, "pos %s" % ember.global_position)
 
 	# ---------------------------------------------------------------- the crucible
 	ok("keys: 4 found, 4 locks opened, none left over", keys_found == 4 and locks_opened == 4 and GameState.keys == 0, "found %d opened %d held %d" % [keys_found, locks_opened, GameState.keys])
 	fresh()
 	await tp(Vector3(0, 0.1, -41.0), N, 10)
 	inter(f.boss_door).action.call()
-	await _frames(70)
+	await _frames(120)
 	ok("BOSS DOOR opens with the boss key", not inter(f.boss_door).enabled and not GameState.boss_key and f.boss_door.position.y < -1.0)
 	await go(N, 200, func() -> bool: return ember.global_position.z < -50.0)
 	await _frames(10)
@@ -713,15 +911,17 @@ func _run() -> void:
 	# ---------------------------------------------------------------- how far is it?
 	var route: Array = [
 		Vector2(0, 0), Vector2(-5.5, -3), Vector2(4.6, -3), Vector2(0, -6), Vector2(0, -24),
-		Vector2(-13, -33), Vector2(-25, -33), Vector2(-25, -50), Vector2(-23, -56), Vector2(-25, -54), Vector2(-25, -42), Vector2(-25, -33), Vector2(-13, -33),
-		Vector2(13, -33), Vector2(19, -33), Vector2(19, -39.4), Vector2(19, -33), Vector2(40, -33), Vector2(44, -44), Vector2(42, -60),
-		# back to the Smith's Wall to count, and return
-		Vector2(44, -44), Vector2(40, -33), Vector2(19, -33), Vector2(-13, -33), Vector2(-21, -38), Vector2(-29, -27), Vector2(-21, -27), Vector2(-13, -33), Vector2(19, -33), Vector2(40, -33), Vector2(44, -44), Vector2(42, -60),
-		Vector2(50.6, -60), Vector2(47, -66), Vector2(47, -60), Vector2(55, -54), Vector2(67, -54), Vector2(55, -54), Vector2(38, -54), Vector2(29, -54), Vector2(21, -54), Vector2(12.5, -54),
+		Vector2(-13, -33), Vector2(-19, -27), Vector2(-24, -31), Vector2(-25, -42), Vector2(-25, -50), Vector2(-21.5, -55), Vector2(-25, -54), Vector2(-30, -60),
+		Vector2(-28, -65), Vector2(-16, -64), Vector2(-16, -51), Vector2(-10, -50), Vector2(-10, -42), Vector2(0, -36),
+		Vector2(13, -33), Vector2(19, -33), Vector2(19, -39.4), Vector2(19, -33), Vector2(40, -33), Vector2(44, -44), Vector2(42, -55), Vector2(52, -50), Vector2(48, -48), Vector2(42, -60),
+		Vector2(50.6, -60), Vector2(47, -66), Vector2(47, -60), Vector2(55, -54), Vector2(67, -54), Vector2(66, -68),
+		Vector2(75, -76), Vector2(69, -83), Vector2(58, -79), Vector2(40, -79), Vector2(32, -70), Vector2(32, -58), Vector2(21, -54), Vector2(12.5, -54),
 		Vector2(10, -48), Vector2(10, -42), Vector2(0, -22), Vector2(0, -16), Vector2(8, -16), Vector2(21, -14), Vector2(8, -16), Vector2(0, -18), Vector2(0, -24),
-		Vector2(-13, -33), Vector2(-33, -33), Vector2(-39, -33), Vector2(-56, -33), Vector2(-56, -52), Vector2(-56, -67), Vector2(-61, -75), Vector2(-61, -84), Vector2(-48, -88), Vector2(-36, -88), Vector2(-38, -85), Vector2(-42.5, -92),
-		null, Vector2(0, -26), Vector2(13, -33), Vector2(19, -33), Vector2(20, -25.5), Vector2(31.5, -25.5), Vector2(34, -24), Vector2(34, -13), Vector2(42, -13), Vector2(62, -13), Vector2(73, -13), Vector2(68.5, -9),
-		null, Vector2(0, -26), Vector2(0, -44), Vector2(0, -72), Vector2(0, -88), Vector2(0, -102), Vector2(6.4, -98)]
+		Vector2(-13, -33), Vector2(-19, -27), Vector2(-24, -31), Vector2(-33, -33), Vector2(-39, -33), Vector2(-56, -33), Vector2(-56, -47), Vector2(-60, -50), Vector2(-52, -57), Vector2(-56, -67), Vector2(-61, -75), Vector2(-61, -84), Vector2(-48, -88), Vector2(-36, -90), Vector2(-38, -85),
+		Vector2(-28, -88), Vector2(-24, -98), Vector2(-19, -98), Vector2(-17, -84), Vector2(-17, -74), Vector2(-16, -64), Vector2(-16, -51), Vector2(-10, -50), Vector2(-10, -42),
+		Vector2(13, -33), Vector2(19, -33), Vector2(20, -25.5), Vector2(31.5, -25.5), Vector2(34, -24), Vector2(34, -13), Vector2(42, -13), Vector2(62, -13), Vector2(73, -13), Vector2(72, -24),
+		Vector2(76, -31), Vector2(76, -38), Vector2(66, -39), Vector2(66, -33), Vector2(70, -31), Vector2(66, -28), Vector2(45, -28), Vector2(19, -28), Vector2(13, -33),
+		Vector2(0, -44), Vector2(0, -72), Vector2(0, -88), Vector2(0, -102), Vector2(6.4, -98)]
 	var total := 0.0
 	var last: Variant = null
 	for wp: Variant in route:

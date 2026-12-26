@@ -327,6 +327,10 @@ func breath(i: int) -> float:
 	return 1.0 if fposmod(_pipe_t, 3.6) < 1.8 else -1.0
 
 
+var _pipe_no := 0.0
+var _pipe_told: Dictionary = {}
+
+
 func _tick_pipes(delta: float) -> void:
 	_pipe_t += delta
 	if here != "whistle" and here != "twonests":
@@ -350,6 +354,13 @@ func _tick_pipes(delta: float) -> void:
 		var z1: float = R("twonests").wall_at("s", PIPES[i])
 		if p.z < z0 + 1.9 and p.z > z1 - 0.7:
 			egg.drift += Vector3(clampf((PIPES[i] - p.x) * 3.0, -1.2, 1.2), 0, -breath(i) * 3.0)
+			# a hole that gives it back says why
+			if p.z > z1 - 0.2 and breath(i) < 0.0 and i != 1 and GameState.message_text == "":
+				_pipe_no += delta
+				if _pipe_no > 0.8 and int(_pipe_told.get(i, 0)) < 2:
+					_pipe_no = 0.0
+					_pipe_told[i] = int(_pipe_told.get(i, 0)) + 1
+					tell("The egg comes straight back out, as if it had been sneezed.\n---\nFlick: \"That one only ever breathes OUT. Look at its ribbon.\"" if i == 0 else "The egg goes a little way in. Then the hole changes its mind, and hands it back.\n---\nFlick: \"In, out, in, out. It'll never get there. We want one that KNOWS.\"")
 
 
 # ====================================================================== the two nests
@@ -543,6 +554,19 @@ func _tick_loft(ember: EmberPlayer, delta: float) -> void:
 		want = LOFT_RISE                   # it waits for her where she is
 	if not she_b:
 		_peg_ride = false
+	# standing in a pan that will not go: say what it is waiting for
+	var stuck := ""
+	if loft_d < 0.1 and GameState.message_text == "":
+		if she_a and not _rides(egg, pan_b):
+			stuck = "The pan creaks, and drops an inch, and stops. There is nothing in the other one for it to lift.\n---\nFlick: \"It'd go DOWN with us in it. Down a hole. What we want is for something else to go UP.\""
+		elif she_b and not done("peg") and _rides(egg, pan_a):
+			stuck = "You are in the pan that goes up, and you are the heavy one. It does not go up.\n---\nFlick: \"Wrong way round. YOU'RE the weight. The egg's the one that wants a ride.\""
+		elif she_b and not done("peg"):
+			stuck = "The pan does not stir. It goes up when there is something heavier than you in the other one, and there is nothing here heavier than you.\n---\nFlick: \"No offence.\""
+	_pan_t = _pan_t + delta if stuck != "" else 0.0
+	if _pan_t > 2.2 and not _said.has(stuck):
+		_said[stuck] = true
+		tell(stuck)
 	var was: float = loft_d
 	loft_d = move_toward(loft_d, want, delta * (2.2 if want > loft_d else 1.9))
 	pan_a.position.y = HIGH + 0.12 - loft_d
@@ -555,6 +579,7 @@ func _tick_loft(ember: EmberPlayer, delta: float) -> void:
 
 
 var _peg_ride := false
+var _pan_t := 0.0                # how long she has stood in a pan that will not go
 
 
 # ====================================================================== falling off, and losing the egg

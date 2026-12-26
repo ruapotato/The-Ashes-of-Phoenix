@@ -300,7 +300,7 @@ func _hall() -> void:
 	_light(Vector3(35.0, y5 + 2.0, -31), Color(1.0, 0.72, 0.42), 1.8, 7.0)
 	still(Vector3(27, Y1 + 4, -31), Vector3(8, 3, 7))
 	_say("hall", "You know this room. You have stood in it. It was the other way up.\n---\nFlick: \"He's done the CEILING. He's gone and put the floor on the ceiling.\"")
-	_pack("hall", "hall", [["c", Vector3(24, Y1 + 0.2, -28)], ["c", Vector3(26, Y1 + 0.2, -35)], ["m", Vector3(27, Y1 + 3.0, -31)]])
+	_pack("hall", "hall", [["kiln", Vector3(25.4, Y1 + 0.1, -31)], ["m", Vector3(27, Y1 + 3.0, -31)], ["c", Vector3(26, Y1 + 0.2, -35)]])
 
 
 ## Greys a bird, or gives a statue of one the colour it had.
@@ -572,7 +572,7 @@ func _font() -> void:
 	dress_room("shrine", 7, [Vector3(5.4, 0, -76), Vector3(5.4, 0, -96), Vector3(8.6, 0, -92)])
 	pots([Vector3(-8.0, Y2, -90.8), Vector3(8.6, Y2, -79.6)])
 	_say("shrine", "A shrine that was under water. It is as dry as a cupboard.")
-	_pack("shrine", "shrine", [["m", Vector3(-2, Y2 + 3, -84)], ["c", Vector3(1.5, Y2 + 0.2, -92)], ["c", Vector3(1.0, Y2 + 0.2, -80)]], func() -> bool: return player().global_position.x < ALCOVE_X)
+	_pack("shrine", "shrine", [["m", Vector3(-2, Y2 + 3, -84)], ["stilt", Vector3(1.4, Y2 + 0.1, -87)]], func() -> bool: return player().global_position.x < ALCOVE_X)
 
 
 ## At its top the pillar leans over into the stream; and the stream keeps to its own middle.
@@ -685,7 +685,7 @@ func _forge() -> void:
 	dress_room("forge", 6, [Vector3(28, 0, -96), Vector3(22, 0, -94), Vector3(34, 0, -94), Vector3(21, 0, -80)])
 	pots([Vector3(35.0, Y2, -83.0), Vector3(35.4, Y2, -84.4)])
 	_say("forge", "Two hearths, stone cold. In the corner somebody has swept up a smith, and left him by the wall.\n---\nFlick: \"He's very neat, for a - whatever he is.\"")
-	_pack("forge", "forge", [["c", Vector3(27, Y2 + 0.2, -82)], ["b", Vector3(30, Y2 + 0.2, -89)]])
+	_pack("forge", "forge", [["c", Vector3(27, Y2 + 0.2, -82)], ["temper", Vector3(28.6, Y2 + 0.1, -87)]])
 
 
 func _bellows(p: FootPlate, f: Furnace, sx: float) -> void:

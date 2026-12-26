@@ -46,8 +46,14 @@ func _views() -> Array:
 		["roofs_stack", "village", Vector3(-20.5, -999, 6.0), -2.0, -0.2, 6.5, []],
 		["roofs_run", "village", Vector3(-11.6, 3.0, 13.5), -2.75, -0.42, 6.5, []],
 		["roofs_far", "village", Vector3(-7.0, 6.5, 25.0), 0.4, -0.5, 7.0, []],
-		["closed_house", "village", Vector3(-4.6, -999, 30.6), 0.4, -0.12, 5.0, []],
-		["smithy_out", "village", Vector3(11.0, -999, -10.6), -1.2, -0.12, 6.0, []],
+		["house_ember", "village", Vector3(-7.6, -999, 13.4), 1.05, -0.08, 5.5, []],
+		["house_maren", "village", Vector3(6.4, -999, 6.2), -1.55, -0.08, 5.0, []],
+		["house_children", "village", Vector3(-11.8, -999, -3.6), 1.35, -0.08, 5.5, []],
+		["house_smithy", "village", Vector3(8.2, -999, -8.6), -1.1, -0.06, 6.0, []],
+		["house_birds", "village", Vector3(-4.6, -999, 17.4), 2.9, -0.08, 5.5, []],
+		["house_tolle", "village", Vector3(6.4, -999, 16.6), -2.75, -0.08, 6.0, []],
+		["plaza_north", "village", Vector3(1.0, -999, 8.0), -0.55, -0.05, 6.0, []],
+		["plaza_south", "village", Vector3(1.0, -999, 3.0), 3.14, -0.05, 6.0, []],
 		["shrine_plinth", "village", Vector3(-26.4, -999, -20.7), 0.89, -0.4, 3.2, []],
 		["barrow_door", "village", Vector3(-18.4, -999, -12.4), 0.785, -0.05, 4.5, []],
 		["gate_shut", "village", Vector3(-0.6, -999, -56.5), 0.0, -0.12, 7.0, []],
@@ -62,6 +68,13 @@ func _views() -> Array:
 		["in_home_bed", "home", Vector3(-0.8, 0.1, -0.8), -0.9, -0.3, 4.0, []],
 		["in_smithy", "smithy", Vector3(0.0, 0.1, 2.4), 0.0, -0.25, 4.5, []],
 		["in_smithy_sold", "smithy", Vector3(0.6, 0.1, 0.5), 0.2, -0.3, 3.0, both],
+		["shop_menu", "smithy", Vector3(0.0, 0.1, 0.6), 0.0, -0.25, 4.5, [], 57, 0],
+		["shop_menu_poor", "smithy", Vector3(0.0, 0.1, 0.6), 0.0, -0.25, 4.5, [], 4, 1],
+		["shop_menu_sold", "smithy", Vector3(0.0, 0.1, 0.6), 0.0, -0.25, 4.5, both, 12, 2],
+		["shop_vessa", "town", Vector3(4.0, -999, -7.0), 0.0, -0.25, 4.5, [], 57, 1],
+		["shop_cuthbert", "pyre", Vector3(36.0, -999, 0.0), 0.0, -0.25, 4.5, [], 75, 0],
+		["shop_merrin", "shore", Vector3(-16.0, 1.5, -78.0), 0.0, -0.25, 4.5, [], 75, 0],
+		["shop_gil", "canyon", Vector3(0.0, 80.0, 0.0), 0.0, -0.25, 4.5, [], 75, 0],
 		["in_maren", "house_maren", Vector3(0.0, 0.1, 2.6), 0.0, -0.3, 4.5, []],
 		["in_pip", "house_pip", Vector3(0.0, 0.1, 2.6), 0.3, -0.3, 4.5, []],
 		["in_tolle", "house_tolle", Vector3(0.0, 0.1, 2.6), -0.3, -0.3, 4.5, []],
@@ -99,6 +112,28 @@ func _view(v: Array) -> void:
 	await _frames(40)
 	GameState.clear_all_messages()
 	await _frames(3)
+	if v.size() > 7:                 # a shop: [... , what is in her purse, which ware is chosen]
+		GameState.sunstones = int(v[7])
+		GameState.max_hearts = 4
+		GameState.hearts = 2
+		GameState.chips = 1
+		match str(v[1]):
+			"smithy":
+				(main.area as Interior).orra_shop()
+			"town":
+				(main.area as Town).open_vessa()
+			"pyre":
+				(main.area as MountPyre).town.open_shop()
+			"shore":
+				(main.area as FarShore).tale.open_shop()
+			"canyon":
+				(main.area as Canyon).camp.open_shop()
+		ShopMenu.current.sel = int(v[8])
+		for i in 30:
+			await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(OUT + "hv_" + str(v[0]) + ".png")
 	print("saved hv_", v[0], ".png")
+	if ShopMenu.is_open():
+		ShopMenu.current.leave()
+		await _frames(20)

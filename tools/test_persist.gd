@@ -114,7 +114,10 @@ func kill_small(dmg: int = 99) -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if not is_instance_valid(e) or e is Warden or e is ForgeBoss or e is ShrineLurker or (e as Node).is_queued_for_deletion():
 			continue
-		e.take_hit(ember, dmg)
+		if e is FoeElite:
+			(e as FoeElite).put_down(ember)
+		else:
+			e.take_hit(ember, dmg)
 
 
 func kill_all(rounds: int = 12) -> void:
@@ -123,7 +126,10 @@ func kill_all(rounds: int = 12) -> void:
 		for e in get_tree().get_nodes_in_group("enemy"):
 			if is_instance_valid(e) and not (e is Warden or e is ForgeBoss or e is ShrineLurker) and not (e as Node).is_queued_for_deletion():
 				any = true
-				e.take_hit(ember, 2)
+				if e is FoeElite:
+					(e as FoeElite).put_down(ember)
+				else:
+					e.take_hit(ember, 2)
 		if not any:
 			return
 		await _frames(22)
@@ -219,12 +225,12 @@ func _sanctum() -> void:
 	s._key1._inter.action.call()
 	GameState.clear_all_messages()
 	lock_of(s._lock1).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(13.5, 0.1, -21), 10)
 	(s._urns[Sanctum.KEY_URN] as Interactable).action.call()
 	GameState.clear_all_messages()
 	lock_of(s._lock2).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(19, 0.1, -34.0), 70)
 	for i in 12:
 		if is_instance_valid(s._brute):
@@ -264,31 +270,39 @@ func _sanctum() -> void:
 	await kill_all()
 	await _frames(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(-25.5, 3.1, -24.5), 20)
-	await tp(Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), 10)
+	await tp(Vector3(-31.0, 3.2, -24.8), 20)
 	s._key3._inter.action.call()
 	GameState.clear_all_messages()
-	ok("(a) sanctum: the NEXT STEP proceeds - undercroft fought and cleared, up the stair to the balcony, key 3 off its perch", sealed and int(f["state"]) == 2 and is_open(s._door_under) and s._balcony_warp.enabled and GameState.keys == 1)
+	await tp(Vector3(-25.5, 3.1, -24.5), 20)
+	await tp(Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), 10)
+	s._perch_chest._inter.action.call()
+	GameState.clear_all_messages()
+	ok("(a) sanctum: the NEXT STEP proceeds - undercroft fought and cleared, up the stair, key 3 at its head, the balcony, the purse off its perch", sealed and int(f["state"]) == 2 and is_open(s._door_under) and s._balcony_warp.enabled and GameState.keys == 1)
 
-	await quit_and_load("sanctum", Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), ["r1", "urn", "f_cinders", "f_roost", "f_undercroft", "k1", "k3", "l1", "l2", "damper", "balcony"])
+	await quit_and_load("sanctum", Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), ["r1", "urn", "f_cinders", "f_roost", "f_undercroft", "k1", "k3", "perch", "l1", "l2", "damper", "balcony"])
 	s = main.area
 	await _sanctum_kept("(b) sanctum", s, true)
 
 	# ---- finish it from the restored state
 	lock_of(s._lock3).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(-13.5, 0.1, -65), 10)
 	await kill_all()
+	for i in s.mirrors.size():
+		while int(s.mirrors[i]["turn"]) != int(Sanctum.MIRRORS[i][2]):
+			(s.mirrors[i]["inter"] as Interactable).action.call()
+	await tp(Vector3(-13.5 + Sanctum.VAULT_X, 0.1, -65), 70)
 	for step: Array in [["flame", 3], ["wing", 1], ["egg", 2]]:
 		for i in int(step[1]):
 			(s._wheels[step[0]]["inter"] as Interactable).action.call()
 	find("Pull the chain").action.call()
+	await _frames(330)
 	GameState.clear_all_messages()
 	s._boss_chest._inter.action.call()
 	GameState.clear_all_messages()
-	ok("finish: lock 3 opens with the kept key, riddle 3 solved, BOSS KEY taken; no small key left over", is_open(s._lock3) and s._tally_done and GameState.boss_key and GameState.keys == 0 and shut_locks() == 0)
+	ok("finish: lock 3 opens with the kept key, the mirrors turned, riddle 3 solved, BOSS KEY taken; no small key left over", is_open(s._lock3) and is_open(s._door_eye) and not ember.frozen and s._tally_done and GameState.boss_key and GameState.keys == 0 and shut_locks() == 0)
 	lock_of(s._boss_door).action.call()
-	await _frames(70)
+	await _frames(120)
 	var hearts0: int = GameState.max_hearts
 	await tp(Vector3(0, 0.1, -80.0), 70)
 	f = s.fight("crown")
@@ -422,11 +436,11 @@ func _shrine() -> void:
 	GameState.clear_all_messages()
 	await tp(Vector3(-7.0, 0.1, -60.0), 20)
 	lock_of(sh._lock_span).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(-30.0, 0.1, -58.6), 20)
 	await kill_all()
 	lock_of(sh._lock_pike).action.call()
-	await _frames(70)
+	await _frames(120)
 	GameState.heal_full()
 	await tp(Vector3(-30.0, 0.1, -50.5), 60)
 	GameState.clear_all_messages()
@@ -504,7 +518,7 @@ func _shrine() -> void:
 	await _frames(70)
 	GameState.clear_all_messages()
 	lock_of(sh._lock_long).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(26.0, 0.1, -102.0), 20)
 	for t in sh._fires:
 		t.on_flare(t.global_position + Vector3(0, 0.8, 0))
@@ -516,7 +530,7 @@ func _shrine() -> void:
 	await tp(Vector3(19.5, 0.3, -122.0), 30)
 	ok("finish: the three doors answered, the last lock opens with the kept key, the Long Water's stones rise, the hub statue wakes; no small key left over", sh._three_done and is_open(sh._lock_long) and sh._piles_up and sh._hub_statue.enabled and GameState.keys == 0 and shut_locks() == 0)
 	lock_of(sh._boss_door).action.call()
-	await _frames(70)
+	await _frames(120)
 	var hearts0: int = GameState.max_hearts
 	await tp(Vector3(23, 0.1, -131.5), 120)
 	GameState.clear_all_messages()
@@ -634,10 +648,11 @@ func _forge() -> void:
 	GameState.clear_all_messages()
 	f.chest_key1._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(10.0, 0.1, -33.0), 20)
+	f.steps.open_loop()
+	await tp(Vector3(43.0, 0.1, -38.0), 20)
 	kill_small()
 	lock_of(f.lock1).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(19.5, 0.1, -33.0), 20)
 	kill_small()
 	f.bell.on_flare(f.bell.global_position)
@@ -651,8 +666,9 @@ func _forge() -> void:
 	f.lever.action.call()
 	await _frames(80)
 	GameState.clear_all_messages()
-	f.pilot.on_flare(f.pilot.global_position + Vector3(0, 0.8, 0))
-	GameState.clear_all_messages()
+	for i in 3:
+		f.steps.pump()
+		GameState.clear_all_messages()
 	f.coal_pilot.on_flare(f.coal_pilot.global_position + Vector3(0, 0.8, 0))
 	await _frames(60)
 	GameState.clear_all_messages()
@@ -663,7 +679,7 @@ func _forge() -> void:
 	await tp(Vector3(42.0, 0.1, -54.0), 20)
 	kill_small()
 	lock_of(f.lock2).action.call()
-	await _frames(70)
+	await _frames(120)
 	GameState.clear_all_messages()
 	await tp(Vector3(30.0, 0.1, -54.0), 5)
 	for i in 240:
@@ -699,7 +715,7 @@ func _forge() -> void:
 	kill_small()
 	ok("(a) forge: the NEXT STEP proceeds - key 3 taken from the barred cell", GameState.keys == 1 and f.chest_key3.taken)
 
-	await quit_and_load("forge", Vector3(21.0, 0.1, -14.0), ["hearth", "anvil", "k1", "l1", "step", "furnace_open", "furnace_lit", "coal", "k2", "l2", "striker", "k3"])
+	await quit_and_load("forge", Vector3(21.0, 0.1, -14.0), ["hearth", "anvil", "k1", "loop", "l1", "step", "furnace_open", "furnace_lit", "coal", "k2", "l2", "striker", "k3"])
 	f = main.area
 	await _forge_kept("(b) forge", f, true)
 
@@ -707,7 +723,7 @@ func _forge() -> void:
 	await tp(Vector3(-56.0, Forge.UP + 0.1, -40.0), 20)
 	kill_small()
 	lock_of(f.lock3).action.call()
-	await _frames(70)
+	await _frames(120)
 	await tp(Vector3(-40.0, Forge.TOP + 0.1, -88.0), 20)
 	kill_small()
 	f.chest_key4._inter.action.call()
@@ -719,7 +735,7 @@ func _forge() -> void:
 	var bed_ok: bool = absf(ember.global_position.y - Forge.LOW) < 0.5 and GameState.hearts == GameState.max_hearts
 	await tp(Vector3(34.0, Forge.LOW + 0.1, -26.5), 20)
 	lock_of(f.lock4).action.call()
-	await _frames(70)
+	await _frames(120)
 	ok("finish: lock 3 opens with the kept key, key 4 and the winch at the top, the Slag Race runs dry and its bed can be walked, lock 4 opens; no small key left over", is_open(f.lock3) and f.race_dry and bed_ok and is_open(f.lock4) and GameState.keys == 0 and shut_locks() == 0)
 	await tp(Vector3(34.0, Forge.LOW + 0.1, -13.0), 10)
 	for i in 6000:
@@ -737,7 +753,7 @@ func _forge() -> void:
 	await tp(Vector3(0, 0.1, -41.0), 20)
 	kill_small()
 	lock_of(f.boss_door).action.call()
-	await _frames(70)
+	await _frames(120)
 	ok("finish: the Cinder Pit's three waves cleared, the BOSS KEY taken, the great door opens", f.pit_state == 2 and is_open(f._pit_out) and is_open(f.boss_door) and not GameState.boss_key)
 	var hearts0: int = GameState.max_hearts
 	await tp(Vector3(0, 0.1, -68.5), 5)
@@ -789,6 +805,7 @@ func _forge_kept(tag: String, f: Forge, later: bool) -> void:
 			lit += 1
 	ok("%s: the Cold Hearth stays lit (3 braziers), its walkway up and its door open; the bell-stone's stepping-stone stays up" % tag, lit == 3 and is_open(f._door_hearth) and f._bridge.position.y > -0.3 and f.step_up and f._step.position.y > -0.1)
 	ok("%s: the anvil verse stays answered and the furnace wheels stay set (4, 2, 5), the furnace door open" % tag, f._anvil_done and f.chest_key1 != null and f.furnace_open and f.dials == Forge.COMBO and is_open(f._door_furnace) and not f.lever.enabled and not f.dial_its[0].enabled)
+	ok("%s: the bar of the hammers' door stays lifted" % tag, is_open(f.steps.loop_door) and not f.steps.loop_bar.enabled)
 	ok("%s: the Great Furnace stays LIT - pilot burning, four drafts blowing, the coal cellar open" % tag, f.furnace_lit and f.pilot.lit and f.drafts.size() == 4 and f.coal_pilot.lit and is_open(f._door_coal))
 	ok("%s: locks 1 and 2 stay open, locks 3 and 4 and the great door stay shut" % tag, is_open(f.lock1) and not lock_of(f.lock1).enabled and is_open(f.lock2) and not is_open(f.lock3) and not is_open(f.lock4) and lock_of(f.lock4).enabled and not is_open(f.boss_door))
 	ok("%s: key 1's chest and the ash chest stand open and empty; ASH FORM is kept" % tag, f.chest_key1.taken and not f.chest_key1._inter.enabled and not f.chest_ash._inter.enabled and GameState.has_item("ashform"))

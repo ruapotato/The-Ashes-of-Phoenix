@@ -40,6 +40,7 @@ func _init() -> void:
 	_cistern()
 	_watchers_hall()
 	_rest()
+	_no_pots = [Vector3(-3.3, 0, -2.3), Vector3(5.9, 0, -31.3)]      # (the carving by the well, and the step up to a watcher)
 	dress([[4.0, -4.0, 8.0], [-5.0, -29.0, 12.0], [-30.0, -44.0, 14.0], [-45.0, -55.0, 10.0]], [-4.5, -29.5, -44.5])
 
 

@@ -163,6 +163,12 @@ func _ready() -> void:
 		_wander_to = at
 
 
+## What the button says when she stands by this one ("Talk", unless there is more to it: a shop).
+func prompt(words: String) -> void:
+	if _inter:
+		_inter.prompt = words
+
+
 func talk() -> void:
 	_talk()
 

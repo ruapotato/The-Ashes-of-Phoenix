@@ -7,7 +7,7 @@ extends Outdoor
 const ROOST := Vector2(0, -10)
 const POND := Vector2(21, 15)
 const SHRINE := Vector2(-28, -22)
-const HUTS: Array = [[-13.0, 10.0, 0.9, 1.0], [14.0, 5.0, -2.2, 1.15], [-19.0, -5.0, 1.3, 0.95], [17.0, -13.0, -1.2, 1.0], [-7.0, 25.0, 0.4, 1.1], [9.0, 24.0, -0.5, 0.9]]
+const HUTS: Array = [[-13.0, 10.0, 0.9, 1.0], [14.0, 5.0, -2.2, 1.15], [-19.0, -5.0, 1.3, 0.95], [17.0, -13.0, -1.2, 1.0], [-7.0, 25.0, 2.85, 1.1], [9.0, 24.0, -2.75, 0.9]]
 
 var _plaster: ShaderMaterial
 var _timber: ShaderMaterial
@@ -35,8 +35,8 @@ func _init() -> void:
 	add_to_group("swim_area")
 	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
 	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
-	for h: Array in HUTS:
-		_hut(h[0], h[1], h[2], h[3])
+	for i in HUTS.size():
+		_hut(i)
 	_roost()
 	_shrine()
 	_bridge()
@@ -139,31 +139,15 @@ func growable(x: float, z: float) -> bool:
 
 # ---------------------------------------------------------------- buildings
 
-## Round wattle hut with a deep conical thatch, a timber door and glowing round windows.
-func _hut(x: float, z: float, yaw: float, s: float) -> void:
-	var hut := solid(ground(x, z) - Vector3(0, 0.15, 0))
-	hut.rotation.y = yaw
-	hut.scale = Vector3.ONE * s
-	part(hut, MeshKit.column([[0.0, 2.75, 2.75], [0.25, 2.9, 2.9], [1.3, 2.95, 2.95], [2.5, 2.75, 2.75]], 20), _plaster)
-	var thatch_col: Color = [Color(0.80, 0.62, 0.28), Color(0.74, 0.50, 0.24), Color(0.68, 0.58, 0.32)][rng.randi() % 3]
-	var thatch := Mats.toon(thatch_col, {"color2": thatch_col.darkened(0.35), "gradient": 1.0, "outline": 0.025, "grain": 0.45, "grain_scale": 5.0, "shade_soft": 0.1})
-	part(hut, MeshKit.column([[2.2, 3.75, 3.75], [2.55, 3.55, 3.55], [3.6, 2.4, 2.4], [4.7, 1.2, 1.2], [5.5, 0.35, 0.35], [5.9, 0.05, 0.05]], 20), thatch)
-	part(hut, MeshKit.ring(3.72, 3.72, Vector2(0.16, 0.14), 28), Mats.toon(thatch_col.darkened(0.3), {"outline": 0.02, "grain": 0.4, "grain_scale": 6.0}), Vector3(0, 2.25, 0))
-	for k in 8:
-		var a: float = TAU * k / 8.0 + 0.2
-		part(hut, MeshKit.column([[0.0, 0.13, 0.13], [2.6, 0.11, 0.11]], 6), _timber, Vector3(sin(a) * 2.93, 0, cos(a) * 2.93))
-	# door (faces local +Z) under a little porch roof
-	block(hut, Vector3(1.05, 1.9, 0.18), Vector3(0, 0.95, 2.92), Mats.toon(Color(0.36, 0.20, 0.11), {"outline": 0.015, "grain": 0.35, "grain_scale": 7.0}), Vector3.ZERO, false)
-	block(hut, Vector3(1.35, 0.16, 0.3), Vector3(0, 2.0, 2.95), _timber, Vector3.ZERO, false)
-	part(hut, ball, _gold, Vector3(0.36, 0.95, 3.03), Vector3(0.05, 0.05, 0.05))
-	block(hut, Vector3(1.5, 0.14, 0.7), Vector3(0, 0.07, 3.3), Mats.toon(Color(0.62, 0.57, 0.52), {"outline": 0.01, "grain": 0.3, "grain_scale": 3.0}), Vector3.ZERO, false)
-	var glass := Mats.toon(Color(1.0, 0.82, 0.45), {"emission": Color(1.6, 1.0, 0.35), "outline": 0.0})
-	for a: float in [1.15, -1.15, 2.6]:
-		var p := Vector3(sin(a) * 2.9, 1.45, cos(a) * 2.9)
-		part(hut, ball, glass, p, Vector3(0.34, 0.34, 0.10), Vector3(0, a, 0))
-		part(hut, MeshKit.ring(0.36, 0.36, Vector2(0.05, 0.05), 16), _timber, p + Vector3(sin(a), 0, cos(a)) * 0.06, Vector3.ONE, Vector3(PI / 2.0, a, 0))
-	# chimney
-	block(hut, Vector3(0.6, 1.4, 0.6), Vector3(-1.5, 4.3, -0.8), Mats.toon(Color(0.60, 0.52, 0.47), {"outline": 0.015, "tile_size": 0.4, "grain": 0.2}), Vector3.ZERO, false)
+## A round hut. What it looks like is whoever lives there: see VillageHomes. The roof is solid too (VillageBuild._huts).
+func _hut(i: int) -> void:
+	var h: Array = HUTS[i]
+	var hut := solid(ground(h[0], h[1]) - Vector3(0, 0.15, 0))
+	hut.name = "Hut%d" % i
+	hut.rotation.y = h[2]
+	hut.scale = Vector3.ONE * float(h[3])
+	rng.randi()          # (one throw a hut, as there always was: what grows after them stays where it is)
+	VillageHomes.build(self, i, hut)
 	cylinder_collider(hut, 3.0, 3.0)
 
 
@@ -305,7 +289,7 @@ func _details() -> void:
 			prev = g
 	# barrels by the huts (the well in the plaza is VillageBuild._well)
 	var barrel := MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)
-	for p: Vector2 in [Vector2(-9.8, 7.6), Vector2(-9.0, 7.0), Vector2(17.6, 8.2), Vector2(-15.5, -8.5), Vector2(20.2, -10.5), Vector2(20.9, -11.3), Vector2(11.6, 20.6)]:
+	for p: Vector2 in [Vector2(-9.8, 7.6), Vector2(-9.0, 7.0), Vector2(17.6, 8.2), Vector2(-15.5, -8.5), Vector2(20.4, -15.6), Vector2(21.1, -14.9), Vector2(12.6, 27.4)]:
 		var b := solid(ground(p.x, p.y))
 		part(b, barrel, _timber)
 		part(b, MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16), _gold, Vector3(0, 0.4, 0))

@@ -29,6 +29,7 @@ var _mist: CPUParticles3D
 func _init(p_always: bool = false) -> void:
 	super()
 	always = p_always
+	death = "drain"
 	hp = 3
 	notice = 13.0
 	leash = 24.0
@@ -282,8 +283,3 @@ func pose(delta: float) -> void:
 	_eyes_up.scale.y = 0.35 if state == "pinned" else 1.0
 
 
-func die_pose(k: float) -> void:
-	_flat.scale = Vector3.ONE * maxf(0.02, 1.0 - k * 1.6)
-	_up.visible = true
-	_up.scale = Vector3(maxf(0.02, 1.0 - k), 1.0 + k * 1.1, maxf(0.02, 1.0 - k))      # drawn up into nothing, like smoke
-	_up.position.y = k * 0.8

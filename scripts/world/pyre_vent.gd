@@ -221,7 +221,7 @@ class Falls extends Node3D:
 		_shadow.global_basis = b.scaled_local(Vector3.ONE * r)
 
 	func _strike(ember: EmberPlayer, d: Vector3, r: float) -> void:
-		if d.length() > r or ember._invuln > 0.0:
+		if d.length() > r or ember.untouchable():
 			return
 		if GameState.flag("py_hat"):
 			ponks += 1
