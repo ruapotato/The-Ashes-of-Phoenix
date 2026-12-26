@@ -37,7 +37,7 @@ const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250,
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow"}
 ## Doors that already exist, to places that do not yet.
-const UNBUILT: Array[String] = ["thehollow", "understair"]
+const UNBUILT: Array[String] = ["thehollow"]
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre", "shore": "far_shore"}
 
 
@@ -103,6 +103,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Heartwood.new()      # inside the Mother Tree
 		"keep":
 			area = BurntKeep.new()      # dungeon five, behind the great door of the grounds
+		"understair":
+			area = UnderStair.new()     # dungeon seven, under Sunreach: down the barred mouth by the Dawnbell
 		"hollow", "meadow":
 			target = "hollow"
 			area = Meadow.new()
@@ -160,6 +162,8 @@ func goto(target: String, instant: bool = false) -> void:
 	if area is Outdoor or area is Meadow:
 		GameState.area = target
 		GameState.dungeon = ""
+		if GameState.late_goal() != "":
+			GameState.set_objective(GameState.late_goal())
 		GameState.save_game()
 	elif area is Dungeon:
 		GameState.dungeon = target

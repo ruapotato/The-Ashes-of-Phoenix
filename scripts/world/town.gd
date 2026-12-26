@@ -45,7 +45,9 @@ func _init() -> void:
 	add_child(life)
 
 
-func spawn_for(_prev: String) -> Array:
+func spawn_for(prev: String) -> Array:
+	if prev == "understair":
+		return [ground(VAULT.x + 1.5, VAULT.y + 4.9) + Vector3(0, 0.3, 0), 0.3]      # in front of the mouth, her back to it
 	return [ground(-49, 0) + Vector3(0, 0.3, 0), PI / 2.0]
 
 
@@ -335,8 +337,25 @@ func _vault() -> void:
 	v.add_child(cache)
 	block(v, Vector3(1.5, 1.7, 0.06), Vector3(1.55, 1.6, 0.0), Mats.toon(Color(0.62, 0.50, 0.38), {"color2": Color(0.80, 0.32, 0.16), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 5.0}), Vector3(0, PI / 2.0, 0), false)
 	WorldProps.plaque(v, Vector3(1.0, 1.3, 0.0), "Look at the painting", "Paint on plaster, flaking. A procession carrying lamps down a stair - and at the front of it a red-haired girl in a bell-ringer's long coat, looking back over her shoulder, straight out of the wall.\n\nShe is not carrying a lamp. She does not seem to need one.\n---\nFlick: \"...She's got your nose. I'm just saying. That's your nose.\"", 2.0)
-	var out := Interactable.new("Look through the bars", 2.4, func() -> void:
-		GameState.show_message("THE UNDER-STAIR\nSealed by order of the Bellwarden.\n\nBeyond the grate, steps go down into the dark under the city. Cold air comes up them, and now and then a sound like a knuckle on a lid."))
+	var open_: bool = GameState.flag("aerie_done") and GameState.flag("understair_open")
+	if open_:
+		bars.queue_free()
+	var out := Interactable.new("Go down the Under-Stair" if open_ else "Look through the bars", 2.4, Callable())
+	out.action = func() -> void:
+		if not GameState.flag("aerie_done"):
+			GameState.show_message("THE UNDER-STAIR\nSealed by order of the Bellwarden.\n\nBeyond the grate, steps go down into the dark under the city. Cold air comes up them, and now and then a sound like a knuckle on a lid.")
+		elif not GameState.flag("understair_open"):
+			GameState.flags["understair_open"] = true
+			GameState.show_message("Somebody has come up behind you, very quietly, with a ring of keys.\n\nBellwarden Harrow: \"It's got louder. Since you went up the canyon. They know there's somebody about.\"")
+			GameState.show_message("Bellwarden Harrow: \"My family was given this key and told: not till she comes. I've been waiting for somebody taller.\"\n\nHe turns it. The bars go down into the step.")
+			GameState.show_message("Flick: \"He's not coming with us, is he.\"\n\nBellwarden Harrow: \"I am not.\"")
+			GameState.set_objective("Go down the Under-Stair")
+			GameState.save_game()
+			Sfx.play("stone", -5.0, 0.8)
+			create_tween().tween_property(bars, "position:y", -2.9, 1.4).set_trans(Tween.TRANS_SINE)
+			out.prompt = "Go down the Under-Stair"
+		else:
+			get_tree().call_group("main", "goto", "understair")
 	out.position = Vector3(0, 1.3, 2.9)
 	v.add_child(out)
 	var lamp := OmniLight3D.new()
@@ -516,6 +535,8 @@ func _people() -> void:
 	# the Bellwarden, by the tower
 	var harrow := villager(BELL.x - 6.0, BELL.y + 9.0, 0.5, {"robe": Color(0.22, 0.22, 0.34), "hair": Color(0.85, 0.85, 0.85), "beard": true, "staff": true, "scale": 1.1}, [
 		Villager.by_story([
+			["flag:understair_done", "Bellwarden Harrow: \"I slept through. First time in my life. No knocking. ...Did you see them? Were they all right?\""],
+			["flag:understair_open", "Bellwarden Harrow: \"It's open. I keep going over to look at it, and then finding I've something else to do.\""],
 			["night", "Bellwarden Harrow: \"I walk the square at night. Somebody ought to. ...It knocks louder after dark, the thing under the stair. Slow. Patient. Like it has the whole of time.\""],
 			["ashform", "Bellwarden Harrow: \"You've been in the mountain. You have the look of someone who's been unmade and put back. ...Stay out of my Under-Stair, girl. It is not your turn for that yet.\""],
 			["", "Bellwarden Harrow: \"The Dawnbell has not rung since the night the old gate lit in Northvale. I went up at sunrise and the rope was lying on the floor. Cut. From below.\""]]),

@@ -327,6 +327,12 @@ func add_shard() -> void:
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
+	if dungeon == "understair":
+		if flag("understair_done"):
+			return "Flick: \"They're asleep. All of them. ...Those roots, Ember. On the floor in there. I know that tree. I can see it from my BED.\""
+		if has_item("breath"):
+			return "Flick: \"Four big lamps, and everybody down here wants them OUT. You blow, I'll hold my breath. And if something needs doing in two places, well. Ask one of them to get up.\""
+		return "Flick: \"Read the lids. Read EVERYTHING. The people down here only want somebody to get their names right.\""
 	if dungeon == "aerie":
 		if flag("aerie_done"):
 			return "Flick: \"Listen to it! All the way up and out of the top. ...Town next, I think. I keep hearing a bell in the wind that isn't ringing.\""
@@ -394,6 +400,12 @@ func hint() -> String:
 			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
 	if not flag("keep_done"):
 		return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
+	if flag("understair_done"):
+		return "Flick: \"Home. All those roots go home. ...I don't like it. Let's go and see that everybody's all right.\""
+	if flag("understair_open"):
+		return "Flick: \"Under the bell, in the town. It's open now. It isn't getting any less dark while we stand here.\""
+	if flag("aerie_done"):
+		return "Flick: \"Sunreach! That barred stair by the Dawnbell, the one that knocks. Go and have a look through the bars.\""
 	if not flag("cn_mouth"):
 		return "Flick: \"North-east, where the wind throws people out. It stops for breath, though! Put a wall up, hide, wait, run.\""
 	if not flag("cn_met"):
@@ -405,6 +417,17 @@ func hint() -> String:
 	if not flag("cn_door"):
 		return "Flick: \"All three shut at once, and don't mend anything else! Then up on the last wind.\""
 	return "Flick: \"The big stone feathers are open. Up there! ...I'm not nervous. YOU'RE nervous.\""
+
+
+## What to do next, told as she comes out of doors with one of the late dungeons behind her.
+func late_goal() -> String:
+	if flag("understair_done"):
+		return "" if flag("game_done") else "Go home to Hearthvale"
+	if flag("understair_open"):
+		return "Go down the Under-Stair, by the Dawnbell in Sunreach"
+	if flag("aerie_done"):
+		return "Go to Sunreach, and see what is knocking under the Dawnbell"
+	return ""
 
 
 func set_objective(t: String) -> void:

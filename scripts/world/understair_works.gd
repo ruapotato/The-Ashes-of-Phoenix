@@ -1,0 +1,647 @@
+class_name UnderStairWorks
+extends UnderStairNiches
+## The Under-Stair, y 0. East, in black brick: the Bell-works (three bells and a floor to be read by ear, key 3) and the
+## Moulding Room. South: the Bearers' Court (mid-boss) and the Cradle (THE SECOND BREATH). West, in green tile: the
+## Drowned Chapel (a procession to be put right), the Vestry (three at once: the CHAPEL lamp), and the Scale House under the Quiet Hall.
+
+const GRID := Vector2(20.8, -54.0)          # the corner of the ringing floor, six slabs by five
+const CELL := 2.4
+const HOLLOW := Vector2i(4, 1)              # the slab with nothing under it but a key
+const BELLS: Array[Vector3] = [Vector3(18.7, 0, -48.0), Vector3(37.4, 0, -48.0), Vector3(28.0, 0, -39.9)]
+const RING_LIFE := 26.0
+const BIER := Vector3(0, 0, -19)
+const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
+const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
+
+const T_BELLS := "THE SOUNDING FLOOR\n\nUnder this floor is water, except in one place.\nRing. The sound goes out, and where it finds the hollow it comes back, and leaves its mark.\n---\nOne bell tells you HOW FAR. It does not tell you which way. There are three.\n\nWhen you are sure: a leap, and the blade, straight down."
+const T_CRACKED := "The south bell came down in the cold winter. Nobody has had the heart to sweep it up."
+const T_MOULD := "MOULDING ROOM. The day-book, last page:\n\n\"Great bell for the tower, 9th pour. She came down herself to see it. Said it was the best noise anybody had ever made. Said she would hear it wherever she was, and come.\"\n---\n\"We have rung it every morning for an awfully long time.\""
+const T_BIER := "THE BEARERS\n\nFour strong men, engaged to carry Alderman Pym to his rest.\nNobody told them where it was."
+const T_CRADLE := "THIS IS HERS. She left it here to be lighter for the climb.\n\nTAPPED, it is a breath for yourself.\nHELD, it is a breath for somebody else.\nThere is only the one breath. It comes back.\n---\nUnderneath, in a different hand:\n\nIt also does candles."
+const T_ORDER := "THE ORDER OF GOING, AS AGREED (AT LENGTH)\n\nThe child goes first, because it will anyway.\nThe dog goes directly behind whoever feeds it.\nThe baker will not walk next to the widow, on account of a pie.\nThe ringer goes last, and counts.\n---\nThe front of the line is at the altar. The ringer is in his place already, so as not to be any trouble."
+const T_VESTRY := "THREE TO CLOSE THE VESTRY\n\nONE LIVING.\nONE DEAD.\nAND ONE NOT BORN YET."
+const T_SCALES := "SCALE HOUSE. The hook hangs on the wall when it is not wanted. It has not been wanted for some time.\n\nNO HEARTS ARE KEPT BELOW STAIRS. IF YOU ARE HURT, BREATHE."
+
+# bell-works
+var lock_works: StaticBody3D
+var slabs: Array = []                 # {body, mesh, at, col, row, gone}
+var bells: Array = []                 # Struck
+var b_bell: Broken
+var rings_out: Array = []             # {i, mi, t, r}
+var _jump_was := 0
+var _ring_mat: ShaderMaterial
+# bearers and the cradle
+var lock_bier: StaticBody3D
+var bier_in: StaticBody3D
+var bearers: UnderStairBearers
+var bier_state := 0
+var chest_breath: Chest
+var cradle_gate: StaticBody3D
+var cradle_plate: Plate
+var _cradle_shut := false
+# chapel
+var chapel_gate: StaticBody3D
+var chapel_plate: Plate
+var chapel_it: Interactable
+var place_plates: Array[Plate] = []
+var placed: Array[String] = ["", "", "", ""]
+var _standing: Array = [null, null, null, null]
+var _who_is_up := ""
+var vestry_door: StaticBody3D
+# vestry
+var v_live: Plate
+var v_dead: Plate
+var v_egg: Plate
+var lamp_b: Lamp
+var v_cage: Node3D
+var _three_t := 0.0
+# scale house
+var hook_it: Interactable
+var scale_door: StaticBody3D
+var scale_it: Interactable
+
+
+func _build_works() -> void:
+	_bellworks()
+	_moulding()
+	_bearers_court()
+	_cradle()
+	_chapel()
+	_vestry()
+	_scales()
+
+
+# ====================================================================== the bell-works
+
+func slab_at(col: int, row: int) -> Vector3:
+	return Vector3(GRID.x + (col + 0.5) * CELL, 0, GRID.y + (row + 0.5) * CELL)
+
+
+func _bellworks() -> void:
+	var r: Room = enter("works")
+	r.back = Vector3(18.6, 0.3, -44.6)
+	lock_works = way_lock("well1", "works", "l_works", 0.5)
+	for col in 6:
+		for row in 5:
+			var at: Vector3 = slab_at(col, row)
+			var b := StaticBody3D.new()
+			b.position = at
+			_root.add_child(b)
+			var m := _part(b, MeshKit.round_box(Vector3(CELL - 0.06, 0.34, CELL - 0.06), 0.05, 0.02, col * 5 + row), soft([Color(0.33, 0.34, 0.38), Color(0.29, 0.30, 0.34), Color(0.36, 0.35, 0.37)][(col * 2 + row) % 3]), Vector3(0, -0.17, 0))
+			for k in 4:
+				_part(m, _ball, soft(Color(0.62, 0.36, 0.20)), Vector3((-1.0 if k < 2 else 1.0) * 1.02, 0.17, (-1.0 if k % 2 == 0 else 1.0) * 1.02), Vector3(0.05, 0.025, 0.05))
+			WorldProps.collider(b, Vector3(CELL, 0.34, CELL), Vector3(0, -0.17, 0))
+			slabs.append({"body": b, "mesh": m, "at": at, "col": col, "row": row, "gone": false})
+	for i in 7:           # the iron it lies on
+		_part(_root, MeshKit.round_box(Vector3(0.16, 0.3, 12.2), 0.02), iron(), Vector3(GRID.x + i * CELL, -0.52, -48))
+	for i in 6:
+		_part(_root, MeshKit.round_box(Vector3(14.6, 0.3, 0.16), 0.02), iron(), Vector3(28, -0.56, GRID.y + i * CELL))
+	_ring_mat = glow_mat("echo", Color(0.45, 0.90, 1.0), 1.8)
+	for i in 3:
+		var hold := Struck.new()
+		hold.position = BELLS[i]
+		_root.add_child(hold)
+		var side := Vector3(0, 0, 1) if i < 2 else Vector3(1, 0, 0)
+		for s: float in [-1.0, 1.0]:
+			_part(hold, MeshKit.tube(PackedVector3Array([side * s * 1.05, side * s * 0.95 + Vector3(0, 1.5, 0), side * s * 0.75 + Vector3(0, 2.9, 0)]), [0.14, 0.11, 0.10], 7), oak(), Vector3.ZERO)
+		_part(hold, MeshKit.tube(PackedVector3Array([-side * 0.95 + Vector3(0, 2.85, 0), side * 0.95 + Vector3(0, 2.85, 0)]), [0.12, 0.12], 7), oak(), Vector3.ZERO)
+		if i < 2:
+			_part(hold, _bell_mesh(), brass(), Vector3(0, 1.0, 0), Vector3.ONE * (0.95 + 0.15 * i))
+			_part(hold, _ball, iron(), Vector3(0, 0.98, 0), Vector3.ONE * 0.12)
+			WorldProps.collider(hold, Vector3(1.0, 1.9, 1.0), Vector3(0, 1.4, 0))
+		hold.struck.connect(_ring.bind(i))
+		bells.append(hold)
+	b_bell = broken("bell", BELLS[2])
+	b_bell.centre = Vector3(0, 1.5, 0)
+	b_bell.reach = 9.0
+	for k in 6:          # a bell in staves, so that it can come to bits
+		var a: float = k * TAU / 6.0
+		var prof: Array = [[-0.05, 0.62], [0.12, 0.56], [0.5, 0.42], [1.0, 0.34], [1.35, 0.26], [1.5, 0.10]]
+		var ps := PackedVector3Array()
+		var idx := PackedInt32Array()
+		var uvs := PackedVector2Array()
+		for q: Array in prof:
+			for j in 4:
+				var aa: float = a + TAU / 18.0 * j
+				ps.append(Vector3(cos(aa) * float(q[1]), float(q[0]), sin(aa) * float(q[1])))
+				uvs.append(Vector2(j / 3.0, float(q[0]) / 1.5))
+		for y in 5:
+			for j in 3:
+				var p0: int = y * 4 + j
+				idx.append_array(PackedInt32Array([p0, p0 + 4, p0 + 1, p0 + 1, p0 + 4, p0 + 5]))
+		_face(ps, idx, Vector3(0, 0.6, 0), false)
+		piece(b_bell, MeshKit.build(ps, uvs, idx), _mat("bellmetal", func() -> ShaderMaterial: return Mats.toon(Color(0.66, 0.42, 0.14), {"color2": Color(0.92, 0.68, 0.28), "gradient": 1.0, "outline": 0.0, "spec": 0.9, "double_sided": true})), Vector3(0, 1.05, 0))
+	heap(Vector3(0, 0, 0.1), 0.7, 5, 12, "works", false, b_bell.ruin)
+	b_bell.mended.connect(func(on: bool) -> void:
+		(bells[2] as Struck).get_node("Feel").set_deferred("disabled", not on))
+	var feel: CollisionShape3D = WorldProps.collider(bells[2], Vector3(1.0, 1.9, 1.0), Vector3(0, 1.4, 0))
+	feel.name = "Feel"
+	feel.disabled = true
+	carving(Vector3(18.6, 0, -51.8), 1.2, T_BELLS)
+	carving(Vector3(31.0, 0, -39.4), PI - 0.3, T_CRACKED, "Read the tag")
+	_light(Vector3(28, 5.4, -48), Color(1.0, 0.70, 0.42), 2.2, 15.0)
+	_light(Vector3(28, -3.0, -48), Color(0.40, 0.80, 0.86), 1.6, 12.0)
+	dress_room("works", 7, [Vector3(28, 0, -38), Vector3(17, 0, -48), Vector3(39, 0, -48)])
+	_say("works", "A black iron floor, all in squares, and under it the sound of water. A long way under it.")
+	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["c", Vector3(33, 0.3, -56.0)]])
+
+
+func _bell_mesh() -> Mesh:
+	return WorldProps.mesh("us_bell", func() -> Mesh: return MeshKit.column([[-0.05, 0.66, 0.66], [0.02, 0.62, 0.62], [0.14, 0.52, 0.52], [0.5, 0.40, 0.40], [1.0, 0.33, 0.33], [1.35, 0.25, 0.25], [1.5, 0.10, 0.10], [1.62, 0.07, 0.07], [1.72, 0.10, 0.10], [1.80, 0.02, 0.02]], 22))
+
+
+func hollow_from(i: int) -> float:
+	var h: Vector3 = slab_at(HOLLOW.x, HOLLOW.y)
+	return Vector2(h.x - BELLS[i].x, h.z - BELLS[i].z).length()
+
+
+## A bell is struck: a ring runs out over the floor, and stops where the sound came back from.
+func _ring(i: int) -> void:
+	if i == 2 and not b_bell.on:
+		return
+	Sfx.play("bell", -5.0, [1.0, 1.25, 0.8][i])
+	for e: Dictionary in rings_out:
+		if e["i"] == i:
+			(e["mi"] as Node).queue_free()
+			rings_out.erase(e)
+			break
+	var mi := _part(_root, ArrayMesh.new(), _ring_mat, BELLS[i] + Vector3(0, 0.03, 0))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rings_out.append({"i": i, "mi": mi, "t": 0.0, "r": 0.0, "far": hollow_from(i)})
+
+
+func _tick_rings(ember: EmberPlayer, delta: float) -> void:
+	for e: Dictionary in rings_out.duplicate():
+		e["t"] = float(e["t"]) + delta
+		var t: float = e["t"]
+		var rad: float = minf(t * 6.0, e["far"])
+		if rad != float(e["r"]):
+			if rad == float(e["far"]):
+				Sfx.play("bell", -13.0, 0.5)
+			e["r"] = rad
+			# only as much of the circle as has floor under it
+			var pts := PackedVector3Array()
+			var list: Array = []
+			for k in 97:
+				var a: float = TAU * k / 96.0
+				var p := Vector3(cos(a) * rad, 0, sin(a) * rad)
+				var w: Vector3 = p + BELLS[int(e["i"])]
+				if absf(w.x - 28.0) < 9.4 and absf(w.z + 48.0) < 8.4:
+					pts.append(p)
+				elif pts.size() > 1:
+					list.append(pts)
+					pts = PackedVector3Array()
+				else:
+					pts = PackedVector3Array()
+			if pts.size() > 1:
+				list.append(pts)
+			var parts: Array = []
+			for l: PackedVector3Array in list:
+				parts.append([MeshKit.tube(l, _same2(Vector2(0.07, 0.025), l.size()), 5, Vector3.UP), Transform3D.IDENTITY])
+			if not parts.is_empty():
+				(e["mi"] as MeshInstance3D).mesh = bunch(parts)
+		if t > RING_LIFE:
+			(e["mi"] as Node).queue_free()
+			rings_out.erase(e)
+		elif t > RING_LIFE - 4.0:
+			(e["mi"] as Node3D).visible = fmod(t, 0.5) < 0.32
+	# a leap, and the blade straight down
+	if ember.jump_attack == 2 and _jump_was != 2 and here == "works":
+		var p: Vector3 = ember.global_position + ember.global_basis.z * 0.25
+		for s: Dictionary in slabs:
+			var at: Vector3 = s["at"]
+			if not s["gone"] and absf(p.x - at.x) <= CELL * 0.5 and absf(p.z - at.z) <= CELL * 0.5 and absf(p.y) < 0.6:
+				_break_slab(s)
+				break
+	_jump_was = ember.jump_attack
+
+
+func _break_slab(s: Dictionary) -> void:
+	var right: bool = Vector2i(s["col"], s["row"]) == HOLLOW
+	if right and done("k3"):
+		return
+	s["gone"] = true
+	(s["mesh"] as Node3D).visible = false
+	Sfx.play("shatter", -2.0, 0.7)
+	var p: CPUParticles3D = FoeKit.motes(Color(0.5, 0.5, 0.55), 40, 4.0, 0.2, 0.9)
+	p.position = (s["at"] as Vector3) + Vector3(0, 0.1, 0)
+	p.one_shot = true
+	_root.add_child(p)
+	p.restart()
+	if right:
+		_hollow_open(s)
+		give_key("k3")
+		tell("The slab goes in, and there is no water under it: only a dry stone box, and a key.\n\nYou found a SMALL KEY.")
+	else:
+		for c in (s["body"] as Node).get_children():
+			if c is CollisionShape3D:
+				(c as CollisionShape3D).set_deferred("disabled", true)
+		if once("slab"):
+			tell("Flick: \"WET!\"")
+
+
+func _hollow_open(s: Dictionary) -> void:
+	(s["mesh"] as Node3D).visible = false
+	var b: Node3D = s["body"]
+	_part(b, MeshKit.round_box(Vector3(CELL - 0.1, 0.2, CELL - 0.1), 0.03), stone("bone"), Vector3(0, -0.20, 0))
+	for sx: float in [-1.0, 1.0]:
+		_part(b, MeshKit.round_box(Vector3(0.18, 0.3, CELL - 0.1), 0.03, 0.03), stone("bone"), Vector3(sx * 1.05, -0.12, 0))
+		_part(b, MeshKit.round_box(Vector3(CELL - 0.1, 0.3, 0.18), 0.03, 0.03), stone("bone"), Vector3(0, -0.12, sx * 1.05))
+
+
+# ====================================================================== the moulding room
+
+func _moulding() -> void:
+	var r: Room = enter("mould")
+	r.back = Vector3(28, 0.3, -68.0)
+	# the ninth pour, still in the ground, mouth up
+	_part(_root, MeshKit.column([[0.0, 3.2, 3.2], [0.5, 3.0, 3.0], [0.75, 2.7, 2.7], [0.55, 2.3, 2.3], [0.1, 1.9, 1.9]], 30), stone("works"), Vector3(27, 0, -75))
+	_part(_root, MeshKit.column([[0.0, 1.5, 1.5], [0.9, 1.9, 1.9], [1.15, 2.05, 2.05], [1.2, 1.95, 1.95], [0.9, 1.75, 1.75], [0.3, 1.2, 1.2], [0.28, 0.01, 0.01]], 30), brass(), Vector3(27, 0.2, -75))
+	var pit := StaticBody3D.new()
+	_root.add_child(pit)
+	WorldProps.cyl(pit, 2.9, 1.0, Vector3(27, 0, -75))
+	# the kiln, with something on top of it
+	var kiln := StaticBody3D.new()
+	kiln.position = Vector3(34.6, 0, -78.0)
+	_root.add_child(kiln)
+	_part(kiln, MeshKit.column([[0.0, 2.4, 2.4], [0.4, 2.15, 2.15], [3.2, 2.0, 2.0], [4.3, 1.95, 1.95], [4.6, 2.1, 2.1], [4.62, 0.01, 0.01]], 18), stone("brick"), Vector3.ZERO)
+	WorldProps.cyl(kiln, 2.05, 4.6)
+	_part(kiln, _plate_mesh(arch_poly(1.0, 0.5, 1.0), 0.1), glow_mat("kiln", Color(1.0, 0.42, 0.12), 1.6), Vector3(-1.62, 0.35, 1.36), Vector3.ONE, Vector3(0, -0.87, 0))
+	_light(Vector3(32.0, 1.6, -75.8), Color(1.0, 0.50, 0.20), 2.4, 7.0)
+	var shard := Chest.new("understair_shard", "Packed in sand, where nobody but a sweep would look: an EMBER SHARD.")
+	shard.position = Vector3(35.2, 4.62, -78.8)
+	shard.rotation.y = -0.6
+	_root.add_child(shard)
+	shard.opened.connect(func() -> void: GameState.add_shard())
+	carving(Vector3(23.0, 0, -70.6), 0.7, T_MOULD, "Read the day-book")
+	for e: Array in [[21.6, -78.0, 0.9], [20.8, -74.6, 0.7], [23.4, -80.0, 0.6]]:
+		_part(_root, _bell_mesh(), brass() if float(e[2]) != 0.7 else iron(), Vector3(e[0], 0.05, e[1]), Vector3.ONE * float(e[2]))
+		var b := StaticBody3D.new()
+		b.position = Vector3(e[0], 0, e[1])
+		_root.add_child(b)
+		WorldProps.cyl(b, 0.55 * float(e[2]), 1.5 * float(e[2]))
+	_light(Vector3(26, 5.0, -73), Color(1.0, 0.72, 0.44), 2.0, 12.0)
+	dress_room("mould", 6, [Vector3(37, 0, -80)])
+	pots([Vector3(35.6, 0, -70.4), Vector3(36.4, 0, -71.4), Vector3(20.6, 0, -70.0)])
+	_say("mould", "The biggest bell anybody ever made is lying on its back in the floor, like a bowl. It was never collected.\n---\nFlick: \"Somebody could have a BATH in that.\"")
+
+
+# ====================================================================== the bearers
+
+func _bearers_court() -> void:
+	var r: Room = enter("bearers")
+	r.back = Vector3(4.6, 0.3, -38.0)
+	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
+	bier_in = way_door("well1", "bearers", false, 0.85)
+	for k in 6:
+		var a: float = TAU * k / 6.0 + 0.52
+		if absf(angle_difference(a, 0.0)) < 0.35 or absf(angle_difference(a, -PI * 0.5)) < 0.35:
+			continue
+		candles(BIER + Vector3(cos(a) * 9.8, 0, sin(a) * 9.8), 9, k + 60, "bier", k % 2 == 0)
+	for k in 3:
+		var a: float = 0.95 + k * 0.75
+		tomb(BIER + Vector3(cos(a) * 10.0, 0, sin(a) * 10.0), PI * 0.5 - a, "bier", ["ringer", "porter", "baker"][k])
+	_part(_root, MeshKit.ring(7.6, 7.6, Vector2(0.30, 0.02), 70, 5), soft(Color(0.30, 0.27, 0.34)), BIER + Vector3(0, 0.005, 0))      # where they have walked
+	carving(Vector3(-3.4, 0, -28.6), 0.5, T_BIER)
+	_light(BIER + Vector3(0, 5.6, 0), Color(0.92, 0.80, 1.0), 3.0, 17.0)
+	_light(BIER + Vector3(-6, 3.0, 4), Color(1.0, 0.76, 0.46), 2.0, 10.0)
+	dress_room("bearers", 6, [Vector3(12, 0, -19), Vector3(8, 0, -9), Vector3(0, 0, -7), Vector3(-8, 0, -9)])
+
+
+func _tick_bearers(ember: EmberPlayer) -> void:
+	if done("bearers"):
+		return
+	var inside: bool = here == "bearers" and flat_dist(ember.global_position, BIER) < 11.0
+	if bier_state == 0 and inside and GameState.message_text == "":
+		bier_state = 1
+		_move_door(bier_in, false)
+		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+		if egg != null:
+			egg.take_back()
+		bearers = UnderStairBearers.new()
+		bearers.arena = BIER
+		bearers.position = BIER + Vector3(0, 0.05, 6.5)
+		add_child(bearers)
+		bearers.done_.connect(_on_bier_down)
+		tell("Four men in black go slowly round the room with a stone coffin on their shoulders. They have worn a path.\n\nThey see you. They change direction.\n---\nTHE BEARERS\nengaged by the day\n---\nFlick: \"They're not stopping. Ember, they CAN'T stop, they've got NOWHERE TO PUT IT.\"")
+	elif bier_state == 1 and not inside and flat_dist(ember.global_position, BIER) > 13.4 and not ember.hatching:
+		bier_state = 0
+		if is_instance_valid(bearers):
+			bearers.queue_free()
+		_move_door(bier_in, true)
+
+
+func _on_bier_down() -> void:
+	bier_state = 2
+	mark("bearers")
+	_move_door(bier_in, true)
+	_move_door(cradle_gate, true)
+	tell("The coffin goes over on its side, and stays there, and out of it comes a long contented sigh.\n---\n\"This will do,\" says Alderman Pym.\n---\nFlick: \"Nine hundred years. And he'd have been happy with the FLOOR.\"")
+
+
+# ====================================================================== the cradle: the second breath
+
+func _cradle() -> void:
+	var r: Room = enter("cradle")
+	r.back = Vector3(18.0, 0.3, -19)
+	cradle_gate = way_door("bearers", "cradle", true, 0.55)
+	chest_breath = Chest.new("breath", "You found the SECOND BREATH!\n\nTap {breath}: it mends three of your hearts.\nHold {breath} beside somebody who has fallen: they get up, and they are on your side, for a while. Hold it again, and they stay where they are, or come along.\n\nThere is only one breath at a time. Every foe put down gives you back a third of it.")
+	chest_breath.position = Vector3(25.4, 0, -19)
+	chest_breath.rotation.y = -PI * 0.5
+	_root.add_child(chest_breath)
+	chest_breath.opened.connect(func() -> void:
+		var ember: EmberPlayer = player()
+		if ember:
+			ember.breath_left = 1.0
+		if not done("cradle"):
+			_cradle_shut = true
+			_move_door(cradle_gate, false)
+			tell("The door comes up out of the floor behind you. There is a plate in front of it with two bare feet cut in it, in bone.\n---\nFlick: \"Not your feet. ...There's a man lying down over there. He doesn't look BUSY.\""))
+	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(25.4, -0.09, -19))
+	for k in 10:
+		var a: float = -1.2 + 2.4 * k / 9.0
+		candles(Vector3(25.0 + cos(a) * 3.2, 0, -19 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
+	lay_out("bearer", UnderStairFolk.new("bearer"), Vector3(20.4, 0.05, -23.2), 0.6)
+	_part(_root, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04, 0.03), stone("bier"), Vector3(20.4, 0.0, -23.2)).rotation.y = 0.2
+	cradle_plate = plate(Vector3(18.0, 0, -19), "dead", 1.05)
+	cradle_plate.changed.connect(func(down: bool) -> void:
+		if not _cradle_shut:
+			return
+		_move_door(cradle_gate, down)
+		if down and once("cradle_held"):
+			tell("The door sinks. It will stay down for as long as he stays on.\n---\nFlick: \"So tell him to STAY. Hold {breath}. Then we run for it.\""))
+	draught(Vector3(21.4, 0, -14.8))
+	carving(Vector3(23.4, 0, -15.0), 0.4, T_CRADLE)
+	_light(Vector3(24.8, 4.4, -19), Color(0.62, 0.84, 1.0), 2.8, 10.0)
+	dress_room("cradle", 5, [Vector3(28, 0, -19), Vector3(20, 0, -25)])
+
+
+func _tick_cradle(ember: EmberPlayer) -> void:
+	if _cradle_shut and here == "bearers" and ember.global_position.x < 11.5:
+		_cradle_shut = false
+		mark("cradle")
+		_set_door(cradle_gate, true)
+		tell("Behind you the door settles into the floor for good, and the bearer goes and lies down again.\n---\nFlick: \"He held a DOOR for us. That's not an enemy. That's just a person.\"")
+		if ally() != null:
+			ally().let_go()
+
+
+# ====================================================================== the drowned chapel
+
+func _chapel() -> void:
+	var r: Room = enter("chapel")
+	r.back = Vector3(-19.2, 0.3, -48)
+	# its door is held by a plate out on the stair
+	enter("well1")
+	chapel_gate = way_door("well1", "chapel", true, 0.6)
+	chapel_plate = plate(Vector3(-7.6, 0, -50.6), "dead", 1.05)
+	chapel_plate.changed.connect(func(down: bool) -> void:
+		if not done("chapel"):
+			_move_door(chapel_gate, down))
+	lay_out("usher", UnderStairFolk.new("porter"), Vector3(-6.9, 0.05, -56.0), 0.8)
+	draught(Vector3(-9.0, 0, -42.4))
+	enter("chapel")
+	chapel_it = lever(Vector3(-20.0, 0, -44.6), -PI * 0.5, "Drop the bar on the door", func() -> void:
+		if done("chapel"):
+			tell("The chapel door is wedged. It will stay open now.")
+			return
+		mark("chapel")
+		_set_door(chapel_gate, true)
+		thank()
+		tell("The bar drops into the wedge. That door is staying open, whoever is standing where."))[0]
+	for z: float in [-52.3, -43.7]:
+		pond(rect_poly(-34.4, -21.4, z - 2.7, z + 2.7), -0.30, 2.6, Vector2.ZERO, "chapel")
+		# pews, gone down with their hymn books
+		for k in 5:
+			var p := _part(_root, MeshKit.round_box(Vector3(0.5, 0.9, 3.8), 0.05, 0.04, k), oak(), Vector3(-32.6 + k * 2.5, -2.35 + 0.1 * (k % 2), z))
+			p.rotation = Vector3(0.04 * k, 0.1 * sin(k * 3.0), 0.12 * sin(k * 2.0))
+	var altar := StaticBody3D.new()
+	altar.position = Vector3(-36.6, 0, -48)
+	_root.add_child(altar)
+	_part(altar, MeshKit.round_box(Vector3(1.3, 1.05, 3.4), 0.05, 0.03), stone("chapel"), Vector3(0, 0.52, 0))
+	_part(altar, MeshKit.round_box(Vector3(1.6, 0.16, 3.8), 0.05, 0.03), stone("bone"), Vector3(0, 1.10, 0))
+	WorldProps.collider(altar, Vector3(1.4, 1.2, 3.6), Vector3(0, 0.6, 0))
+	candles(Vector3(-36.6, 1.18, -49.2), 5, 90, "chapel")
+	candles(Vector3(-36.6, 1.18, -46.8), 6, 91, "chapel", false)
+	var win := Node3D.new()
+	win.transform = wall_spot(r, PI, 0.32, 4.0)
+	_root.add_child(win)
+	_part(win, MeshKit.ring(1.55, 1.55, Vector2(0.14, 0.16), 40, 7), stone("bone"), Vector3.ZERO, Vector3.ONE).rotation.x = PI * 0.5
+	for k in 8:
+		var a: float = TAU * k / 8.0
+		var g := _part(win, MeshKit.shield_face(0.42, 0.50, 0.60, 0.02), glow_mat("rose%d" % (k % 3), [Color(0.30, 0.90, 0.60), Color(0.95, 0.80, 0.40), Color(0.30, 0.62, 0.90)][k % 3], 0.8), Vector3(cos(a) * 0.86, sin(a) * 0.86, 0.02))
+		g.rotation.z = a - PI * 0.5
+	_part(win, _ball, glow_mat("rose_c", Color(1.0, 0.70, 0.30), 1.4), Vector3(0, 0, 0.03), Vector3(0.24, 0.24, 0.04))
+	# five places on the causeway, and one of them taken
+	for k in 4:
+		var p := plate(Vector3(PLACES[k], 0, -48), "dead", 0.98)
+		_part(p, MeshKit.ring(1.12, 1.12, Vector2(0.05, 0.03), 30, 5), brass(), Vector3(0, 0.02, 0))
+		place_plates.append(p)
+	var ringer := UnderStairFolk.new("ringer", 0.85)
+	ringer.position = Vector3(-22.6, 0, -48)
+	ringer.rotation.y = -PI * 0.5
+	_root.add_child(ringer)
+	_part(_root, MeshKit.ring(1.12, 1.12, Vector2(0.05, 0.03), 30, 5), brass(), Vector3(-22.6, 0.02, -48))
+	# the rest of them, lying where they were left: two to a wall
+	for e: Array in [["child", 1.92, 0.3], ["baker", 1.18, 0.2], ["dog", 4.36, 0.0], ["widow", 5.12, -0.2]]:
+		lay_out(e[0], UnderStairFolk.new(e[0]), bed_niche(r, e[1]), e[2])
+		var it := Interactable.new("Look at the niche", 1.7, func() -> void: tell({"child": "A small one. There is a hoop on the shelf, and a sugar mouse nobody has touched.", "baker": "A broad one, with flour still in the creases. A long wooden peel is lying beside him, in case of loaves.", "dog": "A very small heap, on a very good cushion. The collar says BISCUIT.\n---\nFlick: \"...Can we do him FIRST.\"", "widow": "A narrow one, in black, with her hands folded. Pinned to the shelf is half of a recipe for pie."}[e[0]]))
+		it.position = bed_niche_front(r, e[1]) + Vector3(0, 0.9, 0)
+		_root.add_child(it)
+	draught(Vector3(-36.0, 0, -42.4))
+	draught(Vector3(-19.4, 0, -53.4))
+	carving(Vector3(-20.3, 0, -50.6), PI * 0.5 + 0.2, T_ORDER, "Read the order")
+	vestry_door = way_door("chapel", "vestry", true, 0.45)
+	_light(Vector3(-34, 4.0, -48), Color(0.60, 1.0, 0.74), 2.6, 11.0)
+	_light(Vector3(-24, 4.6, -48), Color(1.0, 0.86, 0.60), 2.0, 11.0)
+	for z: float in [-52.3, -43.7]:
+		_light(Vector3(-28, -1.2, z), Color(0.24, 0.90, 0.70), 1.8, 7.0)
+	var avoid: Array = [Vector3(-38.5, 0, -48)]
+	for a: float in [1.92, 1.18, 4.36, 5.12]:
+		avoid.append(r_spot(r, a))
+	dress_room("chapel", 6, avoid)
+	_say("chapel", "The pews are at the bottom of the water, in rows. One man in a tall hat stands by himself on the causeway. He appears to be counting.\n---\nFlick: \"He's got as far as one.\"")
+
+
+func bed_niche_front(r: Room, a: float) -> Vector3:
+	return wall_spot(r, a, 1.6, 0.0).origin
+
+
+## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
+func _tick_procession() -> void:
+	if done("procession") or here != "chapel":
+		return
+	var r: Raised = ally()
+	if r == null:
+		_who_is_up = ""
+		return
+	for who in ORDER:
+		if (laid_out[who] as Remains).raised_now == r:
+			_who_is_up = who
+	if _who_is_up == "" or not r.staying:
+		return
+	for k in 4:
+		if placed[k] == "" and flat_dist(r.global_position, place_plates[k].global_position) < 1.25 and absf(r.global_position.y) < 0.6:
+			_take_place(k, _who_is_up, false)
+			r.remove_from_group("raised")
+			r.queue_free()
+			_who_is_up = ""
+			_judge()
+			return
+
+
+func _take_place(k: int, who: String, _at_once: bool) -> void:
+	placed[k] = who
+	(laid_out[who] as Remains).visible = false
+	var f := UnderStairFolk.new(who, 0.85)
+	f.position = Vector3(PLACES[k], 0.06, -48)
+	f.rotation.y = -PI * 0.5
+	R("chapel").node.add_child(f)
+	_standing[k] = f
+	Sfx.play("stone", -8.0, 1.3)
+
+
+func _judge() -> void:
+	if placed.has(""):
+		if once("placed1"):
+			tell("%s stands in the ring, and faces front, and does not fall down. Behind, the man in the hat says \"Two.\"" % _name(placed.filter(func(w: String) -> bool: return w != "")[0]))
+		return
+	if placed == ORDER:
+		mark("procession")
+		_move_door(vestry_door, true)
+		tell("\"Five,\" says the ringer, and shuts his eyes.\n\nThey were only ever waiting to be in the right order. In the south wall a door goes down.\n---\nFlick: \"Look at the DOG. Look how STRAIGHT he's sitting.\"")
+		return
+	var out_: Array[String] = []
+	for k in 4:
+		if placed[k] != ORDER[k]:
+			out_.append(placed[k])
+			(_standing[k] as Node).queue_free()
+			_standing[k] = null
+			(laid_out[placed[k]] as Remains).visible = true
+			placed[k] = ""
+	tell("The ringer opens one eye, and clears his throat.\n\n%s get out of line, very embarrassed, and lie down again." % "The " + " and the ".join(out_))
+
+
+func _name(who: String) -> String:
+	return {"child": "The child", "baker": "The baker", "dog": "The dog", "widow": "The widow"}[who]
+
+
+# ====================================================================== the vestry: three at once
+
+func _vestry() -> void:
+	var r: Room = enter("vestry")
+	r.back = Vector3(-28, 0.3, -30.6)
+	lamp_b = lamp(Vector3(-28, 0, -20.4), "great", Color(0.56, 1.0, 0.66), 4.0, 13.0)
+	lamp_b.near = 0.0
+	lamp_b.out.connect(_great_out.bind("lamp_b", "the chapel"))
+	_great_look(lamp_b)
+	v_cage = Node3D.new()
+	v_cage.position = Vector3(-28, 0, -20.4)
+	_root.add_child(v_cage)
+	var body := StaticBody3D.new()
+	body.collision_layer = 4
+	v_cage.add_child(body)
+	var list: Array = []
+	for k in 22:
+		var a: float = TAU * k / 22.0
+		var o := Vector3(cos(a) * 2.3, 0, sin(a) * 2.3)
+		list.append([MeshKit.column([[0.0, 0.05, 0.05], [3.8, 0.04, 0.04]], 6), Transform3D(Basis.IDENTITY, o)])
+	for y: float in [0.15, 1.9, 3.75]:
+		list.append([MeshKit.ring(2.3, 2.3, Vector2(0.06, 0.08), 40, 6), Transform3D(Basis.IDENTITY, Vector3(0, y, 0))])
+	_part(v_cage, bunch(list), iron(), Vector3.ZERO)
+	WorldProps.cyl(body, 2.35, 3.8)
+	v_live = plate(Vector3(-28, 0, -27.2), "living", 0.95)
+	v_dead = plate(Vector3(-23.0, 0, -21.0), "dead", 1.0)
+	v_egg = plate(Vector3(-34.0, 0, -20.6), "egg", 0.9)
+	# the egg's plate is in a cage of its own
+	bars(Vector3(-33.6, 1.5, -22.6), Vector3(3.8, 3.0, 0.12))
+	bars(Vector3(-31.8, 1.5, -19.8), Vector3(0.12, 3.0, 5.7))
+	lay_out("verger", UnderStairFolk.new("porter"), Vector3(-22.0, 0.05, -28.0), -0.6)
+	draught(Vector3(-32.4, 0, -28.6))
+	carving(Vector3(-25.4, 0, -28.6), -0.3, T_VESTRY)
+	for x: float in [-21.6, -20.9]:
+		_part(_root, rag_mesh(0.9, 1.7, Color(0.80, 0.78, 0.70), Color(0.16, 0.42, 0.34), int(x)), painted("cloth", {"grain": 0.0}), Vector3(x, 2.4, -24.6 - x * 0.02)).rotation.y = -PI * 0.5
+	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(-20.6, 2.44, -26.2), Vector3(-21.8, 2.44, -22.8)]), [0.04, 0.04], 6), oak(), Vector3.ZERO)
+	_light(Vector3(-28, 4.0, -26), Color(0.66, 1.0, 0.76), 2.0, 10.0)
+	_light(Vector3(-34, 3.2, -20.6), Color(1.0, 0.76, 0.44), 1.4, 5.0)
+	dress_room("vestry", 5, [Vector3(-34, 0, -18), Vector3(-28, 0, -16)])
+	_say("vestry", "The great lamp of the chapel is in a cage. There are three plates in the floor, and no two of them alike.")
+
+
+func _tick_three(delta: float) -> void:
+	if done("three") or here != "vestry":
+		return
+	if v_live.down and v_dead.down and v_egg.down:
+		_three_t += delta
+		if _three_t > 0.7:
+			mark("three")
+			lamp_b.near = 4.6
+			_lift_cage(v_cage, false)
+			thank()
+			tell("One living, one dead, and one not born yet. The cage goes up into the roof, and does not come down again.")
+	else:
+		_three_t = 0.0
+
+
+# ====================================================================== the scale house, under the quiet hall
+
+func _scales() -> void:
+	var r: Room = enter("scales")
+	r.back = Vector3(-28, 0.3, -67.2)
+	for at: Vector3 in [PAN_A, PAN_B]:
+		_part(_root, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.05), 40, 6), brass(), Vector3(at.x, 0.01, at.z))
+	hook_it = lever(Vector3(-20.6, 0, -78.4), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
+		if hooked:
+			tell("The chain is on. The lamp will go up when somebody heavy comes down.")
+			return
+		hooked = true
+		mark("hook")
+		tell("The hook goes on to the great lamp's cradle, and the chain pulls straight, all the way up through the hole in the roof.\n---\nFlick: \"So now if somebody REALLY heavy stood on the other one...\""))[0]
+	scale_door = way_door("chapel", "scales", true, 0.5)
+	scale_it = lever(Vector3(-25.0, 0, -66.9), 0.0, "Let down the chapel door", func() -> void:
+		if done("scales"):
+			tell("The door is down.")
+			return
+		mark("scales")
+		_move_door(scale_door, true)
+		tell("South, the door goes down, and there is green light beyond it."))[0]
+	draught(Vector3(-28.0, 0, -80.6))
+	carving(Vector3(-28.4, 0, -71.0), 0.1, T_SCALES)
+	for k in 5:
+		var s: float = 0.45 + 0.14 * k
+		_part(_root, MeshKit.column([[0.0, s, s], [s * 1.2, s * 0.85, s * 0.85], [s * 1.25, s * 0.25, s * 0.25], [s * 1.5, s * 0.25, s * 0.25], [s * 1.55, s * 0.4, s * 0.4], [s * 1.7, s * 0.3, s * 0.3]], 14), iron(), Vector3(-36.0 + k * 0.2, 0, -70.0 - k * 2.2))
+		var b := StaticBody3D.new()
+		b.position = Vector3(-36.0 + k * 0.2, 0, -70.0 - k * 2.2)
+		_root.add_child(b)
+		WorldProps.cyl(b, s, s * 1.5)
+	_light(Vector3(-28, 5.4, -74), Color(0.80, 0.86, 1.0), 2.4, 13.0)
+	dress_room("scales", 6, [Vector3(-37, 0, -72), Vector3(-36, 0, -76), Vector3(-19, 0, -79), Vector3(-25, 0, -66)])
+	_say("scales", "The great lamp of the niches stands here on an iron pan. It is much too bright to go near.")
+	_pack("scales", "scales", [["h", Vector3(-33, 0.1, -78)], ["c", Vector3(-22, 0.3, -70)], ["c", Vector3(-30, 0.3, -78)], ["u", Vector3(-26, 0.2, -80)]])
+
+
+func _restore_works() -> void:
+	if done("k3"):
+		for s: Dictionary in slabs:
+			if Vector2i(s["col"], s["row"]) == HOLLOW:
+				_hollow_open(s)
+	if done("bearers"):
+		bier_state = 2
+		_set_door(cradle_gate, true)
+	if chest_breath.taken and not done("cradle"):
+		_cradle_shut = true               # she left by way of a save: the door is as it was
+		_set_door(cradle_gate, true)
+	if done("chapel"):
+		_set_door(chapel_gate, true)
+	if done("procession"):
+		for k in 4:
+			_take_place(k, ORDER[k], true)
+		_set_door(vestry_door, true)
+	if done("three"):
+		_lift_cage(v_cage, true)
+		lamp_b.near = 4.6
+	if done("lamp_b"):
+		lamp_b.set_lit(false, true)
+		lamp_b.locked = true
+	if done("scales"):
+		_set_door(scale_door, true)

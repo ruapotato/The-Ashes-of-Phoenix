@@ -90,7 +90,7 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
 | 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
-| 7 | the catacombs under Sunreach | Wand: heal herself, or raise a fallen foe to fight for her | planned |
+| 7 | The Under-Stair, the catacombs beneath Sunreach | Second Breath: heal herself, or raise a fallen foe to fight for her | built: 27 rooms, 4 levels, 10 riddles, target 45-75 min (`tools/test_understair.tscn`, `tools/walk_understair.tscn`) |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.

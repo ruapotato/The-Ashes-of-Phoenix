@@ -45,6 +45,7 @@ func _ready() -> void:
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("res://screens/chapter_%02d.png" % n)
 	await _aerie_door()
+	await _town_mouth()
 	if not had and FileAccess.file_exists(Chapters.SAVE):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(Chapters.SAVE))
 	print("\nALL PASS" if fails == 0 else "\n%d FAILED" % fails)
@@ -83,3 +84,64 @@ func _aerie_door() -> void:
 	await _frames(60)
 	GameState.clear_all_messages()
 	check("and out again when it is done", main.area_name == "canyon" and main.player.is_on_floor() and GameState.flag("aerie_done"), str(main.player.global_position.round()))
+
+
+func _prompt(part: String) -> Interactable:
+	for n in get_tree().get_nodes_in_group("interactable"):
+		if n is Interactable and (n as Interactable).is_inside_tree() and (n as Interactable).prompt.contains(part):
+			return n
+	return null
+
+
+func _reach(name_: String) -> bool:
+	for i in 600:
+		await get_tree().physics_frame
+		if main.area_name == name_ and not main._busy:
+			break
+	await _frames(60)
+	return main.area_name == name_
+
+
+func _read_all() -> String:
+	var all := ""
+	for i in 900:
+		await get_tree().physics_frame
+		if GameState.message_text != "" and not all.contains(GameState.message_text):
+			all += GameState.message_text
+		if GameState.message_text != "":
+			GameState.clear_message()
+	return all
+
+
+## The barred stair in Sunreach: shut before the Aerie, opened by Harrow after it, open still the next time, and back out.
+func _town_mouth() -> void:
+	Chapters.begin(8)
+	await main.goto("town", true)
+	await _frames(30)
+	GameState.clear_all_messages()
+	_prompt("Look through the bars").action.call()
+	check("before the Aerie the stair is barred", GameState.message_text.contains("Sealed") and not GameState.flag("understair_open"))
+	GameState.clear_all_messages()
+	Chapters.begin(9)
+	await main.goto("town", true)
+	await _frames(30)
+	GameState.clear_all_messages()
+	check("after it she is told where to go", GameState.objective.contains("Dawnbell"), GameState.objective)
+	_prompt("Look through the bars").action.call()
+	var t: String = await _read_all()
+	check("Harrow comes with the key", t.contains("Harrow") and t.contains("taller") and GameState.flag("understair_open"))
+	await main.goto("village", true)
+	await main.goto("town", true)
+	await _frames(30)
+	GameState.clear_all_messages()
+	var down: Interactable = _prompt("Go down the Under-Stair")
+	check("it is still open the next time", down != null)
+	if down == null:
+		return
+	down.action.call()
+	check("and leads down", await _reach("understair") and main.area is UnderStair and main.player.is_on_floor())
+	GameState.clear_all_messages()
+	main.area.debug_complete()
+	main.goto("town")
+	check("the way out is in Sunreach, by the mouth", await _reach("town") and main.player.is_on_floor() and _prompt("Go down the Under-Stair").global_position.distance_to(main.player.global_position) < 9.0, str(main.player.global_position.round()))
+	check("and then: home", GameState.objective.contains("Hearthvale"), GameState.objective)
