@@ -66,6 +66,8 @@ const PLACES := {
 	"burnt_keep": {"title": "The Burnt Keep", "pos": Vector2(-95, -95)},
 	"mill": {"title": "Millbrook Farm", "pos": Vector2(92, -44)},
 	"nestwood": {"title": "Nestwood", "pos": Vector2(138, 138)},
+	"highbough": {"title": "Highbough", "pos": Vector2(152, 153)},
+	"mother_tree": {"title": "The Mother Tree", "pos": Vector2(164, 164)},
 	"canyon": {"title": "The Rising Canyon", "pos": Vector2(85, -128)},
 	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
 	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
@@ -310,7 +312,15 @@ func hint() -> String:
 		return "Flick: \"Into the mountain. And if something's too far to reach - you've got a wand. Point it.\""
 	if quest("chick") == 1 and not flags.get("chick_carried", false):
 		return "Flick: \"I can hear the little one. South-east, where the field runs up against Nestwood's big trees. It's cheeping the Roost song. Badly.\""
-	return "Flick: \"Nestwood's next, they say. South-east, past the city. Lots of old nests. I have a good feeling. (It isn't built yet. Don't tell anyone I said that.)\""
+	if area != "nestwood" and not flag("burnt_nestwood_gate"):
+		return "Flick: \"Nestwood's next. South-east, where the big trees start. The briar on the gate grows back faster than it burns - but it can only hold on to something SOLID. Hm? Hm.\""
+	if not flag("nest_known"):
+		return "Flick: \"The wood keeps turning us round. There's a verse on the post in the first glade: one line for each glade. What's hanging, what's standing... and then the only way we know.\""
+	if not flag("nw_met"):
+		return "Flick: \"There's a whole village up those trees! The stair winds round the first big trunk. Find whoever's in charge. It's always the one with the stick.\""
+	if not flag("nw_road_down"):
+		return "Flick: \"Five lamps: the Stair Tree, the lookout, the islet in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Point the wand and don't sneeze.\""
+	return "Flick: \"The High Road's down! From the lookout, over the tops of the trees, to the Mother Tree. (After that... it isn't built yet. Don't tell anyone I said that.)\""
 
 
 func set_objective(t: String) -> void:

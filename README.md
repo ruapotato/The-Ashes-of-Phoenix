@@ -56,6 +56,11 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **Nestwood** (`nestwood.gd`) - south-east of the field, through a briar gate that only ash can pass the first time.
+  A dim old forest, 300 m across, of sunken lanes under giant trees: three glades that turn strangers round until they
+  read them right, **Highbough**, the village in the treetops (`nestwood_village.gd`: five night-lamps to light, then the
+  High Road out over the crowns), the Still Pool, the Cuttings, and the Mother Tree, where the fourth dungeon will be.
+  The land is `nestwood_land.gd`; `tools/test_nestwood.tscn` plays it.
 
 ## Story
 Ember is the Phoenix. She has burned and been reborn many times and does not remember. The things she left

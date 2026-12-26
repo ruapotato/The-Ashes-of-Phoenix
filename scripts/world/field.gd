@@ -93,6 +93,9 @@ func spawn_for(prev: String) -> Array:
 		return [ground(0, PASS_Z + 6.0) + Vector3(0, 0.3, 0), 0.0]
 	if prev == "shrine":
 		return [ground(TOWER.x - 6.0, TOWER.y + 2.0) + Vector3(0, 0.3, 0), 0.0]
+	if prev == "nestwood":
+		var out: Vector2 = FieldLand.NEST_GATE - (FieldLand.NEST - FieldLand.NEST_GATE).normalized() * 4.0
+		return [ground(out.x, out.y) + Vector3(0, 0.3, 0), -PI * 0.75]
 	if prev == "town":
 		return [ground(TOWN_X - 11.0, 0) + Vector3(0, 0.3, 0), -PI / 2.0]
 	return [ground(WEST_X + 12.0, 0) + Vector3(0, 0.3, 0), PI / 2.0]

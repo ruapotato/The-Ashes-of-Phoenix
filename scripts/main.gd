@@ -32,8 +32,8 @@ const OPENING: Array[String] = [
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75]}
-const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach"}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14]}
+const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood"}
 
 
 func _ready() -> void:
@@ -98,6 +98,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Field.new()
 		"town":
 			area = Town.new()
+		"nestwood":
+			area = Nestwood.new()
 		"home", "smithy", "house_maren", "house_pip", "house_tolle":
 			area = Interior.new(target)      # inside a Hearthvale hut; its door leads back to the village
 		"barrow":
@@ -359,6 +361,12 @@ func _apply_time() -> void:
 	_env.fog_density = lerpf(0.0030, 0.0016, day) + weather_dim * 0.0025
 	if area != null and is_instance_valid(area) and "haze" in area:
 		_env.fog_density *= float(area.get("haze"))      # a wide country thins its own distance fog
+	if area != null and is_instance_valid(area) and "gloom" in area:
+		# under a closed roof of leaves: less sky, greener air
+		var dim: float = float(area.get("gloom"))
+		_env.ambient_light_energy *= dim
+		_env.ambient_light_color = _env.ambient_light_color.lerp(Color(0.52, 0.74, 0.56), 0.45 * day)
+		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.30, 0.44, 0.34) * (0.35 + 0.65 * day), 0.8)
 	_stars.visible = day < 0.6
 	_star_mat.albedo_color = Color(1, 1, 1, (1.0 - smoothstep(0.1, 0.6, day)) * (1.0 - weather_dim))
 

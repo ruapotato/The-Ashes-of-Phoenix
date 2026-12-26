@@ -501,7 +501,7 @@ func _nestwood() -> void:
 		var x: float = rng.randf_range(NEST.x - NEST_R, FieldLand.HALF - 6.0)
 		var z: float = rng.randf_range(NEST.y - NEST_R, FieldLand.HALF - 6.0)
 		var d: float = Vector2(x - NEST.x, z - NEST.y).length()
-		if d > NEST_R - 6.0 or Vector2(x - NEST_GATE.x, z - NEST_GATE.y).length() < 9.0:
+		if d > NEST_R - 6.0 or Vector2(x, z).distance_to(Geometry2D.get_closest_point_to_segment(Vector2(x, z), NEST_GATE, NEST_GATE + (NEST - NEST_GATE).normalized() * 18.0)) < 9.0:
 			continue
 		placed += 1
 		var s: float = rng.randf_range(2.4, 3.4)
@@ -515,11 +515,14 @@ func _nestwood() -> void:
 	var gate_at: Vector2 = NEST_GATE + dir * 2.0
 	nest_gate = WorldBramble.new("nestwood_gate", 15.0, 4.5, 2.4)
 	nest_gate.regrow = true
+	nest_gate.ash_passes = true
 	nest_gate.position = f.ground(gate_at.x, gate_at.y)
 	nest_gate.rotation.y = atan2(dir.x, dir.y)
 	f.add_child(nest_gate)
 	nest_gate.burned.connect(func() -> void:
-		GameState.show_message("The briar goes up like paper - and is back before the smoke has cleared, thicker than before.\n---\nFlick: \"It's not a hedge. It's a door, and it's shut. ...Something in there has to want us first. I think it wants an egg.\""))
+		GameState.show_message("The briar goes up like paper - and is back before the smoke has cleared, thicker than before.\n---\nFlick: \"It's not a hedge. It's a door, and it's shut. Nothing you can TOUCH is getting through that.\"" if not GameState.has_item("ashform") else "The briar goes up like paper - and is back before the smoke has cleared, thicker than before.\n---\nFlick: \"It's a door, and it's shut. But it only holds on to what it can hold. You know how to be something nobody can hold.\""))
+	var inside: Vector2 = NEST_GATE + dir * 13.0
+	f.exit_to("nestwood", inside.x, inside.y, 6.0)
 	for sx: float in [-1.0, 1.0]:
 		var side := Vector2(-dir.y, dir.x) * sx * 8.5
 		f.rock(gate_at.x + side.x, gate_at.y + side.y, 3.0)

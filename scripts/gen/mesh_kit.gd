@@ -214,6 +214,31 @@ static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, ra
 
 ## Box with rounded, slightly uneven edges - dressed stone rather than a perfect cube.
 ## round = edge radius; rough = how far vertices are nudged in or out (irregular, hand-cut look).
+## A plank along +x from the origin, w0 wide at the near end and w1 at the far one, its top edges eased.
+static func shaped_plank(length: float, w0: float, w1: float, thick: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ring := func(x: float, w: float) -> Array:
+		var h: float = thick * 0.5
+		var c: float = minf(0.025, w * 0.2)
+		return [Vector3(x, h, -w * 0.5 + c), Vector3(x, h, w * 0.5 - c), Vector3(x, h - c, w * 0.5), Vector3(x, -h, w * 0.5), Vector3(x, -h, -w * 0.5), Vector3(x, h - c, -w * 0.5)]
+	var a: Array = ring.call(0.0, w0)
+	var b: Array = ring.call(length, w1)
+	var quads: Array = []
+	for i in 6:
+		quads.append([a[i], b[i], b[(i + 1) % 6], a[(i + 1) % 6]])
+	quads.append([b[0], b[5], b[2], b[1]])
+	quads.append([b[5], b[4], b[3], b[2]])
+	for q: Array in quads:
+		var nrm: Vector3 = ((q[2] as Vector3) - (q[0] as Vector3)).cross((q[1] as Vector3) - (q[0] as Vector3)).normalized()
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(nrm)
+			st.set_uv(Vector2(0.5, 0.5))
+			st.add_vertex(q[k])
+	st.index()          # (merging mixes this with indexed meshes: an unindexed one would be dropped)
+	return st.commit()
+
+
 static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, seed_: int = 1) -> ArrayMesh:
 	var h: Vector3 = size * 0.5
 	var r: float = minf(round, minf(h.x, minf(h.y, h.z)) * 0.9)

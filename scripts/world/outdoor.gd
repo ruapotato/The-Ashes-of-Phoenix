@@ -92,6 +92,11 @@ func path_color() -> Color:
 	return Color(0.62, 0.48, 0.32)
 
 
+## Colour of ground too steep for grass.
+func bank_color(_x: float, _z: float) -> Color:
+	return Color(0.50, 0.42, 0.38)
+
+
 func spawn_for(_prev: String) -> Array:
 	return [Vector3(0, height_at(0, 0) + 0.3, 0), PI]
 
@@ -152,7 +157,7 @@ func build_terrain() -> void:
 			uvs.append(Vector2(i, j))
 			var patch: float = noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
 			var c: Color = tones[0].lerp(tones[1], patch)
-			c = c.lerp(Color(0.50, 0.42, 0.38), smoothstep(0.75, 1.3, slope_at(x, z)))
+			c = c.lerp(bank_color(x, z), smoothstep(0.75, 1.3, slope_at(x, z)))
 			c = c.lerp(path_color(), path_at(x, z) * 0.9)
 			cols.append(c.srgb_to_linear())
 	for j in res:

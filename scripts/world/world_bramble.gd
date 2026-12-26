@@ -7,6 +7,7 @@ signal burned
 
 var id: String
 var regrow := false
+var ash_passes := false          # a cloud of ash can drift through it
 var width: float
 var height: float
 var burnt := false
@@ -37,6 +38,13 @@ func _init(p_id: String, p_width: float = 4.0, p_height: float = 3.0, p_depth: f
 		burnt = true
 		_shape.disabled = true
 		_mesh_root.visible = false
+
+
+func _physics_process(_delta: float) -> void:
+	if ash_passes:
+		# to a cloud of ash it is only bars (layer 3); to everybody else it is a wall
+		var p := get_tree().get_first_node_in_group("player") as EmberPlayer
+		collision_layer = 4 if p != null and p._ash > 0.0 else 1
 
 
 func on_flare(at: Vector3) -> void:
