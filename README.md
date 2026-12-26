@@ -56,6 +56,9 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   everything past the edge - Mount Pyre, the Roost, Sunreach's towers, the far ranges - is `world_horizon.gd`.
   Twenty-four discoveries off the roads are `world_finds.gd`; the map shows found / total for each region, and
   regions stay clouded until she walks into them.
+- **The Burnt Keep's grounds** (`keep_grounds.gd`, `keep_*.gd`) - inside the melted gate, in the north-west of the field; the egg
+  goes in first, down a drain under the wall. Wards, a dead garden, a graveyard, and a night watch of ash that was never
+  relieved: relieve it, post by post, and the great door opens. `tools/test_keep_grounds.tscn` plays it.
 - **Nestwood** (`nestwood.gd`) - south-east of the field, through a briar gate that only ash can pass the first time.
   A dim old forest, 300 m across, of sunken lanes under giant trees: three glades that turn strangers round until they
   read them right, **Highbough**, the village in the treetops (`nestwood_village.gd`: five night-lamps to light, then the

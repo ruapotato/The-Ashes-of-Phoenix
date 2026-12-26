@@ -51,8 +51,8 @@ const QUESTS := {
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 9        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 6
+const CAGES := 10        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 10
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -71,6 +71,10 @@ const PLACES := {
 	"nestwood": {"title": "Nestwood", "pos": Vector2(138, 138)},
 	"highbough": {"title": "Highbough", "pos": Vector2(152, 153)},
 	"mother_tree": {"title": "The Mother Tree", "pos": Vector2(164, 164)},
+	"keep_grounds": {"title": "The Keep's Grounds", "pos": Vector2(-95, -95)},
+	"keep_inner": {"title": "The Inner Ward", "pos": Vector2(-95, -101)},
+	"keep_garden": {"title": "The Dead Garden", "pos": Vector2(-105, -97)},
+	"keep_graves": {"title": "The Graveyard", "pos": Vector2(-85, -101)},
 	"canyon": {"title": "The Rising Canyon", "pos": Vector2(85, -128)},
 	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
 	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
@@ -334,7 +338,20 @@ func hint() -> String:
 		return "Flick: \"Three taps to wake the tree, and a stripe on the shaft wall for each. If you can't get somewhere, ask whether the EGG can: it floats, it's heavy, and it fits where you don't.\""
 	if not flag("heartwood_done"):
 		return "Flick: \"The Mother Tree! Take the High Road from the lookout, over the tops of the trees, and glide down. Five lamps lit - it'll be expecting us.\""
-	return "Flick: \"Next is that burnt old keep, north-west across the field. (It isn't built yet. Don't tell anyone I said that.)\""
+	if not flag("kg_arrived"):
+		return "Flick: \"That burnt old keep, north-west across the field. The gate's melted shut - but there's water running in under the wall round the south side. Too low for you. Not too low for something small that FLOATS.\""
+	if not flag("kg_boot"):
+		return "Flick: \"There's a duty board outside the barracks. And somebody in there is short of a boot. Dogs like boots. I'd try the kennels.\""
+	match int(flags.get("kg_watch", 0)):
+		0:
+			return "Flick: \"The one who whistles. I can hear it from down here - somewhere high, over on the stable side.\""
+		1:
+			return "Flick: \"The one with the birds! That gate drops as soon as you step off its plate, so leave something heavy on it. Then up the burnt oak, and jump.\""
+		2:
+			return "Flick: \"The one who's always cold. By the graveyard gate, next to a fire that's gone out. You're good at fires that have gone out.\""
+		3:
+			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
+	return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
 
 
 func set_objective(t: String) -> void:

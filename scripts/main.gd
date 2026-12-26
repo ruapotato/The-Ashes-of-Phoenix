@@ -32,8 +32,8 @@ const OPENING: Array[String] = [
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14]}
-const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood"}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14]}
+const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds"}
 
 
 func _ready() -> void:
@@ -76,6 +76,12 @@ func _ready() -> void:
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
+	if target == "keep":
+		# dungeon five is not in the game yet
+		if not GameState.flag("keep_soon"):
+			GameState.flags["keep_soon"] = true
+			GameState.show_message("Beyond the door: dark, and the smell of a fire a hundred years old.\n\nFlick: \"Not yet. They're still sweeping up in there. (It isn't built yet. Don't tell anyone I said that.)\"")
+		return
 	_busy = true
 	player.frozen = true
 	if not instant:
@@ -102,6 +108,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Town.new()
 		"nestwood":
 			area = Nestwood.new()
+		"grounds":
+			area = KeepGrounds.new()    # inside the Burnt Keep's walls
 		"home", "smithy", "house_maren", "house_pip", "house_tolle":
 			area = Interior.new(target)      # inside a Hearthvale hut; its door leads back to the village
 		"barrow":

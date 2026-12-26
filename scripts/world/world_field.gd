@@ -66,6 +66,8 @@ static func clear(x: float, z: float) -> bool:
 		return false
 	if Vector2(x - NEST_GATE.x, z - NEST_GATE.y).length() < 10.0:
 		return false
+	if Vector2(x - KEEP.x - 3.0, z - KEEP.y - 23.0).length() < 13.0:
+		return false                  # the drain on the keep's south side
 	# Tansy's ranch: the paddock, the yard, the nook and the trial's gates
 	if absf(x - RANCH.x - 10.0) < 60.0 and absf(z - RANCH.y + 6.0) < 44.0:
 		var dx: float = x - RANCH.x
@@ -117,6 +119,7 @@ func _init(field: Field) -> void:
 	WorldProps.merge_static(f, f._crowns, 0, split).set_meta("base", true)
 	_cull_props()
 	f._lap("  merging")
+	f.add_child(KeepDrain.at_keep(f))          # the way in under the wall (built after the merging: it moves)
 	f.exit_to("town", Field.TOWN_X - 4.2, 0.0, 3.2, "@day", "\"Gate's shut till sun-up,\" the guard calls down. \"Nobody in after dusk - there are things walking the field. Find a fire and wait for morning.\"")
 
 
@@ -297,6 +300,8 @@ func _rings_done(won: bool) -> void:
 
 # ---------------------------------------------------------------- the Burnt Keep
 
+var _keep_gate_at := Vector3.ZERO         # the great gate, once it stands open (x, radius, z)
+
 func _keep() -> void:
 	var c: Vector3 = f.ground(KEEP.x, KEEP.y)
 	var burnt := WorldProps.mat("burnt")
@@ -333,12 +338,15 @@ func _keep() -> void:
 	for sx: float in [-1.0, 1.0]:
 		WorldProps.box(gate, Vector3(2.2, 7.5, 2.4), Vector3(sx * 3.0, 3.75, 0), burnt, Vector3.ZERO, true, 0.1)
 	WorldProps.box(gate, Vector3(8.2, 1.8, 2.4), Vector3(0, 7.6, 0), burnt, Vector3.ZERO, true, 0.1)
-	var slag := Mats.toon(Color(0.16, 0.14, 0.15), {"color2": Color(0.45, 0.20, 0.08), "gradient": 1.0, "outline": 0.012, "spec": 0.7, "emission": Color(0.10, 0.03, 0.0)})
-	for k in 7:
-		var bx: float = -1.8 + k * 0.6
-		WorldProps.part(gate, MeshKit.tube(PackedVector3Array([Vector3(bx, 6.8, 0.2), Vector3(bx + sin(k * 1.7) * 0.25, 4.0, 0.3), Vector3(bx + sin(k * 2.9) * 0.4, 1.6, 0.25 + 0.1 * (k % 2)), Vector3(bx + sin(k * 0.7) * 0.5, 0.2, 0.6)]), [0.10, 0.12, 0.16, 0.34], 6), slag)
-	WorldProps.collider(gate, Vector3(4.0, 7.0, 0.8), Vector3(0, 3.5, 0.3))
-	WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The portcullis did not fall. It RAN - iron bars slumped like candle wax, fused to the stone and to each other.\n\nNo key opens this. No fire, either; fire is what did it. It would have to be un-burnt.\n---\nFlick: \"Whatever happened here, it happened all at once. And look - nothing's grown back. Not one weed. It's like the place is still holding its breath.\"", 3.0)
+	if GameState.flag("kg_gate"):
+		_keep_gate_at = Vector3(gp.x, 1.8, gp.y)       # the bars have been un-burnt: she can walk in
+	else:
+		var slag := Mats.toon(Color(0.16, 0.14, 0.15), {"color2": Color(0.45, 0.20, 0.08), "gradient": 1.0, "outline": 0.012, "spec": 0.7, "emission": Color(0.10, 0.03, 0.0)})
+		for k in 7:
+			var bx: float = -1.8 + k * 0.6
+			WorldProps.part(gate, MeshKit.tube(PackedVector3Array([Vector3(bx, 6.8, 0.2), Vector3(bx + sin(k * 1.7) * 0.25, 4.0, 0.3), Vector3(bx + sin(k * 2.9) * 0.4, 1.6, 0.25 + 0.1 * (k % 2)), Vector3(bx + sin(k * 0.7) * 0.5, 0.2, 0.6)]), [0.10, 0.12, 0.16, 0.34], 6), slag)
+		WorldProps.collider(gate, Vector3(4.0, 7.0, 0.8), Vector3(0, 3.5, 0.3))
+		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The portcullis did not fall. It RAN - iron bars slumped like candle wax, fused to the stone and to each other.\n\nNo key opens this. No fire, either; fire is what did it. It would have to be un-burnt.\n---\nFlick: \"Whatever happened here, it happened all at once. And look - nothing's grown back. Not one weed. It's like the place is still holding its breath.\"", 3.0)
 	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nHeld the west road for six hundred years. Burned in one night, from the inside, with the gates shut.\nNobody has been in since. Nobody has been able to.")
 	# the postern: a barred sally-port in the back of the mound. A bird is caged in the dark behind it.
 	var pa: float = ga + PI + 0.5
@@ -878,6 +886,12 @@ func _sleepers() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if _keep_gate_at != Vector3.ZERO:
+		var who: Node3D = get_tree().get_first_node_in_group("player")
+		if who != null and Vector2(who.global_position.x - _keep_gate_at.x, who.global_position.z - _keep_gate_at.z).length() < _keep_gate_at.y:
+			_keep_gate_at = Vector3.ZERO
+			KeepDrain.by_gate = true
+			get_tree().call_group("main", "goto", "grounds")
 	_sleep_t -= delta
 	if _sleep_t <= 0.0:
 		_sleep_t = 0.35
