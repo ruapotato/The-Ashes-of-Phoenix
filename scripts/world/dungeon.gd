@@ -217,24 +217,28 @@ func _grate(pos: Vector3, size: Vector3) -> void:
 	_root.add_child(g)
 
 
+## What she is doing in the pictures of each dungeon (see shaders/mural.gdshader).
+const MURAL_THING := {"sanctum": 1, "shrine": 2, "forge": 3, "heartwood": 4, "keep": 5, "aerie": 6, "understair": 7}
+
 ## A painted wall panel: the same red-haired girl, in another age. `shadow` adds the tall grey figure.
-## The panel faces +Z before `yaw` is applied.
-func mural(pos: Vector3, yaw: float, text: String, robe: Color, shadow: bool = false) -> void:
+## The panel faces +Z before `yaw` is applied. `thing`: what she holds, if not what this dungeon's pictures show.
+func mural(pos: Vector3, yaw: float, text: String, robe: Color, shadow: bool = false, thing: int = -1) -> void:
 	var m := Node3D.new()
 	m.position = pos
 	m.rotation.y = yaw
 	_root.add_child(m)
-	var flat := Vector3(1, 1, 0.06)
-	_part(m, MeshKit.round_box(Vector3(2.8, 2.5, 0.14), 0.05), Mats.toon(Color(0.80, 0.74, 0.62), {"outline": 0.01, "grain": 0.3, "grain_scale": 5.0}), Vector3.ZERO)
-	_part(m, MeshKit.round_box(Vector3(3.0, 0.16, 0.2), 0.04), _gold, Vector3(0, 1.3, 0))
-	_part(m, MeshKit.round_box(Vector3(3.0, 0.16, 0.2), 0.04), _gold, Vector3(0, -1.3, 0))
-	if shadow:
-		_part(m, MeshKit.column([[-1.1, 0.50, 0.5], [0.6, 0.34, 0.34], [1.05, 0.22, 0.22]], 10), Mats.toon(Color(0.42, 0.42, 0.45), {"outline": 0.0}), Vector3(0.55, 0, 0.08), flat)
-	_part(m, MeshKit.column([[-1.0, 0.42, 0.42], [-0.2, 0.22, 0.22], [0.25, 0.16, 0.16]], 10), Mats.toon(robe, {"outline": 0.0}), Vector3(-0.25, 0, 0.10), flat)
-	_part(m, _ball, Mats.toon(Color(0.98, 0.76, 0.62), {"outline": 0.0}), Vector3(-0.25, 0.45, 0.11), Vector3(0.16, 0.17, 0.02))
-	_part(m, MeshKit.blob(8, 0.25, 1.6), Mats.toon(Color(0.92, 0.28, 0.05), {"outline": 0.0, "emission": Color(0.5, 0.12, 0.0)}), Vector3(-0.30, 0.40, 0.105), Vector3(0.30, 0.42, 0.02))
-	for k in 3:
-		_part(m, MeshKit.gem(4, 0.5, 0.6, 0.6, 0.1), _gold, Vector3(-1.0 + k * 0.35, 0.75 + (k % 2) * 0.2, 0.10), Vector3(0.14, 0.07, 0.02))
+	_part(m, MeshKit.round_box(Vector3(2.96, 2.66, 0.14), 0.05), Mats.toon(Color(0.56, 0.50, 0.43), {"outline": 0.012, "grain": 0.4, "grain_scale": 4.0}), Vector3(0, 0, -0.02))
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://shaders/mural.gdshader")
+	paint.set_shader_parameter("robe", robe)
+	paint.set_shader_parameter("grey", shadow)
+	paint.set_shader_parameter("thing", thing if thing >= 0 else int(MURAL_THING.get(dungeon_id, 0)))
+	paint.set_shader_parameter("seed_", fposmod(pos.x * 1.3 + pos.z * 0.7, 40.0))
+	var face := QuadMesh.new()
+	face.size = Vector2(2.8, 2.5)
+	_part(m, face, paint, Vector3(0, 0, 0.062)).set_meta("nobake", true)
+	for sy: float in [-1.0, 1.0]:
+		_part(m, MeshKit.round_box(Vector3(3.1, 0.13, 0.2), 0.04), _gold, Vector3(0, sy * 1.34, 0))
 	var it := Interactable.new("Look at the mural", 2.6, func() -> void: GameState.show_message(text))
 	it.position = Vector3(0, -0.3, 1.2)
 	m.add_child(it)
