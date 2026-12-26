@@ -1166,5 +1166,17 @@ func _link() -> void:
 	await _frames(20)
 	check("link: the great gate stands open from the field", await _march(float(out[1]) + PI, "grounds"))
 	check("link: and she comes in by it", ember.is_on_floor() and ember.global_position.x > 80.0, "%s" % ember.global_position)
+	# on through the great door, and home again when the dungeon is done
+	for i in 5:
+		GameState.flags["kg_watch"] = i + 1
 	await main.goto("keep")
-	check("link: the great door waits for its dungeon without throwing her out", main.area_name == "grounds")
+	await _frames(20)
+	GameState.clear_all_messages()
+	check("link: beyond the great door, dungeon five", main.area is BurntKeep and ember.is_on_floor(), "%s" % ember.global_position)
+	check("link: Flick speaks of the dungeon", GameState.hint().contains("LABELLED"), GameState.hint())
+	main.area.debug_complete()
+	await main.goto("grounds")
+	await _frames(20)
+	GameState.clear_all_messages()
+	check("link: out again by the great door, and the place at peace", main.area is KeepGrounds and ember.is_on_floor() and absf(ember.global_position.x) < 4.0 and main.area.peace, "%s" % ember.global_position)
+	check("link: she has rekindle", GameState.has_item("rekindle"))

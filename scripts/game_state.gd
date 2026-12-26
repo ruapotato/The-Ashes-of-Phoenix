@@ -306,6 +306,15 @@ func add_shard() -> void:
 
 ## What Flick says when Ember asks for a hint.
 func hint() -> String:
+	# inside a dungeon, the dungeon comes first
+	if dungeon == "heartwood":
+		if not has_item("egg"):
+			return "Flick: \"Read the carvings - whoever lived here couldn't stop writing things down. And the big hole in the middle goes DOWN. Things you lose go down. So do things somebody hid.\""
+		return "Flick: \"Three taps to wake the tree, and a stripe on the shaft wall for each. If you can't get somewhere, ask whether the EGG can: it floats, it's heavy, and it fits where you don't.\""
+	if dungeon == "keep":
+		if not has_item("rekindle"):
+			return "Flick: \"Whoever lived here LABELLED everything. Read the boards. And if a door's too small for you, well. You know somebody egg-shaped.\""
+		return "Flick: \"The big door wants the relief: her arms, her hour and her word. One's up with the armour, one's up with the bells, one's at the dinner table. And you can only hold one thing together at a time, so look first and let go after.\""
 	if not has_item("emberblade"):
 		if flag("barrow_hint"):
 			return "Flick: \"'Where the village drinks.' The WELL, Ember - the one in the plaza. Hop up on the rim and jump in. I'll hold on to your hair.\""
@@ -332,10 +341,6 @@ func hint() -> String:
 		return "Flick: \"There's a whole village up those trees! The stair winds round the first big trunk. Find whoever's in charge. It's always the one with the stick.\""
 	if not flag("nw_road_down"):
 		return "Flick: \"Five lamps: the Stair Tree, the lookout, the islet in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Point the wand and don't sneeze.\""
-	if dungeon == "heartwood":
-		if not has_item("egg"):
-			return "Flick: \"Read the carvings - whoever lived here couldn't stop writing things down. And the big hole in the middle goes DOWN. Things you lose go down. So do things somebody hid.\""
-		return "Flick: \"Three taps to wake the tree, and a stripe on the shaft wall for each. If you can't get somewhere, ask whether the EGG can: it floats, it's heavy, and it fits where you don't.\""
 	if not flag("heartwood_done"):
 		return "Flick: \"The Mother Tree! Take the High Road from the lookout, over the tops of the trees, and glide down. Five lamps lit - it'll be expecting us.\""
 	if not flag("kg_arrived"):
@@ -351,7 +356,9 @@ func hint() -> String:
 			return "Flick: \"The one who's always cold. By the graveyard gate, next to a fire that's gone out. You're good at fires that have gone out.\""
 		3:
 			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
-	return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
+	if not flag("keep_done"):
+		return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
+	return "Flick: \"North-east next: the canyon where all the wind goes UP. (It isn't built yet. Don't tell anyone I said that.)\""
 
 
 func set_objective(t: String) -> void:

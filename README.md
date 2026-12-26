@@ -82,8 +82,8 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 18 rooms, tide, 4 riddles, target 30-40 min |
 | 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 24 rooms, 4 levels, 5 riddles, target 40-50 min |
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
-| 5 | a burnt-out keep across the field | Rekindle: restore something broken to what it was | next |
-| 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | planned |
+| 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
+| 6 | a canyon of rising air beyond Mount Pyre | Updraft: rise while gliding | next |
 | 7 | the catacombs under Sunreach | Wand: heal herself, or raise a fallen foe to fight for her | planned |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | planned |
 
@@ -102,6 +102,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
 
 ## Tests (all take `-- play`, which also stops them touching the save)
+- `tools/test_burntkeep.tscn -- play [ground|cellars|upper|roofs|boss|broken|keep]` - dungeon five; `walk_burntkeep` plays it through.
 - `tools/test_heartwood.tscn -- play [before|works|boughs|boss|keep]` - dungeon four, in five parts that can run side by side; `walk_heartwood` plays it through.
 - `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).

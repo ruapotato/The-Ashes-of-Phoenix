@@ -76,12 +76,6 @@ func _ready() -> void:
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
-	if target == "keep":
-		# dungeon five is not in the game yet
-		if not GameState.flag("keep_soon"):
-			GameState.flags["keep_soon"] = true
-			GameState.show_message("Beyond the door: dark, and the smell of a fire a hundred years old.\n\nFlick: \"Not yet. They're still sweeping up in there. (It isn't built yet. Don't tell anyone I said that.)\"")
-		return
 	_busy = true
 	player.frozen = true
 	if not instant:
@@ -99,6 +93,8 @@ func goto(target: String, instant: bool = false) -> void:
 			area = Forge.new()
 		"heartwood":
 			area = Heartwood.new()      # inside the Mother Tree
+		"keep":
+			area = BurntKeep.new()      # dungeon five, behind the great door of the grounds
 		"hollow", "meadow":
 			target = "hollow"
 			area = Meadow.new()
