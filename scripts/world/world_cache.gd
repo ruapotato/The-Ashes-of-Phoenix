@@ -41,7 +41,7 @@ func open() -> void:
 		GameState.show_message(note)
 	if stones > 0:
 		GameState.add_sunstones(stones)
-		GameState.show_message("Inside, wrapped in oilcloth: %d SUNSTONES." % stones)
+		GameState.show_message("Inside you find %d SUNSTONES." % stones)
 	if shard:
 		GameState.add_shard()
 	GameState.save_game()

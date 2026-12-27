@@ -152,7 +152,7 @@ func _way_in() -> void:
 		WorldProps.cyl(b, 1.05, 7.4, Vector3(sx * 3.2, 0, -1.7))
 	WorldProps.part(b, MeshKit.round_box(Vector3(5.0, 6.0, 0.1), 0.02), K.mat("dark"), Vector3(0, 2.6, 1.95))
 	WorldProps.collider(b, Vector3(4.0, 5.0, 0.6), Vector3(0, 2.5, 2.4))
-	WorldProps.plaque(g, Vector3(2.6, foot + 2.4, p.y - 2.4), "Look at the little door", "A sally-port, low and plain, the kind of door a cook would use. The stone on both sides of it is black to the height of the arch.\n\nThe step is worn hollow on the way OUT. A lot of people left by this door, once, and all in the same evening.", 2.0)
+	WorldProps.plaque(g, Vector3(2.6, foot + 2.4, p.y - 2.4), "Look at the little door", "This is a small side door. The stone around it is black from the fire.\n\nThe step is worn down on the way OUT. Many people left through this door, all on the same evening.", 2.0)
 	g.way_to("field", Vector3(0, foot + 0.9, p.y + 0.5), 1.5)
 
 
@@ -209,8 +209,8 @@ func _great_gate() -> void:
 		_gate_open(false)
 	WorldProps.plaque(g, Vector3(p.x, gy + 1.3, p.y) + Basis(Vector3.UP, yaw) * Vector3(0, 0, 2.3), "Look at the gate", func() -> String:
 		if GameState.flag("kg_gate"):
-			return "The portcullis hangs over your head in its slots, every bar straight, as if it had never been anything else."
-		return "The inside of the great gate. The portcullis was DOWN when it melted: bars run together like candle-ends, a good hand thick at the foot. Through the gaps you can see the moor.\n---\nWhoever shut it did it from in here.", 2.6)
+			return "The iron gate is open. All of the bars are straight again."
+		return "This is the inside of the great gate. The iron bars were DOWN when they melted, and now they are stuck to the ground. You can see the moor through the gaps.\n---\nSomeone closed this gate from in here.", 2.6)
 	# the windlass by the gate, and the clean place beside it
 	var w := WorldProps.body(g, Vector3(p.x, gy, p.y) + Basis(Vector3.UP, yaw) * Vector3(5.0, 0, 3.6), yaw)
 	var stone := K.panel(K.bowed(4.6, -0.35), 4.6, K.crest(4.0, 0.35, 8.0, [[4.2, 1.4, 1.2]]), 0.9, [], 0.06, 0.1)
@@ -232,10 +232,10 @@ func _great_gate() -> void:
 		sole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_stain(w, 0, Vector2(4.6, 3.9), Vector3(0, g.height_at(here.x, here.z) - gy + 0.035, 1.45), Color(0.10, 0.09, 0.10), 0.95)
 	WorldProps.plaque(w, Vector3(0.2, 1.3, 0.75), "Look at the wall", func() -> String:
-		var t := "The wall behind the gate's windlass is black from end to end, and in the middle of the black there is a clean place, the shape of somebody standing. Arms out to the wheel. Hair every which way. The fire went round.\n---\nOn the flags under it, two clean boot-prints, side by side."
+		var t := "The wall behind the gate wheel is burnt black. But there is one clean spot in the middle, in the shape of a person with wild hair, holding the wheel. The fire went around her.\n---\nThere are two clean boot prints on the floor under it."
 		if KeepWatch.step() >= KeepWatch.LAST:
-			return t + "\n---\nThey are the size of yours. Lots of people have feet that size. Flick has said so twice."
-		return t + "\n---\nFlick: \"Soldier's boots. Bit big for her, I'd say - see how they turned in at the heel?\"", 2.0)
+			return t + "\n---\nThey are just the size of your boots."
+		return t + "\n---\nFlick: \"Those are soldier's boots, but I think they were too big for her.\"", 2.0)
 
 
 ## Something left on the flags: a cloud of soot (kind 0) or a boot-print with its toe toward the wall (kind 1).
@@ -289,7 +289,7 @@ func _gate_mended(on: bool) -> void:
 	if not on or GameState.flag("kg_gate"):
 		return
 	GameState.flags["kg_gate"] = true
-	g.say("The bars remember which way is up. They pull themselves out of the puddle one at a time, ringing, and stand in a row like people caught slouching.\n---\nAnd then, because it was only ever waiting to be asked by the right pair of hands, the whole thing goes rattling up into the dark.\n---\nFlick: \"You just un-shut it. ...I don't know why I said it like that. You just OPENED it.\"")
+	g.say("The bars rise up out of the floor, one after another, until they are all straight again.\n---\nThen the whole gate goes up by itself.\n---\nFlick: \"You opened it! And it was so easy for you. It's like you knew how.\"")
 	_gate_open(true)
 	GameState.save_game()
 
@@ -362,8 +362,8 @@ func _bell_tower() -> void:
 		K.beam(b, o + Vector3(0, y - 0.2, 0), o * 0.92 + Vector3(0, y + 4.6 - k2 * 0.9, 0), 0.2)
 	WorldProps.part(b, MeshKit.column([[0.0, 0.95, 0.95], [0.12, 0.90, 0.90], [0.5, 0.62, 0.62], [0.95, 0.50, 0.50], [1.15, 0.2, 0.2], [1.2, 0.05, 0.05]], 20), K.mat("bronze"), Vector3(0.5, y + 0.05, 0.3), Vector3.ONE, Vector3(0.32, 0, 0.18))
 	WorldProps.cyl(b, 0.8, 1.1, Vector3(0.5, y, 0.3))
-	WorldProps.plaque(b, Vector3(0.5, y + 1.0, 0.3), "Look at the bell", "The watch bell, where it came down. The mouth of it has slumped shut, like somebody who has decided not to say.", 1.8)
-	var c := WorldCache.new("kg_bell", true, 0, "Behind the bell, where the ringer kept his dinner.")
+	WorldProps.plaque(b, Vector3(0.5, y + 1.0, 0.3), "Look at the bell", "This is the bell that called the guards. It fell down in the fire, and it has melted shut.", 1.8)
+	var c := WorldCache.new("kg_bell", true, 0, "Behind the bell, you find something that the bell ringer kept hidden.")
 	c.position = b.position + b.basis * Vector3(-2.1, y, 0.2)
 	c.rotation.y = BELL_A + PI - 0.6
 	g.add_child(c)
@@ -401,8 +401,8 @@ func _bell_tower() -> void:
 	var edge: Vector2 = L.on_curtain(2.06, 0.9)
 	WorldProps.plaque(g, Vector3(edge.x, WALK + 1.0, edge.y), "Look along the wall", func() -> String:
 		if span.on:
-			return "The walk runs on to the bell tower, every stone of it back where some mason left it."
-		return "Fourteen paces of wall-walk, gone. The bell tower on the other side looks at you over the gap. You could glide it if it were lower. It is not lower.\n---\nFlick: \"All the bits are down there in the grass. Every one. It's just - in the wrong order.\"", 2.2)
+			return "The path along the wall is whole again. It goes to the bell tower."
+		return "A big piece of the path is missing. The bell tower is on the other side, but it is too high to glide there.\n---\nFlick: \"All the pieces are lying down there in the grass. If we could only put them back together!\"", 2.2)
 
 
 # ---------------------------------------------------------------- the inner wall and its gate
@@ -474,10 +474,10 @@ func _postern(a: float) -> void:
 		it.enabled = false
 		Sfx.play("stone", -6.0, 1.4)
 		g.create_tween().tween_property(door, "rotation:y", a - 1.55, 0.9).set_trans(Tween.TRANS_SINE)
-		g.say("Two bolts and a stiff hinge, and you are looking down into the garden.")
+		g.say("You open the two bolts, and the door swings open. The garden is on the other side, down some steps.")
 		GameState.save_game()
 	var outer := WorldProps.plaque(g, b.position + b.basis * Vector3(0, 2.4, 1.6), "Try the little door", func() -> String:
-		return "It stands open, on to the inner ward." if GameState.flag("kg_garden_door") else "Bolted, on the inner side. Top and bottom.", 1.9)
+		return "The door is open. The inner yard is on the other side." if GameState.flag("kg_garden_door") else "The door is bolted on the other side.", 1.9)
 	if GameState.flag("kg_garden_door"):
 		door.rotation.y = a - 1.55
 		it.enabled = false
@@ -524,8 +524,8 @@ func _inner_gate() -> void:
 		var f: float = k3 / 71.0
 		WorldProps.part(post, WorldProps.mesh("keep_link", func() -> Mesh: return MeshKit.ring(0.10, 0.2, Vector2(0.032, 0.032), 10, 5)), K.mat("rust"), post.basis.inverse() * (from.lerp(to, f) - Vector3(0, sin(f * PI) * 1.1, 0) - post.position), Vector3(1, 1, 1.25), Vector3(0.2, atan2(to.x - from.x, to.z - from.z) - 0.6, (k3 % 2) * PI * 0.5))
 	WorldProps.plaque(post, Vector3(0.5, 1.4, 0.6), "Read the post", func() -> String:
-		var t := "Chalked on the post, under a hundred years of soot, in capitals:\n\nSOMEBODY STANDS HERE OR IT COMES DOWN. NOT YOU, PERRIN."
-		return t if GameState.flag("kg_inner") else t + "\n---\nFlick: \"So one of us stands on the plate and the other goes through the gate. I weigh as much as a biscuit. ...What? Why are you looking at your bag?\"", 2.0)
+		var t := "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN. AND THAT DOES NOT MEAN YOU, PERRIN."
+		return t if GameState.flag("kg_inner") else t + "\n---\nFlick: \"One of us has to stand on the plate, and the other one goes through the gate. I'm too light, though. Do you have something heavy in your bag?\"", 2.0)
 	# inside: the pawl that holds it up for good
 	var w := WorldProps.body(g, Vector3(-4.6, g.height_at(-4.6, p.y - 4.2), p.y - 4.2), 0.5)
 	for sx2: float in [-1.0, 1.0]:
@@ -540,7 +540,7 @@ func _inner_gate() -> void:
 		pawl.enabled = false
 		Sfx.play("block", -5.0, 0.7)
 		_move_gate(true)
-		g.say("The pawl drops into the wheel with a clank that goes all the way round the ward and comes back. The gate will stay up now, whoever stands wherever they like.")
+		g.say("The lock clicks into place. The gate will stay open now, even when nobody stands on the plate.")
 		GameState.save_game()
 	if GameState.flag("kg_inner"):
 		pawl.enabled = false
@@ -617,6 +617,9 @@ func _hall() -> void:
 	var roof := WorldProps.mesh("keep_roof", func() -> Mesh: return MeshKit.blob(77, 0.16, 1.4, 0.8))
 	WorldProps.part(back, roof, K.mat("glaze"), Vector3(-2, 8.6, -1.0), Vector3(19.0, 2.6, 9.6))
 	WorldProps.collider(back, Vector3(22.0, 2.0, 11.0), Vector3(-2, 9.8, -1.0))
+	# ...on the rest of it: what the floors and the back wall came down into, wall to wall, so that nobody looking over from
+	# the oak or the sky sees grass where the hall should be
+	WorldProps.part(back, WorldProps.mesh("keep_fill", func() -> Mesh: return MeshKit.blob(81, 0.22, 2.1, 0.6)), K.mat("wall_dark"), Vector3(0, 2.6, -2.2), Vector3(20.5, 7.6, 14.0))
 	for k4 in 9:
 		K.beam(back, Vector3(-15.0 + k4 * 3.7, 9.0, 8.6 - (k4 % 3)), Vector3(-13.5 + k4 * 3.5, 10.4 + (k4 * 29 % 7) * 0.6, -4.0 + (k4 % 4) * 2.0), 0.3, false)
 	for x4: float in [-15.2, -9.6, 9.6, 15.2]:
@@ -708,7 +711,7 @@ func open_doors() -> void:
 	Sfx.play("block", -3.0, 0.4)
 	if ember != null and is_instance_valid(ember):
 		ember.frozen = false
-	g.say("The great door stands open. The air that comes out of it is a hundred years old, and warm.\n---\nFlick: \"Somebody left a fire on.\"")
+	g.say("The great door is open. The air inside is old, but it is warm.\n---\nFlick: \"Something is still burning in there.\"")
 	g.hall_open()
 	g.goal()
 	GameState.save_game()
@@ -765,7 +768,7 @@ func _court() -> void:
 		WorldProps.part(d, MeshKit.blob(k2 + 9, 0.12, 1.8), K.mat("hedge"), Vector3(0, 1.85, 0), Vector3(0.17, 0.2, 0.17))
 		if k2 < 3:
 			WorldProps.cyl(d, 0.28, 1.8)
-	WorldProps.plaque(g, WorldProps.gnd(g, L.on_inner(1.47, 10.6).x, L.on_inner(1.47, 10.6).y) + Vector3(0, 1.0, 0), "Look at the straw men", "Straw men, for sword practice. One has a paper pinned to it that has somehow not burned: \"THIS ONE IS THE SERGEANT.\" It has had a great deal more practice than the others.", 2.6)
+	WorldProps.plaque(g, WorldProps.gnd(g, L.on_inner(1.47, 10.6).x, L.on_inner(1.47, 10.6).y) + Vector3(0, 1.0, 0), "Look at the straw men", "These are straw men for sword practice. One of them has a note on it: \"This is the sergeant.\" It has been hit much more often than the others.", 2.6)
 	for h2: Array in [[-31.0, -52.0, 2.6, 1.5], [33.0, -58.0, 2.3, 1.3], [13.0, -9.0, 1.8, 1.0], [-17.0, -7.0, 2.0, 1.2], [-36.0, -40.0, 1.6, 0.9], [27.0, -30.0, 1.4, 0.8]]:
 		K.heap(g, h2[0], h2[1], h2[2], h2[3])
 	for k3 in 12:
@@ -849,7 +852,7 @@ func _oak() -> void:
 		WorldProps.part(nest, MeshKit.shaped_plank(NEST_R + 0.4 + sin(k5 * 5.0) * 0.4, 0.30, 1.15, 0.13), K.mat("char"), Vector3(cos(a5) * 0.8, -0.08 + sin(k5 * 3.0) * 0.015, sin(a5) * 0.8), Vector3.ONE, Vector3(0, -a5, 0))
 	WorldProps.cyl(nest, NEST_R + 0.9, 0.3, Vector3(0, -0.32, 0))
 	g.surface_zones.append([L.OAK, 6.4, "wood"])
-	WorldProps.plaque(nest, Vector3(cos(4.2) * 2.6, 1.0, sin(4.2) * 2.6), "Look about", "The look-out's platform. From up here the keep is a thing you could draw: the hall to the north, the graves and the chapel to the north-east, the great gate due east, the stables down in the south-west, and the garden in the west like a dropped plate.\n---\nClose by to the west, over the broken tower, there are jackdaws going round and round. REAL ones. Something on top of the tower keeps throwing them crusts.\n---\nFlick: \"It's a glide and a half. But it's downhill. I like downhill.\"", 2.4)
+	WorldProps.plaque(nest, Vector3(cos(4.2) * 2.6, 1.0, sin(4.2) * 2.6), "Look about", "You are on the lookout platform, and you can see the whole keep. The hall is in the north. The graves and the chapel are in the northeast, the great gate is in the east, the stables are in the southwest, and the garden is in the west.\n---\nClose by, to the west, birds are flying around the broken tower. Someone on top of it is feeding them.\n---\nFlick: \"I think you could glide over there. It's lower than we are.\"", 2.4)
 	g.nest = Vector3(c.x, NEST_Y, c.z)
 
 
@@ -886,7 +889,7 @@ func _jackdaw() -> void:
 	# crusts at the foot, and the stair that is not there any more
 	var q := Vector2(L.JACKDAW.x + sin(1.1) * 6.0, L.JACKDAW.y + cos(1.1) * 6.0)
 	K.heap(g, q.x - 1.0, q.y - 2.6, 1.8, 1.0)
-	WorldProps.plaque(g, WorldProps.gnd(g, q.x, q.y) + Vector3(0, 1.0, 0), "Look up at the tower", "There was a stair in here. It is all at the bottom now.\n---\nJackdaws go round the top, quarrelling, and now and then one drops down to peck at the flags by your feet, where there is nothing at all. Somebody up there is feeding them. Somebody up there has been feeding them for a hundred years.\n---\nFlick: \"No way up. So, a way DOWN, from something taller. I'll let you look round and guess.\"", 2.6)
+	WorldProps.plaque(g, WorldProps.gnd(g, q.x, q.y) + Vector3(0, 1.0, 0), "Look up at the tower", "There were stairs in here, but they have fallen down.\n---\nJackdaws are flying around the top of the tower. Someone up there is throwing them bread.\n---\nFlick: \"We can't climb up this way. But we could glide over from something taller.\"", 2.6)
 	var crumbs := WorldProps.body(g, WorldProps.gnd(g, q.x, q.y))
 	for k3 in 9:
 		WorldProps.part(crumbs, WorldProps.ball(), WorldProps.mat("hay"), Vector3(K.rnd(k3 * 9.0) * 3.0, 0.05, K.rnd(k3 * 9.0, 9.0) * 3.0), Vector3(0.07, 0.04, 0.05), Vector3(0, k3, 0))

@@ -81,10 +81,10 @@ func _milestone(s: float, side: float, text: String, line: int = 0) -> void:
 # ---------------------------------------------------------------- the foot of it
 
 func _foot() -> void:
-	_sign(12.4, 108.0, -0.5, "Read the board", "MOUNT PYRE\n\nCINDERFORD - up. Beds, baths, pasties.\nTHE PYRE FORGE - up, and then up.\nThis road is mended by the people who use it. If you see a hole, that means you.")
-	_milestone(38.0, 4.3, "CINDERFORD 3/4\n\nSomebody has scratched an arrow under it, pointing up, in case.")
-	_milestone(118.0, -4.3, "CINDERFORD 1/2\n\nUnder it: \"WHOSE HALF?\"")
-	_milestone(228.0, -4.3, "CINDERFORD 1/4\n\nUnder it: \"LIAR.\"")
+	_sign(12.4, 108.0, -0.5, "Read the board", "MOUNT PYRE\n\nCINDERFORD: up this road. Beds, baths and food.\nTHE PYRE FORGE: past the town, at the top.\nWatch out for holes in the road.")
+	_milestone(38.0, 4.3, "CINDERFORD, 3/4 of a mile.\n\nSomeone has scratched an arrow under it, pointing up.")
+	_milestone(118.0, -4.3, "CINDERFORD, 1/2 a mile.\n\nSomeone wrote under it: \"Halfway there!\"")
+	_milestone(228.0, -4.3, "CINDERFORD, 1/4 of a mile.\n\nSomeone wrote under it: \"It's further than you think.\"")
 	for s: float in [22.0, 62.0, 100.0, 150.0, 190.0, 252.0, 292.0, 326.0]:
 		var side: float = 4.1 if int(s) % 4 == 0 else -4.1
 		var e: Array = L.on_line(0, s, side)
@@ -151,7 +151,7 @@ func _workings() -> void:
 	K.track(self, line)
 	K.tub(self, line[17] + Vector3(0, 0.12, 0), atan2(line[18].x - line[16].x, line[18].z - line[16].z), true)
 	K.tub(self, L.ground(-18.0, 36.4) + Vector3(0, 0.25, 0), 0.7, false, 0.42)
-	_sign(-26.2, 37.0, -0.35, "Read the notice", "NUMBER TWO. CLOSED.\n\nReason for closing: KNOCKING.\nNature of knocking: \"Polite.\"\n---\nUnderneath, in a different hand: \"BLUE AIR IS FIREDAMP. A flame will set it off. Be a long way away from it, or be sorry. - A. No. 17\"")
+	_sign(-26.2, 37.0, -0.35, "Read the notice", "THE NUMBER TWO MINE IS CLOSED.\n\nReason: something is KNOCKING down there.\n---\nSomeone else wrote underneath: \"BLUE AIR IS GAS. Fire makes it explode, so stay far away from it. - Amos, No. 17\"")
 	# spoil heaps, a shed with half a roof, picks somebody meant to come back for
 	for e: Array in [[4.0, 36.5, 3.2, 1.9], [9.5, 35.8, 2.4, 1.3], [-50.0, 39.5, 2.8, 1.6]]:
 		var h := WorldProps.body(self, L.ground(e[0], e[1]) - Vector3(0, 0.3, 0), float(e[0]))
@@ -186,7 +186,7 @@ func _workings() -> void:
 	for e2: Array in [[-1.1, -2.2], [-0.4, -2.45], [1.1, -2.2], [1.2, -1.4]]:
 		_part(pb, WorldProps.mesh("barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)), "red_paint", Vector3(e2[0], 0.1, e2[1]), Vector3.ONE * 0.85)
 		WorldProps.cyl(pb, 0.30, 0.7, Vector3(e2[0], 0.1, e2[1]))
-	WorldProps.plaque(pb, Vector3(0, 1.0, 1.3), "Look through the bars", "The powder store. The powder went years ago; what is left is the bit nobody could reach. Something in there is glinting.\n---\nThe padlock is the size of your head. There is no key. There was never a key. There was only a man called Keith, and he has retired.", 1.7)
+	WorldProps.plaque(pb, Vector3(0, 1.0, 1.3), "Look through the bars", "This was the storeroom for blasting powder. Most of it is gone, but something is shining at the back.\n---\nThere is a huge lock on the door, and nobody has the key anymore.", 1.7)
 	g.spots["powder"] = [ps + Vector3(0, 0.2, 1.9).rotated(Vector3.UP, 0.25), PI + 0.25]
 	g.spots["powder_in"] = [ps + Vector3(0, 0.2, -1.0).rotated(Vector3.UP, 0.25), 0.25]
 	for k5 in 3:
@@ -197,8 +197,8 @@ func _workings() -> void:
 
 func _high_road() -> void:
 	var top := L.ground(-1.0, -27.6)
-	_sign(top.x - 6.4, top.z + 0.6, 0.35, "Read the board", "THE HIGH ROAD\n\nTo the FORGE. This road breathes.\nQUIET - MUTTER - ROAR. Cross on the QUIET.\nPEBBLES mean a big one. Do not stand and look for it.\n- S. Grice, Lamps")
-	_milestone(20.0, -4.2, "THE FORGE 1/4\n\nUnder it: \"QUARTER OF WHAT\"", 2)
+	_sign(top.x - 6.4, top.z + 0.6, 0.35, "Read the board", "THE HIGH ROAD\n\nThis road goes to the FORGE. Hot steam blows out of the ground.\nFirst it is QUIET, then it RUMBLES, and then it ROARS. Cross while it is QUIET.\nIf you see PEBBLES falling, big rocks are coming. Get out of the way.\n- Silas Grice")
+	_milestone(20.0, -4.2, "THE FORGE, 1/4 of a mile.\n\nSomeone wrote under it: \"Keep going!\"", 2)
 	# vents, one after another, each a little out of step with the last, now on this side of the road and now on that
 	var k := 0
 	for e: Array in [[29.0, 1.5], [43.0, -1.6], [55.0, 1.4], [67.0, -1.5], [80.0, 0.0]]:
@@ -241,7 +241,7 @@ func _high_road() -> void:
 		for j in 5:                                                # what has come down before lies about under it
 			var r: Vector3 = on - up * (3.4 + 0.7 * j) + way * (j - 2.0) * 0.8
 			K.boulder(self, L.ground(r.x, r.z), 0.22 + 0.10 * (j % 3), "rock_red", false)
-	_milestone(127.0, -4.0, "THE FORGE 1/8\n\nThe rest of it has been knocked off by something big.", 2)
+	_milestone(127.0, -4.0, "THE FORGE, 1/8 of a mile.\n\nThe rest of the stone is broken. A big rock must have hit it.", 2)
 	for s2: float in [104.0, 196.0, 222.0]:
 		var e3: Array = L.on_line(2, s2, 3.7)
 		K.lamp(g, (e3[0] as Vector3).x, (e3[0] as Vector3).z, 0.6)
@@ -278,7 +278,7 @@ func _crater() -> void:
 		sp.reach = 13.0
 		add_child(sp)
 	_sign(-46.4, -88.4, -1.2, "Read the board", func() -> String:
-		return "THE CRATER\n\nPlease do not throw things in.\nPlease do not climb in after things you have thrown in." + ("" if GameState.flag("freed_pyre_crater") else "\n---\nFlick: \"Shh. Listen. Down there. That's - somebody's CHEEPING.\""))
+		return "THE CRATER\n\nPlease do not throw things in.\nPlease do not climb down." + ("" if GameState.flag("freed_pyre_crater") else "\n---\nFlick: \"Listen! Somebody is cheeping down there! I think it's one of my friends.\""))
 	g.spots["crater"] = [c + Vector3(3.0, 0.9, 1.0), 0.0]
 
 
@@ -348,13 +348,13 @@ func _court() -> void:
 	var stump := WorldProps.body(self, L.ground(-6.4, -93.6))
 	_part(stump, MeshKit.column([[-0.2, 0.62, 0.62], [0.1, 0.54, 0.54], [0.56, 0.50, 0.50]], 12), "bark")
 	WorldProps.cyl(stump, 0.62, 1.4)
-	WorldProps.plaque(stump, Vector3(0.2, 1.1, 0.9), "Look at the anvil", "An anvil on a stump, out in the open, for anybody who had walked up all this way with a loose shoe.\n---\nThere is a mark on its face, worn in by a great many years of somebody resting a hand there while they talked. Your hand goes into it.\n---\nFlick: \"Common size. Hands.\"", 1.8)
+	WorldProps.plaque(stump, Vector3(0.2, 1.1, 0.9), "Look at the anvil", "There is an old anvil here, out in the open. Travelers could stop to have their horses' shoes fixed.\n---\nSomeone used to rest a hand on it, for so long that there is a hollow in the iron. Your hand fits into it perfectly.\n---\nFlick: \"It's just the size of your hand. Isn't that funny?\"", 1.8)
 	# a painted stone: the girl, in the dress of another age, walking down away from the door
 	var slab := WorldProps.body(self, L.ground(8.6, -101.4) - Vector3(0, 0.2, 0), -0.5)
 	_part(slab, CanyonKit.weathered(MeshKit.round_box(Vector3(2.5, 3.3, 0.55), 0.2, 0.14, 21), 0.08, Vector3(3, 1, 4)), "pale_slab", Vector3(0, 1.4, 0))
 	WorldProps.collider(slab, Vector3(2.5, 3.2, 0.55), Vector3(0, 1.4, 0))
 	WorldProps.painting(slab, Vector3(0, 1.62, 0.335), Vector2(2.2, 2.2), Color(0.42, 0.26, 0.16), 3, false, 0.8)
-	WorldProps.plaque(slab, Vector3(0, 1.3, 0.9), "Look at the painted stone", "A young woman in a blue smock and a leather apron, a hammer hanging from one hand, coming away from a dark door. Red hair, all the way out behind her. She has just finished something, and she is not looking back at it.\n---\nIn the door, where the paint has gone thin, there is a grey patch, taller than she is. It might be damp.\n---\nFlick: \"It's damp. Let's say it's damp.\"", 2.2)
+	WorldProps.plaque(slab, Vector3(0, 1.3, 0.9), "Look at the painted stone", "The stone has a painting on it. A young woman with long red hair is walking away from a dark door. She is wearing a leather apron, and she has a hammer in her hand.\n---\nBehind her, in the doorway, there is a tall grey shape.\n---\nFlick: \"Maybe that grey bit is just an old stain. I hope it's a stain.\"", 2.2)
 	# the live clinkers: a crack that has not gone out
 	var cp := L.ground(12.6, -91.2)
 	var heap := WorldProps.body(self, cp)
@@ -431,15 +431,15 @@ func _look_out() -> void:
 			GameState.flags.erase("py_held"))
 	if GameState.flags.get("py_held", "") == "lookout":
 		stair.ready.connect(func() -> void: stair.set_whole(true))
-	var c := WorldCache.new("py_lookout", false, 60, "Under the bench on the look-out: a tin of sunstones and a note. \"FOR THE LAMPS ON THE TOP ROAD. S.G. SENIOR.\" There are no lamps on the top road to speak of. He must have retired.")
+	var c := WorldCache.new("py_lookout", false, 60, "Under the bench at the lookout you find a tin of sunstones and a note. \"This is to buy lamps for the top road. - Silas Grice's father\"")
 	c.position = lookout + Vector3(-0.9, 0.0, 0.7)
 	c.rotation.y = 2.2
 	add_child(c)
 	var post := WorldProps.body(self, lookout + Vector3(0.7, 0, 1.0))
 	K.beam(post, Vector3(0, 0, 0), Vector3(0, 1.05, 0), 0.06, "iron")
 	_part(post, MeshKit.tube(PackedVector3Array([Vector3(-0.05, 1.22, -0.42), Vector3(0, 1.16, 0), Vector3(0.05, 1.08, 0.42)]), [0.05, 0.065, 0.085], 10), "brass")
-	WorldProps.plaque(post, Vector3(0, 1.1, -0.3), "Look through the glass", "The circle. The lake, and the tower beside it. The long wall of Sunreach, with the sun on it. A wood, a ruin, a crack in the hills with kites coming out of it.\n---\nYou swing it west. The Roost jumps up so close that you could count the leaves. All the lamps of Hearthvale are lit round its foot.\n---\nOne of them, right under the tree, is not a lamp. It is a place where there is not any light.\n---\nFlick: \"Smudge on the glass.\" He does not sound sure. \"It's a smudge.\"", 1.5)
-	WorldProps.plaque(self, base + Vector3(3.6, 1.2, 1.6), "Look at the tower", "A look-out. There was a stair round it. There is a good deal of the stair still here, but it is mostly in the grass.", 2.0)
+	WorldProps.plaque(post, Vector3(0, 1.1, -0.3), "Look through the glass", "You look through the telescope. You can see the stone circle, the lake with its tower, the long walls of Sunreach, and kites flying over a canyon.\n---\nYou turn it to the west, and there is the Roost. It looks so close that you could count the leaves. All the lamps in Hearthvale are lit.\n---\nRight under the tree, there is a dark place where no light reaches.\n---\nFlick: \"Maybe the glass is dirty,\" he says. He does not sound sure. \"I think it's just dirty.\"", 1.5)
+	WorldProps.plaque(self, base + Vector3(3.6, 1.2, 1.6), "Look at the tower", "This is an old lookout tower. There were stairs around it once, but most of them have fallen down.", 2.0)
 	g.spots["lookout"] = [L.ground(base.x + cos(a0 + 0.25) * 3.6, base.z + sin(a0 + 0.25) * 3.6) + Vector3(0, 0.3, 0), 0.0]
 
 
@@ -472,7 +472,7 @@ func _tank_house() -> void:
 	WorldProps.collider(b, Vector3(w + 0.4, 0.3, deep + 0.4), Vector3(0, 3.25, 0))
 	WorldProps.box(b, Vector3(w - 0.4, 0.2, 1.75), Vector3(0, 0.0, 0.8), K.mat("flag"), Vector3.ZERO, true, 0.03)
 	var shelf_y := 0.10
-	var ch := WorldCache.new("py_tank", false, 50, "The tank-man's own savings, in a tobacco tin, in a sock, in a box. He thought of everything except how anybody would get in.")
+	var ch := WorldCache.new("py_tank", false, 50, "You find a tobacco tin with the savings of the man who worked here.")
 	ch.position = Vector3(c.x - 1.75, floor_y + shelf_y, c.z + 1.35)
 	ch.rotation.y = PI * 0.5
 	add_child(ch)
@@ -501,7 +501,7 @@ func _tank_house() -> void:
 		tank_door.rotation.y = -1.9
 		_tank_bar.enabled = false
 	WorldProps.plaque(self, Vector3(c.x - 0.6, floor_y + 1.0, fz + 0.7), "Read the door", func() -> String:
-		return "TANK-HOUSE. PRIVATE.\n\nBarred on the inside. The launder goes in through a hole in one end and out through a hole in the other, and neither of them is any bigger than a loaf.\n---\nA note on the door: \"GONE TO DINNER. LET MYSELF OUT WITH THE WATER.\"", 1.5)
+		return "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread.\n---\nA note on the door says: \"Gone to dinner. The water let me out.\"", 1.5)
 	g.spots["tank"] = [Vector3(c.x - 0.4, floor_y + 0.2, c.z + 1.1), 0.0]
 	g.spots["tank_door"] = [Vector3(c.x + 1.2, floor_y + 0.2, fz + 1.2), PI]
 
@@ -623,7 +623,7 @@ func _ropeway() -> void:
 
 func _ride_rope(from_foot: bool) -> void:
 	if not PyreWater.running():
-		g.say("Ore went down in these, and dinners came up. The rope runs off the great wheel, and the great wheel is not going.")
+		g.say("These buckets carried stones down and food up. The big wheel moves them, and it is not turning right now.")
 		return
 	if ropeway.going:
 		return
@@ -677,11 +677,11 @@ func _ash_run() -> void:
 		board.start()
 		if not GameState.flag("py_said_run"):
 			GameState.flags["py_said_run"] = true
-			GameState.toast("Flick: \"WHAT ARE WE DOING\""))
+			GameState.toast("Flick: \"Whoa! This is so fast! Slow down!\""))
 	it.position = home + Vector3(0, 0.6, 0)
 	add_child(it)
 	g.spots["run"] = [home + Vector3(-0.7, 0.2, 0.9), 0.9]
-	_sign(16.4, -93.0, -0.9, "Read the board", "THE ASH RUN\n\nOne way: DOWN. To Cinderford, quicker than you would like.\nThe board belongs to the Grice family. It finds its own way back up. Nobody asks how.")
+	_sign(16.4, -93.0, -0.9, "Read the board", "THE ASH RUN\n\nThis slide only goes DOWN. It is the fastest way to Cinderford.\nThe board belongs to the Grice family. Please leave it where you found it.")
 	# marker poles down the gully, with rags on
 	var cl := CanyonKit.Cloth.new()
 	var b := WorldProps.body(self, Vector3.ZERO)
@@ -703,7 +703,7 @@ func _stones() -> void:
 	VillageBuild.kept_stone(self, "py_s_lintel", 20, lintel + Vector3(0.6, 0.02, 0))
 	VillageBuild.kept_stone(self, "py_s_thumb", 20, L.ground(L.THUMB.x, L.THUMB.y))
 	K.crag(self, L.ground(L.THUMB.x - 2.0, L.THUMB.y + 1.6), 1.3, 0.6, false)
-	WorldProps.plaque(self, lintel + Vector3(-1.2, 0.8, 0), "Look at what is scratched here", "Up on top of the lintel, where nobody could possibly read it, in a smith's square hand:\n\nMIND YOUR HEAD.\n---\nFlick: \"...How did she get UP here?\"", 1.8)
+	WorldProps.plaque(self, lintel + Vector3(-1.2, 0.8, 0), "Look at what is scratched here", "Someone has written on the top of the door frame, where nobody can see it:\n\nMIND YOUR HEAD.\n---\nFlick: \"How did she get all the way up here to write that?\"", 1.8)
 
 
 # ---------------------------------------------------------------- what is said on the way
@@ -719,12 +719,12 @@ func _process(delta: float) -> void:
 	var p: Vector3 = ember.global_position
 	if not GameState.flag("py_door") and p.y > 83.0 and Vector2(p.x, p.z).distance_to(L.DOOR) < 13.5 and not g.warm:
 		GameState.flags["py_door"] = true
-		g.say("It is not so much a door as a piece of the mountain that has been told to be one. It stands open by a hand's breadth. Out of the gap comes a very little warm air, and a smell of iron.\n---\nFlick: \"That's the last of it, that. That's all the warm there is. ...Somebody ought to go in and see to it.\"")
+		g.say("The door is as big as a house, and it is made of the same rock as the mountain. It is open a little. The air inside is warm, and it smells of iron.\n---\nFlick: \"That's where the heat used to come from, but there's hardly any left. Let's go in and find out why.\"")
 		g.goal()
 		GameState.save_game()
 	elif not GameState.flag("py_view") and p.y > 77.0 and p.x > -30.0:
 		GameState.flags["py_view"] = true
-		g.say("You make the mistake of looking back.\n---\nThe whole field is down there. All of it. Every road you have walked is a thread, and you could cover the stone circle with a fingernail.\n---\nFlick: \"We're UP. We're so UP. I've never been this up. ...I'm a BIRD.\"")
+		g.say("You look back.\n---\nThe whole field is down there. You can see every road you have walked on, and the stone circle looks tiny.\n---\nFlick: \"We're so high up! I've never been this high before, and I'm a bird!\"")
 	elif not GameState.flag("py_vented") and p.y > 56.0 and p.y < 60.0 and p.x > 12.0 and not g.warm:
 		GameState.flags["py_vented"] = true
-		g.say("Flick: \"It's warm up here! It all comes out at the TOP. No wonder there's none left for - Ember. Ember, the ground just MUTTERED at us.\"")
+		g.say("Flick: \"It's warm up here! All the heat comes out at the top, so there's none left for the town. Wait, did you hear the ground rumble just now?\"")

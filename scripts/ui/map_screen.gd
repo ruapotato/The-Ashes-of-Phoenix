@@ -133,6 +133,7 @@ func _layer(pen: Callable, parent: Node) -> Layer:
 func _opened() -> void:
 	if not visible or not is_inside_tree():
 		return
+	Medal.catch_up()
 	MapLand.ensure()
 	for r: ColorRect in [_sheet, _cloud]:
 		var m: ShaderMaterial = r.material
@@ -821,6 +822,13 @@ func _draw_panel() -> void:
 	_count(x, w, "Caged phoenixes freed", "%d of %d" % [freed, GameState.CAGES])
 	_count(x, w, "Secrets found", "%d of %d" % [caches, GameState.CACHES])
 	_count(x, w, "Finds in the field", "%d of %d" % [WorldFinds.total_found(), WorldFinds.SITES.size()])
+	# the medallions, and the places for the ones she has not got
+	_y -= 8.0
+	_heading(x, w, "MEDALLIONS")
+	var each: float = w / Medal.ORDER.size()
+	for i in Medal.ORDER.size():
+		Medal.draw(self, Vector2(x + each * (i + 0.5), _y + 4.0), minf(each * 0.47, 17.0), Medal.ORDER[i], Medal.has(Medal.ORDER[i]))
+	_y += 30.0
 	_y -= 8.0
 	_heading(x, w, "GOAL")
 	var goal: String = GameState.keys_text(GameState.objective) if GameState.objective != "" else (hud.goal_text() if hud != null and hud.goal_text() != "" else "Wander.")
@@ -841,7 +849,7 @@ func _draw_panel() -> void:
 	if GameState.flags.get("chick_carried", false):
 		have.append("A tiny true phoenix")
 	if have.is_empty():
-		draw_string(font, Vector2(x, _y), "Nothing yet but her hair.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, DIM)
+		draw_string(font, Vector2(x, _y), "Nothing yet.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, DIM)
 		_y += 17.0
 	for t: String in have:
 		# the thing, and what it is for in a quieter voice
@@ -883,7 +891,7 @@ func _draw_panel() -> void:
 		draw_string(font, Vector2(x + 16.0, _y), title, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 13, Color(GOLD, 0.80))
 		_y += 17.0
 	if not any and _y < bottom:
-		draw_string(font, Vector2(x, _y), "None yet. People will ask.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, DIM)
+		draw_string(font, Vector2(x, _y), "None yet. Talk to people, and they will ask you for help.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, DIM)
 
 
 static func heart_shape(center: Vector2, s: float) -> PackedVector2Array:

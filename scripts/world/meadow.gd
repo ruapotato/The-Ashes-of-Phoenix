@@ -44,7 +44,7 @@ func _init() -> void:
 	add_child(gate)
 	for sx: float in [-1.0, 1.0]:
 		TrailGate.palisade(self, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z + 1.5), Callable(self, "height_at"))
-	TrailGate.signpost(self, ground(-4.3, GATE_Z - 6.5), PI - 0.3, "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Enter only if called.")
+	TrailGate.signpost(self, ground(-4.3, GATE_Z - 6.5), PI - 0.3, "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Please stay out unless you have been called.")
 	TrailGate.signpost(self, ground(3.2, 6.0), PI + 0.4, "NORTH: the Sanctum.\nSOUTH: the gate home to Hearthvale.\nWEST: the Hermit's Cairn.")
 	# wildlife, night creatures, the Hermit's Cairn (scripts/world/world_meadow.gd)
 	set_meta("world_from", get_child_count())
@@ -98,11 +98,11 @@ func _build_dressing() -> void:
 		# small bushes can be cut down (Bush); big ones are solid. Both have a collider the shape of the bush
 		b.position.y = sc * 0.25
 		var holder: StaticBody3D = Bush.new(b.material_override as ShaderMaterial) if sc < Bush.CUT_BELOW else StaticBody3D.new()
-		holder.position = Vector3(x, height_at(x, z), z)
+		holder.position = Vector3(x, height_at(x, z) - _falls(x, z, sc) * 0.7, z)
 		holder.rotation.y = _rng.randf() * TAU
 		holder.add_child(b)
 		Outdoor.dome_collider(holder, (b.scale.x + b.scale.z) * 0.5 * 0.8, sc * 0.95)
-		add_child(holder)
+		_plant(holder)
 		if _rng.randf() < 0.4:
 			for k in 5:
 				var d := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.1, 1), _rng.randf_range(-1, 1)).normalized()
@@ -139,7 +139,8 @@ func _build_dressing() -> void:
 				cx = prev.origin.x + _rng.randf_range(-1.6, 1.6)
 				cz = prev.origin.z + _rng.randf_range(-1.6, 1.6)
 			var sc: float = _rng.randf_range(0.8, 1.5)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, drawn_at(cx, cz) - 0.02, cz)))
+			var under: float = 60.0 if SanctumFront.covers(cx, cz) else 0.02
+			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, drawn_at(cx, cz) - under, cz)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		var fm := StandardMaterial3D.new()
@@ -204,7 +205,15 @@ func _build_foes() -> void:
 		add_child(c)
 
 
+## The lie of the land, and the mountain that comes forward to the Sanctum's front (SanctumFront.mass).
 func height_at(x: float, z: float) -> float:
+	var h: float = valley_at(x, z)
+	if z > -30.0:
+		return h
+	return lerpf(h, maxf(h, SanctumFront.top(x, z, _noise)), SanctumFront.mass(x, z, _noise))
+
+
+func valley_at(x: float, z: float) -> float:
 	var d: float = Vector2(x, z).length()
 	var h: float = _noise.get_noise_2d(x, z) * 7.0 + _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.8
 	# flat-ish clearing in the middle, rising rim of hills at the edge
@@ -290,8 +299,8 @@ func _build_grass() -> void:
 			for i in int(cell * cell * per_m2):
 				var x: float = origin.x + _rng.randf_range(-0.5, 0.5) * cell
 				var z: float = origin.z + _rng.randf_range(-0.5, 0.5) * cell
-				var y: float = height_at(x, z)
-				var slope: float = absf(height_at(x + 1.0, z) - y) + absf(height_at(x, z + 1.0) - y)
+				var y: float = valley_at(x, z)          # (as it was before the mountain, so that the dice fall as they did)
+				var slope: float = absf(valley_at(x + 1.0, z) - y) + absf(valley_at(x, z + 1.0) - y)
 				var path_d: float = absf(x - path_x(z))
 				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < GATE_Z + 7.0 and z > -46.0):
 					continue
@@ -299,6 +308,8 @@ func _build_grass() -> void:
 					continue
 				var sc: float = _rng.randf_range(0.7, 1.45)
 				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc))
+				if z < -30.0 and (SanctumFront.covers(x, z) and absf(height_at(x + 1.0, z) - height_at(x, z)) + absf(height_at(x, z + 1.0) - height_at(x, z)) > 0.85 or absf(x) < 23.0 and z < -36.0 and z > -47.0):
+					continue
 				xforms.append(Transform3D(basis, Vector3(x, drawn_at(x, z), z) - origin))
 			if xforms.is_empty():
 				continue
@@ -341,6 +352,23 @@ func _clear_of_landmarks(x: float, z: float) -> bool:
 	return true
 
 
+## How far the ground falls away within r of a spot: what lies there is let in by about this much.
+func _falls(x: float, z: float, r: float) -> float:
+	var h: float = height_at(x, z)
+	var low: float = h
+	for k in 6:
+		low = minf(low, height_at(x + sin(k * PI / 3.0) * r, z + cos(k * PI / 3.0) * r))
+	return clampf(h - low, 0.0, r * 0.6)
+
+
+## Puts something scattered down, unless the Sanctum or its mountain stands there.
+func _plant(n: Node3D) -> void:
+	if SanctumFront.covers(n.position.x, n.position.z):
+		n.queue_free()
+	else:
+		add_child(n)
+
+
 func _build_trees() -> void:
 	var m_trunk := Mats.toon(Color(0.40, 0.25, 0.17), {"outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
 	var canopy: Array[ArrayMesh] = []
@@ -366,6 +394,8 @@ func _build_trees() -> void:
 		var radii: Array = []
 		for k in pts.size():
 			radii.append(lerpf(0.34, 0.14, float(k) / (pts.size() - 1)) * s * (1.25 if k == 0 else 1.0))
+		pts.insert(0, Vector3(0, -0.9 * maxf(1.0, s), 0))          # down into the ground: no slope shows its foot
+		radii.insert(0, float(radii[0]) * 1.05)
 		var trunk := MeshInstance3D.new()
 		trunk.mesh = MeshKit.tube(pts, radii, 8)
 		trunk.material_override = m_trunk
@@ -384,7 +414,7 @@ func _build_trees() -> void:
 			tree.add_child(leaf)
 			Outdoor.leaf_collider(tree, leaf.position, r)      # the crown can be landed on
 		Outdoor.trunk_collider(tree, top, 0.28 * s)
-		add_child(tree)
+		_plant(tree)
 
 
 func _build_rocks() -> void:
@@ -401,7 +431,7 @@ func _build_rocks() -> void:
 		placed += 1
 		var rock := StaticBody3D.new()
 		var s: float = _rng.randf_range(0.4, 1.8)
-		rock.position = Vector3(x, height_at(x, z) + s * 0.25, z)
+		rock.position = Vector3(x, height_at(x, z) + s * 0.25 - _falls(x, z, s * 0.8) * 0.8, z)
 		rock.rotation = Vector3(_rng.randf(), _rng.randf() * TAU, _rng.randf())
 		var mi := MeshInstance3D.new()
 		mi.mesh = meshes[_rng.randi() % meshes.size()]
@@ -415,7 +445,7 @@ func _build_rocks() -> void:
 		cs.shape = sh
 		cs.position.y = mi.scale.y * 0.12
 		rock.add_child(cs)
-		add_child(rock)
+		_plant(rock)
 
 
 func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
@@ -507,10 +537,10 @@ func _build_gate(at: Vector3) -> void:
 		light.omni_range = 9.0
 		light.position = bowl.position + Vector3(0, 2.0, 0)
 		gate.add_child(light)
-	# lintel + pediment
+	# the lintel on the two pillars; over it the porch's gable, and round it everything else (SanctumFront)
 	_block(gate, Vector3(9.6, 1.1, 2.2), Vector3(0, 7.8, -1.0), stone)
-	_block(gate, Vector3(7.0, 0.8, 2.0), Vector3(0, 8.75, -1.0), stone_dark)
-	_block(gate, Vector3(4.0, 0.7, 1.8), Vector3(0, 9.5, -1.0), stone)
+	_block(gate, Vector3(10.4, 0.7, 2.0), Vector3(0, 8.7, -1.1), stone_dark)
+	SanctumFront.build(gate, self)
 	# the doors
 	var shut := CollisionShape3D.new()
 	var slab := BoxShape3D.new()

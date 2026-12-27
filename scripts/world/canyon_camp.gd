@@ -239,18 +239,18 @@ func _sold_out() -> bool:
 ## Gil's shop: from the front of the plank or from Gil.
 func open_shop() -> void:
 	_greeted += 1
-	ShopMenu.open_shop(self, {"title": "GIL'S KITES", "greet": ["Gil: \"Kites, mostly. Sailcloth if you've a ship. Prices are what they are. It's not as if I get a lot of passing trade. It passes, but it's generally about forty feet up.\"",
-			"Gil: \"I sold a kite to a mule once. Long story. Short mule.\""][(_greeted - 1) % 2],
+	ShopMenu.open_shop(self, {"title": "GIL'S KITES", "greet": ["Gil: \"Hello! I sell kites. I don't get many customers up here, so take your time.\"",
+			"Gil: \"It's always windy here, so everybody needs a kite.\""][(_greeted - 1) % 2],
 		"wares": [
-			{"id": "tells", "name": "Tell-tale kites", "price": TELL_PRICE, "pic": ShopPics.tell_tales, "closes": true, "what": "Little yellow ones, the set. One goes up over anything in this canyon that is hidden or stuck.",
+			{"id": "tells", "name": "Tell-tale kites", "price": TELL_PRICE, "pic": ShopPics.tell_tales, "closes": true, "what": "A set of little yellow kites. Gil will fly one above every hidden or stuck thing in this canyon.",
 				"sold": func() -> bool: return GameState.flag("cn_bought_tell"),
-				"gone": "Gil: \"They're up. Look for the little yellow ones.\"",
-				"poor": "Gil: \"Tell-tales. Little yellow ones. I put one up over anything in this canyon that's hidden or stuck or that nobody's got round to, and it stays up till somebody has. Forty the set. It's the climbing you're paying for.\"",
+				"gone": "Gil: \"Your kites are flying already! Look for the little yellow ones.\"",
+				"poor": "Gil: \"I can fly a little yellow kite above every hidden thing in this canyon, so that you can find them all. It's forty sunstones for the set. I have to do a lot of climbing for that.\"",
 				"buy": _sell_tells},
-			{"id": "nine", "name": "Kite Number Nine", "price": SHARD_PRICE, "pic": ShopPics.kite_nine, "closes": true, "what": "Never came down on its own. There is something warm in the middle, where the sticks cross.",
+			{"id": "nine", "name": "Kite Number Nine", "price": SHARD_PRICE, "pic": ShopPics.kite_nine, "closes": true, "what": "There is something warm in the middle of it, where the sticks cross.",
 				"sold": func() -> bool: return GameState.flag("cn_bought_shard"),
-				"gone": "Gil: \"There was only the one Number Nine. That's how the numbers work.\"",
-				"poor": "Gil: \"Number Nine. Never came down on its own, that one; I had to go and get it. There's something in the middle of it, where the sticks cross. It's warm. I don't like to pick at it. Seventy. ...No, you've not got seventy, have you.\"",
+				"gone": "Gil: \"I only had one Number Nine, sorry. You've already got it.\"",
+				"poor": "Gil: \"Number Nine got stuck up on a cliff, and I had to climb up and get it. Now there's something warm in the middle, and I don't know what it is. Seventy sunstones, please. Oh, you don't have that much.\"",
 				"buy": _sell_nine, "then": func() -> void:
 					GameState.add_shard()
 					GameState.save_game()},
@@ -261,7 +261,7 @@ func _sell_nine() -> String:
 	GameState.flags["cn_bought_shard"] = true
 	(_stall.get_meta("nine") as Node3D).visible = false
 	(_stall.get_meta("counter") as Interactable).enabled = not _sold_out()
-	return "Gil: \"Sold. Mind the - oh, it's come apart in your hand. It does that. Kites are ninety parts opinion.\"\n---\nIn among the sticks and the string is a warm red coal the size of a plum stone."
+	return "Gil: \"It's yours! Be careful with it. Oh, it fell apart.\"\n---\nIn between the sticks, you find a warm red coal."
 
 
 func _sell_tells() -> String:
@@ -269,7 +269,7 @@ func _sell_tells() -> String:
 	(_stall.get_meta("counter") as Interactable).enabled = not _sold_out()
 	_tell_tales()
 	GameState.save_game()
-	return "Gil: \"Done. ...What? I'm QUICK. Look up: anywhere there's a little yellow kite, there's something under it, or behind it, or stuck to it. When it comes down, you've had it.\""
+	return "Gil: \"It's done! Now look up. When you see a little yellow kite, there's something hidden under it. When you find the thing, I'll take the kite down.\""
 
 
 ## Nance's frame: a great striped sail half made, and the bales of what it is made of.
@@ -330,7 +330,7 @@ func _barney() -> void:
 		WorldProps.box(bb, Vector3(0.10, 0.10 + 0.55 * absf(sin(k2 * 0.9)) , 0.02), Vector3(-0.52 + k2 * 0.13, 0.80 + 0.27 * absf(sin(k2 * 0.9)), 0.15 - 0.27 * absf(sin(k2 * 0.9)) * 0.17), K.mat("white"), Vector3(-0.17, 0, 0), false, 0.0)
 	g.spots["chart"] = [q + Vector3(1.5, 0, 0.4), -PI * 0.5]
 	WorldProps.plaque(bb, Vector3(0, 1.2, 0.8), "Read Barney's board", func() -> String:
-		return "WIND, by B. Tull. DAY 2,914.\n\nMORNING: windy.\nNOON: windy.\nEVENING: windy (more).\n---\nLower down, underlined twice:\n\nTHE KETTLE + THE REED + GRANDFATHER + THE CROWN = THE SAME EVERY TIME.\nShut one, and the next one up gets EXACTLY what it had. There is only ONE LOT of wind. It is just very keen to leave.", 2.2)
+		return "THE WIND, by Barney Tull. DAY 2,914.\n\nMORNING: windy.\nNOON: windy.\nEVENING: very windy.\n---\nBarney has written something at the bottom and underlined it twice:\n\nTHE KETTLE, THE REED, GRANDFATHER AND THE CROWN ALL SHARE ONE WIND.\nWhen you close one, all of its wind goes to the next one up.", 2.2)
 
 
 func _cup_wheel(parent: Node3D, p: Vector3, r: float, spin: float) -> WorldSway:
@@ -379,9 +379,9 @@ func _hammock() -> void:
 		GameState.heal_full()
 		if GameState.is_night() or GameState.time_of_day < 6.0:
 			GameState.set_time(6.5)
-			return "It takes three goes to get in, and one of them is over the other side.\n\nThen it is morning. Somebody has put a blanket over you. Your hearts are whole."
+			return "You climb into the hammock and fall asleep.\n\nIt is morning. Someone has put a blanket over you. All your hearts are full again."
 		GameState.set_time(20.2)
-		return "You shut your eyes, just to see what it is like.\n\nIt is evening. Your hearts are whole.\n---\nFlick: \"It SWINGS. Nobody told me it swings. I have been sick in your hood. You're welcome.\"", 1.7)
+		return "You close your eyes for a moment, and you fall asleep.\n\nIt is evening. All your hearts are full again.\n---\nFlick: \"The hammock swings, Ember! I feel a bit sick.\"", 1.7)
 
 
 ## Paintings on the cliff at the back of the camp, some much older than others.
@@ -391,7 +391,7 @@ func _wall_paintings() -> void:
 		var d: Vector3 = (L.face(L.WEST, float(e[0]) + 1.4, e[1])[0] as Vector3) - (L.face(L.WEST, float(e[0]) - 1.4, e[1])[0] as Vector3)
 		var slab := WorldProps.body(g, Vector3(f.x, 16.3, f.z), atan2(d.z, -d.x))
 		K.painting(slab, Vector3(0, float(e[1]) - 16.3, 0), 0.0, Vector2(e[2], e[3]), e[4], -atan(L.BATTER))
-		WorldProps.plaque(slab, Vector3(0, 1.4, 0.9), "Look at the painted hands", "Hands, dozens of them, in chalk and red and soot. Everybody who has ever camped here has put one up. There are very small ones, low down.\n\nOne of the red ones, near the top, is so faint it is mostly a warm patch.\n---\nYou hold yours up beside it. It is a good fit.\n---\nFlick: \"Lots of people have hands that size.\"", 2.2)
+		WorldProps.plaque(slab, Vector3(0, 1.4, 0.9), "Look at the painted hands", "There are lots of hand prints on the rock. Everyone who has ever camped here has made one.\n\nOne of the red ones, near the top, is very old.\n---\nYou hold your hand next to it. It is the same size.\n---\nFlick: \"It's just like yours! Were you ever here before?\"", 2.2)
 
 
 # ---------------------------------------------------------------- kites
@@ -438,7 +438,7 @@ func _take_kite() -> void:
 	_old_kite.queue_free()
 	_old_kite = null
 	Sfx.play("pickup", -5.0)
-	g.say("It comes off the thorn without so much as a tear. The cloth is as soft as skin, and the sticks are newer than the sail, and the sail is older than anybody.\n\nThere is a girl sewn on it, with her arms out. Somebody unpicked an entire red coat to do the hair.\n---\nFlick: \"It wants to go. Feel that? You'd better hold on to it. I mean you'd better hold on to ME.\"")
+	g.say("You get the old kite off the thorn bush, and it does not even tear.\n\nThere is a girl sewn onto it, with her arms out. Her hair is made of red wool.\n---\nFlick: \"It's pulling! It wants to fly. Hold on tight!\"")
 	GameState.save_game()
 
 
@@ -471,16 +471,16 @@ func readings() -> int:
 
 func _reading(id: String) -> String:
 	var t: String = {
-		"garden": "Four little cups on a stick, going round about as fast as somebody stirring tea. The dial underneath says 3.",
-		"slot": "Four little cups on a stick, not moving at all. The dial underneath says 0. Somebody has pencilled beside it: \"Suspicious.\"",
-		"perch": "Four little cups going round so fast that they are mostly a hum. The dial says 9, and is trying to say something else."}[id]
+		"garden": "Four little cups are turning slowly in the wind. The number under them is 3.",
+		"slot": "Four little cups are standing still. The number under them is 0. Someone has written next to it: \"That's strange.\"",
+		"perch": "Four little cups are turning so fast that you can hardly see them. The number under them is 9."}[id]
 	if int(GameState.flags.get("cn_vanes", 0)) == 0:
-		return t + "\n---\nThere is a tag on it: \"PROPERTY OF B. TULL, WHO WILL WANT TO KNOW.\""
+		return t + "\n---\nThere is a label on it: \"This belongs to Barney Tull. Please tell him the number!\""
 	if not GameState.flag("cn_read_" + id):
 		GameState.flags["cn_read_" + id] = true
 		var left: int = 3 - readings()
 		GameState.save_game()
-		return t + "\n---\n" + ("You write it on your hand. That is all three. Barney will be beside himself." if left == 0 else "You write it on your hand. %s to go." % ["", "One", "Two"][left])
+		return t + "\n---\n" + ("You write the number on your hand. Now you have all three. Barney will be so happy." if left == 0 else "You write the number on your hand. %s to go." % ["", "One", "Two"][left])
 	return t
 
 
@@ -505,13 +505,13 @@ func _met(text: String) -> Callable:
 func _people() -> void:
 	var hettie := _person("hettie", 37.6, 0.44, 2.6, {"robe": Color(0.62, 0.26, 0.18), "hair": Color(0.82, 0.80, 0.76), "apron": true, "scale": 1.0}, [
 		Villager.by_story([
-			["flag:aerie_done", "Hettie: \"Hear that? All four. My gran used to hum that, doing the pots. I thought she'd made it up.\""],
-			["flag:cn_door", "Hettie: \"You've had the door open. Well, sit down, have some soup, and then go BACK up there and find out what's in it, because I'm seventy-one and I would like to know.\""],
+			["flag:aerie_done", "Hettie: \"Can you hear that? That's the tune my gran used to hum when she did the dishes! I always thought she made it up.\""],
+			["flag:cn_door", "Hettie: \"You opened the door! Have some soup first, and then go up and see what's inside. I'm seventy-one, and I've wanted to know all my life.\""],
 			["", _hettie_first()]]),
 		Villager.by_story([
-			["flag:aerie_done", "Hettie: \"The soup keeps blowing out of the bowl. I've never been so pleased about anything.\""],
-			["", "Hettie: \"One breath, this canyon has, and it goes out by the first door it finds open. That's cut on every one of those stone mouths, in case anybody should forget, and we forgot.\n\nThe first door's the Kettle, right down there under us. It had a lid. It broke in my gran's day - so the wind gets out at the Kettle, and it's NEVER got any further since.\""]]),
-		"Hettie: \"There's four of them, going up. The Kettle; the Reed, across the water; Grandfather; and the Crown, right under that door. Shut one, and it'll look for the next. We like the Kettle open, mind. It does the kites. But I'd put up with a week without, to see that door move.\"",
+			["flag:aerie_done", "Hettie: \"The wind blew the soup out of my bowl today, and I don't mind at all. I'm so glad it's back.\""],
+			["", "Hettie: \"There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths.\n\nThe first one is the Kettle, right below us. It used to have a lid, but the lid broke when my gran was young. So now the wind always gets out there, and it never goes any further.\""]]),
+		"Hettie: \"There are four mouths: first the Kettle, then the Reed on the other side of the water, then Grandfather, and then the Crown, right under that big door. If you close one, the wind goes to the next one. Our kites need the Kettle, but we can live without it for a week.\"",
 	])
 	hettie.lead = func() -> String:
 		if not GameState.flag("cn_met") and not GameState.flag("cn_door"):
@@ -521,38 +521,38 @@ func _people() -> void:
 	_person("gil", 57.6, 0.80, PI * 0.5, {"robe": Color(0.22, 0.44, 0.50), "hair": Color(0.18, 0.13, 0.11), "hat": "cap", "scale": 1.05}, [
 		func() -> String:
 			if _sold_out():
-				return "Gil: \"You've cleaned me out. I shall have to make something. I hate that.\""
+				return "Gil: \"You bought everything I had! Now I have to make some new kites.\""
 			open_shop()
 			return ""])
 	(folk["gil"] as Villager).prompt("See what Gil sells")
 	_person("nance", 28.4, 0.50, 2.4, {"robe": Color(0.80, 0.58, 0.24), "hair": Color(0.40, 0.18, 0.10), "scale": 0.98}, [
-		"Nance: \"Sailcloth. Forty threads to the inch, waxed twice. There isn't a sea for two hundred miles. People do ask.\"",
+		"Nance: \"I make cloth for sails and kites. It's good, strong cloth, and the wind can't tear it.\"",
 		Villager.by_story([
-			["flag:aerie_done", "Nance: \"I've had to put weights on the loom. WEIGHTS. It tried to leave.\""],
-			["", "Nance: \"If you go across on the bridge: left takes you down to the garden, behind the water. Right's the slot. Don't run, in the slot. Don't so much as hum.\""]]),
-		"Nance: \"The pattern? It's always been the pattern. A girl with her arms out. You sew it, you don't ask it questions.\""])
+			["flag:aerie_done", "Nance: \"The wind is so strong now that my cloth keeps trying to fly away!\""],
+			["", "Nance: \"When you cross the bridge, go left to get to the garden, behind the waterfall. The slot is on the right. Something lives in there, and it hears everything, so walk slowly.\""]]),
+		"Nance: \"Do you like the girl on my cloth? We've always sewn her on our kites. Nobody remembers who she was.\""])
 	var barney := _person("barney", 48.6, 0.30, 1.2, {"robe": Color(0.40, 0.42, 0.30), "hair": Color(0.70, 0.52, 0.30), "hat": "straw", "scale": 1.08}, [
-		"Barney: \"Two thousand nine hundred and fourteen days I've been measuring it. Nobody's asked me to stop, so I take it it's useful.\"",
+		"Barney: \"I've measured the wind every day for two thousand nine hundred and fourteen days. I hope it'll be useful to somebody one day.\"",
 		Villager.by_story([
-			["flag:aerie_done", "Barney: \"It's gone up to a TEN. I hadn't put a ten on the dial! I've had to draw one on!\""],
-			["flag:cn_said_1", "Barney: \"When you put the lid on the Kettle, mine dropped to nothing, and the Reed's went to seven. Exactly seven. It's the same wind, you see. It's just MOVED.\""],
-			["", "Barney: \"The Kettle's a seven. Always a seven. I've a theory that if you put your hand over it, something else would be a seven instead. I haven't got a big enough hand.\""]])])
+			["flag:aerie_done", "Barney: \"The wind is a TEN now! My dial only went up to nine, so I had to draw a new number on it!\""],
+			["flag:cn_said_1", "Barney: \"When you closed the Kettle, the wind there went down to zero, and at the Reed it went up to seven. It's the same wind! It just moved to the next one.\""],
+			["", "Barney: \"The wind at the Kettle is always a seven. I think if somebody closed it, one of the others would be a seven instead. But I can't test that.\""]])])
 	barney.lead = _barney_says
 	var sukie := _person("sukie", 44.4, 0.24, 1.6, {"robe": Color(0.92, 0.72, 0.28), "hair": Color(0.16, 0.10, 0.08), "scale": 0.72}, [
 		Villager.by_story([
-			["flag:aerie_done", "Sukie: \"There's PHOENIXES on it! On the WIND! They're not even flapping! They're just lying there!\""],
-			["", "Sukie: \"That one's called Gravy. That one's called Mister Tibbs. That one's just called Kite.\""]])])
+			["flag:aerie_done", "Sukie: \"There are phoenixes up there, on the wind! They're not even moving their wings!\""],
+			["", "Sukie: \"All my kites have names. That one is Gravy, and that one is Mister Tibbs.\""]])])
 	sukie.lead = _sukie_says
 	_person("fenn", 40.6, 0.86, 1.3, {"robe": Color(0.46, 0.34, 0.44), "hair": Color(0.90, 0.88, 0.84), "beard": true, "staff": false, "scale": 0.95}, [
-		"Old Fenn: \"There was a girl flew in this canyon once. Not on a kite. AS a kite. She'd sewn herself wings out of a tent, and she went off that ledge there with her hair coming out behind her like a house on fire, and she never came down.\n\nMy grandfather saw it. Well. His grandfather.\"",
-		"Old Fenn: \"She came back, mind. They do say that. Every so often. Same hair. Never so much as a good morning.\"",
+		"Old Fenn: \"A girl flew in this canyon once. She made herself a pair of wings out of an old tent, and she jumped off that ledge over there. She had long red hair, and she never came down again.\n\nMy grandfather's grandfather saw it.\"",
+		"Old Fenn: \"People say that girl comes back sometimes, and that she always looks the same.\"",
 		Villager.by_story([
-			["flag:aerie_done", "Old Fenn: \"I'm not saying anything. I'm just LOOKING at you, that's all. It's a free ledge.\"\n---\nFlick: \"Don't look back at him. It encourages them.\""],
-			["", "Old Fenn: \"There's a hole down by the far end, river side, where the wind won't go. Don't you go either. My knees ache if I so much as point at it.\""]])])
+			["flag:aerie_done", "Old Fenn: \"You remind me of someone. I can't stop looking at you, sorry.\"\n---\nFlick: \"Everybody says that to you.\""],
+			["", "Old Fenn: \"There's a cave at the far end, by the river, where the wind never goes. It's a bad place. I wouldn't go in there.\""]])])
 
 
 func _hettie_first() -> String:
-	return "Hettie: \"You came in through the MOUTH? On your feet? Nobody's done that since the pedlar, and he came in backwards.\n\nSit down. That door, is it? Up in the head wall? It's the Aerie. It opens when the wind knocks. And the wind can't get up there to knock, because of the Kettle.\""
+	return "Hettie: \"You walked in through the mouth of the canyon? Nobody does that! Sit down and rest.\n\nAre you here because of the big door, up on the cliff? That's the Aerie. The wind opens it. But the wind doesn't get that far anymore, because of the Kettle.\""
 
 
 func _barney_says() -> String:
@@ -560,16 +560,16 @@ func _barney_says() -> String:
 		0:
 			GameState.flags["cn_vanes"] = 1
 			_errand("vanes", 1, "Three Readings")
-			return "Barney: \"You go about, don't you? You look like somebody who goes about. I've got three cup-wheels out and I can't get to a single one of them.\n\nOne's behind the fall, in the garden. One's in the slot. One's on Wilf's perch, and Wilf's bridge has been down since Wilf. Read me the dials and there's sixty sunstones in it. I've nothing to spend them ON.\""
+			return "Barney: \"Could you help me? I have three wind meters, and I can't get to any of them.\n\nOne is in the garden behind the waterfall, one is in the slot, and one is on Wilf's perch, where the bridge fell down. If you read me the numbers, I'll give you sixty sunstones.\""
 		1:
 			if readings() >= 3:
 				GameState.flags["cn_vanes"] = 2
 				_errand("vanes", 2, "Three Readings")
 				GameState.add_sunstones(READING_PAY)
 				GameState.save_game()
-				return "Barney: \"Three. Nought. NINE. Oh, that's beautiful. That's - do you know what this means?\"\n\nHe looks at his board for a long time.\n\nBarney: \"Nor do I. But I've got it WRITTEN DOWN.\"\n\nYou were given 60 SUNSTONES."
+				return "Barney: \"Three, zero and nine! That's wonderful! Do you know what that means?\"\n\nHe looks at his board for a long time.\n\nBarney: \"I don't know either. But I have it all WRITTEN DOWN now. Thank you!\"\n\nYou were given 60 SUNSTONES."
 			if readings() > 0:
-				return "Barney: \"%s, so far? Don't tell me. Tell me when you've got all three. I like to have it all at once.\"" % ["", "One", "Two"][readings()]
+				return "Barney: \"%s so far? Come back when you have all three, please.\"" % ["", "One", "Two"][readings()]
 	return ""
 
 
@@ -578,13 +578,13 @@ func _sukie_says() -> String:
 		0:
 			GameState.flags["cn_kite"] = 1
 			_errand("oldkite", 1, "The Old Lady")
-			return "Sukie: \"I lost the Old Lady. I wasn't even supposed to be FLYING her. She's a hundred years old, or a thousand. She's got a girl sewn on.\n\nThat's her. Up on the rim, on the thorn, by the big stone with the hat. You can see her from here. Everybody can see her from here. EVERYBODY KEEPS LOOKING.\"\n\n" + ("Sukie: \"You can go UP? On your OWN? The swallows go up those shelves. Would you?\"" if GameState.has_item("updraft") else "Sukie: \"You've got wings but you only go down. I watched you. You'd need the sort that goes up.\"")
+			return "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\n" + ("Sukie: \"Can you fly UP, all on your own? Then you could go up those shelves where the swallows live! Would you get her for me?\"" if GameState.has_item("updraft") else "Sukie: \"You've got wings, but you can only fly down. You'd have to fly up to get her.\"")
 		1:
-			return "Sukie: \"She's still up there. I've stopped looking. I look every five minutes to check I've stopped.\"" if not GameState.has_item("updraft") else "Sukie: \"The swallows go up those shelves behind the tents, one, two, three, four, five, six. If you can go up now. CAN you?\""
+			return "Sukie: \"The Old Lady is still stuck up there. I hope the wind doesn't tear her.\"" if not GameState.has_item("updraft") else "Sukie: \"Go up the rock shelves behind the tents, where the swallows live. There are six of them. Can you fly that high?\""
 		2:
 			GameState.flags["cn_kite"] = 3
 			_errand("oldkite", 2, "The Old Lady")
-			g.say("Sukie does not say anything. She puts her whole face in the kite.\n---\nSukie: \"She smells the SAME.\"\n---\nSukie: \"There was a thing in her pocket. She's got a pocket, see, behind the hair. I was minding it. You have it. It's hot, and Nance says I'm not to have hot things.\"")
+			g.say("Sukie hugs the old kite.\n---\nSukie: \"Thank you! Thank you so much!\"\n---\nSukie: \"There was something in her pocket, behind the hair. You can have it. It's hot, and Nance says I'm not allowed to have hot things.\"")
 			GameState.add_shard()
 			GameState.save_game()
 			return " "

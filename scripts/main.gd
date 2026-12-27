@@ -26,9 +26,9 @@ static var boot_mode := ""
 const TITLE_HOUR := 7.4
 const FIRST_GOAL := "Find the old blade the village keeps hidden"
 const OPENING: Array[String] = [
-	"They say the Phoenix has burned and risen more times than anyone has counted.",
-	"This time it has been gone so long that people have stopped looking up.",
-	"In Hearthvale, a village grown around one enormous tree, a girl called Ember is sleeping late.",
+	"People say the Phoenix has died in fire and come back many times, more than anyone can count.",
+	"But this time it has been gone for so long that most people have stopped waiting for it.",
+	"In the village of Hearthvale, under one enormous tree, a girl called Ember is still asleep.",
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
@@ -75,7 +75,7 @@ func _ready() -> void:
 	GameState.set_objective("Speak with Elder Cael at the Roost")
 	await goto("village", true)
 	GameState.show_message("Hearthvale. Home.\n\nMove: {move}     Camera: {cam}\nJump: {jump}     Use / talk: {interact}     Ask Flick: {hint}\nMap and errands: {map}     Music on / off: {mute_music}\n\n(Keyboard and mouse or a controller - the game follows whichever you touch.)")
-	GameState.show_message("Flick: \"Cheep. You're up. Good. The others were shouting all night and the old man by the tree wants you. I live in your hair now, by the way. We discussed this.\"")
+	GameState.show_message("Flick: \"Good, you're awake! The old man by the big tree wants to talk to you. And remember, I live in your hair now, so I'm coming too.\"")
 
 
 ## Swap to another area ("village", "hollow", "sanctum" or "field") with a fade.
@@ -304,9 +304,9 @@ func _begin_new_game() -> void:
 	await hud.play_cards(OPENING)
 	await create_tween().tween_property(hud, "fade", 0.0, 1.4).finished
 	player.frozen = false
-	GameState.show_message("Flick: \"Cheep. Ember. EMBER. You're up. Good. I live in your hair now, by the way. We discussed this.\"")
-	GameState.show_message("Flick: \"The stone door up in Northvale hummed all night, and the other birds would not stop shouting about it. We should go and look. Not empty-handed, though.\"")
-	GameState.show_message("Flick: \"First, the old blade the village keeps hidden. Then a shield from the shop. THEN north. Ask around - and if you lose the thread, ask me: {hint}.\"")
+	GameState.show_message("Flick: \"Ember, wake up! It's me, Flick. I live in your hair now, remember?\"")
+	GameState.show_message("Flick: \"The big stone door up in Northvale was humming all night, and it scared the other birds. I think we should go and see what's wrong.\"")
+	GameState.show_message("Flick: \"We need a few things first. Let's find the old blade that's hidden in the village, then buy a shield, and then go north. If you ever get stuck, press {hint} and ask me.\"")
 
 
 var _fight_cue := ""

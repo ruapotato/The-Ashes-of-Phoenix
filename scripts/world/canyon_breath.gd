@@ -20,7 +20,7 @@ const K := preload("res://scripts/world/canyon_kit.gd")
 const NAMES: Array[String] = ["the Kettle", "the Reed", "Grandfather", "the Crown"]
 const TOPS: Array[float] = [22.0, 34.0, 44.0, 57.0]
 const NOTES: Array[float] = [1.50, 1.12, 0.75, 0.56]
-const RULE := "ONE BREATH.\nIT GOES OUT BY THE FIRST DOOR IT FINDS OPEN."
+const RULE := "THERE IS ONLY ONE WIND.\nIT GOES OUT BY THE FIRST DOOR IT FINDS OPEN."
 
 var g: Node3D                              # Canyon
 var mouths: Array[Vector3] = []
@@ -190,30 +190,30 @@ func _mouth(i: int) -> void:
 			GameState.save_game()
 			_apply()
 			if now != 3:
-				g.say("A hundred years of sticks go up in about four seconds. Behind them is a stone throat, black and round and perfectly clear.\n---\nNothing comes out of it.\n---\nFlick: \"It's open. There's just nobody HOME. The wind's getting out somewhere further down.\""))
+				g.say("The old sticks burn away in a few seconds. Behind them is a big round hole in the rock.\n---\nNo wind comes out of it.\n---\nFlick: \"It's open now, but there's no wind. It must be getting out somewhere lower down.\""))
 	# what is cut in the collar
 	var words: Array[String] = [
-		"THE KETTLE. First mouth.\n\n" + RULE + "\n---\nThe lid that used to sit on it is lying about in pieces, and the wind is coming out like a shout.",
-		"THE REED. Second mouth.\n\n" + RULE + "\n\nIts keeper sits at the top of it, behind the bars, where nobody can lean on the stick by accident.",
-		"GRANDFATHER. Third mouth.\n\n" + RULE + "\n\nHe is shut from above. There is a dish. Whatever is put in it must STAY in it; he can tell.",
-		"THE CROWN. Last mouth.\n\n" + RULE + "\n\nTHIS ONE GOES ALL THE WAY UP."]
+		"THE KETTLE. The first mouth.\n\n" + RULE + "\n---\nIts lid is broken, and the wind is blowing out with a loud roar.",
+		"THE REED. The second mouth.\n\n" + RULE + "\n\nThe lever that closes it is at the top, in a room behind bars.",
+		"GRANDFATHER. The third mouth.\n\n" + RULE + "\n\nIt closes from above. Put something heavy in the hanging dish. It has to STAY there.",
+		"THE CROWN. The last mouth.\n\n" + RULE + "\n\nTHIS ONE BLOWS ALL THE WAY UP TO THE TOP."]
 	var nm := ["Kettle", "Reed", "Grandfather", "Crown"]
 	var rd := WorldProps.plaque(b, Vector3(0, 0.9, 0), "Read the collar", func() -> String:
 		var t: String = words[i]
 		if done():
-			return t.split("\n---\n")[0] + "\n---\nIt is singing."
+			return t.split("\n---\n")[0] + "\n---\nThe wind is singing in it."
 		if i == 0 and kettle.on:
-			t = t.split("\n---\n")[0] + "\n---\nThe lid is on. You can feel the wind leaning on the underside of it, thinking about where else to go."
+			t = t.split("\n---\n")[0] + "\n---\nThe lid is on, so the wind has to go somewhere else."
 		elif now == i:
-			t += "\n---\nIt has the wind. All of it."
+			t += "\n---\nAll of the wind is coming out here."
 		elif now == 4:
-			t += "\n---\nNothing. But the stone is trembling, all of it, like a held breath."
+			t += "\n---\nNo wind is coming out, but the stone is shaking."
 		elif now < i:
-			t += "\n---\nThere is not a breath coming out of it. %s has it all, further down." % NAMES[now].capitalize().replace("The ", "The ")
+			t += "\n---\nNo wind is coming out here. %s gets it all, further down." % NAMES[now].capitalize().replace("The ", "The ")
 		if i == 0 and not kettle.on:
-			t += "\n---\nFlick: \"It had a LID. You're good with things that had lids. ({rekindle}, if you'd forgotten.)\""
+			t += "\n---\nFlick: \"It used to have a lid! You can fix broken things now. Press {rekindle}!\""
 		if i == 3 and plug != null:
-			t += "\n---\nOr it would, if something had not built a nest in it. Something large, and then something else on top of that, for about a hundred years. It is dry as paper."
+			t += "\n---\nThe hole is blocked by a huge old nest. The sticks are very dry."
 		return t, 3.4)
 	rd.name = "Read" + nm[i]
 
@@ -313,10 +313,10 @@ func _dish() -> void:
 	dish.changed.connect(func(_d: bool) -> void: _apply())
 	WorldProps.plaque(b, Vector3(1.0, 0.9, 0.9), "Look at the dish", func() -> String:
 		if done():
-			return "Grandfather's dish. It has gone up for good, and the rope hums."
+			return "This is Grandfather's dish. It has gone up, and it does not come down anymore."
 		if now == 2 or dish.down:
-			return "A bronze dish on three chains, a hand's breadth off the rock, worn bright in the middle. A rope goes from it over the edge and all the way down to Grandfather's lid.\n\nOn the rim: WHILE I AM HEAVY HE IS SHUT.\n---\nFlick: \"So somebody's got to stay up here and be heavy. For as long as it takes. ...Not it.\""
-		return "A bronze dish on three chains. A rope goes down from it to Grandfather's lid.\n\nOn the rim: WHILE I AM HEAVY HE IS SHUT.", 1.9)
+			return "This is a big bronze dish, hanging on three chains. A rope goes from it all the way down to Grandfather's lid.\n\nThe words on it say: WHILE I AM HEAVY, HE IS CLOSED.\n---\nFlick: \"Something heavy has to stay in there. But we can't both stay here and go on. What could we leave behind?\""
+		return "This is a big bronze dish, hanging on three chains. A rope goes from it down to Grandfather's lid.\n\nThe words on it say: WHILE I AM HEAVY, HE IS CLOSED.", 1.9)
 
 
 ## The Reed's stick, in the painted room, behind its bars.
@@ -340,7 +340,7 @@ func _lever() -> void:
 
 func _lean() -> void:
 	if done():
-		g.say("The stick has gone slack. The Reed is singing, and does not need anybody's advice.")
+		g.say("The lever does not do anything now. The Reed is singing by itself.")
 		return
 	var shut: bool = not GameState.flag("cn_reed")
 	GameState.flags["cn_reed"] = shut
@@ -349,11 +349,11 @@ func _lean() -> void:
 	_apply()
 	GameState.save_game()
 	if shut and kettle.on:
-		g.say("It goes over with a groan, and a long way down seven petals of stone fold up over the Reed.\n---\nThe wind stops. You can hear it, under your feet, going past.")
+		g.say("You push the lever over. Far below, seven stone petals close over the Reed.\n---\nThe wind stops here, but you can hear it going on under your feet.")
 	elif shut:
-		g.say("It goes over with a groan. A long way down, seven petals of stone fold up over the Reed, which was not blowing anyway.")
+		g.say("You push the lever over. Far below, seven stone petals close over the Reed, but it was not blowing anyway.")
 	else:
-		g.say("The stick swings back, and the Reed opens again.")
+		g.say("You pull the lever back, and the Reed opens again.")
 
 
 func _roads() -> void:
@@ -446,7 +446,7 @@ func _tell(was: int) -> void:
 		# she has let the Kettle go: it takes everything, from under whatever she was riding
 		if not GameState.flag("cn_said_lost"):
 			GameState.flags["cn_said_lost"] = true
-			g.say("Down the canyon the Kettle's lid lets go, and the wind goes with it. You hear it start to shout again.\n---\nFlick: \"One thing at a time, Ember. That's the rule with mending. You mended that, so you un-mended THAT.\"")
+			g.say("Down in the canyon, the Kettle's lid breaks again, and the wind goes back there.\n---\nFlick: \"You can only fix one thing at a time, remember? When you fixed this one, the lid broke again.\"")
 		else:
 			GameState.toast("The Kettle has the wind again")
 		return
@@ -457,13 +457,13 @@ func _tell(was: int) -> void:
 	GameState.flags[id] = true
 	match now:
 		1:
-			g.say("The shout stops as if somebody had put a hand over its mouth. The kites over the camp come down one after another, politely.\n---\nThen, a good way up the canyon on the other bank, something begins to hum.\n---\nFlick: \"It's gone and found another door! That one up there. By the green.\"")
+			g.say("The roar stops. The kites over the camp come down one by one.\n---\nThen you hear something humming, further up the canyon on the other side.\n---\nFlick: \"The wind has found another door! It's up there, by the green plants.\"")
 		2:
-			g.say("Lower, this time, and further up: a note so deep you feel it in your boots before you hear it.\n---\nFlick: \"That's Grandfather. He sounds like somebody moving a wardrobe.\"")
+			g.say("You hear a very deep note, further up the canyon.\n---\nFlick: \"That's the one they call Grandfather! He has a really deep voice.\"")
 		4:
-			g.say("Every streamer in the canyon falls straight down.\n---\nIt is very quiet. The rock is trembling. Up at the far end, at the foot of the head wall, something made of sticks is starting to rattle.\n---\nFlick: \"It's got nowhere to go. It's leaning on the last one. Ember, it's going to be so CROSS when it gets out.\"")
+			g.say("All the flags in the canyon hang down.\n---\nIt is very quiet, and the rock is shaking. At the far end, under the big cliff, something made of sticks starts to rattle.\n---\nFlick: \"The wind has only got one way left, and it's blocked. We have to open that last one!\"")
 		3:
-			g.say("The Crown opens its throat and the whole canyon goes into it.\n---\nIt goes up, and up, past the swallows, past the green, right to the doorstep in the head wall, where nobody has knocked since before there were maps.\n---\nFlick: \"That's our lift.\"")
+			g.say("All the wind in the canyon blows out of the Crown.\n---\nIt goes up and up, all the way to the door at the top of the cliff.\n---\nFlick: \"We can ride up on that!\"")
 
 
 func _physics_process(delta: float) -> void:
@@ -586,7 +586,7 @@ func _door() -> void:
 	if done():
 		b.queue_free()
 		return
-	var it := WorldProps.plaque(b, Vector3(0, 1.4, 1.5), "Look at the door", "Eleven stone feathers, the longest as long as a boat, folded across an arch like a wing across a face. There is no handle, no keyhole and nobody to ask.\n\nThe rock over it is bored with holes, like a flute.", 3.0)
+	var it := WorldProps.plaque(b, Vector3(0, 1.4, 1.5), "Look at the door", "The door is made of eleven huge stone feathers, folded like a wing. There is no handle and no keyhole.\n\nThere are holes in the rock above it, like the holes in a flute.", 3.0)
 	it.name = "Look"
 
 
@@ -643,4 +643,4 @@ func _open_door(ember: EmberPlayer) -> void:
 	g.door_open()
 	_apply()
 	GameState.save_game()
-	g.say("Four notes, one on top of another: the Kettle, the Reed, Grandfather, the Crown. The rock over the door plays them back, and the wing unfolds.\n---\nBehind it is a dark place, very tall, with a wind in it that has never been anywhere else.\n---\nDown in the canyon all four mouths have opened at once. Nobody needs to hold anything any more.\n---\nFlick: \"It only wanted to hear the whole tune. ...Your egg's still in that dish, by the way. Hold {egg} and it'll come home.\"" if PhoenixEgg.out(get_tree()) != null else "Four notes, one on top of another. The rock over the door plays them back, and the wing unfolds.\n---\nBehind it is a dark place, very tall, with a wind in it that has never been anywhere else.\n---\nDown in the canyon all four mouths have opened at once. Nobody needs to hold anything any more.\n---\nFlick: \"It only wanted to hear the whole tune.\"")
+	g.say("All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens.\n---\nBehind it is a tall, dark room.\n---\nAll four mouths are open now. You do not need to keep anything closed anymore.\n---\nFlick: \"It wanted to hear the whole tune! Oh, and your egg is still down in that dish. Hold {egg}, and it'll come back to you.\"" if PhoenixEgg.out(get_tree()) != null else "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens.\n---\nBehind it is a tall, dark room.\n---\nAll four mouths are open now. You do not need to keep anything closed anymore.\n---\nFlick: \"It wanted to hear the whole tune!\"")

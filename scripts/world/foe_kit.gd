@@ -557,6 +557,9 @@ static func shape(id: String, make: Callable, grime: float = 0.32, freq: float =
 			var uv := PackedVector2Array()
 			if arr[Mesh.ARRAY_TEX_UV] != null:
 				uv = arr[Mesh.ARRAY_TEX_UV]
+			var own := PackedColorArray()          # (a carved piece brings the shade of its own cuts)
+			if arr[Mesh.ARRAY_COLOR] != null:
+				own = arr[Mesh.ARRAY_COLOR]
 			var base: int = verts.size()
 			for i in v.size():
 				var p: Vector3 = xf * v[i]
@@ -566,6 +569,8 @@ static func shape(id: String, make: Callable, grime: float = 0.32, freq: float =
 				uvs.append(w)
 				var k: float = shade * (1.0 - grime * smoothstep(-0.12, 0.28, noise.get_noise_3dv(p)))
 				var c: Color = c1.lerp(c2, clampf(w.y, 0.0, 1.0))
+				if i < own.size():
+					k *= own[i].r
 				cols.append(Color(c.r * k, c.g * k, c.b * k))
 			var ix := PackedInt32Array()
 			if arr[Mesh.ARRAY_INDEX] != null:

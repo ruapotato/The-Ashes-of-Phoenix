@@ -8,8 +8,8 @@ extends SanctumSteps
 ##
 ## Everything west of x = -31.5 lies further out than it used to: the vault is 44 m west of where it was built first.
 
-const SHUTTER_TEXT := "THE HALL OF SHUTTERS\n\nThe fire goes straight until something turns it.\n\nTurn the mirrors till it looks the far eye in the eye."
-const TALLY_TEXT := "THE TALLY\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain."
+const SHUTTER_TEXT := "THE HALL OF MIRRORS\n\nThe fire goes straight until a mirror turns it.\n\nTurn the mirrors until the fire reaches the eye by the door."
+const TALLY_TEXT := "THE COUNTING ROOM\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain."
 const TALLY := {"flame": 4, "wing": 2, "egg": 3}
 const VAULT_X := -44.0                         # how far the vault stands west of its old place
 const WHEEL := Vector3(-43.0, 5.2, -65.0)
@@ -132,7 +132,7 @@ func _build_shutters() -> void:
 	_when(_rect(-29, -12.5, -57.5, -72.5), func() -> void:
 		_foe("cinderling", Vector3(-26.5, 0.3, -63.0))
 		_foe("cinderling", Vector3(-20.5, 0.3, -71.0))
-		GameState.show_message("Flick: \"That's a very straight fire. I didn't know you could GET a straight fire.\""))
+		GameState.show_message("Flick: \"Look at that beam of fire! It hits the mirror and stops. Maybe we can turn the mirrors.\""))
 	_own_stone()
 
 
@@ -211,7 +211,7 @@ func _cast_ray() -> bool:
 		mark("shutters")
 		Sfx.play("item", -8.0, 0.8)
 		_move_door(_door_eye, true)
-		GameState.show_message("The eye fills up with fire, all the way to the lid, and does not blink.\n\nBeside it the door goes down.")
+		GameState.show_message("The fire hits the stone eye, and it starts to glow.\n\nThe door next to it opens.")
 	return seen
 
 
@@ -307,14 +307,14 @@ func _build_wheel() -> void:
 		_torch(e)
 	_glow(Vector3(-37.5, 9.0, -65), Color(1.0, 0.74, 0.44), 3.0, 13.0)
 	_glow(Vector3(-48.5, 9.0, -65), Color(1.0, 0.74, 0.44), 3.0, 13.0)
-	_tablet(Vector3(-33.4, 0, -61.4), 0.0, "Read the plaque", "THE WHEEL OF RETURNING\n\nWhat goes down comes up.\nWhat goes up, get off in time.")
+	_tablet(Vector3(-33.4, 0, -61.4), 0.0, "Read the plaque", "THE TURNING WHEEL\n\nThe steps go up on one side and down on the other. Ride one up, and step off at the top.")
 	pots([Vector3(-33.0, 0, -69.3), Vector3(-33.9, 0, -69.4), Vector3(-53.2, 0, -60.8)])
 	zone(-36.7, -32, -60, -70, Vector3(-33.4, 0.3, -65))
 	zone(-54, -49.4, -60, -70, Vector3(-52.6, 0.3, -65))
 	_revives.append([_rect(-35.4, -32, -60, -70), Vector3(-29.0, 0.3, -65)])
 	_revives.append([_rect(-54, -50.6, -60, -70), Vector3(-52.6, 0.3, -65)])
 	_when(_rect(-35.4, -32, -60, -70), func() -> void:
-		GameState.show_message("Flick: \"Step on when one comes up. Step off when it goes down the other side. DON'T step off in the middle. I feel I should say that out loud.\""))
+		GameState.show_message("Flick: \"It's like a big water wheel. Step on when one comes up, and get off before it goes down the other side. Don't step off in the middle, okay?\""))
 	_own_stone()
 
 
@@ -366,13 +366,13 @@ func _build_tally() -> void:
 	_boss_chest.opened.connect(func() -> void:
 		_home_statue.enabled = true
 		GameState.set_objective("Open the great door in the Gallery of Ages")
-		GameState.show_message("Flick: \"Feather-shaped. Told you. ...I mean, the DOOR told you. And that stone bird's waking up. I think it wants to give us a lift.\""))
+		GameState.show_message("Flick: \"That key is shaped like a feather, so it must be for the big door! And look, the stone bird is waking up. I think it will carry us back.\""))
 	warp_statue(Vector3(-28.0 + d, -1.5, -58.6), PI, "Ride the ember back to the ledge", Vector3(-13 + d, 0.3, -65))
 	_home_statue = warp_statue(Vector3(-30.2 + d, -1.5, -70.6), PI * 0.5, "Ride the ember back to the Gallery of Ages", Vector3(-7.5, 0.3, -65))
 	_home_statue.enabled = false
 	pots([Vector3(-12.2 + d, 0, -58.0), Vector3(-12.0 + d, 0, -69.2), Vector3(-26.0 + d, -1.5, -72.0), Vector3(-30.2 + d, -1.5, -60.6)])
 	_when(_rect(-17 + d, -11 + d, -57, -73), func() -> void:
-		GameState.show_message("Flick: \"Counting. Oh good. I can count. One, two, lots.\"\n\nHe looks across the gap.\n\nFlick: \"It's all over there. The fires, and the birds, and the - are those EGGS?\""))
+		GameState.show_message("Flick: \"This one is about counting. That should be easy!\"\n\nHe looks across the gap.\n\nFlick: \"The things we have to count are over there. I can see fires, birds, and some eggs in a nest.\""))
 	_own_stone()
 
 
@@ -524,11 +524,11 @@ func _pull_chain() -> void:
 		tw.tween_interval(0.25)
 		tw.tween_property(_tally_ring, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
 		Sfx.play("block", -6.0, 0.6)
-		GameState.show_message(["The chain comes down, thinks, and goes back up.\n\nNone of the three wheels is right.", "The chain comes down, thinks, and goes back up. A bell rings, once.\n\nONE of the three wheels is right.", "The chain comes down, thinks, and goes back up. A bell rings twice.\n\nTWO of the three wheels are right."][right])
+		GameState.show_message(["The chain goes back up, and nothing happens.\n\nNone of the three numbers is right.", "The chain goes back up, and a bell rings once.\n\nONE of the three numbers is right.", "The chain goes back up, and a bell rings twice.\n\nTWO of the three numbers are right."][right])
 		for k in right:
 			get_tree().create_timer(0.3 + 0.35 * k, false).timeout.connect(func() -> void: Sfx.play("ring", -8.0, 0.8))
 		if _tally_misses == 2:
-			GameState.show_message("Flick: \"Some of those bowls have gone out, Ember. And some of those birds have got their arms folded.\"")
+			GameState.show_message("Flick: \"Wait, some of those bowls aren't burning. And some of the birds have their wings closed. I don't think we should count those.\"")
 		return
 	_tally_done = true
 	for id: String in _wheels:
@@ -580,8 +580,8 @@ func _arrival() -> void:
 	eye.queue_free()
 	if ember != null and is_instance_valid(ember):
 		ember.frozen = false
-	GameState.show_message("Four fires. Two birds with their wings open. Three eggs.\n\nAcross the gap a chest has come up out of the stone, as if it had only been waiting to be asked properly.")
-	GameState.show_message("Flick: \"It's lower than us. So it's further than it looks, and that's FINE, because you've got wings. Run, jump, hold on.\"")
+	GameState.show_message("Four fires, two birds with open wings, and three eggs. That is right!\n\nA chest rises out of the floor on the other side of the gap.")
+	GameState.show_message("Flick: \"There's a chest over there now! It's a bit lower than us, so you can glide to it. Take a run, jump, and hold on.\"")
 
 
 ## If this place goes while the picture is over there, she must not be left standing still.

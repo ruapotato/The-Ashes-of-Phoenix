@@ -81,6 +81,11 @@ func height_at(x: float, z: float) -> float:
 
 ## The lie of the land with the gorge not yet cut into it (WorldChasm builds its rim on this).
 func land_at(x: float, z: float) -> float:
+	return BarrowMouth.cut(x, z, land_base(x, z))
+
+
+## ...and with the barrow's passage not yet dug into the hill either (BarrowMouth lays its turf by this).
+func land_base(x: float, z: float) -> float:
 	var d: float = Vector2(x, z).length()
 	var pond: float = Vector2(x - POND.x, z - POND.y).length()
 	var h: float = noise.get_noise_2d(x, z) * 3.0 * smoothstep(22.0, 48.0, d) * smoothstep(7.6, 12.0, pond)      # level banks round the pond
@@ -89,7 +94,7 @@ func land_at(x: float, z: float) -> float:
 	h += pow(smoothstep(52.0, 78.0, d), 1.5) * 26.0 * (1.0 - maxf(north, east))
 	h *= 1.0 - maxf(north, east) * 0.8
 	# the shrine hill, the pond bed, the rise to the bridge and the gorge beyond it
-	h += 6.5 * exp(-Vector2(x - SHRINE.x, z - SHRINE.y).length_squared() / 84.0)
+	h += 6.5 * exp(-maxf(0.0, Vector2(x - SHRINE.x, z - SHRINE.y).length_squared() - 15.0) / 84.0)      # level on top, for the shrine to stand on
 	# the pond is a proper basin: a shelving bank, then deep enough in the middle to swim and dive
 	h = lerpf(h, VillageBuild.POND_BED, 1.0 - smoothstep(2.2, 6.9, pond))
 	h += 1.6 * smoothstep(28.0, 42.0, x) * (1.0 - smoothstep(44.0, 45.0, x)) * east
@@ -127,7 +132,7 @@ func safe_ground(p: Vector3) -> bool:
 func growable(x: float, z: float) -> bool:
 	if Vector2(x - POND.x, z - POND.y).length() < 8.2 or Vector2(x - ROOST.x, z - ROOST.y).length() < 4.0:
 		return false
-	if WorldChasm.near(x, z, 1.0):
+	if WorldChasm.near(x, z, 1.0) or not BarrowMouth.clear(x, z) or Vector2(x - SHRINE.x, z - SHRINE.y).length() < 4.4:
 		return false
 	if _scattering and not VillageBuild.clear(x, z):
 		return false          # trees, rocks and bushes keep off what is built (grass and flowers need not)
@@ -192,22 +197,55 @@ func _roost() -> void:
 func _shrine() -> void:
 	var top: Vector3 = ground(SHRINE.x, SHRINE.y)
 	var stone := Mats.toon(Color(0.66, 0.60, 0.55), {"outline": 0.02, "tile_size": 0.9, "grain": 0.25, "grain_scale": 1.8, "moss_amount": 1.0, "shade_soft": 0.06})
+	var slab := Mats.toon(Color(0.62, 0.57, 0.52), {"outline": 0.012, "grain": 0.3, "grain_scale": 3.0})
 	var s := solid(top - Vector3(0, 0.25, 0))
-	part(s, MeshKit.column([[0.0, 3.4, 3.4], [0.35, 3.2, 3.2], [0.5, 3.1, 3.1]], 20), stone)
-	cylinder_collider(s, 3.2, 0.5)
+	# the floor, on two courses of footing that go down into the hill on every side
+	part(s, MeshKit.column([[-2.4, 3.8, 3.8], [0.0, 3.5, 3.5], [0.35, 3.3, 3.3], [0.5, 3.2, 3.2]], 24), stone)
+	part(s, MeshKit.column([[-3.0, 4.75, 4.75], [0.22, 4.45, 4.45], [0.34, 4.25, 4.25]], 24), stone)
+	cylinder_collider(s, 3.3, 0.5)
+	WorldProps.cyl(s, 4.35, 3.34, Vector3(0, -3.0, 0))
 	for k in 6:
 		var a: float = TAU * k / 6.0 + 0.5
 		var hgt: float = [3.2, 3.2, 1.5, 3.2, 2.2, 3.2][k]
 		var col := solid(top + Vector3(sin(a) * 2.7, 0.2, cos(a) * 2.7))
 		part(col, MeshKit.column([[0.0, 0.34, 0.34], [0.2, 0.26, 0.26], [hgt - 0.2, 0.24, 0.24], [hgt, 0.32, 0.30]], 10), stone)
 		cylinder_collider(col, 0.3, hgt)
+	# what has slid off it lies half sunk in the turf: drums of the short pillars, and boulders the footing was set among
+	var fallen := solid(Vector3.ZERO)
+	for e: Array in [[2.9, 5.6, 1.35, 0.3], [2.2, 6.9, 0.9, 1.1], [4.4, 5.5, 1.0, 2.0]]:
+		var q := Vector2(SHRINE.x + sin(e[0]) * float(e[1]), SHRINE.y + cos(e[0]) * float(e[1]))
+		var at := Vector3(q.x, surface_y(q.x, q.y) - 0.28, q.y)
+		part(fallen, MeshKit.column([[-float(e[2]) * 0.5, 0.25, 0.25], [float(e[2]) * 0.5, 0.24, 0.24]], 10), stone, at, Vector3.ONE, Vector3(PI * 0.5 + 0.12, e[3], 0))
+	for k2 in 13:
+		var a2: float = TAU * k2 / 13.0 + 0.25 * sin(k2 * 2.0)
+		if absf(angle_difference(a2, atan2(4.5, -2.0))) < 0.45:
+			continue                       # (the steps come up here)
+		var r: float = 4.65 + 0.35 * absf(sin(k2 * 1.7))
+		var p2 := Vector2(SHRINE.x + sin(a2) * r, SHRINE.y + cos(a2) * r)
+		var big: float = 0.32 + 0.34 * absf(sin(k2 * 2.9))
+		part(fallen, _rock_meshes[k2 % 4], _rock_mat, Vector3(p2.x, surface_y(p2.x, p2.y) - big * 0.12, p2.y), Vector3(big * 1.35, big, big * 1.1), Vector3(0, k2 * 1.3, 0))
 	# the Emberblade is not up here: an empty plinth says where it went (VillageBuild._shrine, Barrow)
-	# worn steps climbing the hill from the village side
-	var slab := Mats.toon(Color(0.62, 0.57, 0.52), {"outline": 0.012, "grain": 0.3, "grain_scale": 3.0})
-	for k in 14:
-		var t: float = k / 13.0
-		var p := Vector2(SHRINE.x, SHRINE.y).lerp(Vector2(-10, -12), 0.18 + t * 0.82)
-		part(self, MeshKit.round_box(Vector3(rng.randf_range(0.8, 1.2), 0.16, rng.randf_range(0.6, 0.9)), 0.07, 0.04, k), slab, ground(p.x, p.y) + Vector3(0, 0.03, 0), Vector3.ONE, Vector3(0, rng.randf_range(-0.5, 0.5), 0))
+	# worn steps climbing the hill from the village side, each a deep block let into the slope
+	var way: Array[Vector3] = shrine_steps()
+	var tread := solid(Vector3.ZERO)
+	for k3 in way.size():
+		var p: Vector3 = way[k3]
+		var next: Vector3 = way[mini(k3 + 1, way.size() - 1)] - way[maxi(k3 - 1, 0)]
+		var y: float = surface_y(p.x, p.z)
+		part(tread, MeshKit.round_box(Vector3(1.15 + 0.30 * absf(sin(k3 * 2.1)), 0.75, 0.62 + 0.12 * sin(k3 * 1.3)), 0.08, 0.06, k3 + 3), slab, Vector3(p.x, y - 0.30, p.z), Vector3.ONE, Vector3(0, atan2(next.x, next.z) + 0.16 * sin(k3 * 2.7), 0))
+
+
+## Where the steps up the shrine hill lie: from the edge of its floor, round the barrow's shoulder, to the village.
+static func shrine_steps() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var pts: PackedVector3Array = MeshKit.bezier(Vector3(SHRINE.x + 4.1, 0, SHRINE.y - 1.9), Vector3(-19.5, 0, -26.0), Vector3(-14.5, 0, -19.5), Vector3(-9.6, 0, -13.2), 80)
+	var gone := 0.0
+	for k in range(1, pts.size()):
+		gone += pts[k].distance_to(pts[k - 1])
+		if gone >= 0.86:
+			gone = 0.0
+			out.append(pts[k])
+	return out
 
 
 ## The old bridge over the gorge. The middle fell long ago.
@@ -230,47 +268,47 @@ func _bridge() -> void:
 		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
 	add_child(WorldChasm.new(self))
-	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nBridge out. Do NOT attempt to jump it.\n(Someone has scratched underneath: \"unless you can fly.\")")
+	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nThe bridge is broken. Please do NOT try to jump across.\n(Someone has added: \"unless you can fly.\")")
 
 
 func _people() -> void:
 	villager(0.0, -4.0, 0.0, {"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, [
 		func() -> String:
 			if GameState.flags.get("pyre_open", false):
-				return "Elder Cael: \"Two paintings now, and the same girl in both. You want me to tell you who she is. I won't. Some things you have to remember, not be told. Go up the mountain, child.\""
+				return "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I think I know who she is, but you need to remember that for yourself. The next place to look is up the mountain, at Mount Pyre.\""
 			if GameState.has_item("wand"):
-				return "Elder Cael: \"A wand of sunstone. ...Yes. Of course it was there. Hearthvale has not felt this warm in sixty years - and something under our feet has noticed. Be quick.\""
+				return "Elder Cael: \"You found the Sunstone Wand. I hoped you would. The village feels warmer already, but I think something under the tree has noticed it too. Please be quick, and be careful.\""
 			if GameState.has_item("phoenix_plume"):
-				return "Elder Cael: \"So the Sanctum opened for you. It has only ever opened for one person. Cross the gorge, Ember. Out past Sunreach Field there are other doors, and they have been waiting a long time.\""
+				return "Elder Cael: \"The Sanctum opened for you. In all my life, it has never opened for anyone else. Now you can glide across the gorge to Sunreach Field. There are more places like it out there, and I think they're waiting for you.\""
 			if GameState.has_item("emberblade"):
-				return "Elder Cael: \"The blade suits you. It always - it suits you. Take a shield from Orra, and go north into Northvale. The Sanctum gate has not glowed since before I was hatch- ...born. It will ask you a riddle about phoenixes. Think on how one lives.\""
+				return "Elder Cael: \"That sword looks right on you. Now get a shield from Orra, then go north to the Sanctum. It will ask you a riddle about phoenixes, so think about how a phoenix lives and dies.\""
 			if not GameState.flag("barrow_hint"):
 				GameState.set_objective("Climb to the hill shrine, west of the Roost, and learn where the old blade is kept")
-			return "Elder Cael: \"Ember. The true phoenixes will not sleep, and the old gate in Northvale is burning again. Something is calling you. You will need a blade first - the hill shrine, west of here, has kept one a long time. And a shield: Orra will sell you hers, if you can find the sunstones. Look high. Look low. This village hides more than it shows.\"",
+			return "Elder Cael: \"Good morning, Ember. The phoenixes couldn't sleep last night, and the old gate in Northvale is glowing again. I think someone needs to go and look, and I think it has to be you.\"\n\nElder Cael: \"Go up to the hill shrine first, west of here. It will tell you where to find the old sword. You'll need a shield too, and Orra sells one. If you're short of sunstones, look around the village, up high and down low.\"",
 	])
 	# the watchman keeps the north gate (VillageBuild._gate); Smith Orra keeps shop indoors (Interior, "smithy")
 	villager(15.5, 10.5, -1.6, {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20)}, [
-		"Maren: \"Mind the phoenixes, dear. They never forget a face - or a boot.\"",
-		"Maren: \"My gran said the Roost was a sapling when the first ash fell. Trees and phoenixes, they both take their time.\"",
+		"Maren: \"Please don't hurt the phoenixes, dear. If you hit one too often, the whole flock will come after you.\"",
+		"Maren: \"My gran told me the Roost was only a little tree when she was young. Now look at it! You can climb a long way up it these days.\"",
 	])
 	villager(-16.0, -1.0, 1.5, {"robe": Color(0.70, 0.52, 0.22), "hair": Color(0.15, 0.10, 0.10), "scale": 0.8}, [
-		"Pip: \"I threw a rock at a phoenix ONCE. They all came. ALL of them.\"",
-		"Pip: \"Is it true you're half bird? Can you lay an egg?\"",
+		"Pip: \"I threw a rock at a phoenix once, and then all of them chased me! I'm never doing that again.\"",
+		"Pip: \"Is it true that you can talk to birds? Can you teach me?\"",
 	])
 	villager(24.0, 6.0, 2.6, {"robe": Color(0.42, 0.30, 0.55), "hair": Color(0.55, 0.50, 0.48), "hat": "straw"}, [
-		"Old Tolle: \"Used to fish in Mirrormere, out past the field. Then the bridge went. Now I fish in a puddle.\"",
-		"Old Tolle: \"The fish here are very small. I respect them.\"",
+		"Old Tolle: \"I used to fish in Mirrormere, the big lake past the field. Then the bridge broke, and I can't get there anymore. So now I fish here in the pond.\"",
+		"Old Tolle: \"The fish in this pond are tiny. I still come out every day, though. It's peaceful.\"",
 	])
 	villager(-10.0, 22.0, 0.6, {"robe": Color(0.78, 0.36, 0.42), "hair": Color(0.30, 0.18, 0.30)}, [
-		"Ysolde: \"Your hair's been brighter lately, Ember. Everyone's noticed. It's like you're catching.\"",
+		"Ysolde: \"Your hair looks brighter lately, Ember. Everyone has noticed. Are you feeling all right?\"",
 	])
 
 
 func _details() -> void:
-	for p: Vector2 in [Vector2(6, 9), Vector2(-7, 8), Vector2(7, -3), Vector2(-7, -3), Vector2(0, 13), Vector2(3, -30), Vector2(26, 2.5), Vector2(-18, -14)]:
+	for p: Vector2 in [Vector2(6, 9), Vector2(-7, 8), Vector2(7, -3), Vector2(-7, -3), Vector2(0, 13), Vector2(3, -30), Vector2(26, 2.5), Vector2(-16.0, -15.6)]:
 		lantern(p.x, p.y)
 	signpost(3.6, -18.0, 0.3, "NORTH: the gate to Northvale and the Sanctum.\nWEST: the hill shrine.\nEAST: the gorge.")
-	signpost(-11.7, 14.7, 2.4, "Ember's house.\n(Hand-painted underneath: \"NO BIRDS ON THE ROOF. This means you.\")")
+	signpost(-11.7, 14.7, 2.4, "Ember's house.\n(Someone has painted underneath: \"Birds, please stay off the roof.\")")
 	# fences
 	var rail := Mats.toon(Color(0.52, 0.36, 0.22), {"outline": 0.01, "grain": 0.35, "grain_scale": 7.0})
 	for run: Array in [[Vector2(4, -22), Vector2(4, -62)], [Vector2(-4, -22), Vector2(-4, -62)], [Vector2(12, 14), Vector2(12, 20)], [Vector2(-20, 6), Vector2(-26, 14)]]:
@@ -297,7 +335,7 @@ func _details() -> void:
 	var cage := CagedPhoenix.new("village")
 	cage.position = ground(-34.0, 8.0)
 	add_child(cage)
-	signpost(-29.0, 9.5, 1.2, "Somebody has scratched into the post:\n\nTHEY CAME IN THE NIGHT AND TOOK THE BIRDS THAT WOULDN'T FLY.")
+	signpost(-29.0, 9.5, 1.2, "Someone has scratched a message into the post:\n\nTHEY CAME IN THE NIGHT AND TOOK THE BIRDS THAT COULDN'T FLY AWAY.")
 
 
 # ---------------------------------------------------------------- what grows, and what has fallen

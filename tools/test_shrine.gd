@@ -194,23 +194,46 @@ func _run() -> void:
 	_ok("tablet readable in the hub", await _use("Read the tablet") and GameState.message_text == Shrine.RIDDLE)
 	await _shot(Vector3(0, 0.1, -15.2), Vector3(0, 0, -1), -0.42)
 	await _go(Vector3(-4.2, 0.1, -20.0))
-	await _use("Turn the heron")
-	await _frames(30)
-	_ok("WRONG answer rejected: one turned watcher does not open the door", sh._door_watch.position.y > 1.0)
-	var spots := {"heron": Vector3(-4.2, 0.1, -20.0), "frog": Vector3(4.2, 0.1, -20.0), "fish": Vector3(-4.2, 0.1, -28.0), "owl": Vector3(4.2, 0.1, -28.0)}
+	await _use("Wake the heron")
+	await _frames(10)
+	GameState.clear_all_messages()
+	await _go(ShrineWatchers.SEATS[3] + Vector3(0.4, 0.1, 0))
+	for i in 400:
+		await _frames(1)
+		if GameState.message_text != "":
+			break
+	_ok("WRONG answer rejected, and it says why: the heron will not stay in the west", GameState.message_text == ShrineWatchers.WRONG["heron"] and sh._door_watch.position.y > 1.0)
+	GameState.clear_all_messages()
+	# whoever loses sight of her goes home
+	await _go(Vector3(8.6, 0.1, -31.0))
+	await _frames(200)
+	_ok("out of sight, it goes back to its stone", sh.watch.who == "" and (sh._watchers["heron"]["node"] as Node3D).position.distance_to(sh._watchers["heron"]["home"]) < 0.1 and (sh._watchers["heron"]["inter"] as Interactable).enabled)
+	GameState.clear_all_messages()
 	for id: String in ["heron", "frog", "fish", "owl"]:
-		await _go(spots[id])
-		for n in 4:
-			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
-				await _use("Turn the %s" % id)
-				await _frames(25)
+		var home: Vector3 = sh._watchers[id]["home"]
+		await _go(Vector3(home.x - signf(home.x) * 1.4, 0.1, home.z))
+		await _use("Wake the %s" % id)
+		await _frames(10)
+		GameState.clear_all_messages()
+		var seat: Vector3 = ShrineWatchers.SEATS[int(Shrine.VIGIL[id])]
+		# by way of the middle, so that it keeps her in sight; and with her back to it: the owl will not be looked at
+		for to: Vector3 in [ShrineWatchers.C, seat.move_toward(ShrineWatchers.C, 0.3)]:
+			await _go(to + Vector3(0, 0.1, 0))
+			for i in 500:
+				var from: Vector3 = to - (sh._watchers[id]["node"] as Node3D).position
+				ember.rotation.y = atan2(from.x, from.z)
+				await _frames(1)
+				if sh._watchers[id]["seated"] or (to == ShrineWatchers.C and Vector2(from.x, from.z).length() < 2.4):
+					break
+		_ok("the %s stays at its vigil" % id, sh._watchers[id]["seated"] and GameState.message_text == ShrineWatchers.HOME[id])
+		GameState.clear_all_messages()
 	await _frames(125)
 	_ok("riddle 1 (watchers) solved, north door open", sh._door_watch.position.y < -1.5)
 	_ok("west hub door is barred from this side", sh._door_west.position.y > 1.0)
 	# ---- 4. hall of the lamp
 	await _go(Vector3(16, 0.1, -24))
 	await _frames(20)
-	_ok("Flick remarks on the lamps", GameState.message_text.begins_with("Flick: \"Three lit"))
+	_ok("Flick remarks on the lamps", GameState.message_text.begins_with("Flick: \"Three lamps are lit"))
 	GameState.clear_all_messages()
 	var lit := 0
 	for l in sh._lamps_east:
@@ -507,9 +530,9 @@ func _run() -> void:
 	await _use("Open the chest")
 	_ok("THE SUNSTONE WAND obtained", GameState.has_item("wand"))
 	GameState.clear_message()
-	_ok("Flick line 1 kept", GameState.message_text.begins_with("Flick: \"A wand! You used to be SO good with"))
+	_ok("Flick line 1 kept", GameState.message_text.begins_with("Flick: \"A wand!"))
 	GameState.clear_message()
-	_ok("Flick line 2 kept", GameState.message_text.begins_with("Flick: \"...I don't like the grey one"))
+	_ok("Flick line 2 kept", GameState.message_text.begins_with("Flick: \"I don't like the grey one"))
 	GameState.clear_all_messages()
 
 	# ---- wand: the barred way out

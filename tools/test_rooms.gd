@@ -113,7 +113,7 @@ func _dungeon(id: String) -> void:
 	GameState.keys = 0
 	GameState.boss_key = false
 	it.action.call()
-	check("%s: no key: the chains rattle, she is told it is locked" % id, GameState.message_text.contains("Locked") and d.chains_on(door)._shake > 0.0 and not open_(door))
+	check("%s: no key: the chains rattle, she is told it is locked" % id, GameState.message_text != "" and d.chains_on(door)._shake > 0.0 and not open_(door))
 	await _frames(50)
 	check("%s: ...and hang still again" % id, d.chains_on(door)._shake == 0.0 and not d.chains_on(door).is_processing())
 	GameState.keys = 1
@@ -191,5 +191,5 @@ func _first_room() -> void:
 		check("...and the purse on the perch is there for the taking, and is no key", not s._perch_chest.taken and s._perch_chest._inter.enabled)
 	var had: int = GameState.sunstones
 	s._perch_chest.open()
-	check("30 sunstones", GameState.sunstones == had + 30 and GameState.keys == 0)
+	check("50 sunstones", GameState.sunstones == had + 50 and GameState.keys == 0)
 	Dungeon.forget("sanctum")

@@ -69,6 +69,7 @@ func _stage() -> void:
 	var r: Room = enter("stage")
 	r.back = Vector3(-20.6, LOW + 0.3, -48)
 	lock_stage = way_lock("well0", "stage", "l_stage", 0.5)
+	not_before(lock_stage, func() -> bool: return GameState.has_item("breath"), "FERRY. CLOSED.\n\nThe ferryman is asleep. Nobody has the breath to wake him.\n\nThe chains stay as they are.")
 	carving(Vector3(-24.0, LOW, -52.6), 0.5, T_STAGE)
 	# where he used to sleep, before he moved nearer to his work
 	bed_niche(r, 2.6)

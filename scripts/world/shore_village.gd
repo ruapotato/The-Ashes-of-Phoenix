@@ -115,7 +115,7 @@ func _smokehouse() -> void:
 	# racks of fish, in the smoke and in the sun
 	for e: Array in [[-3.6, 1.8, 0.2], [-2.6, 3.9, 0.35]]:
 		_rack(at("smoke", e[0], e[1]), e[2])
-	var it := Interactable.new("Smell the smokehouse", 2.2, func() -> void: s.say("Oak chips, salt, and forty years of herring. It gets into your hair, and stays there till spring.\n---\nFlick: \"I live here now. Tell the others I was brave.\""))
+	var it := Interactable.new("Smell the smokehouse", 2.2, func() -> void: s.say("It smells of wood smoke and fish. It will stay in your hair for weeks.\n---\nFlick: \"This is the best place in the world. I want to live here.\""))
 	it.position = at("smoke", 0.0, -1.8) + Vector3(0, 1.1, 0)
 	add_child(it)
 

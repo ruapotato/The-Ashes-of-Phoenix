@@ -16,12 +16,12 @@ const WIN_AT: Array[float] = [38.0, 64.0, 90.0, 116.0, 142.0]
 const BREATHS0 := [130.0, 178.0, 214.0]             # holes in the floor (degrees); the first of them breathes out
 const BREATHS1 := [258.0, 285.0, 312.0]             # and on the gallery; there it is the last
 
-const T_CHART := "FAIR-WEATHER ROUND\n\nEvery rock out there flies its own kite, so that they know we're in.\nTHE CHART HAS THEM RIGHT. It does not have them in ORDER. (Sorry. M.)"
-const T_FLOOR := "THIS FLOOR BREATHES\n\nSome of it breathes out. Some of it breathes in. Some of it is holding its breath.\nBefore you step on a mouth, LOOK AT WHATEVER IS STANDING NEXT TO IT."
-const T_SAILS := "THE GATE\n\nFour bags of ballast hold it down. One good sail will lift THREE.\n\n(Yes, we know. Take one off when you want to go through, and PUT IT BACK.)"
-const T_HARNESS := "A sail-maker's harness: straps, buckles, and between the shoulders two half-moons of patched kite-silk, hardly bigger than hands.\n\nYou have found the UPDRAFT!"
-const T_BEATS := "With your wings open, press {jump} AGAIN. That is a wingbeat, and it climbs.\n\nThree to a flight. The ground gives them back, and so does any wind."
-const T_MURAL := "A red-haired girl in a sail-maker's harness, standing on nothing at all, a long way up. She is laughing. Everybody at the windows is holding on to something.\n---\nFlick: \"She's not even LOOKING where she's going.\""
+const T_CHART := "THE FIVE KITES\n\nWe fly a kite on each of the five rocks out there, so that everyone knows we are home.\nThe CHART shows which kite belongs to which rock."
+const T_FLOOR := "WATCH THE FLOOR\n\nSome of the holes in this floor blow air out. Some of them suck it in. Some do nothing.\nBefore you step on one, LOOK AT THE THINGS NEXT TO IT."
+const T_SAILS := "THE GATE\n\nFour heavy bags hold this gate down. One good sail can lift THREE of them.\n\nTake one bag off when you want to go through, and please PUT IT BACK afterward."
+const T_HARNESS := "This is a harness with straps and buckles. It has two small wings on the back, made of kite silk.\n\nYou found the UPDRAFT!"
+const T_BEATS := "While your wings are open, press {jump} AGAIN to beat them and fly higher.\n\nYou can do this three times. After that you have to touch the ground, or find some wind."
+const T_MURAL := "The painting shows a red-haired girl in a harness, high up in the air. She is laughing, and the people at the windows look scared.\n---\nFlick: \"She isn't even looking where she's going! That's just like you.\""
 
 # whispering floor
 var maws: Array[Dictionary] = []
@@ -95,7 +95,7 @@ func _build_feather() -> void:
 	litter(r, 30, 21, Color(1.0, 0.96, 0.88))
 	dress_room("feather", 5, [spot("feather", 24, 0), spot("feather", 130, 0), spot("feather", 178, 0), spot("feather", 214, 0), spot("feather", 285, 0)])
 	pots([spot("feather", 40, 1.4), spot("feather", 48, 1.4)])
-	_say("feather", "There are holes in the floor, and the floor is breathing. It is not breathing the same way everywhere.")
+	_say("feather", "There are holes in this floor, and air moves through them. It does not move the same way in all of them.")
 
 
 ## One of the mouths: a rim, a dark shaft going down, and beside it whatever gives it away.
@@ -150,7 +150,7 @@ func _tick_feather(ember: EmberPlayer) -> void:
 			Sfx.play("pop", -4.0, 0.5)
 			FoeKit.puff_in(self, ember.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 24, 3.0, 0.2)
 			if once("swallowed"):
-				tell("There is a gulp, a good deal of pipe, and a short hop, and you come out by the door.\n---\nFlick: \"Wrong one.\"")
+				tell("The hole sucks you in. You slide through a long pipe, and you come out by the door.\n---\nFlick: \"That was the wrong one!\"")
 			return
 
 
@@ -252,7 +252,7 @@ func _build_kites() -> void:
 	_light(Vector3(0, D2 + 5.2, 26), Color(0.90, 0.86, 1.0), 2.6, 13.0)
 	dress_room("kites", 6, [ct.origin, spot("kites", 306, 0)])
 	pots([spot("kites", 6, 1.5), spot("kites", 174, 1.5)])
-	_say("kites", "Five windows, five reels, and out over the canyon five kites on a very long string each.\n---\nFlick: \"They've got ALL of those up and nobody's holding them.\"")
+	_say("kites", "There are five windows, and a kite is flying outside each one, on a very long string.\n---\nFlick: \"Somebody left all of their kites up. I wonder where they went.\"")
 
 
 func _show_chest(c: Chest, on: bool) -> void:
@@ -272,7 +272,7 @@ func _turn_reel(k: int) -> void:
 		get_tree().create_timer(1.5, false).timeout.connect(func() -> void:
 			Sfx.play("ring", -5.0, 0.7)
 			if not done("kites") and once("sings"):
-				tell("That one goes up over its rock, and leans, and the line begins to sing.\n---\nFlick: \"It LIKES it there. The others only flap.\""))
+				tell("That kite flies up over its rock, and the string starts to hum.\n---\nFlick: \"It likes it there! I think that's the right rock for that one.\""))
 	if _kites_right():
 		mark("kites")
 		get_tree().create_timer(1.0, false).timeout.connect(func() -> void: _kites_done(false))
@@ -329,7 +329,7 @@ func _kites_done(at_once: bool) -> void:
 		_net.visible = false
 		_show_chest(chest_k3, true)
 		FoeKit.puff_in(self, _net.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 20, 2.5, 0.2))
-	tell("All five lines go tight at once, and hum the same note. Overhead something lets go of a rope.\n---\nFlick: \"NOW they know we're in.\"")
+	tell("All five strings hum the same note. Something opens above you.\n---\nFlick: \"Now all five kites are in the right place!\"")
 
 
 # ====================================================================== the sail loft: weight against sail
@@ -417,7 +417,7 @@ func _build_sailloft() -> void:
 			return
 		mark("ballast")
 		_drop_bag(false)
-		tell("It lands on the floor below with a noise like somebody sitting down who is not going to get up. Three left."))
+		tell("The bag falls onto the floor below with a loud thump. Three bags are left."))
 	bag_it.position = Vector3(24.8, D2 + 5.2, -6.4)
 	_root.add_child(bag_it)
 	wedge_it = Interactable.new("Kick the wedge in", 2.2, func() -> void:
@@ -426,7 +426,7 @@ func _build_sailloft() -> void:
 		mark("loftgate")
 		wedge_it.enabled = false
 		Sfx.play("block", -4.0, 0.7)
-		tell("Now it will stay up by itself."))
+		tell("Now the gate will stay open."))
 	wedge_it.position = way_point("sails", "dry", 0.40) + Vector3(1.4, 0.9, 0)
 	_root.add_child(wedge_it)
 	_part(_root, MeshKit.gem(4, 0.24, 0.5, 0.02, 0.02), pole(), way_point("sails", "dry", 0.40) + Vector3(1.6, 0.12, 0), Vector3(0.8, 1, 0.8)).rotation.z = PI * 0.5
@@ -442,7 +442,7 @@ func _build_sailloft() -> void:
 	_light(c + Vector3(-6, 2.6, 4), Color(1.0, 0.84, 0.60), 1.6, 8.0)
 	dress_room("sails", 6, [Vector3(24, 0, -8), Vector3(31, 0, -9), spot("sails", 62, 0), spot("sails", 118, 0), spot("sails", 20, 0)])
 	pots([spot("sails", 150, 1.4), spot("sails", 157, 1.5)])
-	_say("sails", "This is where they made them. There is a table as long as a boat, and chalk on the floor in the shape of a wing.")
+	_say("sails", "They made the kites in here. There is a very long table, and someone has drawn a wing on the floor with chalk.")
 	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -1)], ["u", c + Vector3(3, 0.2, 5)]])
 
 
@@ -498,7 +498,7 @@ func _tick_sails(delta: float) -> void:
 		loft_gate.position.y = D2 + _gate_up
 		_rig.position.y = D2 + 4.7 - _gate_up * 0.10
 	if full and not done("ballast") and _gate_up >= 0.34 and once("short"):
-		tell("The sail fills with a crack like a door. The gate comes up by the breadth of a hand, and thinks better of it.\n---\nFlick: \"It's TRYING. It's just got too much on.\"")
+		tell("The sail fills with wind. The gate goes up a little, and then it stops.\n---\nFlick: \"It's almost strong enough! We have to take some weight off.\"")
 
 
 # ====================================================================== the drying loft, and what is hanging in it
@@ -546,7 +546,7 @@ func _tick_dry(ember: EmberPlayer) -> void:
 		patches.position = DRY + Vector3(0, 0, -7.0)
 		add_child(patches)
 		patches.died.connect(_on_patches_down)
-		tell("One of the things hung up to dry has eyes painted on it.\n\nThe line it is on goes tight.\n---\nOLD PATCHES\na practice kite, that nobody ever wound in\n---\nFlick: \"It only goes up where the WIND goes up! So do we! ...That was meant to be good news.\"")
+		tell("One of the sails that are hanging here to dry has eyes painted on it.\n\nIts string goes tight.\n---\nOLD PATCHES\nAn old practice kite that nobody ever brought home.\n---\nFlick: \"It can only fly up where the wind blows up. And so can we, so let's follow it!\"")
 	elif dry_state == 1 and (here != "dry" or ember.global_position.z > -17.2) and not ember.hatching:
 		dry_state = 0
 		if is_instance_valid(patches):
@@ -562,7 +562,7 @@ func _on_patches_down() -> void:
 	_move_door(dry_in, true)
 	_move_door(dry_out, true)
 	dry_vents[0].set_open(true)
-	tell("The line goes slack. It comes down the way a kite does when somebody is standing underneath with their hands out, and folds itself up, small, on the floor.\n---\nFlick: \"It just wanted to come IN.\"")
+	tell("The string goes loose. The old kite comes down gently and lies on the floor.\n---\nFlick: \"I think it only wanted somebody to bring it in.\"")
 
 
 # ====================================================================== the rope walk
@@ -590,7 +590,7 @@ func _build_ropes() -> void:
 		_light(Vector3(0, D2 + 5.0, z), Color(1.0, 0.90, 0.72), 2.4, 12.0)
 	dress_room("ropes", 6, [Vector3(5, 0, -17), Vector3(5, 0, -40), Vector3(-8, 0, -24), Vector3(8, 0, -24), Vector3(-8, 0, -30), Vector3(8, 0, -30)])
 	pots([Vector3(-4.8, D2, -39.0), Vector3(-4.0, D2, -40.0)])
-	_say("ropes", "The Rope Walk has a very good floor at this end, and a very good floor at the other end.\n---\nFlick: \"I could - no. No, I couldn't. ...I'm only little.\"", func() -> bool: return not GameState.has_item("updraft") and player().global_position.z > -21.0)
+	_say("ropes", "A big part of the floor is missing here.\n---\nFlick: \"I wish I could fly over there and help you. But I'm still too little.\"", func() -> bool: return not GameState.has_item("updraft") and player().global_position.z > -21.0)
 
 
 # ====================================================================== the harness room
@@ -639,7 +639,7 @@ func _build_harness() -> void:
 
 func _on_updraft() -> void:
 	GameState.set_objective("Climb higher than the wind does")
-	tell(T_BEATS + "\n---\nFlick is quiet for a bit.\n\nFlick: \"Three beats. That's how many it is, isn't it. To count as flying.\"")
+	tell(T_BEATS + "\n---\nFlick is quiet for a moment.\n\nFlick: \"Three wing beats. That's how many a bird needs to do, and then it counts as real flying.\"")
 
 
 func _restore_lofts() -> void:

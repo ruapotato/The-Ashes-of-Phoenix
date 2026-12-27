@@ -3,10 +3,10 @@ extends StaticBody3D
 ## A true phoenix trapped in a cinder-forged cage. Freeing it earns an ember shard - and Flick's thanks.
 
 const THANKS: Array[String] = [
-	"Flick: \"You saved my friend! That's Bramble. She owes me a worm. Thank you, thank you, thank you!\"",
-	"Flick: \"Another one of mine! Oh, they're going to be insufferable about this at the Roost. Thanks, Ember.\"",
-	"Flick: \"Thanks for saving my friends. You always do. ...I mean you always WOULD. Obviously.\"",
-	"Flick: \"That's four! You know, for someone who can't remember anything, you're very good at this.\"",
+	"Flick: \"You saved my friend! That's Bramble. Thank you, thank you, thank you!\"",
+	"Flick: \"That's another one of my friends! They'll be so happy at the Roost. Thanks, Ember!\"",
+	"Flick: \"Thanks for saving my friends, Ember. You always help us.\"",
+	"Flick: \"That's four of my friends now! You're really good at this. I hope we find the rest.\"",
 ]
 
 var id: String
@@ -83,6 +83,6 @@ func _free() -> void:
 	for k: String in GameState.flags:
 		if k.begins_with("freed_"):
 			count += 1
-	GameState.show_message("The cage comes apart in your hands like wet ash. The phoenix shakes itself, looks at you for a long moment - and is gone, up into the sun.")
+	GameState.show_message("The cage breaks open and falls to ash. The phoenix looks at you for a moment, then flies up into the sky.")
 	GameState.show_message(THANKS[mini(count - 1, THANKS.size() - 1)])
 	GameState.add_shard()

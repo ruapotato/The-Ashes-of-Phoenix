@@ -83,11 +83,11 @@ func _ready() -> void:
 		p.emitting = true
 	if after and not GameState.flag("cn_after"):
 		GameState.flags["cn_after"] = true
-		say("Something is different, and it takes you a moment, because it is everywhere. The canyon is not howling any more. It is playing.\n---\nAll four mouths, one after another, over and over, like somebody trying to remember how it went. And there are birds going up on it: gold ones, a dozen, round and round, for no reason at all.\n---\nFlick: \"That's Auntie Sorrel. That's Bracken. That's - I don't even KNOW that one. They came back, Ember. They're just playing in it.\"")
+		say("Something is different. The canyon is not roaring anymore. It is playing a tune.\n---\nAll four mouths are singing. A dozen golden birds are flying around on the wind.\n---\nFlick: \"That's my auntie Sorrel! And that's Bracken! They came back, Ember! They're just playing in it!\"")
 		return
 	if not GameState.flag("cn_arrived"):
 		GameState.flags["cn_arrived"] = true
-		say("The walls go up, and up, and then they lean in to see who it is.\n---\nFlick: \"Everything in here is falling UP. Look, that leaf. That's not right. ...I don't have to go up, do I? I can wait in your hair. I can wait in your hair very WELL.\"")
+		say("You are at the bottom of a deep canyon. The wind here blows straight up.\n---\nFlick: \"Look at that leaf, it's falling UP! That's so weird. I'm going to hold on to your hair, okay?\"")
 	goal()
 
 
@@ -384,7 +384,7 @@ func _back(ember: EmberPlayer) -> void:
 	main.call("respawn")
 	await get_tree().physics_frame
 	ember.frozen = false
-	say("Flick: \"There's nothing up there but MORE up. I went and looked. I mean I imagined it, very hard, with my eyes shut.\"")
+	say("Flick: \"We can't get any higher here. There's nothing up there but more rock.\"")
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.4).finished
 	_lifting = false
 

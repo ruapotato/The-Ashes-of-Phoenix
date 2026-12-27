@@ -17,13 +17,13 @@ const ALCOVE_X := 5.4                       # the wall with the hole in it
 const HOLE_Y := 4.9
 const FLUE := Vector3(28, Y2, -91.6)
 
-const T_UNDER := "On the underside of the root, where nobody could have stood to do it:\n\nSO WAS I"
-const T_HALL := "It is pressed in upside down. You have to put your head on one side.\n\nWHAT IS BORN WITH NO MOTHER\nAND IS ITS OWN DAUGHTER\n\nThere is no answer under it. There is only: ASK HER.\n---\nFlick: \"That's not a riddle for getting in anywhere. I think he just wants to know.\"\n\nHe looks up at the two cold lamps.\n\nFlick: \"Those want lighting, though.\""
-const T_CLOAK := "EVERY ONE SHE EVER WAS.\n\nI have kept them nice. One peg is empty."
-const T_BARS := "SOMEBODY HAS TO STAND ON THIS SIDE.\nSOMEBODY HAS TO STAND ON THAT.\n\nIt was always me that had to stand there."
-const T_FONT := "THERE WAS WATER.\n\nI remember that there was water. I do not remember what it was IN."
-const T_FORGE := "IT TOOK THREE OF THEM TO KEEP IT GOING.\n\nTwo to stand on the bellows, and one to have the idea."
-const T_QUIET := "SHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\n\nIt goes on to the ceiling, and across it."
+const T_UNDER := "Someone has written on the underside of the root, where nobody could ever reach:\n\nI WAS HERE TOO"
+const T_HALL := "These words are upside down, so you have to turn your head to read them:\n\nWHO IS BORN WITHOUT A MOTHER,\nAND IS HER OWN DAUGHTER?\n\nThere is no answer. It only says: ASK HER.\n---\nFlick: \"I don't think this one opens a door. I think he really wants to know.\"\n\nHe looks up at two cold lamps.\n\nFlick: \"Those lamps might open something, though. Let's light them.\""
+const T_CLOAK := "EVERYONE SHE EVER WAS.\n\nI have looked after them. One hook is still empty."
+const T_BARS := "SOMEONE HAS TO STAND ON THIS SIDE.\nSOMEONE HAS TO STAND ON THE OTHER SIDE.\n\nIt was always me who had to stay there."
+const T_FONT := "THERE WAS WATER.\n\nI remember that there was water. I do not remember what was around it."
+const T_FORGE := "IT TAKES THREE TO KEEP IT BURNING.\n\nTwo stand on the bellows, and one goes up the middle."
+const T_QUIET := "SHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\nSHE COMES BACK.\n\nIt goes on like this, all the way up the wall and across the ceiling."
 
 var exit_it: Interactable
 # hall
@@ -230,7 +230,7 @@ func _under() -> void:
 	for k in 4:      # the scratches themselves
 		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(-3.15 + k * 0.16, Y1 + 1.5, -13.9), Vector3(-3.12 + k * 0.16, Y1 + 1.2, -13.86)]), [0.018, 0.012], 5), soot_mat(), Vector3.ZERO)
 	pots([Vector3(4.6, Y1, -5.6), Vector3(5.2, Y1, -7.0)])
-	_say("under", "Under your own tree there is a room, and nobody has ever mentioned it.\n---\nFlick: \"I've SLEPT on top of this. I've complained about the DRAUGHT.\"")
+	_say("under", "There is a big room under your tree, and nobody ever told you about it.\n---\nFlick: \"We sleep right above this! I always wondered where the cold air came from.\"")
 
 
 func _ledge1() -> void:
@@ -238,7 +238,7 @@ func _ledge1() -> void:
 	r.back = Vector3(0, Y1 + 0.3, -26.5)
 	lip("ledge1", "n", 0.0, 4.6, 4.2)
 	lock_cloak = way_lock("ledge1", "cloak", "l1", 0.45)
-	var it := Interactable.new("Look down", 2.4, func() -> void: tell("A long way down there is a ring of something black, with points on it, and in the middle of the ring somebody has left a light on.\n---\nFlick: \"That's nice of them.\"\n\nHe thinks about it.\n\nFlick: \"...Who's them?\""))
+	var it := Interactable.new("Look down", 2.4, func() -> void: tell("Far below you there is a ring of black spikes. A small light is burning in the middle of it.\n---\nFlick: \"Somebody left a light on down there.\"\n\nHe thinks about it.\n\nFlick: \"Who would live down there?\""))
 	it.position = Vector3(0, Y1 + 1.0, -43.2)
 	_root.add_child(it)
 	_light(Vector3(0, Y1 + 5.0, -30), Color(0.8, 0.86, 1.0), 2.6, 14.0)
@@ -246,7 +246,7 @@ func _ledge1() -> void:
 	still(Vector3(0, Y1 + 3, -32), Vector3(8, 3, 8))
 	dress_room("ledge1", 7, [Vector3(0, 0, -40)])
 	pots([Vector3(6.6, Y1, -25.6), Vector3(7.4, Y1, -26.8), Vector3(-7.0, Y1, -36.0)])
-	_say("ledge1", "It is not stone. It is ash, put on in layers with the side of a hand, the way a wasp builds.\n---\nFlick: \"Somebody's made ROOMS.\"")
+	_say("ledge1", "These walls are not made of stone. They are made of ash, and you can still see the marks of the hands that built them.\n---\nFlick: \"Somebody built all of these rooms!\"")
 	_pack("ledge1", "ledge1", [["c", Vector3(-4.5, Y1 + 0.2, -33)], ["c", Vector3(4.5, Y1 + 0.2, -35)]])
 
 
@@ -301,13 +301,13 @@ func _hall() -> void:
 	for z: float in [-35.4, -31.0, -26.6]:          # (what holds it up goes down with it, through the floor)
 		_gallery_bars.append(_part(_root, MeshKit.tube(PackedVector3Array([Vector3(37.0, Y1 + 2.6, z), Vector3(35.6, Y1 + 3.6, z), Vector3(33.5, y5 - 0.8, z)]), [0.42, 0.34, 0.30], 8), stone("hall"), Vector3.ZERO))
 	chest_k1 = key_chest(Vector3(35.6, y5, -33.4), -PI * 0.5, false, "k1")
-	coal("hall", Vector3(35.0, y5, -28.4), "The whole room lets out its breath. It is still the wrong way up. It is just not frightened about it.\n---\nFlick: \"It's RED. It was red the whole time. Do another one.\"")
+	coal("hall", Vector3(35.0, y5, -28.4), "The color comes back to the room. It is still upside down, but it does not feel so sad anymore.\n---\nFlick: \"It's red! It was red all along, under the grey! Let's do another one!\"")
 	_root = room_
 	carving(Vector3(22.0, Y1, -35.6), 0.35, T_HALL)
 	_light(Vector3(26, Y1 + 5.4, -31), Color(1.0, 0.70, 0.42), 3.2, 15.0)
 	_light(Vector3(35.0, y5 + 2.0, -31), Color(1.0, 0.72, 0.42), 1.8, 7.0)
 	still(Vector3(27, Y1 + 4, -31), Vector3(8, 3, 7))
-	_say("hall", "You know this room. You have stood in it. It was the other way up.\n---\nFlick: \"He's done the CEILING. He's gone and put the floor on the ceiling.\"")
+	_say("hall", "You know this room. You have been in one just like it, but this one is upside down.\n---\nFlick: \"He put the floor on the ceiling!\"")
 	_pack("hall", "hall", [["kiln", Vector3(25.4, Y1 + 0.1, -31)], ["m", Vector3(27, Y1 + 3.0, -31)], ["c", Vector3(26, Y1 + 0.2, -35)]])
 
 
@@ -348,7 +348,7 @@ func _hall_warm() -> void:
 		for b in _gallery_bars:
 			b.queue_free()
 		_gallery_bars.clear())
-	tell("The fire runs down out of both lamps and breaks on the floor. And for a moment the room remembers which way is down.\n\nHigh up on the far wall something lets go of the ceiling, and starts, very carefully, to come to you.\n---\nFlick: \"The FLOOR'S coming down!\"")
+	tell("Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you.\n---\nFlick: \"The floor is coming down!\"")
 
 
 ## A long rail of dresses, and a peg with nothing on it.
@@ -380,7 +380,7 @@ func _cloak() -> void:
 		sconce(r, a, 2.5)
 	pods(r, 5.0, 2.4, 8)
 	flakes(r, 9, 1.2, 77)
-	_say("cloak", "Seven dresses, on seven hooks, all of them about your size.\n---\nFlick: \"He's got your SIZES.\"")
+	_say("cloak", "Seven old dresses are hanging on seven hooks. They are all just your size.\n---\nFlick: \"They would all fit you. How does he know your size?\"")
 
 
 ## A dress with nobody in it.
@@ -420,9 +420,9 @@ func _on_peg(down: bool) -> void:
 		if _live and peg.by == "leaving":
 			get_tree().create_timer(4.4 if burns <= 1 else 1.0).timeout.connect(func() -> void:
 				if is_inside_tree():
-					tell("That makes eight. The door stays down.\n---\nFlick: \"I don't like that that worked.\""))
+					tell("Now there are eight. The door stays open.\n---\nFlick: \"It thinks that's another dress. I don't like that, but at least it worked.\""))
 	elif once("peg_her"):
-		tell("The door sinks, as long as you stand there.\n---\nFlick: \"So one of us has to stay here for ever. Bagsy not me.\"")
+		tell("The door opens, but only while you stand there.\n---\nFlick: \"Somebody has to stay here to keep it open. But we both want to go through!\"")
 
 
 ## Bars from wall to wall, a plate on the near side, and a door on the far one that wants somebody on the plate.
@@ -445,16 +445,16 @@ func _bars_() -> void:
 			if bar_plate.down and bar_plate2.down:
 				mark("bars")
 				_move_door(bar_door, true)
-				tell("One of you on this side of the bars, and one of you on that. The far door goes down and does not come up again.\n---\nFlick: \"Don't wave. Don't WAVE at her. ...She waved.\"")
+				tell("One of you is standing on each side of the bars. The far door opens and stays open.\n---\nFlick: \"I waved at the other you, and she waved back!\"")
 			elif once("one_plate"):
 				Sfx.play("stone", -9.0, 1.3)
-				tell("The far door shivers from top to bottom, and stays where it is.\n---\nFlick: \"There's another one of these. On the OTHER side. He wants one of you on each.\""))
+				tell("The far door shakes, but it does not open.\n---\nFlick: \"There's another plate like this one, on the OTHER side of the bars. I think you have to stand on both of them.\""))
 	carving(c + Vector3(-4.4, 0, 4.6), PI - 0.4, T_BARS)
 	_light(c + Vector3(0, 4.6, 5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
 	_light(c + Vector3(0, 4.6, -5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
 	dress_room("bars", 6, [Vector3(-36.5, 0, -56.6), Vector3(-17.5, 0, -56.6)])
 	pots([c + Vector3(6.4, 0, 6.0), c + Vector3(-6.2, 0, -5.6)])
-	_say("bars", "Flick: \"Bars. We LIKE bars. ...The door's all the way over there and the thing that opens it's over here. I don't like that so much.\"")
+	_say("bars", "Flick: \"You can go through these bars as ash. But the plate is on this side, and the door is way over there. How can we do both?\"")
 	_pack("bars", "bars", [["c", c + Vector3(-3, 0.2, 2.6)], ["h", c + Vector3(4, 0.1, -4.5)]])
 
 
@@ -462,13 +462,13 @@ func _attic() -> void:
 	var r: Room = enter("attic")
 	var c := Vector3(27, Y1, -56)
 	r.back = c + Vector3(0, 0.3, 5.0)
-	var shard := Chest.new("hollow_shard", "In the chest there is another, smaller chest, very badly made, and in that one an EMBER SHARD.\n\nHe must have liked the look of it.")
+	var shard := Chest.new("hollow_shard", "There is a smaller chest inside the chest. He made it himself. Inside that one, you find an EMBER SHARD.")
 	shard.position = c + Vector3(-3.4, 0, -3.8)
 	shard.rotation.y = 0.7
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
 	# a heap of things that fell out of people's pockets, sorted
-	var it := Interactable.new("Look at the shelf", 2.2, func() -> void: tell("Things that have fallen down cracks in Hearthvale. A thimble. Eleven buttons, by size. One of Pip's marbles. A spoon.\n\nEverything has been cleaned.\n---\nFlick: \"That's my BOOTLACE.\""))
+	var it := Interactable.new("Look at the shelf", 2.2, func() -> void: tell("These are things that fell through the cracks in Hearthvale: a thimble, eleven buttons, a spoon, and one of Pip's marbles.\n\nSomeone has cleaned all of them.\n---\nFlick: \"Look, that's my other bootlace!\""))
 	it.position = c + Vector3(3.6, 1.0, -3.4)
 	_root.add_child(it)
 	var hold := Node3D.new()
@@ -506,7 +506,7 @@ func _head_stair() -> void:
 	sconce(R("turn"), 3.2, 4.8)
 	sconce(R("turn"), 1.6, 3.0)
 	flakes(R("head1"), 8, 1.6, 21)
-	_say("turn", "It is colder down here, and there is no echo at all.")
+	_say("turn", "It is colder down here, and your voice does not echo at all.")
 
 
 ## A rail along the inside of a winding stair, so that the eye has something to follow down.
@@ -584,10 +584,10 @@ func _font() -> void:
 		set_water("stream", on)
 		Sfx.play("splash", -2.0, 0.6)
 		if on and once("font"):
-			tell("The water comes back all at once, and stands there, as if there were something round it.\n---\nFlick: \"That's not how water WORKS. Don't tell it. It'll notice.\""))
+			tell("The water comes back. It stands in the air, as if there were a glass around it.\n---\nFlick: \"Water can't do that! But I'm not going to complain.\""))
 	# the alcove
 	font_door = way_door("shrine", "forge", true, 0.35)
-	coal("shrine", Vector3(8.6, Y2, -83.6), "The blue goes up the walls one tile at a time. Somewhere a long way off, water remembers which way is down.")
+	coal("shrine", Vector3(8.6, Y2, -83.6), "The walls turn blue, one tile at a time. Far away you can hear water running.")
 	font_it = lever(Vector3(8.6, Y2, -91.6), -PI * 0.5 - 0.3, "Pull the chain", func() -> void:
 		if done("font"):
 			tell("Both ways are open.")
@@ -601,7 +601,7 @@ func _font() -> void:
 	still(Vector3(-3, Y2 + 3, -86), Vector3(7, 3, 8))
 	dress_room("shrine", 7, [Vector3(5.4, 0, -76), Vector3(5.4, 0, -96), Vector3(8.6, 0, -92)])
 	pots([Vector3(-8.0, Y2, -90.8), Vector3(8.6, Y2, -79.6)])
-	_say("shrine", "A shrine that was under water. It is as dry as a cupboard.")
+	_say("shrine", "This looks like the shrine under the lake, but there is no water in it.")
 	_pack("shrine", "shrine", [["m", Vector3(-2, Y2 + 3, -84)], ["stilt", Vector3(1.4, Y2 + 0.1, -87)]], func() -> bool: return player().global_position.x < ALCOVE_X)
 
 
@@ -665,7 +665,7 @@ func _open_font(at_once: bool) -> void:
 		_set_door(font_door, true)
 	else:
 		_move_door(font_door, true)
-		tell("Behind you, a leaf of the wall folds itself away. In front of you a door goes down.")
+		tell("The wall behind you folds up, and a door opens in front of you.")
 	# one leaf of the wall comes out, for good
 	for n in R("shrine").node.get_children():
 		if n is StaticBody3D and n.has_meta("leaf"):
@@ -701,7 +701,7 @@ func _forge() -> void:
 		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(FLUE.x - 1.6 + k * 0.53, Y2 + 0.06, FLUE.z - 1.72 * sqrt(1.0 - pow((k - 3) / 3.4, 2.0))), Vector3(FLUE.x - 1.6 + k * 0.53, Y2 + 0.06, FLUE.z + 1.72 * sqrt(1.0 - pow((k - 3) / 3.4, 2.0)))]), [0.05, 0.05], 5), iron(), Vector3.ZERO)
 	_part(_root, _ball, soot_mat(), Vector3(FLUE.x, Y2, FLUE.z), Vector3(1.7, 0.02, 1.7))
 	chest_k2 = key_chest(Vector3(26.0, y5, -95.4), 0.3, false, "k2")
-	coal("forge", Vector3(30.0, y5, -95.4), "Both hearths catch, and this time they stay. You can hear them breathing.\n---\nFlick: \"NOW it's a forge.\"")
+	coal("forge", Vector3(30.0, y5, -95.4), "Both fireplaces are burning, and this time they keep on burning.\n---\nFlick: \"Now it looks like a real forge!\"")
 	# somebody to be the third
 	smith = lie_down(KeepEcho.shape({"apron": true, "cap": true, "left": Vector3(0.3, 0.9, 0.2), "right": Vector3(-0.3, 0.8, 0.25)}), 1.7, Vector3(21.6, Y2 + 0.03, -80.6))
 	sigh(Vector3(33.6, Y2 + 0.02, -80.4))
@@ -714,7 +714,7 @@ func _forge() -> void:
 	_light(Vector3(28, y5 + 2.2, -95), Color(1.0, 0.60, 0.32), 1.6, 6.0)
 	dress_room("forge", 6, [Vector3(28, 0, -96), Vector3(22, 0, -94), Vector3(34, 0, -94), Vector3(21, 0, -80)])
 	pots([Vector3(35.0, Y2, -83.0), Vector3(35.4, Y2, -84.4)])
-	_say("forge", "Two hearths, stone cold. In the corner somebody has swept up a smith, and left him by the wall.\n---\nFlick: \"He's very neat, for a - whatever he is.\"")
+	_say("forge", "There are two cold fireplaces here. Someone has swept up the ash of a smith and left it by the wall.\n---\nFlick: \"He keeps everything so tidy.\"")
 	_pack("forge", "forge", [["c", Vector3(27, Y2 + 0.2, -82)], ["temper", Vector3(28.6, Y2 + 0.1, -87)]])
 
 
@@ -757,7 +757,7 @@ func _forge_heat() -> void:
 	# a hearth that dies when its bellows stops says so, the first time
 	for i in 2:
 		if _live and _was_lit[i] and not fires[i].lit and not on and once("hearth_out"):
-			tell("The hearth sighs, and goes dark again: it only burned while the bellows was held down.\n---\nFlick: \"Two bellows AND somebody to go up the middle. That's THREE people. We're one. Two if you count me, and you shouldn't, I don't weigh anything.\"")
+			tell("The fire goes out again. It only burns while someone stands on the bellows.\n---\nFlick: \"Somebody has to stand on each of the two bellows, and one more has to go up the middle. We need THREE people! I'm too light, so I don't count.\"")
 		_was_lit[i] = fires[i].lit
 	if on and forge_draft == null:
 		var keep_: Node3D = _root
@@ -777,7 +777,7 @@ func _ledge2() -> void:
 	r.back = Vector3(31.5, Y2 + 0.3, -58)
 	lip("ledge2", "w", -58.0, 4.6, 4.4)
 	web2 = curtain("ledge2", "w", -58.0, 4.6, 6.0)
-	var it := Interactable.new("Look down", 2.4, func() -> void: tell("Nearer. It is made of branches, and every one of them is burnt.\n---\nFlick: \"It's a CROWN.\"\n---\nAcross the dark, one floor down, there is another ledge like this one."))
+	var it := Interactable.new("Look down", 2.4, func() -> void: tell("You are closer now. The black spikes are burnt branches.\n---\nFlick: \"It looks like a crown.\"\n---\nThere is another ledge like this one on the other side of the dark, one floor down."))
 	it.position = Vector3(15.8, Y2 + 1.0, -58)
 	_root.add_child(it)
 	_light(Vector3(28, Y2 + 5.0, -58), Color(0.8, 0.86, 1.0), 2.6, 14.0)
@@ -792,7 +792,7 @@ func _quiet() -> void:
 	var r: Room = enter("quiet")
 	var c := Vector3(28, Y2, -31)
 	r.back = c + Vector3(0, 0.3, -5.0)
-	var shard := Chest.new("hollow_shard2", "An EMBER SHARD, on a folded cloth.\n\nHe has folded it the way you do.")
+	var shard := Chest.new("hollow_shard2", "You find an EMBER SHARD on a piece of cloth.\n\nHe has folded the cloth just the way you do.")
 	shard.position = c + Vector3(3.4, 0, 3.6)
 	shard.rotation.y = PI + 0.7
 	_root.add_child(shard)

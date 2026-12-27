@@ -414,7 +414,7 @@ func tell(t: String) -> void:
 func singed() -> void:
 	_singe += 1
 	if _singe == 1:
-		get_tree().create_timer(0.6).timeout.connect(func() -> void: tell("Flick: \"AAH. My TAIL. Right. New rule. We set fire to things that are OVER THERE.\""))
+		get_tree().create_timer(0.6).timeout.connect(func() -> void: tell("Flick: \"Ow, that hurt! Let's stand far away the next time we light that stuff.\""))
 
 
 # ---------------------------------------------------------------- 1: the lamp room
@@ -456,7 +456,7 @@ func _lamp_room() -> void:
 	for sx2: float in [-1.2, 1.2]:
 		K.beam(r, Vector3(sx2, 0, 0), Vector3(sx2, 2.05, 0), 0.06)
 	WorldProps.collider(r, Vector3(2.5, 2.0, 0.45), Vector3(0, 1.0, 0))
-	_notice(Vector3(3.0, 0, -2.6), -0.7, "Read the rules", "NUMBER TWO - RULES\n\n1. Take your tally.\n2. NO NAKED FLAME past the second set.\n3. If the air is BLUE, it is not air.\n4. Knock before entering. (This one has been added.)")
+	_notice(Vector3(3.0, 0, -2.6), -0.7, "Read the rules", "RULES FOR THE NUMBER TWO MINE\n\n1. Take your tag with you.\n2. Do not light a fire near blue air. BLUE AIR explodes.\n3. If you hear knocking, leave.")
 	pots([Vector3(3.9, 0, 2.6), Vector3(4.3, 0, 1.8), Vector3(-3.6, 0, 3.4)])
 
 
@@ -474,8 +474,8 @@ func _no_flame() -> void:
 	gas_a.blown.connect(func(at: Vector3) -> void:
 		if _bring_down("a", at, 4.0):
 			gas_a.want = 0.0
-			tell("Flick: \"It went BOOM! The blue stuff went BOOM! Can we do it again? Is there more? I want there to be more.\""))
-	_notice(Vector3(-3.4, 0, -17.0), 0.55, "Read the notice", "NO NAKED FLAME.\n\nBLUE AIR lies about in the low places and the dead ends. It smells of nothing and it is very pleased to meet you.\nA flame will bring the wall down. Any wall. Including the one next to you.\n---\nIn pencil: \"From across the room it's a TREAT. - A., No. 17\"")
+			tell("Flick: \"That was a huge explosion! Can we do it again?\""))
+	_notice(Vector3(-3.4, 0, -17.0), 0.55, "Read the notice", "NO FIRE.\n\nBLUE AIR collects in low places and dead ends. You cannot smell it.\nIf it touches fire, it explodes, and it can break down walls. Stay away from it.\n---\nSomeone added in pencil: \"But it's great to watch from the other side of the room! - Amos, No. 17\"")
 	for p: Vector2 in [Vector2(-3.6, -24.0), Vector2(1.5, -26.0)]:
 		var c := Cinderling.new()
 		c.position = Vector3(p.x, 0.12, p.y)
@@ -505,7 +505,7 @@ func _breathing() -> void:
 		if _bring_down("b", at, 3.9):
 			return
 		if candle_lit and at.distance_to(_candle.global_position) < 3.4:
-			_say_once("candle", "Flick: \"Oh! It was going so well! It just got to that candle and - \"\n---\nFlick: \"...Who leaves a CANDLE down here?\""))
+			_say_once("candle", "Flick: \"The blue air was going the right way, and then it hit that candle and blew up.\"\n---\nFlick: \"Why is there a candle down here? Can we put it out?\""))
 	# somebody's candle, on somebody's keg
 	_candle = Node3D.new()
 	_candle.position = Vector3(25.3, 0, -23.4)
@@ -525,7 +525,7 @@ func _breathing() -> void:
 	_candle_it = Interactable.new("Snuff the candle", 1.8, _snuff)
 	_candle_it.position = Vector3(0, 1.0, 0)
 	_candle.add_child(_candle_it)
-	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM. The south crack breathes about every ten seconds. What comes out goes north with the draught.\n\nIt used to get as far as the end. Look, it's brought half the end down.\n---\nIt has not got to the end since SOMEBODY started having his dinner in here by candle-light, AMOS.")
+	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM\n\nBlue air comes out of the crack in the south wall about every ten seconds. The wind carries it north.\n\nIt used to reach the wall at the far end.\n---\nIt does not get that far anymore, because AMOS eats his lunch in here and lights a candle.")
 	pots([Vector3(28.4, 0, -15.4), Vector3(28.9, 0, -16.6), Vector3(19.6, 0, -29.4)])
 
 
@@ -535,7 +535,7 @@ func _snuff() -> void:
 	_candle_it.enabled = false
 	Sfx.play("pop", -8.0, 1.3)
 	mark("candle")
-	tell("You pinch it out. It has been burning for forty-four years, and does not appear to have got any shorter.\n---\nFlick: \"I'm not going to think about that one. I'm just not.\"")
+	tell("You put out the candle. It has been burning for forty-four years.\n---\nFlick: \"How can a candle burn that long? This place is weird.\"")
 
 
 func _say_once(id: String, t: String) -> void:
@@ -592,8 +592,8 @@ func _air_doors() -> void:
 		if _bring_down("c", at, 4.3):
 			return
 		if lamp:
-			_say_once("lamp", "Flick: \"It went to the light. Everything goes to the light. I'd have gone to the light.\""))
-	_notice(Vector3(25.8, 0, -45.6), -2.5, "Read the notice", "THE AIR DOORS\n\nAir comes in from the WEST and leaves by whatever is open.\nIf two doors are open it goes to the LAMP. It likes the lamp.\nIf nothing is open it stops in here, with you.")
+			_say_once("lamp", "Flick: \"The blue air went to the lamp. We have to close some doors, so that it goes where we want.\""))
+	_notice(Vector3(25.8, 0, -45.6), -2.5, "Read the notice", "THE AIR DOORS\n\nAir comes in from the WEST and goes out through the open door.\nIf two doors are open, it goes to the LAMP.\nIf no door is open, it stays in here with you.")
 	var h := FoeHuffer.new()
 	h.position = Vector3(18.4, 0.1, -52.0)
 	add_child(h)
@@ -687,13 +687,13 @@ func _cabin() -> void:
 
 func _take_tally() -> void:
 	if int(GameState.flags.get("py_tally", 0)) >= 2:
-		tell("A bench, a bottle of cold tea, and a pasty that has turned to stone. It was probably most of the way there already.")
+		tell("There is a bench here, with a bottle of cold tea and a very old pasty.")
 		return
 	var asked: bool = int(GameState.flags.get("py_tally", 0)) == 1
 	GameState.flags["py_tally"] = 2
 	_tally_node.visible = false
 	Sfx.play("ring", -6.0, 1.5)
-	tell("A brass tally on a nail, over somebody's dinner: No. 17.\n---\nScratched on the back: \"IF FOUND, I AM AT MY WEDDING.\"" + ("\n---\nFlick: \"That's the one! Forty-four years of overtime. They'll have to sell the town.\"" if asked else "\n---\nFlick: \"Somebody up top must be one short.\""))
+	tell("A brass tag is hanging on a nail, above someone's lunch. The number on it is 17.\n---\nOn the back, someone has scratched: \"I went to my wedding.\"" + ("\n---\nFlick: \"That's the one Enoch wants! Number Seventeen! Let's take it back to him.\"" if asked else "\n---\nFlick: \"I think this belongs on that board up in town.\""))
 	save_progress()
 
 
@@ -734,7 +734,7 @@ func _mole_gone() -> void:
 	if falls_.has("d") and is_instance_valid(falls_["d"]):
 		(falls_["d"] as Fall).blow()
 	mark("mole")
-	tell("There is a noise like a wall being offended, and then there is not a wall there.\n---\nFar off, getting further: knock. Knock. Knock. It sounds as if it is looking for somewhere quieter.\n---\nFlick: \"Bless you!\" he shouts after it. Then, to you: \"What? It SNEEZED.\"")
+	tell("The big mole breaks through the wall and digs away.\n---\nYou can hear it knocking, further and further away. It is looking for a quieter place.\n---\nFlick: \"Bye! Sorry we woke you up!\"")
 
 
 # ---------------------------------------------------------------- 7: the pay office
@@ -744,7 +744,7 @@ func _pay_office() -> void:
 	_lamp(Vector3(-22.6, 2.9, -67.4), 9.0, 2.0)
 	zone(-28, -10, -63, -77, Vector3(-18.4, 0.3, -70.0))
 	var n := 0
-	for e: Array in [[Vector3(-22.4, 0, -73.0), 0.25, "An EMBER SHARD, in a pay-packet. The name on it has been crossed out and \"WHOEVER GETS PAST HIM\" written in."], [Vector3(-24.2, 0, -70.6), PI * 0.5, "An EMBER SHARD, wrapped in a wage-slip for sixty years' danger money."], [Vector3(-20.2, 0, -73.9), 0.05, "The tea-money. All of it. Sixty years of tea. 60 SUNSTONES."]]:
+	for e: Array in [[Vector3(-22.4, 0, -73.0), 0.25, "You find an EMBER SHARD in an envelope. It says: \"For anyone who gets past the mole.\""], [Vector3(-24.2, 0, -70.6), PI * 0.5, "You find an EMBER SHARD, wrapped in an old pay slip."], [Vector3(-20.2, 0, -73.9), 0.05, "You find the miners' tea money. There are 60 SUNSTONES in the tin."]]:
 		n += 1
 		var c := Chest.new("", str(e[2]))
 		c.position = e[0]
@@ -763,7 +763,7 @@ func _pay_office() -> void:
 	for sx: float in [-0.62, 0.62]:
 		WorldProps.box(d, Vector3(0.12, 0.95, 0.65), Vector3(sx, 0.47, 0), K.mat("grey_timber"), Vector3.ZERO, true, 0.02)
 	WorldProps.box(d, Vector3(0.7, 0.07, 0.46), Vector3(0, 1.04, 0.02), K.mat("chalk"), Vector3(0.1, 0.1, 0), false, 0.02)
-	WorldProps.plaque(d, Vector3(0, 1.1, 0.5), "Read the ledger", "The last page:\n\n\"KNOCKING again. All men up.\"\n\"Went down to have a word with it.\"\n\"It is a MOLE. It was here first. It has asked us, in its way, to keep it down.\"\n\"Have closed the pit. Have not said why. They would only laugh.\"", 1.7)
+	WorldProps.plaque(d, Vector3(0, 1.1, 0.5), "Read the ledger", "This is the last page:\n\n\"We heard the KNOCKING again. Everyone went up.\"\n\"I went down to talk to it.\"\n\"It is a giant MOLE. It lived here first, and we are too noisy for it.\"\n\"So I closed the mine. I did not tell anyone why, because they would laugh at me.\"", 1.7)
 	# the cage up to the town
 	var c2 := WorldProps.body(self, Vector3(-21.4, 0, -66.6))
 	WorldProps.box(c2, Vector3(2.2, 0.16, 2.0), Vector3(0, 0.05, 0), K.mat("grey_timber"), Vector3.ZERO, true, 0.03)
@@ -803,7 +803,7 @@ func _ready() -> void:
 	super()
 	if not GameState.flag("py_mine_in"):
 		GameState.flags["py_mine_in"] = true
-		tell("Flick: \"It's dark, it's propped up with sticks, and something down there is knocking. ...Two, three. Two, three. It's got rhythm, I'll give it that.\"")
+		tell("Flick: \"It's dark in here, and something is knocking down there. Can you hear it? One, two, three. One, two, three.\"")
 
 
 func _restore() -> void:
@@ -851,11 +851,11 @@ func _physics_process(delta: float) -> void:
 		var d: float = Vector2(p.x - 4.0, p.z + 70.0).length()
 		if d < 9.4 and mole.state == "sleep":
 			mole.wake()
-			_say_once("mole", "Flick: \"Ember, the floor's got a LUMP in it. Ember. The lump's MOVING.\"")
+			_say_once("mole", "Flick: \"Ember, there's a lump in the floor. And it's moving!\"")
 		elif d > 15.0:
 			mole.settle()
 	if mole != null and is_instance_valid(mole) and mole.state == "sit":
-		_say_once("crust", "Flick: \"It's all coal! You'd only blunt it! ...It's sat in the blue, though. LOOK at it, sat in the blue.\"" if _in_blue() else "Flick: \"Look at the state of it. It's got a HAT.\"")
+		_say_once("crust", "Flick: \"It's covered in coal, so your sword doesn't work! But it's sitting in the blue air. You know what that stuff does!\"" if _in_blue() else "Flick: \"It's a giant mole! And it's wearing a hat!\"")
 
 
 func _in_blue() -> bool:

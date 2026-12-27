@@ -1,13 +1,21 @@
 class_name UnderStair
-extends UnderStairDeeps
-## The Under-Stair, beneath Sunreach - the seventh dungeon. Four levels, twenty-seven rooms, round one great stair.
+extends UnderStairLofts
+## The Under-Stair, beneath Sunreach - the seventh dungeon. Four levels, thirty-one rooms, round one great stair.
 ##
-##   y 18   the Landing, Old Street, the Parlour, Tallow's, the Great Stair (top)
-##   y 9    the Great Stair, the Family Niches, the Eggshell Room, the Quiet Hall, the Night Garden, the Lantern Room, the Arbour
+##   y 18   the Landing, Old Street, the Parlour, Tallow's, *the Dipping House, *the Back Court, the Great Stair (top)
+##   y 9    the Great Stair, the Family Niches, the Eggshell Room, the Quiet Hall, the Night Garden, the Lantern Room, the Arbour,
+##          *the Candle Walk, *the Rope Shaft (down to y 0)
 ##   y 0    the Great Stair, the Bell-works, the Moulding Room, the Bearers' Court (mid-boss), the Cradle (SECOND BREATH),
 ##          the Drowned Chapel, the Vestry, the Scale House
 ##   y -9   the Great Stair (foot), the Quench, the Ferry Stage, the Dark Water, the Far Bank, the Long Sleep (boss),
 ##          the Root Room (mural, way out)
+##
+## (* in understair_lofts.gd.) The way through, with the rooms between a key (k) and its lock (l):
+##   Tallow's k1 | dipping house, back court | l_well: stair, lids k2 | candle walk, rope shaft | l_works: moulding
+##   room, bells k3 | quench, foot of the stair (to be mended) | l_bier: Bearers, Cradle (SECOND BREATH) | then the
+##   four lamps in any order; the Eggshell Room's k4 | the garden, or the chapel | l_stage: ferry, far bank | Wick
+## The Bearers' lock takes no key before the bells have been rung for them, and the ferry's takes none before she
+## has the breath to wake the ferryman: so no key can be spent where it leaves another lock without one.
 ##
 ## The people who lit the city's lamps lie here. They were promised somebody would come back and put the lights out, so
 ## that they could sleep. The man who makes the candles was promised she would come back if he kept them lit. So: four
@@ -25,7 +33,7 @@ extends UnderStairDeeps
 ##   the ferryman     who knows the way, for as long as he lasts
 ## The mid-boss is four men who cannot put a coffin down. The boss is the chandler.
 ##
-## One file to a level: understair_kit <- _streets (and the stair) <- _niches <- _works <- _deeps <- this.
+## One file to a level: understair_kit <- _streets (and the stair) <- _niches <- _works <- _deeps <- _lofts <- this.
 
 const SLEEP := Vector3(0, LOW, -79.5)
 const MURAL := "The city, with every window dark, and everybody in it asleep: you can tell by the shoes outside the doors.\n\nA red-haired girl in a bell-ringer's long coat is going up a stair with a lamp in her hand. She is looking back, and she has her finger to her lips.\n---\nIn the corner somebody else is standing. He is tall, and he has not taken his shoes off."
@@ -60,6 +68,7 @@ func _init() -> void:
 	_build_niches()
 	_build_works()
 	_build_deeps()
+	_build_lofts()
 	_build_sleep()
 	_build_root()
 	_root = self
@@ -120,6 +129,7 @@ func _plan() -> void:
 	_way("stage", "n", "canal", -28.0)
 	_way("canal", "n", "farbank", -28.0)
 	_way("sleep", "n", "root", 0.0)
+	_plan_lofts()
 	for e: Array in [["well0", "well1"], ["well1", "well2"], ["well2", "well3"], ["quiet", "scales"], ["works", "quench"]]:
 		join(e[0], e[1])
 	# what is cut out of the floors
@@ -134,6 +144,33 @@ func _plan() -> void:
 	_cut("chapel", rect_poly(-34.4, -21.4, -46.4, -41.0), false)
 	_cut("quench", rect_poly(20.4, 35.6, -54.4, -41.6), false)
 	_cut("canal", rect_poly(-35.6, -20.4, -87.0, -67.0), false)
+
+
+## What Flick says when Ember asks: the next thing there is to do, going by what has been done.
+static func hint() -> String:
+	var rec: Variant = GameState.flags.get("dng_understair")
+	var d: Dictionary = rec if rec is Dictionary else {}
+	if GameState.flag("understair_done"):
+		return "Flick: \"They're asleep. All of them. ...Those roots, Ember. On the floor in there. I know that tree. I can see it from my BED.\""
+	for step: Array in [
+		["k1", "The candle shop. There's a loft in it, and bars across the loft. Wings first. Then ash."],
+		["l_well", "He's shut the front of the shop on us! Out the back, then. Ride the frames when they're UP. There's a yard, and an alley, and that locked door at the end of the street."],
+		["k2", "One floor down, west. Eight lids and no names. The wool in the parlour's got the family in it: who had a sister, who had a dog, who never got married."],
+		["l_works", "North off the stair, on the lids' floor. Tiptoe. It LISTENS. Then there's a hole, and we're good at holes."],
+		["k3", "Ring one, ring two, mend the third one and ring that. Where all three circles cross, jump and come down blade first."],
+		["l_bier", "That's the bearers rung for. South door, second floor down. If you're stuck in the bell room, well. The floor breaks. It's wet, and then it's the bottom of the stair. And that stair wants MENDING."],
+		["bearers", "When they've run into something they see stars. Get the ones who are still holding it up."],
+		["cradle", "It wants somebody dead on that step. He's lying right there. Hold {breath} by him, and tell him to stay."],
+	]:
+		if not bool(d.get(step[0], false)):
+			return "Flick: \"%s\"" % step[1]
+	var left: Array[String] = []
+	for e: Array in [["lamp_b", "the chapel's (its bell-pull's over the door, off the stair)"], ["lamp_a", "the niches' (go to that narrow door as something that isn't quite the living)"], ["lamp_c", "the garden's (blow, and see what opens in the dark)"], ["lamp_d", "the one over the water (there's a key in the eggshell room, and a ferryman to wake)"]]:
+		if not bool(d.get(e[0], false)):
+			left.append(e[1])
+	if left.is_empty():
+		return "Flick: \"All four are out. So it's the big door, right at the bottom. ...He's not going to like it. I don't think he's going to be ANGRY. I think it's worse.\""
+	return "Flick: \"Lamps still lit: %s. Any one you like.\"" % ", and ".join(left)
 
 
 func _ready() -> void:
@@ -155,6 +192,7 @@ func _restore() -> void:
 	_restore_niches()
 	_restore_works()
 	_restore_deeps()
+	_restore_lofts()
 	if _boss_beaten():
 		boss_state = 2
 		_set_door(_boss_out, true)
@@ -404,6 +442,7 @@ func _build_root() -> void:
 		_part(_root, MeshKit.round_box(Vector3(2.0, 0.34, 0.6), 0.05, 0.04, k), stone("root"), Vector3(5.4 + k * 0.42, LOW + 0.05 + k * 0.30, -103.2 + k * 0.10)).rotation.y = PI * 0.5 - 0.24
 	lit_arch(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.2), Vector3(8.0, LOW + 2.1, -102.9)), 1.7, 2.3, Color(1.0, 0.86, 0.62), "root")
 	beam(Vector3(7.9, LOW + 3.4, -102.9), Vector3(2.0, LOW + 0.1, -104.6), 0.7, 1.4, Color(1.0, 0.86, 0.62), 0.18)
+	Medal.altar(self, _root, "understair", Vector3(-0.4, LOW, -112.0), 0.0, stone("root"), brass())
 	exit_it = Interactable.new("Go up into the evening", 2.4, func() -> void:
 		GameState.flags["understair_done"] = true
 		GameState.save_game()
@@ -437,6 +476,8 @@ func _process(delta: float) -> void:
 	_tick_three(delta)
 	_tick_bearers(ember)
 	_tick_cradle(ember)
+	_tick_narrow(ember)
+	_tick_wet(ember)
 	_tick_sleep(ember)
 
 
@@ -450,3 +491,4 @@ func _physics_process(delta: float) -> void:
 	_tick_rings(ember, delta)
 	_tick_pans(delta)
 	_tick_ferry(ember, delta)
+	_tick_dip(ember, delta)

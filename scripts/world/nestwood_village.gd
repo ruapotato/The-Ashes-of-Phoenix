@@ -309,8 +309,8 @@ func _high_road() -> void:
 	var post: Vector3 = Vector3(sign_at.x, LOOKOUT_Y, sign_at.z) + Vector3(cos(bearing(HIGH_ROAD[0], HIGH_ROAD[1]) + 0.55), 0, sin(bearing(HIGH_ROAD[0], HIGH_ROAD[1]) + 0.55)) * 3.2
 	WorldProps.plaque(n, post + Vector3(0, 1.0, 0), "Look along the High Road", func() -> String:
 		if GameState.flag("nw_road_down"):
-			return "The High Road, planks and all, running out over the tops of the trees to where one bare crown stands higher than the rest."
-		return "The bridge has been hauled in and lashed up. Beyond the gap, a long way out over the leaves, stands one enormous bare tree.\n---\nA tag on the knot, in a careful hand: \"NOT UNTIL ALL FIVE LAMPS ARE LIT. - Y.\"", 1.8)
+			return "This is the High Road. It is a wooden path over the tops of the trees, and it goes all the way to the Mother Tree."
+		return "The bridge has been pulled in and tied up. Far away over the leaves, you can see one enormous tree without any leaves.\n---\nThere is a note on the rope: \"Not until all five lamps are lit. - Ysolde\"", 1.8)
 	_set_road(GameState.flag("nw_road_down"))
 
 
@@ -420,10 +420,10 @@ func _kindled(i: int) -> void:
 	var c: int = lit_count()
 	GameState.toast("Night-lamps: %d of 5" % c)
 	if c == 1:
-		n._say("The old lamp coughs, spits out a beetle, and burns.\n---\nFlick: \"That's one of the lamps they used to light for us! For the BIRDS, I mean. So we could find our way in at night. There'll be others.\"")
+		n._say("The old lamp lights up, and a beetle runs out of it.\n---\nFlick: \"They used to light these for the birds, so we could find our way home at night. There must be more of them.\"")
 	elif c == LAMPS.size():
 		Sfx.play("quest", -6.0)
-		n._say("All five. High in the crowns of the hollow somebody starts to cheer, and then somebody else, and then a rope goes singing through a pulley.\n---\nFlick: \"They're letting something down. Up at the lookout!\"")
+		n._say("All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.\n---\nFlick: \"They're putting the bridge down! It's up at the lookout, let's go!\"")
 		GameState.flags["nw_road_down"] = true
 		GameState.set_objective("Take the High Road from Highbough's lookout to the Mother Tree")
 		_set_road(true)
@@ -441,53 +441,53 @@ func _person(i: int, a: float, r: float, look: Dictionary, lines: Array) -> Vill
 
 func _people() -> void:
 	var keeper := _person(2, 3.15, 5.0, {"robe": Color(0.26, 0.40, 0.28), "hair": Color(0.80, 0.80, 0.78), "staff": true, "hat": "hood"}, [
-		"Nestwarden Ysolde: \"My grandmother lit those lamps every night of her life. My mother lit them until there was nothing left to see by them. I swept the nests. Somebody has to sweep the nests.\""])
+		"Nestwarden Ysolde: \"My grandmother lit those lamps every night. My mother did too, until the birds were gone. Now I keep the nests clean, in case they come back.\""])
 	keeper.lead = _ysolde
 	_person(1, 3.5, 5.4, {"robe": Color(0.62, 0.36, 0.20), "hair": Color(0.32, 0.18, 0.10), "apron": true}, [
 		Villager.by_story([
-			["flag:nw_road_down", "Hob: \"You can see the lamps from my window. All five! I've burnt two dinners looking at them.\""],
-			["night", "Hob: \"Mind the edge in the dark. We lose more spoons that way.\""],
-			["", "Hob: \"Welcome to Highbough! Soup's on. Don't ask what's in it, it's mushrooms. Everything is mushrooms. The CHAIRS are mostly mushrooms.\""]]),
-		"Hob: \"We used to live on the ground, you know. Then we cut down one tree too many, and the birds went, and nobody much liked looking at the stumps. So: up.\""])
+			["flag:nw_road_down", "Hob: \"I can see all five lamps from my window! I keep looking at them, and now I've burned my dinner twice.\""],
+			["night", "Hob: \"Be careful near the edge when it's dark. We drop a lot of spoons that way.\""],
+			["", "Hob: \"Welcome to Highbough! Do you want some soup? It's mushroom soup. Everything is made of mushrooms up here.\""]]),
+		"Hob: \"We used to live on the ground. Then our people cut down too many trees, and the birds left. We felt so bad about it that we moved up here.\""])
 	_person(3, -2.0, 5.0, {"robe": Color(0.34, 0.44, 0.58), "hair": Color(0.70, 0.62, 0.50), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
-			["flag:nw_lamp_3", "Old Fenn: \"You lit the one on the tall stump! That was the seventh tree, that was. My grandfather's axe. ...Good. It ought to have a light on it.\""],
-			["", "Old Fenn: \"One of the lamps is out in the Cuttings, on the tall stump. No stair to it. You'd want a good arm - or a bit of fire you could THROW.\""]]),
-		"Old Fenn: \"Another's on the islet in the Still Pool. There was a boat. There is still a boat, technically. It's under the islet.\""])
+			["flag:nw_lamp_3", "Old Fenn: \"You lit the lamp on the tall stump! That was the last tree we ever cut down. My grandfather did it, and he was sorry all his life. Thank you.\""],
+			["", "Old Fenn: \"One of the lamps is on the tall stump, out in the Cuttings. There are no stairs, so you'd have to throw fire at it from the ground.\""]]),
+		"Old Fenn: \"There's a lamp on the little island in the Still Pool. We had a boat, but it sank years ago.\""])
 	_person(4, -0.9, 4.9, {"robe": Color(0.80, 0.46, 0.22), "hair": Color(0.22, 0.12, 0.08), "scale": 0.72, "hat": "cap"}, [
-		"Linnet: \"I know where a lamp is! It's in the root cellar! Right down on the ground at the south end where nobody looks because it's where the cheese went bad!\"",
-		"Linnet: \"I've never seen a true phoenix. Gran says they glow. Does yours glow? Is it asleep? Can I hold it? Is it REAL?\"\n\nFlick: \"...I like this one.\""])
+		"Linnet: \"I know where one of the lamps is! It's in the old root cellar, down on the ground at the south end. Nobody goes there, because it smells bad.\"",
+		"Linnet: \"I've never seen a real phoenix before! Does yours glow? Can I hold him?\"\n\nFlick: \"I like her.\""])
 	_person(0, 2.6, 4.9, {"robe": Color(0.48, 0.34, 0.46), "hair": Color(0.60, 0.28, 0.12), "basket": true}, [
 		Villager.by_story([
-			["flag:nw_lamp_0", "Corrie: \"It hasn't burned since I was small. Look at it! Look at your FACE, all lit up. You look like the painting.\""],
-			["", "Corrie: \"You came through the mist? On your own feet? Nobody does that. We don't even do that, we've a rope and a basket round the back.\""]]),
-		"Corrie: \"There's a plank on Hob's deck the children jump off. The brave ones have kites. If you've got something better than a kite, it's a lovely way down.\""])
+			["flag:nw_lamp_0", "Corrie: \"That lamp hasn't been lit since I was little. It's so pretty! You look just like the girl in the painting.\""],
+			["", "Corrie: \"Did you walk through the mist? Nobody ever does that. We go up and down with a rope and a basket.\""]]),
+		"Corrie: \"The children jump off the end of Hob's deck with their kites. If you can glide, it's a lovely way to get down.\""])
 
 
 func _ysolde() -> String:
 	if GameState.flag("heartwood_done") and GameState.flag("nw_thanked"):
-		return "Nestwarden Ysolde: \"Forty years I swept those nests, and this morning one of them SHOUTED at me for being in it.\"\n\nShe has been crying, and would like it known that it was the dust."
+		return "Nestwarden Ysolde: \"I kept those nests clean for forty years, and this morning there was a bird in one of them! She was very angry with me.\"\n\nShe wipes her eyes and smiles."
 	if GameState.flag("nw_road_down"):
 		if not GameState.flag("nw_thanked"):
 			GameState.flags["nw_thanked"] = true
-			n._say("Nestwarden Ysolde: \"Five. I counted them twice. I'd forgotten the hollow was so BIG.\"\n---\nNestwarden Ysolde: \"The High Road's down. It goes to the Mother Tree. We've no business there and never had; the road was for whoever lit the lamps. Take this. My mother kept it for somebody, and died cross that they were late.\"")
+			n._say("Nestwarden Ysolde: \"All five are lit. I counted them twice! I had forgotten how beautiful it looks.\"\n---\nNestwarden Ysolde: \"The High Road is open now. It goes to the Mother Tree. We never go there ourselves. And please take this. My mother was keeping it for whoever lit the lamps.\"")
 			GameState.add_shard()
 			GameState.add_sunstones(LAMP_REWARD)
 			GameState.save_game()
 			return " "
-		return "Nestwarden Ysolde: \"The Mother Tree's door has a hollow in it. An egg sits there, or used to. I've swept every nest in this wood for forty years and I have never found an egg that fits.\""
+		return "Nestwarden Ysolde: \"The door of the Mother Tree has a hollow in it, the shape of an egg. I've looked in every nest in this wood for forty years, and I never found an egg that fits.\""
 	if not GameState.flag("nw_met"):
 		GameState.flags["nw_met"] = true
 		GameState.set_objective("Light Highbough's five night-lamps with the wand")
-		n._say("Nestwarden Ysolde: \"A bird in your hair and soot on your boots. Hm. The wood let you by, did it?\"\n---\nNestwarden Ysolde: \"There were five night-lamps, to show the true phoenixes the way home. They went out all in one night, before I was born, and they won't take a spark from anybody. We've tried. We've tried LAMP OIL.\"\n---\nNestwarden Ysolde: \"The road to the Mother Tree stays up until they're lit. That's the rule. One's below by the stair, one's over our heads. The others will tell you about theirs; they're each quite proud of them.\"")
+		n._say("Nestwarden Ysolde: \"You have a bird in your hair, and you got through the mist. That's very unusual. What brings you here?\"\n---\nNestwarden Ysolde: \"We have five night lamps here. They used to show the phoenixes the way home. One night they all went out, before I was born, and we have never been able to light them again.\"\n---\nNestwarden Ysolde: \"If you can light all five, I'll open the road to the Mother Tree for you. One is down by the stairs, and one is right above us. Ask the others, and they'll tell you where the rest are.\"")
 		return " "
-	return "Nestwarden Ysolde: \"%d of five. The Stair Tree, the lookout, the islet in the Still Pool, the tall stump in the Cuttings, and the old root cellar.\"" % lit_count()
+	return "Nestwarden Ysolde: \"You've lit %d of the five. They're at the Stair Tree, the lookout, the little island in the Still Pool, the tall stump in the Cuttings, and the old root cellar.\"" % lit_count()
 
 
 # ---------------------------------------------------------------- the floor of the hollow
 
 func _below() -> void:
-	n.signpost(-31.0, 0.5, -PI * 0.5, "HIGHBOUGH: up. The stair is round the back of the first tree.\n\nSOUTH: the Still Pool.\nEAST: the Cuttings.\nSOUTH-EAST: grown shut.")
+	n.signpost(-31.0, 0.5, -PI * 0.5, "HIGHBOUGH: up the stairs, around the back of the first tree.\n\nSOUTH: the Still Pool.\nEAST: the Cuttings.\nSOUTHEAST: closed, because of the thorns.")
 	WorldProps.campfire(n, -2.0, 7.0)
 	WorldProps.bench(n, -4.5, 9.0, 2.2)
 	WorldProps.bench(n, 1.0, 9.2, -2.4)
@@ -500,8 +500,8 @@ func _below() -> void:
 	for k in 6:
 		var p: Vector3 = n.ground(-10.0 + k * 1.5, 16.0 + sin(k * 1.4) * 0.4)
 		WorldProps.part(row, MeshKit.ring(0.42, 0.42, Vector2(0.14, 0.12), 14, 6), WorldProps.mat("nest"), p + Vector3(0, 0.12, 0))
-	WorldProps.plaque(n, n.ground(-6.5, 16.0) + Vector3(0, 0.6, 0), "Look at the nests", "Six fallen nests, set in a row, mended with new twigs. Each has a paper tag with a date on it. The dates go back forty years. None of them has ever been slept in.", 2.6)
-	var shard := WorldCache.new("nw_rafters", false, 30, "Wedged behind the hut, wrapped in a tea towel: somebody's savings. The note says FOR WHOEVER THE BIRDS COME BACK FOR.")
+	WorldProps.plaque(n, n.ground(-6.5, 16.0) + Vector3(0, 0.6, 0), "Look at the nests", "Someone has repaired six old nests and put them in a row. Each one has a date on it, going back forty years. They are all empty.", 2.6)
+	var shard := WorldCache.new("nw_rafters", false, 30, "Someone's savings are hidden behind the hut, wrapped in a towel. The note says: \"For the person the birds come back for.\"")
 	shard.position = on_deck(3, 1.45, 5.6)
 	shard.rotation.y = -1.45 - PI * 0.5
 	n.add_child(shard)

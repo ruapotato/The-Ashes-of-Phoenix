@@ -68,7 +68,7 @@ func _outer_ward() -> void:
 	var b := WorldProps.body(g, WorldProps.gnd(g, 20.0, 74.5), 0.4)
 	for k in 5:
 		WorldProps.box(b, Vector3(0.8, 0.55, 0.6), Vector3(K.rnd(k * 9.0) * 3.0, 0.26, k * 0.95 - 1.6), K.mat("char"), Vector3(0, k * 1.3, 0.1 * (k % 2)))
-	WorldProps.plaque(b, Vector3(0, 0.8, 0), "Look in the boxes", "Blankets, folded. Candles, run together. A wooden horse, a cheese, somebody's good shoes.\n\nIt is what you would grab if you were told to take what you could carry, and you had about a minute.", 2.4)
+	WorldProps.plaque(b, Vector3(0, 0.8, 0), "Look in the boxes", "There are blankets in here, and candles, a wooden horse, some cheese, and a good pair of shoes.\n\nPeople packed these boxes in a hurry.", 2.4)
 	# the well in the middle of the ward: a ring of stone and half a roof
 	var w := WorldProps.body(g, WorldProps.gnd(g, -15.0, 66.0) - Vector3(0, 0.3, 0), 0.3)
 	K.stand(w, K.panel(K.circle(1.35), TAU * 1.35, K.crest(1.25, 0.12, 2.0), 0.45, [], 0.06), K.mat("wall"))
@@ -77,7 +77,7 @@ func _outer_ward() -> void:
 	K.beam(w, Vector3(-1.5, 0, 0), Vector3(-1.4, 3.1, 0.1), 0.13)
 	K.beam(w, Vector3(1.5, 0, 0), Vector3(1.5, 2.2, -0.1), 0.13)
 	K.beam(w, Vector3(-1.6, 3.0, 0.1), Vector3(1.9, 1.9, -0.2), 0.10, false)
-	WorldProps.plaque(w, Vector3(0, 1.3, 0), "Look down the well", "Ash, to within an arm's length of the top. A rope goes down into it, and it is still tight.\n---\nFlick: \"Don't pull it. ...I'm just saying, in the whole history of ropes that go into holes, name one that was good news.\"", 2.4)
+	WorldProps.plaque(w, Vector3(0, 1.3, 0), "Look down the well", "The well is full of ash. A rope goes down into it, and something is pulling it tight.\n---\nFlick: \"Please don't pull on that rope. I don't want to know what's on the other end.\"", 2.4)
 	# where the way in comes out: a plan of the place, dropped and smashed
 	board = Broken.new("kg_plan")
 	board.position = WorldProps.gnd(g, 7.4, 88.0)
@@ -97,8 +97,8 @@ func _outer_ward() -> void:
 	g.add_child(board)
 	WorldProps.plaque(board, Vector3(0, 0.9, 0.6), "Look at the stone", func() -> String:
 		if board.on:
-			return "A plan of the keep, cut in slate for visitors:\n\nHALL to the north, up the ramp and through the drop-gate. BARRACKS east about. STABLES west about, and the GARDEN beyond them, and the KITCHENS beyond that. GRAVES and CHAPEL behind the hall.\n---\nLow down in one corner, scratched with a knife-point: \"When the sun comes through the rose it lies on the stone Brother Odo doesn't want you to ask about.\""
-		return "It was a slab of slate as big as a door, with something cut in it. Now it is a great many slabs. You can make out HALL, and STAB, and YOU ARE.\n---\nFlick: \"'You are.' Well. It's got that right.\"", 2.4)
+			return "This is a map of the keep, for visitors:\n\nThe HALL is in the north, up the ramp and through the gate. The BARRACKS are in the east. The STABLES are in the west, with the GARDEN behind them, and then the KITCHENS. The GRAVES and the CHAPEL are behind the hall.\n---\nSomeone has scratched a message into the corner: \"When the sun shines through the rose window, it shows you a stone. Brother Odo hides something under it.\""
+		return "This was a big stone map, but it is broken into many pieces. You can only read the words HALL, STAB, and YOU ARE.\n---\nFlick: \"It would be really useful if it wasn't broken.\"", 2.4)
 	for h: Array in [[-24.0, 84.0, 2.2, 1.3], [30.0, 78.0, 1.7, 1.0], [40.0, 34.0, 2.0, 1.1], [-30.0, 30.0, 1.9, 1.1], [26.0, 20.0, 1.5, 0.9], [84.0, 48.0, 2.1, 1.2], [-46.0, 78.0, 1.8, 1.0], [82.0, -4.0, 1.6, 0.9]]:
 		K.heap(g, h[0], h[1], h[2], h[3])
 	for k5 in 34:
@@ -218,7 +218,7 @@ func _barracks() -> void:
 	K.beam(b, face + Vector3(-1.1, 2.35, -0.3), face + Vector3(1.2, 2.2, 0.1), 0.09, false)
 	WorldProps.plaque(b, face + Vector3(0, 1.0, 0.5), "Read the watch board", KeepWatch.BOARD, 2.3)
 	g.spots["board"] = [b.transform * (face + Vector3(0, 0, 1.2)), yaw + PI]
-	WorldProps.plaque(b, Vector3(6.6, 1.9, 1.2), "Look at the bed", "It is made. They are all made. Corners you could cut yourself on.\n\nThere is one more bed than there are names on the board, at the end, by the draught, with somebody else's spare mail folded on it.", 2.0)
+	WorldProps.plaque(b, Vector3(6.6, 1.9, 1.2), "Look at the bed", "The bed is made. All of the beds are made, very neatly.\n\nThere is one more bed than there are names on the board. It is in the coldest corner, with some old armor on it.", 2.0)
 
 
 # ---------------------------------------------------------------- the stable yard
@@ -269,8 +269,8 @@ func _stables() -> void:
 	WorldProps.box(kb, Vector3(1.9, 0.5, 0.08), Vector3(0, 2.95, 2.36), K.mat("char"), Vector3(0, 0, 0.05), false)
 	WorldProps.plaque(kb, Vector3(0, 1.4, 2.9), "Look through the bars", func() -> String:
 		if GameState.flag("kg_boot"):
-			return "The kennel. The dog has put his chin back down on his paws. He looks as though he feels much better."
-		return "Over the bars, in white paint: SERGEANT. (It is the dog's name. There is a food bowl, and it says SERGEANT too.)\n---\nIn the back, an ash dog is lying curled round something, very pleased with himself. It has laces.\n---\nFlick: \"That's a boot. That's a BOOT. ...Those bars are for keeping dogs in. I don't think anyone thought about ash.\"", 2.2)
+			return "This is the kennel. The ash dog is asleep. He looks happy."
+		return "There is a name over the bars: SERGEANT. That is the dog's name.\n---\nA dog made of ash is lying at the back. He is holding something with laces.\n---\nFlick: \"He's got a BOOT! The bars are there to keep dogs in, but you could go through as ash.\"", 2.2)
 	var at: Vector3 = kb.transform * Vector3(0.25, 0.62, -0.75)
 	g.spots["boot"] = [at, 1.75]
 	g.spots["kennel"] = [kb.transform * Vector3(0, 0.6, 3.6), 1.75 + PI]
@@ -357,8 +357,8 @@ func _garden() -> void:
 		WorldProps.part(tree, WorldProps.ball(), Mats.toon(Color(1.0, 0.90, 0.88), {"outline": 0.006, "emission": Color(0.25, 0.18, 0.18)}), Vector3(cos(k3 * 2.1) * 0.13, 0.75 + k3 * 0.2, sin(k3 * 2.1) * 0.13), Vector3(0.05, 0.035, 0.05))
 	WorldProps.plaque(b, Vector3(-3.4, 1.5, 0.3), "Look at the fountain", func() -> String:
 		if GameState.flag("keep_done"):
-			return "There is water in it. Not a lot, and nobody knows where it's coming from. The little apple tree is leaning over to look at itself."
-		return "Dry for a hundred years, and full of ash to the brim.\n\nBut in the very top bowl, out of a crack no wider than your finger, there is an apple tree. It is as high as your knee. It has twenty-six leaves and three flowers, and it does not appear to have been told.\n---\nFlick: \"...Nobody breathe on it.\"", 2.6)
+			return "There is a little water in the fountain now. The small apple tree is growing over it."
+		return "The fountain has been dry for a hundred years, and it is full of ash.\n\nBut a tiny apple tree is growing in the top bowl. It has twenty-six leaves and three flowers.\n---\nFlick: \"It's the only green thing in here! How did it do that?\"", 2.6)
 	# the hedge walk: box, clipped for four hundred years and burnt where it stood
 	for e: Array in [[8.0, [[0.25, 1.75], [2.25, 3.95], [4.45, 5.95]]], [13.0, [[-0.55, 0.95], [1.30, 2.85], [3.45, 4.55], [4.85, 5.40]]]]:
 		for arc: Array in e[1]:
@@ -392,7 +392,7 @@ func _garden() -> void:
 	WorldProps.box(sp, Vector3(1.3, 1.1, 1.3), Vector3(0, 0.4, 0), K.mat("block"))
 	WorldProps.part(sp, MeshKit.tube(PackedVector3Array([Vector3(0, 0.9, 0), Vector3(0.05, 1.6, 0.05), Vector3(-0.05, 2.2, 0.12), Vector3(0.1, 2.65, 0.32), Vector3(0.12, 2.75, 0.5)]), [Vector2(0.42, 0.36), Vector2(0.30, 0.26), Vector2(0.36, 0.26), Vector2(0.18, 0.18), Vector2(0.10, 0.12)], 12), K.mat("glaze"))
 	WorldProps.cyl(sp, 0.5, 2.8)
-	WorldProps.plaque(sp, Vector3(0, 1.4, 0.8), "Look at the statue", "It was somebody. It has bowed its head, and kept on bowing.\n\nOn the plinth: \"...WHO PLANTED THIS GARDEN, AND SAID IT WOULD BE NOTHING FOR THE FIRST HUNDRED YEARS.\"", 2.2)
+	WorldProps.plaque(sp, Vector3(0, 1.4, 0.8), "Look at the statue", "The statue has melted, and you cannot tell who it was.\n\nThe words under it say: \"She planted this garden, and she said it would not look like much for the first hundred years.\"", 2.2)
 	# the people in it
 	g.spots["Lottie"] = [WorldProps.gnd(g, c.x + 1.6, c.y + 4.45), 0.35 + PI]
 	var hide: Vector2 = c + Vector2(sin(5.15), cos(5.15)) * 11.0
@@ -475,7 +475,7 @@ func _kitchen() -> void:
 	WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(-0.2, 3.0, -3.1), Vector3(-0.2, 2.15, -3.1)]), [0.02, 0.02], 5), K.mat("rust"))
 	WorldProps.part(b, MeshKit.column([[0.0, 0.25, 0.25], [0.15, 0.50, 0.50], [0.55, 0.56, 0.56], [0.75, 0.46, 0.46], [0.82, 0.52, 0.52], [0.78, 0.42, 0.42]], 16), K.mat("rust"), Vector3(-0.2, 1.4, -3.1))
 	WorldProps.cyl(b, 0.6, 1.2, Vector3(-0.2, 1.0, -3.1))
-	WorldProps.plaque(b, Vector3(0.6, 1.8, -2.6), "Look in the pot", "Ash. But it has been stirred.", 1.5)
+	WorldProps.plaque(b, Vector3(0.6, 1.8, -2.6), "Look in the pot", "There is only ash in the pot. But someone has stirred it.", 1.5)
 	g.spots["Cook"] = [_on_floor(b, Vector3(-0.1, 0, -2.05)), yaw + PI]
 	WorldProps.box(b, Vector3(3.4, 0.16, 1.2), Vector3(3.4, 1.85, -0.6), K.mat("char"), Vector3(0, 0.1, 0.02))
 	for sx: float in [2.2, 4.6]:
@@ -506,7 +506,7 @@ func _kitchen() -> void:
 	var tub := WorldProps.body(wash, Vector3(0.4, 0, -4.1))
 	WorldProps.part(tub, MeshKit.column([[0.0, 0.55, 0.40], [0.5, 0.75, 0.55], [0.55, 0.80, 0.60], [0.5, 0.66, 0.46], [0.12, 0.5, 0.35]], 18), Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.32, 0.50, 0.42), "gradient": 1.0, "outline": 0.012, "spec": 0.5, "grain": 0.3}))
 	WorldProps.collider(tub, Vector3(1.4, 0.55, 1.1), Vector3(0, 0.27, 0))
-	var cache := WorldCache.new("kg_wash", true, 0, "Under the washing, dry as the day it was put there. A cook's cat's collar, a laundress's thimble, and somebody's whole savings in one warm lump.")
+	var cache := WorldCache.new("kg_wash", true, 0, "Under the dry washing, you find a cat's collar, a thimble, and someone's savings.")
 	cache.position = Vector3(2.4, 0, -4.3)
 	cache.rotation.y = -0.3
 	wash.add_child(cache)
@@ -540,7 +540,7 @@ func _lane() -> void:
 		var a: float = TAU * k / 14.0
 		var q: Vector2 = L.COLD + Vector2(sin(a), cos(a)) * (3.7 + 0.3 * sin(k * 2.2))
 		K.drift(g, q.x, q.y, 1.0 + 0.3 * sin(k * 1.7), 0.24 + 0.1 * sin(k * 3.1), a)
-	WorldProps.plaque(b, Vector3(0, 0.8, 0), "Look at the bare ground", "Ash comes down on everything here. It comes down on you. It does not come down on this. Every flake that gets near turns aside, politely, and lands somewhere else.\n---\nIt is cold, too: not like weather. Like the bottom of a well.\n---\nFlick, very small: \"Something stood here. While all that was burning, something stood here and watched, and it wasn't even WARM. Can we go? I'd like to go.\"", 2.8)
+	WorldProps.plaque(b, Vector3(0, 0.8, 0), "Look at the bare ground", "Ash falls on everything here, but not on this one spot.\n---\nThe ground is very cold.\n---\nFlick, very quietly: \"I think something stood here on that night. It just watched everything burn. Can we go, please?\"", 2.8)
 	for h: Array in [[-22.0, -95.0, 1.6, 0.9], [27.0, -92.0, 1.9, 1.1]]:
 		K.heap(g, h[0], h[1], h[2], h[3])
 
@@ -580,7 +580,7 @@ func _graveyard() -> void:
 		K.beam(ly, Vector3(sx * 1.85, 2.65, -1.7), Vector3(sx * 1.85, 2.7, 1.7), 0.13, false)
 	WorldProps.part(ly, WorldProps.mesh("keep_lych", func() -> Mesh: return WorldProps.roof_mesh(5.2, 1.9, 1.5)), WorldProps.mat("tile_blue"), Vector3(0, 2.7, 0), Vector3.ONE, Vector3(0.02, 0, 0.05))
 	WorldProps.collider(ly, Vector3(5.0, 0.3, 3.6), Vector3(0, 3.2, 0))
-	WorldProps.plaque(ly, Vector3(1.9, 1.5, 1.4), "Read the lychgate", "Along the beam, in brass letters, polished:\n\nALL PRESENT.\n\nUnder that, on a bit of slate, in chalk: \"Wipe your feet. - A. Dole.\"", 1.9)
+	WorldProps.plaque(ly, Vector3(1.9, 1.5, 1.4), "Read the lychgate", "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.\n\nUnder that, there is a note: \"Please wipe your feet. - Agnes Dole\"", 1.9)
 	g.spots["Dunstan"] = [WorldProps.gnd(g, L.LYCH.x - 4.6, L.LYCH.y + 4.6), 0.9]
 	g.spots["brazier"] = [WorldProps.gnd(g, L.LYCH.x - 3.75, L.LYCH.y + 5.35), 0.0]
 	# the stones, in rows that follow the ground
@@ -601,7 +601,7 @@ func _graveyard() -> void:
 			WorldProps.part(rows, WorldProps.mesh("keep_mound", func() -> Mesh: return MeshKit.blob(12, 0.08, 1.0, 0.9)), g.turf, at + Vector3(0, -0.04, 1.05), Vector3(0.55, 0.22, 1.05), Vector3(0, lean.y, 0))
 			_flowers_at(q, 5 if (k + r) % 3 == 0 else 2)
 	g.graves = made
-	for e: Array in [[Vector2(66.0, -25.5), "HOB TANNER. ARCHER.\nHE SAID IT WAS NOTHING."], [Vector2(75.5, -37.0), "SERGEANT ALICE WREN.\n\"FORM A LINE.\""], [Vector2(83.0, -29.5), "A HORSE.\n(He was better company than the captain.)\nThe captain is over there."], [Vector2(55.0, -37.0), "Forty stones, all alike, in three straight rows. Names on every one: COBB. HOLLIS. MARL. RUDGE. Nothing else, not even a date. The turf in front of them has never been dug."]]:
+	for e: Array in [[Vector2(66.0, -25.5), "HOB TANNER, ARCHER.\nHe always made us laugh."], [Vector2(75.5, -37.0), "SERGEANT ALICE WREN.\nShe got everyone to stand in line."], [Vector2(83.0, -29.5), "BUTTON, A HORSE.\nHe was a good friend."], [Vector2(55.0, -37.0), "There are forty stones here, in three straight rows. They only have names on them: COBB. HOLLIS. MARL. RUDGE. Nobody has ever dug a grave here."]]:
 		var q4: Vector2 = e[0]
 		WorldProps.plaque(g, WorldProps.gnd(g, q4.x, q4.y) + Vector3(0, 0.7, 0), "Read the stone", e[1], 1.8)
 	_crypts()
@@ -662,7 +662,7 @@ func _crypts() -> void:
 		WorldProps.box(b, Vector3(2.4, 0.3, 0.9), Vector3(0, 0.62, 1.1), K.mat("flag"))
 		if not open:
 			WorldProps.box(b, Vector3(1.9, 2.6, 0.2), Vector3(0, 2.1, -0.2), K.mat("bronze"))
-			WorldProps.plaque(b, Vector3(0, 1.9, 0.9), "Read the lintel", "THE WREN FAMILY. NO CALLERS." if q.x < 80.0 else "CAPTAIN SIR EDRIC FELL.\nHe asked for something tasteful.\n\n(He did not get it. There is a stone eagle, and the eagle has been given his ears.)", 1.9)
+			WorldProps.plaque(b, Vector3(0, 1.9, 0.9), "Read the lintel", "THE WREN FAMILY.\nPLEASE DO NOT DISTURB." if q.x < 80.0 else "CAPTAIN SIR EDRIC FELL.\n\nThere is a big stone eagle on top.", 1.9)
 			continue
 		var bars := WorldBars.new(1.9, 2.5)
 		bars.position = Vector3(0, 0.9, 0.0)
@@ -674,12 +674,12 @@ func _crypts() -> void:
 		glint.position = Vector3(0, 2.3, -2.4)
 		b.add_child(glint)
 		WorldProps.box(b, Vector3(1.0, 0.8, 2.0), Vector3(-0.95, 1.3, -2.6), K.mat("grave"))
-		var c := WorldCache.new("kg_crypt", false, 50, "On the lid, under a glove: the garrison's burial money, for all of them, paid in every quarter-day for six hundred years. It was never spent. There was never anybody to bury.")
+		var c := WorldCache.new("kg_crypt", false, 50, "Someone saved this money to pay for the soldiers' funerals. It was never used, because there was nobody to bury.")
 		c.position = Vector3(0.85, 0.93, -3.0)
 		b.add_child(c)
 		g.spots["crypt"] = [b.transform * Vector3(0, 0.95, 2.6), float(e[1]) + PI]
 		g.spots["crypt_in"] = [b.transform * Vector3(0.3, 0.95, -1.6), float(e[1]) + PI]
-		WorldProps.plaque(b, Vector3(0.95, 1.9, 0.9), "Read the lintel", "FOR WHOEVER IS LEFT.\n\nThe bars are padlocked, and the padlock has been filled with lead by somebody careful.", 1.6)
+		WorldProps.plaque(b, Vector3(0.95, 1.9, 0.9), "Read the lintel", "FOR WHOEVER IS LEFT.\n\nThe bars are locked, and someone has filled the lock with lead.", 1.6)
 
 
 ## The last stone, for the one who had no name to put on it. It cracked across the night it was set up.
@@ -705,12 +705,12 @@ func _unnamed() -> void:
 	stone.mended.connect(func(on: bool) -> void:
 		if on and not GameState.flag("kg_stone"):
 			GameState.flags["kg_stone"] = true
-			g.say("The pieces go up one on another like somebody getting out of bed. You can read it now.\n---\nKEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU GOT TO.\nCOME IN WHEN YOU'RE DONE.\n---\nFlick does not say anything for quite a long time.\n---\nFlick: \"That's a nice thing. To leave out for somebody. ...We should tell Agnes it's mended.\"")
+			g.say("The pieces go back together, and now you can read the stone.\n---\nKEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU WENT.\nCOME IN WHEN YOU'RE DONE.\n---\nFlick does not say anything for a while.\n---\nFlick: \"That's so nice of them. They saved a place for her. Let's tell Agnes that it's fixed.\"")
 			GameState.save_game())
 	WorldProps.plaque(stone, Vector3(0, 0.9, 0.6), "Read the stone", func() -> String:
 		if stone.on:
-			return "KEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU GOT TO.\nCOME IN WHEN YOU'RE DONE."
-		return "The last of the new stones, a little apart. It is in nine pieces. Someone has tried to mend it with lime, and then with pitch, and then, it looks like, with jam.\n\nYou can read KEPT FOR THE, and COME IN.", 2.2)
+			return "KEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU WENT.\nCOME IN WHEN YOU'RE DONE."
+		return "This is the newest stone. It has broken into nine pieces. Someone has tried to glue it together, but it did not work.\n\nYou can only read KEPT FOR THE, and COME IN.", 2.2)
 
 
 # ---------------------------------------------------------------- the chapel
@@ -773,7 +773,7 @@ func _chapel() -> void:
 	window.centre = Vector3.ZERO
 	g.add_child(window)
 	WorldProps.plaque(b, Vector3(1.6, up + 1.2, -4.9), "Look at the window", func() -> String:
-		return "Orange, gold, red, one blue: a bird going up, if you let your eyes go soft." if window.on else "There was a rose window over the altar. There are seven bits of it left, along the bottom, like teeth.\n\nThe rest is underfoot. You have been crunching on it.", 2.0)
+		return "The window is whole again. The orange, gold and red glass shows a bird flying up." if window.on else "There was a round window here, a rose window, but only seven pieces are left in it.\n\nThe rest of the glass is on the floor.", 2.0)
 	# where its light would fall
 	glow = MeshInstance3D.new()
 	var disc := SurfaceTool.new()
@@ -815,7 +815,7 @@ func _chapel() -> void:
 		slab_it.enabled = false
 		Sfx.play("stone", -6.0, 1.2)
 		g.create_tween().tween_property(lid, "position:x", lid.position.x - 1.35, 0.8)
-		g.say("The light lies on one slab and no other. It has a finger-hole in it, worn smooth.\n---\nUnder it, in a biscuit tin: 80 SUNSTONES, and the chapel accounts. \"ROOF FUND. Do not tell the captain. Do not tell the king's man. DO NOT TELL COOK. - O.\"")
+		g.say("The light from the window shines on one stone in the floor. There is a small hole in it for your finger.\n---\nUnder the stone is a tin box with 80 SUNSTONES and a note. \"Money for the new roof. Please don't tell the captain, and DON'T TELL COOK. - Odo\"")
 		GameState.add_sunstones(80)
 		GameState.save_game()
 	if GameState.flag("kg_slab"):
@@ -831,7 +831,7 @@ func _window_mended(on: bool) -> void:
 	slab_it.enabled = on and not GameState.flag("kg_slab")
 	if on and not GameState.flag("kg_rose_seen"):
 		GameState.flags["kg_rose_seen"] = true
-		g.say("The glass gets up off the floor, all of it, tinkling, and remembers where it went.\n---\nColour comes down the nave behind you and lies on the floor, in one place, as neat as a rug.")
+		g.say("All the glass flies up from the floor and goes back into the window.\n---\nColored light shines into the chapel. It falls on one place on the floor.")
 
 
 func _pane(c: Color, k: float) -> ShaderMaterial:
@@ -934,7 +934,7 @@ func _home() -> void:
 		WorldProps.part(bed, g._bush_meshes[k2 % 3], K.mat("green"), at2, Vector3(0.26, 0.20, 0.26), Vector3(0, k2, 0))
 		for m in 5:
 			WorldProps.part(bed, WorldProps.mesh("keep_cabbage", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(0, -0.05, 0.08), Vector3(0, 0.10, 0.27), Vector3(0, 0.24, 0.32)]), [Vector2(0.09, 0.012), Vector2(0.19, 0.014), Vector2(0.09, 0.01)], 7)), K.mat("green"), at2, Vector3.ONE * (0.9 + (k2 % 3) * 0.12), Vector3(0, m * TAU / 5.0 + k2, 0))
-	WorldProps.plaque(bed, Vector3(0, 0.7, 0), "Look at the cabbages", "Eight cabbages, in ground-up ash and forty years of tea leaves. They are enormous. There is a small sign: NOT YET.", 1.9)
+	WorldProps.plaque(bed, Vector3(0, 0.7, 0), "Look at the cabbages", "Eight huge cabbages are growing here. There is a small sign: \"Not ready yet.\"", 1.9)
 	var wa: Vector2 = yard.call(Vector3(-6.0, 0, 3.4))
 	var wb: Vector2 = yard.call(Vector3(-6.6, 0, -1.4))
 	WorldProps.laundry(g, wa, wb)
@@ -957,46 +957,46 @@ func _agnes() -> String:
 	var s: int = KeepWatch.step()
 	if not GameState.flag("kg_met"):
 		GameState.flags["kg_met"] = true
-		g.say("Agnes Dole: \"Hello. You're not dead, are you? Only I've no room till Thursday.\"\n---\nAgnes Dole: \"Agnes. I do the graves. My great-grandmother did the laundry here. She got out by the little door that night, with a wet sheet over her head and Cook's cat under one arm. A girl held it open for them. Then the girl went back in, and shut it.\"\n---\nAgnes Dole: \"They cut forty stones, after, and dug nothing. There was nobody to put in. Not a button. I dust them anyway.\"\n---\nAgnes Dole: \"Those grey ones standing about aren't ghosts. Ghosts WANT something. That's only the evening. It got left out.\"")
+		g.say("Agnes Dole: \"Oh, hello! It's nice to see someone who's alive. I don't get many visitors.\"\n---\nAgnes Dole: \"I'm Agnes, and I look after the graves. My great-grandmother worked here. On the night of the fire, a girl held the little door open so that everyone could get out. Then the girl went back in and closed it.\"\n---\nAgnes Dole: \"They put up forty stones afterward, but the graves are empty. Nobody was ever found.\"\n---\nAgnes Dole: \"Those grey people aren't ghosts. They won't hurt you. They think it's still that same evening.\"")
 		g.goal()
 		return " "
 	if GameState.flag("keep_done") and not GameState.flag("kg_agnes_peace"):
 		GameState.flags["kg_agnes_peace"] = true
-		return "Agnes Dole: \"It stopped. Forty years I've swept that path every morning and this morning there was nothing ON it. I didn't know what to do with my hands.\"\n\nShe looks at the sky for a bit, as if it had said something rude and she had rather liked it."
+		return "Agnes Dole: \"It stopped! I've swept ash off that path every morning for forty years, and this morning there wasn't any. I don't know what to do with myself!\"\n\nShe looks up at the sky and smiles."
 	if GameState.flag("kg_stone") and not GameState.flag("kg_stone_paid"):
 		GameState.flags["kg_stone_paid"] = true
-		g.say("Agnes Dole: \"You never. With what? I tried LIME. I tried PITCH.\"\n---\n(You do not ask about the jam.)\n---\nAgnes Dole: \"'Come in when you're done.' That was Gran's idea, the wording. She said you don't put 'rest in peace' on somebody who's only late.\"\n---\nAgnes Dole: \"She left this to go under it. Said it was dropped by the little door, that night, still hot. It's still hot. You'd better have it, love, it's never once been warm for me.\"")
+		g.say("Agnes Dole: \"You fixed the stone? How did you do that? I tried everything!\"\n---\nAgnes Dole: \"My gran chose those words. She said the girl wasn't dead, she was only late.\"\n---\nAgnes Dole: \"And this is for you. Someone dropped it by the little door that night, and it has been hot ever since. I think it belongs with you, love.\"")
 		GameState.add_shard()
 		GameState.save_game()
 		return " "
 	if GameState.has_item("rekindle") and not GameState.flag("kg_stone") and not GameState.flag("kg_stone_asked"):
 		GameState.flags["kg_stone_asked"] = true
-		return "Agnes Dole: \"You've a look about you like somebody who's learned to do something. Is it anything in the way of STONE?\"\n\nShe looks over at the last of the new graves, a little apart from the rest.\n\n\"That one went to bits the night it was put up. It's the only one I mind about.\""
+		return "Agnes Dole: \"Can you fix broken things? Could you have a look at a STONE for me?\"\n\nShe looks over at the newest grave, a little apart from the others.\n\n\"It broke on the night we put it up. It's the one I care about the most.\""
 	if not GameState.flag("kg_door"):
 		match s:
 			0:
 				if GameState.flag("kg_boot"):
-					return "Agnes Dole: \"Is that Cobb's boot? Well, don't show ME. He's in the barracks, sat on his bed, same as he has been.\""
-				return "Agnes Dole: \"The great door? It's not locked. It's just that the watch is still on, and nothing opens till the watch is off. There's a board outside the barracks, south-east corner. It's young Cobb holding everything up, and he's only got one boot.\"\n\n\"I'd ask the dog.\" (She nods south-west, at the kennels.)"
+					return "Agnes Dole: \"Is that Cobb's boot? You should take it to him. He's in the barracks, sitting on his bed.\""
+				return "Agnes Dole: \"The great door won't open until all the guards have been relieved. There's a board about it outside the barracks, in the southeast corner. Young Cobb has to go first, but he's only got one boot.\"\n\n\"I think the dog has the other one.\" (She points southwest, to the kennels.)"
 			1:
-				return "Agnes Dole: \"So you got Cobb up on the west wall. Forty years he's been looking for that boot. ...The one with the birds? That's Hollis. You can see the jackdaws from anywhere. It's getting UP there. There used to be a look-out in that oak, now that's taller than anything.\""
+				return "Agnes Dole: \"You found Cobb's boot for him! That's wonderful. The one with the birds is Bess Hollis. Look for the jackdaws, up on the broken tower. You can't climb it, but that big oak tree is even taller.\""
 			2:
-				return "Agnes Dole: \"Dunstan? He's just outside my gate, bless him, by the lychgate. He's been cold since before my mother was born. I did try lighting that brazier. It doesn't care for matches.\""
+				return "Agnes Dole: \"Dunstan is just outside my gate. The poor man is always cold. I tried to light his brazier for him, but matches don't work on it.\""
 			3:
 				if not GameState.flag("kg_brazier"):
-					return "Agnes Dole: \"He won't hand it over cold. He's right, it's on the board. It wants something hotter than a match.\""
-				return "Agnes Dole: \"That only leaves the gate, then. East side. Go and look at the wall by the windlass. I don't sweep there. It didn't seem my place.\""
+					return "Agnes Dole: \"He can't leave while his brazier is cold. That's the rule. You'll need something hotter than a match.\""
+				return "Agnes Dole: \"Now only the gate is left, on the east side. Have a look at the wall next to the wheel. I never clean there. It didn't feel right.\""
 			4:
-				return "Agnes Dole: \"I heard a bell. There ISN'T a bell. ...I should go and look at the great door, if I were you. I'll be here. I'm always here, it's rather the point of me.\""
+				return "Agnes Dole: \"I heard a bell! But there isn't any bell here. I think you should go and look at the great door.\""
 	return ""
 
 
 func _small_talk() -> String:
 	if GameState.flag("keep_done"):
-		return "Agnes Dole: \"There's a thing growing by the step. I don't know what it is. I've put a sign on it that says NOT YET.\""
+		return "Agnes Dole: \"Something is growing next to my step! I don't know what it is yet. I'll have to wait and see.\""
 	if GameState.is_night():
-		return "Agnes Dole: \"The moonflowers do that every night. I never planted them. Mind the far side after dark, there's shadows over there without anybody in them.\""
-	return ["Agnes Dole: \"How do I get in and out? There's a ladder. I pull it up after me. I'm not daft.\"", "Agnes Dole: \"People say, isn't it lonely. I say, compared to what.\"", "Agnes Dole: \"The hall's got something in it. I don't go in the hall. I've put it on my list, and I've put it at the bottom.\""][Time.get_ticks_msec() / 1000 % 3]
+		return "Agnes Dole: \"Those moonflowers open every night. I didn't plant them. Be careful on the other side after dark, because there are strange shadows there.\""
+	return ["Agnes Dole: \"I have a ladder, so I can climb over the wall. I pull it up behind me.\"", "Agnes Dole: \"People ask me if I get lonely here. I don't, really. I like the quiet.\"", "Agnes Dole: \"There's something in the hall. I never go in there, and you should be very careful if you do.\""][Time.get_ticks_msec() / 1000 % 3]
 
 
 # ---------------------------------------------------------------- trees that did not make it

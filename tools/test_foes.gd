@@ -1258,7 +1258,8 @@ func _deaths() -> void:
 			if not body_ and i > t0 + 70:
 				break
 		var secs: float = t0 / 60.0
-		check("%s goes: out of the fight at once, once, no harm in it, and it takes its time (%.2f s)" % [id, secs], out and not solid and once == 1 and died[0] == 1 and GameState.hearts == GameState.max_hearts and secs > 0.4 and secs < 3.2, "out %s solid %s died %d/%d hearts %d" % [out, solid, once, died[0], GameState.hearts])
+		# (the keepers kneel, or come apart, and take longer over it)
+		check("%s goes: out of the fight at once, once, no harm in it, and it takes its time (%.2f s)" % [id, secs], out and not solid and once == 1 and died[0] == 1 and GameState.hearts == GameState.max_hearts and secs > 0.4 and secs < (5.0 if id in ["sentinel", "swarden", "striker"] else 3.2), "out %s solid %s died %d/%d hearts %d" % [out, solid, once, died[0], GameState.hearts])
 		if not id in ["lurker", "beetle", "sentinel", "striker", "swarden"]:       # (too great to be raised)
 			check("%s: its ash can be raised, and not before it has fallen" % id, not heap_early and (shown or id == "skimmer"), "early %s shown %s" % [heap_early, shown])
 	# and if the place is left half way through

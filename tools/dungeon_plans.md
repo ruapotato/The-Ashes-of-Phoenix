@@ -53,6 +53,22 @@ room; a wrong urn says why.
 
 ---
 
+# CHANGED SINCE THE SURVEYS: Heartwood, Aerie, Hollow
+
+The surveys below describe these three as they were before this list.
+
+- **Heartwood.** Year Room: the third clue is now in the room. Pipes, pans and lift say what is wrong. The Store is
+  entered as ash through bars, not by floating the egg in. The 1.75 m ledge under key 2 cannot be grabbed. Two sure heart
+  pots in the Pool. Left as it is: egg-and-hatch in four places, Two Nests and Loft back to back.
+- **Aerie.** Sail Loft: she climbs two stacks of bales to the balcony. Organ Room: no balcony, all three flutes on the
+  floor. Left as it is: riding a wind to a balcony in the other rooms, and most locks one new room after their key.
+- **Hollow.** Hall: the caged gallery comes down to the floor when both lamps burn (no draught to ride). Bars: two plates
+  at once, one each side. The four ledges now differ (second long and low, third a tall chimney, fourth five-sided), and
+  the Candle/Landing stair shaft is square. Left as it is: the numbered heaps in the Swept Room.
+- **All dungeons on the shared kit:** harks give up when she is more than 10.2 m from their home.
+
+---
+
 # SURVEY: Pacing survey: Shrine, Forge, Heartwood
 
 Read from the code as of 10:33 today. shrine.gd and dungeon.gd were saved minutes earlier, so line numbers may drift. Nothing was run.

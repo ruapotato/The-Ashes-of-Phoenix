@@ -124,7 +124,7 @@ func _physics_process(delta: float) -> void:
 			_waited = true
 			return
 		# (she may have walked away since: but only if there was something to read first)
-		if bool(_main.get("_busy")) or _ember.frozen or (_waited and _ember.global_position.distance_to(_at) > 9.0):
+		if _main.get("_busy") == true or _ember.frozen or (_waited and _ember.global_position.distance_to(_at) > 9.0):
 			queue_free()             # she has gone somewhere else meanwhile
 			return
 		_begin()
@@ -155,7 +155,7 @@ func _physics_process(delta: float) -> void:
 	if _t >= goes and not _gone:
 		_gone = true
 		_main.call("goto", target)
-	elif _gone and not bool(_main.get("_busy")):
+	elif _gone and not _main.get("_busy") == true:
 		# the way is not open after all: give her back where she stands
 		_refused += delta
 		if _refused > 0.1:

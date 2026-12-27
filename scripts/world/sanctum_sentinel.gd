@@ -18,8 +18,10 @@ const BLOWS := 3              # how many it takes in one recovery before it gets
 var _fires: Array = []        # {"wait", "r", "at", "mesh"}
 var _last_state := "chase"
 var _fire_mat: ShaderMaterial
+var _tongue_mat: ShaderMaterial
 var _ring_mesh: ArrayMesh
 var _stung := 0
+var body: SentinelBody        # everything there is to see of it
 
 
 func _init() -> void:
@@ -28,7 +30,26 @@ func _init() -> void:
 	music_cue = "boss"
 	shockwave = false         # the Warden's own ring can be caught on a shield; this one's cannot
 	_fire_mat = Mats.toon(Color(1.0, 0.5, 0.12), {"emission": Color(3.0, 1.3, 0.3), "outline": 0.0})
-	_ring_mesh = MeshKit.ring(1.0, 1.0, Vector2(0.12, 0.26), 48)
+	_tongue_mat = Mats.flame(Color(1.0, 0.34, 0.04), Color(1.0, 0.90, 0.45), 2.2, 0.0)
+	_tongue_mat.set_shader_parameter("fire", 1.6)
+	_ring_mesh = MeshKit.ring(1.0, 1.0, Vector2(0.05, 0.20), 64)
+
+
+func _build_look(_stone: Color) -> void:
+	_bare_arms()
+	body = SentinelBody.new()
+	body.host = self
+	add_child(body)
+
+
+## Its body stays, and kneels; there is nobody in it to be fought any more.
+func _go_down(from: Node3D) -> void:
+	var push: Vector3 = global_position - from.global_position if from != null else -global_basis.z
+	body.reparent(get_parent(), true)
+	body.perish(push)
+	remove_from_group("enemy")
+	collision_layer = 0
+	queue_free()
 
 
 func enraged() -> bool:
@@ -67,7 +88,11 @@ func _light(wait: float) -> void:
 	mesh.visible = false
 	add_child(mesh)
 	mesh.global_position = global_position + Vector3(0, 0.15, 0)
-	_fires.append({"wait": wait, "r": RING_START, "at": global_position, "mesh": mesh})
+	var tongues: MultiMeshInstance3D = BossBody.crest(_tongue_mat, "tongue")
+	tongues.visible = false
+	mesh.add_child(tongues)
+	tongues.global_position = global_position
+	_fires.append({"wait": wait, "r": RING_START, "at": global_position, "mesh": mesh, "tongues": tongues})
 
 
 func _physics_process(delta: float) -> void:
@@ -89,6 +114,8 @@ func _physics_process(delta: float) -> void:
 		f["r"] = r
 		mesh.visible = true
 		mesh.scale = Vector3(r, 1.0, r)
+		(f["tongues"] as MultiMeshInstance3D).visible = true
+		BossBody.run_crest(f["tongues"], r)
 		if ember:
 			var d: Vector3 = ember.global_position - (f["at"] as Vector3)
 			var flat: float = Vector2(d.x, d.z).length()

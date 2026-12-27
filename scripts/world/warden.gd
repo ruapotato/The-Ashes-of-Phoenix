@@ -26,13 +26,25 @@ var _core := Color(0.4, 0.85, 1.0)
 func _init(stone_col: Color = Color(0.42, 0.50, 0.50), core_col: Color = Color(0.4, 0.85, 1.0)) -> void:
 	add_to_group("enemy")
 	collision_mask = 5
-	var stone := Mats.toon(stone_col, {"outline": 0.03, "shade_soft": 0.05})
-	var dark := Mats.toon(stone_col.darkened(0.35), {"outline": 0.03, "shade_soft": 0.05})
-	var moss := Mats.toon(Color(0.26, 0.42, 0.22), {"outline": 0.0})
 	_core = core_col
 	_core_mat = Mats.toon(core_col, {"emission": core_col * 2.4, "outline": 0.0})
 	_body = Node3D.new()
 	add_child(_body)
+	_build_look(stone_col)
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 1.0
+	cap.height = 3.5
+	cs.shape = cap
+	cs.position.y = 1.75
+	add_child(cs)
+
+
+## What it looks like. (The two arms are turned by the fight; a body of its own - see BossBody - only needs them to be there.)
+func _build_look(stone_col: Color) -> void:
+	var stone := Mats.toon(stone_col, {"outline": 0.03, "shade_soft": 0.05})
+	var dark := Mats.toon(stone_col.darkened(0.35), {"outline": 0.03, "shade_soft": 0.05})
+	var moss := Mats.toon(Color(0.26, 0.42, 0.22), {"outline": 0.0})
 	_p(_body, MeshKit.round_box(Vector3(2.0, 1.7, 1.3), 0.25, 0.08, 3), stone, Vector3(0, 2.0, 0))
 	_p(_body, MeshKit.round_box(Vector3(1.5, 0.9, 1.1), 0.2, 0.08, 4), dark, Vector3(0, 1.0, 0))
 	_p(_body, MeshKit.round_box(Vector3(0.9, 0.75, 0.9), 0.2, 0.06, 5), stone, Vector3(0, 3.15, 0.1))
@@ -47,13 +59,16 @@ func _init(stone_col: Color = Color(0.42, 0.50, 0.50), core_col: Color = Color(0
 		_arms.append(arm)
 		_p(arm, MeshKit.column([[0.2, 0.34, 0.34], [-1.0, 0.30, 0.30], [-1.9, 0.46, 0.46], [-2.2, 0.38, 0.38]], 10), stone)
 		_p(arm, MeshKit.round_box(Vector3(0.9, 0.7, 0.9), 0.2, 0.08, 7), dark, Vector3(0, -2.1, 0))
-	var cs := CollisionShape3D.new()
-	var cap := CapsuleShape3D.new()
-	cap.radius = 1.0
-	cap.height = 3.5
-	cs.shape = cap
-	cs.position.y = 1.75
-	add_child(cs)
+
+
+func _bare_arms() -> void:
+	for i in 2:
+		_arms.append(FoeKit.pivot(_body, Vector3.ZERO))
+
+
+## What is left of it when it has had enough.
+func _go_down(from: Node3D) -> void:
+	FoeDeath.fall(self, from, "kneel")
 
 
 func _p(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE) -> void:
@@ -75,7 +90,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		Sfx.play("block", -8.0, 0.6)
 	if hp <= 0:
 		died.emit()
-		FoeDeath.fall(self, from, "kneel")
+		_go_down(from)
 
 
 func _physics_process(delta: float) -> void:

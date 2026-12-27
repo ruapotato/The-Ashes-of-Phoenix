@@ -60,21 +60,21 @@ const TIPS := [
 	["move", "Move: {move}.   Look around: {cam}."],
 	["jump", "Jump with {jump}."],
 	["talk", "Walk up to people and things, then press {interact}."],
-	["flick", "Not sure where to go?  Ask Flick with {hint}."],
+	["flick", "Not sure where to go?  Press {hint} to ask Flick."],
 	["menus", "{map} opens the map and your errands.   {pause} pauses."],
 ]
 ## Taught when the thing is first in her hands: [text, the action that shows she has understood].
 const ITEM_TIPS := {
-	"emberblade": ["Swing the Emberblade with {attack}.", "attack"],
+	"emberblade": ["Press {attack} to swing the Emberblade.", "attack"],
 	"wingshield": ["Hold {block} to raise the Wingshield.", "block"],
 	"phoenix_plume": ["Glide: jump, then hold {jump} in the air.", "jump"],
 	"wand": ["Wand: tap {flare} for a bolt.  Hold it, then let go, for a burst.", "flare"],
 	"swim": ["Swimming: hold {block} to dive.  Rise with {jump}.", "block"],
-	"ashform": ["Ash form: press {ash} to crumble and drift through bars.", "ash"],
-	"egg": ["Phoenix egg: set it down with {egg}. Press {egg} again to burn up and hatch there.", "egg"],
-	"rekindle": ["Rekindle: face something broken and press {rekindle}. You can hold one thing whole at a time.", "rekindle"],
-	"updraft": ["Updraft: while you glide, let go of {jump} and tap it again to climb. Three beats to a flight.", "jump"],
-	"breath": ["Second Breath: tap {breath} to heal.  Hold it by a fallen foe to raise it; hold again to make it stay.", "breath"],
+	"ashform": ["Ash form: press {ash} to turn into ash and float through bars.", "ash"],
+	"egg": ["Phoenix egg: press {egg} to put it down. Press {egg} again to come back to life where it is.", "egg"],
+	"rekindle": ["Rekindle: face something broken and press {rekindle} to repair it. Only one thing stays repaired at a time.", "rekindle"],
+	"updraft": ["Updraft: while you glide, let go of {jump} and tap it again to fly higher. You can do this three times in a row.", "jump"],
+	"breath": ["Second Breath: tap {breath} to heal.  Hold it by a fallen enemy to bring it back as a friend. Hold again to make it wait.", "breath"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
 

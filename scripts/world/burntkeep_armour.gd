@@ -57,13 +57,92 @@ static func pieces(captain: bool = false) -> Array:
 		for sx: float in [1.0, -1.0]:
 			for k in 3:
 				add.call("arm_l" if sx > 0.0 else "arm_r", MeshKit.gem(5, 0.5, 1.4, 0.2, 0.05), "trim", Vector3(sx * (0.06 + 0.07 * k), 0.13 - 0.05 * k, 0.0), Vector3(0, 0, -sx * (0.3 + 0.3 * k)), Vector3(0.05, 0.10, 0.05))
+		_office(add)
 	return p
+
+
+## What makes a suit of plate a captain's, and what forty years at a burning gate have done to it: a haute-piece at either
+## side of his neck, fluted lames, roundels, a tower on his breast, the chain and the keys of his office - and dints, and a
+## bite out of the skirt of it, and one arrow nobody ever pulled out.
+static func _office(add: Callable) -> void:
+	for sx: float in [1.0, -1.0]:
+		var a: String = "arm_l" if sx > 0.0 else "arm_r"
+		var l: String = "leg_l" if sx > 0.0 else "leg_r"
+		# a great pauldron over the plain one, its edges rolled, with a wall standing up beside his neck
+		add.call(a, FoeKit.shape("captain_pauldron%d" % int(sx), func() -> Array:
+			var b: Array = []
+			for k in 4:
+				b.append(FoeKit.bit(BossBody.slab(-1.35, 1.35, -0.055, 0.075, func(v: float) -> Vector2: return Vector2(0.235 - 0.012 * k, 0.225 - 0.012 * k) * (1.0 - 0.38 * v), 0.018, 20 + k, Callable(), 0.03, 0.012, 16, 8), Vector3(sx * (0.005 + 0.030 * k), 0.085 - 0.080 * k, 0), Vector3.ONE, Vector3(0, sx * PI * 0.5, -sx * (0.10 + 0.13 * k)), Color(0.75, 0.75, 0.78), Color.WHITE))
+			b.append(FoeKit.bit(BossBody.cut(PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.15, 0.13), Vector2(0.06, 0.20), Vector2(-0.08, 0.17), Vector2(-0.16, 0.08), Vector2(-0.17, 0.0)]), 0.022, 0.12), Vector3(-sx * 0.10, 0.10, 0.01), Vector3.ONE, Vector3(0, sx * PI * 0.5, sx * 0.22), Color.WHITE))
+			return b, 0.3), "steel", Vector3.ZERO)
+		add.call(a, BossBody.cut(BossBody.disc(0.060, 14), 0.022, 0.35, 0.022), "trim", Vector3(sx * 0.02, -0.06, 0.205), Vector3(-0.1, sx * 0.3, 0))
+		# flutes down the vambrace, a wing on the elbow and on the knee
+		for k in 3:
+			add.call(a, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.07 + (k - 1) * 0.035, -0.40, 0.072), Vector3(sx * 0.055 + (k - 1) * 0.030, -0.60, 0.115)]), [0.009, 0.007], 5), "trim", Vector3.ZERO)
+		add.call(a, BossBody.cut(BossBody.leaf(0.19, 0.14, 0.03, 0.4), 0.018, 0.2, 0.012), "steel", Vector3(sx * 0.155, -0.40, 0.0), Vector3(0, sx * PI * 0.5, 0))
+		add.call(l, BossBody.cut(BossBody.leaf(0.21, 0.15, 0.03, 0.4), 0.018, 0.2, 0.012), "steel", Vector3(sx * 0.095, -0.54, 0.03), Vector3(0, sx * PI * 0.5, 0))
+		for k in 3:
+			add.call(l, MeshKit.tube(PackedVector3Array([Vector3((k - 1) * 0.045, -0.12, 0.118), Vector3((k - 1) * 0.040, -0.36, 0.112)]), [0.010, 0.008], 5), "trim", Vector3.ZERO)
+		# tassets, buckled on, the left one with a bite out of it
+		add.call("hips", FoeKit.shape("captain_tasset%d" % int(sx), func() -> Array:
+			var b: Array = []
+			for k in 3:
+				var w: float = 0.125 + 0.010 * k
+				var pts := PackedVector2Array([Vector2(w, -0.12), Vector2(w - 0.01, 0.0), Vector2(-w + 0.01, 0.0), Vector2(-w, -0.12), Vector2(0.0, -0.15)])
+				if k == 2 and sx > 0.0:
+					pts = PackedVector2Array([Vector2(w, -0.05), Vector2(w - 0.01, 0.0), Vector2(-w + 0.01, 0.0), Vector2(-w, -0.13), Vector2(-0.03, -0.16), Vector2(0.01, -0.09), Vector2(0.05, -0.10)])
+				b.append(FoeKit.bit(BossBody.cut(pts, 0.020, 0.10), Vector3(0, -0.10 * k, 0.012 * k), Vector3.ONE, Vector3(-0.16, 0, 0), Color(0.70, 0.70, 0.74), Color.WHITE))
+				for q: float in [-1.0, 1.0]:
+					b.append(FoeKit.lump(Vector3(q * (w - 0.025), -0.02 - 0.10 * k, 0.018 + 0.012 * k), Vector3.ONE * 0.011, Color(1.0, 0.8, 0.45)))
+			return b, 0.3), "steel", Vector3(sx * 0.175, -0.13, 0.235), Vector3(0, sx * 0.42, 0))
+	# the gate he keeps, on his breast; and bands along the lames of his belly
+	add.call("torso", FoeKit.shape("captain_tower", func() -> Array:
+		return [FoeKit.bit(BossBody.cut(PackedVector2Array([Vector2(0.075, -0.085), Vector2(0.060, 0.030), Vector2(0.080, 0.030), Vector2(0.080, 0.085), Vector2(0.048, 0.085), Vector2(0.048, 0.055), Vector2(0.018, 0.055), Vector2(0.018, 0.085), Vector2(-0.018, 0.085), Vector2(-0.018, 0.055), Vector2(-0.048, 0.055), Vector2(-0.048, 0.085), Vector2(-0.080, 0.085), Vector2(-0.080, 0.030), Vector2(-0.060, 0.030), Vector2(-0.075, -0.085)]), 0.022, 0.08), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, Color.WHITE)], 0.2), "trim", Vector3(0, 0.29, 0.300), Vector3(-0.08, 0, 0))
+	for k in 3:
+		add.call("torso", MeshKit.ring(0.245 + 0.014 * k, 0.195 + 0.012 * k, Vector2(0.010, 0.016), 24, 5), "trim", Vector3(0, 0.06 + 0.075 * k, 0.0))
+	add.call("torso", MeshKit.ring(0.185, 0.165, Vector2(0.018, 0.030), 20, 6), "trim", Vector3(0, 0.565, 0.0))
+	# a chain of office, links and little gates
+	add.call("torso", FoeKit.shape("captain_collar", func() -> Array:
+		var b: Array = []
+		for k in 15:
+			var u: float = (k - 7) / 7.0
+			var at := Vector3(u * 0.285, 0.485 - 0.085 * (1.0 - u * u), 0.155 + 0.125 * (1.0 - u * u))
+			if k % 2 == 0:
+				b.append(FoeKit.bit(MeshKit.ring(0.021, 0.021, Vector2(0.006, 0.006), 9, 5), at, Vector3.ONE, Vector3(PI * 0.5 - 0.2, 0, u * 0.6), Color.WHITE))
+			else:
+				b.append(FoeKit.bit(MeshKit.round_box(Vector3(0.036, 0.030, 0.012), 0.005, 0.0, k), at, Vector3.ONE, Vector3(-0.2, u * 0.8, u * 0.6), Color.WHITE))
+		return b, 0.2), "trim", Vector3.ZERO)
+	add.call("hips", FoeKit.shape("captain_keys", func() -> Array:
+		var b: Array = [FoeKit.bit(MeshKit.ring(0.062, 0.062, Vector2(0.008, 0.008), 18, 5), Vector3.ZERO, Vector3.ONE, Vector3(PI * 0.5, 0, 0), Color.WHITE)]
+		for k in 5:
+			var a: float = (k - 2) * 0.34
+			var d := Vector3(sin(a), -cos(a), 0)
+			var at: Vector3 = d * 0.062
+			var long: float = 0.15 + 0.03 * (k % 2)
+			b.append(FoeKit.stick(at, at + d * long, 0.009, 0.008, Color.WHITE, Vector3.ZERO, 5))
+			b.append(FoeKit.bit(MeshKit.round_box(Vector3(0.036, 0.032, 0.010), 0.003, 0.0, k), at + d * (long - 0.02) + Vector3(cos(a), sin(a), 0) * 0.020, Vector3.ONE, Vector3(0, 0, a), Color.WHITE))
+		return b, 0.3), "trim", Vector3(-0.27, -0.10, 0.20), Vector3(0, -0.6, 0))
+	# the helm: a visor with breaths cut in it, hinged on two bosses
+	for sx: float in [1.0, -1.0]:
+		add.call("head", BossBody.cut(BossBody.disc(0.040, 12), 0.022, 0.35, 0.016), "trim", Vector3(sx * 0.155, 0.225, 0.02), Vector3(0, sx * PI * 0.5, 0))
+		for k in 5:
+			add.call("head", MeshKit.round_box(Vector3(0.011, 0.034, 0.010), 0.003), "dark", Vector3(sx * (0.030 + 0.018 * (k % 3)), 0.145 - 0.042 * (k / 3), 0.186 - 0.008 * (k % 3)), Vector3(0, sx * 0.35, sx * 0.2))
+	add.call("head", MeshKit.ring(0.158, 0.172, Vector2(0.009, 0.014), 24, 5), "trim", Vector3(0, 0.265, 0.0))
+	add.call("head", MeshKit.ring(0.150, 0.155, Vector2(0.014, 0.022), 22, 6), "steel", Vector3(0, 0.01, 0.0))
+	# the arrow
+	add.call("torso", FoeKit.shape("captain_arrow", func() -> Array:
+		var b: Array = [FoeKit.stick(Vector3(0, 0, -0.05), Vector3(0.02, 0.05, 0.34), 0.0085, 0.0075, Color(0.42, 0.28, 0.17), Vector3.ZERO, 6)]
+		for k in 3:
+			b.append(FoeKit.bit(BossBody.cut(PackedVector2Array([Vector2(0.034, -0.05), Vector2(0.034, 0.035), Vector2(0.0, 0.055), Vector2(0.0, -0.065)]), 0.004), Vector3(0.018, 0.045, 0.30), Vector3.ONE, (Basis(Vector3.BACK, k * TAU / 3.0) * Basis(Vector3.RIGHT, PI * 0.5)).get_euler(), Color(0.55, 0.50, 0.46), Color(0.25, 0.20, 0.19)))
+		return b, 0.3), "wood", Vector3(0.155, 0.27, 0.21), Vector3(-0.1, 0.35, 0))
 
 
 ## `rust` takes the shine off it; `lit` puts something behind the slot.
 static func suit_mats(rust: float = 0.0, lit: bool = false, captain: bool = false) -> Dictionary:
 	var c := Color(0.30, 0.33, 0.41).lerp(Color(0.34, 0.24, 0.20), rust)
 	var c2 := Color(0.52, 0.57, 0.67).lerp(Color(0.52, 0.40, 0.34), rust)
+	if captain:
+		return _captain_mats(lit)
 	return {
 		"steel": Mats.toon(c, {"color2": c2, "gradient": 1.0, "outline": 0.013, "spec": 0.7 - rust * 0.4, "rim": 0.45, "rim_color": Color(1.0, 0.62, 0.36)}),
 		"trim": Mats.toon(Color(0.70, 0.44, 0.16), {"color2": Color(0.96, 0.72, 0.30), "gradient": 1.0, "outline": 0.008, "spec": 0.8}),
@@ -71,6 +150,31 @@ static func suit_mats(rust: float = 0.0, lit: bool = false, captain: bool = fals
 		"dark": Mats.toon(Color(0.02, 0.015, 0.02), {"outline": 0.0, "rim": 0.0, "emission": Color(1.6, 0.55, 0.10) if lit else Color(0, 0, 0)}),
 		"plume": Mats.toon(Color(0.34, 0.05, 0.05), {"color2": Color(0.10, 0.06, 0.07), "gradient": 1.0, "outline": 0.008}),
 		"captain": captain,
+	}
+
+
+## The Captain's own: plate that has stood in a fire, with what is inside him showing in the cracks.
+static func _captain_mats(lit: bool) -> Dictionary:
+	var forged := func(tint: Color, opts: Dictionary, outline: float) -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/boss_stone.gdshader")
+		m.set_shader_parameter("tint", tint)
+		for k: String in opts:
+			m.set_shader_parameter(k, opts[k])
+		var o := ShaderMaterial.new()
+		o.shader = load("res://shaders/outline.gdshader")
+		o.set_shader_parameter("width", outline)
+		o.set_shader_parameter("color", Color(0.10, 0.04, 0.03))
+		m.next_pass = o
+		return m
+	return {
+		"steel": forged.call(Color(0.31, 0.33, 0.40), {"size": 2.6, "grain": 0.62, "bands": 0.10, "chips": 0.75, "cracks": 0.52, "crack_scale": 1.9, "heat": 0.65, "wet": 0.40, "grime": Color(0.09, 0.055, 0.05), "grime_amount": 0.75, "moss": Color(0.40, 0.36, 0.35), "moss_amount": 0.45, "rim_color": Color(1.0, 0.66, 0.40)}, 0.013),
+		"trim": forged.call(Color(0.62, 0.40, 0.14), {"size": 3.2, "grain": 0.60, "bands": 0.0, "chips": 0.5, "cracks": 0.0, "wet": 0.8, "grime": Color(0.13, 0.07, 0.04), "grime_amount": 0.55, "rim_color": Color(1.0, 0.8, 0.5)}, 0.008),
+		"mail": Mats.toon(Color(0.20, 0.20, 0.23), {"outline": 0.008, "spec": 0.5}),
+		"wood": Mats.toon(Color.WHITE, {"outline": 0.006}),
+		"dark": Mats.toon(Color(0.02, 0.015, 0.02), {"outline": 0.0, "rim": 0.0, "emission": Color(1.6, 0.55, 0.10) if lit else Color(0, 0, 0)}),
+		"plume": Mats.toon(Color(0.34, 0.05, 0.05), {"color2": Color(0.10, 0.06, 0.07), "gradient": 1.0, "outline": 0.008}),
+		"captain": true,
 	}
 
 
@@ -115,7 +219,7 @@ func give_shield(c1: Color = Color(0.52, 0.09, 0.08), c2: Color = Color(0.90, 0.
 	shield = Node3D.new()
 	shield.position = Vector3(0.07, -0.56, 0.16)
 	(at["arm_l"] as Node3D).add_child(shield)
-	WorldProps.part(shield, MeshKit.shield_face(0.36, 0.40, 0.62, 0.09), Mats.toon(c1, {"double_sided": true, "outline": 0.012, "color2": c1.darkened(0.5), "gradient": 1.0}))
+	WorldProps.part(shield, MeshKit.shield_face(0.36, 0.40, 0.62, 0.09), Mats.toon(c1, {"double_sided": true, "outline": 0.012, "color2": c1.darkened(0.5), "gradient": 1.0, "grain": 0.6 if mats["captain"] else 0.0, "grain_scale": 6.0}))
 	WorldProps.part(shield, MeshKit.shield_rim(0.36, 0.40, 0.62, 0.09, 0.024), mats["steel"])
 	WorldProps.part(shield, BurntKeepKit.mosaic(9, 9, 0.044, func(x: int, y: int) -> Color: return c2 if BurntKeepKit.dot("tower", x, y) else Color(0, 0, 0, 0), Vector2i.ZERO, Vector2i(-1, -1), 0.0), Mats.toon(Color.WHITE, {"outline": 0.0, "double_sided": true}), Vector3(0, 0.05, 0.115))
 

@@ -38,16 +38,16 @@ const SITES: Array = [
 
 ## What the wayfarer has heard: [the find it points at, the rumour].
 const RUMOURS: Array = [
-	["lone_tree", "\"There's one tree on the hill north of the west road, and nothing else will grow near it. A tinker told me his dog dug between its roots and came away with its nose singed.\""],
-	["grotto_ring", "\"Toadstools in a ring, in the copse north-west of the Circle. My gran said never step in one. She didn't say why. I looked: the ground in the middle isn't ground.\""],
-	["sisters", "\"The Four Sisters, south-east of the Circle. Stones with faces worn off. They want greeting in the right order, the carters say - the way the sun would do it.\""],
-	["wreck", "\"The ferryman had two boats. One's at the dock. Ask yourself where the other went. I'd look west along the shore, in the reeds.\""],
-	["chimney", "\"Up on the Windscar there's a stack of rock standing off from the cliff like a tooth. Something shines on top. You'd need to be a bird.\""],
-	["vent", "\"There's a stone on the Cinder Slopes that breathes. Hot air, straight up, all day. Cinders go up it like sparks up a flue. Nothing heavier does.\""],
-	["barrow", "\"Barrow Down, out west of Kite Hill. There's a door in it with bars, and nobody behind them. Something glints. No lock, either. Whatever goes in there doesn't use the door.\""],
-	["great_nest", "\"Deep in the Eaves, east of the Nestwood path, there's a nest you could sleep six in. Empty. The woodcutters won't go near. Say it's still warm.\""],
-	["grotto_moor", "\"Out past the Burnt Keep, right under the mountains, there's a hole with two cold hearths at the bottom of it. They've been cold since the keep burned. Funny, that.\""],
-	["sleepers", "\"If you follow the shore east into the trees you come to a ring of stones lying down, like they're asleep. One's got a picture on it. I didn't like the picture.\""],
+	["lone_tree", "\"There's a tree on the hill north of the west road, and nothing else grows near it. A man told me his dog dug there and burned its nose. I think something hot is buried under it.\""],
+	["grotto_ring", "\"There's a ring of toadstools in the little wood northwest of the Circle. My gran told me never to step inside. I had a look, and I think there's a hole under it.\""],
+	["sisters", "\"Have you seen the Four Sisters? They're four old stones, southeast of the Circle. You have to touch them in the right order, the way the sun moves through the day.\""],
+	["wreck", "\"The ferryman had two boats. One is at the dock. I think the other one is somewhere to the west, along the shore, in the reeds.\""],
+	["chimney", "\"There's a tall rock up on the Windscar, next to the cliff. I saw something shining on top. You could only get there if you can fly.\""],
+	["vent", "\"There's a stone on the Cinder Slopes with hot air blowing out of it, straight up. Ash and sparks float up on it. I wonder what's at the top.\""],
+	["barrow", "\"There's an old grave out west of Kite Hill, called Barrow Down. The door has bars and no lock. I saw something shiny inside, but you'd have to be thin as smoke to get in.\""],
+	["great_nest", "\"There's a huge nest deep in the Eaves, east of the Nestwood path. It's big enough for six people. It's empty, but the woodcutters say it still feels warm.\""],
+	["grotto_moor", "\"There's a hole out past the Burnt Keep, right under the mountains. There are two old fireplaces at the bottom. I don't think anyone has lit them since the keep burned.\""],
+	["sleepers", "\"Follow the shore east until you're in the trees, and you'll find some big stones lying in a ring. One of them has a picture on it. It gave me a strange feeling.\""],
 ]
 
 var f: Field
@@ -291,7 +291,7 @@ func _grotto(id: String, ring: String) -> StaticBody3D:
 	room.add_child(pool)
 	var down := Interactable.new("Drop into the hole", 2.4, Callable())
 	down.position = Vector3(0, 0.6, 0)
-	down.action = func() -> void: _travel(floor_at + Vector3(0, 0.4, 4.0), PI, "It is not deep. It is dark, and then it is not.")
+	down.action = func() -> void: _travel(floor_at + Vector3(0, 0.4, 4.0), PI, "You land safely. The hole is not deep, and there is some light further in.")
 	mouth.add_child(down)
 	var up := Interactable.new("Climb out", 2.2, Callable())
 	up.position = Vector3(0, 1.0, 4.9)
@@ -306,7 +306,7 @@ func _travel(to: Vector3, yaw: float, text: String) -> void:
 	if ember == null:
 		return
 	if ember.has_method("is_mounted") and ember.call("is_mounted"):
-		GameState.show_message("Pinch looks down the hole, and then at you, and does not move.")
+		GameState.show_message("Pinch looks at the hole, and she does not want to go in.")
 		return
 	Sfx.play("stone", -10.0, 1.3)
 	ember.global_position = to
@@ -318,7 +318,7 @@ func _travel(to: Vector3, yaw: float, text: String) -> void:
 
 func _grotto_ring() -> void:
 	var room := _grotto("grotto_ring", "toadstools")
-	_chest("grotto_ring", Vector3(0, 0, -3.6), 0.0, "Somebody's savings, from before anybody now living was born: 50 SUNSTONES, and a note gone too soft to read.", false, 50, room)
+	_chest("grotto_ring", Vector3(0, 0, -3.6), 0.0, "Someone hid their savings here a very long time ago. You find 50 SUNSTONES, and a note that is too old to read.", false, 50, room)
 	for k in 5:
 		var pot := Pot.new()
 		pot.position = Vector3(-3.9 + k * 0.62, 0, -4.4 + absf(k - 2) * 0.4)
@@ -346,8 +346,8 @@ func _grotto_moor() -> void:
 				var tw := grate.create_tween()
 				tw.tween_property(grate, "position:y", 4.6, 1.2)
 				tw.tween_callback(grate.queue_free))
-	WorldProps.plaque(room, Vector3(0, 1.2, -1.6), "Look through the grate", "Two iron hearths, stone cold, and a grate between them with no lock and no hinge.\n\nScratched on the lintel: LIT TOGETHER OR NOT AT ALL.", 2.0)
-	_chest("grotto_moor", Vector3(0, 0, -4.4), 0.0, "A soldier's strongbox, and in it, wrapped in a scrap of the keep's own banner: an EMBER SHARD.", true, 0, room)
+	WorldProps.plaque(room, Vector3(0, 1.2, -1.6), "Look through the grate", "There are two cold iron fireplaces, with a gate between them. The gate has no lock.\n\nWords are scratched over it: LIGHT THEM BOTH TOGETHER.", 2.0)
+	_chest("grotto_moor", Vector3(0, 0, -4.4), 0.0, "You open a soldier's box. Inside, wrapped in a piece of the keep's old flag, is an EMBER SHARD.", true, 0, room)
 	if is_found("grotto_moor"):
 		grate.queue_free()
 		for h2 in hearths:
@@ -365,7 +365,7 @@ func _grotto_roots() -> void:
 	room.add_child(mossback)
 	var nest := WorldProps.part(room, WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), WorldProps.mat("nest"), Vector3(0, 0.2, -4.2), Vector3.ONE * 1.5)
 	nest.set_meta("nobake", true)
-	_trove("grotto_roots", Vector3(0, 0.25, -4.2), "Take what is in the nest", "In a nest of roots and shed thorns, kept warm for longer than the wood has had a name: an EMBER SHARD.\n---\nFlick: \"It was SITTING on it. Like an egg. ...Do they think they're birds? Don't tell it I said that.\"", true, 0, room)
+	_trove("grotto_roots", Vector3(0, 0.25, -4.2), "Take what is in the nest", "In a nest of roots and thorns, you find an EMBER SHARD. It is still warm.\n---\nFlick: \"That big thing was sitting on it, like a bird on an egg! That's kind of sweet. I feel a bit bad now.\"", true, 0, room)
 	sites["grotto_roots"] = room.position + Vector3(0, 0, -3.2)
 
 
@@ -396,7 +396,7 @@ func _sisters() -> void:
 		st.add_child(it)
 	var slab := WorldProps.body(f, c - Vector3(0, 0.05, 0), 0.4)
 	WorldProps.box(slab, Vector3(1.6, 0.3, 1.1), Vector3(0, 0.15, 0), WorldProps.mat("old_stone"), Vector3.ZERO, true, 0.08)
-	WorldProps.plaque(slab, Vector3(0, 0.6, 0), "Read the slab", "FOUR SISTERS KEEP THIS GROUND.\nGREET THEM AS THE SUN DOES, AND LEAVE THE LAST ONE SLEEPING.\n\n(Each stone has a single word cut at its foot. The one to the north says MIDNIGHT.)", 2.2)
+	WorldProps.plaque(slab, Vector3(0, 0.6, 0), "Read the slab", "FOUR SISTERS KEEP THIS GROUND.\nGREET THEM AS THE SUN DOES, AND LEAVE THE LAST ONE SLEEPING.\n\n(Each stone has one word on it. The one to the north says MIDNIGHT.)", 2.2)
 	sites["sisters"] = c + Vector3(0, 0, 1.6)
 	if is_found("sisters"):
 		for g in _sister_glow.slice(0, 3):
@@ -405,23 +405,23 @@ func _sisters() -> void:
 
 func _touch_sister(k: int, word: String) -> void:
 	if is_found("sisters"):
-		GameState.show_message("%s. The stone is warm, and stays warm." % word)
+		GameState.show_message("%s. The stone still feels warm." % word)
 		return
 	if k == _sister_step and k < 3:
 		_sister_glow[k].visible = true
 		_sister_step += 1
 		Sfx.play("item", -10.0, 0.9 + k * 0.2)
 		if _sister_step == 3:
-			GameState.show_message("%s. All three stones are humming. The fourth has not noticed, and the slab between them has split along a line nobody cut.\n\nUnder it: an EMBER SHARD." % word)
+			GameState.show_message("%s. All three stones are humming. The slab between them breaks open.\n\nUnder it, you find an EMBER SHARD." % word)
 			_give("sisters", true, 0)
 		else:
-			GameState.show_message("%s. Something in the stone turns over, like a sleeper who has heard their name." % word)
+			GameState.show_message("%s. The stone starts to hum, and it gets warm under your hand." % word)
 		return
 	_sister_step = 0
 	for g in _sister_glow:
 		g.visible = false
 	Sfx.play("stone", -10.0, 0.7)
-	GameState.show_message("%s. The stone is cold. Whatever the others were doing, they have stopped." % word)
+	GameState.show_message("%s. The stone is cold, and the other stones stop humming. That was the wrong one." % word)
 
 
 ## A traveller with a fire, who has heard about every secret in the field and found none of them.
@@ -445,7 +445,7 @@ func rumour() -> String:
 		if not is_found(r[0]):
 			GameState.flags["rumour_at"] = (start + k + 1) % RUMOURS.size()
 			return "Wayfarer Ansel: " + str(r[1])
-	return "Wayfarer Ansel: \"You've been everywhere I've heard of, and I've heard of everywhere. Sit down. You tell ME one.\""
+	return "Wayfarer Ansel: \"You've been to every place I know! Sit down, and tell me about your travels for a change.\""
 
 
 ## Pell walks the roads with a pack taller than he is. One thing in it is worth having.
@@ -463,15 +463,15 @@ func _pedlar() -> void:
 func _pell() -> String:
 	mark.call_deferred("pedlar")
 	if GameState.flag("pell_sold"):
-		return "Pell: \"Nothing left you'd want, miss. Pins, ribbon, a cure for warts that isn't. ...That shard was the best thing I ever carried and I never knew what it was for.\""
-	ShopMenu.open_shop(self, {"title": "PELL THE PEDLAR", "greet": "Pell: \"Pell. Pins, ribbon, needful things. And ONE thing that isn't needful at all.\"",
-		"wares": [{"id": "shard", "name": "Something warm", "price": 120, "pic": ShopPics.warm_stone, "closes": true, "what": "Wrapped in a cloth, and too warm to hold for long.",
+		return "Pell: \"I only have pins and ribbons left, sorry. That shard was the best thing I ever had. I still don't know what it was.\""
+	ShopMenu.open_shop(self, {"title": "PELL THE PEDLAR", "greet": "Pell: \"Hello, I'm Pell. I sell pins and ribbons, mostly. But I found something strange the other day, if you want to see it.\"",
+		"wares": [{"id": "shard", "name": "Something warm", "price": 120, "pic": ShopPics.warm_stone, "closes": true, "what": "It is wrapped in a cloth, because it is too hot to hold.",
 			"sold": func() -> bool: return GameState.flag("pell_sold"),
-			"poor": func() -> String: return "Pell: \"Found it in the ash below the pass, still warm. A hundred and twenty sunstones. You've %d. Come back heavier.\"" % GameState.sunstones,
+			"poor": func() -> String: return "Pell: \"I found it in the ash below the pass, and it's still warm. It costs a hundred and twenty sunstones, and you have %d. Come back when you have enough.\"" % GameState.sunstones,
 			"buy": func() -> String:
 				GameState.flags["pell_sold"] = true
 				pedlar.prompt("Talk")
-				return "Pell: \"Done! A hundred and twenty, and I'll throw in the cloth it's wrapped in.\"\n\nHe counts the stones twice, and hands the thing over as if it were hot. It is.",
+				return "Pell: \"A hundred and twenty? Thank you! Be careful, it's hot.\"\n\nHe gives it to you, wrapped in its cloth.",
 			"then": GameState.add_shard}]})
 	return ""
 
@@ -484,8 +484,8 @@ func _lone_tree() -> void:
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.4
 		WorldProps.part(WorldProps.body(f, f.ground(p.x + sin(a) * 2.2, p.y + cos(a) * 2.2)), MeshKit.tube(MeshKit.bezier(Vector3.ZERO + Vector3(-sin(a), 0.1, -cos(a)) * 1.4, Vector3(0, 0.5, 0), Vector3(sin(a), 0.3, cos(a)) * 1.2, Vector3(sin(a), -0.2, cos(a)) * 2.6, 6), [0.32, 0.28, 0.22, 0.17, 0.12, 0.08, 0.04], 6), f._trunk_mat)
-	_trove("lone_tree", f.ground(p.x + 1.7, p.y + 2.3) - Vector3(0, 0.25, 0), "Dig between the roots", "The earth between the roots is loose, and warm a hand's depth down. Somebody buried this here and planted the tree on top so they would know the place again.\n\nAn EMBER SHARD.\n---\nFlick: \"That tree is four hundred years old if it's a day. Whoever planted it was planning to be gone a while.\"", true, 0)
-	f.signpost(p.x - 9.0, p.y + 16.0, 2.6, "Nothing else has ever grown on this hill.\nThe tree does not seem to mind.")
+	_trove("lone_tree", f.ground(p.x + 1.7, p.y + 2.3) - Vector3(0, 0.25, 0), "Dig between the roots", "The ground between the roots is loose and warm. Someone buried something here, and planted the tree on top to mark the place.\n\nYou dig up an EMBER SHARD.\n---\nFlick: \"That tree is really old. Whoever hid this must have left it here hundreds of years ago.\"", true, 0)
+	f.signpost(p.x - 9.0, p.y + 16.0, 2.6, "Nothing else grows on this hill.\nOnly this one tree.")
 
 
 func _gorge_nest() -> void:
@@ -497,7 +497,7 @@ func _gorge_nest() -> void:
 	nest.set_meta("nobake", true)
 	for k in 3:
 		WorldProps.part(shelf, WorldProps.ball(), Mats.toon(Color(0.96, 0.92, 0.84), {"outline": 0.006}), Vector3(-0.3 + k * 0.3, 1.0, 0.2 - (k % 2) * 0.3), Vector3(0.16, 0.10, 0.13), Vector3(0.4 * k, k, 0))
-	_trove("gorge_nest", c + Vector3(0, 0.7, 0.2), "Look in the nest", "A true phoenix's nest, long cold, facing west over the gorge toward the Roost. Shell, down - and thirty SUNSTONES, which no bird put there.\n---\nFlick: \"They nest where they can see home. All of us do. ...That's my aunt's shell, I think. She was speckled.\"", false, 30)
+	_trove("gorge_nest", c + Vector3(0, 0.7, 0.2), "Look in the nest", "This is an old phoenix nest. It faces west, toward the big tree in Hearthvale. Inside there are some eggshells and THIRTY SUNSTONES.\n---\nFlick: \"We always build our nests where we can see home. I think this one was my aunt's!\"", false, 30)
 
 
 # ---------------------------------------------------------------- Kite Downs
@@ -525,10 +525,10 @@ func _barrow() -> void:
 	glint.position = Vector3(0, 1.3, -1.2)
 	b.add_child(glint)
 	WorldProps.box(b, Vector3(2.2, 0.9, 0.8), Vector3(0, 0.45, -1.7), stone, Vector3.ZERO, true, 0.08)
-	_trove("barrow", Vector3(0, 0.95, -1.6), "Take it from the shelf", "A stone shelf where a body would lie, and no body: a folded coat gone to threads, a crown too small for a grown head - and on the coat, an EMBER SHARD.", true, 0, b)
+	_trove("barrow", Vector3(0, 0.95, -1.6), "Take it from the shelf", "There is a stone bed here, but nobody is lying on it. You find an old coat, a very small crown, and an EMBER SHARD.", true, 0, b)
 	sites["barrow"] = c + b.basis * Vector3(0, 0, -0.6)
 	sites["barrow_door"] = c + b.basis * Vector3(0, 0, 3.6)
-	WorldProps.plaque(b, Vector3(1.75, 1.3, 2.9), "Read the door-post", "Cut deep, by somebody who meant it to last:\n\nNOBODY LIES HERE. WE RAISED THIS FOR WHAT WAS LEFT WHEN THE FIRE WENT UP.\nWE THOUGHT THE ASH WOULD COME BACK FOR ITS THINGS.\nIT DID NOT COME BACK.\n---\nFlick: \"The bars aren't to keep anybody out. Look - they're set from the inside. ...I don't like it here, Ember.\"", 2.2)
+	WorldProps.plaque(b, Vector3(1.75, 1.3, 2.9), "Read the door-post", "Deep letters are cut into the stone:\n\nNOBODY IS BURIED HERE. WE BUILT THIS FOR WHAT WAS LEFT AFTER THE FIRE.\nWE THOUGHT THE ASH WOULD COME BACK FOR ITS THINGS.\nIT NEVER CAME BACK.\n---\nFlick: \"Look, the bars were closed from the inside. I don't like it here, Ember.\"", 2.2)
 
 
 func _kite_wreck() -> void:
@@ -540,7 +540,7 @@ func _kite_wreck() -> void:
 	var cloth := WorldProps.cloth(Color(0.80, 0.20, 0.12), Color(0.95, 0.75, 0.2))
 	WorldProps.part(k, MeshKit.tube(PackedVector3Array([Vector3(0, 1.6, 0), Vector3(0.1, 0.4, 0.3), Vector3(0, -1.3, 0.1)]), [Vector2(0.05, 0.02), Vector2(1.3, 0.02), Vector2(0.05, 0.02)], 6, Vector3.RIGHT), cloth, Vector3.ZERO, Vector3.ONE, Vector3(0.5, 0, 0.3))
 	WorldProps.part(k, MeshKit.tube(PackedVector3Array([Vector3(0, -1.3, 0.1), Vector3(0.6, -2.4, 0.3), Vector3(0.3, -3.3, 0.6), Vector3(0.9, -3.7, 0.9)]), [0.03, 0.03, 0.025, 0.02], 5), WorldProps.mat("rope"), Vector3.ZERO, Vector3.ONE, Vector3(0.5, 0, 0.3))
-	_trove("kite_wreck", f.ground(p.x + 1.8, p.y + 1.6), "Untie the satchel", "The biggest kite Kite Hill ever lost, wrapped twice round a thorn tree a long walk downwind. A child's satchel is tied to the tail: a lunch gone to dust, a letter - \"if you find this it WORKED and I am RIGHT and Jory owes me his hat\" - and 30 SUNSTONES of pocket money, saved a long time.", false, 30)
+	_trove("kite_wreck", f.ground(p.x + 1.8, p.y + 1.6), "Untie the satchel", "This is the biggest kite you have ever seen, stuck in a thorn tree. A child's bag is tied to the tail. There is a letter in it: \"If you find this, my kite worked, and Jory owes me his hat!\"\n\nYou also find 30 SUNSTONES in the bag.", false, 30)
 
 
 # ---------------------------------------------------------------- Keepmoor
@@ -559,7 +559,7 @@ func _chapel() -> void:
 	WorldProps.box(wall, Vector3(3.6, 3.0, 0.08), Vector3(0, 2.1, 0.56), Mats.toon(Color(0.78, 0.68, 0.52), {"color2": Color(0.62, 0.26, 0.14), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 5.0}), Vector3.ZERO, false)
 	WorldProps.part(wall, WorldProps.ball(), Mats.toon(Color(0.86, 0.24, 0.10), {"outline": 0.0}), Vector3(0.2, 2.9, 0.6), Vector3(0.22, 0.42, 0.03))
 	WorldProps.part(wall, WorldProps.ball(), Mats.toon(Color(0.60, 0.62, 0.66), {"outline": 0.0, "spec": 0.4}), Vector3(0.2, 2.3, 0.6), Vector3(0.20, 0.42, 0.03))
-	_mural("chapel", wall, Vector3(0, 1.3, 1.3), "Look at the painting", "The chapel's east wall still stands, and the plaster on it has outlasted the roof. A garrison on its knees in a courtyard. In the gateway, where a painter would put a saint, stands a girl in a soldier's mail a size too big, red hair loose down her back, one hand on the gate as if she means to shut it herself.\n\nBelow, in letters a hand high:\nSHE KEPT THE GATE. WE NEVER LEARNED WHO KEEPS HER.\n---\nThe fire that took the keep ran over this wall and left the painting alone. You can see where it went round.\n---\nFlick: \"...She's got your chin. I'm only saying. Lots of people have chins.\"", 15)
+	_mural("chapel", wall, Vector3(0, 1.3, 1.3), "Look at the painting", "The chapel is in ruins, but one wall still has a painting on it. Soldiers are kneeling in a courtyard. A red-haired girl in armor that is too big for her stands in the gateway, with one hand on the gate.\n\nThe words below say:\nSHE KEPT THE GATE. WE NEVER LEARNED WHO KEEPS HER.\n---\nThe fire burned all of this wall except the painting.\n---\nFlick: \"She looks like you again. That's a lot of paintings now, Ember.\"", 15)
 
 
 ## A finger of rock a glide below the Rimstone's top, with a zenith stone on it that shows for a mile.
@@ -577,8 +577,8 @@ func _finger() -> void:
 	s.value = 50
 	s.position = Vector3(p.x - 0.9, top_y, p.y + 0.6)
 	f.add_child(s)
-	_trove("finger", Vector3(p.x + 0.7, top_y, p.y - 0.4), "Lift the capstone", "Under a flat stone on top of the Finger, where only the wind has been: 40 SUNSTONES and a feather longer than your arm, still bright.\n---\nFlick: \"That's a flight feather. A BIG one. Nothing that size has flown here since - well. Since.\"", false, 40)
-	f.signpost(from.x + 3.0, from.y * 0.0 + from.z + 4.0, 0.4, "THE RIMSTONE\n\nEast of this top stands the Finger. It is closer than it looks, and lower.")
+	_trove("finger", Vector3(p.x + 0.7, top_y, p.y - 0.4), "Lift the capstone", "Under a flat stone at the top, you find 40 SUNSTONES and a bright feather, longer than your arm.\n---\nFlick: \"That's a wing feather, and it's huge! I've never seen a phoenix that big.\"", false, 40)
+	f.signpost(from.x + 3.0, from.y * 0.0 + from.z + 4.0, 0.4, "THE RIMSTONE\n\nThe tall rock to the east is called the Finger. It is lower than this one, and closer than it looks.")
 
 
 # ---------------------------------------------------------------- the Cinder Slopes
@@ -599,15 +599,15 @@ func _tor() -> void:
 	f.add_child(tor_fire)
 	var slab := WorldProps.body(f, f.ground(p.x + 2.4, p.y + 1.8) - Vector3(0, 0.2, 0), -0.7)
 	WorldProps.box(slab, Vector3(1.5, 2.0, 0.3), Vector3(0, 1.0, 0), glass, Vector3(-0.12, 0, 0), true, 0.05)
-	WorldProps.plaque(slab, Vector3(0, 1.1, 0.6), "Read the black slab", "A slab of the same black glass as the ring, set upright and written on with something hot:\n\nHERE THE FIRE WENT UP, AND WE COUNTED WHAT CAME DOWN.\nIT WAS SHORT.\n\nLower, in another hand, much later:\nlight the beacon if you find the rest of it", 2.2)
-	var hold := _trove("tor", f.ground(p.x - 1.6, p.y + 1.2), "Open the keeper's box", "An iron box that was under the beacon's foot until the heat of it split the stone: 40 SUNSTONES, a tinderbox worn smooth, and a tally of nights with nothing to report. It runs to eleven thousand.", false, 40)
+	WorldProps.plaque(slab, Vector3(0, 1.1, 0.6), "Read the black slab", "This slab of black glass has words burned into it:\n\nTHE FIRE WENT UP HERE. WE COUNTED WHAT CAME DOWN.\nSOME OF IT WAS MISSING.\n\nSomeone else added later:\nLight the beacon if you find the rest.", 2.2)
+	var hold := _trove("tor", f.ground(p.x - 1.6, p.y + 1.2), "Open the keeper's box", "The heat has split the stone and opened an old iron box. Inside are 40 SUNSTONES, and a notebook. Someone sat here for eleven thousand nights and wrote down that nothing happened.", false, 40)
 	if not is_found("tor"):
 		hold.visible = false
 		hold.process_mode = Node.PROCESS_MODE_DISABLED
 		tor_fire.kindled.connect(func() -> void:
 			hold.visible = true
 			hold.process_mode = Node.PROCESS_MODE_INHERIT
-			GameState.toast("The beacon on Cinder Tor is lit. Something under it has cracked open."))
+			GameState.toast("The beacon on Cinder Tor is burning. You hear something crack open under it."))
 	else:
 		_relight(tor_fire)
 
@@ -630,9 +630,9 @@ func _vent() -> void:
 	var d := Draft.new(Vector3(3.0, top_y - vent_at.y + 1.4, 3.0), Vector3(0, 30, 0))
 	d.position = Vector3(vent_at.x, (vent_at.y + top_y + 1.4) * 0.5, vent_at.z)
 	f.add_child(d)
-	_trove("vent", Vector3(p.x, top_y, p.y), "Take it", "On top of the pillar, in a hollow the hot wind has polished: an EMBER SHARD, turning slowly in the updraught as if it had been waiting to be picked like fruit.", true, 0)
+	_trove("vent", Vector3(p.x, top_y, p.y), "Take it", "On top of the pillar you find an EMBER SHARD. It is floating in the hot air.", true, 0)
 	sites["vent_foot"] = vent_at
-	f.signpost(vent_at.x + 3.0, vent_at.z + 3.5, 0.5, "THE BREATHING STONE\n\nIt blows all day and all night, straight up. Hats, seeds and cinders have been seen to go up it.\nNothing heavier has.")
+	f.signpost(vent_at.x + 3.0, vent_at.z + 3.5, 0.5, "THE BREATHING STONE\n\nHot air blows straight up from this stone, all day and all night.\nIt can lift hats, seeds and ash, but nothing heavier than that.")
 
 
 # ---------------------------------------------------------------- Millbrook Vale
@@ -659,7 +659,7 @@ func _scar_cave() -> void:
 	lamp.omni_range = 5.0
 	lamp.position = Vector3(0, 2.0, -1.6)
 	cave.add_child(lamp)
-	_mural("scar_cave", cave, Vector3(0, 1.3, -2.5), "Look at the back wall", "Ochre and soot, put on with fingers, by people who had no word for 'road'.\n\nFirst: a ring of tall figures, and in the middle a small one with a red smear for hair.\nSecond: the ring is empty, and something with wings hangs over it.\nThird: the small one is back in the middle - and smaller.\n\nThe third has been painted over and over, one on top of another, as if somebody kept coming back to check.\n---\nFlick: \"Somebody watched it happen more than once. That's what that is. ...How long do people live, Ember? Roughly?\"", 25)
+	_mural("scar_cave", cave, Vector3(0, 1.3, -2.5), "Look at the back wall", "These pictures are very old. Someone painted them with their fingers.\n\nFirst: people stand in a ring around a small figure with red hair.\nSecond: the ring is empty, and something with wings flies above it.\nThird: the small figure is back, and it is even smaller.\n\nThe third picture has been painted again and again.\n---\nFlick: \"I think they saw it happen more than once. But that would take hundreds of years, wouldn't it?\"", 25)
 	for k in 3:
 		var pot := Pot.new()
 		pot.position = c + cave.basis * Vector3(1.4 - k * 0.7, 0, -2.6 + absf(k - 1) * 0.3)
@@ -688,7 +688,7 @@ func _chimney() -> void:
 	WorldProps.cyl(n, 2.6, hgt)
 	var nest := WorldProps.part(n, WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), WorldProps.mat("nest"), Vector3(0, hgt + 0.15, 0), Vector3.ONE * 1.3)
 	nest.set_meta("nobake", true)
-	_trove("chimney", Vector3(p.x, top_y + 0.2, p.y), "Reach into the nest", "A nest on top of the Chimney, built of kite-sticks and somebody's washing line. In the cup of it, warm as a hand: an EMBER SHARD.\n---\nFlick: \"They build where nothing can climb. It's not that we don't trust you. It's that we don't trust anybody.\"", true, 0)
+	_trove("chimney", Vector3(p.x, top_y + 0.2, p.y), "Reach into the nest", "There is a nest up here, made of kite sticks and an old washing line. Inside it is an EMBER SHARD, still warm.\n---\nFlick: \"We like to build nests where nobody can climb. It's safer that way.\"", true, 0)
 	WorldProps.pennant(f, lip.x + 2.6, lip.y + 2.6, Color(0.9, 0.9, 0.85), 4.0)
 
 
@@ -705,7 +705,7 @@ func _wheel() -> void:
 	WorldProps.collider(w, Vector3(5.0, 3.0, 1.0), Vector3(0, 0.4, 0), Vector3(0.35, 0, 0))
 	WorldProps.ruin_wall(f, p + Vector2(3.0, -3.0), p + Vector2(7.5, 1.0), 2.6)
 	WorldProps.ruin_wall(f, p + Vector2(3.0, -3.0), p + Vector2(0.5, -7.0), 1.8)
-	_trove("wheel", f.ground(p.x + 4.2, p.y - 0.6), "Lift the hearthstone", "The first mill on the Millbrook, down to its wheel and one corner. Under the hearthstone, where a miller would keep it: 30 SUNSTONES, and a mill-mark - a bird, rising - that is the same mark Hobb stamps on his sacks today without knowing why.", false, 30)
+	_trove("wheel", f.ground(p.x + 4.2, p.y - 0.6), "Lift the hearthstone", "This is what is left of the first mill on the Millbrook. Under a stone by the fireplace you find 30 SUNSTONES, and an old stamp with a rising bird on it. Miller Hobb uses the same mark on his flour today.", false, 30)
 
 
 # ---------------------------------------------------------------- the Eaves
@@ -729,7 +729,7 @@ func _great_nest() -> void:
 	warm.omni_range = 7.0
 	warm.position = Vector3(0, 1.6, 0)
 	b.add_child(warm)
-	_trove("great_nest", c + Vector3(0, 0.7, 0), "Feel in the lining", "A nest the width of a threshing floor, woven from whole saplings. Nothing has sat in it for longer than the trees round it have been growing - and the lining is warm.\n\nPressed into it, the shape of something curled up asleep. Not a bird. Smaller. With knees.\n\nUnder the down: an EMBER SHARD.\n---\nFlick, very quietly: \"We don't build them that big for eggs.\"", true, 0)
+	_trove("great_nest", c + Vector3(0, 0.7, 0), "Feel in the lining", "This nest is as big as a room, and it is made of whole young trees. It is very old, but it still feels warm.\n\nSomeone slept here. The shape in the middle is not a bird. It looks like a girl, curled up.\n\nUnder the feathers, you find an EMBER SHARD.\n---\nFlick, very quietly: \"We don't build them this big for eggs.\"", true, 0)
 	sites["great_nest"] = c + Vector3(4.4, 0, 0)
 	sites["great_nest_way"] = c + Vector3(4.4, 0, 0)
 
@@ -745,7 +745,7 @@ func _sleepers() -> void:
 	var tall := WorldProps.standing_stone(f, p.x, p.y - 1.0, 3.4, 0.03)
 	tall.rotation.y = 0.0
 	WorldProps.part(tall, WorldProps.ball(), Mats.toon(Color(0.74, 0.30, 0.12), {"outline": 0.0, "grain": 0.6, "grain_scale": 12.0}), Vector3(0, 2.1, 0.5), Vector3(0.34, 0.22, 0.03))
-	_mural("sleepers", tall, Vector3(0, 1.4, 1.4), "Look at the carving", "Cut into the one stone still standing, worn nearly flat: a nest as wide as a house, and a girl asleep in it, curled round an egg the way a bird would be. Her hair is picked out in rust-red lichen. Nothing else on the stone has lichen on it.\n\nUnder it, in letters older than the ones anybody uses now:\nWAKE HER GENTLY. SHE WILL NOT KNOW YOU.\n---\nFlick says nothing at all, which is not like him.", 20)
+	_mural("sleepers", tall, Vector3(0, 1.4, 1.4), "Look at the carving", "A picture is cut into the only stone that is still standing. It shows a girl asleep in a huge nest, curled up around an egg. Her hair is red.\n\nThe old letters under it say:\nWAKE HER GENTLY. SHE WILL NOT KNOW YOU.\n---\nFlick looks at it for a long time and does not say anything.", 20)
 
 
 # ---------------------------------------------------------------- Mereshore
@@ -759,7 +759,7 @@ func _wreck() -> void:
 	WorldProps.part(boat, MeshKit.shaped_column([[-2.2, 0.05, 0.3, 0.02], [-1.6, 0.7, 0.5, 0.1], [0.0, 0.95, 0.6, 0.1], [1.6, 0.7, 0.5, 0.1], [2.3, 0.05, 0.35, 0.02]], 14), wood, Vector3.ZERO, Vector3.ONE, Vector3(PI / 2.0, 0, 0.5))
 	WorldProps.collider(boat, Vector3(1.8, 0.7, 4.2), Vector3(0, 0.1, 0))
 	WorldProps.part(boat, MeshKit.column([[0.0, 0.05, 0.05], [3.0, 0.04, 0.04]], 6), wood, Vector3(0.3, 0, 1.0), Vector3.ONE, Vector3(0.9, 0.3, 0))
-	_trove("wreck", Vector3(c.x + 1.6, maxf(c.y, -0.45), c.z + 0.6), "Open the ferryman's tin", "The ferryman had two boats. This one he rowed into the reeds himself and left.\n\nUnder the thwart, a tin with his takings - 35 SUNSTONES - and his day-book. The last page:\n\n\"Took the red-haired girl over to the island again. She paid with the same coin as last time. My grandfather had one like it in a drawer and said HIS grandfather was given it for a crossing. I am not taking her over a third time. I am not sure I took her back.\"", false, 35)
+	_trove("wreck", Vector3(c.x + 1.6, maxf(c.y, -0.45), c.z + 0.6), "Open the ferryman's tin", "This is the ferryman's other boat. He hid it in the reeds.\n\nUnder the seat is a tin with 35 SUNSTONES and his notebook. The last page says:\n\n\"I took the red-haired girl to the island again. She paid with the same old coin as last time. My grandfather had one just like it, and he got it from his grandfather. I don't think I ever took her back.\"", false, 35)
 
 
 ## Under the bay: the ferryman's other boat, lying at the bottom of the deep, and a trail of sunstones down to it.
@@ -771,7 +771,7 @@ func _sunken() -> void:
 	boat.set_meta("nobake", true)
 	WorldProps.part(boat, MeshKit.shaped_column([[-2.6, 0.05, 0.3, 0.02], [-1.8, 0.8, 0.55, 0.1], [0.0, 1.1, 0.7, 0.1], [1.8, 0.8, 0.55, 0.1], [2.7, 0.05, 0.4, 0.02]], 14), wood, Vector3.ZERO, Vector3.ONE, Vector3(PI / 2.0, 0, 0.35))
 	WorldProps.collider(boat, Vector3(1.9, 0.8, 4.8), Vector3.ZERO)
-	var box := _trove("sunken", bed + Vector3(2.0, 0.1, 1.4), "Open the drowned strongbox", "A strongbox, lashed shut. It was never locked: the rope is on the outside, tied by somebody who wanted it to stay down.\n\nInside: 50 SUNSTONES, and a ferryman's token - the same face on both sides. A girl's.\n---\nFlick: \"Glub. ...I said, she's got your NOSE.\"", false, 50)
+	var box := _trove("sunken", bed + Vector3(2.0, 0.1, 1.4), "Open the drowned strongbox", "This box is tied shut with rope. Someone wanted it to stay at the bottom.\n\nInside are 50 SUNSTONES and a ferry coin. There is a girl's face on both sides.\n---\nFlick: \"Hey, that's the girl from the paintings! She really does look like you.\"", false, 50)
 	for n in box.get_children():
 		if n is Interactable:
 			n.set_meta("sunken", true)
@@ -802,7 +802,7 @@ func _stage() -> void:
 	fish.caught.connect(func(_size: float) -> void: _give("stage", false, 25))
 	chests["stage"] = fish
 	sites["stage"] = fish.position
-	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE\n\nThe ferryman fished here when he wanted to be let alone.\nThe silverfin run bigger off the end of it. Bring a rod.")
+	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE\n\nThe ferryman came here to fish in peace.\nThere are bigger silverfin at the end of this dock. Bring a rod.")
 	f.surface_zones.append([Vector2(p.x, p.y), 7.5, "wood"])
 
 

@@ -676,9 +676,9 @@ func coal(wing: String, pos: Vector3, said: String = "") -> Coal:
 					tell(said)))
 	var it := Interactable.new("Look at the coal", 1.7, func() -> void:
 		if c.lit:
-			tell("It has caught. It is a good deal warmer than its size.")
+			tell("The coal is burning. It gives off a lot of warmth for something so small.")
 		else:
-			tell("A coal, in a nest of twigs, cold right through. Somebody has been keeping it very carefully.\n---\nFlick: \"You know what coals like? {flare}.\""))
+			tell("A cold coal is lying in a little nest of twigs. Someone has been looking after it.\n---\nFlick: \"Do you think it would burn again? Try {flare}.\""))
 	it.position.y = 1.0
 	c.add_child(it)
 	c.kindled.connect(func() -> void: it.enabled = false)
@@ -1320,7 +1320,7 @@ func leave_her(at: Vector3, yaw: float) -> void:
 		GameState.flags["hollow_leaving"] = true
 		get_tree().create_timer(0.9).timeout.connect(func() -> void:
 			if is_inside_tree():
-				tell("There is somebody standing where you were.\n---\nFlick: \"You're over HERE. ...You're also over THERE. Ember, you've left some of you behind.\""))
+				tell("You left a copy of yourself behind, made of ash.\n---\nFlick: \"You're here, but you're also over there! Ember, there are two of you!\""))
 
 
 func take_back() -> void:
@@ -1332,7 +1332,7 @@ func take_back() -> void:
 	Sfx.play("flame", -12.0, 1.4)
 	GameState.rumble(0.2, 0.1, 0.3)
 	if once("took_back"):
-		tell("You put your hand on it, and it goes back in where it came from. It is cold. Then it is not.")
+		tell("You touch it, and the ash goes back into you. It is cold for a moment, and then it is not.")
 	took_back.emit()
 
 

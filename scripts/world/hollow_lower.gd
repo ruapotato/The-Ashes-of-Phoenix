@@ -18,10 +18,10 @@ const POOL := Rect2(-25.5, -90.0, 15.0, 4.0)
 const PLAZA := Vector3(0, Y5, -90)
 const GREAT_Z := -77.6
 
-const T_GLASS := "SHE DOES IT WHEN I SHOW HER.\n\nShe does not do the ones I have not seen."
-const T_AIR := "THERE WAS A WIND.\n\nI caught it. It has not moved since."
-const T_STAIR := "IT IS A LONGER STAIR\nWHEN NOBODY IS WAITING FOR YOU."
-const T_GREAT := "Seven cold coals, set in a ring, and behind them the web is as thick as your arm."
+const T_GLASS := "SHE COPIES ME WHEN I SHOW HER SOMETHING.\n\nShe cannot do the things I have never seen."
+const T_AIR := "THERE WAS A WIND.\n\nI caught it, and now it does not move anymore."
+const T_STAIR := "THE STAIRS ARE LONGER\nWHEN NOBODY IS WAITING FOR YOU."
+const T_GREAT := "Seven cold coals are lying in a ring. Behind them, a thick web closes the way."
 
 # the long glass
 var echo: HollowEcho
@@ -112,7 +112,7 @@ func _landing() -> void:
 	sconce(R("landing"), PI, 3.0)
 	sconce(R("landing"), 0.7, 5.2)
 	pots([Vector3(33.4, Y4, -61.4), Vector3(33.8, Y4, -60.4)])
-	_say("landing", "Flick: \"My feet are cold. I'm standing on your HEAD and my feet are cold.\"")
+	_say("landing", "Flick: \"It's so cold down here. My feet are freezing.\"")
 
 
 ## A long room with bars down the middle, and somebody on the other side who does as she is shown.
@@ -138,7 +138,7 @@ func _glass_room() -> void:
 		_part(_root, MeshKit.tube(PackedVector3Array([a.lerp(b, 0.12) + Vector3(0, 0.012, 0), a.lerp(b, 0.5) + Vector3(0, 0.012, 0), a.lerp(b, 0.88) + Vector3(0, 0.012, 0)]), [Vector2(0.05, 0.012), Vector2(0.05, 0.012), Vector2(0.05, 0.012)], 6, Vector3.RIGHT), stone("ash"), Vector3.ZERO)
 	chest_k4 = key_chest(Vector3(19.6, Y4 - 1.6, -83.4), PI * 0.5, false, "k4")
 	carving(Vector3(32.6, Y4, -79.4), PI + 0.5, T_GLASS)
-	var it := Interactable.new("Hold up your hand", 1.6, func() -> void: tell("You hold up your hand. She holds up hers. It is the right hand, but on the wrong side.\n---\nFlick: \"She's all right, really. She just hasn't been anywhere.\""))
+	var it := Interactable.new("Hold up your hand", 1.6, func() -> void: tell("You hold up your hand, and the girl behind the glass holds up hers. She copies everything you do.\n---\nFlick: \"I think she's nice. She's just never been anywhere.\""))
 	it.position = Vector3(28, Y4 + 1.0, GLASS_Z + 0.9)
 	_root.add_child(it)
 	_light(Vector3(28, Y4 + 5.6, -81.5), Color(0.82, 0.90, 1.0), 2.8, 13.0)
@@ -162,7 +162,7 @@ func _tick_glass(ember: EmberPlayer) -> void:
 		echo.awake = true
 		echo.global_position = Vector3(p.x, Y4 + 0.05, GLASS_Z * 2.0 - p.z)
 		if once("echo"):
-			tell("She is on the other side of the bars. She takes a step when you do.")
+			tell("She is on the other side of the bars. When you take a step, she takes a step too.")
 
 
 func _trio() -> void:
@@ -173,7 +173,7 @@ func _trio() -> void:
 			return
 	mark("glass")
 	_raise_k4(false)
-	tell("Three pairs of feet, and all of them yours.\n\nSomething comes up out of the floor by the west wall.\n---\nFlick: \"If anybody asks, you were in ONE place.\"")
+	tell("You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall.\n---\nFlick: \"Now there are three of you! That's so strange, and so useful!\"")
 
 
 func _raise_k4(at_once: bool) -> void:
@@ -213,7 +213,7 @@ func _still_air() -> void:
 	_part(pil, MeshKit.column(prof, 18), stone("aerie"), Vector3.ZERO)
 	WorldProps.cyl(pil, 1.75, 0.8, Vector3(0, PILLAR.y - 0.8, 0))
 	WorldProps.cyl(pil, 1.1, 23.0, Vector3(0, Y4 - 13.0, 0))
-	coal("aerie", PILLAR + Vector3(-0.5, 0, 0), "All three of them get up at once, and shake themselves, and go round and round the room like dogs.\n---\nFlick: \"THAT'S more like it! That's - hold ON to something -\"")
+	coal("aerie", PILLAR + Vector3(-0.5, 0, 0), "All three winds start to blow at once, around and around the room.\n---\nFlick: \"The wind is back! Hold on tight!\"")
 	# the winds
 	gale_bridge = Gale.new(Vector3(35.9, Y4, -36.0), Vector3(36.0, Y4, -27.4), 2.2, 6.0, Color(0.90, 0.26, 0.14))
 	gale_lift = Gale.new(LIFT + Vector3(0, 0.1, 0), LIFT + Vector3(0, 11.0, 0), 2.9, 8.5, Color(0.90, 0.26, 0.14))
@@ -230,7 +230,7 @@ func _still_air() -> void:
 		gale_bridge.wake(14.0)
 		gale_lift.wake(14.0)
 		if once("red"):
-			tell("The knot comes undone. Two winds take a breath.\n---\nFlick: \"It MOVED! ...It won't last. It's forgotten how.\""))
+			tell("The knot comes undone, and two winds start to blow.\n---\nFlick: \"It moved! But it's already getting weaker. We have to be quick.\""))
 	knot_blue.undone.connect(func() -> void: gale_top.wake(18.0))
 	carving(Vector3(32.0, Y4, -38.6), -0.3, T_AIR)
 	# kites that were flying when it stopped
@@ -240,7 +240,7 @@ func _still_air() -> void:
 	_light(AIR + Vector3(-2, 13.4, 0), Color(0.86, 0.94, 1.0), 3.0, 14.0)
 	still(AIR + Vector3(0, 7, 0), Vector3(8, 6, 7), 80)
 	dress_room("air", 5, [Vector3(37, 0, -27), Vector3(37, 0, -36), Vector3(18, 0, -27)])
-	_say("air", "Dust, hanging. Kites, hanging, with their tails straight out behind them. There is not a breath.\n---\nFlick: \"It's been STUFFED.\"")
+	_say("air", "Dust hangs in the air, and so do some kites. Nothing in here moves at all.\n---\nFlick: \"It's like somebody stopped the wind and kept it.\"")
 	_pack("air", "air", [["c", Vector3(24, Y4 + 0.2, -38.4)], ["c", Vector3(20, Y4 + 0.2, -34.4)]])
 
 
@@ -289,14 +289,14 @@ func _tick_air(ember: EmberPlayer) -> void:
 		put_back(ember, R("air").back, false)
 		Sfx.play("wisp", -8.0, 0.7)
 		if once("air_fell"):
-			tell("The dark hands you back.")
+			tell("You fall, but something in the dark puts you back.")
 
 
 func _ledge4() -> void:
 	var r: Room = enter("ledge4")
 	r.back = Vector3(5.6, Y4 + 0.3, -31)
 	lip("ledge4", "n", 0.0, 4.6, 4.2)
-	var it := Interactable.new("Look down", 2.4, func() -> void: tell("It is quite close now. You could drop a stone in it.\n\nWhat is sitting beside the coal is tall, and grey, and has its back to you. It is holding its hands out to the coal, the way you would.\n---\nFlick: \"Is he COLD?\""))
+	var it := Interactable.new("Look down", 2.4, func() -> void: tell("The bottom is close now.\n\nSomeone tall and grey is sitting there, with his back to you. He is holding his hands over a small coal to warm them.\n---\nFlick: \"Is he cold?\""))
 	it.position = Vector3(0, Y4 + 1.0, -43.2)
 	_root.add_child(it)
 	lock_stair = way_lock("ledge4", "loop", "l4", 0.45)
@@ -343,10 +343,10 @@ func _loop() -> void:
 	_mist.material_override = m
 	_mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_mist)
-	coal("stair", Vector3(-28, Y5, -31), "All the way up the shaft, one after another, little lights come on, as if each of them had been waiting to see whether the one below would.")
+	coal("stair", Vector3(-28, Y5, -31), "Little lights go on all the way up the shaft, one after another.")
 	pots([Vector3(-34.0, Y5, -34.0), Vector3(-34.6, Y5, -32.8)])
-	_say("loop", "It goes down, round and round. You cannot see the bottom.\n---\nFlick: \"I'll count.\"")
-	_say("foot", "Flick: \"...eleven million and TWO.\"")
+	_say("loop", "The stairs go down and around, and you cannot see the bottom.\n---\nFlick: \"I'll count the steps!\"")
+	_say("foot", "Flick: \"I counted all the steps, but I forgot the number.\"")
 
 
 func _tick_loop(ember: EmberPlayer) -> void:
@@ -368,7 +368,7 @@ func _tick_loop(ember: EmberPlayer) -> void:
 		mark("stair")
 		Sfx.play("stone", -4.0, 0.5)
 		if _live:
-			tell("Somewhere below you, something that has been going round and round stops.\n---\nFlick: \"She's waving. ...No she isn't. I'd have liked it if she was.\"" if wait_ == leaving else "Somewhere below you, something that has been going round and round stops.")
+			tell("Somewhere below you, the stairs stop going around.\n---\nFlick: \"Your copy is still standing up there, waiting for you. So now the stairs have an end!\"" if wait_ == leaving else "Somewhere below you, the stairs stop going around.")
 		return
 	if p.y < Y5 + 1.4 and flat_dist(p, Vector3(SPIN.x, 0, SPIN.y)) < 7.6 and absf(p.x - SPIN.x) < 9.0:
 		# one turn up, and nothing to show for it
@@ -382,13 +382,13 @@ func _tick_loop(ember: EmberPlayer) -> void:
 			egg.global_position.y += 5.0
 		if loops == 2 and _said_loop < 1:
 			_said_loop = 1
-			tell("Flick: \"Four hundred and nine. Four hundred and - Ember, that's MY feather. I dropped that at ninety.\"")
+			tell("Flick: \"Four hundred and nine, four hundred and ten. Wait, that's my feather! I dropped it at step ninety. We're going around in circles!\"")
 		elif loops == 5 and _said_loop < 2:
 			_said_loop = 2
-			tell("Flick: \"It said. It SAID it was longer when there's nobody waiting. So who do we know who's good at being in two places?\"")
+			tell("Flick: \"The sign said that the stairs are longer when nobody is waiting for you. So somebody has to wait at the top. You can leave a copy of yourself there!\"")
 		elif not ember.is_on_floor() and loops % 6 == 0:
 			put_back(ember, R("loop").back, false)
-			tell("You fall for quite a while. Then the dark gets bored of it, and hands you back.")
+			tell("You fall for a long time. Then something in the dark puts you back.")
 
 
 # ====================================================================== y 0
@@ -408,7 +408,7 @@ func _kin_room() -> void:
 	dress_room("kin", 7)
 	still(c + Vector3(0, 3, 0), Vector3(9, 3, 8))
 	fight_pots("kin", [c + Vector3(7.6, 0, 3.0), c + Vector3(8.0, 0, 1.8), c + Vector3(-8.0, 0, -2.6), c + Vector3(-7.6, 0, 2.2)], func() -> int: return 2 if done("kin") else mini(kin_wave, 1))
-	_say("kin", "It is warmer. It ought not to be.", func() -> bool: return done("kin"))
+	_say("kin", "It is warmer in here. That is strange, so far down.", func() -> bool: return done("kin"))
 
 
 func _tick_kin(ember: EmberPlayer) -> void:
@@ -418,7 +418,7 @@ func _tick_kin(ember: EmberPlayer) -> void:
 	var inside: bool = here == "kin" and flat_dist(ember.global_position, c) < 9.4 and absf(ember.global_position.y) < 6.0
 	if kin_wave == 0 and inside and GameState.message_text == "":
 		_move_door(kin_in, false)
-		tell("They have been sitting round the wall. They get up.\n---\nFlick: \"There's one over there who looks like he'd rather be on OUR side.\"")
+		tell("Grey figures have been sitting along the wall. Now they stand up.\n---\nFlick: \"One of them over there doesn't look angry. I think he might help us.\"")
 		_wave_of(1)
 	elif kin_wave > 0 and kin_wave < 3:
 		if here != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 14.0:
@@ -486,7 +486,7 @@ func _warm() -> void:
 		for k in 3:
 			_part(_root, MeshKit.blob(k, 0.3, 1.5), glow_mat("ember", Color(1.0, 0.44, 0.12), 1.3), Vector3(float(e[0]) + 0.5 * k - 0.4, Y5 - deep + 0.05, -88.8 + 0.7 * k), Vector3.ONE * 0.16)
 	_light(Vector3(-29, Y5 + 3.8, -87), Color(1.0, 0.74, 0.50), 2.2, 11.0)
-	var it := Interactable.new("Put your hand in", 2.0, func() -> void: tell("It is as warm as a bath. It goes under the wall, and there is a light down there.\n---\nFlick: \"I'm holding my breath. I'm holding it NOW. Go, go, go.\""))
+	var it := Interactable.new("Put your hand in", 2.0, func() -> void: tell("The water is as warm as a bath. It goes under the wall, and there is a light on the other side.\n---\nFlick: \"I'm holding my breath! Go, go, go!\""))
 	it.position = Vector3(x0 - 0.9, Y5 + 0.9, -88.0)
 	_root.add_child(it)
 	dress_room("warm", 4, [Vector3(-21, 0, -88)])
@@ -527,11 +527,11 @@ func _plaza() -> void:
 		_hut(Vector3(e[0], Y5, e[1]), e[2], e[3])
 	# the people. He has their voices, more or less
 	var lines: Array = [
-		[Vector3(-3.4, 0, -88.4), 0.5, {"robe": true, "hood": true, "spear": true}, "\"Mm mm mmm, mm MM mm,\" says the old man with the stick. \"Mm. EMBER.\"\n\nHe never got any nearer than that. It is a long way up, through the floor."],
-		[Vector3(4.2, 0, -87.0), -0.7, {"robe": true, "bun": true, "apron": true, "ladle": true}, "\"Mm mm bread, mm mmm. Mm mm EMBER,\" says the woman, kindly, to about a foot to the left of you."],
-		[Vector3(-6.4, 0, -91.6), 1.4, {"scale": 0.72}, "\"EMBER! Mm mm mm! EMBER!\"\n\nIt is a child. It runs on the spot, a little."],
-		[Vector3(6.8, 0, -92.0), -1.6, {"apron": true, "right": Vector3(-0.36, 1.2, 0.2)}, "This one only knocks: knock, knock, knock, like a hammer on the other side of a wall.\n---\nFlick: \"That's ORRA. That's what she sounds like from downstairs.\""],
-		[Vector3(1.8, 0, -83.4), 2.7, {"robe": true, "cap": true, "sit": false}, "\"...asleep,\" it says, quite clearly. \"Leave her. She's asleep.\"\n---\nIt says it again. He must have heard that one a great many times."]]
+		[Vector3(-3.4, 0, -88.4), 0.5, {"robe": true, "hood": true, "spear": true}, "You cannot understand the old man with the stick. It is only a mumble, like a voice heard through a floor. But one word is clear: \"Ember.\""],
+		[Vector3(4.2, 0, -87.0), -0.7, {"robe": true, "bun": true, "apron": true, "ladle": true}, "The woman mumbles something about bread. She is smiling, but she is not looking at you. Then she says \"Ember,\" quite clearly."],
+		[Vector3(-6.4, 0, -91.6), 1.4, {"scale": 0.72}, "\"Ember! Ember!\" someone shouts.\n\nIt is a child made of ash. It is running, but it does not get anywhere."],
+		[Vector3(6.8, 0, -92.0), -1.6, {"apron": true, "right": Vector3(-0.36, 1.2, 0.2)}, "This one only makes a knocking sound, like a hammer behind a wall.\n---\nFlick: \"That's Orra! That's what her hammer sounds like from down here.\""],
+		[Vector3(1.8, 0, -83.4), 2.7, {"robe": true, "cap": true, "sit": false}, "\"She's asleep,\" this one says, quite clearly. \"Let her sleep.\"\n---\nThen it says the same thing again. He must have heard that very often."]]
 	for e: Array in lines:
 		folk.append(grey_person((e[0] as Vector3) + Vector3(0, Y5, 0), e[1], e[2], e[3]))
 	# the ring of seven, and the web in it
@@ -548,7 +548,7 @@ func _plaza() -> void:
 			_part(_root, MeshKit.tube(PackedVector3Array([at + Vector3(0, -0.12, 0.65), at + Vector3(0, -0.22, 0.2), at + Vector3(0, -0.12, 0)]), [0.12, 0.09, 0.08], 6), stone("village"), Vector3.ZERO)
 	great_it = Interactable.new("Look at the ring", 2.6, func() -> void:
 		var n: int = 7 - coals_lit()
-		tell(T_GREAT + "\n---\nFlick: \"%s\"" % ("%s still cold. We can see which from any of the ledges - the dark ones." % ["One's", "Two are", "Three are", "Four are", "Five are", "Six are", "All of them are"][clampi(n - 1, 0, 6)])))
+		tell(T_GREAT + "\n---\nFlick: \"%s\"" % ("%s still cold. You can see them from the ledges. They're the dark ones." % ["One's", "Two are", "Three are", "Four are", "Five are", "Six are", "All of them are"][clampi(n - 1, 0, 6)])))
 	great_it.position = Vector3(0, Y5 + 1.0, GREAT_Z - 1.6)
 	_root.add_child(great_it)
 	_light(Vector3(-5, Y5 + 6.0, -87), Color(1.0, 0.86, 0.60), 3.2, 16.0)
@@ -559,7 +559,7 @@ func _plaza() -> void:
 	flakes(r, 14, 3.0, 55)
 	pots([Vector3(-11.4, Y5, -95.0), Vector3(11.8, Y5, -94.0), Vector3(12.4, Y5, -92.8)])
 	spill([Vector3(9.6, Y5 + 0.1, -101.0), Vector3(-9.0, Y5 + 0.1, -101.2)], 10)
-	_say("plaza", "Huts. A tree in the middle, that goes up into the roof. People, standing about.\n---\nIt is Hearthvale. It is Hearthvale the way you would know it if you had only ever listened.")
+	_say("plaza", "There are huts here, with a big tree in the middle, and people standing around.\n---\nIt is Hearthvale. But everything is a little bit wrong, as if someone had built it who had never seen it, and only heard it.")
 
 
 func _hut(at: Vector3, yaw: float, s: float) -> void:
@@ -590,10 +590,10 @@ func _home() -> void:
 	r.back = c + Vector3(-4.8, 0.3, 0)
 	_bed(c + Vector3(3.6, 0, -2.6), -PI * 0.5 - 0.35, Color(0.85, 0.36, 0.12), true)
 	_bed(c + Vector3(4.0, 0, 1.3), -PI * 0.5 + 0.12, Color(0.45, 0.46, 0.50), false)
-	var i1 := Interactable.new("Look at the bed", 1.7, func() -> void: tell("Your bed. He has the squeak right: he has put it in the same board."))
+	var i1 := Interactable.new("Look at the bed", 1.7, func() -> void: tell("This is a copy of your bed. It even squeaks in the same place."))
 	i1.position = c + Vector3(1.7, 0.8, -2.2)
 	_root.add_child(i1)
-	var i2 := Interactable.new("Look at the other bed", 1.7, func() -> void: tell("There is another one next to it. It is made up very neatly, with the corner turned down.\n\nNobody has ever slept in it.\n---\nFlick does not say anything."))
+	var i2 := Interactable.new("Look at the other bed", 1.7, func() -> void: tell("There is a second bed next to it, and it is made up very neatly.\n\nNobody has ever slept in it.\n---\nFlick does not say anything."))
 	i2.position = c + Vector3(1.9, 0.8, 1.5)
 	_root.add_child(i2)
 	# the hearth: the last cold one
@@ -614,8 +614,8 @@ func _home() -> void:
 		put_right("village", at)
 		get_tree().create_timer(3.6).timeout.connect(func() -> void:
 			if is_inside_tree():
-				tell("It is your house. It is exactly your house.\n---\nFlick: \"...He got the bootlace right.\"")))
-	var i3 := Interactable.new("Look at the nest on the bedpost", 1.5, func() -> void: tell("A nest the size of a teacup, out of grey thread, one bootlace, and what used to be a page of your diary.\n---\nFlick: \"It's load-bearing,\" he says, not very loud."))
+				tell("It is your house. It looks exactly like your house.\n---\nFlick: \"He even made my nest.\"")))
+	var i3 := Interactable.new("Look at the nest on the bedpost", 1.5, func() -> void: tell("There is a tiny nest on the bedpost, made of grey thread, a bootlace, and a page of your diary.\n---\nFlick: \"It looks just like mine,\" he says, very quietly."))
 	i3.position = c + Vector3(4.7, 1.2, -4.0)
 	_root.add_child(i3)
 	# a table with two places laid
@@ -638,7 +638,7 @@ func _home() -> void:
 	_light(c + Vector3(0, 3.6, 0), Color(1.0, 0.78, 0.50), 2.6, 11.0)
 	_light(c + Vector3(-0.6, 1.4, -4.0), Color(1.0, 0.66, 0.36), 1.4, 6.0)
 	flakes(r, 5, 0.8, 71)
-	_say("home", "All the doors in the village are painted on, except this one.")
+	_say("home", "All the doors in this village are only painted on. This one is real.")
 
 
 func _bed(at: Vector3, yaw: float, blanket: Color, slept: bool) -> void:

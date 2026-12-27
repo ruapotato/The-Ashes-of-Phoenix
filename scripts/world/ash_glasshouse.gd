@@ -69,7 +69,7 @@ func tell(t: String) -> void:
 
 
 static func hint() -> String:
-	return "Flick: \"You can't dig it. But get it HOT enough, all at once, and it's windows. And you know what you can do to windows.\""
+	return "Flick: \"We can't dig through the ash, it just comes back. But if you make it really hot, it turns into glass. And then you can smash it!\""
 
 
 # ---------------------------------------------------------------- how rooms are made
@@ -278,7 +278,7 @@ func _shelves(p: Vector3, yaw: float, wide: float, seed_: float) -> void:
 
 # ---------------------------------------------------------------- 1. the shop
 
-const BOOK := "The order book. The last few pages:\n---\nMRS PELLOW, NO. 3. One lamp glass. Paid.\n\nTHE LIGHTHOUSE. Eleven panes, curved. Paid, in fish.\n\nMR OAKES. One eye, brown, to match. Collected. He cried.\n---\nNO NAME GIVEN. One figure. Seven foot. Clear.\n\nHe brought his own ash. He would not sit down.\n\nNOT COLLECTED.\n---\nThe same. He has been back for a fitting. He says it is very like, but it is not what he wants after all.\n\nHe wants it altered. He wants it SHORTER."
+const BOOK := "This is the shop's order book. These are the last pages:\n---\nMRS PELLOW, NO. 3. One glass for a lamp. Paid.\n\nTHE LIGHTHOUSE. Eleven round windows. Paid with fish.\n\nMR OAKES. One brown glass eye. Collected. He was so happy that he cried.\n---\nNO NAME. One figure made of glass, seven feet tall.\n\nHe brought his own ash for it.\n\nNOT COLLECTED.\n---\nThe same man came back. He says that it looks very much like him, but it is not what he wants anymore.\n\nHe wants us to make it SMALLER."
 
 func _shop() -> void:
 	_oval(Vector3.ZERO, 5.6, 4.6, 4.6, [0.0, PI], _mat("gh_plaster"), _mat("gh_boards"))
@@ -303,7 +303,7 @@ func _shop() -> void:
 	WorldProps.plaque(self, b.transform * Vector3(0.55, 1.1, 0.75), "Read the order book", BOOK, 1.9)
 	WorldProps.plaque(self, b.transform * Vector3(-0.75, 1.1, 0.75), "Ring the bell", func() -> String:
 		Sfx.play("ring", -4.0, 1.5)
-		return "It is a small, clear, hopeful sort of ring.\n---\nSomewhere underneath you, a chair is pushed back." if not done("order") else "It is a small, clear, hopeful sort of ring.\n\nNobody comes.", 1.7)
+		return "You ring the little bell.\n---\nSomewhere under the floor, someone pushes back a chair." if not done("order") else "You ring the little bell.\n\nNobody comes.", 1.7)
 	_shelves(Vector3(-4.55, 0, 0.3), PI * 0.5, 2.7, 3.0)
 	_shelves(Vector3(4.75, 0, 0.9), -PI * 0.5, 2.4, 11.0)
 	_shelves(Vector3(-2.9, 0, -3.35), 0.55, 1.9, 23.0)
@@ -316,7 +316,7 @@ func _shop() -> void:
 	WorldProps.box(nb, Vector3(0.82, 0.58, 0.02), Vector3(0, 0, 0.04), CanyonKit.mat("white"), Vector3(0, 0, 0.03), false, 0.0)
 	for k2 in 4:
 		WorldProps.box(nb, Vector3(0.62 - 0.12 * (k2 % 2), 0.035, 0.01), Vector3(-0.02, 0.18 - k2 * 0.12, 0.055), _mat("dark"), Vector3(0, 0, 0.03), false, 0.0)
-	WorldProps.plaque(self, Vector3(2.55, 1.2, -3.0), "Read the notice", "RULES OF THE HOUSE\n\n1. You can't dig it. It runs back.\n2. BAKE it. One good breath of fire.\n3. It lets the light through now. Admire it.\n4. If it is in the way, BREAK it. Not with a tap. Come down on it.\n5. Sweep up.", 1.9)
+	WorldProps.plaque(self, Vector3(2.55, 1.2, -3.0), "Read the notice", "RULES OF THE GLASSHOUSE\n\n1. Do not dig in the ash. It just comes back.\n2. BAKE it with one big burst of fire. It turns into glass.\n3. Light can shine through the glass.\n4. If the glass is in your way, BREAK it. Jump, and hit it from above.\n5. Please sweep up afterward.", 1.9)
 	_bottle(Vector3(-1.6, 2.7, 0.9), 1.6, Color(1.0, 0.74, 0.42), 2.6, 9.0)
 	_bottle(Vector3(3.3, 2.7, -1.9), 1.0, Color(0.70, 0.90, 0.85), 1.5, 7.0)
 	plug = AshBake.new("plug", _plug_mesh(1.38, 2.78, 1.7), _box_shape(Vector3(2.9, 3.0, 1.5), Vector3(0, 1.5, 0)), Vector3(0, 1.2, 0))
@@ -325,7 +325,7 @@ func _shop() -> void:
 	plug.changed.connect(func(s: int) -> void:
 		if s == AshBake.GLASS and not GameState.flag("al_bake_told"):
 			GameState.flags["al_bake_told"] = true
-			tell("It goes red, and then white, and then you can see through it.\n---\nFlick: \"You made a WINDOW.\"")
+			tell("The ash turns red, then white, and then it is clear like a window.\n---\nFlick: \"You made glass!\"")
 		elif s == AshBake.OPEN:
 			mark("plug"))
 	spots["plug"] = Vector3(0, 0.2, -4.7)
@@ -399,7 +399,7 @@ func _kiln() -> void:
 		WorldProps.box(bench, Vector3(0.12, 0.78, 0.7), Vector3(sx * 0.95, 0.39, 0), _mat("beam"), Vector3.ZERO, false, 0.01)
 	for k3 in 4:
 		WorldProps.part(bench, WorldProps.ball(), AshKit.glass(0.5, [Color(0.5, 0.7, 0.65), Color(0.7, 0.5, 0.25), Color(0.4, 0.55, 0.75), Color(0.6, 0.7, 0.4)][k3]), Vector3(-0.75 + k3 * 0.48, 0.99, 0.05 * sin(k3 * 3.0)), Vector3.ONE * (0.10 + 0.025 * k3)).set_meta("nobake", true)
-	WorldProps.plaque(self, KILN + Vector3(2.3, 1.2, 0.6), "Look at the mirror", "A big brass shaving-mirror on a turning stand. The day comes down the kiln on to it, and goes off sideways, across the room.\n\nThere is a round hole by each of the side doors, about so high. They have silted up.", 1.5)
+	WorldProps.plaque(self, KILN + Vector3(2.3, 1.2, 0.6), "Look at the mirror", "This is a big mirror on a stand that turns. Daylight comes down from above, and the mirror sends it across the room.\n\nThere is a round hole next to each of the side doors. Both of them are full of ash.", 1.5)
 	_bottle(KILN + Vector3(-5.6, 3.0, -3.4), 5.0, Color(1.0, 0.66, 0.36), 2.4, 10.0)
 	_bottle(KILN + Vector3(5.4, 3.2, 3.2), 5.0, Color(1.0, 0.70, 0.40), 2.0, 10.0)
 	pots([KILN + Vector3(-3.0, 0, 6.9), KILN + Vector3(6.9, 0, -2.6), KILN + Vector3(-6.9, 0, -2.8)])
@@ -505,7 +505,7 @@ func _light() -> void:
 	mark(id)
 	(ports[id] as AshBake).runs = true
 	_open_shutter(id)
-	tell("The light goes in at the little window and out at the other side, green, and full of bubbles. Something in the shutter behind it has been waiting for that.\n---\nFlick: \"It's a door for MORNINGS.\"")
+	tell("The light shines through the new glass and into the hole on the other side. The door opens.\n---\nFlick: \"That door opens when the sun shines on it! That's so clever!\"")
 
 
 func _reach() -> float:
@@ -549,13 +549,13 @@ func _samples() -> void:
 			sitter.visible = true
 			get_tree().create_timer(2.2).timeout.connect(func() -> void:
 				if pit.state == AshBake.GLASS:
-					tell("There is a room underneath. There is a chair in it, and somebody very tall is sitting in the chair, with his hands along the arms.\n\nHe is looking up at you.\n---\nFlick: \"Don't break it. Don't you DARE break it.\"\n---\nFlick: \"...There's a box down there, though.\""))
+					tell("Now you can see through the floor. There is a room underneath, with a chair in it. Someone very tall is sitting there.\n\nHe is looking up at you.\n---\nFlick: \"Don't break it! Please, please don't break it!\"\n---\nFlick: \"Oh. But there's a chest down there.\""))
 		elif s == AshBake.OPEN:
 			sitter.visible = false
 			mark("pit")
-			get_tree().create_timer(1.6).timeout.connect(func() -> void: tell("The chair is empty.\n---\nFlick: \"We were LOOKING at him.\"")))
+			get_tree().create_timer(1.6).timeout.connect(func() -> void: tell("The chair is empty.\n---\nFlick: \"But he was just here! We both saw him!\"")))
 	WorldProps.plaque(self, WEST + Vector3(3.0, 0.9, 1.4), "Look at the floor", func() -> String:
-		return ["A round place in the floor, as wide as a cart, filled to the brim with ash and smoothed off with a board. Somebody has written in it with a finger: DO NOT.", "It is as clear as a pond.", "A round hole, with a rim of broken glass, and cold air coming up out of it."][pit.state], 1.8)
+		return ["There is a big round hole in the floor, filled with ash. Someone has written in it with a finger: PLEASE DO NOT.", "The floor is clear like water now.", "There is a round hole with broken glass around it. Cold air comes up out of it."][pit.state], 1.8)
 	spots["pit"] = WEST + Vector3(3.0, 0.2, 0)
 	# and what is under it
 	var u := WEST + Vector3(0, DEEP, 0)
@@ -592,7 +592,7 @@ func _samples() -> void:
 	add_child(cold)
 	var chest := key_chest(u + Vector3(0.4, 0, -3.2), 0.0, false, "key_w")
 	chest.name = "ChestW"
-	WorldProps.plaque(self, u + Vector3(-1.4, 1.2, 0) + Vector3(1.1, 0, 0.7), "Look at the chair", "The seat is so cold that it has a bloom on it, like a plum.\n\nThere are two dents in the ash in front of it, a long way apart, where somebody stood up.", 1.6)
+	WorldProps.plaque(self, u + Vector3(-1.4, 1.2, 0) + Vector3(1.1, 0, 0.7), "Look at the chair", "The seat is icy cold.\n\nThere are two long footprints in the ash in front of it, where somebody stood up.", 1.6)
 	# the draught that comes up through the hole will carry wings
 	var w := Wind.new(Vector3(3.4, 7.4, 3.4), Vector3(0, 5.2, 0), Color(0.78, 0.84, 0.95))
 	w.position = u + Vector3(0.6, 3.9, 0.0)
@@ -656,14 +656,14 @@ func _eyes_room() -> void:
 					WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 0.09, 0), Vector3(0, 0.0, 0.07), Vector3(0, -0.05, 0.03)]), [0.018, 0.034, 0.012], 7), _mat("bone"), Vector3(-0.45 + (k % 3) * 0.45, 0.8 + (k / 3) * 0.5, -0.20))
 				bk.changed.connect(func(s: int) -> void:
 					if s == AshBake.OPEN:
-						tell("Noses. Nine of them, on hooks.\n---\nFlick: \"He must have had a go at noses.\""))
+						tell("There are nine glass noses here, on hooks.\n---\nFlick: \"Why would anybody need nine noses?\""))
 			"stones":
 				bk.changed.connect(func(s: int) -> void:
 					if s == AshBake.OPEN and not GameState.flag("al_s_eyes"):
 						GameState.flags["al_s_eyes"] = true
 						GameState.add_sunstones(25)
 						Sfx.play("pickup", -6.0)
-						tell("A jar marked HOLIDAYS. There are 25 SUNSTONES in it."))
+						tell("You find a jar with the word HOLIDAYS on it. There are 25 SUNSTONES inside."))
 			"key":
 				var c := key_chest(b.transform * Vector3(0, 0.0, -0.01), yaw, false, "key_e")
 				c.name = "ChestE"
@@ -683,7 +683,7 @@ func _eyes_room() -> void:
 						var g := FoeGloam.new(true)
 						g.position = b.transform * Vector3(0, 0.05, 1.2)
 						add_child(g)
-						tell("There is nothing in it but a shadow.\n---\nIt gets down.")
+						tell("There is only a shadow in this one.\n---\nThen the shadow climbs down.")
 						Sfx.play("wisp", -8.0, 0.6))
 	# and shelf on shelf of eyes
 	var st := SurfaceTool.new()
@@ -731,7 +731,7 @@ func _eyes_room() -> void:
 	mmi.material_override = em
 	add_child(mmi)
 	set_meta("key_at", key_at + Vector3(0, 0.9, 0))
-	WorldProps.plaque(self, EAST + Vector3(3.6, 1.2, 0.3), "Look at the eyes", "Eyes, in rows, in every colour there is. They are only glass. They all turn to look at you, very politely, all together.\n---\nNot all. There is one row in the middle that does not care about you at all. It is looking along the wall, all six of it, at the same place.\n---\nFlick: \"What are THEY looking at?\"", 1.9)
+	WorldProps.plaque(self, EAST + Vector3(3.6, 1.2, 0.3), "Look at the eyes", "There are rows of glass eyes here, in every color. All of them turn to look at you.\n---\nBut one row in the middle does not look at you. All six of those eyes are looking along the wall, at the same place.\n---\nFlick: \"What are those ones looking at?\"", 1.9)
 	var tb := WorldProps.body(self, EAST + Vector3(-0.4, 0, 0))
 	WorldProps.box(tb, Vector3(1.7, 0.09, 1.0), Vector3(0, 0.80, 0), _mat("boards"), Vector3.ZERO, false, 0.01)
 	WorldProps.collider(tb, Vector3(1.7, 0.85, 1.0), Vector3(0, 0.42, 0))
@@ -779,7 +779,7 @@ func _hall() -> void:
 	WorldProps.box(dk, Vector3(1.7, 0.09, 0.85), Vector3(0, 0.82, 0), _mat("beam"), Vector3.ZERO, false, 0.01)
 	WorldProps.box(dk, Vector3(1.5, 0.78, 0.65), Vector3(0, 0.40, -0.05), _mat("boards"), Vector3.ZERO, true, 0.01)
 	WorldProps.box(dk, Vector3(0.44, 0.02, 0.32), Vector3(-0.1, 0.88, 0.05), CanyonKit.mat("white"), Vector3(0, 0.15, 0), false, 0.0)
-	WorldProps.plaque(self, dk.transform * Vector3(0, 1.0, 0.9), "Read the last order", "NO NAME GIVEN. One figure, altered.\n\nFive foot four. He has sent the measurements. He did not say how he came by them.\n---\nHe has sent one hair, for the colour. I have never seen such a red.\n---\nI said, sir, who is it OF? And he said, nobody, yet.\n\nI have sent my daughter to her aunt.", 2.0)
+	WorldProps.plaque(self, dk.transform * Vector3(0, 1.0, 0.9), "Read the last order", "NO NAME. One figure, changed.\n\nNow he wants it to be five foot four. He sent us the measurements, but he did not say who they belong to.\n---\nHe also sent one hair, so that we get the color right. I have never seen such red hair.\n---\nI asked him who it was supposed to be. He said: \"Nobody, yet.\"\n\nI have sent my daughter away to her aunt, so that she is safe.", 2.0)
 	_bottle(NORTH + Vector3(-4.5, 4.4, 2.6), 3.0, Color(0.74, 0.88, 1.0), 2.4, 11.0)
 	_bottle(NORTH + Vector3(4.8, 4.4, -2.2), 3.0, Color(1.0, 0.76, 0.50), 2.2, 11.0)
 	pots([NORTH + Vector3(-7.2, 0, 3.4), NORTH + Vector3(-7.6, 0, 2.6), NORTH + Vector3(7.7, 0, 1.6), NORTH + Vector3(1.9, 0, 7.7)])
@@ -809,7 +809,7 @@ func _beaten() -> void:
 	mark("order")
 	shard.visible = true
 	(shard.get_meta("inter") as Interactable).enabled = true
-	tell("It comes down like a tray of glasses.\n\nIt was hollow. There was nobody in it. There was only, right in the middle, something small and warm that it had been built round.\n---\nFlick: \"He had one of YOURS in there. ...I mean, one of those. The warm ones.\"\n\nHe frowns.\n\nFlick: \"Why did I say yours?\"")
+	tell("The glass figure breaks into a thousand pieces.\n\nIt was empty, except for one small, warm thing in the middle.\n---\nFlick: \"He had one of your shards in there! I mean, one of those warm things.\"\n\nHe looks confused.\n\nFlick: \"Why did I say it was yours?\"")
 
 
 func _take_shard() -> void:
@@ -826,9 +826,9 @@ func _try_north() -> void:
 	if done("north"):
 		return
 	if GameState.keys <= 0:
-		tell("Two padlocks, one beside the other, both on the inside of a shop.\n---\nFlick: \"That's not to keep people OUT.\"")
+		tell("There are two locks on this door, and they are both on the inside of the shop.\n---\nFlick: \"So they wanted to keep somebody in, not out.\"")
 	elif GameState.keys == 1:
-		tell("One of them turns. The other wants a key of its own.")
+		tell("Your key opens one of the locks. The other one needs a key of its own.")
 	else:
 		GameState.keys -= 2
 		GameState.changed.emit()

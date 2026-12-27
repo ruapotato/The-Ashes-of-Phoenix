@@ -66,7 +66,7 @@ func think(delta: float, ember: EmberPlayer, _to: Vector3, _dist: float) -> void
 			Sfx.play("ring", -4.0, 1.9)
 			if not GameState.flag("sh_stung"):
 				GameState.flags["sh_stung"] = true
-				GameState.show_message("Flick: \"OW. Okay. When it's lit, it's cross. When it's dark, it's jelly. Go when it's jelly.\"")
+				GameState.show_message("Flick: \"Ow! It hurts when it's glowing. Wait until it goes dark, and then swim past or hit it.\"")
 
 
 func pose(delta: float) -> void:

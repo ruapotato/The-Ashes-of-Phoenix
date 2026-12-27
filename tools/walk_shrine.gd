@@ -119,7 +119,7 @@ func _tick() -> void:
 		if msg != "":
 			messages.append("[%s] %s" % [stage_name, msg.replace("\n", " ")])
 			read_time += 1.0 + msg.length() / 17.0
-			if msg.begins_with("Ember collapses"):
+			if msg.contains("collapse"):
 				deaths.append("%s at %s" % [stage_name, _where()])
 				abort = "death"
 				print("   !! DIED in %s at %s" % [stage_name, _where()])
@@ -710,6 +710,30 @@ func _s_stair() -> bool:
 	return await _route([_v(0, -6.0), _v(0, -12.0), _v(0, -15.4)])
 
 
+## Wakes one of the four stone animals (if it is not with her already) and walks it to a place on the compass.
+func _lead(id: String, seat: int) -> bool:
+	if sh.watch.who != id:
+		var home: Vector3 = sh._watchers[id]["home"]
+		if not await _walk(_v(home.x - signf(home.x) * 1.4, home.z)):
+			return false
+		if not await _use("Wake the %s" % id):
+			return false
+		await _read()
+	var at: Vector3 = ShrineWatchers.SEATS[seat]
+	var inward: Vector3 = at.move_toward(ShrineWatchers.C, 0.3)
+	# round the outside of the compass, waiting for whoever is slow
+	for n in 3:
+		if not await _walk(inward, 0.5):
+			return false
+		for i in 600:
+			if GameState.message_text != "" or sh._watchers[id]["seated"] or sh.watch._told == seat:
+				await _read()
+				return true
+			await _tick()
+	_problem("the %s never came to seat %d (it is at %s)" % [id, seat, str((sh._watchers[id]["node"] as Node3D).position)])
+	return false
+
+
 func _s_hub() -> bool:
 	if sh._door_watch.position.y > 0.0:
 		if not await _walk(_v(0, -16.3)):
@@ -718,30 +742,17 @@ func _s_hub() -> bool:
 			return false
 		await _read()
 		await _snap(-0.5)
-		var spots := {"heron": _v(-4.1, -20.0), "frog": _v(4.1, -20.0), "fish": _v(-4.1, -28.0), "owl": _v(4.1, -28.0)}
-		# a first wrong try: one turn of the heron alone opens nothing
-		if not await _walk(spots["heron"]):
+		# a first wrong try: the heron is taken to the sunset
+		if not await _lead("heron", 3):
 			return false
-		if not await _use("Turn the heron"):
-			return false
-		await _wait(40)
-		_check("WRONG: one watcher turned, door still shut", sh._door_watch.position.y > 1.0)
+		_check("WRONG: the heron will not stay in the west, door still shut", sh.watch.seated() == 0 and sh.watch.who == "heron" and sh._door_watch.position.y > 1.0)
 		for id: String in ["heron", "frog", "fish", "owl"]:
-			if not await _walk(spots[id]):
+			if not await _lead(id, int(Shrine.VIGIL[id])):
 				return false
-			for n in 4:
-				if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
-					# pressed as fast as the game allows - an impatient player
-					if not await _use("Turn the %s" % id):
-						return false
-					await _wait(14)
+			_check("the %s stays where it belongs" % id, sh._watchers[id]["seated"])
 		await _read()
 		await _wait(60)
 		_check("watchers solved: north door open", sh._door_watch.position.y < -1.5)
-		for id: String in sh._watchers:
-			var node: Node3D = sh._watchers[id]["node"]
-			var want: float = int(sh._watchers[id]["facing"]) * PI / 2.0
-			_check("the %s statue really faces its vigil (%.2f rad off)" % [id, absf(angle_difference(node.rotation.y, want))], absf(angle_difference(node.rotation.y, want)) < 0.05)
 	if sh._door_west.position.y > 0.0:
 		if not await _walk(_v(-8.2, -24.0)):
 			return false
@@ -2366,7 +2377,7 @@ func _extras() -> void:
 	var s0: int = GameState.sunstones
 	await _use("Open the chest")
 	await _clear()
-	_x("vault chest pays 50", GameState.sunstones == s0 + 50)
+	_x("vault chest holds the medallion", Medal.has("shrine") and GameState.sunstones == s0)
 	# ---- leaving and coming back AFTER completion
 	GameState.keys = 2
 	await _reenter()
@@ -2385,7 +2396,7 @@ func _extras() -> void:
 	_x("... and she can WALK (real input) through the arena to the vault and its way out; no fight starts", walked and sh._warden == null and GameState.prompt_text.begins_with("Step into the light") and GameState.max_hearts == mh + 1, "prompt \"%s\" at %s" % [GameState.prompt_text, _where()])
 	await _put(_v(23.0, -160.6, 0.6))
 	await _wait(20)
-	_x("... vault chest offers nothing the second time", not GameState.prompt_text.begins_with("Open the chest") and GameState.sunstones == s0 + 50)
+	_x("... vault chest offers nothing the second time", not GameState.prompt_text.begins_with("Open the chest") and GameState.sunstones == s0)
 	# ---- leaving and coming back MID-WAY (has the wand, the boss not beaten)
 	GameState.flags.erase("warden_down")
 	GameState.keys = 1

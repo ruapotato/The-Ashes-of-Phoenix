@@ -16,10 +16,10 @@ const BAND := 1.15                                  # one slat's worth of the we
 const KITE_TOP := 34.0
 const HOOK := 10                                    # the gold hook: ten slats down from the lid
 
-const T_ORGAN := "HOW IT GOES\n\nThe air leaves a flute by the FIRST hole it comes to. A short way, a high note. A long way, a low one.\nThe ball in the glass tells you which, if you have cloth in your ears.\n\nTHE DOOR WANTS ALL THREE AT ONCE."
-const T_WORKS := "THE WORKS\n\nCorners keep the turn. A PAIR OF COGS turns it about.\nTo find which wheel you want, start from what you want DONE and walk backwards.\n\nThe winch marked with a LEDGE opens the two far vents. It winds THE WAY THE ARROW GOES."
+const T_ORGAN := "HOW TO PLAY\n\nThe air leaves a flute through the FIRST open hole. If the air has a short way to go, the note is high. If it has a long way to go, the note is low.\nThe ball in the glass shows you how high the note is.\n\nALL THREE FLUTES MUST BE RIGHT AT THE SAME TIME. THEN THE DOOR OPENS."
+const T_WORKS := "THE MACHINE ROOM\n\nA belt around a corner keeps turning the same way. TWO COGS turn it the other way around.\nFirst find the machine you want, and then follow it back to its wheel.\n\nThe winch with the picture of a LEDGE opens the two vents outside. Turn it THE WAY THE ARROW POINTS."
 const T_LEDGE := "LOOK FIRST.\n\nThen look again.\nThen jump."
-const T_PERCH := "THE LAST PERCH\n\nIf you are reading this you flew here. Well done.\nMake your mark. (Three beats, unhelped. No gliding down and calling it flying.)"
+const T_PERCH := "THE LAST PERCH\n\nIf you can read this, you flew here. Well done!\nMake your mark here. (You need three wing beats on your own. Gliding down does not count.)"
 
 # organ
 var flutes: Array[Dictionary] = []          # {open: [4], winds: [4], ball, its: [4], lids: [4]}
@@ -96,7 +96,7 @@ func _build_organ() -> void:
 	_light(o + Vector3(6, 3.4, -4), Color(1.0, 0.84, 0.60), 2.0, 9.0)
 	dress_room("organ", 7, [spot("organ", 350, 0), spot("organ", 334, 0), spot("organ", 318, 0), spot("organ", 302, 0), spot("organ", 30, 0), spot("organ", 60, 0), spot("organ", 90, 0), spot("organ", 180, 0), spot("organ", 200, 0)])
 	pots([spot("organ", 128, 1.4), spot("organ", 134, 1.5)])
-	_say("organ", "It isn't a room with an organ in it. It's an organ with a room in it.\n---\nFlick: \"Don't touch any - you're going to touch all of them.\"")
+	_say("organ", "The whole room is one giant organ.\n---\nFlick: \"Can we play it? Try covering some of the holes!\"")
 	_blow_flutes()
 
 
@@ -239,7 +239,7 @@ func _blow_flutes() -> void:
 		for i in 3:
 			Sfx.play("bell", -6.0, 0.6 + 0.2 * CHORD[i])
 		_move_door(chord_door, true)
-		tell("Three notes lean on each other, and stand up. The north door comes down in sheer surprise.\n---\nFlick: \"I felt that in my FEET.\"")
+		tell("The three notes fit together, and the north door opens.\n---\nFlick: \"That was so loud! I could feel it in my feet!\"")
 
 
 # ====================================================================== the gust room
@@ -277,7 +277,7 @@ func _build_gust() -> void:
 	balcony("gust", 196, 226, 3.0, 4.6)
 	balcony("gust", 330, 378, 3.4, 10.4, 1.8)
 	chest_k4 = key_chest(spot("gust", 358, 1.5, 10.4), -PI * 0.5, false, "k4")
-	carving(Vector3(-24.4, D3, -22.6), -0.6, "BREATHE WITH IT\n\nOne, and two, and three, and round again.\nGo up on ONE's breath. Be over TWO before he takes his.", "Read the board")
+	carving(Vector3(-24.4, D3, -22.6), -0.6, "THE THREE WINDS\n\nThe three vents blow one after another: one, two, three, and then one again.\nGo up on number ONE, and get over number TWO before it starts.", "Read the board")
 	_light(GUST + Vector3(0, 9.0, 0), Color(0.80, 1.0, 0.94), 3.4, 18.0)
 	_light(GUST + Vector3(0, 3.0, 4), Color(1.0, 0.82, 0.58), 2.0, 10.0)
 	dress_room("gust", 7, [spot("gust", 354, 0), spot("gust", 210, 0)])
@@ -374,7 +374,7 @@ func _build_works() -> void:
 	_light(o + Vector3(-4, 5.6, 0), Color(1.0, 0.82, 0.50), 3.4, 14.0)
 	_light(o + Vector3(6, 3.4, 0), Color(1.0, 0.90, 0.70), 2.6, 12.0)
 	dress_room("works", 7, [spot("works", 0, 0), spot("works", 30, 0), spot("works", 330, 0), spot("works", 215, 0), spot("works", 145, 0), spot("works", 105, 0), spot("works", 255, 0)])
-	_say("works", "Four wheels at the far end. Four machines at this end. In between, all of it at once.")
+	_say("works", "There are four wheels at the far end and four machines at this end, with a lot of belts and cogs in between.")
 	_pack("works", "works", [["c", o + Vector3(3, 0.3, 0)], ["c", o + Vector3(-1, 0.3, -3)], ["m", o + Vector3(1, 3.2, 2)]])
 	_pack("works2", "works", [["vane", o + Vector3(1.5, 0.1, 0.5)]], once_down("works", 1))
 	_show_wheels()
@@ -479,26 +479,26 @@ func _drive(k: int, way: int) -> void:
 				_open_far(false)
 				set_stage(2)
 				GameState.set_objective("Two far winds are up. Look before you jump")
-				tell("The drum pays out. A long way off, out in the open canyon, two stone chimneys cough and begin to roar. The Windpipe hears them, and stands up straighter.\n---\nFlick: \"Out THERE? Those are for out THERE?\"")
+				tell("The rope unwinds. Far away in the canyon, two stone chimneys start to blow. The wind in the Windpipe gets stronger, too.\n---\nFlick: \"Those are way out there! Do we have to fly to them?\"")
 			else:
-				tell("The drum winds against its arrow until the cable twangs. Outside, something that was shut shuts harder.\n---\nFlick: \"Right rope, wrong way round.\"")
+				tell("The rope winds up the wrong way. Outside, something closes even tighter.\n---\nFlick: \"That's the right wheel, but we have to turn it the other way around.\"")
 		"bell":
 			Sfx.play("bell", -2.0, 1.0)
 			if once("bell"):
-				tell("DING, says the machine, and DING, and DING.\n---\nFlick: \"That's DINNER. ...That WAS dinner.\"")
+				tell("The machine rings a bell three times.\n---\nFlick: \"I think that's the dinner bell. I wish there was some dinner.\"")
 		"dust":
 			var e: EmberPlayer = player()
 			FoeKit.puff_in(self, e.global_position + Vector3(0, 2.2, 0), Color(0.72, 0.71, 0.75), 60, 3.0, 0.34)
 			Sfx.play("rustle", 0.0, 0.5)
 			if once("dustbin"):
-				tell("A hopper in the roof opens over your head. It has been saving that up.\n---\nFlick: \"Pff. PFF. That wheel is a bad wheel.\"")
+				tell("A box opens above your head, and a lot of dust falls on you.\n---\nFlick: \"Yuck! Let's not turn that wheel again.\"")
 		"trap":
 			Sfx.play("stone", -2.0, 0.7)
 			var e: EmberPlayer = player()
 			put_back(e, Vector3(19.4, D3 + 0.1, 0), false)
 			FoeKit.puff_in(self, e.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 24, 3.0, 0.2)
 			if once("trap"):
-				tell("There is a trapdoor. It was under you. There is a chute, and it comes out by the door, which on reflection is considerate.")
+				tell("A trapdoor opens under you. You slide down a chute, and you come out by the door.")
 
 
 func _tick_works(delta: float) -> void:
@@ -551,7 +551,7 @@ func _build_ledge() -> void:
 	cross_wind = Wind.new(Vector3(7, 24, 46), Vector3(0, 0, 6.5))
 	cross_wind.position = Vector3(26.5, 27, 60)
 	_root.add_child(cross_wind)
-	_say("ledge", "There is a very great deal of canyon. Off to the left two chimneys of rock stand up in it, and a long way past them, higher than you are, a stack with a post on it.\n---\nFlick: \"That's the Last Perch.\"\n\nHe says it very small.")
+	_say("ledge", "You can see the whole canyon from here. There are two tall chimneys of rock on the left. Far behind them, even higher up, there is a rock with a post on top.\n---\nFlick: \"That's the Last Perch,\" he says, very quietly.")
 
 
 func _open_far(at_once: bool) -> void:
@@ -595,7 +595,7 @@ func _build_stack() -> void:
 		line_it.enabled = false
 		hank.visible = false
 		Sfx.play("item", -5.0)
-		tell("The weather kite's own line, wound on brass. It has a label: BRING BACK.\n---\nFlick has gone very quiet in your hair. Then there is a small scrabble, and a small thump.\n---\nFlick: \"Don't look. I'm not doing anything. I fell on your shoulder ON PURPOSE.\"")
+		tell("This is the golden string for the weather kite. The label says: PLEASE BRING IT BACK.\n---\nYou feel Flick moving around in your hair. Then he falls onto your shoulder.\n---\nFlick: \"Don't look! I was just practicing something.\"")
 		_what_next())
 	line_it.position = c + Vector3(2.4, 1.0, 0.0)
 	_root.add_child(line_it)
@@ -622,7 +622,7 @@ func _tick_open(ember: EmberPlayer) -> void:
 	var p: Vector3 = ember.global_position
 	var floor_: float = {"doorstep": -7.0, "ledge": 6.0, "stack": 6.0, "cloud": 24.0, "spur": 24.0, "quiet": D3 - 5.0, "kites": -40.0}[here]
 	if p.y < floor_ and room_at(p) == "" and not ember.hatching:
-		whisk(ember, "You drop, and drop, and the canyon gets a shoulder under you and puts you back where you started.\n---\nFlick: \"It CAUGHT us. ...Let's not see if it always does that.\"")
+		whisk(ember, "You fall, but the wind from the canyon catches you and carries you back.\n---\nFlick: \"The wind caught us! That was lucky. Let's not do that again.\"")
 
 
 # ====================================================================== the becalmed rooms
@@ -647,14 +647,14 @@ func _build_bunks() -> void:
 		for k in 2:
 			for y: float in [1.4, 3.4]:
 				hammock(Vector3(sx * 7.4, D3 + y + 0.7, -18.6 - k * 2.6 + 0.0) if k == 0 else Vector3(sx * 7.0, D3 + y + 0.7, -36.0), Vector3(sx * 4.2, D3 + y + 0.7, -16.6) if k == 0 else Vector3(sx * 4.0, D3 + y + 0.7, -39.2), 0.42, Color(0.62, 0.62, 0.65))
-	carving(Vector3(2.9, D3, -17.8), -0.4, "PLEASE BE QUIET\n\nPeople are asleep.\n\n(Under it, in a different hand, grey, pressed very hard:)\nSTAY ASLEEP.", "Read the board")
+	carving(Vector3(2.9, D3, -17.8), -0.4, "PLEASE BE QUIET\n\nPeople are sleeping here.\n\n(Someone else has written underneath, in grey:)\nSTAY ASLEEP.", "Read the board")
 	_light(Vector3(0, D3 + 5.6, -19), Color(0.82, 0.86, 1.0), 2.0, 12.0)
 	_light(Vector3(0, D3 + 5.6, -28), Color(0.78, 0.82, 1.0), 1.8, 12.0)
 	_light(Vector3(0, D3 + 5.0, -38), Color(0.82, 0.86, 1.0), 2.0, 12.0)
 	fluff(Vector3(-4.6, D3, -17.8), 1.2, 81)
 	fluff(Vector3(3.8, D3, -38.0), 1.3, 82)
 	dress_room("bunks", 5, [Vector3(-9, 0, -24), Vector3(9, 0, -24), Vector3(-9, 0, -30), Vector3(9, 0, -30), Vector3(7, 0, -18), Vector3(-7, 0, -18), Vector3(7, 0, -37), Vector3(-7, 0, -37)])
-	_say("bunks", "No wind. There is no wind in here at all.\n\nThe dust hangs where it was when it stopped. Your own footsteps come back late, and sound like somebody else's.\n---\nFlick, whispering: \"Your wings won't get any help in here. Only the three.\"")
+	_say("bunks", "There is no wind in here at all.\n\nThe dust hangs in the air and does not move. Even your footsteps sound strange.\n---\nFlick, whispering: \"The wind can't help you in here. You only have your three wing beats.\"")
 	_pack("bunks", "bunks", [["L", Vector3(-3.0, D3 + 0.1, -18.2)]])
 	_pack("bunks2", "bunks", [["L", Vector3(-3.4, D3 + 0.1, -38.6)]], func() -> bool: return player().global_position.z < -34.0)
 
@@ -704,7 +704,7 @@ func _build_quiet() -> void:
 		kite_it.enabled = false
 		_kite_node.visible = false
 		Sfx.play("item", -5.0)
-		tell("The weather kite. It is the only thing in here with any colour left in it, and it is trembling.\n---\nThere is a cold spot on the boards where it was lying, the size of a hand. Something had hold of the other end.")
+		tell("You found the weather kite. It is the only thing in here that still has any color.\n---\nThere is a cold spot on the floor where it was lying, in the shape of a hand. Something was holding on to it.")
 		_what_next())
 	kite_it.position = Vector3(0, 1.0, 0)
 	top.add_child(kite_it)
@@ -713,7 +713,7 @@ func _build_quiet() -> void:
 	fluff(spot("quiet", 200, 1.6), 1.3, 91)
 	fluff(spot("quiet", 340, 1.6), 1.2, 92)
 	dress_room("quiet", 6, [])
-	_say("quiet", "The Quiet Room. Somebody has stopped the clock, and stuffed the bell with wool.")
+	_say("quiet", "This is the Quiet Room. Someone has stopped the clock, and filled the bell with wool.")
 	_pack("quiet", "quiet", [["L", c + Vector3(-7.4, 0.1, 1.0)], ["L", c + Vector3(7.4, 0.1, 1.0)]])
 
 
@@ -791,16 +791,16 @@ func _build_gauge() -> void:
 
 func _at_post() -> void:
 	if done("hooked"):
-		tell("The weather kite rides on its hook, looking pleased.")
+		tell("The weather kite is hanging on its hook.")
 	elif done("kiteup"):
-		tell("The kite hangs %d bands below the lid. The gold hook is ten.\n\nEvery open slat in the shaft lets it down by one." % bled())
+		tell("The kite is %d marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one." % bled())
 	elif done("line") and done("kite"):
 		mark("kiteup")
 		_show_weather()
 		GameState.set_objective("Bring the weather kite level with the gold hook")
-		tell("You tie the golden line, and hold the kite out over the edge, and let go.\n\nIt drops like a plate. Then the Windpipe takes it, and it hangs there, a long way down, and looks at you.\n---\nFlick: \"There's LEAKS. All down the shaft, on every floor, look. That's why it won't come up.\"")
+		tell("You tie the golden string to the kite, hold it out over the edge, and let go.\n\nIt falls, and then the wind in the Windpipe catches it. But it stays a long way down.\n---\nFlick: \"There are open shutters all the way down the shaft. The wind is getting out! We have to close them.\"")
 	else:
-		tell("A post for flying a kite from, down the inside of the Windpipe. Beside it a pole painted in bands, and one of the bands is gold.\n\nThere is a peg for a kite, and it is empty. There is a peg for a reel of line, and %s." % ("that is empty too" if not done("line") else "you have what goes on it"))
+		tell("You can fly a kite from this post, inside the Windpipe. Next to it is a pole with colored marks, and one of them is gold.\n\nThe hook for the kite is empty. The one for the string: %s." % ("it is empty too" if not done("line") else "you have the string"))
 
 
 func _show_weather() -> void:
@@ -827,7 +827,7 @@ func _tick_weather(delta: float) -> void:
 		pin_it.enabled = true
 		Sfx.play("quest", -3.0)
 		GameState.set_objective("The lid is wound. Pull its pin, up at the kite-post")
-		tell("CLICK, a long way up. The weather kite has put its nose on the hook, and the hook is going round and round.\n\nHigh over your head the lid of the Windpipe strains, and does not open. There is still a pin in it.")
+		tell("CLICK! The weather kite has reached the hook, and the hook is turning.\n\nHigh above you, the lid is trying to open, but there is still a pin in it.")
 
 
 ## Nothing Ember can do will hold her still in the middle of nothing. But there is somebody who weighs two ounces.
@@ -835,7 +835,7 @@ func _reach_pin() -> void:
 	if done("lid") or not done("hooked"):
 		return
 	pin_it.enabled = false
-	tell("A ring on a cord, out over the very middle, higher than your head by the height of a house. Nothing to stand on. You could be up there, but you could not STAY up there, and it wants somebody to stay and tug.\n---\nThere is a silence with a small bird in it.\n---\nFlick: \"...It's three beats. I counted.\"")
+	tell("There is a ring on a string, high up in the middle of the shaft. There is nothing to stand on. You could fly up there, but you could not stay in the air long enough to pull it.\n---\nFlick does not say anything for a moment.\n---\nFlick: \"It's only three wing beats. I counted. I think I can do it.\"")
 	_flick_flies()
 
 
@@ -887,7 +887,7 @@ func _flick_flies() -> void:
 		ember.model.flick.visible = true
 		ember.frozen = false
 	GameState.set_objective("Go up through the lid")
-	tell("Flick: \"DID YOU SEE.\"\n---\nFlick: \"Did you - nobody say anything. Did you SEE? That was THREE! That was three and NO gliding!\"\n---\nYou say you saw.\n\nFlick: \"...All right. I'm tired now. You can do the rest.\"")
+	tell("Flick: \"Did you see that? DID YOU SEE THAT?\"\n---\nFlick: \"I flew! Three beats, all by myself, and no gliding!\"\n---\nYou tell him that you saw it, and that he was great.\n\nFlick: \"I'm really tired now. Can I sit in your hair for a while?\"")
 
 
 func _flap_to(a: Vector3, b: Vector3, u: float) -> void:

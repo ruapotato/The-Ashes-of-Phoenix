@@ -73,7 +73,7 @@ func tick() -> void:
 				msgs += 1
 				read_s += t.length() / 17.0
 			print("   msg: %4d  %s" % [t.length(), t.replace("\n", " ").left(110)])
-			if t.begins_with("Ember collapses"):
+			if t.contains("collapse"):
 				died = true
 				deaths.append("%s, in %s" % [stage, f.here])
 				print("   ## DEATH")
@@ -810,12 +810,27 @@ func _s_door() -> bool:
 	await wait(0.4)
 	if not await use("Read the door", Vector3(-3.4, 0, 23.6)):
 		return false
-	for k in 5:
-		if f.done("cock"):
+	for i in 2:
+		var kn: Vector3 = f.knots[i].global_position
+		for tries in 4:
+			if f.knots[i].cut:
+				break
+			if not await go(Vector3(kn.x - 1.5, 0, kn.z), 0.4):
+				return false
+			await aim(kn)
+			await tap("attack", 2)
+			await wait(0.6)
+	var high: Vector3 = f.knots[2].global_position
+	for tries in 5:
+		if f.knots[2].cut:
 			break
-		if not await use("Turn the cowl", Vector3(7.9, 0, 29.6), 0.5):
+		if not await go(Vector3(high.x - 5.0, 0, high.z + 0.3 * tries), 0.4):
 			return false
+		await aim(high)
+		await tap("flare", 2)
 		await wait(1.2)
+	if not await until(func() -> bool: return f.done("cock"), 4.0, "the canvas to go"):
+		return false
 	await wait(2.4)
 	if not await path([Vector3(1.1, 0, 21.6), Vector3(1.1, 0, 14.0), Vector3(0.6, 0, 9.4)]):
 		return false
@@ -908,7 +923,9 @@ func _s_flue() -> bool:
 		await wait(6.0)
 		if egg() != null and egg().global_position.y > -8.0:
 			break
-		await use("Turn the vane", Vector3(3.0, 0, -28.6), 0.5)
+		await go(Vector3(1.5, 0, -27.0), 0.5)
+		if not await mend(f.b_shutter):
+			return false
 	if not await hatch():
 		return false
 	if not await use("Open the chest", f.chest_k1.to_global(Vector3(0, 0, 1.05)), 0.35):
@@ -1680,6 +1697,13 @@ func _stay(c: Vector3, r: float, ring: bool) -> void:
 
 func _s_out() -> bool:
 	if not await path([Vector3(6.0, 0, -40.0), Vector3(1.0, 0, -46.6), Vector3(0, 0, -52.0), Vector3(0, 0, -56.0)]):
+		return false
+	if not await use("Take the medallion", Vector3(0, 0, -60.2), 0.4):
+		return false
+	await wait(0.6)
+	if not Medal.has("aerie"):
+		problem("the medallion is not hers")
+	if not await path([Vector3(1.8, 0, -61.0), Vector3(1.8, 0, -64.6)]):
 		return false
 	if not await use("Look at the mural", Vector3(0, 0, -67.0), 0.7):
 		return false

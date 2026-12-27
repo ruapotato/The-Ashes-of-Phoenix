@@ -7,18 +7,18 @@ extends HeartwoodSapworks
 
 const SONGS: Array = [[0, 2, 1], [1, 3, 2, 4], [0, 1, 3, 2, 4]]        # what the chick sings (0 = lowest)
 const MOTHERS: Array[String] = [
-	"The FIRST nest, by the door.\n\n\"The egg that isn't ours? It is not at either end of the row.\"",
-	"The SECOND nest.\n\n\"It's in a nest right beside mine. I can feel the cold off it.\"",
-	"The THIRD nest.\n\n\"It's further along than me. Fourth or fifth. I'd swear to it.\"",
-	"The FOURTH nest.\n\n\"It isn't mine. And it isn't the first one's. I know her.\"",
-	"The FIFTH nest, by the far wall.\n\n\"It's nearer the door than I am.\""]
+	"The FIRST nest, by the door.\n\n\"The strange egg is not at either end of the row.\"",
+	"The SECOND nest.\n\n\"The strange egg is in a nest right next to mine. I can feel how cold it is.\"",
+	"The THIRD nest.\n\n\"The strange egg is further along than mine. It's in the fourth or the fifth nest.\"",
+	"The FOURTH nest.\n\n\"The strange egg isn't mine, and it isn't in the first nest.\"",
+	"The FIFTH nest, by the far wall.\n\n\"The strange egg is in a nest that is closer to the door than mine.\""]
 const CUCKOO := 2                 # the third nest
 
-const T_SHAFT := "THE HEART OF THE TREE\n\nWEST, the nursery. EAST, the choir.\nNORTH, the forester's room, behind her own bars.\nDOWN, the works, and the roots under the works.\nUP, the boughs, and the great nest.\n\nThree taps feed the vein in the wall. When all of it is lit, the great door can breathe."
-const T_NURSERY := "THE NURSERY\n\nFive mothers, five nests, five eggs. One of the five was laid here by a stranger while its owner was out.\n\nThe mothers do not lie. But the one who came home to a stranger's egg has been sitting on it ever since, and it has got into her head: SHE SAYS THE OPPOSITE OF WHAT IS SO.\n\nListen to all five. Then turn out the egg that does not belong."
-const T_CHOIR := "THE CHOIR\n\nWind the chick, and sing back what he sings.\nTwice, that will do him.\n\nThe third time he is singing for his mother, and she ALWAYS ANSWERED UPSIDE DOWN: where he went up she came down, and his lowest was her highest."
-const T_WALK := "THE FEATHER WALK\n\nThe birds never used the floor. Up the root, spread your wings, and mind the nests that are not nests."
-const T_DIARY := "The forester's day-book. The hand is round and careful, and a good deal like yours.\n---\n\"Seventh year. Counted out the rings with the little ones. A fire is a black ring, and the birds always leave us the year after one. I don't blame them.\"\n---\n\"Eighth year. The second fire. Everything went that could.\"\n---\n\"Ninth year. They came BACK. The very next summer, when they never do, the whole flock of them - and I came with them, they say, walking out of the ash with no shoes on. I don't remember. It's very annoying.\"\n---\n\"The summer after that I grew the tree a door, with a place in it for an egg. So that whatever happens to me there will be a way back in.\"\n---\nFlick: \"...Funny thing to write down. (I'd remember the bit about the door, though. The summer AFTER they came back.)\""
+const T_SHAFT := "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester's room, behind bars.\nDOWN: the works, and the roots below them.\nUP: the branches, and the great nest.\n\nThree taps fill the vein in the wall. When all of it is glowing, the great door can open."
+const T_NURSERY := "THE NURSERY\n\nThere are five mothers, five nests and five eggs. A stranger has put its own egg into one of the nests.\n\nFour of the mothers tell the truth. But the mother who is sitting on the strange egg is confused, and she SAYS THE OPPOSITE OF WHAT IS TRUE.\n\nListen to all five. Then take out the egg that does not belong."
+const T_CHOIR := "THE CHOIR\n\nWind up the wooden chick and listen to his song. Then sing it back to him. Do this twice.\n\nThe third song is for his mother, and she ALWAYS SANG IT UPSIDE DOWN. When he sings high, you sing low. When he sings low, you sing high."
+const T_WALK := "THE FEATHER WALK\n\nThe birds did not use the floor. Climb the root, open your wings, and glide across. Some of the nests here are not real nests, so watch out."
+const T_DIARY := "This is the forester's diary. The handwriting looks a lot like yours.\n---\n\"Year seven. I counted the rings with the children today. A black ring means there was a fire. The birds always leave in the year after a fire.\"\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer! They say I came back with them. I walked out of the ash without any shoes on. I don't remember it at all.\"\n---\n\"The summer after that I grew the tree a door, with a place for an egg in it. If something happens to me, there will always be a way back in.\"\n---\nFlick: \"So she made the door the summer AFTER the birds came back. I think we should remember that.\""
 
 # the threshold
 var plug: HeartwoodProps.DeadNest
@@ -63,7 +63,7 @@ func _threshold() -> void:
 	_root.add_child(plug)
 	plug.burnt.connect(func() -> void:
 		mark("plug")
-		tell("They burn like paper: years and years of old nests, stuffed into the doorway from the INSIDE.\n---\nFlick: \"Somebody didn't want visitors. Or somebody didn't want something getting OUT. ...I should have said that before you burnt it.\""))
+		tell("The old nests burn quickly. Someone had pushed them into the doorway from the INSIDE.\n---\nFlick: \"Why would somebody block their own door? Maybe they were hiding from something.\""))
 	var leave := Interactable.new("Go back out to Nestwood", 1.3, func() -> void: get_tree().call_group("main", "goto", "nestwood"))
 	leave.position = Vector3(0, 1.0, 0.35)
 	_root.add_child(leave)
@@ -78,7 +78,7 @@ func _threshold() -> void:
 	nest(Vector3(-4.0, 0, -8.0), 0.8, [])
 	nest(Vector3(4.4, 0, -7.0), 0.7, [])
 	nest(Vector3(4.9, 0, -5.0), 0.55, [])
-	carving(Vector3(-2.9, 0, -9.0), 0.2, "Cut round the arch, in letters a child might have been let do:\n\nCOME IN IF YOU ARE COMING BACK.\n\nThe way under it is stuffed solid with old dead nests.\n---\nFlick: \"Tinder, that's all that is. Just saying.\"")
+	carving(Vector3(-2.9, 0, -9.0), 0.2, "There are words around the arch. They look like a child wrote them:\n\nCOME IN IF YOU ARE COMING BACK.\n\nThe way through is blocked with dry old nests.\n---\nFlick: \"Those nests are really dry. I bet they'd burn.\"")
 	dress_room("threshold", 6, [Vector3(0, 0, 1)])
 	pots([Vector3(-5.2, 0, -3.4), Vector3(5.2, 0, -2.6), Vector3(4.6, 0, -1.7)])
 
@@ -90,8 +90,8 @@ func _shaft() -> void:
 	dress_room("ring", 7)
 	litter(r, 22, 44)
 	pots([Vector3(-9.4, 0, -37.6), Vector3(9.6, 0, -22.4), Vector3(-10.2, 0, -23.6)])
-	_say("ring", "Flick: \"Oh. Oh, it goes all the way UP. And all the way down. I've never lived in a house with a middle before.\"")
-	_say("ring", "Flick: \"See up there? A ledge, and doors off it. And no stairs. There's ALWAYS no stairs. If you fall in the hole there's a ramp back, at least. I looked. I look at everything, in case we fall in it.\"")
+	_say("ring", "Flick: \"Look, it goes all the way up! And all the way down. The whole tree is hollow!\"")
+	_say("ring", "Flick: \"There's a ledge up there with some doors, but there aren't any stairs. If we fall down the hole, we can walk back up the ramp.\"")
 	_pack("ring", "ring", [["t", Vector3(-9.5, 0.1, -26)]])
 	# the vein: a great pipe of the tree's own, up the south-east wall from the pool to the crown
 	for k in 3:
@@ -208,7 +208,7 @@ func _nursery() -> void:
 	hanging(r, 6, 1.6, 51)
 	litter(r, 30, 52)
 	pots([Vector3(-35.6, 0, -33.6), Vector3(-34.8, 0, -34.6)])
-	_say("nursery", "Flick: \"This is where I'd have been, if I'd been hatched somewhere NICE.\"")
+	_say("nursery", "Flick: \"What a nice place to hatch! I hatched in a gutter.\"")
 
 
 var _heard: Dictionary = {}
@@ -216,17 +216,17 @@ var _heard: Dictionary = {}
 
 func _mother(i: int) -> void:
 	if _turned_out:
-		tell("The wooden mother has nothing to add. She looks better for it.")
+		tell("The wooden mother is quiet now. She looks happier.")
 		return
 	if not _heard.has(i):
 		_heard[i] = true
 		nursery_its[i].prompt = "Turn out the %s egg" % NAMES[i]
 		tell(MOTHERS[i])
 		if _heard.size() == 5:
-			tell("Flick: \"That's all five. Four of them are right and one's got it backwards, and the one who's got it backwards is the one who's GOT it. My head hurts.\"")
+			tell("Flick: \"That's all five. Four of them told the truth, and the one with the strange egg said the opposite. So let's pretend each one is the liar, and see which one works.\"")
 		return
 	if _heard.size() < 5:
-		tell(MOTHERS[i] + "\n\n(There are others still to be heard.)")
+		tell(MOTHERS[i] + "\n\n(You have not listened to all of them yet.)")
 		return
 	if i == CUCKOO:
 		_turned_out = true
@@ -236,9 +236,9 @@ func _mother(i: int) -> void:
 		_watch_chests(self)
 		for it in nursery_its:
 			it.prompt = "Look at the wooden mother"
-		tell("You tip the third egg out. It lands with no weight at all, and goes to a puff of grey, and is not there.\n\nThe third mother's head comes up with a click. In the middle of the floor, a lid of wood unscrews itself.\n---\n\"It was HERE,\" says the third mother. \"It was mine. Fancy that.\"")
+		tell("You take out the third egg. It has no weight at all, and it turns to grey dust in your hand.\n\nThe third mother lifts her head. In the middle of the floor, a wooden lid opens.\n---\n\"It was in MY nest,\" says the third mother. \"Thank you. I feel much better now.\"")
 	else:
-		tell("You put your hand on the %s egg. It is warm, and it is most certainly hers, and all five mothers shriek at once.\n\nThat was not the stranger's. Hear them again." % NAMES[i])
+		tell("You touch the %s egg, and all five mothers scream at you. This egg is warm, and it belongs here.\n\nThat was not the strange egg. Listen to the mothers again." % NAMES[i])
 		for k in 5:
 			nursery_its[k].prompt = "Listen to the %s mother" % NAMES[k]
 		_heard.clear()
@@ -288,13 +288,13 @@ func _forester() -> void:
 	_part(smock, MeshKit.tube(PackedVector3Array([Vector3(0, 0.30, 0), Vector3(0, 0.05, 0.02), Vector3(0, -0.45, 0.02), Vector3(0, -1.0, 0.05)]), [Vector2(0.20, 0.06), Vector2(0.30, 0.10), Vector2(0.27, 0.10), Vector2(0.46, 0.14)], 12, Vector3.RIGHT), green, Vector3.ZERO)
 	for sx: float in [-1.0, 1.0]:
 		_part(smock, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.2, 0.18, 0), Vector3(sx * 0.42, -0.12, 0.05), Vector3(sx * 0.46, -0.48, 0.08)]), [0.10, 0.09, 0.10], 8), green, Vector3.ZERO)
-	var sm := Interactable.new("Look at the smock", 1.7, func() -> void: tell("A forester's green smock, darned at both elbows in red thread. It has been hanging here longer than there has been a Nestwood.\n---\nFlick: \"Red thread. That's not thread, Ember. That's HAIR.\""))
+	var sm := Interactable.new("Look at the smock", 1.7, func() -> void: tell("This is an old green work coat. Someone has repaired the elbows with red thread.\n---\nFlick: \"That isn't thread, Ember. It's hair. It's red, like yours.\""))
 	sm.position = peg * Vector3(0, -0.8, 1.0)
 	_root.add_child(sm)
-	_coins("hw_forester", "Under the bed, in a sock: 20 SUNSTONES.", Vector3(-2.0, 0, -53.4), -0.5, 20)
+	_coins("hw_forester", "You look under the bed and find a sock with 20 SUNSTONES in it.", Vector3(-2.0, 0, -53.4), -0.5, 20)
 	dress_room("forester", 4, [peg.origin])
 	litter(r, 10, 66)
-	_say("forester", "Flick: \"Bars on her own room. Not to keep her in. Look, she could just - whoosh. Same as you.\"")
+	_say("forester", "Flick: \"There are bars on her own room, but she could go through them as ash. And so can you!\"")
 
 
 # ====================================================================== the choir
@@ -342,14 +342,14 @@ func _choir() -> void:
 	hanging(r, 5, 1.4, 70)
 	litter(r, 16, 71)
 	pots([Vector3(20.8, 0, -36.4), Vector3(28.8, 0, -21.6)])
-	_say("choir", "Flick: \"Five of them and none of them's breathing. I don't like it when they're good likenesses.\"")
+	_say("choir", "Flick: \"Those wooden birds look so real. I keep waiting for them to move.\"")
 
 
 func _wind() -> void:
 	if _singing:
 		return
 	if verse >= 3:
-		tell("The chick sings his song all through, by himself, and is happy.")
+		tell("The chick sings his whole song by himself. He looks happy.")
 		return
 	_singing = true
 	_sung.clear()
@@ -373,7 +373,7 @@ func _on_sang(which: int) -> void:
 		birds[which].sing()
 		if verse < 3 and not _said.has("wind"):
 			_said["wind"] = true
-			tell("The wooden bird sings one clear note, and waits. Nobody has given it a song to answer.")
+			tell("The wooden bird sings one note and stops. You have to wind up the chick first.")
 		return
 	var ok: bool = which == _want[_sung.size()]
 	birds[which].sing(not ok)
@@ -381,8 +381,8 @@ func _on_sang(which: int) -> void:
 		_sung.clear()
 		_choir_fails += 1
 		_want.clear()
-		var hint: String = "\n\nWind him again, and watch the lights as well as listen." if verse < 2 else "\n\nThat is what HE sang. She answered him upside down."
-		tell("Sour. All five birds shut their beaks." + hint)
+		var hint: String = "\n\nWind him up again. Listen to the notes, and watch which lights come on." if verse < 2 else "\n\nThat is what the chick sang. His mother sang it upside down."
+		tell("That was wrong. All five birds close their beaks." + hint)
 		var list: Array = foes.get("choir", [])
 		if alive(list) < 1:
 			list.append_array(_spawn("m", Vector3(24, 3.6, -35)))
@@ -397,14 +397,14 @@ func _on_sang(which: int) -> void:
 	Sfx.play("quest", -6.0)
 	match verse:
 		1:
-			tell("The chick bounces in his nest. That was right. He has another.")
+			tell("That was right! The chick jumps up and down. He has another song for you.")
 		2:
-			tell("Right again. The chick looks up, at an empty perch a long way above him.\n\nThe last one is for his mother.")
+			tell("That was right again! The chick looks up at an empty perch, high above him.\n\nThe last song is for his mother.")
 		3:
 			mark("choir")
 			_move_door(door_choir, true)
 			_unclench(false)
-			tell("High where he was low, and low where he was high. For the length of a breath the two songs fit together, and the whole tree rings with it.\n\nIn the north wall a door sinks out of the way. And a long way down, at the foot of the shaft, on the south side, something that has been clenched for years lets go.\n---\nFlick: \"I know that song. I know that SONG. I was in an egg!\"")
+			tell("You sing high when he sings low, and low when he sings high. The two songs fit together, and the whole tree rings.\n\nA door opens in the north wall. Far below, on the south side of the shaft, something else opens too.\n---\nFlick: \"I know that song! My mother sang it to me when I was still in my egg!\"")
 
 
 # ====================================================================== the feather walk
@@ -440,7 +440,7 @@ func _feather_walk() -> void:
 		if not done("walk_door"):
 			mark("walk_door")
 			_move_door(door_walk, true)
-			tell("The bar comes up, and the door to the shaft swings open. It was never locked. It was only ever shut."))
+			tell("You lift the bar, and the door to the shaft opens."))
 	bar[0].reach = 1.7
 	for i in 9:
 		var x: float = 9.0 + i * 2.3

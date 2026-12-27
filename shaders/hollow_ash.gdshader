@@ -7,6 +7,7 @@ uniform vec3 pale : source_color = vec3(0.60, 0.605, 0.63);
 uniform vec3 dark : source_color = vec3(0.17, 0.175, 0.20);
 uniform float scale_ = 7.0;
 uniform float feet = 0.0;             // how high up its foot is ragged (m)
+uniform float paint = 0.0;            // 1: the shades painted into the mesh count
 uniform vec3 rim_ : source_color = vec3(0.62, 0.72, 0.95);
 instance uniform float hold = 1.0;
 instance uniform float crust = 0.0;
@@ -50,6 +51,7 @@ void fragment() {
 	float ck = abs(vnoise(at * scale_ * 0.95 + 7.0) * 0.7 + vnoise(at * scale_ * 2.6 + 3.0) * 0.3 - 0.5);
 	float crack = smoothstep(0.017, 0.0, ck) * smoothstep(0.35, 0.6, vnoise(at * scale_ * 0.4 + 21.0) + crust * 0.4);
 	vec3 baked = mix(vec3(0.05, 0.035, 0.035), vec3(0.20, 0.14, 0.13), n);
+	g *= mix(vec3(1.0), COLOR.rgb, paint);
 	ALBEDO = mix(g, baked, crust * 0.9) + vec3(0.9, 0.5, 0.25) * hit * 0.6;
 	EMISSION = vec3(1.0, 0.36, 0.07) * (crack * (crust * 2.4 + warm * 1.2) + edge * (0.10 + 1.1 * (1.0 - hold))) + ALBEDO * 0.05 + vec3(1.0, 0.7, 0.4) * hit * 0.7;
 	ROUGHNESS = 1.0;

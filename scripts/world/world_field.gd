@@ -126,7 +126,7 @@ func _init(field: Field) -> void:
 	f.add_child(CanyonMouth.new(f))            # the windbreaks in the canyon's mouth
 	f.add_child(GorgeStair.new(f))             # the stair down beside the broken bridge
 	f.add_child(AshlandsGate.new(f))           # the gate in the south-west rim
-	f.exit_to("town", Field.TOWN_X - 4.2, 0.0, 3.2, "@day", "\"Gate's shut till sun-up,\" the guard calls down. \"Nobody in after dusk - there are things walking the field. Find a fire and wait for morning.\"")
+	f.exit_to("town", Field.TOWN_X - 4.2, 0.0, 3.2, "@day", "\"Gate's shut until sunrise!\" the guard calls down. \"It's dangerous out there after dark. Find a fire and wait for morning.\"")
 
 
 # ---------------------------------------------------------------- the Millbrook
@@ -206,7 +206,7 @@ func _millbrook() -> void:
 			radii.append(0.45)
 		WorldProps.part(body, MeshKit.tube(arch, radii, 6, Vector3.BACK), stone)
 	f.surface_zones.append([BRIDGE, 7.0, "stone"])
-	f.signpost(BRIDGE.x - 10.5, 4.6, 0.4, "THE MILLBROOK\n\nDown from the Rising Canyon, past the mill, through the fen into Mirrormere.\nUpstream (north): Millbrook Farm, and the Windscar above it.\nDownstream (south): the footbridge on the shore path, and the lake.")
+	f.signpost(BRIDGE.x - 10.5, 4.6, 0.4, "THE MILLBROOK\n\nThis brook comes down from the Rising Canyon and flows into Mirrormere.\nUpstream (north): Millbrook Farm, and the Windscar above it.\nDownstream (south): the footbridge on the shore path, and the lake.")
 	_footbridge()
 	# stepping stones where the canyon trail fords the brook under the Windscar
 	for k in 7:
@@ -250,7 +250,7 @@ func _kite_hill() -> void:
 	WorldProps.part(n, MeshKit.column([[0.0, 3.6, 3.4], [hgt * 0.3, 2.5, 2.8], [hgt * 0.62, 2.9, 2.4], [hgt * 0.9, 2.5, 2.7], [hgt, 2.8, 2.8]], 11), f._rock_mat)
 	WorldProps.cyl(n, 2.7, hgt)
 	needle_top = Vector3(NEEDLE.x, top_y, NEEDLE.y)
-	var cache := WorldCache.new("needle", true, 20, "On top of the Needle, under a cairn the wind has been building for years: kite tails, a child's shoe, and this.")
+	var cache := WorldCache.new("needle", true, 20, "On top of the Needle, under a pile of stones, you find some old kite tails, a child's shoe, and this.")
 	cache.position = needle_top + Vector3(0.6, 0, -0.4)
 	cache.rotation.y = 1.9
 	f.add_child(cache)
@@ -274,33 +274,33 @@ func _kite_hill() -> void:
 	jory = f.villager(KITE.x - 2.2, KITE.y + 1.6, 1.2, {"robe": Color(0.30, 0.55, 0.78), "hair": Color(0.92, 0.80, 0.40), "hat": "cap", "scale": 0.95}, [start_rings])
 	WorldProps.pennant(f, KITE.x + 1.5, KITE.y - 2.4, Color(0.25, 0.5, 0.8), 7.0)
 	WorldProps.pennant(f, KITE.x - 3.0, KITE.y - 1.0, Color(0.95, 0.75, 0.2), 5.5)
-	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL\n\nThe wind always blows from the mountain. Kites go up here and are never seen again.\nJory runs hoops off the top for anyone with wings.")
-	f.signpost(KITE.x - 3.4, KITE.y + 3.6, -1.0, "West of here stands the Needle.\n\nNo hand-holds. No path. The kite-flyers say it keeps what the wind brings it.")
+	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL\n\nThe wind here always blows from the mountain, so hold on to your kite.\nIf you have wings, ask Jory about flying through the hoops.")
+	f.signpost(KITE.x - 3.4, KITE.y + 3.6, -1.0, "The Needle is west of here.\n\nYou cannot climb it, and there is no path. Things that blow away in the wind often land on top.")
 	WorldProps.bench(f, KITE.x + 2.6, KITE.y + 2.4, 0.7)
 
 
 func start_rings() -> String:
 	if rings.running:
-		return "Jory: \"Go! GO! Jump off the east side and hold your wings open!\""
+		return "Jory: \"Go! Go! Jump off the east side and open your wings!\""
 	if not GameState.has_item("phoenix_plume"):
-		return "Jory: \"You need wings for this. Actual wings.\""
+		return "Jory: \"Hi! I run a flying game here, but you need real wings for it. Come back if you ever get some!\""
 	if GameState.quest("rings") == 0:
 		GameState.set_quest("rings", 1)
 	rings.start()
-	return "Jory: \"Six hoops, twenty breaths! Jump east off the top, hold JUMP to glide, steer through every one in order. The glowing hoop's next. GO!\""
+	return "Jory: \"Fly through six hoops before the time runs out. Jump off the east side, hold JUMP to glide, and follow the glowing hoop. Ready? Go!\""
 
 
 func _rings_done(won: bool) -> void:
 	if not won:
-		GameState.show_message("Jory: \"Sand's out! You got %d. Let go of JUMP to drop faster, hold it to float. Talk to me and go again - it's free, I just like watching.\"" % rings.next)
+		GameState.show_message("Jory: \"Time's up! You got through %d. Let go of JUMP to drop faster, and hold it to float. It's free, so talk to me if you want to try again.\"" % rings.next)
 		return
 	if GameState.quest("rings") != 2:
 		GameState.set_quest("rings", 2)
-		GameState.show_message("Jory: \"ALL SIX! In %.1f! I found this in a kite that came back down by itself. Kites don't DO that. You'd better have it.\"" % rings.best)
+		GameState.show_message("Jory: \"You got all six, in %.1f seconds! That was amazing! Here, I found this on a kite that came back down by itself. I want you to have it.\"" % rings.best)
 		GameState.add_shard()
 	else:
 		GameState.add_sunstones(10)
-		GameState.show_message("Jory: \"All six again - %.1f! Ten sunstones. I'm going to need a harder hill.\"" % rings.best)
+		GameState.show_message("Jory: \"All six again, in %.1f seconds! You're really good at this. Here are ten sunstones.\"" % rings.best)
 	GameState.save_game()
 
 
@@ -352,8 +352,8 @@ func _keep() -> void:
 			var bx: float = -1.8 + k * 0.6
 			WorldProps.part(gate, MeshKit.tube(PackedVector3Array([Vector3(bx, 6.8, 0.2), Vector3(bx + sin(k * 1.7) * 0.25, 4.0, 0.3), Vector3(bx + sin(k * 2.9) * 0.4, 1.6, 0.25 + 0.1 * (k % 2)), Vector3(bx + sin(k * 0.7) * 0.5, 0.2, 0.6)]), [0.10, 0.12, 0.16, 0.34], 6), slag)
 		WorldProps.collider(gate, Vector3(4.0, 7.0, 0.8), Vector3(0, 3.5, 0.3))
-		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The portcullis did not fall. It RAN - iron bars slumped like candle wax, fused to the stone and to each other.\n\nNo key opens this. No fire, either; fire is what did it. It would have to be un-burnt.\n---\nFlick: \"Whatever happened here, it happened all at once. And look - nothing's grown back. Not one weed. It's like the place is still holding its breath.\"", 3.0)
-	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nHeld the west road for six hundred years. Burned in one night, from the inside, with the gates shut.\nNobody has been in since. Nobody has been able to.")
+		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The iron gate has melted, and the bars have run together with the stone.\n\nNo key can open this, and more fire would not help. Something would have to undo the burning.\n---\nFlick: \"It must have been a really hot fire. And look, nothing has grown here since. Not even grass.\"", 3.0)
+	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nThis castle guarded the west road for six hundred years. It burned down in one night, from the inside, with the gates closed.\nNobody has been able to get in since then.")
 	# the postern: a barred sally-port in the back of the mound. A bird is caged in the dark behind it.
 	var pa: float = ga + PI + 0.5
 	var pp: Vector2 = KEEP + Vector2(sin(pa), cos(pa)) * 15.5
@@ -375,14 +375,14 @@ func _keep() -> void:
 	glow.omni_range = 4.0
 	glow.position = Vector3(0, 1.6, -0.4)
 	post.add_child(glow)
-	f.signpost(pp.x + sin(pa) * 4.5 + cos(pa) * 2.6, pp.y + cos(pa) * 4.5 - sin(pa) * 2.6, pa, "Sally-port. Barred from within.\n\n(Something behind the bars is cheeping.)")
+	f.signpost(pp.x + sin(pa) * 4.5 + cos(pa) * 2.6, pp.y + cos(pa) * 4.5 - sin(pa) * 2.6, pa, "A side door, barred from the inside.\n\n(You can hear cheeping behind the bars.)")
 	# what stood round it: an outer ward, a gatehouse on the track, watch-posts on the moor - all down
 	for w: Array in [[Vector2(34, -22), Vector2(46, -6), 4.2], [Vector2(46, -6), Vector2(44, 14), 2.8], [Vector2(-30, 28), Vector2(-14, 40), 3.6], [Vector2(-44, -8), Vector2(-40, -26), 3.0],
 			[Vector2(10, -44), Vector2(30, -40), 2.4], [Vector2(62, 30), Vector2(70, 44), 3.4], [Vector2(-66, 52), Vector2(-52, 60), 2.6], [Vector2(20, 62), Vector2(34, 66), 3.0]]:
 		WorldProps.ruin_wall(f, KEEP + w[0], KEEP + w[1], w[2], "burnt", 1.1)
 	for q: Vector2 in [Vector2(40, 20), Vector2(-36, 34), Vector2(58, -30), Vector2(-58, -20), Vector2(26, 54), Vector2(76, 10), Vector2(-20, -52)]:
 		WorldProps.ruin_column(f, KEEP.x + q.x, KEEP.y + q.y, 1.6 + fposmod(q.x * 0.37, 2.6), "burnt")
-	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThe track runs on to the Burnt Keep. Nothing lives on the moor that you would want to meet after dark.\nAn older road goes east from the gate, under the mountains, to the Pyre Pass.")
+	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away from the moor after dark, because it is dangerous.\nAn older road goes east from the gate, under the mountains, to the Pyre Pass.")
 
 
 # ---------------------------------------------------------------- Millbrook Farm
@@ -431,11 +431,11 @@ func _farm() -> void:
 		f.add_child(bird)
 	var hobb := f.villager(FARM.x + 2.0, FARM.y - 1.0, 0.4, {"robe": Color(0.60, 0.50, 0.30), "hair": Color(0.70, 0.68, 0.64), "hat": "straw", "apron": true, "scale": 1.05}, [
 		Villager.by_story([
-			["night", "Miller Hobb: \"I bar the door at dusk and I don't look at the keep. That one window lights by itself. Has done since my grandfather's day.\""],
-			["flag:pyre_open", "Miller Hobb: \"The pass is open? Then that's why the brook's running warm. Flour'll be half-baked before it's out of the sack.\""],
-			["", "Miller Hobb: \"Millbrook Farm. The brook turns nothing - the wind does the work - but the name was here before the mill was. Most names round here are older than the things.\""]]),
-		"Miller Hobb: \"The birds? They turned up on their own. True phoenixes don't belong to anybody. They just decide whose roof they like. ...Don't hit them. I mean it. They keep count.\"",
-		Villager.by_story([["wand", "Miller Hobb: \"There's a ring of old stones on the knoll out west of here, over the brook, where the burnt ground starts. My gran said one of them has a lid, and it only lifts by moonlight. Never tried. I sleep nights.\""], ["", "Miller Hobb: \"Cut the long grass if you like - saves me the scythe. Folk drop all sorts in it.\""]]),
+			["night", "Miller Hobb: \"I lock my door at night, and I don't look at the keep. One of the windows lights up all by itself. It did that when my grandfather was a boy, too.\""],
+			["flag:pyre_open", "Miller Hobb: \"The pass is open again? That must be why the brook feels so warm today.\""],
+			["", "Miller Hobb: \"Welcome to Millbrook Farm. We grow apples and make flour. The windmill does the hard work.\""]]),
+		"Miller Hobb: \"Those phoenixes just came here one day and stayed. They don't belong to anyone. Please don't hit them, because they remember it.\"",
+		Villager.by_story([["wand", "Miller Hobb: \"There's a ring of old stones on the hill west of here, across the brook. My gran said one of them has a lid that only opens in moonlight. I've never tried it myself.\""], ["", "Miller Hobb: \"You can cut the long grass if you want. That saves me some work, and people often drop sunstones in it.\""]]),
 	])
 	hobb.routine = [[0.0, Vector2(FARM.x + 8.0, FARM.y + 1.5)], [6.0, Vector2(FARM.x + 2.0, FARM.y - 1.0)], [10.0, Vector2(FARM.x + 4.0, FARM.y - 8.0)], [14.0, Vector2(FARM.x - 1.0, FARM.y - 2.8)], [17.0, Vector2(FARM.x + 2.0, FARM.y + 2.0)], [20.0, Vector2(FARM.x + 8.0, FARM.y + 1.5)]]
 	hobb.indoors_at_night = true
@@ -447,19 +447,19 @@ func _farm() -> void:
 	WorldProps.scarecrow(f, FARM.x + 58.0, FARM.y - 34.0, 0.8)
 	WorldProps.scarecrow(f, FARM.x - 6.0, FARM.y + 66.0, 2.6)
 	WorldProps.cart(f, FARM.x + 36.0, FARM.y + 44.0, 2.2)
-	f.signpost(FARM.x - 16.0, FARM.y + 20.0, 2.4, "MILLBROOK FARM\n\nFlour, apples, eggs (the ordinary kind).\nPlease do not chase the true phoenixes.")
+	f.signpost(FARM.x - 16.0, FARM.y + 20.0, 2.4, "MILLBROOK FARM\n\nWe sell flour, apples and eggs.\nPlease do not chase the phoenixes.")
 	# the moon-stones on the knoll
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.3
 		WorldProps.standing_stone(f, KNOLL.x + sin(a) * 4.2, KNOLL.y + cos(a) * 4.2, 2.4 + (k % 3) * 0.7, 0.16)
-	moon_cache = WorldCache.new("moon", true, 25, "The lid lifts as if it weighed nothing. Inside the stone is silver with moonlight that has no business being in there.")
+	moon_cache = WorldCache.new("moon", true, 25, "The lid is very light now, and it opens easily. The inside of the stone is shining in the moonlight.")
 	moon_cache.position = f.ground(KNOLL.x, KNOLL.y)
 	moon_cache.rotation.y = 0.5
 	f.add_child(moon_cache)
 	if moon_cache._inter:
 		moon_cache._inter.action = func() -> void:
 			if GameState.daylight() > 0.3:
-				GameState.show_message("A stone coffer, warm from the sun. The lid will not shift a hair.\n\nScratched across it in a child's hand, very old:\n\"I OPEN FOR THE OTHER LIGHT.\"")
+				GameState.show_message("This is a stone chest, warm from the sun. The lid will not open.\n\nSomeone has scratched words into it, a long time ago:\n\"I OPEN FOR THE OTHER LIGHT.\"")
 			else:
 				moon_cache.open()
 				WorldFinds._announce("moon")
@@ -472,7 +472,7 @@ func _canyon() -> void:
 		var horn := WorldProps.body(f, f.ground(CANYON_X + sx * 13.0, CANYON_Z - 11.0) - Vector3(0, 2.0, 0))
 		WorldProps.part(horn, MeshKit.column([[0.0, 6.0, 5.0], [8.0, 4.2, 4.6], [17.0, 3.0, 2.6], [24.0, 1.6, 1.8], [28.0, 0.3, 0.3]], 9), f._rock_mat, Vector3.ZERO, Vector3.ONE, Vector3(0, sx, sx * 0.08))
 		WorldProps.cyl(horn, 4.4, 14.0)
-	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nThe wind in there only goes one way: OUT, and up.\nCarts, mules and three surveyors have been returned to this sign. Do not be the fourth.")
+	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nA very strong wind blows out of this canyon.\nIt has pushed back carts, mules and three surveyors. Please be careful.")
 	for k in 5:
 		WorldProps.pennant(f, CANYON_X - 7.0 + k * 3.5, CANYON_Z - 16.0 - (k % 2) * 3.0, Color(0.9, 0.9, 0.85), 3.0 + (k % 3))
 	var cage := CagedPhoenix.new("canyon")
@@ -511,13 +511,13 @@ func _nestwood() -> void:
 	nest_gate.rotation.y = atan2(dir.x, dir.y)
 	f.add_child(nest_gate)
 	nest_gate.burned.connect(func() -> void:
-		GameState.show_message("The briar goes up like paper - and is back before the smoke has cleared, thicker than before.\n---\nFlick: \"It's not a hedge. It's a door, and it's shut. Nothing you can TOUCH is getting through that.\"" if not GameState.has_item("ashform") else "The briar goes up like paper - and is back before the smoke has cleared, thicker than before.\n---\nFlick: \"It's a door, and it's shut. But it only holds on to what it can hold. You know how to be something nobody can hold.\""))
+		GameState.show_message("The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. I don't think anything solid can get through there. Let's come back later.\"" if not GameState.has_item("ashform") else "The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. It stops anything solid. But you can turn into ash now, and ash isn't solid!\""))
 	var inside: Vector2 = NEST_GATE + dir * 13.0
 	f.exit_to("nestwood", inside.x, inside.y, 6.0)
 	for sx: float in [-1.0, 1.0]:
 		var side := Vector2(-dir.y, dir.x) * sx * 8.5
 		f.rock(gate_at.x + side.x, gate_at.y + side.y, 3.0)
-	f.signpost(NEST_GATE.x - 7.0, NEST_GATE.y - 4.0, -2.4, "NESTWOOD\n\nWhere the true phoenixes nested, before they stopped.\nThe way is grown shut. It was not cut shut; it grew.")
+	f.signpost(NEST_GATE.x - 7.0, NEST_GATE.y - 4.0, -2.4, "NESTWOOD\n\nThe phoenixes used to build their nests here.\nThe path is closed, because the briar has grown over it.")
 	var cage := CagedPhoenix.new("nestwood")
 	cage.position = f.ground(NEST_GATE.x - 16.0, NEST_GATE.y + 12.0)
 	f.add_child(cage)
@@ -558,9 +558,9 @@ func _wayside() -> void:
 		WorldProps.standing_stone(f, -158.0 + sin(a) * 3.5, -196.0 + cos(a) * 3.5, 2.6 + k * 0.5, 0.2)
 	# signposts where the tracks leave the roads
 	_junction("west", 218.0, "North: Tansy's ranch, and the track over Keepmoor to the Burnt Keep.\nWest: the gorge and Hearthvale.  East: the Sunstone Circle.")
-	_junction("west", 331.0, "South: Kite Hill, by the downs.\nEast: the Sunstone Circle.  West: the gorge.")
-	_junction("east", 190.0, "North: Millbrook Farm; the Windscar beyond it.\nEast: Sunreach.  West: the Millbrook bridge, and the Circle.")
-	_junction("east", 236.0, "South: the Eaves, and Nestwood - if it will have you.\nEast: Sunreach, city of the dawn.")
+	_junction("west", 331.0, "South: Kite Hill.\nEast: the Sunstone Circle.  West: the gorge.")
+	_junction("east", 190.0, "North: Millbrook Farm, and the Windscar behind it.\nEast: Sunreach.  West: the Millbrook bridge, and the Circle.")
+	_junction("east", 236.0, "South: the Eaves, and Nestwood.\nEast: Sunreach, City of the Dawn.")
 	_junction("north", 112.0, "East: the moon-stones' knoll, and the Rising Canyon under the Windscar.\nNorth: the Cinder Slopes and the Pyre Pass.")
 	_junction("north", 300.0, "West: the old road under the mountains, to the Burnt Keep.\nNorth: the Pyre Pass.")
 	_junction("south", 196.0, "West: the downs, and Kite Hill over the Long Back.\nSouth: the fen, Heron's Watch and the dock.")
@@ -575,7 +575,7 @@ func _wayside() -> void:
 		WorldProps.part(sh, WorldProps.ball(), Mats.toon([Color(1.0, 0.85, 0.25), Color(0.98, 0.96, 0.92), Color(1.0, 0.45, 0.2)][k], {"outline": 0.004}), Vector3(-0.4 + k * 0.4, 0.12, 0.6), Vector3(0.09, 0.06, 0.09))
 	WorldProps.plaque(sh, Vector3(0, 1.3, 0.8), "Look at the painting", func() -> String:
 		WorldFinds.mark.call_deferred("wayshrine")
-		return "A traveller on the road, painted on the plaster in colours that have outlasted the roof twice over. Wide straw hat, a staff, boots of a cut nobody has made in three hundred years.\n\nUnder the hat: red hair, down to her belt.\n---\nSomeone has left fresh flowers. Someone always has, the peddlers say. Nobody has ever seen who.", 2.4)
+		return "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.\n\nUnder the hat she has long red hair, down to her belt.\n---\nThere are fresh flowers in front of it. Somebody always brings new ones, but nobody knows who.", 2.4)
 	# carts, a caravan camp outside the gate for those who missed the day
 	var cq: Vector2 = f.on_road("east", 262.0, 6.2)
 	WorldProps.cart(f, cq.x, cq.y, 1.7)
@@ -594,10 +594,10 @@ func _wayside() -> void:
 	WorldProps.fence(f, [Vector2(Field.WEST_X + 18.0, -7.0), Vector2(Field.WEST_X + 32.0, -8.5)])
 	var caravaner := f.villager(Field.TOWN_X - 19.5, 11.2, 2.4, {"robe": Color(0.50, 0.30, 0.45), "hair": Color(0.15, 0.12, 0.12), "hat": "hood"}, [
 		Villager.by_story([
-			["night", "Caravaner Idris: \"Missed the gate? Sit. Fire's free. Keep your back to it and your eyes on the dark - the pale lights don't like being looked at.\""],
-			["", "Caravaner Idris: \"Wicket's open till dusk. After that it's the fire and the stars and whatever comes hopping out of the grass.\""]]),
-		"Caravaner Idris: \"I've walked this road forty years. The keep's window, the lights on the field, the bell that stopped - it's all one thing, if you ask me. Something's waking up and it isn't in a good mood.\"",
-		"Caravaner Idris: \"There was a girl used to walk this road when my mother was young. Red hair. Never took a lift. Mother said she'd seen her again, forty years on, and she hadn't aged a day. ...Mother drank, mind.\"",
+			["night", "Caravaner Idris: \"Did you miss the gate? Come and sit by our fire. Stay close to it tonight, because the pale lights don't like fire.\""],
+			["", "Caravaner Idris: \"The small door in the gate is open until sunset. If you miss it, you can always wait here by the fire.\""]]),
+		"Caravaner Idris: \"I've traveled this road for forty years. There are lights on the field now, and the bell has stopped. I think something is waking up, and it worries me.\"",
+		"Caravaner Idris: \"When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her.\"",
 	])
 	caravaner.routine = [[0.0, Vector2(Field.TOWN_X - 19.5, 11.2)], [8.0, Vector2(Field.TOWN_X - 14.0, 12.8)], [17.0, Vector2(Field.TOWN_X - 19.5, 11.2)]]
 	# the wicket in the great gate
@@ -663,8 +663,8 @@ func take_chick() -> void:
 	GameState.flags["chick_carried"] = true
 	Sfx.play("chirp", -6.0, 1.4)
 	GameState.changed.emit()
-	GameState.show_message("You scoop up the CHICK. It is the size of an apple, furious, and immediately asleep in the crook of your arm.")
-	GameState.show_message("Flick: \"That's Maren's littlest. She walked all this way to see the old nests. ...They do that. Even the ones who've never been. Take her home, Ember.\"")
+	GameState.show_message("You pick up the CHICK. It is as small as an apple. It cheeps at you, and then it falls asleep in your arms.")
+	GameState.show_message("Flick: \"That's Maren's littlest chick! She must have walked all this way to see the old nests. Let's take her home.\"")
 
 
 ## Voss's errand line (called from Field's own Voss as his first line).
@@ -674,10 +674,10 @@ func give_parcel() -> String:
 			GameState.set_quest("parcel", 1)
 			GameState.flags["has_parcel"] = true
 			GameState.changed.emit()
-			return "Peddler Voss: \"You're headed east? Then do a man a kindness. This parcel's for my sister Vessa - she keeps a stall in Sunreach market, by the fountain. The wicket's open in daylight.\"\n\nYou took VOSS'S PARCEL. It is soft, and oddly shaped."
+			return "Peddler Voss: \"Are you going to Sunreach? Could you take this parcel to my sister Vessa? She has a stall in the market, by the fountain. The small door in the gate is open in the daytime.\"\n\nYou took VOSS'S PARCEL. It feels soft."
 		1:
-			return "Peddler Voss: \"Vessa. Sunreach market. The stall with the red awning nearest the bell tower. Don't sit on the parcel.\""
-	return "Peddler Voss: \"She LIKED it? Ha! I knew she would. It's a very good hat.\""
+			return "Peddler Voss: \"My sister's name is Vessa. She has the stall with the red roof in the Sunreach market, close to the bell tower. Please don't sit on the parcel.\""
+	return "Peddler Voss: \"She liked the hat? I'm so glad! I looked for a good one for weeks.\""
 
 
 # ---------------------------------------------------------------- creatures
@@ -790,7 +790,8 @@ func _strangers() -> void:
 	for p5: Vector2 in _spread(9, 75, func(x: float, z: float, road: float) -> float:
 			var moor: bool = Vector2(x - KEEP.x, z - KEEP.y).length() < 130.0
 			return 1.0 if road > 14.0 and _flat(x, z) and (moor or FieldLand.fen_at(x, z) > 0.35) else 0.0):
-		_put_foe(FoeGloam.new(), p5)
+		if p5.distance_to(FieldLand.ISLE) > 12.0:          # (the island is all temple now)
+			_put_foe(FoeGloam.new(), p5)
 	for p6: Vector2 in [Vector2(-8, 412), Vector2(58, 398)]:
 		var k := FoeSkimmer.new()
 		k.position = Vector3(p6.x, FieldLand.WATER_Y, p6.y)

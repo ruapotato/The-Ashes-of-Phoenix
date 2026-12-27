@@ -240,20 +240,20 @@ func _stove_lit() -> void:
 	GameState.flags["al_stove"] = true
 	_steam.emitting = true
 	if _tea() == 1:
-		a.say("The stove takes. The kettle ticks, and shifts about, and begins to sing.\n---\nDorcas, from the porch: \"Is that MY KETTLE?\"")
+		a.say("The stove is burning, and the kettle starts to sing.\n---\nDorcas calls from the porch: \"Is that MY KETTLE?\"")
 	GameState.save_game()
 
 
 func _dorcas_says() -> String:
 	if GameState.flag("al_out") and not GameState.flag("al_dorcas_after"):
 		GameState.flags["al_dorcas_after"] = true
-		a.say("Dorcas: \"You've been in under the tree. It's all right. It's in your face.\"\n---\nDorcas: \"I went as far as the door, once, when I was young and stupid. It was ajar. I thought: there's somebody in. So I said good afternoon, and came away.\"\n---\nDorcas: \"He's not there now? Well. Then somebody else has got him.\"\n\nShe looks at her clean step for a while.\n\nDorcas: \"Have a cup of tea.\"")
+		a.say("Dorcas: \"You've been in under that tree, haven't you? I can see it in your face.\"\n---\nDorcas: \"I went as far as the door once, when I was young. I thought that somebody was in there. So I said good afternoon, and I left again.\"\n---\nDorcas: \"He's not there anymore? Oh dear. Then somebody else has got him now.\"\n\nShe looks at the ground for a while.\n\nDorcas: \"Come and have a cup of tea.\"")
 		return " "
 	match _tea():
 		0:
 			GameState.flags["al_tea"] = 1
 			a.errand("hottea", 1, "One Hot Cup")
-			a.say("Dorcas: \"Visitors! Mind the step. There IS one. I swept it this morning.\"\n\nThere is a large hill of ash where the step would be.\n---\nDorcas: \"Thirty-one years. I came for the quiet. It's very good quiet. I wouldn't go back to the other kind.\"\n---\nDorcas: \"The one thing is, I can't have a hot cup of tea. The stove's down there. I light it, the kettle gets warm, and all that comes over to see. It goes to whatever's WARMEST, you know. It doesn't mean any harm. It just wants to be near.\"\n---\nDorcas: \"If there was something warmer, somewhere else. There were fires all along the road, once. You'd see the drifts going from one to the next, like cows.\"")
+			a.say("Dorcas: \"Visitors! How nice! Mind the step, I only swept it this morning.\"\n\nThere is a huge pile of ash where the step should be.\n---\nDorcas: \"I've lived here for thirty-one years. I like the quiet.\"\n---\nDorcas: \"I only wish I could have a hot cup of tea. My stove is under all that ash. When I light a fire, the ash comes, because it always goes to the WARMEST thing it can find. It doesn't mean any harm.\"\n---\nDorcas: \"If only there was something warmer somewhere else! There used to be fires all along the road. The ash would go to those instead.\"")
 			return " "
 		1:
 			if GameState.flag("al_stove"):
@@ -261,23 +261,23 @@ func _dorcas_says() -> String:
 				a.errand("hottea", 2, "One Hot Cup")
 				GameState.add_sunstones(60)
 				cup.enabled = true
-				a.say("She drinks the whole of it, standing up, with her eyes shut. Nobody says anything.\n---\nDorcas: \"Thirty-one years. ...It wants sugar.\"\n---\nDorcas: \"Here. I find these when I sweep.\"\n\nShe gives you 60 SUNSTONES.\n---\nDorcas: \"There's always a cup now. You sit down whenever you're passing. Nobody's ever passing, so that's you.\"")
+				a.say("She closes her eyes and drinks the whole cup.\n---\nDorcas: \"I've waited thirty-one years for this. It wants sugar, though.\"\n---\nDorcas: \"Here, these are for you. I find them when I sweep.\"\n\nShe gives you 60 SUNSTONES.\n---\nDorcas: \"Come back for tea whenever you like. I don't get many visitors.\"")
 				GameState.save_game()
 				return " "
 			if a.ash_at(stove.position.x, stove.position.z) <= 0.45:
-				return "Dorcas: \"There's my step! And my STOVE! Quick, before it thinks better of it. Have you got a light?\""
-			return "Dorcas: \"The nearest road-fire's just up there, by the gate. It's laid. It's been laid since before I came. I never had the heart: if I lit it, it'd only go out, and then I'd know.\""
+				return "Dorcas: \"There's my step! And my stove! Quick, before the ash comes back. Have you got a light?\""
+			return "Dorcas: \"The nearest road fire is just up there, by the gate. The wood is all ready. Could you light it for me?\""
 	if not GameState.flag("al_n1") and _letter() == 0:
 		GameState.flags["al_n1"] = true
-		return "Dorcas: \"There's a boy down in the Row with a letter. He's been there since Tuesday. I don't know which Tuesday.\""
+		return "Dorcas: \"There's a boy down in Lamp Row with a letter. He can't find the right house, the poor thing. Maybe you can help him.\""
 	if not GameState.flag("al_n2") and not GameState.flag("al_out"):
 		GameState.flags["al_n2"] = true
-		a.say("Dorcas: \"That big drift at the Snag never goes to the fires. I used to think it was too heavy. Now I think it's found something it likes better than a fire. Or something's told it to stay.\"\n---\nDorcas: \"You'd want something warmer than a fire. I don't know what that would be. I've only got a kettle.\"")
+		a.say("Dorcas: \"That big pile of ash by the tree never goes to the fires. I think it has found something it likes better.\"\n---\nDorcas: \"You'd need something even warmer than a fire to move it. I don't know what that could be.\"")
 		return " "
 	return str(Villager.by_story([
-		["flag:al_out", "Dorcas: \"It used to come and lie on my step of an evening, all that. Now it doesn't seem to know where to go.\""],
-		["night", "Dorcas: \"There used to be more stars. I didn't like to say anything.\""],
-		["", "Dorcas: \"If you ever see somebody standing on a dune, a long way off, and you think, he's tall: don't wave. I waved.\""]]).call())
+		["flag:al_out", "Dorcas: \"All that ash used to lie on my step in the evening. Now it doesn't seem to know where to go.\""],
+		["night", "Dorcas: \"I think there used to be more stars in the sky. Do you remember that, too?\""],
+		["", "Dorcas: \"Sometimes a tall man stands on the hills, a long way off. If you see him, don't wave. I waved at him once, and I wish I hadn't.\""]]).call())
 
 
 func _sit() -> void:
@@ -285,7 +285,7 @@ func _sit() -> void:
 	var late: bool = GameState.is_night()
 	GameState.set_time(7.5 if late else 19.6)
 	Sfx.play("item", -10.0, 0.8)
-	a.say("The tea is very strong, and it is hot all the way down. You talk about nothing in particular.\n\n%s Your hearts are whole." % ("When you look up it is getting light, as far as it does." if late else "When you look up it is evening, as far as it is."))
+	a.say("The tea is strong and very hot. You sit and talk for a while.\n\n%s All your hearts are full again." % ("When you look up, it is morning." if late else "When you look up, it is evening."))
 
 
 # ---------------------------------------------------------------- Ned
@@ -320,24 +320,24 @@ func _ned_says() -> String:
 		0:
 			GameState.flags["al_letter"] = 1
 			a.errand("letter", 1, "Number Six")
-			a.say("Ned: \"You're not Number Six, are you? No. It'd be on you somewhere.\"\n---\nNed: \"One letter. It was in the bag when I got the bag, and it was in the bag when my gran had the bag. NUMBER SIX, LAMP ROW. I've done Three. I've done Four. I've found Five, and Seven, and I've walked up and down between them for DAYS.\"\n---\nFlick: \"It'll be on the other side of the road.\"\n\nThere is a long silence.\n\nNed: \"...The evens are on the other side of the road.\"\n---\nNed looks across the road, at about thirty feet of ash. Then he gives you the letter.")
+			a.say("Ned: \"Excuse me, do you live at Number Six? No, I didn't think so.\"\n---\nNed: \"I have one letter left, and it's for NUMBER SIX, LAMP ROW. I found Three and Four, and I found Five and Seven. But I've been looking for Six for days!\"\n---\nFlick: \"Isn't it on the other side of the road?\"\n\nNed does not say anything for a while.\n\nNed: \"Oh. The evens are on the other side of the road.\"\n---\nNed looks at the other side of the road, which is deep under ash. Then he gives you the letter.")
 			return " "
 		1:
 			return str(Villager.by_story([
-				["flag:al_seen_f2", "Ned: \"It all WENT. That end of the street, up it got, and off. I'd go and look for you, only I've gone off the idea a bit.\"\n\n(Number Six is on the north side of Lamp Row, at the east end.)"],
-				["", "Ned: \"My gran said the drifts go to the road-fires. The one for this end's down the south road, past the lamps. I haven't got a light. We're not allowed, with the post.\""]]).call())
+				["flag:al_seen_f2", "Ned: \"All the ash on that side just got up and left! You could go and look for the house now. I'm a bit scared of it.\"\n\n(Number Six is on the north side of Lamp Row, at the east end.)"],
+				["", "Ned: \"My gran told me that the ash goes to the road fires. The one for that end is down the south road, past the lamps. But I don't have anything to light it with.\""]]).call())
 		2:
 			GameState.flags["al_letter"] = 3
 			a.errand("letter", 2, "Number Six")
-			a.say("Ned: \"Did you do it? Was there a box? Did it go IN?\"\n\nYou tell him all of it. He goes a bit pale at the part about the envelope.\n---\nNed: \"There's been somebody IN?\"\n---\nNed: \"Well - then that's delivered. That's properly delivered, that is. That's the whole round.\"\n\nHe turns the bag upside down, to see how it looks empty, and something falls out.")
+			a.say("Ned: \"Did you find it? Did you put the letter in the box?\"\n\nYou tell him what happened, and he turns pale.\n---\nNed: \"Somebody is living in there?\"\n---\nNed: \"Well, at least it's delivered. That was the very last one. Thank you!\"\n\nHe turns his bag upside down, and something falls out.")
 			GameState.add_shard()
 			GameState.save_game()
 			return " "
 	if not GameState.flag("al_reply"):
 		GameState.flags["al_reply"] = true
-		a.say("Ned: \"Oh. This came. I went to have a look at the box, just from the gate, and there was one coming OUT of it.\"\n---\nIt is an envelope, grey, quite soft. There is no name on it. Somebody has done a small drawing of some hair.\n\nInside there are two words.\n\nNOT LONG.\n---\nFlick: \"What was in the one we POSTED?\"")
+		a.say("Ned: \"Something strange happened. I went back to look at the letterbox at Number Six, and there was a letter coming OUT of it.\"\n---\nThe envelope is soft and grey. There is no name on it, only a small drawing of someone with long hair.\n\nThere are two words inside:\n\nNOT LONG.\n---\nFlick: \"Not long until what? I don't like this, Ember.\"")
 		return " "
-	return "Ned: \"I'm going to have a week off, and then I'm going to ask for a town.\""
+	return "Ned: \"I'm going to take a week off. And then I'll ask for a nice town to work in, with people in it.\""
 
 
 ## At the door of Number Six.
@@ -348,7 +348,7 @@ func post() -> void:
 	a.stuff.six_box.enabled = false
 	Sfx.play("block", -12.0, 1.5)
 	a.stuff.light_six(true)
-	a.say("The flap is stiff. The letter goes through, and you hear it land on the mat.\n---\nThen, inside, quite close to the door, somebody picks it up.\n---\nThere is the sound of an envelope being opened, carefully, with a thumb.\n---\nFlick: \"That house is FULL. It's full to the ceiling. I can see it through the letterbox.\"\n---\nBehind you, one of the street lamps comes on.")
+	a.say("You push the letter through the slot in the door, and you hear it fall on the floor.\n---\nThen somebody inside picks it up.\n---\nYou hear someone open the envelope, very slowly.\n---\nFlick: \"But that house is full of ash, right up to the ceiling. I can see it through the letterbox!\"\n---\nBehind you, a street lamp goes on.")
 	GameState.save_game()
 
 
@@ -380,26 +380,26 @@ func _ambrose_says() -> String:
 	if GameState.flag("al_out"):
 		if not GameState.flag("al_amb2"):
 			GameState.flags["al_amb2"] = true
-			return "Ambrose: \"I only turned round to sharpen my pencil.\"\n\nHe is holding on to the table.\n\nAmbrose: \"Ninety-nine chairs. I never heard one of them SCRAPE.\""
-		return "Ambrose: \"North. What does one watch, to the north? ...I'm going to put my own chair the other way. On principle.\""
+			return "Ambrose: \"I only turned around to sharpen my pencil!\"\n\nHe is holding on to his table.\n\nAmbrose: \"Then all the chairs had moved. All ninety-nine of them, and I didn't hear a sound.\""
+		return "Ambrose: \"All the chairs are facing north now. What is there to see in the north? I don't like it at all.\""
 	if not GameState.flag("al_amb"):
 		GameState.flags["al_amb"] = true
-		a.say("Ambrose: \"Don't sit on anything! It's all numbered.\"\n---\nAmbrose: \"I'm cataloguing. Everything that was ever burned blows here in the end, and somebody ought to write it down. I've done the spoons.\"\n---\nAmbrose: \"There were ninety-eight chairs on Monday. I counted them twice. I make it ninety-nine this morning.\"\n---\nFlick: \"Which one's new?\"\n\nAmbrose: \"I've been trying not to work that out.\"")
+		a.say("Ambrose: \"Please don't sit on anything! I've put a number on every single thing here.\"\n---\nAmbrose: \"Things that were burned end up here, and I'm writing a list of them. I've finished the spoons already.\"\n---\nAmbrose: \"There were ninety-eight chairs on Monday. I counted them twice. This morning there were ninety-nine.\"\n---\nFlick: \"Which one is new?\"\n\nAmbrose: \"I'd rather not know.\"")
 		return " "
 	if randf() < 0.35:
-		return "Ambrose: \"That stone hand is catalogued as HAND, STONE, LARGE. Purpose: holding something. I was rather pleased with that.\""
+		return "Ambrose: \"Have you seen that giant stone hand? I think it was made to hold something. Something round, about this big.\""
 	return str(Villager.by_story([
-		["flag:al_seen_f1&flag:al_seen_f2&flag:al_seen_f3&flag:al_seen_f4", "Ambrose: \"You've lit all four, and that great heap against the Snag has never so much as looked up. So it isn't FIRES it wants. There's something it thinks is warmer.\n\nThe people who painted the hall knew. I've only ever seen the top of the columns.\""],
-		["", "Ambrose: \"There's a wall with pictures on it, out east of here, among the columns. It's under the ash. I had one good look when I was a student, and somebody had lit the south fire. A girl, taking something for a walk.\""]]).call())
+		["flag:al_seen_f1&flag:al_seen_f2&flag:al_seen_f3&flag:al_seen_f4", "Ambrose: \"You've lit all four fires, but that big pile of ash by the tree still doesn't move. So it doesn't want a fire. There must be something it thinks is even warmer.\n\nThe people who painted the old hall knew what it was. But the hall is under the ash, and I've only seen the tops of the columns.\""],
+		["", "Ambrose: \"There's a wall with old paintings on it, east of here, between the columns. It's under the ash now. I saw it once, when somebody had lit the south fire. It shows a girl, and a hill that follows her.\""]]).call())
 
 
 # ---------------------------------------------------------------- the one who is not there
 
 const WATCH: Array[Vector2] = [Vector2(-22, -78), Vector2(52, 44), Vector2(-112, 6)]
 const MARKS: Array[String] = [
-	"A ring of bare ground, a long stride across, where somebody stood.\n\nThe ash goes to everything else. It has gone round this.\n---\nFlick: \"It's cold. Feel it. It's like the bit of the bed where nobody's been.\"",
-	"Another of them. The ash has drawn back from it on every side, and it has not come in again.\n---\nFlick: \"You can see the whole road from here. You can see everywhere we've BEEN.\"",
-	"The third. There are two marks this time.\n\nOne is long, and deep at the heel. The other is beside it, and it is about as big as your own boot. It has been put down very neatly, several times over, as if somebody were practising."]
+	"There is a ring here without any ash. Somebody stood in the middle of it.\n\nAsh covers everything in this place, but it has gone round this.\n---\nFlick: \"It's really cold here. Can you feel it?\"",
+	"There is another ring without any ash.\n---\nFlick: \"You can see the whole road from here. He was watching us, Ember.\"",
+	"This is the third ring, and there are two footprints in it this time.\n\nOne is long and deep. The other one is as small as your own boot. It has been made again and again, as if somebody had been practicing."]
 
 func _grey() -> void:
 	grey = Node3D.new()
@@ -455,7 +455,7 @@ func _process(delta: float) -> void:
 			Sfx.play("wisp", -14.0, 0.4)
 			if not GameState.flag("al_grey_told"):
 				GameState.flags["al_grey_told"] = true
-				a.say("Flick: \"There was somebody up there. On the ridge. He was looking at us.\"\n---\nFlick: \"He didn't walk off. He went DOWN.\"")
+				a.say("Flick: \"There was somebody up there on the hill, and he was looking at us!\"\n---\nFlick: \"He didn't walk away. He just went DOWN, into the ground.\"")
 		elif d > 175.0:
 			grey.visible = false
 		return

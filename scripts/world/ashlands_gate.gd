@@ -40,7 +40,7 @@ func _init(field: Node3D) -> void:
 	WorldProps.box(s, Vector3(1.15, 0.48, 0.07), Vector3(0, 1.28, 0.06), WorldProps.mat("pale_wood"), Vector3(0, 0, 0.05), false)
 	WorldProps.cyl(s, 0.12, 1.5)
 	WorldProps.plaque(s, Vector3(0, 1.0, 0.4), "Read the sign", func() -> String:
-		return "THE ASHLANDS\n\nThere is nothing in there.\n\nUnderneath, smaller, by somebody else: THEN WHO KEEPS SWEEPING THE STEP" + ("" if open else "\n---\nThe doorway is packed with ash from top to bottom. You can see the grain of it, pressed flat, like a face against a window.\n---\nFlick: \"It wants to come OUT. It'd take a proper wind to shift that. There used to be one.\""), 2.4)
+		return "THE ASHLANDS\n\nThere is nothing in there.\n\nSomeone has written underneath: \"Then who keeps sweeping the step?\"" + ("" if open else "\n---\nThe gate is full of ash from top to bottom.\n---\nFlick: \"I don't think we can get through. We'd need a proper wind to blow all that away. There used to be a lot of wind around here.\""), 2.4)
 
 
 func height_at(x: float, z: float) -> float:
@@ -173,7 +173,7 @@ func _beyond(foot: Vector3) -> void:
 	if GameState.flag("al_arrived"):
 		# it followed her out
 		_drape([Vector2(AT.x - 2.0, AT.y), Vector2(AT.x + 3.0, AT.y + 0.3), Vector2(AT.x + 6.0, AT.y + 0.9), Vector2(AT.x + 9.0, AT.y + 0.5), Vector2(AT.x + 12.0, AT.y + 0.2)], [2.9, 2.7, 1.9, 1.1, 0.35], 0.24)
-		WorldProps.plaque(self, _on(AT.x + 11.6, AT.y + 0.4) + Vector3(0, 0.6, 0), "Look at the ash", "A tongue of ash has come down through the gate and out on to the grass. It stops here: just here, at the place where you stood to look back.\n---\nFlick: \"It's only a bit. ...It's only a BIT, Ember.\"", 1.8)
+		WorldProps.plaque(self, _on(AT.x + 11.6, AT.y + 0.4) + Vector3(0, 0.6, 0), "Look at the ash", "Some ash has come out through the gate and onto the grass. It stops right where you stood when you looked back.\n---\nFlick: \"It's only a bit of ash. It's only a bit, right, Ember?\"", 1.8)
 
 
 func _physics_process(_delta: float) -> void:

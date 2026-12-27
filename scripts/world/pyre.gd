@@ -97,10 +97,10 @@ func _ready() -> void:
 	if warm and not GameState.flag("py_after"):
 		GameState.flags["py_after"] = true
 		GameState.flags["py_arrived"] = true
-		say("The ground is warm. You can feel it through your boots, and all the way down the mountain there are chimneys going.\n---\nFlick: \"Hear that? That's a whole town putting its kettle on.\"")
+		say("The ground is warm again. You can feel it through your boots, and there is smoke coming from every chimney.\n---\nFlick: \"The whole town is warm now! I bet they've all got the kettle on.\"")
 	elif not GameState.flag("py_arrived"):
 		GameState.flags["py_arrived"] = true
-		say("The road goes up, and round, and up. A long way over your head there are roofs, and a wheel as tall as a house, and no smoke at all.\n---\nFlick: \"That's a volcano. That is what a volcano IS. So why am I COLD?\"")
+		say("The road winds up the mountain. Far above, you can see roofs and a huge wheel, but no smoke at all.\n---\nFlick: \"Isn't this a volcano? Volcanoes are supposed to be hot. So why is it so cold here?\"")
 	goal()
 
 
@@ -554,7 +554,7 @@ func _back(ember: EmberPlayer) -> void:
 	main.call("respawn")
 	await get_tree().physics_frame
 	ember.frozen = false
-	say("Flick: \"That side's all loose. I heard it go. We are going to say we slid a bit, and leave it there.\"")
+	say("Flick: \"We went off the road! It's too steep there. Let's stay on the path.\"")
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.4).finished
 	_lifting = false
 

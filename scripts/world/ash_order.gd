@@ -134,7 +134,7 @@ func on_flare(at: Vector3) -> void:
 	Sfx.play("ring", -6.0, 0.8)
 	Sfx.play("flare", -8.0, 0.7)
 	go("glass")
-	_say("glass", "Flick: \"It's WINDOWS! He's WINDOWS! Hit him! Hit him with the coming-down one!\"")
+	_say("glass", "Flick: \"He's made of glass now! Jump, and hit him from above!\"")
 
 
 func _say(id: String, t: String) -> void:
@@ -145,7 +145,7 @@ func _say(id: String, t: String) -> void:
 
 func armour(_from: Node3D, dmg: int) -> int:
 	if not glassy:
-		_say("smoke", "The sword goes in at one side and comes out at the other, and the hole it made runs shut.\n\nFlick: \"It's only ASH. You can't cut ash. You know what you CAN do to it, though.\"")
+		_say("smoke", "Your sword goes right through the ash, and the hole runs shut behind it.\n\nFlick: \"You can't cut ash! But you can make it really hot, and turn it into glass!\"")
 		return 0
 	_knocks += dmg if dmg >= 2 else 1
 	_skin_glass.set_shader_parameter("cracked", minf(1.0, 0.34 * _knocks))
@@ -197,7 +197,7 @@ func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			stand(delta)
 			if inside and dist < notice:
 				go("wake")
-				GameState.show_message("On a stand at the far end of the hall there is a figure, seven feet high, under a sheet of dust. There is a label on its wrist.\n\nNOT COLLECTED.\n\nIt turns its head.")
+				GameState.show_message("There is a tall figure on a stand at the end of the hall, covered with dust. It has a label on its arm:\n\nNOT COLLECTED.\n\nThen it turns its head.")
 		"wake":
 			stand(delta)
 			if st > 0.9:
@@ -264,13 +264,13 @@ func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			velocity.z = 0.0
 			if st > 2.0 and not body.visible:
 				if turn_ == 1:
-					_say("two", "The pieces go grey, and soft, and begin to run together across the floor.\n---\nFlick: \"It's just going to do it AGAIN.\"")
+					_say("two", "The broken pieces turn back into ash, and the ash starts to move.\n---\nFlick: \"Oh no, it's putting itself back together!\"")
 				else:
 					_tall.visible = false
 					_small.visible = true
 					_shape.shape = FoeKit.capsule_shape(0.32, 1.6)
 					_shape.position.y = 0.82
-					_say("three", "The ash runs together a third time. It does not go up as far as it did.\n---\nIt stops at about your height. It puts up a hand, carefully, and feels where its hair is.\n---\nFlick: \"That's not funny. That isn't FUNNY.\"")
+					_say("three", "The ash comes together again, but this time it does not get as tall.\n---\nIt stops at about your height. It lifts a hand and feels for its hair.\n---\nFlick: \"It's trying to look like you! Make it stop!\"")
 				var at: Vector3 = _within(centre + (centre - ember.global_position).normalized() * 3.6)
 				global_position = Vector3(at.x, centre.y + 0.05, at.z)
 				reset_physics_interpolation()

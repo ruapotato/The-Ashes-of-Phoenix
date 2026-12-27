@@ -112,7 +112,7 @@ func _ready() -> void:
 		p.emitting = true
 	if not GameState.flag("al_arrived"):
 		GameState.flags["al_arrived"] = true
-		say("Grey, all the way to the edge, and then the edge goes up and is the sky.\n\nThere is no wind. The ash is moving anyway.\n---\nFlick: \"What burned?\"\n\nHe looks at it for a while.\n\nFlick: \"No, but what BURNED? There's too much. There isn't that much of anything.\"")
+		say("Everything is grey here, as far as you can see.\n\nThere is no wind, but the ash is moving.\n---\nFlick: \"What burned?\"\n\nHe looks around for a while.\n\nFlick: \"I mean, what could make this much ash? What burned?\"")
 
 
 func say(t: String) -> void:
@@ -142,18 +142,18 @@ func main_node() -> Node:
 ## What Flick says here when he is asked. (Nothing in the Ashlands has to be done, so mostly he wonders about things.)
 static func hint() -> String:
 	if GameState.flag("al_out"):
-		return "Flick: \"North. All of them. ...Can we go home a bit, Ember? Just to look at it?\""
+		return "Flick: \"All of the chairs are looking north, and that's where our home is. Can we go back and see if everybody is all right?\""
 	if not range(1, 5).any(func(n: int) -> bool: return GameState.flag("al_seen_f%d" % n)):
-		return "Flick: \"There's a sort of iron basket up on a post, by the gate. All laid, and nobody's lit it. I'd light it. I'd light it just to be RUDE to all this.\""
+		return "Flick: \"There's an iron basket on a post by the gate, with dry wood in it. Let's light it! I don't like how grey everything is.\""
 	if int(GameState.flags.get("al_letter", 0)) == 1:
-		return "Flick: \"Number Six: north side, east end, under the ash. What you want is something warm, further east than that. And we know what's warm.\""
+		return "Flick: \"Number Six is on the north side of the street, at the east end, under all that ash. If we light a fire further east, the ash will go there.\""
 	if not GameState.flag("al_seen_f3"):
-		return "Flick: \"It goes to the nearest warm thing. So if you want to see what's UNDER a hill, light something a little way off from it.\""
+		return "Flick: \"The ash always goes to the nearest warm thing. So if we want to see what's under a hill, we have to light a fire somewhere else.\""
 	if not GameState.flag("al_seen_f4"):
-		return "Flick: \"There's a fourth fire, away down south past the boat. A hill's not only for getting things out from under, you know. You can stand on it.\""
+		return "Flick: \"There's a fourth fire, far to the south, past the boat. And when the ash piles up over there, you can climb up on it!\""
 	if not GameState.flag("al_egg_told"):
-		return "Flick: \"That big heap by the tree never even looks up. It'd take something warmer than a fire. Two hands. Egg-shaped. I'm only SAYING.\""
-	return "Flick: \"It'll follow the egg anywhere. Put the egg down in that big stone hand, and see what the tree looks like with its blanket off. ...Or don't. We could not.\""
+		return "Flick: \"That big pile of ash by the tree doesn't care about the fires. It needs something even warmer. What about your egg?\""
+	return "Flick: \"The ash follows the egg everywhere! Put the egg in that big stone hand. Then the ash will go there, and we can see what's under the tree.\""
 
 
 # ---------------------------------------------------------------- the ground
@@ -450,9 +450,9 @@ func _show(i: int, first: bool) -> void:
 	ember.frozen = false
 	_showing = false
 	if first:
-		say("Flick: \"It went TOWARD it. The whole hill. It got up, and it went toward the fire, like - like cats.\"\n---\nFlick: \"So it isn't on top of where it was any more. ...What was it on top OF?\"")
+		say("Flick: \"The whole hill just got up, and it went TOWARD the fire!\"\n---\nFlick: \"Let's go and see what was under it!\"")
 	else:
-		say(["Flick: \"And off it goes. Somebody over there's got their doorstep back.\"", "Flick: \"There! That's half a street that was under that.\"", "Flick: \"That end of the street now. There's a DOOR in that big bottle thing.\"", "Flick: \"It's gone and piled up against the BOAT, look. You could nearly walk up it.\""][i])
+		say(["Flick: \"There it goes! Now Dorcas has her step back.\"", "Flick: \"Look, there's half a street under there!\"", "Flick: \"Now the other end of the street is free. And there's a door in that big bottle-shaped house!\"", "Flick: \"The ash went over to the boat! I think you can walk up on it now.\""][i])
 
 
 # ---------------------------------------------------------------- light and air
@@ -575,7 +575,7 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("listening", _heed)
 	if _heed > 0.95 and not GameState.flag("al_still_told") and GameState.message_text == "" and not _showing:
 		GameState.flags["al_still_told"] = true
-		say("Flick, not moving at all: \"Ember. Don't jump. Look at the ground.\"\n---\nFlick: \"It's all pointing at US.\"")
+		say("Flick, very quietly: \"Ember, stand still for a second and look at the ground.\"\n---\nFlick: \"All the ash is pointing at US.\"")
 	for e: Array in _ways:
 		var off: Vector3 = ember.global_position - (e[0] as Vector3)
 		if Vector2(off.x, off.z).length() < float(e[1]) and absf(off.y) < 2.5 and not ember.frozen:
@@ -598,7 +598,7 @@ func _physics_process(delta: float) -> void:
 		_egg_still += delta
 		if _egg_still > 3.0 and warm_egg and not GameState.flag("al_egg_told") and GameState.message_text == "" and k > 0.12:
 			GameState.flags["al_egg_told"] = true
-			say("Flick: \"It's not going to the fires. It's going to the EGG.\"\n---\nFlick: \"I suppose that's the warmest thing there is. Apart from you.\"\n\nHe thinks about that, and gets further into your hair.")
+			say("Flick: \"The ash isn't going to the fires anymore. It's coming to the EGG!\"\n---\nFlick: \"The egg must be the warmest thing there is. Apart from you.\"")
 	_call_ash()
 	_slide(delta)
 
@@ -627,7 +627,7 @@ func _walk_round(ember: EmberPlayer) -> void:
 	ember.frozen = false
 	var n: int = int(GameState.flags.get("al_round", 0))
 	GameState.flags["al_round"] = n + 1
-	say(["You walk straight on for an hour, keeping the big tree behind you. Then it is in front of you.\n---\nFlick: \"We didn't turn round. I was WATCHING. We did not turn round.\"", "Flick: \"And there's the tree again. It's always the tree. I'm starting to take it personally.\"", "Flick: \"Tree.\""][mini(n, 2)])
+	say(["You walk away from the big tree for an hour. Then it is right in front of you again.\n---\nFlick: \"We didn't turn around! I was watching the whole time!\"", "Flick: \"It's the same tree again! I think this place just goes around in a circle.\"", "Flick: \"And there's the tree again.\""][mini(n, 2)])
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.5).finished
 	_going = false
 

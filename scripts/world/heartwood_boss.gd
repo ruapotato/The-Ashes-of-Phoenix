@@ -285,8 +285,8 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_puff(global_position + Vector3(0, 1.4, 0) if from == null else from.global_position.lerp(global_position, 0.5) + Vector3(0, 1.0, 0), 0.5)
 		if not _hints.has("hide"):
 			_hints["hide"] = true
-			GameState.show_message("The blade goes in up to the hilt and comes out with nothing on it but grey.")
-			GameState.show_message("Flick: \"It's ash ALL THE WAY IN. You can't cut it from out here! It'd have to be from... Ember. What does a cuckoo always, ALWAYS want?\"")
+			GameState.show_message("Your sword goes right through the ash and does nothing.")
+			GameState.show_message("Flick: \"It's made of ash all the way through! You can't hurt it from outside. You'd have to get inside it. Ember, it really wants your egg. What if it ate it?\"")
 		return
 	var floor_: int = (3 - stage) * EACH          # it is only ever opened for one stage at a time
 	hp = maxi(hp - dmg, floor_)
@@ -344,7 +344,7 @@ func _burst(ember: EmberPlayer) -> void:
 	_chicks.clear()
 	if not _hints.has("open"):
 		_hints["open"] = true
-		GameState.show_message("Flick: \"NOW! It's open! Hit the bit that's ON FIRE!\"")
+		GameState.show_message("Flick: \"Now! It's open! Hit the part that's on fire!\"")
 
 
 # ---------------------------------------------------------------- the fight
@@ -503,7 +503,7 @@ func _physics_process(delta: float) -> void:
 					_timer = maxf(_timer, 0.6)
 				elif _timer <= 0.0:
 					spat += 1
-					_egg.take_back("It hunches, and coughs, and the egg is on the floor again; and then, because it is that sort of egg, it is in your bag.\n\nIt was only ever going to stay down there for so long.")
+					_egg.take_back("It coughs up the egg, and the egg is back in your bag.\n\nYou waited too long. Try again.")
 					_egg = null
 					_rest(1.4)
 		"open":
@@ -531,14 +531,14 @@ func _close(ember: EmberPlayer) -> void:
 		_puff(global_position + Vector3(0, 1.8, 0), 1.6)
 		Sfx.play("wisp", 0.0, 0.3)
 		if stage == 2:
-			GameState.show_message("It gets up.\n\nIt had not occurred to you that it COULD get up. The stones it was sitting on roll together in the hollow, and it looks down at them, and then at you.")
-			GameState.show_message("Flick: \"It's got wise! It won't touch the egg if you're standing over it. Put it down and be somewhere ELSE!\"")
+			GameState.show_message("The big bird stands up.\n\nIt looks down at the stones it was sitting on, and then it looks at you.")
+			GameState.show_message("Flick: \"It's being careful now! It won't take the egg if you're standing next to it. Put it down and go somewhere else!\"")
 		else:
 			_fly_a = PI * 0.5
-			GameState.show_message("What it has for wings opens, and opens, and goes on opening, and the whole nest fills with a wind that smells of cold hearths. It goes UP.")
-			GameState.show_message("Flick: \"Oh that's not FAIR. ...It'll still come down for an egg, though. It can't help it. Poor thing. Poor horrible thing.\"")
+			GameState.show_message("It opens its huge grey wings and flies up. The wind smells like cold ashes.")
+			GameState.show_message("Flick: \"Now it can fly! But I think it'll still come down for the egg. It can't help it.\"")
 	elif not done_:
-		GameState.show_message("The hole in it heaps itself shut, grey on grey. It is thinner than it was.")
+		GameState.show_message("The hole in its side closes again. But it looks thinner than before.")
 	var push: Vector3 = ember.global_position - global_position
 	push.y = 0.0
 	if push.length() < 5.0:
@@ -602,7 +602,7 @@ func _covet(egg: PhoenixEgg, ember: EmberPlayer, delta: float) -> void:
 	if _wary > 0.0:
 		if not _hints.has("wary") and state == "idle" and hp < MAX_HP:
 			_hints["wary"] = true
-			GameState.show_message("It looks at the egg. It looks at you. It puts its head on one side, and does nothing about it.\n\nIt has just been bitten by one of those. It will need a little while to forget.")
+			GameState.show_message("It looks at the egg and does not touch it.\n\nThe last one hurt it. Give it some time to forget.")
 		return
 	if stage == 3 or not state in ["idle", "peck_up", "beat_up"]:
 		return                       # in the air it takes the egg on the wing (see stoop)
@@ -636,8 +636,8 @@ func _swallow(egg: PhoenixEgg) -> void:
 		ember.egg_moved.connect(_on_egg)
 	if not _hints.has("ate"):
 		_hints["ate"] = true
-		GameState.show_message("It swallows the egg. You can see it go down. It shuffles, and settles, and for the first time since you came in it looks almost comfortable.\n\nThere is a light in its middle, about the size of a fist.")
-		GameState.show_message("Flick: \"It ATE it. It ate your - oh. Oh! Ember! It ate your WAY IN! {egg}! {egg}!\"")
+		GameState.show_message("It swallows the egg. Then it sits down and looks happy for the first time.\n\nYou can see a small light glowing inside it.")
+		GameState.show_message("Flick: \"It ate the egg! Wait, that's good! You can hatch INSIDE it! Press {egg}! Quick, press {egg}!\"")
 
 
 func _on_egg(what: String) -> void:

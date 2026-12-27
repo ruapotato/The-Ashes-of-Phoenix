@@ -95,7 +95,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	_hurt = 0.22
 	if not open_():
 		if far and not _cd.has("wand") and state in ["stand", "swing_up", "leap_up", "hop"]:
-			_fool("wand", "startled", 2.0, 7.0, "She looks at the smoke coming off her sleeve. She has never seen anybody do that.")
+			_fool("wand", "startled", 2.0, 7.0, "She looks at the smoke on her sleeve. She has never seen that move before.")
 		elif state in ["air", "dive"]:
 			return
 		else:
@@ -106,7 +106,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 				(from as EmberPlayer).velocity = to.normalized() * 6.0 + Vector3(0, 2.0, 0)
 			if _bumps >= 3 and not _hints.has("known"):
 				_hints["known"] = true
-				GameState.show_message("Flick: \"She knows that one. She knows ALL of those. Do one she DOESN'T know!\"")
+				GameState.show_message("Flick: \"She knows that move! She knows everything you could do on your first day. Use something you learned later!\"")
 			return
 	var was: int = hp
 	hp = maxi(hp - dmg, maxi(_least(), hp - maxi(0, EACH - _dealt)))
@@ -151,13 +151,13 @@ func _on_blocked() -> void:
 		Sfx.play("ring", -4.0, 0.9)
 		if not _hints.has("reel"):
 			_hints["reel"] = true
-			GameState.show_message("Flick: \"Her arm went all the way ROUND! Now! Now now now!\"")
+			GameState.show_message("Flick: \"She missed! Hit her now!\"")
 
 
 func _on_egg(what: String) -> void:
 	if what == "hatched" and state in ["stand", "hop", "swing_up", "swing", "leap_up"] and not _cd.has("egg"):
 		_lure = _goal
-		_fool("egg", "lost", 3.4, 8.0, "She goes on watching the you that you left. She walks round it. She prods it with the sword.")
+		_fool("egg", "lost", 3.4, 8.0, "She is still looking at the copy you left behind. She walks around it and pokes it with her sword.")
 
 
 func _physics_process(delta: float) -> void:
@@ -195,7 +195,7 @@ func _physics_process(delta: float) -> void:
 	# she cannot follow somebody who comes apart
 	if ember._ash > 0.0 and state in ["stand", "swing_up", "swing", "leap_up"] and to.length() < 3.4 and not _cd.has("ash"):
 		_lure = global_position + (global_position - ember.global_position)
-		_fool("ash", "lost", 2.4, 6.0, "Flick: \"She's looking BEHIND herself! She thinks you fell off!\"")
+		_fool("ash", "lost", 2.4, 6.0, "Flick: \"She's looking for you down there! She thinks you fell off! Hit her now!\"")
 	match state:
 		"stand":
 			guard = 1.0
@@ -278,7 +278,7 @@ func _physics_process(delta: float) -> void:
 				_go("stuck", 1.7)
 				if not _hints.has("stuck") and not _hit:
 					_hints["stuck"] = true
-					GameState.show_message("Her sword has gone into the floor. She pulls. It is a thing you have done yourself.")
+					GameState.show_message("Her sword is stuck in the floor, and she is trying to pull it out.")
 		"air":
 			# up on a pair of grey wings, and then straight down
 			_glide = 1.0
@@ -366,8 +366,8 @@ func _up(ember: EmberPlayer, to: Vector3) -> void:
 		if to.length() < 3.0:
 			ember.velocity = to.normalized() * 6.0 + Vector3(0, 2.5, 0)
 		if stage == 2:
-			GameState.show_message("She looks at her shoulder blades, one and then the other, as though something ought to be there. Then it is.\n---\nFlick: \"Oh, that's not FAIR.\"".split("\n---\n")[0])
-			GameState.show_message("Flick: \"Wings! She's remembered the WINGS! Oh, that's not FAIR.\"")
+			GameState.show_message("She looks over her shoulder, as if something was missing there. Then two grey wings open on her back.\n---\nFlick: \"That's not fair!\"".split("\n---\n")[0])
+			GameState.show_message("Flick: \"She has wings now! She's remembered how to fly! That's not fair!\"")
 		else:
-			GameState.show_message("She has stopped looking at the sword. She is looking at your face.")
+			GameState.show_message("She is not looking at your sword anymore. She is looking at your face.")
 	_go("stand", 1.5 - 0.25 * stage)

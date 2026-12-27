@@ -191,7 +191,7 @@ func _note_msg(t: String) -> void:
 	msgs.append("[%s] %s" % [stage, flat])
 	read_s += t.length() / 17.0
 	print("   msg: ", flat.left(110), "..." if flat.length() > 110 else "")
-	if t.begins_with("Ember collapses"):
+	if t.contains("collapse"):
 		died = true
 		var at: Vector3 = _from if frames - _from_f < 4 else _last_pos
 		deaths.append("%s - in the %s at %s (%.0f s in)" % [stage, room_at(at), _fmt(at), frames * DT])
@@ -1309,6 +1309,11 @@ func _kind(a: String, b: String) -> String:
 
 
 func travel(dest: String) -> bool:
+	# (knocked off something, she may still be in the air: where she is counts from where she lands)
+	for i in 180:
+		if ember.is_on_floor():
+			break
+		await tick()
 	var from: String = _nearest()
 	var path: Array = _route(from, dest)
 	if path.is_empty():
@@ -1624,7 +1629,7 @@ func _s_court() -> bool:
 		return false
 	await wait(0.5)
 	await shot("Anvil Court")
-	check("Flick remarks on the court", msgs.any(func(m: String) -> bool: return m.contains("Big anvil. Bigger door.")))
+	check("Flick remarks on the court", msgs.any(func(m: String) -> bool: return m.contains("That's a really big anvil")))
 	await wait(0.3)
 	check("court pack appeared", f.foes.has("court"))
 	var rect: Rect2 = room_rect("Anvil Court")
@@ -1787,9 +1792,7 @@ func _s_hoist() -> bool:
 	if not await crane_cross():
 		return false
 	await wait(0.3)
-	if ember.global_position.y < -3.0:
-		await walk_to(Vector3(33.0, 0, -25.6), 0.5)
-		await walk_to(Vector3(19.5, 0, -25.5), 0.5)
+	# (whoever is knocked off it stands on the bed of the race, and goes round by the ramp like everybody else)
 	return await travel("c_n")
 
 
@@ -1857,12 +1860,11 @@ func _s_furnace() -> bool:
 		await travel("f_c")
 		await use("Read the plate", Vector3(52.6, 0, -59.3))
 		await use("Read the plate", Vector3(44.2, 0, -49.6))
-		await use("Look at the rack", Vector3(42.0, 0, -55.2))
 	if not f.furnace_open and not did("furnace_wrong"):
 		await travel("f_c")
 		if not await use("Pull the furnace lever", Vector3(50.6, 0, -59.6)):
 			return false
-		check("furnace wheels: 0-0-0 is refused, the furnace coughs cinders", not f.furnace_open and f.foes.has("cough"))
+		check("furnace lever: with the board bare it is refused, the furnace coughs cinders", not f.furnace_open and f.foes.has("cough"))
 		await clear(room_rect("Great Furnace"), 0.0, room_rect("Great Furnace", 0.9))
 	return not died
 
@@ -1871,14 +1873,20 @@ func _s_relight() -> bool:
 	if not f.furnace_open:
 		if not await travel("f_c"):
 			return false
-		for i in 3:
-			var guard := 0
-			while f.dials[i] != Forge.COMBO[i] and guard < 12:
-				guard += 1
-				if not await use("Turn the %s wheel" % Forge.DIAL_NAMES[i], Vector3(40.4 + i * 1.5, 0, -59.7)):
-					return false
-				await wait(0.15)
-		check("wheels set to 4-2-5 by hand", f.dials == Forge.COMBO, str(f.dials))
+		# a wrong one first, then the three that fit
+		for e: Array in [["hammer", 2, 0], ["hammer", 1, 0], ["tongs", 2, 1], ["shoe", 3, 2]]:
+			var t: Interactable = f.fit.tools[str(e[0]) + str(e[1])]["it"]
+			var off: Vector3 = Vector3(47.0, 0, -54.0) - t.global_position
+			off.y = 0.0
+			var stand: Vector3 = t.global_position + off.normalized() * 0.5
+			if not await use("Take the %s" % ForgeFit.MAKES[e[0]][e[1]], Vector3(stand.x, 0, stand.z)):
+				return false
+			if not await walk_to(Vector3(46.0, 0, -55.0), 1.0):
+				return false
+			if not await use("Hang up the", Vector3(40.4 + int(e[2]) * 1.5, 0, -59.7)):
+				return false
+			await wait(0.3)
+		check("three tools in their shadows, one wrong one refused", f.fit.right() == 3 and f.fit._wrong == 1, str(f.fit.hung))
 		if not await use("Pull the furnace lever", Vector3(50.6, 0, -59.6)):
 			return false
 		await wait(2.2)
@@ -2461,7 +2469,12 @@ func _s_boss() -> bool:
 func _s_last() -> bool:
 	if not await travel("last_s"):
 		return false
-	await walk_to(Vector3(0, 0, -98.5), 0.4)
+	await walk_to(Vector3(0, 0, -96.6), 0.4)
+	if not await use("Take the medallion", Vector3(0, 0, -96.8)):
+		return false
+	check("the medallion is hers", Medal.has("forge"))
+	await walk_to(Vector3(1.9, 0, -98.0), 0.4)
+	await walk_to(Vector3(1.6, 0, -101.0), 0.4)
 	await shot("Smith's Last Room", Vector3(0, 0, -1))
 	if not await use("Look at the mural", Vector3(0, 0, -102.0)):
 		return false
@@ -2548,7 +2561,7 @@ func _locked(label: String, at: Vector3) -> void:
 	await tp(at)
 	GameState.keys = 0
 	var ok: bool = await use("Unlock the door", at, 0.6)
-	check("%s without a key: refused" % label, ok and msgs[-1].contains("Locked. A small key would open it."))
+	check("%s without a key: refused" % label, ok and msgs[-1].contains("Locked. You need a small key"))
 
 
 func _stand_and_die(limit_s: float) -> bool:
@@ -2858,6 +2871,8 @@ func _extras() -> void:
 	_calm()
 	var through: bool = await travel("last_s")
 	check("after completion: she can walk from the court straight through the Crucible to the last room", through and f.boss_state == 0)
+	await walk_to(Vector3(1.9, 0, -98.0), 0.4)
+	await walk_to(Vector3(1.6, 0, -101.0), 0.4)
 	var ex: bool = await use("Look at the mural", Vector3(0, 0, -102.0))
 	check("after completion: the mural can be read again", ex and msgs[-1].contains("A third mural"))
 	print("\nproblems: %d" % problems.size())

@@ -97,14 +97,14 @@ func _ready() -> void:
 	if peace:
 		if not GameState.flag("kg_after"):
 			GameState.flags["kg_after"] = true
-			say("It takes you a moment to work out what is wrong with the air. There is nothing in it.\n---\nNo ash is falling. The grey people have gone in. Over the hall there is a piece of sky, quite an ordinary one, and somewhere below you a jackdaw is telling the others.\n---\nFlick: \"It's finished. The evening. It's finally the next DAY.\"")
+			say("Something is different. The air is clear.\n---\nThe ash has stopped falling, and the grey people are gone. The sky over the hall is blue, and you can hear birds.\n---\nFlick: \"That long, long evening is finally over! It's the next DAY!\"")
 		return
 	if not GameState.flag("kg_postern"):
 		GameState.flags["kg_postern"] = true
 		GameState.toast("The little door by the drain is unbarred")
 	if not GameState.flag("kg_arrived"):
 		GameState.flags["kg_arrived"] = true
-		say("Ash, coming down like snow, and no wind. It has been coming down for a hundred years, and it has never got any deeper.\n---\nFlick: \"It's quiet. It isn't EMPTY-quiet, though. It's the sort of quiet where everybody's just stopped talking because you walked in.\"")
+		say("Ash falls from the sky like snow. It has been falling here for a hundred years.\n---\nFlick: \"It's so quiet. But I don't think it's empty. I feel like somebody is here.\"")
 		goal()
 
 
@@ -400,7 +400,7 @@ func _back_in(ember: EmberPlayer) -> void:
 	main.call("respawn")
 	await get_tree().physics_frame
 	ember.frozen = false
-	say("Flick: \"Over the wall, down the bank, all the way round the outside, back in by the drain. I'm telling you that's what we did, because I closed my eyes.\"")
+	say("Flick: \"We blew right over the wall! We had to go all the way around the outside and come back in through the drain. I kept my eyes closed.\"")
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.4).finished
 	_lifting = false
 
@@ -454,7 +454,7 @@ func _finds() -> void:
 		VillageBuild.kept_stone(self, "kg_w%d" % int(float(h[0]) * 100.0), int(h[1]), Vector3(p.x, (at[0] as Vector3).y + float(at[2]) + 0.05, p.y))
 	var q: Vector2 = L.on_inner(TAU + KeepWards.POSTERN_A + 0.02, 0.2)
 	var top: Array = wards._inner_at(TAU + KeepWards.POSTERN_A + 0.02)
-	var c := WorldCache.new("kg_walk", false, 40, "Over the garden door, where the wall-walk widens: a guard's bad-weather coat with a purse sewn into the hem.")
+	var c := WorldCache.new("kg_walk", false, 40, "You find an old raincoat on the wall above the garden door. There is a purse sewn into it.")
 	c.position = Vector3(q.x, (top[0] as Vector3).y + float(top[2]) + 0.05, q.y)
 	c.rotation.y = TAU + KeepWards.POSTERN_A + PI
 	add_child(c)

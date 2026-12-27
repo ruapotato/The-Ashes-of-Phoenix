@@ -22,18 +22,18 @@ extends Dungeon
 ##   bells k_bell | lily stair, span | l_pike: Old Pike (WAND), reflection bk, (back by the cistern,) vestry,
 ##   cells, mill k_vestry | (down through the loft,) well, three doors | l_long: long water | bd: Warden, vault
 ##
-## Riddles: the four watchers (compass), the keeper's round (four bells; the song is in the loft above, and the
+## Riddles: the four watchers (compass; they are led to their places: shrine_watchers.gd), the keeper's round (four bells; the song is in the loft above, and the
 ## plaque in the crypt repeats it once she has read it), the two lamp halls (a mirror between two rooms), the
 ## three doors (a word riddle). One-way: over the weir's opening, off the span's bar, out of the mill's.
 ## The tide-stones raise and lower the water of the whole undercroft, and every raft with it.
 
-const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nTurn the four watchers to their vigils. The needle in the floor points north."
-const LORE := "Another mural. The same girl, in the dress of a kingdom the lake swallowed, kneeling at the water's edge.\n\nBehind her the painter has put something tall and grey, without a face, where her shadow ought to be."
-const ROUND := "THE KEEPER'S ROUND\nHow the mere comes home, and how the bells below must tell it:\n\nIt begins as one drop, high and thin.\nThe drop becomes a brook, and the brook hums.\nThe brook becomes a river, and the river sings low.\nThe river becomes the mere, and the mere says one deep word.\nThen - for every tide remembers how it began - the one drop falls again.\n\nFive strokes. The smaller the bell, the higher its voice."
+const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nWake them, one at a time, and walk each to its vigil. The needle in the floor points north."
+const LORE := "This mural shows the same girl, in old-fashioned clothes. She is kneeling by the water.\n\nA tall grey figure with no face stands behind her, where her shadow should be."
+const ROUND := "THE KEEPER'S SONG\nHow to ring the bells below:\n\nIt starts with one drop, high and thin.\nThe drop becomes a brook, and the brook hums.\nThe brook becomes a river, and the river sings low.\nThe river becomes the mere, and the mere has the deepest voice of all.\nThen the one drop falls again.\n\nThat makes five strokes. The smaller the bell, the higher its voice."
 const DOORS := "THREE DOORS, AND ONE OF THEM IS ME\n\nI wear your face, but never your name.\nI kneel wherever water lies tame.\nLift your left hand: I lift my right.\nI do not follow you through the night,\nI do not answer when you call -\nand break the stillness: I'm not there at all.\n\nName me, and walk through me."
-const LAMP_EAST := "THE HALL OF THE LAMP\n\nThree of these five the first keeper lit, and they have never been let go out. No other fire will take here.\n\nThe mere keeps a copy of everything it is shown. It keeps one of this."
-const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nTwo halls, and the mirror is the wall between them.\nWhat burns in the east must burn in the west - not as your two hands remember it, but as a mirror keeps it: near the walk stays near, far stays far, and north stays north. (The needle in each floor points north.)\n\nGive fire to the true lamps and to no others. The mere puts out a false flame, and every true one with it."
-const TIDE := "THE TIDE CISTERN\n\nThe mere breathes in, and the mere breathes out. Strike a tide-stone and it breathes for you - here, and in every room below.\n\nWhat high water hides, low water gives.\nWhat low water leaves behind, high water carries up."
+const LAMP_EAST := "THE HALL OF THE LAMPS\n\nThe first keeper lit three of these five lamps, and they have burned ever since. You cannot change them.\n\nThere is another hall just like this one. Remember which lamps are burning."
+const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nThis hall is a mirror of the other one. Light the same three lamps here that are burning there.\n\nIn a mirror, left and right change places, but near stays near, far stays far, and north stays north. The needle in the floor of each hall points north.\n\nIf you light a wrong lamp, all of them go out."
+const TIDE := "THE TIDE CISTERN\n\nHit a tide-stone, and the water rises or falls, here and in every room below.\n\nLow water shows what was hidden.\nHigh water lifts what can float."
 # facing index: 0 south (+Z), 1 east (+X), 2 north (-Z), 3 west (-X)
 const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
 const WATER := -2.2          # the surface of the still pools
@@ -98,7 +98,7 @@ var _bell_progress := 0
 var _bell_fails := 0
 var _crypt_plaque: Interactable
 var deeps: ShrineDeeps              # the rooms between (shrine_deeps.gd)
-var _turns := 0                     # quarter-turns given to the watchers
+var watch: ShrineWatchers           # what the four of them do once they are woken
 var _bells_done := false
 var _bell_chest: Chest
 # 8 / 9. span and pike
@@ -175,30 +175,30 @@ static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_shrine")
 	var d: Dictionary = rec if rec is Dictionary else {}
 	if GameState.flag("warden_down"):
-		return "Flick: \"He bowed! You bowed! Everybody's friends. The light's up past where he stood.\""
+		return "Flick: \"He bowed to you! I think he was happy to see you. Let's go. The way out is behind where he was standing.\""
 	for step: Array in [
-		["watchers", "Four statues that want to look the right way. The tablet says who looks where, and the big needle in the floor points NORTH."],
-		["k_reed", "East, past the lamps. Look at the lamps on the way. Then there's something in the reeds, and it's not frogs."],
-		["l_span", "There's a crystal in the reeds that opens a gate, and not for long. Through there, up the wet steps, and back over the lamps. Then north: let the water out, and there's a lock at the bottom."],
-		["k_bell", "Smallest bell, highest voice. The song's written down upstairs, and there's a raft that goes up when the water does."],
-		["l_pike", "There's a hole in the crypt wall, by the bells. Lilies! Stone ones. Don't stop on them. Then it's over the water by the piles."],
-		["pike", "Watch for the rings on the water. That's where he comes up. Hit him while he's looking pleased with himself."],
-		["bk", "The lamp room's got a twin, the other side of the watchers. Same flames, only like in a puddle. North's still north."],
-		["k_vestry", "Remember the three little wicks, down where the water goes out? They need lighting all at ONCE. Hold the wand till it hums, and let go."],
-		["three", "The well's past the bells. There's a blue stone behind bars, and bolts don't mind bars. Be on the raft FIRST. Then it's a riddle, and it's about somebody I know."],
-		["l_long", "That lock past the three doors. The key's off the big wheel."],
-		["bd", "The barge wants a fire in its bowl and you on its planks. And something in there wants US, so keep that shield up."],
+		["watchers", "There are four stone animals, and each one has to go to the right place. Wake one up, and it will follow you. The tablet says where they belong, and the big needle in the floor points NORTH."],
+		["k_reed", "Let's go east, past the lamps. Try to remember which lamps are lit, because I think we'll need that later. And be careful in the reeds after that. Something is hiding in there."],
+		["l_span", "Hit the crystal in the reeds, and a gate opens for a short time. Go through it, climb the wet steps, and cross back above the lamps. Then go north and let the water out. There's a locked door at the bottom."],
+		["k_bell", "We have to ring the bells in the right order. The song is on a tablet upstairs, and the raft will take us up there when the water rises. The smallest bell has the highest voice."],
+		["l_pike", "There's a hole in the wall by the bells. Go through there and jump across the stone lilies, but don't stop on them. Then cross the water on the wooden posts."],
+		["pike", "Watch for rings on the water. That's where the Old Pike comes up. Hit him while his head is out of the water."],
+		["bk", "There's a second lamp room, on the other side of the animal hall. It's a mirror of the first one. Light the same three lamps, and remember that north is still north."],
+		["k_vestry", "Do you remember the three little wicks, down where the water flows out? We have to light them all at the same time. Hold the wand until it hums, and then let go."],
+		["three", "The well is past the bells. There's a blue stone behind some bars, and you can shoot between them with your wand. Get on the raft first, and then make the water rise. After that there's a riddle."],
+		["l_long", "There's a locked door past the three doors with the riddle. The key is up by the big water wheel."],
+		["bd", "Light the fire in the boat's bowl, and then stand on the boat. Keep your shield up, because something in the water will attack us."],
 	]:
 		if not bool(d.get(step[0], false)):
 			return "Flick: \"%s\"" % step[1]
-	return "Flick: \"He opens up his chest when he's going to hit you. That's rude, AND it's where the fire goes.\""
+	return "Flick: \"His chest opens just before he hits you. That's when you have to shoot fire into it!\""
 
 
 func _ready() -> void:
 	super()
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
-		GameState.show_message("Flick: \"Down we go. Mind the water, Ember. That's not lake down there. It's dead still, and it doesn't hold you up - anything with a heartbeat goes straight to the bottom. So: NO swimming.\"")
+		GameState.show_message("Flick: \"Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom.\"")
 	_hearts_seen = GameState.hearts
 	if GameState.flags.get("warden_down", false):
 		_fight = 2
@@ -228,11 +228,7 @@ func _restore() -> void:
 		_treasury_gate.position.y -= 4.0
 	if done("watchers"):
 		for k: String in _watchers:
-			var w: Dictionary = _watchers[k]
-			w["facing"] = int(VIGIL[k])
-			w["turns"] = int(VIGIL[k])
-			(w["node"] as Node3D).rotation.y = int(VIGIL[k]) * PI / 2.0
-			(w["inter"] as Interactable).enabled = false
+			watch.settle(k, true)
 		_set_door(_door_watch, true)
 	if done("bar"):
 		_bar.enabled = false
@@ -549,7 +545,7 @@ func _build_entry() -> void:
 	leave.position = Vector3(0, 1.0, 1.6)
 	add_child(leave)
 	_block(Vector3(4.0, 4.0, 0.3), Vector3(0, 2.0, 1.95), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
-	_plaque(Vector3(4.2, 0, -8.6), -0.5, "MIRRORMERE SHRINE\n\nFour keep watch. Four bells keep the tide. Two halls keep one flame. One warden keeps the rest.\n\nShe who went down into this water left her fire here, for whoever she would be next.")
+	_plaque(Vector3(4.2, 0, -8.6), -0.5, "MIRRORMERE SHRINE\n\nInside are four stone animals, four bells, two halls of lamps, and one guard.\n\nLong ago, a girl left her fire here, so that she could find it again.")
 	pots([Vector3(-2.7, 0, -9.0), Vector3(-3.6, 0, -9.2), Vector3(4.3, 0, 0.1), Vector3(-4.8, 0, 0.4)])
 	_needle(Vector3(0, 0.02, -5.5))
 	# the stair she came down: wet steps climbing into the light
@@ -565,7 +561,7 @@ func _build_entry() -> void:
 	_treasury_gate = _gate(Vector3(-6.5, 0, -4), false)
 	deeps.build_wicks("treasury", Vector3(-3.2, 0, -4.0), _treasury_gate)
 	_plaque(Vector3(-5.3, 0, -7.4), 0.5, ShrineDeeps.T_WICKS)
-	_treasury_chest = _coin_chest("shrine_treasury", "The keepers' offering-box. Inside: a ZENITH SUNSTONE, worth fifty.", Vector3(-15, 0, -7.6), 0.0, 50)
+	_treasury_chest = _coin_chest("shrine_treasury", "This is the keepers' offering box. Inside are two ZENITH SUNSTONES, worth fifty each.", Vector3(-15, 0, -7.6), 0.0, 100)
 	pots([Vector3(-16.6, 0, 0.2), Vector3(-15.7, 0, 0.3), Vector3(-11.5, 0, -8.0), Vector3(-19.2, 0, -4.6), Vector3(-11.4, 0, -0.4)])
 	# what the keepers were given, and never spent
 	var coin := Mats.toon(Color(1.0, 0.78, 0.25), {"spec": 1.0, "emission": Color(0.35, 0.2, 0.0), "outline": 0.008})
@@ -594,10 +590,13 @@ func _build_hub() -> void:
 	var knock := Interactable.new("Try the door", 2.6, Callable())
 	knock.position = Vector3(-9.0, 1.0, -24)
 	add_child(knock)
-	knock.action = func() -> void: GameState.show_message("It does not move. Something heavy is dropped across it on the far side.")
+	knock.action = func() -> void: GameState.show_message("The door does not open. Something heavy is blocking it on the other side.")
 	_bar = knock
 	_plaque(Vector3(0, 0, -18.0), 0.0, RIDDLE, "Read the tablet", true).get_parent().name = "Tablet"
 	_compass(Vector3(0, 0.02, -24.0))
+	watch = ShrineWatchers.new(self)
+	add_child(watch)
+	watch.build()
 	_watcher("heron", Vector3(-5.5, 0, -20.0), 3)
 	_watcher("frog", Vector3(5.5, 0, -20.0), 0)
 	_watcher("fish", Vector3(-5.5, 0, -28.0), 2)
@@ -663,37 +662,17 @@ func _watcher(id: String, pos: Vector3, facing: int) -> void:
 	cs.shape = cyl
 	cs.position.y = 0.8
 	st.add_child(cs)
-	var it := Interactable.new("Turn the %s" % id, 2.6, func() -> void: _turn(id))
+	var it := Interactable.new("Wake the %s" % id, 2.6, func() -> void: watch.wake(id))
 	it.position = pos + Vector3(0, 1.4, 0)
 	add_child(it)
-	_watchers[id] = {"node": st, "facing": facing, "turns": facing, "inter": it}
+	_watchers[id] = {"node": st, "home": st.position, "yaw": st.rotation.y, "shape": cs, "seated": false, "inter": it}
 
 
-func _turn(id: String) -> void:
-	if _door_watch.position.y < 0.0:
-		return
-	var w: Dictionary = _watchers[id]
-	w["facing"] = (int(w["facing"]) + 1) % 4
-	w["turns"] = int(w["turns"]) + 1
-	var node: Node3D = w["node"]
-	# always toward the exact quarter-turn: a second press mid-turn must not leave it askew
-	create_tween().tween_property(node, "rotation:y", int(w["turns"]) * PI / 2.0, 0.3).set_trans(Tween.TRANS_SINE)
-	Sfx.play("stone", -10.0, 1.8)
-	_turns += 1
-	var content := 0
-	for k: String in _watchers:
-		if int(_watchers[k]["facing"]) == int(VIGIL[k]):
-			content += 1
-	if content < 4:
-		# every so often she is told how many of them are satisfied
-		if _turns % 5 == 0:
-			GameState.show_message(["Stone settles on stone. Not one of the four seems easy where it stands.", "Stone settles on stone. ONE of the four has stopped fretting. The other three have not.", "Stone settles on stone. TWO of the four stand easy. Two do not.", "Stone settles on stone. THREE of the four stand easy. One does not."][content])
-		return
-	for k: String in _watchers:
-		(_watchers[k]["inter"] as Interactable).enabled = false
+## All four are where the verse has them.
+func watchers_done() -> void:
 	_move_door(_door_watch, true)
 	mark("watchers")
-	GameState.show_message("Each watcher finds its vigil. Somewhere below, water begins to move.")
+	GameState.show_message("All four animals are in the right place. You can hear water moving somewhere below.")
 
 
 func _lift_bar() -> void:
@@ -703,7 +682,7 @@ func _lift_bar() -> void:
 	_bar_lever.enabled = false
 	_move_door(_door_west, true)
 	mark("bar")
-	GameState.show_message("You heave the bar out of its brackets. The door to the hall of the watchers grinds open: the long way round is now a short one.")
+	GameState.show_message("You lift the bar, and the door opens. The hall of the watchers is on the other side. Now you have a short way back.")
 
 
 # ------------------------------------------------------------------ 4, 10. the hall of the lamp, and its reflection
@@ -742,7 +721,7 @@ func _build_lamp_hall(side: float) -> void:
 		_spawn("cinderling", Vector3(16.5, 0.3, -17.5))
 		_spawn("cinderling", Vector3(15.5, 0.3, -30.5))
 		_link(Vector3(16, 0, -33), Vector3(16, 0, -37))
-		_say_once("lamp_e", 14, 18, -17, -31, "Flick: \"Three lit, two dark. Somebody left those burning on purpose. Remember which - you always say you'll remember which.\"")
+		_say_once("lamp_e", 14, 18, -17, -31, "Flick: \"Three lamps are lit, and two are dark. Let's try to remember which ones. I think that's important.\"")
 	else:
 		_spawn("cinderling", Vector3(-16.5, 0.3, -18.5))
 		_spawn("moth", Vector3(-20, 3.0, -22))
@@ -753,7 +732,7 @@ func _build_lamp_hall(side: float) -> void:
 		_block(Vector3(0.3, 0.3, 4.4), Vector3(-11.1, 1.5, -24), _trim, false)
 		_boss_chest = key_chest(Vector3(-16, 0, -16.6), 0.0, true, "bk")
 		_hide_chest(_boss_chest)
-		_say_once("lamp_w", -18, -14, -17, -31, "Flick: \"Oh! It's the lamp room again. Only backwards. Like looking at it in a puddle.\"")
+		_say_once("lamp_w", -18, -14, -17, -31, "Flick: \"Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror.\"")
 
 
 func _on_lamp(i: int) -> void:
@@ -767,11 +746,11 @@ func _on_lamp(i: int) -> void:
 			Sfx.play("stone", -6.0, 2.0)
 			for l in _lamps_west:
 				l.set_lit(false))
-		GameState.show_message("The lamp catches - and the mere breathes out. Cold comes up off the water, and every flame in the hall goes dark.\n\nThat is not how the other hall burns.")
+		GameState.show_message("That was the wrong lamp. All the lamps in this hall go out.\n\nLook at which ones are burning in the other hall.")
 		if _lamp_fails == 1:
-			GameState.show_message("Flick: \"I DID look, actually. Over there it was: the near one at the south end, the far one next to it, and the farthest one of all, up past the middle. The other two were dark.\"")
+			GameState.show_message("Flick: \"I remember it! In the other hall, the lit ones were the near one at the south end, the far one next to it, and the farthest one of all, up past the middle. The other two were dark.\"")
 		if _lamp_fails == 2:
-			GameState.show_message("Flick: \"South is still south in a mirror, Ember. North is still north. It's only the left and the right that swap.\"")
+			GameState.show_message("Flick: \"South is still south in a mirror, and north is still north. Only left and right change places.\"")
 		return
 	for k in LAMPS_LIT:
 		if not _lamps_west[k].lit:
@@ -779,7 +758,7 @@ func _on_lamp(i: int) -> void:
 	_lamps_done = true
 	_show_chest(_boss_chest)
 	mark("lamps")
-	GameState.show_message("Three flames in the west, as in the east. For a moment the two halls are one hall, seen from both sides of the water.\n\nAt the end of the walk, something rises out of the floor.")
+	GameState.show_message("Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest rises out of the floor.")
 
 
 # ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
@@ -826,7 +805,7 @@ func _build_reeds() -> void:
 	_pile(Vector3(44.3, 0, -44.0), 1.5)
 	_safe(36, 40, -37, -53, Vector3(38, 0.3, -45))
 	_safe(44.5, 52, -47.5, -53, Vector3(47, 0.3, -50.5))
-	_nook_chest = _chest("Inside, wrapped in a heron's feather gone grey with age: an EMBER SHARD.", Vector3(50.2, 0, -50.5), -PI / 2.0, "shrine_shard")
+	_nook_chest = _chest("Inside, wrapped in an old grey feather, you find an EMBER SHARD.", Vector3(50.2, 0, -50.5), -PI / 2.0, "shrine_shard")
 	_nook_chest.opened.connect(func() -> void: GameState.add_shard())
 	pots([Vector3(50.6, 0, -48.4), Vector3(50.8, 0, -52.2), Vector3(37.0, 0, -38.4)])
 	_spawn("moth", Vector3(44, 3.0, -46))
@@ -976,7 +955,7 @@ func _build_cistern() -> void:
 	glow.omni_range = 16.0
 	glow.position = Vector3(0, -2.5, -50)
 	add_child(glow)
-	_say_once("tide", -9, 9, -38, -42, "Flick: \"See that blue stone? It makes the whole pool go up and down. Don't ask how I know. ...I pecked it once. A long time ago. Possibly several long times ago.\"")
+	_say_once("tide", -9, 9, -38, -42, "Flick: \"See that blue stone? I think it makes the water go up and down. Try hitting it!\"")
 	# the drowned vestry, under the reed gallery: dry only at low water
 	_block(Vector3(8, 1.0, 6), Vector3(13, LOW - 0.5, -48), _stone)
 	_wall(10, 18, -51.5, true, LOW - 0.5, -1.1)
@@ -1023,7 +1002,7 @@ func _build_cistern() -> void:
 	lamp.position = Vector3(13.5, LOW + 2.2, -48)
 	add_child(lamp)
 	_link(Vector3(-13, 0, -60), Vector3(-9, 0, -60))
-	_say_once("vestry", 9, 17, -45, -51, "Flick: \"Three little wicks and a lot of iron. If only SOMEBODY had something that went whoosh. ...I'm sure it'll come up.\"", true)
+	_say_once("vestry", 9, 17, -45, -51, "Flick: \"There are three little wicks here, but we don't have any fire. Let's come back when we do.\"", true)
 	# the undercroft passage north, under the ledge, and the lock in it
 	_tunnel(-2.0, -58.0, -66.0)
 	_lock_span = locked_door(Vector3(-2.0, LOW, -63.4), true, false, "l_span")
@@ -1085,7 +1064,7 @@ func _build_crypt() -> void:
 	_hide_chest(_bell_chest)
 	_tunnel(-2.0, -80.0, -84.0)
 	_link(Vector3(9, 0, -70), Vector3(14, 0, -70))
-	_say_once("lift", -4, 6, -66, -76, "Flick: \"There's a raft sat on the floor over there, under that door halfway up the wall. Rafts float, Ember. All it wants is water under it - and you on top.\"", true)
+	_say_once("lift", -4, 6, -66, -76, "Flick: \"There's a raft on the floor, right under that high door. If the water rises, the raft will float up, and so will we!\"", true)
 
 
 func _on_bell(which: int) -> void:
@@ -1097,23 +1076,23 @@ func _on_bell(which: int) -> void:
 			_bells_done = true
 			_show_chest(_bell_chest)
 			mark("bells")
-			GameState.show_message("Drop, brook, river, mere - and the drop again. The last note hangs in the wet air a long time.\n\nIn the middle of the crypt floor, a chest stands where there was none.")
+			GameState.show_message("That was the right song! The last note rings for a long time.\n\nA chest appears in the middle of the floor.")
 		return
 	var got: int = _bell_progress
 	_bell_progress = 1 if which == BELL_ORDER[0] else 0
 	_bell_fails += 1
 	Sfx.play("hurt", -10.0, 0.5)
-	GameState.show_message("The bells shiver and fall silent. That is not the round.\n\n" + ["It does not begin there. It begins as the smallest thing there is.", "The first stroke was right. The second was not.", "Two strokes were right. The third was not.", "Three strokes were right. The fourth was not.", "Four strokes were right, and the last was not. Every tide remembers how it began."][got])
+	GameState.show_message("The bells go quiet. That was not the right song.\n\n" + ["The first bell was wrong. Start with the smallest one.", "The first bell was right, but the second was wrong.", "The first two bells were right, but the third was wrong.", "The first three bells were right, but the fourth was wrong.", "The first four bells were right, but the last one was wrong. The song ends the way it began."][got])
 	if _bell_fails == 3:
-		GameState.show_message("Flick: \"Smallest bell, highest voice. And it goes little, bigger, bigger, BIGGEST - then the little one again. I don't know why I know that.\"")
+		GameState.show_message("Flick: \"The smallest bell has the highest voice. So we start with the little one, then bigger, then bigger, then the biggest. And then the little one again.\"")
 
 
 ## The crypt's plaque. Before the loft it sends her there; after it, it saves her the climb.
 func _read_crypt() -> void:
 	if done("round_read"):
-		GameState.show_message("THE BELL CRYPT\n\nYou remember the tablet upstairs:\n\nThe one drop, high and thin. The brook. The river. The mere, one deep word. Then the one drop again.\n\nFive strokes. The smaller the bell, the higher its voice.")
+		GameState.show_message("THE BELL ROOM\n\nYou remember the tablet upstairs:\n\nThe one drop, high and thin. Then the brook, the river, and the mere, with the deepest voice. Then the one drop again.\n\nThat makes five strokes. The smaller the bell, the higher its voice.")
 	else:
-		GameState.show_message("THE BELL CRYPT\n\nFour bells called the tide home, and there was one right way to ring them.\n\nThe keeper wrote the round on a tablet and carried it upstairs, out of the wet.")
+		GameState.show_message("THE BELL ROOM\n\nThese four bells bring the water back, but you have to ring them in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry.")
 
 
 func _build_loft() -> void:
@@ -1163,7 +1142,7 @@ func _build_loft() -> void:
 	_part(self, MeshKit.round_box(Vector3(0.9, 0.03, 0.6), 0.01), Mats.toon(Color(0.86, 0.80, 0.62), {"outline": 0.006}), Vector3(27.3, 0.92, -70.5))
 	_part(self, MeshKit.column([[0.0, 0.05, 0.05], [0.18, 0.04, 0.04], [0.2, 0.07, 0.07]], 8), _gold, Vector3(28.2, 0.9, -70.2))
 	pots([Vector3(27.9, 0, -58.9), Vector3(28.6, 0, -59.6), Vector3(31.2, 0, -63.8), Vector3(29.6, 0, -74.2), Vector3(28.6, 0, -74.3), Vector3(18.0, 0, -59.6), Vector3(19.0, 0, -59.4)])
-	_coin_chest("shrine_purse", "A purse the keeper never came back for: a DAWN SUNSTONE, worth twenty.", Vector3(30.8, 0, -62.4), -PI / 2.0, 20)
+	_coin_chest("shrine_purse", "You find an old purse with a DAWN SUNSTONE in it, worth twenty.", Vector3(30.8, 0, -62.4), -PI / 2.0, 20)
 	_spawn("brute", Vector3(24, 0.9, -66.5))
 	_spawn("moth", Vector3(20, 3.2, -62))
 
@@ -1203,7 +1182,7 @@ func _build_well() -> void:
 	pots([Vector3(-7.8, 0, -85.2), Vector3(-6.9, 0, -85.0), Vector3(-7.8, 0, -96.8), Vector3(3.6, 0, -96.8)])
 	_root = keep
 	_tide_stone("well_high", Vector3(7.5, 0, -96.6))
-	_plaque(Vector3(1.6, LOW, -84.45), PI, "THE WELL OF RISING\n\nThe keepers went up by water. The stone that calls the water they shut behind iron, so that no hand could reach it.\n\nThey did not use their hands.")
+	_plaque(Vector3(1.6, LOW, -84.45), PI, "THE RISING WELL\n\nThe keepers rode the water up to the next floor. The stone that calls the water is behind bars, and nobody can reach it by hand.\n\nBut fire can.")
 	_link(Vector3(9, 0, -91), Vector3(14, 0, -91))
 
 
@@ -1227,7 +1206,7 @@ func _build_span() -> void:
 	_safe(-17, -13, -57, -75, Vector3(-15, 0.3, -62.0))
 	_safe(-34, -27, -57, -61, Vector3(-31.5, 0.3, -59.0))
 	_lock_pike = locked_door(Vector3(-30, 0, -56.5), true, false, "l_pike")
-	_plaque(Vector3(-13.5, 0, -66.0), -PI / 2.0, "THE SUNKEN SPAN\n\nThe bridge drowned when she did. Whoever carries one of her feathers needs no bridge.")
+	_plaque(Vector3(-13.5, 0, -66.0), -PI / 2.0, "THE SUNKEN BRIDGE\n\nThis bridge is under water now. If you have a phoenix feather, you do not need a bridge.")
 	pots([Vector3(-13.7, 0, -70.4), Vector3(-13.6, 0, -69.4), Vector3(-33.0, 0, -58.0)])
 	_spawn("moth", Vector3(-24, 3.2, -68))
 	_link(Vector3(-30, 0, -53), Vector3(-30, 0, -57))
@@ -1250,14 +1229,14 @@ func _build_pike() -> void:
 		if _pike_gate.position.y > 0.0:
 			_drop_gate(_pike_gate)
 			mark("pike_gate"))
-	_wand_chest = _chest("You took up the SUNSTONE WAND!\n\nIt fits your hand as if it had been waiting. TAP Q (or B) to throw a bolt of fire. HOLD Q and let go to release a ring of flame all around you.", Vector3(-23, 0, -51.2), 0.0, "wand")
+	_wand_chest = _chest("You found the SUNSTONE WAND!\n\nTap {flare} to shoot a bolt of fire. Hold {flare} and let go to send out a ring of fire all around you.", Vector3(-23, 0, -51.2), 0.0, "wand")
 	_wand_chest.opened.connect(func() -> void:
-		GameState.show_message("Flick: \"A wand! You used to be SO good with - I mean. You look like someone who'd be good with a wand.\"")
-		GameState.show_message("Flick: \"...I don't like the grey one in that painting. I never like the grey one.\"")
+		GameState.show_message("Flick: \"A wand! That's so cool! Try it on something. But not on me, please.\"")
+		GameState.show_message("Flick: \"I don't like the grey one in that painting. He's in all of them, and he never has a face.\"")
 		GameState.set_objective("Carry the wand's fire deeper into the shrine")
-		GameState.show_message("Flick: \"Bars on the way out. And a crystal past the bars. Fire goes through bars, Ember. Just saying.\""))
+		GameState.show_message("Flick: \"There are bars across the way out, and a crystal behind them. I think your fire can go between the bars. Try it!\""))
 	# the painting Flick does not like: on the wall over the chest
-	mural(Vector3(-25.3, 1.9, -52.85), 0.0, "A mural, flaking with damp. A red-haired girl stands at the edge of a pool with a wand held out over it, and the water has drawn back from her feet.\n\nSomeone has painted a tall grey shape close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
+	mural(Vector3(-25.3, 1.9, -52.85), 0.0, "This mural shows a red-haired girl at the edge of a pool. She is holding out a wand, and the water moves away from her feet.\n\nA tall grey figure stands close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
 	if GameState.has_item("wand") or done("pike"):
 		# the Old Pike stays beaten (and if she left without opening its chest, the chest is still there)
 		_pike_state = 2
@@ -1277,7 +1256,7 @@ func _on_pike_down() -> void:
 	_move_door(_pike_door, true)
 	_show_chest(_wand_chest)
 	mark("pike")
-	GameState.show_message("The Old Pike rolls over, pale belly up, and the pool takes it back.\n\nOn the north walk a chest has risen out of the stone.")
+	GameState.show_message("The Old Pike rolls over and sinks to the bottom.\n\nA chest rises out of the stone on the north walkway.")
 
 
 # ------------------------------------------------------------------ 15. the hall of three doors
@@ -1329,7 +1308,7 @@ func _choose_door(id: String) -> void:
 			(_three[k]["inter"] as Interactable).enabled = false
 		_move_door(_three[id]["door"], true)
 		mark("three")
-		GameState.show_message("You put out your hand, and a hand comes up out of the dark stone to meet it. Left to right. The door sinks away between you.")
+		GameState.show_message("You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.\n\nThat was the right answer. The door opens.")
 		return
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember:
@@ -1343,9 +1322,9 @@ func _choose_door(id: String) -> void:
 	if live < 3:
 		_three_moths.append(_spawn("moth", Vector3(23, 3.4, -90)))
 	if id == "shadow":
-		GameState.show_message("The door is not a door. You step into the dark of it, and the dark sets you down where you came in.\n\nA shadow follows. And something has shaken loose from the ceiling.")
+		GameState.show_message("This is the wrong door. You step into the dark, and you come out where you started.\n\nA shadow follows you, and something drops from the ceiling.")
 	else:
-		GameState.show_message("The door is not a door. Your own footsteps come back at you out of it, and you are standing where you came in.\n\nAn echo answers. And something has shaken loose from the ceiling.")
+		GameState.show_message("This is the wrong door. You hear your own footsteps, and you come out where you started.\n\nAn echo answers, and something drops from the ceiling.")
 
 
 # ------------------------------------------------------------------ 16. the long water
@@ -1358,7 +1337,7 @@ func _build_long_water() -> void:
 	_safe(14, 32, -100, -104, Vector3(26.0, 0.3, -102.0))
 	_safe(14, 32, -120, -124, Vector3(19.5, 0.3, -122.0))
 	_lock_long = locked_door(Vector3(28, 0, -100.5), true, false, "l_long")
-	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThe keepers crossed dry-shod. They put a fire in the bowl of the barge, and stood on it, and it took them over.\n\nMind what else comes up.")
+	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThis boat has no oars. Light a fire in its bowl and stand on it, and it will take you across.\n\nWatch out for things in the water.")
 	deeps.build_barge()
 	# two drowned keepers, up to the chest in it, holding up what is left of the roof
 	for at: Vector3 in [Vector3(22.4, -2.4, -107.2), Vector3(23.6, -2.4, -117.2)]:
@@ -1403,6 +1382,7 @@ func reach_far_bank() -> void:
 # ------------------------------------------------------------------ 17, 18. the warden's pool and the vault
 
 func _build_warden() -> void:
+	StillwaterBody.new().free()          # (carved while the place is being built, so that nothing stutters when it wakes)
 	_shell(12, 34, -128, -150, {"s": [23.0], "n": [23.0]}, true, false)
 	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
 		deeps.cut_corner(12.0 if q.x < 0.0 else 34.0, -128.0 if q.y > 0.0 else -150.0, q.x, q.y, 4.4)
@@ -1424,7 +1404,8 @@ func _build_warden() -> void:
 	mural(Vector3(17.15, 1.9, -157.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
 	_sigil(Vector3(23, 3.6, -165.9))
 	_block(Vector3(5, 0.4, 5), Vector3(23, 0.2, -162), _stone_dark)
-	_coin_chest("shrine_vault", "Under the sigil, a keeper's last offering: a ZENITH SUNSTONE, worth fifty.", Vector3(23, 0.4, -162.5), 0.0, 50)
+	Medal.catch_up()
+	_coin_chest("shrine_vault", "There is something in the chest, wrapped in a wet cloth.", Vector3(23, 0.4, -162.5), 0.0, 0).opened.connect(func() -> void: Medal.give("shrine", self))
 	_exit = Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
 	_exit.position = Vector3(27.6, 1.0, -163.0)
 	add_child(_exit)
@@ -1439,8 +1420,8 @@ func _on_warden_down() -> void:
 	GameState.heal_full()
 	GameState.flags["warden_down"] = true
 	GameState.set_objective(str(GameState.NEXT_GOAL["wand"]))
-	GameState.show_message("The fire in the Warden's chest goes out for the last time. It bows, and comes apart like a held breath let go.\n\nIts stillness passes into you. You gained a HEART.")
-	GameState.show_message("Flick: \"You always do that. Bow back, I mean. Every time.\"")
+	GameState.show_message("The fire in the Warden's chest goes out. It bows to you, and then it falls apart.\n\nYou gained a HEART.")
+	GameState.show_message("Flick: \"You bowed back. That was nice of you. I think it was just doing its job.\"")
 	save_progress()
 
 
@@ -1552,8 +1533,8 @@ func _process(delta: float) -> void:
 			_reed_shut = true
 			_show_chest(_reed_chest)
 			mark("f_reeds")
-			GameState.show_message("The reeds stop moving. A chest comes up through the floor.\n\nThe door you came in by stays down.")
-			GameState.show_message("Flick: \"Not that way, then. There's a gate in the far wall. And a crystal, right over at THIS end. Somebody thought that was funny.\"")
+			GameState.show_message("The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed.")
+			GameState.show_message("Flick: \"We can't go back that way. But there's a gate in the far wall, and there's a crystal at this end. I bet the crystal opens the gate, so get ready to run.\"")
 	elif _reed_shut and _in(p, 14.0, 18.0, -15.0, -33.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again
 		_reed_shut = false
@@ -1569,7 +1550,7 @@ func _process(delta: float) -> void:
 		_pike_state = 1
 		_move_door(_pike_door, false)
 		_pike.active = true
-		GameState.show_message("The door drops shut behind you. Under the pool something long and pale turns over.\n\nThe OLD PIKE. Watch the water: rings of ripples show where it will rise. Its neck is in reach of a blade only while it is up.")
+		GameState.show_message("The door closes behind you. Something long and pale moves under the water.\n\nIt is the OLD PIKE. Rings on the water show where it will come up. You can only hit its neck while it is out of the water.")
 	# the well has company the first time the water is down
 	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -9, 9, -80.0, -98.0):
 		_said["well_foes"] = true
@@ -1587,4 +1568,4 @@ func _process(delta: float) -> void:
 		_warden.rotation.y = 0.0
 		add_child(_warden)
 		_warden.died.connect(_on_warden_down)
-		GameState.show_message("The pool shudders. Something that has stood guard since the first ash fell opens two cold blue eyes.\n\nThe STILLWATER WARDEN. Wet stone turns blade and fire alike - but when it rears to strike, its chest splits open on the cold light inside. Put fire IN it, and then your sword will bite.\n\nAnd when its fists come down, the pool comes after them. Be off the floor.")
+		GameState.show_message("The water shakes. A huge stone guard opens two cold blue eyes.\n\nIt is the STILLWATER WARDEN. Its wet stone skin stops your sword and your fire. But when it lifts its arms to hit you, its chest opens. Shoot fire into its chest, and then your sword will work.\n\nWhen its fists come down, jump over the wave.")

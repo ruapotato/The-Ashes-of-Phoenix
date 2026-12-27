@@ -564,7 +564,10 @@ func _water() -> void:
 	await _spot("door")
 	went.clear()
 	check("the Forge's door opens", await _use("Forge"))
-	await _frames(5)
+	for i in 300:                      # (the doors are seen to open first)
+		await get_tree().physics_frame
+		if went.has("forge"):
+			break
 	check("...and leads to the Forge", went.has("forge"))
 	while main._busy:
 		await get_tree().process_frame
@@ -710,6 +713,9 @@ func _errands() -> void:
 		var v: Villager = g.town.folk[id]
 		for i in 3:
 			v.talk()
+			if ShopMenu.is_open():             # (a shopkeeper's talk is his shop)
+				await _leave_shop()
+				continue
 			if (await _read()).length() < 20:
 				dumb += 1
 				print("     %s had nothing to say" % id)
@@ -982,6 +988,9 @@ func _warm() -> void:
 		var v: Villager = g.town.folk[id]
 		v._line = 0
 		v.talk()
+		if ShopMenu.is_open():
+			await _leave_shop()
+			continue
 		var t: String = await _read()
 		if t.length() < 20:
 			same += 1

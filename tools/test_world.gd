@@ -276,7 +276,7 @@ func _part_life() -> void:
 	check("...and more drop out of the sky", avengers >= 5, "%d avengers" % avengers)
 	GameState.clear_all_messages()
 	await _frames(240)
-	check("...and they hurt", GameState.hearts < hearts or GameState.message_text.contains("rises again"), "hearts %d -> %d" % [hearts, GameState.hearts])
+	check("...and they hurt", GameState.hearts < hearts or GameState.message_text.contains("rise again"), "hearts %d -> %d" % [hearts, GameState.hearts])
 	GameState.heal_full()
 	await _go("hollow")
 	# heron
@@ -430,7 +430,7 @@ func _part_quests() -> void:
 	check("chick: Maren asks", GameState.quest("chick") == 1, line.left(50))
 	line = _say(wv.tolle)
 	check("fish: Tolle lends his rod", GameState.quest("fish") == 1 and GameState.flag("has_rod"), line.left(50))
-	check("fish: no fish yet, he reminds her", _say(wv.tolle).contains("Float goes under"))
+	check("fish: no fish yet, he reminds her", _say(wv.tolle).contains("float goes under"))
 	await _go("field")
 	var wf: WorldField = main.area.get_node("WorldField")
 	check("chick: it is cheeping at the foot of Nestwood", wf.chick != null)
@@ -489,7 +489,7 @@ func _part_quests() -> void:
 	GameState.time_scale = 0.0
 	wf.rings.time_left = 0.05
 	await _frames(10)
-	check("rings: running out of time fails the run, no reward", not wf.rings.running and GameState.shards == shards + 1 and GameState.message_text.contains("Sand's out"))
+	check("rings: running out of time fails the run, no reward", not wf.rings.running and GameState.shards == shards + 1 and GameState.message_text.contains("Time's up"))
 	GameState.clear_all_messages()
 
 	# 6. The cinderling bounty: taken in town, earned in the field, paid in town

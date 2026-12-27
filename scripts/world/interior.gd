@@ -282,20 +282,20 @@ func _home() -> void:
 		GameState.heal_full()
 		if GameState.is_night() or GameState.time_of_day < 6.0:
 			GameState.set_time(6.5)
-			return "Ember sleeps until the true phoenixes start up outside, which is early, and loud.\n\nMorning. Her hearts are whole."
+			return "You sleep until the phoenixes wake you up.\n\nIt is morning, and all your hearts are full again."
 		GameState.set_time(20.2)
-		return "Ember lies down for a minute. It is not a minute.\n\nEvening. Her hearts are whole.\n---\nFlick: \"You snore. It's like a kettle. I timed it.\"", 1.9)
-	WorldProps.plaque(bed, Vector3(0.5, 1.0, -1.3), "Look at the nest", "A nest about the size of a teacup, woven on the bedpost out of your own shed hair, one bootlace and what used to be a page of your diary.\n---\nFlick: \"It's a work in progress. Don't touch the bootlace. The bootlace is load-bearing.\"", 1.5)
+		return "You lie down for a minute, and fall asleep.\n\nIt is evening now, and all your hearts are full again.\n---\nFlick: \"You were asleep for ages! I didn't want to wake you.\"", 1.9)
+	WorldProps.plaque(bed, Vector3(0.5, 1.0, -1.3), "Look at the nest", "There is a tiny nest on the bedpost, about the size of a teacup. It is made of your hair, a bootlace, and a page of your diary.\n---\nFlick: \"That's my bed! I made it myself. Sorry about the bootlace.\"", 1.5)
 	# table, diary, shelves
 	var table := _table(at(1.9, 2.7))
 	WorldProps.part(table, MeshKit.round_box(Vector3(0.34, 0.05, 0.26), 0.01), Mats.toon(Color(0.62, 0.16, 0.14), {"outline": 0.006}), Vector3(0.1, 0.845, 0.05), Vector3.ONE, Vector3(0, 0.4, 0))
 	WorldProps.part(table, MeshKit.column([[0.82, 0.05, 0.05], [0.94, 0.04, 0.04]], 8), Mats.toon(Color(0.95, 0.92, 0.80), {"outline": 0.006}), Vector3(-0.3, 0, -0.2))
 	_stool(at(1.9, 1.6))
-	WorldProps.plaque(table, Vector3(-0.5, 0.9, 0.0), "Read your diary", "Most of it is lists.\n\nTHINGS FLICK HAS EATEN THAT WERE NOT FOOD (page 4 of 9).\nPEOPLE WHO HAVE SAID MY HAIR IS \"BRIGHTER LATELY\" (everyone).\n\nThe last entry is short:\n\n\"Dreamt of the fire again. I wasn't afraid of it. I think I was the one who lit it.\"", 1.9)
+	WorldProps.plaque(table, Vector3(-0.5, 0.9, 0.0), "Read your diary", "Most of the pages are lists.\n\nTHINGS FLICK HAS EATEN THAT WERE NOT FOOD.\nPEOPLE WHO SAID MY HAIR LOOKS BRIGHTER.\n\nThe last page says:\n\n\"I dreamed about the fire again last night. I wasn't scared of it. I think I was the one who lit it.\"", 1.9)
 	_shelf(1.05, 1.5, ["book", "book", "book", "jar", "book", "book", "pot"])
 	_shelf(-1.0, 1.5, ["pot", "jar", "jar", "book", "book"])
 	# the savings chest by the hearth
-	var chest := Chest.new("", "Your savings: everything you have ever been given for running errands, minus everything Flick has ever swallowed.\n\nYou counted out 10 SUNSTONES.")
+	var chest := Chest.new("", "This is where you keep the money you have earned by helping people.\n\nYou take out 10 SUNSTONES.")
 	chest.position = at(2.65, 3.35)
 	chest.rotation.y = 2.65 + PI
 	add_child(chest)
@@ -309,8 +309,8 @@ func _home() -> void:
 	_pots([at(-0.5, 3.7), at(0.62, 3.75)])
 	WorldProps.plaque(self, at(0.62, 3.2, 1.0), "Look at the hook by the door", func() -> String:
 		if GameState.has_item("emberblade") and GameState.has_item("wingshield"):
-			return "Two hooks. Until this week one held a rake and the other held nothing.\n\nNow you carry what belongs on them, and it does not feel new."
-		return "Two iron hooks, set into the post at exactly the height of your shoulder. One for a blade, one for a shield, by the shape of them.\n\nYou have never owned either. You have also never wondered who put the hooks there.", 1.6)
+			return "There are two hooks here, one for a sword and one for a shield.\n\nNow you have both."
+		return "There are two iron hooks on the post, just as high as your shoulder. One looks right for a sword, and the other for a shield.\n\nYou have never owned either of them, and you don't know who put the hooks here.", 1.6)
 	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.62, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.62, 0))
 	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.72, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.72, 0))
 
@@ -396,7 +396,7 @@ func _smithy() -> void:
 		WorldProps.part(rack, MeshKit.round_box(Vector3(0.08, 1.35, 0.02), 0.008), Mats.toon(Color(0.66, 0.68, 0.72), {"outline": 0.008, "spec": 0.7}), Vector3(-0.5 + k * 0.33, 0.75, 0.0), Vector3.ONE, Vector3(-0.08, 0, 0))
 		WorldProps.part(rack, MeshKit.round_box(Vector3(0.12, 0.2, 0.05), 0.01), _wood, Vector3(-0.5 + k * 0.33, 0.14, 0.02))
 	WorldProps.collider(rack, Vector3(1.5, 1.4, 0.45), Vector3(0, 0.7, 0))
-	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "Scythe blades, a billhook, two hay knives. Farm iron, every piece.\n\nA card is tucked behind them: \"NOT SWORDS. I do not make swords. Hearthvale has one sword and it is older than my anvil. - O.\"", 1.7)
+	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. There is only one sword in Hearthvale, and it is older than this smithy. - Orra\"", 1.7)
 	_rug(Vector3(0, 0, 1.9), 1.7, 1.2, Color(0.30, 0.26, 0.30))
 	_pots([at(0.75, 3.9), at(-0.72, 3.9)])
 	keeper = _person(Vector3(0.2, 0, -1.6), 0.0, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05, "apron": true}, [func() -> String:
@@ -415,43 +415,43 @@ func _show_stock() -> void:
 ## What she says as the shop opens.
 func orra_greets() -> String:
 	if not GameState.has_item("wingshield"):
-		return "Smith Orra: \"The Wingshield? Phoenix-wing pattern, my own work, and the only one I have. %d sunstones and it's on your arm. You've got %d.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
+		return "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs %d sunstones, and you have %d.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
 	if not GameState.whole():
-		return "Smith Orra: \"You look chewed. Forge-tea's five sunstones and you've %d. ...Go and sit by my fire a minute. That's free.\"" % GameState.sunstones
-	return "Smith Orra: \"The shield's SOLD - to you, so stop eyeing the stand. Come back chewed and there's forge-tea. Sharpening, ask. Credit, no.\""
+		return "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have %d. If that's too much, you can rest by my fire for free.\"" % GameState.sunstones
+	return "Smith Orra: \"That shield looks good on you! If you get hurt out there, come back and have some forge-tea.\""
 
 
 ## Talking to Orra, or using her counter from either end.
 func orra_shop() -> void:
 	var well := func() -> String:
-		return "Smith Orra: \"You're in one piece. Keep your stones.\"" if GameState.whole() else ""
+		return "Smith Orra: \"You're not hurt, so you don't need that right now. Keep your money.\"" if GameState.whole() else ""
 	ShopMenu.open_shop(self, {"title": "ORRA - SMITH", "greet": orra_greets(), "wares": [
 		{"id": "wingshield", "name": "Wingshield", "price": VillageBuild.SHIELD_PRICE, "pic": ShopPics.shield, "closes": true,
-			"what": "Phoenix-wing pattern. Hold {block} to raise it: blows from the front are turned aside.",
+			"what": "Hold {block} to raise it. It blocks attacks from the front.",
 			"sold": func() -> bool: return GameState.has_item("wingshield"),
-			"gone": "Smith Orra: \"SOLD. Don't ask, I'm not making another till spring.\"",
-			"poor": func() -> String: return "Smith Orra: \"%d, and you've %d. There's more of them about this village than people think. Roofs. The pond. Up the Roost. Birds like shiny things and they are NOT tidy.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones],
+			"gone": "Smith Orra: \"I've SOLD that one, to you! I can't make another until spring.\"",
+			"poor": func() -> String: return "Smith Orra: \"The shield is %d sunstones, and you have %d. Look around the village for more. Try the roofs, the pond, and up in the Roost.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones],
 			"buy": _sell_shield},
 		{"id": "tea", "name": "Forge-tea", "price": 5, "pic": ShopPics.forge_tea, "no": well,
-			"what": "Mends what ails you: all your hearts. Drunk here, at the counter.",
-			"poor": func() -> String: return "Smith Orra: \"Five for the tea and you've %d. Go and sit by my fire a minute. That's free.\"" % GameState.sunstones,
+			"what": "Fills up all your hearts. You drink it here.",
+			"poor": func() -> String: return "Smith Orra: \"The tea is five sunstones, and you have %d. You can rest by my fire instead. That's free.\"" % GameState.sunstones,
 			"buy": func() -> String:
 				GameState.heal_full()
-				return "Orra pours a cup of forge-tea from the kettle on the counter. It tastes of iron and honey. Your hearts are whole."},
+				return "Orra pours you a cup of hot forge-tea. It tastes like honey. All your hearts are full again."},
 		{"id": "cake", "name": "Griddle cake", "price": 2, "pic": ShopPics.griddle_cakes, "no": well,
-			"what": "Done on the flat of a shovel. Mends one heart.",
-			"poor": "Smith Orra: \"Two for a cake. I'm a smith, not a charity.\"",
+			"what": "A hot cake from the forge. Fills up one heart.",
+			"poor": "Smith Orra: \"A cake is two sunstones, and you don't have enough. Come back when you do.\"",
 			"buy": func() -> String:
 				for q in 4:
 					GameState.mend()
-				return "Hot, black at the edges, and very slightly magnetic. One heart restored."},
+				return "The cake is hot and a little burnt, but it tastes good. You got one heart back."},
 		{"id": "feed", "name": "Phoenix feed", "price": 3, "pic": ShopPics.feed,
-			"what": "Scatter a pinch, and every true phoenix you have annoyed lets it go.",
-			"no": func() -> String: return "Smith Orra: \"Have you hit one? No? Then they like you as you are. Save your stones.\"" if TruePhoenix.strikes == 0 else "",
-			"poor": "Smith Orra: \"Three the bag. You should have thought of that before you hit one.\"",
+			"what": "If you have hit any phoenixes, this makes them forgive you.",
+			"no": func() -> String: return "Smith Orra: \"You haven't hit any of the birds, have you? Then you don't need this. They already like you.\"" if TruePhoenix.strikes == 0 else "",
+			"poor": "Smith Orra: \"A bag of feed is three sunstones, and you don't have enough. Try to be nice to the birds until then.\"",
 			"buy": func() -> String:
 				TruePhoenix.strikes = 0
-				return "You scatter a pinch on the doorstep. Somewhere, every true phoenix you have ever annoyed decides to let it go. This once."},
+				return "You scatter some feed on the doorstep. The phoenixes are not angry with you anymore."},
 	]})
 
 
@@ -461,7 +461,7 @@ func _sell_shield() -> String:
 		GameState.set_objective("Go north into Northvale and enter the Sanctum")
 	_show_stock()
 	GameState.save_game()
-	return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. Blows from the front are turned aside.\n\nWith the shield up, {jump} hops the way you are walking: to either side, or a flip back." % VillageBuild.SHIELD_PRICE
+	return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. It blocks attacks from the front.\n\nWhile you hold it up, press {jump} to hop to the side or flip backward." % VillageBuild.SHIELD_PRICE
 
 
 # ---------------------------------------------------------------- Maren and Bram
@@ -492,7 +492,7 @@ func _maren() -> void:
 	var basket := body(at(-2.75, 2.5))
 	WorldProps.part(basket, MeshKit.column([[0.0, 0.3, 0.3], [0.22, 0.4, 0.4]], 12, true, false), WorldProps.mat("nest"))
 	WorldProps.cyl(basket, 0.4, 0.22)
-	WorldProps.plaque(basket, Vector3(0, 0.6, 0), "Look in the basket", "Five chicks asleep in a heap, the colour of embers. There is a sixth dent in the straw, small, and still warm.", 1.6)
+	WorldProps.plaque(basket, Vector3(0, 0.6, 0), "Look in the basket", "Five little chicks are asleep in the basket. There is an empty place for a sixth one, and it is still warm.", 1.6)
 	var chick := TruePhoenix.new()
 	chick.chick = true
 	chick.roam = 1.6
@@ -502,8 +502,8 @@ func _maren() -> void:
 	_stone_here(1, at(-2.3, 2.75))
 	_stone_here(1, at(0.95, 3.7))
 	_person(Vector3(1.4, 0, -1.9), -0.6, {"robe": Color(0.52, 0.40, 0.26), "hair": Color(0.60, 0.58, 0.55), "beard": true, "apron": true, "scale": 1.08}, [
-		Villager.by_story([["night", "Bram: \"Shh. She's asleep, the chicks are asleep, and I am PRETENDING to be asleep. Mind the third floorboard.\""], ["", "Bram: \"Ember! Mind the bread, it's proving. Maren's out counting chicks again - there's always one short and it's always the same one.\""]]),
-		Villager.by_story([["emberblade", "Bram: \"So there WERE rooms under the well. Grandfather is going to be unbearable about it, wherever he is.\""], ["", "Bram: \"That well in the plaza has been dry since my grandfather's day. We wind the bucket down out of habit. He used to say there were ROOMS at the bottom of it, older than the village, and a way through to under the hill. He also said he'd wrestled a heron, mind.\""]]),
+		Villager.by_story([["night", "Bram: \"Shh, everyone is asleep. Could you walk quietly, please? The floor creaks.\""], ["", "Bram: \"Hello, Ember! The bread isn't ready yet, sorry. Maren is outside, looking for the smallest chick again.\""]]),
+		Villager.by_story([["emberblade", "Bram: \"So there really are rooms under the well! My grandfather always said so, and nobody believed him.\""], ["", "Bram: \"You know that well in the plaza? It has been dry for years. My grandfather used to say there are rooms at the bottom, and a way through to the hill. Maybe that's worth a look.\""]]),
 	])
 
 
@@ -542,12 +542,12 @@ func _pip() -> void:
 		var a: float = 0.85 + k * 0.17
 		WorldProps.part(self, MeshKit.round_box(Vector3(0.32, 0.4, 0.01), 0.004), Mats.toon(Color(0.93, 0.90, 0.80), {"outline": 0.004}), at(a, R - 0.03, 1.35 + (k % 2) * 0.12), Vector3.ONE, Vector3(0, a + PI, (k - 1.5) * 0.05)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.9, 0.4, 0.2), {"outline": 0.0}), at(a, R - 0.045, 1.42 + (k % 2) * 0.12), Vector3(0.09, 0.07, 0.005), Vector3(0, a + PI, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	WorldProps.plaque(self, at(1.1, R - 0.7, 1.2), "Look at the drawings", "Four drawings in chalk and charcoal, pinned in a row. All four are the Roost.\n\nIn every one a small red figure stands at the very top of the tree with its arms out.\n\nIn the newest, there is a grey one at the bottom, as tall as the first branch. Someone has tried to rub it out, and it has not come out.", 1.8)
+	WorldProps.plaque(self, at(1.1, R - 0.7, 1.2), "Look at the drawings", "There are four drawings of the Roost on the wall. In each one, a small red figure is standing at the top of the tree with its arms out.\n\nIn the newest one there is also a tall grey figure at the bottom. Someone has tried to rub it out.", 1.8)
 	_pots([at(-0.62, 3.8), at(0.62, 3.8)])
 	_person(Vector3(-0.9, 0, -1.9), 0.4, {"robe": Color(0.55, 0.35, 0.50), "hair": Color(0.20, 0.13, 0.12), "apron": true}, [
-		Villager.by_story([["night", "Hesta: \"They are ASLEEP. Both of them. At the same time. Do you know how rare that is? Don't you dare.\""], ["", "Hesta: \"If you see Pip on a roof, tell him his mother can see him too. He stacks crates against the thatch - there's a pile behind YOUR house, you know. Says the birds leave sunstones up there.\""]]),
-		Villager.by_story([["night", "Hesta: \"Shh.\""], ["", "Hesta: \"And Wren swears there's a stone on the rock in the pond, and that the old jetty posts will take your weight if you're quick about it. I have told her exactly what I think of that.\""]]),
-		Villager.by_story([["night", "Hesta: \"SHH.\""], ["", "Hesta: \"The top of the Roost? No. Absolutely not. ...The shelf fungus does go most of the way round, I grant you.\""]]),
+		Villager.by_story([["night", "Hesta: \"Both of the children are finally asleep. Please be very quiet, Ember.\""], ["", "Hesta: \"If you see Pip on a roof, please tell him to come down. He climbs up on the crates behind your house, because he says the birds leave sunstones up there.\""]]),
+		Villager.by_story([["night", "Hesta: \"Shh.\""], ["", "Hesta: \"Wren says there's a sunstone on the rock in the pond. She wants to jump across on the old jetty posts. I told her it's too dangerous, but you could probably do it if you're quick.\""]]),
+		Villager.by_story([["night", "Hesta: \"SHH.\""], ["", "Hesta: \"You want to climb the Roost? Please be careful. There's shelf fungus growing around the trunk, and I think you can use it like stairs.\""]]),
 	])
 
 
@@ -573,12 +573,12 @@ func _tolle() -> void:
 	var plank := WorldProps.part(self, MeshKit.round_box(Vector3(0.7, 0.3, 0.04), 0.02), _dark, at(-0.95, R - 0.05, 1.7), Vector3.ONE, Vector3(0, -0.95 + PI, 0))
 	plank.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.62, 0.70, 0.74), {"outline": 0.006, "spec": 0.6}), at(-0.95, R - 0.1, 1.7), Vector3(0.09, 0.035, 0.02), Vector3(0, -0.95 + PI, 0))
-	WorldProps.plaque(self, at(-0.95, R - 0.8, 1.2), "Look at the trophy", "A fish, mounted on a plank with a brass plate.\n\nThe fish is the length of your thumb. The plate reads: \"POND, HEARTHVALE. Put up a tremendous fight.\"", 1.7)
+	WorldProps.plaque(self, at(-0.95, R - 0.8, 1.2), "Look at the trophy", "A very small fish is mounted on a wooden board. The label says: \"Caught in Hearthvale pond by Tolle.\"", 1.7)
 	# his table and the log he keeps
 	var table := _table(at(0.2, 1.3), 0.7)
 	WorldProps.part(table, MeshKit.round_box(Vector3(0.4, 0.07, 0.3), 0.01), Mats.toon(Color(0.20, 0.36, 0.52), {"outline": 0.006}), Vector3(0, 0.86, 0), Vector3.ONE, Vector3(0, -0.3, 0))
 	_stool(at(0.2, 0.3))
-	WorldProps.plaque(table, Vector3(0, 0.95, 0.6), "Read Tolle's log", "TOLLE'S LOG. Forty years of entries, and very nearly all of them are the one word: \"Nothing.\"\n\nOne page has its corner turned down:\n\n\"The old jetty posts still stand in the pond - three of them. As a boy I hopped them out to the rock in the middle. There was always a stone on the rock. The birds put them there.\n\nCan't do it now. Knees.\"", 1.8)
+	WorldProps.plaque(table, Vector3(0, 0.95, 0.6), "Read Tolle's log", "Tolle has written in this book every day for forty years. On most days he wrote: \"Nothing today.\"\n\nOne page has a folded corner:\n\n\"Three of the old jetty posts are still standing in the pond. When I was a boy, I used to jump across them to the rock in the middle. The birds always left a sunstone there.\n\nI can't do it anymore. My knees are too bad.\"", 1.8)
 	# a tin tub, boots, a creel
 	var tub := body(at(2.5, 2.9))
 	WorldProps.part(tub, MeshKit.column([[0.0, 0.5, 0.5], [0.45, 0.62, 0.62]], 14, true, false), Mats.toon(Color(0.62, 0.64, 0.66), {"outline": 0.01, "spec": 0.5}))
@@ -588,8 +588,8 @@ func _tolle() -> void:
 	_stone_here(5, at(2.95, 3.75))
 	if GameState.is_night():
 		_person(Vector3(-0.3, 0, -2.0), 0.2, {"robe": Color(0.42, 0.30, 0.55), "hair": Color(0.55, 0.50, 0.48)}, [
-			"Old Tolle: \"Can't a man sleep in his own chair? ...Mind the nets. And don't read my log. It's private. It's also very dull.\"",
-			"Old Tolle: \"I dreamt I caught something. Don't tell me if it's morning.\"",
+			"Old Tolle: \"Oh, hello, Ember. I must have fallen asleep. Watch out for the nets on the floor.\"",
+			"Old Tolle: \"I was having such a nice dream. I caught a really big fish. I think I'll go back to sleep.\"",
 		])
 	else:
-		WorldProps.plaque(self, at(PI, 2.9, 1.0), "Feel the kettle", "Nobody home: Tolle is down at the pond, where he has been every day for forty years.\n\nThe kettle on the hob is still warm.", 1.6)
+		WorldProps.plaque(self, at(PI, 2.9, 1.0), "Feel the kettle", "Tolle is not at home. He is probably fishing at the pond.\n\nThe kettle is still warm.", 1.6)

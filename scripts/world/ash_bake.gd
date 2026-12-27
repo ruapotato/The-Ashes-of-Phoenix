@@ -82,7 +82,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			if _said <= 0.0 and not GameState.flag("al_dig_told"):
 				_said = 20.0
 				GameState.flags["al_dig_told"] = true
-				GameState.show_message("The blade goes in like a spoon into flour. When it comes out, the hole runs shut behind it.\n\nFlick: \"You can't DIG it. It just comes back.\"")
+				GameState.show_message("You put your sword into the ash, but when you pull it out, the hole closes again.\n\nFlick: \"Digging doesn't work. The ash just comes back.\"")
 		return
 	if state != GLASS:
 		return
@@ -94,7 +94,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	_mat.set_shader_parameter("cracked", minf(1.0, 0.35 * _knocks))
 	if _knocks == 3 and not GameState.flag("al_knock_told"):
 		GameState.flags["al_knock_told"] = true
-		GameState.show_message("It rings like a bell, and stays where it is.\n\nFlick: \"Harder. Come DOWN on it.\"\n\n(In mid-air, {attack}.)")
+		GameState.show_message("You hit the glass, but it does not break.\n\nFlick: \"Hit it harder! Jump, and come down on it!\"\n\n(In mid-air, press {attack}.)")
 
 
 func shatter() -> void:

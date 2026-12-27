@@ -788,13 +788,13 @@ func _part_finds() -> void:
 	fd._pell()
 	await _frames(3)
 	var pack: ShopMenu = ShopMenu.current
-	check("pedlar: no sale without the stones", pack != null and not pack.buy() and not GameState.flag("pell_sold") and pack.said.contains("Come back heavier") and WorldFinds.is_found("pedlar"))
+	check("pedlar: no sale without the stones", pack != null and not pack.buy() and not GameState.flag("pell_sold") and pack.said.contains("Come back when you have enough") and WorldFinds.is_found("pedlar"))
 	GameState.sunstones = 200
 	shards = GameState.shards
 	pack.buy()
 	await _frames(60)
 	GameState.clear_all_messages()
-	check("pedlar: with 120 to spare, he sells his shard - once", GameState.flag("pell_sold") and GameState.sunstones == 80 and GameState.shards == shards + 1 and fd._pell().contains("Nothing left") and not ShopMenu.is_open())
+	check("pedlar: with 120 to spare, he sells his shard - once", GameState.flag("pell_sold") and GameState.sunstones == 80 and GameState.shards == shards + 1 and fd._pell().contains("the best thing I ever had") and not ShopMenu.is_open())
 	var pd: Vector2 = field.on_road("east", 50.0, 3.0)
 	check("pedlar: he keeps hours on the roads", fd.pedlar.routine.size() >= 5 and Vector2(fd.pedlar.position.x - pd.x, fd.pedlar.position.z - pd.y).length() < 60.0)
 

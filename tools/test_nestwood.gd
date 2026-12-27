@@ -376,6 +376,7 @@ func _lamps() -> void:
 	await _frames(3)
 	Input.action_release("interact")
 	for i in 400:
+		GameState.clear_all_messages()          # (the door says something the first time, and waits till it is read)
 		await get_tree().physics_frame
 		if main.area_name == "heartwood" and not main._busy:
 			break

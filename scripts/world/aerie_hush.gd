@@ -401,15 +401,15 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		return
 	if from_above and stage == 2 and not _hints.has("drum"):
 		_hints["drum"] = true
-		GameState.show_message("It booms. It is blown up as tight as a drum, and the thin place has gone.")
-		GameState.show_message("Flick: \"Too much air in it. Wait till it lies DOWN. Or - can we let some OUT? From underneath?\"")
+		GameState.show_message("It sounds like a drum. It is full of air, and your sword cannot hurt it.")
+		GameState.show_message("Flick: \"There's too much air in it now. Wait until it lies down again. Or can we let some of the air out from below?\"")
 	Sfx.play("rustle", -4.0, 0.5)
 	_puff(from.global_position + from.global_basis.z * 1.0 + Vector3(0, 1.0, 0), 14)
 	_bump += 1
 	if _bump >= 2 and not _hints.has("soft"):
 		_hints["soft"] = true
-		GameState.show_message("Your arm goes in to the elbow, and comes out grey.")
-		GameState.show_message("Flick: \"There's a thin bit! On the back of its NECK! You'd have to be on top of it - clear the vents, Ember! Let some WIND in!\"")
+		GameState.show_message("Your sword goes into the ash and does nothing.")
+		GameState.show_message("Flick: \"There's a thin spot on the back of its neck! You have to get above it. Open the vents, and ride up on the wind!\"")
 
 
 func _puff(at: Vector3, n: int) -> void:
@@ -444,7 +444,7 @@ func _on_egg(what: String) -> void:
 	ember.velocity = global_basis.z * 3.0 + Vector3(0, 5.0, 0)
 	if not _hints.has("burst"):
 		_hints["burst"] = true
-		GameState.show_message("Flick: \"We went off INSIDE it! It's going down! Hit it hit it hit it!\"")
+		GameState.show_message("Flick: \"The egg blew up inside it! It's going down! Hit it, hit it, hit it!\"")
 
 
 # ---------------------------------------------------------------- the fight
@@ -551,7 +551,7 @@ func _physics_process(delta: float) -> void:
 				return
 			if not _hints.has("over") and _over_vent() and _next >= 1:
 				_hints["over"] = true
-				GameState.show_message("Flick: \"It's stuck itself right over that vent. Like a lid. ...We can't get up there past it. But we send things up flues all the TIME.\"")
+				GameState.show_message("Flick: \"It's sitting on the vent, so we can't fly up. But what if we send the egg up through there?\"")
 			if _timer <= 0.0 and not on_top:
 				_next += 1
 				if _next % 2 == 0:
@@ -601,7 +601,7 @@ func _physics_process(delta: float) -> void:
 			_mark.visible = false
 			if not _hints.has("yawn"):
 				_hints["yawn"] = true
-				GameState.show_message("Flick: \"It's YAWNING! Everything's going IN! RUN!\"")
+				GameState.show_message("Flick: \"It's yawning, and it's sucking everything in! Run!\"")
 			if _timer < 3.4 and not on_top and ember._ash <= 0.0:
 				if flat.length() < 13.0 and flat.length() > 1.0:
 					FoeKit.carry(ember, -flat.normalized() * 3.9 * delta)
@@ -631,8 +631,8 @@ func _physics_process(delta: float) -> void:
 				_timer = 2.0
 				if not _hints.has("spat"):
 					_hints["spat"] = true
-					GameState.show_message("It thinks better of the egg, and hands it back.")
-					GameState.show_message("Flick: \"You were supposed to come OUT of it! While it was IN there! {egg}!\"")
+					GameState.show_message("It spits out the egg, and the egg comes back to you.")
+					GameState.show_message("Flick: \"The egg was inside it! That's when you have to press {egg}, so that you hatch in there!\"")
 		"burst":
 			_want = Vector3(1.5, 0.48, 1.5)
 			open_mouth = 0.8
@@ -653,8 +653,8 @@ func _physics_process(delta: float) -> void:
 				state = "pall"
 				_timer = 3.0
 				cowl.enabled = true
-				GameState.show_message("There is no wind left in the place at all.")
-				GameState.show_message("Flick: \"It's stopped up EVERYTHING. We'd need the whole - Ember. Up there, over the wall. That's a BIG cowl.\"")
+				GameState.show_message("The wind has stopped completely.")
+				GameState.show_message("Flick: \"It's blocked all the wind! We need a bigger one. Look, there's a big broken wind pipe up there, over the wall! You can fix it!\"")
 		"pall":
 			_turn(flat, 1.0, delta)
 			_want = Vector3(1.7 + 0.03 * sin(_t * 1.4), 0.80, 1.7)
@@ -672,7 +672,7 @@ func _physics_process(delta: float) -> void:
 				_bare(false)
 				if cowl.on:
 					cowl.crumble()
-					GameState.show_message("Grey comes in from every corner of the place at once, and closes over it; and overhead the cowl goes, like a dropped plate." if not _hints.has("again") else "The grey closes over it again.")
+					GameState.show_message("Grey dust closes over it again, and the big wind pipe breaks." if not _hints.has("again") else "The grey dust closes over it again.")
 					_hints["again"] = true
 				_windy = 0.0
 				gale.on = false
@@ -718,7 +718,7 @@ func _catch_egg(ember: EmberPlayer) -> bool:
 	_puff(egg.global_position, 20)
 	if not _hints.has("full"):
 		_hints["full"] = true
-		GameState.show_message("The egg goes up into the lint, and stays there. You can see it, glowing, like a lamp behind a blanket.")
+		GameState.show_message("The egg flies up into the grey dust and gets stuck there. You can see it glowing inside.")
 	return true
 
 
@@ -774,15 +774,15 @@ func _grow_up() -> void:
 				if is_instance_valid(p) and not bool((p as Node).get("dying")):
 					(p as Node).call("_go")
 		Sfx.play("flare", 0.0, 0.5)
-		GameState.show_message("So much air has got in underneath it that it comes up off the harp like a tent off its pegs, and does not come down.")
-		GameState.show_message("Flick: \"It FLOATS? That's not fair. WE float.\"")
+		GameState.show_message("There is so much air under it now that it floats up off the harp, and it does not come down.")
+		GameState.show_message("Flick: \"It can fly now? That's not fair! We're the ones who can fly!\"")
 	else:
 		state = "wrap"
 		_timer = 1.8
 		stop_all()
 		_mark.visible = false
 		_drop_egg()
-		GameState.show_message("It lets go of the air, and comes down on everything.")
+		GameState.show_message("It lets go of the air and falls down hard.")
 
 
 ## The gale: it takes a little time to lift the dust off what is under it.
@@ -806,8 +806,8 @@ func _blow_through(ember: EmberPlayer, delta: float) -> void:
 		_puff(global_position + Vector3(0, 2.0, 0), 90)
 		if not _hints.has("bare"):
 			_hints["bare"] = true
-			GameState.show_message("The canyon goes through it like a broom. Half-way up the harp something small has hold of a string, and will not let go.")
-			GameState.show_message("Flick: \"It's just a - it's a HAND, Ember.\"")
+			GameState.show_message("The wind from the canyon blows the dust away. Something small is still holding on to a string of the harp.")
+			GameState.show_message("Flick: \"Ember, it's only a hand. It was just a little hand, all this time.\"")
 	if ember.global_position.y > home.y + 13.0:
 		ember.velocity.y = minf(ember.velocity.y, 0.0)
 

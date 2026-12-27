@@ -66,7 +66,7 @@ func _init(village: Village = null) -> void:
 func _go_down() -> void:
 	if not GameState.flag("hollow_met"):
 		GameState.flags["hollow_met"] = true
-		for s: String in ["Cold air comes up out of the split. There is a smell of old fires.\n\nThe true phoenixes, all of them, have gone and stood on the far side of the tree.", "Flick: \"It's under our TREE, Ember. It's been under our tree the whole time.\"\n\nHe gets a good hold.\n\nFlick: \"Go on, then. Before I think about it.\""]:
+		for s: String in ["Cold air comes up out of the split in the tree. It smells of old fires.\n\nAll the phoenixes have moved to the far side of the tree.", "Flick: \"It's under our tree, Ember. It was here the whole time, and we never knew.\"\n\nHe holds on tight to your hair.\n\nFlick: \"Let's go now, quickly, before I get too scared.\""]:
 			GameState.show_message(s)
 		return
 	var hold := door.get_parent() as Node3D
@@ -77,8 +77,8 @@ func _go_down() -> void:
 func _company(base: Vector3) -> void:
 	var done := GameState.flag("game_done")
 	var list: Array = [
-		[Vector2(9.0, -1.0), {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20), "apron": true, "basket": true}, "Bram: \"Maren's chicks have stopped. Just stopped. Eleven of them, in a row, looking at the floor. She's sat with them.\"\n---\nBram: \"I've never minded the noise, you know. I didn't know I didn't.\"" if not done else "Bram: \"They started up again at first light. ALL of them. I went out and stood in it.\""],
-		[Vector2(10.4, -3.0), {"robe": Color(0.52, 0.44, 0.60), "hair": Color(0.70, 0.66, 0.62), "hat": "hood"}, "Granny Hesta: \"It's gone and split along the old scar. My gran showed me that scar. 'That'll go one day,' she said, 'and then you want to be civil.'\"\n---\nGranny Hesta: \"She never said who to.\"" if not done else "Granny Hesta: \"I looked up. I don't know why. I'd got out of the way of it.\""]]
+		[Vector2(9.0, -1.0), {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20), "apron": true, "basket": true}, "Bram: \"The chicks have gone quiet. They're all sitting in a row and looking at the floor. Maren is with them.\"\n---\nBram: \"I never thought I would miss the noise.\"" if not done else "Bram: \"The chicks started to cheep again at first light, all of them at once! It was the best sound I've ever heard.\""],
+		[Vector2(10.4, -3.0), {"robe": Color(0.52, 0.44, 0.60), "hair": Color(0.70, 0.66, 0.62), "hat": "hood"}, "Granny Hesta: \"The tree has split along that old scar. My gran always told me that it would open one day.\"\n---\nGranny Hesta: \"She said we should be kind when it did. She never told me who to be kind to.\"" if not done else "Granny Hesta: \"I looked up at the sky this morning. I haven't done that for years, and I don't know why.\""]]
 	for e: Array in list:
 		var at: Vector2 = e[0]
 		var w := Villager.new(e[1], str(e[2]).split("\n---\n") as Array)
@@ -93,12 +93,12 @@ func _company(base: Vector3) -> void:
 			var before: Callable = cael.lead
 			cael.lead = func() -> String:
 				if GameState.flag("game_done"):
-					return "Elder Cael: \"I saw it, you know. I was up. I've been getting up early for sixty years in case.\"\n\nHe looks at your hair for a while.\n\n\"Well,\" he says. \"You'll be wanting your breakfast.\""
+					return "Elder Cael: \"I saw it, Ember. I've been getting up early every day for sixty years, just in case I might see it again.\"\n\nHe looks at your hair for a while.\n\n\"Well,\" he says, and he smiles. \"You must be hungry. Come and have some breakfast.\""
 				if not GameState.flag("hollow_cael"):
 					GameState.flags["hollow_cael"] = true
-					GameState.show_message("Elder Cael: \"It went in the night. No wind. One crack, and then nothing: not a bird.\"")
-					return "Elder Cael: \"I've put my ear to it. There's somebody down there, Ember, and they're not shouting. I think I would have liked it better if they were shouting.\""
-				return before.call() if before.is_valid() and str(before.call()) != "" else "Elder Cael: \"I used to think it was a tree with something under it. I've been wondering if it's the other way about. Something, with a tree on it, to keep the cold off.\"\n\nHe does up your top button, which is already done up.\n\n\"Come back up,\" he says."
+					GameState.show_message("Elder Cael: \"It went in the night. There was no wind. I heard one loud crack, and after that everything was quiet. Even the birds.\"")
+					return "Elder Cael: \"I put my ear to the split. There is somebody down there, Ember. I don't think he's angry. I think he's very lonely.\""
+				return before.call() if before.is_valid() and str(before.call()) != "" else "Elder Cael: \"I should have told you much more, and much sooner. I was afraid that you would go down there. And now you have to.\"\n\nHe buttons up your coat, and his hands are shaking.\n\n\"Please come back up,\" he says."
 
 
 func _process(delta: float) -> void:

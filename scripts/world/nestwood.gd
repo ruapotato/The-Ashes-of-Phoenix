@@ -13,11 +13,11 @@ const MISTS := {
 	"h_back": [Vector2(-59.6, -34), Vector2(-0.2, -1)],
 }
 const LOST: Array[String] = [
-	"The mist thins - and you are walking back into the same glade.\n---\nFlick: \"We were just here. I recognise that mushroom. It recognises ME.\"",
-	"The mist thins - and it is the same glade again.\n---\nFlick: \"Round we go. There was a verse on the post in the first glade. I bet it wasn't there for decoration.\"",
-	"Same glade. Same light. Same mushroom.\n---\nFlick: \"First, second, last: one line of the verse for each glade, I think. Look at what's hanging, what's standing... and how we got in.\"",
+	"The mist clears, and you are back in the same glade.\n---\nFlick: \"We were just here! I remember that mushroom. I think we went the wrong way.\"",
+	"The mist clears, and it is the same glade again.\n---\nFlick: \"We're going around in circles. There was a poem on the post in the first glade. Maybe it tells us the way.\"",
+	"You are back in the same glade again.\n---\nFlick: \"The poem has one line for each glade: first, second and last. Let's look at the nests and the stones. And for the last one, think about how we came in.\"",
 ]
-const VERSE := "NESTWOOD\n\nThree times the wood will turn you round\nbefore it lets you by.\n---\nFIRST, leave by the nest that was not left in vain.\nSECOND, leave by the stone that somebody still sits beside.\nLAST, leave by the only way you know."
+const VERSE := "NESTWOOD\n\nYou must choose the right path three times, or the wood will turn you around.\n---\nFIRST, leave by the nest that was not left in vain.\nSECOND, leave by the stone that somebody still sits beside.\nLAST, leave by the only way you know."
 
 var haze := 3.2                     # main thickens the air by this much
 var gloom := 0.62                   # ...and dims the light: the crowns close overhead
@@ -75,7 +75,7 @@ func _ready() -> void:
 		if not GameState.flag("nw_after"):
 			GameState.flags["nw_after"] = true
 			GameState.set_objective("Go back to Sunreach Field: the Burnt Keep, in the north-west")
-			_say("Outside, there is a noise you have not heard in Nestwood before. It takes you a moment. It is birds.\n---\nFlick: \"They're back. Ember. They're BACK. They're arguing about who gets which nest. Oh, it's beautiful, listen to them, they're furious.\"")
+			_say("You hear something new outside. It is birds, lots of them.\n---\nFlick: \"They're back! Ember, they all came back! Listen to them, they're arguing about who gets which nest!\"")
 	elif GameState.has_item("ashform") and not GameState.flag("nest_known"):
 		GameState.set_objective("Find a way through Nestwood")
 
@@ -335,13 +335,13 @@ func _glades() -> void:
 	var post := L.GLADE_A + Vector2(4.6, 1.6)
 	signpost(post.x, post.y, -PI * 0.75, VERSE)
 	# the first glade: a leaning arch over each way out, and a nest in each arch. One was hatched from.
-	_arch(Vector2(-73.5, -94.5), Vector2(1, -0.95), "One egg, whole, and cold as a pebble. It has been cold a very long time.", 1)
-	_arch(Vector2(-70.5, -81.4), Vector2(1, 0.18), "Twigs, a cobweb, and the spider, who would like you to leave.", 0)
-	_arch(Vector2(-88.6, -69.5), Vector2(-0.35, 1), "Bits of shell, broken from the INSIDE, and one scrap of down as bright as a coal. Somebody got out of this one.", 2)
+	_arch(Vector2(-73.5, -94.5), Vector2(1, -0.95), "There is one egg in the nest. It is cold, and it never hatched.", 1)
+	_arch(Vector2(-70.5, -81.4), Vector2(1, 0.18), "There are only twigs and a cobweb in this nest, and a spider.", 0)
+	_arch(Vector2(-88.6, -69.5), Vector2(-0.35, 1), "There are pieces of eggshell in the nest, and a bright little feather. A chick hatched here.", 2)
 	# the second glade: a stone beside each way out. By one of them, somebody has been sitting.
-	_seat(Vector2(-110.5, 21.5), "The stone is cold, and furred all over with moss. Nobody has touched it in years.", false)
-	_seat(Vector2(-91.0, 33.8), "The moss is worn away in the shape of somebody sitting. A stub of candle, an apple core. The stone is still a little warm.", true)
-	_seat(Vector2(-81.5, 19.0), "Cold. A snail has got halfway up it and lost interest.", false)
+	_seat(Vector2(-110.5, 21.5), "The stone is cold and covered with moss. Nobody has touched it for years.", false)
+	_seat(Vector2(-91.0, 33.8), "Someone has been sitting here. The moss is worn away, and there is a candle and an apple core. The stone is still a little warm.", true)
+	_seat(Vector2(-81.5, 19.0), "The stone is cold, and a snail is climbing up it.", false)
 	# the third has nothing in it at all but a ring of mushrooms
 	var cap: ArrayMesh = mushroom_mesh()
 	var pale := Mats.toon(Color(0.86, 0.84, 0.74), {"color2": Color(0.62, 0.72, 0.70), "gradient": 1.0, "emission": Color(0.05, 0.10, 0.09), "outline": 0.01})
@@ -350,7 +350,7 @@ func _glades() -> void:
 		var a: float = TAU * k / 26.0
 		var q: Vector2 = L.GLADE_C + Vector2(cos(a), sin(a)) * (5.4 + sin(k * 2.7) * 0.3)
 		part(ring, cap, pale, ground(q.x, q.y), Vector3.ONE * (0.8 + (k % 4) * 0.22), Vector3(0, a, 0.08))
-	WorldProps.plaque(self, ground(L.GLADE_C.x, L.GLADE_C.y) + Vector3(0, 0.8, 0), "Look about", "Mushrooms in a ring. No nests here, and no stones. Two lanes go on into the mist, and there is the one you came in by.\n---\nFlick: \"Nothing to look AT. I don't like it. It's being clever.\"", 2.6)
+	WorldProps.plaque(self, ground(L.GLADE_C.x, L.GLADE_C.y) + Vector3(0, 0.8, 0), "Look about", "There is a ring of mushrooms here, but no nests and no stones. Two paths go on into the mist, and one goes back the way you came.\n---\nFlick: \"There's nothing here to choose from. How did the last line of the poem go?\"", 2.6)
 	_mist_mat = ShaderMaterial.new()
 	_mist_mat.shader = load("res://shaders/wood_mist.gdshader")
 	for id: String in MISTS:
@@ -446,7 +446,7 @@ func _turn(id: String, ember: EmberPlayer) -> void:
 		_lost += 1
 	elif id == "c_back" and not GameState.flag("nest_known"):
 		GameState.flags["nest_known"] = true
-		_say("The mist thins, and there are LIGHTS in it: windows, high up, higher than windows ought to be.\n---\nFlick: \"The only way we knew was the way we came. Ha! That's either very wise or very annoying.\"\n---\nFlick: \"I think the wood knows us now. From the first glade, the lane past the spider's nest should bring us straight here.\"")
+		_say("The mist clears, and you can see lights. There are windows, high up in the trees.\n---\nFlick: \"It worked! The only way we knew was the way we came in.\"\n---\nFlick: \"I think the wood knows us now. Next time we can take the path past the spider's nest in the first glade, and come straight here.\"")
 		GameState.set_objective("Climb to Highbough and find someone who knows the wood")
 		GameState.save_game()
 	await create_tween().tween_property(main.hud, "fade", 0.0, 0.5).finished
@@ -496,7 +496,7 @@ func _cuttings() -> void:
 	var log_ := WorldProps.body(self, ground(L.CUTTINGS.x - 1.0, L.CUTTINGS.y - 9.0) + Vector3(0, 0.75, 0), 0.5)
 	part(log_, MeshKit.tube(PackedVector3Array([Vector3(-5, 0, 0), Vector3(0, 0.1, 0.1), Vector3(5, 0, 0)]), [0.95, 0.9, 0.8], 12), bark)
 	WorldProps.collider(log_, Vector3(10, 1.5, 1.5), Vector3.ZERO)
-	WorldProps.plaque(self, ground(L.CUTTINGS.x - 10.0, L.CUTTINGS.y + 3.0) + Vector3(0, 1, 0), "Read the axe-post", "An axe, driven into a post so long ago that the post has grown round it. Under it, cut deep:\n---\nWE TOOK SEVEN. THE BIRDS LEFT AFTER THE SEVENTH. WE ARE SORRY AND WE LIVE UPSTAIRS NOW.", 2.6)
+	WorldProps.plaque(self, ground(L.CUTTINGS.x - 10.0, L.CUTTINGS.y + 3.0) + Vector3(0, 1, 0), "Read the axe-post", "There is an old axe stuck in this post. The words under it say:\n---\nWE CUT DOWN SEVEN TREES. AFTER THE SEVENTH, THE BIRDS LEFT. WE ARE SORRY. WE LIVE UP IN THE TREES NOW.", 2.6)
 	var post := WorldProps.body(self, ground(L.CUTTINGS.x - 10.0, L.CUTTINGS.y + 3.0))
 	part(post, MeshKit.column([[-0.2, 0.2, 0.2], [1.25, 0.17, 0.17]], 9), bark)
 	part(post, MeshKit.tube(PackedVector3Array([Vector3(0.1, 1.15, 0), Vector3(0.6, 1.4, 0), Vector3(1.0, 1.5, 0.05)]), [0.035, 0.03, 0.035], 6), WorldProps.mat("pale_wood"))
@@ -565,7 +565,7 @@ func _mother_tree() -> void:
 	var slab := WorldProps.body(self, ground(L.MOTHER.x - 15.5, L.MOTHER.y - 5.0), face + 0.35)
 	WorldProps.box(slab, Vector3(2.6, 3.2, 0.5), Vector3(0, 1.4, 0), WorldProps.mat("old_stone"))
 	WorldProps.painting(slab, Vector3(0, 1.62, 0.262), Vector2(2.35, 2.35), Color(0.24, 0.42, 0.24), 4, false, 0.8)
-	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "A girl in a green forester's smock, red hair standing up like fire, setting an egg down in a nest as carefully as you would set down a full cup.\n---\nFlick: \"...She looks like she's done it before.\"", 2.6)
+	WorldProps.plaque(slab, Vector3(0, 1.4, 0.6), "Look at the painted stone", "The stone has a painting on it. A red-haired girl in green work clothes is carefully putting an egg into a nest.\n---\nFlick: \"It's the same girl again! She looks after eggs. I like her.\"", 2.6)
 
 
 ## One half of the tree's own door: staves of heartwood, cut to the arch, with half of the gold that goes round the
@@ -604,11 +604,11 @@ func _tree_leaf(t: Node3D, sx: float, gold: Material) -> Node3D:
 ## The door has no handle and wants none: it knows a lit lamp when it sees one.
 func _enter_tree_door() -> void:
 	if village.lit_count() < NestwoodVillage.LAMPS.size():
-		_say("Under the bark, very slow: warm. Not warm. Warm.\n---\nIn the middle of the door is a hollow the size and shape of an egg, with nothing in it. The wood does not move.\n---\nFlick: \"It's holding its breath. All those lamps in Highbough used to mean 'come in, somebody's home'. How many are lit?\"")
+		_say("You put your hand on the bark. It is warm, and something inside is moving very slowly.\n---\nThere is an egg-shaped hollow in the middle of the door. It is empty, and the door will not open.\n---\nFlick: \"The lamps in Highbough used to show the birds the way home. Maybe the tree is waiting for them. How many are lit now?\"")
 		return
 	if not GameState.flag("nw_door_open"):
 		GameState.flags["nw_door_open"] = true
-		_say("Far behind you, over the tops of the trees, five lamps are burning. Under your hand the wood lets go of a breath it has been holding for a hundred years.\n---\nThe door opens. The egg-shaped hollow in it goes past, empty, as if it were looking at you.")
+		_say("Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move.\n---\nThe Mother Tree opens its door.")
 	Threshold.enter(self, "heartwood", {"at": _tree.to_global(Vector3(0, 0.8, 8.0)), "way": -_tree.global_basis.z, "leaves": _tree_leaves, "warm": [[_tree_dark, Color(0.95, 0.52, 0.14)]], "glow": Color(1.0, 0.76, 0.38), "deep": 0.5, "stand": 2.2,
 		"sounds": [[0.0, "step_wood", -4.0, 0.35], [0.1, "stone", -9.0, 0.55], [0.35, "step_wood", -7.0, 0.42], [0.6, "rustle", -8.0, 0.5], [0.7, "wisp", -14.0, 0.6]]})
 
@@ -657,7 +657,7 @@ func _finds() -> void:
 	var cage := CagedPhoenix.new("nestwood_deep")
 	cage.position = ground(L.CUTTINGS.x + 13.0, L.CUTTINGS.y - 10.0)
 	add_child(cage)
-	var c1 := WorldCache.new("nw_mother", true, 0, "Tucked behind the painted stone, where only somebody looking for a story would look.")
+	var c1 := WorldCache.new("nw_mother", true, 0, "This was hidden behind the painted stone.")
 	c1.position = ground(L.MOTHER.x - 18.0, L.MOTHER.y - 7.5)
 	c1.rotation.y = -2.4
 	add_child(c1)
@@ -669,7 +669,7 @@ func _finds() -> void:
 	add_child(hedge)
 	hedge.burned.connect(func() -> void:
 		if hedge.regrow:
-			_say("It burns, and it is back before the smoke has gone.\n---\nFlick: \"Same trick as the front door. Whatever's down there wants us to come the way the birds came. Over the top.\""))
+			_say("The thorns burn, but they grow back at once.\n---\nFlick: \"It's the same as the front gate. I don't think we can go this way. The birds always came over the top of the trees, so maybe we should too.\""))
 	var free := Area3D.new()
 	var cs := CollisionShape3D.new()
 	var sh := SphereShape3D.new()
@@ -682,6 +682,6 @@ func _finds() -> void:
 			GameState.flags["nw_low_road"] = true
 			hedge.regrow = false
 			hedge.burnt = false
-			_say("Flick: \"Oh. Oh, that's a TREE. ...The thorns on the low road just sighed, did you hear? I think they'd burn properly now.\"")
+			_say("Flick: \"Wow, that is a really big tree! And did you hear the thorns on the low road? I think we could burn them now.\"")
 			GameState.set_objective("Go into the Mother Tree"))
 	add_child(free)

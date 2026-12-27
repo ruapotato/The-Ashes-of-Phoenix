@@ -14,15 +14,15 @@ const YEARS_ASKED: Array[int] = [4, 11, 10]
 const FIRES: Array[int] = [4, 8]
 const EMPTY: Array[int] = [1, 5, 11]   # years with no gold in them (the first is the seed)
 
-const T_POOL := "THE POOL\n\nNORTH, the sluices. SOUTH, the root stair.\nWEST, the years. EAST, the store.\nUP, if you weigh nothing at all."
-const T_STORE := "Cut over a door with no handle on it:\n\nTHE STORE. BARRED FROM INSIDE.\n\nAnd lower down, in a different hand: By WHO?\n\n(It is only bars. There is a draught through them, and a smell of old jam.)"
-const T_SLUICE := "THE SLUICE ROOM\n\nThree gates: the HEART gate parts the stream west or east.\nThe WEST gate sends its half on to the weigh room - or down the drain.\nThe EAST gate sends its half on to the pool, and the lift - or down the drain.\n\nThree levers, and not one of them minds its own business:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns the east gate, and nothing else, and is proud of it."
-const T_AMBER := "THE AMBER HALL\n\nThings that were slower than sap.\n\nThe grating in the stream lifts while somebody stands in the nest by the north wall. Boots will do. It is the stream that must do the walking."
-const T_WEIGH := "THE WEIGH ROOM\n\nNine eggs. Eight are honest, and have gone to stone with waiting. The ninth was laid here by somebody who is not a phoenix, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nThe beam will swing three times, and then it wants a rest, and the eggs will have moved.\nWhen you are sure: put that one egg ALONE in the west pan, and let the knocker fall on it."
-const T_YEARS := "THE YEAR ROOM\n\nOne ring, one year. Count out from the heart; the seed is the first.\nA black ring is a fire. Gold leaves are nests: a ring with no gold is a year the birds did not come.\n\nLAY THE EGG IN THE YEAR I ASK FOR, AND STAND BACK FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, and there had been no fire to blame.\nIII.  The year the door was grown.\n\n(A page has been torn out of somebody's day-book and pinned up beside it.)"
-const T_PAGE := "A page out of a day-book, in a round, careful hand.\n---\n\"Eighth year. The second fire. Everything went that could.\"\n---\n\"Ninth year. They came BACK. The very next summer.\"\n---\n\"And the summer after THAT I grew the tree a door.\""
-const T_LIFT := "THE LIFT\n\nThe bowl goes up with the sap: to the high ring, past everything.\nIt will carry an egg. It will not carry boots. It has been asked."
-const T_TAP2 := "THE SECOND TAP\n\nThe one in the ring. Mind the years."
+const T_POOL := "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift, but only for very light things."
+const T_STORE := "Words are cut over the door:\n\nSTOREROOM. BARRED FROM THE INSIDE.\n\nSomeone else has written underneath: Who did that?\n\n(There are only bars here, and you can feel air coming through.)"
+const T_SLUICE := "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate."
+const T_AMBER := "THE AMBER HALL\n\nThe grating in the stream is open while you stand on the nest by the north wall.\nThe stream can carry small things through it while you wait there."
+const T_WEIGH := "THE WEIGH ROOM\n\nThere are nine eggs here. Eight of them are real eggs that have turned to stone. The ninth one is a fake, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nYou can weigh the eggs three times. After that they all move, and you have to start again.\nWhen you are sure, put the fake egg ALONE in the west pan, and let the knocker fall on it."
+const T_YEARS := "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, even though there was no fire before it.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
+const T_PAGE := "This is a page from the forester's diary.\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer!\"\n---\n\"And the summer after THAT I grew the tree a door.\""
+const T_LIFT := "THE LIFT\n\nThis bowl goes up to the high ring when there is enough sap under it.\nIt can carry an egg, but it cannot carry a person."
+const T_TAP2 := "THE SECOND TAP\n\nThis tap is in the year room."
 
 # the pool, the knot, the lift
 var lock_stair: StaticBody3D
@@ -92,8 +92,8 @@ func _pool_room() -> void:
 	lock_stair = way_lock("foot", "stairtop", "l_stair", 0.5)
 	# the knots: ways the tree is not using, clenched shut until it has a reason to
 	lock_sluice = way_lock("foot", "sluice", "l_sluice", 0.62)
-	_knot = _clench(way_point("foot", "sluice", 0.02), 1.0, "Not a door. A knot, clenched like a fist, dry right through. There is a way behind it, but the tree is not using it, and will not open it for anybody until it has something to send down it.")
-	_knot_south = _clench(way_point("foot", "stairtop", 0.02), -1.0, "Not a door. A knot, clenched like a fist. When you put your ear to it there is something behind it, very low: the end of a tune, waiting for somebody to sing the rest.")
+	_knot = _clench(way_point("foot", "sluice", 0.02), 1.0, "A big knot in the wood blocks the way. It is dry.\n\nIt will not open until the tree has some sap again.")
+	_knot_south = _clench(way_point("foot", "stairtop", 0.02), -1.0, "A big knot in the wood blocks the way. When you put your ear to it, you can hear the end of a song.\n\nMaybe it opens when someone sings the rest.")
 	# the bowl of the lift, and the pillar of sap that will carry it
 	bowl = mover(Vector3(BOWL.x, WORKS + 0.16, BOWL.y), 0.62, 0.24)
 	_part(bowl, _nest_mesh(), _mat("straw_", func() -> ShaderMaterial: return Mats.toon(Color(0.86, 0.62, 0.26), {"outline": 0.012, "emission": Color(0.25, 0.13, 0.02), "grain": 0.0})), Vector3(0, -0.10, 0), Vector3.ONE * 0.66)
@@ -104,8 +104,8 @@ func _pool_room() -> void:
 	pots([Vector3(-10.4, WORKS, -36.0), Vector3(-9.6, WORKS, -36.9)])
 	heart_pots([Vector3(10.6, WORKS, -23.4), Vector3(9.8, WORKS, -22.4)])      # (she comes down here hurt, and the Blind Roots are next)
 	litter(r, 18, 6)
-	_say("foot", "Flick: \"All the pipes and channels, and not a drop in them. It's like a kitchen after everybody's moved out.\"", func() -> bool: return not done("tap1"))
-	_say("foot", "Flick: \"LOOK at it! It's full! It GLOWS! Can I drink it? ...I've drunk some. It's very slow.\"", func() -> bool: return done("tap1"))
+	_say("foot", "Flick: \"Look at all these pipes, and they're all dry. I think there used to be a lot of sap in here.\"", func() -> bool: return not done("tap1"))
+	_say("foot", "Flick: \"Look, it's full! And it glows! I drank some, and it's really sweet.\"", func() -> bool: return done("tap1"))
 
 
 func _clench(at: Vector3, face: float, says: String) -> Node3D:
@@ -153,16 +153,16 @@ func _tick_lift(ember: EmberPlayer, delta: float) -> void:
 		_lift_dud += delta
 		if _lift_dud > 1.4 and _lift_dud - delta <= 1.4:
 			if not done("tap2"):
-				tell("The bowl gives a small hopeful lurch, and settles. There is sap under it, but nothing behind the sap.\n---\nFlick: \"It wants a second tap. There's one in the room with all the rings.\"")
+				tell("The bowl moves a little and stops. There is some sap under it, but not enough.\n---\nFlick: \"I think we have to open the second tap. It's in the room with all the rings.\"")
 			elif gates[0]:
-				tell("The bowl gives a small hopeful lurch, and settles. No sap is coming this way at all.\n---\nFlick: \"It's all going WEST. The big gate, in the sluice room. The HEART one.\"")
+				tell("The bowl moves a little and stops. There is no sap coming this way.\n---\nFlick: \"All the sap is going WEST. We have to turn the HEART gate, in the sluice room.\"")
 			else:
-				tell("The bowl gives a small hopeful lurch, and settles. Sap is coming east - and going down the drain.\n---\nFlick: \"The EAST gate. In the sluice room. It's pouring it all away.\"")
+				tell("The bowl moves a little and stops. The sap comes this way, but then it goes down the drain.\n---\nFlick: \"We have to turn the EAST gate, in the sluice room, so the sap doesn't run away.\"")
 	else:
 		_lift_dud = 0.0
 	if boots and y < WORKS + 0.3 and lift_ready() and not _said.has("boots"):
 		_said["boots"] = true
-		tell("The bowl looks at your boots, in so far as a bowl can, and stays where it is.")
+		tell("You are too heavy for the bowl, and it does not move.")
 
 
 var _lift_dud := 0.0             # how long an egg has sat in the bowl with nothing under it
@@ -208,7 +208,7 @@ func _sluice() -> void:
 	pots([Vector3(-7.4, WORKS, -51.0), Vector3(7.6, WORKS, -52.0), Vector3(7.0, WORKS, -61.6)])
 	litter(r, 10, 60)
 	_pack("sluice", "sluice", [["t", Vector3(1.5, WORKS + 0.1, -54.6)]])
-	_say("sluice", "Flick: \"Three levers. I bet it's the middle one. It's always the - no. No, it's never the middle one.\"")
+	_say("sluice", "Flick: \"There are three levers, and some of them move two gates. Let's try them one at a time and watch what happens.\"")
 
 
 func _board(at: Vector3, along_x: bool) -> Node3D:
@@ -236,7 +236,7 @@ func _pull(i: int) -> void:
 		gates[2] = not gates[2]
 	_flow()
 	if not done("tap1"):
-		tell("Somewhere under the floor, wood moves against dry wood.")
+		tell("You hear some wood moving under the floor, but there is no sap in there.")
 
 
 func _throw(i: int) -> void:
@@ -330,7 +330,7 @@ func _amber_hall() -> void:
 	HeartwoodProps.amber(self, Vector3(-29.0, WORKS, -61.4), 1.5, "feather", 0.7)
 	HeartwoodProps.amber(self, Vector3(-19.4, WORKS, -51.6), 1.1, "beetle", 2.6)
 	HeartwoodProps.amber(self, Vector3(-29.2, WORKS, -51.6), 1.2, "nest", 2.0)
-	var look := Interactable.new("Look into the amber", 2.0, func() -> void: tell("A single feather as long as your arm, red at the quill and gold at the tip. It is still moving, very slightly, as if whoever dropped it had only just gone by.\n---\nFlick: \"That's not one of ours. That's far too big to be one of ours. ...What moults something like THAT?\""))
+	var look := Interactable.new("Look into the amber", 2.0, func() -> void: tell("There is a red and gold feather in the amber. It is as long as your arm.\n---\nFlick: \"That's much too big to be from one of us. What kind of bird has feathers like THAT?\""))
 	look.position = Vector3(-28.2, WORKS + 1.0, -60.0)
 	_root.add_child(look)
 	door_weigh = way_door("amber", "weigh", true, 0.4)
@@ -352,7 +352,7 @@ func _weigh_room() -> void:
 		if not done("weigh_door"):
 			mark("weigh_door")
 			_move_door(door_weigh, true)
-			tell("The bar was only ever on this side. The door to the Amber Hall swings open, and stays open."))
+			tell("You lift the bar, and the door to the Amber Hall opens."))
 	bar[0].reach = 1.8
 	carving(Vector3(-42.8, WORKS, -58.4), PI * 0.5, T_WEIGH)
 	# the scale
@@ -415,7 +415,7 @@ func _weigh_room() -> void:
 	_name_eggs()
 	dress_room("weigh", 5)
 	litter(r, 14, 90)
-	_say("weigh", "Flick: \"Nine eggs and one of them's a fib. I can't tell by looking. I can't tell by SMELLING. Don't ask me to sit on them.\"")
+	_say("weigh", "Flick: \"One of these nine eggs is a fake, but they all look the same to me. We can use the scales to find it. The fake one is lighter.\"")
 
 
 ## Tests may fix which egg is the false one (-1: any).
@@ -429,7 +429,7 @@ func _name_eggs() -> void:
 
 func _carry(i: int) -> void:
 	if weighed:
-		tell("It has been waiting to hatch since before there was a village. It can wait for you to put it back. (It goes back.)")
+		tell("You have already found the fake egg, so you put this one back in its nest.")
 		return
 	egg_at[i] = (egg_at[i] + 1) % 3
 	Sfx.play("pickup", -10.0, 0.6 + 0.2 * egg_at[i])
@@ -477,24 +477,24 @@ func _tip(lean: float) -> void:
 
 func _swing() -> void:
 	if weighed:
-		tell("The beam swings, politely, for nobody.")
+		tell("You swing the beam, but there are no eggs left to weigh.")
 		return
 	if _on_pan(1).is_empty() and _on_pan(2).is_empty():
-		tell("The beam swings, and stops where it started. There is nothing in either pan.")
+		tell("You swing the beam, but both pans are empty. Put some eggs in them first.")
 		return
 	if swings >= 3:
 		_shuffle()
-		tell("The beam has had enough. It drops, the pans tip, and every egg in the room rolls back to a nest - not all of them to the one it came from.\n\nThree fresh swings, then. And a fresh ninth egg to find.")
+		tell("You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ninth egg again.")
 		return
 	swings += 1
 	var d: float = _weight(2) - _weight(1)
 	Sfx.play("stone", -8.0, 1.3)
 	_tip(signf(d) * (1.0 if absf(d) > 0.9 else 0.6) if absf(d) > 0.01 else 0.0)
-	var left: String = ["", "Two swings left.", "One swing left.", "That was the last swing. Knock on one, or swing again to start afresh."][swings]
+	var left: String = ["", "You have two swings left.", "You have one swing left.", "That was your last swing. Let the knocker fall on one egg, or swing again to start over."][swings]
 	if absf(d) < 0.01:
-		tell("The beam swings up, and down, and settles dead level. Both sides weigh the same.\n\n" + left)
+		tell("The beam stays level. Both sides weigh the same.\n\n" + left)
 	else:
-		tell("The beam swings, and the %s pan goes down. The %s pan is the lighter.\n\n%s" % ["EAST" if d > 0.0 else "WEST", "west" if d > 0.0 else "east", left])
+		tell("The %s pan goes down. The %s pan is the lighter one.\n\n%s" % ["EAST" if d > 0.0 else "WEST", "west" if d > 0.0 else "east", left])
 
 
 func _shuffle() -> void:
@@ -510,11 +510,11 @@ func _shuffle() -> void:
 
 func _knock() -> void:
 	if weighed:
-		tell("The knocker has done what it was hung up for.")
+		tell("You have already used the knocker.")
 		return
 	var on: Array[int] = _on_pan(1)
 	if on.size() != 1 or not _on_pan(2).is_empty():
-		tell("The knocker is meant for one egg, alone in the west pan, and nothing in the east. It is a judgement, not a massacre.")
+		tell("The knocker only works when there is one egg alone in the west pan, and nothing in the east pan.")
 		return
 	Sfx.play("hit", -1.0, 0.5)
 	if on[0] == false_egg:
@@ -527,9 +527,9 @@ func _knock() -> void:
 		puff.emitting = true
 		egg.visible = false
 		give_key("k4")
-		tell("The knocker drops. The egg does not break so much as give up: it goes to grey powder, all at once, and there is nothing in it.\n\nNothing except a SMALL KEY.\n---\nFlick: \"Who puts a fake egg in somebody else's nest? ...No, I know who. Everybody knows who. We just don't say it round the little ones.\"")
+		tell("The knocker falls. The egg turns to grey dust. It was the fake one!\n\nThere was a SMALL KEY inside it.\n---\nFlick: \"Who would put a fake egg in somebody else's nest? That's so mean. I think I know who it was, and I don't like him.\"")
 	else:
-		tell("The knocker drops. CLANG. The egg rings like a bell, and does not so much as chip. It was honest, and it is offended.\n\nEvery egg in the room rocks in its nest. When they are still, you are no longer sure which is which - and something that was asleep under the straw is not asleep now.")
+		tell("The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which. Something wakes up under the straw.")
 		_shuffle()
 		var list: Array = foes.get("weigh", [])
 		if alive(list) < 2:
@@ -576,7 +576,7 @@ func _year_room() -> void:
 	_light(Vector3(-26, WORKS + 5.0, -30.5), Color(1.0, 0.74, 0.42), 3.4, 13.0)
 	beam(Vector3(-24.0, WORKS + 7.0, -32.0), Vector3(-26, WORKS + 0.1, -30.5), 0.7, 2.4, Color(1.0, 0.78, 0.45), 0.13)
 	dress_room("years", 6, [Vector3(-34.4, 0, -30.5)])
-	_say("years", "Flick: \"It's cut the whole tree open to show us. No, wait. It GREW like this. It grew a room to remember things in.\"")
+	_say("years", "Flick: \"These are tree rings! There's one for every year. So the whole floor is like a calendar.\"")
 
 
 ## A flat ring lying on the floor, its edge as uneven as a tree's.
@@ -626,18 +626,18 @@ func _tick_years(ember: EmberPlayer, delta: float) -> void:
 	if absf(d - (ask - 0.5) * YEAR_W) < YEAR_W * 0.5 + 0.10:
 		y = ask
 	if y > 12:
-		tell("The egg lies in the bark, outside every year there has been.\n\nNot yet, says the floor. Or it creaks. It is hard to tell.")
+		tell("You have put the egg outside the last ring. Put it on one of the rings.")
 		return
 	if y == ask:
 		year_step += 1
 		_year_rings[y - 1].material_override = glow_mat("year", Color(1.0, 0.62, 0.20), 0.9)
 		Sfx.play("ring", -4.0, 0.6 + 0.2 * year_step)
 		if year_step < 3:
-			tell("Year %d. The ring lights, all the way round, and the room hums one note.\n\n%s" % [y, ["", "I.   The year of the first fire.\nNow the second.", "II.   The year with nothing to blame.\nNow the third."][year_step]])
+			tell("Year %d is right! The ring lights up.\n\n%s" % [y, ["", "You found the year of the first fire.\nNow find the second one.", "You found the year the birds did not come.\nNow find the third one."][year_step]])
 		else:
 			_years_done()
 	else:
-		tell("Year %d. The floor thinks about it, and does not agree.%s" % [y, "" if year_step == 0 else "\n\nThe ring you had lit goes out. Begin again from the first."])
+		tell("Year %d was the wrong ring.%s" % [y, "" if year_step == 0 else "\n\nThe light goes out, and you have to start again from the first one."])
 		_dim_years()
 		year_step = 0
 		var list: Array = foes.get("years", [])
@@ -660,19 +660,19 @@ func _years_done() -> void:
 	tap2_it.enabled = true
 	Sfx.play("stone", -2.0, 0.6)
 	create_tween().tween_property(_tap2_node, "position:y", WORKS, 2.0).set_trans(Tween.TRANS_SINE)
-	tell("Year ten. Three rings burn together, and the whole floor turns a hand's breadth, like a lid.\n\nBy the west wall something pushes up through the wood: a wheel, on a spout.\n---\nFlick: \"She grew the door the year after the fire. So something could always get back IN. ...That's a funny thing to worry about, isn't it?\"")
+	tell("Year ten is right! All three rings light up, and the floor turns.\n\nA tap comes up out of the wood by the west wall.\n---\nFlick: \"She made the door the year after the birds came back, so there would always be a way in. I wonder what she was afraid of.\"")
 
 
 func _turn_tap2() -> void:
 	if done("tap2"):
-		tell("It is open as far as it goes.")
+		tell("The tap is already open.")
 		return
 	mark("tap2")
 	_spin(_tap2_node)
 	HeartwoodProps.tap_stream(_tap2_node)
 	_move_door(door_years_foot, true)
 	_light_vein()
-	tell("The second tap. The hum in the walls climbs a note, and the pool at the foot of the shaft gives a great slow heave, like something turning over in bed.\n\nTHE LIFT HAS SAP BEHIND IT - if the sluices send it any. A door in the east wall opens on the pool.\n---\nFlick: \"'It will carry an egg. It will not carry boots.' Well, you're only ONE of those at a time...\"")
+	tell("You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nTHE LIFT WORKS NOW, if the gates in the sluice room send sap to it. A door to the pool opens in the east wall.\n---\nFlick: \"The sign says the lift can't carry a person, but it can carry an egg. And you've got an egg!\"")
 
 
 ## The great vein in the shaft wall: the galleries build it, and it lights a length for every tap.
@@ -694,9 +694,9 @@ func _store() -> void:
 		if not done("store"):
 			mark("store")
 			_move_door(door_store, true)
-			tell("You lift the bar from the inside.\n---\nFlick: \"By US. That's who. That's going to bother me all day.\""))
+			tell("You lift the bar, and the storeroom door opens.\n---\nFlick: \"Now we can get in and out this way. That's much easier.\""))
 	store_it = lv[0]
-	var shard := Chest.new("heartwood_shard", "Wrapped in moss, in a jar marked MARBLES: an EMBER SHARD.")
+	var shard := Chest.new("heartwood_shard", "You find a jar with the word MARBLES on it. There is an EMBER SHARD inside, wrapped in moss.")
 	shard.position = Vector3(28.8, WORKS, -30.0)
 	shard.rotation.y = -PI * 0.5
 	_root.add_child(shard)

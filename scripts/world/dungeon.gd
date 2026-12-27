@@ -114,10 +114,10 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "
 			return          # already open: it takes no second key
 		if boss and not GameState.boss_key:
 			chains.rattle()
-			GameState.show_message("Locked: three gold chains, and a great lock with a burning feather on it. The chains do not even swing.\n\nSomewhere in here is the key that fits it.")
+			GameState.show_message("Locked. The door is held shut by three gold chains and a big lock with a burning feather on it.\n\nThe key must be somewhere in here.")
 		elif not boss and GameState.keys <= 0:
 			chains.rattle()
-			GameState.show_message("Locked. The chains rattle, and the padlock holds. A small key would open it.")
+			GameState.show_message("Locked. You need a small key to open this door.")
 		else:
 			if boss:
 				GameState.boss_key = false

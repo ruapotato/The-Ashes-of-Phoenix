@@ -41,6 +41,7 @@ static var _zone := PackedByteArray()
 static var _noise: FastNoiseLite
 static var _fog_key := -1
 static var _job := -1
+static var _stop := false
 
 
 static func noise() -> FastNoiseLite:
@@ -128,6 +129,8 @@ static func zone_of(at: Vector2) -> int:
 
 
 static func _row(j: int) -> void:
+	if _stop:
+		return
 	var row := PackedFloat32Array()
 	var wash := PackedByteArray()
 	var zone := PackedByteArray()
@@ -173,6 +176,17 @@ static func get_ready() -> void:
 		_begin(false)
 	elif WorkerThreadPool.is_group_task_completed(_job):
 		ensure()
+
+
+## The game is closing: a job still running on another core when the engine shuts down would hang it for good.
+static func let_go() -> void:
+	if ready or _job == -1:
+		return
+	_stop = true
+	WorkerThreadPool.wait_for_group_task_completion(_job)
+	_stop = false
+	_job = -1
+	_rows.clear()
 
 
 static func ensure() -> void:

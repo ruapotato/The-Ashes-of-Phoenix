@@ -84,7 +84,7 @@ func _lamp_row() -> void:
 	kiln_door = kp + Vector3(0, 0.15, 5.9)
 	a.spots["kiln"] = [kiln_door + Vector3(0, 0, 1.2), PI]
 	a.way_to("glasshouse", kiln_door - Vector3(0, 0, 0.1), 0.95)
-	_look(kp + Vector3(2.6, 1.5, 5.9), "Read the board", "WINDOWS. BOTTLES. EYES.\nVane & Daughter, Lamp Row.\n\nAnd under that, on a card in the window, in a hurry:\n\nBACK SOON.", 2.2)
+	_look(kp + Vector3(2.6, 1.5, 5.9), "Read the board", "WINDOWS, BOTTLES AND GLASS EYES.\nVane and Daughter, Lamp Row.\n\nThere is a card in the window:\n\n\"We will be back soon.\"", 2.2)
 	WorldProps.box(self_body(kp + Vector3(2.35, 1.6, 4.95)), Vector3(1.1, 0.75, 0.08), Vector3.ZERO, AshKit.mat("boards"), Vector3(0, 0.2, 0.05), false, 0.02)
 	for e: Array in ROW:
 		var south: bool = e[2]
@@ -100,9 +100,9 @@ func _lamp_row() -> void:
 	six_box.position = six + Vector3(0, 0.8, -0.2)
 	six_box.enabled = false
 	add_child(six_box)
-	_look(a.spots["no7"][0] + Vector3(-1.9, 1.0, 0), "Look in at the window", "A table laid for five. Somebody has dusted.", 1.6)
-	_look(a.spots["no3"][0] + Vector3(2.0, 1.0, 0), "Look in at the window", "A birdcage, with its door tied open.\n---\nFlick: \"Good. That's how you do that.\"", 1.6)
-	_look(a.spots["no8"][0] + Vector3(1.8, 1.0, 0), "Look in at the window", "Somebody looks back, exactly as close to the glass as you are.\n\nIt is only you.\n---\nFlick: \"Where was I, in that? ...I was sitting RIGHT here.\"", 1.6)
+	_look(a.spots["no7"][0] + Vector3(-1.9, 1.0, 0), "Look in at the window", "The table is set for five people. There is no dust on it.", 1.6)
+	_look(a.spots["no3"][0] + Vector3(2.0, 1.0, 0), "Look in at the window", "There is an empty birdcage in here, and its door is tied open.\n---\nFlick: \"Good. They let the bird go.\"", 1.6)
+	_look(a.spots["no8"][0] + Vector3(1.8, 1.0, 0), "Look in at the window", "Somebody is looking back at you through the glass.\n\nIt is only your reflection.\n---\nFlick: \"Wait, why can't I see myself in it? I'm sitting right here!\"", 1.6)
 	# the lamps it was named for
 	for q: Array in [[-10.5, -38.4, 0.07], [6.6, -38.8, -0.05], [22.6, -39.2, 0.11], [31.8, -38.9, 0.0], [44.0, -40.6, -0.09], [-8.0, -29.0, -0.12], [5.2, -28.6, 0.04], [17.2, -28.6, 0.16], [30.4, -28.4, -0.06]]:
 		AshKit.lamp_post(self, L.firm(Vector2(q[0], q[1])), q[2])
@@ -149,7 +149,7 @@ func _road() -> void:
 	var b := self_body(p, 0.7)
 	WorldProps.part(b, CanyonKit.weathered(MeshKit.column([[-0.4, 0.44, 0.30], [0.9, 0.40, 0.26], [1.35, 0.33, 0.21], [1.55, 0.16, 0.10]], 14), 0.05, p, 3.0), AshKit.mat("smooth"))
 	WorldProps.cyl(b, 0.36, 1.5)
-	_look(p + Vector3(0, 1.0, 0.4), "Read the milestone", "LAMP ROW, a step.\nTHE BOAT, south.\nTHE SNAG, west. (You can see it. You can always see it.)\n\nHOME, it says, and an arrow, and the arrow has been rubbed out and cut again so many times that there is a hole there instead.")
+	_look(p + Vector3(0, 1.0, 0.4), "Read the milestone", "LAMP ROW: right here.\nTHE BOAT: south.\nTHE SNAG: west. That is the big dead tree.\n\nThere is one more arrow with the word HOME, but it has been scratched out many times.")
 
 
 # ---------------------------------------------------------------- the painted hall
@@ -183,9 +183,9 @@ func _hall() -> void:
 	var fr := WorldProps.part(self, q, fm, p + Vector3(-0.95, 2.0, -0.60), Vector3.ONE, Vector3(0, PI, 0))
 	fr.set_meta("nobake", true)
 	fr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_look(p + Vector3(-7.2, 1.2, -1.6), "Look at the painting", "The same girl. She is in blue, with a collar nobody has worn in four hundred years, and she is holding something in both hands, carefully, the way you hold a thing that is not finished.\n---\nFlick: \"She's got your nose.\"")
-	_look(p + Vector3(-0.95, 1.2, -1.6), "Look at the long painting", "Three pictures in a row, and no words.\n\nA great bare tree with a hill against it. The girl walking away with something bright in her hands, and the hill getting up and coming after her. And the tree again, with no hill, and a door.\n---\nFlick: \"They're like GEESE. She's got geese made of hill.\"\n\nHe looks at the last one for longer.\n\nFlick: \"...What's bright, and fits in two hands?\"")
-	_look(p + Vector3(7.4, 1.2, -1.6), "Look at the painting", "The girl, holding a lamp up on a stair. Somebody tall is standing behind her.\n\nHe has been painted by a different hand, afterwards, over the top of the flowers.\n---\nFlick: \"She doesn't know he's there.\"")
+	_look(p + Vector3(-7.2, 1.2, -1.6), "Look at the painting", "This is a painting of the red-haired girl in an old blue dress. She is holding something carefully in both hands.\n---\nFlick: \"She has your nose!\"")
+	_look(p + Vector3(-0.95, 1.2, -1.6), "Look at the long painting", "There are three pictures in a row.\n\nIn the first one, there is a big bare tree with a hill in front of it. In the second one, the girl walks away with something bright in her hands, and the hill follows her. In the third one, the hill is gone, and there is a door in the tree.\n---\nFlick: \"The hill goes after her like GEESE go after bread!\"\n\nHe looks at the second picture again.\n\nFlick: \"What's bright, and warm, and fits in two hands?\"")
+	_look(p + Vector3(7.4, 1.2, -1.6), "Look at the painting", "The girl is standing on a flight of stairs with a lamp. Someone tall is standing behind her.\n\nHe was added later, by a different painter.\n---\nFlick: \"I don't think she knows that he's there.\"")
 	# an alcove, with bars across it
 	var n := p + Vector3(4.15, 0, 0)
 	for sx: float in [-1.0, 1.0]:
@@ -196,7 +196,7 @@ func _hall() -> void:
 	var bars := WorldBars.new(1.76, 2.7)
 	bars.position = n + Vector3(0, -0.05, -0.35)
 	add_child(bars)
-	var c := WorldCache.new("al_hall", false, 45, "Behind the bars, where nobody could have got at it who was not already in there: the painter's box. The brushes have gone to dust. Somebody has paid him, and he has not come back for it.")
+	var c := WorldCache.new("al_hall", false, 45, "You find an old box behind the bars. It belonged to the painter. Someone paid him, but he never came back for the money.")
 	c.position = n + Vector3(0, L.base(n.x, n.z + 1.7) - n.y, 1.7)
 	c.rotation.y = PI
 	add_child(c)
@@ -271,13 +271,13 @@ func _boat() -> void:
 	CanyonKit.hang(hull, cloth, "cloth", 160.0)
 	WorldProps.box(hull, Vector3(2.3, 0.52, 0.09), Vector3(0, 2.42, 6.55), AshKit.mat("beam"), Vector3(0, 0, 0.03), false, 0.02)
 	AshKit.words(hull, "PATIENCE", Vector3(0, 2.42, 6.61), 0.0, 0.36)
-	var c := WorldCache.new("al_boat", true, 0, "The ship's strong-box. The log is on top: forty pages of weather, and then one line.\n\nTHE SEA WENT OUT AND WE ARE WAITING FOR IT.")
+	var c := WorldCache.new("al_boat", true, 0, "This is the captain's box. His notebook is on top. The last line says:\n\nTHE SEA HAS GONE AWAY, AND WE ARE WAITING FOR IT TO COME BACK.")
 	c.position = Vector3(0.2, dy + 0.02, -3.3)
 	c.rotation.y = 0.0
 	hull.add_child(c)
 	boat_deck = hull.transform * Vector3(0.1, dy + 0.1, -0.2)
 	a.spots["boat_cache"] = [hull.transform * Vector3(0.2, dy + 0.1, -2.1), PI]
-	_look(p + Vector3(1.5, 1.2, 2.2), "Look up", "It is a boat. It is a real one, with a name on the back.\n\nIt is a long way up.\n---\nFlick: \"Somebody parked that.\"", 3.2)
+	_look(p + Vector3(1.5, 1.2, 2.2), "Look up", "There is a real boat up in the tree.\n\nIt is a long way up.\n---\nFlick: \"How did somebody get a boat up there?\"", 3.2)
 
 
 # ---------------------------------------------------------------- the hand
@@ -290,8 +290,8 @@ func _hand() -> void:
 	a.spots["palm"] = [b.transform * Vector3(-0.05, 1.05, -0.2), 0.75 + PI]
 	a.spots["wrist"] = [b.transform * Vector3(0.0, 0.9, 5.4), 0.75 + PI]
 	_look(b.transform * Vector3(-0.6, 1.4, 3.4), "Look at the stone hand", func() -> String:
-		var t := "A hand, palm up, as big as a hay-cart, and nothing else: no arm, no anybody.\n\nThe middle of the palm is worn into a hollow. It is about so long, and about so wide, and it is quite smooth."
-		return t + "\n---\nFlick: \"That's egg-shaped. I know egg-shaped.\"", 3.0)
+		var t := "This is a giant stone hand, as big as a cart. The palm is facing up.\n\nThere is a smooth hollow in the middle of it."
+		return t + "\n---\nFlick: \"That hollow is just the right shape for an egg!\"", 3.0)
 
 
 # ---------------------------------------------------------------- the dead wood
@@ -368,7 +368,7 @@ func _wood() -> void:
 	a.spots["upfall"] = [up, 0.0]
 	for e: Array in [[Vector2(-18, -134), 1.0, 11.0], [Vector2(-70, -106), 0.8, 9.0], [Vector2(-4, -116), 0.7, 8.0]]:
 		AshKit.column(self, L.firm(e[0]) - Vector3(0, 0.5, 0), float(e[1]) * 1.3, e[1], e[2], -0.6, 0.26, Color(0.70, 0.69, 0.69))
-	_look(up + Vector3(2.9, 1.0, 1.4), "Look at the ash", "It is coming down off the branches, slowly, all over the wood. Here it is going up: out of the ground, past your face, and away, as if it had left something behind up there.\n---\nFlick: \"We could go with it. If your arms were out.\"", 2.6)
+	_look(up + Vector3(2.9, 1.0, 1.4), "Look at the ash", "Everywhere else in this wood the ash is falling, but here it is flying up into the air.\n---\nFlick: \"There's wind here! If you open your wings, it might carry us up.\"", 2.6)
 
 
 # ---------------------------------------------------------------- where lightning struck
@@ -392,7 +392,7 @@ func _glass() -> void:
 		var tall: float = e[1]
 		WorldProps.part(b, AshKit.fulgurite(e[2]), gm, Vector3.ZERO, Vector3(tall * 0.85, tall, tall * 0.85))
 		WorldProps.cyl(b, tall * 0.05 + 0.1, tall * 0.9)
-	_look(L.firm(c + Vector2(6.0, 5.0)) + Vector3(0, 1.0, 0), "Look at the ground", "It has run, and set. There are bubbles in it, and in one of the bubbles there is a beetle, looking surprised.\n---\nFlick: \"Lightning did that. You get ash hot enough and quick enough, and it's WINDOWS.\"", 2.8)
+	_look(L.firm(c + Vector2(6.0, 5.0)) + Vector3(0, 1.0, 0), "Look at the ground", "The ground has melted here and turned to glass. There is a beetle inside it.\n---\nFlick: \"I think lightning did that. When ash gets really hot, it turns into glass!\"", 2.8)
 	# a wardrobe. What was in it the day it broke is in it whenever it is whole
 	var wp: Vector3 = L.firm(c)
 	wardrobe = Broken.new("al_wardrobe")
@@ -424,7 +424,7 @@ func _glass() -> void:
 	for k2 in 9:
 		WorldProps.box(wardrobe.ruin, Vector3(0.5 + 0.5 * AshKit.hash1(k2), 0.06, 0.16 + 0.2 * AshKit.hash1(k2 * 3.0)), Vector3(1.3 * (AshKit.hash1(k2 * 5.0) - 0.5) * 2.0, 0.07 + 0.02 * k2, 1.0 * (AshKit.hash1(k2 * 7.0) - 0.5) * 2.0), wood, Vector3(0.10 * sin(k2 * 2.0), k2 * 1.3, 0.08 * cos(k2 * 3.0)), false, 0.0)
 	add_child(wardrobe)
-	wardrobe_cache = WorldCache.new("al_glass", false, 60, "Under the coats, at the back, in a hat-box, where somebody put it so as not to have to think about it.")
+	wardrobe_cache = WorldCache.new("al_glass", false, 60, "Behind the coats, right at the back, you find a hat box.")
 	wardrobe_cache.position = wp + wardrobe.basis * Vector3(0.25, 0.26, 0.0)
 	wardrobe_cache.rotation.y = 1.1
 	wardrobe_cache.scale = Vector3.ONE * 0.8
@@ -433,8 +433,8 @@ func _glass() -> void:
 	_wardrobe(false)
 	_look(wp + wardrobe.basis * Vector3(-1.6, 0.7, 1.5), "Look at the bits of wood", func() -> String:
 		if wardrobe.on:
-			return "It is a very good wardrobe."
-		return "Lightning came down on a wardrobe. It had been standing out here by itself, for whatever reason a wardrobe does.\n---\nFlick: \"If it was a wardrobe again, would it still have things in it?\"", 1.9)
+			return "It is a very nice wardrobe."
+		return "These pieces of wood were a wardrobe once, until lightning hit it.\n---\nFlick: \"If you put it back together, do you think there would still be something in it?\"", 1.9)
 	a.spots["wardrobe"] = [wp + wardrobe.basis * Vector3(0.1, 0.1, 2.0), 1.1 + PI]
 
 
@@ -475,7 +475,7 @@ func _clock() -> void:
 		WorldProps.part(h, MeshKit.tube(PackedVector3Array([Vector3(0, -0.6, 0), Vector3(0, 0.2, 0), Vector3(0, float(e2[0]) * 0.72, 0), Vector3(0, e2[0], 0)]), [Vector2(float(e2[1]), 0.04), Vector2(float(e2[1]) * 0.7, 0.04), Vector2(float(e2[1]) * 1.5, 0.04), Vector2(0.01, 0.02)], 6), AshKit.mat("iron"))
 		h.set_meta("home", b.basis)
 		_hands.append(h)
-	_look(p + Vector3(-1.8, 1.2, 4.0).rotated(Vector3.UP, CLOCK_YAW), "Look at the clock", "It has no tower, no works and nothing behind it. It is keeping very good time.\n\nIt is just keeping it the other way.\n---\nFlick: \"What happens when it gets to the start?\"", 3.4)
+	_look(p + Vector3(-1.8, 1.2, 4.0).rotated(Vector3.UP, CLOCK_YAW), "Look at the clock", "The tower around this clock is gone, but the clock is still running.\n\nIt is running backward.\n---\nFlick: \"What happens when it gets back to the start?\"", 3.4)
 
 
 func _lighthouse() -> void:
@@ -503,7 +503,7 @@ func _lighthouse() -> void:
 	AshKit.stand(b, room, AshKit.mat("iron")).visible = false
 	VillageBuild.kept_stone(self, "al_s_light", 20, b.transform * Vector3(-2.6, 5.05, 1.0))
 	a.spots["gallery"] = [b.transform * Vector3(-2.6, 5.1, 0.6), 0.0]
-	_look(p + Vector3(-3.6, 1.0, 1.4), "Look at the wall", "There is a high-water mark cut in it, with a date. It is over your head.\n---\nFlick: \"There's a boat in a tree and a lighthouse up to its neck. So where's the SEA?\"", 2.8)
+	_look(p + Vector3(-3.6, 1.0, 1.4), "Look at the wall", "There is a line on the wall that shows how high the water once was. It is above your head.\n---\nFlick: \"So there was a sea here! That's where the boat came from. But where did all the water go?\"", 2.8)
 
 
 ## Somebody saved the doors.
@@ -514,7 +514,7 @@ func _doors() -> void:
 		var f: float = k / 10.0 - 0.5
 		var p := c + Vector2(f * 21.0, 5.0 * f * f * 4.0 - 2.0 + 1.0 * sin(k * 3.0)).rotated(0.7)
 		AshKit.door(self, L.firm(p), 0.7 * -1.0 + 0.25 * sin(k * 2.0), 0.95 + 0.25 * AshKit.hash1(k), 1.95 + 0.6 * AshKit.hash1(k * 3.0), tints[k % 7], k % 4 == 1, [0.0, 0.0, 0.5, 0.0, 1.2, 0.0, 0.0, 0.25, 0.0, 0.8, 0.0][k])
-	_look(L.firm(c + Vector2(-1.0, 3.4)) + Vector3(0, 1.2, 0), "Look at the doors", "Eleven doors, in their frames, all from different houses. Somebody carried them out and stood them up here, one by one, and left the houses.\n---\nFlick: \"One of them's moving.\"", 3.4)
+	_look(L.firm(c + Vector2(-1.0, 3.4)) + Vector3(0, 1.2, 0), "Look at the doors", "There are eleven doors standing here, but no houses. Somebody carried them all out here.\n---\nFlick: \"One of them just moved!\"", 3.4)
 
 
 ## Something very large lay down here. She can walk through it.
@@ -552,7 +552,7 @@ func _ribs() -> void:
 	AshKit.stand(b, CanyonKit.weathered(MeshKit.tube(PackedVector3Array([hd + Vector3(0, 1.0, 2.0), hd + Vector3(0, 1.15, 1.0), hd + Vector3(0, 1.0, -0.6), hd + Vector3(0, 0.7, -2.4), hd + Vector3(0, 0.35, -4.4), hd + Vector3(0, 0.1, -5.6)]), [Vector2(0.7, 0.6), Vector2(1.65, 1.15), Vector2(1.7, 1.05), Vector2(1.1, 0.75), Vector2(0.6, 0.42), Vector2(0.15, 0.14)], 16), 0.10, c, 1.4), AshKit.mat("bone"))
 	for sx2: float in [-1.0, 1.0]:
 		WorldProps.part(b, MeshKit.blob(6, 0.10, 1.4), AshKit.mat("dark"), hd + Vector3(sx2 * 1.46, 1.18, -0.1), Vector3(0.24, 0.36, 0.42))
-	_look(c + Vector3(hd.x + 2.4, hd.y + 1.0, hd.z + 1.0).rotated(Vector3.UP, 0.5), "Look at the bones", "It swam here. That is the only way it can have come.\n---\nFlick: \"Hello. ...I'm just being polite.\"", 3.4)
+	_look(c + Vector3(hd.x + 2.4, hd.y + 1.0, hd.z + 1.0).rotated(Vector3.UP, 0.5), "Look at the bones", "These are the bones of a very big sea animal. It must have swum here, long ago.\n---\nFlick: \"Hello! I'm just being polite.\"", 3.4)
 
 
 func _viaduct() -> void:
@@ -607,8 +607,8 @@ func _chairs() -> void:
 	var mid: Vector3 = chair_spots[10][0]
 	_look(mid + Vector3(0, 1.0, -1.6), "Look at the chairs", func() -> String:
 		if GameState.flag("al_out"):
-			return "They have all been turned round. It was done without a sound, and without a mark in the ash.\n\nThey are facing north. There is nothing to the north but the hills, and the gorge, and Hearthvale."
-		return "Kitchen chairs. Stools. A thing with lions on it. No two of them are from the same house, and some of them are not from the same thousand years.\n\nThey have been set out in rows, facing the tree.\n---\nFlick: \"What are they WATCHING?\"", 3.2)
+			return "All of the chairs have been turned around. Nobody heard anything, and there are no marks in the ash.\n\nNow they are facing north. The gorge is over there, and behind it is Hearthvale."
+		return "There are lots of chairs here, and no two of them are the same.\n\nThey are standing in rows, and they are all facing the tree.\n---\nFlick: \"What are they looking at?\"", 3.2)
 
 
 func set_chairs() -> void:
@@ -685,11 +685,11 @@ func _snag() -> void:
 	_look(p + Vector3(-way.x * 0.2 - way.y * 0.9, 1.1, -way.y * 0.2 + way.x * 0.9) , "Look at the bank of ash", _seen, 2.1)
 	_look(p + Vector3(-way.x * 0.1 + way.y * 1.5, 0.9, -way.y * 0.1 - way.x * 1.5), "Look at the smaller one", func() -> String:
 		GameState.flags["al_small"] = true
-		return "This one is new. The edges are quite sharp.\n\nIt is about your size. Nobody has ever sat in it.\n---\nThere is a hair laid along the arm of it, very straight, as a tailor might lay a thread to match the colour. It is as long as your arm, and it is red.\n---\nFlick: \"We're going. We're going NOW, please.\"", 1.7)
+		return "This one is new. The edges are still sharp.\n\nIt is just your size. Nobody has ever sat in it.\n---\nThere is one long red hair on the arm of the chair.\n---\nFlick: \"We're leaving. Now, please, Ember. Right now.\"", 1.7)
 	for k in 5:                                    # the ash goes up off the top of it, always
 		var t: float = k * 1.3
 		AshKit.column(self, p + Vector3(cos(t) * 9.0, 30.0 + 5.0 * k, sin(t) * 9.0), 1.6, 3.2, 34.0, -0.55, 0.34)
-	_look(p + Vector3(way.x, 0, way.y) * 13.5 + Vector3(0, 1.2, 0) + Vector3(-way.y, 0, way.x) * 4.0, "Look up at the tree", "It is dead. It has been dead for so long that there is nothing left in it to fall down.\n\nIt is exactly as big as the Roost.\n---\nFlick: \"Lots of trees are that big.\"\n---\nFlick: \"...I can't think of any others.\"", 4.5)
+	_look(p + Vector3(way.x, 0, way.y) * 13.5 + Vector3(0, 1.2, 0) + Vector3(-way.y, 0, way.x) * 4.0, "Look up at the tree", "This tree has been dead for a very long time.\n\nIt is exactly as big as the Roost.\n---\nFlick: \"I've never seen another tree as big as ours.\"\n---\nFlick: \"Do you think ours could end up like this?\"", 4.5)
 
 
 ## The bank of ash under the Snag: the thing all the rest of it is about.
@@ -700,7 +700,7 @@ func _seen() -> String:
 		L.great_gone = true
 		a.stale = true
 		GameState.save_game()
-	return "Somebody has sat here. The ash has packed round him while he did it, the way snow does, and kept the shape: the back, the long arms laid along the arms, the heels. Five points, over the head.\n\nHe was very tall, and he sat very still, for longer than it takes a tree to die.\n---\nYou hold your hand over it. It is as cold as the inside of a bell.\n\nHe is not here now." + ("\n---\nFlick, in a very small voice: \"There's another one next to it.\"" if first or not GameState.flag("al_small") else "")
+	return "There is a seat here, made of ash. Someone very tall sat here for a very long time, and the ash still has his shape. You can see his back, his long arms, and a crown with five points.\n---\nYou hold your hand over it. It is icy cold.\n\nHe is not here now." + ("\n---\nFlick, very quietly: \"There's a second seat next to it.\"" if first or not GameState.flag("al_small") else "")
 
 
 func _process(delta: float) -> void:
@@ -716,7 +716,7 @@ func _process(delta: float) -> void:
 		if not _was_in:
 			_was_in = true
 			if not GameState.flag("al_tree"):
-				a.say("It is not dark. There is a light in here with nothing giving it.\n\nIt is the first place in all this country where the ash is not moving.")
+				a.say("It is not dark in here, but you cannot see where the light is coming from.\n\nThis is the only place in the Ashlands where the ash does not move.")
 	elif off > 15.5:
 		_was_in = false
 		if GameState.flag("al_tree") and not GameState.flag("al_out") and GameState.message_text == "" and not ember.frozen:
@@ -724,4 +724,4 @@ func _process(delta: float) -> void:
 			set_chairs()
 			a.douse()
 			GameState.save_game()
-			a.say("Every fire on the road has gone out. There is no wind.\n---\nFlick: \"Ember. The chairs.\"\n---\nThey have all been turned round. They are facing north, over the hills: every one of them, right down to the little stool at the end.\n---\nFlick: \"What's north? There's nothing north. There's only -\"\n\nHe stops.\n\nFlick: \"There's only home.\"")
+			a.say("All the fires on the road have gone out, and there is no wind.\n---\nFlick: \"Ember, look at the chairs!\"\n---\nAll of them have been turned around. They are facing north now, even the little stool at the end.\n---\nFlick: \"What are they looking at? There's nothing over there, is there?\"\n\nHe thinks about it.\n\nFlick: \"Oh no. That's where our home is.\"")

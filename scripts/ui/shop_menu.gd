@@ -128,7 +128,7 @@ func buy() -> bool:
 	if st != "ok":
 		match st:
 			"sold":
-				said = _flat_text(w.get("gone", "That has gone."))
+				said = _flat_text(w.get("gone", "That one is sold."))
 			"no":
 				said = _flat_text((w["no"] as Callable).call())
 			"poor":
@@ -555,7 +555,7 @@ func _draw_side() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var s: Rect2 = _side()
 	if sel >= wares.size():
-		_centered(font, s.position + Vector2(s.size.x * 0.5, s.size.y * 0.45), "Nothing more, thank you.", 20, Color(INK, 0.8))
+		_centered(font, s.position + Vector2(s.size.x * 0.5, s.size.y * 0.45), "That's all, thank you.", 20, Color(INK, 0.8))
 		return
 	var w: Dictionary = wares[sel]
 	var st: String = state_of(sel)

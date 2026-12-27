@@ -72,7 +72,7 @@ func tick() -> void:
 				msgs += 1
 				read_s += t.length() / 17.0
 			print("   msg: %4d  %s" % [t.length(), t.replace("\n", " ").left(110)])
-			if t.begins_with("Ember collapses"):
+			if t.contains("collapse"):
 				died = true
 				deaths.append("%s, in %s" % [stage, f.here])
 				print("   ## DEATH")
@@ -1378,6 +1378,13 @@ func _keep_off(b: BurntKeepCaptain, d: Vector3, o: Vector3) -> void:
 
 func _s_gate() -> bool:
 	if not await path([Vector3(4.6, 0, -66.0), Vector3(0, 0, -73.4), Vector3(0, 0, -77.0), Vector3(0, 0, -81.0)]):
+		return false
+	if not await use("Take the medallion", Vector3(0, 0, -84.5), 0.4):
+		return false
+	await wait(0.6)
+	if not Medal.has("keep"):
+		problem("the medallion is not hers")
+	if not await path([Vector3(1.9, 0, -85.6), Vector3(1.6, 0, -88.8)]):
 		return false
 	if not await use("Look at the mural", Vector3(0, 0, -91.0)):
 		return false

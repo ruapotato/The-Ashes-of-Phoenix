@@ -188,7 +188,7 @@ func _garden() -> void:
 	var slab: Vector3 = f * Vector3(-0.6, 0, -10.42)
 	var sb := WorldProps.body(g, slab, atan2(f.basis.z.x, f.basis.z.z))
 	K.painting(sb, Vector3(0, 1.95, 0), 0.0, Vector2(5.2, 3.1), 1)
-	WorldProps.plaque(sb, Vector3(0, 1.4, 1.2), "Look at the painting", "Red earth and soot, put on with a finger. A girl with her arms out, and on her arms a pair of wings that somebody has clearly SEWN: you can count the seams.\n\nHer hair goes off to one side like a flag. It is the only thing up there painted with a good red.\n---\nFlick: \"Sewn-on wings. And she got off the ground?\"\n---\nFlick: \"...I've got real ones and I can't get off a BOOKSHELF.\"", 2.7)
+	WorldProps.plaque(sb, Vector3(0, 1.4, 1.2), "Look at the painting", "Someone painted this with a finger, a long time ago. It shows a girl with her arms out. She has a pair of wings that she sewed herself.\n\nHer long red hair is flying in the wind.\n---\nFlick: \"She made her own wings! And she really flew?\"\n---\nFlick: \"I have real wings, and I can't even fly up to a bookshelf.\"", 2.7)
 	g.spots["garden_painting"] = [slab + f.basis.z * 2.2 + Vector3(0, 0.05, 0), atan2(-f.basis.z.x, -f.basis.z.z)]
 
 
@@ -231,14 +231,14 @@ func _slot() -> void:
 	hark.rotation.y = atan2(f.basis.z.x, f.basis.z.z)
 	hark.roam = 1.6
 	g.add_child(hark)
-	var cache := WorldCache.new("cn_slot", false, 40, "Pushed right to the back, where the sun has never been: a surveyor's satchel. In it, a purse, half a biscuit, and a map of the canyon with \"NO\" written across it.")
+	var cache := WorldCache.new("cn_slot", false, 40, "At the very back, you find a surveyor's bag. There is a purse in it, and a map of the canyon with the word \"NO\" written across it.")
 	cache.position = f * Vector3(2.6, 0.82, -33.2)
 	cache.rotation.y = atan2(f.basis.z.x, f.basis.z.z) - 0.4
 	g.add_child(cache)
 	g.spots["slot_cache"] = [f * Vector3(2.2, 0.9, -31.6), atan2(-f.basis.z.x, -f.basis.z.z)]
 	for k in 5:
 		K.boulder(g, f * Vector3([-1.9, 5.3, -2.4, 5.4, -0.4][k], 0.8, [-26.9, -28.2, -30.6, -31.4, -33.4][k]), [0.5, 0.6, 0.7, 0.45, 0.5][k], "slot_loose")
-	WorldProps.plaque(g, f * Vector3(-0.2, 1.4, 1.4), "Read what is scratched here", "Scratched beside the crack at about the height of a very annoyed person:\n\nIT HEARS YOU. IT CANNOT SEE YOU. I CANNOT STRESS THIS ENOUGH.\nWALK LIKE YOU OWE IT MONEY.", 2.0)
+	WorldProps.plaque(g, f * Vector3(-0.2, 1.4, 1.4), "Read what is scratched here", "Someone has scratched a warning next to the crack:\n\nIT CAN HEAR YOU, BUT IT CANNOT SEE YOU.\nHOLD UP YOUR SHIELD AND WALK SLOWLY.", 2.0)
 
 
 # ---------------------------------------------------------------- the painted room, at the Reed's ledge
@@ -252,7 +252,7 @@ func _room() -> void:
 	var slab: Vector3 = f * Vector3(-0.1, 0, -6.52)
 	var sb := WorldProps.body(g, slab, atan2(f.basis.z.x, f.basis.z.z))
 	K.painting(sb, Vector3(0, 1.60, 0), 0.0, Vector2(4.2, 2.2), 0)
-	WorldProps.plaque(sb, Vector3(-0.9, 1.3, 1.1), "Look at the painting", "Four pipes, and a river of wind running along under them. There is a girl at each. It is the same girl; she has the same hair.\n---\nAt the first pipe she holds up her hand, and the lid is drawn all in gold.\n\nAt the second she is behind bars, with a stick.\n---\nAt the third she is not there. There is a round gold thing in a hanging dish, all by itself.\n\nAt the fourth there is a fire. And over the fourth, right up at the top, there she is again.\n---\nFlick: \"First, second, third, fourth. That's not a picture, that's INSTRUCTIONS.\"\n---\nFlick: \"...Funny. Whoever she was, she had an egg.\"", 2.5)
+	WorldProps.plaque(sb, Vector3(-0.9, 1.3, 1.1), "Look at the painting", "The painting shows the four mouths, with the wind flowing under them. The same red-haired girl is standing at each one.\n---\nAt the first one she holds up her hand, and the lid is painted in gold.\n\nAt the second one she is behind bars, with a lever.\n---\nAt the third one she is not there. There is only something round and golden in a hanging dish.\n\nAt the fourth one there is a fire. High above it, at the top, there she is again.\n---\nFlick: \"First, second, third, fourth. This isn't just a picture. These are INSTRUCTIONS!\"\n---\nFlick: \"And look at the third one. She had an egg, just like you.\"", 2.5)
 	g.spots["room_painting"] = [f * Vector3(-1.0, 0.05, -3.8), atan2(-f.basis.z.x, -f.basis.z.z)]
 	g.spots["room_door"] = [f * Vector3(0, 0.05, 1.4), atan2(-f.basis.z.x, -f.basis.z.z)]
 	var hands: Vector3 = f * Vector3(-2.75, 0, -3.2)
@@ -263,8 +263,8 @@ func _room() -> void:
 	KeepKit.stool(sb, Vector3(-2.0, 0.0, 1.6), WorldProps.mat("pale_wood"))
 	WorldProps.plaque(g, f * Vector3(0, 1.2, 0.2), "Look through the bars", func() -> String:
 		if GameState.flag("cn_reed"):
-			return "The keeper's room: a stool, a painted wall, and the stick, leaning the way you left it."
-		return "Bars as thick as your wrist. Behind them somebody has painted the whole of the back wall; there is a stool, and a stick standing up out of a stone, with a blue knob on it.\n---\nFlick: \"Too narrow for you. Too narrow for ME, and I'm mostly fluff. It'd have to be something you could blow through a keyhole. ({ash}.)\"", 1.7)
+			return "This is the keeper's room. The lever is still where you left it."
+		return "There is a small room behind these bars. You can see a painting on the back wall, and a lever with a blue handle.\n---\nFlick: \"You're too big to get through there, and so am I. But ash could get through! Press {ash}!\"", 1.7)
 
 
 # ---------------------------------------------------------------- the whistling gallery
@@ -303,15 +303,15 @@ func _gallery() -> void:
 		gallery_wind.on = not on
 		if on and not GameState.flag("cn_said_stop"):
 			GameState.flags["cn_said_stop"] = true
-			g.say("The round stone puts itself back in its crack and the whistling stops, in the middle of a note.\n---\nFlick: \"Ooh. My feathers have gone back the right way. ...And there's somebody IN there, Ember. Listen.\""))
+			g.say("The round stone goes back into its place, and the wind stops.\n---\nFlick: \"That's much better! And listen, somebody is in there! I think it's one of my friends.\""))
 	var cage := CagedPhoenix.new("canyon_gallery")
 	cage.position = f * Vector3(0.7, 0.0, -12.2)
 	g.add_child(cage)
 	_light(f * Vector3(0.7, 2.8, -11.0), Color(1.0, 0.70, 0.40), 1.7, 6.5)
 	WorldProps.plaque(g, f * Vector3(1.6, 1.3, 1.5), "Look into the whistling hole", func() -> String:
 		if stopper.on:
-			return "A tunnel, going back into the rock. Quite still."
-		return "A tunnel, and a wind coming out of it that would take the hat off a statue. It is not coming from the end, though. It is coming from a crack in the left-hand wall, a few steps in, with bits of round stone lying under it.\n---\nSomething at the far end is cheeping, in between gusts.", 2.0)
+			return "This tunnel goes back into the rock. It is quiet now."
+		return "A very strong wind blows out of this tunnel. It comes from a crack in the left wall, just inside. There are pieces of a round stone on the ground.\n---\nYou can hear something cheeping at the far end.", 2.0)
 
 
 static func _wedge(k: int) -> Mesh:
@@ -339,7 +339,7 @@ func _still() -> void:
 	if GameState.flag("aerie_done"):
 		K.streamer(g, f * Vector3(1.2, 0, -1.4), 2.3, K.DYES[1], Vector3(0.2, 0.4, 1.0), 1.3)
 		_flower(f * Vector3(-0.7, 0.24, -3.0), Color(1.0, 0.62, 0.25))
-		WorldProps.plaque(g, f * Vector3(0, 1.2, -1.6), "Stand here a moment", "There is a breeze in here. It has the shy, careful look of something that has only just been told it is allowed.\n\nOut of the middle of the ash, a flower is coming up.\n---\nFlick: \"...Warm.\"", 2.4)
+		WorldProps.plaque(g, f * Vector3(0, 1.2, -1.6), "Stand here a moment", "There is a little wind in here now, for the first time.\n\nA flower is growing in the middle of the ash.\n---\nFlick: \"It feels warm in here now. I like it.\"", 2.4)
 		return
 	var dead: Array = K.streamer(g, f * Vector3(1.2, 0, -1.4), 2.3, Color(0.34, 0.31, 0.30), Vector3(0.1, 0.2, 1.0), 1.3)
 	(dead[1] as ShaderMaterial).set_shader_parameter("blow", 0.0)
@@ -347,7 +347,7 @@ func _still() -> void:
 	var top: Vector3 = dead[2]
 	var hang := Basis(Vector3(1, 0, 0), 1.42)
 	mi.transform = Transform3D(hang, top - hang * top)
-	WorldProps.plaque(g, f * Vector3(0, 1.2, -1.6), "Stand here a moment", "No wind.\n\nEverywhere else in this canyon something is always moving: a flag, a leaf, your hair. In here a streamer hangs down its pole like a wet sock, and a little heap of grey ash has lain on the floor for so long that it has edges.\n---\nYour breath smokes.\n---\nFlick is right down inside your collar.\n\nFlick: \"It isn't that the wind can't get in. It's that it doesn't WANT to. ...Can we go? Can we go now, please?\"", 2.4)
+	WorldProps.plaque(g, f * Vector3(0, 1.2, -1.6), "Stand here a moment", "There is no wind in here at all.\n\nEverything moves in this canyon, but not in here. A flag hangs straight down, and there is a small pile of grey ash on the floor.\n---\nIt is so cold that you can see your breath.\n---\nFlick hides inside your collar.\n\nFlick: \"The wind could come in here, but it doesn't WANT to. Can we go now, please?\"", 2.4)
 	_light(f * Vector3(0, 2.2, -2.6), Color(0.45, 0.58, 0.85), 0.9, 5.0)
 	surface(f * Vector3(0, 0, -2.5), 4.0, "dirt")
 
@@ -386,7 +386,7 @@ func _narrows() -> void:
 	narrows.pulse = Vector2(2.6, 3.0)
 	narrows.lee.append(sheltered)
 	g.add_child(narrows)
-	WorldProps.plaque(g, L.bank(L.WEST, -61.0, 0.7) + Vector3(0, 1.2, 0), "Read the stone", "THE NARROWS.\n\nIt breathes OUT. It breathes IN.\nWalk on the IN.", 2.2)
+	WorldProps.plaque(g, L.bank(L.WEST, -61.0, 0.7) + Vector3(0, 1.2, 0), "Read the stone", "THE NARROWS\n\nThe wind blows OUT, and then it blows IN.\nWalk when it blows IN.", 2.2)
 	var st: Vector3 = L.bank(L.WEST, -61.0, 0.86)
 	_works.append([st, 3.0])
 	var sb := WorldProps.body(g, st, 0.35)
@@ -446,8 +446,8 @@ func _bridges() -> void:
 		g.held(span, "span", on))
 	WorldProps.plaque(g, c - way2 * 0.9 + Vector3(0, 1.0, 0), "Look at the posts", func() -> String:
 		if span.on:
-			return "WILF'S BRIDGE, it says on the post. It is all there, every plank, as long as you go on thinking about it."
-		return "WILF'S BRIDGE, it says on the post. Under that, in newer paint: MIND THE BRIDGE. Under that: WHAT BRIDGE.\n---\nThe rest of it is hanging down the cliff on both sides.", 1.7)
+			return "The sign says WILF'S BRIDGE. The bridge is whole, for as long as you hold it together."
+		return "The sign says WILF'S BRIDGE. Someone added: \"It's broken!\"\n---\nThe pieces of the bridge are hanging down the cliff on both sides.", 1.7)
 
 
 # ---------------------------------------------------------------- the Candle, and the arch
@@ -459,7 +459,7 @@ func _candle() -> void:
 	K.stack(g, foot, h, 2.7, [[0.0, 1.75], [0.08, 1.35], [0.2, 0.92], [0.34, 1.10], [0.42, 0.78], [0.58, 0.95], [0.66, 0.70], [0.8, 0.72], [0.90, 0.80], [0.94, 1.22], [1.0, 1.15]])
 	_works.append([foot, 6.0])
 	candle = Vector3(foot.x, 47.9, foot.z)
-	var cache := WorldCache.new("cn_candle", true, 10, "On top of the Candle, under a flat stone: a child's shoe, very old, stuffed with wool to make it fit - and wrapped in the wool, something warm.")
+	var cache := WorldCache.new("cn_candle", true, 10, "Under a flat stone on top of the Candle, you find a very old child's shoe. Something warm is wrapped in the wool inside it.")
 	cache.position = candle + Vector3(-0.5, -0.04, -0.5)
 	cache.rotation.y = 0.7
 	g.add_child(cache)
@@ -501,8 +501,8 @@ func _swallow_stair() -> void:
 		WorldProps.part(b, WorldProps.mesh("cn_nest", func() -> Mesh: return K.weathered(K.lathe([[-0.26, 0.04], [-0.16, 0.17], [0.0, 0.25], [0.07, 0.23], [0.02, 0.16]], 12), 0.02, Vector3.ZERO, 6.0)), WorldProps.mat("nest"))
 	WorldProps.plaque(g, L.bench(L.WEST, 0, 41.0, 0.86) + Vector3(0, 1.2, 0), "Look up", func() -> String:
 		if GameState.has_item("updraft"):
-			return "The Swallow Stair: a shelf, and a shelf, and a shelf, all the way up to the rim. Each one is about as far over the last as three good wingbeats.\n---\nFlick: \"You flap. I'll shout encouragement.\""
-		return "Shelves of rock, one over another, all the way up to the rim. The lowest is six times as high as you can jump. The swallows use it as a stair, and are smug about it.\n---\nFlick: \"There's no wind here to ride. You'd have to push yourself UP, somehow. With what? ...No, really, I'm asking. For a friend.\"", 2.0)
+			return "These are the Swallow Stairs, rock shelves that go all the way up to the edge. You need three good wing beats to get from one to the next.\n---\nFlick: \"You can do it! Up, up, up!\""
+		return "There are rock shelves going all the way up to the edge, but even the lowest one is much too high to jump to. Swallows live on them.\n---\nFlick: \"There's no wind here to lift you. You'd have to fly up all by yourself. Maybe we'll learn that one day.\"", 2.0)
 
 
 func _rim() -> void:
@@ -590,7 +590,7 @@ func _basket() -> void:
 		_basket_to = basket_low
 		Sfx.play("stone", -8.0, 1.6)
 		GameState.save_game()
-		return "The pawl has rusted in. You hit it with the flat of the sword, twice, and it un-rusts.\n\nThe basket goes down on its rope, and down, and somebody very small at the bottom shouts \"OI!\", and then, after a moment, \"...OH!\"\n---\n(The basket will take you between the camp and the rim from now on.)", 1.8)
+		return "The lock on the basket is rusty. You hit it with your sword until it opens.\n\nThe basket goes down on its rope. Someone at the bottom shouts: \"Hey, watch out! Oh, it's the basket!\"\n---\n(You can use the basket to travel between the camp and the top now.)", 1.8)
 	wi.name = "Winch"
 	# what there is of the rope below
 	var rope := MeshInstance3D.new()

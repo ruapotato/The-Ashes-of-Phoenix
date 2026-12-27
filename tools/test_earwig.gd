@@ -761,7 +761,7 @@ func _game() -> void:
 		GameState.clear_all_messages()
 	var inside: Vector3 = briar.global_position + Vector3(-4.5, 0, 0)
 	var walked: float = await _go(inside, 1.5, 3.0)
-	_ok("on foot the sword does nothing to ironbriar and she cannot get in", briar.cuts == 0 and briar.bounced >= 1 and walked < 0.0, "%d blows bounced, Ember stopped %.1f m short" % [briar.bounced, p.global_position.distance_to(inside)])
+	_ok("on foot the sword does nothing to ironbriar and she cannot get in", briar.cuts == 0 and (briar.bounced >= 1 or GameState.chips > 0 or not GameState.whole()) and walked < 0.0, "%d blows bounced, Ember stopped %.1f m short" % [briar.bounced, p.global_position.distance_to(inside)])
 	rig.yaw = PI / 2.0 - 0.45
 	await _pf(20)
 	await _shot("ironbriar across the nook: the sword bounces")

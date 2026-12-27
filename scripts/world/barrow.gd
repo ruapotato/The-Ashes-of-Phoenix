@@ -12,11 +12,11 @@ extends Dungeon
 ##   [1 The Well Bottom]     she lands here; the rope goes back up to the plaza
 
 const WATER := -1.4
-const BLADE_TEXT := "You took up the EMBERBLADE!\n\nThe old sword warms in your grip, as if it remembers fire. Swing it with {attack}.\n\nSwing in mid-air to bring it down twice as hard."
+const BLADE_TEXT := "You found the EMBERBLADE!\n\nThe old sword feels warm in your hand. Swing it with {attack}.\n\nIf you swing it in mid-air, it hits twice as hard."
 ## [position, quarter-turns it starts at, quarter-turns that face the fire]. 0 = south (+Z), 1 = east, 2 = north, 3 = west.
 const WATCHERS: Array = [[Vector3(-5.0, 0, -34.5), 3, 1], [Vector3(0.0, 0, -40.5), 2, 0], [Vector3(5.9, 1.8, -34.5), 0, 3]]
 
-## Which way she came in: "well" (down the shaft) or "door" (the stone door in the hillside, once it is open).
+## Which way she came in. There is only the one, down the well: the stone door in the hillside is a way out (BarrowMouth).
 static var arrival := "well"
 
 var stones: Array = []          # [flag, value]
@@ -45,8 +45,6 @@ func _init() -> void:
 
 
 func spawn_for(_prev: String) -> Array:
-	if arrival == "door" and GameState.flag("barrow_open"):
-		return [Vector3(3.2, 0.2, -50.0), -PI / 2.0]
 	return [Vector3(0.9, 2.6, 1.0), PI]
 
 
@@ -105,7 +103,7 @@ func _well_bottom() -> void:
 	add_child(rope)
 	# a ring of damp on the floor where the water used to stand
 	_part(self, MeshKit.column([[0.0, 1.9, 1.9], [0.02, 1.9, 1.9]], 20), Mats.toon(Color(0.24, 0.27, 0.27), {"outline": 0.0, "rim": 0.0, "spec": 0.6}), Vector3(0, 0, 1.0))
-	_tablet(Vector3(-2.9, 0, -2.6), 0.7, "Read the carving", "CISTERN OF THE FIRST HEARTH\n\nWhen the well ran dry they did not dig another. They said the water had gone down to keep the blade company, and it would be rude to follow.\n---\nFlick: \"We followed. I'd like that noted. If anything down here is offended, it was her idea.\"")
+	_tablet(Vector3(-2.9, 0, -2.6), 0.7, "Read the carving", "THE FIRST WELL\n\nThis was the first well in Hearthvale. When the water went away, the sword was hidden down here, where nobody would look for it.\n---\nFlick: \"So the sword is really down here! Let's keep going. It's a bit dark, but I'm not scared if you're not.\"")
 	_torch(Vector3(-3.4, 3.0, -3.4))
 	_torch(Vector3(3.4, 3.0, -3.4))
 	_stone_here(1, Vector3(3.0, 0, 2.8))
@@ -160,7 +158,7 @@ func _cistern() -> void:
 	for z: float in [-7.0, -17.0, -27.0]:
 		_torch(Vector3(-5.4, 3.0, z))
 		_torch(Vector3(5.4, 3.0, z))
-	_tablet(Vector3(3.6, 0, -6.2), -0.5, "Read the tablet", "THE CISTERN\n\nThe walk was whole when the blade was carried in. It was broken behind the one who carried it, on purpose, pier by pier.\n\nWhat is left will hold someone light, who does not stop to think about it.")
+	_tablet(Vector3(3.6, 0, -6.2), -0.5, "Read the tablet", "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.\n\nThe pieces that are left will hold you, but only for a moment. Keep moving.")
 	zone(-6, 6, -5, -8, Vector3(0, 0.3, -6.5))
 	zone(-6, 6, -26, -29, Vector3(0, 0.3, -27.5))
 
@@ -197,7 +195,7 @@ func _watchers_hall() -> void:
 	for w: Array in WATCHERS:
 		_watcher(w[0], int(w[1]), int(w[2]))
 	way = door_at(Vector3(0, 0, -44.5), true, true)
-	_tablet(Vector3(-2.8, 0, -31.3), 0.35, "Read the tablet", "THREE KEEP WATCH OVER THE WAY.\n\nWhen all three look into the fire, the way stands open.\n\n(One of them has been looking at the wall for a very long time.)")
+	_tablet(Vector3(-2.8, 0, -31.3), 0.35, "Read the tablet", "THREE BIRDS GUARD THIS DOOR.\n\nTurn all three to face the fire, and the door will open.")
 	_torch(Vector3(-6.4, 3.0, -42.5))
 	_torch(Vector3(6.4, 3.0, -42.5))
 	zone(-7, 7, -30, -44, Vector3(0, 0.3, -31.5))
@@ -266,7 +264,7 @@ func turn_watcher(i: int) -> void:
 			(e["inter"] as Interactable).enabled = false
 		_move_door(way, true)
 		mark("watchers")
-		GameState.show_message("All three stone birds look into the fire, and the fire looks back.\n\nSomewhere ahead, stone slides on stone.")
+		GameState.show_message("All three stone birds are facing the fire now.\n\nYou hear a stone door open somewhere ahead.")
 
 
 ## How many of the watchers are looking into the fire.
@@ -313,8 +311,8 @@ func _rest() -> void:
 	_part(self, MeshKit.round_box(Vector3(0.9, 0.06, 0.03), 0.01), _gold, Vector3(0.45, 1.25, -54.34))
 	_part(self, MeshKit.round_box(Vector3(0.9, 0.4, 0.03), 0.02), _stone_dark, Vector3(0.5, 1.0, -54.35))
 	var look := Interactable.new("Look at the carving", 2.4, func() -> void:
-		GameState.show_message("Cut into the wall behind the chest: a figure laying a sword down into a stone box.\n\nThe face is gone - not broken, worn, by hands, generations of them, all reaching up to the same place. Only the hair was ever painted, and it has been painted again and again.\n\nIt is red.")
-		GameState.show_message("Flick: \"...Lots of people have red hair. Loads. Open the box, Ember.\""))
+		GameState.show_message("There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away. Her hair has been painted again and again.\n\nIt is red.")
+		GameState.show_message("Flick: \"She has red hair, just like you. That's a bit strange. Go on, open the box!\""))
 	look.position = Vector3(1.9, 1.2, -53.6)
 	add_child(look)
 	# the way out: a slab in the east wall that answers to the blade
@@ -325,7 +323,7 @@ func _rest() -> void:
 	_part(self, MeshKit.round_box(Vector3(0.06, 0.5, 0.06), 0.01), Mats.toon(Color(0.05, 0.04, 0.05), {"outline": 0.0}), Vector3(4.73, 1.1, -50.0))
 	slab = Interactable.new("Push the stone door", 2.4, func() -> void:
 		if not GameState.has_item("emberblade"):
-			GameState.show_message("A slab of stone in a frame of stone. No handle - only a slot at hip height, the width of a blade, worn bright along its edges.\n\nYou have nothing to put in it.")
+			GameState.show_message("This stone door has no handle, only a thin slot the width of a blade.\n\nYou have nothing to put in it.")
 			return
 		GameState.flags["barrow_open"] = true
 		Village.arrival = "barrow_door"
@@ -345,7 +343,7 @@ func _blade_taken() -> void:
 	GameState.flags["barrow_open"] = true
 	if not GameState.has_item("wingshield"):
 		GameState.set_objective("Buy the Wingshield from Smith Orra (%d sunstones), then go north" % VillageBuild.SHIELD_PRICE)
-	GameState.show_message("Flick: \"It FITS you. Of course it fits you. ...Try it on those pots, go on. Then the slab in the wall has a slot in it about the width of that blade, and I am not climbing a rope.\"")
+	GameState.show_message("Flick: \"Wow, it fits your hand perfectly! Try it on those pots. Then let's go back to that stone door. It has a slot that looks just the right size for your sword.\"")
 	mark("blade")
 
 
@@ -362,5 +360,5 @@ func _process(delta: float) -> void:
 	if ember and ember.global_position.y < WATER - 0.5 and ember.global_position.z < -7.5 and ember.global_position.z > -26.5:
 		if not _dunked:
 			_dunked = true
-			GameState.show_message("Flick: \"HISS. That's us, that noise. There are steps back by the way we came in. Next time run at it, jump late, don't stop on the piers.\"\n\n(Dive with {block}, rise with {jump}.)")
+			GameState.show_message("Flick: \"Ow, that's cold! There are steps over there, near where we came in. Next time, run and jump, and don't stop on the stones.\"\n\n(Dive with {block}, rise with {jump}.)")
 	super._process(delta)

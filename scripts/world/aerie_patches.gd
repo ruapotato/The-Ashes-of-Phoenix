@@ -170,8 +170,8 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			Sfx.play("rustle", -6.0, 0.7)
 			if not _hinted:
 				_hinted = true
-				GameState.show_message("It gives, and billows, and takes no harm. There is nothing behind it to hit it AGAINST.")
-				GameState.show_message("Flick: \"Get ABOVE it! Go up on the wind and come down on its HEAD!\"")
+				GameState.show_message("You hit the cloth, but it only moves out of the way.")
+				GameState.show_message("Flick: \"Get above it! Ride up on the wind, and then come down on its head!\"")
 		return
 	if open_():
 		_strike(dmg)

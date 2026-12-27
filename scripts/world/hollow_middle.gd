@@ -10,17 +10,17 @@ const TOP_Y := 12.4
 const GATE_Z := -83.0
 const BLACK := Vector3(28, Y3, -86)
 
-const T_NEST := "There was a nest. There was something she kept going back to it for.\n\nI have made the nest twice as big, in case that was it."
-const T_GATE := "IT OPENS WHEN YOU GO.\nIT ALWAYS OPENS WHEN YOU GO."
+const T_NEST := "SHE HAD A NEST. SHE ALWAYS WENT BACK TO IT.\n\nI made this one twice as big, so that she might come here too."
+const T_GATE := "IT OPENS WHEN YOU GO AWAY.\nIT ALWAYS OPENS WHEN YOU GO AWAY."
 const T_NAMES: Array[String] = [
-	"The one with the wings. She is laughing. In his copy he has given her a great many teeth.",
-	"The one with the pool. He has put the grey shape in very carefully, and then moved it a little nearer.",
-	"The smith. He has not drawn the fire. He has left a hole where it was.",
-	"The one with the egg. He has got her hands exactly right.",
-	"The one holding the gate. This is from the other side.",
-	"The one with the sails. Only her feet are in the picture. He must have been looking up.",
-	"The one with the lamp, on the stair, going down. She has turned round. She has seen something.",
-	"This one is still wet.\n\nIt is you, in what you have got on. There is a long grey hand on your shoulder.\n---\nYou look at your shoulder.\n---\nFlick: \"There's nothing there. I CHECKED. I'm checking all the time.\""]
+	"This is the girl with the wings. She is laughing.",
+	"This is the girl by the pool. The grey figure stands a little closer to her than in the real painting.",
+	"This is the smith. There is no fire in this picture, only an empty hole where it should be.",
+	"This is the girl with the egg. He has painted her hands very carefully.",
+	"This is the girl who held the gate. In this picture you see her from the other side.",
+	"This is the girl with the sails. You can only see her feet, because he was looking up at her from below.",
+	"This is the girl with the lamp, on the stairs. She has turned around, because she has seen him.",
+	"This picture is new. The paint is still wet.\n\nIt is you, just as you look now. There is a long grey hand on your shoulder.\n---\nYou look at your shoulder.\n---\nFlick: \"There's nothing there, Ember. I looked. I keep looking.\""]
 
 var pan_a: AnimatableBody3D
 var pan_b: AnimatableBody3D
@@ -70,7 +70,7 @@ func _ledge3() -> void:
 	r.back = Vector3(-31.5, Y3 + 0.3, -58)
 	lip("ledge3", "e", -58.0, 4.6, 4.4)
 	web3 = curtain("ledge3", "e", -58.0, 4.6, 6.0)
-	var it := Interactable.new("Look down", 2.4, func() -> void: tell("From here it is a nest. It is the biggest you have ever seen, and somebody has built it by hand, out of what was left over from fires.\n---\nThe light in the middle is not a light. It is a very small coal, and something is sitting beside it."))
+	var it := Interactable.new("Look down", 2.4, func() -> void: tell("From here you can see that it is a nest. It is huge, and someone built it by hand, out of burnt wood.\n---\nThe light in the middle is a very small coal. Someone is sitting next to it."))
 	it.position = Vector3(-15.8, Y3 + 1.0, -58)
 	_root.add_child(it)
 	_light(Vector3(-28, Y3 + 5.0, -58), Color(0.72, 0.82, 1.0), 2.6, 14.0)
@@ -78,7 +78,7 @@ func _ledge3() -> void:
 	still(Vector3(-26, Y3 + 3, -58), Vector3(8, 3, 8))
 	dress_room("ledge3", 7, [Vector3(-18.5, 0, -58)])
 	pots([Vector3(-34.0, Y3, -61.4), Vector3(-33.6, Y3, -53.6)])
-	_say("ledge3", "Flick: \"Seven little houses hanging in the dark. No. Look. The ones we've done have got a LIGHT on.\"", func() -> bool: return coals_lit() > 0)
+	_say("ledge3", "Flick: \"There are seven little rooms hanging in the dark. The ones where we've been have a light on now!\"", func() -> bool: return coals_lit() > 0)
 	_pack("ledge3", "ledge3", [["h", Vector3(-31, Y3 + 0.1, -55)], ["h", Vector3(-31, Y3 + 0.1, -61)]])
 
 
@@ -92,7 +92,7 @@ func _swept() -> void:
 		var p := c + Vector3(cos(a) * 5.0, 0, sin(a) * 4.2)
 		_part(_root, MeshKit.blob(k, 0.22, 1.5, 0.55), stone("ash"), p + Vector3(0, 0.02, 0), Vector3(0.75, 0.42, 0.70))
 		_part(_root, MeshKit.ring(1.05, 1.0, Vector2(0.07, 0.03), 28, 5), char_wood(), p + Vector3(0, 0.02, 0))
-	var it := Interactable.new("Look at the heaps", 2.2, func() -> void: tell("He has swept the floor. Every heap has got a ring drawn round it, and by every ring there is a number.\n\nThe last heap has not got a ring yet. It is about as much as you would leave, if you burned.\n---\nFlick: \"Mind where you step. That might be somebody's knees.\""))
+	var it := Interactable.new("Look at the heaps", 2.2, func() -> void: tell("Someone has swept the floor. There are neat little piles of ash, with a ring and a number around each one.\n\nThe last pile has no ring yet. It is about as much ash as you would leave behind.\n---\nFlick: \"Please walk around them, Ember. I think those are all you.\""))
 	it.position = c + Vector3(1.0, 1.0, 2.0)
 	_root.add_child(it)
 	_part(_root, MeshKit.tube(PackedVector3Array([c + Vector3(1.4, 0.05, 3.4), c + Vector3(1.2, 0.09, 2.2), c + Vector3(1.0, 0.07, 1.4)]), [0.035, 0.035, 0.03], 7), oak(), Vector3.ZERO)
@@ -134,7 +134,7 @@ func _nest_room() -> void:
 		var e: Vector2 = r.edge(a, 0.5)
 		root(PackedVector3Array([Vector3(e.x, Y3 + 7.0, e.y), Vector3(e.x * 0.92, Y3 + 10.6, lerpf(-31, e.y, 0.90)), Vector3(e.x * 0.7, Y3 + TOP_Y - 0.7, lerpf(-31, e.y, 0.66))]), 0.6, 0.35, "nest")
 	chest_k3 = key_chest(Vector3(-2.6, Y3 + TOP_Y, -24.6), PI - 0.3, false, "k3")
-	coal("nest", Vector3(2.4, Y3 + TOP_Y, -24.8), "Straw goes gold from the middle out. There are still no birds. But you can see now that there is room for some.\n---\nFlick, quietly: \"Cheep.\"\n---\nNobody answers. He seems pleased to have asked.")
+	coal("nest", Vector3(2.4, Y3 + TOP_Y, -24.8), "The straw turns gold. There are still no birds in the nest, but now there is room for some.\n---\nFlick, quietly: \"Hello?\"\n---\nNobody answers, but he looks glad that he asked.")
 	for k in 9:         # perches, with nobody on them
 		var a: float = 0.4 + k * 0.66
 		var y: float = 3.4 + 1.25 * fmod(k * 2.0, 7.0)
@@ -153,7 +153,7 @@ func _nest_room() -> void:
 	still(Vector3(0, Y3 + 6, -31), Vector3(7, 6, 7), 90)
 	litter(r, 26, 5, Color(0.66, 0.66, 0.70))
 	dress_room("nest", 5)
-	_say("nest", "Flick: \"It's a nest. It's a really, REALLY big - where is everybody?\"")
+	_say("nest", "Flick: \"It's a nest! It's a really, really big one. But where is everybody?\"")
 	_pack("nest", "nest", [["t", Vector3(1, Y3 + 0.1, -34)]])
 
 
@@ -189,7 +189,7 @@ func _tick_nest(ember: EmberPlayer, delta: float) -> void:
 		var side: Vector3 = up.cross(Vector3.FORWARD).normalized()
 		(e[0] as Node3D).transform = Transform3D(Basis(side, up * d.length(), side.cross(up)), from)
 	if down and pan_b.position.y > Y3 + 7.1 and once("balance") and _live:
-		tell("Flick: \"You weigh exactly the same as you. I don't know what I expected.\"" if leaving != null and is_instance_valid(leaving) else "The nest goes down, and the perch goes up. There is nobody on the perch.")
+		tell("Flick: \"The other you weighs just as much as you do, so it goes up and down like a seesaw!\"" if leaving != null and is_instance_valid(leaving) else "The nest goes down and the perch goes up, but there is nobody on the perch.")
 
 
 ## A gate that somebody is holding from the other side. It will not have her near it. It lifts as she goes away.
@@ -225,13 +225,13 @@ func _gate_room() -> void:
 	gate_it = Interactable.new("Tell her she can stop now", 2.0, _let_gate_go)
 	gate_it.position = Vector3(-28, Y3 + 1.0, GATE_Z - 1.6)
 	_root.add_child(gate_it)
-	coal("gate", Vector3(-31.8, Y3, -90.4), "Blue comes back to the stone. The gate was never shut to keep anybody in.")
+	coal("gate", Vector3(-31.8, Y3, -90.4), "The stone turns blue again. This gate was never closed to keep anyone in.")
 	carving(Vector3(-24.4, Y3, -79.4), -0.5, T_GATE)
 	_light(Vector3(-28, Y3 + 4.6, -78.6), Color(1.0, 0.80, 0.56), 2.2, 9.0)
 	_light(Vector3(-28, Y3 + 4.8, -89), Color(1.0, 0.80, 0.56), 2.6, 11.0)
 	dress_room("gate", 6, [Vector3(-36, 0, -83), Vector3(-20, 0, -83)])
 	pots([Vector3(-33.6, Y3, -86.4), Vector3(-22.4, Y3, -77.6)])
-	_say("gate", "The gate is open. You can see right through it to the other side.\n\nYou take a step, and it comes down a hand's breadth.\n---\nFlick: \"It's SHY.\"", func() -> bool: return not done("gate"))
+	_say("gate", "The gate is open, and you can see through to the other side.\n\nWhen you take a step toward it, it comes down a little.\n---\nFlick: \"I think it only stays open when you walk away from it.\"", func() -> bool: return not done("gate"))
 
 
 func _tick_gate(ember: EmberPlayer, delta: float) -> void:
@@ -257,7 +257,7 @@ func _let_gate_go() -> void:
 	var tw := create_tween()
 	tw.tween_method(func(k: float) -> void: girl.set_instance_shader_parameter("hold", k), 1.0, 0.0, 1.8)
 	tw.tween_callback(holder.queue_free)
-	tell("She does not turn round. After a bit she takes one hand off the gate, and nothing happens. Then she takes off the other.\n---\nThere is a very long breath, and nobody there.")
+	tell("She does not turn around. After a while she lets go of the gate with one hand, and nothing happens. Then she lets go with the other.\n---\nShe takes a long breath, and then she is gone.")
 
 
 func _likeness() -> void:
@@ -280,7 +280,7 @@ func _likeness() -> void:
 	still(c + Vector3(0, 3, 0), Vector3(9, 2, 6), 40)
 	flakes(r, 9, 1.2, 14)
 	lock_black = way_lock("likeness", "black", "l3", 0.35)
-	_say("likeness", "Pictures. You have seen all of them before, on other walls. These are copies, from memory, by somebody who has not got very steady hands.\n---\nFlick: \"They're not in any order. I checked. He just couldn't stop.\"")
+	_say("likeness", "There are paintings on all the walls. You have seen them before, in other places. Someone copied them from memory, with hands that were not very steady.\n---\nFlick: \"He painted you so many times. I think he misses you.\"")
 	_pack("likeness", "likeness", [["g", c + Vector3(3, 0.1, 1.5)], ["g", c + Vector3(-2, 0.1, 2.0)]])
 
 
@@ -338,7 +338,7 @@ func _tick_black(ember: EmberPlayer) -> void:
 		if egg != null:
 			egg.take_back()
 		other.wake()
-		tell("She has your hair, with no fire in it, and your sword, with no edge on it. She has been standing here with her back to the door.\n---\nTHE OTHER ONE\nknows what you knew, the day you picked up a sword\n---\nFlick: \"She hasn't got a me.\"")
+		tell("She looks just like you, but her hair is not burning, and her sword is grey. She was waiting here with her back to the door.\n---\nTHE OTHER ONE\nShe knows everything you knew when you first picked up a sword.\n---\nFlick: \"She doesn't have anybody like me.\"")
 	elif other_state == 1 and not inside and not ember.hatching:
 		other_state = 0
 		other.reset()
@@ -351,7 +351,7 @@ func _on_other_done() -> void:
 	_move_door(black_in, true)
 	_move_door(black_out, true)
 	GameState.heal_full()
-	tell("She lets the sword down. She looks at it as if somebody had only just put it in her hand.\n\nThen she looks at you, for quite a long time, and goes: down, through the floor, the way ash does.\n---\nFlick: \"I didn't like her. ...I didn't like hitting her, though.\"")
+	tell("She lowers her sword and looks at it, as if she does not know why she has it.\n\nThen she looks at you for a long time, and sinks through the floor like ash.\n---\nFlick: \"I'm glad that's over. I didn't like it when you had to hit her.\"")
 
 
 func _candle() -> void:
@@ -373,12 +373,12 @@ func _candle() -> void:
 	_root.add_child(l)
 	var it := Interactable.new("Look at the candle", 2.0, func() -> void:
 		GameState.heal_full()
-		tell("A stub of candle, on a saucer from your own kitchen. You wondered where that had got to.\n\nHe has been sitting here with it. The ash is worn smooth.\n---\nYour hearts are whole.\n---\nFlick: \"He's been sitting under our HOUSE, with our SAUCER, and he never even - he could have KNOCKED.\""))
+		tell("This is an old candle, on a saucer from your own kitchen. You had been looking for that saucer.\n\nSomeone has sat here for a long time. You sit down for a moment, too.\n---\nAll your hearts are full again.\n---\nFlick: \"He was sitting right under our house, all alone. He could have knocked. We would have let him in.\""))
 	it.position = at + Vector3(0.3, 1.0, 0.5)
 	_root.add_child(it)
 	flakes(r, 7, 1.2, 61)
 	pots([Vector3(31.8, Y3, -62.4), Vector3(32.4, Y3, -61.4)])
-	_say("candle", "It is a very small room, and there is a candle in it.")
+	_say("candle", "This is a very small room with a candle in it.")
 
 
 func _restore_middle() -> void:

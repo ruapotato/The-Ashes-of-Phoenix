@@ -15,10 +15,10 @@ const FLUE := Vector3(0, D0, -32.95)
 const SLOT := Vector3(0, D0, -32.50)       # where the egg must be put
 const LANES: Array[float] = [-22.8, -27.0, -31.4]
 
-const T_DOOR := "KNOCKING IS NO USE.\n\nThis door is a weathercock. It answers to wind, and nothing else.\nTURN THE COWL TO MEET WHAT BLOWS."
-const T_KITE := "THE WEATHER KITE\n\nHangs in the Windpipe by whatever wind there is.\nEVERY SLAT YOU OPEN IN THE SHAFT LETS IT DOWN BY ONE BAND.\n\nWhen it touches the GOLD HOOK, and not before, it winds up the lid.\n(Four shutters. One to a floor. Count your slats.)"
-const T_LOG := "THE LOG\n\nMonday. Fine, blowing.\nTuesday. Fine, blowing.\nWednesday. Something lay down.\nThursday. Can't hear the pipes.\nFriday. We're all going down till it's better. SOMEBODY REMEMBER THE SMALL ONE."
-const T_NAMES := "FLEDGED FROM THIS ROOM\n\nBarley, first perch.\nTam and Tansy, third perch, the same day, and never let anyone forget it.\nOld Drum, all five, asleep.\n\nAt the bottom, in smaller writing: \"Not yet. Not to be hurried.\""
+const T_DOOR := "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in.\n---\nSomeone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. You can cut the two low ones. The one on the mast is tied with TARRED ROPE, so keep fire away from it."
+const T_KITE := "THE WEATHER KITE\n\nThis kite flies in the Windpipe.\nEVERY SHUTTER THAT IS OPEN IN THE SHAFT MAKES IT SINK. Close them, and it rises.\n\nWhen it reaches the GOLD HOOK, it winds up the lid at the top.\n(There are four shutters, one on each floor.)"
+const T_LOG := "THE DIARY\n\nMonday. Good weather, windy.\nTuesday. Good weather, windy.\nWednesday. Something lay down up there.\nThursday. We can't hear the pipes anymore.\nFriday. We are all leaving until it gets better. SOMEBODY PLEASE REMEMBER THE LITTLE ONE."
+const T_NAMES := "THESE BIRDS LEARNED TO FLY IN THIS ROOM\n\nBarley, from the first perch.\nTam and Tansy, from the third perch, on the same day.\nOld Drum, from the fifth perch, in his sleep.\n\nAt the bottom, in small letters: \"Not yet. But there is no hurry.\""
 
 # the windpipe
 var segs: Array[Wind] = []
@@ -28,8 +28,9 @@ var shutters: Array[Dictionary] = []       # one to a floor: {n, open, slats, it
 # doorstep
 var cock: AnimatableBody3D
 var cowl: Node3D
-var cowl_dir := 1                          # which way its mouth looks: 0 east, 1 south, 2 west, 3 north
-var cowl_it: Interactable
+var knots: Array = []                      # what ties the canvas over its mouth: Lashing, three of them
+var _canvas: Node3D
+var _cord: MeshInstance3D
 var _pipe_flags: Array = []
 # vent hall
 var vent_a: Vent
@@ -44,7 +45,8 @@ var _flap: Node3D
 var flue_wind: Wind
 var flue_cross: Wind
 var flue_east := false
-var flue_it: Interactable
+var _flue_tails: Array = []                # [the streamers of a window, which way is in]: east, west
+var b_shutter: Broken                      # the shutter of the east window, over the flue
 var _flue_vane: Node3D
 var chest_k1: Chest
 var foot_gate: Node3D
@@ -154,7 +156,7 @@ func _build_windpipe() -> void:
 	_shutter(1, 315.0, 3)
 	_shutter(2, 135.0, 4)
 	_shutter(3, 315.0, 7)
-	_say("shaft1", "It goes up. It goes up a very long way, floor over floor, and then there is a lid on it.\n\nNothing is moving in there at all.\n---\nFlick: \"It's called the WINDPIPE. It says so on the - Ember, that's a big hole. Ember. That's a big hole.\"")
+	_say("shaft1", "A huge shaft goes up through all the floors. There is a lid on it, far above.\n\nThe air in there is not moving.\n---\nFlick: \"This is the Windpipe. Be careful, Ember, that's a really big hole!\"")
 
 
 func rock_step() -> ShaderMaterial:
@@ -269,7 +271,8 @@ func _build_doorstep() -> void:
 		_pipe_flags.append(streamer(Vector3(2.55 - k * 0.12, 2.75 + 0.12 * k, 19.05), 1.3, [GOLDEN, CREAM, RUST][k], CREAM, 0.14))
 	var pipe_body := StaticBody3D.new()
 	_root.add_child(pipe_body)
-	cowl_it = lever(Vector3(7.5, 0, 28.6), 0.6, "Turn the cowl", _turn_cowl)[0]
+	cowl.rotation.y = -PI * 0.5                # (it looks west, into the wind. It always has)
+	_tie_up_horn(tt)
 	carving(Vector3(-3.6, 0, 22.4), 0.35, T_DOOR, "Read the door-board")
 	cock = cock_door(way_point("doorstep", "shaft1", 0.10), true, false)
 	_light(Vector3(0, 5.0, 26), Color(1.0, 0.86, 0.68), 2.6, 16.0)
@@ -277,7 +280,7 @@ func _build_doorstep() -> void:
 	basket(Vector3(-7.6, 0, 26.0), 1.1, 2)
 	coil(Vector3(-6.4, 0, 27.0), 0.5, 6)
 	pots([Vector3(10.6, 0, 26.6), Vector3(11.4, 0, 27.6), Vector3(-11.0, 0, 28.2)])
-	_say("doorstep", "Behind you there is a great deal of air. In front of you there is a door with a face on it, and it isn't moving.\n---\nFlick: \"I'm not saying anything. I'm just SAYING it's very high.\"", func() -> bool: return not done("cock"))
+	_say("doorstep", "You are standing on a small ledge, very high up. In front of you there is a big round door with a face on it.\n---\nFlick: \"We're really high up. Please don't go near the edge.\"", func() -> bool: return not done("cock"))
 
 
 ## A bare pole stepped in a ring of stones.
@@ -300,32 +303,168 @@ func _horn(at: Node3D, s: float = 1.0) -> void:
 	_part(at, loop(0.40 * s, 0.40 * s, Vector2(0.06, 0.08) * s, 20, 6), brass(), Vector3(0, 0.03, 0) * s)
 
 
-func _turn_cowl() -> void:
-	cowl_dir = {1: 0, 0: 3, 3: 2, 2: 1}[cowl_dir]          # south, east, north, west, and round again
-	Sfx.play("stone", -7.0, 1.2)
-	var want: float = _cowl_yaw()
-	create_tween().tween_property(cowl, "rotation:y", cowl.rotation.y + wrapf(want - cowl.rotation.y, -PI, PI), 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+## A rope from the canvas to something it is made fast to, with a fat knot where a blade - or a spark - can get at it.
+class Lashing extends StaticBody3D:
+	signal parted
+	var cut := false
+	var fuse := PackedVector3Array()       # a tarred cord that comes down from it, foot first: fire takes it, a blade does not
+	var _burning := false
+	var _rope: MeshInstance3D
+	var _knot: Node3D
+
+	func _init(at: Vector3, to: Vector3, m: Material, m_knot: Material) -> void:
+		add_to_group("flare_target")
+		position = at
+		_rope = MeshInstance3D.new()
+		var far: Vector3 = to - at
+		_rope.mesh = MeshKit.tube(PackedVector3Array([Vector3.ZERO, far * 0.5 - Vector3(0, 0.05, 0), far]), [0.05, 0.045, 0.05], 7)
+		_rope.material_override = m
+		add_child(_rope)
+		_knot = Node3D.new()
+		add_child(_knot)
+		for k in 3:
+			var mi := MeshInstance3D.new()
+			mi.mesh = MeshKit.ring(0.13, 0.13, Vector2(0.055, 0.055), 18, 7)
+			mi.material_override = m_knot
+			mi.rotation = Vector3(k * 1.1, k * 0.8, 0.4)
+			_knot.add_child(mi)
+		for sx: float in [-1.0, 1.0]:
+			var tail := MeshInstance3D.new()
+			tail.mesh = MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(sx * 0.14, -0.12, 0.05), Vector3(sx * 0.17, -0.36, 0.08)]), [0.04, 0.035, 0.05], 6)
+			tail.material_override = m_knot
+			_knot.add_child(tail)
+		var cs := CollisionShape3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.34
+		cs.shape = ball
+		add_child(cs)
+
+	func take_hit(_from: Node3D, _dmg: int) -> void:
+		if fuse.is_empty():
+			part()
+
+	func on_flare(at: Vector3) -> void:
+		if fuse.is_empty():
+			if at.distance_to(global_position) < 1.5:
+				part()
+		elif not _burning and Vector2(at.x - fuse[0].x, at.z - fuse[0].z).length() < 1.9 and at.y < fuse[0].y + 1.6:
+			_burn()
+
+	## The fire goes up the cord to the knot.
+	func _burn() -> void:
+		_burning = true
+		Sfx.play("flame", -4.0, 1.2)
+		var fire := FoeKit.motes(Color(1.0, 0.62, 0.20), 44, 1.2, 0.13, 0.5)
+		fire.gravity = Vector3(0, 1.6, 0)
+		fire.emission_sphere_radius = 0.10
+		var glow := OmniLight3D.new()
+		glow.light_color = Color(1.0, 0.6, 0.25)
+		glow.light_energy = 2.6
+		glow.omni_range = 5.0
+		fire.add_child(glow)
+		get_parent().add_child(fire)
+		fire.global_position = fuse[0]
+		fire.emitting = true
+		var tw := create_tween()
+		for i in range(1, fuse.size()):
+			tw.tween_property(fire, "global_position", fuse[i], 1.1 / (fuse.size() - 1))
+		tw.tween_callback(func() -> void:
+			fire.emitting = false
+			glow.queue_free()
+			part())
+		tw.tween_interval(0.8)
+		tw.tween_callback(fire.queue_free)
+
+	func part(at_once: bool = false) -> void:
+		if cut:
+			return
+		cut = true
+		remove_from_group("flare_target")
+		collision_layer = 0
+		if at_once:
+			visible = false
+			return
+		Sfx.play("swing", -6.0, 1.5)
+		Sfx.play("rustle", -6.0, 1.3)
+		var tw := create_tween()
+		tw.tween_property(_rope, "scale", Vector3(0.02, 0.02, 0.02), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_knot, "position:y", -0.6, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_knot, "scale", Vector3.ONE * 0.05, 0.35)
+		tw.tween_callback(func() -> void: visible = false)
+		parted.emit()
+
+
+## The horn's mouth has a canvas over it, tied down in three places: to a peg on either side, and to the mast in front.
+func _tie_up_horn(tt: StaticBody3D) -> void:
+	var mouth := Vector3(5.6 - 1.15, 1.6 + 0.95, 27.2)
+	_canvas = Node3D.new()
+	_canvas.position = mouth
+	_canvas.rotation.y = -PI * 0.5             # (its own +z looks out of the mouth)
+	_root.add_child(_canvas)
+	var prof: Array = [[-0.30, 1.26, 1.26], [-0.06, 1.33, 1.33], [0.06, 1.28, 1.28], [0.12, 0.90, 0.90], [0.05, 0.45, 0.45], [0.0, 0.02, 0.02]]      # (the wind has pushed it in, in the middle)
+	_part(_canvas, MeshKit.column(prof, 26, false, false), cloth(CREAM), Vector3.ZERO).rotation.x = PI * 0.5
+	_part(_canvas, loop(1.33, 1.33, Vector2(0.05, 0.06), 30, 6), rope(), Vector3(0, 0, -0.05)).rotation.x = PI * 0.5
+	for k in 9:
+		var a: float = TAU * k / 9.0 + 0.2
+		var hem := _part(_canvas, poly_mesh(PackedVector2Array([Vector2(-0.24, 0.0), Vector2(0.24, 0.0), Vector2(0.17, -0.34), Vector2(-0.12, -0.42)]), 0.03), cloth(CREAM if k % 2 == 0 else RUST), Vector3(cos(a) * 1.28, sin(a) * 1.28, -0.24))
+		hem.rotation = Vector3(-0.5, 0, a + PI * 0.5)
+	var mast := Vector3(1.9, 0, 27.2)
+	mast_pole(mast, 4.9)
+	var spots: Array = [[Vector3(3.1, 0.95, 29.7), mouth + Vector3(-0.05, -0.75, 1.05)], [Vector3(3.1, 0.95, 24.7), mouth + Vector3(-0.05, -0.75, -1.05)], [mast + Vector3(0.16, 4.35, 0), mouth + Vector3(-0.05, 1.30, 0)]]
+	for i in 3:
+		var k := Lashing.new(spots[i][0], spots[i][1], rope(), cloth([RUST, BLUE, GOLDEN][i]))
+		_root.add_child(k)
+		knots.append(k)
+		k.parted.connect(_knot_gone.bind(i))
+		if i < 2:
+			var foot: Vector3 = spots[i][0]
+			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(foot.x - 0.10, -0.1, foot.z), Vector3(foot.x, 0.6, foot.z), Vector3(foot.x + 0.02, 0.92, foot.z)]), [0.13, 0.10, 0.08], 8), pole(), Vector3.ZERO)
+	# the last of them is made fast with a tarred cord, wound down the mast to where a person can reach it
+	var cord := PackedVector3Array()
+	for i in 41:
+		var u: float = i / 40.0
+		var a: float = u * TAU * 5.0 + PI
+		cord.append(mast + Vector3(cos(a) * 0.15, lerpf(0.75, 4.30, u), sin(a) * 0.15))
+	(knots[2] as Lashing).fuse = cord
+	_cord = _part(_root, MeshKit.tube(cord, _same(0.045, 41), 6), Mats.toon(Color(0.10, 0.08, 0.08), {"spec": 0.7, "outline": 0.0}), Vector3.ZERO)
+	_part(_root, MeshKit.tube(PackedVector3Array([mast + Vector3(-0.15, 0.75, 0), mast + Vector3(-0.32, 0.60, 0.05), mast + Vector3(-0.38, 0.30, 0.02)]), [0.045, 0.05, 0.075], 7), Mats.toon(Color(0.10, 0.08, 0.08), {"spec": 0.7, "outline": 0.0}), Vector3.ZERO).name = "CordTail"
+	tt.set_meta("no_grab", true)
+
+
+func _knot_gone(i: int) -> void:
+	mark("knot%d" % i)
+	if i == 2:
+		_burnt_cord()
+	var left: int = knots.filter(func(k: Lashing) -> bool: return not k.cut).size()
+	if left > 0:
+		create_tween().tween_property(_canvas, "rotation:z", _canvas.rotation.z + (0.16 if i == 0 else -0.16), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if left == 1 and not (knots[2] as Lashing).cut:
+			tell("Only the knot at the top of the mast is left.\n---\nFlick: \"You can't reach that one with your sword. But the cord comes all the way down the mast, and tar burns really well.\"")
+		else:
+			GameState.toast("One knot left" if left == 1 else "Two knots left")
+		return
 	if done("cock"):
 		return
-	if cowl_dir == 2:
-		get_tree().create_timer(0.9, false).timeout.connect(func() -> void:
-			if done("cock") or cowl_dir != 2:
-				return
-			mark("cock")
-			_open_cock(false)
-			tell("The cowl takes a mouthful. Something goes gulping along the pipe - and the door swings its face to the wind, and stands there edge on, humming.\n---\nFlick: \"It said hello!\""))
-	elif once("cowl%d" % cowl_dir):
-		if cowl_dir == 0:
-			tell("Now the cowl looks where the streamers are pointing. The wind goes past it and takes no notice.\n---\nFlick: \"It's looking where the wind's GOING.\"")
-		else:
-			tell("The cowl stands side-on. The wind blows across its mouth, and it hoots, once, and gets nothing.\n---\nFlick: \"It wants it straight in the FACE.\"")
-	else:
-		GameState.toast("The wind goes past it")
+	mark("cock")
+	# the wind takes it off her hands
+	Sfx.play("swing", -2.0, 0.4)
+	Sfx.play("rustle", 0.0, 0.6)
+	var tw := create_tween()
+	tw.tween_property(_canvas, "position", _canvas.position + Vector3(-0.7, 1.5, 0.3), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(_canvas, "rotation", Vector3(-1.2, -PI * 0.5, 0.4), 0.35)
+	tw.tween_property(_canvas, "position", Vector3(24.0, 9.0, 33.0), 1.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_canvas, "rotation", Vector3(-9.0, 2.0, 5.0), 1.9)
+	tw.tween_callback(func() -> void: _canvas.visible = false)
+	get_tree().create_timer(1.3, false).timeout.connect(func() -> void:
+		_open_cock(false)
+		tell("The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it.\n---\nFlick: \"It worked! Come on, let's go in.\""))
 
 
-## East, south, west, north: the way its mouth looks.
-func _cowl_yaw() -> float:
-	return [PI * 0.5, 0.0, -PI * 0.5, PI][cowl_dir]
+func _burnt_cord() -> void:
+	_cord.visible = false
+	var tail := _cord.get_parent().find_child("CordTail", false, false) as Node3D
+	if tail != null:
+		tail.visible = false
 
 
 func _open_cock(at_once: bool) -> void:
@@ -333,8 +472,10 @@ func _open_cock(at_once: bool) -> void:
 	for s: Streamer in _pipe_flags:
 		s.forced = Vector3(-4.0, 2.5, 1.0)
 	if at_once:
-		cowl_dir = 2
-		cowl.rotation.y = _cowl_yaw()
+		_canvas.visible = false
+		for k: Lashing in knots:
+			k.part(true)
+		_burnt_cord()
 
 
 # ====================================================================== the lodge
@@ -365,7 +506,7 @@ func _build_lodge() -> void:
 	WorldProps.cyl(tb, 1.05, 0.9)
 	# a hammock, still with the shape of somebody in it
 	hammock(spot("lodge", 38, 0.9, 1.5), spot("lodge", 82, 0.9, 1.5), 0.55, Color(0.94, 0.84, 0.62))
-	var c := Chest.new("", "Forty sunstones, tied up in a handkerchief. There is a note: FOR THE FERRY HOME.")
+	var c := Chest.new("", "You find forty sunstones in a handkerchief, and a note: \"For the ferry home.\"")
 	c.position = spot("lodge", 318, 1.5)
 	c.rotation.y = -PI * 0.5 - 0.8 + PI * 0.25
 	_root.add_child(c)
@@ -421,10 +562,10 @@ func _build_fledge() -> void:
 		streamer(to + Vector3(0, -0.05, 0), 0.8, CREAM, CREAM, 0.12)
 		if k == 2:
 			nest(t * Vector3(0, y + 0.02, 0.62), 0.34)
-	names_it = carving(Vector3(3.9, 0, -23.6), -0.5, T_NAMES + "\n---\nFlick has read it too. You can tell because he hasn't said anything.\n---\nFlick: \"...They were nice, here.\"", "Read the names")
+	names_it = carving(Vector3(3.9, 0, -23.6), -0.5, T_NAMES + "\n---\nFlick is quiet for a moment.\n---\nFlick: \"The people here were really nice to us birds.\"", "Read the names")
 	# the top shelf, for later: only wings will get her there
 	balcony("fledge", 236, 304, 3.0, 7.3)
-	var shard := Chest.new("aerie_shard", "Under a great many small feathers, kept warm all this time: an EMBER SHARD.")
+	var shard := Chest.new("aerie_shard", "Under a lot of small feathers, you find an EMBER SHARD. It is still warm.")
 	shard.position = spot("fledge", 270, 1.5, 7.3)
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
@@ -466,15 +607,15 @@ func _build_vents() -> void:
 			return
 		mark("ventgate")
 		_lift_bars(slat_gate)
-		tell("Below you the bars go up into the roof."))[0]
+		tell("Below you, the bars go up."))[0]
 	slat_gate = bars(way_point("vents", "slats", 0.3) + Vector3(0, 1.8, 0), Vector3(4.1, 3.6, 0.12))
-	carving(c + Vector3(-7.0, 0, -4.2), 0.5, "VENTS: A CAUTION\n\nThere is only the ONE wind. Send it here and it isn't there.\n\nHold {jump} to spread your wings and it will take you up. If it won't blow, see what's SITTING on it.", "Read the caution")
+	carving(c + Vector3(-7.0, 0, -4.2), 0.5, "THE AIR VENTS\n\nThere is only ONE wind here. When it blows out of one vent, it does not blow out of the others.\n\nHold {jump} to spread your wings, and it will carry you up. If a vent does not blow, something is probably SITTING on it.", "Read the caution")
 	_light(c + Vector3(0, 5.4, 0), Color(1.0, 0.74, 0.54), 3.0, 14.0)
 	_light(c + Vector3(5, 1.6, 3), Color(0.86, 0.70, 1.0), 1.4, 7.0)
 	dress_room("vents", 8, [spot("vents", 74, 0), spot("vents", 220, 0), spot("vents", 350, 0)])
 	pots([spot("vents", 110, 1.5), spot("vents", 118, 1.5), spot("vents", 40, 1.5)])
-	_say("vents", "In the middle of the floor there is a hole, and wind is coming up out of it as if that were perfectly ordinary.")
-	_say("vents", "Flick: \"That heap's got a FACE.\"", func() -> bool: return ember_near(vent_b.global_position, 7.0))
+	_say("vents", "There is a hole in the middle of the floor, and wind is blowing up out of it.")
+	_say("vents", "Flick: \"That grey pile over there has a face! I think it's asleep.\"", func() -> bool: return ember_near(vent_b.global_position, 7.0))
 
 
 func _spawn_lulls() -> void:
@@ -503,7 +644,7 @@ func _throw_flap() -> void:
 	Sfx.play("block", -7.0, 0.8)
 	_show_flap(false)
 	if flap_to_b and once("flap"):
-		tell("The column in front of you sinks back into the floor. Across the room, something heavy goes OOF in its sleep." if vent_b.blocked() else "The column in front of you sinks back into the floor, and gets up again across the room.")
+		tell("The wind in front of you stops. On the other side of the room, something heavy grunts in its sleep." if vent_b.blocked() else "The wind in front of you stops, and it starts to blow on the other side of the room.")
 
 
 func _show_flap(at_once: bool) -> void:
@@ -559,7 +700,7 @@ func _build_slats() -> void:
 	for z: float in [-24.9, -29.2]:
 		for k in 2:
 			sail(_root, Vector3(25.0 + k * 4.2, y + 4.6, z), 3.6, 4.2, [Color(0.40, 0.24, 0.48), Color(0.96, 0.70, 0.44)][k], 0.25)
-	carving(Vector3(35.6, 0 + y, -29.0), -PI * 0.5, "THE DUST TRAP\n\nEverything loose blows through here on its way OUT.\nIf it goes in and doesn't come out, it is in the pit, with the others.", "Read the board")
+	carving(Vector3(35.6, 0 + y, -29.0), -PI * 0.5, "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle.", "Read the board")
 	_light(Vector3(34, y + 4.4, -26), Color(1.0, 0.76, 0.56), 2.4, 11.0)
 	_light(Vector3(22.0, y + 4.4, -28), Color(1.0, 0.76, 0.56), 2.0, 9.0)
 	_light(Vector3(27, y - 1.8, -28), Color(0.70, 0.56, 1.0), 1.6, 10.0)
@@ -567,7 +708,7 @@ func _build_slats() -> void:
 	fluff(Vector3(28.6, y - 4.0, -30.6), 1.6, 62)
 	dress_room("slats", 6, [Vector3(37, 0, -29), Vector3(27, 0, -36)])
 	_pack("slats", "slats", [["c", Vector3(35.5, y + 0.3, -26)], ["c", Vector3(34.0, y + 0.3, -31)]])
-	_say("slats", "Flick: \"Bars that side. Bars this side. Nothing in the middle. I know what you're going to do, and I'd like it noted that I'm coming too, and nobody asked.\"")
+	_say("slats", "Flick: \"There are bars on that side and bars on this side, and wind in between. You can fly through as ash! I'm coming too, so please hold on to me.\"")
 
 
 func _slat_pit() -> PackedVector2Array:
@@ -632,26 +773,52 @@ func _build_flue() -> void:
 	for q: float in [0.25, 0.6]:
 		var p: Vector3 = pa.lerp(pb, q)
 		_part(_root, MeshKit.tube(PackedVector3Array([p - Vector3(0, 0.1, 0), Vector3(p.x, y, p.z)]), [0.07, 0.09], 6), pole(), Vector3.ZERO)
-	flue_it = lever(Vector3(3.0, y, -29.4), PI, "Turn the vane on top of the flue", _turn_flue)[0]
+	_flue_windows(y)
 	chest_k1 = key_chest(Vector3(5.0, y + 5.15, -33.5), -0.5, false, "k1")
+	chest_k1.opened.connect(func() -> void: keep_it(b_shutter))        # (she needs her hold for other things from here on)
 	foot_gate = bars(way_point("flue", "shaft0", 0.4) + Vector3(0, 1.8, 0), Vector3(4.1, 3.6, 0.12))
 	foot_gate_it = lever(Vector3(2.7, y + 5.15, -32.3), 0.0, "Wind up the gate", func() -> void:
 		if done("footgate"):
 			return
 		mark("footgate")
 		_lift_bars(foot_gate)
-		tell("The bars in the south door go up. That is the way back to the bottom of the Windpipe."))[0]
-	carving(Vector3(-3.6, y, -28.0), 0.4, "LAUNDRY FLUE\n\nPut it in at the bottom. Collect it at the top.\nIF IT COMES STRAIGHT BACK DOWN, YOU HAVE THE VANE THE WRONG WAY.\n\nNo persons. (Osric.)", "Read the board")
+		tell("The bars in the south door go up. Now you can get back to the bottom of the Windpipe."))[0]
+	carving(Vector3(-3.6, y, -28.0), 0.4, "THE LAUNDRY PIPE\n\nPut your washing in at the bottom, and take it out at the top.\nWind comes in through both of the top windows. KEEP THE EAST SHUTTER CLOSED, or everything slides back down.\n\nPeople are not allowed to ride in the pipe. (This means you, Osric.)", "Read the board")
 	_light(Vector3(0, y + 4.6, -26), Color(1.0, 0.76, 0.54), 3.0, 13.0)
 	dress_room("flue", 6, [Vector3(0, 0, -35), Vector3(5, 0, -35), Vector3(-5, 0, -33)])
 	pots([spot("flue", 130, 1.5), spot("flue", 140, 1.5)])
 	_pack("flue", "flue", [["L", Vector3(-4.6, y + 0.1, -25.0)], ["m", Vector3(3, y + 3.6, -25)]])
 
 
-func _turn_flue() -> void:
-	flue_east = not flue_east
-	Sfx.play("stone", -9.0, 1.5)
-	_show_flue(false)
+## Two round windows high in the wall, one at either end of the cross-wind. The east one blows the harder, and its
+## shutter is on the floor in bits. Shut, it leaves the air to the west one.
+func _flue_windows(y: float) -> void:
+	for e: Array in [[334.0, BLUE], [206.0, RUST]]:
+		var t: Transform3D = on_wall("flue", e[0], 0.75, 0.0)
+		_part(_root, loop(1.06, 1.06, Vector2(0.16, 0.20), 30, 7), brass(), t * Vector3(0, 5.1, 0.10)).basis = t.basis * Basis(Vector3.RIGHT, PI * 0.5)
+		_part(_root, MeshKit.column([[0.0, 1.0, 1.0], [0.02, 1.0, 1.0]], 30), glow_mat("dawn", Color(1.0, 0.86, 0.64), 1.0), t * Vector3(0, 5.1, 0.02)).basis = t.basis * Basis(Vector3.RIGHT, PI * 0.5)
+		var tails: Array = []
+		for k in 3:
+			var st: Streamer = streamer(t * Vector3(-0.7 + 0.7 * k, 6.02 - 0.18 * absf(k - 1.0), 0.32), 1.5, e[1], CREAM, 0.16)
+			tails.append(st)
+		_flue_tails.append([tails, t.basis.z])
+	var te: Transform3D = on_wall("flue", 334.0, 0.75, 0.0)
+	b_shutter = broken("flue_shutter", te.origin, te.basis.get_euler().y)
+	b_shutter.centre = Vector3(0, 5.1, 0.3)
+	b_shutter.reach = 13.0
+	for k in 5:
+		var x: float = -0.82 + k * 0.41
+		var tall: float = 2.0 * sqrt(maxf(0.05, 1.0 - x * x * 0.86))
+		piece(b_shutter, MeshKit.round_box(Vector3(0.39, tall, 0.10), 0.03, 0.03, k), pole() if k % 2 == 0 else oak(), Vector3(x, 5.1, 0.30))
+	for dy: float in [-0.5, 0.5]:
+		piece(b_shutter, MeshKit.round_box(Vector3(1.8, 0.16, 0.08), 0.03, 0.02), brass(), Vector3(0, 5.1 + dy, 0.39))
+	for k in 4:
+		_part(b_shutter.ruin, MeshKit.round_box(Vector3(0.38, 1.0 + 0.3 * (k % 2), 0.10), 0.03, 0.05, k + 2), pole() if k % 2 == 0 else oak(), Vector3(-0.7 + 0.5 * k, 0.10 + 0.05 * k, 1.3 + 0.35 * sin(k * 2.0))).rotation = Vector3(PI * 0.5 - 0.08 * k, 0.7 * k, 0)
+	b_shutter.mended.connect(func(on: bool) -> void:
+		flue_east = on or done("k1")
+		_show_flue(false)
+		if on and once("shutter"):
+			tell("The east window is closed. Now the wind at the top of the pipe blows toward the ledge with the chest.\n---\nFlick: \"Try sending the egg up again!\""))
 
 
 func _show_flue(at_once: bool) -> void:
@@ -659,6 +826,9 @@ func _show_flue(at_once: bool) -> void:
 	var st: CPUParticles3D = flue_cross._streaks
 	st.direction = flue_cross.flow.normalized()
 	st.position.x = -absf(st.position.x) if flue_east else absf(st.position.x)
+	for i in _flue_tails.size():
+		for tail: Streamer in _flue_tails[i][0]:
+			tail.forced = (_flue_tails[i][1] as Vector3) * (5.5 if i == 0 else 3.0) if i == 1 or not flue_east else Vector3.ZERO
 	var want: float = PI * 0.5 if flue_east else -PI * 0.5
 	if at_once:
 		_flue_vane.rotation.y = want
@@ -675,7 +845,7 @@ func _tick_flue(ember: EmberPlayer) -> void:
 		put_back(ember, Vector3(0, D0 + 0.1, -30.6), false)
 		Sfx.play("pop", -6.0, 0.7)
 		if once("osric"):
-			tell("You come out of the bottom of the flue rather faster than you went in, and black to the ears.\n---\nFlick: \"No PERSONS.\"")
+			tell("You slide back out of the bottom of the pipe, covered in soot.\n---\nFlick: \"The sign said people can't ride in it! But something smaller could.\"")
 
 
 # ====================================================================== the lungs: where the wind comes in
@@ -726,14 +896,14 @@ func _build_lungs() -> void:
 	fluff(Vector3(-37.0, y, -2.2), 1.2, 72)
 	dress_room("lungs", 6, [Vector3(-40, 0, 0), Vector3(-40, 0, 4), Vector3(-40, 0, -4), Vector3(-27, 0, -10)])
 	pots([spot("lungs", 40, 1.4), spot("lungs", 48, 1.4), spot("lungs", 320, 1.4)])
-	_say("lungs", "This is where the wind comes in. It ought to be deafening.\n\nThree of the grey heaps are lying across it, fast asleep.\n---\nFlick: \"Somebody's put a lid on the WEATHER.\"", func() -> bool: return not done("wind"))
+	_say("lungs", "The wind for the whole tower should come in here, but it is quiet.\n\nThree big grey piles are lying across the opening, fast asleep.\n---\nFlick: \"They're blocking the wind! We have to get them out of there.\"", func() -> bool: return not done("wind"))
 
 
 func _on_lung_lull() -> void:
 	if alive(lung_lulls) == 0:
 		valve_it.enabled = true
 		if not done("wind"):
-			tell("The whole room breathes in.\n\nUnder the wheel the valve is straining like a dog at a gate.")
+			tell("You can feel the wind coming back into the room.\n\nNow you can turn the big valve under the wheel.")
 
 
 func _turn_valve() -> void:
@@ -745,23 +915,27 @@ func _turn_valve() -> void:
 	create_tween().tween_property(_valve, "rotation:z", TAU * 3.0, 3.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	set_stage(1)
 	GameState.set_objective("Ride the Windpipe up")
-	tell("It goes round by itself, faster and faster. Somewhere behind you the Windpipe clears its throat.\n---\nFlick: \"Up?\"\n\nHe doesn't sound quite sure about up.")
+	tell("The valve turns by itself, faster and faster. Behind you, the wind starts to blow in the Windpipe.\n---\nFlick: \"Do we have to go up there now?\"\n\nHe does not sound happy about it.")
 
 
 func _restore_depths() -> void:
 	if done("cock"):
 		_open_cock(true)
+	for i in knots.size():
+		if done("knot%d" % i):
+			(knots[i] as Lashing).part(true)
+			if i == 2:
+				_burnt_cord()
 	if done("ventgate"):
 		slat_gate.queue_free()
 		flap_to_b = true
 	_show_flap(true)
 	if done("footgate"):
 		foot_gate.queue_free()
+	if done("k1") or done("footgate"):
 		flue_east = true
+		keep_it(b_shutter)
 	_show_flue(true)
-	if done("k1") and not done("footgate"):
-		flue_east = true
-		_show_flue(true)
 	_spawn_lulls()
 	if done("wind"):
 		_valve.rotation.z = 0.6

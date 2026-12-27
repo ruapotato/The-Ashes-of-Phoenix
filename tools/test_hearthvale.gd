@@ -394,10 +394,10 @@ func _part_shop() -> void:
 	Input.action_release("move_forward")
 	check("she does not walk while it is open", ember.global_position.distance_to(at) < 0.01)
 	await _key(KEY_ENTER)
-	check("one sunstone short: no sale, and she says where to look", not GameState.has_item("wingshield") and GameState.sunstones == price - 1 and m.said.contains("Roofs. The pond.") and ShopMenu.is_open(), m.said.left(60))
+	check("one sunstone short: no sale, and she says where to look", not GameState.has_item("wingshield") and GameState.sunstones == price - 1 and m.said.contains("the roofs, the pond") and ShopMenu.is_open(), m.said.left(60))
 	await _choose(m, "tea")
 	await _key(KEY_ENTER)
-	check("whole and well, she is not sold tea", GameState.sunstones == price - 1 and m.state_of(1) == "no" and m.said.contains("one piece"), m.said)
+	check("whole and well, she is not sold tea", GameState.sunstones == price - 1 and m.state_of(1) == "no" and m.said.contains("not hurt"), m.said)
 	# leaving with the key that is also a jump: nothing leaks
 	await _choose(m, "leave")
 	await _key(KEY_SPACE, 6)
@@ -424,7 +424,7 @@ func _part_shop() -> void:
 	GameState.clear_all_messages()
 	await _frames(20)
 	m = await _ask()
-	check("afterwards the shield is marked sold and the next thing is chosen", m.state_of(0) == "sold" and m.selected_id() == "tea" and m.said.contains("SOLD"), m.said.left(60))
+	check("afterwards the shield is marked sold and the next thing is chosen", m.state_of(0) == "sold" and m.selected_id() == "tea" and m.said.contains("looks good on you"), m.said.left(60))
 	GameState.add_sunstones(80)
 	await _key(KEY_UP)
 	await _key(KEY_ENTER)
@@ -986,8 +986,8 @@ func _part_barrow() -> void:
 		room.queue_free()
 	await _frames(3)
 	check("villagers indoors point at the well and the courses", hints >= 3, "%d lines" % hints)
-	_use("Push the stone door")
-	check("the barrow door in the hillside does not open from outside", main.area_name == "village" and GameState.message_text.contains("other side"), GameState.message_text.left(40))
+	_use("Try the stone door")
+	check("the barrow door in the hillside does not open from outside, and says so", main.area_name == "village" and GameState.message_text.contains("It only opens from the inside"), GameState.message_text.left(40))
 	GameState.clear_all_messages()
 	Barrow.arrival = "well"
 	await _go("barrow")
@@ -1046,14 +1046,60 @@ func _part_barrow() -> void:
 	_use("Push the stone door")
 	var out: bool = await _arrive("village")
 	var door := Vector3(VillageBuild.BARROW_DOOR.x, 0, VillageBuild.BARROW_DOOR.y)
-	check("with the blade the door opens onto the hillside below the shrine", out and _xz(ember.global_position, door) < 4.0 and _xz(ember.global_position, door) > 1.2, "%.1f m from the door" % _xz(ember.global_position, door))
+	var m: BarrowMouth = _works().mouth
+	var way: Vector3 = m.out
+	var wide := 0.0
+	var began: Vector3 = ember.global_position
+	var free_at := -1
+	Input.action_press("move_back")                 # held all the while: it must make no difference
+	for i in 500:
+		await get_tree().physics_frame
+		wide = maxf(wide, m.opened)
+		if not m.showing:
+			free_at = i
+			break
+	Input.action_release("move_back")
+	check("with the blade the door opens, and she is seen to walk out of it", out and wide > 0.95 and m.into(began.x, began.z).x > 0.8, "opened %.2f, began %.1f m inside" % [wide, m.into(began.x, began.z).x])
+	check("...on to the hillside below the shrine, and is handed back", free_at > 0 and _xz(ember.global_position, door) > 3.0 and _xz(ember.global_position, door) < 7.5 and not ember.frozen and ember.is_physics_processing(), "%.1f m from the door, after %.1f s" % [_xz(ember.global_position, door), free_at / 60.0])
+	check("...and it has shut behind her", m.opened == 0.0 and get_viewport().get_camera_3d() == rig.camera)
 	await _frames(20)
 	check("she is standing on the hill, not in it", ember.is_on_floor() and ember.global_position.y > (main.area as Village).height_at(ember.global_position.x, ember.global_position.z) - 0.1)
-	_use("Push the stone door")
-	var back: bool = await _arrive("barrow")
-	check("after that the door works from outside too, into the blade's rest", back and ember.global_position.z < -45.0, "%s" % ember.global_position)
+	# up the steps again with real inputs, and against the door
+	Input.action_press("move_forward")
+	for i in 260:
+		_aim_at(door - Vector3(m.out.x, 0, m.out.z) * 2.0)
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	var q: Vector2 = m.into(ember.global_position.x, ember.global_position.z)
+	check("the steps go up to it, and the shut slab stops her", q.x < 0.2 and q.x > -1.4 and absf(q.y) < 0.6 and absf(ember.global_position.y - BarrowMouth.FLOOR) < 0.3, "%.2f m in, %.2f along, y %.2f" % [q.x, q.y, ember.global_position.y])
+	var by: Interactable = ember._nearest_interactable()
+	check("there she may try it", by != null and by.prompt == "Try the stone door", by.prompt if by else "nothing")
+	_use("Try the stone door")
+	await _frames(30)
+	check("it does not let her back in", main.area_name == "village" and not main._busy and GameState.message_text.contains("It only opens from the inside") and GameState.message_text != "")
+	GameState.clear_all_messages()
+	Barrow.arrival = "well"
+	await _go("barrow")
 	b = main.area
-	check("what she did down here stays done", b.watching() == 3 and b.way.position.y < -1.5 and b.chest.taken)
+	check("the well is the way down again, and what she did there stays done", ember.global_position.z > -3.0 and b.watching() == 3 and b.way.position.y < -1.5 and b.chest.taken)
+	# the hill: the shrine's floor is on it, not over it, all the way round
+	await _go("village")
+	var hv: Village = main.area
+	var top: float = hv.height_at(Village.SHRINE.x, Village.SHRINE.y)
+	var worst := -9.0
+	for k in 24:
+		var a: float = TAU * k / 24.0
+		worst = maxf(worst, top - hv.surface_y(Village.SHRINE.x + sin(a) * 4.5, Village.SHRINE.y + cos(a) * 4.5))
+	check("the shrine's footing goes down past the grass on every side", worst < 3.0 and worst > -0.1, "the ground is at most %.2f m under its floor, the footing goes down 3.2" % worst)
+	# nothing behind the barrow's face but hill: rays from both sides and from behind meet turf or stone
+	var seen := 0
+	for k2 in 16:
+		var a2: float = TAU * k2 / 16.0
+		var mid := Vector3(door.x, BarrowMouth.FLOOR + 1.2, door.z) - way * 2.0
+		var far: Vector3 = mid + Vector3(sin(a2), 0.35, cos(a2)) * 14.0
+		if not _ray(far, mid).is_empty():
+			seen += 1
+	check("from any side the passage is inside a hill", seen == 16, "%d of 16" % seen)
 
 
 # ---------------------------------------------------------------- Northvale
@@ -1062,6 +1108,26 @@ func _part_northvale() -> void:
 	_give(["emberblade", "wingshield"])
 	await _go("hollow")
 	var m: Meadow = main.area
+	# the Sanctum is set in the mountain: nobody walks round behind it
+	var lowest := 99.0
+	for x: float in [-28.0, -20.0, -12.0, -4.0, 4.0, 12.0, 20.0, 28.0]:
+		for z0: float in [-52.0, -60.0, -72.0]:
+			lowest = minf(lowest, m.height_at(x, z0))
+	check("behind the Sanctum's front there is a mountain", lowest > 14.0, "%.1f m at the lowest" % lowest)
+	for side: float in [-1.0, 1.0]:
+		_put(m.ground(side * 34.0, -33.0) + Vector3(0, 0.4, 0))
+		await _frames(10)
+		Input.action_press("move_forward")
+		for i in 420:
+			_aim_at(Vector3(side * 10.0, 0, -58.0))
+			if i % 50 == 10:
+				Input.action_press("jump")
+			elif i % 50 == 30:
+				Input.action_release("jump")
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		Input.action_release("jump")
+		check("she cannot get in behind it from the %s (real inputs, jumping)" % ("west" if side < 0.0 else "east"), absf(ember.global_position.x) > 22.0 or ember.global_position.z > -39.0, "%s" % ember.global_position)
 	var total := 0
 	var count := 0
 	for c in m.get_children():

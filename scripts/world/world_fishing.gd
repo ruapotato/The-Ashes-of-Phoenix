@@ -34,7 +34,7 @@ func use() -> void:
 	match state:
 		"idle":
 			if not GameState.flag("has_rod"):
-				GameState.show_message("The old dock. Something silver turns over, out in the deep water.\n\nYou would need a rod. Old Tolle in Hearthvale used to fish here.")
+				GameState.show_message("This is the old dock. You can see something silver swimming out in the deep water.\n\nYou need a fishing rod. Old Tolle in Hearthvale used to fish here.")
 				return
 			state = "waiting"
 			_timer = randf_range(2.2, 5.0)
@@ -45,7 +45,7 @@ func use() -> void:
 			GameState.set_banner("Fishing...  pull ({interact}) when the float goes under")
 		"waiting":
 			_reset()
-			GameState.show_message("Too soon. Whatever was nosing at the hook is gone with a flick.")
+			GameState.show_message("Too soon. You pulled before the fish took the bait, and it swam away.")
 		"bite":
 			var size: float = snappedf(randf_range(0.8, 3.4) + (1.5 if GameState.is_night() else 0.0), 0.1)
 			_reset()
@@ -54,7 +54,7 @@ func use() -> void:
 			Sfx.play("splash", -8.0, 0.9)
 			Sfx.play("item", -10.0, 1.3)
 			GameState.changed.emit()
-			GameState.show_message("You caught a MIRRORMERE SILVERFIN - %.1f spans long!\n\nIt looks at you as if it knows you from somewhere." % size)
+			GameState.show_message("You caught a MIRRORMERE SILVERFIN! It is %.1f spans long." % size)
 			caught.emit(size)
 
 
@@ -83,4 +83,4 @@ func _process(delta: float) -> void:
 		GameState.set_banner("!!  PULL  !!")
 	elif state == "bite" and _timer <= 0.0:
 		_reset()
-		GameState.show_message("The float pops back up. It got away.")
+		GameState.show_message("The float comes back up. The fish got away.")

@@ -7,8 +7,8 @@ const HARP := Vector3(0, D4, -32.5)
 const CLOUD := Vector3(28, D4, 0)
 const SPUR := Vector3(84, 38, 0)
 
-const T_COWLS := "OUT AND HOME\n\nTwo cowls, one wind. This one sends it OUT to the Spur. The one on the Spur sends it HOME.\nNever both. We tried both. (He is quite all right now.)"
-const T_LAST := "She stands on the top of the world in kite-silk and buckles, and lets go of a great many small birds at once.\n\nShe isn't watching them. She is looking over the edge, at a shadow on the canyon floor that has nobody standing in front of it.\n---\nAt the very bottom, under the paint, where a small person could reach, there are three scratches.\n\nFlick: \"...That's a FLEDGING mark. That's one of OURS. Who - she must have been terribly old.\""
+const T_COWLS := "OUT AND BACK\n\nThere are two wind pipes here. This one blows OUT to the Spur. The one on the Spur blows BACK to here.\nOnly one of them can be open at a time."
+const T_LAST := "The painting shows a red-haired girl at the top of the tower, in a flying harness. She is letting a lot of small birds go.\n\nShe is not looking at them. She is looking down at a shadow in the canyon, and nobody is standing there.\n---\nThere are three little scratches at the very bottom of the picture.\n\nFlick: \"We make a mark like that when we fly for the first time. So one of us was here with her!\""
 
 var b_out: Broken
 var b_home: Broken
@@ -37,7 +37,7 @@ func _build_mast() -> void:
 		streamer(Vector3(cos(a) * 9.0, D4 + 9.6, sin(a) * 9.0) * Vector3(0.6, 1, 0.6), 2.0, [RUST, BLUE, GOLDEN, CREAM][k % 4], CREAM, 0.24)
 	dress_room("shaft4", 5, [])
 	pots([spot("shaft4", 45, 1.5), spot("shaft4", 225, 1.5), spot("shaft4", 315, 1.6), spot("shaft4", 322, 1.5)])
-	_say("shaft4", "The top of the Windpipe. There are windows all round, and nothing in any of them but weather.\n---\nFrom behind the north door comes no sound at all, very loudly.")
+	_say("shaft4", "You are at the top of the Windpipe. There are windows all around, and only sky outside.\n---\nThere is a door in the north, and there is no sound at all behind it.")
 
 
 # ====================================================================== the cloud ledge, and the spur
@@ -52,7 +52,7 @@ func _build_cloud() -> void:
 	b_out.mended.connect(func(on: bool) -> void:
 		w_out.on = on
 		if on and once("out"):
-			tell("The cowl flies together, and yawns, and a river of air goes out over the edge of the ledge, straight as a plank."))
+			tell("The pipe goes back together, and a strong wind blows out over the edge."))
 	carving(CLOUD + Vector3(1.4, 0, 4.6), -0.5, T_COWLS, "Read the board")
 	for e: Array in [[CLOUD + Vector3(7.6, 0, 5.0), 4.6, RUST], [CLOUD + Vector3(8.0, 0, -5.4), 4.2, GOLDEN]]:
 		mast_pole(e[0], e[1])
@@ -60,7 +60,7 @@ func _build_cloud() -> void:
 	pots([CLOUD + Vector3(-6.4, 0, 5.2), CLOUD + Vector3(-7.0, 0, 4.2), CLOUD + Vector3(-6.6, 0, -4.8)])
 	dress_room("cloud", 4, [])
 	_light(CLOUD + Vector3(-2, 5.0, 0), Color(1.0, 0.92, 0.78), 2.4, 14.0)
-	_say("cloud", "You are higher than the birds. One of them goes by, below, and looks embarrassed for you.")
+	_say("cloud", "You are so high up that the birds are flying below you.")
 	enter("spur")
 	R("spur").back = SPUR + Vector3(0, 0.3, 0)
 	b_home = _cowl_on(SPUR + Vector3(2.8, 0, -3.0), PI * 0.5, "cowl_home")
@@ -192,7 +192,7 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 		if egg != null:
 			egg.take_back()
 		boss.wake()
-		tell("There is a harp here as big as a house, for the wind to play. There is something lying on it.\n\nIt opens one eye. It would really rather you didn't.\n---\nTHE HUSH\nwhich lay down on the wind")
+		tell("There is a harp here, as big as a house. The wind used to play it. Something grey is lying on it.\n\nIt opens one eye and looks at you.\n---\nTHE HUSH\nIt lay down on the wind, and everything went quiet.")
 	elif boss_state == 1:
 		if inside:
 			_out_t = 0.0
@@ -226,7 +226,7 @@ func _on_hush_down() -> void:
 	GameState.set_objective("Go out by the sail-maker's loft")
 	for k in 4:
 		Sfx.play("bell", -8.0 - k * 2.0, 0.6 + 0.25 * k)
-	tell("It is a handful of ash in the shape of a hand, and it is as cold as a well. It was never strong. It only never let go.\n\nThe canyon opens its fingers, one, two, three, and it is dust, and then it is gone.\n---\nAnd the harp plays. All the way down, floor under floor, you can hear windows being thrown open by nobody.\n\nYou gained a HEART.\n---\nFlick: \"Why did it want everybody to be ASLEEP?\"")
+	tell("Only a small grey hand is left, and it is very cold. It was never strong. It just would not let go.\n\nThe wind opens its fingers, one, two, three, and it turns to dust.\n---\nThen the harp plays. On every floor below you, the windows fly open.\n\nYou gained a HEART.\n---\nFlick: \"Why did it want everybody to sleep?\"")
 	save_progress()
 
 
@@ -252,6 +252,7 @@ func _build_loft_end() -> void:
 		_part(_root, MeshKit.tube(ring_, _same(0.12, 33), 7, Vector3.UP, false, false), pole(), Vector3.ZERO)
 	beam(t * Vector3(0, 2.2, 0.2), t * Vector3(0, 0.1, 5.0), 0.9, 1.9, Color(1.0, 0.86, 0.62), 0.20)
 	_light(t * Vector3(0, 1.8, 1.6), Color(1.0, 0.88, 0.68), 2.8, 9.0)
+	Medal.altar(self, _root, "aerie", c, 0.0, stone("high"), brass())
 	exit_it = Interactable.new("Step out onto the wind, and down", 2.4, func() -> void:
 		GameState.flags["aerie_done"] = true
 		get_tree().call_group("main", "goto", "canyon"))

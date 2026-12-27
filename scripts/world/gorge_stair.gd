@@ -121,7 +121,7 @@ func _dressing() -> void:
 	WorldProps.part(b, MeshKit.round_box(Vector3(0.82, 0.24, 0.05), 0.03, 0.03, 8), K.mat("grey_plank"), n + Vector3(-0.05, 1.10, 0.07), Vector3.ONE, Vector3(0, -0.25, -0.05))
 	for k in 5:
 		WorldProps.part(b, WorldProps.mesh("gg_letters%d" % (k % 3), func() -> Mesh: return MeshKit.round_box(Vector3([0.16, 0.10, 0.21][k % 3], 0.035, 0.01), 0.004)), K.mat("dark"), n + Basis(Vector3.UP, -0.25) * Vector3(-0.34 + k * 0.17, 1.45 + 0.05 * (k * 0.17 - 0.34), 0.10), Vector3(1.0, 1.8, 1.0), Vector3(0, -0.25, 0.05))
-	WorldProps.plaque(b, n + Vector3(0, 1.1, 0.3), "Read the notice", "DOWN.\n\nWe are sorry about the bridge.\n- the Trestles\n\n(Under it, in crayon: \"there is a RIVER\".)", 2.2)
+	WorldProps.plaque(b, n + Vector3(0, 1.1, 0.3), "Read the notice", "THIS WAY DOWN\n\nWe are sorry about the bridge.\n- the Trestles\n\n(A child has added in crayon: \"There is a RIVER!\")", 2.2)
 	# and a basket on a rope, for things that need to go down in a hurry
 	_turn = WorldSway.new()
 	_turn.position = Vector3(1.75, 1.95, 0.75)
@@ -146,7 +146,7 @@ func _physics_process(delta: float) -> void:
 		ember.velocity = global_basis.z * 5.0 + Vector3(0, 2.5, 0)
 		if _told <= 0.0:
 			_told = 4.0
-			GameState.show_message("Flick: \"Stairs. Wet ones. Going down into the MIST. No. Not until one of us has got wings that work, and I've seen mine.\"")
+			GameState.show_message("Flick: \"These stairs go down into the mist, and they're all wet. Let's not go down there until you have some wings, okay?\"")
 		return
 	_going = true
 	get_tree().call_group("main", "goto", "gorge")

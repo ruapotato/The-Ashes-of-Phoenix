@@ -14,9 +14,9 @@ extends Dungeon
 ## The whole of it is one hollow, carved by ShoreRock. Water levels are zones: see water_level().
 ## If she runs out of air where there is none to come up to, she is washed back to the last dry place.
 
-const EBEN := ["A long rough warm room, with a lamp, and a chair made out of a boat; and in the chair, with his feet in a bucket, an old man reading aloud from the back of a tin.\n---\n\"- STORE IN A DRY PLACE. Ha! Did you hear that?\" Then he sees you. He looks at your hair for quite a long time.\n---\n\"Is it Tuesday?\"",
-	"Eben: \"I chained it shut from the outside. And then found I was on the inside. I've thought about that a good deal.\"\n---\nEben: \"HE told it that if it ever breathed out again everybody would drown. Sat on the edge of the pool and said it ever so gently. And sewed its mouth up, to HELP, he said.\"\n---\nEben: \"Well, you can't leave a thing alone after somebody's said that to it. So I read to it. I've only the tins. It likes the soup one.\"",
-	"Eben: \"It's breathing. Listen. In... and there. You can hear the whole coast go out.\"\n---\nEben: \"I've the skiff round the back. Say when. Moll'll have my SUPPER on.\"\n\nFlick: \"...Who's going to tell him?\""]
+const EBEN := ["You are in a long, warm cave with a lamp in it. An old man is sitting in a chair with his feet in a bucket. He is reading aloud from the label of a soup tin.\n---\n\"Store in a dry place. Ha! Did you hear that?\" Then he sees you, and he looks at your hair for a long time.\n---\n\"What day is it? Is it Tuesday?\"",
+	"Eben: \"I chained the cave shut, but I was on the wrong side of the chain. So I've been here ever since.\"\n---\nEben: \"That tall grey man did this. He told the poor creature that everyone would drown if it ever breathed out again. Then he sewed its mouth shut.\"\n---\nEben: \"I couldn't leave it here all alone after that. So I read to it. I only have soup tins, but it seems to like them.\"",
+	"Eben: \"It's breathing again! Listen. In, and out. That's the tide you can hear.\"\n---\nEben: \"My little boat is around the back. Tell me when you're ready, and we'll go. Moll will be waiting with my dinner.\"\n\nFlick: \"He doesn't know he's been gone for eleven years, does he?\""]
 
 var air: ShoreAir
 var slack: ShoreSlack
@@ -239,9 +239,9 @@ func _throat() -> void:
 	_part(self, MeshKit.column([[-1.0, 4.0, 0.2], [7.0, 4.0, 0.2]], 16), sky, Vector3(0, 0, 8.2))
 	_glow(Vector3(0, 3.0, 4.5), Color(0.86, 0.95, 1.0), 13.0, 3.4)
 	_glow(Vector3(0, -2.0, -14), Color(0.25, 0.85, 0.85), 10.0, 1.8)
-	mural(Vector3(-7.5, 2.55, -7.4), PI * 0.5 - 0.15, "Somebody painted this before there was a village. A ferry on a flat sea; and in it, standing up, the same red-haired girl, in a fisherman's smock, with one finger to her lips.\n---\nThe other side of the boat sits a little lower in the water than hers. The painter has left that seat empty.", Color(0.20, 0.42, 0.52))
-	note(Vector3(4.6, 0.35, -4.6), -0.8, "EBEN HIS MARK\n\nWay's down through the pool, under the arch, and up. Twelve good strokes. Look for the light.\nIF YOU'RE A LOBSTER, GO HOME.")
-	note(Vector3(-3.6, 0.35, -1.0), 0.7, "And under that, newer, and smaller:\n\nIt is quite safe. It only SIPS.", "Read the second slate")
+	mural(Vector3(-7.5, 2.55, -7.4), PI * 0.5 - 0.15, "This painting is older than the village. It shows a ferry on a calm sea. The red-haired girl is standing in it, with a finger on her lips.\n---\nThe other side of the boat is lower in the water, as if someone heavy was sitting there. But the painter has left that seat empty.", Color(0.20, 0.42, 0.52))
+	note(Vector3(4.6, 0.35, -4.6), -0.8, "EBEN WAS HERE\n\nSwim down through the pool, under the arch, and up again. It takes twelve good strokes. Look for the light.")
+	note(Vector3(-3.6, 0.35, -1.0), 0.7, "Under that, there is something newer, in small letters:\n\nIt is quite safe. It only takes small sips.", "Read the second slate")
 	pots([Vector3(5.4, 0.35, -6.4), Vector3(6.0, 0.35, -7.3), Vector3(-5.6, 0.35, -3.4)])
 	# round the side passage, once there is no more need of the long way
 	var side := Interactable.new("Go round by Eben's passage", 2.4, func() -> void: _shift(Vector3(-37.0, 0.7, -96.0)))
@@ -255,7 +255,7 @@ func _sips() -> void:
 	_glow(Vector3(0, 6.5, -38), Color(0.35, 0.90, 0.85), 15.0, 2.2)
 	_glow(Vector3(0, -4.0, -36), Color(0.20, 0.70, 0.80), 10.0, 1.4)
 	safe_at(Vector3(14, 1.9, -39), 7.0, Vector3(14, 2.2, -39.2))
-	note(Vector3(10.6, 1.9, -36.9), -1.8, "IT SIPS.\n\nUp, and down, and up again. It has got to breathe a LITTLE.\nNever climb what the water will carry you to.")
+	note(Vector3(10.6, 1.9, -36.9), -1.8, "WATCH THE WATER\n\nIt breathes a little, so the water goes up and down.\nHigh water will carry you up to the ledges. Low water will leave you there.")
 	# tide marks: white lines all round, where it has stood
 	for y: float in [1.55, -3.4]:
 		var pts := PackedVector3Array()
@@ -271,8 +271,8 @@ func _larder() -> void:
 	_glow(Vector3(-21, -0.8, -38), Color(1.0, 0.70, 0.40), 8.0, 1.6)
 	_glow(Vector3(-31, -0.6, -38), Color(1.0, 0.70, 0.40), 7.0, 1.4)
 	ShoreSites.bars(self, Vector3(-25.6, -1.9, -38), PI * 0.5, 4.6, 4.2)
-	note(Vector3(-21.6, -3.5, -40.6), 0.3, "LARDER. Tins, twine, candle ends. The bars are for the CRABS.\n\n(I put the bars up from the inside. I am getting better at this.)")
-	var c := WorldCache.new("sh_larder", false, 60, "Eben's larder: forty tins of soup with the labels worn off by reading, and his ferry money, which he had nothing to spend on.")
+	note(Vector3(-21.6, -3.5, -40.6), 0.3, "STOREROOM. Tins, string and candles. The bars are there to keep the crabs out.")
+	var c := WorldCache.new("sh_larder", false, 60, "You find forty tins of soup and Eben's ferry money.")
 	c.position = Vector3(-32.6, -3.48, -38)
 	c.rotation.y = PI * 0.5
 	add_child(c)
@@ -300,7 +300,7 @@ func _upside_down() -> void:
 	safe_at(Vector3(22, 1.9, -40.5), 4.4, Vector3(21.0, 2.2, -39.6))
 	_glow(Vector3(22, 5.2, -41), Color(0.55, 0.90, 0.85), 8.0, 1.6)
 	_glow(Vector3(24, -3.0, -55), Color(0.25, 0.80, 0.85), 13.0, 2.4)
-	note(Vector3(25.0, 1.9, -39.4), -0.9, "THE UPSIDE-DOWN ROOM\n\nWater runs down and lies in the bottom of things. Everybody knows that.\nUnder the water it's the AIR that runs. It runs UP, and lies in the top of things.\nSo whoever dug this hung his gutters on the ceiling, and his bucket upside down.\n\nPull up the shell and see.")
+	note(Vector3(25.0, 1.9, -39.4), -0.9, "THE UPSIDE-DOWN ROOM\n\nWater runs down and collects at the bottom. Everyone knows that.\nUnder water, AIR does the opposite. It runs UP and collects at the top.\nThat is why the gutters are on the ceiling here, and the bucket is upside down.\n\nPull up the shell, and you will see.")
 	_r3 = air.run(PackedVector3Array([Vector3(18.5, -8.7, -58), Vector3(18.5, -4.2, -58), Vector3(21.5, -3.6, -57), Vector3(25.5, -2.9, -56), Vector3(29.0, -2.3, -55.4)]), false)
 	air._gutter(PackedVector3Array([Vector3(18.1, -4.25, -58.1), Vector3(21.5, -3.6, -57), Vector3(25.5, -2.9, -56), Vector3(29.0, -2.3, -55.4)]))
 	air.plug(Vector3(18.5, -8.95, -58), _r3, func() -> void:
@@ -338,11 +338,11 @@ func _gutters() -> void:
 	ra["to"] = _ca
 	rb["to"] = _cb
 	_g4 = _gate_slab(Vector3(47.6, -6.0, -80.8), 0.18)
-	note(Vector3(36.6, -7.25, -61.9), 0.93 + PI, "TWO BELLS TO ONE GATE\n\nIt wants them BOTH. There is air for one. But a full bell is in no hurry to come down.\nThe fish look where the air is going. Breathe first.")
+	note(Vector3(36.6, -7.25, -61.9), 0.93 + PI, "TWO BELLS, ONE GATE\n\nThe gate opens when BOTH bells are full of air. There is only enough air for one at a time, but a full bell sinks slowly.\nThe bronze fish show you where the air is going. Take a breath before you start.")
 	# the shelf beyond: air, and a floor
 	safe_at(Vector3(43, -1.2, -94), 4.0, Vector3(43.0, -0.9, -92.6))
 	_glow(Vector3(44, 1.6, -94), Color(1.0, 0.72, 0.42), 9.0, 1.9)
-	note(Vector3(46.6, -1.2, -96.6), 0.5, "THE LAMPS\n\nThey are not lamps, they are shy. Come near one and it shuts. So steer by the ones FURTHER OFF.\nBlue means go on. GOLD means air above you: there's one, half way.\nIf they've all been red for a while, I'm sorry, that's the wrong way. I should have started with that.")
+	note(Vector3(46.6, -1.2, -96.6), 0.5, "THE LAMPS\n\nThese are not really lamps, they are shy animals. They close when you come near, so look at the ones FURTHER AWAY.\nBlue means go on. GOLD means there is air above you. There is one gold one, halfway.\nIf you only see red ones, you are going the wrong way.")
 
 
 # ---------------------------------------------------------------- 5: the lamps that shut
@@ -417,15 +417,15 @@ func _pool() -> void:
 		_part(_web, MeshKit.tube(PackedVector3Array([o, Vector3(0.15 * cos(k * 2.0), 0.2 * sin(k * 1.7), 0.2 * cos(k)), -o]), [0.06, 0.05, 0.06], 6), m, Vector3.ZERO)
 	for j in 4:
 		_part(_web, MeshKit.ring(0.5 + j * 0.55, 0.5 + j * 0.55, Vector2(0.035, 0.035), 11, 5), m, Vector3.ZERO).rotation = Vector3(0, 0, PI * 0.5)
-	note(Vector3(3.6, 0.35, -95.6), -0.7, "DO NOT SHOUT AT IT.\n\nIt is only frightened. So would you be.\nWhen its cheeks go out, hold on to something: it's taking a sip. Then get out of the road of the other thing.\n\nIt was sewn left to right, and it will only come undone the way it was done: the LEDGE, the BOTTOM, the PILLAR.")
+	note(Vector3(3.6, 0.35, -95.6), -0.7, "PLEASE DO NOT SHOUT AT IT\n\nIt is only frightened.\nWhen its cheeks get big, it is taking a sip, so hold on to something. Then get out of the way, because it spits the water out again.\n\nThe thread in its mouth has three knots. Undo them in this order: the LEDGE, the BOTTOM, the PILLAR.")
 
 
 func _on_cord(n: int) -> void:
 	match n:
 		1:
-			say("The grey cord parts, and does not so much fall as forget to be there. One corner of the great mouth twitches.\n---\nFlick: \"It let a bit GO! The water's coming up! ...The end of that string's got a needle on it. Why's it got a needle on it. EMBER.\"")
+			say("You cut the grey thread, and it falls apart. One corner of the big mouth moves.\n---\nFlick: \"It let a bit of water out! The water is rising! Watch out, there's a needle on the end of that thread, and it's coming at us!\"")
 		2:
-			say("The knot comes undone in your hand like wet ash. The whole pool lurches.\n---\nFlick: \"Oh no. It's got the HICCUPS. Up, down - ride it UP, Ember, get on the high shelf - the last one's tied to the pillar, and nobody's sword's that long!\"")
+			say("The second knot falls apart. The water in the pool goes up and down.\n---\nFlick: \"I think it has the hiccups! The last knot is tied to the pillar, and we can't reach it from here. Wait until the water lifts you up to the high ledge!\"")
 
 
 func _on_let_go() -> void:
@@ -433,7 +433,7 @@ func _on_let_go() -> void:
 	mark("breath")
 	_calm()
 	Sfx.play("quest", -4.0)
-	say("And then it is quiet; and in the quiet, a long way off and all along the coast, the tide is going out.\n---\nThe big eyes close. After a while, very gently, it breathes in.\n---\nFlick: \"That's all it wanted to do. Eleven YEARS. ...Somebody was cruel to it, Ember. Somebody who doesn't breathe.\"")
+	say("Then it is quiet. A long way off, all along the coast, the tide is going out.\n---\nThe creature closes its big eyes. After a while, it breathes in again, very gently.\n---\nFlick: \"It only wanted to breathe, for eleven years. Somebody was really cruel to it, Ember. Somebody who doesn't breathe himself.\"")
 
 
 func _calm() -> void:
@@ -482,18 +482,18 @@ func _ebens() -> void:
 	_eben.position = Vector3(-43.6, 0.36, -98.6)
 	_eben.rotation.y = PI * 0.5
 	add_child(_eben)
-	pearl = Chest.new("tide_pearl", "You found the TIDE PEARL: a grey pearl, warm, going very slowly in and out.\n\nYou can stay under water TWICE as long.")
+	pearl = Chest.new("tide_pearl", "You found the TIDE PEARL! It is warm, and it moves as if it were breathing.\n\nYou can stay under water TWICE as long.")
 	pearl.position = Vector3(-42.6, 0.35, -93.4)
 	pearl.rotation.y = PI
 	add_child(pearl)
 	keep_chest(pearl, "pearl")
-	shard_box = Chest.new("", "Under a folded oilskin, wrapped in the last page of a letter about soup:")
+	shard_box = Chest.new("", "Under an old raincoat, wrapped in a letter about soup:")
 	shard_box.position = Vector3(-39.6, 0.35, -93.2)
 	shard_box.rotation.y = PI
 	add_child(shard_box)
 	keep_chest(shard_box, "shard")
 	shard_box.opened.connect(func() -> void: GameState.add_shard())
-	mural(Vector3(-48.3, 2.4, -96.0), PI * 0.5 + 0.1, "Not old, this one: lamp-black and brick dust, on the back of a sail. A tall grey shape. And beside it a girl with red hair, very like.\n---\nEben: \"That's him. I never could do the face. And that's you. He told me what you'd look like, the whole way over. I drew it so that I'd know you, and could say: MIND.\"", Color(0.42, 0.42, 0.45), true)
+	mural(Vector3(-48.3, 2.4, -96.0), PI * 0.5 + 0.1, "This picture is new. It is painted on the back of a sail. There is a tall grey figure, and next to him a girl with red hair.\n---\nEben: \"That's the man I took across. I couldn't paint his face. And that's you. He told me what you looked like, so I painted you, too. I wanted to be able to warn you about him.\"", Color(0.42, 0.42, 0.45), true)
 	var home := Interactable.new("Go home in Eben's skiff", 2.6, func() -> void:
 		if not _left:
 			_left = true
@@ -586,14 +586,14 @@ func debug_complete() -> void:
 static func hint() -> String:
 	var rec: Dictionary = GameState.flags.get("dng_seacave", {})
 	if rec.get("breath", false):
-		return "Flick: \"Round the west ledge, where the grey stuff was. I can smell SOUP.\""
+		return "Flick: \"Let's go around the ledge on the west side, where the grey thread was. I can smell soup!\""
 	if rec.get("gate4", false):
-		return "Flick: \"Blue lamps, gold for air, NOT red. And at the end of it: ledge, bottom, pillar. In that order. Somebody wrote it on a slate, bless him.\""
+		return "Flick: \"Follow the blue lamps, breathe at the gold one, and stay away from the red ones. Then the three knots: first the ledge, then the bottom, then the pillar.\""
 	if rec.get("gate3", false):
-		return "Flick: \"First fish toward the roof, so there's somewhere to breathe. Then send the air on, fill one bell, turn the second fish, fill the other. A full one takes ages to come down.\""
+		return "Flick: \"Turn the first fish so that the air goes up to the roof, and we have a place to breathe. Then send the air on and fill one bell. After that, turn the second fish and fill the other bell. A full bell comes down slowly, so there's time.\""
 	if rec.get("shell", false):
-		return "Flick: \"The bell went up and the gate went with it. East side. Take a breath up in the roof first - there's AIR there now.\""
-	return "Flick: \"Under water, air goes up and stays up. So if you want to fill something, start at the BOTTOM. And if you want lifting, wait for the water to do it.\""
+		return "Flick: \"The bell went up and opened the gate, over on the east side! Take a breath under the roof first. There's air up there now.\""
+	return "Flick: \"Air goes up under water. So if we want to fill something with air, we have to start at the bottom. And if we want to get higher, we can wait until the water lifts us.\""
 
 
 func say(t: String) -> void:
@@ -693,7 +693,7 @@ func _process(delta: float) -> void:
 		if _choke > 0.7 and not _washing:
 			_choke = 0.0
 			_shift(checkpoint)
-			_once("choke", "The last of the air goes out of you in one bright string, and runs up to the ceiling, and along it, and away.\n\nSomething passes you back from hand to hand, the way you came.\n---\nFlick: \"Never do that again. I mean it. I haven't got GILLS.\"")
+			_once("choke", "You run out of air.\n\nThe water carries you back to where you came in.\n---\nFlick: \"That was so scary! Please breathe more next time. I can't breathe under water either!\"")
 	else:
 		_choke = 0.0
 	# the way out
@@ -701,7 +701,7 @@ func _process(delta: float) -> void:
 		_left = true
 		get_tree().call_group("main", "goto", "shore")
 	if slack.state == "wait" and p.x < 5.0 and p.x > -30.0 and p.z < -88.0 and p.z > -122.0 and p.y > -2.0:
-		_once("boss", "A round black pool under a high roof. The far wall is looking at you.\n---\nIt has two eyes, each as big as a cartwheel, and cheeks like full sails; and somebody has sewn its mouth shut with grey cord.\n---\nFlick: \"Oh, you poor old THING. ...Ember, don't fight it. Somebody's already done that.\"")
+		_once("boss", "You are in a round cave with a dark pool. Then you see that the far wall is looking at you.\n---\nIt has two huge eyes and very big cheeks. Someone has sewn its mouth shut with grey thread.\n---\nFlick: \"Oh, you poor thing! Ember, don't fight it. It needs help. Let's get that thread off!\"")
 		slack.begin()
 	if stage < 1 and p.distance_to(Vector3(24, -5, -55)) < 9.0 and done("shell"):
-		_once("up", "Flick: \"It's running UP! It's running along the CEILING! I've never seen air do as it's told!\"")
+		_once("up", "Flick: \"Look, the air is running up, and along the ceiling! It goes just where the gutter goes!\"")

@@ -309,6 +309,7 @@ func _build_gate() -> void:
 	hands.position = t * Vector3(0, 1.0, 1.5)
 	_root.add_child(hands)
 	hands_it = hands
+	Medal.altar(self, _root, "keep", Vector3(0, 0, -86.4), 0.0, stone("gate"), brass())
 	exit_it = Interactable.new("Lift the bar, and go out onto the moor", 2.4, func() -> void:
 		GameState.flags["keep_done"] = true
 		get_tree().call_group("main", "goto", "grounds"))

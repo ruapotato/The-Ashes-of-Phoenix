@@ -15,7 +15,7 @@ extends SanctumKit
 const RAFTERS := 9.0                              # how high the upper rooms stand
 const THROAT := Vector3(39.5, 0, -5.0)
 const AVIARY := Vector3(39.5, RAFTERS, -49.5)
-const COFFER_TEXT := "A square of old stone in a groove, worn smooth along one side at the height of a girl's two hands.\n\nWalk up against it and lean. It goes the way the groove goes."
+const COFFER_TEXT := "This stone block sits in a groove in the floor. One side is worn smooth, because people have pushed it so often.\n\nWalk into it and keep walking to push it along the groove."
 
 var stones: Array[SinkStone] = []
 var censers: Array[Censer] = []
@@ -135,7 +135,7 @@ func _build_stones() -> void:
 		_torch(q)
 	_chain(Vector3(20.0, 8.4, -19.0), 4.6)
 	_chain(Vector3(24.4, 8.4, -16.4), 5.4)
-	_tablet(Vector3(12.0, 0, -25.4), PI * 0.5, "Read the plaque", "THE DROWSING STONES\n\nThey have carried people since before there was a door. They are tired, and they mean no harm by it.\n\nDo not stand on one long enough for it to nod.")
+	_tablet(Vector3(12.0, 0, -25.4), PI * 0.5, "Read the plaque", "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one.")
 	pots([Vector3(12.0, 0, -15.0), Vector3(30.2, 0, -24.6), Vector3(29.6, 0, -27.2), Vector3(22.2, 0, -2.9), Vector3(23.1, 0, -2.8)])
 	zone(11, 15, -14, -28, Vector3(12.6, 0.3, -21))
 	zone(25, 31, -19.5, -28, Vector3(28.4, 0.3, -23.6))
@@ -144,7 +144,7 @@ func _build_stones() -> void:
 	_rise(_rect(25, 31, -19.5, -28), Vector3(28.4, 0.3, -23.6))
 	_rise(_rect(21, 31, -2, -10), Vector3(26.0, 0.3, -6.0))
 	_when(_rect(11, 15, -14, -28), func() -> void:
-		GameState.show_message("Flick: \"Those stones look comfortable. Too comfortable. Don't dawdle on them.\""))
+		GameState.show_message("Flick: \"Those stones look wobbly. I don't think we should stand on any of them for long.\""))
 	_when(_rect(25, 31, -20, -28), func() -> void:
 		_foe("cinderling", Vector3(29.6, 0.3, -26.0)))
 	_when(_rect(21, 31, -2, -10), func() -> void:
@@ -189,7 +189,7 @@ func _build_throat() -> void:
 	_rise(_rect(32, 47, 2.5, -12.2), Vector3(29.6, 0.3, -5.0), -2.0, 8.5)
 	_rise(_rect(37, 42, -8.8, -12.6), Vector3(39.5, RAFTERS + 0.3, -11.0), 8.6, 14.0)
 	_when(_rect(33, 46, 2, -11), func() -> void:
-		GameState.show_message("Flick: \"Up? UP. All right. If your fingers can reach an edge, jump at it - you can pull yourself up from there. I'll shout if I see a better way. I won't see a better way.\""), -2.0, 1.0)
+		GameState.show_message("Flick: \"I think we have to climb. If you can reach an edge with your hands, jump at it and pull yourself up.\""), -2.0, 1.0)
 	# (the moth in here is met on the floor: nothing pecks at her while she hangs by her hands)
 	_when(_rect(35, 46, 2, -11), func() -> void: _foe("moth", THROAT + Vector3(1.5, 3.6, 2.6)), -1.0, 1.0)
 	_own_stone()
@@ -346,7 +346,7 @@ func _build_censers() -> void:
 	pots([Vector3(37.4, y, -25.0), Vector3(37.4, y, -27.0), Vector3(41.6, y, -25.0), Vector3(41.6, y, -27.0)])
 	_rise(_rect(x0, x1, -12.5, -39.5), Vector3(39.5, y + 0.3, -11.2), low - 0.5, 14.0)
 	_when(_rect(x0, x1, -13.0, -39.5), func() -> void:
-		GameState.show_message("Flick: \"They only go back and forth. Back - and forth. You go on the forth. Or is it the back?\"\n---\nFlick: \"And that down there isn't a carpet. Stay on the round stones till you're sure.\""), low, 14.0)
+		GameState.show_message("Flick: \"They swing back and forth. Watch one for a moment, and go when it swings away.\"\n---\nFlick: \"And don't step on the glowing part. It's really hot. Stay on the round stones.\""), low, 14.0)
 	_own_stone()
 
 
@@ -538,8 +538,8 @@ func _loose() -> void:
 	_run_state = 1
 	_set_door(_door_run, false)            # (no going back to stand in the doorway while it passes)
 	Sfx.play("stone", 0.0, 0.42)
-	GameState.show_message("Something very heavy, a long way up behind you, has just made up its mind.")
-	GameState.show_message("Flick: \"Oh no. Oh NO. Run. RUN! And when you get to the bottom go SIDEWAYS! There's a hole in the wall - it can't follow you in there!\"")
+	GameState.show_message("Behind you, at the top of the passage, something very heavy starts to roll.")
+	GameState.show_message("Flick: \"Oh no. Run! RUN! There's a hole in the wall at the bottom. Jump in there SIDEWAYS, and it can't get us!\"")
 	slag.start()
 
 
@@ -575,8 +575,8 @@ func _on_slag() -> void:
 	WorldBreak.burst(self, slag.global_position, Basis.IDENTITY, _rubble(16, 1.2), Mats.toon(Color(0.24, 0.17, 0.16), {"outline": 0.01}), slag.global_position - Vector3(0, 0, 2), Color(0.6, 0.45, 0.36), {"speed": 4.6, "up": 5.0, "dust": 2.6})
 	_open_run_wall(false)
 	mark("run")
-	GameState.show_message("It bursts against the end wall like a dropped plate. The whole passage jumps - and in the west side a piece of bad old brickwork thinks it over, and falls down.")
-	GameState.show_message("Flick: \"...We MEANT to do that.\"")
+	GameState.show_message("The boulder smashes into the end wall and breaks. The whole passage shakes, and part of the west wall falls down.")
+	GameState.show_message("Flick: \"That was so close! But look, it made a new way through for us.\"")
 
 
 func _open_run_wall(at_once: bool) -> void:
@@ -760,7 +760,7 @@ func _build_coffer() -> void:
 				_part(face, MeshKit.tube(MeshKit.bezier(Vector3(w * 0.36, 0.70, 0.84), Vector3(w * 0.48, 0.74 + j * 0.04, 0.85), Vector3(w * 0.60, 0.88 - j * 0.10, 0.85), Vector3(w * (0.74 - j * 0.05), 0.98 - j * 0.20, 0.84), 6), MeshKit.taper(7, Vector2(0.014, 0.014), Vector2(0.02, 0.05), 0.5), 6, Vector3.BACK), _gold, Vector3.ZERO)
 	coffer.home.connect(func() -> void:
 		mark("coffer")
-		GameState.show_message("The block goes home against the shelf with a sound like a full stop."))
+		GameState.show_message("The block slides into place under the shelf. Now you can climb up."))
 	_tablet(Vector3(46.6, 0, -23.6), -PI * 0.5, "Read the plaque", COFFER_TEXT)
 	for q: Vector3 in [Vector3(47.2, 3.0, -21.2), Vector3(47.2, 3.0, -29.4), Vector3(38.2, 3.0, -15.3), Vector3(33.0, 3.0, -23.6), Vector3(33.0, 3.0, -32.6), Vector3(41.0, 3.0, -40.7)]:
 		_torch(q)
@@ -773,7 +773,7 @@ func _build_coffer() -> void:
 	_when(_rect(32, 47, -15, -41), func() -> void:
 		_foe("cinderling", Vector3(38.5, 0.3, -24.0))
 		_foe("cinderling", Vector3(41.0, 0.3, -35.0))
-		GameState.show_message("Flick: \"There's the way out. Up there. On the shelf. Whoever built this had a very long ladder, or a very clever block.\""), -1.0, 2.0)
+		GameState.show_message("Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though. Maybe we can move that block and climb on it.\""), -1.0, 2.0)
 	_own_stone()
 
 

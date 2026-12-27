@@ -4,6 +4,7 @@ extends Warden
 ## shockwave on every slam - and whenever it gets back to its feet it coughs a fan of slag.
 
 var _was := "chase"
+var body: StrikerBody          # everything there is to see of it
 
 
 func _init() -> void:
@@ -11,6 +12,23 @@ func _init() -> void:
 	shockwave = true
 	hp = 9
 	music_cue = "combat"
+
+
+func _build_look(_stone: Color) -> void:
+	_bare_arms()
+	body = StrikerBody.new()
+	body.host = self
+	add_child(body)
+
+
+## Its body stays behind and ends in its own way; there is nobody in it to be fought any more.
+func _go_down(from: Node3D) -> void:
+	var push: Vector3 = global_position - from.global_position if from != null else -global_basis.z
+	body.reparent(get_parent(), true)
+	body.perish(push)
+	remove_from_group("enemy")
+	collision_layer = 0
+	queue_free()
 
 
 func _physics_process(delta: float) -> void:

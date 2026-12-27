@@ -31,6 +31,7 @@ static var _zones: Array = []
 
 var v: Village
 var gate: TrailGate
+var mouth: BarrowMouth
 var brandt: Villager
 var stones: Array = []         # every sunstone of the village: [flag, value, position, tag]
 var ripples := 0               # how many rings she has raised wading (tests)
@@ -128,9 +129,8 @@ func spawn(prev: String) -> Array:
 			return [v.ground(p.x, p.y) + Vector3(0, 0.3, 0), float(d[1])]
 	if prev == "barrow":
 		if Village.arrival == "barrow_door":
-			var out: Vector2 = (BARROW_DOOR - Village.SHRINE).normalized()
-			var q: Vector2 = BARROW_DOOR + out * 2.6
-			return [v.ground(q.x, q.y) + Vector3(0, 0.3, 0), atan2(out.x, out.y)]
+			Village.arrival = ""
+			return mouth.expect()
 		var away: Vector2 = (Vector2(0, 2) - WELL).normalized()
 		var w: Vector2 = WELL + away * 3.4
 		return [v.ground(w.x, w.y) + Vector3(0, 0.3, 0), atan2(away.x, away.y)]
@@ -147,7 +147,11 @@ static func clear(x: float, z: float) -> bool:
 		for k in 8:
 			_zones.append([hut_centre(0).lerp(hut_centre(4), k / 7.0), 6.0])      # nothing overhangs the perch run
 		_zones.append([Village.ROOST, 7.2])
-		_zones.append([BARROW_DOOR + (BARROW_DOOR - Village.SHRINE).normalized() * 1.5, 4.0])
+		for a: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			_zones.append([BarrowMouth.from(a, 0.0), 5.6])                              # the barrow, and the look of it from below
+		_zones.append([Village.SHRINE, 6.0])
+		for q: Vector3 in Village.shrine_steps():
+			_zones.append([Vector2(q.x, q.z), 2.0])
 		_zones.append([Vector2(0, GATE_Z), 11.0])
 		_zones.append([PLAY, 5.2])
 		_zones.append([WELL, 3.1])
@@ -234,7 +238,7 @@ func _huts() -> void:
 	EmberModel.new().build_shield(emblem)
 	var step: Array = doorstep(3)
 	var sp: Vector2 = (step[0] as Vector2) + Vector2(cos(float(step[1])), -sin(float(step[1]))) * 2.0
-	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields. Mending. Forge-tea for what ails you.\n(Come IN. I don't sell through the window.)")
+	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields, repairs and hot forge-tea.\n(Please come inside to buy.)")
 	# crates to climb: Ember's roof (the perch run starts there), Maren's, the smithy's
 	for st: Array in STACKS:
 		_stack(int(st[0]), float(st[1]))
@@ -261,9 +265,9 @@ func _shut_up(base: Vector3, yaw: float, s: float, door: Vector3) -> void:
 	var it := Interactable.new("Knock", 2.0, func() -> void:
 		Sfx.play("hit", -10.0, 0.6)
 		if GameState.is_night():
-			GameState.show_message("A long pause. Then Ysolde's voice, through the door:\n\n\"It is the MIDDLE of the NIGHT, Ember. Go to bed.\"")
+			GameState.show_message("After a while you hear Ysolde's voice through the door.\n\n\"Ember, it's the middle of the night. Please go to bed.\"")
 		else:
-			GameState.show_message("Nobody home. The door is barred and the shutters are closed.\n\nA slate hangs on a nail: \"OUT WITH THE BIRDS. Back at dusk. - Dalla & Ysolde\""))
+			GameState.show_message("Nobody home. The door is locked and the shutters are closed.\n\nA note on the door says: \"We are out with the birds. Back this evening. - Dalla and Ysolde\""))
 	it.position = door
 	v.add_child(it)
 
@@ -340,8 +344,8 @@ func _well() -> void:
 	var look: Vector2 = (Vector2(0, 2) - WELL).normalized()
 	WorldProps.plaque(well, Vector3(look.x * 1.5, 1.0, look.y * 1.5), "Look down the well", func() -> String:
 		if GameState.has_item("emberblade"):
-			return "Dark, and a long way down. The rope still hangs where you left it."
-		return "Dark, and a long way down - but not wet. There is no glint of water at the bottom, only a draught coming UP, cool and dry, as if from a larger room.\n\nThe rope looks sound.\n---\nFlick: \"You could climb onto the rim and just... hop in. I'm not saying do it. I'm saying I'd hold on.\"", 2.0)
+			return "It's dark, and a long way down. The rope is still hanging where you left it."
+		return "It's dark, and a long way down. There is no water at the bottom, but you can feel cool air coming up, so there must be a room down there.\n\nThe rope looks strong enough to hold you.\n---\nFlick: \"We could get in this way. Climb up on the edge and hop in. I'll hold on tight.\"", 2.0)
 
 
 # ---------------------------------------------------------------- the pond
@@ -421,7 +425,7 @@ func _roost_climb() -> void:
 		WorldProps.cyl(body, r, 0.26, at - Vector3(0, 0.26, 0))
 		top = at
 	stone(Village.ROOST.x + top.x, Village.ROOST.y + top.z, 20, top.y, "course_roost")
-	WorldProps.plaque(body, top + Vector3(-sin(-5.85) * 0.9, 0.9, -cos(-5.85) * 0.9), "Look at the bark", "Cut into the bark at about the height of a child's hand, very old, half grown over:\n\nE WAS HERE\n\nand under it, in the same hand, much later and much deeper:\n\nE WAS HERE AGAIN\n---\nFlick: \"...Lots of names start with E. Loads. Don't look at me like that.\"", 1.8)
+	WorldProps.plaque(body, top + Vector3(-sin(-5.85) * 0.9, 0.9, -cos(-5.85) * 0.9), "Look at the bark", "Someone has carved the bark, low down, where a child could reach. The letters are very old:\n\nE WAS HERE\n\nUnder it, in the same handwriting but newer, it says:\n\nE WAS HERE AGAIN\n---\nFlick: \"Your name starts with E too. It's probably somebody else, though. Lots of names start with E.\"", 1.8)
 	# an old bird-table out from the fourth shelf
 	var side: float = -1.6 - 3.0 * 0.85
 	var px: float = Village.ROOST.x + sin(side) * 5.9
@@ -471,32 +475,13 @@ func _shrine() -> void:
 	v.part(plinth, MeshKit.ring(0.16, 0.16, Vector2(0.03, 0.03), 16), v._gold, Vector3(0, 0.72, 0.31), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
 	WorldProps.plaque(plinth, Vector3(0, 0.9, 0.9), "Read the plinth", func() -> String:
 		if GameState.has_item("emberblade"):
-			return "The slot in the plinth, the length of a sword. The blade it was cut for hangs at your side.\n\nIt fits. You checked."
+			return "This is the slot where the sword used to be kept. Your blade fits it perfectly."
 		GameState.flags["barrow_hint"] = true
 		GameState.set_objective("Find the way under the hill shrine: \"where the village drinks\"")
-		return "A stone plinth, cut with a slot the length of a sword. The slot is empty, and by the moss in it, it has been for a very long time.\n\nUnder it, worn letters:\n\nTHE BLADE WAS NOT LEFT ON THE HILL, BUT UNDER IT.\nWHO WOULD TAKE IT UP MUST FIRST GO DOWN\nWHERE THE VILLAGE DRINKS.\n---\nFlick: \"'Where the village drinks.' That's not even a riddle. That's the WELL, in the plaza. ...You're going to jump in it, aren't you.\"", 2.4)
-	# the barrow door, in the hill's flank below the steps. It opens from the inside.
-	var out: Vector2 = (BARROW_DOOR - Village.SHRINE).normalized()
-	var door := v.solid(v.ground(BARROW_DOOR.x, BARROW_DOOR.y))
-	door.name = "BarrowDoor"
-	door.set_meta("nobake", true)
-	door.rotation.y = atan2(out.x, out.y)
-	for sx: float in [-1.0, 1.0]:
-		v.block(door, Vector3(0.75, 4.2, 1.1), Vector3(sx * 1.2, 0.5, 0.0), stone_m, Vector3(0, 0, sx * -0.05))
-	v.block(door, Vector3(3.6, 0.6, 1.3), Vector3(0, 2.75, 0.0), stone_m, Vector3(0, 0, 0.03))
-	v.block(door, Vector3(3.0, 1.6, 2.2), Vector3(0, -1.0, 1.4), stone_m)
-	var opened: bool = GameState.flag("barrow_open")
-	var slab := v.block(door, Vector3(1.7, 2.6, 0.35), Vector3(1.25 if opened else 0.0, 1.2, -0.25 if opened else 0.05), Mats.toon(Color(0.40, 0.37, 0.38), {"outline": 0.02, "grain": 0.3, "grain_scale": 2.0, "moss_amount": 0.6}))
-	slab.name = "Slab"
-	v.part(door, MeshKit.round_box(Vector3(1.7, 2.6, 0.1), 0.02), Mats.toon(Color(0.02, 0.02, 0.03), {"outline": 0.0, "rim": 0.0}), Vector3(0, 1.2, -0.5))
-	WorldProps.collider(door, Vector3(1.7, 2.6, 0.4), Vector3(0, 1.2, -0.6))
-	v.part(door, MeshKit.ring(0.22, 0.22, Vector2(0.035, 0.035), 16), v._gold, Vector3(0, 2.75, 0.67), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
-	WorldProps.plaque(door, Vector3(0, 1.1, 0.9), "Push the stone door", func() -> String:
-		if GameState.flag("barrow_open"):
-			Barrow.arrival = "door"
-			get_tree().call_group("main", "goto", "barrow")
-			return ""
-		return "A slab of stone set into the hillside between two uprights. No handle, no hinge, no keyhole - only a thin slot at hip height, worn smooth.\n\nIt does not move. Whatever opens it, opens it from the other side.", 2.2)
+		return "The stone has a slot in it, as long as a sword. It is empty, and moss has grown inside.\n\nThe letters underneath say:\n\nTHE BLADE WAS NOT LEFT ON THE HILL, BUT UNDER IT.\nWHOEVER WANTS IT MUST FIRST GO DOWN\nWHERE THE VILLAGE DRINKS.\n---\nFlick: \"Where the village drinks? That must be the WELL in the plaza! I think we have to climb down it.\"", 2.4)
+	# the barrow's mouth, in the hill's flank below the steps: a way out, and only out
+	mouth = BarrowMouth.new(v)
+	v.add_child(mouth)
 
 
 # ---------------------------------------------------------------- the north gate
@@ -507,7 +492,7 @@ func _gate() -> void:
 	v.add_child(gate)
 	for sx: float in [-1.0, 1.0]:
 		TrailGate.palisade(v, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z - 1.5), Callable(v, "height_at"))
-	v.signpost(4.3, GATE_Z + 6.5, 0.3, "NORTH, through the gate: Northvale and the Sanctum.\nSOUTH: Hearthvale.\n\n(Nailed underneath: \"BLADE AND SHIELD, or you stay home. - Brandt\")")
+	v.signpost(4.3, GATE_Z + 6.5, 0.3, "NORTH, through the gate: Northvale and the Sanctum.\nSOUTH: Hearthvale.\n\n(A note underneath says: \"Nobody goes through without a sword and a shield. - Brandt\")")
 	v.lantern(-4.3, GATE_Z + 7.5)
 	brandt = v.villager(2.2, GATE_Z + 2.6, 0.0, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [brandt_says])
 	brandt.name = "Brandt"
@@ -519,12 +504,12 @@ func _gate() -> void:
 
 func brandt_says() -> String:
 	if armed():
-		return "Watchman Brandt: \"Blade, shield, and the look of someone who means to use both. The gate's open. Mind the cinderlings - two good knocks puts one out.\""
+		return "Watchman Brandt: \"Good, you have a sword and a shield. I'll open the gate for you. Watch out for the cinderlings. Two hits will finish one.\""
 	if GameState.has_item("emberblade"):
-		return "Watchman Brandt: \"That's never the old blade! ...Well. A blade's half of it, Ember. The things in Northvale hit BACK. Orra has a shield hanging in the smithy - come back with it on your arm and I'll lift the bar.\""
+		return "Watchman Brandt: \"You found the old sword! That's a good start, but you need a shield as well, because the creatures in Northvale hit hard. Orra has one in the smithy. Come back when you have it, and I'll open the gate.\""
 	if GameState.has_item("wingshield"):
-		return "Watchman Brandt: \"A shield and nothing to swing. You'd last a good long while and get nowhere. There's an old blade kept at the hill shrine, west of the Roost - so they say.\""
-	return "\"Hold there, Ember!\" the watchman calls. \"Things with teeth have been crawling out of Northvale. Nobody goes north without a blade AND a shield. There's an old blade kept at the hill shrine, west of the Roost, and Orra sells shields at the smithy.\""
+		return "Watchman Brandt: \"That's a good shield, but you need a blade to fight with too. People say there's an old one at the hill shrine, west of the big tree. Go and look there first.\""
+	return "\"Hold there, Ember!\" the watchman calls. \"There are dangerous creatures in Northvale, so I can't let you through without a blade AND a shield. There's an old sword at the hill shrine, west of the big tree. Orra sells shields at the smithy.\""
 
 
 # ---------------------------------------------------------------- sunstones

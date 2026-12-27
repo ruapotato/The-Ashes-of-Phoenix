@@ -89,7 +89,7 @@ func _ready() -> void:
 		p.emitting = true
 	if not GameState.flag("gg_arrived"):
 		GameState.flags["gg_arrived"] = true
-		say("The mist closes over her head, and then it is above her, lit from the top like the ceiling of a church. Everything under it is green, and dripping, and loud.\n---\nFlick: \"There's a DOWN here? Nobody said there was a DOWN here.\"\n---\nFlick: \"...Ember, somebody's got their WASHING out.\"")
+		say("You go down through the mist. There is a whole valley down here. It is green and wet, and the river is very loud.\n---\nFlick: \"I never knew there was anything down here!\"\n---\nFlick: \"Look, somebody has put their WASHING out! There are people living here!\"")
 
 
 func say(t: String) -> void:
@@ -112,21 +112,21 @@ func errand(id: String, state: int, title: String) -> void:
 ## What Flick says here when asked.
 static func hint() -> String:
 	if GameState.flag("gg_told"):
-		return "Flick: \"They've hung the new sign up. She's straightened it nine times. ...The way home? West stair for the village, east stair for the field. Or ask the Middle for a lift.\""
+		return "Flick: \"They've put up their new sign. If you want to go home, the west stairs go to the village, and the east stairs go to the field. Or we could ask that big animal for a ride!\""
 	if GameState.flag("gg_truth"):
-		return "Flick: \"Dorrit ought to hear it. From you. Not from a bird, she thinks I'm a hat.\""
+		return "Flick: \"We have to tell Dorrit what her mother wrote. I think she should hear it from you.\""
 	if GameState.flag("gg_middle"):
-		return "Flick: \"There's a room at the back of the Stoneyard. Somebody left a lamp in it. I don't like how tidy it is.\""
+		return "Flick: \"There's a room at the back of the Stoneyard, with a lamp in it. Let's have a look in there.\""
 	if GameState.flag("gg_board"):
-		return "Flick: \"It's in there. It's HUGE. And it's got nails in it, Ember. Get up high, wait till it goes under, drop, hit the nail. Then hold your breath.\""
+		return "Flick: \"It's really huge, and there are nails in its shell! Climb up high, and wait until it swims under you. Then jump down and hit the nail. And hold your breath when it dives!\""
 	if GameState.flag("gg_wicket"):
-		return "Flick: \"Three winches, one big board. One's by the water - ride a float. One's under it: there's an arch down there. And one you'd have to come at from above.\""
+		return "Flick: \"There are three winches that lift the big board. One is by the water, and you can ride there on a float. One is under water, behind an arch. And you have to jump down to the last one from above.\""
 	var n: int = int(GameState.flag("gg_verse_dorrit")) + int(GameState.flag("gg_verse_clem")) + int(GameState.flag("gg_verse_bea"))
 	if n == 0:
-		return "Flick: \"That lot under the bridge have a song about the river. Three of them, a line each, and they won't stand next to each other. Families.\""
+		return "Flick: \"The people under the bridge know a song about the river. Three of them know one line each. Let's go and ask them.\""
 	if n < 3:
-		return "Flick: \"%s of the song so far. It wants three. Ask the rest of them.\"" % ["None", "One line", "Two lines"][n]
-	return "Flick: \"Start at the very top, swim under the first rope, and let the river have you. One line for each fork: which way's LOUD, who's DRINKING, where's the LIGHT. And don't get out half way!\""
+		return "Flick: \"We know %s of the song so far, and we need three. Let's ask the others.\"" % ["None", "one line", "two lines"][n]
+	return "Flick: \"Go to the very top, and swim under the first rope. Then the river carries us. At each fork, think of the song: first go where it's LOUD, then stay away from the old man who is DRINKING, and then follow the LIGHT. And don't get out of the water before the end!\""
 
 
 # ---------------------------------------------------------------- rock
@@ -434,7 +434,7 @@ func _back(ember: EmberPlayer) -> void:
 	main.call("respawn")
 	await get_tree().physics_frame
 	ember.frozen = false
-	say("Flick: \"That's just the top again. We've BEEN to the top. The top's got stairs.\"")
+	say("Flick: \"That's only the way back to the top. We've been up there, and there are stairs, so we don't have to climb.\"")
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.4).finished
 	_lifting = false
 

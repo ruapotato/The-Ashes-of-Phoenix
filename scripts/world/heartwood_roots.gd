@@ -8,12 +8,12 @@ extends HeartwoodKit
 
 const LOW := -18.0
 
-const T_BLIND := "Scratched low down on the root, at about the height of a frightened person sitting:\n\nTHEY GAVE UP THEIR EYES FOR EARS.\nTHEY CANNOT SEE YOU. THEY DO NOT NEED TO.\n\nWalk behind your shield, a step at a time, and your feet make no sound."
-const T_CISTERN := "THE CISTERN\n\nWhat the leaves drink is sent up from here. What is left over goes north, under the wall, to the lamp cell.\nThe cell has no door on this side. It never needed one. Nobody was ever small enough to want in."
-const T_COURT := "Painted on the arch in something that has gone brown:\n\nIt knocks three times. Then it comes. IN A STRAIGHT LINE.\nIt cannot turn. It has never needed to: nobody has ever thought of standing in front of something hard."
-const T_NEST := "THE FIRST NEST\n\nThe dish on the floor is a nest for one egg. It is too fine for boots.\nWhile an egg lies in it, the east door believes somebody is home."
-const T_TAP1 := "THE FIRST TAP\n\nThree taps feed the tree: one in the root, one in the ring, one in the bough.\nShut them and it sleeps.\nOpen them and it will remember what it was for."
-const T_CELL := "THE LAMP CELL\n\nThe lamps here were lit by hatchings. Nothing else was thought polite."
+const T_BLIND := "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound."
+const T_CISTERN := "THE CISTERN\n\nThe tree drinks from here. Any extra sap flows north, under the wall, into the lamp room.\nThere is no door to the lamp room on this side. Only something very small could get in with the sap."
+const T_COURT := "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs at you IN A STRAIGHT LINE.\nIt cannot turn. If you stand in front of something hard, it will crash into it."
+const T_NEST := "THE FIRST NEST\n\nThe dish on the floor is a nest for one egg. Standing on it does not work.\nThe east door stays open while there is an egg in the nest."
+const T_TAP1 := "THE FIRST TAP\n\nThree taps bring sap to the tree: one in the roots, one in the year room, and one in the branches.\nWhen they are closed, the tree sleeps.\nOpen all three, and it will wake up."
+const T_CELL := "THE LAMP ROOM\n\nThese lamps only light up when something hatches in here."
 
 # the deathwatch
 var beetle: HeartwoodBeetle
@@ -63,7 +63,7 @@ func _root_stair() -> void:
 	shelves(R("stairtop"), 2.6, 1.6, 4, 0.5, Color(0.30, 0.78, 0.72), 0.8)
 	hanging(R("stairtop"), 7, 3.0, 3)
 	R("stairlow").back = Vector3(0, LOW + 0.3, -7.5)
-	_say("stairtop", "Flick: \"It smells of old rain down here. And something else. ...Beetle. It smells of beetle.\"")
+	_say("stairtop", "Flick: \"It smells like old rain down here. And like beetles. Really big beetles.\"")
 	_pack("stair", "stairlow", [["m", Vector3(-2, LOW + 3.0, -5)], ["m", Vector3(2, LOW + 3.0, -3)]])
 	pots([Vector3(4.6, LOW, -8.6), Vector3(3.8, LOW, -9.4)])
 
@@ -81,9 +81,9 @@ func _blind_roots() -> void:
 	dress_room("blind", 6)
 	_light(Vector3(-24, LOW + 5.0, -6.0), Color(0.52, 0.74, 0.80), 1.7, 13.0)
 	litter(r, 14, 4, Color(0.55, 0.58, 0.62))
-	var c := _coins("hw_blind", "Somebody's lunch, once. And 30 SUNSTONES.", Vector3(-33.0, LOW, -4.6), PI * 0.5, 30)
+	var c := _coins("hw_blind", "You find an old lunch box with 30 SUNSTONES in it.", Vector3(-33.0, LOW, -4.6), PI * 0.5, 30)
 	c.name = "BlindChest"
-	_say("blind", "Flick: (very, very quietly) \"Ember. Shield up. Small steps. Don't. Run.\"")
+	_say("blind", "Flick: (very, very quietly) \"Ember, put your shield up and walk slowly. Don't run. They'll hear us.\"")
 	_pack("blind", "blind", [["h", Vector3(-24.5, LOW + 0.1, -8.6)], ["h", Vector3(-29.5, LOW + 0.1, -3.4)]])
 
 
@@ -112,7 +112,7 @@ func _cistern() -> void:
 	litter(r, 12, 9, Color(0.5, 0.52, 0.58))
 	pots([Vector3(-33.6, LOW, -34.4), Vector3(-33.0, LOW, -35.2), Vector3(-17.0, LOW, -24.2)])
 	_pack("cistern", "cistern", [["c", Vector3(-31.5, LOW + 0.3, -34)], ["c", Vector3(-19, LOW + 0.3, -36)], ["m", Vector3(-25, LOW + 3.4, -30)], ["m", Vector3(-22, LOW + 3.4, -27)]])
-	_say("cistern", "Flick: \"A pond with nothing in it. That's just a hole, isn't it. That's a hole with ambitions.\"", func() -> bool: return not done("tap1"))
+	_say("cistern", "Flick: \"There's no water in this pond. If something filled it up, maybe we could float across.\"", func() -> bool: return not done("tap1"))
 
 
 func _court() -> void:
@@ -164,7 +164,7 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 				beetle_state = 1
 				_beetle_pending = true
 				_move_door(_court_in, false)
-				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nit has been eating the same tree for three hundred years, and it is not full\n---\nFlick: \"It can't turn when it runs! Get something SOLID behind you. Not me. I'm not solid.\"")
+				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nThis beetle has been eating the tree for three hundred years.\n---\nFlick: \"It can't turn when it runs! Stand in front of something hard, and then jump out of the way!\"")
 		1:
 			if _beetle_pending and GameState.message_text == "":
 				_beetle_pending = false
@@ -189,7 +189,7 @@ func _on_beetle_down() -> void:
 		h.global_position = Vector3(cos(k * 2.1) * 1.6, LOW, -30 + sin(k * 2.1) * 1.6)
 	for d: StaticBody3D in [_court_in, _court_out, _court_south]:
 		_move_door(d, true)
-	tell("It folds its legs in, one after another, in no hurry. Then it knocks: once. Nothing answers.\n\nNorth and south, two doors that it had been leaning on swing open.\n---\nFlick: \"...I think it was lonely. It was still going to eat us.\"")
+	tell("The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south.\n---\nFlick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
 
 
 func _first_nest() -> void:
@@ -198,13 +198,13 @@ func _first_nest() -> void:
 	# the oldest nest in the tree, as wide as a cart
 	nest(Vector3(0, LOW, -55.6), 2.1)
 	slab([disc_poly(Vector2(0, -55.6), 1.25, 20)], LOW + 0.34, 0.34, paint("down", Color(0.62, 0.56, 0.50), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0}))
-	chest_egg = Chest.new("egg", "You found the PHOENIX EGG.\n\nIt is warm, and exactly as heavy as you expected. Press {egg} to set it down. Press {egg} again, wherever you are, and you will burn up - and be born out of it, wherever IT is.\n\nHold {egg}, and it comes home to your hand unhatched.")
+	chest_egg = Chest.new("egg", "You found the PHOENIX EGG!\n\nPress {egg} to put it down. Press {egg} again, wherever you are, and you will burn up and hatch out of the egg, right where you left it.\n\nIf you hold {egg}, the egg comes back to your hand.")
 	chest_egg.position = Vector3(0, LOW + 0.34, -55.6)
 	_root.add_child(chest_egg)
 	chest_egg.opened.connect(func() -> void:
 		mark("egg")
 		_set_nest_glow()
-		tell("Flick: \"You just picked it up like you'd put it down there yourself. Didn't even look to see if it was heavy.\"\n---\nFlick: \"I'm not saying anything. I'm saying: mind my tail when you go up. It took ages to grow.\""))
+		tell("Flick: \"You picked it up like it was yours. Weren't you worried it would break?\"\n---\nFlick: \"If you're going to burn up, please warn me first. I just grew a new tail feather.\""))
 	nest_plate = EggPlate.new(0.8, true)
 	dull(nest_plate)
 	nest_plate.position = Vector3(-3.4, LOW, -50.6)
@@ -214,7 +214,7 @@ func _first_nest() -> void:
 			_move_door(door_nest, down))
 	door_nest = way_door("vault", "taproot", true, 0.3)
 	carving(Vector3(-2.0, LOW, -48.6), PI + 0.35, T_NEST)
-	mural(Vector3(3.9, LOW + 2.3, -57.4), -0.62, "Older than the others: hardly more than a red hand-print and a few strokes. A small figure curled inside an egg, and the same figure standing outside it, holding the shell and looking put out.\n\nThe hair is unmistakable.", Color(0.30, 0.44, 0.28))
+	mural(Vector3(3.9, LOW + 2.3, -57.4), -0.62, "This painting is much older than the others. It shows a small figure curled up inside an egg. Next to it, the same figure is standing outside, holding the broken shell.\n\nIt has bright red hair.", Color(0.30, 0.44, 0.28))
 	beam(Vector3(1.5, LOW + 6.2, -57.5), Vector3(0, LOW + 0.2, -55.4), 0.5, 1.9, Color(1.0, 0.72, 0.4), 0.20)
 	_light(Vector3(0, LOW + 3.6, -55.0), Color(1.0, 0.70, 0.40), 2.6, 9.0)
 	hanging(r, 6, 2.0, 5)
@@ -245,7 +245,7 @@ func _taproot() -> void:
 
 func _turn_tap1() -> void:
 	if done("tap1"):
-		tell("It is open as far as it goes. The spout is warm.")
+		tell("The tap is already open.")
 		return
 	mark("tap1")
 	_spin(_tap1_node)
@@ -253,7 +253,7 @@ func _turn_tap1() -> void:
 	_move_door(door_nest, true)
 	_flow()
 	_unclench(false)
-	tell("The wheel sticks, and sticks, and gives.\n\nFor a moment nothing. Then the whole root shudders like a horse, and something slow and golden begins to climb the wall behind you.\n\nThe SAP IS RUNNING.\n---\nFlick: \"It's in the cistern. I can hear it filling. And it's going up, Ember. It's going all the way UP.\"")
+	tell("The tap is stuck, but you pull hard, and it turns.\n\nThe whole root shakes. Then golden sap starts to climb up the wall behind you.\n\nThe SAP IS RUNNING.\n---\nFlick: \"I can hear it filling the cistern! And some of it is going all the way up the tree!\"")
 	GameState.set_objective("Open the tree's three taps")
 
 
@@ -294,7 +294,7 @@ func _on_cell_lamp() -> void:
 	_cell_chest()
 	_watch_chests(self)
 	_move_door(door_cell, true)
-	tell("You come up out of the sap in a burst of fire, and all four lamps take it from you at once, as if they had been holding their breath.\n\nIn the east wall a door that has no handle on either side decides to open.\n---\nFlick: \"You went UNDER A WALL. You went under a wall as an EGG. I'm never going to be able to explain this to my mother.\"")
+	tell("You hatch in a burst of fire, and all four lamps light up.\n\nA door opens in the east wall.\n---\nFlick: \"You went under a wall! Inside an egg! That was amazing. Nobody at home is going to believe me.\"")
 
 
 func _cell_chest() -> void:

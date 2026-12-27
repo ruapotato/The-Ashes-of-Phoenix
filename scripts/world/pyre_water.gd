@@ -235,9 +235,9 @@ func _tarn() -> void:
 		ice.melted.connect(_gate_free)
 		WorldProps.plaque(self, gp + Vector3(0.6, 0.9, 0.4), "Try the wheel", func() -> String:
 			if GameState.flag("py_gate"):
-				return "It turns with one finger now."
-			return "It does not budge. The whole gate is one lump of ice, wheel and all. Behind it the tarn is leaning on it, quite patiently.\n---\nFlick: \"You know what ice hates? Go on. Guess. You're HOLDING it.\"", 2.0)
-	WorldProps.plaque(self, L.ground(-77.2, -19.3) + Vector3(0, 0.9, 0), "Read the board", "THE WATER SHELF\n\nTarn to wheel, 74 yards. By order: NO SAILING OF BOATS, HATS, OR BROTHERS.\n---\nUnder that, smaller: \"Water has no sense. It goes where it is let. A BOARD SHUTS THE WAY IT STANDS IN.\"", 1.9)
+				return "The wheel turns easily now."
+			return "The wheel does not move. The whole gate is frozen, and there is a lake behind it.\n---\nFlick: \"Ice melts when it gets hot. Use the wand!\"", 2.0)
+	WorldProps.plaque(self, L.ground(-77.2, -19.3) + Vector3(0, 0.9, 0), "Read the board", "THE WATER SHELF\n\nThe water runs from the lake to the wheel, 74 yards. No swimming.\n---\nThere is more, in smaller letters: \"Water takes the first way out it finds. TURN A BOARD TO CLOSE THAT WAY.\"", 1.9)
 	_notice(L.ground(-77.2, -18.9), 0.1)
 
 
@@ -254,7 +254,7 @@ func _gate_free() -> void:
 	GameState.flags["py_gate"] = true
 	create_tween().tween_property(_gate_plate, "position:y", 0.92, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sfx.play("stone", -6.0, 1.2)
-	g.say("The ice lets go all at once, the gate jumps up, and sixty years of water that had been told to wait stops waiting.\n---\nFlick: \"It's OFF! After it! Not IN it - oh, fine, whatever you like, just keep up!\"")
+	g.say("The ice breaks, the gate opens, and the water rushes out.\n---\nFlick: \"It's running! Come on, let's follow it!\"")
 	g.goal()
 	GameState.save_game()
 
@@ -319,8 +319,8 @@ func _launder() -> void:
 	WorldProps.box(note, Vector3(0.5, 0.26, 0.02), Vector3.ZERO, K.mat("chalk"), Vector3(0, 0, 0.08), false, 0.0)
 	WorldProps.plaque(self, _pts[5] + Vector3(-0.6, 0.3, 1.2), "Read the note", func() -> String:
 		if fitted():
-			return "\"BORROWED. BACK SOON. - O.P.\"\n\nIt is back."
-		return "Three yards of launder have been taken out, very neatly, and there is a note pinned to the end:\n\n\"BORROWED. BACK SOON. - O.P.\"\n---\nThe ink has gone brown.", 1.6)
+			return "\"I borrowed this. I will bring it back soon. - O.P.\"\n\nNow it is back."
+		return "A piece of the channel is missing, about three yards long. There is a note:\n\n\"I borrowed this. I will bring it back soon. - O.P.\"\n---\nThe note looks very old.", 1.6)
 	_fit = Interactable.new("Look at the gap", 2.3, _fit_it)
 	_fit.position = (_pts[5] + _pts[6]) * 0.5 + Vector3(0, 0.2, 1.1)
 	add_child(_fit)
@@ -374,13 +374,13 @@ func has_trough() -> void:
 
 func _fit_it() -> void:
 	if int(GameState.flags.get("py_trough", 0)) != 1:
-		g.say("Three yards of nothing, where there ought to be three yards of launder. %s\n---\nFlick: \"You could stand there and hold your arms out. No? It was just an idea.\"" % ("Water is pouring out of the end of it and away over the edge." if (strips["m3"] as Strip).full() else "Whatever comes along here will go straight over the edge."))
+		g.say("A piece of the channel is missing here, about three yards long. %s\n---\nFlick: \"We have to find the missing piece. Let's ask in town.\"" % ("The water is pouring over the edge." if (strips["m3"] as Strip).full() else "Water would just pour over the edge."))
 		return
 	GameState.flags["py_trough"] = 2
 	Sfx.play("block", -5.0, 0.7)
 	_show_missing()
 	missing.scale = Vector3(1, 1, 1)
-	g.say("It drops into its old place with a clunk, as if it had been away for the week-end. There is still a leek in it.")
+	g.say("The missing piece fits perfectly. There is still a leek in it.")
 	g.goal()
 	GameState.save_game()
 
@@ -439,7 +439,7 @@ func _board_yaw(k: int) -> float:
 
 func _turn_board(k: int) -> void:
 	if running():
-		g.say("The board is where it ought to be, and it has the look of something that would like to be left there.")
+		g.say("This board is already in the right place.")
 		return
 	var key: String = "py_board%d" % k
 	GameState.flags[key] = 1 - int(GameState.flags.get(key, 0))
@@ -679,8 +679,8 @@ func _wheel() -> void:
 	g.spots["wheel"] = [L.ground(WHEEL.x - 3.2, WHEEL.z + 4.4), PI]
 	WorldProps.plaque(self, Vector3(WHEEL.x + 2.9, 37.0, WHEEL.z + 3.6), "Look at the great wheel", func() -> String:
 		if running():
-			return "Four fathoms of oak and iron, going round as if it had never thought of doing anything else. It is louder than you expected. Everybody in the square is shouting, and nobody minds."
-		return "A water-wheel as tall as a house. There is ice in every bucket, and a robin's nest in the hub, not used.\n\nCut into the pier: SHE TURNS FOR ANYBODY. FEED HER.", 2.4)
+			return "The great wheel is turning! It is so loud that everyone in the square has to shout."
+		return "This water wheel is as tall as a house, and it is full of ice.\n\nThe words on the stone say: IT TURNS WHEN THE WATER RUNS.", 2.4)
 
 
 func _ice_gone(i: int) -> void:
@@ -786,7 +786,7 @@ func _lift() -> void:
 
 func _go() -> void:
 	if not running():
-		g.say("You pull the lever. Somewhere over your head a rope thinks about it.\n---\nIt goes on hanging there.")
+		g.say("You pull the lever, but the lift does not move.")
 		return
 	if absf(car_y - car_to) > 0.01:
 		return
@@ -797,7 +797,7 @@ func _go() -> void:
 func _call(y: float) -> void:
 	Sfx.play("ring", -6.0, 1.0)
 	if not running():
-		g.say("The bell is in excellent order. It is the only part of the lift that is.")
+		g.say("You ring the bell, but the lift is not working.")
 	elif absf(car_to - y) > 0.1:
 		car_to = y
 	else:
@@ -807,7 +807,7 @@ func _call(y: float) -> void:
 func _start_wheel() -> void:
 	GameState.flags["py_wheel"] = true
 	Sfx.play("bell", -4.0, 0.7)
-	g.say("The water comes off the spout, hits the first bucket, and nothing happens. It fills the second. The third.\n---\nThen the whole wheel groans, like somebody getting out of a chair, and leans, and GOES.\n---\nAll over the square, doors are opening.\n---\nFlick: \"We did that! You and me and a leek! Quick, the lift, before anybody makes a speech!\"")
+	g.say("The water runs into the first bucket of the wheel, then the second, and then the third.\n---\nThe wheel creaks and leans, and then it GOES!\n---\nAll over the square, people come out of their houses.\n---\nFlick: \"We did it! The wheel is turning! Now we can ride the lift!\"")
 	GameState.set_objective("Ride the lift, and take the high road to the Forge's door")
 	GameState.save_game()
 
@@ -865,11 +865,11 @@ func _arrived(id: String) -> void:
 	_said[id] = true
 	match id:
 		"side1":
-			g.say("It takes the first way out it comes to: off the shelf, down the cliff, and in at the back of the bath-house.\n---\nFrom below, quite distinctly: \"DILLY! IT'S GONE COLD! IT'S GONE COLDER!\"\n---\nFlick: \"Wrong way. There's a red board there. Turn it?\"")
+			g.say("The water runs off the shelf and down into the bathhouse.\n---\nSomeone shouts from below: \"Dilly! It's gone COLD! It's even COLDER than before!\"\n---\nFlick: \"That's the wrong way. There's a red board over there. Let's turn it.\"")
 		"side2":
-			g.say("The water finds the next way out, and goes over the edge like a dog that has seen another dog.\n---\nFrom below: \"MY SHEETS!\"")
+			g.say("The water runs over the edge again, further along.\n---\nSomeone shouts from below: \"My SHEETS!\"")
 		"spill":
-			g.say("...and then there are three yards with no launder in them at all, and the water walks straight off the end, and over the edge.\n---\nFlick: \"There's a bit missing. There's a note, look. Somebody left a NOTE.\"")
+			g.say("A piece of the channel is missing, and the water runs over the edge.\n---\nFlick: \"There's a gap! And somebody left a note. Let's read it.\"")
 		"m4":
 			if not GameState.flag("py_ice0"):
-				g.say("All the way! It runs along the high part, over the yard, right to the spout - and stops. The spout is a plug of ice, and so is half the wheel.\n---\nFlick: \"So close. You can walk along inside it, if you like. I'll shut my eyes.\"")
+				g.say("The water runs all the way to the end, and then it stops. The end of the channel is frozen, and so is the wheel.\n---\nFlick: \"We're so close! You can walk along the channel to reach the ice.\"")

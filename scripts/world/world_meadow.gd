@@ -46,7 +46,7 @@ func _cairn() -> void:
 	bramble.position = base + Vector3(2.9, -0.2, 0)
 	bramble.rotation.y = PI / 2.0
 	m.add_child(bramble)
-	cache = WorldCache.new("grotto", true, 25, "The hermit's cell. A stone bed, a cold hearth, and a niche where somebody set this down and never came back for it.")
+	cache = WorldCache.new("grotto", true, 25, "This is the hermit's room. There is a stone bed and an old fireplace, and someone has left something here.")
 	cache.position = base + Vector3(-1.0, 0.0, 0.0)
 	cache.rotation.y = PI / 2.0
 	m.add_child(cache)
@@ -56,7 +56,7 @@ func _cairn() -> void:
 	glow.omni_range = 4.5
 	glow.position = base + Vector3(0, 1.8, 0)
 	m.add_child(glow)
-	WorldProps.plaque(m, base + Vector3(6.0, 1.0, 1.4), "Read the marker", "THE HERMIT'S CAIRN\n\n\"He grew the thorn across his own door and said: let the one with the fire come and knock.\"\n\nThe thorns are as thick as a wrist, and bone dry.")
+	WorldProps.plaque(m, base + Vector3(6.0, 1.0, 1.4), "Read the marker", "THE HERMIT'S CAIRN\n\n\"He grew these thorns across his own door. He said that only someone with fire should come in.\"\n\nThe thorns are thick and very dry. They would burn easily.")
 	WorldProps.standing_stone(m, CAIRN.x + 6.0, CAIRN.y + 1.9, 1.3, 0.08)
 
 

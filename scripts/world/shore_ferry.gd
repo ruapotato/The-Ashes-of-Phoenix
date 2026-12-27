@@ -87,11 +87,11 @@ func _talk_or_go() -> void:
 		return
 	if not GameState.flag("sh_asked"):
 		GameState.flags["sh_asked"] = true
-		for t: String in ["A tarred boat is lying at the end of the dock, with a woman in it who is looking hard at the island and not liking it any more than it likes her.",
-				"\"Moll. Ferry. I know - there isn't one. There hasn't been for eleven years, not since the water went still. Then a few days back it gave a sort of a SIGH, and I thought, well. Somebody's let something go.\"",
-				"\"So I got the boat out. And do you know, she pulls to the left with only one in her? I've been trying to go home since Tuesday. I've seen that heron nine times.\"",
-				"\"I don't want paying. I want somebody to sit on the RIGHT.\"",
-				"Flick: \"I'll sit on the left. For science.\""]:
+		for t: String in ["A boat is lying at the end of the dock. The woman in it is looking at the island, and she looks annoyed.",
+				"\"I'm Moll, and this is the ferry. It hasn't run for eleven years, because the water went still. But a few days ago the lake started to move again.\"",
+				"\"So I took the boat out. But when I'm alone in it, it only goes around in circles! I've been trying to get home since Tuesday.\"",
+				"\"You don't have to pay me. I just need somebody to sit on the RIGHT side.\"",
+				"Flick: \"Let's help her! I'll sit on the left, and you sit on the right.\""]:
 			GameState.show_message(t)
 		_it.prompt = "Sit on the right (cross to the far shore)"
 		return

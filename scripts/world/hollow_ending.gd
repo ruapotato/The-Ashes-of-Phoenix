@@ -281,8 +281,10 @@ func play() -> void:
 ## The save, as it will be found again: home, on the step before the last fight, with everything she had.
 static func write_save() -> void:
 	var fl: Dictionary = GameState.flags.duplicate(true)
+	Medal.catch_up()
 	GameState.flags["game_done"] = true
 	GameState.flags["ending_seen"] = true
+	GameState.flags["medal_thehollow"] = true
 	GameState.flags.erase("hollow_king")
 	var rec: Variant = GameState.flags.get("dng_thehollow")
 	if rec is Dictionary:
@@ -298,6 +300,8 @@ static func write_save() -> void:
 	GameState.objective = was[2]
 	fl["game_done"] = true
 	fl["ending_seen"] = true
+	fl["medals_begun"] = true
+	fl["medal_thehollow"] = true
 	GameState.flags = fl
 
 
@@ -456,7 +460,23 @@ func _taking_back() -> void:
 	fall.tween_callback(func() -> void:
 		Sfx.play("rustle", -2.0, 0.8)
 		Sfx.play("pop", -8.0, 0.5))
-	await _wait(1.6)
+	# ...and something is lying in the ring of it that was not there before: the last of the eight
+	var medal := Medal.new("thehollow")
+	add_child(medal)
+	medal.global_position = Vector3(crown.global_position.x, TheHollow.BOTTOM.y + 0.10, crown.global_position.z) + d * 0.55
+	medal.rotation = Vector3(-1.32, atan2(side.x, side.z), 0.0)
+	medal.scale = Vector3.ONE * 0.01
+	var shine := OmniLight3D.new()
+	shine.light_color = Color(1.0, 0.72, 0.34)
+	shine.light_energy = 0.0
+	shine.omni_range = 3.0
+	medal.add_child(shine)
+	shine.position = Vector3(0, 0, 0.8)
+	var up := create_tween()
+	up.tween_interval(0.62 / speed)
+	up.tween_property(medal, "scale", Vector3.ONE * 0.62, 0.35 / speed).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	up.parallel().tween_property(shine, "light_energy", 2.2, 0.35 / speed)
+	await _wait(2.4)
 	# her face
 	step = "her face"
 	var f: Vector3 = -d
@@ -717,7 +737,7 @@ func _fly(v: Vector3, bank: float) -> void:
 ## [area, hour, from, to (x, z), how high, the camera's place beside her, what is said]
 const PLACES: Array = [
 	["field", 6.35, Vector2(-70, 34), Vector2(60, -30), 17.0, Vector3(-7.0, 3.6, -12.0), ""],
-	["town", 6.9, Vector2(-34, 30), Vector2(22, -34), 21.0, Vector3(6.0, 3.0, -12.5), "They had stopped looking up."],
+	["town", 6.9, Vector2(-34, 30), Vector2(22, -34), 21.0, Vector3(6.0, 3.0, -12.5), "They had stopped waiting for it."],
 	["nestwood", 7.4, Vector2(-40, 60), Vector2(30, -50), 30.0, Vector3(-6.0, 4.0, -13.0), ""],
 	["grounds", 17.6, Vector2(50, 50), Vector2(-40, -30), 24.0, Vector3(7.0, 3.4, -12.0), ""],
 ]
@@ -819,7 +839,7 @@ func _afterwards() -> void:
 	step = "a long time"
 	_want_music = ""
 	await _wait(1.6)
-	await _say("A long time afterwards", 4.4)
+	await _say("A long time later", 4.4)
 	step = "sleeping late"
 	await _goto("home", 8.6)
 	_want_music = "village"
@@ -883,10 +903,10 @@ func _afterwards() -> void:
 	step = "cheep"
 	hop["on"] = true
 	Sfx.play("chirp", -6.0, 1.0)
-	_say("\"Cheep. You. YOU. You're up. Good.\"", 4.4)
+	_say("\"Wake up! It's me, Flick.\"", 4.4)
 	await live.call(4.6)
 	hop["on"] = false
-	_say("\"I live in your hair now, by the way.\"", 4.2)
+	_say("\"I live in your hair now, remember?\"", 4.2)
 	await live.call(4.4)
 	step = "her eyes"
 	# she opens one eye, and then the other
@@ -899,7 +919,7 @@ func _afterwards() -> void:
 		_eyes(girl, lerpf(0.30, 0.82, (k + 1) / 8.0))
 		await live.call(0.05)
 	Sfx.play("chirp", -10.0, 0.8)
-	_say("\"...Have we discussed this?\"", 4.6)
+	_say("\"I missed you.\"", 4.6)
 	await live.call(5.2)
 	await _veil(Color(0, 0, 0), 1.0, 2.6)
 

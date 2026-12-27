@@ -67,6 +67,11 @@ static func get_ready() -> void:
 		_job = WorkerThreadPool.add_task(_survey, false, "map survey")
 
 
+static func let_go() -> void:
+	if _job > -1:
+		_surveyed()
+
+
 static func _surveyed() -> Array:
 	if _kept.is_empty() and _job == -1:
 		_survey()

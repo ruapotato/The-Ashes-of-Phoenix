@@ -354,7 +354,7 @@ func hurt(amount: int, from: Vector3) -> void:
 
 func _check_alive() -> void:
 	if GameState.hearts <= 0:
-		_die("Ember collapses... and rises again from the ashes.")
+		_die("You collapse, and your body turns to ash. Then you rise again from the ashes.")
 
 
 ## Her hearts are out. She goes down, falls to ash, and the wind takes it; and where she is to begin again
@@ -1017,7 +1017,7 @@ func _watch_water(delta: float) -> void:
 		model.play("hurt", Vector3.BACK)
 		GameState.damage(1)
 		if GameState.hearts <= 0:
-			_die("The last of her fire goes out in the dark water... and somewhere on the bank, a coal takes light.")
+			_die("You stay under the dark water for too long, and your fire goes out. Then you wake up on the shore.")
 	# how she lies in the water: upright when she treads it, nearly flat when she swims
 	var sp: float = Vector2(velocity.x, velocity.z).length()
 	var tilt := 0.0
@@ -1156,7 +1156,8 @@ func _edge_ahead(dir: Vector3, low: float, high: float) -> Vector3:
 		if face.is_empty() or absf((face["normal"] as Vector3).y) > 0.35:
 			continue
 		var body: Object = face["collider"]
-		if not body is StaticBody3D or body.has_meta("no_grab") or dir.dot(-(face["normal"] as Vector3)) < 0.5:
+		# (nor does she hang from what moves: it would go on without her)
+		if not body is StaticBody3D or (body is AnimatableBody3D and high > STEP_HIGH) or body.has_meta("no_grab") or dir.dot(-(face["normal"] as Vector3)) < 0.5:
 			continue
 		var into: Vector3 = -(face["normal"] as Vector3)
 		into.y = 0.0

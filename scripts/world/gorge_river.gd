@@ -170,7 +170,7 @@ func _rope(r: Array) -> void:
 	ringers[id] = list
 	# a mark on the post, so that a rope can be talked about
 	if id == "head":
-		WorldProps.plaque(g, tops[1] - Vector3(0, 2.2, 0), "Look at the first rope", "A rope across the river, hung with painted slats. It goes over a wheel on the post, down the wall, and away along the gorge as far as you can see, held up on hooks.\n\nCut in the post, by a great many different knives:\n\nCAST OFF HERE. SING IT AS YOU GO.\nDRY FEET, DEAD ROPE.", 2.6)
+		WorldProps.plaque(g, tops[1] - Vector3(0, 2.2, 0), "Look at the first rope", "A rope hangs across the river. It runs over a wheel and along the gorge, as far as you can see.\n\nWords are carved into the post:\n\nSTART HERE. SING AS YOU GO.\nIF YOU LEAVE THE WATER, YOU HAVE TO START AGAIN.", 2.6)
 
 
 ## All the ropes go the same way: along the west wall, on hooks, to the Wicket.
@@ -227,10 +227,10 @@ func _arrive() -> void:
 		_lift_pin(i2, 0.25 + i2 * 0.5, false)
 	Sfx.play("stone", -12.0, 1.5)
 	g.say([
-		"Three pins hold the gate in the wall. The ropes twitch, all the way down the gorge, and not one of them comes up.",
-		"Three pins hold the gate in the wall. The ropes twitch, and ONE of them comes up, thinks about it, and drops back.",
-		"Three pins hold the gate in the wall. The ropes twitch, and TWO of them come up. The third does not, and they all go home together."][last_count]
-		+ ("\n---\nFlick: \"So close! One fork wrong. It didn't say WHICH. Gates never do.\"" if last_count == 2 else "\n---\nFlick: \"We went a wrong way somewhere. It's a song, isn't it? Everybody down here's got a bit of it.\""))
+		"Three pins hold this gate shut. The ropes move, but all of the pins stay down.",
+		"Three pins hold this gate shut. The ropes move. ONE pin goes up, and then it drops back down.",
+		"Three pins hold this gate shut. The ropes move. TWO pins go up, but the third one does not, and they all drop back down."][last_count]
+		+ ("\n---\nFlick: \"We were so close! We only took one wrong turn. Let's think about the song again.\"" if last_count == 2 else "\n---\nFlick: \"I think we went the wrong way. The people down here know a song about the river. Maybe it tells us where to go.\""))
 
 
 func _lift_pin(i: int, wait: float, stay: bool) -> void:
@@ -252,7 +252,7 @@ func open_wicket() -> void:
 	create_tween().tween_property(gate, "position:y", _gate_y() + 6.1, 2.6).set_trans(Tween.TRANS_QUAD)
 	spray(L.frame("wicket") * Vector3(0, 2.7, 1.0), 6.0, 1.5, 50, 1.8)
 	g.start_later[g.start_later.size() - 1].emitting = true
-	g.say("LOUD, and not where the old man drinks, and the light. Three pins, one after another, and they stay up.\n\nThe gate in the wall gives a long wooden groan, like somebody getting out of a chair, and goes up. Nobody has been through it for sixty years. The water goes in as if it had only been waiting to be asked.\n---\nFlick: \"It was a KEY. The song was a KEY. And they've been using it to wash up to.\"")
+	g.say("First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years.\n---\nFlick: \"The song was the KEY! And they didn't even know it! They just sang it for fun.\"")
 	GameState.save_game()
 
 
@@ -297,8 +297,8 @@ func _wicket() -> void:
 		pins.append(inner)
 	WorldProps.plaque(g, L.ground(-L.foot(L.WEST, 137.6) + 1.2, 137.6) + Vector3(0, 1.0, 0), "Look at the gate", func() -> String:
 		if GameState.flag("gg_wicket"):
-			return "The Wicket, with its feet up. The three pins are still in the air. Dark water goes in under it, not in any hurry."
-		return "A gate of black timber, set in the wall and going down into the water. Three painted pins hold it shut, each on a rope, and the ropes go up the wall and away upriver.\n\nOver it, in tall plain letters: THE WICKET. NOTHING PASSES BUT WHAT CAME DOWN SINGING.\n---\nFlick: \"There's no handle. There's never a handle. ...The handle's UP there somewhere, isn't it? It's the whole river.\"", 2.8)
+			return "The Wicket is open. Dark water flows in under it."
+		return "A black wooden gate stands in the water. Three painted pins hold it shut, and there is a rope on each of them. The ropes go up the river.\n\nThe words over it say: THE WICKET. IT ONLY OPENS IF YOU FOLLOW THE SONG.\n---\nFlick: \"There's no handle. I think it has something to do with the ropes across the river, all the way back to the top.\"", 2.8)
 	g.works.append([L.ground(-L.foot(L.WEST, 137.6) + 1.2, 137.6), 1.4])
 	if GameState.flag("gg_wicket"):
 		gate.position.y = _gate_y() + 6.1
@@ -365,4 +365,4 @@ func _physics_process(delta: float) -> void:
 		if _ashore > 1.6:
 			riding = false
 			if not GameState.flag("gg_wicket"):
-				GameState.toast("Dry feet, dead rope")
+				GameState.toast("You left the water. Start again from the first rope.")

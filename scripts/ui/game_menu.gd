@@ -152,8 +152,8 @@ func _build() -> void:
 		"controls":
 			_items.append(_btn("back", "Back"))
 		"confirm_new":
-			_items.append(_btn("back", "Keep my journey"))
-			_items.append(_btn("yes_new", "Burn it and begin again"))
+			_items.append(_btn("back", "Keep my old game"))
+			_items.append(_btn("yes_new", "Delete it and start again"))
 	sel = clampi(sel, 0, _items.size() - 1)
 	_layout()
 
@@ -732,7 +732,7 @@ func _draw() -> void:
 				_heading(sheet, "PAUSED")
 				for i in _items.size():
 					_row(i)
-				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 26.0), "The journey also saves itself at every doorway.", 13, Color(INK, 0.7))
+				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 26.0), "The game also saves by itself whenever you go through a door.", 13, Color(INK, 0.7))
 				_footer("resume")
 			"options":
 				_heading(sheet, "OPTIONS")
@@ -744,15 +744,15 @@ func _draw() -> void:
 				_heading(sheet, "CHAPTERS")
 				for i in _items.size():
 					_row(i)
-				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 24.0), "These keep a save of their own. Your real journey is not touched.", 13, Color(INK, 0.7))
+				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 24.0), "Chapters have their own save. Your real game is not touched.", 13, Color(INK, 0.7))
 				_footer()
 			"controls":
 				_draw_controls(sheet)
 				_footer()
 			"confirm_new":
 				_heading(sheet, "A NEW JOURNEY")
-				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.position.y + 118.0), "There is a journey already under way.", 18, INK)
-				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.position.y + 144.0), "Beginning again burns it away for good.", 18, INK)
+				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.position.y + 118.0), "You have already started a game.", 18, INK)
+				_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.position.y + 144.0), "If you start a new one, the old one will be lost.", 18, INK)
 				for i in _items.size():
 					_row(i)
 				_footer()

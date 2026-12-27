@@ -183,7 +183,7 @@ func _passages() -> void:
 	_sheet(YARD.x - YR + 0.1, HALL.x + HR - 0.1, Z - 3.4, Z + 1.0)
 	K.lamp(g, Vector3(f.origin.x - 6.0, 4.2, Z + 1.6), 1.1, true, 9.0)
 	K.lamp(g, Vector3(YARD.x - YR - 5.0, 4.6, Z + 1.7), 1.2, true, 9.0)
-	WorldProps.plaque(g, Vector3(f.origin.x - 8.5, 1.3, Z + 2.4), "Read the wall", "Cut in the wall of the canal, tall and plain:\n\nTHE STONEYARD. H. TRESTLE, BUILDER.\nEVERYTHING IN HERE GOES ROUND UNTIL IT IS WANTED.\n\nUnder it, lower down, in chalk that nobody has touched: Not wanted.", 2.2)
+	WorldProps.plaque(g, Vector3(f.origin.x - 8.5, 1.3, Z + 2.4), "Read the wall", "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.\n\nSomeone added in chalk: Nobody ever did.", 2.2)
 
 
 ## Where on the ring the bed runs straight on into a lane: 1 there, 0 elsewhere.
@@ -470,13 +470,13 @@ func turn(i: int) -> void:
 	if n < 3:
 		tw.tween_callback(func() -> void: Sfx.play("block", -3.0, 0.5))
 		tw.tween_property(board, "position:y", BED + 0.12 * n, 0.25)
-		g.say(["The winch goes round as if it had been oiled yesterday. Across the yard the great board shrugs, and one of its three chains goes slack.",
-			"Another chain lets go. The board drops a hand's breadth, thinks better of it, and hangs there on the last one."][n - 1] + ("\n---\nFlick: \"One! Two to go. ...Did you hear that? Behind it. Something BREATHED.\"" if n == 1 else ""))
+		g.say(["The winch turns easily. One of the three chains that hold the big board goes loose.",
+			"Another chain goes loose. The board drops a little, but the last chain still holds it."][n - 1] + ("\n---\nFlick: \"That's one! There are two more. Wait, did you hear that? Something BREATHED behind that board!\"" if n == 1 else ""))
 	else:
 		GameState.flags["gg_board"] = true
 		tw.tween_callback(func() -> void: Sfx.play("stone", -1.0, 0.45))
 		tw.tween_property(board, "position:y", BED + 6.3, 2.4).set_trans(Tween.TRANS_QUAD)
-		g.say("The last chain runs. All the way across the yard the great board goes up into the roof, streaming, and the water on this side goes to see what is on that one.\n---\nSomething, on that one, breathes out.\n---\nFlick: \"I'd like it noted that I did say.\"")
+		g.say("The last chain goes loose. The big board goes up into the roof, and the water rushes through.\n---\nBehind it, something very big breathes out.\n---\nFlick: \"I told you that I heard something!\"")
 	GameState.save_game()
 
 
@@ -583,8 +583,8 @@ func _harriet() -> void:
 	for sx: float in [-0.85, 0.85]:
 		K.pole(back, Vector3(sx * 1.1, 0.0, 0.10), Vector3(sx, 2.75, -0.02), 0.045)
 	WorldProps.part(back, MeshKit.round_box(Vector3(2.05, 1.85, 0.08), 0.03, 0.02, 3), K.mat("plank"), Vector3(0, 1.75, 0.03))
-	WorldProps.plaque(g, f * Vector3(2.5, 1.1, -7.6), "Look at the picture", "House paint, on boards, by somebody who was better at bridges. A girl with red hair has both hands flat against a gate, and is pushing it shut. Behind her stands something tall and grey that she has not turned round to look at, because she knows it is there.\n---\nFlick: \"She's got your - \"\n\nFlick stops.\n\nFlick: \"She's got lovely HAIR, hasn't she.\"", 2.0)
-	WorldProps.plaque(g, f * Vector3(0.35, 0.9, -6.4), "Look at the boards", "Six planks off a bridge, sound as the day they were laid. Down the middle of them goes a line of footprints, long and narrow, in ash that has set as hard as slate.\n\nThey go as far as the end of the boards, where the wood is cut across, clean, in twenty strokes. They do not come back.\n---\nFlick: \"So it fell in. ...It DID fall in. Didn't it? Ember?\"", 1.7)
+	WorldProps.plaque(g, f * Vector3(2.5, 1.1, -7.6), "Look at the picture", "Someone has painted a picture on some boards. A red-haired girl is pushing a gate shut with both hands. Someone tall and grey stands behind her.\n---\nFlick: \"Her hair is just like yours, Ember.\"", 2.0)
+	WorldProps.plaque(g, f * Vector3(0.35, 0.9, -6.4), "Look at the boards", "These are six boards from the bridge. There is a line of long grey footprints on them.\n\nThey go as far as the end, where somebody has cut the wood with an axe. They do not come back.\n---\nFlick: \"Somebody cut the bridge while he was still on it. So it didn't just break, did it?\"", 1.7)
 	WorldProps.plaque(g, f * Vector3(-1.7, 1.0, -7.8), "Read the tally", _tally, 1.8)
 	WorldProps.part(b, MeshKit.round_box(Vector3(0.62, 0.86, 0.04), 0.02, 0.01, 9), K.mat("cream"), Vector3(-1.9, 1.30, -8.85), Vector3.ONE, Vector3(-0.18, 0.05, 0))
 	for k4 in 7:
@@ -602,7 +602,7 @@ func _harriet() -> void:
 			GameState.flags["gg_builder_shard"] = true
 			it.enabled = false
 			glim.queue_free()
-			GameState.show_message("She had been using it to keep her papers flat. It has left a warm ring on every page.")
+			GameState.show_message("Harriet used this to hold down her papers. It has left a warm ring on every page.")
 			GameState.add_shard()
 			GameState.save_game()
 		g.add_child(it)
@@ -612,7 +612,7 @@ func _tally() -> String:
 	if not GameState.flag("gg_truth"):
 		GameState.flags["gg_truth"] = true
 		GameState.save_game.call_deferred()
-	return "TALLY OF THE LOW BRIDGE.\nPlanks, 412: sound. Props, 40: sound. Bolts: sound. Builder: sound.\n---\nFirst frost. Something has come over from the field side these three nights, as far as the middle, and stood. It is tall. Where it has stood, the boards are grey.\n\nTonight Sunreach bell stopped, and it did not stop at the middle.\n---\nThere was a girl on the bridge with red hair that I never saw before. She said, have you two axes. I took the west side and she took the east. Twenty strokes each. She said sorry to the bridge first.\n---\nShe went over to the far side before the last one. I said, you'll be on the wrong side of it. She said, no, this is the right side.\n\nThen she nodded, and I cut it.\n---\nIt did not fall. I CUT it. It was good work and it didn't want to go. They will say it fell, and I shall let them, because if I say why, somebody will go and look.\n\nI am sorry about the bridge.\n- H. Trestle\n---\nFlick does not say anything at all for a while.\n\nFlick: \"...Dorrit thinks it just FELL. They all do. Somebody ought to tell her.\""
+	return "THE LOW BRIDGE, by Harriet Trestle.\nThe boards are good, the posts are good, and the bolts are good.\n---\nSomething has come from the field side for three nights now. It is tall. It walks to the middle of the bridge and stands there, and the wood turns grey under its feet.\n\nTonight the bell in Sunreach stopped ringing, and this time it did not stop in the middle.\n---\nThere was a girl on the bridge, with red hair. She asked me if I had two axes. I cut on the west side, and she cut on the east side, twenty strokes each. She said sorry to the bridge first.\n---\nThen she walked over to the far side, to where it was. I told her that she would not be able to come back. She said that was all right.\n\nShe nodded to me, and I made the last cut.\n---\nThe bridge did not fall down. I CUT it. People will say that it fell, and I will let them. If I tell them why, somebody will go and look.\n\nI am sorry about the bridge.\n- Harriet Trestle\n---\nFlick does not say anything for a while.\n\nFlick: \"Dorrit thinks the bridge just broke. They all do. Somebody has to tell her.\""
 
 
 # ---------------------------------------------------------------- every frame

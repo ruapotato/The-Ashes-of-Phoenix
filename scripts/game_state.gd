@@ -367,9 +367,9 @@ func add_shard() -> void:
 		max_hearts += 1
 		hearts = max_hearts
 		chips = 0
-		show_message("Four EMBER SHARDS fuse into one warm coal and sink into your chest.\n\nYou gained a HEART.")
+		show_message("You have four EMBER SHARDS. They melt together into one and sink into your chest.\n\nYou gained a HEART.")
 	else:
-		show_message("You found an EMBER SHARD (%d of 4). It is warm, and it knows your name." % (shards % 4))
+		show_message("You found an EMBER SHARD (%d of 4). It feels warm in your hand." % (shards % 4))
 	changed.emit()
 
 
@@ -384,20 +384,16 @@ func hint() -> String:
 		return Forge.hint()
 	if dungeon == "thehollow":
 		if flag("game_done"):
-			return "Flick: \"It's warmer down here than it was. Have you noticed? I noticed.\""
-		return "Flick: \"What you burn stays standing, down here. So you can be in two places. And the dark rooms have got a cold coal in them. You know what coals like.\""
+			return "Flick: \"It feels warmer down here now. Do you feel it too?\""
+		return "Flick: \"When you burn up down here, a copy of you stays behind. So you can be in two places at once! And there's a cold coal in every dark room. Try to light them.\""
 	if dungeon == "understair":
-		if flag("understair_done"):
-			return "Flick: \"They're asleep. All of them. ...Those roots, Ember. On the floor in there. I know that tree. I can see it from my BED.\""
-		if has_item("breath"):
-			return "Flick: \"Four big lamps, and everybody down here wants them OUT. You blow, I'll hold my breath. And if something needs doing in two places, well. Ask one of them to get up.\""
-		return "Flick: \"Read the lids. Read EVERYTHING. The people down here only want somebody to get their names right.\""
+		return UnderStair.hint()
 	if dungeon == "aerie":
 		if flag("aerie_done"):
-			return "Flick: \"Listen to it! All the way up and out of the top. ...Town next, I think. I keep hearing a bell in the wind that isn't ringing.\""
+			return "Flick: \"Listen, the wind blows all the way up and out of the top! I think we should go to Sunreach next. I keep hearing a bell.\""
 		if has_item("updraft"):
-			return "Flick: \"There's a WIND in there now. Glide over it and give a tap - up, up, up! And if you can't tell which way it's blowing, ask a ribbon.\""
-		return "Flick: \"It isn't gone, it's stuck. Somebody's shut it in, or left something in the way. Watch the streamers: they never lie. They haven't got the brains.\""
+			return "Flick: \"There's wind in there now! Glide above it, and tap jump to fly higher. If you don't know which way the wind blows, look at the ribbons.\""
+		return "Flick: \"The wind isn't gone, it's stuck. Something is blocking it. Watch the ribbons, they show you where it's blowing.\""
 	if dungeon == "glasshouse":
 		return AshGlasshouse.hint()
 	if area == "gorge":
@@ -409,83 +405,83 @@ func hint() -> String:
 	if area == "shore":
 		return FarShore.hint()
 	if dungeon == "mine":
-		return "Flick: \"Blue air goes BANG. So: light it when it's next to a wall, and we're not.\""
+		return "Flick: \"Blue air explodes when it touches fire. So let's only light it when it's next to a wall, and we're far away.\""
 	if dungeon == "heartwood":
 		if not has_item("egg"):
-			return "Flick: \"Read the carvings - whoever lived here couldn't stop writing things down. And the big hole in the middle goes DOWN. Things you lose go down. So do things somebody hid.\""
-		return "Flick: \"Three taps to wake the tree, and a stripe on the shaft wall for each. If you can't get somewhere, ask whether the EGG can: it floats, it's heavy, and it fits where you don't.\""
+			return "Flick: \"Let's read all the carvings, they tell you how things work. And I think we have to go down that big hole in the middle. Somebody hid something down there.\""
+		return "Flick: \"We have to open three taps to wake up the tree. The stripes on the wall of the shaft show how many are open. If you can't get somewhere, maybe the egg can. It floats, it's heavy, and it fits through small gaps.\""
 	if dungeon == "keep":
 		if not has_item("rekindle"):
-			return "Flick: \"Whoever lived here LABELLED everything. Read the boards. And if a door's too small for you, well. You know somebody egg-shaped.\""
-		return "Flick: \"The big door wants the relief: her arms, her hour and her word. One's up with the armour, one's up with the bells, one's at the dinner table. And you can only hold one thing together at a time, so look first and let go after.\""
+			return "Flick: \"The people here LABELLED everything, so let's read all the signs. And if a door is too small for you, the egg might fit through.\""
+		return "Flick: \"The big door needs three things from the girl on the gate: her armor, her hour, and her word. The armor is upstairs, the hour is up by the bells, and the word is in the dining hall. And remember, you can only keep one thing repaired at a time.\""
 	if not has_item("emberblade"):
 		if flag("barrow_hint"):
-			return "Flick: \"'Where the village drinks.' The WELL, Ember - the one in the plaza. Hop up on the rim and jump in. I'll hold on to your hair.\""
-		return "Flick: \"Cheep! The old sword's kept at the shrine up the hill, west of the big tree. I can smell the rust from here. Follow the stepping stones and read what's up there.\""
+			return "Flick: \"The sign said the sword is where the village drinks. That's the WELL in the plaza! Climb up on the edge and jump in. I'll hold on to your hair.\""
+		return "Flick: \"Let's look for the old sword. Follow the stepping stones up the hill, west of the big tree. There's a shrine at the top, and something is written on it.\""
 	if not has_item("wingshield") and not has_item("phoenix_plume"):
-		return "Flick: \"The watchman won't lift the bar without a shield. Orra has one in the smithy - the hut with the shield over the door, north-east of the plaza. She wants a LOT of sunstones for it. Try the roofs, the rock in the pond, the shelf fungus up the big tree.\""
+		return "Flick: \"Brandt won't open the gate until we have a shield. Orra sells one in the smithy, northeast of the plaza. If we need more sunstones, let's look on the roofs, on the rock in the pond, and up the big tree.\""
 	if not has_item("phoenix_plume"):
-		return "Flick: \"North, Ember! Past the watchman, into Northvale. That big stone door has been humming all night. It's a riddle door. I hate riddle doors.\""
+		return "Flick: \"We're ready to go north! Go past Brandt and through the gate to Northvale. The big stone door at the end is the Sanctum. It has a riddle inside.\""
 	if not has_item("wand"):
 		if area == "field":
-			return "Flick: \"The island in the lake! Swim to it if you like, but it's sheer rock all the way round. There's a tower on the north shore tall enough to glide from.\""
-		return "Flick: \"The broken bridge, east of home. Jump FIRST, then hold jump to spread your wings. Don't look down. I never do.\""
+			return "Flick: \"I think we should go to the island in the lake. The sides are too steep to climb, so swimming won't work. There's a tower on the north shore. We could glide over from the top!\""
+		return "Flick: \"Let's go to the broken bridge, east of the village. You can glide across now. Jump first, and then hold jump to open your wings.\""
 	if not flags.get("pyre_open", false):
-		return "Flick: \"North of the stone circle there's a rockslide across the mountain road. Point the wand at it. Rocks hate that.\""
+		return "Flick: \"There are rocks on the mountain road, north of the Sunstone Circle. Try to melt them with your wand!\""
 	if area == "pyre" and not has_item("ashform") and not flag("py_met"):
-		return "Flick: \"There's a lift behind the town. Ask the woman standing next to it looking cross.\""
+		return "Flick: \"There's a lift behind the town. Let's ask the woman next to it why it isn't working.\""
 	if area == "pyre" and not has_item("ashform") and not flag("py_wheel"):
-		return "Flick: \"Water goes where it's let. Start at the tarn and walk along with it - and if it's ice, well. Wand.\""
+		return "Flick: \"The water has to get from the tarn to the big wheel. Let's start at the top and walk along with it. If something is frozen, use the wand.\""
 	if not has_item("ashform"):
-		return "Flick: \"Into the mountain. And if something's too far to reach - you've got a wand. Point it.\""
+		return "Flick: \"Let's go into the mountain. And if something is too far away to reach, you can shoot it with the wand.\""
 	if quest("chick") == 1 and not flags.get("chick_carried", false):
-		return "Flick: \"I can hear the little one. South-east, where the field runs up against Nestwood's big trees. It's cheeping the Roost song. Badly.\""
+		return "Flick: \"I can hear Maren's little chick! She's southeast of here, where the field ends and the big trees of Nestwood start.\""
 	if area != "nestwood" and not flag("burnt_nestwood_gate"):
-		return "Flick: \"Nestwood's next. South-east, where the big trees start. The briar on the gate grows back faster than it burns - but it can only hold on to something SOLID. Hm? Hm.\""
+		return "Flick: \"Let's go to Nestwood next, southeast of here, where the big trees start. The thorns on the gate grow back when you burn them, but they can only stop SOLID things. You could go through as ash!\""
 	if not flag("nest_known"):
-		return "Flick: \"The wood keeps turning us round. There's a verse on the post in the first glade: one line for each glade. What's hanging, what's standing... and then the only way we know.\""
+		return "Flick: \"We keep coming back to the same place! There's a poem on the post in the first glade, with one line for each glade. Look at the nests in the first one, and at the stones in the second. The last line is about the way we came in.\""
 	if not flag("nw_met"):
-		return "Flick: \"There's a whole village up those trees! The stair winds round the first big trunk. Find whoever's in charge. It's always the one with the stick.\""
+		return "Flick: \"There's a whole village up in those trees! The stairs go around the first big trunk. Let's find the lady with the stick, she's in charge.\""
 	if not flag("nw_road_down"):
-		return "Flick: \"Five lamps: the Stair Tree, the lookout, the islet in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Point the wand and don't sneeze.\""
+		return "Flick: \"We have to light five lamps: at the Stair Tree, the lookout, the little island in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Use the wand!\""
 	if not flag("heartwood_done"):
-		return "Flick: \"The Mother Tree! Take the High Road from the lookout, over the tops of the trees, and glide down. Five lamps lit - it'll be expecting us.\""
+		return "Flick: \"Let's go to the Mother Tree! Take the High Road from the lookout, over the tops of the trees, and then glide down.\""
 	if not flag("kg_arrived"):
-		return "Flick: \"That burnt old keep, north-west across the field. The gate's melted shut - but there's water running in under the wall round the south side. Too low for you. Not too low for something small that FLOATS.\""
+		return "Flick: \"Let's look at that burnt keep, northwest across the field. The gate has melted shut, but there's water running under the wall on the south side. You're too big to get in there, but the egg could float through!\""
 	if not flag("kg_boot"):
-		return "Flick: \"There's a duty board outside the barracks. And somebody in there is short of a boot. Dogs like boots. I'd try the kennels.\""
+		return "Flick: \"There's a board outside the barracks that tells you what to do. And the man in there is missing a boot. I bet the dog has it. Let's look in the kennels.\""
 	match int(flags.get("kg_watch", 0)):
 		0:
-			return "Flick: \"The one who whistles. I can hear it from down here - somewhere high, over on the stable side.\""
+			return "Flick: \"We have to find the guard who whistles. I can hear him, he's somewhere high up, above the stables.\""
 		1:
-			return "Flick: \"The one with the birds! That gate drops as soon as you step off its plate, so leave something heavy on it. Then up the burnt oak, and jump.\""
+			return "Flick: \"Now we need the guard with the birds. The gate closes when you step off its plate, so leave something heavy on it. Then climb up the burnt oak and glide over.\""
 		2:
-			return "Flick: \"The one who's always cold. By the graveyard gate, next to a fire that's gone out. You're good at fires that have gone out.\""
+			return "Flick: \"Now we need the guard who's always cold. He's by the graveyard gate, and his fire has gone out. You can light it for him!\""
 		3:
-			return "Flick: \"The new girl, on the great gate. East side. ...Look at the wall there, Ember. And then look at the ground.\""
+			return "Flick: \"Now we need the new girl on the great gate, on the east side. Look at the wall there, and then look at the ground.\""
 	if not flag("keep_done"):
-		return "Flick: \"They've all been relieved. I think the big door knows. Go on - walk up to it.\""
+		return "Flick: \"All the guards have been relieved. I think the great door is open now! Let's go and see.\""
 	if flag("game_done"):
-		return "Flick: \"Nothing wants saving. It's lovely. ...There's bits of map we haven't poked, though.\""
+		return "Flick: \"Everything is all right now! But there are still some places on the map that we haven't seen.\""
 	if flag("understair_done") and area == "village":
-		return "Flick: \"The tree's split. Round the back, down by the roots. I don't want to look. Let's look.\""
+		return "Flick: \"Our tree has split open, around the back, by the roots. I'm scared, but I think we have to go in.\""
 	if flag("understair_done"):
-		return "Flick: \"Home. All those roots go home. ...I don't like it. Let's go and see that everybody's all right.\""
+		return "Flick: \"All of those roots lead to our home. I don't like that. Let's go back to Hearthvale and see if everybody is all right.\""
 	if flag("understair_open"):
-		return "Flick: \"Under the bell, in the town. It's open now. It isn't getting any less dark while we stand here.\""
+		return "Flick: \"The stairs under the bell in Sunreach are open now. Let's go down there. I'll be right here in your hair.\""
 	if flag("aerie_done"):
-		return "Flick: \"Sunreach! That barred stair by the Dawnbell, the one that knocks. Go and have a look through the bars.\""
+		return "Flick: \"Let's go to Sunreach! Something is knocking under those stairs by the Dawnbell. Have a look through the bars.\""
 	if not flag("cn_mouth"):
-		return "Flick: \"North-east, where the wind throws people out. It stops for breath, though! Put a wall up, hide, wait, run.\""
+		return "Flick: \"The canyon is in the northeast. The wind there blows you back out, but it stops now and then. Repair a wall, hide behind it, wait until the wind stops, and then run to the next one.\""
 	if not flag("cn_met"):
-		return "Flick: \"Somebody's flying kites off that ledge. Let's ask them about the big door.\""
+		return "Flick: \"Somebody is flying kites up on that ledge. Let's ask them about the big door.\""
 	if not flag("cn_reed"):
-		return "Flick: \"One wind, and it goes out by the first open door. So shut the first one. It had a lid, once.\""
+		return "Flick: \"There's only one wind, and it goes out by the first open door. So we have to close the first one, the Kettle. It used to have a lid, and you can repair that.\""
 	if not flag("cn_crown"):
-		return "Flick: \"Grandfather wants something heavy left in his dish. And something's nested in the last one. You've got a wand.\""
+		return "Flick: \"Something heavy has to stay in Grandfather's dish. What about the egg? And there's an old nest blocking the last mouth. Burn it with your wand!\""
 	if not flag("cn_door"):
-		return "Flick: \"All three shut at once, and don't mend anything else! Then up on the last wind.\""
-	return "Flick: \"The big stone feathers are open. Up there! ...I'm not nervous. YOU'RE nervous.\""
+		return "Flick: \"All three mouths have to be closed at the same time, so don't repair anything else! Then we can ride up on the last wind.\""
+	return "Flick: \"The big stone feathers are open! Let's fly up there. I'm a little bit nervous. Are you?\""
 
 
 ## What to do next, told as she comes out of doors with one of the late dungeons behind her.

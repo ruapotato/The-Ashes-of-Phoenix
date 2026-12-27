@@ -18,8 +18,8 @@ const TOP := 18.0
 const BEFORE: Array = ["emberblade", "wingshield", "phoenix_plume", "wand", "ashform", "egg", "rekindle", "updraft"]
 const ALL: Array = ["emberblade", "wingshield", "phoenix_plume", "wand", "ashform", "egg", "rekindle", "updraft", "breath"]
 ## What is done by the time she leaves the cradle, and by the time the great door is open.
-const TO_BREATH: Array = ["k1", "l_well", "k2", "l_works", "k3", "l_bier", "bearers", "cradle", "quench", "flight"]
-const TO_DOOR: Array = ["k1", "l_well", "k2", "l_works", "k3", "l_bier", "bearers", "cradle", "quench", "flight", "narrow", "hook", "scales", "lamp_a", "shell", "k4", "garden_door", "lantern", "lamp_c", "chapel", "procession", "three", "lamp_b", "l_stage", "watergate", "lamp_d"]
+const TO_BREATH: Array = ["sampler", "k1", "roofs", "l_well", "k2", "l_works", "k3", "l_bier", "bearers", "cradle", "quench", "flight"]
+const TO_DOOR: Array = ["sampler", "k1", "roofs", "l_well", "k2", "l_works", "k3", "l_bier", "bearers", "cradle", "quench", "flight", "narrow", "hook", "scales", "lamp_a", "shell", "k4", "garden_door", "lantern", "lamp_c", "chapel", "procession", "three", "lamp_b", "l_stage", "watergate", "lamp_d"]
 
 var main: Node
 var ember: EmberPlayer
@@ -421,7 +421,7 @@ func fresh() -> void:
 func _plan() -> void:
 	var bad: Array[String] = []
 	var letters := 0
-	for file: String in ["", "_kit", "_streets", "_niches", "_works", "_deeps", "_bearers", "_chandler", "_folk"]:
+	for file: String in ["", "_kit", "_streets", "_niches", "_works", "_deeps", "_lofts", "_bearers", "_chandler", "_folk"]:
 		var t: String = FileAccess.get_file_as_string("res://scripts/world/understair%s.gd" % file)
 		for w: String in ["First Phoenix", "three embers", "You are the Phoenix", "you are the Phoenix", "Hollow King", "Hearthvale"]:
 			if t.contains(w):
@@ -429,7 +429,7 @@ func _plan() -> void:
 		letters += t.length()
 	ok("nobody says what she is, or where he is", bad.is_empty(), str(bad))
 	await arrive()
-	ok("twenty-seven rooms on four levels", f.room_list.size() == 27, "%d with the stair's four floors" % f.room_list.size())
+	ok("thirty-one rooms on four levels (the Rope Shaft is on two)", f.room_list.size() == 32, "%d with the stair's four floors" % f.room_list.size())
 	keys_match("arriving")
 	ok("four locks, four keys", f.locks_left() == 4 and f.keys_left() == 4)
 	# nobody and nothing hangs in the air or is sunk: whoever lies about lies on a floor
@@ -481,11 +481,38 @@ func _top() -> void:
 	await _frames(30)
 	fresh()
 	ok("key 1", f.done("k1") and GameState.keys == 1)
+	await _frames(70)
+	ok("the front of the shop shuts, and the back opens", not out(f.shop_door) and out(f.back_door))
+	# the dipping house
+	await tp(Vector3(36.0, TOP + 0.1, -19.6), S, 30)
+	quiet()
+	var h0: int = GameState.hearts
+	await tp(Vector3(47.0, TOP - 0.6, -13.0), S, 40)
+	ok("whoever falls in the wax is put back at the side, a heart poorer", ember.global_position.distance_to(Vector3(35.0, TOP, -20.0)) < 2.0 and GameState.hearts == h0 - 1, "%s, %d of %d" % [ember.global_position, GameState.hearts, h0])
+	fresh()
+	var lo := 99.0
+	var hi := -99.0
+	for i in 330:
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+		lo = minf(lo, f.frames[1].global_position.y)
+		hi = maxf(hi, f.frames[1].global_position.y)
+	ok("the frames come up to the floor and go down under the wax", hi > TOP - 0.05 and lo < f.WAX_Y, "%.2f to %.2f" % [lo, hi])
+	# the court, and the alley
+	await tp(Vector3(20.8, TOP + 0.1, -5.6), W, 30)
+	ok("the back court is a room of its own", f.here == "court", f.here)
+	quiet()
+	await use(f.court_door.get_meta("bolt"), 80)
+	ok("the bolt on the alley goes back, and the front of the shop is open again", f.done("roofs") and out(f.court_door) and out(f.shop_door))
+	fresh()
+	await tp(Vector3(21, TOP + 4.4, -25.0), S)
 	await tp(Vector3(21, TOP + 4.4, -25.0), S)
 	await go(S, 60, Callable(), true)
 	ok("and out again", ember.global_position.z > -24.0)
 	await use(f.lock_well.find_children("*", "Interactable", true, false)[0] as Interactable, 120)
 	ok("the stair opens", out(f.lock_well) and GameState.keys == 0)
+	await arrive(BEFORE, ["k1", "roofs", "l_well"])
+	quiet()
 	for e: Array in [[f.sampler_it, "MABEL"], [f.orders_it, "Wick"], [f.frieze_it, "bell-ringer"], [f.rope_it, "scissors"]]:
 		await use(e[0])
 		var t := ""
@@ -547,7 +574,7 @@ func _wind(_y0: float, y1: float, sgn: float) -> bool:
 # ---------------------------------------------------------------- y 9, west
 
 func _niches() -> void:
-	await arrive(BEFORE, ["k1", "l_well"])
+	await arrive(BEFORE, ["k1", "roofs", "l_well"])
 	quiet()
 	for k in f.lids.size():
 		if k == f.RIGHT_LID:
@@ -565,9 +592,48 @@ func _niches() -> void:
 	await use(f.lids[f.RIGHT_LID][0])
 	ok("only one", GameState.keys == 1)
 	keys_match("after the lids")
+	# the second key goes nowhere it would be wasted
+	fresh()
+	for e: Array in [[f.lock_bier, "PLEASE RING"], [f.lock_stage, "CLOSED"]]:
+		var it: Interactable = (e[0] as Node).find_children("*", "Interactable", true, false)[0]
+		it.action.call()
+		ok("before its time, that lock takes no key: " + str(e[1]), GameState.keys == 1 and it.enabled and not out(e[0]) and GameState.message_text.contains(e[1]), GameState.message_text.left(60))
+		GameState.clear_all_messages()
+	ok("the ledger has nothing to add before the sampler is seen", not f.done("sampler"))
+	await use(f.sampler_it)
+	(f.ledger_it as Interactable).action.call()
+	var told := ""
+	for m in [GameState.message_text] + _queue():
+		told += str(m)
+	ok("...and the family to add once it has been", told.contains("MABEL did not wed"), told.left(80))
+	fresh()
+	# the candle walk and the rope shaft
+	for pk: Dictionary in f._packs:
+		if pk["name"] == "walk":
+			pk["done"] = false
+	await tp(Vector3(0, MID + 0.1, -67.0), N, 30)
+	ok("the candle walk", f.here == "walk" and f.foes.has("walk"), f.here)
+	quiet()
+	await tp(Vector3(21.0, MID + 0.4, -94.5), N, 130)
+	ok("down the rope shaft on to its floor", f.here == "shaft0" and absf(ember.global_position.y) < 0.3, "%s %s" % [f.here, ember.global_position])
+	quiet()
+	await use(f.lock_works.find_children("*", "Interactable", true, false)[0] as Interactable, 120)
+	ok("lock 2, on the back door of the works", out(f.lock_works) and GameState.keys == 0)
+	keys_match("after lock 2")
+	await use(f.works_bolt, 80)
+	ok("the front door of the works opens from the stair", out(f.works_door))
+	fresh()
 	# without the breath the narrow door is shut to her, to an egg, and to a leap
 	await tp(Vector3(-28, MID + 0.1, -54.6), N)
 	ok("the living do not open the narrow door", not out(f.narrow) and not f.narrow_plate.down)
+	fresh()
+	await tp(Vector3(-28, MID + 0.1, -52.6), N)
+	await go(N, 40, Callable(), true)
+	await _frames(70)
+	ok("ash does", f.done("narrow") and out(f.narrow))
+	# ...and one of the dead does as well (on another day)
+	await arrive(BEFORE, ["sampler", "k1", "roofs", "l_well", "k2"])
+	quiet()
 	await lay(Vector3(-28, MID, -54.6))
 	ok("nor does an egg", not f.narrow_plate.down)
 	egg().take_back()
@@ -824,27 +890,16 @@ func _put_in_line(who: String, k: int) -> bool:
 func _chapel() -> void:
 	await arrive(ALL, TO_BREATH)
 	quiet()
-	var r: Raised = await raise("usher")
-	await lead(Vector3(-7.6, 0, -50.6))
-	await stay()
-	await _frames(70)
-	ok("somebody holds the chapel door", out(f.chapel_gate) and f.chapel_plate.down)
-	r = f.ally()
-	if r:
-		r.life = 0.1
-	await _frames(100)
-	ok("spent, it shuts", not out(f.chapel_gate))
-	r = await raise("usher")
-	await lead(Vector3(-7.6, 0, -50.6))
-	await stay()
-	await _frames(70)
-	await _run_to(Vector3(-10.4, 0, -48.0), 4.0)
-	await _run_to(Vector3(-19.6, 0, -46.4), 6.0)
-	ok("and she is in, with him out there", f.here == "chapel", f.here)
-	await use(f.chapel_it, 5)
-	ok("the bar keeps it open", f.done("chapel") and out(f.chapel_gate))
-	f.thank()
-	await _frames(50)
+	var r: Raised
+	ok("the chapel is shut", not out(f.chapel_gate))
+	await tp(Vector3(-5.2, 3.4, -45.2), W, 5)
+	await tp(f.PULL + Vector3(0, 0.1, 0), W, 20)
+	ok("the ledge with the bell-pull bears her", ember.is_on_floor() and absf(ember.global_position.y - f.PULL.y) < 0.2, "%s" % ember.global_position)
+	ok("the pull is offered there", GameState.prompt_text.begins_with("Pull"), GameState.prompt_text)
+	await use(f.pull_it, 80)
+	ok("and the chapel door goes down for good", f.done("chapel") and out(f.chapel_gate))
+	fresh()
+	await tp(Vector3(-19.6, 0.1, -46.4), W, 20)
 	ok("the vestry is shut", not out(f.vestry_door))
 	# into the water with somebody
 	r = await raise("child")
@@ -876,10 +931,9 @@ func _chapel() -> void:
 	await lay(Vector3(-34.0, 0, -20.6), S)
 	ok("the egg holds its plate", f.v_egg.down)
 	r = await raise("verger")
-	await lead(Vector3(-23.0, 0, -21.0))
 	await stay()
 	await _frames(60)
-	ok("one dead", f.v_dead.down)
+	ok("one dead: he has only to stand up where he lay", f.v_dead.down)
 	r = f.ally()
 	r.life = 0.1
 	await _frames(60)
@@ -1341,7 +1395,7 @@ func _keep() -> void:
 	ok("and nothing starts", f.boss_state == 2)
 	for k in 6:
 		await enter_again()
-	ok("entered six times over", f.room_list.size() == 27)
+	ok("entered six times over", f.room_list.size() == 32)
 	await arrive(BEFORE, [])
 	f.debug_complete()
 	ok("debug_complete", GameState.flag("understair_done") and GameState.has_item("breath") and GameState.flag("understair_boss"))

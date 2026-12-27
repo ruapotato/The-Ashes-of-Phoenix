@@ -16,11 +16,11 @@ extends Node3D
 ## and the smaller works inside older rooms: the shelves over the Smith's Wall, the bellows of the firebox,
 ## the breathing boards of the Bellows Loft.
 
-const T_YARD := "THE ASH YARD\n\nWhat the fire has finished with goes out here. What is still warm, I leave the door open for."
-const T_HAMMERS := "THE HAMMERS\n\nThey shiver before they fall. They always tell you.\nI have asked them to stop. They are very good hammers and they do not listen."
-const T_CHAIN := "THE LADLE CHAIN\n\nIt goes round while the furnace burns. Get on. Get off.\nWhere it goes under the wall, you go OVER the wall."
-const T_CAST := "THE CASTING FLOOR\n\nDull: walk. Orange: move. White: you should have moved."
-const T_HOIST := "THE HOIST SHAFT\n\nThe hoist is broken. The ledges are not.\nIf you can get your fingers on an edge, you can get the rest of you up after them."
+const T_YARD := "THE ASH YARD\n\nBurnt-out ash goes out here. Watch out, because some of it is still hot."
+const T_HAMMERS := "THE HAMMERS\n\nThe hammers shake just before they fall.\nWhen one goes up, run under it."
+const T_CHAIN := "THE LADLE CHAIN\n\nThe chain moves while the furnace is burning. You can ride on the ladles.\nWhen a ladle goes under the wall, jump OVER the wall."
+const T_CAST := "THE CASTING FLOOR\n\nWhen the floor is dark, you can walk on it. When it turns orange, leave. When it is white, it burns you."
+const T_HOIST := "THE LIFT SHAFT\n\nThe lift is broken, but you can climb up the ledges.\nJump, grab an edge, and pull yourself up."
 
 const LADLES := 6
 const LADLE_SPEED := 2.3
@@ -35,6 +35,7 @@ const CRANE_Y := 6.5
 var f: Forge
 var loop_door: StaticBody3D
 var loop_bar: Interactable
+var _crane_said := false
 var hammers: Array = []         # {body, shape, at, t, hurt}
 var _cams: Node3D
 var ladles: Array[AnimatableBody3D] = []
@@ -264,7 +265,7 @@ func build_yard() -> void:
 	f.pots([Vector3(-32.2, 0, -63.0), Vector3(-15.0, 0, -76.9), Vector3(-15.9, 0, -77.1), Vector3(-19.6, 4.5, -77.2)])
 	f.zone(-33, -14, -62, -78, Vector3(-30.0, 0.3, -63.4))
 	f._pack("yard", -33, -14, -64.5, -78, [["c", Vector3(-24, 0.3, -74)], ["c", Vector3(-19, 0.3, -74)], ["s", Vector3(-15.4, 0.1, -68.4)]])
-	f._say(-33, -14, -62, -66, "Flick: \"So this is where fires go when they're finished. ...Some of them aren't finished.\"")
+	f._say(-33, -14, -62, -66, "Flick: \"This is where they threw the old ash. Careful, some of it is still burning. And I think it's moving!\"")
 
 
 # ====================================================================== the hammers
@@ -296,7 +297,7 @@ func build_hammers() -> void:
 	f.pots([Vector3(-7.7, 0, -52.2), Vector3(-7.7, 0, -48.8)])
 	f.zone(-18.4, -13.4, -58.4, -60, Vector3(-16.3, 0.3, -59.4))
 	f.zone(-11, -7, -48, -53, Vector3(-9.2, 0.3, -49.6))
-	f._say(-18.4, -13.4, -58, -60, "Flick: \"Hammers. Big ones. Watch: up, up, shiver - DOWN. Up, up, shiver - DOWN. Go on the DOWN.\"")
+	f._say(-18.4, -13.4, -58, -60, "Flick: \"Look at those hammers! They go up, they shake, and then they drop. Run under one right after it drops, when it goes back up.\"")
 	# out into the court, by a door barred on this side
 	f._hall(-12, -8, -44, -48, true)
 	loop_door = f.door_at(Vector3(-10.0, 0, -44.5), true, true)
@@ -305,7 +306,7 @@ func build_hammers() -> void:
 	f._root.add_child(loop_bar)
 	var it := Interactable.new("Try the door", 1.8, func() -> void:
 		if not f.done("loop"):
-			GameState.show_message("Barred, from the other side. Behind it something very heavy goes up, and comes down, and goes up."))
+			GameState.show_message("Barred from the other side. You can hear something very heavy going up and down in there."))
 	it.position = Vector3(-10.0, 1.0, -42.9)
 	f._root.add_child(it)
 	loop_door.set_meta("try", it)
@@ -417,7 +418,7 @@ func pump() -> void:
 		f.pilot._light.light_energy = 3.0
 		f.pilot.kindled.emit()
 	elif heat < 1.5:
-		GameState.show_message("The board sinks under you and the pipe breathes out. Behind the bars, under the grey, something goes red. Then it starts to fade.")
+		GameState.show_message("The board goes down, and air blows into the bowl. The ash behind the bars starts to glow, but then it fades again.")
 
 
 func _tick_firebox(delta: float, ember: EmberPlayer) -> void:
@@ -505,7 +506,7 @@ func build_chain() -> void:
 	f.zone(63, 78, -64, -69, Vector3(66.5, 0.3, -66.0))
 	f.zone(56, 60.2, -76.6, -83.2, Vector3(58.0, 0.3, -79.0))
 	f._pack("chain", 63, 78, -64, -69, [["m", Vector3(70, 3.2, -76)]])
-	f._say(63, 78, -64, -69, "Flick: \"It's a ride! Get on, go round, get off at the door on the left. Mind the wall. The ladle goes under. You're taller than a ladle.\"")
+	f._say(63, 78, -64, -69, "Flick: \"We can ride on these! Get off at the door on the left. The ladle goes under the wall, so you have to jump over it.\"")
 
 
 func _at_loop(d: float) -> Vector3:
@@ -695,7 +696,7 @@ func build_stack() -> void:
 	f.zone(-29, -25.5, -84, -92, Vector3(-27.4, y + 0.3, -88.0))
 	f.zone(-25.4, -18.2, -96.8, -100, Vector3(-22.0, 7.1, -98.4))
 	f.zone(-19.4, -14.5, -82, -88, Vector3(-17.0, 4.8, -84.0))
-	f._say(-29, -25, -84, -92, "Flick: \"Long way down, and it's hot at the bottom. Wings out. Round the back of the chimney - there's a shelf. Big slow turn. Like I do it. Well. Like I'm going to do it.\"")
+	f._say(-29, -25, -84, -92, "Flick: \"It's a long way down, and it's hot at the bottom. Open your wings and fly around the back of the chimney. There's a ledge over there.\"")
 
 
 # ====================================================================== the hoist shaft
@@ -729,7 +730,7 @@ func build_hoist() -> void:
 	f.pots([Vector3(68.8, y0, -39.9)])
 	f.zone(64, 78, -23, -41, Vector3(72.0, y0 + 0.3, -24.6))
 	f._pack("hoist", 64, 78, -26, -41, [["c", Vector3(68, y0 + 0.3, -34)], ["m", Vector3(71, 3.6, -35)], ["m", Vector3(70, 7.6, -30)]])
-	f._say(64, 78, -23, -28, "Flick: \"Up. Lots of up. I'd carry you, but.\"")
+	f._say(64, 78, -23, -28, "Flick: \"We have to climb all the way up there. I'd carry you if I could, but I'm too small.\"")
 	f.begin_section(CRANE_Y)
 	passage(48, 63, -26, -30, false)
 	f._root = f
@@ -758,12 +759,25 @@ func build_crane() -> void:
 	f._gems([Vector3(38.5, y + 0.1, -28), Vector3(32.1, y + 0.1, -28), Vector3(26.0, y + 0.1, -28)], 5)
 
 
-## The gantry's foes come only when she is up there. (The room below has its own.)
+## The gantry's foes come only when she is up there. (The room below has its own.) And none before she stands on
+## the second deck: the first leap is hers alone. No moth stoops at her in mid-jump, here or in the hoist shaft.
 func _tick_crane(p: Vector3) -> void:
-	if f.foes.has("crane") or p.y < CRANE_Y - 0.6 or p.x < 17.0 or p.x > 47.0 or p.z > -24.0 or p.z < -42.0 or GameState.message_text != "":
+	var ember: EmberPlayer = get_tree().get_first_node_in_group("player")
+	if ember and not ember.is_on_floor():
+		for pack: String in ["crane", "hoist"]:
+			for m: Variant in f.foes.get(pack, []):
+				if is_instance_valid(m) and m is Moth:
+					(m as Moth)._dive = 0.0
+					(m as Moth)._wait = maxf((m as Moth)._wait, 0.7)
+	if p.y < CRANE_Y - 0.6 or p.x < 17.0 or p.x > 47.0 or p.z > -24.0 or p.z < -42.0 or GameState.message_text != "":
 		return
-	f.foes["crane"] = [f._spawn("s", Vector3(19.0, CRANE_Y + 0.1, -28.0)), f._spawn("m", Vector3(33.0, CRANE_Y + 3.0, -31.0))]
-	GameState.show_message("Flick: \"That's the race down there! We've been over it, and we've been under it. The big anvil is through the door at the bottom. Hop along - or just jump, I would.\"")
+	if not _crane_said:
+		_crane_said = true
+		if not f.foes.has("crane"):
+			GameState.show_message("Flick: \"That's the slag race down there! We went over it, and we went under it too. The big anvil is through the door at the bottom.\"")
+			return
+	if not f.foes.has("crane") and p.x < 40.3 and ember and ember.is_on_floor():
+		f.foes["crane"] = [f._spawn("c", Vector3(19.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(33.0, CRANE_Y + 3.0, -31.0))]
 
 
 # ====================================================================== every step

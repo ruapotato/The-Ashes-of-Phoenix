@@ -46,8 +46,8 @@ Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip)
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
-- **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`). Each of the six is dressed as whoever lives in it (`village_homes.gd`: roofs are drawn and made solid from one shape).
-- **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon.
+- **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`). Each of the six is dressed as whoever lives in it (`village_homes.gd`: roofs are drawn and made solid from one shape). The barrow's mouth in the shrine hill (`barrow_mouth.gd`) is a way out only.
+- **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon. The Sanctum's front (`sanctum_front.gd`) is set into a mountain of its own; the lake temple and the town mausoleum are `dungeon_fronts.gd`, and all three are built with `masonry.gd`.
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   A kilometre across (about two and a half minutes by road on foot, half that on Pinch), in eight regions:
   the Crossways, Gorge March, Kite Downs, Keepmoor, the Cinder Slopes, Millbrook Vale, the Eaves of Nestwood and
@@ -95,7 +95,7 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
 | 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
 | 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
-| 7 | The Under-Stair, the catacombs beneath Sunreach | Second Breath: heal herself, or raise a fallen foe to fight for her | built: 27 rooms, 4 levels, 10 riddles, target 45-75 min (`tools/test_understair.tscn`, `tools/walk_understair.tscn`) |
+| 7 | The Under-Stair, the catacombs beneath Sunreach | Second Breath: heal herself, or raise a fallen foe to fight for her | built: 31 rooms (new ones in `understair_lofts.gd`), 4 levels, 10 riddles, target 45-75 min (`tools/test_understair.tscn`, `tools/walk_understair.tscn`) |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | built: 30 rooms, 6 levels, target ~60 min (`tools/test_hollow.tscn`, `tools/walk_hollow.tscn`) |
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.
@@ -145,6 +145,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
+- `./godot --headless --path . res://tools/check_ground.tscn -- play bare [village hollow town field]` - looks for daylight under things that stand on slopes. `tools/shots_round.tscn -- play sanctum shrine ...` walks a camera round a dungeon's entrance.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_breath.tscn -- play` - the Second Breath: healing, and raising the fallen (`scripts/player/remains.gd`, `raised.gd`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_wind.tscn -- play` - wind (`scripts/world/wind.gd`) and the updraft: columns, streams, gusts, wingbeats, the egg on the wind.

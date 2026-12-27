@@ -113,7 +113,7 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = 0.35
 	move_and_slide()
 	if global_position.y < KILL_Y:
-		take_back("Flick: \"It fell off the edge of everything, and now it's in your bag again. I've decided not to ask.\"")
+		take_back("Flick: \"The egg fell down into nothing, but now it's back in your bag. That's pretty handy!\"")
 
 
 ## Gone from the world and back in her hands, without a hatching.

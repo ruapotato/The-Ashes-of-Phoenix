@@ -497,7 +497,7 @@ func _part_rule() -> void:
 	var dorcas0: float = g.ash_at(97.5, -63.0)
 	await _light(0)
 	check("rule: a bolt lights it", g.fires[0].lit and int(GameState.flags["al_fire"]) == 1)
-	check("rule: and Flick has seen what it did", (await _read()).contains("TOWARD it"))
+	check("rule: and Flick has seen what it did", (await _read()).contains("TOWARD the fire"))
 	check("rule: the drift has gone from where it lay", dorcas0 > 4.0 and g.ash_at(97.5, -63.0) < 2.5, "%.1f to %.1f" % [dorcas0, g.ash_at(97.5, -63.0)])
 	check("rule: the camera is hers again", get_viewport().get_camera_3d() == rig.camera and not ember.frozen)
 	check("rule: the fire itself is not buried", g.ash_at(L.FIRES[0].x, L.FIRES[0].y) < 0.3)

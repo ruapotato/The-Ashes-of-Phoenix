@@ -157,10 +157,10 @@ func _windbreak(i: int) -> void:
 	b.mended.connect(func(on: bool) -> void: b.enabled = not on)
 	if i == 0:
 		WorldProps.plaque(self, p + Vector3(1.2, 0.9, 3.4), "Look at the fallen stones", func() -> String:
-			var t := "A low crescent of stones, and a great many more lying about below it. There was a wall here, as high as your chin, with its back to the wind. There is another one like it further up, and another after that.\n\nCut in the biggest stone: STOP. BREATHE WHEN IT BREATHES. GO."
+			var t := "There was a stone wall here once, as high as your chin. People hid behind it from the wind. You can see two more like it, further up.\n\nWords are cut into the biggest stone: HIDE. WHEN THE WIND STOPS, RUN."
 			if GameState.has_item("rekindle"):
-				return t + "\n---\nFlick: \"You could put that back up. Only one at a time, though, so: hide, look at the NEXT one, wait for the wind to stop for breath, mend, RUN.\"\n---\n({rekindle}, looking at the stones. And {egg}, set down behind a wall that is standing, is somewhere to come back to.)"
-			return t + "\n---\nFlick: \"It'd be a very nice wall. If it was a wall.\"", 2.2)
+				return t + "\n---\nFlick: \"You can fix that wall! Only one at a time, though. So we hide behind it, look at the next one, and wait. When the wind stops, you fix the next wall, and then we run!\"\n---\n(Look at the stones and press {rekindle}. You can also leave the egg behind a wall with {egg}, and come back to it.)"
+			return t + "\n---\nFlick: \"We could hide behind that wall, if it wasn't broken.\"", 2.2)
 
 
 ## The wind-people's vane, at the top, out of the blow.
@@ -195,7 +195,7 @@ func turn() -> void:
 	GameState.flags[FLAG] = true
 	_calm(false)
 	Sfx.play("stone", -5.0, 0.9)
-	for t: String in ["It has not been turned in a long time, and says so. Then it goes round all at once, and the wind that was coming down the cleft lifts its feet, goes over your head, and does not come back.", "Down at the bottom somebody shouts, \"HELLO?\"", "Flick: \"That's IT? There was a HANDLE?\""]:
+	for t: String in ["The handle is very stiff, but then it turns. The wind goes up over your head now, and the way into the canyon is free.", "Someone shouts from below: \"Hello? What happened to the wind?\"", "Flick: \"There was a HANDLE? We ran all that way, and somebody could have just turned a handle?\""]:
 		GameState.show_message(t)
 	GameState.save_game()
 
@@ -213,12 +213,12 @@ func _calm(at_once: bool) -> void:
 func _person() -> void:
 	plum = Villager.new({"robe": Color(0.36, 0.40, 0.50), "hair": Color(0.45, 0.36, 0.24), "hat": "straw", "staff": false, "scale": 1.02}, [
 		Villager.by_story([
-			["flag:cn_mouth", "Surveyor Plum: \"You turned it OFF? There was a thing you could TURN?\"\n\nHe looks at his notebook. It is a thick notebook.\n\nSurveyor Plum: \"I'm going to put that I suspected.\""],
-			["rekindle", "Surveyor Plum: \"I'm the third surveyor. The other two went home. It breathes, you know: out, two, three, and then there's a bit where it doesn't. I can get as far as those stones in the bit. Then there's nothing to get behind.\n\nThere used to be. You can see where the walls were. If somebody could just stand them up again.\""],
-			["", "Surveyor Plum: \"I'm the third surveyor. The other two went home. Eleven times, I've been blown out of there. Twelve if you count the hat.\n\nThere were walls once, to hide behind. You can see the stones. You'd have to be able to un-fall them.\""]]),
+			["flag:cn_mouth", "Surveyor Plum: \"You turned off the wind? There was a handle?\"\n\nHe writes something in his notebook.\n\nSurveyor Plum: \"I'm going to write that I knew it all the time.\""],
+			["rekindle", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind keeps blowing me out. It blows, and then it stops for a moment. In that moment I can run as far as those stones, but then there's nothing to hide behind.\n\nThere used to be walls here. If only somebody could put them back up!\""],
+			["", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind has blown me out eleven times.\n\nThere used to be walls to hide behind. You can still see the stones. Somebody would have to put them back together.\""]]),
 		Villager.by_story([
-			["flag:cn_mouth", "Surveyor Plum: \"After you. No, really. After you. I've got attached to this rock.\""],
-			["", "Surveyor Plum: \"What I'd do is leave something of mine behind the wall, so I'd have a reason to go back up. That's as far as I've got with that idea.\""]])])
+			["flag:cn_mouth", "Surveyor Plum: \"You go first, please. I'd like to stay behind this rock for a while.\""],
+			["", "Surveyor Plum: \"If I were you, I'd leave something behind each wall, so that I could go back there if the wind got me.\""]])])
 	plum.position = _on(247.4, -362.4)
 	plum.rotation.y = 0.7
 	add_child(plum)
@@ -260,8 +260,8 @@ func _physics_process(delta: float) -> void:
 		if GameState.has_item("rekindle"):
 			if not GameState.flag("cn_mouth_told"):
 				GameState.flags["cn_mouth_told"] = true
-				GameState.show_message("The wind picks Ember up by the coat and puts her down again where she started. Then, for about as long as it takes to say so, it stops for breath.")
-				GameState.show_message("Flick: \"It comes and goes! We could go when it GOES. If there was anything to hide behind when it comes. ...What are all those stones?\"")
+				GameState.show_message("The wind lifts you up and puts you back where you started. Then it stops for a moment.")
+				GameState.show_message("Flick: \"It blows, and then it stops! We could run when it stops, but we need something to hide behind. What are all those stones over there?\"")
 		elif _thrown < 3:
-			GameState.show_message("The wind out of the canyon picks Ember up by the coat and sets her down where she started.")
-			GameState.show_message("Flick: \"It's going UP in there. All of it. There were walls here, to get behind. There aren't now. We'd need to be able to un-break things.\"")
+			GameState.show_message("The wind blows you back to where you started.")
+			GameState.show_message("Flick: \"The wind is much too strong. I think there were walls here once, to hide behind, but they're all broken. We'd need a way to fix them.\"")

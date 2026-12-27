@@ -95,7 +95,7 @@ func _on_child(n: Node) -> void:
 		n.queue_free.call_deferred()
 		if not GameState.flag("sh_no_pinch"):
 			GameState.flags["sh_no_pinch"] = true
-			(func() -> void: say("Flick: \"Pinch had one look at the boat and sat down. Six legs, all of them saying no. She'll be on the dock when we get back.\"")).call_deferred()
+			(func() -> void: say("Flick: \"Pinch didn't want to get in the boat. She's going to wait for us at the dock.\"")).call_deferred()
 
 
 func say(t: String) -> void:

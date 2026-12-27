@@ -123,7 +123,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			_bump += 1
 			if _bump >= 3:
 				_hinted = true
-				GameState.show_message("Flick: \"That's like hitting a door! Its back end's soft, though. Let it run into something. Let it get STUCK.\"")
+				GameState.show_message("Flick: \"Its front is as hard as a door! But its back is soft. Let it run into something and get stuck, and then hit it!\"")
 		return
 	hp -= dmg
 	_dealt += dmg

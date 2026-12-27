@@ -213,7 +213,7 @@ func _door(_b: StaticBody3D) -> void:
 	bar.position = Vector3(DOOR_X, 1.2, -0.78)
 	add_child(bar)
 	WorldProps.box(bar, Vector3(DOOR_W * 2.0 + 0.9, 0.2, 0.16), Vector3.ZERO, KeepKit.mat("char"), Vector3.ZERO, false)
-	var look := WorldProps.plaque(self, Vector3(DOOR_X, 1.2, 0.9), "Try the door", "Oak a hand thick, and it does not so much as rattle: there is a bar across it, on the other side.", 1.7)
+	var look := WorldProps.plaque(self, Vector3(DOOR_X, 1.2, 0.9), "Try the door", "The door is made of thick oak, and it is barred on the other side.", 1.7)
 	_inter = Interactable.new("Lift the bar", 2.2, open)
 	_inter.position = Vector3(DOOR_X, 1.2, -1.3)
 	add_child(_inter)
@@ -246,13 +246,13 @@ func _inside(b: StaticBody3D) -> void:
 
 func _clue() -> void:
 	WorldProps.plaque(self, Vector3(DUCT_X, 0.9, 1.7), "Look at the gutter", func() -> String:
-		var t := "Water, running out of an old stone and straight in under the wall, as if the place were thirsty. Cut over the arch, by some mason with time on his hands:\n\nTOO LOW FOR A MAN. TOO LOW FOR A DOG. THE DUCKS MANAGE."
+		var t := "Water runs through an old stone gutter and under the wall. Someone has carved a joke over the hole:\n\nTOO LOW FOR A MAN. TOO LOW FOR A DOG. ONLY DUCKS CAN GET IN HERE."
 		if GameState.flag(flag_id):
 			return t
-		t += "\n---\nThe arch is a forearm high. But there is room on the far side: a floor, and something that might be the back of a door."
+		t += "\n---\nThe hole is very low. But there is a room on the other side, and you can see the back of a door."
 		if GameState.has_item("egg"):
-			return t + "\n---\nFlick: \"So it'd have to be something small. That floats. That doesn't mind getting its feet wet, because it hasn't GOT any feet. ...Ember. What's in your bag?\"\n---\n({egg}: set the egg down, in the water. Stand back and let it go. {egg} again: be where it is.)"
-		return t + "\n---\nFlick: \"You could get an arm in. Then you'd be a girl with her arm in a drain. We need something that goes in there WITHOUT us, and I can't think what.\"", 2.3)
+			return t + "\n---\nFlick: \"We need something small that can float. What about the egg in your bag?\"\n---\n(Press {egg} to put the egg in the water, and let it float through. Press {egg} again to hatch where it is.)"
+		return t + "\n---\nFlick: \"You're much too big to get through there. We need something small that can float. Let's come back when we find something.\"", 2.3)
 	if not leads_on:
 		return
 	KeepKit.drift(self, 4.9, 1.6, 1.5, 0.35, 0.4)
@@ -278,7 +278,7 @@ func open() -> void:
 	tw.parallel().tween_property(bar, "rotation", Vector3(0, 0.1, 1.35), 0.3)
 	tw.tween_callback(func() -> void: Sfx.play("block", -8.0, 0.6))
 	tw.tween_property(door, "rotation:y", -1.62, 0.9).set_trans(Tween.TRANS_SINE)
-	GameState.show_message("The bar comes up out of its brackets as if it had been waiting for somebody to ask. The door swings out by itself, and there is the rest of the world.\n\nIt will stay open now.")
+	GameState.show_message("You lift the bar, and the door swings open. The field is on the other side.\n\nIt will stay open now.")
 	GameState.save_game()
 
 

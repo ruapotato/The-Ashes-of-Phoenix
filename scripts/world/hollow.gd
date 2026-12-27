@@ -180,10 +180,10 @@ func _tick_dark(ember: EmberPlayer, delta: float) -> void:
 				web2.part(false)
 				if web3 != null and not web3.gone:
 					web3.part(false)
-				tell("The web across the opening comes to bits when you walk up to it. Over on the far side of the dark, and lower, so does another.")
+				tell("The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same.")
 			_blow_columns()
 			if e[0] == "ledge3":
-				tell("Behind you the dark breathes out: up, and up, and up.\n---\nFlick: \"Oh, good. A way home. I wasn't worried.\"")
+				tell("A strong wind blows up through the dark behind you.\n---\nFlick: \"That wind goes all the way up! So we can get home that way.\"")
 	if done("great"):
 		_find_lost(ember, delta)
 		return
@@ -199,7 +199,7 @@ func _hand_back(ember: EmberPlayer) -> void:
 	Sfx.play("wisp", -6.0, 0.6)
 	_fade_t = 0.8
 	if once("handed"):
-		tell("The dark hands you back.\n---\nFlick: \"Did it just - it DID. It put us down quite nicely.\"")
+		tell("You fall, but something in the dark catches you and puts you back.\n---\nFlick: \"Did you feel that? It put us down really gently.\"")
 
 
 ## Between the rooms, on top of one, or gone out through a crack: nobody stays lost in here.
@@ -220,7 +220,7 @@ func _find_lost(ember: EmberPlayer, delta: float) -> void:
 	_egg_lost += delta
 	if _egg_lost > 2.0:
 		_egg_lost = 0.0
-		egg.take_back("Flick: \"The egg's back. It went somewhere dark, and it didn't like it, and it's back.\"")
+		egg.take_back("Flick: \"The egg fell into the dark, but now it's back in your bag.\"")
 
 
 func _on_right(_wing_: String, at_once: bool) -> void:
@@ -246,7 +246,7 @@ func _tick_great(ember: EmberPlayer) -> void:
 		great.part(false)
 		_blow_columns()
 		Sfx.play("bell", -4.0, 0.6)
-		tell("All seven are burning. The web looks at them for a moment, and lets go.\n---\nIt is not very far down, now.\n---\nFlick gets right in under your hair and holds on with both feet.\n\nFlick: \"When this is done,\" he says, \"can we go home? The real one?\"")
+		tell("All seven coals are burning. The web in front of you falls apart.\n---\nThe bottom is not far away now.\n---\nFlick hides in your hair and holds on with both feet.\n\nFlick: \"When this is over,\" he says, \"can we go home? To our real home?\"")
 
 
 # ====================================================================== the bottom
@@ -390,7 +390,7 @@ func _tick_king(ember: EmberPlayer, delta: float) -> void:
 			egg.take_back()
 		_blow_columns()
 		if king_part == 1:
-			tell("He was asleep, or he was waiting. He gets up: it takes some time, there is a great deal of him.\n---\n\"You came down,\" he says.\n\nIt is your voice. It is only a long way off, and it has been out in the cold.\n---\nTHE HOLLOW KING\nwhat was left over\n---\n\"It is my turn,\" he says.")
+			tell("He was waiting for you. He stands up, slowly. He is very big.\n---\n\"You came down,\" he says.\n\nIt is your own voice, but it sounds cold, and very far away.\n---\nTHE HOLLOW KING\nWhat was left behind\n---\n\"It is my turn,\" he says.")
 		king.begin(king_part)
 	elif king_state == 1:
 		if not inside and not ember.hatching:
@@ -416,16 +416,16 @@ func _on_part(n: int) -> void:
 	match n:
 		2:
 			if once("part2"):
-				tell("He looks at the cracks in his hands. Then he goes up, off the floor, the way ash does, and the floor goes cold.\n---\nFlick: \"It's coming UP! Get on something! And - Ember, the dark's breathing. Over there. And there!\"")
+				tell("He looks at the cracks in his hands. Then he rises into the air like smoke, and the floor turns to ice.\n---\nFlick: \"The cold is coming up! Get on something high! And look, there's wind over there, and over there!\"")
 		3:
 			if once("part3"):
-				tell("The cold goes back down through the floor.\n\n\"You always go,\" he says. \"And I am always what is there after.\"\n---\n\"Stay.\"")
+				tell("The cold sinks back into the floor.\n\n\"You always go,\" he says. \"And I am always what is left.\"\n---\n\"Stay.\"")
 		4:
 			var ember: EmberPlayer = player()
 			if ember != null:
 				ember.breath_left = 1.0
 			if once("part4"):
-				tell("He is not angry any more. He only comes after you, with both his hands out.\n---\nRound the edge of the floor, five small lights. And on the floor, three drifts of ash that you had not looked at properly. They have got your shoulders.\n---\nFlick: \"They're YOU. They're the ones he kept. ...You've got breath. You've got enough for them. Haven't you?\"")
+				tell("He is not angry anymore. He only walks toward you, with both hands out.\n---\nThere are five small lights around the edge of the floor. And there are three piles of ash. They look like you.\n---\nFlick: \"They ARE you, Ember. They're the ones he kept. You have the Second Breath. You can wake them up!\"")
 
 
 ## Sets the floor for a part of the fight.
@@ -480,7 +480,7 @@ func _on_still() -> void:
 	king_state = 2
 	take_it.enabled = true
 	GameState.heal_full()
-	tell("He stops.\n\nHe stands there with three of you holding on to him, and he looks at them, one after another. Then he holds out his hands to you. There is nothing in them.\n---\nFlick has got hold of your ear. He does not make a joke.\n\n\"I'm here,\" he says. \"Whatever it is. I'm here.\"")
+	tell("He stops.\n\nThree of you are holding on to him. He looks at them, one after another. Then he holds out his empty hands to you.\n---\nFlick holds on to your ear.\n\n\"I'm here,\" he says. \"Whatever happens, I'm here.\"")
 
 
 func _take_him_back() -> void:

@@ -251,7 +251,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			_hurt = 0.5
 			_puff(global_position + Vector3(0, 1.8, 0), 0.6)
 			Sfx.play("rustle", -4.0, 0.7)
-			_say("no", "The blade goes through him. He does not seem to mind it. He is not even looking at it.\n---\nFlick: \"Ember. Stop. He's not fighting you. Look at his HANDS.\"")
+			_say("no", "Your sword goes right through him, and he does not even look at it.\n---\nFlick: \"Ember, stop. He isn't fighting you. Look at his hands.\"")
 		return
 	if _hurt > 0.0:
 		return
@@ -271,13 +271,13 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			if _heat >= 2.7:
 				_bake()
 			else:
-				_say("fire", "Where the fire touched him there is a patch gone hard, and shiny, like the bottom of a pan.\n---\nFlick: \"Do that MORE.\"")
+				_say("fire", "The ash is hard and shiny where your fire touched him.\n---\nFlick: \"It works! Do that again!\"")
 			return
 		_puff(global_position + Vector3(0, 1.9, 0), 0.5)
 		Sfx.play("rustle", -5.0, 0.8)
 		_bump += 1
 		if _bump >= 2:
-			_say("ash", "It is like hitting smoke. The cut closes up behind the sword.\n---\nFlick: \"He's ASH. You can't cut ash! You'd have to - I don't know - what makes ash HARD?\"" if phase == 1 else "The cut closes up behind the sword.")
+			_say("ash", "Your sword goes right through him, and the cut closes again.\n---\nFlick: \"He's made of ash, so you can't cut him! But what if the ash gets really hot? Then it gets hard, like glass!\"" if phase == 1 else "The cut closes again behind your sword.")
 		return
 	_hurt = 0.24
 	var least: int = FLOORS[phase - 1]
@@ -300,7 +300,7 @@ func _bake() -> void:
 	_go("baked", 5.2)
 	Sfx.play("stone", -2.0, 1.3)
 	Sfx.play("flare", -6.0, 0.6)
-	_say("baked", "He stops. He has gone hard all over, and there is a noise like a plate about to crack.\n---\nFlick: \"NOW hit him!\"")
+	_say("baked", "He stops moving. He has turned hard all over, and you can hear him crack.\n---\nFlick: \"Now! Hit him now!\"")
 
 
 func _fall() -> void:
@@ -340,9 +340,9 @@ func _held_by(r: Raised) -> void:
 	_puff(global_position + Vector3(0, 1.0, 0), 0.6)
 	match holders:
 		1:
-			_say("one", "She goes straight to him and puts her arms round him, and stays there. He looks down.")
+			_say("one", "She walks up to him, puts her arms around him, and holds him. He looks down at her.")
 		2:
-			_say("two", "He is going slower.")
+			_say("two", "He is getting slower.")
 		3:
 			_still()
 
@@ -471,7 +471,7 @@ func _physics_process(delta: float) -> void:
 				Sfx.play("stone", 2.0, 0.4)
 				_puff(global_position + Vector3(0, 0.4, 0), 2.0)
 				GameState.rumble(0.5, 0.8, 0.4)
-				_say("fell", "Flick: \"DOWN he comes! Get him, get him, get him!\"")
+				_say("fell", "Flick: \"He's coming down! Get him, get him!\"")
 		"fallen":
 			body.pose("fallen")
 			if _timer <= 0.0:
@@ -509,7 +509,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_misses += 1
 					if _misses == 2:
-						_say("miss", "He opens his hand, and looks in it. There is nobody there.\n---\nFlick: \"He only wants to hold on to you. ...So let him hold on to ONE of you.\"")
+						_say("miss", "He opens his hand and looks into it. There is nobody there.\n---\nFlick: \"He just wants to hold on to you. You could leave one of you for him, as ash.\"")
 			if _timer <= 0.0:
 				if _held != null and is_instance_valid(_held):
 					_take_hold()
@@ -544,7 +544,7 @@ func _physics_process(delta: float) -> void:
 			if to.length() < 1.5 and absf(ember.global_position.y - global_position.y) < 2.2 and _chill <= 0.0 and ember._ash <= 0.0:
 				_chill = 2.6
 				ember.hurt(1, global_position)
-				_say("cold", "He gets hold of your sleeve. It is so cold that it burns.\n\nHe lets go at once. He looks at his hand.")
+				_say("cold", "He takes hold of your arm. His hand is so cold that it burns.\n\nHe lets go at once, and looks at his hand.")
 				_go("sorry", 1.7)
 			elif _timer <= 0.0:
 				_goal_lamp = _lit_lamp()
@@ -634,7 +634,7 @@ func _take_hold() -> void:
 	_set_cage(true)
 	_cage.global_position = Vector3(global_position.x, home.y - 4.4, global_position.z)
 	Sfx.play("stone", -1.0, 0.7)
-	_say("held", "He has got her. He sits down on the floor with her, and twigs come up round the two of them, and he does not look at anything else.\n---\nFlick: \"...He's being so CAREFUL.\"\n---\nFlick: \"Bars, though.\"")
+	_say("held", "He is holding her now. He sits down on the floor with her, and branches grow up around the two of them.\n---\nFlick: \"Look how careful he is with her.\"\n---\nFlick: \"But he's behind bars now. You could go through as ash.\"")
 
 
 func _set_cage(on: bool) -> void:

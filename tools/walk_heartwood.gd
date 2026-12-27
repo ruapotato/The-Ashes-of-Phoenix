@@ -69,7 +69,7 @@ func tick() -> void:
 			msgs += 1
 			read_s += t.length() / 17.0
 			print("   msg: ", t.replace("\n", " ").left(100))
-			if t.begins_with("Ember collapses"):
+			if t.contains("collapse"):
 				died = true
 				deaths.append("%s, in %s" % [stage, f.here])
 				print("   ## DEATH")
@@ -1269,6 +1269,13 @@ func _s_boss() -> bool:
 
 func _s_empty() -> bool:
 	if not await path([Vector3(6.0, 0, -28), Vector3(0, 0, -18.4), Vector3(0, 0, -14), Vector3(0, 0, -9)]):
+		return false
+	if not await use("Take the medallion", Vector3(0, 0, -7.2), 0.4):
+		return false
+	await wait(0.6)
+	if not Medal.has("heartwood"):
+		problem("the medallion is not hers")
+	if not await path([Vector3(1.8, 0, -6.4), Vector3(1.6, 0, -3.6)]):
 		return false
 	if not await use("Look at the mural", Vector3(0, 0, -2.8)):
 		return false

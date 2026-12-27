@@ -209,7 +209,7 @@ func _run() -> void:
 	await main.goto("forge")
 	await _frames(30)
 	f = main.area
-	ok("entered the forge; Flick speaks on entry", GameState.message_text.begins_with("Flick: \"Oh, it's WARM"))
+	ok("entered the forge; Flick speaks on entry", GameState.message_text.begins_with("Flick: \"Oh, it's warm"))
 	GameState.clear_all_messages()
 	var n_locks := 0
 	var n_boss := 0
@@ -249,7 +249,7 @@ func _run() -> void:
 	rig.yaw = N
 	rig.global_position = ember.global_position + Vector3(0, 1.35, 0)
 	await _frames(12)
-	ok("Flick remarks on the court", GameState.message_text.begins_with("Flick: \"Big anvil. Bigger door."), GameState.message_text.left(40))
+	ok("Flick remarks on the court", GameState.message_text.begins_with("Flick: \"That's a really big anvil"), GameState.message_text.left(40))
 	ok("...and the court's pack holds off until she has been heard out", not f.foes.has("court"))
 	GameState.clear_all_messages()
 	await _frames(30)
@@ -259,7 +259,7 @@ func _run() -> void:
 	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text.contains("Locked"))
 	GameState.clear_all_messages()
 	by_prompt("Lay a hand on the great anvil").action.call()
-	ok("the great anvil says it is not the one", GameState.message_text.contains("nearer her bed"))
+	ok("the great anvil says it is not the one", GameState.message_text.contains("smith's bed"))
 	GameState.clear_all_messages()
 	inter(f.lock1).action.call()
 	ok("lock 1 refuses without a key", inter(f.lock1).enabled and GameState.message_text.begins_with("Locked"))
@@ -400,19 +400,29 @@ func _run() -> void:
 	await _shot("forge_7_furnace.png")
 	f.lever.action.call()
 	await _frames(5)
-	ok("furnace wheels: WRONG combination (0-0-0) rejected", not f.furnace_open and f._door_furnace.position.y > 1.0 and f.foes.has("cough") and GameState.message_text.contains("three bolts sit where they are"), GameState.message_text.left(60))
+	ok("furnace lever: refused while the board is bare", not f.furnace_open and f._door_furnace.position.y > 1.0 and f.foes.has("cough") and GameState.message_text.contains("all three bolts are still closed"), GameState.message_text.left(60))
 	GameState.clear_all_messages()
 	kill_small()
+	f.fit.take("hammer", 2)
+	f.fit.hang(0)
+	ok("a hammer of the wrong make will not hang, and it says why", f.fit.hung[0] < 0 and f.fit.carry.is_empty() and GameState.message_text.contains("too wide for the black shape"), GameState.message_text.left(60))
+	GameState.clear_all_messages()
+	f.fit.take("hammer", 1)
+	f.fit.hang(1)
+	ok("nor a hammer on the tongs' shadow", f.fit.hung[1] < 0 and GameState.message_text.contains("a pair of tongs"), GameState.message_text.left(60))
+	GameState.clear_all_messages()
 	for i in 3:
-		for k in Forge.COMBO[i] + (8 if i == 1 else 0):      # the tongs wheel goes right round once, to prove it wraps
-			f.dial_its[i].action.call()
-	ok("wheels turned by their interactables to 4-2-5", f.dials == Forge.COMBO, str(f.dials))
+		(f.fit.tools[ForgeFit.KINDS[i] + str(ForgeFit.FIT[i])]["it"] as Interactable).action.call()
+		await _frames(4)
+		f.fit.boards[i].action.call()
+		GameState.clear_all_messages()
+	ok("the three that fit hang in their shadows", f.fit.right() == 3, str(f.fit.hung))
 	f.lever.action.call()
 	await _frames(80)
-	ok("furnace wheels: 4-2-5 opens the furnace door", f.furnace_open and f._door_furnace.position.y < -1.0)
+	ok("then the lever opens the furnace door", f.furnace_open and f._door_furnace.position.y < -1.0)
 	GameState.clear_all_messages()
 	(f.baths["OIL"] as Interactable).action.call()
-	ok("baths refuse to work while the furnace is cold", not f.tempered and f._dips.is_empty() and GameState.message_text.begins_with("The blanks on the rack are cold"))
+	ok("baths refuse to work while the furnace is cold", not f.tempered and f._dips.is_empty() and GameState.message_text.begins_with("The baths are cold"))
 	GameState.clear_all_messages()
 	ok("no drafts anywhere before the furnace is lit", f.drafts.is_empty() and get_tree().get_nodes_in_group("draft").is_empty())
 	await bolt_at(Vector3(44.0, 0.1, -66.0), Vector3(47.0, 0, -70.6))
@@ -518,7 +528,7 @@ func _run() -> void:
 	f.chest_ash.open()
 	ok("ASH FORM from the chest behind the mini-boss", GameState.has_item("ashform"))
 	GameState.clear_message()
-	ok("Flick's line follows the chest", GameState.message_text.begins_with("Flick: \"WHOA. Warn me next time!"))
+	ok("Flick's line follows the chest", GameState.message_text.begins_with("Flick: \"Whoa, warn me next time!"))
 	GameState.clear_all_messages()
 	# first ash passage: through the grate, south into the court, on real input
 	await tp(Vector3(10.0, 0.1, -50.0), S, 10)
@@ -702,13 +712,23 @@ func _run() -> void:
 	ok("revisit 3: walked down the ramp onto the dry bed of the race (no longer deadly)", absf(ember.global_position.y - Forge.LOW) < 0.3 and ember.global_position.x > 32.5, "pos %s" % ember.global_position)
 	await tp(Vector3(30.0, -3.9, -36.0), S, 30)
 	await _shot("forge_20_race_dry.png")
+	# whoever falls off the crane lands anywhere on the bed: from its far corner she can walk to the ramp and up it
+	await tp(Vector3(21.6, Forge.LOW + 0.1, -33.2), 0.0)
+	for q: Vector3 in [Vector3(33.0, 0, -30.0), Vector3(33.4, 0, -25.6), Vector3(19.4, 0, -25.5)]:
+		for i in 60:
+			var d: Vector3 = (q - ember.global_position) * Vector3(1, 0, 1)
+			if d.length() < 0.6:
+				break
+			await go(atan2(-d.x, -d.z), 8)
+	ok("fallen onto the dry bed, she can walk out of it by the ramp", ember.global_position.y > -0.3 and ember.global_position.x < 21.0, "pos %s" % ember.global_position)
+	await tp(Vector3(33.4, Forge.LOW + 0.1, -25.7), 0.0)
 	await tp(Vector3(33.0, -3.9, -25.5), W, 10)
 	await go(W, 500, func() -> bool: return ember.global_position.x < 19.5)
 	ok("...and back up the ramp to the ledge (no soft-lock)", ember.global_position.y > -0.2 and ember.global_position.x < 20.0, "pos %s" % ember.global_position)
 	await tp(Vector3(34.0, -3.9, -26.5), S, 10)
 	await unlock(f.lock4, "LOCK 4 (tunnel under the race) opens with key 4")
 	await go(S, 300, func() -> bool: return f.pit_state == 1)
-	ok("walking in seals the Cinder Pit", f.pit_state == 1 and GameState.message_text.begins_with("The door drops shut"), "state %d" % f.pit_state)
+	ok("walking in seals the Cinder Pit", f.pit_state == 1 and GameState.message_text.begins_with("The door closes behind you"), "state %d" % f.pit_state)
 	GameState.clear_all_messages()
 	var waves_seen := 0
 	guard = 0
@@ -777,7 +797,7 @@ func _run() -> void:
 	await go(W, 300, func() -> bool: return ember.global_position.x < 45.6)
 	await _frames(30)
 	kill_small()
-	ok("...and through to the Crane, high over the race", ember.global_position.x < 46.5 and ember.global_position.y > 6.3 and f.foes.has("crane"), "pos %s" % ember.global_position)
+	ok("...and through to the Crane, high over the race", ember.global_position.x < 46.5 and ember.global_position.y > 6.3 and f.steps._crane_said, "pos %s" % ember.global_position)
 	await _shot("forge_23c_crane.png")
 	for lg: Array in [[Vector3(39.6, 6.5, -28.0), 4.0], [Vector3(33.0, 6.5, -28.0), 4.2], [Vector3(26.8, 6.5, -28.0), 3.9], [Vector3(20.4, 6.5, -28.0), 4.6]]:
 		await climb(lg[0], lg[1])

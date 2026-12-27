@@ -244,7 +244,7 @@ func _freed() -> void:
 	GameState.flags["gg_middle"] = true
 	_go("rest")
 	_snap = -1.0
-	g.say("The last of the iron goes spinning away into the dark, and for a moment nothing happens at all.\n\nThen it lets out a breath that must have been in there for sixty years. It smells of ponds. The whole hall hums with it.\n---\nIt turns its head right round, the way very old things do, a piece at a time, and looks at the girl on its back. It does not seem at all surprised to see her.\n---\nFlick: \"It's a - it was only - it had NAILS in it! It wasn't being horrible! It was being NAILED!\"\n---\nFlick: \"...It's still wearing the bridge. I don't think it minds the bridge. I think it LIKES the bridge.\"")
+	g.say("The last nail falls into the dark water. For a moment nothing happens.\n\nThen the big animal breathes out. It must have been holding its breath for sixty years.\n---\nIt slowly turns its head around and looks at you, sitting on its back.\n---\nFlick: \"It wasn't angry! It had NAILS in its shell, and they hurt! Somebody NAILED that bridge onto it!\"\n---\nFlick: \"It's still wearing the bridge. I think it likes it.\"")
 	GameState.save_game()
 
 
@@ -304,7 +304,7 @@ func _stops() -> void:
 func _called(i: int) -> void:
 	if not calm():
 		Sfx.play("ring", -6.0, 0.7)
-		g.say("It is a good bell, with nobody at the other end of it. The mooring rings on the stage are far too big for any boat.\n---\nFlick: \"What ties up HERE?\"")
+		g.say("You ring the bell, but nobody comes. There are iron rings on the dock, much too big for a boat.\n---\nFlick: \"What kind of ship do they tie up HERE?\"")
 		return
 	if state == "moored" and stop == i:
 		_ride(i)
@@ -409,7 +409,7 @@ func _swim(delta: float, ember: EmberPlayer) -> void:
 	var gone: int = 3 - left()
 	if not GameState.flag("gg_said_hall") and ember.global_position.x < GorgeCave.HALL.x + 18.5 and ember.global_position.y > 0.1:
 		GameState.flags["gg_said_hall"] = true
-		g.say("The pool in here is moving. No: something in the pool is moving, and the pool is going along with it.\n\nIt has a shell like an upturned boat, and it is wearing a BRIDGE. Planks, rail, posts and all, held on with three iron staples as long as an arm. The places where they go in are red.\n---\nFlick: \"That's the middle. Ember. That's the MIDDLE. They've been looking for that for sixty YEARS and it's been going round in HERE.\"")
+		g.say("Something is moving in this pool, and it is huge.\n\nIt has a shell like a boat, and it is wearing a BRIDGE. The boards and the rail are fixed to its shell with three long iron nails, and the skin around them is red.\n---\nFlick: \"That's the missing middle of the bridge! They've been looking for it for sixty years, and it was swimming around in here!\"")
 		return
 	at += turnabout * PACE[gone] / ROUND * delta * (0.6 if state == "warn" else 1.0)
 	var on: bool = _on_back(ember) and ember.is_on_floor()

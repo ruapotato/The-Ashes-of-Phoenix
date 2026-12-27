@@ -165,7 +165,7 @@ func _lighthouse() -> void:
 	WorldProps.collider(o2, Vector3(3.6, 0.6, 3.6), Vector3(0, -0.28, -0.6))
 	s.part(o2, MeshKit.round_box(Vector3(3.6, 0.6, 3.6), 0.1), WorldProps.mat("old_stone"), Vector3(0, -0.28, -0.6))
 	bars(s, o2.to_global(Vector3(0, 0.95, 0.75)) if o2.is_inside_tree() else o2.transform * Vector3(0, 0.95, 0.75), yaw, 2.8, 2.0)
-	var cache := WorldCache.new("sh_oil", false, 40, "Behind the lamp oil: a tin with a keeper's savings in it, and a note. FOR A NEW HAT. The hat was never bought.")
+	var cache := WorldCache.new("sh_oil", false, 40, "Behind the lamp oil, you find a tin with some savings and a note: \"For a new hat.\"")
 	cache.position = o2.transform * Vector3(0, 0.03, -1.1)
 	cache.rotation.y = yaw
 	s.add_child(cache)
@@ -702,7 +702,7 @@ func _wreck() -> void:
 			put.call(r, MeshKit.tube(MeshKit.bezier(Vector3(0, 0.3, z), Vector3(sg3 * bb * 0.8, 0.4, z), Vector3(sg3 * bb, h * 0.6, z), Vector3(sg3 * bb * 1.04, h, z), 6), [0.11, 0.11, 0.10, 0.10, 0.09, 0.08, 0.05], 6), ShoreKit.mat("stilt"))
 	WorldProps.collider(r, Vector3(0.6, 0.6, 13.0), Vector3(0, 0.2, 0))
 	s.add_child(wreck)
-	var c2 := WorldCache.new("sh_prudence", true, 0, "On the cabin roof of the Prudence, where nobody has stood since she went down: a coffer, dry as a biscuit.")
+	var c2 := WorldCache.new("sh_prudence", true, 0, "On the roof of the sunken ship, you find a box that is still dry inside.")
 	c2.position = wreck.transform * Vector3(0, 4.52, -5.2)
 	c2.rotation.y = wreck.rotation.y
 	c2.set_meta("prudence", true)

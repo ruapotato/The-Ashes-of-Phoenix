@@ -66,9 +66,9 @@ func take_hit(_from: Node3D, _dmg: int) -> void:
 	_scare = 2.5
 	get_tree().call_group("phoenix", "startle", global_position)
 	if strikes == 1:
-		GameState.show_message("Flick: \"Don't. DON'T. They keep count, Ember. Everybody knows they keep count.\"")
+		GameState.show_message("Flick: \"Please don't hit them, Ember! If you do that too often, they all get angry.\"")
 	else:
-		GameState.show_message("Flick: \"That's twice. I'm not in your hair. I was never in your hair. I don't know you.\"")
+		GameState.show_message("Flick: \"That's twice now! Stop it, or they'll all come after us!\"")
 
 
 ## The whole flock turns on Ember, and reinforcements drop out of the sky.
@@ -85,7 +85,7 @@ func retaliate() -> void:
 			host.add_child(b)
 			b.global_position = target.global_position + Vector3(sin(a) * randf_range(5.0, 9.0), randf_range(7.0, 11.0), cos(a) * randf_range(5.0, 9.0))
 	Sfx.play("cluck", -4.0, 0.7)
-	GameState.show_message("Every true phoenix in earshot lifts its head at once.\n\nThen the sky is full of wings.")
+	GameState.show_message("All the phoenixes nearby look up at the same time.\n\nThen they all fly at you.")
 
 
 func enrage(seconds: float) -> void:

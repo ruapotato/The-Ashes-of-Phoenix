@@ -169,7 +169,7 @@ func _ready() -> void:
 	var died := false
 	for i in 900:
 		await get_tree().physics_frame
-		if GameState.message_text.contains("collapses"):
+		if GameState.message_text.contains("collapse"):
 			died = true
 			break
 	GameState.clear_all_messages()

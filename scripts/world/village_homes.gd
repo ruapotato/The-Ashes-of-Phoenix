@@ -147,6 +147,10 @@ class Faces extends RefCounted:
 	func mesh() -> ArrayMesh:
 		return MeshKit.build(v, uv, idx, c)
 
+	## The same without its colours, for a material that uncoloured meshes share: the two must not be merged together.
+	func plain() -> ArrayMesh:
+		return MeshKit.build(v, uv, idx)
+
 
 ## A point u (0 eaves .. 1 crown) up a roof profile at bearing a. With `sides` the roof has that many flat faces.
 static func _on_roof(prof: Array, u: float, a: float, sides: int = 0) -> Vector3:
@@ -677,10 +681,10 @@ static func _star_mesh(r: float, thick: float) -> ArrayMesh:
 static func _toys(v: Village) -> void:
 	var wood: ShaderMaterial = WorldProps.mat("wood")
 	# the swing, on the side away from where they run about
-	var sw := yard(v, 2, 5.35, -2.3, 1.35)
+	var sw := yard(v, 2, 1.6, -6.7, 0.4)
 	for sx: float in [-1.25, 1.25]:
 		for sz: float in [-0.75, 0.75]:
-			_rod(sw, Vector3(sx * 1.08, -0.2, sz), Vector3(sx, 2.75, 0), 0.075, wood, 0.06)
+			_rod(sw, Vector3(sx * 1.08, -0.7, sz), Vector3(sx, 2.75, 0), 0.075, wood, 0.06)
 			WorldProps.cyl(sw, 0.10, 0.9, Vector3(sx * 1.06, 0, sz * 0.86))
 	_rod(sw, Vector3(-1.45, 2.74, 0), Vector3(1.45, 2.78, 0), 0.085, wood)
 	var seat := WorldSway.new()

@@ -257,7 +257,7 @@ func _sanctum() -> void:
 	s._damper.action.call()
 	await _frames(70)
 	GameState.clear_all_messages()
-	ok("sanctum part one played: riddles 1 and 2, the Hall of Cinders, keys 1 and 2, locks 1 and 2, the Brute, the PLUME, the purse (%d), the damper" % purse_paid, s._progress == 4 and int(s.fight("cinders")["state"]) == 2 and int(s.fight("roost")["state"]) == 2 and GameState.has_item("phoenix_plume") and is_open(s._lock1) and is_open(s._lock2) and not s._span_hot and GameState.keys == 0 and purse_paid == 20)
+	ok("sanctum part one played: riddles 1 and 2, the Hall of Cinders, keys 1 and 2, locks 1 and 2, the Brute, the PLUME, the purse (%d), the damper" % purse_paid, s._progress == 4 and int(s.fight("cinders")["state"]) == 2 and int(s.fight("roost")["state"]) == 2 and GameState.has_item("phoenix_plume") and is_open(s._lock1) and is_open(s._lock2) and not s._span_hot and GameState.keys == 0 and purse_paid == 50)
 
 	await out_and_in("sanctum", "Leave the Sanctum", "hollow")
 	s = main.area
@@ -338,7 +338,7 @@ func _sanctum() -> void:
 	GameState.clear_all_messages()
 	await tp(Vector3(0, 0.1, -85.0), 90)
 	f = s.fight("crown")
-	ok("after completion, entered again: the Sentinel stays beaten (the Crown seals nothing, no boss), no second heart, the hoard (%d) pays nothing more" % hoard_paid, int(f["state"]) == 2 and s._sentinel == null and is_open(s._boss_door) and is_open(s._door_vault) and GameState.max_hearts == hearts0 + 1 and hoard_paid == 50 and GameState.sunstones == st0)
+	ok("after completion, entered again: the Sentinel stays beaten (the Crown seals nothing, no boss), no second heart, the hoard held the medallion (and %d sunstones) and is empty now" % hoard_paid, int(f["state"]) == 2 and s._sentinel == null and is_open(s._boss_door) and is_open(s._door_vault) and GameState.max_hearts == hearts0 + 1 and hoard_paid == 0 and Medal.has("sanctum") and GameState.sunstones == st0)
 	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and s.keys_left() == 0 and s.locks_left() == 0 and s._boss_chest.taken)
 
 
@@ -408,10 +408,10 @@ func _shrine() -> void:
 	# ---- part one: the watchers, the reed gallery, three keys, the bells, two locks, the Old Pike, the wand, gates, the bar
 	await tp(Vector3(0, 0.1, -16.2), 10)
 	for id: String in ["heron", "frog", "fish", "owl"]:
-		for n in 4:
-			if int(sh._watchers[id]["facing"]) != int(Shrine.VIGIL[id]):
-				(sh._watchers[id]["inter"] as Interactable).action.call()
-				await _frames(25)
+		sh.watch.wake(id)
+		sh.watch.settle(id)
+		await _frames(30)
+		GameState.clear_all_messages()
 	await _frames(70)
 	GameState.clear_all_messages()
 	await tp(Vector3(16, 0.1, -41.0), 70)
@@ -594,7 +594,7 @@ func _shrine() -> void:
 	chest_at(Vector3(23, 0.4, -162.5))._inter.action.call()
 	GameState.clear_all_messages()
 	await tp(Vector3(23, 0.1, -140.0), 90)
-	ok("after completion, entered again: the Warden stays beaten (its pool seals nothing), no second heart, the vault chest (%d) pays nothing more" % paid, sh._fight == 2 and sh._warden == null and is_open(sh._boss_door) and is_open(sh._door_pool_out) and sh._door_pool_in.position.y < 0.0 and GameState.max_hearts == hearts0 + 1 and paid == 50 and GameState.sunstones == st0)
+	ok("after completion, entered again: the Warden stays beaten (its pool seals nothing), no second heart, the vault chest held the medallion (and %d sunstones) and is empty now" % paid, sh._fight == 2 and sh._warden == null and is_open(sh._boss_door) and is_open(sh._door_pool_out) and sh._door_pool_in.position.y < 0.0 and GameState.max_hearts == hearts0 + 1 and paid == 0 and Medal.has("shrine") and GameState.sunstones == st0)
 	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find; three doors, stones and statue as left", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and sh.keys_left() == 0 and sh.locks_left() == 0 and sh._three_done and sh._piles_up and sh.deeps.barge_fire.lit and sh._hub_statue.enabled)
 
 
@@ -602,7 +602,7 @@ func _shrine_kept(tag: String, sh: Shrine, later: bool) -> void:
 	var vigil := true
 	for id: String in sh._watchers:
 		var w: Dictionary = sh._watchers[id]
-		if int(w["facing"]) != int(Shrine.VIGIL[id]) or (w["inter"] as Interactable).enabled or absf(angle_difference((w["node"] as Node3D).rotation.y, int(Shrine.VIGIL[id]) * PI / 2.0)) > 0.01:
+		if not w["seated"] or (w["inter"] as Interactable).enabled or (w["node"] as Node3D).position.distance_to(ShrineWatchers.SEATS[int(Shrine.VIGIL[id])]) > 0.3 or absf(angle_difference((w["node"] as Node3D).rotation.y, int(Shrine.VIGIL[id]) * PI / 2.0)) > 0.01:
 			vigil = false
 	ok("%s: the watchers stay at their vigils and their door open; the bells stay rung" % tag, vigil and is_open(sh._door_watch) and sh._bells_done and sh._bell_chest.visible)
 	ok("%s: the Sunken Span's and the Pike's locks stay open, the Long Water's lock and the great door stay shut" % tag, is_open(sh._lock_span) and not lock_of(sh._lock_span).enabled and is_open(sh._lock_pike) and not is_open(sh._lock_long) and lock_of(sh._lock_long).enabled and not is_open(sh._boss_door))
@@ -680,8 +680,8 @@ func _forge() -> void:
 	await tp(Vector3(45.5, 0.1, -55.5), 30)
 	kill_small()
 	for i in 3:
-		for k in Forge.COMBO[i]:
-			f.dial_its[i].action.call()
+		f.fit.take(ForgeFit.KINDS[i], ForgeFit.FIT[i])
+		f.fit.hang(i)
 	f.lever.action.call()
 	await _frames(80)
 	GameState.clear_all_messages()
@@ -823,7 +823,7 @@ func _forge_kept(tag: String, f: Forge, later: bool) -> void:
 		if t.lit:
 			lit += 1
 	ok("%s: the Cold Hearth stays lit (3 braziers), its walkway up and its door open; the bell-stone's stepping-stone stays up" % tag, lit == 3 and is_open(f._door_hearth) and f._bridge.position.y > -0.3 and f.step_up and f._step.position.y > -0.1)
-	ok("%s: the anvil verse stays answered and the furnace wheels stay set (4, 2, 5), the furnace door open" % tag, f._anvil_done and f.chest_key1 != null and f.furnace_open and f.dials == Forge.COMBO and is_open(f._door_furnace) and not f.lever.enabled and not f.dial_its[0].enabled)
+	ok("%s: the anvil verse stays answered and the three tools stay in their shadows, the furnace door open" % tag, f._anvil_done and f.chest_key1 != null and f.furnace_open and f.fit.right() == 3 and is_open(f._door_furnace) and not f.lever.enabled and not f.fit.boards[0].enabled)
 	ok("%s: the bar of the hammers' door stays lifted" % tag, is_open(f.steps.loop_door) and not f.steps.loop_bar.enabled)
 	ok("%s: the Great Furnace stays LIT - pilot burning, four drafts blowing, the coal cellar open" % tag, f.furnace_lit and f.pilot.lit and f.drafts.size() == 4 and f.coal_pilot.lit and is_open(f._door_coal))
 	ok("%s: locks 1 and 2 stay open, locks 3 and 4 and the great door stay shut" % tag, is_open(f.lock1) and not lock_of(f.lock1).enabled and is_open(f.lock2) and not is_open(f.lock3) and not is_open(f.lock4) and lock_of(f.lock4).enabled and not is_open(f.boss_door))
@@ -846,7 +846,7 @@ func _forge_kept(tag: String, f: Forge, later: bool) -> void:
 	GameState.clear_all_messages()
 	var chests0: int = _all_chests(f).size()
 	(f._touch["anvil"] as Interactable).action.call()
-	ok("%s: nothing is doubled - the opened chests and the open lock give and take nothing, the baths have no second key, the anvil no second chest" % tag, GameState.keys == k0 and quiet and said.contains("You have what you came for") and f.tempered and _all_chests(f).size() == chests0, "keys %d -> %d, chests %d -> %d, bath said '%s'" % [k0, GameState.keys, chests0, _all_chests(f).size(), said.left(40)])
+	ok("%s: nothing is doubled - the opened chests and the open lock give and take nothing, the baths have no second key, the anvil no second chest" % tag, GameState.keys == k0 and quiet and said.contains("You already have the key") and f.tempered and _all_chests(f).size() == chests0, "keys %d -> %d, chests %d -> %d, bath said '%s'" % [k0, GameState.keys, chests0, _all_chests(f).size(), said.left(40)])
 	GameState.clear_all_messages()
 	var to_find: int = (0 if f.chest_key1.taken else 1) + (0 if f.tempered else 1) + (0 if f.chest_key3.taken else 1) + (0 if f.chest_key4.taken else 1)
 	if later:

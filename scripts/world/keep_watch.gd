@@ -12,7 +12,7 @@ extends Node
 
 const LAST := 4
 const ORDER: Array[String] = ["Tam", "Perrin", "Bess", "Dunstan"]
-const BOARD := "THE EVENING WATCH. Change at the bell.\n\nNOBODY leaves a post until the relief is standing there.\nNO brazier is handed over cold.\nNO DOOR in this keep opens until the WHOLE watch is relieved. That includes the great door, Perrin.\n---\nThe names have burnt off. What is left is the sergeant's own notes, down the margin, in order:\n\nCOBB goes first, if he can find his boots. He's for the one who WHISTLES.\nThat one's for the one with the BIRDS.\nThen the one who's always COLD.\nThen the NEW GIRL, on the gate."
+const BOARD := "THE EVENING WATCH\n\nNOBODY leaves their post until the next guard is there.\nNEVER hand over a brazier that has gone out.\nNO DOOR in this keep opens until ALL the guards have been relieved. That means the great door too.\n---\nThe names have burned away, but you can still read the sergeant's notes, in order:\n\nCOBB goes first, when he finds his boots. He takes over from the one who WHISTLES.\nHe takes over from the one with the BIRDS.\nShe takes over from the one who is always COLD.\nHe takes over from the NEW GIRL, at the gate."
 
 var g: Node3D                              # KeepGrounds
 var folk: Dictionary = {}                  # name -> KeepEcho, watch and household both
@@ -70,7 +70,7 @@ func _watchmen() -> void:
 		brazier._light.light_energy = 3.0
 	brazier.kindled.connect(func() -> void:
 		GameState.flags["kg_brazier"] = true
-		GameState.show_message("Dunstan: \"Oh, that's lovely. Oh, that is - who did that? Never mind. Never mind who did that.\"")
+		GameState.show_message("Dunstan: \"Oh, that's wonderful! It's so warm! Thank you, whoever did that.\"")
 		GameState.save_game())
 	if s >= LAST:
 		return
@@ -120,24 +120,24 @@ func _alone(who: String) -> String:
 		"Tam":
 			return ""
 		"Perrin":
-			return "He is whistling, very softly, through his teeth. It is four notes, over and over. He never gets to the fifth.\n---\nPerrin: \"My feet hurt. What's for supper? If it's turnip I'm staying up here.\""
+			return "A grey guard is whistling the same four notes, again and again.\n---\nPerrin: \"My feet hurt. What's for dinner tonight? I hope it isn't turnips again.\""
 		"Bess":
-			return "She is crumbling something that isn't there, and the jackdaws - which are - are coming down for it anyway.\n---\nBess Hollis: \"That one's Admiral. That one's Soup. Don't tell the sergeant it's my crusts, he thinks I've a good appetite.\""
+			return "A grey guard is holding out her hand, and real jackdaws come down to her.\n---\nBess Hollis: \"This one is called Admiral, and that one is Soup. Please don't tell the sergeant that I give them my bread.\""
 		"Dunstan":
 			if not GameState.flag("kg_brazier"):
-				return "He is holding his hands out to a brazier with nothing in it.\n---\nDunstan: \"It's not that I'm COLD. I'm just not warm. It's gone out again, look. It's August, they say. I know it's August.\""
-			return "Dunstan: \"That's better. You could stand here all night, by that. I have to, mind.\""
+				return "A grey guard is holding his hands out over a brazier, but there is no fire in it.\n---\nDunstan: \"It's gone out again. I'm so cold. I know it's August, but I'm always cold.\""
+			return "Dunstan: \"That's much better. Now I can stay here all night.\""
 	return ""
 
 
 func _on_post(who: String) -> String:
 	match who:
 		"Tam":
-			return "Tam Cobb: \"Both boots. BOTH. Look at that. And nobody up here to see it.\""
+			return "Tam Cobb: \"I have both of my boots on, and I'm on time! I wish somebody was up here to see it.\""
 		"Perrin":
-			return "Perrin: \"I don't mind the height. It's the way they LOOK at me.\"\n\n(The jackdaws are looking at him.)"
+			return "Perrin: \"I don't mind being high up. But those birds keep staring at me.\"\n\n(The jackdaws are looking at him.)"
 		"Bess":
-			return "Bess Hollis: \"He never said there was a FIRE. I'd have come down years ago.\""
+			return "Bess Hollis: \"He never told me there was a fire down here! I would have come down much sooner.\""
 	return ""
 
 
@@ -146,18 +146,18 @@ func _set_off(who: String) -> void:
 	match who:
 		"Tam":
 			if not GameState.flag("kg_boot"):
-				g.call("say", "He is sitting on the end of a bed with one boot on, looking under it for the other.\n---\nTam Cobb: \"I'm not late. I'm not LATE. I've one on, that's half-way there. It was here this morning. If that dog's had it again I'll - I won't do anything. I never do. That's why he has it.\"\n---\nTam Cobb: \"I can't go up and relieve anyone in one boot. They'd write it down.\"" + ("" if GameState.flag("kg_tam") else "\n---\nFlick: \"He's looking right at you, and he isn't. He's looking at an evening a hundred years ago. ...Everybody here is still in the middle of it, aren't they.\""))
+				g.call("say", "A grey guard is sitting on a bed. He has one boot on, and he is looking for the other.\n---\nTam Cobb: \"I'm going to be late! It was here this morning. I bet the dog took my boot again.\"\n---\nTam Cobb: \"I can't go on duty with only one boot.\"" + ("" if GameState.flag("kg_tam") else "\n---\nFlick: \"He can't see us, can he? I think he's still in that evening, a hundred years ago. All of them are.\""))
 				GameState.flags["kg_tam"] = true
 				g.call("goal")
 				return
-			g.call("say", "You set the boot down by his foot. He doesn't see you do it. He sees the BOOT.\n---\nTam Cobb: \"There! Under the - well, there. Who's late? Nobody's late.\" He stamps, twice, and it makes no noise at all.\n---\nTam Cobb: \"Right. I'm for the one who WHISTLES. Go on, I'm behind you. It's dark on those stairs.\"")
+			g.call("say", "You put the boot down next to his foot. He does not see you, but he sees the boot.\n---\nTam Cobb: \"There it is! Now I won't be late!\" He puts it on and stands up.\n---\nTam Cobb: \"All right, I have to go to the one who WHISTLES. You go first, and I'll follow you. It's dark on those stairs.\"")
 			_swap_body("Tam", {"helm": true, "right": Vector3(-0.32, 1.05, 0.18), "spear": true})
 		"Perrin":
-			g.call("say", "Perrin: \"I'm to go and fetch her down. The one with the BIRDS. Somebody's got to, she'd be up there all night with her crusts if you let her. Lead on.\"")
+			g.call("say", "Perrin: \"Now I have to take over from the one with the BIRDS. If nobody goes, she'll stay up there all night. You go first, and I'll follow you.\"")
 		"Bess":
-			g.call("say", "Bess Hollis: \"I'm for the one who's always COLD. He'd light a brazier in August. That's how you find him: look for one.\"")
+			g.call("say", "Bess Hollis: \"I have to take over from the one who's always COLD. Look for a brazier. That's where he'll be.\"")
 		"Dunstan":
-			g.call("say", "Dunstan: \"That leaves the gate. The new one. Red hair, somebody else's mail. She's been on since the bell and I don't suppose anyone's told her she can stop.\"\n---\nDunstan: \"I don't know her name, either. I meant to ask. I'll ask tomorrow.\"")
+			g.call("say", "Dunstan: \"Now only the gate is left. There's a new girl there, with red hair and armor that doesn't fit her. She's been there for hours, and I don't think anyone has told her she can stop.\"\n---\nDunstan: \"I don't even know her name. I wanted to ask her tomorrow.\"")
 	follower = folk[who]
 	_trail.clear()
 	g.call("goal")
@@ -171,7 +171,7 @@ func _swap_body(who: String, look: Dictionary) -> void:
 ## The right guard, brought to the right post.
 func _relieve(who: String) -> void:
 	if who == "Dunstan" and not GameState.flag("kg_brazier"):
-		g.call("say", "Dunstan: \"You're my relief? You can't be. Look at it. I can't hand over a COLD BRAZIER. It's not me being fussy, it's on the board.\"\n---\nBess Hollis: \"It is on the board.\"")
+		g.call("say", "Dunstan: \"Are you taking over from me? I can't go yet. Look, the fire is out, and I'm not allowed to hand over a COLD BRAZIER. It says so on the board.\"\n---\nBess Hollis: \"He's right, it does.\"")
 		return
 	var came: KeepEcho = follower
 	follower = null
@@ -183,23 +183,23 @@ func _relieve(who: String) -> void:
 	Sfx.play("ring", -10.0, 0.7)
 	match who:
 		"Perrin":
-			g.call("say", "Tam Cobb: \"Relieving you.\"\n---\nPerrin: \"About time. Is it turnip?\"\n---\nTam Cobb: \"It's turnip.\"\n---\nPerrin stops whistling. He is not looking at an evening a hundred years ago any more. He is looking at the stairs.")
+			g.call("say", "Tam Cobb: \"I'm here to relieve you.\"\n---\nPerrin: \"Finally! Is it turnips?\"\n---\nTam Cobb: \"Yes, it's turnips.\"\n---\nPerrin stops whistling. He looks at the stairs, and he gets ready to go.")
 		"Bess":
-			g.call("say", "Perrin: \"Relieving you. Come on, they've had enough.\"\n---\nBess Hollis: \"They've never had enough, they're jackdaws. ...Tell Soup I'll be back in the morning.\"")
+			g.call("say", "Perrin: \"I'm here to relieve you. Come on, the birds have had enough.\"\n---\nBess Hollis: \"They're always hungry. Tell Soup I'll be back in the morning, all right?\"")
 		"Dunstan":
-			g.call("say", "Bess Hollis: \"Relieving you. Go and get warm.\"\n---\nDunstan: \"I AM warm. That's the thing. I'm warm, and now I've got to go.\"")
+			g.call("say", "Bess Hollis: \"I'm here to relieve you. Go and get warm.\"\n---\nDunstan: \"I'm finally warm, and now I have to go!\"")
 	GameState.toast("Posts relieved: %d of 4" % step())
 	GameState.save_game()
 	g.call("goal")
 
 
 const OTHERS := {
-	"Cook": "Cook Marl: \"Relieve ME? I'm not on watch, my love, I'm on soup.\"",
-	"Nan": "Nan Rudge: \"I've birds, yes. I've eleven hens and a cockerel. Do I look like I'm on GUARD?\"",
-	"Wat": "Wat: \"Shh. You'll set him off. He can't abide a helmet.\"",
-	"Ives": "Ives: \"The watch? The watch is up on the walls, treading on my wallflowers.\"",
-	"Odo": "Brother Odo: \"You may relieve me at the end of the world, my son. I'm told it's in hand.\"",
-	"Lottie": "Lottie: \"You're not Jem. Go away, you'll make me lose count.\"",
+	"Cook": "Cook Marl: \"I'm not a guard, dear. I'm making the soup.\"",
+	"Nan": "Nan Rudge: \"Yes, I have birds. I have eleven hens and a rooster. But I'm not a guard.\"",
+	"Wat": "Wat: \"Shh, please be quiet. This horse gets scared when he sees a helmet.\"",
+	"Ives": "Ives: \"The guards are up on the walls. I hope they're not stepping on my flowers.\"",
+	"Odo": "Brother Odo: \"I'm not a guard, my child. I'm only praying.\"",
+	"Lottie": "Lottie: \"You're not Jem! Please go away, I'm trying to count.\"",
 	"Jem": "Jem: \"SHHH.\"",
 }
 
@@ -207,11 +207,11 @@ const OTHERS := {
 func _not_this_one(who: String) -> void:
 	var line: String = OTHERS.get(who, _alone(who) if ORDER.find(who) > step() else _on_post(who))
 	var f: String = follower.who
-	var no: String = {"Tam": "Tam Cobb: \"Not that one. Mine WHISTLES.\"", "Perrin": "Perrin: \"That's not her. Mine's got the birds. Off duty, she'd be. No - ON duty. That's the trouble with her.\"",
-		"Bess": "Bess Hollis: \"That's not him. Mine's always cold.\"", "Dunstan": "Dunstan: \"No, no. The new girl. On the GATE.\""}[f]
+	var no: String = {"Tam": "Tam Cobb: \"No, that's not the one. Mine WHISTLES.\"", "Perrin": "Perrin: \"No, that's not her. Mine is up high, and there are birds all around her.\"",
+		"Bess": "Bess Hollis: \"No, that's not him. Mine is always cold.\"", "Dunstan": "Dunstan: \"No, not here. I'm looking for the new girl, at the GATE.\""}[f]
 	_wrong += 1
 	if _wrong == 2:
-		no += "\n---\nFlick: \"There's a board outside the barracks with all this on it. In order. I'm not saying we should have copied it down. I'm saying I haven't got hands.\""
+		no += "\n---\nFlick: \"There's a board outside the barracks with the right order on it. We could go and read it again.\""
 	g.call("say", line + "\n---\n" + no)
 
 
@@ -225,15 +225,15 @@ func _household() -> void:
 		else:
 			g.call("say", after if off or step() >= LAST else first)
 	_stand("Cook", {"robe": true, "apron": true, "cap": true, "right": Vector3(-0.10, 1.12, 0.46), "left": Vector3(0.24, 1.0, 0.16), "ladle": true, "lean": 0.12},
-		tell.bind("Cook", "Cook Marl: \"It wants salt. No. No, it wanted salt an hour ago. Now it wants something else.\"", "Cook Marl: \"Was that the bell? That's the watch off. They'll want feeding. It's turnip, and I'll hear nothing about it.\""))
+		tell.bind("Cook", "Cook Marl: \"The soup needs more salt. Or maybe something else. I can't get it right tonight.\"", "Cook Marl: \"Was that the bell? Then they'll all be hungry. Dinner's ready! It's turnip soup!\""))
 	_stand("Nan", {"robe": true, "bun": true, "right": Vector3(-0.30, 0.92, 0.30), "left": Vector3(0.24, 0.90, 0.16), "pail": true},
-		tell.bind("Nan", "Nan Rudge: \"Nine, ten, eleven. Eleven. And the cockerel. In you go, my ladies, it's only an evening, we have them every day.\"", "Nan Rudge: \"Hark at that. Quiet as anything. You could hear a hen think.\""))
+		tell.bind("Nan", "Nan Rudge: \"Nine, ten, eleven. That's all of them, and the rooster too. In you go, my dears, it's getting late.\"", "Nan Rudge: \"Listen to how quiet it is now. All my hens are asleep.\""))
 	_stand("Wat", {"right": Vector3(-0.22, 1.22, 0.50), "left": Vector3(0.16, 0.95, 0.42), "cap": true, "scale": 0.86},
-		tell.bind("Wat", "Wat: \"Steady. Steady, Button. It's only the wind. It's only a funny smell. Nobody's going anywhere tonight.\"", "Wat: \"There, see? That's the bell. That's all it was. Good lad.\""))
+		tell.bind("Wat", "Wat: \"Easy, Button, easy. It's only the wind. There's nothing to be afraid of. I'm here.\"", "Wat: \"Did you hear that? It was only the bell. Good boy, Button.\""))
 	_stand("Ives", {"apron": true, "right": Vector3(-0.10, 1.16, 0.34), "left": Vector3(0.14, 1.16, 0.34), "shears": true, "lean": 0.1},
-		tell.bind("Ives", "Ives: \"An inch more off the top and then I'm done. That's what I said last night. You can't leave box alone. It KNOWS.\"", "Ives: \"There. That's level. ...No it isn't.\""))
+		tell.bind("Ives", "Ives: \"I'll just cut a little bit more off this hedge, and then I'll stop. I said that last night, too.\"", "Ives: \"There, it's finished. It looks good, doesn't it?\""))
 	_stand("Odo", {"robe": true, "hood": true, "left": Vector3(0.05, 1.14, 0.26), "right": Vector3(-0.05, 1.14, 0.26), "lean": 0.18},
-		tell.bind("Odo", "Brother Odo: \"...and mend the chapel roof, and forgive Cook, and if it could possibly be somebody else's turn to talk to the king's man. Amen. And the ROOF.\"\n---\nFlick: \"There isn't a roof.\"", "Brother Odo: \"...and thank you for the quiet. I hadn't asked for it. I'd have asked if I'd known you did it.\""))
+		tell.bind("Odo", "Brother Odo: \"And please help us to repair the chapel roof, because it's going to rain. Amen.\"\n---\nFlick: \"There isn't any roof left.\"", "Brother Odo: \"And thank you for this quiet evening. I didn't know how much I needed it.\""))
 	if not GameState.flag("kg_jem"):
 		_stand("Lottie", {"robe": true, "bun": true, "scale": 0.68, "left": Vector3(0.06, 1.36, 0.20), "right": Vector3(-0.06, 1.36, 0.20)}, func() -> void:
 			if follower != null:
@@ -241,20 +241,20 @@ func _household() -> void:
 			elif GameState.flag("kg_jem_seen"):
 				_found_him()
 			else:
-				g.call("say", "Lottie, with her hands over her eyes: \"...ninety-eight. Ninety-nine. A HUNDRED. Coming, Jem, ready or not!\"\n\nShe does not move. She has been about to for a very long time.\n---\nFlick: \"...Somebody ought to find Jem.\""))
+				g.call("say", "Lottie, with her hands over her eyes: \"Ninety-eight, ninety-nine, A HUNDRED! I'm coming, Jem!\"\n\nBut she does not move.\n---\nFlick: \"She's been counting for a hundred years. I think we should find Jem for her.\""))
 		_stand("Jem", {"scale": 0.62, "sit": true, "left": Vector3(0.05, 0.98, 0.24), "right": Vector3(-0.12, 0.60, 0.40), "lean": 0.4}, func() -> void:
 			if follower != null:
 				_not_this_one("Jem")
 				return
 			GameState.flags["kg_jem_seen"] = true
-			g.call("say", "Jem, in a whisper: \"Shh! She'll never look here. She ALWAYS looks in the fountain first. I've been here AGES.\""))
+			g.call("say", "Jem, in a whisper: \"Shh! She'll never find me here. She always looks in the fountain first.\""))
 	_dog()
 
 
 ## The game of hide and seek gets finished.
 func _found_him() -> void:
 	GameState.flags["kg_jem"] = true
-	g.call("say", "You tell her. You feel silly, telling her. You say: he's behind the hedge, with his chin on his knees.\n---\nLottie takes her hands away from her eyes. \"FOUND you!\" she shouts, at the hedge; and somewhere behind it somebody small says a word he must have got from the stables, and laughs, and then they are both laughing.\n---\nAnd then it is only a garden. There is something on the rim of the fountain, where she had put it down so as to count properly: 20 SUNSTONES, tied up in a hair-ribbon.")
+	g.call("say", "You tell her that Jem is behind the hedge.\n---\nLottie takes her hands away from her eyes. \"FOUND you!\" she shouts. Someone behind the hedge starts to laugh, and then she laughs too.\n---\nThen the two children are gone. On the edge of the fountain you find a hair ribbon with 20 SUNSTONES tied up in it.")
 	GameState.add_sunstones(20)
 	(folk["Lottie"] as KeepEcho).blow_away(0.4)
 	(folk["Jem"] as KeepEcho).blow_away(1.0)
@@ -282,7 +282,7 @@ func _dog() -> void:
 		Sfx.play("pickup", -8.0, 0.8)
 		boot.visible = false
 		(boot.get_child(boot.get_child_count() - 1) as Interactable).enabled = false
-		g.call("say", "You ease it out from under his chin. He lets you. He has been waiting a hundred years for somebody to be cross with him, and he can wait a bit longer.\n---\nIt is a LEFT BOOT, large, well chewed, with COBB burnt into the strap.\n---\nFlick: \"Some poor man is hopping about looking for that.\"")
+		g.call("say", "You carefully take the boot from the dog. He does not mind.\n---\nIt is a LEFT BOOT with a lot of tooth marks. There is a name on it: COBB.\n---\nFlick: \"Somebody must be looking for that! Let's find Cobb.\"")
 		GameState.save_game()
 		g.call("goal"))
 	it.position = Vector3(0, 0.5, 0)
@@ -338,8 +338,8 @@ func _follow(ember: EmberPlayer, delta: float) -> void:
 
 ## Speaking to whoever is walking with her: they say again whom they are looking for.
 func remind() -> void:
-	g.call("say", {"Tam": "Tam Cobb: \"The one who WHISTLES. You'll hear before you see. That's the only good thing about it.\"", "Perrin": "Perrin: \"The one with the BIRDS. She's on watch, mind, so she'll be up something.\"",
-		"Bess": "Bess Hollis: \"The one who's always COLD. Look for a brazier.\"", "Dunstan": "Dunstan: \"The new girl. She's on the GATE. The big one, the east one. Where else would a gate be?\""}[follower.who])
+	g.call("say", {"Tam": "Tam Cobb: \"I have to go to the one who WHISTLES. You'll hear him before you see him.\"", "Perrin": "Perrin: \"I have to go to the one with the BIRDS. She'll be somewhere high up.\"",
+		"Bess": "Bess Hollis: \"I have to go to the one who's always COLD. Look for a brazier.\"", "Dunstan": "Dunstan: \"I have to go to the new girl. She's at the GATE, the big one in the east.\""}[follower.who])
 
 
 # ---------------------------------------------------------------- the gate
@@ -349,7 +349,7 @@ func _at_the_gate(ember: EmberPlayer) -> void:
 		return
 	if ember.global_position.distance_to(prints) < 9.0 and not _asked_gate and GameState.message_text == "":
 		_asked_gate = true
-		g.call("say", "Dunstan: \"Where's she gone?\"\n---\nDunstan: \"You can't relieve NOBODY. There's got to be somebody standing there, or it isn't a relief. It's just me, in a gateway.\"\n---\nFlick: \"He needs someone to stand in those footprints. ...Don't look at me. I've got bird feet.\"")
+		g.call("say", "Dunstan: \"Where is she?\"\n---\nDunstan: \"I can't relieve NOBODY. Someone has to be standing here, or it doesn't count.\"\n---\nFlick: \"Somebody has to stand in those boot prints. My feet are too small. What about yours?\"")
 	var flat := Vector2(ember.global_position.x - prints.x, ember.global_position.z - prints.z)
 	if _asked_gate and GameState.message_text == "" and flat.length() < 0.55 and ember.is_on_floor() and not ember.frozen and not ember.is_mounted():
 		_stand_down(ember)
@@ -370,7 +370,7 @@ func _stand_down(ember: EmberPlayer) -> void:
 	await tw.finished
 	ember.frozen = false
 	GameState.flags["kg_watch"] = LAST
-	g.call("say", "Your boots go into the prints as if they had been poured there. Your hands know how high the wheel was.\n---\nFlick: \"...Common size, I expect.\"\n---\nDunstan looks at you. It is the first time any of them has looked AT you.\n---\nDunstan: \"There you are. Evening. I relieve you.\"\n---\nDunstan: \"Go and get your supper, love. You've been on a long time.\"")
+	g.call("say", "Your boots fit into the prints perfectly. You put your hands up, and you know just where the wheel was.\n---\nFlick: \"Ember, how did you know that?\"\n---\nDunstan looks at you. None of the others could see you, but he can.\n---\nDunstan: \"There you are. Good evening. I relieve you.\"\n---\nDunstan: \"You've been here for such a long time. Go and get some dinner, love.\"")
 	GameState.save_game()
 	await _quiet()
 	Sfx.play("bell", -2.0, 0.55)
@@ -385,7 +385,7 @@ func _stand_down(ember: EmberPlayer) -> void:
 	folk.erase("Dunstan")
 	await get_tree().create_timer(1.6).timeout
 	Sfx.play("bell", -4.0, 0.55)
-	g.call("say", "There is no bell in this place any more. You hear it anyway: the end of the watch, one stroke and then another. High on the west wall somebody finally whistles the fifth note.\n---\nAnd behind you, a long way in, something very heavy lets go of something else.\n---\nFlick: \"That's the great door. I felt it in my FEET. ...Are you all right? You've gone quiet. You're never quiet, I'm quiet.\"")
+	g.call("say", "There is no bell here anymore, but you can hear it ring. The evening watch is over. High up on the wall, someone whistles the last note of the song.\n---\nBehind you, something very heavy opens.\n---\nFlick: \"That was the great door! Are you all right, Ember? You're so quiet.\"")
 	g.call("watch_is_off")
 
 

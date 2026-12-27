@@ -123,7 +123,7 @@ func _well() -> void:
 	enter("well2")
 	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family niches. Knock first.\nEAST: the garden. It is shut. It can't sleep with the light on.", "Read the stair-board")
 	enter("well1")
-	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Somebody will have to hold the door.\nEAST: the bell-works.\nSOUTH: the bearers. They are out.", "Read the stair-board")
+	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Pull for the door. (The pull is by the stair, half-way up.)\nEAST: the bell-works.\nSOUTH: the bearers. They are out. Ring for them.", "Read the stair-board")
 	# the great door, and what it is waiting for
 	enter("well0")
 	great_door = way_door("well0", "sleep", true, 0.3)
@@ -336,7 +336,9 @@ func _parlour() -> void:
 	pup.rotation.y = -PI * 0.5
 	pup.scale = Vector3(0.02, 0.34, 0.34)
 	fr.add_child(pup)
-	sampler_it = Interactable.new("Look at the sampler", 2.4, func() -> void: tell(T_SAMPLER))
+	sampler_it = Interactable.new("Look at the sampler", 2.4, func() -> void:
+		mark("sampler")
+		tell(T_SAMPLER))
 	sampler_it.position = Vector3(0, -0.9, 1.0)
 	fr.add_child(sampler_it)
 	# a hearth with a kettle on it that has been about to boil for some time

@@ -692,7 +692,7 @@ func _secrets() -> void:
 	var a: Array = g.spots["agnes"]
 	await _put((a[0] as Vector3) + Vector3(sin(a[1]), 0.2, cos(a[1])) * 1.5)
 	check("Agnes talks", await _use("Talk"))
-	check("...about the graves", (await _read()).contains("I do the graves"))
+	check("...about the graves", (await _read()).contains("look after the graves"))
 	await _frames(20)
 	await _use("Talk")
 	check("...and then about the watch", (await _read()).contains("one boot"))
@@ -853,7 +853,7 @@ func _edge() -> void:
 	Input.action_release("move_forward")
 	await _frames(120)
 	var said: String = await _read()
-	check("ash blown over the wall is brought back in", L.outside(ember.global_position.x, ember.global_position.z) < 2.0 and said.contains("Over the wall"), "%s" % ember.global_position)
+	check("ash blown over the wall is brought back in", L.outside(ember.global_position.x, ember.global_position.z) < 2.0 and said.contains("over the wall"), "%s" % ember.global_position)
 	# dropped all over the place: nothing swallows her
 	var lost := 0
 	var caught := 0

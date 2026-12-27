@@ -19,7 +19,7 @@ extends HeartwoodBoughs
 ## heartwood_sapworks <- heartwood_galleries <- heartwood_boughs <- this file (the plan, the crown, the frame).
 
 const TOP := 18.0
-const MURAL := "The last wall of the tree, and the last of the paint. The same red-haired girl, in a forester's green smock, setting an egg into a nest as big as a house. She has the look of someone putting down something heavy.\n\nAll round the nest, on every branch, birds. And on the lowest branch, a little apart, one that is grey."
+const MURAL := "This is the last painting in the tree. The red-haired girl is putting an egg into a nest as big as a house. She looks sad.\n\nThere are birds on every branch around her. One of them, on the lowest branch, is grey."
 
 # the crown door
 var great_door: StaticBody3D
@@ -168,7 +168,7 @@ func _ready() -> void:
 	if not done("egg"):
 		GameState.set_objective("Find out what the Mother Tree is waiting for")
 	if not done("plug"):
-		tell("Flick: \"Oh, it's bigger on the - no. No, it's exactly as big as it looked. It just looked ENORMOUS.\"\n---\nFlick: \"My gran's gran was hatched in here. Everybody's was. And then one autumn nobody came home. ...It doesn't smell empty, though. Does it smell empty to you?\"")
+		tell("Flick: \"Wow, it's huge in here!\"\n---\nFlick: \"My great-grandmother hatched in this tree. We all lived here once, and then one autumn everybody left. I don't think it's empty, though. I can hear something.\"")
 
 
 func spawn_for(_prev: String) -> Array:
@@ -238,7 +238,7 @@ func _build_crown() -> void:
 	great_it = Interactable.new("Look at the great door", 2.3, _at_the_door)
 	great_it.position = Vector3(0, -0.6, -1.3)
 	great_door.add_child(great_it)
-	_say("crownstair", "Flick: \"Something's breathing on the other side of that. Slow. Like it's trying to be quiet so it doesn't wake something up.\"")
+	_say("crownstair", "Flick: \"Something is breathing on the other side of that door. It sounds really big.\"")
 	_great_nest()
 	_empty_nest()
 
@@ -257,7 +257,7 @@ func _free_door(at_once: bool) -> void:
 
 func _at_the_door() -> void:
 	if not done("tap3"):
-		tell("The mark from the front door: a ring of gold round a hollow the shape of an egg. Only there is something in it already.\n\nA grey egg, cold as a cellar. It is not a good fit. It has been pushed in anyway, hard, by somebody who wanted it to be.\n---\nIt will not come out for pulling, and it is ash already: there is nothing in it left to burn. It wants washing out, from behind.\n\n(%d of the three taps are open.)" % (int(done("tap1")) + int(done("tap2")) + int(done("tap3"))))
+		tell("There is a gold ring on this door, with an egg-shaped hollow in the middle, just like the front door. But something is already in it.\n\nIt is a cold grey egg. It does not really fit. Someone has pushed it in.\n---\nYou cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(%d of the three taps are open.)" % (int(done("tap1")) + int(done("tap2")) + int(done("tap3"))))
 		return
 	if done("great_door"):
 		return
@@ -270,7 +270,7 @@ func _at_the_door() -> void:
 	_hollow_egg.scale = Vector3.ONE * 0.2
 	create_tween().tween_property(_hollow_egg, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sfx.play("item", -6.0, 0.8)
-	tell("You set the egg in the hollow. It fits as a hand fits in its own pocket.\n\nThe gold goes warm, all the way round. When you take your hand away the egg is in it again, and there is also, somehow, still one in the door.\n---\nFlick: \"Pots, Ember. There's always hearts in the pots. And then we go in and we're very, very brave.\"")
+	tell("You put the egg in the hollow, and it fits perfectly.\n\nThe gold ring starts to glow. The egg comes back to your hand, but a light in the same shape stays in the door.\n---\nFlick: \"Let's break the pots first, in case there are hearts in them. Then we can go in.\"")
 	get_tree().create_timer(0.7, false).timeout.connect(func() -> void: _move_door(great_door, true))
 
 
@@ -354,7 +354,7 @@ func _tick_boss(ember: EmberPlayer) -> void:
 		if egg != null:
 			egg.take_back()            # whatever she left where, she has it with her now
 		boss.wake()
-		tell("It fills the nest that was built for a whole flock. It is sitting very carefully, because of what is under it.\n\nIt looks at you. Then it looks at your bag.\n---\nTHE BROODLESS\nit was never given an egg of its own\n---\nFlick: \"It's a cuckoo. It's an ASH cuckoo. Ember, it doesn't care about US. It wants the EGG.\"")
+		tell("A huge grey bird fills the whole nest. It is sitting on something.\n\nIt looks at you, and then it looks at your bag.\n---\nTHE BROODLESS\nIt never had an egg of its own.\n---\nFlick: \"It's a giant cuckoo made of ash! I don't think it cares about us, Ember. It wants your egg!\"")
 	elif boss_state == 1 and not inside and not ember.hatching:
 		boss_state = 0                # she fell, or slipped out: it settles down again
 		boss.reset()
@@ -370,7 +370,7 @@ func _on_boss_down() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Go out by the empty nest")
-	tell("It does not fall. It sits down, the way it was sitting when you came in, and tucks its head under what is left of its wing.\n\nBy the time you reach it there is only the shape of a bird, in ash; and then there is some wind.\n---\nUnder it are seven round grey stones. They are quite warm on top.\n\nYou put them back in the middle of the nest, close together. One of them is not a stone. It is a coal, and it goes into your chest as though it had been keeping your place.\n\nYou gained a HEART.\n---\nFlick: \"...It was a rotten thing to do to us. All of us. For years.\"\n---\nFlick: \"I think somebody did it to him first.\"")
+	tell("The big bird sits down, very slowly, and puts its head under its wing.\n\nWhen you reach it, there is only ash, and the wind blows it away.\n---\nThere are seven grey stones where it was sitting. They are still warm.\n\nYou put them back together in the middle of the nest. One of them is a glowing coal. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick: \"It was so mean to us, for years and years. It threw us all out.\"\n---\nFlick: \"But I think it was just lonely. I feel a bit sorry for it.\"")
 	save_progress()
 
 
@@ -380,6 +380,7 @@ func _empty_nest() -> void:
 	mural(Vector3(0, TOP + 2.3, -0.75), PI, MURAL, Color(0.26, 0.46, 0.26), true)
 	nest(Vector3(-3.6, TOP, -5.0), 1.3)
 	nest(Vector3(3.8, TOP, -8.2), 1.0)
+	Medal.altar(self, _root, "heartwood", Vector3(0, TOP, -5.4), PI, wood("crown"), _gold)
 	exit_it = Interactable.new("Climb down the outside, into Nestwood", 2.4, func() -> void:
 		GameState.flags["heartwood_done"] = true
 		get_tree().call_group("main", "goto", "nestwood"))

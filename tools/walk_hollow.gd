@@ -72,7 +72,7 @@ func tick() -> void:
 				msgs += 1
 				read_s += t.length() / 17.0
 			print("   msg: %4d  %s" % [t.length(), t.replace("\n", " ").left(110)])
-			if t.begins_with("Ember collapses"):
+			if t.contains("collapse"):
 				died = true
 				deaths.append("%s, in %s" % [stage, f.here])
 				print("   ## DEATH")

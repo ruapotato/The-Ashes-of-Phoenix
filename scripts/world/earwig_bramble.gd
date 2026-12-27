@@ -144,9 +144,9 @@ func take_hit(from: Node3D, _dmg: int) -> void:
 		if not GameState.flags.get("briar_seen", false):
 			GameState.flags["briar_seen"] = true
 			if GameState.flags.get("earwig", false):
-				GameState.show_message("The blade skids off the black canes and leaves no mark. IRONBRIAR.\n\nFlick: \"Wrong tool. You own something with a pair of shears on its tail, remember?\"")
+				GameState.show_message("Your sword cannot cut these black thorns. They are IRONBRIAR.\n\nFlick: \"Your sword doesn't work, but Pinch has really strong pincers. Let's get her to do it.\"")
 			else:
-				GameState.show_message("The blade skids off the black canes and leaves no mark. IRONBRIAR.\n\nFlick: \"Swords just bounce. You'd want something with... I don't know. Enormous pliers.\"")
+				GameState.show_message("Your sword cannot cut these black thorns. They are IRONBRIAR.\n\nFlick: \"Your sword just bounces off. We need something much stronger to cut this, like giant scissors.\"")
 		return
 	cuts += 1
 	_leaves.restart()

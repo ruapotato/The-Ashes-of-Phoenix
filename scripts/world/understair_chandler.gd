@@ -313,7 +313,8 @@ func _third() -> void:
 func breathed_on(ally_: Raised) -> bool:
 	if stage != 3 or state == "sleep":
 		return false
-	if ally_ == null or ally_.global_position.distance_to(global_position) > 5.0:
+	# (while he holds still for somebody, that somebody is near enough: he lets them drift to 6 m before he moves again)
+	if ally_ == null or state != "hush" and ally_.global_position.distance_to(global_position) > 5.0:
 		Sfx.play("flame", -8.0, 1.6)
 		return false
 	go("sleep")

@@ -161,7 +161,7 @@ static func whistle(p: EmberPlayer) -> void:
 		best.come(p)
 	elif not GameState.flags.get("earwig", false) and not GameState.flags.get("earwig_whistled", false):
 		GameState.flags["earwig_whistled"] = true
-		GameState.show_message("Flick: \"Lovely tune. Nobody's coming. Who exactly were you expecting - a horse?\"")
+		GameState.show_message("Flick: \"That's a nice tune, but nobody is coming. Who were you calling?\"")
 
 
 func _init() -> void:
@@ -649,11 +649,11 @@ func refuse(why: String) -> void:
 		GameState.flags[said] = true
 		match why:
 			"water":
-				GameState.show_message("Flick: \"She won't swim. Six legs and not one of them a paddle. Honestly it's the most sensible thing anyone here has done all day.\"")
+				GameState.show_message("Flick: \"Earwigs can't swim, so she won't go in there. We have to go around, or leave her here.\"")
 			"cliff":
-				GameState.show_message("Flick: \"That's a cliff. %s can count the drop in body-lengths and she doesn't like the answer. You'll have to get down and do something reckless on your own.\"" % NAME)
+				GameState.show_message("Flick: \"That's a cliff! %s won't jump off there. You'll have to get off if you want to go down.\"" % NAME)
 			"door":
-				GameState.show_message("Flick: \"%s doesn't do doors. Or stairs. Or dark holes full of things that bite. Get down ({jump}) - she'll wait out here, and come when you whistle.\"" % NAME)
+				GameState.show_message("Flick: \"%s doesn't like caves and doors. Get off with {jump}. She'll wait out here, and she'll come when you whistle.\"" % NAME)
 
 
 ## What an unridden earwig wants to do this frame: [direction (world, 0..1), top speed].

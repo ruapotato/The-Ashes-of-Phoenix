@@ -170,6 +170,27 @@ func _ready() -> void:
 			Input.action_release(way)
 		await frames(40)
 		check("she hangs there; %s" % ("and goes on hanging" if way == "none" else "%s lets go" % way), held and ((ember._grab_mode == "hang") == (way == "none")) and (way == "none" or ember.is_on_floor() and ember.global_position.y < Y + 0.1), "%s %s" % [ember._grab_mode, ember.global_position])
+	# what moves she may step up on, but not hang from
+	var lift := AnimatableBody3D.new()
+	var lcs := CollisionShape3D.new()
+	var lsh := BoxShape3D.new()
+	lsh.size = Vector3(4, 2, 4)
+	lcs.shape = lsh
+	lift.add_child(lcs)
+	arena.add_child(lift)
+	lift.global_position = Vector3(24, Y + 1.0, -8)
+	await put(Vector3(24, Y + 0.1, -5.6))
+	Input.action_press("move_forward")
+	ember.global_position = Vector3(24, Y + 1.15, -5.72)
+	ember.velocity = Vector3(0, -0.5, 0)
+	ember._floor_y = Y + 2.0
+	ember._coyote = 0.0
+	var hung := false
+	for i in 40:
+		await get_tree().physics_frame
+		hung = hung or ember._grab_mode == "hang"
+	Input.action_release("move_forward")
+	check("she does not hang from a thing that moves", not hung and ember.is_on_floor())
 	check("1.1 m is an ordinary jump", absf(tops[0][2] - 1.1) < 0.1, str(tops[0]))
 	check("2.0 m is out of reach", not tops[3][1] and tops[3][2] < 0.2, str(tops[3]))
 	check("what is marked no_grab cannot be caught", not tops[4][1] and tops[4][2] < 0.2, str(tops[4]))

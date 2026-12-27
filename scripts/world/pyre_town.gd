@@ -139,9 +139,9 @@ func _inn() -> void:
 		GameState.heal_full()
 		if GameState.is_night() or GameState.time_of_day < 6.0:
 			GameState.set_time(6.6)
-			return "You only mean to shut your eyes.\n\nIt is morning. Somebody has put a coat over you, and somebody else has put a cat on the coat. Your hearts are whole."
+			return "You lie down by the fire and fall asleep.\n\nIt is morning. Someone has put a coat over you, and a cat is sleeping on it. All your hearts are full again."
 		GameState.set_time(20.3)
-		return "The settle is exactly the right length. This has never happened to you before.\n\nIt is evening. Your hearts are whole.\n---\nFlick: \"You snore in B flat. I have been harmonising.\"", 1.6)
+		return "The bench by the fire is just the right size for you.\n\nIt is evening now, and all your hearts are full again.\n---\nFlick: \"You were snoring! The cat didn't mind, though.\"", 1.6)
 	WorldProps.bench(self, 21.0, -1.6, 0.0)
 	WorldProps.barrel(self, 30.6, -3.6)
 	WorldProps.barrel(self, 31.3, -4.5)
@@ -225,28 +225,28 @@ static func hat_mesh(parent: Node3D) -> void:
 ## The shop: from the front of the counter, or from Cuthbert.
 func open_shop() -> void:
 	_greeted += 1
-	var greet: String = "Cuthbert Rowe: \"The top road's been coming down on people since the frost got in it. A tin hat's sixty sunstones. A head's more.\""
+	var greet: String = "Cuthbert Rowe: \"Rocks keep falling on the top road, because of the frost. A tin hat will keep you safe. It's sixty sunstones.\""
 	if _greeted % 2 == 1 or GameState.flag("py_hat"):
 		greet = str(Villager.by_story([
-			["ashform", "Cuthbert Rowe: \"I've sold out of blankets. I sold out of blankets the day BEFORE it got warm. I want that remembered, as a piece of business.\""],
-			["flag:py_hat", "Cuthbert Rowe: \"Is that - is that bird wearing my HAT?\"\n---\nFlick: \"MY hat.\""],
-			["", "Cuthbert Rowe: \"Tin hats at that end, pasties at this end. Don't mix them up. A gentleman did.\""]]).call())
+			["ashform", "Cuthbert Rowe: \"I sold all my blankets, and the very next day it got warm! I was really lucky.\""],
+			["flag:py_hat", "Cuthbert Rowe: \"Is your bird wearing my hat?\"\n---\nFlick: \"It's my hat now.\""],
+			["", "Cuthbert Rowe: \"I sell tin hats and pasties. The hats are for the falling rocks. The pasties are for eating.\""]]).call())
 	ShopMenu.open_shop(self, {"title": "CUTHBERT ROWE", "greet": greet, "wares": [
-		{"id": "hat", "name": "Tin hat", "price": HAT, "pic": ShopPics.tin_hat, "closes": true, "what": "Only slightly dented. Falling rocks go PONK and you go on walking.",
+		{"id": "hat", "name": "Tin hat", "price": HAT, "pic": ShopPics.tin_hat, "closes": true, "what": "It has one small dent. Falling rocks cannot hurt you when you wear it.",
 			"sold": func() -> bool: return GameState.flag("py_hat"),
-			"gone": "There is a hat-shaped place on the counter with no dust on it.",
-			"poor": func() -> String: return "A TIN HAT, only slightly dented. %d sunstones. \"Falling rocks go PONK and you go on walking. As worn by my late uncle, who died in bed.\" You have %d." % [HAT, GameState.sunstones],
+			"gone": "The tin hat has been sold.",
+			"poor": func() -> String: return "The TIN HAT costs %d sunstones. It keeps falling rocks from hurting you. You have %d." % [HAT, GameState.sunstones],
 			"buy": func() -> String:
 				GameState.flags["py_hat"] = true
 				_hat_show.visible = false
 				GameState.save_game()
-				return "You bought the TIN HAT.\n\nRocks that fall on you, on this mountain or in it, go PONK.\n---\nIt will not go on over the hair. After some discussion, Flick is wearing it.\n---\nFlick: \"Rap on it. Go on. Harder. HA! Nothing! I'm INVINCIBLE!\""},
-		{"id": "pasty", "name": "Pasty", "price": PASTY, "pic": ShopPics.pasties, "what": "Turnip at one end and jam at the other, a whole dinner if you go straight through. Fills all your hearts.",
-			"no": func() -> String: return "You are not hungry enough to be that brave." if GameState.whole() else "",
-			"poor": func() -> String: return "PASTIES, %d sunstones. You have %d, and a rumble in your middle." % [PASTY, GameState.sunstones],
+				return "You bought the TIN HAT!\n\nFalling rocks cannot hurt you anymore, on the mountain or in the mine.\n---\nIt does not fit over your hair, so Flick is wearing it.\n---\nFlick: \"Knock on it! Go on, knock harder! I can't feel a thing!\""},
+		{"id": "pasty", "name": "Pasty", "price": PASTY, "pic": ShopPics.pasties, "what": "It has turnip at one end and jam at the other. Fills up all your hearts.",
+			"no": func() -> String: return "You are not hurt, so you do not need a pasty right now." if GameState.whole() else "",
+			"poor": func() -> String: return "PASTIES cost %d sunstones, and you have %d." % [PASTY, GameState.sunstones],
 			"buy": func() -> String:
 				GameState.heal_full()
-				return "Turnip. Turnip. Turnip. Something that might be either. JAM. Your hearts are whole."},
+				return "You eat the turnip end first, and then the jam. All your hearts are full again."},
 	]})
 
 
@@ -328,13 +328,13 @@ func _baths() -> void:
 	for r9 in 4:
 		WorldProps.box(sl, Vector3(0.62 - 0.1 * (r9 % 3), 0.03, 0.01), Vector3(0, 1.2 - 0.15 * r9, 0.09 - 0.015 * r9), K.mat("chalk"), Vector3(-0.10, 0, 0), false, 0.0)
 	WorldProps.plaque(sl, Vector3(0, 0.95, 0.5), "Read the slate", func() -> String:
-		return "THE BATHS\n\nNo boots. No picks. No singing before noon.\nTemperature today, in chalk: \"%s\"" % ("LOVELY" if warm else ("RATHER NICE, ACTUALLY" if int(GameState.flags.get("py_bath", 0)) == 2 else "BRISK. (This has been written over COLD, which has been written over WET.)")), 1.6)
+		return "THE BATHS\n\nPlease take off your boots.\nThe water today is: \"%s\"" % ("LOVELY" if warm else ("NICE AND WARM" if int(GameState.flags.get("py_bath", 0)) == 2 else "A BIT COLD, SORRY")), 1.6)
 
 
 ## Where the live clinker lies, up by the Forge's court: PyreRoad puts the prompt there.
 func take_clinker() -> void:
 	if int(GameState.flags.get("py_bath", 0)) == 2:
-		g.say("Clinkers, still glowing, straight out of the crack. You have had one of those. It was a success.")
+		g.say("These are clinkers, hot stones from inside the mountain. You have already taken one to the baths.")
 		return
 	if hot > 0.0:
 		return
@@ -353,7 +353,7 @@ func take_clinker() -> void:
 	(get_node("Drop") as Interactable).enabled = true
 	Sfx.play("flame", -5.0, 1.3)
 	if first:
-		g.say("A lump of clinker out of the mountain's own grate, as bright as a lamp. Anybody else would have dropped it.\n---\nFlick: \"It'll be cold in a minute. Literally one minute. Who do we know who wants something HOT?\"")
+		g.say("This is a clinker, a glowing hot stone from inside the mountain. You can hold it, but nobody else could.\n---\nFlick: \"It'll only stay hot for about a minute! Didn't somebody in town need something hot?\"")
 
 
 func _drop_clinker() -> void:
@@ -368,9 +368,9 @@ func _drop_clinker() -> void:
 	_bath_steam.visible = true
 	_bath_steam.emitting = true
 	g.errand("bath", 2, "Something Hot")
-	g.say("It goes in with a noise like a very large cat being told no, and the whole bath-house vanishes in steam.\n---\nDilly Farrow, somewhere in it: \"OH. Oh, that's got it. That'll hold till Sunday week, will that. ENOCH! GET YOUR TOWEL!\"%s" % ("" if asked > 0 else "\n---\nDilly Farrow: \"I don't know who you are, and I don't care. You are my favourite.\""))
+	g.say("You drop the clinker into the bath, and the whole room fills with steam.\n---\nDilly Farrow, calling through the steam: \"Oh, that's wonderful! That will keep it hot for a week! Enoch, get your towel!\"%s" % ("" if asked > 0 else "\n---\nDilly Farrow: \"Thank you so much, dear! Here, you've earned this.\""))
 	GameState.add_sunstones(60)
-	GameState.show_message("Dilly pressed 60 SUNSTONES into your hand. They are damp.")
+	GameState.show_message("Dilly gave you 60 SUNSTONES. They are a bit wet.")
 	GameState.save_game()
 
 
@@ -421,8 +421,8 @@ func _square() -> void:
 			WorldProps.box(st, Vector3(0.36, 0.5, 0.46), Vector3(sx, 0.18, 0), K.mat("block"), Vector3.ZERO, false, 0.05)
 	WorldProps.plaque(self, c + Vector3(0, 1.2, 0), "Look at the town hearth", func() -> String:
 		if warm:
-			return "The town's own fire, back in the town's own grate. There is a chair pulled up to it with a cushion on it and a note: ENOCH'S. DON'T."
-		return "An iron basket as wide as a cart, laid ready with good dry wood. It has been laid ready since the autumn.\n\nThe stones round it are so cold that they hurt.", 2.9)
+			return "The big fire in the middle of town is burning again. There is a chair next to it with a sign: \"Enoch's chair.\""
+		return "This is the town's big fireplace. There is dry wood in it, ready to burn.\n\nThe stones around it are so cold that they hurt your hand.", 2.9)
 	# lamps, benches, tubs, things people have put down
 	for e: Array in [[-9.5, 9.0, 0.4], [9.0, 0.5, 2.6], [15.0, 14.5, -0.6], [33.0, 7.5, 3.0], [45.0, 9.0, 0.4], [-21.0, 11.5, 0.0], [-42.5, 9.5, 0.9], [-9.0, 17.0, 1.7], [51.0, 17.5, 2.4], [-31.5, 7.0, 2.8]]:
 		K.lamp(g, e[0], e[1], e[2])
@@ -470,7 +470,7 @@ func _square() -> void:
 	_part(pump, MeshKit.tube(PackedVector3Array([Vector3(0, 1.05, 0.1), Vector3(0, 1.1, 0.42), Vector3(0, 0.92, 0.55)]), [0.06, 0.055, 0.05], 8), "iron")
 	_part(pump, MeshKit.tube(PackedVector3Array([Vector3(0, 1.45, -0.1), Vector3(0, 1.55, -0.45), Vector3(0, 0.9, -0.72)]), [0.03, 0.03, 0.035], 6), "iron")
 	WorldProps.cyl(pump, 0.2, 1.6)
-	WorldProps.plaque(pump, Vector3(0, 1.0, 0.9), "Try the pump", "It gives a long iron groan, and one icicle." if not warm else "Warm water. WARM water, out of a pump, in the street. A small boy has written HOT on it, with an arrow.", 1.7)
+	WorldProps.plaque(pump, Vector3(0, 1.0, 0.9), "Try the pump", "You pull the handle, but only an icicle comes out." if not warm else "Warm water comes out of the pump! Someone has written HOT on it.", 1.7)
 	# somebody's washing, right under the second divide
 	WorldProps.laundry(self, Vector2(-42.5, -9.2), Vector2(-33.6, -8.6))
 	# Otho's bed of leeks, in three yards of somebody else's launder
@@ -500,8 +500,8 @@ func _square() -> void:
 	_trough_show.visible = int(GameState.flags.get("py_trough", 0)) == 0 and not PyreWater.running()
 	WorldProps.plaque(bed, Vector3(0, 0.8, 0.9), "Look at the leeks", func() -> String:
 		if _trough_show.visible:
-			return "Prize leeks, in a long wooden trough. It is very good wood: old oak, tarred at the joints.\n---\nYou have a feeling you have recently seen a gap exactly this long."
-		return "Prize leeks, in a heap of earth with string round it. They look as if they have been through something.", 1.6)
+			return "There are some big leeks growing in a long wooden box. The wood is old oak.\n---\nIt is about as long as the piece that is missing up on the shelf."
+		return "The leeks are growing in a pile of earth now, with string around it.", 1.6)
 	# the arch over the road where it comes in
 	var ar := WorldProps.body(self, _at(53.5, 12.4), PI * 0.5 + 0.12)
 	for sx3: float in [-1.0, 1.0]:
@@ -554,7 +554,7 @@ func flare_up() -> void:
 	Sfx.play("flame", -3.0)
 	if not GameState.flag("py_said_hearth"):
 		GameState.flags["py_said_hearth"] = true
-		get_tree().create_timer(5.0).timeout.connect(func() -> void: g.say("It takes. It burns up tall and yellow, and for a moment everybody in the square has a shadow. Then it looks at how much cold there is, and gives up.\n---\nOld Enoch: \"Nice try. It's not the fire that's wrong, it's the FLOOR.\""))
+		get_tree().create_timer(5.0).timeout.connect(func() -> void: g.say("The wood burns bright for a moment, and then the fire goes out again.\n---\nOld Enoch: \"That was a good try. But the ground is too cold. No fire will burn here until the mountain is warm again.\""))
 
 
 # ---------------------------------------------------------------- the pit-head
@@ -605,7 +605,7 @@ func _pithead() -> void:
 			PyreMine.enter_by_shaft = true
 			get_tree().call_group("main", "goto", "mine")
 		else:
-			g.say("The cage for Number Two. It is bolted from below, which is unusual, and there is a notice:\n\nCLOSED ON ACCOUNT OF KNOCKING.\n---\nThe old way in is by the adit, on the road under the town."))
+			g.say("This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING.\n---\nYou can still get in through the old tunnel, on the road below the town."))
 	down.position = Vector3(0, 1.1, -0.9)
 	if GameState.flag("py_shaft"):
 		down.prompt = "Go down in the cage"
@@ -632,8 +632,8 @@ func _pithead() -> void:
 			2:
 				return hang_tally()
 			3:
-				return "Forty hooks, forty brass tallies. Everybody is up."
-		return "TAKE YOUR TALLY DOWN WITH YOU. HANG IT UP WHEN YOU COME OUT.\n\nForty hooks. Thirty-nine brass tallies. The empty hook is Number 17.", 1.8)
+				return "There are forty hooks and forty brass tags. Everyone has come home."
+		return "TAKE YOUR TAG WITH YOU. HANG IT UP WHEN YOU COME BACK.\n\nThere are forty hooks, but only thirty-nine brass tags. The empty hook is number 17.", 1.8)
 	g.spots["tallies"] = [L.ground(-31.1, 13.7) + Vector3(0, 0.1, 0), 0.65]
 	# the engine: a boiler on brick, a tall stack, a dial that says nothing
 	var e := WorldProps.body(self, _at(-43.5, 19.5), 0.12)
@@ -652,7 +652,7 @@ func _pithead() -> void:
 	if warm:
 		K.smoke(e, Vector3(-2.15, 9.9, 0), 2.6, Color(0.42, 0.39, 0.40, 0.55), 1.7, 16, 7.0)
 	WorldProps.plaque(e, Vector3(2.9, 1.2, 0.9), "Look at the engine", func() -> String:
-		return "Steam, up to the red line, and somebody has oiled everything that can be oiled and polished everything that cannot." if warm else "A steam-engine. It ran off the mountain: a pipe goes straight down into the rock, and heat came up it for nothing, for sixty years. The needle is lying on its back.\n\nUnder the dial, in chalk: SORRY.", 1.9)
+		return "The engine is full of steam. Someone has cleaned it and oiled it." if warm else "This steam engine got its heat from the mountain, through a pipe. Now the pipe is cold, and the engine has stopped.\n\nSomeone has written SORRY on it in chalk.", 1.9)
 
 
 # ---------------------------------------------------------------- the edge
@@ -664,7 +664,7 @@ func _rim() -> void:
 		var b := WorldProps.body(self, Vector3.ZERO)
 		KeepKit.stand(b, KeepKit.panel(pl[0], pl[1], KeepKit.crest(1.45, 0.10, (run[0] as Vector2).x), 0.55, [], 0.08, 0.12), K.mat("wall"))
 	WorldProps.bench(self, 40.0, 24.6, 0.25)
-	WorldProps.plaque(self, _at(40.0, 25.4) + Vector3(0, 1.1, 0), "Look over the wall", "The whole of Sunreach Field, with the road drawn on it like something a child has done with a stick. There is the stone circle. There is the lake. And away in the west, very small, one tree that is bigger than it ought to be.\n---\nFlick: \"I can see our house! I can see our house from HERE!\"\n---\nFlick: \"...There's a dark bit under it. That'll be the shade.\"", 1.7)
+	WorldProps.plaque(self, _at(40.0, 25.4) + Vector3(0, 1.1, 0), "Look over the wall", "You can see all of Sunreach Field from here, with its roads, the stone circle and the lake. Far away in the west, there is one enormous tree.\n---\nFlick: \"I can see our house! Look, it's right there!\"\n---\nFlick: \"It's dark under the tree. That's just the shade, right?\"", 1.7)
 
 
 # ---------------------------------------------------------------- who lives here
@@ -684,22 +684,22 @@ func _people() -> void:
 	var W := "ashform"
 	var marta := _person("marta", 0.6, -6.6, 0.1, {"robe": Color(0.56, 0.24, 0.16), "hair": Color(0.30, 0.22, 0.18), "hat": "cap", "scale": 1.08}, [
 		Villager.by_story([
-			[W, "Marta Gudge: \"Steam AND water. I've two ways of working it and I don't know which to be proud of. Up or down? Go on, have a go for nothing.\""],
-			["flag:py_wheel", "Marta Gudge: \"Up you go, then. Left at the top, mind the vents - they breathe IN before they breathe OUT - and if you hear pebbles, don't look up. MOVE.\""],
-			["", "Marta Gudge: \"Tarn, shelf, wheel. It's only water. My gran used to say you don't drive it, you walk it home.\""]])])
+			[W, "Marta Gudge: \"Now I can run the lift with steam or with water! I'm so happy. Do you want to go up or down? It's free for you.\""],
+			["flag:py_wheel", "Marta Gudge: \"You can ride up now. Go left at the top. Watch out for the steam, and if you see pebbles falling, get out of the way.\""],
+			["", "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel. Just follow it, and fix whatever gets in its way.\""]])])
 	marta.lead = _marta
 	_person("otho", -22.4, 6.6, 2.4, {"robe": Color(0.34, 0.44, 0.26), "hair": Color(0.72, 0.70, 0.66), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
-			[W, "Otho Peck: \"Warm soil! In WINTER! They've gone in at a hundred leeks and I believe they're coming up as something else. I'm not stopping them.\""],
-			["", "Otho Peck: \"You can't hurry a leek.\""]]),
-		"Otho Peck: \"People ask me why I don't grow something else. And I say, 'Else than what?'\""], [[0.0, Vector2(-22.4, 6.6)]])
+			[W, "Otho Peck: \"The ground is warm, even in winter! I've planted a hundred leeks, and they're growing so fast!\""],
+			["", "Otho Peck: \"Leeks take a long time to grow. You have to be patient.\""]]),
+		"Otho Peck: \"People ask me why I only grow leeks. I just like leeks.\""], [[0.0, Vector2(-22.4, 6.6)]])
 	(folk["otho"] as Villager).lead = _otho
 	var dilly := _person("dilly", -43.2, 5.6, 1.1, {"robe": Color(0.30, 0.50, 0.56), "hair": Color(0.76, 0.40, 0.20), "apron": true}, [
 		Villager.by_story([
-			[W, "Dilly Farrow: \"Hot! And cold, if you ask for cold! And NOBODY'S asking for cold! Get in, get in, there's room for a small horse.\""],
-			["q:bath=2", "Dilly Farrow: \"Get in while it lasts! Enoch's been in since you left. He's gone all pleated.\""],
-			["", "Dilly Farrow: \"It's a bath-house. It's got a bath in it. That's as much as I can promise.\""]]),
-		"Dilly Farrow: \"You can swim in it, if you don't mind an audience. It's deeper than it looks. Most things are.\""])
+			[W, "Dilly Farrow: \"The water is hot again! Go on, get in. There's plenty of room.\""],
+			["q:bath=2", "Dilly Farrow: \"Get in while it's still hot! Enoch has been in there since you left.\""],
+			["", "Dilly Farrow: \"This is the bathhouse. The water isn't very warm at the moment, I'm afraid.\""]]),
+		"Dilly Farrow: \"You can swim in there if you like. It's deeper than it looks, so be careful.\""])
 	dilly.lead = _dilly
 	_person("cuthbert", 40.4, -1.8, -0.2, {"robe": Color(0.62, 0.50, 0.28), "hair": Color(0.20, 0.16, 0.14), "apron": true, "scale": 1.05}, [
 		func() -> String:
@@ -707,36 +707,36 @@ func _people() -> void:
 			return ""], [[0.0, Vector2(40.4, -1.8)]]).prompt("See what Cuthbert sells")
 	_person("winnow", 22.6, -1.4, 0.2, {"robe": Color(0.48, 0.28, 0.42), "hair": Color(0.86, 0.84, 0.80), "apron": true, "scale": 0.96}, [
 		Villager.by_story([
-			[W, "Mrs Winnow: \"Every hearth in the town's lit and they STILL all come and sit round mine. I've had to buy chairs.\""],
-			["night", "Mrs Winnow: \"There's the settle in the porch, love, and the fire. No charge. I'd not charge anybody for a fire, this winter.\""],
-			["", "Mrs Winnow: \"The Warm Hearth. It's the last one, too, so we take it in turns to mind it. Lie down a bit, if you like. You look as if you've walked up.\""]]),
-		"Mrs Winnow: \"There was a guest here in my great-gran's day who paid in horseshoes. Red-headed girl, arms like a carter. She'd come down from the top of an evening, black as your boot, eat a whole pie, and go back up. She never signed the book. She drew a little anvil.\"\n---\nFlick: \"A WHOLE pie. Well, that's never - no. No, go on.\""])
+			[W, "Mrs Winnow: \"Everyone has a fire at home now, but they still come and sit by mine. I had to buy more chairs!\""],
+			["night", "Mrs Winnow: \"You can sleep on the bench by the fire, love. You don't have to pay. Nobody should be cold this winter.\""],
+			["", "Mrs Winnow: \"Welcome to the Warm Hearth. This is the last fire in town, so we all look after it. Come and rest for a bit, you look tired.\""]]),
+		"Mrs Winnow: \"My great-gran told me about a girl who stayed here once. She had red hair, and she worked up at the Forge. Every evening she came down, all black with soot, and ate a whole pie. She never told anyone her name.\"\n---\nFlick: \"A whole pie? That sounds like you!\""])
 	var enoch := _person("enoch", 3.3, 8.2, -2.4, {"robe": Color(0.36, 0.34, 0.40), "hair": Color(0.90, 0.88, 0.85), "beard": true, "staff": false, "scale": 0.94}, [
 		Villager.by_story([
-			[W, "Old Enoch: \"I put my hand on the ground this morning, same as every morning. Nine years it's been like touching a fish. And this morning it was like touching a DOG.\""],
-			["", "Old Enoch: \"The Forge went out before my gran's day. Everybody knows that. But a mountain's like a brick, it holds its heat. We've been living off the last of it, all this time, and thinking it was ours. This winter it ran out.\""]]),
-		"Old Enoch: \"There was a smith. She lit it from where she stood, they say, and when she'd done she put it out, hung her apron on a nail, and walked down through the town with her hair all down her back like the inside of an oven. Said good evening to my gran's gran. Never seen again.\"\n---\nOld Enoch: \"Well. I say never.\"",
-		"Old Enoch: \"What did she put it out FOR, is what I'd ask. You don't bank a fire like that because you're tired of it. You do it because there's something you don't want let out.\""], [[0.0, Vector2(3.3, 8.2)]])
+			[W, "Old Enoch: \"I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it.\""],
+			["", "Old Enoch: \"The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do.\""]]),
+		"Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again.\"\n---\nOld Enoch: \"At least, not until now. You do look a lot like her.\"",
+		"Old Enoch: \"I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out.\""], [[0.0, Vector2(3.3, 8.2)]])
 	enoch.lead = _enoch
 	_person("rhoda", -36.6, -5.6, 2.9, {"robe": Color(0.70, 0.62, 0.52), "hair": Color(0.44, 0.26, 0.16), "basket": true}, [
 		Villager.by_story([
-			[W, "Rhoda: \"Dry in ten minutes! I hang it up at one end and take it down at the other! I've washed things that weren't even MINE!\""],
-			["flag:py_board2", "Rhoda: \"It's stopped raining on my sheets. Thank you. I don't know what you did. I know it was you.\""],
-			["flag:py_gate&flag:py_board1", "Rhoda: \"There is a RIVER in my YARD. There was not a river in my yard this morning. I'd remember.\""],
-			["", "Rhoda: \"They freeze. Look. That's my husband's good shirt. You could knock on a door with it.\""]])])
+			[W, "Rhoda: \"My washing dries in ten minutes now! I've washed everything in the house!\""],
+			["flag:py_board2", "Rhoda: \"There's no more water falling on my sheets. That was you, wasn't it? Thank you!\""],
+			["flag:py_gate&flag:py_board1", "Rhoda: \"There's a river running through my yard! It wasn't there this morning! Can you do something about it?\""],
+			["", "Rhoda: \"It's so cold that all my washing freezes. Look, my husband's shirt is as hard as a board.\""]])])
 	_person("silas", -9.0, 11.0, 0.6, {"robe": Color(0.24, 0.30, 0.42), "hair": Color(0.60, 0.44, 0.24), "staff": true, "hat": "hood"}, [
 		Villager.by_story([
-			["night", "Silas Grice: \"Ten lamps. I light them, I put them out. I used to do the ones on the top road and all, but they kept getting knocked on the head.\""],
-			[W, "Silas Grice: \"I can put my hand on the glass and not leave any of it behind. That's what I call spring.\""],
-			["", "Silas Grice: \"The top road's all right if you listen to it. A vent goes quiet, then it mutters, then it ROARS. Cross on the quiet. It's the same with my wife's mother.\""]]),
-		"Silas Grice: \"If you're ever up there with something hot in your hands and no time to be sensible: there's a gully by the Forge's yard. The Ash Run. My brother went down it on a tray. He's fine. He's married.\""],
+			["night", "Silas Grice: \"I look after the ten lamps in town. There used to be lamps on the top road too, but the falling rocks kept breaking them.\""],
+			[W, "Silas Grice: \"The lamps don't freeze my fingers anymore! It feels like spring.\""],
+			["", "Silas Grice: \"Listen carefully when you're on the top road. The steam goes quiet, then it rumbles, and then it ROARS. Only cross when it's quiet.\""]]),
+		"Silas Grice: \"If you ever need to get down fast, use the Ash Run, by the Forge's yard. It's a big slide. My brother went down it on a tray, and he was fine.\""],
 		[[0.0, Vector2(-9.0, 13.0)], [6.0, Vector2(-9.0, 11.0)], [9.0, Vector2(14.0, 10.5)], [13.0, Vector2(30.0, 10.0)], [17.0, Vector2(14.0, 10.5)], [19.0, Vector2(-8.0, 11.0)]])
 	var perkin := _person("perkin", 7.0, 12.0, 0.0, {"robe": Color(0.82, 0.48, 0.18), "hair": Color(0.24, 0.15, 0.10), "scale": 0.68, "hat": "cap"}, [
 		Villager.by_story([
-			[W, "Perkin: \"I'm not wearing a coat! I'm not wearing a coat! I'm not wearing a coat!\""],
-			["flag:py_mole", "Perkin: \"Was it REALLY a mole? Was it THIS big? Was it THIS big? Did you say sorry?\""],
-			["", "Perkin: \"There's something in Number Two that knocks. Enoch says it's the props settling. Props don't STOP when you shout at them.\""]]),
-		"Perkin: \"If you see blue air down the mine you've not to light it. If you're standing in it. If you're NOT standing in it, it's BRILLIANT.\""],
+			[W, "Perkin: \"Look, I'm not wearing a coat! It's so warm! I don't need a coat!\""],
+			["flag:py_mole", "Perkin: \"Was it really a giant mole? How big was it? Did it have big claws?\""],
+			["", "Perkin: \"Something is knocking down in Number Two. Enoch says it's only the old wood. But when I shouted at it, it stopped.\""]]),
+		"Perkin: \"Don't light a fire if you're standing in the blue air! But if you're far away from it, it makes a really big bang!\""],
 		[[0.0, Vector2(7.0, 12.0)], [7.0, Vector2(6.0, 14.0)], [12.0, Vector2(24.0, 13.0)], [16.0, Vector2(6.0, 14.0)]])
 	perkin.wander_radius = 3.2
 	perkin.indoors_at_night = true
@@ -748,28 +748,28 @@ func _marta() -> String:
 		return "" if PyreWater.running() or not GameState.flag("py_gate") else "Marta Gudge: \"%s\"" % _marta_knows()
 	GameState.flags["py_met"] = true
 	g.goal.call_deferred()
-	return "Marta Gudge: \"You want to go UP? Everybody's trying to get DOWN. Well, that's the lift, there, and it's not going, because it runs on steam, and the steam ran on the mountain, and the mountain's gone out from under us like a rug.\"\n\nShe looks at the great wheel for a while, and then at you.\n\nMarta Gudge: \"There's the old way. Water. From the tarn, west end, up the goat path; along the Water Shelf there, half-way up the cliff; and over the wheel. Nobody's run it in sixty years. You'd have to walk it home.\""
+	return "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work. The tarn is a little lake at the west end, up the goat path.\""
 
 
 func _marta_knows() -> String:
 	if not PyreWater.board(1):
-		return "I can hear it! It's gone in the baths! There's a board up there wants turning - follow it along!"
+		return "The water is coming! But it's running into the baths. There's a board on the shelf up there, and I think you have to turn it."
 	if not PyreWater.board(2):
-		return "It's in Rhoda's yard now. Same again: there's a second board, further along the shelf."
+		return "Now it's running into Rhoda's yard. There's a second board, further along the shelf. Turn that one too."
 	if not PyreWater.fitted():
-		return "Three yards gone? 'O.P.'? There's only one O.P. in this town, and he's a very keen gardener." if int(GameState.flags.get("py_trough", 0)) == 0 else "You've got it off him! Up you go and drop it in the gap."
-	return "It's at the spout. It's all ice, spout and wheel both. You walk along in the launder for the one, and there's two great lumps down here at the bottom for the rest."
+		return "There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck. Go and ask him, he's the one with the leeks." if int(GameState.flags.get("py_trough", 0)) == 0 else "You got it back from him! Now go up and put it in the gap."
+	return "The water is almost here, but the end is frozen, and so is the wheel. Melt the ice up on the shelf, and then the two big pieces down here."
 
 
 func _otho() -> String:
 	if PyreWater.running() or int(GameState.flags.get("py_trough", 0)) != 0:
 		return ""
 	if not (g.water_.strips["m3"] as PyreWater.Strip).full() and not GameState.flag("py_gate"):
-		return "Otho Peck: \"Leeks. Prize leeks. It's the bed that does it. Lovely bit of oak, that. I found it. Up on the shelf. In between two other bits.\""
+		return "Otho Peck: \"Do you like my leeks? They grow so well in this wooden box. I found it up on the Water Shelf.\""
 	_trough_show.visible = false
 	g.water_.has_trough()
 	Sfx.play("pickup", -5.0, 0.7)
-	return "Otho Peck: \"What, THIS? I only borrowed it. I left a note. ...Forty years ago. Is it for the WHEEL?\"\n\nHe looks at the leeks. He looks at the wheel. He tips the whole bed out on the ground, in one go, with his eyes shut.\n\nOtho Peck: \"Take it. TAKE it. Before I look.\"\n\nYou were given THREE YARDS OF LAUNDER. It is heavier than you, and smells of dinner."
+	return "Otho Peck: \"Oh, this box? I borrowed it, but that was forty years ago. Do you need it for the wheel?\"\n\nHe looks at his leeks for a moment. Then he tips all the earth out onto the ground.\n\nOtho Peck: \"Here, take it. The town needs it more than I do.\"\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy."
 
 
 func _dilly() -> String:
@@ -778,12 +778,12 @@ func _dilly() -> String:
 		GameState.flags["py_bath"] = 1
 		g.errand("bath", 1, "Something Hot")
 		if warm:
-			return "Dilly Farrow: \"You wouldn't think I'd a care in the world, would you, with all this steam. But there's folk like it HOT. Enoch says it's 'tepid'. I'd like to put one good live clinker in there and hear him say tepid then.\n\nThey lie about up by the Forge's yard, still glowing. You'd have about a minute before it went dull. Sixty sunstones, if you can do it.\""
-		return "Dilly Farrow: \"It was a HOT spring. That was the whole idea of it. Now it's a spring. I've people sat in there in their coats.\n\nThere's clinkers still alight, right up at the top by the Forge's yard. One of those in the bottom would do it for a fortnight. But you'd have about a minute before it went cold on you, and it's twenty minutes by the road. Sixty sunstones, if you can think of a quicker way.\""
+			return "Dilly Farrow: \"The water is warm, but some people like it really hot. Could you bring me a clinker? They're glowing hot stones, and you can find them up by the Forge's yard.\n\nThey only stay hot for about a minute, so you'd have to be quick. I'll give you sixty sunstones.\""
+		return "Dilly Farrow: \"This used to be a hot spring, but now the water is freezing. Could you bring me a clinker? They're glowing hot stones, right at the top, by the Forge's yard.\n\nThey only stay hot for about a minute, and the road takes much longer than that. If you can find a quicker way down, I'll give you sixty sunstones.\""
 	if s == 1 and hot > 0.0:
-		return "Dilly Farrow: \"IS THAT - don't stand there showing it to me, put it IN! PUT IT IN!\""
+		return "Dilly Farrow: \"You did it! Quick, put it in the bath before it gets cold!\""
 	if s == 1:
-		return "Dilly Farrow: \"A live clinker, from the top, inside a minute. I know. I know how it sounds. The Grice boy came down the Ash Run on a tray in under a quarter of that, but he wasn't carrying anything. Except the tray.\""
+		return "Dilly Farrow: \"I need a hot clinker from the top, and it has to get here in less than a minute. Silas's brother once came down the Ash Run on a tray. That was really fast.\""
 	return ""
 
 
@@ -794,12 +794,12 @@ func _enoch() -> String:
 				return ""
 			GameState.flags["py_tally"] = 1
 			g.errand("tally", 1, "Number Seventeen")
-			return "Old Enoch: \"You're a goer-about. I can tell by the boots. Do something for me. See the board, by the pit-head? Forty hooks. You take your tally down with you and hang it up when you come out, and nobody's off shift till the board's full.\n\nIt's one short. Number Seventeen. That's my brother Amos. He came up by the wrong road in the dark, in a hurry to be married, and left his tally on a nail down there with his dinner. Forty-four years ago. Officially he's still on overtime.\""
+			return "Old Enoch: \"Could you do something for me? Do you see that board by the mine, with the forty hooks? Every miner takes a tag down and hangs it up again when he comes home.\n\nOne tag is missing. It's Number Seventeen, and it belongs to my brother Amos. He was in a hurry, because it was his wedding day, and he left it down there. That was forty-four years ago. I'd like to see it back on its hook.\""
 		1:
-			return "Old Enoch: \"Number Seventeen. It'll be on a nail, somewhere down in Number Two, wherever it was he sat for his dinner. In by the adit, on the road below the town. Take a light. But not into the blue air.\""
+			return "Old Enoch: \"Number Seventeen should be down in mine Number Two, wherever Amos ate his lunch. Go in through the old tunnel, on the road below the town. And be careful with fire down there.\""
 		2:
-			return "Old Enoch: \"Is that - let me see that. Seventeen. Well, I'm not going to touch it. YOU go and hang it up. On its hook. I'll watch from here.\""
-	return "Old Enoch: \"I've written to him. 'Dear Amos, you can knock off now.'\""
+			return "Old Enoch: \"Is that really Number Seventeen? Thank you. Would you hang it up for me? I'll watch from here.\""
+	return "Old Enoch: \"I wrote Amos a letter, to tell him that his tag is home. He'll laugh so much.\""
 
 
 func hang_tally() -> String:
@@ -810,7 +810,7 @@ func hang_tally() -> String:
 	get_tree().create_timer(0.1).timeout.connect(func() -> void:
 		GameState.add_shard()
 		GameState.save_game())
-	return "You hang Number Seventeen on its hook. It swings for a bit, and stops.\n---\nBehind you, by the hearth, an old man takes off his hat. Then he puts it on again, because it is cold, and comes over and gives you something out of his waistcoat that he says he has been keeping for whoever it was." if not warm else "You hang Number Seventeen on its hook. It swings for a bit, and stops.\n---\nBehind you, by the hearth, an old man takes off his hat, and comes over, and gives you something out of his waistcoat that he says he has been keeping for whoever it was."
+	return "You hang Number Seventeen on its hook. Now all forty are there.\n---\nOld Enoch takes off his hat, and then he puts it back on, because it is cold. He gives you something that he has been keeping for a long time." if not warm else "You hang Number Seventeen on its hook. Now all forty are there.\n---\nOld Enoch takes off his hat. He gives you something that he has been keeping for a long time."
 
 
 func _process(delta: float) -> void:
@@ -831,7 +831,7 @@ func _process(delta: float) -> void:
 		elif hot <= 0.0 or (ember != null and ember.swimming):
 			_lose_clinker()
 			Sfx.play("pop", -6.0, 0.6)
-			g.say("The clinker ticks twice and goes grey. It is a stone now. It was always a stone, really.\n---\nFlick: \"There's plenty more up there. It's the getting DOWN that wants thinking about.\"")
+			g.say("The clinker has gone cold and grey.\n---\nFlick: \"There are more of them up there. But we need a faster way to get down.\"")
 
 
 func _exit_tree() -> void:

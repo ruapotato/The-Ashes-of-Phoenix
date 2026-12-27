@@ -60,8 +60,8 @@ func _init(land: Node3D, index: int) -> void:
 	add_child(_sparks)
 	WorldProps.plaque(self, Vector3(0, 1.2, 0.9), "Look at the road-fire", func() -> String:
 		if lit:
-			return "It is burning well. Every flake of ash for a long way round has turned its thin edge toward it, the way grass turns to the sun."
-		return "An iron basket, laid ready, on a foot of stone. %s cut in it, for travellers coming along the road in the dark.\n\nIt has been out for a long time. It only wants fire." % ["One notch is", "Two notches are", "Three notches are", "Four notches are"][i], 2.6)
+			return "The fire is burning well. All the ash around it is slowly moving toward it."
+		return "This is an old road fire. There is dry wood in the iron basket, ready to burn. %s cut into the stone.\n\nThese fires showed travelers the way in the dark." % ["One notch is", "Two notches are", "Three notches are", "Four notches are"][i], 2.6)
 
 
 func on_flare(at: Vector3) -> void:

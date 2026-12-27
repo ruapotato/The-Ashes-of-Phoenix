@@ -196,7 +196,7 @@ func _catwalk() -> void:
 		_wedges.append(it)
 	g.surface_zones.append([Vector2((b.x + c.x) * 0.5, (b.z + c.z) * 0.5), 12.0, "wood", 14.9])
 	WorldProps.plaque(g, end + Vector3(-1.2, 0.9, 1.4), "Look out", func() -> String:
-		return "The whole of the pool, and the washing, and the river going away under the footbridge. Up above, the end of the bridge sticks out over nothing at all.\n---\nFlick: \"%s\"" % ("Forty strokes. You can see it now, can't you? You can see it's CUT." if GameState.flag("gg_truth") else "That's a very straight break. For a break."), 1.6)
+		return "You can see the pool and the river from here. Above you is the broken end of the bridge.\n---\nFlick: \"%s\"" % ("You can see it from here! Somebody cut it with an axe, forty times!" if GameState.flag("gg_truth") else "That's a really straight edge, for something that broke."), 1.6)
 
 
 func _tapped(i: int) -> void:
@@ -209,7 +209,7 @@ func _tapped(i: int) -> void:
 		return
 	GameState.flags["gg_prop%d" % i] = true
 	if _heard() == 3 and not GameState.flag("gg_wedge"):
-		g.say("Flick: \"Tonnng, tonnng and TUP. One of those is not like the others. Don't tell ME which, I was listening with your ears.\"")
+		g.say("Flick: \"Two of them went tonng, and one went TUP. That one sounded different! We should tell Clem.\"")
 
 
 func _heard() -> int:
@@ -222,14 +222,14 @@ func _heard() -> int:
 func _wedge(i: int) -> void:
 	if i != ROTTEN:
 		Sfx.play("bell", -7.0, NOTES[i])
-		g.say("There is no gap to put it in. She gives the prop a knock with the wedge to be sure, and it goes on humming for some time.\n\nThere is nothing the matter with this one.")
+		g.say("There is no gap under this post for the wedge. You knock on it, and it makes a clear sound.\n\nThis post is fine.")
 		return
 	GameState.flags["gg_wedged"] = true
 	for w in _wedges:
 		w.enabled = false
 	_show_wedge()
 	Sfx.play("block", -3.0, 0.7)
-	g.say("There is a soft place in the timber, and a gap under it you could lose a hand in. The wedge goes in to a finger's depth, then, with the flat of the sword, to the hilt.\n\nThe prop thinks about it. Then, all the way up into the dark, something creaks and sits down: and it rings.\n---\nFlick: \"TONNNG! ...Did the whole bridge just sigh?\"")
+	g.say("The wood is soft here, and there is a big gap under the post. You push the wedge in, and then you hit it with your sword until it is tight.\n\nSomething creaks, high up in the dark. Then you knock on the post again, and it rings.\n---\nFlick: \"Tonnng! Now it sounds just like the others!\"")
 	GameState.save_game()
 
 
@@ -365,7 +365,7 @@ func _drum_house() -> void:
 	WorldProps.part(rack, WorldProps.mesh("gg_horn", func() -> Mesh: return C.lathe([[0.0, 0.20], [0.03, 0.17], [0.12, 0.09], [0.28, 0.045], [0.75, 0.022], [0.78, 0.035]], 14)), K.mat("bronze"), Vector3(-0.75, 1.78, 0.04), Vector3.ONE, Vector3(0.1, 0, -PI * 0.5 + 0.12))
 	WorldProps.part(rack, WorldProps.mesh("gg_pot", func() -> Mesh: return C.lathe([[0.0, 0.02], [0.0, 0.15], [0.24, 0.19], [0.26, 0.19], [0.24, 0.17], [0.05, 0.13], [0.05, 0.02]], 12)), K.mat("cream"), Vector3(0.62, 1.58, 0))
 	WorldProps.part(rack, MeshKit.column([[0.0, 0.26, 0.26], [0.04, 0.15, 0.15], [0.20, 0.12, 0.12], [0.24, 0.02, 0.02]], 14), WorldProps.mat("hay"), Vector3(0.95, 1.05, 0.03))
-	WorldProps.plaque(rack, Vector3(0, 0.95, 0.4), "Look along the shelves", "LOST PROPERTY. Everything has a label, in small careful writing.\n\nBOOT, LEFT. BOOT, LEFT. BOOT, LEFT (WET). TROMBONE. HAT (SURVEYOR'S). LUNCH - do not open. WEDDING RING - claimed, thrown back, claimed. FISH: see LUNCH. DOOR.\n\nSCREAM (1). It is in a jar. The jar is empty, as far as you can tell.\n---\nFlick: \"Why's it all LEFT boots?\"", 2.2)
+	WorldProps.plaque(rack, Vector3(0, 0.95, 0.4), "Look along the shelves", "LOST AND FOUND. Everything has a neat label on it.\n\nLEFT BOOT. LEFT BOOT. LEFT BOOT, WET. TROMBONE. HAT. WEDDING RING. FISH. DOOR. SOMEBODY'S LUNCH, PLEASE DO NOT OPEN.\n---\nFlick: \"Why are they all left boots?\"", 2.2)
 	K.lamp(g, b.transform * Vector3(1.35, 1.0, 3.1), 0.3)
 	work(p, 4.6)
 	work(s, 1.6)
@@ -436,8 +436,8 @@ func _yard() -> void:
 			WorldProps.part(old, WorldProps.mesh("gg_letters%d" % ((k2 + r) % 3), func() -> Mesh: return MeshKit.round_box(Vector3([0.16, 0.10, 0.21][(k2 + r) % 3], 0.035, 0.01), 0.004)), K.mat("red" if r == 1 and k2 > 4 else "dark"), Vector3(-1.0 + k2 * 0.25, 1.0 + (2 - r) * 0.36, 0.115), Vector3(1.0, 3.0, 1.0))
 	WorldProps.plaque(n, Vector3(0, 1.1, 0.4), "Read the notice", func() -> String:
 		if GameState.flag("gg_told"):
-			return "The paint is still wet.\n\nTHIS BRIDGE DID NOT FALL.\nIT WAS CUT DOWN BY HARRIET TRESTLE, WHO ALSO BUILT IT.\nVERY GOOD WORK, BOTH TIMES."
-		return "THE LOW BRIDGE.\n\nTHIS BRIDGE HAS NOT FALLEN ANY FURTHER IN [ 21,914 ] DAYS.\n\nWe are sorry about the bridge.\n- the Trestles\n\n(The number is on a hook, so that it can be changed. There is a box of numbers.)", 2.4)
+			return "The paint is still wet.\n\nTHIS BRIDGE DID NOT FALL.\nHARRIET TRESTLE BUILT IT, AND SHE CUT IT DOWN TO KEEP US SAFE."
+		return "THE LOW BRIDGE.\n\nNO PART OF THIS BRIDGE HAS FALLEN DOWN FOR 21,914 DAYS.\n\nWe are sorry about the bridge.\n- the Trestles", 2.4)
 	work(s, 1.8)
 	WorldProps.crates(g, at(-11.4, 26.6).x, 26.6, 3)
 	WorldProps.barrel(g, at(-12.2, 32.6).x, 32.6)
@@ -486,25 +486,25 @@ func _verse(who: String) -> void:
 
 func _dorrit() -> String:
 	if GameState.flag("gg_told"):
-		return "Dorrit: \"Forty strokes. That'll have been the good axe.\"\n\nShe looks up at the end of the bridge for a while, the way you would look at somebody who had turned out to be right.\n\nDorrit: \"I'll leave the middle out, I think. If it's all the same to everybody.\""
+		return "Dorrit: \"Forty strokes. She must have used the good axe.\"\n\nShe looks up at the end of the bridge for a while.\n\nDorrit: \"I don't think we should build the middle part again. She had a good reason.\""
 	if GameState.flag("gg_truth"):
 		_tell()
 		return " "
 	if not GameState.flag("gg_verse_dorrit"):
 		_verse("dorrit")
-		g.say("Dorrit: \"You came DOWN here? On purpose? Sit by the fire, you're steaming.\"\n---\nDorrit: \"I'm Dorrit Trestle. My mother built that bridge. I was six the night it fell. We've been holding up the rest of it ever since - it seemed the least we could do.\"\n---\nDorrit: \"Song? There's a raftmen's song. Everybody down here has a line. Mine's the first, on account of being oldest:\n\n   Down from the Head with the load on your knee,\n   where the water shouts LOUDEST, that's the way for me.\"\n---\nDorrit: \"Clem's got the next one. Don't let him tell you it goes first.\"")
+		g.say("Dorrit: \"You came all the way down here? You're soaking wet! Come and sit by the fire.\"\n---\nDorrit: \"I'm Dorrit Trestle. My mother built that bridge. I was six years old on the night it fell. We've looked after the rest of it ever since.\"\n---\nDorrit: \"Do you want to hear the old river song? Each of us knows one line. This is mine, and it comes first:\n\n   Down from the Head with the load on your knee,\n   where the water shouts LOUDEST, that's the way for me.\"\n---\nDorrit: \"Clem has the next line. Go and ask him.\"")
 		return " "
 	if GameState.flag("gg_middle"):
-		return "Dorrit: \"That... thing. In the pool. With our deck on its back.\"\n\nShe counts planks under her breath.\n\nDorrit: \"It's the MIDDLE. We've been looking for the middle for sixty years.\""
+		return "Dorrit: \"That huge animal in the pool has our bridge on its back!\"\n\nShe counts the boards.\n\nDorrit: \"That's the middle part! We've been looking for it for sixty years!\""
 	if GameState.flag("gg_wicket"):
-		return "Dorrit: \"The Wicket's up? That was her yard, in there. She shut it herself, after. She'd never say a word about that night but the once, and all she said was, 'I'm sorry about the bridge, love.'\"\n\nShe smooths her apron.\n\nDorrit: \"So we've all been sorry about the bridge.\""
-	return "Dorrit: \"Where the water shouts LOUDEST. That's my line. It wants singing by somebody who's in the river, mind. It never did anything for us stood round a fire.\""
+		return "Dorrit: \"The Wicket is open? My mother's workshop is in there. She closed it herself, after that night. She never talked about it. She only ever said that she was sorry about the bridge.\"\n\nShe looks down at her hands.\n\nDorrit: \"So we've all been sorry about the bridge ever since.\""
+	return "Dorrit: \"My line is about where the water shouts LOUDEST. You have to follow the song while you're in the river.\""
 
 
 ## What she has come to say.
 func _tell() -> void:
 	GameState.flags["gg_told"] = true
-	g.say("She tells it badly, and out of order: the lamp, the boards, the forty strokes, the girl who held the other axe. Nobody interrupts. Clem has come over with a brush in his hand. Ambrose has stopped labelling something.\n---\nDorrit: \"It didn't fall.\"\n\nNo.\n\nDorrit: \"She CUT it.\"\n\nBoth sides.\n---\nClem: \"Sixty years. I have apologised to EVERYBODY for that bridge. I've apologised to GOATS.\"\n---\nDorrit: \"Did it say what was coming over?\"\n\nTall. It said tall.\n\nDorrit does not say anything for a bit. Then she gets up, and goes over to the notice, and takes it down, and looks about for the paint.\n---\nAmbrose: \"This is yours, then. It's everything anybody's ever dropped that shone. I was keeping it for whoever asked a sensible question.\"\n\nFIFTY SUNSTONES, sorted by size.")
+	g.say("You tell them about the light, the grey footprints, the forty strokes, and the girl with the other axe. Nobody interrupts you. Clem and Ambrose come closer to listen.\n---\nDorrit: \"So it didn't fall.\"\n\nYou shake your head.\n\nDorrit: \"She CUT it down herself.\"\n\nYou nod.\n---\nClem: \"I've been saying sorry to people about that bridge for sixty years!\"\n---\nDorrit: \"Did she say what was coming across?\"\n\nYou tell her that it was tall.\n\nDorrit is quiet for a while. Then she gets up, takes down the old notice, and looks for some paint.\n---\nAmbrose: \"This is for you. It's all the shiny things that people have dropped off the bridge. I think you've earned it.\"\n\nHe gives you FIFTY SUNSTONES.")
 	GameState.add_sunstones(50)
 	GameState.save_game()
 
@@ -512,34 +512,34 @@ func _tell() -> void:
 func _clem() -> String:
 	if not GameState.flag("gg_verse_clem"):
 		_verse("clem")
-		g.say("Clem: \"Don't lean on that. Or that. That's fine, but don't lean on it. Clem Trestle. Foreman. It's not going to fall. It's not going to fall any MORE.\"\n---\nClem: \"The song? Well, properly it starts with mine:\n\n   Where the OLD MAN is drinking, don't drink with him, son;\n   there's a drier way by, and a drier way done.\"\n---\nClem: \"My daughter's got the end of it. She sings it at the river. The river doesn't get a word in.\"")
+		g.say("Clem: \"Careful, please don't lean on that! I'm Clem Trestle, and I look after this bridge. It's not going to fall down. At least, I hope not.\"\n---\nClem: \"You want to hear the song? This is my line, and it's the second one:\n\n   Where the OLD MAN is drinking, don't drink with him, son;\n   there's a drier way by, and a drier way done.\"\n---\nClem: \"My daughter Bea knows the end. She's down by the river, singing.\"")
 		return " "
 	match GameState.quest("sound"):
 		0:
 			g.errand("sound", 1, "Sound Timber")
-			g.say("Clem: \"Listen. No, I mean it, can you LISTEN? Every morning I go along the catwalk and give each prop a knock. Three props. Tonng, tonng, tonng, and I can have my breakfast. Only it's sixty years of mallets, and I've gone deaf in the tonng.\"\n---\nClem: \"Up the west stair, there's a walk goes off the landing. Hit all three. With the sword's fine, they've had worse. If one of them doesn't go tonng, come and tell me. Gently.\"")
+			g.say("Clem: \"Do you have good ears? I check the three big posts of the bridge every morning. I hit each one, and it should go tonng. But my ears are bad now, and I can't hear it anymore.\"\n---\nClem: \"Could you do it for me? Go up the west stairs, and along the walkway. Hit all three posts with your sword. If one of them doesn't go tonng, please come and tell me.\"")
 			return " "
 		1:
 			if GameState.flag("gg_wedged"):
 				g.errand("sound", 2, "Sound Timber")
-				g.say("Clem: \"I heard that. I HEARD that! I was stood here and I felt it come up through my boots! TONNNG!\"\n\nHe sits down on a pile of planks and has a small, private moment with a sandwich.\n---\nClem: \"I haven't slept since the spring. Here. It was going to be for a new prop. I don't need a new prop.\"\n\nSIXTY SUNSTONES.")
+				g.say("Clem: \"I heard that! I could even feel it in my boots! It's fixed!\"\n\nHe sits down and takes out a sandwich. His hands are shaking.\n---\nClem: \"I was so worried that I haven't slept for months. Please take this. I was saving it for a new post, but now I don't need one.\"\n\nHe gives you SIXTY SUNSTONES.")
 				GameState.add_sunstones(60)
 				GameState.save_game()
 				return " "
 			if GameState.flag("gg_wedge"):
-				return "Clem: \"Red wedge, soft prop, hit it till it rings. And hold on to something. I'll be over here not looking.\""
+				return "Clem: \"Push the red wedge under the bad post, and hit it until the post rings. And please be careful up there.\""
 			if _heard() == 3:
 				GameState.flags["gg_wedge"] = true
 				for w in _wedges:
 					w.enabled = true
-				g.say("Clem: \"One of them went TUP.\"\n\nHe goes a bit grey.\n\nClem: \"Don't tell me which. I'd only lie under it. Here, there's a wedge, best oak, I painted it red so I'd find it. Knock it in under whichever one it was. If you do the wrong one it won't go, so there's that.\"")
+				g.say("Clem: \"One of them went TUP?\"\n\nHe turns pale.\n\nClem: \"Then it's rotten. Here, take this wedge. I painted it red. Push it in under the bad post, and hit it hard. It won't fit under the good ones.\"")
 				return " "
-			return "Clem: \"All three, mind. %s so far. Off the landing on the west stair, along the walk, and give each one a good clout.\"" % ["None", "One", "Two"][mini(2, _heard())]
+			return "Clem: \"You have to test all three posts. %s so far. Go up the west stairs, along the walkway, and hit each one with your sword.\"" % ["None", "One", "Two"][mini(2, _heard())]
 	if GameState.flag("gg_told"):
-		return "Clem: \"I've changed the number on the notice. It used to say how long since it fell. Now it says how long it's been RIGHT.\""
+		return "Clem: \"I changed the number on our sign. Now it tells you how long the bridge has been safe.\""
 	if GameState.flag("gg_middle"):
-		return "Clem: \"It's got the original nails in. The ORIGINAL nails. I wanted to go and shake its hand. I don't think it has one.\""
-	return "Clem: \"Tonng, tonng, tonng. I had two breakfasts.\"\n\nHe pats the nearest plank.\n\nClem: \"Don't drink with the old man, that's all I say. He takes in half the river and it comes out of him sideways.\""
+		return "Clem: \"Have you seen it? It's still wearing the middle of our bridge, and the boards are as good as new! My grandmother was a great builder.\""
+	return "Clem: \"All three posts go tonng now. I had two breakfasts today, I was so happy!\"\n\nHe pats the nearest post.\n\nClem: \"If you go into the river, remember my line. Stay away from the old man's mouth.\""
 
 
 func boats_found() -> int:
@@ -552,40 +552,40 @@ func boats_found() -> int:
 func _bea() -> String:
 	if not GameState.flag("gg_verse_bea"):
 		_verse("bea")
-		g.say("Bea: \"Did you FALL? Did you do it on PURPOSE? Can I?\"\n\nClem (from some way off): \"NO.\"\n---\nBea: \"I've got the best line. It's the end one. It goes:\n\n   Then follow the LIGHT to the widow's front door,\n   and she'll let you in if you've not come ASHORE!\"\n---\nBea: \"That means you can't get out half way. It's cheating. Nobody knows which widow.\"")
+		g.say("Bea: \"Did you fall down here, or did you jump? Can I do it too?\"\n\nClem (from some way off): \"No, Bea!\"\n---\nBea: \"I know the last line of the song, and it's the best one:\n\n   Then follow the LIGHT to the widow's front door,\n   and she'll let you in if you've not come ASHORE!\"\n---\nBea: \"That means you can't get out of the water before the end. That's cheating.\"")
 		return " "
 	match GameState.quest("boats"):
 		0:
 			g.errand("boats", 1, "The Trestle Fleet")
 			var had: int = boats_found()
-			g.say("Bea: \"I'm not allowed in the river. So I send BOATS. I put three in at the Head and none of them came past. That's the Unsinkable, the Unsinkable Two and the Unsinkable Three.\"\n---\nBea: \"I know the way the song goes, and they're not on it, I looked from the path. So they went the OTHER ways. One down each. Will you look? You're allowed in the river. You've got nobody to stop you.\"\n---\nFlick: \"She's got ME.\"" + ("\n---\nEmber turns out her pockets. Bea looks at what is in them (%d of 3), and then at Ember, with her mouth open." % had if had > 0 else ""))
+			g.say("Bea: \"I'm not allowed to swim in the river, so I send my BOATS. I put three of them in, all the way up at the Head, and none of them came back.\"\n---\nBea: \"They didn't go the way the song goes, because I looked there. So they must have gone the OTHER ways, one down each. You're allowed to go in the river. Could you look for them, please?\"\n---\nFlick: \"Sure! We're really good at finding things.\"" + ("\n---\nYou show her what you have already found (%d of 3). Bea looks at the boats, and then at you, and she cannot believe it." % had if had > 0 else ""))
 			if had == 3:
 				return _bea()
 			return " "
 		1:
 			if boats_found() == 3:
 				g.errand("boats", 2, "The Trestle Fleet")
-				g.say("Bea lines them up on the bank in order. The Unsinkable has a hole in it. The Unsinkable Two has a snail in it. The Unsinkable Three has been round the whole of the dark way backwards and is, she says, the bravest.\n---\nBea: \"You can have my best thing. I found it in the river, so it's fair. It's warm. Grandma says to keep it for somebody, and I think it's you, because it got warmer.\"")
+				g.say("Bea puts all three boats in a row. One has a hole in it, and one has a snail in it. The last one came through the dark tunnel, and she says that it is the bravest.\n---\nBea: \"You can have my best thing. I found it in the river, and it's warm. Grandma said I should keep it for the right person. I think that's you, because it just got warmer.\"")
 				GameState.add_shard()
 				GameState.save_game()
 				return " "
-			return "Bea: \"%s so far! The way the song DOESN'T go. The quiet way, and down the old man's THROAT, and the dark way.\"" % ["None", "One", "Two"][boats_found()]
+			return "Bea: \"%s so far! Look in the places where the song does NOT go. One is the quiet way, one is the old man's mouth, and one is the dark way.\"" % ["None", "One", "Two"][boats_found()]
 	if GameState.flag("gg_middle"):
-		return "Bea: \"You RODE it. You rode the MIDDLE. Dad says I can when I'm thirty.\""
-	return "Bea: \"I'm building the Unsinkable Four. It's got a lid.\""
+		return "Bea: \"You rode on its back! I want to do that, too! Dad says I have to wait until I'm thirty.\""
+	return "Bea: \"I'm building a new boat! This one is going to have a lid.\""
 
 
 func _ambrose() -> String:
 	if not GameState.flag("gg_said_amb"):
 		GameState.flags["gg_said_amb"] = true
-		g.say("Ambrose: \"Lost property. Have you lost any?\"\n---\nAmbrose: \"People will drop things off a bridge. They come to the edge to see how far down it is, and they find out. I've a shelf for hats. I've a TROMBONE. Nobody has ever come down and asked.\"\n---\nAmbrose: \"I haven't got a line, no. I've got the TUNE. But they've not sung all three together since my grandmother stopped, so nobody's needed it.\"")
+		g.say("Ambrose: \"This is the lost and found. Have you lost anything?\"\n---\nAmbrose: \"People drop so many things off the bridge. I have hats and boots, and even a TROMBONE. But nobody ever comes down here to ask for them.\"\n---\nAmbrose: \"I don't have a line of the song. I only know the tune. The others haven't sung it together for years.\"")
 		return " "
 	if GameState.flag("gg_told"):
-		return "Ambrose: \"I've started a new label. FOUND. I've only got the one thing to put on that shelf.\"\n\nHe nods up at the bridge."
+		return "Ambrose: \"I have a new label. It says FOUND, and it's for the bridge.\"\n\nHe looks up and smiles."
 	if GameState.flag("gg_middle"):
-		return "Ambrose: \"BRIDGE, MIDDLE OF, ONE. I had the label written. Forty years I've had that label written.\""
-	return Villager.by_story([["night", "Ambrose: \"You hear them land better at night. Boots, mostly. I say, 'Left.' I'm usually right. ...I'm usually LEFT.\""],
-		["", "Ambrose: \"There was a surveyor's hat, only last month. Came down lovely. Brim up.\""]]).call()
+		return "Ambrose: \"You found the middle of the bridge! I wrote a label for it forty years ago, just in case.\""
+	return Villager.by_story([["night", "Ambrose: \"At night I can hear things falling into the water. It's mostly boots. I don't know why people take their boots off up there.\""],
+		["", "Ambrose: \"Last month a hat came down. It belongs to a surveyor. If you meet one without a hat, please tell him that I have it.\""]]).call()
 
 
 # ---------------------------------------------------------------- the fleet
@@ -646,6 +646,6 @@ func _process(delta: float) -> void:
 	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
 	if ember != null and g.river.riding and ember.swimming and not _cheered and absf(ember.global_position.z - 37.0) < 3.0:
 		_cheered = true
-		GameState.toast("Bea: \"FASTER!\"   Clem: \"SLOWER!\"")
+		GameState.toast("Bea: \"Go FASTER!\"   Clem: \"No, SLOWER!\"")
 	elif _cheered and not g.river.riding:
 		_cheered = false

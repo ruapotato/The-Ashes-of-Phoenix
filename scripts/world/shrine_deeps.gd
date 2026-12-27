@@ -10,11 +10,11 @@ extends Node3D
 ## and three things inside older rooms: the wicks that only a burst can light, the bars they open, and the barge
 ## of the Long Water, which goes where there is a fire on it.
 
-const T_WICKS := "Three wicks, and one breath to light them.\n\nOne at a time, they go out."
-const T_WEIR := "THE WEIR\n\nEvery drop in the mere has been over this step. None of them was in a hurry."
-const T_LILY := "THE LILY STAIR\n\nThey were carved to bear a prayer. A prayer weighs nothing.\nDo not stop to thank them."
-const T_CELLS := "THE CELLS\n\nThe keepers slept here, under the reeds, and let the tide wake them."
-const T_MILL := "THE MILL\n\nThe mere turned it, and it ground nothing. It was for going up."
+const T_WICKS := "Light all three wicks at the same moment.\n\nIf you light them one at a time, they go out."
+const T_WEIR := "THE WEIR\n\nThe water of the lake flows out over these steps."
+const T_LILY := "THE LILY STAIRS\n\nThese stone flowers are not strong. They sink if you stand on them.\nKeep moving."
+const T_CELLS := "THE BEDROOMS\n\nThe keepers of the shrine slept here. The rising water woke them up every morning."
+const T_MILL := "THE WATER WHEEL\n\nThe keepers rode this wheel up to the floor above."
 
 const LOW := Shrine.LOW
 const LILY_C := Vector3(-22.5, 0, -87.0)
@@ -252,7 +252,7 @@ func build_weir() -> void:
 		sh.add_child(s)
 	sh._safe(36, 52, -28.7, -33, Vector3(48.6, 0.3, -31.0))
 	sh._safe(36, 40.2, -15, -28.6, Vector3(38.2, 3.2, -22.4))
-	sh._say_once("weir", 36, 52, -28.7, -33, "Flick: \"Up the wet steps. Jump, fingers, heave. I'd go first, but one of us has to be able to laugh.\"")
+	sh._say_once("weir", 36, 52, -28.7, -33, "Flick: \"We have to climb these steps. They're wet, so be careful. Jump, grab the edge, and pull yourself up.\"")
 	sh._spawn("cinderling", Vector3(42.0, 0.3, -30.5))
 	sh._spawn("cinderling", Vector3(48.5, 1.8, -23.0))
 	sh._spawn("moth", Vector3(43.0, 5.6, -21.0))
@@ -314,7 +314,7 @@ func build_lilies() -> void:
 	sh.pots([Vector3(-13.7, 0.0, -78.9)])
 	sh._low_safe(-17.4, -13, -77, -84.6, Vector3(-14.6, LOW + 0.3, -80.6))
 	sh._safe(-21.6, -13, -77, -79.9, Vector3(-16.0, 0.3, -78.2))
-	sh._say_once("lily", -17.4, -13, -77, -84.6, "Flick: \"They're flowers. Big stone ones. That one just - did it MOVE? It moved. Don't stand about on them.\"", true)
+	sh._say_once("lily", -17.4, -13, -77, -84.6, "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"", true)
 	sh._link(Vector3(-15.5, 0, -77), Vector3(-15.5, 0, -75))
 
 
@@ -356,7 +356,7 @@ func _on_wick(id: String, gate: Node3D) -> void:
 	if list.any(func(w: Wick) -> bool: return w.left <= 0.0):
 		if not sh._said.has("wick_" + id):
 			sh._said["wick_" + id] = true
-			GameState.show_message("The wick burns for a breath, and gutters.\n\nThe other two never felt it.")
+			GameState.show_message("The wick burns for a moment, and then goes out.\n\nThe other two are still dark. They have to be lit together.")
 		return
 	if sh.done(id + "_gate"):
 		return
@@ -417,7 +417,7 @@ func build_cells() -> void:
 	sh._root = keep
 	sh._plaque(Vector3(20.6, LOW, -51.8), 0.35, T_CELLS)
 	sh._low_safe(18, 34, -37, -53, Vector3(19.4, LOW + 0.3, -48.0))
-	sh._say_once("cells", 18, 33, -38, -52, "Flick: \"People SLEPT down here? With the water coming up? ...I bet they had very clean feet.\"", true)
+	sh._say_once("cells", 18, 33, -38, -52, "Flick: \"People slept down here? I wouldn't like that. What if the water came up in the middle of the night?\"", true)
 	# north, then east, to the mill
 	sh._block(Vector3(4.0, 1.0, 7.0), Vector3(28, LOW - 0.5, -56.5), sh._stone_dark)
 	sh._block(Vector3(7.0, 1.0, 4.0), Vector3(33.5, LOW - 0.5, -58), sh._stone_dark)
@@ -498,7 +498,7 @@ func build_mill() -> void:
 	sh.pots([Vector3(38.0, 2.7, -74.2), Vector3(38.9, 2.7, -74.3)])
 	sh._low_safe(37, 55, -55, -75, Vector3(39.6, LOW + 0.3, -58.0))
 	sh._safe(37, 55, -68.4, -75, Vector3(43.0, 3.0, -71.4))
-	sh._say_once("mill", 37, 55, -55, -67, "Flick: \"That's the biggest wheel I've ever seen! Get on at the bottom, get off at the top. I'm going to go round TWICE.\"", true)
+	sh._say_once("mill", 37, 55, -55, -67, "Flick: \"That's the biggest wheel I've ever seen! Get on at the bottom, and get off at the top. Can we go around twice?\"", true)
 
 
 func _place_buckets() -> void:
@@ -517,7 +517,7 @@ func wake_mill() -> void:
 
 func build_span_bar() -> void:
 	span_door = sh.door_at(Vector3(-9.5, 0, -60), false, true)
-	span_knock = Interactable.new("Try the door", 2.4, func() -> void: GameState.show_message("It does not move. There is a bar across it on the far side, and water dripping on something beyond."))
+	span_knock = Interactable.new("Try the door", 2.4, func() -> void: GameState.show_message("The door does not open. There is a bar across it on the other side."))
 	span_knock.position = Vector3(-8.0, 1.0, -60)
 	sh.add_child(span_knock)
 	span_bar = Interactable.new("Lift the bar from the door", 2.6, open_span)
@@ -532,7 +532,7 @@ func open_span() -> void:
 	span_knock.enabled = false
 	sh._move_door(span_door, true)
 	sh.mark("span_bar")
-	GameState.show_message("The bar comes up out of its brackets, dripping. On the other side is the Tide Cistern: the long way round is now a short one.")
+	GameState.show_message("You lift the bar, and the door opens. The Tide Cistern is on the other side. Now you have a short way back.")
 
 
 # ====================================================================== the barge of the long water
@@ -553,6 +553,13 @@ func build_barge() -> void:
 		sh._part(barge, MeshKit.tube(MeshKit.bezier(Vector3(s * 1.9, -0.3, 0), Vector3(s * 2.7, 0.2, 0), Vector3(s * 2.0, 1.0, 0), Vector3(s * 2.5, 1.45, 0), 9), [0.2, 0.17, 0.14, 0.12, 0.11, 0.1, 0.1, 0.12, 0.13, 0.05], 8, Vector3.BACK), wood, Vector3.ZERO)
 		sh._part(barge, sh._ball, wood, Vector3(s * 2.46, 1.46, 0), Vector3(0.24, 0.17, 0.15))
 		sh._part(barge, MeshKit.tube(PackedVector3Array([Vector3(s * 2.6, 1.45, 0), Vector3(s * 3.2, 1.3, 0)]), [0.07, 0.01], 6, Vector3.BACK), sh._gold, Vector3.ZERO)
+	var block := CollisionShape3D.new()
+	var round_ := CylinderShape3D.new()
+	round_.radius = 0.52
+	round_.height = 0.36
+	block.shape = round_
+	block.position = Vector3(0, 0.18, -1.2)
+	barge.add_child(block)
 	barge_fire = FireTarget.new()
 	# (on a block: a bolt thrown from the bank flies at the height of her chest)
 	sh._part(barge, MeshKit.column([[0.0, 0.62, 0.62], [0.1, 0.5, 0.5], [0.28, 0.46, 0.46], [0.36, 0.56, 0.56]], 12), sh._trim, Vector3(0, 0, -1.2))
@@ -562,7 +569,7 @@ func build_barge() -> void:
 		Sfx.play("stone", -8.0, 0.8)
 		if not sh._said.has("barge"):
 			sh._said["barge"] = true
-			GameState.show_message("The bowl catches. Under the planks, something as old as the mere takes up the slack.\n\nThe barge is waiting for you to be standing on it."))
+			GameState.show_message("The fire in the bowl is burning. The boat is ready to go.\n\nStep onto it, and it will leave."))
 
 
 func _barge_at(d: float) -> Vector3:

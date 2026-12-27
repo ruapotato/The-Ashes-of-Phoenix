@@ -94,11 +94,11 @@ func _routines() -> void:
 		ysolde.indoors_at_night = true
 	if orra:
 		orra.lead = func() -> String:
-			return "Smith Orra: \"Forge is banked and I'm off my feet. Come back with the sun.\"" if GameState.is_night() else ""
+			return "Smith Orra: \"I'm closed for the night, Ember. Come back in the morning and I'll help you then.\"" if GameState.is_night() else ""
 	# another child for Pip to chase
 	var wren := v.villager(-12.0, -3.0, 0.0, {"robe": Color(0.50, 0.70, 0.55), "hair": Color(0.92, 0.78, 0.40), "scale": 0.7}, [
-		"Wren: \"You be the phoenix, Pip's the ash. No - I'M the phoenix. I'm ALWAYS the phoenix.\"",
-		Villager.by_story([["phoenix_plume", "Wren: \"I saw you jump the gorge. Everyone says I didn't. I DID.\""], ["", "Wren: \"The big birds let me pat them. Only me. Pip says that's a lie but he's got a peck on his knee, so.\""]]),
+		"Wren: \"Do you want to play phoenix with us? I'm the phoenix. Pip has to be the ash.\"",
+		Villager.by_story([["phoenix_plume", "Wren: \"I saw you fly over the gorge! Nobody believes me, but I really did see it.\""], ["", "Wren: \"The big birds let me pat them. You have to be really gentle. Pip wasn't, and one of them pecked him.\""]]),
 	])
 	wren.routine = [[0.0, _door(2) + Vector2(0.9, 0.6)], [7.6, VillageBuild.PLAY + Vector2(0.5, 0.5)], [18.6, _door(2) + Vector2(0.9, 0.6)]]      # she and Pip share a house
 	wren.wander_radius = 3.4
@@ -156,7 +156,7 @@ func _high_span() -> void:
 	WorldProps.box(pier, Vector3(1.6, 3.6, 2.2), Vector3(0, 1.8, 0), stone, Vector3(0, 0, -0.06), true, 0.1)
 	WorldProps.box(pier, Vector3(1.4, 0.5, 1.0), Vector3(1.4, 0.4, -0.9), stone, Vector3(0.2, 0.5, 0.3), false, 0.1)
 	WorldProps.pennant(v, SPAN_X1 + 2.6, SPAN_Z + 1.25, Color(0.85, 0.25, 0.15), 3.2, top_y)
-	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nThe low bridge is out. The stair of the OLD bridge still stands, just south of here.\nFrom the top, the home side is one good glide. (Jump first. THEN wings.)")
+	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nThe low bridge is broken, but the stairs of the OLD bridge are still standing, just south of here.\nYou can glide home from the top. Jump first, and then open your wings.")
 	v.signpost(64.0, -3.6, -1.6, "EAST: Sunreach Field.\nThe Sunstone Circle, Sunreach, Mirrormere, the Pyre Pass.")
 	v.lantern(58.5, -3.2)
 	v.lantern(63.8, SPAN_Z + 2.6)
@@ -186,33 +186,33 @@ func _pen() -> void:
 	dalla = v.villager(at.x, at.y, ga, {"robe": Color(0.66, 0.36, 0.22), "hair": Color(0.40, 0.24, 0.14), "apron": true, "hat": "straw"}, [start_herding])
 	dalla.routine = [[0.0, _door(4) + Vector2(1.5, 0.5)], [6.2, at], [19.6, _door(4) + Vector2(1.5, 0.5)]]
 	dalla.indoors_at_night = true
-	v.signpost(PEN.x + 8.5, PEN.y - 5.5, 0.8, "DALLA'S PEN\n\nTrue phoenixes are not kept. They are INVITED.\n(The invitation is grain.)")
+	v.signpost(PEN.x + 8.5, PEN.y - 5.5, 0.8, "DALLA'S PEN\n\nThese phoenixes are not pets. They stay because they like it here.\n(And because Dalla feeds them.)")
 
 
 func start_herding() -> String:
 	if herding.running:
-		return "Henkeeper Dalla: \"Walk ROUND behind them and they'll go where you're not. Gently! And for the love of ash, don't hit one.\""
+		return "Henkeeper Dalla: \"They run away from you, so walk around behind them and push them toward the pen. Be gentle, and please don't hit them.\""
 	if GameState.is_night():
-		return "Henkeeper Dalla: \"They're roosting. So should you be.\""
+		return "Henkeeper Dalla: \"The birds are asleep, and you should be too. Come back in the morning.\""
 	if GameState.quest("herd") == 0:
 		GameState.set_quest("herd", 1)
 	herding.start()
 	if GameState.quest("herd") == 2:
-		return "Henkeeper Dalla: \"They're out AGAIN. Same as before - all four in the pen. Ten sunstones if you manage it.\""
-	return "Henkeeper Dalla: \"Ember! The gate latch went and four of them are loose. They won't come to me - I smell of the coop. Shoo them back into the pen? They run from whoever's nearest, so get BEHIND them.\""
+		return "Henkeeper Dalla: \"They got out again! Could you put all four back in the pen for me? I'll give you ten sunstones.\""
+	return "Henkeeper Dalla: \"Ember, can you help me? The gate broke, and four of my birds got out. They run away from whoever is closest, so get behind them and chase them back into the pen.\""
 
 
 func _herd_done(won: bool) -> void:
 	if not won:
-		GameState.show_message("Henkeeper Dalla: \"Too slow - they've gone up on the roofs. I'll coax them down. Come and try again when you've your breath back.\"")
+		GameState.show_message("Henkeeper Dalla: \"Oh, they flew up on the roofs. Don't worry, I'll get them down again. Come back and have another try when you're ready.\"")
 		return
 	if GameState.quest("herd") != 2:
 		GameState.set_quest("herd", 2)
-		GameState.show_message("Henkeeper Dalla: \"All four! You've a way with them. One of them laid this last spring - it isn't an egg, and it isn't a stone, and it's never gone cold. It's yours.\"")
+		GameState.show_message("Henkeeper Dalla: \"You got all four! Thank you, Ember. Here, take this. One of the birds left it in her nest last spring. I don't know what it is, but it has never gone cold.\"")
 		GameState.add_shard()
 	else:
 		GameState.add_sunstones(10)
-		GameState.show_message("Henkeeper Dalla: \"All four, and not a feather out of place. Ten sunstones, as promised.\"")
+		GameState.show_message("Henkeeper Dalla: \"All four are back, and none of them are hurt. Thank you! Here are your ten sunstones.\"")
 	GameState.save_game()
 
 
@@ -224,7 +224,7 @@ func maren_lead() -> String:
 			if GameState.is_night():
 				return ""
 			GameState.set_quest("chick", 1)
-			return "Maren: \"Ember - have you seen my littlest chick? She climbed into a peddler's basket and he was over the east road before I'd counted heads. They always make for Nestwood, the little ones. South-east, past the lake, where the big trees start.\""
+			return "Maren: \"Ember, have you seen my littlest chick? She climbed into a peddler's basket, and he left before I noticed. Could you look for her? I think she's near Nestwood, southeast across the field, where the big trees start.\""
 		1:
 			if GameState.flag("chick_carried"):
 				GameState.flags.erase("chick_carried")
@@ -234,12 +234,12 @@ func maren_lead() -> String:
 				c.roam = 2.5
 				c.position = maren.position + maren.basis.z * 0.9 + Vector3(0, 0.3, 0)
 				v.add_child(c)
-				GameState.show_message("Maren: \"There she is! Oh, you bad, brave little thing. Nestwood! At your age!\"\n\nThe chick opens one eye, looks at Ember, and makes a sound like a very small kettle.")
-				GameState.show_message("Maren: \"She says thank you. Well - she says something. Here: this was in her down when she hatched. I never knew what to make of it. You will.\"")
+				GameState.show_message("Maren: \"There she is! Oh, I was so worried about you! You went all the way to Nestwood by yourself?\"\n\nThe chick looks up at you and cheeps quietly.")
+				GameState.show_message("Maren: \"She's saying thank you, and so am I. Please take this. It was in her feathers on the day she hatched. I don't know what it is, but I think you should have it.\"")
 				GameState.add_shard()
 				GameState.save_game()
 				return " "
-			return "Maren: \"Nestwood, dear - south-east across the field, where the ground climbs up to the big trees. She'll be cheeping. She's always cheeping.\""
+			return "Maren: \"Try near Nestwood, dear. Go southeast across the field, up to where the big trees start. She cheeps all the time, so listen for her.\""
 	return ""
 
 
@@ -252,17 +252,17 @@ func tolle_lead() -> String:
 			GameState.set_quest("fish", 1)
 			GameState.flags["has_rod"] = true
 			GameState.changed.emit()
-			return "Old Tolle: \"You've been over the gorge. Don't deny it, you've got field-dust on you. ...Take my rod. There's a dock on Mirrormere's north shore, by the old watchtower. Cast, wait for the float to go under, THEN pull. Bring me one real fish. Just one.\"\n\nYou borrowed TOLLE'S ROD."
+			return "Old Tolle: \"You got across the gorge, didn't you? Then would you do something for me? Take my rod to the old dock on the north shore of Mirrormere, and catch me one real fish.\"\n\nOld Tolle: \"Cast it out, and wait until the float goes under. Then pull.\"\n\nYou borrowed TOLLE'S ROD."
 		1:
 			if n > 0:
 				GameState.flags["fish"] = n - 1
 				GameState.set_quest("fish", 2)
-				GameState.show_message("Old Tolle holds the silverfin up to the light for a long time.\n\n\"That's her. That's the one that got away, forty years back - or her granddaughter. Same look in the eye.\" He blows his nose. \"Keep the rod. I've a puddle to get back to.\"")
-				GameState.show_message("Old Tolle: \"The ferryman gave me this, the day he stopped coming. Said to hand it to the red-haired girl when she asked for a fishing rod. I thought he'd gone soft. ...Here.\"")
+				GameState.show_message("Old Tolle holds the silverfin up to the light. He looks at it for a long time.\n\n\"It's beautiful. I almost caught one just like it forty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond.\"")
+				GameState.show_message("Old Tolle: \"Here, this is for you. The ferryman gave it to me on his last day. He told me to keep it for a red-haired girl who would ask about fishing. I didn't understand him then, but I think he meant you.\"")
 				GameState.add_shard()
 				GameState.save_game()
 				return " "
-			return "Old Tolle: \"The dock on Mirrormere. Float goes under, THEN you pull. Not before. Everyone pulls before.\""
+			return "Old Tolle: \"The dock is on the north shore of Mirrormere, by the old watchtower. Remember to wait until the float goes under before you pull.\""
 	return ""
 
 
@@ -272,12 +272,12 @@ func _story() -> void:
 	# Granny Iseult by her bench at the pond (standing in front of it, not in it)
 	WorldProps.bench(v, 29.0, 20.0, -2.2)
 	granny = v.villager(29.0 + sin(-2.2) * 0.85, 20.0 + cos(-2.2) * 0.85, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
-		"Granny Iseult: \"Ember, dear. Sit. ...You know, you haven't changed a bit since I was a girl. Same hair. Same scowl when the wind's in the east. I used to think you were SO grown-up, and now look, I've gone and passed y-\"\n\nShe stops. Her knitting has stopped too.\n\n\"...What was I saying? The kettle. I was saying something about the kettle.\"",
-		"Granny Iseult: \"I said nothing of the sort. Old women say all kinds of things. It's the pond; it makes one sleepy.\"",
+		"Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\"",
+		"Granny Iseult: \"Did I say that? You can't have been there, dear. I'm old, and I get mixed up sometimes.\"",
 		Villager.by_story([
-			["night", "Granny Iseult: \"I don't sleep much now. I sit and watch the Roost. Something stands under it some nights. I don't wave. One doesn't like to encourage it.\""],
-			["ashform", "Granny Iseult: \"You've been burned and come back. I can always tell - you get that look, like a room after the fire's been lit. ...Kettle. I meant the kettle.\""],
-			["", "Granny Iseult: \"Go and play, dear. You've all the time in the world. More than most.\""]]),
+			["night", "Granny Iseult: \"I don't sleep much, so I sit here and look at the Roost. Some nights a tall man stands under the tree. He never moves. I don't go near him, and you shouldn't either.\""],
+			["ashform", "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\""],
+			["", "Granny Iseult: \"Go and have some fun, dear. You have plenty of time.\""]]),
 	])
 	# Pip's slate
 	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.6, -2.4), 1.9)
@@ -290,16 +290,16 @@ func _story() -> void:
 	WorldProps.part(slate, WorldProps.ball(), Mats.toon(Color(0.55, 0.55, 0.58), {"outline": 0.0}), Vector3(0.14, 0.66, -0.03), Vector3(0.05, 0.05, 0.01), Vector3(-0.3, 0, 0))
 	for k in 3:
 		WorldProps.part(slate, WorldProps.ball(), chalk, Vector3(-0.32 + k * 0.1, 0.7 + (k % 2) * 0.04, -0.04), Vector3(0.02, 0.012, 0.005))
-	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "A child's chalk drawing on a roofing slate. The Roost, with orange scribble for leaves and birds like ticks in the sky.\n\nBeside the trunk, as tall as the first branch, a grey man. He has been given a hat, and buttons, and no face at all.\n\nUnderneath, in careful letters: THE QUIET MAN.\n---\nFlick: \"...Kids draw all sorts. I once drew a worm with legs. Come on.\"", 2.0)
+	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.\n---\nFlick: \"That's a bit creepy. Pip probably made him up. Can we go now?\"", 2.0)
 	if pip:
-		pip.lines.append(Villager.by_story([["night", "Pip: \"I'm not allowed out. I'm not out. You can't see me.\""], ["", "Pip: \"That's the quiet man. He stands by the Roost when everyone's asleep and he doesn't do anything. Mum says I dreamt him. I didn't draw his face because he hasn't got one.\""]]))
+		pip.lines.append(Villager.by_story([["night", "Pip: \"Please don't tell Mum I'm outside. I'm supposed to be in bed.\""], ["", "Pip: \"That's the quiet man. He stands by the Roost at night, when everyone is asleep. Mum says it was a dream, but I really saw him. He doesn't have a face.\""]]))
 	# the Roost's roots, after dark
 	var roots := Interactable.new("Listen at the roots", 2.2, func() -> void:
 		if GameState.is_night():
-			GameState.show_message("With an ear against the bark, under the creak of the branches: something slow. In... and out. Like a tide in a cave, a long way down.")
-			GameState.show_message("Flick: \"...Badgers. Big ones. Big, slow, enormous badgers. Let's go and stand somewhere else.\"")
+			GameState.show_message("You put your ear against the bark. Far below, under the roots, you can hear something breathing. It is very slow.")
+			GameState.show_message("Flick: \"It's probably a badger. A really, really big one. Can we go and stand somewhere else, please?\"")
 		else:
-			GameState.show_message("Warm bark, and the fuss of true phoenixes settling somewhere up in the crown. The roots go down a long way. Everyone says so."))
+			GameState.show_message("The bark is warm. You can hear the phoenixes moving around up in the branches."))
 	roots.position = WorldProps.gnd(v, Village.ROOST.x - 1.2, Village.ROOST.y - 3.6) + Vector3(0, 1.0, 0)
 	v.add_child(roots)
 

@@ -29,7 +29,7 @@ const LIDS: Array = [
 	["AN ONLY CHILD,\nAND IT SHOWED.", "\"MINE,\" says the lid."],
 ]
 const RIGHT_LID := 4
-const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING USE THE STAIRS."
+const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING USE THE STAIRS.\n---\nUnderneath, in a kinder hand:\n\nDust and ashes, please go straight through."
 const T_SHELL := "MIND THE FLOOR. It is one eggshell thick, and it was laid for people who don't weigh anything.\n\nThe living go round by the rail."
 const T_PANS := "THE GREAT LAMP IS KEPT ON THE FLOOR BELOW, where it can't be got at. It comes up when somebody of substance goes down.\n\nHook the chain on first. (The hook is downstairs. So is everybody who ever forgot.)"
 const T_GARDEN := "THE NIGHT GARDEN\n\nThe pale creeper opens in the DARK. The gold creeper opens in the LIGHT.\nThey were planted together by two people who were no longer speaking.\n---\nUnderneath: Any light will do for the gold one. Even a small one. Even one you could carry in your two hands."
@@ -109,18 +109,17 @@ func _ossuary() -> void:
 		wall.add_child(it)
 		it.action = _knock.bind(k)
 		lids.append([it, m])
-	ledger_it = carving(Vector3(-31.6, MID, -44.0), 0.5, T_LEDGER, "Read the ledger")
+	ledger_it = carving(Vector3(-31.6, MID, -44.0), 0.5, func() -> String:
+		# once she has seen the sampler upstairs, she has it in her head
+		return T_LEDGER + ("\n---\nYou remember the wool:\n\nAMBROSE and WINIFRED had HUGO, MABEL and CLEMENCE, in that order.\nHUGO wed EDITH, and they had BARNABY. CLEMENCE wed OSGOOD, and they had a dog.\nMABEL did not wed, thank you." if done("sampler") else ""), "Read the ledger")
 	# somebody who will get up, if asked
 	lay_out("porter", UnderStairFolk.new("porter"), bed_niche(r, 5.35), 0.4)
 	draught(Vector3(-22.4, MID, -53.0))
 	narrow = way_door("ossuary", "quiet", true, 0.35)
 	narrow_plate = plate(Vector3(-28.0, MID, -54.6), "dead", 1.0)
 	narrow_plate.changed.connect(func(down: bool) -> void:
-		if down and not done("narrow"):
-			mark("narrow")
-			_move_door(narrow, true)
-			thank()
-			tell("The door considers who is standing on its step.\n\n\"Evening,\" it says, and goes down into the floor."))
+		if down:
+			_narrow_opens(false))
 	carving(Vector3(-24.9, MID, -55.0), 0.0, T_NARROW, "Read the door-stone")
 	for q: Vector2 in [Vector2(-24.0, -43.4), Vector2(-24.4, -50.0)]:
 		tomb(Vector3(q.x, MID, q.y), 0.1 * q.x, "bone", "widow" if q.y > -45 else "ringer")
@@ -128,6 +127,25 @@ func _ossuary() -> void:
 	_light(Vector3(-24, MID + 4.4, -47), Color(1.0, 0.84, 0.60), 1.8, 10.0)
 	dress_room("ossuary", 7, [Vector3(-38, 0, -44), Vector3(-38, 0, -48), Vector3(-38, 0, -52), r_spot(r, 5.35)])
 	_say("ossuary", "From behind the wall comes a small dry sound. It is somebody turning over.\n---\nFlick, whispering: \"They ARE dead. They're just not ASLEEP.\"")
+
+
+## It opens to anybody who is not altogether alive: one of the dead on the step - or her, as ash.
+func _narrow_opens(ashen: bool) -> void:
+	if done("narrow"):
+		return
+	mark("narrow")
+	_move_door(narrow, true)
+	thank()
+	tell("The door considers who is standing on its step.\n\n\"Evening,\" it says, and goes down into the floor." + ("\n---\nFlick: \"It thought you were - \" He stops. \"Well. You WERE, for a second.\"" if ashen else ""))
+
+
+func _tick_narrow(ember: EmberPlayer) -> void:
+	if here != "ossuary" or done("narrow") or GameState.message_text != "" or flat_dist(ember.global_position, Vector3(-28.0, 0, -55.4)) > 1.9:
+		return
+	if ember._ash > 0.0:
+		_narrow_opens(true)
+	elif ember.is_on_floor() and once("narrow_living"):
+		tell("The door looks you up and down.\n\n\"Breathing,\" it says. \"THE STAIRS.\"")
 
 
 func r_spot(r: Room, a: float) -> Vector3:
@@ -661,6 +679,8 @@ func _tick_lantern(delta: float) -> void:
 	if _cart_at != want:
 		_cart_at = _cart_at.move_toward(want, delta * 2.4)
 		_cast_all()
+	if stop == FIT and _cart_at == want and wash_lamp.lit and GameState.message_text == "" and once("washed_out"):
+		tell("For a moment something very faint stands in every one of the painted hands. The big lamp by the wall washes it out again.\n---\nFlick: \"THAT was something! It's too BRIGHT in here. Do the birthday cake thing.\"")
 	var a: float = move_toward(_shadow_mat.albedo_color.a, 0.05 if wash_lamp.lit else 0.84, delta * 1.5)
 	_shadow_mat.albedo_color.a = a
 	if done("lantern"):

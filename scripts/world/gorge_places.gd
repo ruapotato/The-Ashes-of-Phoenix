@@ -68,7 +68,7 @@ func _stairs() -> void:
 		var yaw: float = f.basis.get_euler().y
 		g.spots[id] = [f * Vector3(0, 0.25, 1.9), yaw]
 		# (the board stands on the landing, to one side)
-		_board(f * Vector3(2.9, -0.02, 1.7), yaw - 0.5, "UP: HEARTHVALE.\nDOWN: us.\n\nMind the edge. Mind the drips. Mind Clem, he worries." if home else "UP: SUNREACH FIELD.\nDOWN: us.\n\nThe bridge is CLOSED FOR REPAIRS.\n(The date on this has been changed a great many times.)", "West stair" if home else "East stair")
+		_board(f * Vector3(2.9, -0.02, 1.7), yaw - 0.5, "UP: HEARTHVALE.\nDOWN: the Trestle family.\n\nPlease watch your step. The stairs are wet." if home else "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nThe bridge is CLOSED FOR REPAIRS, sorry.", "West stair" if home else "East stair")
 
 
 func _board(at: Vector3, yaw: float, text: String, _title: String = "") -> void:
@@ -265,7 +265,7 @@ func _old_man() -> void:
 		g._rim_tree(p7 + Vector3(0, 1.0, 0), 0.55 + 0.15 * absf(sin(k7 * 2.0)))
 	work(f.origin + Vector3(0, 1.0, 0), 8.0)
 	VillageBuild.kept_stone(g, "gg_s_eye", 20, f * Vector3(0.0, 13.0, 0.4))
-	WorldProps.plaque(g, L.ground(-1.6, -19.0) + Vector3(0, 1.0, 0), "Look at the old man", "A stone head as big as a barn, bent down to the river with its eyes shut. Half the water goes in at its mouth and does not seem to make it any happier.\n\nSomebody has cut the lips a little finer than the river would have bothered to. The rest was like that already.\n---\nFlick: \"Sixty years of drinking and he's STILL thirsty. ...Longer than that, look at him. Six hundred.\"", 3.0)
+	WorldProps.plaque(g, L.ground(-1.6, -19.0) + Vector3(0, 1.0, 0), "Look at the old man", "This is a giant stone head, as big as a barn. Its eyes are closed, and half of the river flows into its mouth.\n\nSomeone carved the lips a long time ago. The wind and the water did the rest.\n---\nFlick: \"So this is the old man who's drinking! Let's not get swallowed.\"", 3.0)
 	work(L.ground(-1.6, -19.0), 1.4)
 
 
@@ -314,7 +314,7 @@ func _garden() -> void:
 	g.batch(K.vine(1, 5.5), K.mat("vine"), hang.slice(0, 26), 110.0)
 	g.batch(K.vine(0, 3.5), K.mat("vine_red"), hang.slice(26), 110.0)
 	garden_top = top[top.size() - 4]
-	var cache := WorldCache.new("gg_garden", true, 0, "Bedded in the flowers, where nobody has been to pick any of them. The lid says, in the same tall letters as everything else down here: FOR WHOEVER PUTS IT BACK.")
+	var cache := WorldCache.new("gg_garden", true, 0, "You find a box in the flowers. The words on the lid say: FOR THE PERSON WHO PUTS THE BRIDGE BACK.")
 	cache.position = garden_top + Vector3(0.7, 0.0, 0)
 	cache.rotation.y = -PI * 0.5
 	g.add_child(cache)
@@ -322,8 +322,8 @@ func _garden() -> void:
 	VillageBuild.kept_stone(g, "gg_s_gard2", 5, top[5] + Vector3(-0.8, 0.02, 0))
 	WorldProps.plaque(g, a + Vector3(0.9, 0.9, 1.0), "Look at the posts", func() -> String:
 		if span.on:
-			return "A little rope bridge, every knot of it new. It goes up to the top terrace, where the flowers are."
-		return "Two posts here, and two more on the terrace beyond, and four rotten planks. There was a bridge between them once, just wide enough for somebody with a watering can.\n---\nFlick: \"%s\"" % ("You know what to do with THOSE." if GameState.has_item("rekindle") else "Everything round here is a bridge that isn't."), 2.4)
+			return "This little rope bridge goes up to the garden, where the flowers are."
+		return "There are two posts here and two more on the other side, with a few rotten boards. There was a small bridge here once.\n---\nFlick: \"%s\"" % ("You can fix that now, Ember!" if GameState.has_item("rekindle") else "There isn't a single whole bridge around here!"), 2.4)
 
 
 # ---------------------------------------------------------------- the caves
@@ -331,7 +331,7 @@ func _garden() -> void:
 func _veil() -> void:
 	var f: Transform3D = L.frame("veil")
 	K.tunnel(g, f, PackedVector3Array([Vector3(0, 0, 0.3), Vector3(0, 0.02, -1.8), Vector3(0.5, 0.05, -4.4), Vector3(0.7, 0.05, -7.2), Vector3(0.4, 0.05, -9.4)]), [[1.9, 3.6], [1.8, 3.2], [3.0, 3.9], [3.4, 4.2], [2.4, 3.4]], "cave", 1.1, 0.4)
-	var c := WorldCache.new("gg_veil", false, 30, "Behind the water, dry as a cupboard. Whoever hid this liked being able to hear that nobody was coming.")
+	var c := WorldCache.new("gg_veil", false, 30, "You find something behind the waterfall, where it is dry.")
 	c.position = f * Vector3(0.6, 0.05, -7.9)
 	c.basis = f.basis
 	g.add_child(c)
@@ -340,7 +340,7 @@ func _veil() -> void:
 	pic.basis = f.basis * Basis(Vector3.UP, -PI * 0.5 - 0.08)
 	var slab := WorldProps.body(g, f * Vector3(2.97, 0.0, -5.8), f.basis.get_euler().y - PI * 0.5 - 0.08)
 	WorldProps.part(slab, C.weathered(MeshKit.round_box(Vector3(2.35, 2.55, 0.24), 0.08, 0.05, 4), 0.02), K.mat("block"), Vector3(0, 1.22, -0.0))
-	WorldProps.plaque(g, f * Vector3(2.3, 1.1, -5.2), "Look at the painting", "Under the drips, on a slab somebody has set up to keep it dry: a girl with red hair, in a green dress of no fashion anybody remembers, holding out both her hands. Behind her, faint, the first six stones of an arch.\n\nUnderneath, in letters so old they have gone round at the corners: SHE HELD THE FIRST ONE TILL THE OTHERS CAME.\n---\nFlick: \"That's the OLD bridge. The stone one. That's hundreds of years ago. ...She's got your ears.\"", 1.9)
+	WorldProps.plaque(g, f * Vector3(2.3, 1.1, -5.2), "Look at the painting", "This old stone has a painting on it. A girl with red hair and a green dress is holding out both of her hands. Behind her you can see the first stones of a bridge.\n\nThe old letters underneath say: SHE HELD THE FIRST ONE UNTIL THE OTHERS CAME.\n---\nFlick: \"That's the old stone bridge, and it's hundreds of years old! And she looks like you again.\"", 1.9)
 	K.light(g, f * Vector3(0.6, 2.4, -5.4), Color(0.62, 0.95, 0.90), 1.1, 7.0)
 	# the veil itself comes straight down from the rim, well out from the rock
 	var z := 27.0
@@ -364,8 +364,8 @@ func _culvert() -> void:
 	K.light(g, f * Vector3(-0.3, 2.1, -4.6), Color(1.0, 0.62, 0.32), 1.0, 5.0)
 	WorldProps.plaque(g, f * Vector3(0, 1.1, 0.2), "Look through the bars", func() -> String:
 		if GameState.flag("freed_gg_culvert"):
-			return "An iron grate, and nobody behind it."
-		return "An old drain, with an iron grate across it, and behind the grate a cage, and in the cage two bright eyes that have seen people stop and look before.\n---\nFlick: \"That's THISTLE. No - that's her sister. HOLD ON! We'll be - we'll get - %s\"" % ("Ember, you can go through that. You can go through that like SMOKE." if GameState.has_item("ashform") else "we'll come BACK, all right? As soon as we're thinner!"), 1.9)
+			return "There is nobody behind the bars anymore."
+		return "There are bars across this old drain. Behind them is a cage, and two bright eyes are looking at you.\n---\nFlick: \"That's THISTLE! No, it's her sister! Hold on, we'll get you out! %s\"" % ("Ember, you can go through there as ash!" if GameState.has_item("ashform") else "We'll come back as soon as we know how!"), 1.9)
 
 
 func _briar() -> void:
@@ -374,7 +374,7 @@ func _briar() -> void:
 	bramble = WorldBramble.new("gg_briar", 3.4, 2.7, 1.2)
 	bramble.transform = f.translated_local(Vector3(0, 0, 0.35))
 	g.add_child(bramble)
-	var c := WorldCache.new("gg_briar", true, 0, "The briar had grown right round it, as if it had been told to.")
+	var c := WorldCache.new("gg_briar", true, 0, "The thorns have grown all the way around this one.")
 	c.position = f * Vector3(-0.4, 0.05, -5.0)
 	c.basis = f.basis
 	g.add_child(c)
@@ -390,7 +390,7 @@ func _shelf() -> void:
 		work(line[i], 1.6)
 	var nest := WorldProps.part(WorldProps.body(g, shelf_at + Vector3(0.6, 0.12, -1.4)), WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), WorldProps.mat("nest"), Vector3.ZERO, Vector3.ONE * 0.62)
 	nest.set_meta("nobake", true)
-	WorldProps.plaque(g, shelf_at + Vector3(0.6, 0.6, -1.0), "Look in the nest", "Swifts. Somebody has been leaving them ends of red thread, and they have used every one.\n---\nFlick: \"You can see the bridge from here. The UNDERNEATH of it. There's a chalk line all the way across the end, dead straight, and then it's just... cut.\"", 2.0)
+	WorldProps.plaque(g, shelf_at + Vector3(0.6, 0.6, -1.0), "Look in the nest", "There is a bird's nest here. Someone has given the birds some red thread, and they have used all of it.\n---\nFlick: \"You can see the bridge from below! There's a white chalk line across the end, and right there it stops. Somebody cut it.\"", 2.0)
 
 
 # ---------------------------------------------------------------- light, dark, and what has washed up
@@ -459,14 +459,14 @@ func _logs() -> void:
 	var z := 147.6
 	WorldProps.collider(WorldProps.body(g, Vector3(L.centre(z), 0, z + 0.6)), Vector3(22.0, 7.0, 0.5), Vector3(0, 0.4, 0))
 	var s := WorldProps.body(g, L.ground(L.tow_u(141.0) + 0.8, 141.0), -PI * 0.5)
-	WorldProps.plaque(s, Vector3(0, 0.9, 0), "Look at the end of the river", "The last pool goes quiet, and brown, and slides under the wall at the bottom without a sound. The raftmen called it the Swallow, and put a boom across it, and never mentioned it again.\n---\nFlick: \"Where does it come OUT?\"\n\nMirrormere, probably.\n\nFlick: \"PROBABLY?\"", 2.6)
+	WorldProps.plaque(s, Vector3(0, 0.9, 0), "Look at the end of the river", "The river goes quiet here and flows away under the rock. The people here call this place the Swallow.\n---\nFlick: \"Where does the water go?\"\n\nIt probably goes to Mirrormere.\n\nFlick: \"Probably? Then let's not swim in there.\"", 2.6)
 
 
 func _signs() -> void:
 	g.works.append([L.tow(-112.0), 1.2])
-	_board(L.ground(L.tow_u(-113.0) + 1.3, -113.0), -1.9, "THE HEAD.\n\nRAFTS: put in here. Keep your line. Sing.\nEVERYBODY ELSE: the path goes back down the way you came. It is the only thing here that does.")
-	_board(L.ground(L.tow_u(70.0) - 1.3, 71.0), -1.2, "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.\n\nThe river goes one way. This path goes both. Think on.")
-	_board(L.ground(L.tow_u(30.5) + 1.2, 31.5), -2.4, "STAIR, just here, up to Sunreach Field.\nFOOTBRIDGE, down a bit: the Trestles, and the stair to Hearthvale.\nUP THE PATH: the Old Man, the garden, the Head.")
+	_board(L.ground(L.tow_u(-113.0) + 1.3, -113.0), -1.9, "THE HEAD\n\nRAFTS start here. Follow the song.\nIF YOU ARE WALKING, take the path back down.")
+	_board(L.ground(L.tow_u(70.0) - 1.3, 71.0), -1.2, "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.\n\nThe river only goes one way, but this path goes both ways.")
+	_board(L.ground(L.tow_u(30.5) + 1.2, 31.5), -2.4, "STAIRS, right here: up to Sunreach Field.\nFOOTBRIDGE, a bit further down: the Trestles, and the stairs to Hearthvale.\nUP THE PATH: the Old Man, the garden, the Head.")
 	work(L.ground(L.tow_u(-113.0) + 1.3, -113.0), 0.9)
 	work(L.ground(L.tow_u(70.0) - 1.3, 71.0), 0.9)
 	work(L.ground(L.tow_u(30.5) + 1.2, 31.5), 0.9)

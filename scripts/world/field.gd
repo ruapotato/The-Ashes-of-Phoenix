@@ -305,7 +305,7 @@ func _circle() -> void:
 	glow.omni_range = 26.0
 	glow.position = Vector3(0, 5, 0)
 	shard.add_child(glow)
-	signpost(5.5, 5.5, 0.8, "THE SUNSTONE CIRCLE\n\nWEST - Hearthvale, over the gorge. Tansy's ranch, the Burnt Keep and Kite Hill lie off this road.\nEAST - Sunreach, city of the dawn, past the Millbrook bridge.\nNORTH - the Cinder Slopes and the Pyre Pass.\nSOUTH - the fen, and Mirrormere.")
+	signpost(5.5, 5.5, 0.8, "THE SUNSTONE CIRCLE\n\nWEST - Hearthvale, across the gorge. Tansy's ranch, the Burnt Keep and Kite Hill are along this road.\nEAST - Sunreach, City of the Dawn, past the Millbrook bridge.\nNORTH - the Cinder Slopes and the Pyre Pass.\nSOUTH - the fen, and Mirrormere.")
 	for p: Vector2 in [Vector2(-18, 14), Vector2(20, -16), Vector2(16, 20)]:
 		var c := Cinderling.new()
 		c.position = ground(p.x, p.y) + Vector3(0, 0.04, 0)
@@ -362,11 +362,11 @@ func _town() -> void:
 		part(wall, MeshKit.column([[hgt, rad + 0.5, rad + 0.5], [hgt + rad * 1.6, 0.1, 0.1]], 10), roof, Vector3(0, 0, 0)).position = Vector3(wall.get_child(wall.get_child_count() - 2).position.x, 0, z)
 	villager(TOWN_X - 6.5, 4.0, -PI / 2.0, {"robe": Color(0.75, 0.20, 0.16), "hair": Color(0.2, 0.15, 0.12), "hat": "straw", "scale": 1.1}, [
 		Villager.by_story([
-			["night", "Gate Guard: \"Shut till sun-up. Ash-storm season: nothing with wings or scales or - \" he squints at your hair \" - or whatever you are comes in after dusk.\""],
-			["", "Gate Guard: \"The great gates stay barred - ash-storm season - but the wicket's open till dusk. Go on through. Mind the Bellwarden; he's in a mood. The Dawnbell hasn't rung in weeks.\""]]),
-		"Gate Guard: \"If you're caught out here at night, the caravaners keep a fire by the wall. Stay near it.\"",
+			["night", "Gate Guard: \"We're closed until sunrise. I can't let anyone in after dark, not even you. You can wait by the fire over there, where it's safe.\""],
+			["", "Gate Guard: \"The big gates are closed, but you can use the small door until sunset. Go on in. Our bell hasn't rung for weeks, so the Bellwarden is worried. Be nice to him.\""]]),
+		"Gate Guard: \"If you're out here at night, go to the fire by the wall. The travelers there will look after you.\"",
 	])
-	signpost(TOWN_X - 9.0, -5.0, -PI / 2.0, "SUNREACH - City of the Dawn.\nGreat gates closed by order of the Bellwarden.\nThe wicket is open from sun-up to dusk.")
+	signpost(TOWN_X - 9.0, -5.0, -PI / 2.0, "SUNREACH - City of the Dawn.\nThe big gates are closed by order of the Bellwarden.\nThe small door is open from sunrise to sunset.")
 
 
 ## Mount Pyre smoulders to the north; a rockslide has buried the pass.
@@ -405,7 +405,7 @@ func _mountain() -> void:
 	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void: get_tree().call_group("main", "goto", "pyre"))
 	onward.position = Vector3(0, 1.5, 1.5)
 	cave.add_child(onward)
-	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nBuried. The mountain shook the night the gate in Northvale lit.\nNo hands will clear this - it wants fire hotter than any forge.")
+	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nRocks fell on the road, on the night the gate in Northvale lit up.\nThey are too big to dig out. Only a very hot fire could clear them.")
 
 
 ## The Flare burns the rockslide away and opens the road to Mount Pyre.
@@ -423,7 +423,7 @@ func on_flare(at: Vector3) -> void:
 	_slide.clear()
 	_slide_wall.queue_free()
 	GameState.set_objective("Enter the Pyre Pass")
-	GameState.show_message("The stone does not melt. It remembers being fire, and lets go.\n\nThe Pyre Pass is open.")
+	GameState.show_message("The rocks glow, and then they crumble away.\n\nThe Pyre Pass is open.")
 
 
 ## Heron's Watch: an old lookout on the north shore. A ramp winds to the top - and from the top,
@@ -509,16 +509,17 @@ func _island() -> void:
 		Threshold.enter(self, "shrine", {"at": door.global_position, "way": door.global_basis.z, "leaves": leaves, "shut": [shut], "glow": Color(0.42, 0.86, 1.0), "warm": [[inner, Color(0.35, 1.15, 1.6)]], "deep": 1.8,
 			"sounds": [[0.0, "stone", -4.0, 0.85], [0.5, "stone", -8.0, 1.05], [0.35, "splash", -14.0, 0.5], [0.6, "wisp", -12.0, 0.7]]})
 	door.add_child(enter)
+	DungeonFronts.lake(door, self)          # the temple it is the door of
 	# sheer all the way round: nobody climbs out of the water here, she has to come down from above
 	var crag := solid(Vector3(ISLE.x, 0, ISLE.y))
 	part(crag, MeshKit.column([[-4.5, 10.6, 10.4], [-2.0, 10.0, 10.2], [-0.7, 9.7, 9.6], [0.3, 9.75, 9.5], [1.0, 9.35, 9.4], [1.27, 8.9, 8.9]], 17), _rock_mat)
 	WorldProps.cyl(crag, 9.4, 5.75, Vector3(0, -4.5, 0))
-	for k in 5:
-		var a: float = TAU * k / 5.0 + 0.4
-		tree(ISLE.x + sin(a) * 5.5, ISLE.y + cos(a) * 5.5, 0.9, 0)
+	part(crag, MeshKit.blob(45, 0.16, 2.2), Mats.toon(Color(0.34, 0.54, 0.19), {"outline": 0.0, "rim": 0.0, "grain": 0.35, "grain_scale": 1.4}), Vector3(0, 1.27, 0), Vector3(7.7, 0.09, 7.5))      # turf, in a ragged mat
+	for a: float in [1.55, 2.55, 3.65, 4.55, 5.45]:           # (clear of the temple, and of the grass in front of its doors)
+		tree(ISLE.x + sin(a) * 7.7, ISLE.y + cos(a) * 7.7, 0.62, 0)
 	for k in 6:
 		var a: float = TAU * k / 6.0
-		sunstone(ISLE.x + sin(a) * 3.2, ISLE.y - 2.0 + cos(a) * 3.2, 5)
+		sunstone(ISLE.x + sin(a) * 6.0, ISLE.y - 1.0 + cos(a) * 6.0, 5)
 
 
 ## One leaf of the shrine's door: green bronze staves, with water cut across them and half of a drop at the edge.
@@ -569,7 +570,7 @@ func _lake() -> void:
 	boat.rotation = Vector3(0.1, 0.7, 0.35)
 	add_child(boat)
 	part(boat, MeshKit.shaped_column([[-2.2, 0.05, 0.3, 0.02], [-1.6, 0.7, 0.5, 0.1], [0.0, 0.95, 0.6, 0.1], [1.6, 0.7, 0.5, 0.1], [2.3, 0.05, 0.35, 0.02]], 14), wood, Vector3.ZERO, Vector3.ONE, Vector3(PI / 2.0, 0, 0))
-	signpost(-3.0, LAKE.y - 49.5, 0.0, "MIRRORMERE\n\nThe ferryman has not come since the water went still.\nThey say something under it is holding its breath.")
+	signpost(-3.0, LAKE.y - 49.5, 0.0, "MIRRORMERE\n\nThe ferry has stopped running, because the water has gone still.\nPeople say there is something under the lake.")
 	for k in 8:
 		var a: float = TAU * k / 8.0
 		if height_at(LAKE.x + sin(a) * 49.0, LAKE.y + cos(a) * 49.0) > 0.1:
@@ -579,9 +580,9 @@ func _lake() -> void:
 func _wayside() -> void:
 	villager(-139.0, 5.0, -1.2, {"robe": Color(0.25, 0.45, 0.50), "hair": Color(0.80, 0.30, 0.12), "hat": "straw"}, [
 		func() -> String: return (get_node("WorldField") as WorldField).give_parcel(),
-		"Peddler Voss: \"Flew the gorge, did you? Ha! Then the old stories about Hearthvale are true.\"",
-		"Peddler Voss: \"If it's the island you want - there's a watchtower on Mirrormere's north shore. Heron's Watch. The ferryman used to stand up top and stare at that island for hours. Never said why.\"",
-		"Peddler Voss: \"Odd thing. Every old door in this country has the same girl painted on it. Red hair. My grandmother said HER grandmother saw her once. Same girl.\"",
+		"Peddler Voss: \"Did you just fly across the gorge? I heard stories about people from Hearthvale doing that, but I never believed them!\"",
+		"Peddler Voss: \"Do you want to get to the island? There's an old watchtower on the north shore of Mirrormere, called Heron's Watch. I think you could glide over from the top.\"",
+		"Peddler Voss: \"I've seen a lot of old doors on my travels, and they all have the same red-haired girl painted on them. My grandmother said her own grandmother met that girl once.\"",
 		func() -> String: return (get_node("WorldField") as WorldField).give_parcel(),
 	])
 	var wood := Mats.toon(Color(0.46, 0.32, 0.20), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
@@ -592,7 +593,7 @@ func _wayside() -> void:
 		part(camp, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.3, 0), Vector3(-0.1, 0.55, 0), Vector3(0, 0.8, 0), 6), MeshKit.taper(7, Vector2(0.14, 0.14), Vector2(0.17, 0.17), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(2.6, 0.1, -0.8), Vector3.ONE, Vector3(0, k * 2.1, 0))
 	cylinder_collider(camp, 1.3, 1.6)
 	block(camp, Vector3(0.7, 0.5, 0.5), Vector3(-2.0, 0.25, 0.6), wood)
-	signpost(WEST_X + 24.0, 4.5, PI / 2.0, "SUNREACH FIELD\n\nWest: the gorge, and Hearthvale beyond it.\nEast: the Sunstone Circle, a good half-hour on foot. Sunreach is as far again.\nKeep to the road. The cinderlings do not.")
+	signpost(WEST_X + 24.0, 4.5, PI / 2.0, "SUNREACH FIELD\n\nWest: the gorge, and Hearthvale.\nEast: the Sunstone Circle, and then Sunreach. It is a long walk.\nStay on the road. There are cinderlings in the grass.")
 	for c: Array in [["field_west", Vector2(-222, -96)], ["field_east", Vector2(214, 128)]]:
 		var q: Vector2 = c[1]
 		var cage := CagedPhoenix.new(c[0])

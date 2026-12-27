@@ -27,6 +27,9 @@ const LOOK := {
 		"f_dark": Color(0.10, 0.11, 0.13), "f_light": Color(0.38, 0.37, 0.38), "inlay": Color(0.80, 0.46, 0.22), "laid": 3, "f_damp": 0.35, "dust": 0.35, "lamp": Color(1.0, 0.64, 0.32), "c1": Color(0.7, 0.36, 0.16)},
 	"bier": {"dark": Color(0.13, 0.12, 0.17), "light": Color(0.50, 0.47, 0.54), "trim": Color(0.70, 0.60, 0.80), "moss": Color(0.18, 0.20, 0.26), "skin": 0, "damp": 0.2, "niches": 0.34, "low": 2.5,
 		"f_dark": Color(0.17, 0.15, 0.21), "f_light": Color(0.50, 0.47, 0.54), "inlay": Color(0.66, 0.52, 0.76), "laid": 2, "f_damp": 0.1, "dust": 0.5, "lamp": Color(0.92, 0.78, 1.0), "c1": Color(0.36, 0.20, 0.46)},
+	# (the Candle Walk: the bier-hall's stone, but no painted niches - its vault is long and low, and would draw them out into streaks)
+	"walk": {"dark": Color(0.13, 0.12, 0.17), "light": Color(0.50, 0.47, 0.54), "trim": Color(0.70, 0.60, 0.80), "moss": Color(0.18, 0.20, 0.26), "skin": 0, "damp": 0.2, "niches": 0.0, "low": 9.0,
+		"f_dark": Color(0.17, 0.15, 0.21), "f_light": Color(0.50, 0.47, 0.54), "inlay": Color(0.66, 0.52, 0.76), "laid": 2, "f_damp": 0.1, "dust": 0.5, "lamp": Color(0.92, 0.78, 1.0), "c1": Color(0.36, 0.20, 0.46)},
 	"chapel": {"dark": Color(0.04, 0.16, 0.15), "light": Color(0.32, 0.62, 0.52), "trim": Color(0.94, 0.86, 0.62), "moss": Color(0.10, 0.34, 0.22), "skin": 5, "damp": 0.7, "niches": 0.20, "low": 2.6,
 		"f_dark": Color(0.12, 0.24, 0.23), "f_light": Color(0.52, 0.68, 0.58), "inlay": Color(0.90, 0.86, 0.68), "laid": 5, "f_damp": 0.6, "dust": 0.0, "lamp": Color(0.62, 1.0, 0.72), "c1": Color(0.12, 0.44, 0.36)},
 	"canal": {"dark": Color(0.04, 0.09, 0.10), "light": Color(0.22, 0.36, 0.34), "trim": Color(0.50, 0.62, 0.44), "moss": Color(0.10, 0.30, 0.16), "skin": 0, "damp": 0.9, "niches": 0.26, "low": 1.2,
@@ -432,6 +435,22 @@ func _tick_raised(ember: EmberPlayer, delta: float) -> void:
 
 
 ## What they got up for is done: they may lie down again.
+## A locked door that will not take a key before its time, and says why.
+func not_before(d: StaticBody3D, ready_: Callable, why: String) -> void:
+	for c in d.get_children():
+		if c is Interactable:
+			var it := c as Interactable
+			var turn: Callable = it.action
+			it.action = func() -> void:
+				if it.enabled and not ready_.call():
+					var ch: DoorLock = chains_on(d)
+					if ch != null:
+						ch.rattle()
+					tell(why)
+				else:
+					turn.call()
+
+
 func thank() -> void:
 	if ally() != null:
 		ally().let_go()

@@ -16,6 +16,7 @@ var _hurt: float = 0.0
 var _bite: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _woke := false
+var brute: BruteBody = null     # what a brute looks like: it has a body of its own
 var _home := Vector3.ZERO      # where it woke: it makes for here when it cannot get at her
 var _drive := Vector3.ZERO     # the horizontal push of the hop it is in the middle of
 var _from := Vector3.ZERO      # where its last hop started
@@ -68,6 +69,11 @@ func make_brute() -> void:
 	size = 2.4
 	hp = 7
 	music_cue = "combat"
+	_body.visible = false
+	brute = BruteBody.new()
+	brute.host = self
+	add_child(brute)
+	move_child(brute, 0)          # (the shape it collides with stays the last of its children)
 	hop_speed = 4.6
 	var cs: CollisionShape3D = get_child(get_child_count() - 1) as CollisionShape3D
 	(cs.shape as SphereShape3D).radius = 0.36 * size

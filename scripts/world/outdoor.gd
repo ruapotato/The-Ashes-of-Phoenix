@@ -225,6 +225,8 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 	var radii: Array = []
 	for k in pts.size():
 		radii.append(lerpf(0.34, 0.14, float(k) / (pts.size() - 1)) * s * (1.25 if k == 0 else 1.0))
+	pts.insert(0, Vector3(0, -0.9 * maxf(1.0, s), 0))          # it goes on down into the ground, so that no slope shows its foot
+	radii.insert(0, float(radii[0]) * 1.05)
 	var trunk := MeshInstance3D.new()
 	trunk.mesh = MeshKit.tube(pts, radii, 8)
 	trunk.material_override = _trunk_mat
@@ -313,9 +315,18 @@ static func dome_collider(body: Node3D, half_width: float, top: float, base_y: f
 	return cs
 
 
+## How far the ground falls away within r of a spot: what is flat underneath is let in by about this much.
+func falls(x: float, z: float, r: float) -> float:
+	var h: float = height_at(x, z)
+	var low: float = h
+	for k in 6:
+		low = minf(low, height_at(x + sin(k * PI / 3.0) * r, z + cos(k * PI / 3.0) * r))
+	return clampf(h - low, 0.0, r * 0.6)
+
+
 func rock(x: float, z: float, s: float) -> void:
 	var r := StaticBody3D.new()
-	r.position = Vector3(x, height_at(x, z) + s * 0.2, z)
+	r.position = Vector3(x, height_at(x, z) + s * 0.2 - falls(x, z, s * 0.85) * 0.8, z)
 	r.rotation.y = rng.randf() * TAU
 	var mi := MeshInstance3D.new()
 	mi.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
@@ -337,7 +348,7 @@ func bush(x: float, z: float) -> void:
 	var sc: float = rng.randf_range(0.5, 1.2)
 	var scl := Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
 	var b: StaticBody3D = Bush.new(mat) if sc < Bush.CUT_BELOW else StaticBody3D.new()
-	b.position = Vector3(x, height_at(x, z), z)
+	b.position = Vector3(x, height_at(x, z) - falls(x, z, sc) * 0.7, z)
 	b.rotation.y = rng.randf() * TAU
 	part(b, mesh, mat, Vector3(0, sc * 0.25, 0), scl)
 	dome_collider(b, (scl.x + scl.z) * 0.5 * 0.8, sc * 0.95)

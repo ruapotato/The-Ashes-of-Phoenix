@@ -26,6 +26,7 @@ var _t := 0.0
 var _hinted := false
 var _told := false
 var _adds: Array = []
+var body: LastFireBody        # everything there is to see of it
 var _core: Node3D
 var _core_mat: ShaderMaterial
 var _floor_mat: ShaderMaterial
@@ -40,38 +41,9 @@ func _init() -> void:
 	_core = Node3D.new()
 	_core.position.y = 1.4
 	add_child(_core)
-	var heart := MeshInstance3D.new()
-	heart.mesh = MeshKit.blob(21, 0.22, 1.5)
-	heart.material_override = _core_mat
-	heart.scale = Vector3.ONE * 0.85
-	_core.add_child(heart)
-	var ball := SphereMesh.new()
-	ball.radius = 1.0
-	ball.height = 2.0
-	var m_eye := Mats.toon(Color(1.0, 0.95, 0.7), {"emission": Color(4.0, 3.0, 1.2), "outline": 0.0})
-	for k in 4:
-		var e := MeshInstance3D.new()
-		e.mesh = ball
-		e.material_override = m_eye
-		e.position = Vector3(sin(k * PI / 2.0), 0.15, cos(k * PI / 2.0)) * 0.78
-		e.scale = Vector3(0.16, 0.10, 0.16)
-		_core.add_child(e)
-	var fm := Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.4, 0.0)
-	for k in 6:
-		var a: float = k * TAU / 6.0
-		var tip := Vector3(sin(a) * 0.5, 1.5 + (k % 2) * 0.5, cos(a) * 0.5)
-		var f := MeshInstance3D.new()
-		f.mesh = MeshKit.tube(MeshKit.bezier(Vector3(sin(a), 0, cos(a)) * 0.4, Vector3(sin(a) * 0.9, 0.5, cos(a) * 0.9), tip * 0.8, tip, 7), MeshKit.taper(8, Vector2(0.28, 0.28), Vector2(0.32, 0.32), 0.25), 8)
-		f.material_override = fm
-		_core.add_child(f)
-	# iron bands that hold it, and the crown it spits from
-	var iron := ForgeProps.iron()
-	for y: float in [0.25, 2.9]:
-		var band := MeshInstance3D.new()
-		band.mesh = MeshKit.ring(1.25, 1.25, Vector2(0.08, 0.12), 20)
-		band.material_override = iron
-		band.position.y = y
-		add_child(band)
+	body = LastFireBody.new()
+	body.host = self
+	add_child(body)
 	var cs := CollisionShape3D.new()
 	var sph := SphereShape3D.new()
 	sph.radius = 0.85
@@ -123,6 +95,7 @@ func _ready() -> void:
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.vertex_color_use_as_albedo = true
 	sm.albedo_color = Color(1.3, 0.6, 0.15)
+	sm.albedo_texture = FoeKit._soft_dot().albedo_texture       # (tongues, not bricks)
 	quad.material = sm
 	_fire.mesh = quad
 	_fire.position.y = 0.1
@@ -165,7 +138,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		Sfx.play("block", -6.0, 0.7)
 		if not _hinted:
 			_hinted = true
-			GameState.show_message("Flick: \"It's behind BARS, Ember. Fire goes through bars and it does not CARE about fire. You know what else goes through bars? ...No, not me. YOU.\"")
+			GameState.show_message("Flick: \"The fire is behind bars, and our fire can't hurt it. But you can go through bars when you're ash! Then hit it from the inside!\"")
 		return
 	if state != "spent":
 		Sfx.play("block", -6.0, 0.7)
@@ -181,18 +154,13 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			if is_instance_valid(a):
 				(a as Node).queue_free()
 		died.emit()
-		var tw := create_tween()
-		# the fire makes one last rush at the bars, gets nowhere, and goes down gulp by gulp
-		tw.tween_property(_core, "scale", Vector3.ONE * 1.5, 0.25)
-		tw.tween_callback(func() -> void:
-			Sfx.play("flare", 0.0, 0.5)
-			FoeKit.puff_in(get_parent(), _core.global_position, Color(1.0, 0.55, 0.15), 60, 7.0, 0.3))
-		tw.tween_property(_core, "scale", Vector3(0.9, 1.7, 0.9), 0.18)
-		tw.tween_property(_core, "scale", Vector3(1.2, 0.6, 1.2), 0.20)
-		tw.tween_property(_core, "scale", Vector3(0.6, 1.1, 0.6), 0.20)
-		tw.tween_property(_core, "scale", Vector3.ZERO, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(_light, "light_energy", 0.0, 0.9)
-		tw.tween_callback(queue_free)
+		# what there was of it to see goes out in its own time, and in the way it was told to the smith it would
+		body.reparent(get_parent(), true)
+		body.perish()
+		remove_from_group("enemy")
+		collision_layer = 0
+		create_tween().tween_property(_light, "light_energy", 0.0, 2.4)
+		get_tree().create_timer(2.5).timeout.connect(queue_free)
 
 
 func _expel(ember: Node3D, burn: bool) -> void:
@@ -243,7 +211,7 @@ func _physics_process(delta: float) -> void:
 					_summon()
 				if not _told:
 					_told = true
-					GameState.show_message("The Last Fire draws breath, and every bellows in the mountain draws with it. The floor of the crucible begins to glow.")
+					GameState.show_message("The Last Fire takes a deep breath. The floor starts to glow.")
 		"inhale":
 			var k: float = 1.0 - _timer / 2.0
 			_floor_mat.set_shader_parameter("emission", Color(0.55, 0.12, 0.01) * k * k)

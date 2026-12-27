@@ -85,6 +85,11 @@ func to_disc(p: Vector2) -> Vector2:
 	return (p - _here).rotated(turn) * (R / metres)
 
 
+func _exit_tree() -> void:
+	MapLand.let_go()
+	MapInk.let_go()
+
+
 func _process(delta: float) -> void:
 	if main == null:
 		main = get_tree().get_first_node_in_group("main")

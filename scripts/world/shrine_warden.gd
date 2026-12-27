@@ -23,6 +23,7 @@ var _shut := false                # its fire has just been put out: closed tight
 var _prev := "chase"
 var _waves: Array = []            # [MeshInstance3D, radius, seconds until it starts]
 var _wave_mat: ShaderMaterial
+var body: StillwaterBody          # everything there is to see of it
 
 
 func _init() -> void:
@@ -30,7 +31,24 @@ func _init() -> void:
 	hp = 12
 	music_cue = "boss"
 	add_to_group("flare_target")
-	_wave_mat = Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.9, 2.2, 2.8), "outline": 0.0})
+	_wave_mat = Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.10, 0.42, 0.55), "outline": 0.0})
+
+
+func _build_look(_stone: Color) -> void:
+	_bare_arms()
+	body = StillwaterBody.new()
+	body.host = self
+	add_child(body)
+
+
+## Its body stays behind and ends in its own way; there is nobody in it to be fought any more.
+func _go_down(from: Node3D) -> void:
+	var push: Vector3 = global_position - from.global_position if from != null else -global_basis.z
+	body.reparent(get_parent(), true)
+	body.perish(push)
+	remove_from_group("enemy")
+	collision_layer = 0
+	queue_free()
 
 
 func core_open() -> bool:
@@ -77,7 +95,7 @@ func take_hit(from: Node3D, _dmg: int) -> void:
 			(w[0] as Node).queue_free()
 		_waves.clear()
 		died.emit()
-		FoeDeath.fall(self, from, "kneel")
+		_go_down(from)
 	elif _burn_hits >= HITS_PER_BURN:
 		# the pool in it puts the fire out - and it heaves the water off itself, twice (three times once it is hurt)
 		burning = 0.0
@@ -94,13 +112,17 @@ func take_hit(from: Node3D, _dmg: int) -> void:
 
 func _send_wave(wait: float) -> void:
 	var ring := MeshInstance3D.new()
-	ring.mesh = MeshKit.ring(1.0, 1.0, Vector2(0.12, 0.26), 48)
+	ring.mesh = MeshKit.ring(1.0, 1.0, Vector2(0.03, 0.18), 64)
 	ring.material_override = _wave_mat
 	ring.top_level = true
 	add_child(ring)
 	# it gathers at the Warden's feet first, where she can see it coming
 	ring.global_position = Vector3(global_position.x, 0.14, global_position.z)
 	ring.scale = Vector3(1.5, 0.6, 1.5)
+	var curls: MultiMeshInstance3D = BossBody.crest(_wave_mat, "curl")
+	ring.add_child(curls)
+	curls.global_position = Vector3(global_position.x, 0.02, global_position.z)
+	BossBody.run_crest(curls, 1.5, 17.0)
 	_waves.append([ring, 1.5, wait])
 
 
@@ -114,12 +136,14 @@ func _run_waves(delta: float, ember: Node3D) -> void:
 			w[2] = float(w[2]) - delta
 			ring.global_position = Vector3(global_position.x, 0.14, global_position.z)
 			ring.scale = Vector3(1.5, 0.6 + 0.4 * sin(_t * 30.0), 1.5)
+			(ring.get_child(0) as Node3D).global_position = Vector3(global_position.x, 0.02, global_position.z)
 			if float(w[2]) <= 0.0:
 				Sfx.play("stone", -8.0, 0.7)
 			continue
 		var before: float = w[1]
 		w[1] = before + WAVE_SPEED * delta
 		ring.scale = Vector3(float(w[1]), 1.0, float(w[1]))
+		BossBody.run_crest(ring.get_child(0) as MultiMeshInstance3D, float(w[1]), 17.0)
 		if dist >= before and dist < float(w[1]) and (ember as CharacterBody3D).is_on_floor() and absf(ember.global_position.y) < 0.6 and ember.has_method("hurt"):
 			var h0: int = GameState.hearts
 			ember.hurt(1, ember.global_position)        # from under her own feet: nothing to raise a shield against
@@ -167,10 +191,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 	if not hint_given and _wasted >= 4:
 		hint_given = true
-		GameState.show_message("Flick: \"It's WET, Ember, you can't just hit it! Wait till its chest opens - and put FIRE in it!\"")
+		GameState.show_message("Flick: \"Your sword doesn't work, because it's wet! Wait until its chest opens, and then shoot fire into it!\"")
 	if not wave_hint_given and _soaked >= 2:
 		wave_hint_given = true
-		GameState.show_message("Flick: \"The ring, Ember - JUMP it! A shield's no good against the floor!\"")
+		GameState.show_message("Flick: \"Watch out for the wave! Jump over it! Your shield can't stop it!\"")
 	if _hurt > 0.0:
 		return
 	if burning > 0.0:

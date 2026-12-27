@@ -10,6 +10,7 @@ const HOLLOW := Vector2i(4, 1)              # the slab with nothing under it but
 const BELLS: Array[Vector3] = [Vector3(18.7, 0, -48.0), Vector3(37.4, 0, -48.0), Vector3(28.0, 0, -39.9)]
 const RING_LIFE := 26.0
 const BIER := Vector3(0, 0, -19)
+const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-pull: a leap from the stair
 const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
 const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
 
@@ -41,8 +42,7 @@ var cradle_plate: Plate
 var _cradle_shut := false
 # chapel
 var chapel_gate: StaticBody3D
-var chapel_plate: Plate
-var chapel_it: Interactable
+var pull_it: Interactable
 var place_plates: Array[Plate] = []
 var placed: Array[String] = ["", "", "", ""]
 var _standing: Array = [null, null, null, null]
@@ -79,8 +79,7 @@ func slab_at(col: int, row: int) -> Vector3:
 
 func _bellworks() -> void:
 	var r: Room = enter("works")
-	r.back = Vector3(18.6, 0.3, -44.6)
-	lock_works = way_lock("well1", "works", "l_works", 0.5)
+	r.back = Vector3(28.0, 0.3, -55.4)          # by the Moulding Room's door: that is the way she comes in
 	for col in 6:
 		for row in 5:
 			var at: Vector3 = slab_at(col, row)
@@ -236,8 +235,21 @@ func _break_slab(s: Dictionary) -> void:
 		for c in (s["body"] as Node).get_children():
 			if c is CollisionShape3D:
 				(c as CollisionShape3D).set_deferred("disabled", true)
+		_wrong_slabs += 1
 		if once("slab"):
 			tell("Flick: \"WET!\"")
+		elif _wrong_slabs % 2 == 0:
+			_after_quench = true
+
+
+var _wrong_slabs := 0
+var _after_quench := false
+
+## On the bank of the quench, after a second wrong guess (and every other one after that).
+func _tick_wet(ember: EmberPlayer) -> void:
+	if _after_quench and here == "quench" and ember.is_on_floor() and GameState.message_text == "":
+		_after_quench = false
+		tell("Flick: \"That's not guessing, that's SWIMMING. Ring all three, close together, and stand back. It's the square where all three circles touch.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places. That's no good. It wants a third. ...That one in bits, by the south wall. You're good with bits.\"")
 
 
 func _hollow_open(s: Dictionary) -> void:
@@ -292,6 +304,7 @@ func _bearers_court() -> void:
 	var r: Room = enter("bearers")
 	r.back = Vector3(4.6, 0.3, -38.0)
 	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
+	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE OUT.\n\nPLEASE RING.\n\nThe chains do not so much as swing. There is no bell here to ring. There is a bell-works, east, and it has three.")
 	bier_in = way_door("well1", "bearers", false, 0.85)
 	for k in 6:
 		var a: float = TAU * k / 6.0 + 0.52
@@ -398,21 +411,23 @@ func _chapel() -> void:
 	# its door is held by a plate out on the stair
 	enter("well1")
 	chapel_gate = way_door("well1", "chapel", true, 0.6)
-	chapel_plate = plate(Vector3(-7.6, 0, -50.6), "dead", 1.05)
-	chapel_plate.changed.connect(func(down: bool) -> void:
-		if not done("chapel"):
-			_move_door(chapel_gate, down))
+	var ledge_ := StaticBody3D.new()
+	ledge_.position = PULL
+	ledge_.rotation.y = atan2(PULL.x, PULL.z + 48.0)
+	_root.add_child(ledge_)
+	_part(ledge_, MeshKit.round_box(Vector3(3.0, 0.36, 2.2), 0.06, 0.04), stone("well"), Vector3(0, -0.18, 0))
+	for sx: float in [-1.0, 1.0]:
+		_part(ledge_, MeshKit.tube(PackedVector3Array([Vector3(sx * 1.1, -1.7, 1.1), Vector3(sx * 1.0, -0.9, 0.5), Vector3(sx * 0.9, -0.34, -0.5)]), [0.24, 0.20, 0.14], 7), stone("well"), Vector3.ZERO)
+	WorldProps.collider(ledge_, Vector3(3.0, 0.36, 2.2), Vector3(0, -0.18, 0))
+	_part(ledge_, MeshKit.tube(PackedVector3Array([Vector3(0, 4.6, 0.7), Vector3(0.03, 2.6, 0.5), Vector3(0, 1.15, 0.4)]), [0.035, 0.035, 0.045], 7), soft(Color(0.62, 0.22, 0.20)), Vector3.ZERO)
+	_part(ledge_, MeshKit.column([[0.0, 0.03, 0.03], [0.05, 0.11, 0.11], [0.22, 0.09, 0.09], [0.32, 0.02, 0.02]], 12), brass(), Vector3(0, 0.86, 0.4))
+	_light(PULL + Vector3(0, 1.8, 0), Color(1.0, 0.78, 0.46), 1.8, 6.0)
+	pull_it = Interactable.new("Pull", 2.0, func() -> void: _pull_chapel())
+	pull_it.position = Vector3(0, 1.0, 0.2)
+	ledge_.add_child(pull_it)
 	lay_out("usher", UnderStairFolk.new("porter"), Vector3(-6.9, 0.05, -56.0), 0.8)
 	draught(Vector3(-9.0, 0, -42.4))
 	enter("chapel")
-	chapel_it = lever(Vector3(-20.0, 0, -44.6), -PI * 0.5, "Drop the bar on the door", func() -> void:
-		if done("chapel"):
-			tell("The chapel door is wedged. It will stay open now.")
-			return
-		mark("chapel")
-		_set_door(chapel_gate, true)
-		thank()
-		tell("The bar drops into the wedge. That door is staying open, whoever is standing where."))[0]
 	for z: float in [-52.3, -43.7]:
 		pond(rect_poly(-34.4, -21.4, z - 2.7, z + 2.7), -0.30, 2.6, Vector2.ZERO, "chapel")
 		# pews, gone down with their hymn books
@@ -469,6 +484,16 @@ func _chapel() -> void:
 
 func bed_niche_front(r: Room, a: float) -> Vector3:
 	return wall_spot(r, a, 1.6, 0.0).origin
+
+
+func _pull_chapel() -> void:
+	Sfx.play("bell", -4.0, 0.9)
+	if done("chapel"):
+		tell("Somewhere in the green tiles a small bell answers. The door is down already.")
+		return
+	mark("chapel")
+	_move_door(chapel_gate, true)
+	tell("Behind the wall a small cracked bell says its one word. West, at the bottom of the stair, the chapel door goes down, and does not come up again.")
 
 
 ## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
@@ -560,7 +585,7 @@ func _vestry() -> void:
 	# the egg's plate is in a cage of its own
 	bars(Vector3(-33.6, 1.5, -22.6), Vector3(3.8, 3.0, 0.12))
 	bars(Vector3(-31.8, 1.5, -19.8), Vector3(0.12, 3.0, 5.7))
-	lay_out("verger", UnderStairFolk.new("porter"), Vector3(-22.0, 0.05, -28.0), -0.6)
+	lay_out("verger", UnderStairFolk.new("porter"), Vector3(-23.0, 0.05, -21.0), -0.6)       # (on his own plate: he has only to stand up, and stay)
 	draught(Vector3(-32.4, 0, -28.6))
 	carving(Vector3(-25.4, 0, -28.6), -0.3, T_VESTRY)
 	for x: float in [-21.6, -20.9]:
