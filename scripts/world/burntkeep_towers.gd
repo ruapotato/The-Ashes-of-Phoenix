@@ -10,7 +10,7 @@ const BELFRY := Vector3(-17.5, TOP, -5.0)
 const WATCHES: Array[String] = ["candle", "hound", "owl", "moon", "cat", "cock"]
 const RIGHT_WATCH := 3
 
-const T_BELL := "WATCH BELL\n\nSet the hand to the watch that is COMING ON, and strike.\n\n(Hand missing. Beacon crew have it. They are toasting cheese on it.)"
+const T_BELL := "WATCH BELL\n\nRing it with the IRON HAND, not with a sword. The board shows how many strokes call each watch.\nRing for the watch that is COMING ON. Then wait quietly, so that they can count.\n\n(The hand is missing. The men at the beacon borrowed it to make toast.)"
 const T_CLOCK := "GATE CLOCK\n\nIt stops when the gate is shut. Then nobody can say they were in before curfew."
 
 # battlements
@@ -22,7 +22,9 @@ var _draw_body: StaticBody3D
 # belfry
 var b_bell: Broken
 var bell: Struck
-var dial_it: Interactable
+var ring_it: Interactable            # the iron hand, on its chain, by the bell
+var strokes := 0                     # rung so far
+var _quiet := 0.0                    # how long since
 var watch := 0
 var _dial_hand: Node3D
 # clock room
@@ -63,6 +65,10 @@ func _build_roofs() -> void:
 			var p := Vector2(cos(a), sin(a)) * radii[j]
 			var gable: float = 1.5 * absf(sin(p.x * 0.35 + 0.4)) + 1.3 * n.get_noise_2d(p.x, p.y)
 			var y: float = 15.6 + gable - pow(maxf(0.0, radii[j] - 44.0), 1.15) * 0.45
+			# (they part round the weight shaft, which comes up through them)
+			var off: float = p.distance_to(Vector2(-52.0, 0.0))
+			if off < 15.0:
+				y = minf(y, lerpf(7.6, y, smoothstep(10.5, 15.0, off)))
 			verts.append(Vector3(p.x, y, p.y - 30.0))
 			uvs.append(p * 0.8)
 	for i in 72:
@@ -106,7 +112,7 @@ func _battlements() -> void:
 	span(b_span, _gap(115.0, 165.0) + 0.7, 2.2, stone("tower"), false)
 	b_span.mended.connect(func(on: bool) -> void:
 		if on and once("span") and not done("round"):
-			tell("At the far end something that had been standing very still for a very long time picks up its left foot.\n---\nFlick: \"It's just going to WALK over here? ...It's not even looking where it's putting its feet.\""))
+			tell("Something at the far end has not moved for a very long time. Now it starts to walk.\n---\nFlick: \"It's coming over here! And it isn't even looking where it's going.\""))
 	# the drawbridge to the beacon, wound up on this side
 	draw = Node3D.new()
 	var p0: Vector2 = c + Vector2(cos(deg_to_rad(65.0)), sin(deg_to_rad(65.0))) * 12.6
@@ -124,11 +130,11 @@ func _battlements() -> void:
 	WorldProps.collider(_draw_body, Vector3(long, 0.24, 2.3), Vector3(long * 0.5, 0, 0))
 	var lv: Array = lever(Vector3(3.2, TOP, -16.6), PI * 0.5 + 0.6, "Let down the drawbridge", func() -> void:
 		if done("draw"):
-			tell("The drawbridge is down.")
+			tell("The drawbridge is already down.")
 			return
 		mark("draw")
 		_draw_down(false)
-		tell("The drawbridge comes down across to the beacon tower. It makes a noise like a kitchen."))
+		tell("The drawbridge comes down with a loud crash. You can walk over to the beacon tower now."))
 	draw_it = lv[0]
 	draw_it.reach = 1.9
 	for e: Array in [[-5.0, 15.4], [108.0, 15.2], [172.0, 15.6]]:
@@ -203,7 +209,7 @@ func _on_round_fell(where: Vector3) -> void:
 		if is_instance_valid(husk):
 			husk.queue_free()
 		_lay_wreck(Vector3(where.x, 0, where.z))
-		tell("It goes on walking, all the way down.\n\nFrom the floor of the ward comes a very large noise; and after it, small and clear, a KEY.\n---\nFlick: \"Good for him, honestly.\""))
+		tell("It just keeps on walking, and it falls all the way down.\n\nYou hear a loud crash in the yard below, and then the sound of a KEY.\n---\nFlick: \"It didn't even notice that the bridge was gone!\""))
 
 
 func _lay_wreck(at: Vector3) -> void:
@@ -224,7 +230,7 @@ func _lay_wreck(at: Vector3) -> void:
 	key5_it = Interactable.new("Take the key", 2.0, func() -> void:
 		key5_it.enabled = false
 		give_key("k5")
-		tell("You found a SMALL KEY, on a ring as big as a bracelet. The tag says CLOCK ROOM."))
+		tell("You found a SMALL KEY on a big ring. The label says CLOCK ROOM."))
 	key5_it.position = Vector3(0, 0.8, 0.3)
 	_wreck.add_child(key5_it)
 	_root = keep
@@ -264,7 +270,7 @@ func _leads() -> void:
 	_part(_root, sign_mesh("cock", 1.0, Color(0, 0, 0, 0), Color(0.80, 0.58, 0.22)), painted("sign", {"grain": 0.0}), Vector3(4.6, TOP + 3.7, 1.0)).rotation.y = 0.7
 	_light(Vector3(0, TOP + 3.0, -4), Color(1.0, 0.70, 0.54), 2.6, 13.0)
 	pots([Vector3(6.4, TOP, -11.0), Vector3(6.6, TOP, -10.0)])
-	_say("leads", "Flick: \"I can see our WOOD from here!\"")
+	_say("leads", "Flick: \"I can see our wood from up here!\"")
 	_pack("leads", "leads", [["m", Vector3(-3, TOP + 3.2, 0)], ["m", Vector3(4, TOP + 3.2, -6)], ["c", Vector3(4, TOP + 0.3, -2)]])
 
 
@@ -280,7 +286,7 @@ func _tick_towers(ember: EmberPlayer) -> void:
 		Sfx.play("swing", -4.0, 0.5)
 		put_back(ember, R(here).back, true)
 		if once("fell"):
-			tell("You go over the outside.\n\nThere is a flagpole. It is a very good flagpole.")
+			tell("You climb over the edge.\n\nThere is a flagpole to hold on to.")
 
 
 # ====================================================================== the belfry
@@ -329,9 +335,9 @@ func _belfry() -> void:
 	b_bell.mended.connect(func(on: bool) -> void:
 		bell.collision_layer = 1 if on else 0
 		if on and once("bell"):
-			tell("The bell goes back up piece by piece, humming, and hangs there waiting to be hit.\n---\nFlick: \"With the SWORD, I think. Go on. You've always wanted to.\""))
+			tell("The bell goes back up piece by piece, humming, and hangs there waiting to be rung.\n---\nFlick: \"The board shows how many times to ring for each watch. We have to work out which one.\""))
 	bell.struck.connect(_strike_bell)
-	# the dial on the west wall
+	# the board on the west wall: six watches, and the strokes that call each
 	var d := Node3D.new()
 	d.transform = wall_spot(r, PI, 0.45, 2.7)
 	_root.add_child(d)
@@ -340,51 +346,79 @@ func _belfry() -> void:
 	for i in 6:
 		var a: float = PI * 0.5 - TAU * i / 6.0
 		_part(d, sign_mesh(WATCHES[i], 0.70, Color(0.12, 0.13, 0.17), Color(0.92, 0.78, 0.46)), painted("sign", {"grain": 0.0}), Vector3(cos(a) * 1.10, sin(a) * 1.10, 0.09))
+		for j in i + 1:
+			_part(d, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), _gold, Vector3(cos(a) * 0.50 + (j % 3 - (mini(i, 2)) * 0.5) * 0.15, sin(a) * 0.50 + (0.08 if j < 3 else -0.08) * (1.0 if i > 2 else 0.0), 0.10), Vector3(0.10, 0.10, 0.06))
+	# the watch-hand, on its chain from the beam: an iron fist to ring the bell with
 	_dial_hand = Node3D.new()
-	_dial_hand.position.z = 0.14
-	d.add_child(_dial_hand)
-	_part(_dial_hand, MeshKit.tube(PackedVector3Array([Vector3(0, -0.2, 0), Vector3(0, 0.4, 0), Vector3(0, 0.72, 0)]), [Vector2(0.07, 0.02), Vector2(0.05, 0.02), Vector2(0.004, 0.01)], 6), _gold, Vector3.ZERO)
-	_part(_dial_hand, _ball, _gold, Vector3.ZERO, Vector3(0.11, 0.11, 0.05))
-	dial_it = Interactable.new("Turn the watch-hand", 2.4, _turn_dial)
-	dial_it.position = d.transform * Vector3(0, -1.6, 1.5)
-	_root.add_child(dial_it)
-	carving(BELFRY + Vector3(-4.3, 0, 2.9), PI * 0.5 + 0.5, T_BELL)
+	_dial_hand.position = BELFRY + Vector3(-1.75, 4.2, 0.0)
+	_root.add_child(_dial_hand)
+	_part(_dial_hand, MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, -2.2, 0)]), [0.035, 0.035], 6), iron(), Vector3.ZERO)
+	_part(_dial_hand, MeshKit.column([[-2.62, 0.13, 0.13], [-2.5, 0.12, 0.12], [-2.2, 0.09, 0.09], [-2.1, 0.05, 0.05]], 10), brass(), Vector3.ZERO)
+	_part(_dial_hand, MeshKit.round_box(Vector3(0.26, 0.24, 0.30), 0.08), brass(), Vector3(0.02, -2.74, 0))
+	for k in 4:
+		_part(_dial_hand, MeshKit.tube(PackedVector3Array([Vector3(0.12, -2.64, -0.11 + k * 0.074), Vector3(0.20, -2.74, -0.11 + k * 0.074), Vector3(0.12, -2.86, -0.11 + k * 0.074)]), [0.042, 0.044, 0.036], 6), brass(), Vector3.ZERO)
+	_part(_root, MeshKit.tube(PackedVector3Array([BELFRY + Vector3(0.05, 4.34, 0), BELFRY + Vector3(-0.9, 4.46, 0), BELFRY + Vector3(-1.72, 4.30, 0), BELFRY + Vector3(-1.76, 4.14, 0)]), [0.075, 0.065, 0.055, 0.05], 7, Vector3.BACK), iron(), Vector3.ZERO)
+	ring_it = Interactable.new("Swing the iron hand", 1.7, _swing)
+	ring_it.position = BELFRY + Vector3(-1.9, 1.0, 0.0)
+	_root.add_child(ring_it)
+	carving(BELFRY + Vector3(-4.3, 0, 2.9), PI * 0.5 + 0.5, func() -> String:
+		# the rule and the rota are by the bell, where they are wanted; the time is the one thing to be fetched
+		return T_BELL + "\n---\nStanding order, nailed underneath: THE RELIEF COMES ON TWO WATCHES AFTER THE GATES ARE SHUT.\n\none CANDLE 6 to 8 . two HOUND 8 to 10 . three OWL 10 to 12\nfour MOON 12 to 2 . five CAT 2 to 4 . six COCK 4 to 6" + ("\n---\nYou remember the gate clock. It stopped at TWENTY MINUTES TO NINE, when the gates were shut." if done("saw_clock") else "\n---\nThe GATE CLOCK stopped at the moment the gates were shut."))
 	_light(BELFRY + Vector3(-1, 4.6, 0), Color(1.0, 0.76, 0.56), 2.8, 11.0)
 	window(r, 1.6, 2.6, 1.5, 2.8, [Color(0.4, 0.9, 0.8), Color(1.0, 0.8, 0.5), Color(0.3, 0.6, 0.7)], 1.8)
-	dress_room("belfry", 5, [Vector3(-24, 0, -5), Vector3(-17.5, 0, 1.5), Vector3(-14, 0, -10)])
-
-
-func _turn_dial() -> void:
-	if not GameState.has_item("keep_hand"):
-		tell("A dial with six pictures on it, and a hole in the middle where a hand ought to be. It would turn, if there were anything to turn.")
-		return
-	if done("hour"):
-		tell("The hand points at the moon. The watch has been called.")
-		return
-	watch = (watch + 1) % 6
-	Sfx.play("ring", -14.0, 1.6)
-	_show_dial()
+	dress_room("belfry", 5, [Vector3(-24, 0, -5), Vector3(-22.6, 0, -7.4), Vector3(-22.0, 0, -9.0), Vector3(-22.6, 0, -2.6), Vector3(-17.5, 0, 1.5), Vector3(-14, 0, -10)])
 
 
 func _show_dial() -> void:
 	_dial_hand.visible = GameState.has_item("keep_hand")
-	_dial_hand.rotation.z = -TAU * watch / 6.0
+	if ring_it:
+		ring_it.enabled = GameState.has_item("keep_hand") and b_bell.on and not done("hour")
 
 
+## The sword makes a noise on it, and nothing more: the watch is called with the iron hand.
 func _strike_bell() -> void:
 	Sfx.play("bell", 2.0, 0.55)
 	Sfx.play("ring", -4.0, 0.4)
 	if done("hour"):
 		return
-	if not GameState.has_item("keep_hand"):
-		tell("It rings, enormously, for no watch in particular. Nobody comes.")
+	tell("The bell rings, but nobody comes. The watch only listens for the iron hand, not for a sword." + ("" if GameState.has_item("keep_hand") else "\n\nThe hook where the hand should hang is empty."))
+
+
+func _swing() -> void:
+	if done("hour") or not b_bell.on:
 		return
+	strokes += 1
+	_quiet = 0.0
+	Sfx.play("bell", 2.0, 0.55)
+	Sfx.play("ring", -6.0, 0.4)
+	var tw := create_tween()
+	tw.tween_property(_dial_hand, "rotation:z", 0.30, 0.10)
+	tw.tween_property(_dial_hand, "rotation:z", 0.0, 0.35).set_trans(Tween.TRANS_SINE)
+
+
+## A breath and a half of quiet after the last stroke, and whoever is below has counted.
+func _tick_bell(delta: float) -> void:
+	_show_dial()
+	if strokes == 0 or GameState.message_text != "":
+		return
+	_quiet += delta
+	if here != "belfry":
+		strokes = 0
+		return
+	if _quiet < 2.4:
+		return
+	var n: int = strokes
+	strokes = 0
+	if n > 6:
+		tell("You rang %d strokes, but there are only six watches. Nobody comes." % n)
+		return
+	watch = n - 1
 	if watch == RIGHT_WATCH:
 		keep_it(b_bell)
 		_show_dial()
-		_token("hour", "One stroke, for the watch of the moon. A long way below, a pair of heels clicks together.")
+		_token("hour", "You rang four strokes, for the watch of the MOON. Far below, someone stands to attention.")
 		return
-	tell("One stroke, for the watch of the %s. You both listen for a while.\n\nNobody comes up. It is not that watch's turn." % WATCHES[watch])
+	tell("You rang %s, for the watch of the %s. Nobody comes. %s" % [["one stroke", "two strokes", "three strokes", "", "five strokes", "six strokes"][watch], WATCHES[watch], "That was the watch that SHUT the gates." if watch == 1 else ("That is only ONE watch after the gates were shut. The orders say TWO." if watch == 2 else "The orders say TWO watches after the gates were shut.")])
 
 
 # ====================================================================== the clock room
@@ -392,7 +426,6 @@ func _strike_bell() -> void:
 func _clock_room() -> void:
 	var r: Room = enter("clock")
 	r.back = Vector3(-21.6, TOP + 0.3, -30.0)
-	lock_clock = way_lock("batt", "clock", "l_clock", 0.5)
 	var t: Transform3D = wall_spot(r, PI, 0.75, 0.0)
 	b_clock = broken("clock", t.origin, PI * 0.5)
 	b_clock.centre = Vector3(0, 2.8, 0.5)
@@ -429,7 +462,9 @@ func _clock_room() -> void:
 	heap(Vector3(0, 0, 0.9), 1.0, 8, 150, "tower", false, b_clock.ruin)
 	for k in 7:
 		_part(b_clock.ruin, MeshKit.round_box(Vector3(0.7, 0.06, 0.5), 0.03, 0.03, k), paint("enamel", Color(0.90, 0.86, 0.76), {"outline": 0.014, "grain": 0.2, "grain_scale": 5.0}), Vector3(sin(k * 2.0) * 1.3, 0.06 + 0.02 * k, 0.9 + cos(k * 2.6) * 0.7)).rotation.y = k
-	clock_it = Interactable.new("Read the clock", 3.0, func() -> void: tell("The hands go round backwards, faster and faster, and stop as if they had walked into something.\n\nTWENTY MINUTES TO NINE."))
+	clock_it = Interactable.new("Read the clock", 3.0, func() -> void:
+		mark("saw_clock")
+		tell("The hands of the clock run backward, faster and faster, and then they stop.\n\nTWENTY MINUTES TO NINE."))
 	clock_it.position = Vector3(0, 1.0, 2.4)
 	clock_it.enabled = false
 	b_clock.add_child(clock_it)
@@ -443,7 +478,7 @@ func _clock_room() -> void:
 	_light(Vector3(-32.6, TOP + 3.0, -30), Color(1.0, 0.86, 0.66), 1.8, 7.0)
 	dress_room("clock", 6, [Vector3(-36, 0, -30), Vector3(-35.5, 0, -33), Vector3(-35.5, 0, -27)])
 	pots([Vector3(-24.4, TOP, -35.6), Vector3(-25.4, TOP, -36.2)])
-	_say("clock", "Flick: \"It's not even TICKING.\"")
+	_say("clock", "Flick: \"The clock isn't ticking. It must have stopped a long time ago.\"")
 	_pack("clock", "clock", [["u", Vector3(-29, TOP + 0.3, -33)], ["c", Vector3(-28, TOP + 0.3, -26)], ["c", Vector3(-31, TOP + 0.3, -31)]])
 
 
@@ -486,12 +521,12 @@ func _beacon() -> void:
 		if not done("beacon"):
 			mark("beacon")
 			spill([Vector3(28.6, TOP, -33.4), Vector3(29.4, TOP, -32.6), Vector3(28.2, TOP, -34.8), Vector3(32.4, TOP, -33.0)], 5)
-			tell("The beacon catches. Right across the moor, one at a time, windows light up to answer it."))
-	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND: a long brass pointer, bent, smelling faintly of cheese.\n\nIt belongs on the dial in the belfry.")
+			tell("The beacon is burning. Far across the moor, lights go on in the windows, one after another."))
+	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.\n\nIt belongs on the hook next to the big bell.")
 	chest_hand.position = Vector3(29.6, TOP, -25.0)
 	chest_hand.rotation.y = 0.15
 	_root.add_child(chest_hand)
-	carving(Vector3(25.8, TOP, -26.6), 0.6, "BEACON\n\nTo be lit if the keep is in trouble.\n\n(Under it, scratched with a nail:)  WHAT IF THE TROUBLE IS A FIRE")
+	carving(Vector3(25.8, TOP, -26.6), 0.6, "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?")
 	for e: Array in [[33.6, -26.0], [34.4, -27.0], [33.0, -25.2]]:
 		barrel(Vector3(e[0], TOP, e[1]), 0.9)
 	for k in 5:
@@ -499,7 +534,7 @@ func _beacon() -> void:
 	window(r, 0.62, 2.6, 1.4, 2.6, [Color(1.0, 0.6, 0.3), Color(0.4, 0.8, 0.75), Color(1.0, 0.85, 0.55)], 1.8)
 	_light(Vector3(29, TOP + 4.6, -30), Color(1.0, 0.74, 0.50), 2.8, 12.0)
 	dress_room("beacon", 6, [Vector3(38.5, 0, -30), Vector3(29.6, 0, -23), Vector3(30.6, 0, -37), Vector3(36.6, 0, -25.6)])
-	_say("beacon", "Flick: \"Up a CHIMNEY. I've got soot in places I didn't know were places.\"")
+	_say("beacon", "Flick: \"We flew up a chimney! I've got soot everywhere now!\"")
 
 
 func _tick_lost_egg(ember: EmberPlayer, delta: float) -> void:
@@ -510,7 +545,7 @@ func _tick_lost_egg(ember: EmberPlayer, delta: float) -> void:
 	_lost_t += delta
 	if _lost_t > 1.5:
 		_lost_t = 0.0
-		egg.take_back("Flick: \"The egg went somewhere it shouldn't, and now it's in your bag. It's very well brought up.\"")
+		egg.take_back("Flick: \"The egg fell somewhere, but now it's back in your bag.\"")
 
 
 func _restore_towers() -> void:

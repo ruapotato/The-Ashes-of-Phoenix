@@ -179,6 +179,7 @@ func _init() -> void:
 	_fall.position.y = 2.6
 	add_child(_fall)
 	_head_at = Vector3(0, 3.0, 2.0)
+	BroodlessDress.on(self)
 
 
 # ---------------------------------------------------------------- feathers

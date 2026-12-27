@@ -1184,7 +1184,7 @@ func dress_room(id: String, n: int, avoid: Array = []) -> void:
 				if r.wing in ["cellar", "cold"]:
 					_leaning(r, a, g)
 				else:
-					hanging_cloth(r, a, 4.0, g.randf_range(1.5, 2.1), g.randf_range(2.6, 3.1), ["", "tower", "bird", "key"][g.randi() % 4])
+					hanging_cloth(r, a, 4.0, g.randf_range(1.5, 2.1), g.randf_range(2.6, 3.1), ["", "", "", ""][g.randi() % 4])
 			_:
 				match r.wing:
 					"kitchen":

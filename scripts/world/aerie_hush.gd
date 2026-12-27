@@ -264,6 +264,7 @@ func _init() -> void:
 	_loose.emission_sphere_radius = 2.6
 	_loose.position.y = 2.0
 	add_child(_loose)
+	HushDress.on(self)
 
 
 ## One of the five wads of its body: 0 the middle, then left, right, back, and the hump of the shoulders.

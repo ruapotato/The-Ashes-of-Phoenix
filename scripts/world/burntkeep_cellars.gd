@@ -15,9 +15,9 @@ const VAULT_B := Vector3(3.5, 0.0, -25.5)
 const LANE := -27.0                         # the middle of the burning lane in the powder store
 const SCREEN_Z := -60.0
 
-const T_GAOL := "TURNKEY'S RULES\n\nThe strong cell opens from the plate in the END cell.\nThe end cell does not open.\n\n(In charcoal:)  has anybody told the ash?"
-const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO MIND IT.\nWHAT IT MENDS IS MENDED WHILE SHE HOLDS IT, AND SHE CAN ONLY HOLD ONE.\nWHERE THERE IS GOLD IN THE CRACKS, IT STAYS."
-const T_COLD := "The bars are as thick as your arm. They bend OUTWARD.\n\nThe ash on the floor is grey right through, and cold as well-water. Nothing else in the keep is cold.\n---\nOn the wall behind, something tall stood in the way of the fire. Everywhere else in the keep there is a thing to go with the shadow.\n---\nFlick: \"...Can we go? I'd like to go.\""
+const T_GAOL := "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened.\n\n(Someone has added in charcoal: But ash can go through the bars.)"
+const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO LOOK AFTER IT.\nIT MENDS THINGS, BUT ONLY WHILE SHE HOLDS THEM, AND SHE CAN ONLY HOLD ONE AT A TIME.\nTHINGS WITH GOLD IN THE CRACKS STAY MENDED."
+const T_COLD := "The bars are as thick as your arm, and something has bent them OUTWARD.\n\nThe ash on the floor is grey and icy cold. Nothing else in the keep is cold.\n---\nThere is a tall shadow on the wall. Every other shadow in this keep belongs to something, but this one does not.\n---\nFlick: \"Can we go now? Please?\""
 
 # undercroft
 var door_under: StaticBody3D
@@ -88,13 +88,13 @@ func _undercroft() -> void:
 	crate(Vector3(32.0, LOW, -36.5), Vector3(1.7, 2.1, 1.7), -0.06)
 	crate(Vector3(35.4, LOW, -35.6), Vector3(4.4, 3.1, 3.4), 0.0, stone("cellar"))
 	barrel(Vector3(34.4, LOW + 3.1, -34.7), 0.9)
-	door_under = way_door("under", "gaol", true, 0.5)
+	door_under = way_door("under", "run", true, 0.25)
 	under_it = lever(Vector3(36.2, LOW + 3.1, -36.2), -PI * 0.5, "Turn the cellar crank", func() -> void:
 		if done("under"):
 			return
 		mark("under")
 		_move_door(door_under, true)
-		tell("The north door drops into the floor."), 2.0)[0]
+		tell("The door in the east wall sinks into the floor. There is a locked door behind it."), 2.0)[0]
 	for e: Array in [[20.0, -29.0, 1.0], [20.6, -27.6, 0.8], [30.6, -25.0, 1.0], [37.0, -29.0, 1.1], [36.6, -27.6, 0.9]]:
 		barrel(Vector3(e[0], LOW, e[1]), e[2])
 	barrel(Vector3(29.0, LOW, -27.8), 1.0, true)
@@ -107,17 +107,17 @@ func _undercroft() -> void:
 		_part(_root, MeshKit.column([[LOW, 0.62, 0.8], [y - 0.4, 0.5, 0.75]], 8), stone("cellar"), Vector3(x, 0, TRAP_A.z))
 	trap_it = lever(Vector3(19.6, LOW, -25.8), PI * 0.5, "Draw the bolts of the trap", func() -> void:
 		if done("trap"):
-			tell("The trap is open.")
+			tell("The trapdoor is open now.")
 			return
 		mark("trap")
 		_open_trap(false)
-		tell("Flick: \"So THAT'S how normal people get down here.\""), 2.0)[0]
-	carving(Vector3(24.0, LOW, -33.8), 0.2, "CELLAR STORES: 40 tuns ale, 11 wine, 1 DO NOT.\n\nMind the ones in the dark. They hear you. They do not see you.", "Read the cellarer's board")
+		tell("Flick: \"So this is how other people get down here!\""), 2.0)[0]
+	carving(Vector3(24.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you.", "Read the cellarer's board")
 	_light(Vector3(28, LOW + 4.6, -31.0), Color(1.0, 0.56, 0.28), 2.4, 13.0)
 	_light(Vector3(35.0, LOW + 5.2, -34.4), Color(1.0, 0.64, 0.34), 2.0, 7.0)
 	dress_room("under", 7, [Vector3(36, 0, -36), Vector3(30, 0, -39), Vector3(28, 0, -21.4), Vector3(21, 0, -36)])
 	sparks(Vector3(28, LOW + 1.5, -29), Vector3(8, 1.2, 7))
-	_say("under", "Flick: \"We came down in a DUMB WAITER. I'm not telling anybody. ...I'm telling everybody.\"")
+	_say("under", "Flick: \"We came down here in a dumb waiter! I can't wait to tell everybody at home.\"")
 	_pack("under", "under", [["h", Vector3(28.4, LOW + 0.1, -28.6)], ["h", Vector3(33.6, LOW + 0.1, -31.5)]])
 
 
@@ -173,7 +173,7 @@ func _gaol() -> void:
 	for k in 12:
 		_part(gaol_door, _ball, steel(), Vector3(-1.1 + (k % 4) * 0.73, -1.1 + (k / 4) * 1.1, 0.16), Vector3(0.09, 0.09, 0.06))
 	bars(Vector3(34.0, LOW + 2.4, -59.4), Vector3(5.8, 4.8, 0.12))
-	chest_k2 = key_chest(Vector3(34.0, LOW, -61.3), 0.0, false, "k2")
+	chest_k2 = key_chest(Vector3(32.4, LOW, -61.2), 0.35, false, "k2")
 	gaol_plate = EggPlate.new(0.85)
 	dull(gaol_plate)
 	gaol_plate.position = Vector3(21.8, LOW, -59.8)
@@ -182,18 +182,17 @@ func _gaol() -> void:
 		if down and not done("gaol"):
 			mark("gaol")
 			_move_door(gaol_door, true)
-			tell("The strong cell's door drops, and jams there."))
+			tell("The door of the strong cell drops down and stays open."))
 	carving(Vector3(24.6, LOW, -53.6), 0.0, T_GAOL)
 	# what the cells had in them
 	for x: float in [27.8, 21.0]:
 		crate(Vector3(x, LOW, -61.9 if x > 24.0 else -62.0), Vector3(2.0, 0.42, 0.9), 0.05, oak())
 	soot_shadow(r, atan2(-7.8, -0.4 * 8.0 / 9.5), 1.5, [[MeshKit.column([[-0.7, 0.34, 0.3], [0.1, 0.22, 0.2], [0.35, 0.10, 0.1]], 10), Vector3(0, -0.1, 0), Vector3.ONE], [_ball, Vector3(0, 0.42, 0), Vector3(0.16, 0.18, 0.16)]])
-	lock_drill = way_lock("gaol", "drill", "l_drill", 0.35)
 	_light(Vector3(27, LOW + 4.0, -51.5), Color(1.0, 0.56, 0.28), 2.2, 10.0)
 	_light(Vector3(22, LOW + 3.0, -60.0), Color(1.0, 0.60, 0.32), 1.6, 6.0)
 	_light(Vector3(34, LOW + 3.0, -58.0), Color(1.0, 0.60, 0.32), 1.8, 6.0)
-	dress_room("gaol", 7, [Vector3(34, 0, -63), Vector3(37, 0, -60), Vector3(28, 0, -63), Vector3(21, 0, -62), Vector3(18.5, 0, -58)])
-	_say("gaol", "Flick: \"Every one of these is unlocked, look. Whoever burned the place let the prisoners out first.\"")
+	dress_room("gaol", 7, [Vector3(34, 0, -63), Vector3(36, 0, -63), Vector3(32, 0, -63), Vector3(37, 0, -60), Vector3(28, 0, -63), Vector3(21, 0, -62), Vector3(18.5, 0, -58)])
+	_say("gaol", "Flick: \"All of these cells are unlocked. Somebody let the prisoners out before the fire. That was kind.\"")
 	_pack("gaol", "gaol", [["g", Vector3(24, LOW + 0.1, -51.5)], ["c", Vector3(31.5, LOW + 0.3, -52.5)], ["c", Vector3(21.5, LOW + 0.3, -53.5)]])
 
 
@@ -201,8 +200,7 @@ func _gaol() -> void:
 
 func _drill() -> void:
 	var r: Room = enter("drill")
-	r.back = Vector3(15.2, LOW + 0.3, -51.0)
-	drill_in = way_door("gaol", "drill", false, 0.78)
+	r.back = Vector3(0.4, LOW + 0.3, -73.4)           # (a fight lost begins again outside the north door)
 	drill_out = way_door("drill", "strong", true, 0.4)
 	drill_w = way_door("drill", "powder", true, 0.4)
 	# painted in the floor: the square they were drilled on
@@ -232,7 +230,7 @@ func _drill() -> void:
 	b_weight.mended.connect(func(on: bool) -> void:
 		_move_door(drill_w, on)
 		if on and once("weight"):
-			tell("The west gate sinks into the floor. It will stay there as long as the weight is a weight.\n---\nFlick: \"So don't go mending anything ELSE. ...Unless you're already through?\""))
+			tell("The west gate sinks into the floor. It stays open while the weight is mended.\n---\nFlick: \"Don't mend anything else until we're through, or the gate will close again!\""))
 	_light(Vector3(0, LOW + 5.4, -57), Color(1.0, 0.60, 0.32), 3.0, 15.0)
 	_light(Vector3(-8, LOW + 3.0, -52), Color(1.0, 0.66, 0.40), 2.0, 8.0)
 	dress_room("drill", 6, [Vector3(-9, 0, -49), Vector3(-12, 0, -57)])
@@ -243,13 +241,13 @@ func _drill() -> void:
 		var at: Vector2 = r.edge(a, -1.7)
 		stand.append(Vector3(at.x, LOW, at.y))
 	fight_pots("quarter", stand, func() -> int: return 2 if done("quarter") else quarter_state)
-	_say("drill", "Flick: \"It's gone very quiet for somewhere that big.\"", func() -> bool: return done("quarter"))
+	_say("drill", "Flick: \"This is a really big room, and it's really quiet. I don't like that.\"", func() -> bool: return done("quarter"))
 
 
 func _tick_drill(ember: EmberPlayer) -> void:
 	if done("quarter"):
 		return
-	var inside: bool = here == "drill" and ember.global_position.x < 9.6
+	var inside: bool = here == "drill" and ember.global_position.z > -64.8
 	if quarter_state == 0 and inside and GameState.message_text == "":
 		quarter_state = 1
 		_move_door(drill_in, false)
@@ -258,8 +256,8 @@ func _tick_drill(ember: EmberPlayer) -> void:
 		quarter.position = Vector3(-3.0, LOW + 0.05, -58.5)
 		add_child(quarter)
 		quarter.died.connect(_on_quarter_down)
-		tell("There is a heap of armour in the middle of the floor. It has been polished.\n\nIt looks up.\n---\nTHE QUARTERMASTER\neverything signed for, nothing returned\n---\nFlick: \"It's throwing bits of ITSELF! Shield up! ...Ember, it hasn't got that many bits.\"")
-	elif quarter_state == 1 and (here != "drill" or ember.global_position.x > 13.8) and not ember.hatching:
+		tell("There is a pile of clean, shiny armor in the middle of the floor.\n\nIt looks up at you.\n---\nTHE QUARTERMASTER\nHe wants every piece of armor back.\n---\nFlick: \"He's throwing his armor at us! Hold up your shield! He'll run out of pieces soon!\"")
+	elif quarter_state == 1 and (here != "drill" or ember.global_position.z < -70.6) and not ember.hatching:
 		quarter_state = 0
 		if is_instance_valid(quarter):
 			quarter.queue_free()
@@ -271,15 +269,21 @@ func _on_quarter_down() -> void:
 	mark("quarter")
 	_move_door(drill_in, true)
 	_move_door(drill_out, true)
-	tell("It calls its pieces back once more. This time nothing comes.\n---\nFlick: \"How did it DO that, though? Falling to bits and then... not?\"")
+	_open_gaol_back()
+	tell("He calls his armor back to him one more time, but this time nothing comes.\n---\nFlick: \"How did he do that? He fell apart, and then he was whole again!\"")
 
 
 # ====================================================================== the strongroom
 
+## (the short way back to the gaol: see burntkeep_halls.gd)
+func _open_gaol_back() -> void:
+	pass
+
+
 func _strong() -> void:
 	var r: Room = enter("strong")
 	r.back = Vector3(0, LOW + 0.3, -36.0)
-	chest_rekindle = Chest.new("rekindle", "You found REKINDLE!\n\nLook at something broken and press {rekindle}: it is what it was, for as long as you hold it. Press again to let it go. Mend a second thing, and the first falls.")
+	chest_rekindle = Chest.new("rekindle", "You found REKINDLE!\n\nLook at something broken and press {rekindle}, and it is whole again. Press again to let it go. You can only hold one thing at a time. If you mend a second thing, the first one breaks again.")
 	chest_rekindle.position = Vector3(5.4, LOW, -31.4)
 	chest_rekindle.rotation.y = -PI * 0.5
 	_root.add_child(chest_rekindle)
@@ -298,7 +302,7 @@ func _strong() -> void:
 		if on and not done("vault"):
 			mark("vault")
 			_lift_hatch(vault_trap, false)
-			tell("Every stone of it remembers where it goes. Gold runs in the cracks, and sets, and a trap bangs open at the top.\n---\nFlick: \"...Do that again. Do that to EVERYTHING.\""))
+			tell("All the stones go back into place, and gold runs into the cracks. These stairs will stay mended. A trapdoor opens at the top.\n---\nFlick: \"That was amazing! Do it again! Do it to everything!\""))
 	# shelves cut in the walls, and what the fire left of what was on them
 	for a: float in [0.5, 2.7, 3.6, 5.7]:
 		var t: Transform3D = wall_spot(r, a, 0.5, 0.0)
@@ -308,6 +312,9 @@ func _strong() -> void:
 			for k in 3:
 				_part(_root, MeshKit.blob(k + int(y * 3.0), 0.2, 1.5, 0.6), brass() if (k + int(a * 3.0)) % 3 == 0 else iron(), t * Vector3(-0.7 + k * 0.7, y + 0.17, 0.02), Vector3(0.17, 0.14, 0.15))
 	brazier(Vector3(-4.6, LOW, -34.6))
+	# (hearts, always: she has just come from the Quartermaster, and it is a long way to the next)
+	for hp: Vector3 in [Vector3(4.6, LOW, -28.6), Vector3(5.3, LOW, -28.2)]:
+		_make_pot(hp, _root, true)
 	_light(Vector3(4.2, LOW + 3.4, -30.0), Color(1.0, 0.76, 0.46), 2.8, 9.0)
 	_light(Vector3(-4, LOW + 3.6, -26), Color(1.0, 0.62, 0.36), 2.0, 9.0)
 	for x: float in [-5.5, 0.0, 5.5]:
@@ -371,7 +378,7 @@ func _powder() -> void:
 		heap(Vector3(sx * 2.9, 0, 0.2), 0.7, 8, 70 + int(sx), "cellar", false, b_screen.ruin)
 	b_screen.mended.connect(func(on: bool) -> void:
 		if on and once("screen"):
-			tell("The fire hits the back of the wall and goes up it, roaring."))
+			tell("The fire hits the wall behind you and burns all the way up."))
 	# and one that would be better left as it is: the hole in it is the way on
 	var dp: Vector3 = way_point("powder", "deep", 0.45)
 	b_plug = broken("plug", dp)
@@ -386,14 +393,14 @@ func _powder() -> void:
 			_part(b_plug.ruin, MeshKit.round_box(Vector3(0.66 + 0.2 * sin(y * 3.0), 0.58, 0.7), 0.06, 0.06, y), stone("gate"), Vector3(e[0], 0.30 + y * 0.6, 0))
 	b_plug.mended.connect(func(on: bool) -> void:
 		if on and once("plugged"):
-			tell("Flick: \"Some things you want to leave broken, Ember.\""))
-	carving(Vector3(-20.4, LOW, -53.4), 0.5, "POWDER STORE\n\nNO FLAME. NO, NOT EVEN A LITTLE ONE.\nTHE SCREEN IS THERE FOR A REASON. STAND BEHIND IT.")
+			tell("Flick: \"I think we should leave that one broken, Ember.\""))
+	carving(Vector3(-20.4, LOW, -53.4), 0.5, "POWDER STORE\n\nNO FIRE IN HERE, NOT EVEN A SMALL ONE.\nIF SOMETHING BURNS, STAND BEHIND THE SCREEN.")
 	for e: Array in [[-20.6, -61.0], [-21.6, -62.0], [-20.2, -62.4], [-33.8, -60.4], [-34.4, -59.0], [-33.0, -53.0]]:
 		barrel(Vector3(e[0], LOW, e[1]), 0.85)
 	barrel(Vector3(-32.2, LOW, -56.6), 0.9, true)
 	dress_room("powder", 6, [Vector3(LANE, 0, zn), Vector3(LANE, 0, -48)])
 	_light(Vector3(-20, LOW + 4.0, -57), Color(1.0, 0.58, 0.30), 1.8, 9.0)
-	_say("powder", "Flick: \"Is that... has that been ON all this time?\"")
+	_say("powder", "Flick: \"Has that fire been burning in here for a hundred years?\"")
 	_pack("powder", "powder", [["c", Vector3(-20.5, LOW + 0.3, -58.6)], ["u", Vector3(-22.0, LOW + 0.2, -52.6)]])
 
 
@@ -424,7 +431,7 @@ func _tick_powder(ember: EmberPlayer) -> void:
 		ember.guarding = false
 		ember.hurt(1, ember.global_position + Vector3(1.0 if ember.global_position.x < LANE else -1.0, 0, -0.4))
 		if once("blaze"):
-			tell("Flick: \"Ow! OW! There was a wall there once, wasn't there? I'd like there to be a wall there again!\"")
+			tell("Flick: \"Ow, that's hot! There was a wall here once, to hide behind. Can you mend it?\"")
 
 
 # ====================================================================== the cold cell
@@ -452,7 +459,7 @@ func _cold_cell() -> void:
 	b_cage = broken("cage", c)
 	b_cage.centre = Vector3(0, 1.8, 0)
 	b_cage.reach = 4.6
-	b_cage.refuse = "The iron stirs. It comes half way back, and stops, and shakes.\n\nWhatever went through these bars, they would rather stay broken than shut on it again."
+	b_cage.refuse = "The bars move a little, but then they stop and shake.\n\nThey do not want to close again."
 	for i in 18:
 		var a: float = TAU * i / 18.0
 		piece(b_cage, MeshKit.tube(PackedVector3Array([Vector3(cos(a), 0, sin(a)) * 2.6, Vector3(cos(a), 0.7, sin(a)) * Vector3(2.6, 3.2, 2.6), Vector3(0, 4.2, 0)]), [0.08, 0.08, 0.06], 5), iron(), Vector3.ZERO)
@@ -471,15 +478,15 @@ func _cold_cell() -> void:
 		if not done("deep"):
 			mark("deep")
 			_move_door(door_deep, true)
-			tell("The bar comes up. Beyond it is the strongroom, and the stair with gold in its cracks.")
+			tell("You lift the bar, and the door opens. The strongroom is behind it, and the stairs with gold in the cracks.")
 		else:
-			tell("The door is open."))[0]
+			tell("The door is already open."))[0]
 	_light(Vector3(-28, LOW + 4.2, -30), Color(0.60, 0.76, 1.0), 2.6, 11.0)
 	_light(Vector3(-33, LOW + 2.2, -31), Color(0.50, 0.66, 0.96), 1.8, 6.0)
 	dress_room("deep", 5, [Vector3(-35.5, 0, -31)])
 	ashfall(Vector3(-27, LOW + 4.5, -31), Vector3(6.5, 0.4, 6.5), 40)
 	drips(r, 8, 1.8, 52)
-	_say("deep", "It is cold in here. Your breath shows.\n---\nFlick says nothing at all.")
+	_say("deep", "It is so cold in here that you can see your breath.\n---\nFlick does not say anything.")
 	_pack("deep", "deep", [["g", Vector3(-23, LOW + 0.1, -27.0)], ["g", Vector3(-24, LOW + 0.1, -36.0)]], func() -> bool: return done("k3"))
 
 

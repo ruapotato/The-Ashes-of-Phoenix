@@ -8,8 +8,8 @@ const FAR := Vector3(-28.0, LOW, -85.0)
 const WATER_Y := LOW - 0.45
 const GATE_Z := -77.0
 
-const T_STAGE := "FERRY. Please wake the ferryman.\n\nHe is on the quay, north. He is quite all right when he is up.\nThe water-gate opens for him, and for nobody else."
-const T_FAR := "In the west wall there is a crack you could put your arm down, and a root as thick as a cart coming in through it. The air that comes with it is as cold as a key.\n---\nIt smells of grass, and cut hay, and somebody's supper.\n---\nFlick: \"That's funny. That smells like...\"\n\nHe doesn't finish."
+const T_STAGE := "THE FERRY\n\nPlease wake up the ferryman.\n\nHe is lying on the dock, to the north.\nThe water gate only opens for him."
+const T_FAR := "There is a crack in the west wall, and a huge root is growing through it. Very cold air comes in with it.\n---\nIt smells of grass and hay, and of somebody's dinner.\n---\nFlick: \"That's funny. It smells just like home,\" he says, and then he is quiet."
 
 var quench_door: StaticBody3D
 var quench_it: Interactable
@@ -53,14 +53,14 @@ func _quench() -> void:
 			return
 		mark("quench")
 		_move_door(quench_door, true)
-		tell("West, a door goes down. Beyond it is the foot of the stair."))[0]
-	carving(Vector3(18.4, LOW, -51.6), 1.3, "THE QUENCH\n\nWhere they cooled the bells. If you have come in by the roof, you guessed.", "Read the plate")
+		tell("A door opens in the west. The bottom of the stairs is behind it."))[0]
+	carving(Vector3(18.4, LOW, -51.6), 1.3, "THE COOLING POOL\n\nThey cooled the new bells in this water.", "Read the plate")
 	spill([Vector3(26, LOW - 2.7, -46), Vector3(28, LOW - 2.7, -50), Vector3(31, LOW - 2.7, -47)], 5)
 	_light(Vector3(28, LOW + 5.0, -48), Color(1.0, 0.66, 0.38), 2.0, 13.0)
 	_light(Vector3(28, LOW - 1.4, -48), Color(0.26, 0.90, 0.72), 2.0, 9.0)
 	dress_room("quench", 6, [Vector3(17, 0, -45), Vector3(17, 0, -48)])
 	pots([Vector3(37.4, LOW, -45.0), Vector3(37.6, LOW, -51.0)])
-	_say("quench", "Flick, dripping: \"I'd just got DRY from last week.\"")
+	_say("quench", "Flick, dripping: \"I'm all wet again! I had only just dried off!\"")
 
 
 # ====================================================================== the ferry stage
@@ -69,7 +69,7 @@ func _stage() -> void:
 	var r: Room = enter("stage")
 	r.back = Vector3(-20.6, LOW + 0.3, -48)
 	lock_stage = way_lock("well0", "stage", "l_stage", 0.5)
-	not_before(lock_stage, func() -> bool: return GameState.has_item("breath"), "FERRY. CLOSED.\n\nThe ferryman is asleep. Nobody has the breath to wake him.\n\nThe chains stay as they are.")
+	not_before(lock_stage, func() -> bool: return GameState.has_item("breath"), "FERRY. CLOSED.\n\nThe ferryman is asleep, and nobody down here has enough breath to wake him up.")
 	carving(Vector3(-24.0, LOW, -52.6), 0.5, T_STAGE)
 	# where he used to sleep, before he moved nearer to his work
 	bed_niche(r, 2.6)
@@ -169,15 +169,15 @@ func _dark_water() -> void:
 		_boat_len += _course[i].distance_to(_course[i + 1])
 	gate_it = lever(Vector3(-24.6, LOW, -88.6), PI, "Wind up the water-gate", func() -> void:
 		if done("watergate"):
-			tell("The gate is up, and wedged.")
+			tell("The water gate is already open.")
 			return
 		mark("watergate")
-		tell("The water-gate goes up into its slot, and you kick the wedge in. Anybody can swim it now."))[0]
+		tell("The water gate goes up and stays open. Now you can swim through it."))[0]
 	_light(Vector3(-28, LOW + 5.0, -70), Color(0.50, 1.0, 0.58), 2.0, 12.0)
 	_light(Vector3(-28, LOW + 5.0, -84), Color(0.50, 0.90, 0.80), 2.0, 12.0)
 	_light(Vector3(-28, LOW - 1.6, -72), Color(0.20, 0.80, 0.50), 1.8, 8.0)
 	dress_room("canal", 7, [Vector3(-36, 0, -70), Vector3(-36, 0, -77), Vector3(-20, 0, -77), Vector3(-36, 0, -84), Vector3(-20, 0, -84), Vector3(-20, 0, -72)])
-	_say("canal", "On the quay a man is lying with his hat over his face.\n---\nFlick: \"We're not going to WAKE him, are we. We're going to do the other thing.\"")
+	_say("canal", "A man is lying on the dock, with his hat over his face.\n---\nFlick: \"He's been dead for a really long time. But you could wake him up, with the Second Breath.\"")
 
 
 func _boat_at(u: float) -> Vector3:
@@ -205,7 +205,7 @@ func _tick_ferry(ember: EmberPlayer, delta: float) -> void:
 		ferryman.set_physics_process(false)
 		ferryman.remove_from_group("raised")
 		if once("ferry"):
-			tell("He gets up, puts on his hat, and goes down to the boat without looking round.")
+			tell("He stands up, puts on his hat, and walks to the boat.")
 	var up: bool = ferryman != null and is_instance_valid(ferryman)
 	if not up:
 		ferryman = null
@@ -291,7 +291,7 @@ func _far_bank() -> void:
 	_light(Vector3(-27, LOW + 4.4, -106), Color(0.60, 0.92, 1.0), 1.8, 11.0)
 	roots_in(r, 6, 2.0, 51)
 	dress_room("farbank", 5, [Vector3(-36, 0, -106)])
-	_say("farbank", "The far bank. It is colder here, and the cold is going somewhere: it moves past you, from the west.")
+	_say("farbank", "You are on the far bank. The air is cold here, and it is coming from the west.")
 	_pack("farbank", "farbank", [["h", Vector3(-24, LOW + 0.1, -110)], ["g", Vector3(-31, LOW + 0.1, -110)]])
 
 

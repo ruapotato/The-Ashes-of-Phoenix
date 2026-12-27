@@ -1,6 +1,6 @@
 class_name BurntKeep
-extends BurntKeepTowers
-## The Burnt Keep, on Keepmoor - the fifth dungeon. Four levels, twenty-six rooms.
+extends BurntKeepHalls
+## The Burnt Keep, on Keepmoor - the fifth dungeon. Four levels, thirty-one rooms.
 ##
 ##   ROOFS (y 18)     the Leads, the Battlements, the Belfry, the Clock Room, the Beacon
 ##   UPPER (y 9)      the Wall-walk, the Armoury, the Captain's Room, the Chapel, the Bell Stair, the Portrait
@@ -8,22 +8,30 @@ extends BurntKeepTowers
 ##   GROUND (y 0)     the Gatehouse, the Inner Ward (hub), the Guardroom, the Kitchen, the Bakehouse, the Red Hall,
 ##                    the Gate Court (boss), the Gate (mural, way out)
 ##   CELLARS (y -9)   the Undercroft, the Gaol, the Drill Cellar (mid-boss), the Strongroom (REKINDLE), the Powder
-##                    Store, the Cold Cell
+##                    Store, the Cold Cell, *the Barrel Run, *the Root Cellar, *the Dig, *the Cinder Pit
+##   ALL FOUR         *the Weight Shaft, under the clock
+##
+## (* in burntkeep_halls.gd.) The way through, with the rooms between a key (k) and its lock (l):
+##   guardroom k1 | kitchen, undercroft | l_kitchen (in the cellar's east door): barrel run, root cellar, gaol k2 |
+##   the dig, cinder pit | l_drill: Quartermaster, REKINDLE, powder store, cold cell k3 | ward stair, armoury, chapel |
+##   l_gallery: portraits, minstrels k4 | bell stair, belfry | l_bell (belfry to leads): leads, the Round k5 | weight
+##   shaft | l_clock: clock, belfry (HOUR) | the great door
+## The leads' lock takes no key but the minstrels' (it says so), so none can be spent where it shuts another in.
 ##
 ## The great door in the ward opens for nobody but the relief, who must have the garrison's arms, the hour and the
 ## word. Each is a wing:
 ##   ARMS  the chapel window shows them, whole, from the back; the herald's frame in the armoury sets them. Both are
 ##         broken, and she can hold only one.
-##   HOUR  two watches after the gates were shut. The clock says when that was, the rota says which watch it was, and
-##         the bell calls the next but one. The clock and the bell are both broken.
+##   HOUR  two watches after the gates were shut. The clock says when that was; the rota and the rule are both on the
+##         wall by the bell. The clock and the bell are both broken.
 ##   WORD  left under the arm of the one chair that was never sat in, of seven. Three rooms know who sat where.
 ## Other riddles: what the fire drew round (soot shadows), the plate and the bars, the screen and the hole in the
 ## wall, two sentries, the chimney (mended above, it goes somewhere else from below), and the Round.
 ##
-## One file to a level: burntkeep_kit <- _cellars <- _ward <- _upper <- _towers <- this (the plan, the court, the frame).
+## One file to a level: burntkeep_kit <- _cellars <- _ward <- _upper <- _towers <- _halls <- this (the plan, the court, the frame).
 
 const COURT := Vector3(0, 0, -61)
-const MURAL := "A garrison going home across a moor at first light, all forty-one of them, with their beds on their backs.\n\nBehind them the same red-haired girl, in a soldier's mail a size too big, holds a gate shut with both hands. She is looking at whatever is on the other side.\n---\nIn the corner, something has leaned on the wet plaster. The hand is grey, and much too long."
+const MURAL := "This painting shows forty-one soldiers walking home across the moor in the morning.\n\nBehind them, a red-haired girl in armor that is too big for her holds a gate shut with both hands. She is looking at something on the other side.\n---\nThere is a hand print in the corner of the painting. It is grey, and much too long."
 
 var boss: BurntKeepCaptain
 var boss_state := 0                 # 0 waiting, 1 fighting, 2 kneeling, 3 relieved
@@ -50,6 +58,7 @@ func _init() -> void:
 	_build_ward()
 	_build_upper()
 	_build_towers()
+	_build_halls()
 	_build_court()
 	_build_gate()
 	_root = self
@@ -94,7 +103,6 @@ func _plan() -> void:
 	_way("kitchen", "n", "bake", 28.0)
 	_way("guard", "n", "hall", -28.0)
 	_way("court", "n", "gate", 0.0)
-	_way("under", "n", "gaol", 28.0)
 	_way("gaol", "w", "drill", -51.5)
 	_way("drill", "s", "strong", 0.0)
 	_way("drill", "w", "powder", -57.0)
@@ -110,6 +118,7 @@ func _plan() -> void:
 	_way("belfry", "e", "leads", -5.0)
 	_way("batt", "w", "clock", -30.0)
 	_way("batt", "e", "beacon", -30.0)
+	_plan_halls()
 	for e: Array in [["ward", "wallwalk"], ["wallwalk", "batt"], ["ward", "batt"], ["hall", "hallup"], ["bellstair", "belfry"], ["leads", "batt"], ["under", "kitchen"], ["strong", "ward"], ["wallwalk", "court"], ["kitchen", "armoury"], ["armoury", "beacon"]]:
 		join(e[0], e[1])
 	# what is cut out of the floors
@@ -124,13 +133,44 @@ func _plan() -> void:
 	_cut("beacon", disc_poly(HEARTH, 1.1, 20), false)
 
 
+## What Flick says when Ember asks: the next thing there is to do, going by what has been done.
+static func hint() -> String:
+	var rec: Variant = GameState.flags.get("dng_keep")
+	var d: Dictionary = rec if rec is Dictionary else {}
+	if GameState.flag("keep_boss"):
+		return "Flick: \"We did it. The way out is north, through the gate.\""
+	for step: Array in [
+		["k1", "Put the five things in the guardroom back on the shelves. Each one goes in front of the shadow that has its shape."],
+		["l_kitchen", "Go east to the kitchen. We don't fit in the dumb waiter, but the egg would. Down there, climb the crates and turn the crank. The lock is behind that door."],
+		["k2", "Jump over the barrels, then go round through the turnips to the gaol. The key is in the strong cell. Go through the bars of the end cell as ash and stand on the plate."],
+		["l_drill", "The prisoners dug a tunnel behind the cell where you found the key. Go across the planks and past the cinder pit. The lock is on the other side."],
+		["quarter", "He throws pieces of his armour. Hold your shield up until he has none left, and then hit him."],
+		["vault", "That stair is broken, and you can mend things now. Look at it and press {rekindle}."],
+		["k3", "Go west from the drill cellar. Mend the weight and get through the gate before you mend anything else. Then mend the screen and stay behind it."],
+		["l_gallery", "Go up the stairs in the ward. Mend the lower half first, then the upper half. The lock is on the west side, across the broken bridge. You can mend that too."],
+		["k4", "The key is on the far side of the red hall. Mend the big chandelier and jump across on it."],
+		["l_bell", "Go through the chapel and up the bell stair. You have to mend it one half at a time. The key from the minstrels' gallery fits the lock at the top."],
+		["k5", "Someone is walking round and round on the battlements. If you let go of the bridge while he is on it, he'll fall."],
+		["l_clock", "The clock room has a back door at the top of the weight shaft, west of the guardroom. Stand on the weights and ride up."],
+	]:
+		if not bool(d.get(step[0], false)):
+			return "Flick: \"%s\"" % step[1]
+	var left: Array[String] = []
+	for e: Array in [["arms", "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back"], ["hour", "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand"], ["word", "To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down"]]:
+		if not bool(d.get(e[0], false)):
+			left.append(e[1])
+	if left.is_empty():
+		return "Flick: \"You have the arms, the hour and the word. Now go to the big door and tell it you're the relief. Get some hearts first.\""
+	return "Flick: \"The big door only opens for the relief. %s.\"" % ". ".join(left)
+
+
 func _ready() -> void:
 	super()
 	_live = true
 	if tokens() < 3:
 		GameState.set_objective("Find out who is still keeping the gate")
 	if not done("wicket"):
-		tell("Behind you the gate goes back to being a puddle.\n---\nFlick: \"It's all right! There's always another way out. There's always a - is it WARM in here?\"")
+		tell("Behind you, the gate melts again.\n---\nFlick: \"Don't worry, there's always another way out. But why is it so warm in here?\"")
 
 
 func spawn_for(_prev: String) -> Array:
@@ -138,12 +178,13 @@ func spawn_for(_prev: String) -> Array:
 
 
 ## Kept: everything opened, lit, set or worked out, and the things with gold in their cracks. Not kept: what she was
-## holding whole, how the quarters and the dial stood, what was on which plinth, ordinary packs.
+## holding whole, how the quarters stood, what was on which plinth, ordinary packs.
 func _restore() -> void:
 	_restore_cellars()
 	_restore_ward()
 	_restore_upper()
 	_restore_towers()
+	_restore_halls()
 
 
 func respawn_point() -> Array:
@@ -210,7 +251,7 @@ func _build_court() -> void:
 	# what is left round the edge of a garrison: braziers still lit, colours on their poles
 	for a: float in [0.55, 2.6, 3.7, 5.75]:
 		brazier(Vector3(cos(a) * 12.6, 0, COURT.z + sin(a) * 12.6), 2.6, 11.0)
-	for e: Array in [[0.15, 6.2, "tower"], [2.98, 6.2, "tower"], [4.15, 6.0, "bird"], [5.27, 6.0, "bird"]]:
+	for e: Array in [[0.15, 6.2, ""], [2.98, 6.2, ""], [4.15, 6.0, ""], [5.27, 6.0, ""]]:
 		hanging_cloth(r, e[0], e[1], 2.0, 4.0, e[2])
 	for e: Array in [[0.95, 41], [2.15, 42]]:
 		var p := Vector3(cos(float(e[0])) * 13.0, 0, COURT.z + sin(float(e[0])) * 13.0)
@@ -250,7 +291,7 @@ func _tick_boss(ember: EmberPlayer) -> void:
 		if egg != null:
 			egg.take_back()
 		boss.wake()
-		tell("\"HALT. WHO COMES THERE.\"\n\nYou say you are the relief.\n\n\"THE RELIEF,\" says the armour, \"WOULD MAKE ME BELIEVE IT.\"\n---\nTHE CAPTAIN OF THE GATE\ntold to wait, and still waiting")
+		tell("\"Stop. Who goes there?\"\n\nYou say that you are the relief.\n\n\"Then show me,\" says the armor. \"Make me believe it.\"\n---\nTHE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting.")
 	elif boss_state == 1 and not inside and not ember.hatching:
 		boss_state = 0
 		boss.reset()
@@ -261,7 +302,7 @@ func _on_kneel() -> void:
 	boss_state = 2
 	relieve_it.enabled = true
 	GameState.heal_full()
-	tell("He goes down on one knee. He will not go any further.\n---\nFlick: \"Don't hit him any more. He's just waiting for somebody to TELL him.\"")
+	tell("He goes down on one knee and stays there.\n---\nFlick: \"Don't hit him anymore. I think he's just waiting for somebody to tell him that he can go.\"")
 
 
 func _relieve() -> void:
@@ -269,7 +310,7 @@ func _relieve() -> void:
 		return
 	boss_state = 3
 	relieve_it.enabled = false
-	tell("You tell him the gate is shut, and has stayed shut, and that you have it now. Then you give him the word for the night.\n\nHOME.\n---\nThe helm comes up.\n\n\"YOU SAID YOU'D SEND SOMEBODY,\" says the Captain. And then, \"YOU'RE LATE.\"")
+	tell("You tell him that the gate stayed shut, and that you will look after it now. Then you give him the word for the night.\n\nHOME.\n---\nHe lifts his head.\n\n\"You said you would send somebody,\" says the Captain. \"You're late.\"")
 	boss.relieve()
 
 
@@ -281,7 +322,7 @@ func _on_relieved() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Go out by the gate")
-	tell("He puts his heels together, and salutes. When his hand comes down there is nobody in the glove.\n\nWhere it was there is a coal, still bright. He has kept it in for a hundred years without knowing what it was for.\n\nYou gained a HEART.\n---\nFlick: \"Why'd he say 'you'?\"")
+	tell("He stands up straight and salutes. Then the armor is empty.\n\nIn his glove there is a glowing coal. He kept it safe for a hundred years. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick: \"He said that YOU would send somebody. Why did he say that?\"")
 	save_progress()
 
 
@@ -305,7 +346,7 @@ func _build_gate() -> void:
 		for f in 5:
 			var a: float = PI * 0.5 + (f - 2) * 0.32 - sx * 0.12
 			_part(leaf, _ball, soot_mat(), Vector3(sx * 0.34 + cos(a) * 0.14, 1.35 + sin(a) * 0.15, 0.13), Vector3(0.022, 0.022, 0.015) + Vector3(absf(cos(a)), absf(sin(a)), 0) * 0.04)
-	var hands := Interactable.new("Look at the gate", 2.2, func() -> void: tell("Two small hand-prints, burnt into the oak. Whoever it was pushed for a long time.\n---\nFlick: \"Don't put your hands on it.\""))
+	var hands := Interactable.new("Look at the gate", 2.2, func() -> void: tell("Two small hand prints are burned into the wood of the gate. Someone pushed against it for a long time.\n---\nFlick: \"Please don't put your hands on it.\""))
 	hands.position = t * Vector3(0, 1.0, 1.5)
 	_root.add_child(hands)
 	hands_it = hands
@@ -354,4 +395,7 @@ func _physics_process(delta: float) -> void:
 	if ember == null:
 		return
 	_tick_dumb(ember, delta)
+	_tick_run(ember, delta)
+	_tick_bell(delta)
+	_tick_weights(delta)
 	_tick_flue(ember, delta)

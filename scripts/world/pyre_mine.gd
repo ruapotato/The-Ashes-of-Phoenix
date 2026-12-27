@@ -693,7 +693,7 @@ func _take_tally() -> void:
 	GameState.flags["py_tally"] = 2
 	_tally_node.visible = false
 	Sfx.play("ring", -6.0, 1.5)
-	tell("A brass tag is hanging on a nail, above someone's lunch. The number on it is 17.\n---\nOn the back, someone has scratched: \"I went to my wedding.\"" + ("\n---\nFlick: \"That's the one Enoch wants! Number Seventeen! Let's take it back to him.\"" if asked else "\n---\nFlick: \"I think this belongs on that board up in town.\""))
+	tell("A brass tag is hanging on a nail, above someone's lunch. It has the number 17 on it.\n---\nOn the back, someone has scratched: \"I went to my wedding.\"" + ("\n---\nFlick: \"That's the one Enoch wants! Number Seventeen! Let's take it back to him.\"" if asked else "\n---\nFlick: \"I think this belongs on that board up in town.\""))
 	save_progress()
 
 

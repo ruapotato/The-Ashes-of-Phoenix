@@ -9,11 +9,11 @@ const HALL_C := Vector2(-32.0, -55.0)
 const CHAIR_RIGHT := 5                       # counting from the fire, from nought: the sixth
 const THINGS: Array[String] = ["jug", "helm", "lantern", "glass", "boot"]     # as their shadows stand, left to right
 
-const T_GATE := "STANDING ORDERS\n\nGate shut at dusk.\n\n(Pinned over it, in a hurry:)\nSHUT IT NOW. NEVER MIND WHO IS ON WHICH SIDE."
-const T_DOOR := "NOBODY PASSES THIS DOOR BUT THE RELIEF.\n\nShe wears our ARMS, the right way round.\nShe comes at her HOUR: two watches after the gates are shut.\nShe has the night's WORD. If she misses supper, it is left at her place.\n\n          A. VANE, Captain of the Gate"
+const T_GATE := "STANDING ORDERS\n\nClose the gate at sunset.\n\n(Someone has pinned a note over it:)\nCLOSE IT NOW, NO MATTER WHO IS STILL OUTSIDE."
+const T_DOOR := "ONLY THE RELIEF MAY PASS THIS DOOR.\n\nShe wears our ARMS, the right way around.\nShe comes at her HOUR: two watches after the gates are shut.\nShe knows the WORD for the night. If she misses dinner, we leave it at her place.\n\n          A. VANE, Captain of the Gate"
 const T_ROTA := "THE WATCHES\n\nCANDLE . . 6 to 8\nHOUND . . 8 to 10\nOWL . . . 10 to 12\nMOON . . 12 to 2\nCAT . . . . 2 to 4\nCOCK . . . 4 to 6\n\nTHE GATE: Capt. Vane, until relieved."
-const T_CARD := "HIGH TABLE, SEVEN PLACES\n(count from the FIRE)\n\nThe Captain in the MIDDLE, as ever.\nThe Steward at the end NEAREST THE FIRE. He feels the cold."
-const T_SLATE := "SERVING, LAST THING\n\nFather Corm next the Captain, on the fire side.\nSurgeon Pell between Father Corm and the Steward.\n\nSeven plates out. Six back empty. One not touched.\nKEEP IT WARM.\n---\nFlick: \"Somebody kept a plate for her. That's nice. That's... yeah.\""
+const T_CARD := "HIGH TABLE, SEVEN PLACES\n(Count from the FIRE.)\n\nThe Captain sits in the MIDDLE.\nThe Steward sits at the end NEAREST THE FIRE, because he is always cold."
+const T_SLATE := "NOTES FOR DINNER\n\nFather Corm sits next to the Captain, on the side by the fire.\nSurgeon Pell sits between Father Corm and the Steward.\n\nI put out seven plates. Six came back empty. Nobody has touched the last one.\nKEEP IT WARM FOR HER.\n---\nFlick: \"Somebody saved some dinner for her. That's really nice.\""
 
 # ward
 var wicket: Node3D
@@ -28,6 +28,7 @@ var key5_it: Interactable
 # guardroom
 var things: Array[String] = []         # what stands on each of the five plinths ("" = nothing)
 var hand := ""
+var _fit_told := -1
 var thing_its: Array[Interactable] = []
 var _thing_nodes: Array[Node3D] = []
 var _hand_node: Node3D
@@ -95,7 +96,7 @@ func _inner_ward() -> void:
 			return
 		mark("wicket")
 		_wicket_up(false)
-		tell("Up go the bars, complaining."))[0]
+		tell("The iron bars go up."))[0]
 	# an oak that was here before the walls, and is still here, in a manner of speaking
 	var tree := StaticBody3D.new()
 	tree.position = Vector3(-2.6, 0, -33.6)
@@ -144,10 +145,10 @@ func _inner_ward() -> void:
 		heap(Vector3(cos(a) * 7.9, 0, sin(a) * 7.9), 1.0, 9, int(a * 100.0) + 900, "ward", false, b_stair2.ruin)
 	b_stair1.mended.connect(func(on: bool) -> void:
 		if on and once("stair1"):
-			tell("Flick: \"Half a stair! ...It's only half a stair, Ember. Where's the other - oh. You can only hold the one.\""))
+			tell("Flick: \"That's only half of the stairs! And when you mend the other half, this half breaks again. We have to climb up in two steps.\""))
 	b_stair2.mended.connect(func(on: bool) -> void:
 		if on and once("stair2"):
-			tell("Behind you the bottom half goes back to being rubble. The top half does not seem to mind."))
+			tell("Behind you, the lower half of the stairs falls down again. The upper half holds."))
 	_great_door(r)
 	# where the strongroom stair comes up
 	vault_trap = _hatch(Vector3(1.6, -0.02, VAULT_B.z), Vector2(4.4, 2.9), -1.0)
@@ -158,7 +159,7 @@ func _inner_ward() -> void:
 	heap(Vector3(8.4, 0, -21.4), 1.3, 12, 22, "ward", true)
 	timber(Vector3(-9.8, 0.1, -36.4), Vector3(-5.8, 2.0, -38.8), 0.42)
 	timber(Vector3(-10.4, 0, -21.8), Vector3(-11.8, 4.2, -25.0), 0.4)
-	for e: Array in [[3.75, 6.6, "tower"], [5.55, 6.6, "tower"]]:
+	for e: Array in [[3.75, 6.6, ""], [5.55, 6.6, ""]]:
 		hanging_cloth(r, e[0], e[1], 1.9, 3.8, e[2], Color(0.56, 0.10, 0.08), Color(0.86, 0.62, 0.22))
 	for a: float in [0.55, 2.55, 3.65, 5.65]:
 		sconce(r, a, 2.7, 2.0, 10.0)
@@ -167,7 +168,7 @@ func _inner_ward() -> void:
 	beam(Vector3(5, 17, -26), Vector3(-3, 0.2, -31), 1.2, 3.6, Color(1.0, 0.74, 0.58), 0.10)
 	ashfall(Vector3(0, 9, -30), Vector3(10, 6, 10), 150)
 	pots([Vector3(10.4, 0, -35.8), Vector3(9.8, 0, -36.8), Vector3(-10.8, 0, -34.2)])
-	_say("ward", "Flick: \"It's still WARM. ...A hundred years, and it's still warm.\"")
+	_say("ward", "Flick: \"It's still warm in here, after a hundred years!\"")
 	_pack("ward", "ward", [["c", Vector3(-6, 0.3, -27)], ["c", Vector3(5, 0.3, -35)], ["D", Vector3(-1, 0.1, -38.5)]])
 	_pack("ward2", "ward", [["m", Vector3(-6, 3.4, -28)], ["m", Vector3(5, 3.6, -34)], ["c", Vector3(-7, 0.3, -24)]], func() -> bool: return done("vault"))
 
@@ -194,7 +195,7 @@ func _great_door(r: Room) -> void:
 		hold.position = Vector3(x, 4.95, z + 0.75)
 		_root.add_child(hold)
 		_part(hold, MeshKit.shield_face(0.62, 0.62, 0.82, 0.06), iron(), Vector3(0, 0.05, -0.12))
-		_part(hold, sign_mesh(["tower", "candle", "key"][k], 0.86, Color(0.13, 0.11, 0.12), Color(0.66, 0.58, 0.50)), painted("sign", {"grain": 0.0}), Vector3(0, 0.10, 0.02))
+		_part(hold, sign_mesh(["owl", "candle", "cock"][k], 0.86, Color(0.13, 0.11, 0.12), Color(0.66, 0.58, 0.50)), painted("sign", {"grain": 0.0}), Vector3(0, 0.10, 0.02))
 		_part(hold, MeshKit.column([[-0.10, 0.10, 0.10], [0.0, 0.22, 0.22], [0.10, 0.27, 0.27], [0.07, 0.2, 0.2]], 10), iron(), Vector3(0, 0.80, 0.1))
 		var fl: Node3D = _flames(hold, 0.55)
 		fl.position = Vector3(0, 0.84, 0.1)
@@ -225,12 +226,12 @@ func _at_the_door() -> void:
 	if tokens() < 3:
 		tell(T_DOOR)
 		if tokens() == 0 and once("orders"):
-			tell("Flick: \"Three lamps, look. All out. ...Who's he WAITING for?\"")
+			tell("Flick: \"There are three lamps over that door, and they're all out. I think somebody is waiting behind it.\"")
 			GameState.set_objective("The great door opens for the relief: arms, hour and word")
 		return
 	mark("great_door")
 	great_it.enabled = false
-	tell("Arms, hour, word. You say your name, because it seems to be expected.\n\nBehind the door somebody very heavy stands to attention.\n---\nFlick: \"Pots first. That's not cowardice, that's TACTICS.\"")
+	tell("You have the arms, the hour and the word. You tell the door your name.\n\nBehind the door, someone very heavy stands up.\n---\nFlick: \"Let's break the pots first, in case there are hearts in them.\"")
 	get_tree().create_timer(0.6, false).timeout.connect(func() -> void: _move_door(great_door, true))
 
 
@@ -243,7 +244,7 @@ func _token(id: String, text: String) -> void:
 	Sfx.play("item", -4.0, 0.9)
 	tell(text)
 	var n: int = tokens()
-	tell("(A lamp lights itself over the great door. %s)" % ["", "Two are still dark.", "One is still dark.", "That is all of them."][n])
+	tell("(A lamp lights up over the great door. %s)" % ["", "Two are still dark.", "One is still dark.", "That is all of them."][n])
 	if n == 3:
 		GameState.set_objective("Report to the great door in the ward")
 
@@ -276,7 +277,7 @@ func _guardroom() -> void:
 	var r: Room = enter("guard")
 	r.back = Vector3(-20.0, 0.3, -30.0)
 	carving(Vector3(-21.4, 0, -34.6), 0.35, T_ROTA, "Read the watch-rota")
-	carving(Vector3(-35.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nEVERY THING WHERE IT STOOD, or the key locker stays shut.\nIf you can't remember, ask the wall.", "Read the sergeant's notice")
+	carving(Vector3(-35.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall.", "Read the sergeant's notice")
 	# five plinths under a wall the fire painted black, except where something was in the way
 	var pale := paint("pale", Color(0.66, 0.60, 0.54), {"outline": 0.0, "rim": 0.0, "grain": 0.3, "grain_scale": 5.0})
 	for i in 5:
@@ -349,11 +350,11 @@ func _guardroom() -> void:
 	WorldProps.collider(b_lintel.ruin, Vector3(4.0, 3.4, 1.2), Vector3(0, 1.7, 0))
 	b_lintel.mended.connect(func(on: bool) -> void:
 		if on and once("lintel"):
-			tell("The stones go back over the door, and there is a door."))
+			tell("The stones go back together, and now there is a door."))
 	_light(Vector3(-28, 4.6, -30), Color(1.0, 0.74, 0.44), 3.0, 13.0)
 	_light(Vector3(-28, 2.6, -25.0), Color(1.0, 0.80, 0.54), 2.0, 8.0)
 	dress_room("guard", 7, [Vector3(-37.6, 0, -31.6), Vector3(-32, 0, -21), Vector3(-28, 0, -21), Vector3(-24, 0, -21), Vector3(-33.6, 0, -38), Vector3(-23, 0, -38)])
-	_say("guard", "Flick: \"Look at the WALL. It drew round everything!\"")
+	_say("guard", "Flick: \"Look at the wall! The fire left a shadow of everything that was standing there!\"")
 	_pack("guard", "guard", [["c", Vector3(-30, 0.3, -28)], ["c", Vector3(-25, 0.3, -27.5)], ["m", Vector3(-32, 3.0, -34)]])
 
 
@@ -368,9 +369,15 @@ func _touch_thing(i: int) -> void:
 	if hand == "" and things == THINGS:
 		mark("shadows")
 		_open_locker(false)
-		tell("In the corner the locker gives a small military click.\n---\nFlick: \"Tidiest burnt room in the world.\"")
-	elif hand == "" and once("shelf_full"):
-		tell("Five things on five shelves. The locker does nothing. It is a very strict locker.")
+		tell("The locker in the corner clicks open.\n---\nFlick: \"You did it! Everything is back in its place.\"")
+	elif hand == "" and not things.has(""):
+		# five things on five shelves, and not the right five: how many are where the fire knew them
+		var fit := 0
+		for k in 5:
+			fit += 1 if things[k] == THINGS[k] else 0
+		if fit != _fit_told:
+			_fit_told = fit
+			tell("The locker stays shut. %s" % ["None of the five things is in front of its own shadow.", "ONE of the five things is in front of its own shadow.", "TWO of the five things are in front of their own shadows.", "THREE of the five things are in front of their own shadows.", "", ""][fit])
 
 
 func _open_locker(at_once: bool) -> void:
@@ -423,7 +430,6 @@ func _tick_guard(ember: EmberPlayer) -> void:
 func _kitchen() -> void:
 	var r: Room = enter("kitchen")
 	r.back = Vector3(20.0, 0.3, -30.0)
-	lock_kitchen = way_lock("ward", "kitchen", "l_kitchen", 0.5)
 	# the great hearth in the east wall, and the chimney that goes up through everything
 	var h := Vector3(HEARTH.x, 0, HEARTH.y)
 	for sz: float in [-1.0, 1.0]:
@@ -453,7 +459,7 @@ func _kitchen() -> void:
 		_part(dumb, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), Vector3(cos(a) * 0.5, 0.7, sin(a) * 0.5)]), [0.02, 0.02], 4), iron(), Vector3.ZERO)
 	dumb_it = lever(Vector3(DUMB.x + 1.7, 0, DUMB.y + 0.55), 0.0, "Wind the dumb waiter", _wind_dumb, 1.9)[0]
 	trap = _hatch(Vector3(32.8, -0.02, TRAP_B.z), Vector2(5.0, 2.7), 1.0)
-	carving(Vector3(24.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nThe trap is bolted from underneath, because of Osk and the brandy. USE THE DUMB WAITER.\nIt will not take a person. It will take a ham, or a goose sitting down.", "Read the cook's notice")
+	carving(Vector3(24.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose.", "Read the cook's notice")
 	# tables, a block, a big pot
 	crate(Vector3(27.6, 0, -29.8), Vector3(4.2, 0.92, 1.5), 0.05)
 	crate(Vector3(24.8, 0, -25.6), Vector3(1.1, 0.8, 1.1), 0.3)
@@ -463,7 +469,7 @@ func _kitchen() -> void:
 	_light(Vector3(34.2, 1.8, -30), Color(1.0, 0.56, 0.26), 1.8, 7.0)
 	dress_room("kitchen", 9, [Vector3(38, 0, -30), Vector3(21, 0, -37), Vector3(33, 0, -21), Vector3(37, 0, -27), Vector3(37, 0, -33)])
 	pots([Vector3(20.6, 0, -24.6), Vector3(21.4, 0, -23.8), Vector3(36.2, 0, -35.2), Vector3(35.4, 0, -36.2)])
-	_say("kitchen", "Flick: \"Somebody LOVED this kitchen. Look at the tiles!\"")
+	_say("kitchen", "Flick: \"What a nice kitchen! Look at all the little pictures on the tiles!\"")
 	_pack("kitchen", "kitchen", [["c", Vector3(31, 0.3, -33.5)], ["t", Vector3(25.5, 0.1, -36.4)]])
 	_pack("kitchen2", "kitchen", [["firedog", Vector3(31, 0.1, -28.5)]], once_down("kitchen", 1))
 
@@ -472,14 +478,14 @@ func _on_hearth() -> void:
 	if done("damper"):
 		if not done("hearth"):
 			mark("hearth")
-			tell("The fire takes, and draws. You can hear it go up the chimney like somebody running upstairs.\n---\nFlick: \"Hot air going UP. And who do we know that goes up in hot air?\"")
+			tell("The fire burns well, and hot air goes up the chimney.\n---\nFlick: \"You can fly on hot air when you're ash! I wonder where that chimney goes.\"")
 		return
 	get_tree().create_timer(1.3, false).timeout.connect(func() -> void:
 		hearth.lit = false
 		hearth._flames.visible = false
 		hearth._light.light_energy = 0.0
 		Sfx.play("pop", -4.0, 0.5)
-		tell("It catches, coughs, fills the hearth with smoke and goes out. The chimney is shut somewhere above: there is a damper, and its chain goes up through the ceiling."))
+		tell("The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up. There is a chain that opens it, and it goes up through the ceiling."))
 
 
 func _wind_dumb() -> void:
@@ -489,12 +495,12 @@ func _wind_dumb() -> void:
 		Sfx.play("ring", -10.0, 1.2)
 		return
 	if egg == null or flat_dist(egg.global_position, dumb.global_position) > 0.6 or absf(egg.global_position.y - dumb.global_position.y) > 0.5:
-		tell("You wind it down a little way, empty, and wind it up again. It would take something about the size of a goose sitting down.")
+		tell("You send the dumb waiter down and up again, but it is empty. Something about the size of a goose would fit in it.")
 		return
 	_dumb_down = true
 	Sfx.play("ring", -10.0, 0.8)
 	if once("dumb"):
-		tell("Down it goes, with great dignity.")
+		tell("The dumb waiter slowly goes down with the egg.")
 
 
 func _tick_dumb(ember: EmberPlayer, delta: float) -> void:
@@ -538,7 +544,9 @@ func flue_whole() -> bool:
 func _bakehouse() -> void:
 	var r: Room = enter("bake")
 	r.back = Vector3(28, 0.3, -46.6)
-	carving(Vector3(24.6, 0, -49.2), 0.5, T_SLATE, "Read the cook's slate")
+	carving(Vector3(24.6, 0, -49.2), 0.5, func() -> String:
+		mark("saw_slate")
+		return T_SLATE, "Read the cook's slate")
 	# two bread ovens like a pair of eyes
 	for sx: float in [-1.0, 1.0]:
 		var at := Vector3(28 + sx * 2.5, 0, r.wall_at("n", 28 + sx * 2.5) + 0.4)
@@ -553,7 +561,7 @@ func _bakehouse() -> void:
 	crate(Vector3(32.0, 0, -51.4), Vector3(2.8, 0.92, 1.1), PI * 0.5)
 	for k in 6:
 		_part(_root, MeshKit.blob(k, 0.12, 1.2, 0.5), paint("loaf", Color(0.10, 0.07, 0.06), {"outline": 0.01, "grain": 0.5, "grain_scale": 9.0}), Vector3(31.8 + 0.4 * (k % 2), 0.92, -52.4 + k * 0.4), Vector3(0.22, 0.17, 0.17))
-	var shard := Chest.new("keep_shard", "In the bottom of the flour bin, wrapped in a clean cloth and labelled FOR EMERGENCIES: an EMBER SHARD.")
+	var shard := Chest.new("keep_shard", "At the bottom of the flour bin you find a clean cloth with a label: FOR EMERGENCIES. An EMBER SHARD is wrapped in it.")
 	shard.position = Vector3(22.4, 0, -53.6)
 	shard.rotation.y = PI * 0.4
 	_root.add_child(shard)
@@ -561,7 +569,7 @@ func _bakehouse() -> void:
 	_light(Vector3(28, 4.4, -51), Color(1.0, 0.82, 0.56), 2.6, 11.0)
 	dress_room("bake", 6, [Vector3(25.5, 0, -58), Vector3(30.5, 0, -58)])
 	pots([Vector3(33.8, 0, -47.8), Vector3(22.6, 0, -48.4), Vector3(22.0, 0, -49.6)])
-	_say("bake", "Flick: \"Smells of toast. Very, VERY old toast.\"")
+	_say("bake", "Flick: \"It smells like toast in here. Really, really old toast.\"")
 
 
 # ====================================================================== the red hall
@@ -583,7 +591,14 @@ func _red_hall() -> void:
 			_part(_root, MeshKit.column([[0.0, 0.10, 0.10], [0.03, 0.03, 0.03], [0.16, 0.03, 0.03], [0.20, 0.09, 0.09], [0.34, 0.10, 0.10]], 9), brass(), Vector3(x, 1.09, zt + 0.1))
 	for i in 7:
 		_chair(i, Vector3(-37.1 + i * 1.7, 0.28, zt - 1.45))
-	carving(Vector3(-24.0, 0, -58.8), -0.5, T_CARD, "Read the seating card")
+	carving(Vector3(-24.0, 0, -58.8), -0.5, func() -> String:
+		# what she has read elsewhere about who sits where, she remembers here
+		var also := ""
+		if done("saw_slate"):
+			also += "\n---\nYou remember the cook's slate. FATHER CORM sits next to the Captain, on the side by the fire. SURGEON PELL sits between him and the Steward."
+		if done("saw_portrait"):
+			also += "\n---\nYou remember the portrait. BRAND and HOLT never sit side by side. Whoever is NEWEST sits between them."
+		return T_CARD + also, "Read the seating card")
 	# the fireplace in the west wall: which end is the fire end is not in doubt
 	var fx: float = r.wall_at("w", -57.0)
 	for sz: float in [-1.0, 1.0]:
@@ -609,14 +624,14 @@ func _red_hall() -> void:
 	timber(Vector3(-25.2, 0, -56.0), Vector3(-19.4, 3.6, -51.2), 0.4)
 	heap(Vector3(-21.6, 0, -54.2), 1.7, 16, 40, "hall", true)
 	for e: Array in [[0.55, 6.6], [2.35, 6.8], [4.1, 6.8], [5.0, 6.8]]:
-		hanging_cloth(r, e[0], e[1], 2.2, 4.2, ["bird", "tower", "tower", "key"][int(float(e[0])) % 4])
+		hanging_cloth(r, e[0], e[1], 2.2, 4.2, "")
 	sconce(r, 0.12, 2.6)
 	sconce(r, 2.72, 2.6)
 	_light(Vector3(-32, 6.0, -55), Color(1.0, 0.62, 0.38), 3.4, 16.0)
 	_light(Vector3(-28, 3.0, -61.0), Color(1.0, 0.68, 0.42), 2.0, 9.0)
 	sparks(Vector3(-32, 0.6, -54), Vector3(10, 0.5, 5), 40)
 	pots([Vector3(-43.0, 0, -51.4), Vector3(-42.4, 0, -50.4), Vector3(-20.4, 0, -59.6), Vector3(-21.2, 0, -60.6)])
-	_say("hall", "Flick: \"They were having their SUPPER.\"")
+	_say("hall", "Flick: \"They were just having dinner when it happened.\"")
 	_pack("hall", "hall", [["firedog", Vector3(-33, 0.1, -55)], ["D", Vector3(-30, 0.1, -57)]])
 
 
@@ -655,15 +670,15 @@ func _sit(i: int) -> void:
 		for it in chair_its:
 			it.enabled = false
 		keep_it(b_chairs[i])
-		_token("word", "Nobody has ever sat in this one. Your thumb finds something cut small under the arm of it.\n\nThe word for the night is HOME.")
-		tell("Flick: \"It fits you.\"\n---\nFlick: \"The CHAIR, I mean.\"")
+		_token("word", "Nobody has ever sat in this chair. You feel some letters cut into the wood under the arm.\n\nThe word for the night is HOME.")
+		tell("Flick: \"It fits you.\"\n---\nFlick: \"The chair, I mean. It's just the right size.\"")
 		return
 	b_chairs[i].crumble()
 	var ember: EmberPlayer = player()
 	if GameState.hearts > 1:
 		ember.hurt(1, ember.global_position + ember.global_basis.z)
-	var who: String = ["the Steward's: it smells of brandy", "the Surgeon's: somebody has carved a tooth on it", "Father Corm's: there are crumbs in it", "the Captain's. He would have something to say", "one with a good deal of shouting worn into it", "", "one with a good deal of shouting worn into it"][i]
-	tell("That one is %s. It has been sat in for years, it knows perfectly well who you aren't, and it stops being a chair.%s" % [who, "\n---\nFlick: \"Somebody's place at this table was never sat in. Who missed supper?\"" if once("sat") else ""])
+	var who: String = ["the Steward's chair. It smells of brandy", "the Surgeon's chair. Someone has carved a tooth on it", "Father Corm's chair. There are crumbs on it", "the Captain's chair. It is the biggest one", "an old chair, and a sergeant sat in it for years", "", "an old chair, and a sergeant sat in it for years"][i]
+	tell("That is %s. It is not the right one, and it breaks under you.%s" % [who, "\n---\nFlick: \"One person never came to dinner that night. We have to find the chair where nobody ever sat.\"" if once("sat") else ""])
 
 
 func _restore_ward() -> void:

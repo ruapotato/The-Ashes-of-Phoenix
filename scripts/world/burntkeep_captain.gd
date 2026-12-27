@@ -165,8 +165,8 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		_bump += 1
 		if _bump >= 2 and not _hints.has("steel"):
 			_hints["steel"] = true
-			GameState.show_message("It's like hitting a gate.")
-			GameState.show_message("Flick: \"You're not going to get through THAT with a sword. He walks under that broken arch every single time, though. He never once looks up.\"")
+			GameState.show_message("Your sword just bounces off his armor.")
+			GameState.show_message("Flick: \"Your sword can't get through that armor! But look, he always walks under that broken arch, and he never looks up. What if you mend the arch and let it drop?\"")
 		return
 	var least: int = maxi(_floor_hp(), hp - maxi(0, EACH - _dealt))
 	var was: int = hp
@@ -216,7 +216,7 @@ func stones() -> void:
 	_puff(global_position + Vector3(0, 2.4, 0), 2.0)
 	if not _hints.has("down"):
 		_hints["down"] = true
-		GameState.show_message("Flick: \"RIGHT on the hat! His helmet's off! Hit whatever's IN there!\"")
+		GameState.show_message("Flick: \"It fell right on his head! His helmet is off! Hit him now!\"")
 
 
 func _on_egg(what: String) -> void:
@@ -225,7 +225,7 @@ func _on_egg(what: String) -> void:
 	if _wise > 0.0:
 		if not _hints.has("wise"):
 			_hints["wise"] = true
-			GameState.show_message("He has seen that one. The helm goes left, right, left. Give him a little while to stop looking for it.")
+			GameState.show_message("He knows that trick now. Wait a little, until he forgets it.")
 		return
 	losts += 1
 	state = "lost"
@@ -234,7 +234,7 @@ func _on_egg(what: String) -> void:
 	_mark.visible = false
 	if not _hints.has("lost"):
 		_hints["lost"] = true
-		GameState.show_message("Flick: \"He's lost you! He's still looking at where you WERE! Go on, go on, go ON!\"")
+		GameState.show_message("Flick: \"He can't find you! He's still looking at the place where you were! Hit him now!\"")
 
 
 func _puff(at: Vector3, k: float) -> void:
@@ -425,11 +425,11 @@ func _up_again(ember: EmberPlayer, to: Vector3) -> void:
 		stage += 1
 		_next = 0
 		if stage == 2:
-			GameState.show_message("He gets up. He puts the helm back on, and it doesn't quite sit straight.\n\nThen for the first time in a hundred years he leaves his beat.")
-			GameState.show_message("Flick: \"He's not taking his eyes off you now. Not for a SECOND. You'd have to be in two places at once.\"")
+			GameState.show_message("He gets up and puts his helmet back on.\n\nFor the first time in a hundred years, he walks away from the gate and comes toward you.")
+			GameState.show_message("Flick: \"He's watching you all the time now! You'd have to be in two places at once. You can do that, with the egg!\"")
 		else:
-			GameState.show_message("He backs away, one step for every one of yours, until there is nothing behind him but the gate.\n\n\"NOBODY,\" says the armour, \"PASSES.\"")
-			GameState.show_message("Flick: \"He's locked himself IN! Bars, Ember! What do we think of bars?\"")
+			GameState.show_message("He walks backward, step by step, until he is standing right in front of the gate.\n\n\"Nobody,\" says the armor, \"gets through here.\"")
+			GameState.show_message("Flick: \"He's locked himself in behind the bars! But you can go through bars!\"")
 	if to.length() < 4.0:
 		ember.velocity = to.normalized() * 7.0 + Vector3(0, 3.0, 0)
 	Sfx.play("ring", -2.0, 0.7)

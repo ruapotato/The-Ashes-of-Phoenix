@@ -680,7 +680,7 @@ func _part_wrong() -> void:
 		var secs: float = await _ride_down(e[0], 125.0)
 		check("wrong: down %s in %.0f s" % [e[0], secs], g.river.course == Array(e[0]), "%s" % [g.river.course])
 		var said: String = await _read()
-		check("wrong: ...%d of three come up" % e[1], g.river.last_count == e[1] and not GameState.flag("gg_wicket") and said.contains(["not one", "ONE of them", "TWO of them"][e[1]]))
+		check("wrong: ...%d of three come up" % e[1], g.river.last_count == e[1] and not GameState.flag("gg_wicket") and said.contains(["all of the pins stay down", "ONE pin", "TWO pins"][e[1]]))
 	# getting out half way
 	await _put_in()
 	await _ride_down(SONG, 36.0)
@@ -1068,7 +1068,7 @@ func _part_middle() -> void:
 	await _toward(c.room, 300, 0.8)
 	check("middle: into Harriet's room", ember.global_position.x < -133.0 and ember.global_position.y > 3.8, "%s" % ember.global_position)
 	var f2 := Transform3D(Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0)), GorgeCave.on(GorgeCave.HALL, PI, 19.9, 4.0))
-	for e: Array in [["boards", Vector3(0.1, 0.2, -6.2), "do not come back"], ["picture", Vector3(2.3, 0.2, -8.4), "lovely HAIR"], ["tally", Vector3(-1.5, 0.2, -7.2), "I CUT it"], ["paperweight", Vector3(-0.35, 0.2, -7.5), "EMBER SHARD"]]:
+	for e: Array in [["boards", Vector3(0.1, 0.2, -6.2), "do not come back"], ["picture", Vector3(2.3, 0.2, -8.4), "just like yours"], ["tally", Vector3(-1.5, 0.2, -7.2), "I CUT it"], ["paperweight", Vector3(-0.35, 0.2, -7.5), "EMBER SHARD"]]:
 		await _put(f2 * (e[1] as Vector3))
 		check("middle: the %s" % e[0], await _use(e[0]) and (await _read()).contains(e[2]))
 	check("middle: she knows the truth", GameState.flag("gg_truth") and GameState.flag("gg_builder_shard"))

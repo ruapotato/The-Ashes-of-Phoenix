@@ -1,0 +1,1173 @@
+{
+ "_": "Who has which voice, for tools/voice/generate.py. ref: a file in refs/. style: [emotion, speaking rate, pitch range]. range: 0..1, how far the mood of a line moves the delivery. fx: ffmpeg filters baked into the file. say: how the engine is given a word it would get wrong [pattern, spelling]. names: made-up names, which Whisper may spell as it likes.",
+ "names": [
+  "Ember",
+  "Flick",
+  "Hearthvale",
+  "Roost",
+  "Sunreach",
+  "Northvale",
+  "Nestwood",
+  "Mirrormere",
+  "Emberblade",
+  "Wingshield",
+  "Cinderford",
+  "Slackwater",
+  "Highbough",
+  "Underbridge",
+  "Millbrook",
+  "Dawnbell",
+  "Cael",
+  "Orra",
+  "Maren",
+  "Tolle",
+  "Brandt",
+  "Dalla",
+  "Ysolde",
+  "Iseult",
+  "Hesta",
+  "Tansy",
+  "Voss",
+  "Jory",
+  "Hobb",
+  "Idris",
+  "Ansel",
+  "Pell",
+  "Vessa",
+  "Quill",
+  "Harrow",
+  "Oda",
+  "Brill",
+  "Lune",
+  "Hask",
+  "Anwen",
+  "Dorrit",
+  "Clem",
+  "Bea",
+  "Ambrose",
+  "Dorcas",
+  "Gil",
+  "Hettie",
+  "Nance",
+  "Barney",
+  "Tull",
+  "Sukie",
+  "Fenn",
+  "Dunstan",
+  "Perrin",
+  "Hollis",
+  "Marl",
+  "Rudge",
+  "Ives",
+  "Odo",
+  "Lottie",
+  "Jem",
+  "Linnet",
+  "Corrie",
+  "Dilly",
+  "Farrow",
+  "Enoch",
+  "Marta",
+  "Gudge",
+  "Otho",
+  "Cuthbert",
+  "Winnow",
+  "Rhoda",
+  "Silas",
+  "Perkin",
+  "Eben",
+  "Corm",
+  "Dob",
+  "Tuck",
+  "Nell",
+  "Ishbel",
+  "Merrin",
+  "Halden",
+  "Moll",
+  "Hessie",
+  "Wick",
+  "Mabel",
+  "Marrable",
+  "Pym",
+  "Dabchick",
+  "Trestle",
+  "Windscar",
+  "Mereshore",
+  "Keepmoor",
+  "Cinderling",
+  "Cinderlings",
+  "Silverfin",
+  "Wat",
+  "Wren",
+  "Pip",
+  "Tibb",
+  "Sorrel",
+  "Bram",
+  "Agnes",
+  "Dole",
+  "Pinch",
+  "Sunpetal",
+  "Sunpetals",
+  "Plum"
+ ],
+ "names_caps": [
+  "EMBER",
+  "FLICK",
+  "HEARTHVALE",
+  "ROOST",
+  "SUNREACH",
+  "NORTHVALE",
+  "NESTWOOD",
+  "MIRRORMERE",
+  "EMBERBLADE",
+  "WINGSHIELD",
+  "CINDERFORD",
+  "SLACKWATER",
+  "HIGHBOUGH",
+  "UNDERBRIDGE",
+  "MILLBROOK",
+  "DAWNBELL",
+  "CAEL",
+  "ORRA",
+  "MAREN",
+  "TOLLE",
+  "BRANDT",
+  "DALLA",
+  "YSOLDE",
+  "ISEULT",
+  "HESTA",
+  "TANSY",
+  "VOSS",
+  "JORY",
+  "HOBB",
+  "IDRIS",
+  "ANSEL",
+  "PELL",
+  "VESSA",
+  "QUILL",
+  "HARROW",
+  "ODA",
+  "BRILL",
+  "LUNE",
+  "HASK",
+  "ANWEN",
+  "DORRIT",
+  "CLEM",
+  "BEA",
+  "AMBROSE",
+  "DORCAS",
+  "GIL",
+  "HETTIE",
+  "NANCE",
+  "BARNEY",
+  "TULL",
+  "SUKIE",
+  "FENN",
+  "DUNSTAN",
+  "PERRIN",
+  "HOLLIS",
+  "MARL",
+  "RUDGE",
+  "IVES",
+  "ODO",
+  "LOTTIE",
+  "JEM",
+  "LINNET",
+  "CORRIE",
+  "DILLY",
+  "FARROW",
+  "ENOCH",
+  "MARTA",
+  "GUDGE",
+  "OTHO",
+  "CUTHBERT",
+  "WINNOW",
+  "RHODA",
+  "SILAS",
+  "PERKIN",
+  "EBEN",
+  "CORM",
+  "DOB",
+  "TUCK",
+  "NELL",
+  "ISHBEL",
+  "MERRIN",
+  "HALDEN",
+  "MOLL",
+  "HESSIE",
+  "WICK",
+  "MABEL",
+  "MARRABLE",
+  "PYM",
+  "DABCHICK",
+  "TRESTLE",
+  "WINDSCAR",
+  "MERESHORE",
+  "KEEPMOOR",
+  "CINDERLING",
+  "CINDERLINGS",
+  "SILVERFIN",
+  "WAT",
+  "WREN",
+  "PIP",
+  "TIBB",
+  "SORREL",
+  "BRAM",
+  "AGNES",
+  "DOLE",
+  "KERNEL",
+  "PINCH",
+  "SUNPETAL",
+  "SUNPETALS",
+  "PLUM"
+ ],
+ "hint": "Ember, Flick, Hearthvale, the Roost, Sunreach, Northvale, Nestwood, Mirrormere, the Emberblade, sunstones, cinderlings, Ysolde, Orra, Tolle, Cael, Pinch.",
+ "say": [
+  [
+   "\\bCael\\b",
+   "Kale"
+  ],
+  [
+   "\\bYsolde\\b",
+   "Izzold"
+  ],
+  [
+   "\\bIseult\\b",
+   "Is-oolt"
+  ],
+  [
+   "\\bMereshore\\b",
+   "Meershore"
+  ],
+  [
+   "\\b([Ww])ind (it|him|the bucket|the chick)\\b",
+   "\\1ined \\2"
+  ],
+  [
+   "\\b(it|spring|stair|drum) winds\\b",
+   "\\1 wines"
+  ],
+  [
+   "\\bwound (on brass|right|tight)",
+   "wownd \\1"
+  ],
+  [
+   "(has|You've|He's) read\\b",
+   "\\1 red"
+  ],
+  [
+   "\\bBow back\\b",
+   "Bough back"
+  ],
+  [
+   "\\bIt bows\\b",
+   "It boughs"
+  ],
+  [
+   "as a tear\\b",
+   "as a tare"
+  ],
+  [
+   "\\blive clinker",
+   "lyve clinker"
+  ]
+ ],
+ "speakers": {
+  "narrator": {
+   "who": "The storyteller: narration, signs, inscriptions, letters",
+   "ref": "INV16_F215.flac",
+   "style": [
+    "warm",
+    13,
+    45
+   ],
+   "range": 0.35
+  },
+  "flick": {
+   "who": "Flick, a fledgling phoenix who lives in Ember's hair: small, quick, bright, cheeky",
+   "ref": "INV24_F286.flac",
+   "style": [
+    "happy",
+    15,
+    75
+   ],
+   "range": 0.6,
+   "fx": "rubberband=pitch=1.12"
+  },
+  "king": {
+   "who": "The Hollow King, the ash of her that did not come back: her own kind of voice, low, slow and burnt out",
+   "ref": "INV20_F188.flac",
+   "style": [
+    "sad",
+    10.5,
+    18
+   ],
+   "range": 0.1,
+   "fx": "rubberband=pitch=0.70,aecho=0.8:0.6:55|90:0.28|0.16,lowpass=f=5200"
+  },
+  "captain": {
+   "who": "The Captain of the Gate, an empty suit of armour: huge, hollow, official",
+   "ref": "INV137_M110.flac",
+   "style": [
+    "neutral",
+    11,
+    18
+   ],
+   "range": 0.2,
+   "fx": "rubberband=pitch=0.9,aecho=0.85:0.7:17|29:0.25|0.15"
+  },
+  "wick": {
+   "who": "Wick, the chandler, nine hundred years tired",
+   "ref": "INV43_M126.flac",
+   "style": [
+    "sad",
+    11,
+    25
+   ],
+   "range": 0.3,
+   "fx": "rubberband=pitch=0.95,aecho=0.8:0.5:60:0.15"
+  },
+  "lid": {
+   "who": "The dead of the Under-Stair: dry, polite, half asleep",
+   "ref": "ASH065_F186.flac",
+   "style": [
+    "bored",
+    11.5,
+    28
+   ],
+   "range": 0.3,
+   "fx": "aecho=0.8:0.6:45:0.22"
+  },
+  "mother": {
+   "who": "The wooden mothers in the Heartwood: broody, sharp",
+   "ref": "ASH054_F210.flac",
+   "style": [
+    "neutral",
+    13,
+    45
+   ],
+   "range": 0.4
+  },
+  "cael": {
+   "who": "Elder Cael: old, slow, kind",
+   "ref": "INV109_M117.flac",
+   "style": [
+    "warm",
+    11.5,
+    30
+   ],
+   "range": 0.4
+  },
+  "orra": {
+   "who": "Smith Orra: strong, dry, short with everybody",
+   "ref": "ASH038_F195.flac",
+   "style": [
+    "neutral",
+    13.5,
+    40
+   ],
+   "range": 0.4
+  },
+  "maren": {
+   "who": "Maren, who keeps chicks: motherly",
+   "ref": "ASH026_F195.flac",
+   "style": [
+    "warm",
+    13.5,
+    50
+   ],
+   "range": 0.6
+  },
+  "pip": {
+   "who": "Pip, a boy who throws stones at phoenixes",
+   "ref": "ASH040_F276.flac",
+   "style": [
+    "excited",
+    14.5,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.07"
+  },
+  "wren": {
+   "who": "Wren, a girl who is ALWAYS the phoenix",
+   "ref": "INV143_F313.flac",
+   "style": [
+    "excited",
+    14.5,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.04"
+  },
+  "tolle": {
+   "who": "Old Tolle, fisherman: very old, very dry",
+   "ref": "ASH059_M111.flac",
+   "style": [
+    "bored",
+    11.5,
+    25
+   ],
+   "range": 0.4
+  },
+  "brandt": {
+   "who": "Watchman Brandt: steady, official, fond of her",
+   "ref": "ASH000_M133.flac",
+   "style": [
+    "neutral",
+    13,
+    38
+   ],
+   "range": 0.4
+  },
+  "dalla": {
+   "who": "Henkeeper Dalla: quick and cheerful",
+   "ref": "INV28_F233.flac",
+   "style": [
+    "happy",
+    14,
+    60
+   ],
+   "range": 0.6
+  },
+  "ysolde": {
+   "who": "Ysolde of Hearthvale: a calm neighbour",
+   "ref": "ASH033_F195.flac",
+   "style": [
+    "warm",
+    13.5,
+    40
+   ],
+   "range": 0.5
+  },
+  "iseult": {
+   "who": "Granny Iseult: the oldest woman in the village",
+   "ref": "ASH034_F195.flac",
+   "style": [
+    "warm",
+    11.5,
+    32
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.96"
+  },
+  "bram": {
+   "who": "Bram, a father who has not slept",
+   "ref": "ASH066_M148.flac",
+   "style": [
+    "warm",
+    13,
+    35
+   ],
+   "range": 0.5
+  },
+  "hesta": {
+   "who": "Hesta, who has just got them all to sleep",
+   "ref": "ASH011_F200.flac",
+   "style": [
+    "neutral",
+    13.5,
+    42
+   ],
+   "range": 0.5
+  },
+  "tansy": {
+   "who": "Rancher Tansy: broad, warm, sure of herself",
+   "ref": "ASH048_F210.flac",
+   "style": [
+    "warm",
+    13.5,
+    55
+   ],
+   "range": 0.6
+  },
+  "voss": {
+   "who": "Peddler Voss: hearty",
+   "ref": "ASH001_M167.flac",
+   "style": [
+    "happy",
+    13.5,
+    60
+   ],
+   "range": 0.6
+  },
+  "guard": {
+   "who": "The gate guard: bored, on duty",
+   "ref": "ASH050_M146.flac",
+   "style": [
+    "bored",
+    13,
+    32
+   ],
+   "range": 0.4
+  },
+  "jory": {
+   "who": "Jory, who flies kites: young, breathless",
+   "ref": "INV05_M162.flac",
+   "style": [
+    "excited",
+    14.5,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.06"
+  },
+  "miller": {
+   "who": "Miller Hobb: slow and solid",
+   "ref": "ASH075_M131.flac",
+   "style": [
+    "neutral",
+    12.5,
+    35
+   ],
+   "range": 0.4
+  },
+  "idris": {
+   "who": "Caravaner Idris: forty years on the road",
+   "ref": "ASH009_M136.flac",
+   "style": [
+    "warm",
+    12,
+    32
+   ],
+   "range": 0.4
+  },
+  "ansel": {
+   "who": "Wayfarer Ansel, who collects rumours",
+   "ref": "INV44_M147.flac",
+   "style": [
+    "warm",
+    12.5,
+    45
+   ],
+   "range": 0.5
+  },
+  "pell": {
+   "who": "Pell the pedlar: soft-spoken, patient",
+   "ref": "ASH014_M167.flac",
+   "style": [
+    "curious",
+    13,
+    45
+   ],
+   "range": 0.5
+  },
+  "vessa": {
+   "who": "Vessa, stallholder: brisk, teasing",
+   "ref": "ASH035_F205.flac",
+   "style": [
+    "happy",
+    14,
+    60
+   ],
+   "range": 0.6
+  },
+  "quill": {
+   "who": "Barker Quill, of the shooting gallery: loud, a showman",
+   "ref": "INV108_M140.flac",
+   "style": [
+    "excited",
+    14,
+    85
+   ],
+   "range": 0.7
+  },
+  "harrow": {
+   "who": "Bellwarden Harrow: old, grave, listening",
+   "ref": "INV137_M110.flac",
+   "style": [
+    "neutral",
+    11.5,
+    28
+   ],
+   "range": 0.3
+  },
+  "oda": {
+   "who": "Oda the baker: tired and kind",
+   "ref": "ASH080_F222.flac",
+   "style": [
+    "warm",
+    13,
+    40
+   ],
+   "range": 0.5
+  },
+  "brill": {
+   "who": "Brill the fishmonger: blunt",
+   "ref": "ASH020_M136.flac",
+   "style": [
+    "neutral",
+    13.5,
+    45
+   ],
+   "range": 0.5
+  },
+  "fruiterer": {
+   "who": "Fruiterer Pell: brisk",
+   "ref": "ASH028_M170.flac",
+   "style": [
+    "neutral",
+    13.5,
+    45
+   ],
+   "range": 0.5
+  },
+  "lune": {
+   "who": "Draper Lune: quiet, precise, knows more than she says",
+   "ref": "ASH006_F222.flac",
+   "style": [
+    "curious",
+    12.5,
+    35
+   ],
+   "range": 0.4
+  },
+  "hask": {
+   "who": "Potter Hask: resigned",
+   "ref": "ASH070_M140.flac",
+   "style": [
+    "bored",
+    13,
+    38
+   ],
+   "range": 0.4
+  },
+  "anwen": {
+   "who": "Marketgoer Anwen: chatty",
+   "ref": "INV04_F208.flac",
+   "style": [
+    "happy",
+    14,
+    60
+   ],
+   "range": 0.6
+  },
+  "carter": {
+   "who": "Carter Bram: a heavy man, plain",
+   "ref": "ASH095_M129.flac",
+   "style": [
+    "neutral",
+    12.5,
+    32
+   ],
+   "range": 0.4
+  },
+  "tibb": {
+   "who": "Tibb, a boy in the square",
+   "ref": "INV27_F255.flac",
+   "style": [
+    "excited",
+    14,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.12"
+  },
+  "sorrel": {
+   "who": "Sorrel, a girl in the square",
+   "ref": "INV09_F290.flac",
+   "style": [
+    "excited",
+    14,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.05"
+  },
+  "dorrit": {
+   "who": "Dorrit Trestle: old, straight, forgives nobody yet",
+   "ref": "ASH024_F210.flac",
+   "style": [
+    "neutral",
+    12.5,
+    35
+   ],
+   "range": 0.5
+  },
+  "clem": {
+   "who": "Clem Trestle: sorry about the bridge for sixty years",
+   "ref": "ASH093_M136.flac",
+   "style": [
+    "sad",
+    12.5,
+    45
+   ],
+   "range": 0.5
+  },
+  "bea": {
+   "who": "Bea Trestle, about nine, builds boats",
+   "ref": "INV22_F283.flac",
+   "style": [
+    "excited",
+    14.5,
+    80
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.06"
+  },
+  "ambrose": {
+   "who": "Ambrose, painter: gentle, wandering",
+   "ref": "ASH032_M140.flac",
+   "style": [
+    "curious",
+    12,
+    40
+   ],
+   "range": 0.5
+  },
+  "dorcas": {
+   "who": "Dorcas, who has swept the step for thirty-one years",
+   "ref": "ASH082_F200.flac",
+   "style": [
+    "neutral",
+    12,
+    32
+   ],
+   "range": 0.4
+  },
+  "ned": {
+   "who": "Ned the postman: young, anxious to get it right",
+   "ref": "ASH090_M163.flac",
+   "style": [
+    "warm",
+    13.5,
+    42
+   ],
+   "range": 0.6
+  },
+  "gil": {
+   "who": "Gil, who sells kites: quick, wry",
+   "ref": "ASH053_M163.flac",
+   "style": [
+    "neutral",
+    14,
+    50
+   ],
+   "range": 0.5
+  },
+  "hettie": {
+   "who": "Hettie, of the wind camp: easy, musical",
+   "ref": "ASH047_F210.flac",
+   "style": [
+    "warm",
+    13,
+    48
+   ],
+   "range": 0.5
+  },
+  "nance": {
+   "who": "Nance, sailmaker: brisk",
+   "ref": "ASH005_F190.flac",
+   "style": [
+    "neutral",
+    13.5,
+    42
+   ],
+   "range": 0.5
+  },
+  "barney": {
+   "who": "Barney Tull, who measures the wind: precise, thrilled",
+   "ref": "INV35_M149.flac",
+   "style": [
+    "curious",
+    13.5,
+    60
+   ],
+   "range": 0.8
+  },
+  "sukie": {
+   "who": "Sukie, a small girl with a kite",
+   "ref": "ASH012_F267.flac",
+   "style": [
+    "excited",
+    14.5,
+    80
+   ],
+   "range": 0.8,
+   "fx": "rubberband=pitch=1.12"
+  },
+  "fenn": {
+   "who": "Old Fenn: ancient, remembers a girl who flew",
+   "ref": "ASH002_M125.flac",
+   "style": [
+    "warm",
+    11.5,
+    32
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.96"
+  },
+  "plum": {
+   "who": "Surveyor Plum: harassed",
+   "ref": "ASH025_M157.flac",
+   "style": [
+    "neutral",
+    13.5,
+    45
+   ],
+   "range": 0.6
+  },
+  "dunstan": {
+   "who": "Dunstan of the night watch, who is always cold",
+   "ref": "INV32_M140.flac",
+   "style": [
+    "sad",
+    12.5,
+    38
+   ],
+   "range": 0.5
+  },
+  "perrin": {
+   "who": "Perrin of the night watch: his feet hurt",
+   "ref": "ASH044_M163.flac",
+   "style": [
+    "bored",
+    13.5,
+    42
+   ],
+   "range": 0.5
+  },
+  "bess": {
+   "who": "Bess Hollis of the night watch: fond of jackdaws",
+   "ref": "ASH074_F205.flac",
+   "style": [
+    "warm",
+    13.5,
+    45
+   ],
+   "range": 0.5
+  },
+  "tam": {
+   "who": "Tam Cobb of the night watch: cheerful",
+   "ref": "ASH003_M157.flac",
+   "style": [
+    "happy",
+    13.5,
+    55
+   ],
+   "range": 0.6
+  },
+  "marl": {
+   "who": "Cook Marl: large and warm",
+   "ref": "ASH076_F229.flac",
+   "style": [
+    "warm",
+    13.5,
+    50
+   ],
+   "range": 0.5
+  },
+  "nan": {
+   "who": "Nan Rudge, laundress, with hens",
+   "ref": "ASH019_F210.flac",
+   "style": [
+    "neutral",
+    13,
+    45
+   ],
+   "range": 0.5
+  },
+  "wat": {
+   "who": "Wat, stable lad: whispering to a horse",
+   "ref": "ASH037_M168.flac",
+   "style": [
+    "warm",
+    12.5,
+    38
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=1.06"
+  },
+  "ives": {
+   "who": "Ives the gardener: peevish",
+   "ref": "ASH064_M148.flac",
+   "style": [
+    "neutral",
+    13,
+    45
+   ],
+   "range": 0.5
+  },
+  "odo": {
+   "who": "Brother Odo: round, mild, worldly",
+   "ref": "ASH061_M140.flac",
+   "style": [
+    "warm",
+    12.5,
+    42
+   ],
+   "range": 0.4
+  },
+  "lottie": {
+   "who": "Lottie, counting to a hundred",
+   "ref": "INV07_F269.flac",
+   "style": [
+    "happy",
+    14,
+    75
+   ],
+   "range": 0.6,
+   "fx": "rubberband=pitch=1.12"
+  },
+  "jem": {
+   "who": "Jem, hiding",
+   "ref": "INV101_F258.flac",
+   "style": [
+    "excited",
+    14,
+    70
+   ],
+   "range": 0.6,
+   "fx": "rubberband=pitch=1.14"
+  },
+  "agnes": {
+   "who": "Agnes Dole, who keeps the graves: chatty, unshockable",
+   "ref": "ASH072_F222.flac",
+   "style": [
+    "warm",
+    13,
+    48
+   ],
+   "range": 0.5
+  },
+  "nestwarden": {
+   "who": "Nestwarden Ysolde: old, sharp, formal",
+   "ref": "ASH051_F229.flac",
+   "style": [
+    "neutral",
+    12.5,
+    35
+   ],
+   "range": 0.4
+  },
+  "hob": {
+   "who": "Hob, cook of Highbough: jolly",
+   "ref": "ASH030_M167.flac",
+   "style": [
+    "happy",
+    13.5,
+    60
+   ],
+   "range": 0.6
+  },
+  "linnet": {
+   "who": "Linnet, a girl of the treetops",
+   "ref": "ASH010_F242.flac",
+   "style": [
+    "excited",
+    14.5,
+    80
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.14"
+  },
+  "corrie": {
+   "who": "Corrie, of the treetops: young, wondering",
+   "ref": "ASH041_F235.flac",
+   "style": [
+    "curious",
+    13.5,
+    55
+   ],
+   "range": 0.6
+  },
+  "dilly": {
+   "who": "Dilly Farrow, of the baths: loud and jolly",
+   "ref": "ASH036_F205.flac",
+   "style": [
+    "happy",
+    14,
+    70
+   ],
+   "range": 0.6
+  },
+  "enoch": {
+   "who": "Old Enoch, miner: gravel and jokes",
+   "ref": "INV131_M136.flac",
+   "style": [
+    "warm",
+    12,
+    38
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.94"
+  },
+  "marta": {
+   "who": "Marta Gudge, engineer: impatient, exact",
+   "ref": "ASH089_F210.flac",
+   "style": [
+    "neutral",
+    14,
+    48
+   ],
+   "range": 0.6
+  },
+  "otho": {
+   "who": "Otho Peck, who grows leeks: proud",
+   "ref": "ASH052_M138.flac",
+   "style": [
+    "happy",
+    12.5,
+    48
+   ],
+   "range": 0.5
+  },
+  "cuthbert": {
+   "who": "Cuthbert Rowe, shopkeeper: gloomy, exact",
+   "ref": "ASH069_M160.flac",
+   "style": [
+    "bored",
+    13,
+    38
+   ],
+   "range": 0.4
+  },
+  "winnow": {
+   "who": "Mrs Winnow, of the inn: comfortable",
+   "ref": "ASH023_F222.flac",
+   "style": [
+    "warm",
+    12.5,
+    42
+   ],
+   "range": 0.4
+  },
+  "rhoda": {
+   "who": "Rhoda, washerwoman: outraged",
+   "ref": "ASH027_F229.flac",
+   "style": [
+    "surprise",
+    14,
+    65
+   ],
+   "range": 0.7
+  },
+  "silas": {
+   "who": "Silas Grice, lamplighter: old and careful",
+   "ref": "INV19_M161.flac",
+   "style": [
+    "neutral",
+    12,
+    35
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.93"
+  },
+  "perkin": {
+   "who": "Perkin, a small boy without a coat",
+   "ref": "ASH063_F242.flac",
+   "style": [
+    "excited",
+    14.5,
+    85
+   ],
+   "range": 0.8,
+   "fx": "rubberband=pitch=1.18"
+  },
+  "eben": {
+   "who": "Eben, who shut himself in for eleven years: old, dry, gentle",
+   "ref": "ASH075_M131.flac",
+   "style": [
+    "warm",
+    12,
+    38
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.95"
+  },
+  "corm": {
+   "who": "Corm, old sailor",
+   "ref": "ASH013_M146.flac",
+   "style": [
+    "warm",
+    12,
+    38
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.95"
+  },
+  "dob": {
+   "who": "Dob, a big young fisherman",
+   "ref": "ASH056_M148.flac",
+   "style": [
+    "happy",
+    13.5,
+    55
+   ],
+   "range": 0.6
+  },
+  "tuck": {
+   "who": "Tuck, a boy who knows boats",
+   "ref": "ASH045_F242.flac",
+   "style": [
+    "excited",
+    14.5,
+    80
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.16"
+  },
+  "nell": {
+   "who": "Nell, who can hold her breath for fifty",
+   "ref": "INV14_F241.flac",
+   "style": [
+    "happy",
+    14,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.18"
+  },
+  "ishbel": {
+   "who": "Ishbel, headwoman of Slackwater: plain, weighty",
+   "ref": "ASH086_F210.flac",
+   "style": [
+    "neutral",
+    12.5,
+    38
+   ],
+   "range": 0.4
+  },
+  "merrin": {
+   "who": "Merrin, chandler: shrewd",
+   "ref": "ASH007_F200.flac",
+   "style": [
+    "neutral",
+    13.5,
+    42
+   ],
+   "range": 0.5
+  },
+  "halden": {
+   "who": "Halden, lighthouse keeper",
+   "ref": "ASH042_M167.flac",
+   "style": [
+    "warm",
+    12.5,
+    38
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.96"
+  },
+  "moll": {
+   "who": "Moll, ferrywoman: goes round in circles, minds a little",
+   "ref": "ASH039_F200.flac",
+   "style": [
+    "warm",
+    13.5,
+    50
+   ],
+   "range": 0.6
+  },
+  "hessie": {
+   "who": "Hessie, of the inn called the Dry Bed",
+   "ref": "ASH046_F210.flac",
+   "style": [
+    "happy",
+    13.5,
+    55
+   ],
+   "range": 0.6
+  }
+ }
+}

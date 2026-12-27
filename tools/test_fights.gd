@@ -165,6 +165,9 @@ func sees(x: Node3D) -> bool:
 
 
 var _seen_last: Dictionary = {}
+var _stuck := 0                    # how long it has been walking and not got anywhere
+var _round := 0
+var _side := 1.0
 
 
 func flat(a: Vector3) -> Vector3:
@@ -244,8 +247,9 @@ func fight_step(t: Node3D, careful: bool) -> void:
 			atk = false
 			fwd = dist > 2.0 or err(d) > 0.3
 	elif t is FoeHuffer and careful:
-		block = up > 1.0 and dist < 7.0 and (t as FoeHuffer).state == "blow"
-		fwd = dist > 1.5
+		# behind the shield its wind moves nobody: stand while it blows, and go in when it is empty
+		block = dist < 9.5 and (t as FoeHuffer).state == "blow"
+		fwd = (dist > 1.5 and not block) or err(d) > 0.3
 		atk = dist < 2.1 and up < 2.0 and err(d) < 0.7 and not block
 	elif t is Cinderling and careful:
 		var c := t as Cinderling
@@ -267,6 +271,17 @@ func fight_step(t: Node3D, careful: bool) -> void:
 					block = true
 					atk = false
 					fwd = err(d) > 0.3
+	# something solid in the way: round it, one side and then the other
+	var walks: bool = fwd and not block and not atk and dist > 2.2 and floor_on(d)
+	_stuck = _stuck + 1 if walks and flat(ember.velocity).length() < 1.6 else maxi(0, _stuck - 1)
+	if _stuck > 30:
+		_stuck = 0
+		_round = 45
+		_side = -_side
+	if _round > 0:
+		_round -= 1
+		if walks and floor_on(d.rotated(Vector3.UP, 1.25 * _side)):
+			d = d.rotated(Vector3.UP, 1.25 * _side)
 	steer(d)
 	hold("move_forward", fwd and floor_on(d))
 	hold("block", block)

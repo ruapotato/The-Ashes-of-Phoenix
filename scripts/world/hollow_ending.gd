@@ -414,7 +414,7 @@ func _taking_back() -> void:
 			s.queue_free()
 	for e: Array in hollow.columns:
 		(e[0] as Node3D).visible = false
-	_glide([mid + side * 8.4 + d * 1.6 + Vector3(0, 2.1, 0), mid + Vector3(0, 1.75, 0)], [mid + side * 6.4 + d * 0.9 + Vector3(0, 1.8, 0), mid + Vector3(0, 1.70, 0)], 9.0, 46.0, 42.0)
+	_glide([mid + side * 8.4 + d * 1.6 + Vector3(0, 2.1, 0), mid + Vector3(0, 1.75, 0)], [mid + side * 7.2 + d * 0.9 + Vector3(0, 1.9, 0), mid + Vector3(0, 2.05, 0)], 9.0, 46.0, 42.0)
 	await _wait(3.2)
 	# he goes in: his hands first, and the rest of him after them
 	step = "going in"
@@ -446,6 +446,8 @@ func _taking_back() -> void:
 			if is_instance_valid(g):
 				(g as HollowKit.Leaving).mesh.set_instance_shader_parameter("hold", clampf(1.2 - u / 3.6, 0.0, 1.0))
 		king.body.crown.position.y = 0.40
+		if u > 2.6:
+			king._shed.emitting = false
 	stream.emitting = false
 	# and there is a crown, with nobody in it. It falls down
 	step = "crown"

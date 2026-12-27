@@ -61,6 +61,7 @@ var _wax: ShaderMaterial
 var _light: OmniLight3D
 var _shape: CollisionShape3D
 var _sway := 0.0
+var _dress: ChandlerDress             # (looks only)
 
 
 func _init() -> void:
@@ -179,6 +180,7 @@ func _init() -> void:
 	_shape.shape = cap
 	_shape.position.y = 1.55
 	add_child(_shape)
+	_dress = ChandlerDress.new(self)
 
 
 func _p(parent: Node3D, m: Mesh, mat: Material, pos: Vector3, scl: Vector3 = Vector3.ONE) -> MeshInstance3D:
@@ -381,12 +383,12 @@ func _physics_process(delta: float) -> void:
 					go("raise")
 					Sfx.play("stone", -12.0, 1.8)
 				elif _shed_cd <= 0.0:
-					_shed_cd = 9.0
+					_shed_cd = 13.0
 					go("shed")
 					_drop_marks(ember)
 		"raise":
 			_turn(to, 0.9, delta)
-			if st > 0.9:
+			if st > 1.25:
 				go("sweep")
 				Sfx.play("swing", 0.0, 0.5)
 		"sweep":
@@ -396,7 +398,7 @@ func _physics_process(delta: float) -> void:
 			if st > 0.42:
 				go("stuck")
 		"stuck":
-			if st > (1.7 if stage == 1 else 1.2):
+			if st > (2.2 if stage == 1 else 1.9):
 				go("walk")
 		"shed":
 			if st > 1.0:
@@ -420,14 +422,14 @@ func _physics_process(delta: float) -> void:
 				elif st > 1.7:
 					_stand.call("set_lit", true)
 					relit += 1
-					_light_cd = 13.0
+					_light_cd = 17.0
 					go("walk")
 		"flinch":
 			if st > 0.75:
 				_light_cd = maxf(_light_cd, 5.0)
 				go("walk")
 		"gutter":
-			if st > 8.0:
+			if st > 10.0:
 				# he gets his breath, and two of them lit
 				var n := 0
 				for s: Node3D in stands:
@@ -449,7 +451,7 @@ func _physics_process(delta: float) -> void:
 					v = global_basis.z * 2.2
 		"open":
 			_turn(to, 2.2, delta)
-			if st > 1.1:
+			if st > 1.5:
 				go("pinch")
 				Sfx.play("swing", -2.0, 0.7)
 		"pinch":
@@ -497,7 +499,7 @@ func _pinch(ember: EmberPlayer) -> void:
 	if ember.untouchable():
 		return
 	pinched += 1
-	var take: int = clampi(GameState.hearts - 1, 0, 3)
+	var take: int = clampi(GameState.hearts - 1, 0, 2)
 	if take > 0:
 		ember.hurt(take, global_position)
 	else:
@@ -528,16 +530,16 @@ func _drop_marks(ember: EmberPlayer) -> void:
 func _tick_marks(delta: float, ember: EmberPlayer) -> void:
 	for e: Dictionary in _marks.duplicate():
 		e["t"] = float(e["t"]) + delta
-		var u: float = clampf(float(e["t"]) / 1.15, 0.0, 1.0)
+		var u: float = clampf(float(e["t"]) / 1.5, 0.0, 1.0)
 		(e["b"] as Node3D).global_position = (e["from"] as Vector3).lerp(e["at"], u) + Vector3(0, sin(u * PI) * 3.0, 0)
 		if u >= 1.0 and not e["hit"]:
 			e["hit"] = true
 			Sfx.play("pop", -3.0, 0.8)
 			(e["b"] as Node3D).scale = Vector3(1.0, 0.05, 1.0)
 			var d: Vector3 = ember.global_position - (e["at"] as Vector3)
-			if Vector2(d.x, d.z).length() < 1.2 and d.y < 1.0:
+			if Vector2(d.x, d.z).length() < 1.05 and d.y < 1.0:
 				FoeKit.land_blow(ember, e["at"], 1)
-		if float(e["t"]) > 2.4:
+		if float(e["t"]) > 2.75:
 			(e["m"] as Node).queue_free()
 			(e["b"] as Node).queue_free()
 			_marks.erase(e)
@@ -670,3 +672,4 @@ func _pose(delta: float) -> void:
 	(_stub.get_child(2) as Node3D).visible = state != "sleep"
 	(_stub.get_child(2) as Node3D).scale = Vector3.ONE * (1.0 + 0.15 * sin(_t * 10.0))
 	_light.light_energy = lerpf(_light.light_energy, 0.0 if state == "sleep" else (1.1 if stage == 3 else 1.2 + 1.4 * burn), q)
+	_dress.look(delta)

@@ -580,13 +580,13 @@ func _walk() -> void:
 	_hearts = GameState.hearts
 	var plan: Array = [
 		["1  Gatehouse: through the bars", _s_gatehouse], ["2  Inner Ward: first pack, the great door", _s_ward], ["3  Guardroom: soot shadows, key 1", _s_guard],
-		["4  Kitchen, Bakehouse: lock 1, slate, shard", _s_kitchen], ["5  Down the dumb waiter; the Undercroft", _s_under], ["6  Gaol: plate and bars, key 2", _s_gaol],
-		["7  Drill Cellar: lock 2, THE QUARTERMASTER", _s_drill], ["8  Strongroom: REKINDLE", _s_strong], ["9  The weight, the Powder Store", _s_powder],
+		["4  Kitchen, Bakehouse: slate, shard", _s_kitchen], ["5  Down the dumb waiter; the Undercroft", _s_under], ["5b Lock 1, the Barrel Run, the Root Cellar", _s_run],
+		["6  Gaol: plate and bars, key 2", _s_gaol], ["6b The Dig, the Cinder Pit", _s_dig], ["7  Drill Cellar: lock 2, THE QUARTERMASTER", _s_drill], ["8  Strongroom: REKINDLE", _s_strong], ["9  The weight, the Powder Store", _s_powder],
 		["10 Cold Cell: key 3, and round to the stair", _s_cold], ["11 Ward: second pack, both halves of the stair", _s_stair], ["12 Armoury: two sentries", _s_armoury],
 		["13 Captain's Room: daybook, damper", _s_solar], ["14 Chapel window, herald's frame: ARMS", _s_arms], ["15 The bridge, lock 3, Portrait Gallery", _s_gallery],
 		["16 Minstrels' Gallery: chandelier, key 4", _s_minstrels], ["17 Red Hall: seven chairs: WORD", _s_hall], ["18 The hearth, the flue (twice)", _s_flue],
-		["19 Beacon: the watch-hand", _s_beacon], ["20 Lock 4, the Bell Stair", _s_bellstair], ["21 The Leads, the Round", _s_round],
-		["22 Down for key 5, and up again", _s_key5], ["23 Clock Room: lock 5, the time", _s_clock], ["24 Belfry: HOUR", _s_hour],
+		["19 Beacon: the watch-hand", _s_beacon], ["20 The Bell Stair, the Belfry, lock 4", _s_bellstair], ["21 The Leads, the Round", _s_round],
+		["22 Down for key 5; up the Weight Shaft", _s_key5], ["23 Clock Room: lock 5, the time", _s_clock], ["24 Belfry: HOUR", _s_hour],
 		["25 The great door", _s_door], ["26 THE CAPTAIN OF THE GATE", _s_boss], ["27 The Gate: mural, way out", _s_gate]]
 	var whole := true
 	for st: Array in plan:
@@ -680,10 +680,6 @@ func _s_guard() -> bool:
 func _s_kitchen() -> bool:
 	if not await path([Vector3(-3.4, 0, -28.2), Vector3(4.6, 0, -29.0), Vector3(11.4, 0, -30.0)]):
 		return false
-	if not f.done("l_kitchen"):
-		if not await use("Unlock", Vector3(12.4, 0, -30.0)):
-			return false
-		await opened(f.lock_kitchen)
 	if not await path([Vector3(16.0, 0, -30.0), Vector3(20.0, 0, -30.0)]):
 		return false
 	await clear_room()
@@ -728,7 +724,81 @@ func _s_under() -> bool:
 		await go(Vector3(24.0, 0, -28.4), 0.6)
 		if not await use("Draw the bolts", Vector3(20.4, 0, -25.8)):
 			return false
-	return await path([Vector3(24.0, 0, -28.4), Vector3(28.0, 0, -33.6), Vector3(28.0, 0, -37.6), Vector3(28.0, 0, -43.0), Vector3(28.0, 0, -48.0)])
+	return await path([Vector3(24.0, 0, -28.4), Vector3(28.0, 0, -33.8), Vector3(33.0, 0, -32.6)])
+
+
+func _s_run() -> bool:
+	if ember.global_position.x < 41.0:
+		if not f.done("l_kitchen"):
+			if not await use("Unlock", Vector3(38.6, 0, -32.2)):
+				return false
+			await opened(f.lock_kitchen)
+		if not await path([Vector3(40.6, 0, -32.2), Vector3(43.4, 0, -32.6)]):
+			return false
+	if ember.global_position.z > -38.5:
+		await use("Read the board", Vector3(44.0, 0, -35.7), 0.6)
+		for tries in 4:
+			if not await go(Vector3(45.0, 0, BurntKeepHalls.LANE_Z), 0.4):
+				return false
+			# along the gangway, and over whatever comes down it
+			for i in 900:
+				if ember.global_position.x > 59.2 or died or (i > 60 and ember.global_position.x < 44.4):
+					break
+				steer(Vector3(60.0 - ember.global_position.x, 0, BurntKeepHalls.LANE_Z - ember.global_position.z))
+				hold("move_forward", true)
+				var near := 99.0
+				for b: Dictionary in f._rolls:
+					var off: float = float(b["x"]) - ember.global_position.x
+					if off > -0.4 and off < near:
+						near = off
+				hold("jump", near < 3.7)
+				await tick()
+			release_all()
+			await wait(0.2)
+			if ember.global_position.x > 58.6:
+				break
+			print("   off the gangway, or never on it: she is at ", ember.global_position)
+		if ember.global_position.x < 58.6:
+			problem("could not get up the barrel run")
+			return false
+		if not await path([Vector3(60.0, 0, -36.4), Vector3(60.0, 0, -39.0), Vector3(60.0, 0, -44.0), Vector3(60.0, 0, -49.6)]):
+			return false
+	await clear_room()
+	return await path([Vector3(58.0, 0, -53.0), Vector3(52.4, 0, -52.6), Vector3(45.0, 0, -52.6), Vector3(36.0, 0, -52.6), Vector3(30.0, 0, -52.0)])
+
+
+func _s_dig() -> bool:
+	if ember.global_position.z > -73.0:
+		if not await path([Vector3(34.0, 0, -62.2), Vector3(34.0, 0, -67.0), Vector3(34.0, 0, -74.0)]):
+			return false
+	for tries in 4:
+		if ember.global_position.x < 28.7:
+			break
+		await fight(9.0, 12.0)
+		if not await go(Vector3(35.0, 0, -75.6), 0.4):
+			return false
+		var good := true
+		for at: Vector3 in [Vector3(35.6, LOW_, -77.7), Vector3(32.2, LOW_ + 0.5, -78.6), Vector3(34.6, LOW_ + 0.9, -80.7), Vector3(31.5, LOW_ + 0.35, -82.0), Vector3(27.7, LOW_, -81.4)]:
+			if not await leap(at, 1.0) or ember.global_position.y < LOW_ - 1.0:
+				good = false
+				break
+		if good:
+			break
+		print("   off the planks: she is at ", ember.global_position)
+		await wait(0.4)
+		if ember.global_position.y < LOW_ - 1.0:
+			await go(Vector3(35.6, 0, -76.9), 0.6, 8.0, true)
+			for at: Vector3 in [Vector3(38.0, LOW_ - 3.35, -77.0), Vector3(37.8, LOW_ - 2.15, -78.9), Vector3(37.6, LOW_ - 0.95, -80.8)]:
+				await up_step(at)
+			await go(Vector3(40.0, 0, -80.8), 0.6, 4.0, true)
+			await go(Vector3(38.0, 0, -74.6), 0.6, 8.0, true)
+	if ember.global_position.x > 28.7:
+		problem("could not cross the dig")
+		return false
+	if not await path([Vector3(22.0, 0, -81.4), Vector3(12.4, 0, -81.4)]):
+		return false
+	await clear_room()
+	return await path([Vector3(4.0, 0, -80.4), Vector3(0.2, 0, -78.2)])
 
 
 const LOW_ := -9.0
@@ -781,19 +851,17 @@ func _s_gaol() -> bool:
 			return false
 		if not await chest(f.chest_k2):
 			return false
-		if not await ash_to(Vector3(33.8, 0, -57.4)):
-			return false
-	return await path([Vector3(33.8, 0, -54.2), Vector3(28.0, 0, -52.4), Vector3(20.0, 0, -51.5)])
+	return true
 
 
 func _s_drill() -> bool:
 	if f.done("quarter"):
 		return true
 	if not f.done("l_drill"):
-		if not await use("Unlock", Vector3(17.8, 0, -51.5)):
+		if not await use("Unlock", Vector3(0.0, 0, -76.8)):
 			return false
 		await opened(f.lock_drill)
-	if not await path([Vector3(14.0, 0, -51.5), Vector3(8.6, 0, -53.0)]):
+	if not await path([Vector3(0.0, 0, -72.4), Vector3(0.6, 0, -63.6)]):
 		return false
 	await until(func() -> bool: return f.quarter_state == 1, 4.0, "the Quartermaster")
 	var q: BurntKeepQuartermaster = f.quarter
@@ -810,7 +878,7 @@ func _s_drill() -> bool:
 			hold("attack", false)
 			var ring: bool = q._ring_r > 0.0 and absf(q._ring_r - d.length()) < 1.6 and ember.is_on_floor()
 			hold("jump", ring)
-			hold("block", not ring and err(d) < 1.0)
+			hold("block", not ring and err(d) < (0.75 if ember.guarding else 0.3))
 			# stay a few paces off, facing it
 			if d.length() < 4.0 and q.state != "throw":
 				steer(-d)
@@ -938,14 +1006,36 @@ func _s_arms() -> bool:
 		return false
 	if not await mend(f.b_frame):
 		return false
-	for k in 4:
-		for n in 5:
-			if BurntKeepUpper.CHARGES[f.quarters[k]] == BurntKeepUpper.RIGHT_ARMS[k]:
-				break
-			var at: Vector3 = f.crank_its[k].global_position
-			if not await use("Turn the", Vector3(at.x, 0, at.z), 0.25):
-				return false
+	for n in 8:
+		if f.done("arms"):
+			break
+		var now: Array = f.quarters.map(func(q: int) -> String: return BurntKeepUpper.CHARGES[q])
+		var k: int = changes(now, BurntKeepUpper.RIGHT_ARMS)[0]
+		var at: Vector3 = f.crank_its[k].global_position
+		if not await use("Swap the two", Vector3(at.x, 0, at.z), 0.25):
+			return false
+		await wait(0.5)
 	return f.done("arms")
+
+
+## The levers to pull, in order, to get from one arrangement of the four to another.
+static func changes(from: Array, want: Array) -> Array:
+	var line: Array = [[from, []]]
+	var seen: Array = [from]
+	while not line.is_empty():
+		var e: Array = line.pop_front()
+		if e[0] == want:
+			return e[1]
+		for k in 4:
+			var a: Array = (e[0] as Array).duplicate()
+			var pair: Array = BurntKeepUpper.PAIRS[k]
+			var was: Variant = a[pair[0]]
+			a[pair[0]] = a[pair[1]]
+			a[pair[1]] = was
+			if not seen.has(a):
+				seen.append(a)
+				line.append([a, (e[1] as Array) + [k]])
+	return []
 
 
 func _s_gallery() -> bool:
@@ -1099,10 +1189,6 @@ func _s_bellstair() -> bool:
 			return false
 	if not await path([Vector3(11.2, 0, -27.0), Vector3(9.0, 0, -22.4), Vector3(0.6, 0, -18.6), Vector3(0, 0, -15.0), Vector3(0, 0, -10.6), Vector3(-0.4, 0, -6.2), Vector3(-5.6, 0, -6.1)]):
 		return false
-	if not f.done("l_bell"):
-		if not await use("Unlock", Vector3(-6.8, 0, -5.4)):
-			return false
-		await opened(f.lock_bell)
 	if not await path([Vector3(-9.5, 0, -5.0), Vector3(-12.6, 0, -4.6)]):
 		return false
 	return await _climb_bell()
@@ -1137,6 +1223,10 @@ func _climb_bell() -> bool:
 			return false
 		if not await wind(c, 4.8, 236.0, 343.0, TOP_):
 			return false
+		if not f.done("l_bell"):
+			if not await use("Unlock", Vector3(-11.6, 0, -5.0), 0.5):
+				return false
+			await opened(f.lock_bell)
 		return await path([c + Vector3(5.4, 0, 0.4), Vector3(-9.5, 0, -5.0), Vector3(-5.0, 0, -5.4)])
 	problem("the bell stair")
 	return false
@@ -1184,13 +1274,64 @@ func _s_key5() -> bool:
 		await clear_room()
 		if not await use("Take the key", f.key5_it.global_position + Vector3(0.7, 0, 0.7), 0.5):
 			return false
-	if not await path([Vector3(-4.4, 0, -28.0), Vector3(1.0, 0, -29.0)]):
+	if ember.global_position.x > -43.0:
+		if not await path([Vector3(-6.0, 0, -28.0), Vector3(-10.4, 0, -30.0), Vector3(-15.5, 0, -30.0), Vector3(-20.0, 0, -29.6), Vector3(-30.0, 0, -27.0), Vector3(-36.0, 0, -26.6), Vector3(-42.0, 0, -26.6), Vector3(-46.6, 0, -27.0)]):
+			return false
+	await clear_room()
+	return await _up_weights()
+
+
+func weight(i: int) -> Vector3:
+	return f.weights[i].global_position
+
+
+## On to a weight when it is low, off it when it is high.
+func on_weight(i: int, reach_up: float) -> bool:
+	if not await until(func() -> bool: return weight(i).y - ember.global_position.y < reach_up and weight(i).y - ember.global_position.y > -1.6, 24.0, "weight %d" % i):
 		return false
-	if not await _climb_ward():
+	await leap(weight(i), 0.8)
+	await wait(0.2)
+	return flat(weight(i)).length() < 1.9 and absf(ember.global_position.y - weight(i).y) < 0.6
+
+
+func _up_weights() -> bool:
+	var c: Vector3 = BurntKeepHalls.SHAFT_C
+	for tries in 8:
+		if died:
+			return false
+		var y: float = ember.global_position.y
+		if y > 17.4:
+			break
+		if y < 4.0:
+			if not await go(c + Vector3(-3.6, 0, 1.6), 0.5):
+				return false
+			if not await until(func() -> bool: return weight(0).y < 0.9, 24.0, "the first weight to come down") or not await up_step(weight(0)):
+				continue
+			if not await on_weight(1, 0.9):
+				continue
+			if not await until(func() -> bool: return ember.global_position.y > 8.7, 14.0, "the second weight to rise"):
+				continue
+			await leap(c + Vector3(5.7, 9.0, -0.4), 0.8)
+		elif y > 8.0 and y < 10.0:
+			# round the ring, not across the hole in it
+			for deg: float in [-35.0, -70.0, -105.0, -140.0, -164.0]:
+				await go(c + Vector3(cos(deg_to_rad(deg)) * 5.8, 0, sin(deg_to_rad(deg)) * 5.8), 0.6, 8.0)
+			if ember.global_position.y < 8.0:
+				continue
+			if not await until(func() -> bool: return weight(2).y < 9.75, 24.0, "the third weight to come down"):
+				return false
+			await leap(weight(2), 0.8)
+			if not await on_weight(3, 0.9):
+				continue
+			if not await until(func() -> bool: return ember.global_position.y > 17.7, 14.0, "the fourth weight to rise"):
+				continue
+			await leap(c + Vector3(5.7, 18.0, -0.2), 0.8)
+		else:
+			await wait(1.0)
+	if ember.global_position.y < 17.4:
+		problem("the weights would not take her up")
 		return false
-	if not await path([Vector3(11.2, 0, -27.0), Vector3(9.0, 0, -22.4), Vector3(0.6, 0, -18.6), Vector3(0, 0, -15.0), Vector3(0, 0, -10.6), Vector3(-0.4, 0, -6.2), Vector3(-5.6, 0, -5.6), Vector3(-9.5, 0, -5.0), Vector3(-12.6, 0, -4.6)]):
-		return false
-	return await _climb_bell()
+	return true
 
 
 func _over_span(west: bool) -> bool:
@@ -1202,17 +1343,11 @@ func _over_span(west: bool) -> bool:
 
 
 func _s_clock() -> bool:
-	if not await path([Vector3(-4.0, 0, -10.0), Vector3(-3.4, 0, -15.0)]):
-		return false
-	if not await _over_span(true):
-		return false
-	if not await go(Vector3(-15.4, 0, -30.0)):
-		return false
 	if not f.done("l_clock"):
-		if not await use("Unlock", Vector3(-16.6, 0, -30.0)):
+		if not await use("Unlock", Vector3(-42.4, 0, -30.0), 0.6):
 			return false
 		await opened(f.lock_clock)
-	if not await path([Vector3(-18.6, 0, -30.0), Vector3(-22.0, 0, -30.0)]):
+	if not await path([Vector3(-38.6, 0, -30.0), Vector3(-34.4, 0, -31.6)]):
 		return false
 	await clear_room()
 	if not await use("Read the plate", Vector3(-29.6, 0, -26.8), 0.6):
@@ -1224,6 +1359,10 @@ func _s_clock() -> bool:
 	await wait(1.5)
 	if not await use("Read the clock", Vector3(-32.0, 0, -30.0), 0.6):
 		return false
+	if not f.done("clock_front"):
+		if not await use("Draw the bolt", f.clock_bolt.global_position + Vector3(-0.6, 0, 0), 0.6):
+			return false
+		await opened(f.clock_front)
 	if not await path([Vector3(-22.0, 0, -30.0), Vector3(-18.6, 0, -30.0), Vector3(-14.0, 0, -29.4)]):
 		return false
 	if not await _over_span(false):
@@ -1237,25 +1376,16 @@ func _s_hour() -> bool:
 		return false
 	if not await use("Read", c + Vector3(-3.4, 0, 2.5)):
 		return false
-	for n in 8:
-		if f.watch == BurntKeepTowers.RIGHT_WATCH:
-			break
-		if not await use("Turn the watch-hand", Vector3(f.dial_it.global_position.x + 0.3, 0, f.dial_it.global_position.z)):
-			return false
 	if not await go(c + Vector3(-3.0, 0, 0.6)):
 		return false
 	if not await mend(f.b_bell):
 		return false
-	if not await go(c + Vector3(-1.9, 0, 0.2), 0.35):
+	for n in 4:
+		if not await use("Swing the iron hand", c + Vector3(-2.7, 0, 0.0), 0.4):
+			return false
+		await wait(0.3)
+	if not await until(func() -> bool: return f.done("hour"), 6.0, "somebody to count to four"):
 		return false
-	for i in 40:
-		steer(flat(c))
-		hold("move_forward", err(flat(c)) > 0.4)
-		hold("attack", not _held.get("attack", false))
-		await tick()
-		if f.done("hour"):
-			break
-	release_all()
 	return f.done("hour")
 
 

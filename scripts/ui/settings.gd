@@ -141,6 +141,7 @@ static func apply_graphics() -> void:
 	win.mesh_lod_threshold = float(g["lod"])
 	RenderingServer.directional_shadow_atlas_set_size(int(g["atlas"]), true)
 	win.get_tree().call_group("main", "apply_graphics")
+	BossBody.retune()
 	for n in win.get_tree().get_nodes_in_group("grass"):
 		thin(n as MultiMeshInstance3D)
 

@@ -14,14 +14,14 @@ const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-
 const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
 const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
 
-const T_BELLS := "THE SOUNDING FLOOR\n\nUnder this floor is water, except in one place.\nRing. The sound goes out, and where it finds the hollow it comes back, and leaves its mark.\n---\nOne bell tells you HOW FAR. It does not tell you which way. There are three.\n\nWhen you are sure: a leap, and the blade, straight down."
-const T_CRACKED := "The south bell came down in the cold winter. Nobody has had the heart to sweep it up."
-const T_MOULD := "MOULDING ROOM. The day-book, last page:\n\n\"Great bell for the tower, 9th pour. She came down herself to see it. Said it was the best noise anybody had ever made. Said she would hear it wherever she was, and come.\"\n---\n\"We have rung it every morning for an awfully long time.\""
-const T_BIER := "THE BEARERS\n\nFour strong men, engaged to carry Alderman Pym to his rest.\nNobody told them where it was."
-const T_CRADLE := "THIS IS HERS. She left it here to be lighter for the climb.\n\nTAPPED, it is a breath for yourself.\nHELD, it is a breath for somebody else.\nThere is only the one breath. It comes back.\n---\nUnderneath, in a different hand:\n\nIt also does candles."
-const T_ORDER := "THE ORDER OF GOING, AS AGREED (AT LENGTH)\n\nThe child goes first, because it will anyway.\nThe dog goes directly behind whoever feeds it.\nThe baker will not walk next to the widow, on account of a pie.\nThe ringer goes last, and counts.\n---\nThe front of the line is at the altar. The ringer is in his place already, so as not to be any trouble."
-const T_VESTRY := "THREE TO CLOSE THE VESTRY\n\nONE LIVING.\nONE DEAD.\nAND ONE NOT BORN YET."
-const T_SCALES := "SCALE HOUSE. The hook hangs on the wall when it is not wanted. It has not been wanted for some time.\n\nNO HEARTS ARE KEPT BELOW STAIRS. IF YOU ARE HURT, BREATHE."
+const T_BELLS := "THE SOUNDING FLOOR\n\nThere is water under this floor, except in one place.\nEach bell draws a circle on the floor. The hidden place is somewhere ON that circle.\n---\nThere are three bells, so you need three circles.\n\nFind the square where all three touch. Then jump, and bring your sword down on it."
+const T_CRACKED := "The south bell fell down one cold winter, and nobody has ever repaired it."
+const T_MOULD := "The bell makers wrote this in their book:\n\n\"We made the big bell for the tower today. She came to watch. She said it was the best sound anyone had ever made, and that she would always come back when she heard it.\"\n---\n\"So we ring it every morning.\""
+const T_BIER := "THE BEARERS\n\nThese four strong men have to carry Alderman Pym to his grave.\nNobody told them where it is."
+const T_CRADLE := "THIS BELONGS TO HER. She left it here before she climbed the stairs.\n\nTAP to use the breath on yourself.\nHOLD to give it to someone else.\nThere is only one breath, but it comes back.\n---\nSomeone has added:\n\nIt also blows out candles."
+const T_ORDER := "HOW TO STAND IN LINE\n\nThe child goes first.\nThe dog goes right behind the one who feeds it.\nThe baker does not want to stand next to the widow.\nThe ringer goes last, and counts.\n---\nThe front of the line is at the altar. The ringer is already in his place."
+const T_VESTRY := "THREE MUST STAND HERE TO OPEN THE CAGE\n\nONE WHO IS ALIVE.\nONE WHO IS DEAD.\nAND ONE WHO IS NOT BORN YET."
+const T_SCALES := "THE SCALE HOUSE\n\nThe hook hangs on the wall. Hook it onto the lamp to lift the lamp up.\n\nTHERE ARE NO HEARTS DOWN HERE. IF YOU ARE HURT, USE THE BREATH."
 
 # bell-works
 var lock_works: StaticBody3D
@@ -141,7 +141,7 @@ func _bellworks() -> void:
 	_light(Vector3(28, 5.4, -48), Color(1.0, 0.70, 0.42), 2.2, 15.0)
 	_light(Vector3(28, -3.0, -48), Color(0.40, 0.80, 0.86), 1.6, 12.0)
 	dress_room("works", 7, [Vector3(28, 0, -38), Vector3(17, 0, -48), Vector3(39, 0, -48)])
-	_say("works", "A black iron floor, all in squares, and under it the sound of water. A long way under it.")
+	_say("works", "This floor is made of black iron squares, and you can hear water under it.")
 	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["c", Vector3(33, 0.3, -56.0)]])
 
 
@@ -230,14 +230,14 @@ func _break_slab(s: Dictionary) -> void:
 	if right:
 		_hollow_open(s)
 		give_key("k3")
-		tell("The slab goes in, and there is no water under it: only a dry stone box, and a key.\n\nYou found a SMALL KEY.")
+		tell("The square breaks, and there is no water under it. There is a stone box with a key in it.\n\nYou found a SMALL KEY.")
 	else:
 		for c in (s["body"] as Node).get_children():
 			if c is CollisionShape3D:
 				(c as CollisionShape3D).set_deferred("disabled", true)
 		_wrong_slabs += 1
 		if once("slab"):
-			tell("Flick: \"WET!\"")
+			tell("Flick: \"Wrong square! Now I'm all wet!\"")
 		elif _wrong_slabs % 2 == 0:
 			_after_quench = true
 
@@ -249,7 +249,7 @@ var _after_quench := false
 func _tick_wet(ember: EmberPlayer) -> void:
 	if _after_quench and here == "quench" and ember.is_on_floor() and GameState.message_text == "":
 		_after_quench = false
-		tell("Flick: \"That's not guessing, that's SWIMMING. Ring all three, close together, and stand back. It's the square where all three circles touch.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places. That's no good. It wants a third. ...That one in bits, by the south wall. You're good with bits.\"")
+		tell("Flick: \"Let's not guess. Ring all three bells, one right after another, and then look at the floor. It's the square where all three circles touch.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places, so we need a third one. The bell by the south wall is broken, but you can repair things!\"")
 
 
 func _hollow_open(s: Dictionary) -> void:
@@ -280,7 +280,7 @@ func _moulding() -> void:
 	WorldProps.cyl(kiln, 2.05, 4.6)
 	_part(kiln, _plate_mesh(arch_poly(1.0, 0.5, 1.0), 0.1), glow_mat("kiln", Color(1.0, 0.42, 0.12), 1.6), Vector3(-1.62, 0.35, 1.36), Vector3.ONE, Vector3(0, -0.87, 0))
 	_light(Vector3(32.0, 1.6, -75.8), Color(1.0, 0.50, 0.20), 2.4, 7.0)
-	var shard := Chest.new("understair_shard", "Packed in sand, where nobody but a sweep would look: an EMBER SHARD.")
+	var shard := Chest.new("understair_shard", "In a box of sand, you find an EMBER SHARD.")
 	shard.position = Vector3(35.2, 4.62, -78.8)
 	shard.rotation.y = -0.6
 	_root.add_child(shard)
@@ -295,7 +295,7 @@ func _moulding() -> void:
 	_light(Vector3(26, 5.0, -73), Color(1.0, 0.72, 0.44), 2.0, 12.0)
 	dress_room("mould", 6, [Vector3(37, 0, -80)])
 	pots([Vector3(35.6, 0, -70.4), Vector3(36.4, 0, -71.4), Vector3(20.6, 0, -70.0)])
-	_say("mould", "The biggest bell anybody ever made is lying on its back in the floor, like a bowl. It was never collected.\n---\nFlick: \"Somebody could have a BATH in that.\"")
+	_say("mould", "A huge bell is lying upside down in the floor. Nobody ever came to get it.\n---\nFlick: \"You could take a bath in that!\"")
 
 
 # ====================================================================== the bearers
@@ -304,7 +304,7 @@ func _bearers_court() -> void:
 	var r: Room = enter("bearers")
 	r.back = Vector3(4.6, 0.3, -38.0)
 	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
-	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE OUT.\n\nPLEASE RING.\n\nThe chains do not so much as swing. There is no bell here to ring. There is a bell-works, east, and it has three.")
+	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east.")
 	bier_in = way_door("well1", "bearers", false, 0.85)
 	for k in 6:
 		var a: float = TAU * k / 6.0 + 0.52
@@ -340,7 +340,7 @@ func _tick_bearers(ember: EmberPlayer) -> void:
 		bearers.position = BIER + Vector3(0, 0.05, 6.5)
 		add_child(bearers)
 		bearers.done_.connect(_on_bier_down)
-		tell("Four men in black go slowly round the room with a stone coffin on their shoulders. They have worn a path.\n\nThey see you. They change direction.\n---\nTHE BEARERS\nengaged by the day\n---\nFlick: \"They're not stopping. Ember, they CAN'T stop, they've got NOWHERE TO PUT IT.\"")
+		tell("Four men in black are carrying a stone coffin around the room. They have walked in circles for so long that there is a path in the floor.\n\nThey see you, and they turn toward you.\n---\nTHE BEARERS\nThey were hired for one day.\n---\nFlick: \"They can't stop, Ember! They don't know where to put it down!\"")
 	elif bier_state == 1 and not inside and flat_dist(ember.global_position, BIER) > 13.4 and not ember.hatching:
 		bier_state = 0
 		if is_instance_valid(bearers):
@@ -353,7 +353,7 @@ func _on_bier_down() -> void:
 	mark("bearers")
 	_move_door(bier_in, true)
 	_move_door(cradle_gate, true)
-	tell("The coffin goes over on its side, and stays there, and out of it comes a long contented sigh.\n---\n\"This will do,\" says Alderman Pym.\n---\nFlick: \"Nine hundred years. And he'd have been happy with the FLOOR.\"")
+	tell("The coffin falls over on its side and stays there.\n---\n\"This is fine,\" says Alderman Pym. \"I like it here.\"\n---\nFlick: \"He would have been happy with the floor, all this time!\"")
 
 
 # ====================================================================== the cradle: the second breath
@@ -362,7 +362,7 @@ func _cradle() -> void:
 	var r: Room = enter("cradle")
 	r.back = Vector3(18.0, 0.3, -19)
 	cradle_gate = way_door("bearers", "cradle", true, 0.55)
-	chest_breath = Chest.new("breath", "You found the SECOND BREATH!\n\nTap {breath}: it mends three of your hearts.\nHold {breath} beside somebody who has fallen: they get up, and they are on your side, for a while. Hold it again, and they stay where they are, or come along.\n\nThere is only one breath at a time. Every foe put down gives you back a third of it.")
+	chest_breath = Chest.new("breath", "You found the SECOND BREATH!\n\nTap {breath} to get three hearts back.\nHold {breath} next to someone who has fallen, and they get up and help you for a while. Hold it again to tell them to wait, or to come with you.\n\nYou only have one breath at a time. Every enemy you beat gives you a third of it back.")
 	chest_breath.position = Vector3(25.4, 0, -19)
 	chest_breath.rotation.y = -PI * 0.5
 	_root.add_child(chest_breath)
@@ -373,7 +373,7 @@ func _cradle() -> void:
 		if not done("cradle"):
 			_cradle_shut = true
 			_move_door(cradle_gate, false)
-			tell("The door comes up out of the floor behind you. There is a plate in front of it with two bare feet cut in it, in bone.\n---\nFlick: \"Not your feet. ...There's a man lying down over there. He doesn't look BUSY.\""))
+			tell("The door closes behind you. In front of it is a step with two bony footprints on it.\n---\nFlick: \"Those aren't your feet. But look, there's a dead man lying over there. Maybe he can help us.\""))
 	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(25.4, -0.09, -19))
 	for k in 10:
 		var a: float = -1.2 + 2.4 * k / 9.0
@@ -386,7 +386,7 @@ func _cradle() -> void:
 			return
 		_move_door(cradle_gate, down)
 		if down and once("cradle_held"):
-			tell("The door sinks. It will stay down for as long as he stays on.\n---\nFlick: \"So tell him to STAY. Hold {breath}. Then we run for it.\""))
+			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"Tell him to stay there! Hold {breath}. And then we can go through.\""))
 	draught(Vector3(21.4, 0, -14.8))
 	carving(Vector3(23.4, 0, -15.0), 0.4, T_CRADLE)
 	_light(Vector3(24.8, 4.4, -19), Color(0.62, 0.84, 1.0), 2.8, 10.0)
@@ -398,7 +398,7 @@ func _tick_cradle(ember: EmberPlayer) -> void:
 		_cradle_shut = false
 		mark("cradle")
 		_set_door(cradle_gate, true)
-		tell("Behind you the door settles into the floor for good, and the bearer goes and lies down again.\n---\nFlick: \"He held a DOOR for us. That's not an enemy. That's just a person.\"")
+		tell("The door stays open now. The dead man goes back and lies down again.\n---\nFlick: \"He held the door for us! That was really nice of him.\"")
 		if ally() != null:
 			ally().let_go()
 
@@ -464,7 +464,7 @@ func _chapel() -> void:
 	# the rest of them, lying where they were left: two to a wall
 	for e: Array in [["child", 1.92, 0.3], ["baker", 1.18, 0.2], ["dog", 4.36, 0.0], ["widow", 5.12, -0.2]]:
 		lay_out(e[0], UnderStairFolk.new(e[0]), bed_niche(r, e[1]), e[2])
-		var it := Interactable.new("Look at the niche", 1.7, func() -> void: tell({"child": "A small one. There is a hoop on the shelf, and a sugar mouse nobody has touched.", "baker": "A broad one, with flour still in the creases. A long wooden peel is lying beside him, in case of loaves.", "dog": "A very small heap, on a very good cushion. The collar says BISCUIT.\n---\nFlick: \"...Can we do him FIRST.\"", "widow": "A narrow one, in black, with her hands folded. Pinned to the shelf is half of a recipe for pie."}[e[0]]))
+		var it := Interactable.new("Look at the niche", 1.7, func() -> void: tell({"child": "The child is lying here. There is a hoop on the shelf, and a sugar mouse.", "baker": "The baker is lying here, with flour on his clothes and a long bread shovel next to him.", "dog": "The dog is lying here, on a very nice cushion. The name on the collar is BISCUIT.\n---\nFlick: \"Can we wake him up first? Please?\"", "widow": "The widow is lying here, in a black dress. Half of a recipe for pie is pinned to the shelf."}[e[0]]))
 		it.position = bed_niche_front(r, e[1]) + Vector3(0, 0.9, 0)
 		_root.add_child(it)
 	draught(Vector3(-36.0, 0, -42.4))
@@ -479,7 +479,7 @@ func _chapel() -> void:
 	for a: float in [1.92, 1.18, 4.36, 5.12]:
 		avoid.append(r_spot(r, a))
 	dress_room("chapel", 6, avoid)
-	_say("chapel", "The pews are at the bottom of the water, in rows. One man in a tall hat stands by himself on the causeway. He appears to be counting.\n---\nFlick: \"He's got as far as one.\"")
+	_say("chapel", "The benches of the chapel are under water. A man in a tall hat is standing on the walkway. He is counting.\n---\nFlick: \"He's waiting for the others, so they can get in line.\"")
 
 
 func bed_niche_front(r: Room, a: float) -> Vector3:
@@ -489,11 +489,11 @@ func bed_niche_front(r: Room, a: float) -> Vector3:
 func _pull_chapel() -> void:
 	Sfx.play("bell", -4.0, 0.9)
 	if done("chapel"):
-		tell("Somewhere in the green tiles a small bell answers. The door is down already.")
+		tell("You hear a small bell. The door is already open.")
 		return
 	mark("chapel")
 	_move_door(chapel_gate, true)
-	tell("Behind the wall a small cracked bell says its one word. West, at the bottom of the stair, the chapel door goes down, and does not come up again.")
+	tell("You hear a small bell behind the wall. The chapel door, west at the bottom of the stairs, opens and stays open.")
 
 
 ## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
@@ -533,12 +533,12 @@ func _take_place(k: int, who: String, _at_once: bool) -> void:
 func _judge() -> void:
 	if placed.has(""):
 		if once("placed1"):
-			tell("%s stands in the ring, and faces front, and does not fall down. Behind, the man in the hat says \"Two.\"" % _name(placed.filter(func(w: String) -> bool: return w != "")[0]))
+			tell("%s gets up and stands in the ring. Behind you, the man in the hat says \"Two.\"" % _name(placed.filter(func(w: String) -> bool: return w != "")[0]))
 		return
 	if placed == ORDER:
 		mark("procession")
 		_move_door(vestry_door, true)
-		tell("\"Five,\" says the ringer, and shuts his eyes.\n\nThey were only ever waiting to be in the right order. In the south wall a door goes down.\n---\nFlick: \"Look at the DOG. Look how STRAIGHT he's sitting.\"")
+		tell("\"Five,\" says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall.\n---\nFlick: \"Look at the dog! Look how nicely he's sitting!\"")
 		return
 	var out_: Array[String] = []
 	for k in 4:
@@ -548,7 +548,7 @@ func _judge() -> void:
 			_standing[k] = null
 			(laid_out[placed[k]] as Remains).visible = true
 			placed[k] = ""
-	tell("The ringer opens one eye, and clears his throat.\n\n%s get out of line, very embarrassed, and lie down again." % ("The " + " and the ".join(out_)))
+	tell("The ringer opens one eye and shakes his head.\n\n%s are in the wrong place. They go back and lie down again." % ("The " + " and the ".join(out_)))
 
 
 func _name(who: String) -> String:
@@ -594,7 +594,7 @@ func _vestry() -> void:
 	_light(Vector3(-28, 4.0, -26), Color(0.66, 1.0, 0.76), 2.0, 10.0)
 	_light(Vector3(-34, 3.2, -20.6), Color(1.0, 0.76, 0.44), 1.4, 5.0)
 	dress_room("vestry", 5, [Vector3(-34, 0, -18), Vector3(-28, 0, -16)])
-	_say("vestry", "The great lamp of the chapel is in a cage. There are three plates in the floor, and no two of them alike.")
+	_say("vestry", "The big lamp of the chapel is in a cage. There are three different plates on the floor in front of it.")
 
 
 func _tick_three(delta: float) -> void:
@@ -607,7 +607,7 @@ func _tick_three(delta: float) -> void:
 			lamp_b.near = 4.6
 			_lift_cage(v_cage, false)
 			thank()
-			tell("One living, one dead, and one not born yet. The cage goes up into the roof, and does not come down again.")
+			tell("One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there.")
 	else:
 		_three_t = 0.0
 
@@ -621,11 +621,11 @@ func _scales() -> void:
 		_part(_root, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.05), 40, 6), brass(), Vector3(at.x, 0.01, at.z))
 	hook_it = lever(Vector3(-20.6, 0, -78.4), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
 		if hooked:
-			tell("The chain is on. The lamp will go up when somebody heavy comes down.")
+			tell("The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate.")
 			return
 		hooked = true
 		mark("hook")
-		tell("The hook goes on to the great lamp's cradle, and the chain pulls straight, all the way up through the hole in the roof.\n---\nFlick: \"So now if somebody REALLY heavy stood on the other one...\""))[0]
+		tell("You hook the chain onto the big lamp. It goes up through the hole in the ceiling.\n---\nFlick: \"Now somebody heavy has to stand on the other side, and the lamp will go up!\""))[0]
 	scale_door = way_door("chapel", "scales", true, 0.5)
 	scale_it = lever(Vector3(-25.0, 0, -66.9), 0.0, "Let down the chapel door", func() -> void:
 		if done("scales"):
@@ -633,7 +633,7 @@ func _scales() -> void:
 			return
 		mark("scales")
 		_move_door(scale_door, true)
-		tell("South, the door goes down, and there is green light beyond it."))[0]
+		tell("A door opens in the south, and you can see green light behind it."))[0]
 	draught(Vector3(-28.0, 0, -80.6))
 	carving(Vector3(-28.4, 0, -71.0), 0.1, T_SCALES)
 	for k in 5:
@@ -645,7 +645,7 @@ func _scales() -> void:
 		WorldProps.cyl(b, s, s * 1.5)
 	_light(Vector3(-28, 5.4, -74), Color(0.80, 0.86, 1.0), 2.4, 13.0)
 	dress_room("scales", 6, [Vector3(-37, 0, -72), Vector3(-36, 0, -76), Vector3(-19, 0, -79), Vector3(-25, 0, -66)])
-	_say("scales", "The great lamp of the niches stands here on an iron pan. It is much too bright to go near.")
+	_say("scales", "The big lamp of the graves is standing on an iron plate. It is much too bright to get close to it.")
 	_pack("scales", "scales", [["h", Vector3(-33, 0.1, -78)], ["c", Vector3(-22, 0.3, -70)], ["c", Vector3(-30, 0.3, -78)]])
 	_pack("scales2", "scales", [["sexton", Vector3(-26, 0.1, -76)], ["u", Vector3(-26, 0.2, -80)]], once_down("scales", 1))
 

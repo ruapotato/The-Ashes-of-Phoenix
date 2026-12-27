@@ -93,10 +93,13 @@ of his caged friends. Each freed bird gives an ember shard; four shards make a h
 | 2 | Mirrormere - the Shrine | Sunstone Wand: fire (tap = bolt, hold = burst) | built: 22 rooms (new ones in `shrine_deeps.gd`), tide, 4 riddles, target 30-40 min |
 | 3 | Mount Pyre - the Pyre Forge | Ash form: crumble to ash, pass through bars and blows, ride hot air | built: 30 rooms, 4 levels, 5 riddles, target 40-50 min (`forge.gd`; the rooms between the locks are `forge_steps.gd`) |
 | 4 | Nestwood - the Heartwood, inside the Mother Tree | Phoenix egg: set it down, burn up, hatch where it lies | built: 30 rooms, 5 levels, 7 riddles, target 45-75 min |
-| 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 26 rooms, 4 levels, 9 riddles, target 45-75 min |
+| 5 | The Burnt Keep, north-west in the field | Rekindle: make one broken thing at a time what it was | built: 31 rooms (new ones in `burntkeep_halls.gd`), 4 levels, 9 riddles, target 45-75 min |
 | 6 | The Aerie, at the head of the Rising Canyon | Updraft: rise while gliding | built: 29 rooms, 5 levels, 11 riddles, target 45-75 min (`tools/test_aerie.tscn`, `tools/walk_aerie.tscn`) |
 | 7 | The Under-Stair, the catacombs beneath Sunreach | Second Breath: heal herself, or raise a fallen foe to fight for her | built: 31 rooms (new ones in `understair_lofts.gd`), 4 levels, 10 riddles, target 45-75 min (`tools/test_understair.tscn`, `tools/walk_understair.tscn`) |
 | 8 | The Hollow, under the Roost | The Hollow King; the ending | built: 30 rooms, 6 levels, target ~60 min (`tools/test_hollow.tscn`, `tools/walk_hollow.tscn`) |
+
+The last room of every dungeon holds a medallion (`scripts/world/medal.gd`); the Hollow's comes in the ending. The map screen
+shows the set of eight.
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.
 Options (fullscreen, volumes, camera) are kept in `user://settings.cfg`, apart from the save. F9 is a debug
@@ -126,8 +129,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `tools/test_sanctum|test_shrine|test_forge.tscn` - each dungeon's critical path, room by room.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rooms.tscn -- play [sanctum ...]` - what every dungeon's rooms owe her: chains on locked doors (`scripts/world/door_lock.gd`), heart pots in every sealed fight.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_entrances.tscn -- play [sanctum ...]` - going in at each dungeon's door (`scripts/world/threshold.gd`); `shots` and a window render `screens/enter_*.png`.
-- `tools/dungeon_plans.md` - every dungeon room by room: shape, idea, critical path, repeats and riddle faults.
-- `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`).
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_medals.tscn -- play` - the medallions: found, held up, kept, given to old saves; `shots` and a window render `screens/medal_*.png`.
+- `tools/dungeon_plans.md` - every dungeon as it is now (path, ideas, what was left), and the survey made before the rebuilding.
+- `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`). `walk_sanctum -- play extras` does what players really do there: die in every room, fall into every pit, give every wrong answer, leave and come back.
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
 - `tools/test_field.tscn -- world [reach|finds|times|life|map|fps|shots]` - the big field: everything can be walked to, every discovery can be made (with real inputs), crossing times, frame rates, review pictures (`-- laps` times the build).

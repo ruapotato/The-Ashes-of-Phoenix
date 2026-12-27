@@ -437,6 +437,10 @@ func _watch() -> void:
 	check("the great door opens", GameState.flag("kg_door") and g.wards.leaves[0].rotation.y > 1.3 and not ember.frozen)
 	went.clear()
 	await _toward(Vector3(0, 5, -61.6), 400, 0.5)
+	for i in 300:                 # (she walks in through the threshold: that takes a moment)
+		if went.has("keep"):
+			break
+		await _frames(1)
 	check("and walking in under it leads to the keep", went.has("keep"), "at %s" % ember.global_position)
 	while main._busy:
 		await get_tree().process_frame
@@ -1173,7 +1177,7 @@ func _link() -> void:
 	await _frames(20)
 	GameState.clear_all_messages()
 	check("link: beyond the great door, dungeon five", main.area is BurntKeep and ember.is_on_floor(), "%s" % ember.global_position)
-	check("link: Flick speaks of the dungeon", GameState.hint().contains("LABELLED"), GameState.hint())
+	check("link: Flick speaks of the dungeon", (GameState.hint().contains("guardroom") or GameState.hint().contains("LABELLED")), GameState.hint())
 	main.area.debug_complete()
 	await main.goto("grounds")
 	await _frames(20)

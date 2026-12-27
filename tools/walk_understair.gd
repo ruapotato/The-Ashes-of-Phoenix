@@ -1674,7 +1674,7 @@ func _s_boss() -> bool:
 				# standing on it, shield toward him
 				steer(d)
 				hold("move_forward", err(d) > 0.3)
-				hold("block", true)
+				hold("block", err(d) < (0.75 if ember.guarding else 0.3))      # (raised, it keeps its facing: down again to turn)
 				await tick()
 			continue
 		await _slip(c, f.SLEEP + (ember.global_position - c.global_position).normalized() * 9.0)

@@ -1,9 +1,11 @@
 # Dungeon plans: rooms, rhythm, repeats and riddle faults
 
-For whoever rebuilds a dungeon. Surveyed from the code on 26 December, before any rebuilding; nothing in it was
-played, line numbers drift, and what is marked as arithmetic is only that. Brief: 2-3 real rooms between every lock
-and the next key or riddle; every room its own shape and idea; no two puzzles in a dungeon with the same action;
-riddles understood in the room itself, with failures that say something useful.
+Part A is how the eight dungeons stand now (evening of 26 December). Part B is the survey made that morning, before
+the rebuilding: keep it for the reasons, not for the facts. Nothing in part B was played, and its line numbers are old.
+
+The brief: 2-3 real rooms between every lock and the next key or riddle; every room its own shape and idea; no two
+puzzles in a dungeon with the same action; riddles understood in the room itself, with failures that say something
+useful. Turning a statue, mirror or dial to face something belongs to the Sanctum alone.
 
 Who has what: Sanctum, Heartwood, Aerie, Hollow - the dungeon-rooms agent. Forge, Shrine, Under-Stair, Keep - the
 second builder. `scripts/world/dungeon.gd` is shared and belongs to the dungeon-rooms agent: ask for changes.
@@ -18,7 +20,158 @@ Shared things to build with (all in dungeon.gd unless named):
 
 ---
 
-# 1. THE SANCTUM (as it was: being rebuilt)
+# PART A: THE DUNGEONS NOW
+
+In a path, `k` is a key, `l` its lock, `bk` and `bd` the boss's key and door. The room maps are in the comment at the top of
+each dungeon's main file. Every last room but the Hollow's holds a medallion (`scripts/world/medal.gd`, `tools/test_medals`):
+in the great chest in the Sanctum and the Shrine, on an altar in the others. The Hollow's lies in the fallen crown in
+the ending. The map screen shows all eight.
+
+## 1. The Sanctum (22 rooms; `sanctum.gd`, `sanctum_steps.gd` east, `sanctum_returns.gd` west)
+
+Threshold > Hall of the Cycle (riddle 1) > Hall of Cinders k1 > l1 > Drowsing Stones > Kiln Throat > Censer Walk > Three
+Birds (riddle 2) k2 > Slag Run > Coffer Court > l2 > Brute's Roost, PLUME > Broken Span > Gallery of Ages > Flue, damper >
+bed of the Span > Undercroft > Stair of Ash k3 > back over the hall > l3 > Shutters > Wheel > Tally (riddle 3) bk > bd >
+Pyre Crown > Vault. Optional: Potter's Cellar, Ember Niche.
+
+| Room | Shape | Idea |
+|---|---|---|
+| Drowsing Stones | an L over embers | stones that sink under her |
+| Kiln Throat | round shaft, 18 m high | climb by ledges |
+| Censer Walk | long low loft, slag on both sides | swinging fire bowls; round flags are safe; a fall starts the walk again |
+| Three Birds | round, 9 m up | which bird is telling the truth |
+| Slag Run | steep passage 5 m wide | a ball 4.7 m across; only the niche at the bottom is safe |
+| Coffer Court | a Z, under the Censer Walk | push a block along its groove |
+| Flue | hall with a grating floor | walls of fire that breathe, a timed gate |
+| Undercroft | low, sealed | a kiln guard and a cinderling; a second guard and a moth come when the first guard falls |
+| Shutters | cut corners | turn three mirrors |
+| Wheel | tall, over embers | ride a great wheel over a wall |
+| Tally | pit and island | count three things, all in the room; it says how many are right |
+
+Left as it is: with wings, on the way home, she can sometimes glide past two of the fire bowls unhurt.
+
+## 2. The Shrine (22 rooms; `shrine.gd`, `shrine_deeps.gd`, `shrine_watchers.gd`)
+
+Drowned Stair > Four Watchers > Hall of the Lamp > Reed Gallery k_reed > Heron's Nook > Weir > Tide Cistern > l_span > Bell
+Crypt > Loft > bells k_bell > Lily Stair > Sunken Span > l_pike > Old Pike, WAND > Reflection bk > Vestry > Drowned Cells >
+Mill k_vestry > Well > Three Doors > l_long > Long Water > bd > Warden > Vault. Optional: Treasury (100 sunstones).
+
+The four watchers are led to their places; they are no longer turned.
+
+| Room | Shape | Idea |
+|---|---|---|
+| Four Watchers | octagon, compass in the floor | wake four stone animals and lead each to its place; heron slow, frog in hops, owl only unseen |
+| Weir | tall, steps beside falling water | climb, then glide back over the lamp hall |
+| Reed Gallery | cut corners, sealed | fight: a stilt, cinderlings, moths; the way in stays shut |
+| Lily Stair | deep round pool | six stone lilies that sink under her |
+| Drowned Cells | low, nine squat piers | an ordinary fight among the keepers' cots, at low water |
+| Mill | tall, one wheel | ride the turning wheel up to the gallery |
+| Vestry | small, a barred way at the back | light three wicks with one burst |
+| Three Doors | cut corners, sealed | a stilt and a cinderling, then a word riddle |
+| Long Water | long pool, two banks | a barge that goes with fire in its bowl and her aboard; two eels |
+
+Short of the brief: only the Long Water lies between l_long and bd.
+
+## 3. The Forge (30 rooms; `forge.gd`, `forge_steps.gd`, `forge_fit.gd`)
+
+Hearth > Anvil Court > Smith's Wall > Rest k1 > Ash Yard > Hammers > Slag Race > l1 > Great Furnace > Firebox > Baths k2 >
+Ladle Chain > Casting Floor > l2 > Striker > Ash Vault, ASH FORM > Cell k3 > Bellows Hall > Loft > l3 > Three Flues > Smoke
+Gallery > Winch k4 > Cold Stack > bed of the Race > l4 > Cinder Pit > Fire Walk > Clinker bk > Hoist Shaft > Crane > bd >
+Last Fire > Smith's Last Room.
+
+Whoever falls off the Crane lands on the dry bed of the Race and walks out by its ramp (`test_forge` checks it).
+
+| Room | Shape | Idea |
+|---|---|---|
+| Hammers | bent passage | three hammers as wide as the passage; they shiver before they fall |
+| Great Furnace | square, racks on three walls | carry the tool that fits to its shadow, three times |
+| Firebox | small, barred | pump a bellows board by jumping |
+| Ladle Chain | long, over slag | ride the ladles, and hop the wall they pass under |
+| Casting Floor | round, channels in the floor | cross while they are dark, among cinderlings |
+| Bellows Loft | hall over slag | boards lifted by the bellows |
+| Three Flues | three shafts | one plate in three tells the truth |
+| Cold Stack | tall, round a great chimney | glide down round it |
+| Fire Walk | corridor, 3 curtains of fire | go through as ash |
+| Hoist Shaft | tall shaft | climb ledge to ledge |
+| Crane | four decks high over the Race | leap from deck to deck; no moth bites her in mid-jump |
+
+Slag puts her back standing and costs one heart; falling in again within 2.5 s costs nothing more.
+
+## 4. The Heartwood (30 rooms; `heartwood*.gd`)
+
+Path as in part B, except that the Store (optional) is entered as ash through bars.
+
+- Year Room: the third clue is in the room. Pipes, pans and lift say what is wrong.
+- The 1.75 m ledge under key 2 cannot be grabbed. Two sure heart pots in the Pool.
+- Left as it is: egg-and-hatch in four places; Two Nests and Loft back to back.
+
+## 5. The Burnt Keep (31 rooms; `burntkeep*.gd`, new ones in `burntkeep_halls.gd`)
+
+Guardroom k1 > Kitchen > Undercroft > l_kitchen > Barrel Run > Root Cellar > Gaol k2 > Dig > Cinder Pit > l_drill >
+Quartermaster, REKINDLE > Powder Store > Cold Cell k3 > Ward stair > Armoury > Chapel > l_gallery > Portraits > Minstrels k4 >
+Bell Stair > Belfry > l_bell > Leads, the Round k5 > Weight Shaft > l_clock > Clock > Belfry (HOUR) > great door > the Captain
+> Gate. The great door wants the garrison's ARMS, the HOUR and the WORD.
+
+| Room | Shape | Idea |
+|---|---|---|
+| Barrel Run | one gangway over burning brandy | jump barrels as wide as the gangway; a fall starts it again |
+| Root Cellar | round, bins | an ordinary fight, a climb for sunstones |
+| Dig | pit 4.6 m deep | planks on props, none at the same height |
+| Cinder Pit | nine sides | cinderlings and a huffer asleep in the ash; two sure heart pots |
+| Weight Shaft | three floors, one hole | ride four clock weights up; she cannot hang from their rims |
+| Armoury | round | four levers that each swap two pictures of the ARMS |
+| Belfry | round | ring the iron hand once per watch: four strokes for the HOUR |
+
+Short of the brief: only the Weight Shaft lies between k5 and l_clock.
+The Quartermaster's thrown pieces count as coming from him, so a shield held towards him stops them (`_plates_move`).
+
+## 6. The Aerie (29 rooms; `aerie*.gd`)
+
+Path as in part B.
+
+- Doorstep: a canvas covers the horn. She cuts two knots and burns the tarred cord of the third (nothing to turn).
+- Flue Room: two windows at the top. She mends the east shutter, and the wind blows toward the chest.
+- Sail Loft: she climbs two stacks of bales to the balcony. Huffers keep off the bales and the long table.
+- Organ Room: no balcony, all three flutes on the floor.
+- Left as it is: riding a wind to a balcony in other rooms; most locks one new room after their key.
+
+## 7. The Under-Stair (31 rooms; `understair*.gd`, new ones in `understair_lofts.gd`)
+
+Tallow's k1 > Dipping House > Back Court > l_well > Great Stair > lids k2 > Candle Walk > Rope Shaft > l_works > Moulding Room
+> bells k3 > Quench > foot of the stair > l_bier > the Bearers > Cradle, SECOND BREATH > four lamps in any order, k4 among
+them > l_stage > ferry > Far Bank > Wick > Root Room.
+
+Wick's last stage: whoever she raised must stand by him, and she must breathe on his candle. Her breath counts whenever he
+holds still.
+
+| Room | Shape | Idea |
+|---|---|---|
+| Dipping House | hall, a vat wall to wall | three frames that dip one after the other |
+| Back Court | yard between house fronts | an ordinary fight; opens the alley to the Landing |
+| Candle Walk | long, low, narrow | go past two harks quietly |
+| Rope Shaft | round, 9 m deep | jump and glide down |
+| Great Stair, foot | round | a bell-pull on a ledge opens the chapel |
+| Lantern Room | dark, painted wall | move a lantern by two levers until the shadow fits |
+
+A lock whose key would be wasted there refuses it and says why (`not_before()` in `understair_kit.gd`).
+
+## 8. The Hollow (30 rooms; `hollow*.gd`)
+
+Path as in part B.
+
+- Hall: the caged gallery comes down when both lamps burn. Bars: two plates at once, one on each side.
+- The four ledges differ (second long and low, third a tall chimney, fourth five-sided). The Candle and Landing shaft is square.
+- Still Air: whoever is blown off walks round by the shelf to the west door (`test_hollow` checks it).
+- Left as it is: the numbered heaps in the Swept Room.
+
+**On the shared kit** (Heartwood, Keep, Aerie, Under-Stair, Hollow): harks give up when she is more than 10.2 m from their
+home. `no_huffers(at, radius)` keeps huffers out of places where a sword cannot reach them.
+
+---
+
+# PART B: THE SURVEY OF THAT MORNING
+
+# THE SANCTUM (as it was, 15 rooms)
 
 Sizes x by z. All boxes, walls 6 m, vault to 8.7 m.
 
@@ -50,22 +203,6 @@ Flue, damper > Span bed > Undercroft > Stair **k3** > Cinders balcony > Hub > Sp
 **Riddle faults:** Tally needs counts from far rooms, its wall of scratches means nothing, a wrong pull only says "not
 the count" and resets the wheels. Cycle: no far memory; a wrong brazier says so and starts again. Birds: all in the
 room; a wrong urn says why.
-
----
-
-# CHANGED SINCE THE SURVEYS: Heartwood, Aerie, Hollow
-
-The surveys below describe these three as they were before this list.
-
-- **Heartwood.** Year Room: the third clue is now in the room. Pipes, pans and lift say what is wrong. The Store is
-  entered as ash through bars, not by floating the egg in. The 1.75 m ledge under key 2 cannot be grabbed. Two sure heart
-  pots in the Pool. Left as it is: egg-and-hatch in four places, Two Nests and Loft back to back.
-- **Aerie.** Sail Loft: she climbs two stacks of bales to the balcony. Organ Room: no balcony, all three flutes on the
-  floor. Left as it is: riding a wind to a balcony in the other rooms, and most locks one new room after their key.
-- **Hollow.** Hall: the caged gallery comes down to the floor when both lamps burn (no draught to ride). Bars: two plates
-  at once, one each side. The four ledges now differ (second long and low, third a tall chimney, fourth five-sided), and
-  the Candle/Landing stair shaft is square. Left as it is: the numbered heaps in the Swept Room.
-- **All dungeons on the shared kit:** harks give up when she is more than 10.2 m from their home.
 
 ---
 

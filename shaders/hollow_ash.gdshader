@@ -41,15 +41,21 @@ void fragment() {
 	vec3 q = at * scale_ - vec3(0.0, drift, 0.0);
 	float n = vnoise(q) * 0.6 + vnoise(q * 2.7) * 0.4;
 	float lost = (1.0 - hold) * 1.15 + smoothstep(feet, 0.0, at.y) * 0.45 * step(0.001, feet);
-	float grain_ = mix(n, vnoise(at * scale_ * 4.6 - vec3(0.0, TIME * 1.4, 0.0)) * 0.75 + n * 0.25, step(0.001, 1.0 - hold));
+	float grain_ = n;
+	if (hold < 0.999) {
+		grain_ = vnoise(at * scale_ * 4.6 - vec3(0.0, TIME * 1.4, 0.0)) * 0.75 + n * 0.25;
+	}
 	if (grain_ < lost - 0.02) {
 		discard;
 	}
 	float edge = smoothstep(0.10, 0.0, grain_ - lost + 0.02) * step(0.02, lost);
 	float streak = vnoise(at * vec3(3.4, 0.9, 3.4) * scale_ * 0.6 - vec3(0.0, drift, 0.0));
 	vec3 g = mix(dark, pale, smoothstep(0.15, 0.85, streak * 0.55 + n * 0.45));
-	float ck = abs(vnoise(at * scale_ * 0.95 + 7.0) * 0.7 + vnoise(at * scale_ * 2.6 + 3.0) * 0.3 - 0.5);
-	float crack = smoothstep(0.017, 0.0, ck) * smoothstep(0.35, 0.6, vnoise(at * scale_ * 0.4 + 21.0) + crust * 0.4);
+	float crack = 0.0;
+	if (crust + warm > 0.001) {          // (most of what wears this has none)
+		float ck = abs(vnoise(at * scale_ * 0.95 + 7.0) * 0.7 + vnoise(at * scale_ * 2.6 + 3.0) * 0.3 - 0.5);
+		crack = smoothstep(0.017, 0.0, ck) * smoothstep(0.35, 0.6, vnoise(at * scale_ * 0.4 + 21.0) + crust * 0.4);
+	}
 	vec3 baked = mix(vec3(0.05, 0.035, 0.035), vec3(0.20, 0.14, 0.13), n);
 	g *= mix(vec3(1.0), COLOR.rgb, paint);
 	ALBEDO = mix(g, baked, crust * 0.9) + vec3(0.9, 0.5, 0.25) * hit * 0.6;

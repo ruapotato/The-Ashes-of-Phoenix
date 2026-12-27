@@ -166,7 +166,7 @@ static func _captain_mats(lit: bool) -> Dictionary:
 		o.set_shader_parameter("width", outline)
 		o.set_shader_parameter("color", Color(0.10, 0.04, 0.03))
 		m.next_pass = o
-		return m
+		return BossBody.skin(m)
 	return {
 		"steel": forged.call(Color(0.31, 0.33, 0.40), {"size": 2.6, "grain": 0.62, "bands": 0.10, "chips": 0.75, "cracks": 0.52, "crack_scale": 1.9, "heat": 0.65, "wet": 0.40, "grime": Color(0.09, 0.055, 0.05), "grime_amount": 0.75, "moss": Color(0.40, 0.36, 0.35), "moss_amount": 0.45, "rim_color": Color(1.0, 0.66, 0.40)}, 0.013),
 		"trim": forged.call(Color(0.62, 0.40, 0.14), {"size": 3.2, "grain": 0.60, "bands": 0.0, "chips": 0.5, "cracks": 0.0, "wet": 0.8, "grime": Color(0.13, 0.07, 0.04), "grime_amount": 0.55, "rim_color": Color(1.0, 0.8, 0.5)}, 0.008),

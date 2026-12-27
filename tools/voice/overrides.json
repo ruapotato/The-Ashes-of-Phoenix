@@ -1,0 +1,587 @@
+{
+ "_": "What tools/voice/extract.py cannot work out by itself. See its header.",
+ "ui_calls": [
+  "toast",
+  "set_objective",
+  "set_banner",
+  "set_prompt",
+  "push_warning",
+  "push_error",
+  "print",
+  "prints",
+  "printerr",
+  "assert",
+  "load",
+  "preload",
+  "Interactable.new#0",
+  "get_node",
+  "set_shader_parameter",
+  "play",
+  "errand#2"
+ ],
+ "skip_files": [
+  "ui/settings.gd",
+  "ui/chapters.gd",
+  "ui/game_menu.gd",
+  "ui/map_screen.gd",
+  "ui/hud.gd",
+  "ui/minimap.gd"
+ ],
+ "skip": [
+  "^(Buy|Sit|Turn|Open|Shut|Set|Take|Climb) [^.!?]*\\([^)]*\\)$",
+  "^[A-Z][\\w' ]+ \\([a-z ,]+\\)$",
+  "shader_type|render_mode",
+  "^(Go|Fetch|Find|Ask|Bring|Deliver|Hit|Get|Cross|Light|Look) [^\\n]*[^.!?\"]$",
+  "EAST pan goes down. The east",
+  "WEST pan goes down. The west",
+  "You write it on your hand.  to",
+  "The WEST pan goes down. The west",
+  "The EAST pan goes down. The east",
+  "You write the number on your hand\\.  to"
+ ],
+ "skip_in": [
+  "game_state:QUESTS",
+  "game_state:NEXT_GOAL",
+  "game_state:late_goal",
+  "world/hollow_ending:CREDITS"
+ ],
+ "keys": {
+  "jump": "the jump button",
+  "interact": "the use button",
+  "attack": "the sword button",
+  "block": "the shield button",
+  "flare": "the wand button",
+  "ash": "the ash button",
+  "egg": "the egg button",
+  "rekindle": "the rekindle button",
+  "breath": "the breath button",
+  "hint": "the hint button",
+  "whistle": "the whistle button",
+  "map": "the map button",
+  "pause": "the pause button"
+ },
+ "names": {
+  "Flick": "flick",
+  "Dorcas": "dorcas",
+  "Ned": "ned",
+  "Ambrose": "ambrose",
+  "Gil": "gil",
+  "Hettie": "hettie",
+  "Nance": "nance",
+  "Barney": "barney",
+  "Sukie": "sukie",
+  "Old Fenn": "fenn",
+  "Surveyor Plum": "plum",
+  "Rancher Tansy": "tansy",
+  "Gate Guard": "guard",
+  "Peddler Voss": "voss",
+  "Dorrit": "dorrit",
+  "Clem": "clem",
+  "Bea": "bea",
+  "Bram": "bram",
+  "Granny Hesta": "hesta",
+  "Hesta": "hesta",
+  "Elder Cael": "cael",
+  "Old Tolle": "tolle",
+  "Dunstan": "dunstan",
+  "Perrin": "perrin",
+  "Bess Hollis": "bess",
+  "Tam Cobb": "tam",
+  "Cook Marl": "marl",
+  "Nan Rudge": "nan",
+  "Wat": "wat",
+  "Ives": "ives",
+  "Brother Odo": "odo",
+  "Lottie": "lottie",
+  "Jem": "jem",
+  "Agnes Dole": "agnes",
+  "Nestwarden Ysolde": "nestwarden",
+  "Hob": "hob",
+  "Linnet": "linnet",
+  "Corrie": "corrie",
+  "Dilly Farrow": "dilly",
+  "Old Enoch": "enoch",
+  "Marta Gudge": "marta",
+  "Otho Peck": "otho",
+  "Cuthbert Rowe": "cuthbert",
+  "Mrs Winnow": "winnow",
+  "Rhoda": "rhoda",
+  "Silas Grice": "silas",
+  "Perkin": "perkin",
+  "Eben": "eben",
+  "Dob": "dob",
+  "Tuck": "tuck",
+  "Nell": "nell",
+  "Ishbel": "ishbel",
+  "Corm": "corm",
+  "Merrin": "merrin",
+  "Halden": "halden",
+  "Moll": "moll",
+  "Hessie": "hessie",
+  "Bellwarden Harrow": "harrow",
+  "Barker Quill": "quill",
+  "Vessa": "vessa",
+  "Oda": "oda",
+  "Brill": "brill",
+  "Fruiterer Pell": "fruiterer",
+  "Draper Lune": "lune",
+  "Potter Hask": "hask",
+  "Marketgoer Anwen": "anwen",
+  "Carter Bram": "carter",
+  "Maren": "maren",
+  "Pip": "pip",
+  "Ysolde": "ysolde",
+  "Watchman Brandt": "brandt",
+  "Jory": "jory",
+  "Miller Hobb": "miller",
+  "Caravaner Idris": "idris",
+  "Wayfarer Ansel": "ansel",
+  "Pell": "pell",
+  "Smith Orra": "orra",
+  "Orra": "orra",
+  "Wren": "wren",
+  "Henkeeper Dalla": "dalla",
+  "Granny Iseult": "iseult",
+  "Tibb": "tibb",
+  "Sorrel": "sorrel"
+ },
+ "quotes": [
+  [
+   "world/hollow_ending",
+   "It's me, Flick|live in your hair|I missed you",
+   "flick"
+  ],
+  [
+   "world/hollow:",
+   "^Flick (gets|has|holds)",
+   "flick"
+  ],
+  [
+   "world/hollow_king",
+   ".",
+   "king"
+  ],
+  [
+   "world/hollow:",
+   "he says|^\"Stay",
+   "king"
+  ],
+  [
+   "world/understair:",
+   "a kind old voice",
+   "lid"
+  ],
+  [
+   "world/understair:",
+   "Flick",
+   "flick"
+  ],
+  [
+   "world/understair:",
+   ".",
+   "wick"
+  ],
+  [
+   "world/understair_niches",
+   ".",
+   "lid"
+  ],
+  [
+   "world/understair_works",
+   "says (Alderman|the ringer)|says \"Two",
+   "lid"
+  ],
+  [
+   "world/burntkeep",
+   "says the (armou?r|Captain)|^\"Stop",
+   "captain"
+  ],
+  [
+   "world/heartwood_galleries",
+   "nest|mother\\.",
+   "mother"
+  ],
+  [
+   "world/shore_cave",
+   "Is it Tuesday|STORE IN A DRY",
+   "eben"
+  ],
+  [
+   "world/shore_ferry",
+   ".",
+   "moll"
+  ],
+  [
+   "world/village_build",
+   "Ysolde's voice",
+   "ysolde"
+  ],
+  [
+   "world/village_build",
+   "the watchman calls",
+   "brandt"
+  ],
+  [
+   "world/world_field",
+   "the guard calls",
+   "guard"
+  ],
+  [
+   "world/world_village",
+   "Tolle holds",
+   "tolle"
+  ],
+  [
+   "world/world_village",
+   "knitting",
+   "iseult"
+  ],
+  [
+   "world/keep_watch",
+   "Lottie takes",
+   "lottie"
+  ],
+  [
+   "world/world_finds:rumour",
+   ".",
+   "ansel"
+  ],
+  [
+   "world/keep_yards:_agnes",
+   ".",
+   "agnes"
+  ],
+  [
+   "world/pyre_road:_look_out",
+   "He does not sound sure",
+   "silas"
+  ]
+ ],
+ "fills": [
+  [
+   "of 4). It feels warm",
+   "1..3"
+  ],
+  [
+   "of the three taps are open",
+   "0..2"
+  ],
+  [
+   " was the wrong ring.",
+   "1..12"
+  ],
+  [
+   " of the five. They're at the Stair Tree",
+   "0..4"
+  ],
+  [
+   "Marta Gudge: \"\u0000",
+   "@pyre_town:_marta_knows"
+  ],
+  [
+   "It's five sunstones to play",
+   "0..4"
+  ],
+  [
+   "That's the bell! You hit",
+   "0..7"
+  ],
+  [
+   "The tea is five sunstones, and you have \u0000.\"",
+   "0..4"
+  ],
+  [
+   "Cinderling reward. You have",
+   "0..4"
+  ],
+  [
+   "gets up and stands in the ring",
+   [
+    "The child",
+    "The baker",
+    "The dog",
+    "The widow"
+   ]
+  ],
+  [
+   "Time's up! You got through",
+   "0..5"
+  ],
+  [
+   "You show her what you have already found",
+   "0..2"
+  ],
+  [
+   "The big lamp of ",
+   [
+    "the far bank",
+    "the graves",
+    "the garden",
+    "the chapel"
+   ]
+  ],
+  [
+   "Inside you find ",
+   [
+    "10",
+    "20",
+    "25",
+    "30",
+    "40",
+    "45",
+    "50",
+    "60"
+   ]
+  ],
+  [
+   "The shield is 50 sunstones, and you have",
+   "0..49"
+  ],
+  [
+   "The tea is five sunstones, and you have",
+   "0..4"
+  ],
+  [
+   "Year \u0000 is right! The ring lights up.\n\nYou found the year of the first fire",
+   [
+    "4"
+   ]
+  ],
+  [
+   "Year \u0000 is right! The ring lights up.\n\nYou found the year the birds",
+   [
+    "11"
+   ]
+  ],
+  [
+   "The kite is ",
+   "1..9"
+  ],
+  [
+   "PASTIES cost 12",
+   "0..11"
+  ],
+  [
+   "Silverfin! I'll give you six",
+   [
+    [
+     "1",
+     "6"
+    ],
+    [
+     "2",
+     "12"
+    ],
+    [
+     "3",
+     "18"
+    ],
+    [
+     "4",
+     "24"
+    ],
+    [
+     "5",
+     "30"
+    ]
+   ]
+  ],
+  [
+   ". The stone still feels warm",
+   [
+    "DAWN",
+    "NOON",
+    "DUSK",
+    "MIDNIGHT"
+   ]
+  ],
+  [
+   ". All three stones",
+   [
+    "DUSK"
+   ]
+  ],
+  [
+   ". The stone starts to hum",
+   [
+    "DAWN",
+    "NOON"
+   ]
+  ],
+  [
+   ". The stone is cold, and",
+   [
+    "DAWN",
+    "NOON",
+    "DUSK",
+    "MIDNIGHT"
+   ]
+  ],
+  [
+   "it's the only one I have. It costs",
+   "0..49"
+  ],
+  [
+   "You look hurt, Ember. A cup",
+   "0..4"
+  ],
+  [
+   "No wind is coming out here. ",
+   [
+    "The Kettle",
+    "The Reed",
+    "Grandfather",
+    "The Crown"
+   ]
+  ],
+  [
+   "has lost you, and it goes back",
+   [
+    "heron",
+    "frog",
+    "fish",
+    "owl"
+   ]
+  ],
+  [
+   "You put the glowing metal into the ",
+   [
+    "water",
+    "oil",
+    "brine"
+   ]
+  ],
+  [
+   "You touch the ",
+   [
+    "first",
+    "second",
+    "fourth",
+    "fifth"
+   ]
+  ],
+  [
+   "These lamps are still burning: ",
+   [
+    "the one in the chapel (pull the bell rope above the door, by the stairs)",
+    "the one by the graves (go through that narrow door as ash)",
+    "the one in the garden (blow out the small lamp, and see what opens in the dark)",
+    "the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
+    "the one by the graves (go through that narrow door as ash), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
+    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)"
+   ]
+  ],
+  [
+   "You rang \u0000, for the watch",
+   [
+    [
+     "one stroke",
+     "candle",
+     "The orders say TWO watches after the gates were shut."
+    ],
+    [
+     "two strokes",
+     "hound",
+     "That was the watch that SHUT the gates."
+    ],
+    [
+     "three strokes",
+     "owl",
+     "That is only ONE watch after the gates were shut. The orders say TWO."
+    ],
+    [
+     "five strokes",
+     "cat",
+     "The orders say TWO watches after the gates were shut."
+    ],
+    [
+     "six strokes",
+     "cock",
+     "The orders say TWO watches after the gates were shut."
+    ]
+   ]
+  ],
+  [
+   "You rang \u0000 strokes, but",
+   "7..9"
+  ],
+  [
+   "The big door only opens for the relief. ",
+   [
+    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back",
+    "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand",
+    "To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
+    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand",
+    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
+    "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
+    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down"
+   ]
+  ]
+ ],
+ "extra": [],
+ "resay": [
+  [
+   "Hearthvale. Home.\n\nMove:",
+   ""
+  ],
+  [
+   "PINCH shifts under you, then settles.",
+   "Pinch shifts under you, then settles."
+  ],
+  [
+   "PINCH the earwig will carry you.",
+   "Pinch the earwig will carry you.\n\nWhistle, and she will come. Honeydrops make her run, and they grow back. Her pincers cut ironbriar no sword will touch."
+  ],
+  [
+   "Flick: \"You know what coals like? {flare}.\"",
+   "Flick: \"You know what coals like? Fire.\""
+  ],
+  [
+   "\"Mm mm mmm, mm MM mm,\" says the old man",
+   "The old man with the stick mumbles something, and at the end of it, quite clearly: Ember.\n\nHe never got any nearer than that. It is a long way up, through the floor."
+  ],
+  [
+   "\"Mm mm bread, mm mmm.",
+   "The woman says something about bread, kindly, to about a foot to the left of you."
+  ],
+  [
+   "\"EMBER! Mm mm mm! EMBER!\"",
+   "Somebody is shouting your name.\n\nIt is a child. It runs on the spot, a little."
+  ],
+  [
+   "THE WATCHES\n\nCANDLE . . 6 to 8",
+   "These are the watches.\n\nThe candle watch is from six to eight. The hound watch is from eight to ten. The owl watch is from ten to twelve.\n\nThe moon watch is from twelve to two. The cat watch is from two to four. The cock watch is from four to six.\n\nCaptain Vane is at the gate, until somebody relieves him."
+  ]
+ ],
+ "tiers": [
+  [
+   "^main:",
+   "^game_state:",
+   "^player/",
+   "^world/(village|village_build|interior|barrow|world_village|caged_phoenix|dungeon|chest|world_cache|earwig|earwig_ranch|meadow|world_meadow|hollow_ending|town):",
+   "^world/(sanctum|forge|heartwood)\\w*:"
+  ],
+  [
+   "^world/(field|world_field|nestwood|gorge|pyre|shore|canyon|ash|world_finds)\\w*:"
+  ],
+  [
+   "^world/(hollow|understair|burntkeep|shrine|aerie)\\w*:"
+  ]
+ ],
+ "skip_text": [
+  "Use the wand on the rockslide across the Pyre Pass, north of the Sunstone Circle",
+  "music from The Legend of Tux and Rhabdos",
+  "Thank you for playing.",
+  "Flick: Oh, that's not FAIR. That's not fair!",
+  "Flick: \"That's not fair!\""
+ ]
+}

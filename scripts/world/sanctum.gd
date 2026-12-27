@@ -69,6 +69,8 @@ var _sentinel: Warden
 var _sentinel_shed := false
 var _door_bed: StaticBody3D
 var _door_under: StaticBody3D
+var _under_first: Variant = null         # the undercroft's first kiln guard; when it is down the moth comes
+var _under_moth := false
 var _span_hot := true
 var _span_lava: Node3D
 var _span_glow: OmniLight3D
@@ -773,9 +775,12 @@ func _build_undercroft() -> void:
 	_add_fight("undercroft", floor_, [_door_bed], func() -> Array:
 		GameState.show_message("Flick: \"I don't like it down here. It smells like you, but cold. And I don't think we're alone. Get your shield up.\"")
 		# one of them comes at once, with company; the other sees how that goes
-		var first: Array = [_kiln(_spot(floor_, -0.15, 0.1, -4.4), _ring_in(floor_)), _foe("cinderling", _spot(floor_, -0.5, -0.4, -4.2)), _foe("moth", _spot(floor_, 0.3, 0.0, -1.1))]
+		# (and the moth keeps out of it until the first has fallen: with three hearts, one thing at a time. See _process)
+		_under_first = _kiln(_spot(floor_, -0.15, 0.1, -4.4), _ring_in(floor_))
+		_under_moth = false
+		var first: Array = [_under_first, _foe("cinderling", _spot(floor_, -0.5, -0.4, -4.2))]
 		var second: EliteKiln = _kiln(_spot(floor_, 0.2, 0.55, -4.4), _ring_in(floor_))
-		second.hold_back(first)
+		second.hold_back([_under_first, _under_first])        # (it gets up when one or none of these is left: so, when that one falls)
 		return first + [second],
 	func() -> void:
 		_move_door(_door_under, true)
@@ -1200,6 +1205,9 @@ func _process(delta: float) -> void:
 					spot.x = clampf(spot.x, 13.4, 23.6)        # never inside a wall: nothing is under the walls
 					spot.z = clampf(spot.z, -43.6, -32.4)
 					alive.append(_foe("cinderling", spot))
+			if f["id"] == "undercroft" and not _under_moth and not alive.is_empty() and not FoeKit.on_its_feet(_under_first):
+				_under_moth = true
+				alive.append(_foe("moth", _spot(f["rect"], 0.3, 0.0, -1.1)))
 			if f["id"] == "crown" and not _sentinel_shed and is_instance_valid(_sentinel) and _sentinel.hp > 0 and _sentinel.hp * 2 <= SanctumSentinel.HP:
 				# hurt past half, it calls two cinders out of the pyre bowls behind it
 				_sentinel_shed = true

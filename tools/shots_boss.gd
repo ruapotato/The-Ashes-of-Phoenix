@@ -7,6 +7,7 @@ var main: Node
 var ember: EmberPlayer
 var cam: Camera3D
 var who := ""
+var tail := ""            # (pictures taken on one of the graphics steps say so: "-- play low sentinel")
 
 
 func _ready() -> void:
@@ -24,8 +25,16 @@ func _ready() -> void:
 	var t1: int = Time.get_ticks_msec()
 	SentinelBody.new().free()
 	print("made: %d ms the first time, %d ms after" % [t1 - t0, Time.get_ticks_msec() - t1])
-	var all: Dictionary = {"sentinel": _sentinel, "stillwater": _stillwater, "striker": _striker, "lastfire": _lastfire, "brute": _brute, "captain": _captain, "king": _king}
+	for e: Array in [["wick", func() -> Node: return UnderStairChandler.new()], ["broodless", func() -> Node: return HeartwoodBroodless.new()], ["hush", func() -> Node: return AerieHush.new()]]:
+		t0 = Time.get_ticks_msec()
+		((e[1] as Callable).call() as Node).free()
+		print("made %s: %d ms" % [e[0], Time.get_ticks_msec() - t0])
+	var all: Dictionary = {"sentinel": _sentinel, "stillwater": _stillwater, "striker": _striker, "lastfire": _lastfire, "brute": _brute, "captain": _captain, "king": _king, "wick": _wick, "broodless": _broodless, "hush": _hush}
 	var asked: Array = Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return all.has(a))
+	for step: String in ["low", "medium", "high"]:
+		if OS.get_cmdline_user_args().has(step):
+			Settings.set_value("graphics", ["low", "medium", "high"].find(step))
+			tail = "_" + step
 	for id: String in (all.keys() if asked.is_empty() else asked):
 		who = id
 		await (all[id] as Callable).call()
@@ -65,7 +74,7 @@ func snap(b: Node3D, name_: String, side: float = 0.5, far: float = 8.0, up: flo
 	for i in 2:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://screens/boss_%s_%s.png" % [who, name_])
+	get_viewport().get_texture().get_image().save_png("res://screens/boss_%s_%s%s.png" % [who, name_, tail])
 	print("wrote boss_%s_%s" % [who, name_])
 	get_tree().paused = false
 
@@ -422,3 +431,81 @@ func _king() -> void:
 		w.body.param("hold", v)
 		await frames(20)
 		await snap(w, "dying%d" % (1 if v > 0.7 else 2 if v > 0.4 else 3), 0.45, 7.0, 0.8, 2.0)
+
+
+func _wick() -> void:
+	Chapters.begin(6)
+	var u: UnderStair = await enter_with("understair", {})
+	var w: UnderStairChandler = u.chandler
+	put(w.arena + Vector3(0, 0.1, 6.0))
+	w.reset()
+	await frames(20)
+	await snap(w, "waiting", 0.4, 7.0, 0.9, 1.7)
+	for e: Array in [["walk", 0.6, 1], ["raise", 0.8, 1], ["sweep", 0.3, 1], ["stuck", 0.4, 1], ["shed", 0.4, 1], ["tend", 1.0, 1], ["gutter", 1.2, 2], ["clutch", 1.0, 3], ["open", 0.9, 3], ["sleep", 3.9, 3]]:
+		w.stage = e[2]
+		w._stub.visible = w.stage == 3
+		w._pole.visible = w.stage != 3
+		w.wicks = 6 if e[0] != "stuck" else 3
+		w.global_position = w.arena
+		w.rotation.y = 0.0
+		w.velocity = Vector3.ZERO
+		w.go(e[0])
+		put(w.arena + Vector3(0, 0.1, 9.0))
+		for i in int(float(e[1]) * 60.0):
+			await get_tree().physics_frame
+			ember._invuln = 9.0
+			GameState.clear_all_messages()
+		await snap(w, e[0], 0.45, 7.0, 0.8, 1.7)
+		if e[0] == "walk":
+			await snap(w, "back", 2.7, 7.0, 1.2, 1.7)
+			await snap(w, "close", 0.3, 3.0, 0.2, 2.7)
+			await snap(w, "far", 0.1, 14.0, 1.6)
+
+
+func _broodless() -> void:
+	Chapters.begin(4)
+	var h: Heartwood = await enter_with("heartwood", {})
+	var b: HeartwoodBroodless = h.boss
+	put(b.home + Vector3(0, 0.1, 10.0))
+	await frames(20)
+	await snap(b, "asleep", 0.5, 11.0, 1.4, 2.2)
+	b.wake()
+	await until(60, func() -> bool: return false)
+	await snap(b, "rest", 0.5, 11.0, 1.4, 2.2)
+	await snap(b, "back", 2.6, 11.0, 2.0, 2.2)
+	await snap(b, "close", 0.35, 6.0, 0.4, 3.4)
+	await snap(b, "far", 0.1, 18.0, 2.0)
+	var seen: Array = []
+	for stage: int in [1, 2, 3]:
+		b.stage = stage
+		for i in 900:
+			await get_tree().physics_frame
+			ember._invuln = 9.0
+			GameState.clear_all_messages()
+			if not seen.has(b.state) and b.state != "idle" and seen.size() < 9 and i % 25 == 24:
+				seen.append(b.state)
+				await snap(b, b.state, 0.5, 11.0, 1.4, 2.2)
+
+
+func _hush() -> void:
+	Chapters.begin(5)
+	var a: Aerie = await enter_with("aerie", {})
+	var b: AerieHush = a.boss
+	put(b.home + Vector3(0, 0.1, 11.0))
+	await frames(20)
+	await snap(b, "asleep", 0.5, 11.0, 1.6, 1.8)
+	b.wake()
+	var seen: Array = []
+	for stage: int in [1, 2, 3]:
+		b.stage = stage
+		for i in 900:
+			await get_tree().physics_frame
+			ember._invuln = 9.0
+			GameState.clear_all_messages()
+			if not seen.has(b.state) and seen.size() < 9 and i % 25 == 24:
+				seen.append(b.state)
+				await snap(b, b.state, 0.5, 11.0, 1.4, 1.9)
+				if b.state == "drowse":
+					await snap(b, "back", 2.6, 11.0, 2.0, 1.9)
+					await snap(b, "close", 0.3, 6.5, 0.4, 2.4)
+					await snap(b, "far", 0.1, 18.0, 2.0)

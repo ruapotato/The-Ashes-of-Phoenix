@@ -5,6 +5,7 @@ render_mode unshaded;
 uniform vec3 crust : source_color = vec3(0.13, 0.05, 0.03);
 uniform vec3 hot : source_color = vec3(1.0, 0.30, 0.04);
 uniform vec3 white : source_color = vec3(1.0, 0.86, 0.45);
+uniform int detail = 2;                     // the graphics step
 uniform float heat = 0.5;                   // 0 out, 1 working, 1.5 and over: open
 uniform float scale = 3.0;
 uniform float speed = 0.35;
@@ -33,8 +34,14 @@ void vertex() {
 void fragment() {
 	vec3 p = at * scale;
 	p.y -= TIME * speed;
-	p += (vnoise(p * 0.7 + TIME * 0.12) - 0.5) * 1.6;
-	float n = abs(vnoise(p) * 0.6 + vnoise(p * 2.4) * 0.4 - 0.5) * 2.0;      // 0 along the seams
+	float n;
+	if (detail > 0) {
+		p += (vnoise(p * 0.7 + TIME * 0.12) - 0.5) * 1.6;
+		n = vnoise(p) * 0.6 + vnoise(p * 2.4) * 0.4;
+	} else {
+		n = vnoise(p * 1.4);
+	}
+	n = abs(n - 0.5) * 2.0;      // 0 along the seams
 	float open = clamp(heat * 0.62, 0.0, 1.4);
 	float melt = smoothstep(open, open - 0.42, n) * smoothstep(0.0, 0.12, heat);
 	float bright = smoothstep(open * 0.42, open * 0.42 - 0.26, n) * smoothstep(0.35, 1.0, heat);

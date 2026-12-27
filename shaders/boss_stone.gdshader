@@ -6,6 +6,7 @@ shader_type spatial;
 render_mode diffuse_toon, specular_disabled;
 
 uniform vec3 tint : source_color = vec3(1.0);
+uniform int detail = 2;                      // the graphics step: 0 a few plain cracks, 1 nearly all of it, 2 everything
 uniform float size = 1.0;                   // above 1 for small pieces: the whole pattern finer
 uniform float grain = 0.35;
 uniform float bands = 0.10;                 // the lines of its making, across it
@@ -71,28 +72,81 @@ void vertex() {
 	up = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz).y;
 }
 
+// The same for less: only the eight nearest shards, which stray less from their places, and one roll of the dice for each.
+vec2 shards_quick(vec3 x) {
+	vec3 i = floor(x - 0.5);
+	vec3 f = x - i;
+	float a = 8.0;
+	float b = 8.0;
+	float id = 0.0;
+	for (int k = 0; k < 8; k++) {
+		vec3 g = vec3(float(k & 1), float((k >> 1) & 1), float(k >> 2));
+		float h = hash3(i + g);
+		vec3 r = g + 0.5 + 0.62 * (fract(h * vec3(1.0, 61.7, 317.3)) - 0.5) - f;
+		float d = dot(r, r);
+		if (d < a) {
+			b = a;
+			a = d;
+			id = h;
+		} else if (d < b) {
+			b = d;
+		}
+	}
+	return vec2(sqrt(b) - sqrt(a), id);
+}
+
 void fragment() {
-	float big = vnoise(at * 2.3) * 0.6 + vnoise(at * 5.7) * 0.4;
-	float fine = vnoise(at * 19.0);
 	vec3 c = COLOR.rgb * tint;
+	float big = vnoise(at * 2.3);
+	float fine = 0.5;
+	if (detail > 0) {
+		big = big * 0.6 + vnoise(at * 5.7) * 0.4;
+		fine = vnoise(at * 19.0);
+	}
 	c *= mix(1.0 - grain, 1.0 + grain * 0.45, smoothstep(0.34, 0.66, big));
 	c *= 0.90 + 0.20 * fine;
-	c *= 1.0 - bands * smoothstep(0.55, 0.95, sin(at.y * 34.0 + big * 7.0) * 0.5 + 0.5);
+	if (bands > 0.0) {
+		c *= 1.0 - bands * smoothstep(0.55, 0.95, sin(at.y * 34.0 + big * 7.0) * 0.5 + 0.5);
+	}
 	// chips: little bites out of the face of it, pale inside and dark along one side
-	float bite = vnoise(at * 7.3 + 5.0);
-	c = mix(c, c * 1.45 + vec3(0.02), chips * smoothstep(0.76, 0.80, bite));
-	c *= 1.0 - chips * 0.55 * (smoothstep(0.72, 0.76, bite) - smoothstep(0.76, 0.80, bite));
+	if (chips > 0.0 && detail > 0) {
+		float bite = vnoise(at * 7.3 + 5.0);
+		c = mix(c, c * 1.45 + vec3(0.02), chips * smoothstep(0.76, 0.80, bite));
+		c *= 1.0 - chips * 0.55 * (smoothstep(0.72, 0.76, bite) - smoothstep(0.76, 0.80, bite));
+	}
 	// grime where the light does not reach, and moss where the rain would
 	c = mix(c, grime, grime_amount * smoothstep(0.1, -0.8, up + (big - 0.5) * 0.9));
-	float m = moss_amount * smoothstep(0.25, 0.75, up + (vnoise(at * 6.0) - 0.5) * 1.1);
-	c = mix(c, moss * (0.6 + 0.8 * fine), m);
+	if (moss_amount > 0.0) {
+		float ragged = detail > 0 ? vnoise(at * 6.0) : big;
+		float m = moss_amount * smoothstep(0.25, 0.75, up + (ragged - 0.5) * 1.1);
+		c = mix(c, moss * (0.6 + 0.8 * fine), m);
+	}
 	c *= 1.0 - 0.28 * smoothstep(0.15, -0.75, up);
-	// cracks
-	vec2 sh = shards(at * crack_scale + (vec3(vnoise(at * 5.0), vnoise(at * 5.0 + 9.0), vnoise(at * 5.0 + 21.0)) - 0.5) * 0.5);
-	float where = smoothstep(1.02 - cracks, 1.16 - cracks, vnoise(at * 1.4 + 11.0) + 0.25);
-	float lip = smoothstep(0.085, 0.035, sh.x) * where;
-	float deep = smoothstep(0.045, 0.012, sh.x) * where;
-	c *= 0.90 + 0.18 * sh.y;
+	// cracks: this is the dear part, so it is only worked out where there are any
+	float lip = 0.0;
+	float deep = 0.0;
+	float where = cracks > 0.0 ? smoothstep(1.02 - cracks, 1.16 - cracks, vnoise(at * 1.4 + 11.0) + 0.25) : 0.0;
+	if (detail == 0) {
+		if (where > 0.0) {
+			float seam = abs(vnoise(at * crack_scale * 1.25 + 3.0) - 0.5);
+			lip = smoothstep(0.045, 0.020, seam) * where;
+			deep = smoothstep(0.024, 0.006, seam) * where;
+		}
+	} else {
+		vec2 sh = vec2(1.0, 0.5);
+		if (where > 0.0) {
+			vec3 q = at * crack_scale;
+			if (detail > 1) {
+				sh = shards(q + (vec3(vnoise(at * 5.0), vnoise(at * 5.0 + 9.0), vnoise(at * 5.0 + 21.0)) - 0.5) * 0.5);
+			} else {
+				sh = shards_quick(q + (vnoise(at * 5.0) - 0.5) * vec3(0.5, -0.4, 0.45));
+			}
+			sh.y = mix(0.5, sh.y, smoothstep(0.0, 0.25, where));
+		}
+		lip = smoothstep(0.085, 0.035, sh.x) * where;
+		deep = smoothstep(0.045, 0.012, sh.x) * where;
+		c *= 0.90 + 0.18 * sh.y;
+	}
 	c = mix(c, c * 0.22, lip);
 	ALBEDO = mix(c, vec3(1.0, 0.55, 0.2), glowing * 0.5);
 	float beat = 0.82 + 0.18 * sin(TIME * 3.1 + at.y * 2.0);

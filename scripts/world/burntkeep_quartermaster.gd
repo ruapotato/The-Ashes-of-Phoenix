@@ -147,7 +147,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_bump += 1
 		if _bump >= 3 and not _hinted:
 			_hinted = true
-			GameState.show_message("Flick: \"It's wearing the entire STORES! Let it throw them. Then hit the bit that's left!\"")
+			GameState.show_message("Flick: \"He's wearing all the armor in the whole castle! Let him throw it all at us, and then hit him!\"")
 		return
 	var floor_: int = MAX_HP - EACH * (round_() + 1)
 	hp = maxi(hp - dmg, floor_)
@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				if to.length() < 3.0 and _slammed <= 0.0:
 					state = "slam"
-					_timer = 0.85
+					_timer = 1.0
 				else:
 					state = "throw"
 					_next = 0
@@ -210,7 +210,7 @@ func _physics_process(delta: float) -> void:
 				if _timer <= 0.0:
 					state = "bare"
 					_dealt = 0
-					_timer = 5.0
+					_timer = 5.5
 					Sfx.play("wisp", -6.0, 1.3)
 			else:
 				var pl: Plate = _plates[_next]
@@ -219,10 +219,10 @@ func _physics_process(delta: float) -> void:
 					pl.t = 0.0
 					Sfx.play("ring", -12.0, 0.8 + 0.06 * _next)
 					_paint(pl, true)
-				elif pl.mode == "lift" and pl.t > [0.62, 0.52, 0.44][round_()]:
+				elif pl.mode == "lift" and pl.t > [0.76, 0.65, 0.56][round_()]:
 					_hurl(pl, ember)
 					_next += 1
-					_timer = [0.42, 0.30, 0.22][round_()]
+					_timer = [0.50, 0.38, 0.32][round_()]
 					if _next == _plates.size():
 						_timer = 0.9
 		"bare":
@@ -235,7 +235,7 @@ func _physics_process(delta: float) -> void:
 					velocity += -to.normalized() * 1.0
 			if _timer <= 0.0:
 				state = "call"
-				_timer = 0.9
+				_timer = 1.2            # (it rattles for a good while: time to get out of the way, or behind the shield)
 				Sfx.play("ring", -4.0, 0.5)
 		"call":
 			if _timer <= 0.0:
@@ -307,11 +307,11 @@ func _hurl(pl: Plate, ember: EmberPlayer) -> void:
 	pl.node.top_level = true
 	pl.node.global_transform = Transform3D(bs, at)
 	pl.low = round_() >= 1 and _next % 3 == 2
-	var aim: Vector3 = ember.global_position + Vector3(ember.velocity.x, 0, ember.velocity.z) * (0.18 * round_()) + Vector3(0, 0.45 if pl.low else 1.15, 0)
+	var aim: Vector3 = ember.global_position + Vector3(ember.velocity.x, 0, ember.velocity.z) * (0.10 * round_()) + Vector3(0, 0.45 if pl.low else 1.15, 0)
 	if pl.low:
 		pl.node.global_position.y = arena.y + 0.5
 		at = pl.node.global_position
-	pl.vel = (aim - at).normalized() * (11.5 + 1.5 * round_())
+	pl.vel = (aim - at).normalized() * (11.0 + 1.2 * round_())
 	pl.spin = Vector3(0, 13.0, 0) if pl.low else Vector3(9.0, 5.0, 0)
 	pl.mode = "fly"
 	pl.t = 0.0
@@ -346,7 +346,9 @@ func _plates_move(ember: EmberPlayer, delta: float) -> void:
 				var near: bool = Vector2(d.x, d.z).length() < 0.75 and (d.y < 1.2 and d.y > -1.1 if not pl.low else ember.global_position.y < arena.y + 0.75)
 				if near and ember._ash <= 0.0:
 					var before: int = GameState.hearts
-					ember.hurt(1, n.global_position - pl.vel.normalized())
+					# (it comes from HIM, wherever it left his shoulder: close up, a piece starts beside her, and a shield held
+					# square to him was no use against it)
+					ember.hurt(1, global_position)
 					pl.vel = -pl.vel * 0.25 + Vector3(0, 2.0, 0)
 					if GameState.hearts == before:
 						_burst(n.global_position)
@@ -372,7 +374,7 @@ func _plates_move(ember: EmberPlayer, delta: float) -> void:
 				n.global_position = pl.from.lerp(goal, u) + Vector3(0, sin(u * PI) * 0.8, 0)
 				n.rotate_y(9.0 * delta)
 				var d: Vector3 = n.global_position - chest
-				if d.length() < 0.95 and u < 0.9 and ember._ash <= 0.0:
+				if d.length() < 0.75 and u < 0.9 and ember._ash <= 0.0:
 					ember.hurt(1, n.global_position)
 				if u >= 1.0:
 					n.top_level = false
@@ -388,7 +390,7 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	if _ring_r < 0.0:
 		return
 	var before: float = _ring_r
-	_ring_r += 8.5 * delta
+	_ring_r += 7.6 * delta
 	_ring.visible = true
 	_ring.global_position = Vector3(global_position.x, arena.y + 0.14, global_position.z)
 	_ring.scale = Vector3(_ring_r, 1.0, _ring_r)
@@ -405,7 +407,7 @@ func _pose(delta: float, _to: Vector3) -> void:
 	var k: float = 1.0 - exp(-9.0 * delta)
 	var up := 0.0
 	if state == "slam":
-		up = 0.9 * smoothstep(0.85, 0.25, _timer)
+		up = 0.9 * smoothstep(1.0, 0.3, _timer)
 	elif state == "bare":
 		up = 0.12 * absf(sin(_t * 9.0))
 	else:

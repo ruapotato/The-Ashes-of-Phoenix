@@ -411,9 +411,7 @@ func hint() -> String:
 			return "Flick: \"Let's read all the carvings, they tell you how things work. And I think we have to go down that big hole in the middle. Somebody hid something down there.\""
 		return "Flick: \"We have to open three taps to wake up the tree. The stripes on the wall of the shaft show how many are open. If you can't get somewhere, maybe the egg can. It floats, it's heavy, and it fits through small gaps.\""
 	if dungeon == "keep":
-		if not has_item("rekindle"):
-			return "Flick: \"The people here LABELLED everything, so let's read all the signs. And if a door is too small for you, the egg might fit through.\""
-		return "Flick: \"The big door needs three things from the girl on the gate: her armor, her hour, and her word. The armor is upstairs, the hour is up by the bells, and the word is in the dining hall. And remember, you can only keep one thing repaired at a time.\""
+		return BurntKeep.hint()
 	if not has_item("emberblade"):
 		if flag("barrow_hint"):
 			return "Flick: \"The sign said the sword is where the village drinks. That's the WELL in the plaza! Climb up on the edge and jump in. I'll hold on to your hair.\""

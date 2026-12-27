@@ -12,12 +12,12 @@ const RIM := 6.2                         # the hole in the middle of the stair's
 const OFF := PI * 0.25                   # where on the circle the stair meets every floor
 const LAMP_IDS: Array[String] = ["lamp_a", "lamp_b", "lamp_c", "lamp_d"]
 
-const T_LAND := "THE UNDER-STAIR\n\nSunreach is built on Sunreach. There are four of it.\nVisitors are asked to talk quietly, and not to talk about the time."
-const T_LAND2 := "Lower down, scratched with something small, and signed by a great many people:\n\nSHE SAID SHE'D COME BACK AND PUT THE LIGHTS OUT."
-const T_FRIEZE := "A funeral, or a holiday: a child, a baker, a dog, a widow, a bell-ringer, all going the same way.\n\nIn front is a red-haired girl in a bell-ringer's long coat, lighting every lamp she passes.\n---\nFlick: \"That's a lot of lamps.\""
-const T_SAMPLER := "A sampler, in wool.\n\nAMBROSE MARRABLE  and  WINIFRED\nhad three, in this order:\nHUGO,  MABEL,  CLEMENCE.\n---\nHUGO wed EDITH, and they had BARNABY.\nMABEL did not wed, thank you.\nCLEMENCE wed OSGOOD, and they had a dog."
-const T_ORDERS := "The order book. The same order, every day, for nine hundred years:\n\n\"All of them. Lit. Till she comes back.\"\n---\nOn the first page, in a different hand, small and quick:\n\n\"Keep them lit till I come back, Wick. I won't be long.\"\n---\nFlick: \"But the other lot say she promised to put them OUT.\"\n\nHe thinks about it.\n\nFlick: \"...She promised BOTH?\""
-const T_ROPE := "The rope from the Dawnbell comes down out of the roof, and stops. It has been cut with kitchen scissors. There is a note.\n---\n\"SORRY. IT KEPT WAKING US.\"\n---\nFlick: \"That's IT? That's the whole mystery?\""
+const T_LAND := "THE UNDER-STAIR\n\nThis is the oldest part of Sunreach, under the new city.\nVisitors, please talk quietly."
+const T_LAND2 := "Someone has scratched a message underneath, and many people have signed it:\n\nSHE SAID SHE WOULD COME BACK AND PUT OUT THE LIGHTS."
+const T_FRIEZE := "This painting shows a child, a baker, a dog, a widow and a bell ringer, all walking in the same direction.\n\nA red-haired girl in a long coat walks in front and lights all the lamps.\n---\nFlick: \"She lit all of these lamps, just for them.\""
+const T_SAMPLER := "This is a picture made of wool. It shows a family.\n\nAMBROSE MARRABLE and WINIFRED\nhad three children, in this order:\nHUGO, MABEL, CLEMENCE.\n---\nHUGO married EDITH, and they had BARNABY.\nMABEL did not wed.\nCLEMENCE married OSGOOD, and they had a dog."
+const T_ORDERS := "This is the shop's order book. It has the same order every day, for nine hundred years:\n\n\"All of them. Keep them lit until she comes back.\"\n---\nOn the first page, there is a note in different handwriting:\n\n\"Please keep them lit until I come back, Wick. I won't be long.\"\n---\nFlick: \"But the others said she promised to put the lights out.\"\n\nHe thinks about it.\n\nFlick: \"Then she promised both of them something different. Oh dear.\""
+const T_ROPE := "This is the rope from the Dawnbell. Someone has cut it with kitchen scissors, and left a note.\n---\n\"We're sorry. The bell kept waking us up.\"\n---\nFlick: \"So that's why the bell stopped ringing! They only wanted to sleep.\""
 
 var exit_top: Interactable
 var chest_k1: Chest
@@ -106,7 +106,7 @@ func _well() -> void:
 	b_flight.mended.connect(func(on: bool) -> void:
 		if on and not done("flight"):
 			mark("flight")
-			tell("The lowest turn of the stair climbs up over itself and takes hold. Gold runs in the cracks: that will stay."))
+			tell("The bottom part of the stairs goes back together. It will stay like that now."))
 	# the rope that comes down from the Dawnbell, and does not get any further
 	enter("well3")
 	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(0, TOP + 8.6, -48), Vector3(0.05, TOP + 5.0, -48), Vector3(-0.04, TOP + 2.6, -47.95), Vector3(0, TOP + 1.5, -48)]), [0.06, 0.06, 0.06, 0.075], 8), soft(Color(0.72, 0.56, 0.34)), Vector3.ZERO)
@@ -118,12 +118,12 @@ func _well() -> void:
 	rope_it = Interactable.new("Look at the rope", 2.9, func() -> void: tell(T_ROPE))
 	rope_it.position = Vector3(0, TOP + 1.0, -46.9)
 	_root.add_child(rope_it)
-	_say("well3", "It goes down, and down, and round, and there are lamps in it. Hundreds. Not one of them has gone out.\n---\nFlick: \"Who's been buying the CANDLES?\"")
-	carving(Vector3(-5.4, TOP, -38.6), 0.4, "THE STAIR\n\nThird down: the dead, and the garden they asked for.\nSecond down: the chapel, the bell-works, the bearers.\nBottom: the water, and the Long Sleep.", "Read the stair-board")
+	_say("well3", "The stairs go down and around, and there are hundreds of lamps. All of them are burning.\n---\nFlick: \"Who keeps all of these lamps lit?\"")
+	carving(Vector3(-5.4, TOP, -38.6), 0.4, "THE STAIRS\n\nFirst floor down: the graves, and the garden.\nSecond floor down: the chapel, the bell workshop and the bearers.\nBottom: the water, and the Long Sleep.", "Read the stair-board")
 	enter("well2")
-	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family niches. Knock first.\nEAST: the garden. It is shut. It can't sleep with the light on.", "Read the stair-board")
+	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family graves. Please knock first.\nEAST: the garden. The door will not open while its lamp is on.", "Read the stair-board")
 	enter("well1")
-	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Pull for the door. (The pull is by the stair, half-way up.)\nEAST: the bell-works.\nSOUTH: the bearers. They are out. Ring for them.", "Read the stair-board")
+	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Pull the bell rope to open the door. (The rope is by the stairs, halfway up.)\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.", "Read the stair-board")
 	# the great door, and what it is waiting for
 	enter("well0")
 	great_door = way_door("well0", "sleep", true, 0.3)
@@ -138,7 +138,7 @@ func _well() -> void:
 		l.near = 0.0
 		l.scale = Vector3.ONE * 1.3
 		_door_lamps.append(l)
-	carving(Vector3(5.0, LOW, -57.6), -0.4, "WEST: the ferry. EAST: the quench.\nNORTH: the Long Sleep.\n\nLast one down, see to the lights.", "Read the stair-board")
+	carving(Vector3(5.0, LOW, -57.6), -0.4, "WEST: the ferry. EAST: the cooling pool.\nNORTH: the Long Sleep.", "Read the stair-board")
 	_part(_root, MeshKit.ring(3.4, 3.4, Vector2(0.10, 0.05), 60, 5), brass(), Vector3(0, LOW + 0.02, -48))
 	_pack("well0", "well0", [["h", Vector3(-6, LOW + 0.1, -54)], ["c", Vector3(6, LOW + 0.3, -52)]])
 	_pack("well2", "well2", [["c", Vector3(-9, MID + 0.3, -44)], ["c", Vector3(8, MID + 0.3, -53)]])
@@ -146,7 +146,7 @@ func _well() -> void:
 
 func _great_text() -> String:
 	var n: int = lamps_out()
-	return "NO LIGHT TO BE LEFT BURNING ABOVE BEFORE THE LAST IS PUT OUT BELOW.\n---\nRound the frame are four gilt lamps, and a line under each: THE GARDEN. THE CHAPEL. THE NICHES. THE FAR BANK.\n\n%s" % ["All four are lit.", "One is dark. Three are lit.", "Two are dark. Two are lit.", "Three are dark. One is lit.", "All four are dark. The door is open."][n]
+	return "THIS DOOR ONLY OPENS WHEN ALL FOUR BIG LAMPS ARE OUT.\n---\nThere are four small lights around the door, with a name under each one: THE GARDEN. THE CHAPEL. THE GRAVES. THE FAR BANK.\n\n%s" % ["All four are still burning.", "One is dark, and three are still burning.", "Two are dark, and two are still burning.", "Three are dark, and one is still burning.", "All four are dark. The door is open."][n]
 
 
 func lamps_out() -> int:
@@ -208,7 +208,7 @@ func _landing() -> void:
 	lamp(Vector3(3.0, TOP, -2.6), "stand", Color(1.0, 0.74, 0.40), 2.2, 8.0)
 	dress_room("landing", 5, [Vector3(0, 0, 7), Vector3(-3, 0, -2)])
 	pots([Vector3(3.4, TOP, 2.2), Vector3(3.8, TOP, 1.2)])
-	_say("landing", "It is very quiet, and every lamp is lit.\n---\nFlick: \"I'll say this for it. It's a very TIDY crypt.\"")
+	_say("landing", "It is very quiet down here, and all the lamps are lit.\n---\nFlick: \"Everything is so clean and tidy. Somebody must be looking after it.\"")
 
 
 # ====================================================================== Old Street
@@ -293,7 +293,7 @@ func _street() -> void:
 		barrel(Vector3(e[0], TOP, e[1]), e[2])
 	pots([Vector3(-6.4, TOP, -26.4), Vector3(5.8, TOP, -12.6), Vector3(6.5, TOP, -13.4)])
 	roots_in(r, 5, 1.6, 11)
-	_say("street", "A street, with washing out. The sky has been bricked over, and nobody has mentioned it.\n---\nFlick: \"There's a KETTLE on in there.\"")
+	_say("street", "You are in an old street with washing hanging across it. There is a brick roof where the sky should be.\n---\nFlick: \"Somebody has the kettle on in that house. Can you hear it?\"")
 	_pack("street", "street", [["c", Vector3(-3, TOP + 0.3, -22)], ["c", Vector3(3.5, TOP + 0.3, -21)], ["g", Vector3(0, TOP + 0.1, -25.4)]])
 
 
@@ -357,12 +357,12 @@ func _parlour() -> void:
 	_light(h * Vector3(0, 1.0, 1.4), Color(1.0, 0.62, 0.32), 2.4, 8.0)
 	var basket := _part(_root, MeshKit.ring(0.42, 0.36, Vector2(0.09, 0.10), 20, 7), soft(Color(0.62, 0.44, 0.24)), Vector3(-25.0, TOP + 0.08, -17.4))
 	basket.rotation.y = 0.4
-	var it := Interactable.new("Look in the basket", 1.7, func() -> void: tell("A dog's basket, with a name on it in poker-work: BISCUIT.\n\nIt is warm. It cannot be warm."))
+	var it := Interactable.new("Look in the basket", 1.7, func() -> void: tell("This is a dog's basket. The name on it is BISCUIT.\n\nIt is still warm."))
 	it.position = Vector3(-24.6, TOP + 0.6, -17.6)
 	_root.add_child(it)
 	dress_room("parlour", 6, [h.origin, t.origin, Vector3(-25, 0, -17)])
 	pots([Vector3(-24.6, TOP, -23.6), Vector3(-17.4, TOP, -24.0)])
-	_say("parlour", "Tea for four. Somebody has been dusting.\n---\nFlick: \"Don't sit down. It's always the sitting down.\"")
+	_say("parlour", "The table is set for four people, and there is no dust on it.\n---\nFlick: \"Please don't sit down. This place gives me the creeps.\"")
 
 
 # ====================================================================== Tallow's
@@ -407,7 +407,7 @@ func _tallows() -> void:
 	_light(Vector3(21, TOP + 6.0, -24.6), Color(1.0, 0.72, 0.42), 1.6, 6.0)
 	dress_room("tallow", 6, [Vector3(21, 0, -27), Vector3(18, 0, -15), Vector3(26, 0, -18)])
 	pots([Vector3(16.6, TOP, -24.2), Vector3(26.0, TOP, -21.0)])
-	_say("tallow", "It smells of honey and hot tallow. Every shelf is full, and the vat has not cooled.")
+	_say("tallow", "It smells of honey and hot wax. The shelves are full of new candles.")
 	_pack("tallow", "tallow", [["m", Vector3(23, TOP + 2.2, -17)], ["m", Vector3(19, TOP + 2.2, -21)]])
 
 

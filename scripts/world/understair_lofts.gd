@@ -14,11 +14,11 @@ const DIP := 5.2                                      # seconds from one dip of 
 const SHAFT := Vector3(21.0, 0, -94.5)
 const SHAFT_R := 4.6
 
-const T_DIP := "THE DIPPING HOUSE\n\nDown, up, and wait for it to set. Forty dips to a candle.\nNo standing on the frames.\n---\nUnderneath, in wax:\n\nWe all stand on the frames."
+const T_DIP := "THE CANDLE WORKSHOP\n\nThe frames go down into the hot wax, come up, and wait for the wax to get hard.\nPlease do not stand on the frames.\n---\nSomeone has added:\n\nWe all stand on the frames."
 const T_COURT := "NO BALL GAMES."
-const T_WALK := "THE CANDLE WALK\n\nFor going up and down in when one can't sleep.\nSOFTLY. There are people who can."
-const T_SHAFT := "Eight ropes went down here, and a boy at the bottom of every one.\n---\nThe ropes were sold. Nobody can say what became of the boys. They are probably aldermen."
-const T_WORKS_IN := "TRADE ENTRANCE IS BY THE STAIR.\n\n(Bolted on the stair side. Go and knock.)"
+const T_WALK := "THE CANDLE WALK\n\nThis is a hallway for people who cannot sleep.\nPlease WALK SOFTLY. The others are sleeping."
+const T_SHAFT := "Eight bell ropes went down through here, and a boy pulled each one.\n---\nThe ropes were sold a long time ago."
+const T_WORKS_IN := "DELIVERIES: PLEASE USE THE STAIRS.\n\n(This door is bolted on the other side.)"
 
 var shop_door: StaticBody3D           # Tallow's front door: it shuts when the till has been robbed
 var back_door: StaticBody3D           # ...and the one behind the counter opens
@@ -65,7 +65,7 @@ func _shop_doors() -> void:
 			return
 		_move_door(shop_door, false)
 		_move_door(back_door, true)
-		tell("Down in the shop the front door drops like a till. Then, a good deal more slowly, a door goes down behind the counter.\n---\nFlick: \"I think we've been SERVED.\""))
+		tell("Down in the shop, the front door slams shut. Then another door closes behind the counter.\n---\nFlick: \"He locked us in! We have to find another way out.\""))
 
 
 # ====================================================================== the dipping house
@@ -126,7 +126,7 @@ func _dipping() -> void:
 	dress_room("dipping", 5, [Vector3(47.6, 0, -20), Vector3(32, 0, -20), Vector3(33, 0, -6), Vector3(48, 0, -6), Vector3(50, 0, -13), Vector3(32, 0, -13)])
 	for p: Vector3 in [Vector3(43.0, TOP, -21.2), Vector3(42.1, TOP, -21.4)]:
 		_make_pot(p, _root, true)
-	_say("dipping", "It is as hot as a kitchen. Three great frames go down into the vat, and think about it, and come up again with a little more candle on them.\n---\nFlick: \"Is that ALL candle? In there? That's a candle you could DROWN in.\"")
+	_say("dipping", "It is very hot in here. Three big frames go down into a tank of candle wax and come up again.\n---\nFlick: \"That whole tank is full of hot wax! Don't fall in.\"")
 	_pack("dipping", "dipping", [["m", Vector3(45, TOP + 2.4, -13)]])
 
 
@@ -146,7 +146,7 @@ func _tick_dip(ember: EmberPlayer, delta: float) -> void:
 		Sfx.play("splash", -4.0, 0.6)
 		put_back(ember, R("dipping").back if p.z < -12.0 else Vector3(37.4, TOP + 0.3, -6.4), true)
 		if once("waxed"):
-			tell("Flick, stiffly: \"I am a CANDLE.\"")
+			tell("Flick: \"I've got wax all over me! I look like a candle!\"")
 
 
 # ====================================================================== the back court
@@ -187,7 +187,7 @@ func _court() -> void:
 	bolt.name = "Bolt"
 	_root.add_child(bolt)
 	court_door.set_meta("bolt", bolt)
-	_say("court", "Somebody's back yard. There is a ball in it, and it is still rolling.\n---\nFlick: \"I don't like that. ...I don't like that ONE BIT.\"")
+	_say("court", "This is somebody's back yard. There is a ball in it, and it is still rolling.\n---\nFlick: \"Who was playing with that ball? I don't see anybody. I don't like this.\"")
 	_pack("court", "court", [["c", Vector3(13.0, TOP + 0.3, 0.6)], ["c", Vector3(18.6, TOP + 0.3, -3.4)], ["u", Vector3(16.0, TOP + 0.2, 2.6)]])
 
 
@@ -198,7 +198,7 @@ func _open_alley() -> void:
 	(court_door.get_meta("bolt") as Interactable).enabled = false
 	_move_door(court_door, true)
 	_set_door(shop_door, true)
-	tell("The bolt goes back. At the end of the alley is the very first landing, with the evening still coming down the steps; and Old Street, and the way down.")
+	tell("The door opens. You are back at the top of the stairs, by Old Street.")
 
 
 # ====================================================================== the candle walk
@@ -230,7 +230,7 @@ func _candle_walk() -> void:
 			var wx: float = r.wall_at("e" if sx > 0.0 else "w", lz)
 			candles(Vector3(wx - sx * 0.45, MID, lz), 3, 160 + k, "bier", false)
 	draught(Vector3(0, MID, -93.6))
-	_say("walk", "A long carpet, with beds down both sides of it. Something at the far end has its head on one side.\n---\nFlick, hardly at all: \"It can't SEE us. Shield up, small steps. Or be very quick and very sorry.\"")
+	_say("walk", "This is a long room with beds on both sides. Something at the far end is listening.\n---\nFlick, very quietly: \"It can't see us. Hold up your shield and walk slowly, so it doesn't hear us.\"")
 	_pack("walk", "walk", [["h", Vector3(0.8, MID + 0.1, -74.6)], ["h", Vector3(-0.8, MID + 0.1, -85.4)]])
 
 
@@ -268,7 +268,7 @@ func _rope_shaft() -> void:
 	for p: Vector3 in [Vector3(15.6, 0, -91.6), Vector3(15.0, 0, -92.6)]:
 		_make_pot(p, _root, true)
 	_light(Vector3(SHAFT.x, 3.0, SHAFT.z), Color(1.0, 0.64, 0.34), 2.0, 11.0)
-	_say("shaft", "The floor stops. A long way down there is another one.\n---\nFlick: \"Oh, GOOD. This bit I can help with. Jump.\"")
+	_say("shaft", "The floor ends here. There is another floor, a long way down.\n---\nFlick: \"I like this part! Just jump and open your wings!\"")
 	_pack("shaft0", "shaft0", [["c", Vector3(SHAFT.x - 2.4, 0.3, SHAFT.z + 1.4)], ["c", Vector3(SHAFT.x + 2.0, 0.3, SHAFT.z - 2.0)], ["m", Vector3(SHAFT.x, 3.4, SHAFT.z)]])
 	# the lock, on the back door of the works
 	lock_works = way_lock("shaft0", "mould", "l_works", 0.5)

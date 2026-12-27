@@ -65,6 +65,26 @@ func look(_delta: float) -> void:
 
 # ---------------------------------------------------------------- what it is made of
 
+static var _skins: Array[WeakRef] = []
+
+
+## These skins are dear to draw, so they follow the graphics setting: every material made with them is told here.
+static func skin(m: ShaderMaterial) -> ShaderMaterial:
+	m.set_shader_parameter("detail", Settings.graphics)
+	_skins.append(weakref(m))
+	return m
+
+
+## The graphics setting has been changed (see Settings.apply_graphics).
+static func retune() -> void:
+	var kept: Array[WeakRef] = []
+	for w in _skins:
+		var m := w.get_ref() as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter("detail", Settings.graphics)
+			kept.append(w)
+	_skins = kept
+
 func stone(opts: Dictionary = {}, outline: float = 0.02) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/boss_stone.gdshader")
@@ -76,7 +96,7 @@ func stone(opts: Dictionary = {}, outline: float = 0.02) -> ShaderMaterial:
 		o.set_shader_parameter("width", outline)
 		o.set_shader_parameter("color", opts.get("outline_color", Color(0.10, 0.04, 0.03)))
 		m.next_pass = o
-	stones.append(m)
+	stones.append(skin(m))
 	return m
 
 
@@ -85,7 +105,7 @@ func core(opts: Dictionary = {}) -> ShaderMaterial:
 	m.shader = load("res://shaders/boss_core.gdshader")
 	for k: String in opts:
 		m.set_shader_parameter(k, opts[k])
-	cores.append(m)
+	cores.append(skin(m))
 	return m
 
 

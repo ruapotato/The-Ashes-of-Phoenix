@@ -513,7 +513,7 @@ func _top() -> void:
 	ok("the stair opens", out(f.lock_well) and GameState.keys == 0)
 	await arrive(BEFORE, ["k1", "roofs", "l_well"])
 	quiet()
-	for e: Array in [[f.sampler_it, "MABEL"], [f.orders_it, "Wick"], [f.frieze_it, "bell-ringer"], [f.rope_it, "scissors"]]:
+	for e: Array in [[f.sampler_it, "MABEL"], [f.orders_it, "Wick"], [f.frieze_it, "bell ringer"], [f.rope_it, "scissors"]]:
 		await use(e[0])
 		var t := ""
 		for m in [GameState.message_text] + _queue():
@@ -1283,7 +1283,7 @@ func _boss() -> void:
 	ok("and leans on another", leaned, "%d lit" % c.lit_stands())
 	for s: Node3D in c.stands:
 		s.call("set_lit", false)
-	for i in 200:
+	for i in 280:            # (a sweep begun has to end first, and he stands a good while after it)
 		fresh()
 		ember._invuln = 9.0
 		await get_tree().physics_frame
@@ -1291,7 +1291,7 @@ func _boss() -> void:
 			break
 	ok("all four out: he gutters", c.state == "gutter", c.state)
 	# left alone he gets up again
-	for i in 560:
+	for i in 680:
 		fresh()
 		ember.global_position = Vector3(10, LOW + 0.1, -74)
 		await get_tree().physics_frame

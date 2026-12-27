@@ -17,23 +17,23 @@ const FIT := Vector2i(3, 1)                           # where the lantern must s
 const P_GATE := Vector3(28.0, MID, -59.2)
 const G_GATE := Vector3(28.0, MID, -64.2)
 
-const T_LEDGER := "THE SEXTON'S LEDGER\n\nKey of the bell-works: with Barnaby's aunt. The one who never married.\n\nThe lids are not named. We thought there would be time. (The Marrables' parlour has it all in wool.)\n\nKNOCK."
+const T_LEDGER := "THE GRAVEKEEPER'S BOOK\n\nThe key to the bell workshop is with Barnaby's aunt, the one who never got married.\n\nThere are no names on the graves, sorry. (You can find the whole family in the wool picture, in the Marrables' parlor.)\n\nPlease KNOCK."
 const LIDS: Array = [
-	["MOTHER OF THREE.\nSHE SAW THEM ALL MARRIED BUT ONE.", "A pause.\n\n\"Is it time?\" says somebody very old. \"No? Then what are you knocking for?\""],
-	["HER HUSBAND.\nSEE LEFT.", "\"Ask my wife,\" says the lid."],
-	["HE LEFT HER THE DOG.", "\"No key here,\" says a voice, kindly. \"There was a dog. Have you seen a dog?\""],
-	["YOUNGEST OF THREE.\nSHE LEFT THE DOG TO HER SISTER.", "\"You want my sister,\" says the lid. \"Everybody always wants my sister.\""],
-	["MIDDLE ONE OF THREE.\nTHERE WAS ALWAYS SOMEBODY ELSE'S DOG.", ""],
-	["MARRIED THE ELDEST.\nBORE IT WELL.", "\"Not today, thank you.\""],
-	["LIES BETWEEN HIS WIFE AND HIS SON,\nAND CANNOT GET A WORD IN.", "Somebody draws a breath to answer, and is told from both sides to hush."],
-	["AN ONLY CHILD,\nAND IT SHOWED.", "\"MINE,\" says the lid."],
+	["MOTHER OF THREE CHILDREN.\nTWO OF THEM GOT MARRIED.", "\"Is it time to get up?\" says a very old voice. \"No? Then please let me sleep.\""],
+	["HER HUSBAND.\nSHE IS ON THE LEFT.", "\"You should ask my wife,\" says a voice."],
+	["HE LOVED HIS DOG.", "\"I don't have a key,\" says a kind voice. \"But have you seen my dog?\""],
+	["YOUNGEST OF THREE CHILDREN.\nSHE AND HER HUSBAND HAD A DOG.", "\"You're looking for my sister,\" says a voice. \"People always look for my sister.\""],
+	["MIDDLE ONE OF THREE CHILDREN.\nSHE LOOKED AFTER HER SISTER'S DOG.", ""],
+	["SHE MARRIED THE OLDEST SON.", "\"Not today, thank you,\" says a voice."],
+	["THE OLDEST SON.\nHE LIES BETWEEN HIS WIFE AND HIS SON.", "A man starts to answer, but the voices on both sides of him say \"Shh!\""],
+	["AN ONLY CHILD.", "\"Go away, this is my grave!\" says a voice."],
 ]
 const RIGHT_LID := 4
-const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING USE THE STAIRS.\n---\nUnderneath, in a kinder hand:\n\nDust and ashes, please go straight through."
-const T_SHELL := "MIND THE FLOOR. It is one eggshell thick, and it was laid for people who don't weigh anything.\n\nThe living go round by the rail."
-const T_PANS := "THE GREAT LAMP IS KEPT ON THE FLOOR BELOW, where it can't be got at. It comes up when somebody of substance goes down.\n\nHook the chain on first. (The hook is downstairs. So is everybody who ever forgot.)"
-const T_GARDEN := "THE NIGHT GARDEN\n\nThe pale creeper opens in the DARK. The gold creeper opens in the LIGHT.\nThey were planted together by two people who were no longer speaking.\n---\nUnderneath: Any light will do for the gold one. Even a small one. Even one you could carry in your two hands."
-const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl had the lantern. The baker had the peel. The sexton had the spade.\nWe left their hands empty, so that somebody could give them back.\n---\nThe lantern on the track goes along, and up and down. The one by the wall only spoils it."
+const T_NARROW := "THE NARROW DOOR\n\nLIVING PEOPLE, PLEASE USE THE STAIRS.\n---\nSomeone has written underneath:\n\nIf you are ashes, you can come right in."
+const T_SHELL := "BE CAREFUL. This floor is as thin as an eggshell, and it cannot hold a living person.\n\nPlease walk around by the rail."
+const T_PANS := "THE BIG LAMP IS ON THE FLOOR BELOW. It comes up when someone heavy stands on the other side and goes down.\n\nYou have to hook the chain onto it first. (The hook is downstairs.)"
+const T_GARDEN := "THE NIGHT GARDEN\n\nThe pale vines open in the DARK. The gold vines open in the LIGHT.\n---\nSomeone has added: Any light will open the gold ones, even a small one that you can carry."
+const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl had a lantern. The baker had a long bread shovel. The gravekeeper had a spade.\nTheir hands are empty in the painting. Use shadows to give the things back to them.\n---\nYou can move the lantern on the track along, and up and down. The big lamp by the wall is too bright."
 
 # niches
 var lids: Array = []                  # [interactable, mesh]
@@ -111,7 +111,7 @@ func _ossuary() -> void:
 		lids.append([it, m])
 	ledger_it = carving(Vector3(-31.6, MID, -44.0), 0.5, func() -> String:
 		# once she has seen the sampler upstairs, she has it in her head
-		return T_LEDGER + ("\n---\nYou remember the wool:\n\nAMBROSE and WINIFRED had HUGO, MABEL and CLEMENCE, in that order.\nHUGO wed EDITH, and they had BARNABY. CLEMENCE wed OSGOOD, and they had a dog.\nMABEL did not wed, thank you." if done("sampler") else ""), "Read the ledger")
+		return T_LEDGER + ("\n---\nYou remember the wool picture:\n\nAMBROSE and WINIFRED had HUGO, MABEL and CLEMENCE, in that order.\nHUGO married EDITH, and they had BARNABY. CLEMENCE married OSGOOD, and they had a dog.\nMABEL did not wed." if done("sampler") else ""), "Read the ledger")
 	# somebody who will get up, if asked
 	lay_out("porter", UnderStairFolk.new("porter"), bed_niche(r, 5.35), 0.4)
 	draught(Vector3(-22.4, MID, -53.0))
@@ -126,7 +126,7 @@ func _ossuary() -> void:
 	_light(Vector3(-33, MID + 4.2, -48), Color(0.70, 0.84, 1.0), 2.4, 11.0)
 	_light(Vector3(-24, MID + 4.4, -47), Color(1.0, 0.84, 0.60), 1.8, 10.0)
 	dress_room("ossuary", 7, [Vector3(-38, 0, -44), Vector3(-38, 0, -48), Vector3(-38, 0, -52), r_spot(r, 5.35)])
-	_say("ossuary", "From behind the wall comes a small dry sound. It is somebody turning over.\n---\nFlick, whispering: \"They ARE dead. They're just not ASLEEP.\"")
+	_say("ossuary", "You hear someone turning over behind the wall.\n---\nFlick, whispering: \"They're dead, but they can't sleep. That's so sad.\"")
 
 
 ## It opens to anybody who is not altogether alive: one of the dead on the step - or her, as ash.
@@ -136,7 +136,7 @@ func _narrow_opens(ashen: bool) -> void:
 	mark("narrow")
 	_move_door(narrow, true)
 	thank()
-	tell("The door considers who is standing on its step.\n\n\"Evening,\" it says, and goes down into the floor." + ("\n---\nFlick: \"It thought you were - \" He stops. \"Well. You WERE, for a second.\"" if ashen else ""))
+	tell("The door looks at you for a moment.\n\n\"Good evening,\" it says, and it opens." + ("\n---\nFlick: \"It thought you were dead! Well, you were ash just now, so I guess that's fair.\"" if ashen else ""))
 
 
 func _tick_narrow(ember: EmberPlayer) -> void:
@@ -145,7 +145,7 @@ func _tick_narrow(ember: EmberPlayer) -> void:
 	if ember._ash > 0.0:
 		_narrow_opens(true)
 	elif ember.is_on_floor() and once("narrow_living"):
-		tell("The door looks you up and down.\n\n\"Breathing,\" it says. \"THE STAIRS.\"")
+		tell("The door looks at you.\n\n\"You're alive,\" it says. \"Please use the STAIRS.\"")
 
 
 func r_spot(r: Room, a: float) -> Vector3:
@@ -164,14 +164,14 @@ func _knock(k: int) -> void:
 	Sfx.play("step_wood", -4.0, 1.1)
 	if k != RIGHT_LID:
 		wrong_knocks += 1
-		tell(str(LIDS[k][1]) + ("\n---\nFlick: \"We could go and read the wool again. The one with the family on.\"" if wrong_knocks % 3 == 0 else ""))
+		tell(str(LIDS[k][1]) + ("\n---\nFlick: \"Maybe we should look at that wool picture again. It tells you who is who.\"" if wrong_knocks % 3 == 0 else ""))
 		return
 	if done("k2"):
-		tell("\"You've HAD it, dear.\"")
+		tell("\"You already have my key, dear.\"")
 		return
 	give_key("k2")
 	_slide_lid(false)
-	tell("The lid slides back. A hand comes out, thin and grey and very polite, with a key on one finger.\n\n\"Mind the bells,\" says Mabel Marrable. \"And if you see the dog.\"\n---\nYou were given a SMALL KEY.")
+	tell("The lid opens a little, and a thin grey hand gives you a key.\n\n\"Here you are, dear,\" says Mabel Marrable. \"Be careful with the bells. And say hello to the dog for me.\"\n---\nYou were given a SMALL KEY.")
 
 
 func _slide_lid(at_once: bool) -> void:
@@ -237,13 +237,13 @@ func _eggshell() -> void:
 			_lift_cage(shell_cage, false)
 			chest_k4._inter.enabled = true
 			thank()
-			tell("At the far end of the room a cage goes up into the roof, and stays there.\n---\nFlick: \"GOOD boy. Girl. Skeleton.\""))
+			tell("At the far end of the room, a cage goes up into the ceiling and stays there.\n---\nFlick: \"It worked! Thank you, skeleton!\""))
 	carving(Vector3(-31.4, MID, -30.0), 0.5, T_SHELL)
 	draught(Vector3(-24.6, MID, -30.2))
 	_light(Vector3(-28, MID + 4.6, -24), Color(0.80, 0.90, 1.0), 2.6, 12.0)
 	_light(Vector3(-28, PIT + 1.6, -24), Color(0.40, 0.56, 1.0), 1.6, 8.0)
 	dress_room("eggshell", 6, [Vector3(-28, 0, -16)])
-	_say("eggshell", "The whole middle of the floor is pale, and a little bit see-through. It ticks as it cools.")
+	_say("eggshell", "The middle of the floor is so thin that you can see through it.")
 	_pack("eggshell", "eggshell", [["c", Vector3(-33.4, MID + 0.3, -30.4)]])
 
 
@@ -279,7 +279,7 @@ func _tick_shell(ember: EmberPlayer) -> void:
 			falls_shell += 1
 			Sfx.play("shatter", -5.0, 1.4)
 			if once("shellfall"):
-				tell("Flick: \"...It DID say.\"")
+				tell("Flick: \"The sign said that would happen.\"")
 
 
 # ====================================================================== the quiet hall: heavy above, lamp below
@@ -322,7 +322,7 @@ func _quiet_hall() -> void:
 	lamp_a = lamp(Vector3.ZERO, "great", Color(0.66, 0.84, 1.0), 4.0, 13.0)
 	lamp_a.get_parent().remove_child(lamp_a)
 	pan_b.add_child(lamp_a)
-	lamp_a.out.connect(_great_out.bind("lamp_a", "the niches"))
+	lamp_a.out.connect(_great_out.bind("lamp_a", "the graves"))
 	_great_look(lamp_a)
 	for k in 2:
 		var ch := Node3D.new()
@@ -339,7 +339,7 @@ func _quiet_hall() -> void:
 	_light(Vector3(-28, MID + 4.8, -74), Color(0.72, 0.86, 1.0), 2.6, 13.0)
 	_light(Vector3(-21, MID + 3.0, -70), Color(1.0, 0.82, 0.56), 1.6, 8.0)
 	dress_room("quiet", 7, [r_spot(r, 0.35)])
-	_say("quiet", "Two holes in the floor, and a wheel over each. Up through one of them comes a cold white light.")
+	_say("quiet", "There are two holes in the floor, with a big wheel above each one. A bright white light shines up through one of them.")
 
 
 func _tick_pans(delta: float) -> void:
@@ -354,10 +354,10 @@ func _tick_pans(delta: float) -> void:
 	if load_ and _pan <= 0.0 and Vector2(ember.global_position.x - PAN_A.x, ember.global_position.z - PAN_A.z).length() < 2.1 and absf(ember.global_position.y - MID) < 1.0:
 		load_ = false
 		if r.staying and hooked and once("polite"):
-			tell("He looks at your feet, and waits. It is one at a time, on this.")
+			tell("He looks at you and waits. Only one person can stand here at a time.")
 	if load_ and not hooked and not _pan_told:
 		_pan_told = true
-		tell("The pan goes down a hand's breadth, thinks about it, and stops. Somewhere underneath a loose chain swings against a wall.")
+		tell("The plate goes down a little and stops. Somewhere below, a loose chain hits the wall.")
 	if not load_:
 		_pan_told = false
 	var want: float = 1.0 if load_ and hooked or done("lamp_a") else 0.0
@@ -389,8 +389,8 @@ func _garden() -> void:
 			mark("garden_door")
 			eye_lamp.locked = true
 			_move_door(door_garden, true)
-			tell("The lamp goes out. The door lets go a breath it has been holding for a very long time, and sinks.\n---\nFlick: \"You just BLEW it out. All that magic, and you blew it out like a birthday cake.\""))
-	carving(Vector3(9.4, MID, -44.6), -1.9, "This door sleeps with its eyes open. It would rather not.\n\nWould somebody SEE to that LAMP.", "Read the door-stone")
+			tell("The lamp goes out, and the door opens.\n---\nFlick: \"You just blew it out, like a birthday candle!\""))
+	carving(Vector3(9.4, MID, -44.6), -1.9, "This door cannot sleep, because the light is on.\n\n\"Would you please put out that LAMP?\" it says.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
 	enter("garden")
@@ -416,7 +416,7 @@ func _garden() -> void:
 	spill([Vector3(18.0, MID + 0.3, -40.2), Vector3(18.7, MID + 0.3, -39.8), Vector3(17.7, MID + 0.3, -41.0), Vector3(18.3, MID + 0.3, -40.8)], 5)
 	draught(Vector3(34.6, MID, -49.0))
 	carving(Vector3(24.6, MID, -42.2), 0.3, T_GARDEN)
-	var it := Interactable.new("Look at the grave", 1.8, func() -> void: tell("A very small grave, with a bone on it. Not one of anybody's. A bone FOR somebody.\n\nGOOD DOG."))
+	var it := Interactable.new("Look at the grave", 1.8, func() -> void: tell("This is a very small grave with a bone on it.\n\nGOOD DOG."))
 	it.position = Vector3(35.0, MID + 0.6, -45.4)
 	_root.add_child(it)
 	_part(_root, MeshKit.round_box(Vector3(0.46, 0.56, 0.12), 0.06, 0.03), stone("bone"), Vector3(35.4, MID + 0.26, -45.4)).rotation.y = -1.3
@@ -424,7 +424,7 @@ func _garden() -> void:
 	_light(Vector3(29, MID + 0.8, -48), Color(0.52, 0.80, 1.0), 1.4, 7.0)
 	roots_in(r, 9, 2.6, 21)
 	dress_room("garden", 5, [Vector3(17, 0, -41), Vector3(39, 0, -48)])
-	_say("garden", "Somebody has made a garden where nothing was ever going to grow. It has grown.\n---\nFlick: \"Oh. Oh, that's NICE. Who does the watering?\"")
+	_say("garden", "Someone has planted a garden down here, in the dark, and everything is growing.\n---\nFlick: \"Oh, this is so nice! I wonder who waters it.\"")
 	_pack("garden", "garden", [["sexton", Vector3(29.5, MID + 0.1, -48.5)], ["m", Vector3(33, MID + 2.2, -42)]])
 
 
@@ -602,7 +602,7 @@ func _lantern_room() -> void:
 	wash_lamp = lamp(Vector3(26.0, MID, -80.6), "stand", Color(1.0, 0.90, 0.70), 3.4, 11.0)
 	wash_lamp.out.connect(func() -> void:
 		if once("wash"):
-			tell("Now there is only the lantern on the track; and on the far wall, black and sharp, everything it shines on.")
+			tell("Now only the small lantern is burning. You can see sharp black shadows on the far wall.")
 	)
 	lever_x = lever(Vector3(25.0, MID, -69.0), PI, "Push the lantern along", func() -> void: _push(Vector2i(1, 0)))[0]
 	lever_y = lever(Vector3(31.0, MID, -69.0), PI, "Wind the lantern up or down", func() -> void: _push(Vector2i(0, 1)))[0]
@@ -613,7 +613,7 @@ func _lantern_room() -> void:
 	door_arbour = way_door("lantern", "arbour", true, 0.5)
 	_light(Vector3(28, MID + 4.6, -70), Color(1.0, 0.62, 0.42), 1.4, 10.0)
 	dress_room("lantern", 6, [Vector3(28, 0, -84), Vector3(24, 0, -84), Vector3(32, 0, -84), Vector3(35, 0, -82), Vector3(20, 0, -82)])
-	_say("lantern", "Three people painted on a wall, holding out their hands. There is nothing in them.")
+	_say("lantern", "Three people are painted on the wall. They are holding out their hands, but the hands are empty.")
 	_pack("lantern", "lantern", [["g", Vector3(22.0, MID + 0.1, -76.0)], ["g", Vector3(34.0, MID + 0.1, -77.0)]])
 
 
@@ -680,7 +680,7 @@ func _tick_lantern(delta: float) -> void:
 		_cart_at = _cart_at.move_toward(want, delta * 2.4)
 		_cast_all()
 	if stop == FIT and _cart_at == want and wash_lamp.lit and GameState.message_text == "" and once("washed_out"):
-		tell("For a moment something very faint stands in every one of the painted hands. The big lamp by the wall washes it out again.\n---\nFlick: \"THAT was something! It's too BRIGHT in here. Do the birthday cake thing.\"")
+		tell("For a moment you see faint shadows in the painted hands, but the big lamp is too bright.\n---\nFlick: \"Something was there! We need to make it darker. Blow out the big lamp!\"")
 	var a: float = move_toward(_shadow_mat.albedo_color.a, 0.05 if wash_lamp.lit else 0.84, delta * 1.5)
 	_shadow_mat.albedo_color.a = a
 	if done("lantern"):
@@ -693,7 +693,7 @@ func _tick_lantern(delta: float) -> void:
 			wash_lamp.locked = true
 			_move_door(door_arbour, true)
 			Sfx.play("item", -8.0, 1.0)
-			tell("Every hand is full.\n\nThe painted girl's lantern lights. It is only paint; but it lights. And in the east wall a door goes down.")
+			tell("Now all of the painted hands are full.\n\nThe lantern in the painted girl's hand starts to glow, and a door opens in the east wall.")
 
 
 # ====================================================================== the arbour: the garden lamp
@@ -731,13 +731,13 @@ func _arbour() -> void:
 	_great_look(lamp_c)
 	_light(Vector3(49, MID + 4.6, -75), Color(0.76, 0.70, 1.0), 1.4, 9.0)
 	dress_room("arbour", 4)
-	_say("arbour", "Two people asleep in a garden, nearly. There is a lamp the size of a cart between them.")
+	_say("arbour", "Two people are lying in the garden, trying to sleep. There is a huge lamp between them.")
 
 
 func _great_look(l: Lamp) -> void:
 	_great.append(l)
 	var it := Interactable.new("Look at the great lamp", 2.6, func() -> void:
-		tell("It has been burning since the city was new. It is very tired of it.\n\nStand close, with a whole breath in you, and tap {breath}." if l.lit else "Dark, and still warm. Somebody near by is snoring, very quietly."))
+		tell("This lamp has been burning for nine hundred years.\n\nStand close to it with a full breath, and tap {breath} to blow it out." if l.lit else "The lamp is out. Someone nearby is snoring quietly."))
 	it.position = Vector3(0, 1.0, 0)
 	l.add_child(it)
 
@@ -754,7 +754,7 @@ func _great_out(id: String, name_: String) -> void:
 	_dim()
 	GameState.heal_full()
 	var n: int = lamps_out()
-	tell("The great lamp of %s goes out.%s\n---\n%s" % [name_, "\n\nAll along the walls there is the sound of a great many people turning over and getting comfortable." if n == 1 else "", ["", "A long way down, by a big door, one of four small gilt lights goes dark.", "Two dark, by the big door. Two to go.\n---\nFlick, very quietly: \"I think they're saying thank you.\"", "Three dark. One still lit.", "A long way down the last of the gilt lights goes dark, and something heavy sinks into the floor.\n---\nFlick: \"That's the door. That's the one they've all been waiting on.\""][n]])
+	tell("The big lamp of %s goes out.%s\n---\n%s" % [name_, "\n\nAll around you, people turn over and go to sleep." if n == 1 else "", ["", "Far below, on the big door, the first of four small lights goes dark.", "Two of the four lights on the big door are dark now. There are two more.\n---\nFlick, very quietly: \"I think they're saying thank you.\"", "Three of the lights on the big door are dark now. There is only one left.", "Far below, the last light goes dark, and something heavy sinks into the floor.\n---\nFlick: \"That was the big door, all the way at the bottom. It's open now.\""][n]])
 	if n == 4:
 		_move_door(great_door, true)
 		GameState.set_objective("Go down to the Long Sleep, and see to the last light")

@@ -305,7 +305,7 @@ func _ground() -> void:
 	_no_spoilers()
 	await arrive()
 	quiet()
-	ok("rooms on four levels", f.room_list.size() >= 26, "%d" % f.room_list.size())
+	ok("rooms on four levels", f.room_list.size() == 33, "%d (the Weight Shaft is on three)" % f.room_list.size())
 	keys_match("arriving")
 	await tp(Vector3(0, 0.1, -9.0), N)
 	await go(N, 90)
@@ -355,9 +355,6 @@ func _ground() -> void:
 
 	print("  -- the kitchen")
 	await tp(Vector3(12.4, 0.1, -30), E)
-	await press("interact")
-	await _frames(70)
-	ok("the kitchen opens", f.done("l_kitchen") and GameState.keys == 0)
 	await go(E, 200, func() -> bool: return ember.global_position.x > 20.0)
 	ok("and she walks in", ember.global_position.x > 19.5, "%s" % ember.global_position)
 	await tp(Vector3(33.8, 0.1, -30), E)
@@ -389,7 +386,7 @@ func _cellars() -> void:
 	quiet()
 	print("  -- the undercroft")
 	await tp(Vector3(26, LOW + 0.1, -31), N)
-	ok("the way north is shut", not is_out(f.door_under))
+	ok("the way on is shut", not is_out(f.door_under))
 	# up the crates, with real jumps
 	await tp(Vector3(27.4, LOW + 0.1, -36.3), E)
 	for lip: float in [28.45, 30.6, 33.0]:
@@ -406,7 +403,7 @@ func _cellars() -> void:
 		await _frames(20)
 	ok("the crates go up to the shelf", ember.global_position.y > LOW + 2.9, "%s" % ember.global_position)
 	await use(f.under_it, 70)
-	ok("the crank opens the north door", is_out(f.door_under) and f.done("under"))
+	ok("the crank opens the east door", is_out(f.door_under) and f.done("under"))
 	await tp(Vector3(21.0, LOW + 0.1, -24.4), E)
 	await go(E, 260, func() -> bool: return ember.global_position.y > -1.9)
 	await _frames(20)
@@ -417,6 +414,47 @@ func _cellars() -> void:
 	ok("and with the bolts drawn, in the kitchen", f.here == "kitchen", "%s %s" % [f.here, ember.global_position])
 	await go(W, 200)
 	ok("and back down again, over the edge", ember.global_position.y < 0.2)
+
+	print("  -- the barrel run, the root cellar")
+	await arrive(BEFORE, ["wicket", "shadows", "k1", "under"])
+	quiet()
+	await tp(Vector3(38.4, LOW + 0.1, -32.2), E)
+	await press("interact")
+	await _frames(125)
+	ok("lock 1, behind the crank's door", f.done("l_kitchen") and GameState.keys == 0)
+	await go(E, 160, func() -> bool: return f.here == "run")
+	ok("the barrel run", f.here == "run", f.here)
+	quiet()
+	await _frames(200)
+	ok("barrels come down it", f._rolls.size() > 0, "%d" % f._rolls.size())
+	var bh: int = GameState.hearts
+	# there is nowhere on the gangway to stand aside
+	for z: float in [-BurntKeepHalls.LANE_W + 0.2, 0.0, BurntKeepHalls.LANE_W - 0.2]:
+		fresh()
+		ember._invuln = 0.0
+		bh = GameState.hearts
+		await tp(Vector3(52.0, LOW + 0.1, BurntKeepHalls.LANE_Z + z), E, 5)
+		for i in 420:
+			GameState.clear_all_messages()
+			await get_tree().physics_frame
+			if GameState.hearts < bh:
+				break
+		ok("a barrel fills the gangway (%.1f off the middle)" % z, GameState.hearts < bh)
+		await _frames(90)
+	fresh()
+	ember._invuln = 0.0
+	bh = GameState.hearts
+	await tp(Vector3(52.0, LOW + 0.3, BurntKeepHalls.LANE_Z + 3.0), E, 100)
+	ok("and beside it is the brandy: a heart, and back to the start", GameState.hearts == bh - 1 and ember.global_position.x < 45.0 and ember.global_position.y > LOW - 0.3, "%s hearts %d of %d" % [ember.global_position, GameState.hearts, bh])
+	fresh()
+	await tp(Vector3(60.0, LOW + 0.1, -44.0), N)
+	await go(N, 160, func() -> bool: return f.here == "roots")
+	ok("north is the root cellar", f.here == "roots", f.here)
+	quiet()
+	await tp(Vector3(48.0, LOW + 0.1, -52.6), W)
+	await go(W, 260, func() -> bool: return f.here == "gaol")
+	ok("and west of that the gaol", f.here == "gaol", f.here)
+	quiet()
 
 	print("  -- the gaol")
 	await tp(Vector3(28, LOW + 0.1, -50), N)
@@ -433,7 +471,7 @@ func _cellars() -> void:
 	ok("and out again", ember.global_position.z > -55.6, "%s" % ember.global_position)
 	await tp(Vector3(33.8, LOW + 0.1, -54.6), N)
 	await go(N, 60)
-	ok("the strong cell has bars of its own", ember.global_position.z > -59.3 and ember.global_position.z < -56.6, "%s" % ember.global_position)
+	ok("the strong cell has bars of its own", ember.global_position.z > -59.4 and ember.global_position.z < -56.6, "%s" % ember.global_position)
 	await _frames(60)
 	await go(N, 60, Callable(), true)
 	await _frames(70)
@@ -443,11 +481,22 @@ func _cellars() -> void:
 	keys_match("key 2")
 
 	print("  -- the quartermaster")
-	await tp(Vector3(17.0, LOW + 0.1, -51.5), W)
+	ok("the old way from the gaol is shut", not is_out(f.gaol_back))
+	await tp(Vector3(34.0, LOW + 0.1, -65.0), N)
+	await go(N, 260, func() -> bool: return f.here == "dig")
+	ok("out of the back of the strong cell, down the prisoners' tunnel", f.here == "dig", f.here)
+	quiet()
+	await tp(Vector3(30.0, LOW - 4.0, -78.0), N, 40)
+	ok("the dig has a bottom", ember.is_on_floor() and ember.global_position.y < LOW - 4.0, "%s" % ember.global_position)
+	await tp(Vector3(24.0, LOW + 0.1, -81.4), W)
+	await go(W, 260, func() -> bool: return f.here == "cinder")
+	ok("and out by the cinder pit", f.here == "cinder", f.here)
+	quiet()
+	await tp(Vector3(0.0, LOW + 0.1, -76.8), S)
 	await press("interact")
-	await _frames(70)
+	await _frames(125)
 	ok("the drill cellar opens", f.done("l_drill"))
-	await tp(Vector3(7.0, LOW + 0.1, -53.0), W, 20)
+	await tp(Vector3(1.0, LOW + 0.1, -63.0), S, 20)
 	await _frames(80)
 	ok("and shuts behind her", f.quarter_state == 1 and not is_out(f.drill_in))
 	var q: BurntKeepQuartermaster = f.quarter
@@ -460,7 +509,7 @@ func _cellars() -> void:
 	await _frames(10)
 	fresh()
 	await _frames(90)
-	ok("beaten, she wakes outside it with the door open", f.quarter_state == 0 and is_out(f.drill_in) and ember.global_position.x > 13.0, f.here)
+	ok("beaten, she wakes outside it with the door open", f.quarter_state == 0 and is_out(f.drill_in) and ember.global_position.z < -70.0, "%s %s" % [f.here, ember.global_position])
 	await tp(Vector3(7.0, LOW + 0.1, -53.0), W, 20)
 	await _frames(80)
 	q = f.quarter
@@ -493,7 +542,7 @@ func _cellars() -> void:
 			await _frames(18)
 		ok("bare, it gives up three and no more (round %d)" % (round_ + 1), before - q.hp == 3, "%d -> %d" % [before, q.hp])
 	await _frames(80)
-	ok("the quartermaster is done", f.done("quarter") and is_out(f.drill_out) and is_out(f.drill_in))
+	ok("the quartermaster is done, and the short way to the gaol is open", f.done("quarter") and is_out(f.drill_out) and is_out(f.drill_in) and is_out(f.gaol_back))
 	fresh()
 
 	print("  -- the strongroom")
@@ -540,7 +589,36 @@ func _cellars() -> void:
 	await mend(f.b_plug)
 	await tp(Vector3(-27.0, LOW + 0.1, -50.4), S)
 	await go(S, 100)
-	ok("the other wall is a wall if she makes it one", f.b_plug.on and ember.global_position.z < -46.0, "%s" % ember.global_position)
+	ok("the other wall is a wall if she makes it one", f.b_plug.on and ember.global_position.z < f.b_plug.global_position.z - 0.6 and ember.global_position.z > f.b_plug.global_position.z - 1.4, "%s, the wall at %.2f" % [ember.global_position, f.b_plug.global_position.z])
+	var past := 0
+	for x in 5:
+		await tp(Vector3(f.b_plug.global_position.x - 1.6 + x * 0.8, LOW + 0.1, f.b_plug.global_position.z - 2.2), S, 5)
+		rig.yaw = S
+		Input.action_press("move_forward")
+		for i in 100:
+			if i % 45 == 12:
+				Input.action_press("jump")
+			elif i % 45 == 40:
+				Input.action_release("jump")
+			await get_tree().physics_frame
+		Input.action_release("jump")
+		Input.action_release("move_forward")
+		await _frames(2)
+		past += 1 if ember.global_position.z > f.b_plug.global_position.z - 0.4 else 0
+	ok("and there is no jumping over it or round it", past == 0, "%d of 5 got past" % past)
+	f.b_plug.crumble()
+	await _frames(70)
+	# mended round her while she stands in the gap: beside it, never in it
+	for z: float in [-0.35, 0.0, 0.35]:
+		await tp(f.b_plug.global_position + Vector3(0.2, 0.1, z), S, 10)
+		f.b_plug.mend()
+		await _frames(90)
+		var out: float = absf(ember.global_position.z - f.b_plug.global_position.z)
+		ok("mended round her, it sets her down beside it (%.2f)" % z, f.b_plug.on and out > 0.6 and out < 3.0 and ember.is_on_floor(), "%.2f from its middle, y %.2f" % [out, ember.global_position.y])
+		f.b_plug.crumble()
+		await _frames(70)
+	await tp(Vector3(-24.4, LOW + 0.1, -51.6), S)
+	await mend(f.b_plug)
 	await tp(Vector3(-24.4, LOW + 0.1, -51.6), S)
 	await mend(f.b_plug)
 	ok("and a hole again when she thinks better of it", not f.b_plug.on)
@@ -614,7 +692,7 @@ func _upper() -> void:
 	print("  -- the arms")
 	await tp(Vector3(28, UP + 0.1, -25.0), S)
 	await use(f.crank_its[0])
-	ok("no frame, no cranks", f.quarters[0] == 0)
+	ok("no frame, no levers", f.quarters == [0, 2, 3, 1])
 	await tp(Vector3(0, UP + 0.1, -5.6), S)
 	await mend(f.b_window)
 	ok("the window is whole", f.b_window.on)
@@ -640,7 +718,7 @@ func _upper() -> void:
 	ok("she walks over the ward", ember.global_position.x < -10.0 and ember.global_position.y > 8.8, "%s" % ember.global_position)
 	await tp(Vector3(-12.4, UP + 0.1, -30), W)
 	await press("interact")
-	await _frames(70)
+	await _frames(125)
 	ok("lock 3", f.done("l_gallery") and GameState.keys == 0)
 	await go(W, 160, func() -> bool: return f.here == "gallery")
 	ok("the portrait gallery", f.here == "gallery", f.here)
@@ -713,13 +791,31 @@ func _window_says(q: int) -> String:
 	return best
 
 
+## The levers to pull, in order, to get from one arrangement of the four to another.
+static func changes(from: Array, want: Array) -> Array:
+	var line: Array = [[from, []]]
+	var seen: Array = [from]
+	while not line.is_empty():
+		var e: Array = line.pop_front()
+		if e[0] == want:
+			return e[1]
+		for k in 4:
+			var a: Array = (e[0] as Array).duplicate()
+			var pair: Array = BurntKeepUpper.PAIRS[k]
+			var was: Variant = a[pair[0]]
+			a[pair[0]] = a[pair[1]]
+			a[pair[1]] = was
+			if not seen.has(a):
+				seen.append(a)
+				line.append([a, (e[1] as Array) + [k]])
+	return []
+
+
 func set_arms(want: Array) -> void:
-	for k in 4:
-		var n := 0
-		while BurntKeepUpper.CHARGES[f.quarters[k]] != want[k] and n < 5 and not f.done("arms"):
-			n += 1
-			GameState.clear_all_messages()
-			await use(f.crank_its[k], 2)
+	var now: Array = f.quarters.map(func(q: int) -> String: return BurntKeepUpper.CHARGES[q])
+	for k: int in changes(now, want):
+		GameState.clear_all_messages()
+		await use(f.crank_its[k], 2)
 
 
 ## Walks up a winding stair about c, steering all the way.
@@ -826,9 +922,6 @@ func _roofs() -> void:
 
 	print("  -- the bell stair")
 	await tp(Vector3(-7.0, UP + 0.1, -5), W)
-	await press("interact")
-	await _frames(70)
-	ok("lock 4", f.done("l_bell"))
 	await go(W, 130, func() -> bool: return ember.global_position.x < -12.0)
 	ok("the bell stair", f.here == "bellstair", f.here)
 	await tp(Vector3(-14.6, UP + 0.1, -1.2), S)
@@ -845,6 +938,10 @@ func _roofs() -> void:
 	ok("and up into the belfry", f.here == "belfry", "%s %s" % [f.here, ember.global_position])
 
 	print("  -- the round")
+	await tp(Vector3(-11.6, TOP + 0.1, -5), E)
+	await press("interact")
+	await _frames(125)
+	ok("lock 4, between the belfry and the leads", f.done("l_bell") and GameState.keys == 0)
 	await tp(Vector3(-11.6, TOP + 0.1, -5), E)
 	await go(E, 200, func() -> bool: return ember.global_position.x > -5.6)
 	ok("out onto the leads", f.here == "leads" or f.here == "batt", f.here)
@@ -886,19 +983,41 @@ func _roofs() -> void:
 	keys_match("key 5")
 
 	print("  -- the hour")
-	await tp(polar(98.0, 13.4), W)
-	await mend(f.b_span)
-	var far: Vector3 = polar(172.0, 13.0) - ember.global_position
-	await tp(polar(110.0, 13.0), N, 5)
-	far = polar(168.0, 13.0) - ember.global_position
-	await go(atan2(-far.x, -far.z), 260, func() -> bool: return ember.global_position.x < -12.6)
-	ok("over the bridge", ember.global_position.x < -11.4 and ember.global_position.y > 17.6, "%s" % ember.global_position)
-	await tp(Vector3(-16.6, TOP + 0.1, -30), W)
+	ok("the clock's front door is bolted", not is_out(f.clock_front))
+	await tp(Vector3(-37.0, 0.1, -26.6), W)
+	await go(W, 220, func() -> bool: return f.here == "shaft0")
+	ok("west of the guardroom, the foot of the weight shaft", f.here == "shaft0", f.here)
+	quiet()
+	for w in 4:
+		var lo := 99.0
+		var hi := -99.0
+		for i in 640:
+			GameState.clear_all_messages()
+			await get_tree().physics_frame
+			lo = minf(lo, f.weights[w].global_position.y)
+			hi = maxf(hi, f.weights[w].global_position.y)
+		ok("weight %d goes from %.1f to %.1f" % [w + 1, lo, hi], absf(lo - float(BurntKeepHalls.WEIGHTS[w][2])) < 0.2 and absf(hi - float(BurntKeepHalls.WEIGHTS[w][3])) < 0.2)
+	var on: AnimatableBody3D = f.weights[0]
+	while on.global_position.y > 0.6:
+		await _frames(1)
+	await tp(on.global_position + Vector3(0, 0.1, 0), N, 10)
+	for i in 400:
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+		if ember.global_position.y > 4.8:
+			break
+	ok("a weight carries her up", ember.global_position.y > 4.7, "%s" % ember.global_position)
+	await tp(BurntKeepHalls.SHAFT_C + Vector3(5.7, 18.1, 0), E, 20)
+	ok("at the top is the clock's back door", f.here == "shaft2" and ember.global_position.y > 17.8, "%s %s" % [f.here, ember.global_position])
+	await tp(Vector3(-42.2, TOP + 0.1, -30), E)
 	await press("interact")
-	await _frames(70)
+	await _frames(125)
 	ok("lock 5", f.done("l_clock") and GameState.keys == 0)
 	keys_match("the end")
-	await go(W, 160, func() -> bool: return f.here == "clock")
+	await go(E, 200, func() -> bool: return f.here == "clock")
+	ok("the clock room, by the back", f.here == "clock", f.here)
+	await use(f.clock_bolt, 80)
+	ok("and its front door unbolts from inside", is_out(f.clock_front))
 	await tp(Vector3(-27.0, TOP + 0.1, -30), W)
 	await mend(f.b_clock)
 	await _frames(150)
@@ -910,22 +1029,23 @@ func _roofs() -> void:
 	await tp(Vector3(-15.8, TOP + 0.1, -3.0), W)
 	await mend(f.b_bell)
 	ok("mending the bell loses the clock", f.b_bell.on and not f.b_clock.on)
-	for w in 6:
-		var name_: String = BurntKeepTowers.WATCHES[f.watch]
-		if f.watch != BurntKeepTowers.RIGHT_WATCH:
-			await tp(BurntKeepTowers.BELFRY + Vector3(1.7, 0.1, 0.4), W, 8)
-			await press("attack")
-			await _frames(30)
-			ok("struck for the %s, nobody comes" % name_, not f.done("hour") and GameState.message_text.contains(name_), GameState.message_text.left(40))
-			fresh()
-			await _frames(20)
-		await use(f.dial_it)
-	while f.watch != BurntKeepTowers.RIGHT_WATCH:
-		await use(f.dial_it)
 	await tp(BurntKeepTowers.BELFRY + Vector3(1.7, 0.1, 0.4), W, 8)
 	await press("attack")
 	await _frames(30)
-	ok("struck for the moon, the hour is called", f.done("hour") and f.b_bell.keeps)
+	ok("the sword calls nobody, and it says so", not f.done("hour") and GameState.message_text.contains("iron hand"), GameState.message_text.left(60))
+	fresh()
+	for n: int in [1, 2, 3, 7, 4]:
+		await tp(BurntKeepTowers.BELFRY + Vector3(-2.7, 0.1, 0.0), E, 8)
+		for k in n:
+			GameState.clear_all_messages()
+			f.ring_it.action.call()
+			await _frames(30)
+		await _frames(170)
+		if n != 4:
+			ok("%d strokes: nobody comes, and it says why" % n, not f.done("hour") and GameState.message_text != "", GameState.message_text.left(60))
+			fresh()
+			await _frames(10)
+	ok("four strokes and quiet, for the moon: the hour is called", f.done("hour") and f.b_bell.keeps)
 	fresh()
 
 

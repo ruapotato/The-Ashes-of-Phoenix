@@ -36,9 +36,9 @@ extends UnderStairLofts
 ## One file to a level: understair_kit <- _streets (and the stair) <- _niches <- _works <- _deeps <- _lofts <- this.
 
 const SLEEP := Vector3(0, LOW, -79.5)
-const MURAL := "The city, with every window dark, and everybody in it asleep: you can tell by the shoes outside the doors.\n\nA red-haired girl in a bell-ringer's long coat is going up a stair with a lamp in her hand. She is looking back, and she has her finger to her lips.\n---\nIn the corner somebody else is standing. He is tall, and he has not taken his shoes off."
-const T_MAP := "A map, laid in the floor. The city is near the edge of it. So are the lake and the mountain, the wood, the moor and the canyon.\n---\nThere are no roads on it, only roots. They come from every place, and they go to one place.\n\nIn the middle, where you would have put the city, there is a tree.\n---\nFlick looks at it for a long time.\n\nFlick: \"There's a rope swing on that tree,\" he says. \"On the real one.\""
-const T_PRINTS := "Grey footprints, long and thin, and rimed with cold. They cross the map, and do not go round anything.\n\nThey go west, along the thickest of the roots. They do not come back."
+const MURAL := "This painting shows Sunreach at night. All the windows are dark, and everyone is asleep.\n\nA red-haired girl in a long coat is walking up a flight of stairs with a lamp. She is looking back, with a finger on her lips.\n---\nA tall figure is standing in the corner. He is the only one who is not asleep."
+const T_MAP := "There is a map on the floor. It shows the city, the lake, the mountain, the wood, the moor and the canyon.\n---\nBut it does not show any roads, only roots. They all grow toward the same place.\n\nIn the middle of the map, there is a big tree.\n---\nFlick looks at it for a long time.\n\nFlick: \"That's our tree, Ember,\" he says. \"That's the Roost.\""
+const T_PRINTS := "There are long grey footprints here, and they are icy cold.\n\nThey go straight across the map to the west, along the biggest root. They do not come back."
 
 var chandler: UnderStairChandler
 var boss_state := 0                   # 0 waiting, 1 fighting, 2 asleep
@@ -151,26 +151,26 @@ static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_understair")
 	var d: Dictionary = rec if rec is Dictionary else {}
 	if GameState.flag("understair_done"):
-		return "Flick: \"They're asleep. All of them. ...Those roots, Ember. On the floor in there. I know that tree. I can see it from my BED.\""
+		return "Flick: \"They're all asleep now. But did you see those roots on the floor in there? They all go to our tree. I don't like that, Ember. Let's go home.\""
 	for step: Array in [
-		["k1", "The candle shop. There's a loft in it, and bars across the loft. Wings first. Then ash."],
-		["l_well", "He's shut the front of the shop on us! Out the back, then. Ride the frames when they're UP. There's a yard, and an alley, and that locked door at the end of the street."],
-		["k2", "One floor down, west. Eight lids and no names. The wool in the parlour's got the family in it: who had a sister, who had a dog, who never got married."],
-		["l_works", "North off the stair, on the lids' floor. Tiptoe. It LISTENS. Then there's a hole, and we're good at holes."],
-		["k3", "Ring one, ring two, mend the third one and ring that. Where all three circles cross, jump and come down blade first."],
-		["l_bier", "That's the bearers rung for. South door, second floor down. If you're stuck in the bell room, well. The floor breaks. It's wet, and then it's the bottom of the stair. And that stair wants MENDING."],
-		["bearers", "When they've run into something they see stars. Get the ones who are still holding it up."],
-		["cradle", "It wants somebody dead on that step. He's lying right there. Hold {breath} by him, and tell him to stay."],
+		["k1", "Let's look in the candle shop. There's a loft up there with bars in front of it. Glide over to it, and then go through as ash."],
+		["l_well", "He closed the front of the shop, so we have to go out the back! Ride on the candle frames when they come up. Then go through the yard and the alley, to that locked door at the end of the street."],
+		["k2", "Go one floor down, and then west. There are eight graves without any names. The picture made of wool, back in the parlor, tells you about the family. We're looking for the aunt who never got married."],
+		["l_works", "Go north from the stairs, on the floor with the graves. Something in there can hear us, so hold up your shield and walk slowly. Then jump down the hole."],
+		["k3", "Ring the first bell and the second bell. Then repair the third one and ring that, too. Find the place where all three circles touch. Jump, and bring your sword down on it."],
+		["l_bier", "The bearers are waiting for us now, behind the south door on the second floor down. If you're stuck in the bell room, break the floor and drop into the water. That leads to the bottom of the stairs. And you can repair the stairs there."],
+		["bearers", "Let them run into a wall, and they get dizzy. Then hit the ones who are still holding up the coffin."],
+		["cradle", "Somebody has to stay on that step, and there's a dead man lying over there. Stand next to him and hold {breath} to wake him up. Then tell him to stay on the step."],
 	]:
 		if not bool(d.get(step[0], false)):
 			return "Flick: \"%s\"" % step[1]
 	var left: Array[String] = []
-	for e: Array in [["lamp_b", "the chapel's (its bell-pull's over the door, off the stair)"], ["lamp_a", "the niches' (go to that narrow door as something that isn't quite the living)"], ["lamp_c", "the garden's (blow, and see what opens in the dark)"], ["lamp_d", "the one over the water (there's a key in the eggshell room, and a ferryman to wake)"]]:
+	for e: Array in [["lamp_b", "the one in the chapel (pull the bell rope above the door, by the stairs)"], ["lamp_a", "the one by the graves (go through that narrow door as ash)"], ["lamp_c", "the one in the garden (blow out the small lamp, and see what opens in the dark)"], ["lamp_d", "the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)"]]:
 		if not bool(d.get(e[0], false)):
 			left.append(e[1])
 	if left.is_empty():
-		return "Flick: \"All four are out. So it's the big door, right at the bottom. ...He's not going to like it. I don't think he's going to be ANGRY. I think it's worse.\""
-	return "Flick: \"Lamps still lit: %s. Any one you like.\"" % ", and ".join(left)
+		return "Flick: \"All four big lamps are out, so the big door at the bottom is open now. I think he's going to be really sad when we get there.\""
+	return "Flick: \"These lamps are still burning: %s. We can do them in any order.\"" % ", and ".join(left)
 
 
 func _ready() -> void:
@@ -322,7 +322,7 @@ func _tick_sleep(ember: EmberPlayer) -> void:
 		if egg != null:
 			egg.take_back()
 		chandler.wake()
-		tell("A hall of beds, all turned down, and nobody in them.\n\nSomebody is going along the rows with a pole. There is a good deal more candle to him than there is man.\n---\n\"YOU CAN'T PUT THEM OUT,\" he says, not turning round. \"SHE SAID. TILL SHE COMES BACK.\"\n---\nWICK, THE CHANDLER\nwho has not sat down since")
+		tell("You are in a big hall full of beds, and they are all empty.\n\nA very old man made of candle wax is walking along the rows with a long pole.\n---\n\"You can't put them out,\" he says, without turning around. \"She told me to keep them burning until she comes back.\"\n---\nWICK, THE CANDLE MAKER\nHe has not rested for nine hundred years.")
 	elif boss_state == 1 and not inside and flat_dist(ember.global_position, SLEEP) > 16.0 and not ember.hatching:
 		_boss_over()
 
@@ -340,12 +340,12 @@ func _boss_over() -> void:
 
 func _on_stage(n: int) -> void:
 	if n == 2:
-		tell("He straightens up, slowly, and reaches out with the pole; and the four tall lamps take light, and so does he.\n---\nFlick: \"It's the LAMPS! He can't go out while they're lit!\"")
+		tell("He stands up again and lights the four tall lamps with his pole. His own flame gets bright again, too.\n---\nFlick: \"It's the lamps! We can't beat him while they're burning! Blow them out!\"")
 	else:
 		bark("sleep").set_shader_parameter("alight", 0.10)
 		for l in _hall_lights:
 			create_tween().tween_property(l, "light_energy", 0.45, 1.2)
-		tell("All round the hall the niches go dark. He has one candle left. It is a red one, and very small, and he has both hands round it.\n---\n\"THIS IS THE FIRST ONE,\" says Wick. \"SHE GAVE ME THIS ONE.\"")
+		tell("The hall goes dark. He has only one candle left, a very small red one, and he holds it in both hands.\n---\n\"This is the first one,\" says Wick. \"She gave it to me herself.\"")
 
 
 func _on_breath(_at: Vector3) -> void:
@@ -358,10 +358,10 @@ func _on_breath(_at: Vector3) -> void:
 	_puff(ember)
 	if chandler.breathed_on(ally()):
 		_lights_down(false)
-		tell("%s puts a grey hand on his sleeve.\n\n\"It's all right, Wick,\" says somebody who has been dead nine hundred years. \"You can stop now. We're all going to bed.\"\n---\nYou lean over and blow out the candle." % ("Somebody very small" if ally()._tall < 1.3 else "Somebody"))
+		tell("%s puts a hand on his arm.\n\n\"It's all right, Wick,\" says a kind old voice. \"You can stop now. We're all going to bed.\"\n---\nYou lean over and blow out the candle." % ("A child" if ally()._tall < 1.3 else "Somebody"))
 	elif not _told_alone:
 		_told_alone = true
-		tell("The little flame lies right over, and he curls his hand round it, and it stands up again.\n\n\"NOT TILL SHE COMES,\" says Wick. \"NOT TILL THEY'RE ALL IN BED.\"\n---\nFlick: \"He won't stop for US. ...He might for one of THEM.\"")
+		tell("The little flame almost goes out, but he puts his hand around it, and it burns again.\n\n\"Not until she comes,\" says Wick. \"Not until they're all in bed.\"\n---\nFlick: \"He won't listen to us. But maybe he'd listen to one of them.\"")
 
 
 func _on_slept() -> void:
@@ -375,7 +375,7 @@ func _on_slept() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Follow the cold air north")
-	tell("All down the length of the hall there is the sound of people breathing out.\n---\nThe chandler has gone to sleep sitting up. Somebody has put a blanket on him. You did not see who.\n\nIn the dish, the end of the red candle is still warm.\n\nYou gained a HEART.\n---\nFlick, in the smallest voice he has: \"Did she forget, do you think? Or did it just take her this long?\"")
+	tell("Everyone in the hall is asleep at last.\n---\nThe candle maker has fallen asleep in his chair. Someone has put a blanket over him.\n\nThe end of the red candle is still warm. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick, very quietly: \"Did she forget about him? Or did it just take her this long to come back?\"")
 	save_progress()
 
 
@@ -459,7 +459,7 @@ func _build_root() -> void:
 	_light(Vector3(0, LOW + 5.0, -106), Color(0.74, 0.88, 1.0), 2.4, 12.0)
 	_light(Vector3(5.6, LOW + 3.0, -103.6), Color(1.0, 0.84, 0.60), 2.2, 8.0)
 	_light(Vector3(0, LOW + 1.8, -107.2), Color(1.0, 0.82, 0.50), 1.4, 5.0)
-	_say("root", "The air is cold, and it is coming from the west, along the roots. It smells of home.")
+	_say("root", "The air is cold. It comes from the west, along the roots, and it smells of home.")
 
 
 # ====================================================================== every frame

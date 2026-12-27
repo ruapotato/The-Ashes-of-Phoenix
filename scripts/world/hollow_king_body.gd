@@ -128,6 +128,7 @@ var _wings: Array[Node3D] = []
 var _quills: Array = []            # [node, how it hangs, phase]
 var _spark: ShaderMaterial
 var _falling: Array[CPUParticles3D] = []
+var _faces: Array = []             # [node, its size]: they do not go flat when his robe sinks
 var _solid: Array = []             # [node, its size]: what is not ash, and has to go when the ash does
 
 
@@ -215,6 +216,7 @@ func _dress() -> void:
 				b.append(FoeKit.blade(Vector3(sx * 0.02, 0.165, 0.02), Vector3(sx * 0.17, -0.24, -0.02), 0.075, Color(0.45, 0.45, 0.47), Color(0.75, 0.75, 0.77), Vector3(sx * 0.09, 0.02, 0.02), Vector3.RIGHT, 0.05, 0.35))
 			b.append(FoeKit.lump(Vector3(0, -0.084, 0.072), Vector3(0.026, 0.0095, 0.011), Color(0.84, 0.80, 0.80)))
 			return b, 0.15), faces, Vector3(sin(a) * r, y, cos(a) * r * 0.88), Vector3.ONE * lerpf(1.55, 1.15, smoothstep(0.6, 1.2, y)))
+		_faces.append([m, m.scale])
 		m.rotation = Vector3(-0.24, a, [0.05, -0.20, 0.24, 0.12, -0.30, 0.2, -0.1][k])
 	# ribs, and what is behind them
 	var ribs := Node3D.new()
@@ -348,6 +350,8 @@ func _settle(_delta: float) -> void:
 	var breath: float = sin(_t * 1.1)
 	var h: float = 1.0 - 0.60 * sq
 	_skirt.scale = Vector3(1.0 + 0.34 * maxf(sq, 0.0), h, 1.0 + 0.40 * maxf(sq, 0.0))
+	for e: Array in _faces:
+		(e[0] as Node3D).scale = (e[1] as Vector3) * Vector3(1.0 / _skirt.scale.x, 1.0 / lerpf(1.0, h, 0.85), 1.0 / _skirt.scale.z)
 	_skirt.rotation = Vector3(-0.10 * pace, 0.05 * sin(_t * 0.7), 0.03 * sin(_t * 1.3) * (1.0 + pace))
 	_torso.position = Vector3(0, 1.80 * h + 0.012 * breath, 0.0)
 	_torso.rotation = Vector3(float(_p["bow"]) + 0.02 * breath + 0.05 * pace, float(_p["turn"]), 0.02 * sin(_t * 0.8))
