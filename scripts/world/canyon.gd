@@ -273,6 +273,37 @@ func _clear_of(p: Vector3, r: float) -> bool:
 	return true
 
 
+## What has come off the walls and lies where it landed: along the foot of every cliff, the big pieces nearest to it. Low enough
+## to be stepped over, and never in a doorway. (Its own dice: nothing else here may move because of it.)
+func _talus() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 4471
+	var kinds: Array = [[], [], []]
+	for i in 1500:
+		var side: int = L.WEST if i % 2 == 0 else L.EAST
+		var z: float = dice.randf_range(-118.0, 128.0)
+		z += 3.0 * sin(z * 0.9) + 2.0 * sin(z * 2.3)          # (it lies in heaps, not in a row)
+		var near: float = pow(dice.randf(), 1.8)
+		var p: Vector3 = L.bank(side, z, 1.0 - near * 0.16)
+		var big: float = lerpf(0.34, 0.08, near) * dice.randf_range(0.5, 1.15)
+		if i % 5 == 0:
+			var b: int = dice.randi() % 3
+			if absf(L.tab((L.W_D if side == L.WEST else L.E_D)[b], z)) < 3.2:
+				continue
+			p = L.bench(side, b, z, 0.985 - near * 0.05)
+			big *= 0.7
+		var shut := false
+		for id: String in L.HOLES:
+			var h: Array = L.HOLES[id]
+			shut = shut or (int(h[0]) == side and absf(z - float(h[1])) < float(h[3]) + 1.6)
+		if shut or p.y < 0.6 or not _clear_of(p, 0.4):
+			continue
+		var at := Vector3(p.x, height_at(p.x, p.z) + big * 0.18, p.z)
+		(kinds[i % 3] as Array).append(Transform3D(Basis.from_euler(Vector3(dice.randf_range(-0.5, 0.5), dice.randf() * TAU, dice.randf_range(-0.5, 0.5))).scaled(Vector3(big * 1.25, big * 0.85, big)), at))
+	for k in 3:
+		batch(MeshKit.rock(dice, 0.22), K.mat("loose"), kinds[k], 60.0)
+
+
 func _growth() -> void:
 	var sage: Array = []
 	var dry: Array = []
@@ -309,6 +340,7 @@ func _growth() -> void:
 	batch(K.plant("dry", 13, 0.62, 0.016, 0.42), K.mat("dry"), dry)
 	batch(K.plant("reed", 11, 1.35, 0.022, 0.24), K.mat("fern"), reed)
 	batch(K.weathered(MeshKit.round_box(Vector3(2.0, 1.3, 1.6), 0.34, 0.3, 31), 0.3), K.mat("loose"), stones, 70.0)
+	_talus()
 	# tough little trees that have had to lean all their lives
 	for e: Array in [[L.WEST, 88.0, 0.72, 1.0], [L.EAST, 72.0, 0.8, 1.3], [L.EAST, 26.0, 0.72, 0.9], [L.WEST, 2.0, 0.75, 1.2], [L.EAST, -58.0, 0.7, 1.0], [L.EAST, 118.0, 0.7, 0.8]]:
 		_juniper(L.bank(e[0], e[1], e[2]), e[3])
