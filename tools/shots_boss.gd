@@ -144,7 +144,7 @@ func _sentinel() -> void:
 
 func _stillwater() -> void:
 	var s: Shrine = await enter("shrine", 1)
-	var at := Vector3(23, 0.1, -131.5)
+	var at := Vector3(32, 0.1, -167.2)
 	put(at)
 	for i in 90:
 		if is_instance_valid(s._warden):

@@ -768,6 +768,15 @@ func dress_room(id: String, n: int, avoid: Array = []) -> void:
 # ====================================================================== who is about
 
 func _spawn(kind: String, at: Vector3) -> Array:
-	if kind == "D" or kind == "g":
-		return super(kind, at)
 	return super(kind, at)
+
+
+## These halls are wide: the great ones keep to nearly the whole of the floor, and see her from the far end of it.
+func _great_one(kind: String, at: Vector3) -> FoeElite:
+	var e: FoeElite = super(kind, at)
+	var id: String = room_at(at)
+	if id != "":
+		var r: Room = R(id)
+		e.roam = maxf(e.roam, minf(minf(r.rx, r.rz) - 1.5 - Vector2(at.x - r.c.x, at.z - r.c.z).length(), 12.0))
+		e.leash = maxf(e.leash, 18.0)
+	return e

@@ -9,7 +9,7 @@ const CELL := 2.4
 const HOLLOW := Vector2i(4, 1)              # the slab with nothing under it but a key
 const BELLS: Array[Vector3] = [Vector3(18.7, 0, -48.0), Vector3(37.4, 0, -48.0), Vector3(28.0, 0, -39.9)]
 const RING_LIFE := 26.0
-const BIER := Vector3(0, 0, -19)
+const BIER := Vector3(0, 0, -16.8)
 const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-pull: a leap from the stair
 const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
 const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
@@ -140,7 +140,7 @@ func _bellworks() -> void:
 	carving(Vector3(31.0, 0, -39.4), PI - 0.3, T_CRACKED, "Read the tag")
 	_light(Vector3(28, 5.4, -48), Color(1.0, 0.70, 0.42), 2.2, 15.0)
 	_light(Vector3(28, -3.0, -48), Color(0.40, 0.80, 0.86), 1.6, 12.0)
-	dress_room("works", 7, [Vector3(28, 0, -38), Vector3(17, 0, -48), Vector3(39, 0, -48)])
+	dress_room("works", 9, [Vector3(28, 0, -38), Vector3(17, 0, -48), Vector3(39, 0, -48)])
 	_say("works", "This floor is made of black iron squares, and you can hear water under it.")
 	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["c", Vector3(33, 0.3, -56.0)]])
 
@@ -185,7 +185,7 @@ func _tick_rings(ember: EmberPlayer, delta: float) -> void:
 				var a: float = TAU * k / 96.0
 				var p := Vector3(cos(a) * rad, 0, sin(a) * rad)
 				var w: Vector3 = p + BELLS[int(e["i"])]
-				if absf(w.x - 28.0) < 9.4 and absf(w.z + 48.0) < 8.4:
+				if absf(w.x - 28.0) < 9.6 and absf(w.z + 48.0) < 9.6:
 					pts.append(p)
 				elif pts.size() > 1:
 					list.append(pts)
@@ -306,29 +306,30 @@ func _bearers_court() -> void:
 	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
 	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east.")
 	bier_in = way_door("well1", "bearers", false, 0.85)
-	for k in 6:
-		var a: float = TAU * k / 6.0 + 0.52
+	for k in 8:
+		var a: float = TAU * k / 8.0 + 0.39
 		if absf(angle_difference(a, 0.0)) < 0.35 or absf(angle_difference(a, -PI * 0.5)) < 0.35:
 			continue
-		candles(BIER + Vector3(cos(a) * 9.8, 0, sin(a) * 9.8), 9, k + 60, "bier", k % 2 == 0)
+		candles(BIER + Vector3(cos(a) * 12.0, 0, sin(a) * 12.0), 9, k + 60, "bier", k % 2 == 0)
 	for k in 3:
 		var a: float = 0.95 + k * 0.75
-		tomb(BIER + Vector3(cos(a) * 10.0, 0, sin(a) * 10.0), PI * 0.5 - a, "bier", ["ringer", "porter", "baker"][k])
-	_part(_root, MeshKit.ring(7.6, 7.6, Vector2(0.30, 0.02), 70, 5), soft(Color(0.30, 0.27, 0.34)), BIER + Vector3(0, 0.005, 0))      # where they have walked
+		tomb(BIER + Vector3(cos(a) * 12.3, 0, sin(a) * 12.3), PI * 0.5 - a, "bier", ["ringer", "porter", "baker"][k])
+	_part(_root, MeshKit.ring(9.6, 9.6, Vector2(0.02, 0.62), 84, 5), soft(Color(0.30, 0.27, 0.34)), BIER + Vector3(0, 0.005, 0))      # where they have walked
 	carving(Vector3(-3.4, 0, -28.6), 0.5, T_BIER)
-	_light(BIER + Vector3(0, 5.6, 0), Color(0.92, 0.80, 1.0), 3.0, 17.0)
-	_light(BIER + Vector3(-6, 3.0, 4), Color(1.0, 0.76, 0.46), 2.0, 10.0)
+	_light(BIER + Vector3(0, 7.4, 0), Color(0.92, 0.80, 1.0), 3.6, 22.0)
+	_light(BIER + Vector3(-7.4, 3.4, 5), Color(1.0, 0.76, 0.46), 2.2, 12.0)
+	_light(BIER + Vector3(7.4, 3.4, 5), Color(0.62, 0.72, 1.0), 2.0, 12.0)
 	var stand: Array = []
 	for a: float in [3.10, 3.17, 4.15, 5.25]:
-		stand.append(BIER + Vector3(cos(a) * 10.6, 0, sin(a) * 10.6))
-	dress_room("bearers", 6, [Vector3(12, 0, -19), Vector3(8, 0, -9), Vector3(0, 0, -7), Vector3(-8, 0, -9)] + stand)
+		stand.append(BIER + Vector3(cos(a) * 12.8, 0, sin(a) * 12.8))
+	dress_room("bearers", 10, [Vector3(14, 0, -16.8), Vector3(9, 0, -6), Vector3(0, 0, -3), Vector3(-9, 0, -6)] + stand)
 	fight_pots("bearers", stand, func() -> int: return 2 if done("bearers") else bier_state)
 
 
 func _tick_bearers(ember: EmberPlayer) -> void:
 	if done("bearers"):
 		return
-	var inside: bool = here == "bearers" and flat_dist(ember.global_position, BIER) < 11.0
+	var inside: bool = here == "bearers" and flat_dist(ember.global_position, BIER) < 13.0
 	if bier_state == 0 and inside and GameState.message_text == "":
 		bier_state = 1
 		_move_door(bier_in, false)
@@ -337,11 +338,11 @@ func _tick_bearers(ember: EmberPlayer) -> void:
 			egg.take_back()
 		bearers = UnderStairBearers.new()
 		bearers.arena = BIER
-		bearers.position = BIER + Vector3(0, 0.05, 6.5)
+		bearers.position = BIER + Vector3(0, 0.05, 8.0)
 		add_child(bearers)
 		bearers.done_.connect(_on_bier_down)
 		tell("Four men in black are carrying a stone coffin around the room. They have walked in circles for so long that there is a path in the floor.\n\nThey see you, and they turn toward you.\n---\nTHE BEARERS\nThey were hired for one day.\n---\nFlick: \"They can't stop, Ember! They don't know where to put it down!\"")
-	elif bier_state == 1 and not inside and flat_dist(ember.global_position, BIER) > 13.4 and not ember.hatching:
+	elif bier_state == 1 and not inside and flat_dist(ember.global_position, BIER) > 15.6 and not ember.hatching:
 		bier_state = 0
 		if is_instance_valid(bearers):
 			bearers.queue_free()
@@ -360,10 +361,10 @@ func _on_bier_down() -> void:
 
 func _cradle() -> void:
 	var r: Room = enter("cradle")
-	r.back = Vector3(18.0, 0.3, -19)
+	r.back = Vector3(20.4, 0.3, -16.8)
 	cradle_gate = way_door("bearers", "cradle", true, 0.55)
 	chest_breath = Chest.new("breath", "You found the SECOND BREATH!\n\nTap {breath} to get three hearts back.\nHold {breath} next to someone who has fallen, and they get up and help you for a while. Hold it again to tell them to wait, or to come with you.\n\nYou only have one breath at a time. Every enemy you beat gives you a third of it back.")
-	chest_breath.position = Vector3(25.4, 0, -19)
+	chest_breath.position = Vector3(27.8, 0, -16.8)
 	chest_breath.rotation.y = -PI * 0.5
 	_root.add_child(chest_breath)
 	chest_breath.opened.connect(func() -> void:
@@ -374,27 +375,27 @@ func _cradle() -> void:
 			_cradle_shut = true
 			_move_door(cradle_gate, false)
 			tell("The door closes behind you. In front of it is a step with two bony footprints on it.\n---\nFlick: \"Those aren't your feet. They're much too bony.\""))
-	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(25.4, -0.09, -19))
+	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(27.8, -0.09, -16.8))
 	for k in 10:
 		var a: float = -1.2 + 2.4 * k / 9.0
 		candles(Vector3(25.0 + cos(a) * 3.2, 0, -19 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
-	lay_out("bearer", UnderStairFolk.new("bearer"), Vector3(20.4, 0.05, -23.2), 0.6)
-	_part(_root, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04, 0.03), stone("bier"), Vector3(20.4, 0.0, -23.2)).rotation.y = 0.2
-	cradle_plate = plate(Vector3(18.0, 0, -19), "dead", 1.05)
+	lay_out("bearer", UnderStairFolk.new("bearer"), Vector3(22.8, 0.05, -21.0), 0.6)
+	_part(_root, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04, 0.03), stone("bier"), Vector3(22.8, 0.0, -21.0)).rotation.y = 0.2
+	cradle_plate = plate(Vector3(20.4, 0, -16.8), "dead", 1.05)
 	cradle_plate.changed.connect(func(down: bool) -> void:
 		if not _cradle_shut:
 			return
 		_move_door(cradle_gate, down)
 		if down and once("cradle_held"):
 			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"He's really doing it! If you hold {breath}, he'll stay there.\""))
-	draught(Vector3(21.4, 0, -14.8))
-	carving(Vector3(23.4, 0, -15.0), 0.4, T_CRADLE)
-	_light(Vector3(24.8, 4.4, -19), Color(0.62, 0.84, 1.0), 2.8, 10.0)
-	dress_room("cradle", 5, [Vector3(28, 0, -19), Vector3(20, 0, -25)])
+	draught(Vector3(23.8, 0, -12.6))
+	carving(Vector3(25.8, 0, -12.8), 0.4, T_CRADLE)
+	_light(Vector3(27.2, 4.4, -16.8), Color(0.62, 0.84, 1.0), 2.8, 10.0)
+	dress_room("cradle", 5, [Vector3(30.4, 0, -16.8), Vector3(22.4, 0, -22.8)])
 
 
 func _tick_cradle(ember: EmberPlayer) -> void:
-	if _cradle_shut and here == "bearers" and ember.global_position.x < 11.5:
+	if _cradle_shut and here == "bearers" and ember.global_position.x < 13.7:
 		_cradle_shut = false
 		mark("cradle")
 		_set_door(cradle_gate, true)
@@ -619,7 +620,7 @@ func _scales() -> void:
 	r.back = Vector3(-28, 0.3, -67.2)
 	for at: Vector3 in [PAN_A, PAN_B]:
 		_part(_root, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.05), 40, 6), brass(), Vector3(at.x, 0.01, at.z))
-	hook_it = lever(Vector3(-20.6, 0, -78.4), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
+	hook_it = lever(Vector3(-22.0, 0, -82.0), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
 		if hooked:
 			tell("The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate.")
 			return
@@ -634,20 +635,27 @@ func _scales() -> void:
 		mark("scales")
 		_move_door(scale_door, true)
 		tell("A door opens in the south, and you can see green light behind it."))[0]
-	draught(Vector3(-28.0, 0, -80.6))
-	carving(Vector3(-28.4, 0, -71.0), 0.1, T_SCALES)
+	draught(Vector3(-32.0, 0, -86.98))
+	carving(Vector3(-31.0, 0, -72.4), 0.1, T_SCALES)
 	for k in 5:
 		var s: float = 0.45 + 0.14 * k
-		_part(_root, MeshKit.column([[0.0, s, s], [s * 1.2, s * 0.85, s * 0.85], [s * 1.25, s * 0.25, s * 0.25], [s * 1.5, s * 0.25, s * 0.25], [s * 1.55, s * 0.4, s * 0.4], [s * 1.7, s * 0.3, s * 0.3]], 14), iron(), Vector3(-36.0 + k * 0.2, 0, -70.0 - k * 2.2))
+		_part(_root, MeshKit.column([[0.0, s, s], [s * 1.2, s * 0.85, s * 0.85], [s * 1.25, s * 0.25, s * 0.25], [s * 1.5, s * 0.25, s * 0.25], [s * 1.55, s * 0.4, s * 0.4], [s * 1.7, s * 0.3, s * 0.3]], 14), iron(), Vector3(-43.2 + k * 0.2, 0, -72.4 - k * 2.4))
 		var b := StaticBody3D.new()
-		b.position = Vector3(-36.0 + k * 0.2, 0, -70.0 - k * 2.2)
+		b.position = Vector3(-43.2 + k * 0.2, 0, -72.4 - k * 2.4)
 		_root.add_child(b)
 		WorldProps.cyl(b, s, s * 1.5)
-	_light(Vector3(-28, 5.4, -74), Color(0.80, 0.86, 1.0), 2.4, 13.0)
-	dress_room("scales", 6, [Vector3(-37, 0, -72), Vector3(-36, 0, -76), Vector3(-19, 0, -79), Vector3(-25, 0, -66)])
+	# the lead shot they weighed by, in bags; spare chain on its hooks; and a ring in the floor between the pans
+	for e: Array in [[-20.6, -73.6, 0.4], [-20.2, -75.0, -0.2], [-37.0, -89.0, 0.1]]:
+		crate(Vector3(e[0], 0, e[1]), Vector3(1.3, 0.8, 1.1), e[2])
+	for k in 6:
+		_part(_root, MeshKit.blob(k + 30, 0.14, 1.5, 0.35), soft(Color(0.52, 0.46, 0.36)), Vector3(-35.2 + 0.75 * k, 0.26 if k % 3 != 1 else 0.24, -89.3 + 0.16 * (k % 2)), Vector3(0.40, 0.34, 0.32))
+	_part(_root, MeshKit.ring(6.8, 6.8, Vector2(0.015, 0.12), 70, 5), brass(), Vector3(-31.9, 0.01, -78.3))
+	_part(_root, MeshKit.round_box(Vector3(8.6, 0.012, 0.16), 0.005), brass(), Vector3(-31.9, 0.012, -78.3))
+	_light(Vector3(-32.0, 5.4, -77.8), Color(0.80, 0.86, 1.0), 2.8, 18.0)
+	dress_room("scales", 9, [Vector3(-45, 0, -74), Vector3(-45, 0, -78), Vector3(-45, 0, -82), Vector3(-19, 0, -82), Vector3(-25, 0, -65)])
 	_say("scales", "The big lamp of the graves is standing on an iron plate. It is much too bright to get close to it.")
-	_pack("scales", "scales", [["h", Vector3(-33, 0.1, -78)], ["c", Vector3(-22, 0.3, -70)], ["c", Vector3(-30, 0.3, -78)]])
-	_pack("scales2", "scales", [["sexton", Vector3(-26, 0.1, -76)], ["u", Vector3(-26, 0.2, -80)]], once_down("scales", 1))
+	_pack("scales", "scales", [["h", Vector3(-37.5, 0.1, -83.4)], ["c", Vector3(-23, 0.3, -71.6)], ["c", Vector3(-33.6, 0.3, -83)]])
+	_pack("scales2", "scales", [["sexton", Vector3(-31.8, 0.1, -80.6)], ["u", Vector3(-28.6, 0.2, -86)]], once_down("scales", 1))
 
 
 func _restore_works() -> void:

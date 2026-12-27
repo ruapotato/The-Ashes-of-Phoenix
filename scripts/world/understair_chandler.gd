@@ -18,7 +18,8 @@ signal stage_changed(n: int)
 signal slept
 
 const REACH := 4.3
-const ROOM := 11.4                    # how far from the middle he goes
+const ROOM := 13.8                    # how far from the middle he goes
+const LONG_STRIDE := 1.6             # how much faster he comes when she is far away down the hall
 
 ## The music follows this, which is nobody's target: he himself is one only while there is something to be gained by it.
 class Cue extends Node3D:
@@ -216,7 +217,7 @@ func reset() -> void:
 	_soft_t = 0.0
 	_target = null
 	_wipe_marks()
-	global_position = arena + Vector3(0, 0.05, -7.0)
+	global_position = arena + Vector3(0, 0.05, -8.4)
 	rotation.y = 0.0
 	velocity = Vector3.ZERO
 	_stub.visible = false
@@ -345,7 +346,7 @@ func _physics_process(delta: float) -> void:
 	var dist: float = to.length()
 	var up: Raised = null
 	for r in get_tree().get_nodes_in_group("raised"):
-		if (r as Node3D).global_position.distance_to(arena) < 15.0:
+		if (r as Node3D).global_position.distance_to(arena) < 18.0:
 			up = r as Raised
 	var v := Vector3.ZERO
 	_tick_marks(delta, ember)
@@ -365,7 +366,7 @@ func _physics_process(delta: float) -> void:
 				_target = up
 				var tt: Vector3 = (up.global_position - global_position) * Vector3(1, 0, 1)
 				_turn(tt, 3.2, delta)
-				v = tt.normalized() * 3.4 if tt.length() > 1.9 else Vector3.ZERO
+				v = tt.normalized() * 4.0 if tt.length() > 1.9 else Vector3.ZERO
 				if tt.length() <= 2.0:
 					go("tend")
 					tends += 1
@@ -378,7 +379,7 @@ func _physics_process(delta: float) -> void:
 			elif state == "walk":
 				_turn(to, 1.45 + 0.2 * stage, delta)
 				if dist > 2.6:
-					v = global_basis.z * (1.7 + 0.35 * stage)
+					v = global_basis.z * (1.7 + 0.35 * stage + LONG_STRIDE * smoothstep(5.0, 11.0, dist))
 				if dist < 3.7 and st > 0.9 and global_basis.z.dot(to.normalized()) > 0.6 and _soft_t <= 0.0:
 					go("raise")
 					Sfx.play("stone", -12.0, 1.8)
@@ -417,7 +418,7 @@ func _physics_process(delta: float) -> void:
 				var ts: Vector3 = (_stand.global_position - global_position) * Vector3(1, 0, 1)
 				_turn(ts, 2.6, delta)
 				if ts.length() > 2.5:
-					v = ts.normalized() * 2.9
+					v = ts.normalized() * 3.4
 					st = minf(st, 0.0) if ts.length() > 2.7 else st
 				elif st > 1.7:
 					_stand.call("set_lit", true)
@@ -448,7 +449,7 @@ func _physics_process(delta: float) -> void:
 				if st > 3.4 and dist < 5.0:
 					go("open")
 				elif st > 3.4:
-					v = global_basis.z * 2.2
+					v = global_basis.z * (2.2 + LONG_STRIDE * smoothstep(5.0, 11.0, dist))
 		"open":
 			_turn(to, 2.2, delta)
 			if st > 1.5:

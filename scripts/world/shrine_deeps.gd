@@ -17,13 +17,13 @@ const T_CELLS := "THE BEDROOMS\n\nThe keepers of the shrine slept here. The risi
 const T_MILL := "THE WATER WHEEL\n\nThe keepers rode this wheel up to the floor above."
 
 const LOW := Shrine.LOW
-const LILY_C := Vector3(-22.5, 0, -87.0)
+const LILY_C := Vector3(-27.5, 0, -105.0)
 const LILY_R := 5.6
-const MILL_C := Vector3(46.0, 0.2, -65.0)
+const MILL_C := Vector3(60.0, 0.2, -76.0)
 const MILL_R := 4.2
 const MILL_SPEED := 0.36
 const BARGE_SPEED := 1.6
-const BARGE_WAY: Array[Vector3] = [Vector3(27.0, 0, -106.3), Vector3(25.0, 0, -109.0), Vector3(19.0, 0, -110.2), Vector3(17.6, 0, -112.4), Vector3(21.0, 0, -114.2), Vector3(27.0, 0, -114.0), Vector3(28.0, 0, -116.0), Vector3(25.0, 0, -117.6)]
+const BARGE_WAY: Array[Vector3] = [Vector3(38.0, 0, -139.3), Vector3(36.0, 0, -142.0), Vector3(30.0, 0, -143.2), Vector3(28.6, 0, -145.4), Vector3(32.0, 0, -147.2), Vector3(38.0, 0, -147.0), Vector3(39.0, 0, -149.0), Vector3(36.0, 0, -150.6)]
 
 var sh: Shrine
 var span_bar: Interactable
@@ -157,6 +157,14 @@ func dome(x0: float, x1: float, zs: float, zn: float, h: float, rise: float = 2.
 	sh._part(sh._root, MeshKit.ring(1.5, 1.5, Vector2(0.2, 0.2), 24), sh._gold, c + Vector3(0, rise, 0))
 
 
+## The wall above the cornice, up to the lid of a dome.
+func skirt(x0: float, x1: float, zs: float, zn: float, h: float, rise: float = 2.4) -> void:
+	for s: float in [zn - 0.5, zs + 0.5]:
+		sh._block(Vector3(x1 - x0 + 2.0, rise + 0.4, 1.0), Vector3((x0 + x1) * 0.5, h + (rise + 0.4) * 0.5, s), sh._stone_dark, false)
+	for s: float in [x0 - 0.5, x1 + 0.5]:
+		sh._block(Vector3(1.0, rise + 0.4, zs - zn + 2.0), Vector3(s, h + (rise + 0.4) * 0.5, (zs + zn) * 0.5), sh._stone_dark, false)
+
+
 ## Cuts a corner off a square room. sx, sz: which corner (+1 east / south).
 func cut_corner(x: float, z: float, sx: float, sz: float, cut: float, y0: float = 0.0, h: float = Dungeon.H) -> void:
 	var mid := Vector3(x - sx * cut * 0.5, (y0 + h) * 0.5 - 0.02, z - sz * cut * 0.5)
@@ -188,11 +196,11 @@ func fall(top: Vector3, wide: float, drop: float, along_x: bool) -> void:
 		var out: float = 0.10 + 0.10 * k
 		var pts := PackedVector3Array()
 		var side := Vector3(0, 0, out) if along_x else Vector3(out, 0, 0)
-		pts.append(top)
-		pts.append(top + side * 1.6 + Vector3(0, -drop * 0.25, 0))
-		pts.append(top + side * 2.4 + Vector3(0, -drop * 0.62, 0))
-		pts.append(top + side * 2.8 + Vector3(0, -drop, 0))
-		var mi: MeshInstance3D = sh._part(sh._root, MeshKit.tube(pts, [Vector2(w * 0.5, 0.05), Vector2(w * 0.49, 0.04), Vector2(w * 0.5, 0.04), Vector2(w * 0.53, 0.05)], 8, Vector3.RIGHT if along_x else Vector3.BACK), m, Vector3.ZERO)
+		pts.append(Vector3.ZERO)          # (round its own top: it swells and thins as it falls)
+		pts.append(side * 1.6 + Vector3(0, -drop * 0.25, 0))
+		pts.append(side * 2.4 + Vector3(0, -drop * 0.62, 0))
+		pts.append(side * 2.8 + Vector3(0, -drop, 0))
+		var mi: MeshInstance3D = sh._part(sh._root, MeshKit.tube(pts, [Vector2(w * 0.5, 0.05), Vector2(w * 0.49, 0.04), Vector2(w * 0.5, 0.04), Vector2(w * 0.53, 0.05)], 8, Vector3.RIGHT if along_x else Vector3.BACK), m, top)
 		_falls.append([mi, k * 1.3])
 	var foam := Mats.toon(Color(0.8, 0.95, 1.0), {"emission": Color(0.2, 0.35, 0.4), "outline": 0.0})
 	for k in int(wide * 2.2):
@@ -226,72 +234,97 @@ func glim(at: Vector3, energy: float = 1.6, reach: float = 7.0) -> void:
 # ====================================================================== the weir
 
 func build_weir() -> void:
-	sh._link(Vector3(49.5, 0, -33), Vector3(49.5, 0, -37))
-	sh._block(Vector3(16, 1.0, 18), Vector3(44, -0.5, -24), sh._stone_dark)
-	walls(36, 52, -15, -33, 0.0, 8.4, {"n": [[49.5, 0.0]], "w": [[-22.4, 2.9]]})
-	dome(36, 52, -15, -33, 8.4)
+	var h := 9.4
+	sh._link(Vector3(63.5, 0, -35), Vector3(63.5, 0, -39))
+	sh._block(Vector3(22, 1.0, 22), Vector3(55, -0.5, -24), sh._stone_dark)
+	walls(44, 66, -13, -35, 0.0, h, {"n": [[63.5, 0.0]], "w": [[-22.4, 2.9]]})
+	dome(44, 66, -13, -35, h)
+	skirt(44, 66, -13, -35, h)
 	# up in a hook: east, south, and back along the west wall to the opening
-	step(44, 52, -19.4, -27.4, 1.45, -0.2)
-	step(40.2, 52, -15, -19.4, 2.9, -0.2)
-	step(36, 40.2, -15, -28.6, 2.9, -0.2)
+	step(54, 66, -19.4, -27.4, 1.45, -0.2)
+	step(48.2, 66, -13, -19.4, 2.9, -0.2)
+	step(44, 48.2, -13, -28.6, 2.9, -0.2)
 	# the water: over the south terrace, into a basin in the crook of the hook, and away under the floor
 	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 1.0})
-	sh._block(Vector3(3.6, 0.08, 8.6), Vector3(42.1, 0.02, -23.8), shallow, false)
-	sh._block(Vector3(4.0, 0.34, 0.4), Vector3(42.1, 0.17, -28.3), sh._trim)
-	fall(Vector3(42.1, 2.86, -19.55), 3.2, 2.8, true)
-	fall(Vector3(48.4, 2.86, -19.55), 2.6, 1.4, true)
-	sh._plaque(Vector3(46.4, 0, -32.2), PI * 0.12, T_WEIR)
-	for at: Vector3 in [Vector3(51.7, 3.6, -29.6), Vector3(51.7, 5.4, -20.0), Vector3(44.0, 5.6, -15.3), Vector3(36.3, 6.2, -19.0), Vector3(38.0, 3.4, -32.7)]:
+	sh._block(Vector3(5.6, 0.08, 8.6), Vector3(51.1, 0.02, -23.8), shallow, false)
+	sh._block(Vector3(6.0, 0.34, 0.4), Vector3(51.1, 0.17, -28.3), sh._trim)
+	fall(Vector3(51.1, 2.86, -19.55), 4.8, 2.8, true)
+	fall(Vector3(58.6, 2.86, -19.55), 3.6, 1.4, true)
+	# where it comes from: three mouths high in the south wall, and the runnels it has worn in the terrace
+	for x: float in [51.1, 58.6]:
+		sh._block(Vector3(1.8, 0.012, 5.9), Vector3(x, 2.906, -16.2), shallow, false)
+		sh._part(sh._root, MeshKit.ring(0.8, 0.8, Vector2(0.16, 0.2), 24), sh._trim, Vector3(x, 6.0, -13.12)).rotation.x = PI * 0.5
+		sh._part(sh._root, MeshKit.column([[-0.02, 0.74, 0.74], [0.02, 0.74, 0.74]], 20), sh._roof, Vector3(x, 6.0, -13.1)).rotation.x = PI * 0.5
+		fall(Vector3(x, 5.6, -13.3), 1.2, 2.7, true)
+	sh._plaque(Vector3(60.4, 0, -34.2), PI * 0.12, T_WEIR)
+	for at: Vector3 in [Vector3(65.7, 3.6, -30.6), Vector3(65.7, 5.4, -20.0), Vector3(55.0, 5.6, -13.3), Vector3(44.3, 6.2, -17.0), Vector3(46.0, 3.4, -34.7), Vector3(54.0, 3.4, -34.7)]:
 		sh._torch(at)
-	sh._fill(Vector3(44, 5.0, -24), 15.0, 1.4)
-	sh.pots([Vector3(37.0, 0, -31.9), Vector3(38.0, 0, -32.2), Vector3(51.2, 2.9, -15.8), Vector3(36.8, 2.9, -15.9)])
-	for p: Vector3 in [Vector3(48.0, 1.5, -23.4), Vector3(46.0, 3.0, -17.0), Vector3(38.0, 3.0, -21.0)]:
+	sh._fill(Vector3(55, 5.6, -24), 20.0, 1.5)
+	sh.dress_.hoop(Vector3(54.0, 6.6, -26.5), 1.5, h + 2.2, 2.0)
+	sh.dress_.reeds(Vector3(49.6, 0, -34.5), 4.2, true, 2.6)
+	sh.dress_.fallen(Vector3(45.4, 0, -30.4), 0.35)
+	sh.dress_.rubble(Vector3(65.0, 0, -28.4), 1.0)
+	sh.dress_.puddle(Vector3(56.4, 0, -30.2), 1.3)
+	sh.pots([Vector3(46.8, 0, -34.2), Vector3(56.6, 0, -34.3), Vector3(65.2, 2.9, -13.8), Vector3(44.8, 2.9, -13.9)])
+	for p: Vector3 in [Vector3(60.0, 1.5, -23.4), Vector3(58.0, 3.0, -16.4), Vector3(46.0, 3.0, -21.0)]:
 		var s := Sunstone.new()
 		s.value = 5
 		s.position = p
 		sh.add_child(s)
-	sh._safe(36, 52, -28.7, -33, Vector3(48.6, 0.3, -31.0))
-	sh._safe(36, 40.2, -15, -28.6, Vector3(38.2, 3.2, -22.4))
-	sh._say_once("weir", 36, 52, -28.7, -33, "Flick: \"These steps are all wet. Be careful!\"")
-	sh._spawn("cinderling", Vector3(42.0, 0.3, -30.5))
-	sh._spawn("cinderling", Vector3(48.5, 1.8, -23.0))
-	sh._spawn("moth", Vector3(43.0, 5.6, -21.0))
+	sh._safe(44, 66, -28.7, -35, Vector3(62.6, 0.3, -32.0))
+	sh._safe(44, 48.2, -13, -28.6, Vector3(46.2, 3.2, -22.4))
+	sh._say_once("weir", 44, 66, -28.7, -35, "Flick: \"These steps are all wet. Be careful!\"")
+	sh._spawn("cinderling", Vector3(52.0, 0.3, -31.5))
+	sh._spawn("cinderling", Vector3(60.5, 1.8, -23.0))
+	sh._spawn("moth", Vector3(54.0, 5.6, -22.0))
 	# (the opening is level with the lane between two lamps, not with a lamp)
 	# the far side of the opening is the east wall of the Hall of the Lamp, and nothing under it but the pool
-	sh._link(Vector3(33.0, 2.9, -22.4), Vector3(35.0, 2.9, -22.4))
+	sh._block(Vector3(6.0, 1.0, 4.0), Vector3(40.0, 2.4, -22.4), sh._stone_dark)
+	for z: float in [-24.9, -19.9]:
+		sh._block(Vector3(6.0, 4.6, 1.0), Vector3(40.0, 4.2, z), sh._stone_dark)
+	sh._block(Vector3(6.0, 0.4, 5.0), Vector3(40.0, 6.7, -22.4), sh._roof, false)
+	glim(Vector3(40.0, 5.6, -22.4), 1.4, 6.0)
 
 
 # ====================================================================== the lily stair
 
 func build_lilies() -> void:
-	# out of the crypt's west wall, by a passage that floods with it
-	sh._block(Vector3(2.98, 1.0, 6.0), Vector3(-10.5, LOW - 0.5, -78.5), sh._stone_dark)
-	sh._wall(-13, -9, -75.0, true, LOW - 1.0, -0.05)
-	sh._wall(-13, -9, -82.0, true, LOW - 1.0, -0.05)
-	sh._block(Vector3(2.2, 0.5, 6.0), Vector3(-11, LOW + 3.45, -78.5), sh._stone_dark)
-	sh._tide_water(-13, -9, -75.5, -81.5)
-	glim(Vector3(-11, LOW + 2.6, -78.5))
-	walls(-32, -13, -77, -97, LOW - 5.4, 5.6, {"e": [[-79.5, LOW, 3.2]], "s": [[-15.5, 0.0]]})
-	for q: Array in [[-32.0, -77.0, -1.0, 1.0], [-32.0, -97.0, -1.0, -1.0], [-13.0, -97.0, 1.0, -1.0]]:
+	# out of the crypt's west wall, and along the outside of it, by a passage that floods with it
+	sh._block(Vector3(5.0, 1.0, 18.0), Vector3(-14.5, LOW - 0.5, -90.5), sh._stone_dark)
+	sh._wall(-18, -13, -81.0, true, LOW - 1.0, -0.05)
+	sh._wall(-17, -13, -100.0, true, LOW - 1.0, -0.05)
+	sh._wall(-94, -81.5, -17.5, false, LOW - 1.0, -0.05)
+	sh._wall(-91, -87, -12.5, false, LOW - 1.0, -0.05)
+	sh._block(Vector3(5.0, 0.5, 19.0), Vector3(-15, LOW + 3.45, -90.5), sh._stone_dark)
+	for z: float in [-86.6, -90.4, -94.2]:
+		for s: float in [-1.0, 1.0]:
+			sh._part(sh._root, MeshKit.tube(PackedVector3Array([Vector3(-15 + s * 1.95, LOW, z), Vector3(-15 + s * 1.9, LOW + 2.2, z), Vector3(-15 + s * 1.2, LOW + 3.0, z), Vector3(-15, LOW + 3.15, z)]), [0.26, 0.22, 0.2, 0.2], 7, Vector3.BACK), sh._trim, Vector3.ZERO)
+	sh._tide_water(-17, -12, -81.5, -99.5)
+	sh.dress_.puddle(Vector3(-15.4, LOW, -92.2), 1.0)
+	for z: float in [-84.0, -92.3, -98.0]:
+		glim(Vector3(-15, LOW + 2.7, z))
+	walls(-37, -18, -95, -115, LOW - 5.4, 5.6, {"e": [[-97.5, LOW, 3.2]], "s": [[-20.5, 0.0]]})
+	for q: Array in [[-37.0, -95.0, -1.0, 1.0], [-37.0, -115.0, -1.0, -1.0], [-18.0, -115.0, 1.0, -1.0]]:
 		cut_corner(q[0], q[1], q[2], q[3], 5.0, LOW - 5.4, 5.6)
-	dome(-32, -13, -77, -97, 5.6)
+	dome(-37, -18, -95, -115, 5.6)
+	skirt(-37, -18, -95, -115, 5.6)
 	# (its own water: the walls above go down into it)
 	var level: float = LOW - 0.7
-	sh._block(Vector3(19, 0.1, 20), Vector3(-22.5, level, -87), sh._water, false)
-	sh._block(Vector3(19, 1.0, 20), Vector3(-22.5, level - 4.2, -87), sh._stone_dark, false)
-	sh._pools.append([Rect2(-32, -97, 19, 20), level - 0.6])
+	sh._block(Vector3(19, 0.1, 20), Vector3(-27.5, level, -105), sh._water, false)
+	sh._block(Vector3(19, 1.0, 20), Vector3(-27.5, level - 4.2, -105), sh._stone_dark, false)
+	sh._pools.append([Rect2(-37, -115, 19, 20), level - 0.6])
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.2, 0.8, 0.9)
 	glow.light_energy = 1.4
 	glow.omni_range = 14.0
-	glow.position = Vector3(-22.5, level + 1.0, -87)
+	glow.position = Vector3(-27.5, level + 1.0, -105)
 	sh.add_child(glow)
 	# the landing at the foot, and the one over it that she is climbing to
-	step(-17.4, -13, -77, -84.6, LOW, LOW - 4.0)
-	sh._block(Vector3(8.6, 0.6, 2.9), Vector3(-17.3, -0.3, -78.45), sh._stone)
-	sh._block(Vector3(8.8, 0.2, 3.1), Vector3(-17.3, -0.14, -78.45), sh._trim, false)
-	for x: float in [-21.2, -17.6]:
-		sh._part(sh._root, MeshKit.tube(PackedVector3Array([Vector3(x, -2.2, -77.1), Vector3(x, -0.6, -79.4)]), [0.12, 0.3], 7, Vector3.RIGHT), sh._trim, Vector3.ZERO)
+	step(-22.4, -18, -95, -102.6, LOW, LOW - 4.0)
+	sh._block(Vector3(8.6, 0.6, 2.9), Vector3(-22.3, -0.3, -96.45), sh._stone)
+	sh._block(Vector3(8.8, 0.2, 3.1), Vector3(-22.3, -0.14, -96.45), sh._trim, false)
+	for x: float in [-26.2, -22.6]:
+		sh._part(sh._root, MeshKit.tube(PackedVector3Array([Vector3(x, -2.2, -95.1), Vector3(x, -0.6, -97.4)]), [0.12, 0.3], 7, Vector3.RIGHT), sh._trim, Vector3.ZERO)
 	var leaf := Mats.toon(Color(0.40, 0.66, 0.56), {"outline": 0.014, "spec": 0.5, "grain": 0.25, "grain_scale": 3.0})
 	var heart := Mats.toon(Color(0.95, 0.72, 0.82), {"outline": 0.01, "emission": Color(0.25, 0.08, 0.14)})
 	for i in 6:
@@ -307,15 +340,16 @@ func build_lilies() -> void:
 			var c: float = k * TAU / 6.0 + i
 			sh._part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(c), 0, sin(c)) * 1.05 + Vector3(0, -0.12, 0), Vector3(cos(c), 0, sin(c)) * 1.5 + Vector3(0, 0.02, 0), Vector3(cos(c), 0, sin(c)) * 1.66 + Vector3(0, 0.2, 0)]), [Vector2(0.4, 0.04), Vector2(0.34, 0.03), Vector2(0.03, 0.02)], 6, Vector3(-sin(c), 0, cos(c))), heart, Vector3.ZERO)
 		lilies.append({"body": b, "y": y, "sunk": 0.0, "t": 0.0})
-	sh._plaque(Vector3(-13.9, LOW, -83.6), -PI * 0.5, T_LILY)
-	for at: Vector3 in [Vector3(-13.3, LOW + 3.0, -84.6), Vector3(-22.0, -0.6, -96.7), Vector3(-31.7, 0.6, -87.0), Vector3(-19.4, 3.2, -77.3)]:
+	sh._plaque(Vector3(-18.9, LOW, -101.6), -PI * 0.5, T_LILY)
+	for at: Vector3 in [Vector3(-18.3, LOW + 3.0, -102.6), Vector3(-27.0, -0.6, -114.7), Vector3(-36.7, 0.6, -105.0), Vector3(-24.4, 3.2, -95.3)]:
 		sh._torch(at)
-	sh._fill(Vector3(-22.5, 0.5, -87), 15.0, 1.5)
-	sh.pots([Vector3(-13.7, 0.0, -78.9)])
-	sh._low_safe(-17.4, -13, -77, -84.6, Vector3(-14.6, LOW + 0.3, -80.6))
-	sh._safe(-21.6, -13, -77, -79.9, Vector3(-16.0, 0.3, -78.2))
-	sh._say_once("lily", -17.4, -13, -77, -84.6, "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"", true)
-	sh._link(Vector3(-15.5, 0, -77), Vector3(-15.5, 0, -75))
+	sh._fill(Vector3(-27.5, 0.5, -105), 15.0, 1.5)
+	sh.pots([Vector3(-18.7, 0.0, -96.9)])
+	sh._low_safe(-22.4, -18, -95, -102.6, Vector3(-19.6, LOW + 0.3, -98.6))
+	sh._low_safe(-17, -13, -81.5, -99.5, Vector3(-15.0, LOW + 0.3, -88.0))
+	sh._safe(-26.6, -18, -95, -97.9, Vector3(-21.0, 0.3, -96.2))
+	sh._say_once("lily", -22.4, -18, -95, -102.6, "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"", true)
+	sh._link(Vector3(-20.5, 0, -95), Vector3(-20.5, 0, -93))
 
 
 func _tick_lilies(delta: float, ember: EmberPlayer) -> void:
@@ -375,18 +409,20 @@ func keep_wicks(id: String) -> void:
 
 func build_cells() -> void:
 	# through bars in the back of the vestry
-	vestry_gate = sh._gate(Vector3(17.5, LOW, -48), false)
-	build_wicks("vestry", Vector3(13.6, LOW, -48), vestry_gate)
-	sh._plaque(Vector3(16.3, LOW, -45.4), PI + 0.3, T_WICKS)
-	sh._block(Vector3(16, 1.0, 16), Vector3(26, LOW - 0.5, -45), sh._stone)
-	walls(18, 34, -37, -53, LOW - 1.0, -0.98, {"w": [[-48.0, LOW, 3.2]], "n": [[28.0, LOW, 3.2]]}, ["n", "s", "e", "w"])
-	sh._block(Vector3(16.4, 0.3, 16.4), Vector3(26, -1.1, -45), sh._roof, false)
-	# squat piers in rows, joined by low arches; stone cots between them
-	for x: float in [22.0, 26.0, 30.0]:
-		for z: float in [-40.6, -45.0, -49.4]:
+	vestry_gate = sh._gate(Vector3(21.5, LOW, -48), false)
+	build_wicks("vestry", Vector3(17.6, LOW, -48), vestry_gate)
+	sh._plaque(Vector3(20.3, LOW, -45.4), PI + 0.3, T_WICKS)
+	sh._block(Vector3(24, 1.0, 24), Vector3(34, LOW - 0.5, -51), sh._stone)
+	walls(22, 46, -39, -63, LOW - 1.0, -0.98, {"w": [[-48.0, LOW, 3.2]], "n": [[32.0, LOW, 3.2]]}, ["n", "s", "e", "w"])
+	sh._block(Vector3(24.4, 0.3, 24.4), Vector3(34, -1.1, -51), sh._roof, false)
+	# squat piers in rows, joined by low arches both ways; stone cots along the walls between them
+	var rows: Array[float] = [-44.8, -51.0, -57.2]
+	var files: Array[float] = [27.8, 34.4, 40.8]
+	for x: float in files:
+		for z: float in rows:
 			var body := StaticBody3D.new()
 			body.position = Vector3(x, LOW, z)
-			sh._part(body, MeshKit.column([[0.0, 0.62, 0.62], [0.3, 0.46, 0.46], [2.2, 0.42, 0.42], [2.8, 0.7, 0.7], [3.15, 0.95, 0.95]], 12), sh._trim, Vector3.ZERO)
+			sh._part(body, MeshKit.column([[0.0, 0.62, 0.62], [0.3, 0.46, 0.46], [2.0, 0.42, 0.42], [2.5, 0.62, 0.62], [3.15, 1.35, 1.35]], 12), sh._trim, Vector3.ZERO)
 			var cs := CollisionShape3D.new()
 			var cyl := CylinderShape3D.new()
 			cyl.radius = 0.46
@@ -395,62 +431,74 @@ func build_cells() -> void:
 			cs.position.y = 1.6
 			body.add_child(cs)
 			sh.add_child(body)
-	for z: float in [-40.6, -45.0, -49.4]:
-		sh._block(Vector3(15.8, 0.34, 0.5), Vector3(26, LOW + 2.98, z), sh._trim, false)
-	for q: Vector3 in [Vector3(32.8, 0, -39.0), Vector3(32.8, 0, -43.0), Vector3(32.8, 0, -47.0), Vector3(20.0, 0, -38.2), Vector3(24.0, 0, -38.2)]:
-		var long_z: bool = q.x > 32.0
+	for z: float in rows:
+		sh._block(Vector3(23.8, 0.3, 0.5), Vector3(34, LOW + 3.0, z), sh._trim, false)
+	for x: float in files:
+		sh._block(Vector3(0.5, 0.3, 23.8), Vector3(x, LOW + 3.0, -51), sh._trim, false)
+	var blanket := Mats.toon(Color(0.20, 0.30, 0.34), {"outline": 0.0, "grain": 0.5, "grain_scale": 5.0})
+	var cots: Array[Vector3] = [Vector3(44.9, 0, -41.4), Vector3(44.9, 0, -45.4), Vector3(44.9, 0, -49.4), Vector3(44.9, 0, -53.4), Vector3(44.9, 0, -57.4), Vector3(24.8, 0, -40.0), Vector3(29.0, 0, -40.0), Vector3(33.2, 0, -40.0), Vector3(37.4, 0, -40.0), Vector3(23.0, 0, -55.0), Vector3(23.0, 0, -59.0)]
+	for q: Vector3 in cots:
+		var long_z: bool = q.x > 44.0 or q.x < 24.0
 		sh._block(Vector3(1.2, 0.5, 2.2) if long_z else Vector3(2.2, 0.5, 1.2), q + Vector3(0, LOW + 0.25, 0), sh._stone_dark)
 		sh._block(Vector3(1.0, 0.16, 0.5) if long_z else Vector3(0.5, 0.16, 1.0), q + Vector3(0, LOW + 0.56, 0) + (Vector3(0, 0, -0.75) if long_z else Vector3(-0.75, 0, 0)), sh._trim, false)
+		if int(absf(q.z) + q.x) % 2 == 0:          # what is left of a blanket, stuck to the stone
+			sh._block(Vector3(1.26, 0.05, 1.2) if long_z else Vector3(1.2, 0.05, 1.26), q + Vector3(0, LOW + 0.52, 0) + (Vector3(0, 0, 0.4) if long_z else Vector3(0.4, 0, 0)), blanket, false)
 	# what the tide has left standing on the floor
-	var wet := Mats.toon(Color(0.14, 0.38, 0.44), {"emission": Color(0.02, 0.12, 0.15), "outline": 0.0, "spec": 1.0})
-	for q: Array in [[Vector3(24.2, 0, -43.0), 1.7], [Vector3(28.4, 0, -47.2), 1.3], [Vector3(20.4, 0, -47.0), 1.0], [Vector3(30.8, 0, -41.0), 1.2]]:
-		sh._part(sh, MeshKit.column([[0.0, float(q[1]), float(q[1]) * 0.8], [0.012, float(q[1]), float(q[1]) * 0.8]], 20), wet, (q[0] as Vector3) + Vector3(0, LOW, 0))
-	for q: Vector3 in [Vector3(24.0, LOW + 2.4, -45.0), Vector3(30.0, LOW + 2.4, -51.0), Vector3(28.0, LOW + 2.4, -39.4)]:
-		glim(q, 1.5, 8.0)
-	sh._tide_water(18, 34, -37, -53)
+	for q: Array in [[Vector3(30.8, 0, -47.8), 1.5], [Vector3(37.4, 0, -54.0), 1.8], [Vector3(25.4, 0, -51.6), 1.0], [Vector3(42.4, 0, -47.4), 1.2], [Vector3(31.4, 0, -60.2), 1.2]]:
+		sh.dress_.puddle((q[0] as Vector3) + Vector3(0, LOW, 0), q[1])
+	for q: Vector3 in [Vector3(31.1, LOW + 2.4, -47.9), Vector3(37.6, LOW + 2.4, -47.9), Vector3(31.1, LOW + 2.4, -54.1), Vector3(37.6, LOW + 2.4, -54.1), Vector3(24.6, LOW + 2.4, -59.8), Vector3(43.4, LOW + 2.4, -60.4), Vector3(37.6, LOW + 2.4, -41.6)]:
+		glim(q, 1.5, 9.0)
+	sh._tide_water(22, 46, -39, -63)
 	var keep: Node3D = sh._root
 	var low := Node3D.new()
 	low.position.y = LOW
 	sh.add_child(low)
 	sh._root = low
-	sh.pots([Vector3(33.2, 0, -51.9), Vector3(32.3, 0, -52.2), Vector3(18.8, 0, -38.0), Vector3(18.8, 0, -52.1)])
+	sh.pots([Vector3(45.2, 0, -61.9), Vector3(44.3, 0, -62.2), Vector3(22.8, 0, -40.0), Vector3(22.8, 0, -62.1), Vector3(40.6, 0, -39.8), Vector3(38.0, 0, -62.2)])
+	sh.dress_.basin(Vector3(41.0, 0, -61.6), 0.8)
 	sh._root = keep
-	sh._plaque(Vector3(20.6, LOW, -51.8), 0.35, T_CELLS)
-	sh._low_safe(18, 34, -37, -53, Vector3(19.4, LOW + 0.3, -48.0))
-	sh._say_once("cells", 18, 33, -38, -52, "Flick: \"People slept down here? I wouldn't like that. What if the water came up in the middle of the night?\"", true)
+	sh._plaque(Vector3(25.8, LOW, -61.8), 0.35, T_CELLS)
+	sh._low_safe(22, 46, -39, -63, Vector3(23.4, LOW + 0.3, -48.0))
+	sh._say_once("cells", 22, 45, -40, -62, "Flick: \"People slept down here? I wouldn't like that. What if the water came up in the middle of the night?\"", true)
 	# north, then east, to the mill
-	sh._block(Vector3(4.0, 1.0, 7.0), Vector3(28, LOW - 0.5, -56.5), sh._stone_dark)
-	sh._block(Vector3(7.0, 1.0, 4.0), Vector3(33.5, LOW - 0.5, -58), sh._stone_dark)
-	sh._wall(-61, -53, 25.5, false, LOW - 1.0, -1.02)
-	sh._wall(-56, -54, 30.5, false, LOW - 1.0, -1.02)
-	sh._wall(25, 37, -60.5, true, LOW - 1.0, -1.02)
-	sh._wall(30, 36.9, -55.5, true, LOW - 1.0, -1.02)
-	sh._block(Vector3(11.8, 0.3, 7.0), Vector3(31.0, -1.12, -57.2), sh._roof, false)
-	sh._tide_water(26, 30, -53, -60)
-	sh._tide_water(30, 37, -56, -60)
-	sh._low_safe(26, 37, -53, -60, Vector3(28.0, LOW + 0.3, -58.0))
-	glim(Vector3(28.0, LOW + 2.6, -58.0))
+	sh._block(Vector3(4.0, 1.0, 6.0), Vector3(32, LOW - 0.5, -66), sh._stone_dark)
+	sh._block(Vector3(14.0, 1.0, 4.0), Vector3(41.0, LOW - 0.5, -67), sh._stone_dark)
+	sh._wall(-70, -64, 29.5, false, LOW - 1.0, -1.02)
+	sh._wall(30, 48, -69.5, true, LOW - 1.0, -1.02)
+	sh._wall(34, 47, -64.5, true, LOW - 1.0, -1.02)
+	sh._block(Vector3(18.8, 0.3, 7.0), Vector3(38.4, -1.12, -66.8), sh._roof, false)
+	sh._tide_water(30, 34, -63, -69)
+	sh._tide_water(34, 48, -65, -69)
+	sh._low_safe(30, 48, -63, -69, Vector3(32.0, LOW + 0.3, -67.0))
+	glim(Vector3(32.0, LOW + 2.6, -67.0))
+	glim(Vector3(41.0, LOW + 2.6, -67.0))
 
 
 ## The cells' company comes when the water is out, like that of the well.
 func wake_cells() -> void:
-	for q: Array in [["cinderling", Vector3(28, 0.3, -43)], ["cinderling", Vector3(24, 0.3, -50.5)], ["cinderling", Vector3(31.4, 0.3, -51)], ["cinderling", Vector3(20.2, 0.3, -42.8)]]:
+	for q: Array in [["cinderling", Vector3(37.6, 0.3, -48)], ["cinderling", Vector3(31, 0.3, -58.5)], ["cinderling", Vector3(42.4, 0.3, -56)], ["cinderling", Vector3(27.4, 0.3, -42.4)]]:
 		sh._low_foes.append(sh._spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0)))
 
 
 # ====================================================================== the mill
 
 func build_mill() -> void:
-	sh._block(Vector3(18, 1.0, 20), Vector3(46, LOW - 0.5, -65), sh._stone_dark)
-	walls(37, 55, -55, -75, LOW - 1.0, 9.4, {"w": [[-71.0, 2.7, 3.2], [-58.0, LOW, 3.2]]})
-	for q: Array in [[55.0, -55.0, 1.0, 1.0], [55.0, -75.0, 1.0, -1.0]]:
-		cut_corner(q[0], q[1], q[2], q[3], 3.4, LOW, 9.4)
-	dome(37, 55, -55, -75, 9.4)
+	var h := 10.6
+	sh._block(Vector3(24, 1.0, 24), Vector3(60, LOW - 0.5, -76), sh._stone_dark)
+	walls(48, 72, -64, -88, LOW - 1.0, h, {"w": [[-82.0, 2.7, 3.2], [-67.0, LOW, 3.2]]})
+	for q: Array in [[72.0, -64.0, 1.0, 1.0], [72.0, -88.0, 1.0, -1.0]]:
+		cut_corner(q[0], q[1], q[2], q[3], 4.4, LOW, h)
+	dome(48, 72, -64, -88, h)
+	skirt(48, 72, -64, -88, h)
 	# the race it stands in: a channel in the floor, and the water that turns it coming down the east wall
 	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 1.0})
-	sh._block(Vector3(17.6, 0.06, 3.4), Vector3(46, LOW + 0.02, MILL_C.z), shallow, false)
-	sh._block(Vector3(4.2, 0.4, 2.4), Vector3(53.0, 6.2, MILL_C.z), sh._stone_dark)
-	fall(Vector3(51.0, 6.3, MILL_C.z), 2.0, 10.4, false)
+	sh._block(Vector3(23.6, 0.06, 3.4), Vector3(60, LOW + 0.02, MILL_C.z), shallow, false)
+	sh._block(Vector3(7.2, 0.4, 2.4), Vector3(68.4, 6.2, MILL_C.z), sh._stone_dark)
+	for sz: float in [-1.1, 1.1]:
+		sh._block(Vector3(7.2, 0.5, 0.22), Vector3(68.4, 6.55, MILL_C.z + sz), sh._trim, false)
+	sh._block(Vector3(7.0, 0.05, 1.9), Vector3(68.4, 6.46, MILL_C.z), shallow, false)
+	sh._block(Vector3(0.7, 6.0 - LOW, 1.6), Vector3(69.0, (6.0 + LOW) * 0.5, MILL_C.z), sh._trim)
+	fall(Vector3(65.0, 6.3, MILL_C.z), 2.0, 10.4, false)
 	# the wheel
 	_wheel = Node3D.new()
 	_wheel.position = MILL_C
@@ -476,29 +524,48 @@ func build_mill() -> void:
 		buckets.append(b)
 	_place_buckets()
 	# the gallery it carries her to
-	sh._block(Vector3(18, 0.6, 6.6), Vector3(46, 2.4, -71.7), sh._stone)
-	sh._block(Vector3(18, 0.2, 6.8), Vector3(46, 2.56, -71.7), sh._trim, false)
-	for x: float in [40.0, 46.0, 52.0]:
-		sh._block(Vector3(0.8, 6.4, 0.8), Vector3(x, LOW + 3.2, -69.4), sh._trim)
-	sh._block(Vector3(3.2, 1.0, 4.0), Vector3(34.6, 2.2, -71.0), sh._stone_dark)
-	for z: float in [-73.5, -68.5]:
-		sh._block(Vector3(2.0, 3.6, 1.0), Vector3(35.0, 4.4, z), sh._stone_dark)
-	sh._block(Vector3(2.0, 0.4, 5.0), Vector3(35.0, 6.1, -71.0), sh._roof, false)
-	sh._plaque(Vector3(40.4, LOW, -60.8), PI * 0.75, T_MILL)
-	for at: Vector3 in [Vector3(37.3, LOW + 3.2, -62.0), Vector3(46.0, LOW + 3.2, -55.3), Vector3(54.7, LOW + 3.4, -61.0), Vector3(37.3, 5.6, -66.0), Vector3(46.0, 5.8, -74.7), Vector3(51.0, 5.8, -74.7)]:
+	sh._block(Vector3(24, 0.6, 8.6), Vector3(60, 2.4, -83.7), sh._stone)
+	sh._block(Vector3(24, 0.2, 8.8), Vector3(60, 2.56, -83.7), sh._trim, false)
+	for x: float in [51.0, 57.0, 63.0, 69.0]:
+		sh._block(Vector3(0.8, 6.4, 0.8), Vector3(x, LOW + 3.2, -80.4), sh._trim)
+		for s: float in [-1.0, 1.0]:
+			sh._part(sh._root, MeshKit.tube(PackedVector3Array([Vector3(x + s * 0.3, 0.2, -80.4), Vector3(x + s * 0.8, 1.4, -80.4), Vector3(x + s * 2.4, 2.05, -80.4)]), [0.2, 0.22, 0.2], 7, Vector3.BACK), sh._trim, Vector3.ZERO)
+	sh._block(Vector3(4.2, 1.0, 4.0), Vector3(45.1, 2.2, -82.0), sh._stone_dark)
+	for z: float in [-84.5, -79.5]:
+		sh._block(Vector3(4.0, 3.6, 1.0), Vector3(45.0, 4.4, z), sh._stone_dark)
+	sh._block(Vector3(4.0, 0.4, 5.0), Vector3(45.0, 6.1, -82.0), sh._roof, false)
+	sh._plaque(Vector3(51.4, LOW, -70.6), PI * 0.75, T_MILL)
+	for at: Vector3 in [Vector3(48.3, LOW + 3.2, -72.0), Vector3(56.0, LOW + 3.2, -64.3), Vector3(64.0, LOW + 3.2, -64.3), Vector3(71.7, LOW + 3.4, -71.0), Vector3(48.3, 5.6, -76.0), Vector3(56.0, 5.8, -87.7), Vector3(64.0, 5.8, -87.7)]:
 		sh._torch(at)
-	sh._fill(Vector3(46, 2.0, -64), 18.0, 1.7)
+	sh._fill(Vector3(60, 2.6, -74), 22.0, 1.7)
+	for x: float in [54.0, 66.0]:
+		glim(Vector3(x, 1.3, -84.0), 1.8, 8.0)
+	# what it ground: two millstones leaning by the wall, one still flat on its bed, and the sacks
+	for q: Array in [[Vector3(69.4, 0.9, -65.6), Vector3(1.25, 0, 0)], [Vector3(67.2, 0.88, -65.3), Vector3(1.32, 0.1, 0)]]:
+		var stone: MeshInstance3D = sh._part(sh._root, MeshKit.column([[-0.17, 0.86, 0.86], [-0.12, 0.92, 0.92], [0.12, 0.92, 0.92], [0.17, 0.86, 0.86]], 24), sh._stone, (q[0] as Vector3) + Vector3(0, LOW, 0))
+		stone.rotation = q[1]
+	sh._part(sh._root, MeshKit.column([[0.0, 1.35, 1.35], [0.4, 1.25, 1.25], [0.42, 1.0, 1.0], [0.78, 1.0, 1.0], [0.80, 0.16, 0.16], [0.98, 0.14, 0.14]], 26), sh._stone, Vector3(62.0, LOW, -66.0))
+	sh.dress_.solid(Vector3(62.0, LOW, -66.0), 1.25, 0.8)
+	var sack := Mats.toon(Color(0.56, 0.50, 0.38), {"outline": 0.012, "grain": 0.5, "grain_scale": 7.0})
+	for k in 5:
+		sh._part(sh._root, MeshKit.blob(70 + k, 0.14, 1.6, 0.4), sack, Vector3(59.3 - (k % 3) * 0.85, LOW + (0.32 if k < 3 else 0.86), -64.9 - 0.25 * (k % 2)), Vector3(0.46, 0.42, 0.36))
+	for k in 3:
+		sh.dress_.solid(Vector3(59.3 - k * 0.85, LOW, -65.0), 0.4, 0.8)
+	sh.dress_.puddle(Vector3(54.6, LOW, -68.6), 1.2)
+	sh.dress_.border(48, 72, -79.6, -88, 1.2, 0.4, 2.7)
+	sh.dress_.basin(Vector3(56.0, 2.7, -86.9), 0.8)
+	sh.dress_.bench(Vector3(62.0, 2.7, -87.5), 3.4, true)
 	var keep: Node3D = sh._root
 	var low := Node3D.new()
 	low.position.y = LOW
 	sh.add_child(low)
 	sh._root = low
-	sh.pots([Vector3(38.2, 0, -73.8), Vector3(39.1, 0, -74.1), Vector3(47.8, 0, -56.0), Vector3(52.6, 0, -73.0)])
+	sh.pots([Vector3(49.2, 0, -86.8), Vector3(50.1, 0, -87.1), Vector3(53.2, 0, -65.0), Vector3(67.6, 0, -86.6)])
 	sh._root = keep
-	sh.pots([Vector3(38.0, 2.7, -74.2), Vector3(38.9, 2.7, -74.3)])
-	sh._low_safe(37, 55, -55, -75, Vector3(39.6, LOW + 0.3, -58.0))
-	sh._safe(37, 55, -68.4, -75, Vector3(43.0, 3.0, -71.4))
-	sh._say_once("mill", 37, 55, -55, -67, "Flick: \"That's the biggest wheel I've ever seen! Can we go around twice?\"", true)
+	sh.pots([Vector3(49.0, 2.7, -87.2), Vector3(49.9, 2.7, -87.3)])
+	sh._low_safe(48, 72, -64, -88, Vector3(50.6, LOW + 0.3, -67.0))
+	sh._safe(48, 72, -79.4, -88, Vector3(54.0, 3.0, -82.6))
+	sh._say_once("mill", 48, 72, -64, -78, "Flick: \"That's the biggest wheel I've ever seen! Can we go around twice?\"", true)
 
 
 func _place_buckets() -> void:
@@ -509,7 +576,7 @@ func _place_buckets() -> void:
 
 
 func wake_mill() -> void:
-	for q: Array in [["cinderling", Vector3(43, 0.3, -60)], ["cinderling", Vector3(50, 0.3, -59)], ["moth", Vector3(50, 4.6, -62)]]:
+	for q: Array in [["cinderling", Vector3(57, 0.3, -69.5)], ["cinderling", Vector3(65, 0.3, -69)], ["moth", Vector3(64, 4.6, -72)]]:
 		sh._low_foes.append(sh._spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0)))
 
 
@@ -596,7 +663,7 @@ func _tick_barge(delta: float, ember: EmberPlayer) -> void:
 		# she is off it: it goes home to whichever side she is on, and waits there
 		if _off_t > 1.2:
 			barge_going = false
-			var side: int = 0 if ember.global_position.z > -112.0 else 1
+			var side: int = 0 if ember.global_position.z > -145.0 else 1
 			barge_d = move_toward(barge_d, 0.0 if side == 0 else _barge_len, delta * 4.0)
 	else:
 		_off_t = 0.0
@@ -641,9 +708,9 @@ func _physics_process(delta: float) -> void:
 		mi.scale = Vector3(k, 1.0, k)
 	var p: Vector3 = ember.global_position
 	if not sh._tide_high and p.y < -2.0:
-		if not sh._said.has("cells_foes") and sh._in(p, 18.0, 34.0, -37.0, -53.0):
+		if not sh._said.has("cells_foes") and sh._in(p, 22.0, 46.0, -39.0, -63.0):
 			sh._said["cells_foes"] = true
 			wake_cells()
-		if not sh._said.has("mill_foes") and sh._in(p, 37.0, 55.0, -55.0, -75.0):
+		if not sh._said.has("mill_foes") and sh._in(p, 48.0, 72.0, -64.0, -88.0):
 			sh._said["mill_foes"] = true
 			wake_mill()

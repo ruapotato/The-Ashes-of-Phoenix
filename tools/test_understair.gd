@@ -152,17 +152,17 @@ func _snap(name_: String) -> void:
 func _shots(args: PackedStringArray) -> void:
 	var list: Array = [
 		["01_landing", Vector3(0, TOP + 0.1, 3.0), N, -0.10], ["01b_landing_out", Vector3(0, TOP + 0.1, -2.6), S, 0.0],
-		["02_street", Vector3(0, TOP + 0.1, -9.6), N, -0.02], ["02b_street_back", Vector3(2.0, TOP + 0.1, -28.0), S + 0.2, 0.0], ["03_frieze", Vector3(-1.4, TOP + 0.1, -25.4), N + 0.55, -0.02],
-		["04_parlour", Vector3(-15.8, TOP + 0.1, -20.0), W, -0.12], ["05_sampler", Vector3(-22.0, TOP + 0.1, -16.6), S + 0.35, -0.02],
-		["06_tallow", Vector3(16.0, TOP + 0.1, -18.4), E + 0.3, -0.05], ["07_tallow_loft", Vector3(20.0, TOP + 0.1, -16.8), N - 0.1, 0.22],
+		["02_street", Vector3(0, TOP + 0.1, -9.6), N, -0.02], ["02b_street_back", Vector3(2.0, TOP + 0.1, -28.0), S + 0.2, 0.0], ["03_frieze", Vector3(-2.6, TOP + 0.1, -25.4), N + 0.55, -0.02],
+		["04_parlour", Vector3(-18.8, TOP + 0.1, -20.0), W, -0.12], ["05_sampler", Vector3(-25.0, TOP + 0.1, -16.6), S + 0.35, -0.02],
+		["06_tallow", Vector3(19.0, TOP + 0.1, -18.4), E + 0.3, -0.05], ["07_tallow_loft", Vector3(27.0, TOP + 0.1, -16.8), N - 0.1, 0.22],
 		["08_well_top", Vector3(-4.2, TOP + 0.1, -38.6), N - 0.3, -0.25], ["09_well_down", Vector3(5.6, TOP + 0.1, -41.6), N + 0.5, -0.75], ["10_well_mid", Vector3(-9.8, MID + 0.1, -44.4), E - 0.1, 0.05], ["11_well_foot", Vector3(8.0, LOW + 0.1, -40.6), N + 0.7, 0.25],
 		["12_great_door", Vector3(0, LOW + 0.1, -54.4), N, 0.0], ["13_ossuary", Vector3(-19.4, MID + 0.1, -47.0), W, -0.08], ["14_lids", Vector3(-31.0, MID + 0.1, -48.6), W, -0.02], ["15_ossuary_narrow", Vector3(-26.0, MID + 0.1, -49.0), N + 0.1, -0.1],
-		["16_eggshell", Vector3(-28.0, MID + 0.1, -29.6), S, -0.35], ["17_eggshell_far", Vector3(-34.8, MID + 0.1, -18.0), N - 0.8, -0.3], ["18_quiet", Vector3(-28.0, MID + 0.1, -67.0), N, -0.10], ["19_quiet_pans", Vector3(-28.0, MID + 0.1, -79.8), S + 0.4, -0.2],
-		["20_garden", Vector3(18.4, MID + 0.1, -48.0), E, -0.12], ["21_garden_gate", Vector3(28.0, MID + 0.1, -53.0), N, -0.05], ["22_garden_south", Vector3(33.0, MID + 0.1, -52.0), S + 0.6, -0.1], ["23_lantern", Vector3(28.0, MID + 0.1, -69.4), N, -0.05], ["24_arbour", Vector3(43.0, MID + 0.1, -75.0), E, -0.02],
-		["25_works", Vector3(18.0, 0.1, -46.6), E, -0.22], ["26_works_bell", Vector3(29.4, 0.1, -44.0), S + 0.3, -0.05], ["27_mould", Vector3(27.0, 0.1, -67.4), N, -0.12], ["28_bearers", Vector3(0, 0.1, -29.8), S, -0.08], ["29_cradle", Vector3(17.0, 0.1, -19.0), E, -0.12],
+		["16_eggshell", Vector3(-28.0, MID + 0.1, -29.6), S, -0.35], ["17_eggshell_far", Vector3(-34.8, MID + 0.1, -15.2), N - 0.8, -0.3], ["18_quiet", Vector3(-28.0, MID + 0.1, -67.0), N, -0.10], ["19_quiet_pans", Vector3(-32.0, MID + 0.1, -83.6), S + 0.4, -0.2],
+		["20_garden", Vector3(18.4, MID + 0.1, -48.0), E, -0.12], ["21_garden_gate", Vector3(28.0, MID + 0.1, -53.0), N, -0.05], ["22_garden_south", Vector3(33.0, MID + 0.1, -50.0), S + 0.6, -0.1], ["23_lantern", Vector3(28.0, MID + 0.1, -73.4), N, -0.05], ["24_arbour", Vector3(43.0, MID + 0.1, -75.0), E, -0.02],
+		["25_works", Vector3(18.0, 0.1, -46.6), E, -0.22], ["26_works_bell", Vector3(29.4, 0.1, -44.0), S + 0.3, -0.05], ["27_mould", Vector3(27.0, 0.1, -67.4), N, -0.12], ["28_bearers", Vector3(0, 0.1, -29.8), S, -0.08], ["29_cradle", Vector3(19.4, 0.1, -16.8), E, -0.12],
 		["30_chapel", Vector3(-18.6, 0.1, -47.0), W, -0.12], ["31_chapel_side", Vector3(-20.0, 0.1, -39.8), W - 0.5, -0.25], ["32_vestry", Vector3(-28.0, 0.1, -31.0), S, -0.08], ["33_scales", Vector3(-28.0, 0.1, -66.6), N, 0.05],
-		["34_quench", Vector3(18.2, LOW + 0.1, -44.0), E - 0.2, -0.1], ["35_stage", Vector3(-19.8, LOW + 0.1, -47.0), W, -0.08], ["36_canal", Vector3(-28.0, LOW + 0.1, -63.0), N, -0.12], ["37_canal_far", Vector3(-28.0, LOW + 0.1, -87.8), S, -0.12], ["38_farbank", Vector3(-27.0, LOW + 0.1, -99.4), N + 0.2, -0.05], ["39_farbank_crack", Vector3(-30.4, LOW + 0.1, -107.4), W, -0.05],
-		["40_sleep", Vector3(0, LOW + 0.1, -66.4), N, 0.05], ["41_sleep_side", Vector3(-9.0, LOW + 0.1, -73.0), E - 0.5, 0.0], ["42_root", Vector3(0, LOW + 0.1, -100.4), N, -0.15], ["43_root_map", Vector3(0, LOW + 0.1, -103.0), N, -0.6], ["44_root_out", Vector3(-4.0, LOW + 0.1, -108.4), E - 0.3, -0.05], ["45_root_west", Vector3(3.0, LOW + 0.1, -107.0), W, -0.05]]
+		["34_quench", Vector3(18.2, LOW + 0.1, -44.0), E - 0.2, -0.1], ["35_stage", Vector3(-19.8, LOW + 0.1, -47.0), W, -0.08], ["36_canal", Vector3(-30.4, LOW + 0.1, -63.0), N, -0.12], ["37_canal_far", Vector3(-30.4, LOW + 0.1, -87.8), S, -0.12], ["38_farbank", Vector3(-29.4, LOW + 0.1, -99.6), N + 0.2, -0.05], ["39_farbank_crack", Vector3(-32.8, LOW + 0.1, -110.8), W, -0.05],
+		["40_sleep", Vector3(0, LOW + 0.1, -66.4), N, 0.05], ["41_sleep_side", Vector3(-10.53, LOW + 0.1, -74.49), E - 0.5, 0.0], ["42_root", Vector3(0.0, LOW + 0.1, -105.6), N, -0.15], ["43_root_map", Vector3(0.0, LOW + 0.1, -108.2), N, -0.6], ["44_root_out", Vector3(-4.0, LOW + 0.1, -113.6), E - 0.3, -0.05], ["45_root_west", Vector3(3.0, LOW + 0.1, -112.2), W, -0.05]]
 	await arrive(ALL, TO_DOOR if args.has("after") else TO_BREATH)
 	quiet()
 	f.boss_state = 9
@@ -259,7 +259,7 @@ func _action(args: PackedStringArray) -> void:
 		await tp(Vector3(-8, 0.1, -12), N, 20)
 		await _look("a_folk", f.BIER + Vector3(0, 1.9, 8.6), f.BIER + Vector3(0, 0.9, 2.0), args)
 	if _only("a_raised", args):
-		for e: Array in [["usher", Vector3(-5, 0, -53)], ["ferryman", Vector3(-29, LOW, -63.6)], ["doorman", Vector3(-21, MID, -72)], ["dog", Vector3(-30, 0, -57)]]:
+		for e: Array in [["usher", Vector3(-5, 0, -53)], ["ferryman", Vector3(-31.4, LOW, -63.6)], ["doorman", Vector3(-25.0, MID, -75.8)], ["dog", Vector3(-30, 0, -57)]]:
 			var r: Raised = await raise(e[0])
 			await _frames(30)
 			if r:
@@ -282,18 +282,18 @@ func _action(args: PackedStringArray) -> void:
 		await tp(Vector3(28, MID + 0.1, -68.6), N, 20)
 		f.wash_lamp.set_lit(false)
 		await _frames(90)
-		await _look("a_cast_wrong", Vector3(28, MID + 3.4, -69.6), Vector3(27.6, MID + 1.9, -82), args)
+		await _look("a_cast_wrong", Vector3(28.0, MID + 3.4, -73.6), Vector3(27.6, MID + 1.9, -86.0), args)
 		f.stop = f.FIT
 		await _frames(300)
-		await _look("a_cast_right", Vector3(28, MID + 3.4, -69.6), Vector3(27.6, MID + 1.9, -82), args)
+		await _look("a_cast_right", Vector3(28.0, MID + 3.4, -73.6), Vector3(27.6, MID + 1.9, -86.0), args)
 	if _only("a_line", args):
 		await tp(Vector3(-20, 0.1, -48), W, 20)
 		for k in 4:
 			f._take_place(k, f.ORDER[k], true)
 		await _look("a_line", Vector3(-24.0, 2.6, -41.6), Vector3(-28.6, 0.7, -48), args)
 	if _only("a_canal", args):
-		await tp(Vector3(-29, LOW + 0.1, -89.0), S, 20)
-		await _look("a_canal", Vector3(-26, LOW + 2.6, -89.8), Vector3(-28, LOW + 0.6, -78), args)
+		await tp(Vector3(-31.4, LOW + 0.1, -89.0), S, 20)
+		await _look("a_canal", Vector3(-28.4, LOW + 2.6, -89.8), Vector3(-30.4, LOW + 0.6, -78.0), args)
 	main.hud.visible = true
 
 
@@ -467,14 +467,14 @@ func _top() -> void:
 	await go(N, 120)
 	ok("the stair door is locked", ember.global_position.z > -35.0)
 	# the loft: bars, and only wings and ash get to the chest
-	await tp(Vector3(21, TOP + 4.4, -23.5), N)
+	await tp(Vector3(28.0, TOP + 4.4, -27.5), N)
 	ok("the loft bears her", ember.is_on_floor() and ember.global_position.y > TOP + 4.0, "%.1f" % ember.global_position.y)
 	ok("no opening the chest through the bars", not GameState.prompt_text.begins_with("Open"), GameState.prompt_text)
 	await go(N, 40)
-	ok("bars stop her", ember.global_position.z > -24.3, "%.1f" % ember.global_position.z)
-	await tp(Vector3(21, TOP + 4.4, -23.3), N)
+	ok("bars stop her", ember.global_position.z > -28.3, "%.1f" % ember.global_position.z)
+	await tp(Vector3(28.0, TOP + 4.4, -27.3), N)
 	await go(N, 60, Callable(), true)
-	ok("ash goes through", ember.global_position.z < -24.3, "%.1f" % ember.global_position.z)
+	ok("ash goes through", ember.global_position.z < -28.3, "%.1f" % ember.global_position.z)
 	await _frames(60)
 	ok("and there is the chest", GameState.prompt_text.begins_with("Open"), GameState.prompt_text)
 	f.chest_k1.open()
@@ -484,11 +484,11 @@ func _top() -> void:
 	await _frames(70)
 	ok("the front of the shop shuts, and the back opens", not out(f.shop_door) and out(f.back_door))
 	# the dipping house
-	await tp(Vector3(36.0, TOP + 0.1, -19.6), S, 30)
+	await tp(Vector3(49.4, TOP + 0.1, -14.6), S, 30)
 	quiet()
 	var h0: int = GameState.hearts
-	await tp(Vector3(47.0, TOP - 0.6, -13.0), S, 40)
-	ok("whoever falls in the wax is put back at the side, a heart poorer", ember.global_position.distance_to(Vector3(35.0, TOP, -20.0)) < 2.0 and GameState.hearts == h0 - 1, "%s, %d of %d" % [ember.global_position, GameState.hearts, h0])
+	await tp(Vector3(60.4, TOP - 0.6, -8.0), S, 40)
+	ok("whoever falls in the wax is put back at the side, a heart poorer", ember.global_position.distance_to(Vector3(48.0, TOP, -15.2)) < 2.0 and GameState.hearts == h0 - 1, "%s, %d of %d" % [ember.global_position, GameState.hearts, h0])
 	fresh()
 	var lo := 99.0
 	var hi := -99.0
@@ -499,16 +499,16 @@ func _top() -> void:
 		hi = maxf(hi, f.frames[1].global_position.y)
 	ok("the frames come up to the floor and go down under the wax", hi > TOP - 0.05 and lo < f.WAX_Y, "%.2f to %.2f" % [lo, hi])
 	# the court, and the alley
-	await tp(Vector3(20.8, TOP + 0.1, -5.6), W, 30)
+	await tp(Vector3(28.4, TOP + 0.1, -0.8), W, 30)
 	ok("the back court is a room of its own", f.here == "court", f.here)
 	quiet()
 	await use(f.court_door.get_meta("bolt"), 80)
 	ok("the bolt on the alley goes back, and the front of the shop is open again", f.done("roofs") and out(f.court_door) and out(f.shop_door))
 	fresh()
-	await tp(Vector3(21, TOP + 4.4, -25.0), S)
-	await tp(Vector3(21, TOP + 4.4, -25.0), S)
+	await tp(Vector3(28.0, TOP + 4.4, -29.0), S)
+	await tp(Vector3(28.0, TOP + 4.4, -29.0), S)
 	await go(S, 60, Callable(), true)
-	ok("and out again", ember.global_position.z > -24.0)
+	ok("and out again", ember.global_position.z > -28.0)
 	await use(f.lock_well.find_children("*", "Interactable", true, false)[0] as Interactable, 120)
 	ok("the stair opens", out(f.lock_well) and GameState.keys == 0)
 	await arrive(BEFORE, ["k1", "roofs", "l_well"])
@@ -614,7 +614,7 @@ func _niches() -> void:
 	await tp(Vector3(0, MID + 0.1, -67.0), N, 30)
 	ok("the candle walk", f.here == "walk" and f.foes.has("walk"), f.here)
 	quiet()
-	await tp(Vector3(21.0, MID + 0.4, -94.5), N, 130)
+	await tp(Vector3(25.0, MID + 0.4, -101.8), N, 130)
 	ok("down the rope shaft on to its floor", f.here == "shaft0" and absf(ember.global_position.y) < 0.3, "%s %s" % [f.here, ember.global_position])
 	quiet()
 	await use(f.lock_works.find_children("*", "Interactable", true, false)[0] as Interactable, 120)
@@ -650,21 +650,21 @@ func _niches() -> void:
 	f.thank()
 	await _frames(50)
 	await tp(Vector3(-28, MID + 0.1, -29.6), S)
-	await tp(Vector3(-29, MID + 0.3, -24), S, 50)
+	await tp(Vector3(-29.0, MID + 0.3, -21.2), S, 50)
 	ok("the living go through the crust", ember.global_position.y < 7.5, "%.1f" % ember.global_position.y)
-	await tp(Vector3(-23.0, 6.6, -27.8), S)
+	await tp(Vector3(-23.0, 6.6, -25.0), S)
 	await go(S, 170)
 	ok("and the steps bring her up again", ember.global_position.y > MID - 0.2, "%s" % ember.global_position)
 	ok("no key through the cage", not (f.chest_k4._inter as Interactable).enabled)
 	r = await raise("light")
 	ok("the child gets up on the crust, and it holds", r != null and r.global_position.y > MID - 0.2, "%s" % (r.global_position if r else Vector3.ZERO))
 	# round by the north rail and the west one, she outside and it inside
-	for p: Vector3 in [Vector3(-26.0, MID, -29.6), Vector3(-34.6, MID, -29.6), Vector3(-34.9, MID, -24.0), Vector3(-34.9, MID, -20.6), Vector3(-33.6, MID, -18.8)]:
+	for p: Vector3 in [Vector3(-26.0, MID, -29.6), Vector3(-34.6, MID, -27.4), Vector3(-34.9, MID, -21.2), Vector3(-34.9, MID, -17.8), Vector3(-33.6, MID, -16.0)]:
 		await _run_to(p, 5.0)
 	await _frames(40)
 	r = f.ally()
 	ok("it follows on its own side of the rail", f.done("shell") or r != null and f.CRUST.has_point(Vector2(r.global_position.x, r.global_position.z)), "%s" % (r.global_position if r else Vector3.ZERO))
-	for q: Vector3 in [Vector3(-34.9, MID, -20.0), Vector3(-34.6, MID, -21.6), Vector3(-33.0, MID, -18.9), Vector3(-31.6, MID, -18.9)]:
+	for q: Vector3 in [Vector3(-34.9, MID, -17.2), Vector3(-34.6, MID, -18.8), Vector3(-33.0, MID, -16.1), Vector3(-31.6, MID, -16.1)]:
 		if f.done("shell"):
 			break
 		await _run_to(q, 3.0)
@@ -746,7 +746,7 @@ func _garden() -> void:
 	ok("fire wakes a lamp", f.l_beds[0].lit)
 	f.l_beds[0].set_lit(false)
 	# the third lamp opens the gold alcove
-	await tp(Vector3(21.6, MID + 0.1, -45.0), N)
+	await tp(Vector3(20.1, MID + 0.1, -38.9), N)
 	f.l_beds[2].on_flare(f.l_beds[2].global_position + Vector3(0, 1.2, 0))
 	await _frames(80)
 	ok("the alcove opens in the light", (f.hedges[2]["k"] as float) > 0.9)
@@ -757,7 +757,7 @@ func _garden() -> void:
 	await _frames(300)
 	ok("the right place is no use with the wrong light on", not f.done("lantern"))
 	f.stop = Vector2i(0, 0)
-	await tp(Vector3(27.0, MID + 0.1, -79.0), W)
+	await tp(Vector3(27.0, MID + 0.1, -83.0), W)
 	await blow()
 	await _frames(60)
 	ok("blown out, they are black", f._shadow_mat.albedo_color.a > 0.7)
@@ -960,13 +960,13 @@ func _scales() -> void:
 	marks.append("narrow")
 	await arrive(ALL, marks)
 	quiet()
-	await tp(Vector3(-28, MID + 0.1, -70), N)
+	await tp(Vector3(-32.0, MID + 0.1, -73.8), N)
 	var r: Raised = await raise("doorman")
 	ok("the doorman gets up, and he is heavy", r != null and f.heavy(r), "%.2f" % (r._tall if r else 0.0))
-	await _run_to(Vector3(-28, MID, -69.4), 5.0)
+	await _run_to(Vector3(-32.0, MID, -73.2), 5.0)
 	await lead(f.PAN_A)
 	await stay()
-	await tp(Vector3(-28, MID + 0.1, -72.0), N, 120)
+	await tp(Vector3(-32.0, MID + 0.1, -75.8), N, 120)
 	ok("with no hook on, the pan stays", f._pan < 0.05 and absf(f.pan_a.global_position.y - MID) < 0.05)
 	r = f.ally()
 	if r:
@@ -984,10 +984,10 @@ func _scales() -> void:
 	await use(f.scale_it, 70)
 	ok("and the way out to the chapel", out(f.scale_door))
 	r = await raise("doorman")
-	await _run_to(Vector3(-28, MID, -69.4), 5.0)
+	await _run_to(Vector3(-32.0, MID, -73.2), 5.0)
 	await lead(f.PAN_A)
 	await stay()
-	await tp(Vector3(-28, MID + 0.1, -72.0), N, 10)
+	await tp(Vector3(-32.0, MID + 0.1, -75.8), N, 10)
 	await _frames(190)
 	ok("he goes down", f.pan_a.global_position.y < MID - 2.0, "%.1f" % f.pan_a.global_position.y)
 	r = f.ally()
@@ -997,10 +997,10 @@ func _scales() -> void:
 	await _frames(420)
 	ok("spent half way, the lamp goes back down", f._pan < 0.05)
 	r = await raise("doorman")
-	await _run_to(Vector3(-28, MID, -69.4), 5.0)
+	await _run_to(Vector3(-32.0, MID, -73.2), 5.0)
 	await lead(f.PAN_A)
 	await stay()
-	await tp(Vector3(-28, MID + 0.1, -80.2), S, 10)
+	await tp(Vector3(-32.0, MID + 0.1, -85.88), S, 10)
 	ember.breath_left = 0.0
 	var t := 0
 	while ember.breath_left < 1.0 and t < 600:
@@ -1033,10 +1033,10 @@ func _ferry() -> void:
 	await arrive(ALL, marks)
 	quiet()
 	# no going without him
-	await tp(Vector3(-28, LOW + 0.1, -66.0), N)
-	await _run_to(Vector3(-28.0, LOW, -75.8), 9.0)
+	await tp(Vector3(-30.4, LOW + 0.1, -66.0), N)
+	await _run_to(Vector3(-30.4, LOW, -75.8), 9.0)
 	ok("the gate stops a swimmer", ember.global_position.z > -77.0, "%.1f" % ember.global_position.z)
-	await tp(Vector3(-28, LOW + 0.1, -66.4), N, 5)
+	await tp(Vector3(-30.4, LOW + 0.1, -66.4), N, 5)
 	var r: Raised = await raise("ferryman")
 	for i in 260:
 		GameState.clear_all_messages()
@@ -1069,10 +1069,10 @@ func _ferry() -> void:
 	await use(f.gate_it, 5)
 	ok("the gate is wedged", f.done("watergate"))
 	await _frames(200)
-	await tp(Vector3(-28, LOW + 0.1, -87.8), S)
-	await _run_to(Vector3(-28, LOW, -66.0), 14.0)
+	await tp(Vector3(-30.4, LOW + 0.1, -87.8), S)
+	await _run_to(Vector3(-30.4, LOW, -66.0), 14.0)
 	ok("and she can swim home", ember.global_position.z > -67.4 and ember.is_on_floor(), "%s" % ember.global_position)
-	await tp(Vector3(-28, LOW + 0.1, -103.6), N)
+	await tp(Vector3(-30.4, LOW + 0.1, -107.0), N)
 	await blow()
 	ok("the lamp of the far bank is out", f.done("lamp_d"))
 	fresh()
@@ -1117,7 +1117,7 @@ func _bearers() -> void:
 	for i in 1500:
 		GameState.clear_all_messages()
 		var side: Vector3 = b.global_basis.x * 3.0
-		ember.global_position = Vector3(0, 0.1, -19) + ((b.global_position + b.global_basis.z * 6.0 + (side if b.state == "run" else Vector3.ZERO)) - Vector3(0, 0, -19)).limit_length(8.5) * Vector3(1, 0, 1)
+		ember.global_position = Vector3(0.0, 0.1, -16.8) + ((b.global_position + b.global_basis.z * 6.0 + (side if b.state == "run" else Vector3.ZERO)) - Vector3(0.0, 0, -16.8)).limit_length(10.5) * Vector3(1, 0, 1)
 		ember.velocity = Vector3.ZERO
 		await get_tree().physics_frame
 		if b.state == "stars":
@@ -1160,15 +1160,15 @@ func _bearers() -> void:
 	fresh()
 	await _frames(70)
 	ok("the cradle opens", out(f.cradle_gate))
-	await tp(Vector3(24.0, 0.1, -19), E)
+	await tp(Vector3(26.4, 0.1, -16.8), E)
 	f.chest_breath.open()
 	await _frames(80)
 	fresh()
 	ok("the Second Breath, and the door shuts behind", GameState.has_item("breath") and not out(f.cradle_gate))
-	await tp(Vector3(18.0, 0.1, -19), W, 30)
+	await tp(Vector3(20.4, 0.1, -16.8), W, 30)
 	ok("her own feet do not open it", not out(f.cradle_gate))
 	var r: Raised = await raise("bearer")
-	await lead(Vector3(18.0, 0, -19))
+	await lead(Vector3(20.4, 0, -16.8))
 	await stay()
 	await _frames(110)
 	ok("a bearer's do", r != null and f.cradle_plate.down and out(f.cradle_gate))
@@ -1180,8 +1180,8 @@ func _bearers() -> void:
 	await enter_again()
 	quiet()
 	ok("saved in here, she is not shut in", out(f.cradle_gate) and f._cradle_shut == not f.done("cradle"))
-	await tp(Vector3(20.0, 0.1, -19), W)
-	await _run_to(Vector3(9.0, 0, -19), 6.0)
+	await tp(Vector3(22.4, 0.1, -16.8), W)
+	await _run_to(Vector3(10.0, 0, -16.8), 6.0)
 	await _frames(5)
 	ok("out, and it stays open for good", f.done("cradle") and out(f.cradle_gate))
 
@@ -1223,7 +1223,7 @@ func _boss() -> void:
 	var tended := false
 	for i in 900:
 		fresh()
-		ember.global_position = Vector3(9, LOW + 0.1, -70)
+		ember.global_position = Vector3(10.53, LOW + 0.1, -70.98)
 		ember.velocity = Vector3.ZERO
 		await get_tree().physics_frame
 		if c.state == "tend":
@@ -1298,7 +1298,7 @@ func _boss() -> void:
 	# left alone he gets up again
 	for i in 680:
 		fresh()
-		ember.global_position = Vector3(10, LOW + 0.1, -74)
+		ember.global_position = Vector3(11.7, LOW + 0.1, -75.66)
 		await get_tree().physics_frame
 		if c.state != "gutter":
 			break
@@ -1376,7 +1376,7 @@ func _boss() -> void:
 	GameState.clear_all_messages()
 	await _frames(70)
 	ok("the way on is open", out(f._boss_out) and out(f._boss_in))
-	await tp(Vector3(5.0, LOW + 0.1, -104.6), E)
+	await tp(Vector3(5.0, LOW + 0.1, -109.8), E)
 	ok("the way out", GameState.prompt_text.begins_with("Go up"), GameState.prompt_text)
 	f.exit_it.action.call()
 	await _frames(10)
@@ -1396,7 +1396,7 @@ func _keep() -> void:
 	await enter_again()
 	quiet()
 	ok("the chandler is not there twice", f.chandler == null and out(f._boss_out))
-	await tp(Vector3(0, LOW + 0.1, -72), N, 60)
+	await tp(Vector3(0.0, LOW + 0.1, -73.32), N, 60)
 	ok("and nothing starts", f.boss_state == 2)
 	for k in 6:
 		await enter_again()

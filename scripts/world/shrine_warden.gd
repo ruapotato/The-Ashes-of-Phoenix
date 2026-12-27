@@ -10,6 +10,8 @@ extends Warden
 const BURN_TIME := 4.5
 const HITS_PER_BURN := 3
 const WAVE_SPEED := 7.5
+const WAVE_REACH := 27.0         # a ring runs on until it has crossed the hall, wherever she has gone
+const LONG_STRIDE := 2.4          # how much faster it comes when she keeps far away from it
 const OPEN_AFTER_BLOW := 1.0      # how long the chest stays open once the fists are down
 
 var burning := 0.0
@@ -122,7 +124,7 @@ func _send_wave(wait: float) -> void:
 	var curls: MultiMeshInstance3D = BossBody.crest(_wave_mat, "curl")
 	ring.add_child(curls)
 	curls.global_position = Vector3(global_position.x, 0.02, global_position.z)
-	BossBody.run_crest(curls, 1.5, 17.0)
+	BossBody.run_crest(curls, 1.5, WAVE_REACH)
 	_waves.append([ring, 1.5, wait])
 
 
@@ -143,13 +145,13 @@ func _run_waves(delta: float, ember: Node3D) -> void:
 		var before: float = w[1]
 		w[1] = before + WAVE_SPEED * delta
 		ring.scale = Vector3(float(w[1]), 1.0, float(w[1]))
-		BossBody.run_crest(ring.get_child(0) as MultiMeshInstance3D, float(w[1]), 17.0)
+		BossBody.run_crest(ring.get_child(0) as MultiMeshInstance3D, float(w[1]), WAVE_REACH)
 		if dist >= before and dist < float(w[1]) and (ember as CharacterBody3D).is_on_floor() and absf(ember.global_position.y) < 0.6 and ember.has_method("hurt"):
 			var h0: int = GameState.hearts
 			ember.hurt(1, ember.global_position)        # from under her own feet: nothing to raise a shield against
 			if GameState.hearts < h0:
 				_soaked += 1
-		if float(w[1]) > 17.0:
+		if float(w[1]) > WAVE_REACH:
 			ring.queue_free()
 			_waves.erase(w)
 
@@ -183,12 +185,14 @@ func _physics_process(delta: float) -> void:
 			_shut = false
 		_prev = _state
 	_run_waves(delta, ember)
-	if hp <= 6 and _state == "chase":
-		# hurt, it comes on faster
+	if _state == "chase":
+		# hurt, it comes on faster; and it does not let her keep the whole length of the hall between them
 		var to: Vector3 = ember.global_position - global_position
 		to.y = 0.0
-		velocity = to.normalized() * 1.2
-		move_and_slide()
+		var more: float = (1.2 if hp <= 6 else 0.0) + LONG_STRIDE * smoothstep(5.0, 11.0, to.length())
+		if more > 0.0:
+			velocity = to.normalized() * more
+			move_and_slide()
 	if not hint_given and _wasted >= 4:
 		hint_given = true
 		GameState.show_message("Flick: \"Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!\"")
