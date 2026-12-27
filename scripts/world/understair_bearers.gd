@@ -14,7 +14,7 @@ signal done_
 const WIDE := 1.35             # half its width, and room for her beside it
 const LONG := 1.55                    # from the middle to the front of the coffin
 const RUN := 10.5
-const EDGE := 9.6                     # where the wall stops them
+const EDGE := 11.8                     # where the wall stops them
 
 var music_cue := "combat"
 var arena := Vector3.ZERO
@@ -235,10 +235,10 @@ func _physics_process(delta: float) -> void:
 		"walk":
 			_turn(to, 0.95 + 0.25 * (4 - n), delta)
 			if to.length() > 3.4:
-				go_v = global_basis.z * (2.1 if n > 2 else 1.7)
+				go_v = global_basis.z * ((2.1 if n > 2 else 1.7) + 1.2 * smoothstep(6.0, 12.0, to.length()))
 			if n <= 2 and st > 2.6 and to.length() < 4.6:
 				go("creak")
-			elif st > 2.4 and _ahead(to) > 0.95 and to.length() < 12.0:
+			elif st > 2.4 and _ahead(to) > 0.95 and to.length() < 16.0:
 				go("dip")
 				Sfx.play("stone", -8.0, 1.3)
 		"dip":
@@ -252,7 +252,7 @@ func _physics_process(delta: float) -> void:
 			go_v = global_basis.z * (RUN if n > 2 else 7.5)
 			_ram(ember)
 			var nose: Vector3 = out + global_basis.z * LONG
-			if st > 0.15 and nose.length() > EDGE and nose.dot(global_basis.z) > 0.0 or st > 2.2:
+			if st > 0.15 and nose.length() > EDGE and nose.dot(global_basis.z) > 0.0 or st > 2.6:
 				go("stars")
 				Sfx.play("stone", 0.0, 0.7)
 				_dust(global_position + global_basis.z * 1.8)
@@ -334,7 +334,7 @@ func _leap(to: Vector3) -> void:
 	_from = global_position
 	_to = global_position + to.limit_length(4.2)
 	var o: Vector3 = (_to - arena) * Vector3(1, 0, 1)
-	_to = arena + o.limit_length(9.0)
+	_to = arena + o.limit_length(11.2)
 
 
 func _ram(ember: EmberPlayer) -> void:

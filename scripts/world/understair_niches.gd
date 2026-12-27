@@ -5,12 +5,12 @@ extends UnderStairStreets
 ## East, in earth: the Night Garden (what opens in the dark, what opens in the light), the Lantern Room (what casts which
 ## shadow), and the Arbour (the GARDEN lamp).
 
-const CRUST := Rect2(-33.6, -28.4, 9.6, 8.4)          # the thin floor (x, z, width, depth)
+const CRUST := Rect2(-33.6, -25.6, 9.6, 8.4)          # the thin floor (x, z, width, depth)
 const PIT := 6.4
-const PAN_A := Vector3(-32.2, MID, -74.5)             # the heavy pan, and the one the lamp stands on
-const PAN_B := Vector3(-23.6, MID, -74.5)
-const SCREEN := -82.2
-const TRACK := -71.0
+const PAN_A := Vector3(-36.2, MID, -78.3)             # the heavy pan, and the one the lamp stands on
+const PAN_B := Vector3(-27.6, MID, -78.3)
+const SCREEN := -86.2
+const TRACK := -75.0
 const STOPS: Array[float] = [23.0, 25.3, 27.6, 30.0, 32.4]
 const HIGHS: Array[float] = [1.25, 1.90, 2.60]
 const FIT := Vector2i(3, 1)                           # where the lantern must stand for every hand to be full
@@ -186,7 +186,7 @@ func _slide_lid(at_once: bool) -> void:
 
 func _eggshell() -> void:
 	var r: Room = enter("eggshell")
-	r.back = Vector3(-28.0, MID + 0.3, -30.2)
+	r.back = Vector3(-28.0, MID + 0.3, -30.6)
 	var c: Rect2 = CRUST
 	# under it: a shallow cellar, and steps back up on the east side
 	deck(c.position.x - 0.6, c.end.x + 2.6, c.position.y - 0.6, c.end.y + 0.6, PIT, 0.5, rings("bone", Vector2.ZERO))
@@ -222,14 +222,14 @@ func _eggshell() -> void:
 	var y := MID
 	rail(PackedVector3Array([Vector3(x1 + 0.1, y, c.end.y + 0.2), Vector3(x1 + 0.1, y, c.get_center().y), Vector3(x1 + 0.1, y, c.position.y - 0.2), Vector3(c.end.x, y, c.position.y - 0.2), Vector3(c.get_center().x, y, c.position.y - 0.2), Vector3(c.position.x - 0.2, y, c.position.y - 0.2), Vector3(c.position.x - 0.2, y, c.get_center().y), Vector3(c.position.x - 0.2, y, c.end.y + 0.2), Vector3(c.get_center().x, y, c.end.y + 0.2), Vector3(c.end.x - 0.1, y, c.end.y + 0.2)]), "bone", 1.0)
 	rail(PackedVector3Array([Vector3(c.end.x, y, c.position.y), Vector3(c.end.x, y, c.get_center().y), Vector3(c.end.x, y, c.end.y)]), "bone", 1.0)
-	lay_out("light", UnderStairFolk.new("child"), Vector3(-25.2, MID, -27.2), 0.0)
+	lay_out("light", UnderStairFolk.new("child"), Vector3(-25.2, MID, -24.4), 0.0)
 	shell_plate = plate(Vector3(c.position.x + 1.1, MID, c.end.y - 1.1), "dead", 1.05)
 	shell_plate.position.y = MID + 0.01
-	shell_cage = bars(Vector3(-28.0, MID + 1.6, -17.9), Vector3(3.6, 3.2, 0.12))
+	shell_cage = bars(Vector3(-28.0, MID + 1.6, -12.3), Vector3(3.6, 3.2, 0.12))
 	for sx: float in [-1.0, 1.0]:
-		_block(Vector3(0.5, 3.4, 1.5), Vector3(-28.0 + sx * 2.0, MID + 1.7, -17.6), stone("bone"))
-	_block(Vector3(4.6, 0.4, 1.7), Vector3(-28.0, MID + 3.4, -17.6), stone("bone"))
-	chest_k4 = key_chest(Vector3(-28.0, MID, -17.15), PI, false, "k4")
+		_block(Vector3(0.5, 3.4, 1.5), Vector3(-28.0 + sx * 2.0, MID + 1.7, -12.0), stone("bone"))
+	_block(Vector3(4.6, 0.4, 1.7), Vector3(-28.0, MID + 3.4, -12.0), stone("bone"))
+	chest_k4 = key_chest(Vector3(-28.0, MID, -11.55), PI, false, "k4")
 	chest_k4._inter.enabled = false
 	shell_plate.changed.connect(func(down: bool) -> void:
 		if down and not done("shell"):
@@ -238,13 +238,13 @@ func _eggshell() -> void:
 			chest_k4._inter.enabled = true
 			thank()
 			tell("At the far end of the room, a cage goes up into the ceiling and stays there.\n---\nFlick: \"It worked! Thank you, skeleton!\""))
-	carving(Vector3(-31.4, MID, -30.0), 0.5, T_SHELL)
-	draught(Vector3(-24.6, MID, -30.2))
-	_light(Vector3(-28, MID + 4.6, -24), Color(0.80, 0.90, 1.0), 2.6, 12.0)
-	_light(Vector3(-28, PIT + 1.6, -24), Color(0.40, 0.56, 1.0), 1.6, 8.0)
-	dress_room("eggshell", 6, [Vector3(-28, 0, -16)])
+	carving(Vector3(-31.6, MID, -29.6), 0.5, T_SHELL)
+	draught(Vector3(-24.2, MID, -29.6))
+	_light(Vector3(-28.0, MID + 4.6, -21.2), Color(0.80, 0.90, 1.0), 2.6, 12.0)
+	_light(Vector3(-28.0, PIT + 1.6, -21.2), Color(0.40, 0.56, 1.0), 1.6, 8.0)
+	dress_room("eggshell", 8, [Vector3(-28, 0, -10)])
 	_say("eggshell", "The middle of the floor is so thin that you can see through it.")
-	_pack("eggshell", "eggshell", [["c", Vector3(-33.4, MID + 0.3, -30.4)]])
+	_pack("eggshell", "eggshell", [["c", Vector3(-35.8, MID + 0.3, -15.4)]])
 
 
 func _lift_cage(cage: Node3D, at_once: bool) -> void:
@@ -336,11 +336,11 @@ func _quiet_hall() -> void:
 		ch.position = (PAN_A if k == 0 else PAN_B) + Vector3(0, 5.0, 0)
 		_pan_chain.append(ch)
 	lay_out("doorman", FoeDoorman.new(), bed_niche(r, 0.35), -1.2)
-	draught(Vector3(-28.0, MID, -80.2))
-	carving(Vector3(-28.0, MID, -76.6), 0.0, T_PANS)
-	_light(Vector3(-28, MID + 4.8, -74), Color(0.72, 0.86, 1.0), 2.6, 13.0)
-	_light(Vector3(-21, MID + 3.0, -70), Color(1.0, 0.82, 0.56), 1.6, 8.0)
-	dress_room("quiet", 7, [r_spot(r, 0.35)])
+	draught(Vector3(-32.0, MID, -85.88))
+	carving(Vector3(-32.0, MID, -80.4), 0.0, T_PANS)
+	_light(Vector3(-32.0, MID + 4.8, -77.8), Color(0.72, 0.86, 1.0), 2.8, 18.0)
+	_light(Vector3(-23, MID + 3.4, -71), Color(1.0, 0.82, 0.56), 2.0, 11.0)
+	dress_room("quiet", 10, [r_spot(r, 0.35)])
 	_say("quiet", "There are two holes in the floor, with a big wheel above each one. A bright white light shines up through one of them.")
 
 
@@ -382,7 +382,7 @@ func _tick_pans(delta: float) -> void:
 
 func _garden() -> void:
 	var r: Room = enter("garden")
-	r.back = Vector3(20.0, MID + 0.3, -48)
+	r.back = Vector3(18.0, MID + 0.3, -48)
 	# the light-lock: a door that cannot shut its eyes
 	enter("well2")
 	eye_lamp = lamp(Vector3(9.0, MID, -51.6), "stand", Color(1.0, 0.70, 0.36), 2.4, 8.0)
@@ -396,38 +396,38 @@ func _garden() -> void:
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
 	enter("garden")
-	pond(PackedVector2Array([Vector2(24.4, -49.8), Vector2(27.0, -51.4), Vector2(31.0, -51.0), Vector2(33.2, -48.6), Vector2(32.0, -45.6), Vector2(28.0, -44.8), Vector2(25.2, -46.4)]), MID - 0.22, 1.0, Vector2.ZERO, "garden")
-	for e: Array in [[21.4, -41.4, 1.0], [35.4, -43.0, 1.2], [36.0, -53.0, 0.9], [20.8, -54.6, 0.8]]:
+	pond(PackedVector2Array([Vector2(24.4, -46.3), Vector2(27.0, -47.9), Vector2(31.0, -47.5), Vector2(33.2, -45.1), Vector2(32.0, -42.1), Vector2(28.0, -41.3), Vector2(25.2, -42.9)]), MID - 0.22, 1.0, Vector2.ZERO, "garden")
+	for e: Array in [[20.2, -34.8, 1.1], [37.2, -36.2, 1.5], [38.4, -51.0, 1.1], [18.8, -53.6, 1.0], [30.4, -33.0, 1.2]]:
 		_pale_tree(Vector3(e[0], MID, e[1]), e[2])
 	var g := RandomNumberGenerator.new()
 	g.seed = 77
-	for i in 64:
+	for i in 116:
 		var a: float = g.randf() * TAU
 		var f: float = sqrt(g.randf_range(0.12, 0.86))
-		var e: Vector2 = Vector2(28, -48).lerp(r.edge(a), f)
-		if absf(e.x - 28.0) < 2.0 and e.y < -51.0 or absf(e.y + 48.0) < 1.7 and e.x < 23.0 or Vector2(e.x - 28.6, e.y + 48.2).length() < 5.0:
+		var e: Vector2 = Vector2(28, -44.5).lerp(r.edge(a), f)
+		if absf(e.x - 28.0) < 2.0 and e.y < -51.0 or absf(e.y + 48.0) < 1.7 and e.x < 23.0 or Vector2(e.x - 28.6, e.y + 44.7).length() < 5.0:
 			continue
 		_flower(Vector3(e.x, MID, e.y), g)
-	for p: Vector3 in [Vector3(23.4, MID, -54.2), Vector3(32.6, MID, -54.2), Vector3(20.2, MID, -43.6)]:
+	for p: Vector3 in [Vector3(23.4, MID, -54.2), Vector3(32.6, MID, -54.2), Vector3(18.7, MID, -37.5)]:
 		l_beds.append(lamp(p, "stand", Color(1.0, 0.86, 0.58), 3.0, 9.0))
 	l_beds[2].set_lit(false, true)
 	hedges.clear()
 	_hedge(P_GATE, true, true)
 	_hedge(G_GATE, false, true)
-	_hedge(Vector3(19.0, MID, -41.2), false, false, 0.72)
-	spill([Vector3(18.0, MID + 0.3, -40.2), Vector3(18.7, MID + 0.3, -39.8), Vector3(17.7, MID + 0.3, -41.0), Vector3(18.3, MID + 0.3, -40.8)], 5)
-	draught(Vector3(34.6, MID, -49.0))
-	carving(Vector3(24.6, MID, -42.2), 0.3, T_GARDEN)
+	_hedge(Vector3(17.5, MID, -35.1), false, false, 0.72)
+	spill([Vector3(16.5, MID + 0.3, -34.1), Vector3(17.2, MID + 0.3, -33.7), Vector3(16.2, MID + 0.3, -34.9), Vector3(16.8, MID + 0.3, -34.7)], 5)
+	draught(Vector3(37.0, MID, -45.6))
+	carving(Vector3(24.0, MID, -37.2), 0.3, T_GARDEN)
 	var it := Interactable.new("Look at the grave", 1.8, func() -> void: tell("This is a very small grave with a bone on it.\n\nGOOD DOG."))
-	it.position = Vector3(35.0, MID + 0.6, -45.4)
+	it.position = Vector3(37.4, MID + 0.6, -41.4)
 	_root.add_child(it)
-	_part(_root, MeshKit.round_box(Vector3(0.46, 0.56, 0.12), 0.06, 0.03), stone("bone"), Vector3(35.4, MID + 0.26, -45.4)).rotation.y = -1.3
-	_light(Vector3(28, MID + 5.0, -48), Color(0.70, 0.66, 1.0), 2.4, 14.0)
-	_light(Vector3(29, MID + 0.8, -48), Color(0.52, 0.80, 1.0), 1.4, 7.0)
-	roots_in(r, 9, 2.6, 21)
-	dress_room("garden", 5, [Vector3(17, 0, -41), Vector3(39, 0, -48)])
+	_part(_root, MeshKit.round_box(Vector3(0.46, 0.56, 0.12), 0.06, 0.03), stone("bone"), Vector3(37.8, MID + 0.26, -41.4)).rotation.y = -1.3
+	_light(Vector3(28, MID + 6.4, -44.5), Color(0.70, 0.66, 1.0), 2.8, 19.0)
+	_light(Vector3(29, MID + 0.8, -44.5), Color(0.52, 0.80, 1.0), 1.4, 7.0)
+	roots_in(r, 14, 3.4, 21)
+	dress_room("garden", 9, [Vector3(16.5, 0, -34.5), Vector3(39, 0, -41.4)])
 	_say("garden", "Someone has planted a garden down here, in the dark, and everything is growing.\n---\nFlick: \"Oh, this is so nice! I wonder who waters it.\"")
-	_pack("garden", "garden", [["sexton", Vector3(29.5, MID + 0.1, -48.5)], ["m", Vector3(33, MID + 2.2, -42)]])
+	_pack("garden", "garden", [["sexton", Vector3(29.5, MID + 0.1, -45.0)], ["m", Vector3(34, MID + 2.2, -37)]])
 
 
 func _pale_tree(at: Vector3, s: float) -> void:
@@ -570,7 +570,7 @@ func _lantern_room() -> void:
 	var lamp_at := Vector2(STOPS[FIT.x], HIGHS[FIT.y])
 	var shapes: Array = [_poly_lantern(), _poly_peel(), _poly_spade()]
 	for k in 3:
-		var z: float = [-77.0, -78.0, -76.2][k]
+		var z: float = [-81.0, -82.0, -80.2][k]
 		var t: float = (SCREEN - TRACK) / (z - TRACK)
 		var at: Vector2 = lamp_at + ((goals[k] as Vector2) - lamp_at) / t
 		var hold := StaticBody3D.new()
@@ -601,22 +601,22 @@ func _lantern_room() -> void:
 	_part(head_, MeshKit.column([[0.14, 0.14, 0.14], [0.17, 0.15, 0.15], [0.28, 0.03, 0.03]], 6), brass(), Vector3.ZERO)
 	_part(head_, _ball, glow_mat("bulb", Color(1.0, 0.86, 0.55), 1.8), Vector3.ZERO, Vector3.ONE * 0.10)
 	_light(Vector3(0, 0.1, -0.5), Color(1.0, 0.82, 0.52), 2.6, 12.0, head_)
-	wash_lamp = lamp(Vector3(26.0, MID, -80.6), "stand", Color(1.0, 0.90, 0.70), 3.4, 11.0)
+	wash_lamp = lamp(Vector3(26.0, MID, -84.6), "stand", Color(1.0, 0.90, 0.70), 3.4, 11.0)
 	wash_lamp.out.connect(func() -> void:
 		if once("wash"):
 			tell("Now only the small lantern is burning. You can see sharp black shadows on the far wall.")
 	)
-	lever_x = lever(Vector3(25.0, MID, -69.0), PI, "Push the lantern along", func() -> void: _push(Vector2i(1, 0)))[0]
-	lever_y = lever(Vector3(31.0, MID, -69.0), PI, "Wind the lantern up or down", func() -> void: _push(Vector2i(0, 1)))[0]
-	carving(Vector3(21.6, MID, -71.6), 0.6, T_LANTERN)
-	draught(Vector3(34.6, MID, -73.2))
+	lever_x = lever(Vector3(25.0, MID, -73.0), PI, "Push the lantern along", func() -> void: _push(Vector2i(1, 0)))[0]
+	lever_y = lever(Vector3(31.0, MID, -73.0), PI, "Wind the lantern up or down", func() -> void: _push(Vector2i(0, 1)))[0]
+	carving(Vector3(20.4, MID, -72.4), 0.6, T_LANTERN)
+	draught(Vector3(36.4, MID, -73.6))
 	_cart_at = Vector2(STOPS[0], HIGHS[0])
 	_cast_all()
 	door_arbour = way_door("lantern", "arbour", true, 0.5)
-	_light(Vector3(28, MID + 4.6, -70), Color(1.0, 0.62, 0.42), 1.4, 10.0)
-	dress_room("lantern", 6, [Vector3(28, 0, -84), Vector3(24, 0, -84), Vector3(32, 0, -84), Vector3(35, 0, -82), Vector3(20, 0, -82)])
+	_light(Vector3(28, MID + 5.4, -71), Color(1.0, 0.62, 0.42), 1.8, 14.0)
+	dress_room("lantern", 9, [Vector3(28, 0, -88), Vector3(24, 0, -88), Vector3(32, 0, -88), Vector3(36, 0, -86), Vector3(20, 0, -86)])
 	_say("lantern", "Three people are painted on the wall. They are holding out their hands, but the hands are empty.")
-	_pack("lantern", "lantern", [["g", Vector3(22.0, MID + 0.1, -76.0)], ["g", Vector3(34.0, MID + 0.1, -77.0)]])
+	_pack("lantern", "lantern", [["g", Vector3(21.6, MID + 0.1, -76.6)], ["g", Vector3(34.4, MID + 0.1, -70.6)]])
 
 
 static func _poly_lantern() -> Array:

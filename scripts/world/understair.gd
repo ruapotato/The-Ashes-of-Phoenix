@@ -35,7 +35,7 @@ extends UnderStairLofts
 ##
 ## One file to a level: understair_kit <- _streets (and the stair) <- _niches <- _works <- _deeps <- _lofts <- this.
 
-const SLEEP := Vector3(0, LOW, -79.5)
+const SLEEP := Vector3(0, LOW, -82.1)
 const MURAL := "This painting shows Sunreach at night. All the windows are dark, and everyone is asleep.\n\nA red-haired girl in a long coat is walking up a flight of stairs with a lamp. She is looking back, with a finger on her lips.\n---\nA tall figure is standing in the corner. He is the only one who is not asleep."
 const T_MAP := "There is a map on the floor. It shows the city, the lake, the mountain, the wood, the moor and the canyon.\n---\nBut it does not show any roads, only roots. They all grow toward the same place.\n\nIn the middle of the map, there is a big tree.\n---\nFlick looks at it for a long time.\n\nFlick: \"That's our tree, Ember,\" he says. \"That's the Roost.\""
 const T_PRINTS := "There are long grey footprints here, and they are icy cold.\n\nThey go straight across the map to the west, along the biggest root. They do not come back."
@@ -80,31 +80,31 @@ func _plan() -> void:
 		_chamber("well%d" % k, ["Foot of the Stair", "The Great Stair", "The Great Stair", "Head of the Stair"][k], "well", Vector3(0, LOW + 9.0 * k, -48), 12, 12, 9.0 if k < 3 else 8.6, {"tube": k < 3, "p": 2.3, "sd": 2.0, "piers": 0, "low": 1.6 if k == 0 else 0.3})
 	# ---- y 18
 	_chamber("landing", "The Landing", "street", Vector3(0, TOP, 1.0), 5.4, 6.4, 7.0, {"p": 2.8, "piers": 5})
-	_chamber("street", "Old Street", "street", Vector3(0, TOP, -20), 8.6, 12.2, 8.6, {"p": 3.4, "piers": 0, "sd": 1.2})
-	_chamber("parlour", "The Marrables' Parlour", "house", Vector3(-21, TOP, -20), 7.0, 6.6, 6.2, {"p": 4.6, "piers": 0})
-	_chamber("tallow", "Tallow's", "house", Vector3(21, TOP, -20), 7.4, 7.2, 8.4, {"p": 4.0, "piers": 0})
+	_chamber("street", "Old Street", "street", Vector3(0, TOP, -20), 11.6, 12.6, 10.4, {"p": 3.4, "piers": 0, "sd": 1.2})
+	_chamber("parlour", "The Marrables' Parlour", "house", Vector3(-24, TOP, -20), 7.0, 6.6, 6.2, {"p": 4.6, "piers": 0})
+	_chamber("tallow", "Tallow's", "house", Vector3(28, TOP, -20), 11.4, 11.2, 10.6, {"p": 4.0, "piers": 0})
 	# ---- y 9
 	_chamber("ossuary", "The Family Niches", "bone", Vector3(-28, MID, -48), 10, 8.6, 7.4, {"bare": Rect2(-39.0, -56.0, 4.0, 16.0)})
-	_chamber("eggshell", "The Eggshell Room", "bone", Vector3(-28, MID, -24), 9.6, 8.4, 7.2, {"p": 5.0, "piers": 8, "low": 3.0})
-	_chamber("quiet", "The Quiet Hall", "bone", Vector3(-28, MID, -74), 10, 9.2, 7.6, {"p": 3.0})
-	_chamber("garden", "The Night Garden", "garden", Vector3(28, MID, -48), 11.2, 9.6, 7.8, {"p": 2.4, "piers": 0})
-	_chamber("lantern", "The Lantern Room", "brick", Vector3(28, MID, -75), 10.2, 8.8, 7.4, {"p": 5.0, "bare": Rect2(18.0, -85.0, 20.0, 6.0)})
+	_chamber("eggshell", "The Eggshell Room", "bone", Vector3(-28, MID, -21.2), 11.6, 11.2, 8.0, {"p": 5.0, "piers": 10, "low": 3.0})
+	_chamber("quiet", "The Quiet Hall", "bone", Vector3(-32, MID, -77.8), 13.2, 13.0, 9.8, {"p": 3.0})
+	_chamber("garden", "The Night Garden", "garden", Vector3(28, MID, -44.5), 13.2, 13.2, 10.4, {"p": 2.4, "piers": 0})
+	_chamber("lantern", "The Lantern Room", "brick", Vector3(28, MID, -77.2), 11.4, 11.0, 9.2, {"p": 5.0, "bare": Rect2(17.0, -89.0, 22.0, 6.0)})
 	_chamber("arbour", "The Arbour", "garden", Vector3(49, MID, -75), 7.0, 7.0, 6.6, {"p": 2.1, "piers": 0})
 	# ---- y 0
-	_chamber("works", "The Bell-works", "works", Vector3(28, 0, -48), 11.4, 10.0, 7.6, {"p": 4.4})
+	_chamber("works", "The Bell-works", "works", Vector3(28, 0, -48), 11.8, 11.4, 7.6, {"p": 4.4})
 	_chamber("mould", "The Moulding Room", "works", Vector3(28, 0, -75), 9.6, 8.6, 7.6, {"p": 3.2})
-	_chamber("bearers", "The Bearers' Court", "bier", BIER, 12.2, 12.2, 7.8, {"sides": 10, "piers": 10})
-	_chamber("cradle", "The Cradle", "bier", Vector3(22, 0, -19), 6.6, 6.6, 6.4, {"p": 2.1, "piers": 6})
+	_chamber("bearers", "The Bearers' Court", "bier", BIER, 14.4, 14.4, 11.0, {"sides": 10, "piers": 10})
+	_chamber("cradle", "The Cradle", "bier", Vector3(24.4, 0, -16.8), 6.6, 6.6, 6.4, {"p": 2.1, "piers": 6})
 	_chamber("chapel", "The Drowned Chapel", "chapel", Vector3(-28, 0, -48), 10.6, 10.0, 7.8, {"p": 4.6, "piers": 8, "low": 3.4})
 	_chamber("vestry", "The Vestry", "chapel", Vector3(-28, 0, -24), 8.6, 7.8, 5.7, {"p": 4.0, "piers": 6})
-	_chamber("scales", "The Scale House", "works", Vector3(-28, 0, -74), 10, 9.2, 9.0, {"tube": true, "p": 3.0, "low": 1.6, "piers": 8})
+	_chamber("scales", "The Scale House", "works", Vector3(-32, 0, -77.8), 13.2, 13.0, 9.0, {"tube": true, "p": 3.0, "low": 1.6, "piers": 10})
 	# ---- y -9
-	_chamber("quench", "The Quench", "canal", Vector3(28, LOW, -48), 11.4, 10.0, 9.0, {"tube": true, "p": 4.4, "low": 4.0, "piers": 8})
-	_chamber("stage", "The Ferry Stage", "canal", Vector3(-28, LOW, -48), 9.2, 8.4, 7.4, {"p": 3.0})
-	_chamber("canal", "The Dark Water", "canal", Vector3(-28, LOW, -77), 8.6, 15.0, 7.4, {"p": 5.0, "piers": 10, "low": 4.4})
-	_chamber("farbank", "The Far Bank", "root", Vector3(-28, LOW, -106), 8.4, 8.0, 7.6, {"p": 2.4, "piers": 0})
-	_chamber("sleep", "The Long Sleep", "sleep", SLEEP, 15.0, 15.0, 13.0, {"p": 2.2, "piers": 12})
-	_chamber("root", "The Root Room", "root", Vector3(0, LOW, -107), 8.8, 8.4, 8.0, {"p": 2.3, "piers": 0})
+	_chamber("quench", "The Quench", "canal", Vector3(28, LOW, -48), 11.8, 11.4, 9.0, {"tube": true, "p": 4.4, "low": 4.0, "piers": 8})
+	_chamber("stage", "The Ferry Stage", "canal", Vector3(-28, LOW, -48), 11.6, 11.2, 7.4, {"p": 3.0})
+	_chamber("canal", "The Dark Water", "canal", Vector3(-30.4, LOW, -77), 8.6, 15.0, 7.4, {"p": 5.0, "piers": 10, "low": 4.4})
+	_chamber("farbank", "The Far Bank", "root", Vector3(-30.4, LOW, -109.4), 11.7, 11.4, 9.8, {"p": 2.4, "piers": 0})
+	_chamber("sleep", "The Long Sleep", "sleep", SLEEP, 17.6, 17.6, 15.6, {"p": 2.4, "piers": 14})
+	_chamber("root", "The Root Room", "root", Vector3(0, LOW, -112.2), 8.8, 8.4, 8.0, {"p": 2.3, "piers": 0})
 
 	_way("landing", "n", "street", 0.0)
 	_way("street", "w", "parlour", -20.0)
@@ -119,15 +119,15 @@ func _plan() -> void:
 	_way("well1", "e", "works", -48.0)
 	_way("well1", "w", "chapel", -48.0)
 	_way("well1", "s", "bearers", 0.0)
-	_way("bearers", "e", "cradle", -19.0)
+	_way("bearers", "e", "cradle", -16.8)
 	_way("works", "n", "mould", 28.0)
 	_way("chapel", "s", "vestry", -28.0)
 	_way("chapel", "n", "scales", -28.0)
 	_way("well0", "e", "quench", -48.0)
 	_way("well0", "w", "stage", -48.0)
 	_way("well0", "n", "sleep", 0.0)
-	_way("stage", "n", "canal", -28.0)
-	_way("canal", "n", "farbank", -28.0)
+	_way("stage", "n", "canal", -30.4)
+	_way("canal", "n", "farbank", -30.4)
 	_way("sleep", "n", "root", 0.0)
 	_plan_lofts()
 	for e: Array in [["well0", "well1"], ["well1", "well2"], ["well2", "well3"], ["quiet", "scales"], ["works", "quench"]]:
@@ -138,12 +138,12 @@ func _plan() -> void:
 	_cut("eggshell", rect_poly(CRUST.position.x, CRUST.end.x + 2.0, CRUST.position.y, CRUST.end.y), false)
 	_cut("quiet", disc_poly(Vector2(PAN_A.x, PAN_A.z), 1.82, 30), false)
 	_cut("quiet", disc_poly(Vector2(PAN_B.x, PAN_B.z), 1.82, 30), false)
-	_cut("garden", PackedVector2Array([Vector2(24.4, -49.8), Vector2(27.0, -51.4), Vector2(31.0, -51.0), Vector2(33.2, -48.6), Vector2(32.0, -45.6), Vector2(28.0, -44.8), Vector2(25.2, -46.4)]), false)
+	_cut("garden", PackedVector2Array([Vector2(24.4, -46.3), Vector2(27.0, -47.9), Vector2(31.0, -47.5), Vector2(33.2, -45.1), Vector2(32.0, -42.1), Vector2(28.0, -41.3), Vector2(25.2, -42.9)]), false)
 	_cut("works", rect_poly(GRID.x, GRID.x + CELL * 6, GRID.y, GRID.y + CELL * 5), false)
 	_cut("chapel", rect_poly(-34.4, -21.4, -55.0, -49.6), false)
 	_cut("chapel", rect_poly(-34.4, -21.4, -46.4, -41.0), false)
 	_cut("quench", rect_poly(20.4, 35.6, -54.4, -41.6), false)
-	_cut("canal", rect_poly(-35.6, -20.4, -87.0, -67.0), false)
+	_cut("canal", rect_poly(-38.0, -22.8, -87.0, -67.0), false)
 
 
 ## What Flick says when Ember asks: the next thing there is to do, going by what has been done.
@@ -226,45 +226,45 @@ func _build_sleep() -> void:
 	_boss_in = way_door("well0", "sleep", false, 0.75)
 	_boss_out = way_door("sleep", "root", not _boss_beaten(), 0.5)
 	# beds, all round: a hall for sleeping in. The beds have been turned down
-	for k in 14:
-		var a: float = TAU * (k + 0.5) / 14.0
+	for k in 16:
+		var a: float = TAU * (k + 0.5) / 16.0
 		if absf(angle_difference(a, PI * 0.5)) < 0.36 or absf(angle_difference(a, -PI * 0.5)) < 0.36:
 			continue
-		var at: Vector3 = SLEEP + Vector3(cos(a) * 13.3, 0, sin(a) * 13.3)
+		var at: Vector3 = SLEEP + Vector3(cos(a) * 16.3, 0, sin(a) * 16.3)
 		tomb(at, -a, "sleep", ["widow", "porter", "baker", "ringer"][k % 4] if k % 2 == 0 else "")
-	_part(_root, MeshKit.ring(6.0, 6.0, Vector2(0.10, 0.02), 70, 5), brass(), SLEEP + Vector3(0, 0.01, 0))
-	_part(_root, MeshKit.ring(11.6, 11.6, Vector2(0.10, 0.02), 90, 5), brass(), SLEEP + Vector3(0, 0.01, 0))
+	_part(_root, MeshKit.ring(7.2, 7.2, Vector2(0.02, 0.09), 80, 5), brass(), SLEEP + Vector3(0, 0.01, 0))
+	_part(_root, MeshKit.ring(13.8, 13.8, Vector2(0.02, 0.09), 110, 5), brass(), SLEEP + Vector3(0, 0.01, 0))
 	for k in 12:
 		var a: float = TAU * k / 12.0
 		var o := Vector3(cos(a), 0, sin(a))
-		_part(_root, MeshKit.tube(PackedVector3Array([SLEEP + o * 6.0 + Vector3(0, 0.015, 0), SLEEP + o * 11.6 + Vector3(0, 0.015, 0)]), [Vector2(0.05, 0.015), Vector2(0.05, 0.015)], 5, Vector3.UP), brass(), Vector3.ZERO)
+		_part(_root, MeshKit.tube(PackedVector3Array([SLEEP + o * 7.2 + Vector3(0, 0.015, 0), SLEEP + o * 13.8 + Vector3(0, 0.015, 0)]), [Vector2(0.015, 0.05), Vector2(0.015, 0.05)], 5, Vector3.UP), brass(), Vector3.ZERO)
 	# a wheel of candles, hung over the middle
 	var wheel := Node3D.new()
-	wheel.position = SLEEP + Vector3(0, 8.4, 0)
+	wheel.position = SLEEP + Vector3(0, 9.6, 0)
 	_root.add_child(wheel)
-	_part(wheel, MeshKit.ring(3.2, 3.2, Vector2(0.12, 0.10), 50, 6), iron(), Vector3.ZERO)
-	_part(wheel, MeshKit.ring(1.6, 1.6, Vector2(0.10, 0.08), 36, 6), iron(), Vector3(0, 0.5, 0))
+	_part(wheel, MeshKit.ring(4.2, 4.2, Vector2(0.12, 0.10), 50, 6), iron(), Vector3.ZERO)
+	_part(wheel, MeshKit.ring(2.1, 2.1, Vector2(0.10, 0.08), 36, 6), iron(), Vector3(0, 0.5, 0))
 	for k in 6:
 		var a: float = TAU * k / 6.0
-		_part(wheel, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 3.2, 0, sin(a) * 3.2), Vector3(cos(a) * 1.6, 0.5, sin(a) * 1.6), Vector3(0, 3.6, 0)]), [0.05, 0.05, 0.04], 5), iron(), Vector3.ZERO)
+		_part(wheel, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 4.2, 0, sin(a) * 4.2), Vector3(cos(a) * 2.1, 0.5, sin(a) * 2.1), Vector3(0, 5.6, 0)]), [0.05, 0.05, 0.04], 5), iron(), Vector3.ZERO)
 	for e: Array in [[0.0, 3.0, 3.4], [2.1, 3.0, 3.4], [4.2, 3.0, 3.4]]:
-		_hall_lights.append(_light(SLEEP + Vector3(cos(float(e[0])) * 6.5, 6.4, sin(float(e[0])) * 6.5), Color(1.0, 0.80, 0.48), 3.0, 15.0))
-	_light(SLEEP + Vector3(0, 9.6, 0), Color(0.40, 0.50, 1.0), 2.6, 18.0)
+		_hall_lights.append(_light(SLEEP + Vector3(cos(float(e[0])) * 8.0, 7.4, sin(float(e[0])) * 8.0), Color(1.0, 0.80, 0.48), 3.4, 18.0))
+	_light(SLEEP + Vector3(0, 11.4, 0), Color(0.40, 0.50, 1.0), 2.9, 22.0)
 	# whoever will get up for her, on three shelves; and two gratings
-	lay_out("sleep_big", FoeDoorman.new(), SLEEP + Vector3(-11.0, 0.05, 4.4), 1.4)
-	lay_out("sleep_child", UnderStairFolk.new("child"), SLEEP + Vector3(11.2, 0.05, 3.8), -1.4)
-	lay_out("sleep_man", UnderStairFolk.new("ferryman"), SLEEP + Vector3(3.6, 0.05, -11.4), 0.0)
-	draught(SLEEP + Vector3(-11.4, 0, -2.6))
-	draught(SLEEP + Vector3(11.4, 0, -2.6))
-	draught(SLEEP + Vector3(4.0, 0, 11.2))
-	fight_pots("boss", [SLEEP + Vector3(-3.3, 0, 12.6), SLEEP + Vector3(-4.1, 0, 13.1), SLEEP + Vector3(-3.3, 0, -12.6), SLEEP + Vector3(-4.1, 0, -13.1), SLEEP + Vector3(3.2, 0, -13.3)], func() -> int: return 2 if _boss_beaten() else boss_state)
+	lay_out("sleep_big", FoeDoorman.new(), SLEEP + Vector3(-13.0, 0.05, 5.2), 1.4)
+	lay_out("sleep_child", UnderStairFolk.new("child"), SLEEP + Vector3(13.2, 0.05, 4.6), -1.4)
+	lay_out("sleep_man", UnderStairFolk.new("ferryman"), SLEEP + Vector3(4.2, 0.05, -13.6), 0.0)
+	draught(SLEEP + Vector3(-13.4, 0, -3.0))
+	draught(SLEEP + Vector3(13.4, 0, -3.0))
+	draught(SLEEP + Vector3(-6.0, 0, 12.0))
+	fight_pots("boss", [SLEEP + Vector3(-3.5, 0, 15.2), SLEEP + Vector3(-4.3, 0, 15.6), SLEEP + Vector3(-3.5, 0, -15.2), SLEEP + Vector3(-4.3, 0, -15.6), SLEEP + Vector3(3.4, 0, -15.9)], func() -> int: return 2 if _boss_beaten() else boss_state)
 	if not _boss_beaten():
 		chandler = UnderStairChandler.new()
 		chandler.arena = SLEEP
-		chandler.position = SLEEP + Vector3(0, 0.05, -7.0)
+		chandler.position = SLEEP + Vector3(0, 0.05, -8.4)
 		for k in 4:
 			var a: float = PI * 0.25 + k * PI * 0.5
-			var l := lamp(SLEEP + Vector3(cos(a) * 8.8, 0, sin(a) * 8.8), "stand", Color(1.0, 0.74, 0.36), 3.4, 9.0)
+			var l := lamp(SLEEP + Vector3(cos(a) * 10.6, 0, sin(a) * 10.6), "stand", Color(1.0, 0.74, 0.36), 3.6, 11.0)
 			l.scale = Vector3.ONE * 1.35
 			l.remove_from_group("flare_target")
 			l.set_lit(false, true)
@@ -311,7 +311,7 @@ func _lights_down(at_once: bool) -> void:
 func _tick_sleep(ember: EmberPlayer, delta: float) -> void:
 	if chandler == null or not is_instance_valid(chandler) or boss_state == 2:
 		return
-	var inside: bool = here == "sleep" and flat_dist(ember.global_position, SLEEP) < 13.6
+	var inside: bool = here == "sleep" and flat_dist(ember.global_position, SLEEP) < 16.0
 	if boss_state == 0 and inside and lamps_out() == 4 and GameState.message_text == "":
 		boss_state = 1
 		_move_door(_boss_in, false)
@@ -320,7 +320,7 @@ func _tick_sleep(ember: EmberPlayer, delta: float) -> void:
 			egg.take_back()
 		chandler.wake()
 		tell("You are in a big hall full of beds, and they are all empty.\n\nA very old man made of candle wax is walking along the rows with a long pole.\n---\n\"You can't put them out,\" he says, without turning around. \"She told me to keep them burning until she comes back.\"\n---\nWICK, THE CANDLE MAKER\nHe has not rested for nine hundred years.")
-	elif boss_state == 1 and not inside and flat_dist(ember.global_position, SLEEP) > 16.0 and not ember.hatching:
+	elif boss_state == 1 and not inside and flat_dist(ember.global_position, SLEEP) > 18.6 and not ember.hatching:
 		_boss_over()
 	elif boss_state == 1:
 		nudge(ember, delta, chandler.stage, [chandler.wicks, chandler.flame_hp, chandler.rounds], ["Flick: \"He's got candles all over his back.\"", "Flick: \"He always goes back to those four lamps.\"", "Flick: \"He looks so lonely without his people.\""][clampi(chandler.stage, 1, 3) - 1])
@@ -382,10 +382,10 @@ func _on_slept() -> void:
 
 func _build_root() -> void:
 	var r: Room = enter("root")
-	r.back = Vector3(0, LOW + 0.3, -101.0)
+	r.back = Vector3(0, LOW + 0.3, -106.2)
 	mural(Vector3(4.6, LOW + 2.2, r.wall_at("n", 4.6) + 0.9), -0.45, MURAL, Color(0.24, 0.26, 0.48), true)
 	# the map in the floor
-	var c := Vector3(0, LOW, -107.4)
+	var c := Vector3(0, LOW, -112.6)
 	_part(_root, MeshKit.column([[0.0, 3.7, 3.7], [0.06, 3.6, 3.6], [0.065, 0.01, 0.01]], 48), soft(Color(0.56, 0.54, 0.46)), c)
 	_part(_root, MeshKit.ring(3.65, 3.65, Vector2(0.14, 0.07), 60, 6), brass(), c + Vector3(0, 0.05, 0))
 	var g := RandomNumberGenerator.new()
@@ -423,9 +423,9 @@ func _build_root() -> void:
 	map_it.position = c + Vector3(0, 0.9, 3.4)
 	_root.add_child(map_it)
 	# the real thing, coming through the roof and going west
-	root(MeshKit.bezier(Vector3(7.8, LOW + 6.2, -109), Vector3(3.0, LOW + 7.6, -112), Vector3(-4.0, LOW + 5.0, -112.6), Vector3(-9.2, LOW + 2.4, -109.0), 14), 0.45, 0.95, "root")
-	root(MeshKit.bezier(Vector3(5.0, LOW + 7.0, -103), Vector3(0.0, LOW + 7.6, -102), Vector3(-6.0, LOW + 5.4, -103), Vector3(-9.0, LOW + 2.6, -106.0), 14), 0.26, 0.60, "root")
-	root(MeshKit.bezier(Vector3(-9.0, LOW + 2.2, -108.0), Vector3(-7.4, LOW + 0.8, -108.6), Vector3(-6.4, LOW + 0.2, -110.0), Vector3(-4.6, LOW - 0.15, -111.4), 9), 0.40, 0.10, "root", true)
+	root(MeshKit.bezier(Vector3(7.8, LOW + 6.2, -114.2), Vector3(3.0, LOW + 7.6, -117.2), Vector3(-4.0, LOW + 5.0, -117.8), Vector3(-9.2, LOW + 2.4, -114.2), 14), 0.45, 0.95, "root")
+	root(MeshKit.bezier(Vector3(5.0, LOW + 7.0, -108.2), Vector3(0.0, LOW + 7.6, -107.2), Vector3(-6.0, LOW + 5.4, -108.2), Vector3(-9.0, LOW + 2.6, -111.2), 14), 0.26, 0.60, "root")
+	root(MeshKit.bezier(Vector3(-9.0, LOW + 2.2, -113.2), Vector3(-7.4, LOW + 0.8, -113.8), Vector3(-6.4, LOW + 0.2, -115.2), Vector3(-4.6, LOW - 0.15, -116.6), 9), 0.40, 0.10, "root", true)
 	roots_in(r, 7, 1.8, 61)
 	# and somebody's feet
 	var rime := soft(Color(0.70, 0.80, 0.92), 0.25)
@@ -434,30 +434,30 @@ func _build_root() -> void:
 		_part(_root, _ball, rime, at, Vector3(0.20, 0.008, 0.055))
 		_part(_root, _ball, rime, at + Vector3(0.28, 0, 0), Vector3(0.07, 0.008, 0.045))
 	prints_it = Interactable.new("Look at the footprints", 1.8, func() -> void: tell(T_PRINTS))
-	prints_it.position = Vector3(-6.2, LOW + 0.9, -106.4)
+	prints_it.position = Vector3(-6.2, LOW + 0.9, -111.6)
 	_root.add_child(prints_it)
 	# the way out: a stair that nobody has used, up to a cellar door in the city
 	for k in 8:
-		_part(_root, MeshKit.round_box(Vector3(2.0, 0.34, 0.6), 0.05, 0.04, k), stone("root"), Vector3(5.4 + k * 0.42, LOW + 0.05 + k * 0.30, -103.2 + k * 0.10)).rotation.y = PI * 0.5 - 0.24
-	lit_arch(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.2), Vector3(8.0, LOW + 2.1, -102.9)), 1.7, 2.3, Color(1.0, 0.86, 0.62), "root")
-	beam(Vector3(7.9, LOW + 3.4, -102.9), Vector3(2.0, LOW + 0.1, -104.6), 0.7, 1.4, Color(1.0, 0.86, 0.62), 0.18)
-	Medal.altar(self, _root, "understair", Vector3(-0.4, LOW, -112.0), 0.0, stone("root"), brass())
+		_part(_root, MeshKit.round_box(Vector3(2.0, 0.34, 0.6), 0.05, 0.04, k), stone("root"), Vector3(5.4 + k * 0.42, LOW + 0.05 + k * 0.30, -108.4 + k * 0.10)).rotation.y = PI * 0.5 - 0.24
+	lit_arch(Transform3D(Basis(Vector3.UP, -PI * 0.5 - 0.2), Vector3(8.0, LOW + 2.1, -108.1)), 1.7, 2.3, Color(1.0, 0.86, 0.62), "root")
+	beam(Vector3(7.9, LOW + 3.4, -108.1), Vector3(2.0, LOW + 0.1, -109.8), 0.7, 1.4, Color(1.0, 0.86, 0.62), 0.18)
+	Medal.altar(self, _root, "understair", Vector3(-0.4, LOW, -117.2), 0.0, stone("root"), brass())
 	exit_it = Interactable.new("Go up into the evening", 2.4, func() -> void:
 		GameState.flags["understair_done"] = true
 		GameState.save_game()
 		get_tree().call_group("main", "goto", "town"))
-	exit_it.position = Vector3(5.2, LOW + 1.0, -103.4)
+	exit_it.position = Vector3(5.2, LOW + 1.0, -108.6)
 	_root.add_child(exit_it)
 	var blow := FoeKit.motes(Color(0.80, 0.92, 1.0, 0.5), 30, 2.6, 0.05, 2.6)
-	blow.position = Vector3(-7.4, LOW + 2.0, -107)
+	blow.position = Vector3(-7.4, LOW + 2.0, -112.2)
 	blow.direction = Vector3(1, 0, 0)
 	blow.spread = 20.0
 	blow.gravity = Vector3.ZERO
 	blow.ready.connect(func() -> void: blow.emitting = true)
 	_root.add_child(blow)
-	_light(Vector3(0, LOW + 5.0, -106), Color(0.74, 0.88, 1.0), 2.4, 12.0)
-	_light(Vector3(5.6, LOW + 3.0, -103.6), Color(1.0, 0.84, 0.60), 2.2, 8.0)
-	_light(Vector3(0, LOW + 1.8, -107.2), Color(1.0, 0.82, 0.50), 1.4, 5.0)
+	_light(Vector3(0, LOW + 5.0, -111.2), Color(0.74, 0.88, 1.0), 2.4, 12.0)
+	_light(Vector3(5.6, LOW + 3.0, -108.8), Color(1.0, 0.84, 0.60), 2.2, 8.0)
+	_light(Vector3(0, LOW + 1.8, -112.4), Color(1.0, 0.82, 0.50), 1.4, 5.0)
 	_say("root", "The air is cold. It comes from the west, along the roots, and it smells of home.")
 
 

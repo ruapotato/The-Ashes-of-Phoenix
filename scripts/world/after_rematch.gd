@@ -13,7 +13,7 @@ const HOME := "afterhall"
 ## [flag its fall sets, where she stands, which way she looks, what has been done in there by then]
 const FIGHTS := {
 	"sanctum": ["sanctum_boss", Vector3(0, 0.15, -75.4), PI, ["bd"]],
-	"shrine": ["warden_down", Vector3(23, 0.15, -126.0), PI, ["bd"]],
+	"shrine": ["warden_down", Vector3(32, 0.15, -161.0), PI, ["bd"]],
 	"forge": ["forge_boss", Vector3(0, 0.15, -61.6), PI, ["bd"]],
 	"heartwood": ["heartwood_boss", Vector3(0, 18.15, -47.4), 0.0, ["plug", "nursery", "k1", "choir", "walk_door", "k2", "beetle", "egg", "tap1", "lamps", "k3", "l_choir", "l_stair", "l_sluice",
 		"weigh_door", "k4", "l_years", "years", "tap2", "shelves", "k5", "l_whistle", "hollow", "tap3", "two", "loft_door", "peg", "great_door"]],

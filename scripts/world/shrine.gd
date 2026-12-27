@@ -39,6 +39,7 @@ const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
 const WATER := -2.2          # the surface of the still pools
 const LOW := -4.3            # floor of the undercroft
 const TIDE_DROP := 4.3       # how far the tide falls
+const GATE_TIME := 8.5       # how long the reed gallery's gate stays up: a clear run and three seconds over
 # the five lamps of each lamp hall: [distance out from the walkway, z]. The halls mirror each other east-west.
 const LAMPS: Array = [[4.0, -17.6], [10.0, -20.8], [6.0, -24.0], [11.0, -27.2], [3.5, -30.4]]
 const LAMPS_LIT: Array[int] = [0, 1, 3]
@@ -99,6 +100,7 @@ var _bell_fails := 0
 var _crypt_plaque: Interactable
 var deeps: ShrineDeeps              # the rooms between (shrine_deeps.gd)
 var watch: ShrineWatchers           # what the four of them do once they are woken
+var dress_: ShrineDress              # what stands about in the halls (shrine_dress.gd)
 var _bells_done := false
 var _bell_chest: Chest
 # 8 / 9. span and pike
@@ -147,6 +149,7 @@ func _init() -> void:
 	_roof = Mats.toon(Color(0.07, 0.10, 0.13), {"outline": 0.0, "rim": 0.0})
 	_tide_root = Node3D.new()
 	add_child(_tide_root)
+	dress_ = ShrineDress.new(self)
 	deeps = ShrineDeeps.new(self)
 	add_child(deeps)
 	_build_entry()
@@ -196,6 +199,7 @@ static func hint() -> String:
 
 func _ready() -> void:
 	super()
+	ShrineDress.out_of_sight(self)
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
 		GameState.show_message("Flick: \"Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom.\"")
@@ -276,57 +280,62 @@ func debug_complete() -> void:
 # ------------------------------------------------------------------ toolkit of this dungeon
 
 ## An upper-level room: walls, a flat dark roof, a cornice, arches on its doorways, torches, a soft fill light.
-func _shell(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, floored: bool = true, pillars: bool = true, open: Array = []) -> void:
-	chamber(x0, x1, zs, zn, gaps, open, floored)
+func _shell(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, floored: bool = true, pillars: bool = true, open: Array = [], h: float = H, lid: String = "flat") -> void:
+	var rise: float = {"flat": 0.0, "beams": 0.0, "beams_z": 0.0, "ribs": 2.2, "dome": 2.6}[lid]
+	_walls_up(x0, x1, zs, zn, gaps, open, floored, h + rise)
 	var cx: float = (x0 + x1) * 0.5
 	var cz: float = (zs + zn) * 0.5
 	var w: float = x1 - x0
 	var l: float = zs - zn
-	_block(Vector3(w + 2.0, 0.4, l + 2.0), Vector3(cx, H + 0.2, cz), _roof, false)
-	_block(Vector3(w, 0.45, 0.4), Vector3(cx, H - 0.5, zn + 0.2), _trim, false)
-	_block(Vector3(w, 0.45, 0.4), Vector3(cx, H - 0.5, zs - 0.2), _trim, false)
-	_block(Vector3(0.4, 0.45, l), Vector3(x0 + 0.2, H - 0.5, cz), _trim, false)
-	_block(Vector3(0.4, 0.45, l), Vector3(x1 - 0.2, H - 0.5, cz), _trim, false)
+	match lid:
+		"dome":
+			deeps.dome(x0, x1, zs, zn, h, rise)
+		"ribs":
+			dress_.ribs(x0, x1, zs, zn, h, rise)
+			_block(Vector3(w + 2.0, 0.4, l + 2.0), Vector3(cx, h + rise + 0.2, cz), _roof, false)
+		_:
+			_block(Vector3(w + 2.0, 0.4, l + 2.0), Vector3(cx, h + 0.2, cz), _roof, false)
+			if lid != "flat":
+				dress_.beams(x0, x1, zs, zn, h, lid == "beams")
+	_block(Vector3(w, 0.45, 0.4), Vector3(cx, h - 0.5, zn + 0.2), _trim, false)
+	_block(Vector3(w, 0.45, 0.4), Vector3(cx, h - 0.5, zs - 0.2), _trim, false)
+	_block(Vector3(0.4, 0.45, l), Vector3(x0 + 0.2, h - 0.5, cz), _trim, false)
+	_block(Vector3(0.4, 0.45, l), Vector3(x1 - 0.2, h - 0.5, cz), _trim, false)
 	if pillars:
 		for px: float in [x0 + 0.9, x1 - 0.9]:
 			for pz: float in [zs - 0.9, zn + 0.9]:
 				_pillar(Vector3(px, 0, pz))
 	for side: String in ["n", "s", "e", "w"]:
+		if open.has(side):
+			continue
 		var along_x: bool = side == "n" or side == "s"
 		var cuts: Array = gaps.get(side, [])
-		for g: float in ([] if open.has(side) else cuts):
+		for g: float in cuts:
 			match side:
 				"n": _arch(Vector3(g, 0, zn - 0.5), true)
 				"s": _arch(Vector3(g, 0, zs + 0.5), true)
 				"e": _arch(Vector3(x1 + 0.5, 0, g), false)
 				"w": _arch(Vector3(x0 - 0.5, 0, g), false)
-		var mid: float = cx if along_x else cz
 		var span: float = w if along_x else l
-		for off: float in ([-span * 0.25, span * 0.25] if span > 15.0 else [0.0]):
-			var at: float = mid + off
-			var clear := true
-			for g: float in cuts:
-				if absf(g - at) < 3.2:
-					clear = false
-			if not clear:
+		var from: float = x0 if along_x else zn
+		var face: float = {"n": zn, "s": zs, "e": x1, "w": x0}[side]
+		var inward: float = 1.0 if side == "n" or side == "w" else -1.0
+		# the wall in bays, a pier between each and the next: a torch in one bay, a banner in the one after
+		var bays: int = maxi(1, int(round(span / 5.8)))
+		for i in bays:
+			var at: float = from + span * (i + 0.5) / bays
+			if _near_cut(cuts, at, 3.2):
 				continue
-			match side:
-				"n": _torch(Vector3(at, 3.3, zn + 0.3))
-				"s": _torch(Vector3(at, 3.3, zs - 0.3))
-				"e": _torch(Vector3(x1 - 0.3, 3.3, at))
-				"w": _torch(Vector3(x0 + 0.3, 3.3, at))
-		# a banner between the torches
-		var clear_mid := span > 15.0
-		for g: float in cuts:
-			if absf(g - mid) < 3.0:
-				clear_mid = false
-		if clear_mid:
-			match side:
-				"n": _banner(Vector3(mid, 0, zn + 0.12), true)
-				"s": _banner(Vector3(mid, 0, zs - 0.12), true)
-				"e": _banner(Vector3(x1 - 0.12, 0, mid), false)
-				"w": _banner(Vector3(x0 + 0.12, 0, mid), false)
-	_fill(Vector3(cx, 4.6, cz), maxf(w, l) * 0.85)
+			if (bays <= 2) or i % 2 == 0:
+				_torch(Vector3(at, 3.3, face + inward * 0.3) if along_x else Vector3(face + inward * 0.3, 3.3, at))
+			else:
+				_banner(Vector3(at, 0, face + inward * 0.12) if along_x else Vector3(face + inward * 0.12, 0, at), along_x)
+		if span > 15.0:
+			for i in range(1, bays):
+				var at: float = from + span * i / bays
+				if not _near_cut(cuts, at, 2.9):
+					_part(self, MeshKit.column([[0.0, 0.42, 0.42], [0.4, 0.42, 0.42], [0.55, 0.29, 0.29], [h - 1.1, 0.26, 0.26], [h - 0.75, 0.40, 0.40], [h - 0.5, 0.40, 0.40]], 10), _trim, Vector3(at, 0, face + inward * 0.12) if along_x else Vector3(face + inward * 0.12, 0, at))
+	_fill(Vector3(cx, h * 0.72, cz), maxf(w, l) * 0.85)
 
 
 func _fill(at: Vector3, reach: float, energy: float = 1.5) -> void:
@@ -506,7 +515,8 @@ func _spawn(kind: String, pos: Vector3) -> Node3D:
 			e = b
 		"stilt":
 			e = EliteStilt.new()
-			(e as EliteStilt).roam = 6.4
+			(e as EliteStilt).roam = 11.5
+			(e as EliteStilt).leash = 20.0
 		_:
 			e = Cinderling.new()
 	e.position = pos
@@ -554,36 +564,46 @@ func _build_entry() -> void:
 	_link(Vector3(0, 0, -10), Vector3(0, 0, -14))
 	# the treasury: bars, and three wicks before them that only a burst can light together
 	_link(Vector3(-10, 0, -4), Vector3(-6, 0, -4))
-	_shell(-20, -10, 1, -9, {"e": [-4.0]}, true, false)
-	for q: Vector2 in [Vector2(-1, 1), Vector2(-1, -1)]:
-		deeps.cut_corner(-20, 1.0 if q.y > 0.0 else -9.0, q.x, q.y, 2.4)
-	_safe(-20, -10, 1, -9, Vector3(-13, 0.3, -4.0))
+	_shell(-32, -10, 13, -9, {"e": [-4.0]}, true, false, [], 7.6, "beams_z")
+	for q: Vector2 in [Vector2(-1, 1), Vector2(-1, -1), Vector2(1, 1)]:
+		deeps.cut_corner(-32.0 if q.x < 0.0 else -10.0, 13.0 if q.y > 0.0 else -9.0, q.x, q.y, 3.4, 0.0, 7.6)
+	_safe(-32, -10, 13, -9, Vector3(-13, 0.3, -4.0))
 	_treasury_gate = _gate(Vector3(-6.5, 0, -4), false)
 	deeps.build_wicks("treasury", Vector3(-3.2, 0, -4.0), _treasury_gate)
 	_plaque(Vector3(-5.3, 0, -7.4), 0.5, ShrineDeeps.T_WICKS)
-	_treasury_chest = _coin_chest("shrine_treasury", "This is the keepers' offering box. Inside are two ZENITH SUNSTONES, worth fifty each.", Vector3(-15, 0, -7.6), 0.0, 100)
-	pots([Vector3(-16.6, 0, 0.2), Vector3(-15.7, 0, 0.3), Vector3(-11.5, 0, -8.0), Vector3(-19.2, 0, -4.6), Vector3(-11.4, 0, -0.4)])
+	_treasury_chest = _coin_chest("shrine_treasury", "This is the keepers' offering box. Inside are two ZENITH SUNSTONES, worth fifty each.", Vector3(-22, 0, -7.4), 0.0, 100)
+	pots([Vector3(-26.8, 0, 12.2), Vector3(-25.9, 0, 12.3), Vector3(-11.0, 0, -8.0), Vector3(-31.2, 0, 1.2), Vector3(-10.9, 0, 7.6), Vector3(-31.1, 0, 2.2)])
 	# what the keepers were given, and never spent
 	var coin := Mats.toon(Color(1.0, 0.78, 0.25), {"spec": 1.0, "emission": Color(0.35, 0.2, 0.0), "outline": 0.008})
-	for heap: Array in [[Vector3(-12.6, 0, -6.4), 0.7], [Vector3(-18.9, 0, -2.4), 1.0], [Vector3(-19.0, 0, -6.2), 0.8], [Vector3(-11.3, 0, -2.0), 0.6]]:
+	for heap: Array in [[Vector3(-17.6, 0, -7.6), 0.9], [Vector3(-30.4, 0, -2.4), 1.2], [Vector3(-30.6, 0, 6.2), 1.0], [Vector3(-11.4, 0, 1.0), 0.8], [Vector3(-18.6, 0, 11.6), 1.3], [Vector3(-26.6, 0, -7.7), 0.8], [Vector3(-14.4, 0, 11.8), 0.7]]:
 		var hp: Vector3 = heap[0]
 		var hs: float = heap[1]
 		_part(self, MeshKit.blob(int(hp.x * 7.0), 0.22, 2.4, 0.5), coin, hp, Vector3(hs, hs * 0.45, hs))
-		for k in 5:
-			_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.025, 0.09, 0.09]], 10), coin, hp + Vector3(_rng.randf_range(-1.0, 1.0) * hs, 0.01, _rng.randf_range(-1.0, 1.0) * hs))
-	for bx: float in [-16.7, -13.3]:
-		_block(Vector3(0.7, 0.6, 0.7), Vector3(bx, 0.3, -8.3), _trim)
-		_part(self, MeshKit.column([[0.0, 0.10, 0.10], [0.25, 0.05, 0.05], [0.32, 0.22, 0.22], [0.42, 0.26, 0.26]], 12), _gold, Vector3(bx, 0.6, -8.3))
-	_spawn("cinderling", Vector3(-14, 0.3, -1.5))
-	_spawn("cinderling", Vector3(-16.5, 0.3, -6.0))
+		for k in 7:
+			_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.025, 0.09, 0.09]], 10), coin, hp + Vector3(_rng.randf_range(-1.1, 1.1) * hs, 0.01, _rng.randf_range(-1.1, 1.1) * hs))
+	for bx: float in [-24.0, -20.0]:
+		_block(Vector3(0.7, 0.6, 0.7), Vector3(bx, 0.3, -8.2), _trim)
+		_part(self, MeshKit.column([[0.0, 0.10, 0.10], [0.25, 0.05, 0.05], [0.32, 0.22, 0.22], [0.42, 0.26, 0.26]], 12), _gold, Vector3(bx, 0.6, -8.2))
+	# stone shelves for what was brought, and two keepers to count it
+	dress_.roundel(Vector3(-21, 0, 2.0), 4.6)
+	dress_.border(-32, -10, 13, -9, 1.6)
+	for z: float in [-0.6, 5.0]:
+		dress_.keeper(Vector3(-31.0, 0, z), PI / 2.0, 0.95)
+	dress_.bench(Vector3(-22.0, 0, 12.5), 5.0, true)
+	for k in 6:
+		_part(self, MeshKit.column([[0.0, 0.12, 0.12], [0.18, 0.20, 0.20], [0.40, 0.11, 0.11], [0.46, 0.14, 0.14]], 10), _gold if k % 2 == 0 else _trim, Vector3(-24.0 + k * 0.8, 0.5, 12.5), Vector3.ONE * (0.85 + 0.12 * (k % 3)))
+	dress_.bench(Vector3(-10.5, 0, 4.2), 3.4, false)
+	dress_.hoop(Vector3(-21, 4.9, 2.0), 1.5, 7.3)
+	_spawn("cinderling", Vector3(-17, 0.3, 3.0))
+	_spawn("cinderling", Vector3(-25.0, 0.3, -1.5))
 
 
 # ------------------------------------------------------------------ 3. the four watchers (the hub)
 
 func _build_hub() -> void:
-	_shell(-10, 10, -14, -34, {"s": [0.0], "n": [0.0], "e": [-24.0], "w": [-24.0]}, true, false)
+	_shell(-10, 10, -14, -34, {"s": [0.0], "n": [0.0], "e": [-24.0], "w": [-24.0]}, true, false, [], 7.8, "beams")
 	for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		deeps.cut_corner(10.0 * q.x, -14.0 if q.y > 0.0 else -34.0, q.x, q.y, 3.4)
+		deeps.cut_corner(10.0 * q.x, -14.0 if q.y > 0.0 else -34.0, q.x, q.y, 3.4, 0.0, 7.8)
 	_safe(-10, 10, -14, -34, Vector3(0, 0.3, -16.0))
 	_door_watch = door_at(Vector3(0, 0, -34.5), true, true)
 	_door_west = door_at(Vector3(-10.5, 0, -24), false, true)
@@ -601,7 +621,7 @@ func _build_hub() -> void:
 	_watcher("frog", Vector3(5.5, 0, -20.0), 0)
 	_watcher("fish", Vector3(-5.5, 0, -28.0), 2)
 	_watcher("owl", Vector3(5.5, 0, -28.0), 1)
-	_hub_statue = warp_statue(Vector3(7.6, 0, -16.2), PI, "Let the stone bird carry you to the Long Water", Vector3(17.5, 0.3, -121.0))
+	_hub_statue = warp_statue(Vector3(7.6, 0, -16.2), PI, "Let the stone bird carry you to the Long Water", Vector3(26.5, 0.3, -155.6))
 	_hub_statue.enabled = false
 	_link(Vector3(10, 0, -24), Vector3(14, 0, -24))
 	_link(Vector3(-14, 0, -24), Vector3(-10, 0, -24))
@@ -690,20 +710,21 @@ func _lift_bar() -> void:
 ## side = 1: the eastern hall, where three lamps have always burned. side = -1: the western, dark until she lights it.
 func _build_lamp_hall(side: float) -> void:
 	var east: bool = side > 0.0
-	var xa: float = minf(14.0 * side, 32.0 * side)
-	var xb: float = maxf(14.0 * side, 32.0 * side)
-	_shell(xa, xb, -15, -33, {("w" if east else "e"): [-24.0], "n": [16.0 * side], ("e" if east else "none"): [-22.4]}, false, false, ["e"] if east else [])
+	var xa: float = minf(14.0 * side, 36.0 * side)
+	var xb: float = maxf(14.0 * side, 36.0 * side)
+	var h := 8.6
+	_shell(xa, xb, -13, -35, {("w" if east else "e"): [-24.0], "n": [20.0 * side], ("e" if east else "none"): [-22.4]}, false, false, ["e"] if east else [], h, "beams")
 	if east:
-		deeps.walls(14, 32, -15, -33, 0.0, H, {"e": [[-22.4, 2.9, 3.0]]}, ["e"], -2.6)
-	_block(Vector3(4.0, 1.0, 18.0), Vector3(16.0 * side, -0.5, -24.0), _stone)
-	_pool(minf(18.0 * side, 32.0 * side), maxf(18.0 * side, 32.0 * side), -15, -33)
-	_safe(minf(14.0 * side, 18.0 * side), maxf(14.0 * side, 18.0 * side), -15, -33, Vector3(16.0 * side, 0.3, -26.5))
-	_needle(Vector3(16.0 * side, 0.02, -19.5))
+		deeps.walls(14, 36, -13, -35, 0.0, h, {"e": [[-22.4, 2.9, 3.0]]}, ["e"], -2.6)
+	_block(Vector3(8.0, 1.0, 22.0), Vector3(18.0 * side, -0.5, -24.0), _stone)
+	_pool(minf(22.0 * side, 36.0 * side), maxf(22.0 * side, 36.0 * side), -13, -35)
+	_safe(minf(14.0 * side, 22.0 * side), maxf(14.0 * side, 22.0 * side), -13, -35, Vector3(17.5 * side, 0.3, -26.5))
+	_needle(Vector3(18.0 * side, 0.02, -19.5))
 	for i in LAMPS.size():
 		var spec: Array = LAMPS[i]
 		var dx: float = spec[0]
 		var z: float = spec[1]
-		var pos := Vector3((18.0 + dx) * side, 0, z)
+		var pos := Vector3((22.0 + dx) * side, 0, z)
 		_pile(pos, 0.8, false)
 		var lamp := ShrineLamp.new()
 		lamp.position = pos
@@ -716,23 +737,31 @@ func _build_lamp_hall(side: float) -> void:
 			lamp.kindled.connect(_on_lamp.bind(i))
 			_lamps_west.append(lamp)
 	_plaque(Vector3(14.45 * side, 0, -29.5), PI / 2.0 * side, LAMP_EAST if east else LAMP_WEST)
-	pots([Vector3(15.0 * side, 0, -16.0), Vector3(15.9 * side, 0, -15.8), Vector3(15.0 * side, 0, -32.0)])
+	pots([Vector3(14.9 * side, 0, -13.9), Vector3(15.9 * side, 0, -13.7), Vector3(14.8 * side, 0, -34.2)])
+	# a kerb of brighter stone along the water, and a keeper at each end of the walk, turned to the lamps
+	_block(Vector3(0.7, 0.012, 22.0), Vector3(21.6 * side, 0.006, -24.0), dress_.pale, false)
+	_block(Vector3(0.24, 0.014, 22.0), Vector3(20.8 * side, 0.007, -24.0), dress_.pale, false)
+	for z: float in [-18.2, -27.0]:
+		dress_.keeper(Vector3(15.0 * side, 0, z), PI / 2.0 * side, 0.95)
+	dress_.bench(Vector3(14.5 * side, 0, -32.0), 2.6, false)
+	dress_.hoop(Vector3(18.0 * side, 5.4, -28.5), 1.3, h - 0.3, 1.5)
 	if east:
-		_spawn("cinderling", Vector3(16.5, 0.3, -17.5))
-		_spawn("cinderling", Vector3(15.5, 0.3, -30.5))
-		_link(Vector3(16, 0, -33), Vector3(16, 0, -37))
-		_say_once("lamp_e", 14, 18, -17, -31, "Flick: \"Three lamps are lit, and two are dark. I wonder why.\"")
+		dress_.basin(Vector3(18.6, 0, -14.2), 0.9)
+		_spawn("cinderling", Vector3(18.5, 0.3, -17.0))
+		_spawn("cinderling", Vector3(17.5, 0.3, -31.0))
+		_link(Vector3(20, 0, -35), Vector3(20, 0, -39))
+		_say_once("lamp_e", 14, 22, -15, -33, "Flick: \"Three lamps are lit, and two are dark. I wonder why.\"")
 	else:
-		_spawn("cinderling", Vector3(-16.5, 0.3, -18.5))
-		_spawn("moth", Vector3(-20, 3.0, -22))
-		_link(Vector3(-16, 0, -33), Vector3(-16, 0, -37))
+		_spawn("cinderling", Vector3(-18.5, 0.3, -18.0))
+		_spawn("moth", Vector3(-24, 3.0, -22))
+		_link(Vector3(-20, 0, -35), Vector3(-20, 0, -39))
 		_bar_lever = Interactable.new("Lift the bar from the door", 2.8, _lift_bar)
 		_bar_lever.position = Vector3(-13.6, 1.0, -24)
 		add_child(_bar_lever)
 		_block(Vector3(0.3, 0.3, 4.4), Vector3(-11.1, 1.5, -24), _trim, false)
-		_boss_chest = key_chest(Vector3(-16, 0, -16.6), 0.0, true, "bk")
+		_boss_chest = key_chest(Vector3(-18, 0, -14.8), 0.0, true, "bk")
 		_hide_chest(_boss_chest)
-		_say_once("lamp_w", -18, -14, -17, -31, "Flick: \"Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror.\"")
+		_say_once("lamp_w", -22, -14, -15, -33, "Flick: \"Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror.\"")
 
 
 func _on_lamp(i: int) -> void:
@@ -764,57 +793,67 @@ func _on_lamp(i: int) -> void:
 # ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
 
 func _build_reeds() -> void:
-	_shell(14, 32, -37, -53, {"s": [16.0], "e": [-45.0]}, true, false)
+	var h := 9.4
+	_shell(18, 46, -39, -67, {"s": [20.0], "e": [-47.0]}, true, false, [], h, "beams_z")
 	for q: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, -1)]:
-		deeps.cut_corner(32.0 if q.x > 0.0 else 14.0, -37.0 if q.y > 0.0 else -53.0, q.x, q.y, 2.2)
-	_safe(14, 32, -37, -53, Vector3(18.0, 0.3, -41.0))
-	_reed_door = door_at(Vector3(16, 0, -36.5), true, false)
-	_reed_chest = key_chest(Vector3(23, 0, -46.0), 0.0, false, "k_reed")
+		deeps.cut_corner(46.0 if q.x > 0.0 else 18.0, -39.0 if q.y > 0.0 else -67.0, q.x, q.y, 3.6, 0.0, h)
+	_safe(18, 46, -39, -67, Vector3(22.0, 0.3, -43.0))
+	_reed_door = door_at(Vector3(20, 0, -38.5), true, false)
+	_reed_chest = key_chest(Vector3(32, 0, -55.0), 0.0, false, "k_reed")
 	_hide_chest(_reed_chest)
-	fight_pots("reeds", [Vector3(30.5, 0, -38.5), Vector3(29.6, 0, -38.3), Vector3(30.7, 0, -50.4), Vector3(15.6, 0, -39.4), Vector3(23.0, 0, -52.2)], func() -> int: return _reed_state)
-	# reeds, standing in stone troughs along the walls
-	var reed := Mats.toon(Color(0.30, 0.52, 0.30), {"color2": Color(0.62, 0.58, 0.30), "gradient": 1.0, "outline": 0.008})
-	for spot: Vector3 in [Vector3(20, 0, -52.2), Vector3(26, 0, -52.2), Vector3(22, 0, -37.8), Vector3(27, 0, -37.8)]:
-		_block(Vector3(3.0, 0.5, 0.9), spot + Vector3(0, 0.25, 0), _trim)
-		for k in 9:
-			var bx: float = -1.3 + k * 0.32
-			var top := Vector3(bx + _rng.randf_range(-0.2, 0.2), _rng.randf_range(1.6, 2.6), _rng.randf_range(-0.15, 0.15))
-			_part(self, MeshKit.tube(MeshKit.bezier(Vector3(bx, 0.4, 0), Vector3(bx, 1.0, 0), top * Vector3(1, 0.7, 1), top, 5), [0.035, 0.03, 0.03, 0.025, 0.02, 0.01], 5), reed, spot)
+	fight_pots("reeds", [Vector3(43.0, 0, -42.1), Vector3(45.2, 0, -43.8), Vector3(45.2, 0, -61.8), Vector3(18.8, 0, -44.0), Vector3(32.0, 0, -66.3), Vector3(18.8, 0, -53.2)], func() -> int: return _reed_state)
+	# the keepers' garden: reeds higher than a man in stone troughs, right round the walls
+	for t: Array in [[25.4, -66.4, 5.4, true], [38.6, -66.4, 5.4, true], [27.6, -39.6, 5.6, true], [36.4, -39.6, 6.4, true]]:
+		dress_.reeds(Vector3(t[0], 0, t[1]), t[2], t[3], 3.0)
+	for t: Array in [[45.4, -55.6, 7.4], [18.6, -48.6, 5.6]]:
+		dress_.reeds(Vector3(t[0], 0, t[1]), t[2], false, 3.0)
+	# a runnel from the troughs to a round of still water in the middle, a finger deep
+	dress_.roundel(Vector3(32, 0, -53), 5.6, true)
+	dress_.roundel(Vector3(32, 0.002, -53), 2.2)
+	for s: float in [-1.0, 1.0]:
+		_block(Vector3(0.9, 0.012, 7.4), Vector3(32, 0.006, -53 + s * 9.4), dress_.wet, false)
+		_block(Vector3(7.4, 0.012, 0.9), Vector3(32 + s * 9.4, 0.006, -53), dress_.wet, false)
+	dress_.basin(Vector3(42.4, 0, -64.4), 0.9)
+	for at: Vector3 in [Vector3(25.6, 6.0, -53), Vector3(38.4, 6.0, -53)]:
+		dress_.hoop(at, 1.7, h - 0.3, 2.0)
 	# a crystal at one end, a gate at the other, and not long between its ring and the gate's fall
-	_timed_gate = door_at(Vector3(32.5, 0, -45), false, true)
-	_timed_switch = _switch(Vector3(16.6, 0, -50.4))
-	_timed_switch.struck.connect(func() -> void:
-		if _timed <= 0.0:
-			_move_door(_timed_gate, true)
-		_timed = 6.0)
-	# and one on the far side, so the gate can never shut her in
-	_switch(Vector3(37.0, 0, -51.6)).struck.connect(func() -> void:
-		if _timed <= 0.0:
-			_move_door(_timed_gate, true)
-		_timed = 6.0)
-	_link(Vector3(32, 0, -45), Vector3(36, 0, -45))
+	_timed_gate = door_at(Vector3(46.5, 0, -47), false, true)
+	_timed_switch = _switch(Vector3(19.4, 0, -59.0))
+	# (and one on the far side, so the gate can never shut her in)
+	for c: CrystalSwitch in [_timed_switch, _switch(Vector3(51.0, 0, -53.6))]:
+		c.struck.connect(func() -> void:
+			if _timed <= 0.0:
+				_move_door(_timed_gate, true)
+			_timed = GATE_TIME)
+	_link(Vector3(46, 0, -47), Vector3(50, 0, -47))
 	# the nook: a long glide, or two shorter ones by way of the pile
-	_shell(36, 52, -37, -53, {"w": [-45.0], "s": [49.5]}, false, false)
-	_block(Vector3(5.0, 1.0, 3.6), Vector3(49.5, -0.5, -38.8), _stone)
-	_block(Vector3(5.0, 6.0, 3.6), Vector3(49.5, -4.0, -38.8), _stone_dark, false)
-	_safe(47, 52, -37, -40.6, Vector3(49.5, 0.3, -38.4))
-	_block(Vector3(4.0, 1.0, 16.0), Vector3(38, -0.5, -45), _stone)
-	_block(Vector3(7.5, 1.0, 5.5), Vector3(48.25, -0.5, -50.25), _stone)
-	_block(Vector3(7.5, 6.0, 5.5), Vector3(48.25, -4.0, -50.25), _stone_dark, false)
-	_pool(40, 52, -37, -53)
-	_pile(Vector3(44.3, 0, -44.0), 1.5)
-	_safe(36, 40, -37, -53, Vector3(38, 0.3, -45))
-	_safe(44.5, 52, -47.5, -53, Vector3(47, 0.3, -50.5))
-	_nook_chest = _chest("Inside, wrapped in an old grey feather, you find an EMBER SHARD.", Vector3(50.2, 0, -50.5), -PI / 2.0, "shrine_shard")
+	_shell(50, 72, -39, -61, {"w": [-47.0], "s": [63.5]}, false, false, [], 8.0, "ribs")
+	_block(Vector3(11.0, 1.0, 3.6), Vector3(66.5, -0.5, -40.8), _stone)
+	_block(Vector3(11.0, 6.0, 3.6), Vector3(66.5, -4.0, -40.8), _stone_dark, false)
+	_safe(61, 72, -39, -42.6, Vector3(63.5, 0.3, -40.4))
+	_block(Vector3(4.0, 1.0, 22.0), Vector3(52, -0.5, -50), _stone)
+	_block(Vector3(13.5, 1.0, 11.5), Vector3(65.25, -0.5, -55.25), _stone)
+	_block(Vector3(13.5, 6.0, 11.5), Vector3(65.25, -4.0, -55.25), _stone_dark, false)
+	_pool(54, 72, -39, -61)
+	_pile(Vector3(58.3, 0, -46.0), 1.5)
+	_safe(50, 54, -39, -61, Vector3(52, 0.3, -47))
+	_safe(58.5, 72, -49.5, -61, Vector3(61, 0.3, -52.5))
+	_nook_chest = _chest("Inside, wrapped in an old grey feather, you find an EMBER SHARD.", Vector3(70.2, 0, -55.0), -PI / 2.0, "shrine_shard")
 	_nook_chest.opened.connect(func() -> void: GameState.add_shard())
-	pots([Vector3(50.6, 0, -48.4), Vector3(50.8, 0, -52.2), Vector3(37.0, 0, -38.4)])
-	_spawn("moth", Vector3(44, 3.0, -46))
+	pots([Vector3(70.8, 0, -51.0), Vector3(71.0, 0, -59.6), Vector3(51.0, 0, -40.4)])
+	# the heron it is named for, in stone, among its reeds
+	dress_.reeds(Vector3(64.0, 0, -60.4), 7.0, true, 2.8)
+	dress_.reeds(Vector3(71.4, 0, -58.0), 2.2, false, 2.4)
+	dress_.roundel(Vector3(65.0, 0, -55.2), 3.0)
+	_nook_heron(Vector3(65.0, 0, -58.6))
+	dress_.fallen(Vector3(68.4, 0, -40.2), 1.45)
+	_spawn("moth", Vector3(58, 3.0, -48))
 
 
 func _start_reeds() -> void:
 	_reed_state = 1
 	_move_door(_reed_door, false)
-	for q: Array in [["cinderling", Vector3(20, 0.3, -48)], ["cinderling", Vector3(27, 0.3, -42)], ["moth", Vector3(22, 3.2, -44)], ["moth", Vector3(27, 3.2, -47)], ["stilt", Vector3(24.4, 0.1, -45)]]:
+	for q: Array in [["cinderling", Vector3(24.5, 0.3, -52)], ["cinderling", Vector3(31, 0.3, -44.5)], ["moth", Vector3(28, 3.2, -47)], ["moth", Vector3(28, 3.2, -53)], ["stilt", Vector3(32.5, 0.1, -53)]]:
 		var kind: String = q[0]
 		var at: Vector3 = q[1]
 		_reed_foes.append(_spawn(kind, at))
@@ -922,106 +961,110 @@ func _tunnel(xc: float, za: float, zb: float) -> void:
 
 
 func _build_cistern() -> void:
-	_shell(-9, 9, -38, -62, {"s": [0.0], "w": [-60.0]}, false, false)
-	_block(Vector3(18, 1.0, 4.0), Vector3(0, -0.5, -40), _stone)
-	_block(Vector3(18, 1.0, 4.0), Vector3(0, -0.5, -60), _stone)
-	_safe(-9, 9, -38, -42, Vector3(0, 0.3, -39.6))
-	_safe(-9, 9, -58, -62, Vector3(-4, 0.3, -60.3))
+	var h := 9.0
+	_shell(-9, 13, -38, -62, {"s": [0.0], "w": [-60.0]}, false, false, [], h, "ribs")
+	_block(Vector3(22, 1.0, 4.0), Vector3(2, -0.5, -40), _stone)
+	_block(Vector3(22, 1.0, 4.0), Vector3(2, -0.5, -60), _stone)
+	_safe(-9, 13, -38, -42, Vector3(0, 0.3, -39.6))
+	_safe(-9, 13, -58, -62, Vector3(0, 0.3, -60.3))
 	# the basin: deep, with an arch under the north ledge and the vestry's mouth in the east side
-	_block(Vector3(18, 1.0, 16), Vector3(0, -8.5, -50), _stone_dark)
-	_wall(-10, 10, -41.5, true, -8, -1)
-	_wall(-10, -4, -58.5, true, -8, -1)
-	_wall(0, 10, -58.5, true, -8, -1)
-	_wall(-4, 0, -58.5, true, -8, LOW - 0.05)
-	_wall(-4, 0, -58.5, true, LOW + 3.2, -1)
+	_block(Vector3(22, 1.0, 16), Vector3(2, -8.5, -50), _stone_dark)
+	_wall(-10, 14, -41.5, true, -8, -1)
+	_wall(-10, 0, -58.5, true, -8, -1)
+	_wall(4, 14, -58.5, true, -8, -1)
+	_wall(0, 4, -58.5, true, -8, LOW - 0.05)
+	_wall(0, 4, -58.5, true, LOW + 3.2, -1)
 	_wall(-58, -42, -9.5, false, -8, 0)
-	_wall(-58, -51, 9.5, false, -8, 0)
-	_wall(-45, -42, 9.5, false, -8, 0)
-	_wall(-51, -45, 9.5, false, -8, LOW - 0.05)
-	_wall(-51, -45, 9.5, false, -1.1, 0)
-	_tide_water(-9, 9, -42, -58)
-	_raft(-3.0, -45.5)
-	_raft(1.8, -50.0)
-	_raft(7.3, -48.0)
-	_raft(-2.0, -55.5)
-	_tide_stone("south", Vector3(6.5, 0, -40.0))
-	_tide_stone("north", Vector3(5.5, 0, -60.8))
+	_wall(-58, -51, 13.5, false, -8, 0)
+	_wall(-45, -42, 13.5, false, -8, 0)
+	_wall(-51, -45, 13.5, false, -8, LOW - 0.05)
+	_wall(-51, -45, 13.5, false, -1.1, 0)
+	_tide_water(-9, 13, -42, -58)
+	_raft(1.0, -45.5)
+	_raft(5.8, -50.0)
+	_raft(11.3, -48.0)
+	_raft(2.0, -55.5)
+	_tide_stone("south", Vector3(10.5, 0, -40.0))
+	_tide_stone("north", Vector3(9.5, 0, -60.8))
 	_plaque(Vector3(-5.5, 0, -38.5), PI, TIDE)
-	pots([Vector3(-8.0, 0, -38.8), Vector3(8.0, 0, -38.8), Vector3(8.0, 0, -61.0)])
-	_spawn("moth", Vector3(-4, 3.2, -50))
+	pots([Vector3(-8.0, 0, -38.8), Vector3(12.0, 0, -38.8), Vector3(12.0, 0, -61.0)])
+	# a keeper as tall as the hall stands on the bottom of it, and the tide goes up and down him
+	dress_.colossus(Vector3(-5.6, 0, -50.0), -8.0, 5.4, PI / 2.0)
+	dress_.hoop(Vector3(5.0, 6.0, -50.0), 1.8, h + 2.0, 2.0)
+	_spawn("moth", Vector3(0, 3.2, -50))
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(0.2, 0.8, 0.9)
 	glow.light_energy = 2.0
-	glow.omni_range = 16.0
-	glow.position = Vector3(0, -2.5, -50)
+	glow.omni_range = 18.0
+	glow.position = Vector3(2, -2.5, -50)
 	add_child(glow)
-	_say_once("tide", -9, 9, -38, -42, "Flick: \"See that blue stone? It hums when I get close to it.\"")
+	_say_once("tide", -9, 13, -38, -42, "Flick: \"See that blue stone? It hums when I get close to it.\"")
 	# the drowned vestry, under the reed gallery: dry only at low water
-	_block(Vector3(8, 1.0, 6), Vector3(13, LOW - 0.5, -48), _stone)
-	_wall(10, 18, -51.5, true, LOW - 0.5, -1.1)
-	_wall(10, 18, -44.5, true, LOW - 0.5, -1.1)
-	_wall(-52, -50, 17.5, false, LOW - 0.5, -1.1)
-	_wall(-46, -44, 17.5, false, LOW - 0.5, -1.1)
-	_wall(-50, -46, 17.5, false, LOW - 0.5, LOW - 0.04)
+	_block(Vector3(8, 1.0, 6), Vector3(17, LOW - 0.5, -48), _stone)
+	_wall(14, 22, -51.5, true, LOW - 0.5, -1.1)
+	_wall(14, 22, -44.5, true, LOW - 0.5, -1.1)
+	_wall(-52, -50, 21.5, false, LOW - 0.5, -1.1)
+	_wall(-46, -44, 21.5, false, LOW - 0.5, -1.1)
+	_wall(-50, -46, 21.5, false, LOW - 0.5, LOW - 0.04)
 	# a tall shaft where she comes in (it stands in the dead ground between the cistern and the gallery
 	# above, so the camera has room), and a low alcove under the gallery for the chest
-	_block(Vector3(5, 0.5, 8), Vector3(15.5, -0.85, -48), _stone_dark)
-	_wall(10, 13, -51.5, true, -1.1, 2.2)
-	_wall(10, 13, -44.5, true, -1.1, 2.2)
-	_wall(-52, -44, 13.5, false, -1.1, 2.2)
-	_block(Vector3(5, 0.5, 9), Vector3(11.5, 2.45, -48), _roof, false)
-	_block(Vector3(0.5, 0.45, 6.0), Vector3(13.2, -1.3, -48), _trim, false)
+	_block(Vector3(5, 0.5, 8), Vector3(19.5, -0.85, -48), _stone_dark)
+	_wall(14, 17, -51.5, true, -1.1, 2.2)
+	_wall(14, 17, -44.5, true, -1.1, 2.2)
+	_wall(-52, -44, 17.5, false, -1.1, 2.2)
+	_block(Vector3(5, 0.5, 9), Vector3(15.5, 2.45, -48), _roof, false)
+	_block(Vector3(0.5, 0.45, 6.0), Vector3(17.2, -1.3, -48), _trim, false)
 	var glim := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.5, 1.5, 2.0), "outline": 0.0})
 	for z: float in [-50.6, -45.4]:
 		# drowned vestments: stone pegs along the walls, a cold light over each
-		_block(Vector3(0.5, 2.4, 0.5), Vector3(12.0, LOW + 1.2, z), _trim)
-		_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), glim, Vector3(12.0, LOW + 2.75, z), Vector3(0.3, 0.4, 0.3))
+		_block(Vector3(0.5, 2.4, 0.5), Vector3(16.0, LOW + 1.2, z), _trim)
+		_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), glim, Vector3(16.0, LOW + 2.75, z), Vector3(0.3, 0.4, 0.3))
 	var shaft := OmniLight3D.new()
 	shaft.light_color = Color(0.5, 0.9, 1.0)
 	shaft.light_energy = 1.6
 	shaft.omni_range = 8.0
-	shaft.position = Vector3(11.5, 0.6, -48)
+	shaft.position = Vector3(15.5, 0.6, -48)
 	add_child(shaft)
-	_tide_water(9, 17, -45, -51)
-	_low_safe(9, 17, -45, -51, Vector3(11.5, LOW + 0.3, -48.0))
-	_low_safe(-4, 0, -58, -66, Vector3(-2.0, LOW + 0.3, -60.4))
-	_low_safe(-4, 0, -80, -84, Vector3(-2.0, LOW + 0.3, -82.0))
-	_tide_stone("vestry", Vector3(10.3, LOW, -45.9))
-	_vestry_chest = key_chest(Vector3(51.0, 2.7, -73.6), 0.0, false, "k_vestry")      # (at the top of the mill)
+	_tide_water(13, 21, -45, -51)
+	_low_safe(13, 21, -45, -51, Vector3(15.5, LOW + 0.3, -48.0))
+	_low_safe(0, 4, -58, -66, Vector3(2.0, LOW + 0.3, -60.4))
+	_low_safe(0, 4, -86, -92, Vector3(2.0, LOW + 0.3, -89.0))
+	_tide_stone("vestry", Vector3(14.3, LOW, -45.9))
+	_vestry_chest = key_chest(Vector3(67.0, 2.7, -86.4), 0.0, false, "k_vestry")      # (at the top of the mill)
 	var keep: Node3D = _root
 	var low := Node3D.new()
 	low.position.y = LOW
 	add_child(low)
 	_root = low
-	pots([Vector3(16.3, 0, -50.4), Vector3(9.8, 0, -50.3)])
+	pots([Vector3(20.3, 0, -50.4), Vector3(13.8, 0, -50.3)])
 	_root = keep
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(0.4, 0.9, 1.0)
 	lamp.light_energy = 2.2
 	lamp.omni_range = 9.0
-	lamp.position = Vector3(13.5, LOW + 2.2, -48)
+	lamp.position = Vector3(17.5, LOW + 2.2, -48)
 	add_child(lamp)
-	_link(Vector3(-13, 0, -60), Vector3(-9, 0, -60))
-	_say_once("vestry", 9, 17, -45, -51, "Flick: \"There are three little wicks here, but we don't have any fire.\"", true)
+	_say_once("vestry", 13, 21, -45, -51, "Flick: \"There are three little wicks here, but we don't have any fire.\"", true)
 	# the undercroft passage north, under the ledge, and the lock in it
-	_tunnel(-2.0, -58.0, -66.0)
-	_lock_span = locked_door(Vector3(-2.0, LOW, -63.4), true, false, "l_span")
+	_tunnel(2.0, -58.0, -66.0)
+	_lock_span = locked_door(Vector3(2.0, LOW, -63.4), true, false, "l_span")
+	_build_sluice()
 
 
 # ------------------------------------------------------------------ 12, 13. the bell crypt and the keeper's loft
 
 ## A tall room of the undercroft: a sunken floor that floods, and a dry balcony along its east wall with a raft below it.
-func _sunken_room(zs: float, zn: float, low_gaps: Dictionary, door_z: float) -> void:
-	_shell(-9, 9, zs, zn, {"e": [door_z]}, false, false)
-	_low_walls(-9, 9, zs, zn, low_gaps)
+func _sunken_room(zs: float, zn: float, low_gaps: Dictionary, door_z: float, h: float = H, lid: String = "flat") -> void:
+	_shell(-12, 14, zs, zn, {"e": [door_z]}, false, false, [], h, lid)
+	_low_walls(-12, 14, zs, zn, low_gaps)
 	var cz: float = (zs + zn) * 0.5
 	var l: float = zs - zn
-	_block(Vector3(18, 1.0, l), Vector3(0, LOW - 0.5, cz), _stone)
-	_block(Vector3(4.0, -LOW, l), Vector3(7.0, LOW * 0.5, cz), _stone)
-	_block(Vector3(0.5, 0.3, l), Vector3(5.1, 0.1, cz), _trim, false)
-	_tide_water(-9, 5, zs, zn)
-	_low_safe(-9, 5, zs, zn, Vector3(-0.5, LOW + 0.3, zs - 3.0))
-	var lift: AnimatableBody3D = _raft(3.3, door_z, LOW + 0.2)
+	_block(Vector3(26, 1.0, l), Vector3(1, LOW - 0.5, cz), _stone)
+	_block(Vector3(4.0, -LOW, l), Vector3(12.0, LOW * 0.5, cz), _stone)
+	_block(Vector3(0.5, 0.3, l), Vector3(10.1, 0.1, cz), _trim, false)
+	_tide_water(-12, 10, zs, zn)
+	_low_safe(-12, 10, zs, zn, Vector3(3.5, LOW + 0.3, zs - 3.0))
+	var lift: AnimatableBody3D = _raft(8.3, door_z, LOW + 0.2)
 	# so that it reads as a lift: a lantern post on the raft, and a ladder of bright chevrons up the
 	# balcony wall behind it, pointing at the door it rises to
 	var bright := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.7, 1.7, 2.3), "outline": 0.0})
@@ -1035,15 +1078,22 @@ func _sunken_room(zs: float, zn: float, low_gaps: Dictionary, door_z: float) -> 
 	lift.add_child(lantern)
 	for k in 5:
 		var y: float = LOW + 0.9 + k * 0.75
-		_part(self, MeshKit.tube(PackedVector3Array([Vector3(4.96, y, door_z - 0.55), Vector3(4.96, y + 0.35, door_z), Vector3(4.96, y, door_z + 0.55)]), [0.06, 0.07, 0.06], 6), bright, Vector3.ZERO)
-	_safe(5, 9, zs, zn, Vector3(7.2, 0.3, door_z))
-	_fill(Vector3(-2, LOW + 2.5, cz), 14.0, 1.3)
+		_part(self, MeshKit.tube(PackedVector3Array([Vector3(9.96, y, door_z - 0.55), Vector3(9.96, y + 0.35, door_z), Vector3(9.96, y, door_z + 0.55)]), [0.06, 0.07, 0.06], 6), bright, Vector3.ZERO)
+	_safe(10, 14, zs, zn, Vector3(12.2, 0.3, door_z))
+	_fill(Vector3(-1, LOW + 3.0, cz), 20.0, 1.3)
+	# the drowned half of the walls: piers down to the floor, and the line the water leaves
+	for z: float in [zs - l * 0.2, zs - l * 0.5, zs - l * 0.8]:
+		if not _near_cut(low_gaps.get("w", []), z, 2.8):
+			_part(self, MeshKit.column([[LOW, 0.55, 0.55], [LOW + 0.4, 0.40, 0.40], [-0.5, 0.32, 0.32], [-0.1, 0.45, 0.45]], 10), _trim, Vector3(-11.9, 0, z))
+	_block(Vector3(22, 0.16, 0.12), Vector3(-1, -0.62, zn + 0.05), dress_.pale, false)
+	_block(Vector3(22, 0.16, 0.12), Vector3(-1, -0.62, zs - 0.05), dress_.pale, false)
+	_block(Vector3(0.12, 0.16, l), Vector3(-11.95, -0.62, cz), dress_.pale, false)
 
 
 func _build_crypt() -> void:
-	_sunken_room(-66, -80, {"s": [-2.0], "n": [-2.0], "w": [-77.9]}, -70.0)
-	_tide_stone("crypt_low", Vector3(3.3, LOW, -73.3))
-	_tide_stone("crypt_high", Vector3(7.5, 0, -78.6))
+	_sunken_room(-66, -86, {"s": [2.0], "n": [2.0], "w": [-83.5]}, -78.0, 8.2, "ribs")
+	_tide_stone("crypt_low", Vector3(8.3, LOW, -81.3))
+	_tide_stone("crypt_high", Vector3(12.5, 0, -84.6))
 	# four bells along the west wall, not hung in order of size
 	var sizes: Array[float] = [0.55, 0.75, 1.0, 1.3]
 	var tones: Array[float] = [2.0, 1.5, 1.1, 0.72]
@@ -1052,19 +1102,34 @@ func _build_crypt() -> void:
 	for k in 4:
 		var which: int = hung[k]
 		var bell := ShrineBell.new(which, sizes[which], tones[which])
-		bell.position = Vector3(-6.6, LOW, -67.9 - k * 2.5)
+		bell.position = Vector3(-9.4, LOW, -69.0 - k * 3.5)
 		add_child(bell)
 		bell.rung.connect(_on_bell)
 		_bells[which] = bell
-	_crypt_plaque = _plaque(Vector3(1.6, LOW, -66.45), 0.0, "")
+	_crypt_plaque = _plaque(Vector3(5.6, LOW, -66.45), 0.0, "")
 	(_crypt_plaque.get_parent() as Node3D).rotation.y = PI
 	# once she has read the tablet, the plaque down here keeps it for her
 	_crypt_plaque.action = _read_crypt
-	_bell_chest = key_chest(Vector3(-1.5, LOW, -73.0), PI / 2.0, false, "k_bell")
+	_bell_chest = key_chest(Vector3(-1.5, LOW, -76.0), PI / 2.0, false, "k_bell")
 	_hide_chest(_bell_chest)
-	_tunnel(-2.0, -80.0, -84.0)
-	_link(Vector3(9, 0, -70), Vector3(14, 0, -70))
-	_say_once("lift", -4, 6, -66, -76, "Flick: \"Why is there a raft in here? It's just lying on the floor.\"", true)
+	_tunnel(2.0, -86.0, -92.0)
+	_link(Vector3(14, 0, -78), Vector3(18, 0, -78))
+	_say_once("lift", 1, 11, -66, -84, "Flick: \"Why is there a raft in here? It's just lying on the floor.\"", true)
+	# where the keepers knelt to listen: a round in the floor before the bells, two of them still at it, and what has fallen in
+	var keep: Node3D = _root
+	var low := Node3D.new()
+	low.position.y = LOW
+	add_child(low)
+	_root = low
+	dress_.roundel(Vector3(-1.5, 0, -76.0), 4.2)
+	dress_.keeper(Vector3(-4.2, 0, -67.2), 0.0 + PI, 1.0)
+	dress_.keeper(Vector3(-4.6, 0, -84.9), 0.0, 1.0)
+	dress_.puddle(Vector3(4.2, 0, -71.4), 1.5)
+	dress_.puddle(Vector3(-5.4, 0, -80.6), 1.1)
+	dress_.rubble(Vector3(8.8, 0, -67.4), 1.1)
+	pots([Vector3(9.2, 0, -69.4), Vector3(9.1, 0, -70.4), Vector3(-1.4, 0, -85.3)])
+	_root = keep
+	dress_.hoop(Vector3(-1.5, 4.6, -76.0), 1.6, 10.2, 2.4)
 
 
 func _on_bell(which: int) -> void:
@@ -1096,82 +1161,96 @@ func _read_crypt() -> void:
 
 
 func _build_loft() -> void:
-	_shell(14, 32, -58, -75, {"w": [-70.0], "e": [-71.0]}, true, false, ["e"])
-	deeps.walls(14, 32, -58, -75, 0.0, H, {"e": [[-71.0, 2.7, 3.2]]}, ["e"])
-	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1)]:
-		deeps.cut_corner(14.0 if q.x < 0.0 else 32.0, -58.0, q.x, q.y, 3.0)
-	_safe(14, 32, -58, -75, Vector3(17.0, 0.3, -70.0))
-	_plaque(Vector3(29.0, 0, -66.5), -PI / 2.0, ROUND, "Read the keeper's tablet", true).action = func() -> void:
+	var h := 7.8
+	_shell(18, 42, -71, -95, {"w": [-78.0], "e": [-82.0]}, true, false, ["e"], h, "beams")
+	deeps.walls(18, 42, -71, -95, 0.0, h, {"e": [[-82.0, 2.7, 3.2]]}, ["e"])
+	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1)]:
+		deeps.cut_corner(18.0 if q.x < 0.0 else 42.0, -71.0 if q.y > 0.0 else -95.0, q.x, q.y, 3.4, 0.0, h)
+	_safe(18, 42, -71, -95, Vector3(21.0, 0.3, -78.0))
+	_plaque(Vector3(38.6, 0, -88.6), -PI / 2.0, ROUND, "Read the keeper's tablet", true).action = func() -> void:
 		mark("round_read")
 		GameState.show_message(ROUND)
 	# the keeper's things: shelves, a table, a great many pots
-	var wood := Mats.toon(Color(0.36, 0.26, 0.17), {"outline": 0.012, "grain": 0.4, "grain_scale": 6.0})
+	var wood: ShaderMaterial = dress_.wood
 	var scroll_cols: Array[Color] = [Color(0.86, 0.80, 0.62), Color(0.55, 0.20, 0.16), Color(0.20, 0.40, 0.52), Color(0.80, 0.66, 0.30)]
-	for z: float in [-58.4, -74.6]:
-		var out: float = 1.0 if z < -66.0 else -1.0          # which way the shelves face into the room
-		_block(Vector3(5.2, 3.2, 0.25), Vector3(24, 1.6, z - out * 0.15), wood)
-		for x: float in [21.4, 24.0, 26.6]:
-			_block(Vector3(0.14, 3.2, 0.7), Vector3(x, 1.6, z + out * 0.2), wood, false)
-		_block(Vector3(5.2, 0.9, 0.7), Vector3(24, 0.45, z + out * 0.2), wood)
+	for shelf: Array in [[26.4, -71.4], [33.6, -71.4], [26.4, -94.6], [33.6, -94.6]]:
+		var sx0: float = shelf[0]
+		var z: float = shelf[1]
+		var out: float = 1.0 if z < -80.0 else -1.0          # which way the shelves face into the room
+		_block(Vector3(5.2, 3.2, 0.25), Vector3(sx0, 1.6, z - out * 0.15), wood)
+		for x: float in [-2.6, 0.0, 2.6]:
+			_block(Vector3(0.14, 3.2, 0.7), Vector3(sx0 + x, 1.6, z + out * 0.2), wood, false)
+		_block(Vector3(5.2, 0.9, 0.7), Vector3(sx0, 0.45, z + out * 0.2), wood)
 		for y: float in [0.95, 1.75, 2.55, 3.2]:
-			_block(Vector3(5.4, 0.1, 0.8), Vector3(24, y, z + out * 0.2), wood, false)
+			_block(Vector3(5.4, 0.1, 0.8), Vector3(sx0, y, z + out * 0.2), wood, false)
 		# the keeper's scrolls and jars
 		for row in 3:
 			for k in 11:
 				if _rng.randf() < 0.25:
 					continue
-				var sx: float = 21.7 + k * 0.46 + _rng.randf_range(-0.05, 0.05)
+				var sx: float = sx0 - 2.3 + k * 0.46 + _rng.randf_range(-0.05, 0.05)
 				var sy: float = 1.0 + row * 0.8
 				var col: Color = scroll_cols[_rng.randi() % 4]
 				if _rng.randf() < 0.7:
 					_part(self, MeshKit.column([[0.0, 0.07, 0.07], [0.55, 0.07, 0.07]], 8), Mats.toon(col, {"outline": 0.008}), Vector3(sx, sy + 0.08, z + out * 0.0)).rotation.x = out * PI / 2.0
 				else:
 					_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.16, 0.14, 0.14], [0.30, 0.08, 0.08], [0.34, 0.10, 0.10]], 8), Mats.toon(col.darkened(0.2), {"outline": 0.008}), Vector3(sx, sy, z + out * 0.3))
-	_block(Vector3(2.4, 0.12, 1.4), Vector3(27.5, 0.84, -70.5), wood)
-	for lx: float in [26.5, 28.5]:
-		for lz: float in [-71.0, -70.0]:
-			_block(Vector3(0.14, 0.8, 0.14), Vector3(lx, 0.4, lz), wood, false)
-	var legs := StaticBody3D.new()                      # the table is solid, whatever its legs look like
-	legs.position = Vector3(27.5, 0.4, -70.5)
-	var lcs := CollisionShape3D.new()
-	var lsh := BoxShape3D.new()
-	lsh.size = Vector3(2.4, 0.8, 1.4)
-	lcs.shape = lsh
-	legs.add_child(lcs)
-	add_child(legs)
-	_part(self, MeshKit.round_box(Vector3(0.9, 0.03, 0.6), 0.01), Mats.toon(Color(0.86, 0.80, 0.62), {"outline": 0.006}), Vector3(27.3, 0.92, -70.5))
-	_part(self, MeshKit.column([[0.0, 0.05, 0.05], [0.18, 0.04, 0.04], [0.2, 0.07, 0.07]], 8), _gold, Vector3(28.2, 0.9, -70.2))
-	pots([Vector3(27.9, 0, -58.9), Vector3(28.6, 0, -59.6), Vector3(31.2, 0, -63.8), Vector3(29.6, 0, -74.2), Vector3(28.6, 0, -74.3), Vector3(18.0, 0, -59.6), Vector3(19.0, 0, -59.4)])
-	_coin_chest("shrine_purse", "You find an old purse with a DAWN SUNSTONE in it, worth twenty.", Vector3(30.8, 0, -62.4), -PI / 2.0, 20)
-	_spawn("brute", Vector3(24, 0.9, -66.5))
-	_spawn("moth", Vector3(20, 3.2, -62))
+	_loft_table(Vector3(38.4, 0, -92.4), 0.0)
+	_part(self, MeshKit.round_box(Vector3(0.9, 0.03, 0.6), 0.01), Mats.toon(Color(0.86, 0.80, 0.62), {"outline": 0.006}), Vector3(38.2, 0.92, -92.4))
+	_part(self, MeshKit.column([[0.0, 0.05, 0.05], [0.18, 0.04, 0.04], [0.2, 0.07, 0.07]], 8), _gold, Vector3(39.1, 0.9, -92.1))
+	# where he slept: a cot against the west wall with a blanket of the shrine's blue, a stool, a rug
+	_block(Vector3(1.5, 0.42, 3.0), Vector3(19.0, 0.21, -88.0), wood)
+	_block(Vector3(1.36, 0.22, 2.8), Vector3(19.0, 0.50, -88.0), Mats.toon(Color(0.80, 0.76, 0.64), {"outline": 0.01}), false)
+	_block(Vector3(1.46, 0.14, 1.9), Vector3(19.0, 0.58, -87.6), Mats.toon(banner_color, {"outline": 0.01, "grain": 0.3, "grain_scale": 6.0}), false)
+	_block(Vector3(0.9, 0.2, 0.5), Vector3(19.0, 0.68, -89.1), Mats.toon(Color(0.88, 0.85, 0.76), {"outline": 0.01}), false)
+	_block(Vector3(1.6, 1.0, 0.16), Vector3(19.0, 0.5, -89.55), wood, false)
+	_part(self, MeshKit.column([[0.0, 0.20, 0.20], [0.44, 0.22, 0.22], [0.5, 0.26, 0.26]], 10), wood, Vector3(20.6, 0, -89.2))
+	var rug := Mats.toon(Color(0.42, 0.14, 0.14), {"color2": Color(0.24, 0.08, 0.12), "gradient": 1.0, "outline": 0.0, "grain": 0.4, "grain_scale": 8.0})
+	_part(self, MeshKit.column([[0.0, 3.2, 3.2], [0.014, 3.2, 3.2]], 40), rug, Vector3(30.0, 0, -83.0))
+	_part(self, MeshKit.ring(3.05, 3.05, Vector2(0.012, 0.09), 44), _gold, Vector3(30.0, 0.014, -83.0))
+	_part(self, MeshKit.ring(1.9, 1.9, Vector2(0.012, 0.05), 36), _gold, Vector3(30.0, 0.014, -83.0))
+	dress_.border(18, 42, -71, -95, 1.7, 0.5)
+	# his nets, hung up to dry between the beams, and floats of green glass
+	var glass := Mats.toon(Color(0.24, 0.62, 0.50), {"outline": 0.01, "spec": 1.0, "emission": Color(0.02, 0.10, 0.08)})
+	for k in 7:
+		var a := Vector3(18.5, 5.4, -83.0 - k * 0.55)
+		_part(self, MeshKit.tube(MeshKit.bezier(a, a + Vector3(0.3, -0.9, 0), a + Vector3(0.1, -1.9, -0.1), a + Vector3(0.25, -2.7 + 0.2 * (k % 2), 0.05), 6), [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02], 5), wood, Vector3.ZERO)
+	for y: float in [5.4, 4.8, 4.2, 3.6, 3.0]:
+		_part(self, MeshKit.tube(PackedVector3Array([Vector3(18.62, y, -82.9), Vector3(18.74, y - 0.12, -84.65), Vector3(18.62, y, -86.4)]), [0.02, 0.02, 0.02], 5, Vector3.UP), wood, Vector3.ZERO)
+	for k in 4:
+		_part(self, _ball, glass, Vector3(18.75, 3.0 - 0.1 * (k % 2), -83.2 - k * 0.95), Vector3.ONE * 0.17)
+	dress_.hoop(Vector3(30.0, 5.2, -83.0), 1.7, h - 0.3, 2.2)
+	pots([Vector3(38.0, 0, -71.9), Vector3(37.2, 0, -71.8), Vector3(41.2, 0, -78.6), Vector3(36.7, 0, -94.2), Vector3(41.2, 0, -90.6), Vector3(22.6, 0, -71.8), Vector3(23.2, 0, -72.4), Vector3(22.4, 0, -94.0)])
+	_coin_chest("shrine_purse", "You find an old purse with a DAWN SUNSTONE in it, worth twenty.", Vector3(40.8, 0, -76.0), -PI / 2.0, 20)
+	_spawn("brute", Vector3(31, 0.9, -84.5))
+	_spawn("moth", Vector3(25, 3.2, -76))
 
 
 # ------------------------------------------------------------------ 14. the well of rising
 
 func _build_well() -> void:
-	_sunken_room(-84, -98, {"s": [-2.0]}, -91.0)
+	_sunken_room(-92, -116, {"s": [2.0]}, -104.0, 8.6, "dome")
 	# the only tide-stone down here stands behind bars: nothing but fire will reach it
 	# (the bars stand well clear of it: a sword swung through them must fall short)
-	_tide_stone("well_low", Vector3(-8.0, LOW, -91.0))
-	for z: float in [-93.5, -88.5]:
-		_block(Vector3(3.7, 3.6, 1.0), Vector3(-7.15, LOW + 1.8, z), _stone_dark)
-	_block(Vector3(3.7, 0.5, 6.0), Vector3(-7.15, LOW + 3.85, -91.0), _stone_dark)
+	_tide_stone("well_low", Vector3(-11.0, LOW, -104.0))
+	for z: float in [-106.5, -101.5]:
+		_block(Vector3(3.7, 3.6, 1.0), Vector3(-10.15, LOW + 1.8, z), _stone_dark)
+	_block(Vector3(3.7, 0.5, 6.0), Vector3(-10.15, LOW + 3.85, -104.0), _stone_dark)
 	var keep: Node3D = _root
 	var low := Node3D.new()
 	low.position.y = LOW
 	add_child(low)
 	_root = low
-	_grate(Vector3(-5.3, 1.8, -91.0), Vector3(0.3, 3.6, 4.0))
+	_grate(Vector3(-8.3, 1.8, -104.0), Vector3(0.3, 3.6, 4.0))
 	var cell := OmniLight3D.new()
 	cell.light_color = Color(0.4, 0.9, 1.0)
 	cell.light_energy = 2.4
 	cell.omni_range = 5.0
-	cell.position = Vector3(-7.2, 2.6, -91.0)
+	cell.position = Vector3(-10.2, 2.6, -104.0)
 	_root.add_child(cell)
 	# (out of reach behind the bars, so it can be generous: a bolt that passes close still rings the stone)
 	var catch := StaticBody3D.new()
-	catch.position = Vector3(-8.0, 0.9, -91.0)
+	catch.position = Vector3(-11.0, 0.9, -104.0)
 	var ccs := CollisionShape3D.new()
 	var ccy := CylinderShape3D.new()
 	ccy.radius = 1.0
@@ -1179,64 +1258,104 @@ func _build_well() -> void:
 	ccs.shape = ccy
 	catch.add_child(ccs)
 	_root.add_child(catch)
-	pots([Vector3(-7.8, 0, -85.2), Vector3(-6.9, 0, -85.0), Vector3(-7.8, 0, -96.8), Vector3(3.6, 0, -96.8)])
+	pots([Vector3(-10.8, 0, -93.2), Vector3(-9.9, 0, -93.0), Vector3(-10.8, 0, -114.8), Vector3(8.6, 0, -114.8)])
+	# rings in the floor, one inside the other, as if a drop had just fallen in the middle of it
+	for r: float in [2.2, 4.4, 6.8]:
+		_part(_root, MeshKit.ring(r, r, Vector2(0.015, 0.16), 56), dress_.pale, Vector3(-0.5, 0.01, -104.0))
+	dress_.puddle(Vector3(-5.6, 0, -96.4), 1.3)
+	dress_.puddle(Vector3(3.6, 0, -112.4), 1.6)
+	dress_.fallen(Vector3(-7.6, 0, -114.6), PI * 0.5)
+	dress_.rubble(Vector3(-11.0, 0, -109.0), 1.2)
+	dress_.keeper(Vector3(8.8, 0, -93.2), PI, 0.95)
 	_root = keep
-	_tide_stone("well_high", Vector3(7.5, 0, -96.6))
-	_plaque(Vector3(1.6, LOW, -84.45), PI, "THE RISING WELL\n\nThe keepers rode the water up to the next floor. The stone that calls the water is behind bars, and nobody can reach it by hand.")
-	_link(Vector3(9, 0, -91), Vector3(14, 0, -91))
+	_tide_stone("well_high", Vector3(12.5, 0, -114.6))
+	_plaque(Vector3(5.6, LOW, -92.45), PI, "THE RISING WELL\n\nThe keepers rode the water up to the next floor. The stone that calls the water is behind bars, and nobody can reach it by hand.")
+	_link(Vector3(14, 0, -104), Vector3(18, 0, -104))
 
 
 func _well_foes() -> void:
-	_low_foes.append(_spawn("brute", Vector3(-3, LOW + 0.9, -93)))
-	_low_foes.append(_spawn("cinderling", Vector3(-5, LOW + 0.3, -87)))
+	_low_foes.append(_spawn("brute", Vector3(-3, LOW + 0.9, -109)))
+	_low_foes.append(_spawn("cinderling", Vector3(-6, LOW + 0.3, -98)))
 
 
 # ------------------------------------------------------------------ 8. the sunken span
 
 func _build_span() -> void:
-	_shell(-34, -13, -57, -75, {"e": [-60.0], "s": [-30.0], "n": [-15.5]}, false, false)
-	deeps.cut_corner(-34, -75, -1, -1, 4.0)
-	_block(Vector3(4.0, 1.0, 18.0), Vector3(-15, -0.5, -66), _stone)
-	_block(Vector3(7.0, 1.0, 4.0), Vector3(-30.5, -0.5, -59), _stone)
-	_pool(-34, -17, -57, -75)
-	_wall(-67, -56, -26.5, false, -6.0, H)            # the pier that keeps the two ledges apart
-	_pile(Vector3(-23.0, 0, -72.0), 1.5)
-	_pile(Vector3(-30.5, 0, -72.5), 1.5)
-	_pile(Vector3(-30.5, 0, -65.2), 1.5)
-	_safe(-17, -13, -57, -75, Vector3(-15, 0.3, -62.0))
-	_safe(-34, -27, -57, -61, Vector3(-31.5, 0.3, -59.0))
-	_lock_pike = locked_door(Vector3(-30, 0, -56.5), true, false, "l_pike")
-	_plaque(Vector3(-13.5, 0, -66.0), -PI / 2.0, "THE SUNKEN BRIDGE\n\nThis bridge is under water now.")
-	pots([Vector3(-13.7, 0, -70.4), Vector3(-13.6, 0, -69.4), Vector3(-33.0, 0, -58.0)])
-	_spawn("moth", Vector3(-24, 3.2, -68))
-	_link(Vector3(-30, 0, -53), Vector3(-30, 0, -57))
+	var h := 8.6
+	_shell(-46, -18, -71, -93, {"e": [-74.0], "s": [-42.0], "n": [-20.5]}, false, false, [], h, "beams")
+	deeps.cut_corner(-46, -93, -1, -1, 5.0, 0.0, h)
+	_block(Vector3(4.0, 1.0, 22.0), Vector3(-20, -0.5, -82), _stone)
+	_block(Vector3(14.0, 1.0, 4.0), Vector3(-39, -0.5, -73), _stone)
+	_pool(-46, -22, -71, -93)
+	_wall(-81, -70, -31.5, false, -6.0, h)            # the pier that keeps the two ledges apart
+	_pile(Vector3(-28.0, 0, -86.0), 1.5)
+	_pile(Vector3(-35.5, 0, -86.5), 1.5)
+	_pile(Vector3(-35.5, 0, -79.2), 1.5)
+	_safe(-22, -18, -71, -93, Vector3(-20, 0.3, -76.0))
+	_safe(-46, -32, -71, -75, Vector3(-37.0, 0.3, -73.0))
+	_lock_pike = locked_door(Vector3(-42, 0, -70.5), true, false, "l_pike")
+	_plaque(Vector3(-18.5, 0, -80.0), -PI / 2.0, "THE SUNKEN BRIDGE\n\nThis bridge is under water now.")
+	pots([Vector3(-18.7, 0, -84.4), Vector3(-18.6, 0, -83.4), Vector3(-45.2, 0, -72.0), Vector3(-18.8, 0, -92.2)])
+	_block(Vector3(0.7, 0.012, 22.0), Vector3(-21.6, 0.006, -82.0), dress_.pale, false)
+	_block(Vector3(14.0, 0.012, 0.7), Vector3(-39.0, 0.006, -74.6), dress_.pale, false)
+	# what the bridge stood on: two broken piers far out, and a run of its roadway lying on the bottom
+	for q: Array in [[Vector3(-42.0, 0, -80.0), 2.6, 0.9], [Vector3(-42.6, 0, -87.0), 4.4, 0.8], [Vector3(-24.0, 0, -91.4), 3.2, 0.7]]:
+		var at: Vector3 = q[0]
+		var top: float = q[1]
+		var r: float = q[2]
+		_part(self, MeshKit.column([[-6.4, r * 1.3, r * 1.3], [-1.4, r * 1.1, r * 1.1], [-1.2, r * 1.3, r * 1.3], [-0.9, r, r], [top - 0.5, r * 0.92, r * 0.92], [top, r * 0.55, r * 0.35]], 12), _stone, at)
+		_part(self, MeshKit.ring(r * 1.02, r * 1.02, Vector2(0.08, 0.08), 22), _gold, at + Vector3(0, -0.7, 0))
+		dress_.solid(at + Vector3(0, -4, 0), r, top + 4.0)
+	var slab: MeshInstance3D = _part(self, MeshKit.round_box(Vector3(3.2, 0.5, 5.6), 0.1, 0.08, 9), _stone, Vector3(-41.4, -3.0, -83.6))
+	slab.rotation = Vector3(0.42, 0.2, 0.1)
+	dress_.keeper(Vector3(-18.9, 0, -88.0), -PI / 2.0, 0.95)
+	dress_.hoop(Vector3(-30.0, 5.6, -84.0), 1.6, h - 0.3, 2.2)
+	_spawn("moth", Vector3(-29, 3.2, -82))
+	_link(Vector3(-42, 0, -67), Vector3(-42, 0, -71))
 
 
 # ------------------------------------------------------------------ 9. the pike's pool (the wand)
 
 func _build_pike() -> void:
-	_shell(-32, -14, -37, -53, {"n": [-30.0], "s": [-16.0]}, false, false)
-	_block(Vector3(18, 1.0, 4.0), Vector3(-23, -0.5, -51), _stone)
-	_block(Vector3(18, 1.0, 4.0), Vector3(-23, -0.5, -39), _stone)
-	_block(Vector3(4.0, 1.0, 8.0), Vector3(-30, -0.5, -45), _stone)
-	_block(Vector3(4.0, 1.0, 8.0), Vector3(-16, -0.5, -45), _stone)
-	_pool(-28, -18, -41, -49)
-	_safe(-32, -14, -37, -53, Vector3(-27.0, 0.3, -51.0))
-	_pike_door = door_at(Vector3(-30, 0, -53.5), true, false)
-	_pike_gate = _gate(Vector3(-16, 0, -36.5), true)
-	_pike_switch = _switch(Vector3(-16, 0, -30.0))
+	var h := 9.2
+	_shell(-46, -18, -39, -67, {"n": [-42.0], "s": [-20.0]}, false, false, [], h, "dome")
+	_block(Vector3(28, 1.0, 7.0), Vector3(-32, -0.5, -63.5), _stone)
+	_block(Vector3(28, 1.0, 7.0), Vector3(-32, -0.5, -42.5), _stone)
+	_block(Vector3(7.0, 1.0, 14.0), Vector3(-42.5, -0.5, -53), _stone)
+	_block(Vector3(7.0, 1.0, 14.0), Vector3(-21.5, -0.5, -53), _stone)
+	_pool(-39, -25, -46, -60)
+	_safe(-46, -18, -39, -67, Vector3(-38.5, 0.3, -63.5))
+	_pike_door = door_at(Vector3(-42, 0, -67.5), true, false)
+	_pike_gate = _gate(Vector3(-20, 0, -38.5), true)
+	_pike_switch = _switch(Vector3(-20, 0, -30.0))
 	_pike_switch.struck.connect(func() -> void:
 		if _pike_gate.position.y > 0.0:
 			_drop_gate(_pike_gate)
 			mark("pike_gate"))
-	_wand_chest = _chest("You found the SUNSTONE WAND!\n\nTap {flare} to shoot a bolt of fire. Hold {flare} and let go to send out a ring of fire all around you.", Vector3(-23, 0, -51.2), 0.0, "wand")
+	_wand_chest = _chest("You found the SUNSTONE WAND!\n\nTap {flare} to shoot a bolt of fire. Hold {flare} and let go to send out a ring of fire all around you.", Vector3(-32, 0, -64.6), 0.0, "wand")
 	_wand_chest.opened.connect(func() -> void:
 		GameState.show_message("Flick: \"A wand! That's so cool! Try it on something. But not on me, please.\"")
 		GameState.show_message("Flick: \"I don't like the grey one in that painting. He's in all of them, and he never has a face.\"")
 		GameState.set_objective("Look deeper into the shrine")
 		GameState.show_message("Flick: \"There are bars across the way out, and a crystal behind them.\""))
 	# the painting Flick does not like: on the wall over the chest
-	mural(Vector3(-25.3, 1.9, -52.85), 0.0, "This mural shows a red-haired girl at the edge of a pool. She is holding out a wand, and the water moves away from her feet.\n\nA tall grey figure stands close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
+	mural(Vector3(-34.9, 1.9, -66.85), 0.0, "This mural shows a red-haired girl at the edge of a pool. She is holding out a wand, and the water moves away from her feet.\n\nA tall grey figure stands close behind her. It has no face.", Color(0.20, 0.45, 0.60), true)
+	# the quay round the pool: a pale kerb, bollards down its sides where the keepers tied their boats, and the keepers
+	for s: float in [-1.0, 1.0]:
+		_block(Vector3(15.4, 0.012, 0.7), Vector3(-32, 0.006, -53 + s * 7.35), dress_.pale, false)
+		_block(Vector3(0.7, 0.012, 14.0), Vector3(-32 + s * 7.35, 0.006, -53), dress_.pale, false)
+	dress_.border(-46, -18, -39, -67, 1.7, 0.4)
+	for q: Vector2 in [Vector2(-1, -0.5), Vector2(1, -0.5), Vector2(-1, 0.5), Vector2(1, 0.5)]:
+		var at := Vector3(-32 + q.x * 7.55, 0, -53 + q.y * 7.0)
+		_part(self, MeshKit.column([[0.0, 0.26, 0.26], [0.1, 0.18, 0.18], [0.55, 0.16, 0.16], [0.62, 0.27, 0.27], [0.74, 0.22, 0.22]], 12), _trim, at)
+		_part(self, MeshKit.ring(0.21, 0.21, Vector2(0.05, 0.05), 16), _gold, at + Vector3(0, 0.40, 0))
+		dress_.solid(at, 0.2, 0.74)
+	for q: Array in [[Vector3(-45.1, 0, -48.0), PI / 2.0], [Vector3(-45.1, 0, -58.0), PI / 2.0], [Vector3(-18.9, 0, -48.0), -PI / 2.0], [Vector3(-18.9, 0, -58.0), -PI / 2.0]]:
+		dress_.keeper(q[0], q[1], 1.0)
+	dress_.fallen(Vector3(-41.6, 0, -40.0), PI * 0.5)
+	dress_.bench(Vector3(-24.4, 0, -66.5), 4.0, true)
+	dress_.basin(Vector3(-19.4, 0, -65.6), 0.95)
+	dress_.hoop(Vector3(-32, 6.6, -53), 2.4, h + 2.2, 2.6)
 	if GameState.has_item("wand") or done("pike"):
 		# the Old Pike stays beaten (and if she left without opening its chest, the chest is still there)
 		_pike_state = 2
@@ -1244,11 +1363,13 @@ func _build_pike() -> void:
 		_hide_chest(_wand_chest)
 		_pike = ShrineLurker.new(true)
 		_pike.active = false
-		_pike.spots = [Vector3(-23, 0, -41.9), Vector3(-23, 0, -48.1), Vector3(-27.1, 0, -45), Vector3(-18.9, 0, -45)]
-		_pike.position = Vector3(-23, 0, -48.1)
+		_pike.wake_range = 30.0
+		# eight places to come up, all round the rim: wherever she stands, one of them is near
+		_pike.spots = [Vector3(-32, 0, -46.9), Vector3(-32, 0, -59.1), Vector3(-38.1, 0, -53), Vector3(-25.9, 0, -53), Vector3(-38.1, 0, -46.9), Vector3(-25.9, 0, -46.9), Vector3(-38.1, 0, -59.1), Vector3(-25.9, 0, -59.1)]
+		_pike.position = Vector3(-32, 0, -59.1)
 		add_child(_pike)
 		_pike.died.connect(_on_pike_down)
-	fight_pots("pike", [Vector3(-15.0, 0, -52.0), Vector3(-15.2, 0, -38.2), Vector3(-31.0, 0, -38.2), Vector3(-30.2, 0, -38.0)], func() -> int: return _pike_state)
+	fight_pots("pike", [Vector3(-18.8, 0, -62.6), Vector3(-18.8, 0, -43.0), Vector3(-45.2, 0, -43.6), Vector3(-45.3, 0, -63.0), Vector3(-30.0, 0, -39.7)], func() -> int: return _pike_state)
 
 
 func _on_pike_down() -> void:
@@ -1262,22 +1383,35 @@ func _on_pike_down() -> void:
 # ------------------------------------------------------------------ 15. the hall of three doors
 
 func _build_three_doors() -> void:
-	_shell(14, 32, -80, -96, {"w": [-91.0], "n": [18.0, 23.0, 28.0]}, true, false)
-	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1)]:
-		deeps.cut_corner(14.0 if q.x < 0.0 else 32.0, -80.0, q.x, q.y, 3.0)
-	_safe(14, 32, -80, -96, Vector3(16.5, 0.3, -91.0))
-	_plaque(Vector3(23, 0, -87.0), 0.0, DOORS, "Read the tablet", true)
-	_door3("shadow", 18.0)
-	_door3("echo", 23.0)
-	_door3("reflection", 28.0)
-	pots([Vector3(28.2, 0, -80.8), Vector3(27.3, 0, -80.8), Vector3(14.9, 0, -84.2), Vector3(15.3, 0, -94.6)])
-	_spawn("stilt", Vector3(24, 0.1, -86.5))
-	_spawn("cinderling", Vector3(20, 0.3, -83))
-	_link(Vector3(28, 0, -96), Vector3(28, 0, -100))
+	var h := 9.0
+	_shell(18, 46, -99, -127, {"w": [-104.0], "n": [25.0, 32.0, 39.0]}, true, false, [], h, "ribs")
+	deeps.cut_corner(18.0, -99.0, -1.0, 1.0, 3.0, 0.0, h)
+	deeps.cut_corner(46.0, -99.0, 1.0, 1.0, 5.0, 0.0, h)
+	_safe(18, 46, -99, -127, Vector3(20.5, 0.3, -104.0))
+	_plaque(Vector3(32, 0, -117.4), 0.0, DOORS, "Read the tablet", true)
+	_door3("shadow", 25.0)
+	_door3("echo", 32.0)
+	_door3("reflection", 39.0)
+	# a strip of still water runs to each door: one dull, one ringed, and one as clear as glass
+	for x: float in [25.0, 32.0, 39.0]:
+		_block(Vector3(3.4, 0.012, 6.6), Vector3(x, 0.006, -122.6), dress_.pale, false)
+		_block(Vector3(2.4, 0.016, 5.8), Vector3(x, 0.008, -122.6), dress_.wet, false)
+	dress_.roundel(Vector3(32, 0, -109.5), 6.2)
+	# whatever stands on the one side stands on the other as well, the wrong way about
+	for s: float in [-1.0, 1.0]:
+		dress_.keeper(Vector3(32 + s * 3.5, 0, -126.0), 0.0, 1.05)
+		dress_.pier(Vector3(32 + s * 12.4, 0, -122.6), h, 0.42)
+		dress_.basin(Vector3(32 + s * 12.4, 0, -118.6), 0.95)
+		dress_.bench(Vector3(32 + s * 13.5, 0, -112.4), 4.6, false)
+		dress_.hoop(Vector3(32 + s * 6.8, 6.0, -111.0), 1.7, h + 1.0, 2.2)
+	pots([Vector3(39.4, 0, -99.8), Vector3(38.5, 0, -99.7), Vector3(18.9, 0, -108.2), Vector3(18.9, 0, -125.6), Vector3(45.1, 0, -125.6), Vector3(29.0, 0, -99.7)])
+	_spawn("stilt", Vector3(32, 0.1, -109.5))
+	_spawn("cinderling", Vector3(27, 0.3, -106))
+	_link(Vector3(39, 0, -127), Vector3(39, 0, -131))
 
 
 func _door3(id: String, x: float) -> void:
-	var d := door_at(Vector3(x, 0, -96.5), true, true)
+	var d := door_at(Vector3(x, 0, -127.5), true, true)
 	# its emblem, carved large on the face of the door
 	var at := Vector3(0, 0.75, 0.34)
 	var grey := Mats.toon(Color(0.55, 0.55, 0.60), {"outline": 0.0})
@@ -1294,7 +1428,7 @@ func _door3(id: String, x: float) -> void:
 			_part(d, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), bright, at + Vector3(0, -0.45, 0), Vector3(0.6, 0.42, 0.1))
 			_part(d, MeshKit.round_box(Vector3(1.8, 0.06, 0.06), 0.02), bright, at)
 	var it := Interactable.new("Step through the door of the %s" % id.to_upper(), 2.8, func() -> void: _choose_door(id))
-	it.position = Vector3(x, 1.0, -95.4)
+	it.position = Vector3(x, 1.0, -126.4)
 	add_child(it)
 	_three[id] = {"door": d, "inter": it}
 
@@ -1312,7 +1446,7 @@ func _choose_door(id: String) -> void:
 		return
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember:
-		ember.global_position = Vector3(16.5, 0.3, -91.0)
+		ember.global_position = Vector3(20.5, 0.3, -104.0)
 		(ember as CharacterBody3D).velocity = Vector3.ZERO
 	Sfx.play("flame", -6.0, 0.6)
 	var live: int = 0
@@ -1320,7 +1454,7 @@ func _choose_door(id: String) -> void:
 		if is_instance_valid(m):
 			live += 1
 	if live < 3:
-		_three_moths.append(_spawn("moth", Vector3(23, 3.4, -90)))
+		_three_moths.append(_spawn("moth", Vector3(32, 3.4, -115)))
 	if id == "shadow":
 		GameState.show_message("This is the wrong door. You step into the dark, and you come out where you started.\n\nA shadow follows you, and something drops from the ceiling.")
 	else:
@@ -1330,17 +1464,18 @@ func _choose_door(id: String) -> void:
 # ------------------------------------------------------------------ 16. the long water
 
 func _build_long_water() -> void:
-	_shell(14, 32, -100, -124, {"s": [28.0], "n": [23.0]}, false, false)
-	_block(Vector3(18, 1.0, 4.0), Vector3(23, -0.5, -102), _stone)
-	_block(Vector3(18, 1.0, 4.0), Vector3(23, -0.5, -122), _stone)
-	_pool(14, 32, -104, -120)
-	_safe(14, 32, -100, -104, Vector3(26.0, 0.3, -102.0))
-	_safe(14, 32, -120, -124, Vector3(19.5, 0.3, -122.0))
-	_lock_long = locked_door(Vector3(28, 0, -100.5), true, false, "l_long")
-	_plaque(Vector3(22.0, 0, -100.5), PI, "THE LONG WATER\n\nThis boat has no oars. It only moves while a fire is burning in its bowl.")
+	var h := 11.0
+	_shell(21, 43, -131, -159, {"s": [39.0], "n": [32.0]}, false, false, [], h, "beams")
+	_block(Vector3(22, 1.0, 6.0), Vector3(32, -0.5, -134), _stone)
+	_block(Vector3(22, 1.0, 6.0), Vector3(32, -0.5, -156), _stone)
+	_pool(21, 43, -137, -153)
+	_safe(21, 43, -131, -137, Vector3(37.0, 0.3, -134.0))
+	_safe(21, 43, -153, -159, Vector3(28.5, 0.3, -156.0))
+	_lock_long = locked_door(Vector3(39, 0, -131.5), true, false, "l_long")
+	_plaque(Vector3(33.0, 0, -131.6), PI, "THE LONG WATER\n\nThis boat has no oars. It only moves while a fire is burning in its bowl.")
 	deeps.build_barge()
 	# two drowned keepers, up to the chest in it, holding up what is left of the roof
-	for at: Vector3 in [Vector3(22.4, -2.4, -107.2), Vector3(23.6, -2.4, -117.2)]:
+	for at: Vector3 in [Vector3(33.4, -2.4, -140.2), Vector3(34.6, -2.4, -150.2)]:
 		_part(self, MeshKit.column([[-4.0, 0.9, 0.9], [0.0, 0.8, 0.8], [1.4, 0.62, 0.62], [2.6, 0.5, 0.5], [3.1, 0.72, 0.72], [3.6, 0.6, 0.6], [4.0, 0.24, 0.24]], 14), _trim, at)
 		_part(self, _ball, _trim, at + Vector3(0, 4.4, 0), Vector3(0.44, 0.54, 0.46))
 		# a hood thrown over the head, open to the near bank, and a face worn almost smooth
@@ -1356,20 +1491,33 @@ func _build_long_water() -> void:
 			for k in 4:
 				_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(sx * 0.9 - 0.17 + k * 0.113, 7.78, 0.18), at + Vector3(sx * 0.9 - 0.18 + k * 0.12, 7.82, 0.42), at + Vector3(sx * 0.9 - 0.19 + k * 0.127, 7.92, 0.60)]), [0.065, 0.058, 0.045], 6), _trim, Vector3.ZERO)
 			_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(sx * 0.70, 7.76, 0.0), at + Vector3(sx * 0.56, 7.80, 0.16)]), [0.07, 0.05], 6), _trim, Vector3.ZERO)
-		# what they hold up: a length of the old roof-beam
+		# what they hold up: a length of the old roof-beam, and the pier that still stands on it
 		_part(self, MeshKit.round_box(Vector3(3.6, 0.62, 0.96), 0.08, 0.06, int(at.z)), _stone_dark, at + Vector3(0, 8.16, 0))
-	for p: Vector3 in [Vector3(29.8, 0, -110.2), Vector3(17.2, 0, -116.6)]:
+		var up: float = h + 2.4
+		_part(self, MeshKit.column([[8.45, 0.85, 0.44], [8.7, 0.85, 0.44], [8.85, 0.58, 0.36], [up - 1.6, 0.56, 0.36], [up - 0.7, 0.95, 0.46], [up, 1.5, 0.48]], 12), _trim, at)
+	for p: Vector3 in [Vector3(40.8, 0, -143.2), Vector3(28.2, 0, -149.6)]:
 		var eel := ShrineLurker.new()
 		eel.position = p
 		add_child(eel)
 		_lurkers.append(eel)
-	_boss_door = locked_door(Vector3(23, 0, -124.5), true, true, "bd")
-	warp_statue(Vector3(15.6, 0, -122.4), PI / 2.0, "Let the stone bird carry you back to the watchers", Vector3(6.0, 0.3, -17.5))
+	_boss_door = locked_door(Vector3(32, 0, -159.5), true, true, "bd")
+	warp_statue(Vector3(22.8, 0, -156.6), PI / 2.0, "Let the stone bird carry you back to the watchers", Vector3(6.0, 0.3, -17.5))
 	# hearts, always, on both banks: before the crossing, and before the great door
-	for q: Vector3 in [Vector3(27.6, 0, -123.0), Vector3(26.6, 0, -123.2), Vector3(15.2, 0, -101.2), Vector3(16.2, 0, -101.0)]:
+	for q: Vector3 in [Vector3(36.6, 0, -158.0), Vector3(35.6, 0, -158.2), Vector3(22.2, 0, -132.2), Vector3(23.2, 0, -132.0)]:
 		_make_pot(q, _root, true)
-	pots([Vector3(19.0, 0, -123.0)])
-	_link(Vector3(23, 0, -124), Vector3(23, 0, -128))
+	pots([Vector3(28.0, 0, -158.0)])
+	# the two quays
+	for z: float in [-136.6, -153.4]:
+		_block(Vector3(22.0, 0.012, 0.7), Vector3(32, 0.006, z), dress_.pale, false)
+	dress_.roundel(Vector3(32, 0, -156.0), 1.9)
+	dress_.keeper(Vector3(29.4, 0, -132.2), PI, 1.0)
+	dress_.bench(Vector3(26.2, 0, -131.5), 3.2, true)
+	dress_.keeper(Vector3(42.1, 0, -156.4), -PI / 2.0, 1.0)
+	dress_.reeds(Vector3(40.0, 0, -158.4), 3.6, true, 2.6)
+	dress_.reeds(Vector3(25.2, 0, -158.4), 3.6, true, 2.6)
+	for z: float in [-140.0, -150.0]:
+		dress_.hoop(Vector3(26.6, 5.6, z), 1.4, h - 0.3, 2.0)
+	_link(Vector3(32, 0, -159), Vector3(32, 0, -163))
 
 
 ## The barge has set her down on the far side (its fire stays in from now on).
@@ -1383,33 +1531,50 @@ func reach_far_bank() -> void:
 
 func _build_warden() -> void:
 	StillwaterBody.new().free()          # (carved while the place is being built, so that nothing stutters when it wakes)
-	_shell(12, 34, -128, -150, {"s": [23.0], "n": [23.0]}, true, false)
+	var h := 12.0
+	_shell(14, 50, -163, -199, {"s": [32.0], "n": [32.0]}, true, false, [], h, "dome")
 	for q: Vector2 in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
-		deeps.cut_corner(12.0 if q.x < 0.0 else 34.0, -128.0 if q.y > 0.0 else -150.0, q.x, q.y, 4.4)
-	_safe(12, 34, -128, -150, Vector3(23.0, 0.3, -131.0))
-	_door_pool_in = door_at(Vector3(23, 0, -127.5), true, false)
-	_door_pool_out = door_at(Vector3(23, 0, -150.5), true, true)
+		deeps.cut_corner(14.0 if q.x < 0.0 else 50.0, -163.0 if q.y > 0.0 else -199.0, q.x, q.y, 7.0, 0.0, h)
+	_safe(14, 50, -163, -199, Vector3(32.0, 0.3, -166.5))
+	_door_pool_in = door_at(Vector3(32, 0, -162.5), true, false)
+	_door_pool_out = door_at(Vector3(32, 0, -199.5), true, true)
 	# a shallow round pool inlaid in the floor: only a finger deep, and the warden stands in the middle of it
+	var c := Vector3(32, 0, -181)
 	var shallows := Mats.toon(Color(0.16, 0.44, 0.52), {"emission": Color(0.03, 0.16, 0.2), "outline": 0.0, "spec": 1.0})
-	_part(self, MeshKit.column([[0.0, 7.0, 7.0], [0.03, 7.0, 7.0]], 40), shallows, Vector3(23, 0.0, -139))
-	_part(self, MeshKit.ring(7.0, 7.0, Vector2(0.16, 0.05), 48), _gold, Vector3(23, 0.03, -139))
-	_needle(Vector3(23, 0.05, -139))
-	for p: Vector3 in [Vector3(16, 0, -133), Vector3(30, 0, -133), Vector3(16, 0, -145), Vector3(30, 0, -145)]:
-		_pillar(p)
-	fight_pots("warden", [Vector3(13.4, 0, -138), Vector3(13.4, 0, -140), Vector3(32.6, 0, -138), Vector3(32.6, 0, -140), Vector3(20, 0, -148.8), Vector3(26, 0, -148.8)], func() -> int: return _fight)
-	_link(Vector3(23, 0, -150), Vector3(23, 0, -154))
+	_part(self, MeshKit.column([[0.0, 11.0, 11.0], [0.03, 11.0, 11.0]], 56), shallows, c)
+	_part(self, MeshKit.ring(11.0, 11.0, Vector2(0.18, 0.05), 64), _gold, c + Vector3(0, 0.03, 0))
+	for r: float in [4.6, 7.8]:
+		_part(self, MeshKit.ring(r, r, Vector2(0.012, 0.09), 56), dress_.pale, c + Vector3(0, 0.03, 0))
+	_needle(c + Vector3(0, 0.05, 0))
+	_part(self, MeshKit.ring(14.6, 14.6, Vector2(0.012, 0.34), 72), dress_.pale, c)
+	for k in 8:
+		# four piers to dodge round, and eight pale paths in the floor that run in to the pool between them
+		var a: float = k * TAU / 8.0
+		var out := Vector3(cos(a), 0, sin(a))
+		_part(self, MeshKit.tube(PackedVector3Array([c + out * 11.3 + Vector3(0, 0.006, 0), c + out * 14.3 + Vector3(0, 0.006, 0)]), [Vector2(0.008, 0.5), Vector2(0.008, 0.2)], 6, Vector3.UP), dress_.pale, Vector3.ZERO)
+	for p: Vector3 in [Vector3(21, 0, -170), Vector3(43, 0, -170), Vector3(21, 0, -192), Vector3(43, 0, -192)]:
+		dress_.pier(p, h + 0.6, 0.62)
+	# the keepers who made it, twice as large as life, look on from the walls
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-174.6, -187.4]:
+			dress_.keeper(Vector3(32 + s * 16.9, 0, z), -s * PI / 2.0, 1.6)
+		dress_.keeper(Vector3(32 + s * 7.0, 0, -197.9), 0.0, 1.6)
+		dress_.basin(Vector3(32 + s * 7.0, 0, -164.4), 1.05)
+		dress_.hoop(c + Vector3(s * 8.0, 7.4, 0), 2.1, h + 1.6, 2.6)
+	fight_pots("warden", [Vector3(15.0, 0, -180), Vector3(15.0, 0, -182), Vector3(49.0, 0, -180), Vector3(49.0, 0, -182), Vector3(28.2, 0, -198.0), Vector3(35.8, 0, -198.0)], func() -> int: return _fight)
+	_link(Vector3(32, 0, -199), Vector3(32, 0, -203))
 	# the vault
-	_shell(17, 29, -154, -166, {"s": [23.0]})
-	_safe(17, 29, -154, -166, Vector3(23.0, 0.3, -157.0))
-	mural(Vector3(17.15, 1.9, -157.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
-	_sigil(Vector3(23, 3.6, -165.9))
-	_block(Vector3(5, 0.4, 5), Vector3(23, 0.2, -162), _stone_dark)
+	_shell(26, 38, -203, -215, {"s": [32.0]})
+	_safe(26, 38, -203, -215, Vector3(32.0, 0.3, -206.0))
+	mural(Vector3(26.15, 1.9, -206.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
+	_sigil(Vector3(32, 3.6, -214.9))
+	_block(Vector3(5, 0.4, 5), Vector3(32, 0.2, -211), _stone_dark)
 	Medal.catch_up()
-	_coin_chest("shrine_vault", "There is something in the chest, wrapped in a wet cloth.", Vector3(23, 0.4, -162.5), 0.0, 0).opened.connect(func() -> void: Medal.give("shrine", self))
+	_coin_chest("shrine_vault", "There is something in the chest, wrapped in a wet cloth.", Vector3(32, 0.4, -211.5), 0.0, 0).opened.connect(func() -> void: Medal.give("shrine", self))
 	_exit = Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "field"))
-	_exit.position = Vector3(27.6, 1.0, -163.0)
+	_exit.position = Vector3(36.6, 1.0, -212.0)
 	add_child(_exit)
-	_block(Vector3(0.3, 3.6, 2.4), Vector3(28.85, 1.8, -163.0), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
+	_block(Vector3(0.3, 3.6, 2.4), Vector3(37.85, 1.8, -212.0), Mats.toon(Color(0.7, 0.9, 1.0), {"emission": Color(0.8, 1.2, 1.6), "outline": 0.0}), false)
 
 
 func _on_warden_down() -> void:
@@ -1518,7 +1683,7 @@ func _process(delta: float) -> void:
 				_said[key] = true
 				GameState.show_message(str(o[2]))
 	# the reed gallery seals until it is cleared
-	if _reed_state == 0 and _in(p, 15.0, 31.0, -39.5, -52.0):
+	if _reed_state == 0 and _in(p, 19.0, 45.0, -41.5, -66.0):
 		_start_reeds()
 	elif _reed_state == 1:
 		var left: int = 0
@@ -1535,39 +1700,120 @@ func _process(delta: float) -> void:
 			mark("f_reeds")
 			GameState.show_message("The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed.")
 			GameState.show_message("Flick: \"We can't go back that way. But there's a gate in the far wall, and a crystal at this end.\"")
-	elif _reed_shut and _in(p, 14.0, 18.0, -15.0, -33.0) and p.y > -0.5:
+	elif _reed_shut and _in(p, 14.0, 22.0, -13.0, -35.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again
 		_reed_shut = false
 		_move_door(_reed_door, true)
 	if _timed > 0.0:
 		_timed -= delta
-		if _timed <= 0.0 and not _in(p, 31.5, 36.5, -43.0, -47.0):
+		if _timed <= 0.0 and not _in(p, 45.5, 50.5, -45.0, -49.0):
 			_move_door(_timed_gate, false)
 		elif _timed <= 0.0:
 			_timed = 0.5
 	# the old pike wakes when she walks out along its pool
-	if _pike_state == 0 and _in(p, -31.5, -14.5, -38.0, -51.5) and p.y > -0.5:
+	if _pike_state == 0 and _in(p, -45.5, -18.5, -40.0, -65.5) and p.y > -0.5:
 		_pike_state = 1
 		_move_door(_pike_door, false)
 		_pike.active = true
 		GameState.show_message("The door closes behind you. Something long and pale moves under the water.\n\nIt is the OLD PIKE.")
 	# the well has company the first time the water is down
-	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -9, 9, -80.0, -98.0):
+	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -12, 14, -92.0, -116.0):
 		_said["well_foes"] = true
 		_well_foes()
 	# the far statue wakes its twin in the hub
-	if not _hub_statue.enabled and _in(p, 14, 32, -120, -124):
+	if not _hub_statue.enabled and _in(p, 21, 43, -153, -159):
 		_hub_statue.enabled = true
 		mark("hub_statue")
 	# the warden
 	if _fight == 1 and _warden != null and is_instance_valid(_warden) and _warden.hp > 0 and ember is EmberPlayer:
 		nudge(ember as EmberPlayer, delta, 0, _warden.hp, "Flick: \"There's a light in its chest! But it only opens for a moment.\"")
-	if _fight == 0 and _in(p, 12, 34, -130.0, -150) :
+	if _fight == 0 and _in(p, 14, 50, -165.5, -199) :
 		_fight = 1
 		_move_door(_door_pool_in, false)
 		_warden = ShrineWarden.new()
-		_warden.position = Vector3(23, 0.1, -142.0)
+		_warden.position = Vector3(32, 0.1, -184.0)
 		_warden.rotation.y = 0.0
 		add_child(_warden)
 		_warden.died.connect(_on_warden_down)
 		GameState.show_message("The water shakes. A huge stone guard opens two cold blue eyes.\n\nIt is the STILLWATER WARDEN. Water runs down over its stone skin.")
+
+
+func _near_cut(cuts: Array, at: float, room: float) -> bool:
+	return cuts.any(func(g: float) -> bool: return absf(g - at) < room)
+
+
+## Dungeon.chamber(), but as high as the hall wants to be.
+func _walls_up(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary, open: Array, floored: bool, h: float) -> void:
+	if floored:
+		_block(Vector3(x1 - x0, 1.0, zs - zn), Vector3((x0 + x1) * 0.5, -0.5, (zs + zn) * 0.5), _stone)
+	for side: String in ["n", "s", "e", "w"]:
+		if open.has(side):
+			continue
+		var along_x: bool = side == "n" or side == "s"
+		var fixed: float = {"n": zn - 0.5, "s": zs + 0.5, "e": x1 + 0.5, "w": x0 - 0.5}[side]
+		var cuts: Array = gaps.get(side, []).duplicate()
+		cuts.sort()
+		var start: float = (x0 - 1.0) if along_x else zn - 1.0
+		for g: float in cuts:
+			_wall(start, g - 2.0, fixed, along_x, 0.0, h)
+			_wall(g - 2.0, g + 2.0, fixed, along_x, 3.6, h)
+			_block(Vector3(4.4, 0.3, 1.2) if along_x else Vector3(1.2, 0.3, 4.4), Vector3(g, 3.6, fixed) if along_x else Vector3(fixed, 3.6, g), _gold, false)
+			start = g + 2.0
+		_wall(start, (x1 + 1.0) if along_x else zs + 1.0, fixed, along_x, 0.0, h)
+
+
+## A heron of green stone, three metres high, standing on one leg.
+func _nook_heron(at: Vector3) -> void:
+	var jade := Mats.toon(Color(0.42, 0.72, 0.62), {"outline": 0.02, "spec": 0.6, "rim": 0.6})
+	_block(Vector3(1.5, 0.45, 1.5), at + Vector3(0, 0.225, 0), _stone_dark)
+	_part(self, MeshKit.column([[0.45, 0.09, 0.09], [1.6, 0.07, 0.07]], 8), jade, at)
+	_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(0.16, 1.7, 0), at + Vector3(0.24, 1.15, 0.22), at + Vector3(0.12, 1.12, -0.12)]), [0.07, 0.05, 0.04], 7), jade, Vector3.ZERO)
+	_part(self, _ball, jade, at + Vector3(0, 1.95, -0.08), Vector3(0.40, 0.46, 0.66)).rotation.x = -0.35
+	_part(self, MeshKit.tube(MeshKit.bezier(at + Vector3(0, 2.15, 0.35), at + Vector3(0, 2.7, 0.75), at + Vector3(0, 2.9, 0.05), at + Vector3(0, 3.35, 0.35), 9), [0.16, 0.13, 0.10, 0.09, 0.09, 0.09, 0.09, 0.10, 0.12, 0.13], 9), jade, Vector3.ZERO)
+	_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(0, 3.36, 0.40), at + Vector3(0, 3.22, 1.25)]), [0.09, 0.012], 7), _gold, Vector3.ZERO)
+	_part(self, MeshKit.tube(PackedVector3Array([at + Vector3(0, 2.0, -0.5), at + Vector3(0, 1.55, -1.05)]), [Vector2(0.24, 0.12), Vector2(0.05, 0.03)], 8, Vector3.RIGHT), jade, Vector3.ZERO)
+	dress_.solid(at + Vector3(0, 0.45, 0), 0.5, 2.6)
+
+
+## The way from the cistern's west door to the Sunken Span: round the outside of the bell crypt.
+func _build_sluice() -> void:
+	var h := 5.2
+	_block(Vector3(8.0, 1.0, 4.0), Vector3(-13.0, -0.5, -60.0), _stone_dark)
+	_block(Vector3(4.0, 1.0, 10.0), Vector3(-15.0, -0.5, -67.0), _stone_dark)
+	_block(Vector3(5.0, 1.0, 4.0), Vector3(-15.5, -0.5, -74.0), _stone_dark)
+	_wall(-17, -10, -57.5, true, 0.0, h)
+	_wall(-65, -62, -12.5, false, 0.0, h)
+	_wall(-12, -10, -62.5, true, 0.0, h)
+	_wall(-70, -68, -17.5, false, 0.0, h)
+	_wall(-17, -13, -76.5, true, 0.0, h)
+	_block(Vector3(5.4, 0.4, 20.0), Vector3(-15.3, h + 0.2, -67.0), _roof, false)
+	_block(Vector3(3.2, 0.4, 5.6), Vector3(-11.0, h + 0.2, -60.0), _roof, false)
+	_block(Vector3(0.6, 0.012, 13.0), Vector3(-15.0, 0.006, -66.5), dress_.wet, false)          # the runnel down the middle of it
+	_block(Vector3(5.0, 0.012, 0.6), Vector3(-12.7, 0.006, -60.0), dress_.wet, false)
+	for z: float in [-63.4, -67.0, -70.6]:
+		for s: float in [-1.0, 1.0]:
+			_part(self, MeshKit.tube(MeshKit.bezier(Vector3(-15 + s * 1.95, 0.0, z), Vector3(-15 + s * 1.95, 3.4, z), Vector3(-15 + s * 1.5, 4.7, z), Vector3(-15, 4.8, z), 9), [0.26, 0.22, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], 7, Vector3.BACK), _trim, Vector3.ZERO)
+		_part(self, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), _gold, Vector3(-15, 4.6, z), Vector3(0.4, 0.45, 0.4))
+	_torch(Vector3(-15.0, 3.2, -57.7))
+	_torch(Vector3(-13.3, 3.2, -68.8))
+	_torch(Vector3(-15.0, 3.2, -76.3))
+	pots([Vector3(-16.4, 0, -58.8), Vector3(-16.3, 0, -59.8), Vector3(-13.6, 0, -75.4)])
+	dress_.puddle(Vector3(-15.6, 0, -74.2), 0.9)
+
+
+## The keeper's table. It is solid, whatever its legs look like.
+func _loft_table(at: Vector3, yaw: float) -> void:
+	var t := StaticBody3D.new()
+	t.position = at
+	t.rotation.y = yaw
+	_part(t, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04), dress_.wood, Vector3(0, 0.84, 0))
+	for lx: float in [-1.0, 1.0]:
+		for lz: float in [-0.5, 0.5]:
+			_part(t, MeshKit.round_box(Vector3(0.14, 0.8, 0.14), 0.03), dress_.wood, Vector3(lx, 0.4, lz))
+	var cs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.4, 0.9, 1.4)
+	cs.shape = box
+	cs.position.y = 0.45
+	t.add_child(cs)
+	add_child(t)

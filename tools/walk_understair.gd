@@ -740,7 +740,7 @@ func _walk() -> void:
 
 
 const MARKS: Array = [[], ["sampler"], ["k1"], ["roofs"], ["l_well"], ["k2"], [], ["l_works"], ["k3"], ["quench", "flight"], ["l_bier", "bearers"], ["cradle"], ["chapel"], ["procession"], ["three", "lamp_b"], ["narrow"], ["hook", "scales"], ["lamp_a"], ["shell", "k4"], ["garden_door"], ["lantern"], ["lamp_c"], ["l_stage", "watergate"], ["lamp_d"], [], []]
-const STARTS := {5: Vector3(0, 18.1, -14), 7: Vector3(-9.6, 9.1, -48), 8: Vector3(20, 0.1, -91), 9: Vector3(28, 0.1, -68), 11: Vector3(0, 0.1, -38), 13: Vector3(0, 0.1, -38), 14: Vector3(-19.6, 0.1, -46), 15: Vector3(-19.6, 0.1, -46), 16: Vector3(-28, 0.1, -26), 17: Vector3(-28, 9.1, -67), 18: Vector3(-25, 0.1, -68.4), 19: Vector3(-25, 9.1, -78), 20: Vector3(-9.6, 9.1, -48), 21: Vector3(28, 9.1, -67.4), 22: Vector3(28, 9.1, -69.4), 23: Vector3(10, 9.1, -48), 24: Vector3(-28, -8.9, -89), 25: Vector3(-9.6, -8.9, -48), 26: Vector3(0, -8.9, -84)}
+const STARTS := {5: Vector3(0, 18.1, -14), 7: Vector3(-9.6, 9.1, -48), 8: Vector3(24.6, 0.1, -94.0), 9: Vector3(28, 0.1, -68), 11: Vector3(0, 0.1, -38), 13: Vector3(0, 0.1, -38), 14: Vector3(-19.6, 0.1, -46), 15: Vector3(-19.6, 0.1, -46), 16: Vector3(-28, 0.1, -26), 17: Vector3(-28, 9.1, -67), 18: Vector3(-29.0, 0.1, -72.2), 19: Vector3(-29.0, 9.1, -81.8), 20: Vector3(-9.6, 9.1, -48), 21: Vector3(28, 9.1, -67.4), 22: Vector3(28.0, 9.1, -73.4), 23: Vector3(10, 9.1, -48), 24: Vector3(-30.4, -8.9, -89.0), 25: Vector3(-9.6, -8.9, -48), 26: Vector3(0.0, -8.9, -87.36)}
 
 func _skip_to(plan: Array, n: int) -> void:
 	var rec: Dictionary = {}
@@ -777,26 +777,26 @@ func _s_street() -> bool:
 
 
 func _s_parlour() -> bool:
-	if not await path([Vector3(-4.0, TOP, -20.0), Vector3(-15.2, TOP, -20.0), Vector3(-17.6, TOP, -16.8)]):
+	if not await path([Vector3(-4.0, TOP, -20.0), Vector3(-18.2, TOP, -20.0), Vector3(-20.6, TOP, -16.8)]):
 		return false
 	if not await use("Look at the sampler", f.sampler_it.global_position + Vector3(0.1, 0, -0.5), 0.5):
 		return false
-	return await path([Vector3(-17.0, TOP, -17.4), Vector3(-15.2, TOP, -20.0), Vector3(-4.0, TOP, -20.0)])
+	return await path([Vector3(-20.0, TOP, -17.4), Vector3(-18.2, TOP, -20.0), Vector3(-4.0, TOP, -20.0)])
 
 
 func _s_tallow() -> bool:
-	if not await path([Vector3(5.0, TOP, -20.0), Vector3(15.4, TOP, -20.0)]):
+	if not await path([Vector3(8.0, TOP, -20.0), Vector3(18.4, TOP, -20.0)]):
 		return false
 	await clear_room()
-	await use("Read the order book", Vector3(18.4, TOP, -17.0))
-	if not await go(Vector3(22.6, TOP, -19.6)):
+	await use("Read the order book", Vector3(22.4, TOP, -13.2))
+	if not await go(Vector3(29.6, TOP, -23.6)):
 		return false
 	for tries in 3:
-		if await fly(Vector3(21.0, 0, -23.5), TOP + 4.2):
+		if await fly(Vector3(28.0, 0, -27.5), TOP + 4.2):
 			break
 	if ember.global_position.y < TOP + 3.5:
 		return false
-	if not await ash_to(Vector3(21.0, 0, -24.72)):
+	if not await ash_to(Vector3(28.0, 0, -28.72)):
 		return false
 	await wait(1.0)
 	if GameState.prompt_text.begins_with("Open"):
@@ -805,9 +805,9 @@ func _s_tallow() -> bool:
 	if GameState.keys != 1:
 		problem("no key in the loft (prompt %s, she is at %s)" % [GameState.prompt_text, ember.global_position])
 		return false
-	if not await ash_to(Vector3(21.0, 0, -23.3)):
+	if not await ash_to(Vector3(28.0, 0, -27.3)):
 		return false
-	if not await drop(Vector3(21.0, 0, -19.6), TOP):
+	if not await drop(Vector3(28.0, 0, -22.0), TOP):
 		return false
 	if f.is_open(f.shop_door):
 		problem("the front of the shop should have shut")
@@ -828,15 +828,15 @@ func on_frame(i: int) -> bool:
 
 
 func _s_roofs() -> bool:
-	if ember.global_position.x < 33.0:
-		if not await path([Vector3(24.6, TOP, -20.0), Vector3(30.0, TOP, -20.0), Vector3(35.0, TOP, -20.0)]):
+	if ember.global_position.x < 45.0:
+		if not await path([Vector3(33.0, TOP, -16.0), Vector3(41.0, TOP, -15.0), Vector3(48.0, TOP, -15.2)]):
 			return false
-	await use("Read the notice", Vector3(36.9, TOP, -18.7), 0.6)
+	await use("Read the notice", Vector3(50.7, TOP, -14.7), 0.6)
 	await clear_room()
 	for tries in 5:
-		if ember.global_position.z > -9.0 or died:
+		if ember.global_position.z > -4.0 or died:
 			break
-		if not await go(Vector3(37.6, TOP, -18.2), 0.4):
+		if not await go(Vector3(51.0, TOP, -13.2), 0.4):
 			return false
 		var good := true
 		for i in 3:
@@ -848,16 +848,16 @@ func _s_roofs() -> bool:
 				if f.frames[2].position.y > 17.9:
 					break
 				await tick()
-			good = await leap(Vector3(38.0, TOP, -7.4), 1.4)
+			good = await leap(Vector3(51.4, TOP, -2.4), 1.4)
 		if not good:
 			print("   into the wax, or near it: she is at ", ember.global_position)
 			await wait(1.0)
-	if ember.global_position.z < -9.0:
+	if ember.global_position.z < -4.0:
 		return false
-	if not await path([Vector3(36.0, TOP, -6.0), Vector3(28.0, TOP, -6.0), Vector3(20.6, TOP, -5.6)]):
+	if not await path([Vector3(49.4, TOP, -1.0), Vector3(40.0, TOP, -1.0), Vector3(28.0, TOP, -0.8)]):
 		return false
 	await clear_room()
-	if not await path([Vector3(18.6, TOP, 1.6), Vector3(12.4, TOP, 1.4)]):
+	if not await path([Vector3(20.0, TOP, 0.6), Vector3(13.0, TOP, 0.8)]):
 		return false
 	var b: Interactable = f.court_door.get_meta("bolt")
 	if not await use("Draw the bolt", b.global_position + Vector3(0.7, 0, 0), 0.5):
@@ -877,13 +877,13 @@ func _s_walk_shaft() -> bool:
 				return false
 		await use("Read the stone", Vector3(-1.9, MID, -64.4), 0.6)
 		await clear_room()
-		if not await path([Vector3(0, MID, -75.0), Vector3(0, MID, -88.0), Vector3(1.0, MID, -92.0), Vector3(9.0, MID, -92.0), Vector3(14.6, MID, -92.4)]):
+		if not await path([Vector3(0.0, MID, -76.0), Vector3(0.0, MID, -94.0), Vector3(1.5, MID, -99.0), Vector3(10.0, MID, -99.0), Vector3(16.4, MID, -99.4)]):
 			return false
 		await wait(0.3)
-		if not await drop(Vector3(20.4, 0, -94.6), 0.0):
+		if not await drop(Vector3(24.4, 0, -101.9), 0.0):
 			return false
 	await clear_room()
-	return await go(Vector3(23.0, 0, -91.4), 0.6)
+	return await go(Vector3(24.6, 0, -94.0), 0.6)
 
 
 ## Along the stair, up or down, until she is on a floor's level.
@@ -1083,7 +1083,7 @@ func _s_bells() -> bool:
 
 func _s_mould() -> bool:
 	if not f.done("l_works"):
-		if not await unlock(f.lock_works, Vector3(24.6, 0, -87.6)):
+		if not await unlock(f.lock_works, Vector3(24.6, 0, -89.4)):
 			return false
 	if not await path([Vector3(24.6, 0, -86.0), Vector3(24.8, 0, -82.0), Vector3(27.0, 0, -80.2), Vector3(31.0, 0, -79.0), Vector3(31.6, 0, -75.0), Vector3(31.8, 0, -72.4)]):
 		return false
@@ -1119,7 +1119,7 @@ func _s_bearers() -> bool:
 	if b == null:
 		problem("nobody is carrying anything")
 		return false
-	var c := Vector3(0, 0, -19)
+	var c := Vector3(0.0, 0, -16.8)
 	var t0 := frames
 	while is_instance_valid(b) and b.state != "over" and not died and (frames - t0) * DT < 400.0:
 		var d: Vector3 = flat(b.global_position)
@@ -1150,7 +1150,7 @@ func _s_bearers() -> bool:
 			away = side if b.to_local(ember.global_position).x > 0.0 else -side
 		elif b.state == "swing" and d.length() < 3.6 and ember.is_on_floor():
 			hold("jump", true)
-		if (o + away * 1.6).length() > 9.6:
+		if (o + away * 1.6).length() > 11.8:
 			var t: Vector3 = o.normalized().cross(Vector3.UP)
 			away = t if t.dot(away) > 0.0 else -t
 		steer(away)
@@ -1165,26 +1165,26 @@ func _s_bearers() -> bool:
 
 
 func _s_cradle() -> bool:
-	if not await path([Vector3(8.0, 0, -19.0), Vector3(14.0, 0, -19.0), Vector3(20.0, 0, -19.4)]):
+	if not await path([Vector3(8.0, 0, -16.8), Vector3(15.4, 0, -16.8), Vector3(22.4, 0, -17.2)]):
 		return false
 	if not await chest(f.chest_breath):
 		return false
 	await wait(1.4)
 	if not GameState.has_item("breath"):
 		return false
-	if not await get_up("bearer", Vector3(20.8, 0, -21.6)):
+	if not await get_up("bearer", Vector3(23.2, 0, -19.4)):
 		return false
-	if not await bring([], Vector3(18.0, 0, -19.0)):
+	if not await bring([], Vector3(20.4, 0, -16.8)):
 		return false
 	if not await opened(f.cradle_gate, 5.0):
 		return false
-	if not await path([Vector3(16.6, 0, -18.4), Vector3(13.0, 0, -19.0), Vector3(9.0, 0, -19.4)]):
+	if not await path([Vector3(19.0, 0, -16.2), Vector3(15.4, 0, -16.8), Vector3(10.0, 0, -17.2)]):
 		return false
 	await wait(0.4)
 	if not f.done("cradle"):
 		problem("the cradle did not let go of her")
 		return false
-	return await path([Vector3(3.0, 0, -24.0), Vector3(0, 0, -29.0), Vector3(0, 0, -38.0)])
+	return await path([Vector3(3.0, 0, -22.0), Vector3(0, 0, -29.0), Vector3(0, 0, -38.0)])
 
 
 func _s_chapel_door() -> bool:
@@ -1339,18 +1339,18 @@ func _s_narrow() -> bool:
 
 
 func _s_hook() -> bool:
-	if not await path([Vector3(-25.6, MID, -68.8), Vector3(-23.6, MID, -71.4)]):
+	if not await path([Vector3(-29.6, MID, -72.6), Vector3(-27.6, MID, -75.2)]):
 		return false
-	if not await drop(Vector3(-23.6, 0, -72.9), 0.4):
+	if not await drop(Vector3(-27.6, 0, -76.7), 0.4):
 		return false
-	if not await go(Vector3(-23.4, 0, -70.6), 0.6, 8.0):
+	if not await go(Vector3(-27.4, 0, -74.4), 0.6, 8.0):
 		return false
 	await clear_room()
-	if not await path([Vector3(-20.4, 0, -73.0)]):
+	if not await path([Vector3(-24.4, 0, -76.8)]):
 		return false
 	if not await use("Hook the chain", f.hook_it.global_position + Vector3(-0.3, 0, 0.3), 0.5):
 		return false
-	if not await path([Vector3(-20.4, 0, -73.0), Vector3(-22.4, 0, -70.0)]):
+	if not await path([Vector3(-24.4, 0, -76.8), Vector3(-26.4, 0, -73.8)]):
 		return false
 	if not await use("Let down", f.scale_it.global_position + Vector3(0, 0, -0.5) + Vector3(0, 0, -0.2), 0.5):
 		return false
@@ -1363,37 +1363,37 @@ func _s_pans() -> bool:
 	await breathe_in(Vector3(-19.4, 0, -53.4))
 	if not await up_to_niches():
 		return false
-	if not await path([Vector3(-26.0, MID, -52.4), Vector3(-28.0, MID, -55.0), Vector3(-28.0, MID, -66.8), Vector3(-22.4, MID, -69.0)]):
+	if not await path([Vector3(-26.0, MID, -52.4), Vector3(-28.0, MID, -55.0), Vector3(-28.0, MID, -66.8), Vector3(-26.4, MID, -72.8)]):
 		return false
 	var at: Vector3 = f.laid_out["doorman"].global_position
-	if not await get_up("doorman", at + (Vector3(-28, MID, -74) - at).normalized() * 1.9):
+	if not await get_up("doorman", at + (Vector3(-32.0, MID, -77.8) - at).normalized() * 1.9):
 		return false
-	if not await bring([Vector3(-26.0, MID, -69.2)], f.PAN_A):
+	if not await bring([Vector3(-30.0, MID, -73.0)], f.PAN_A):
 		return false
-	if not await path([Vector3(-28.0, MID, -73.2), Vector3(-26.4, MID, -76.6), Vector3(-28.0, MID, -78.6)]):
+	if not await path([Vector3(-32.0, MID, -77.0), Vector3(-30.4, MID, -80.4), Vector3(-32.0, MID, -82.4)]):
 		return false
-	if not await breathe_in(Vector3(-28.0, MID, -80.2)):
+	if not await breathe_in(Vector3(-32.0, MID, -85.88)):
 		return false
 	if not await until(func() -> bool: return f._pan >= 1.0, 12.0, "the lamp to come up"):
 		return false
-	if not await go(Vector3(-25.0, MID, -78.0), 0.6):
+	if not await go(Vector3(-29.0, MID, -81.8), 0.6):
 		return false
 	print("   he has %.0f s left" % (ally().life if ally() else 0.0))
 	return await blow_out(f.lamp_a) and f.done("lamp_a")
 
 
 func _s_shell() -> bool:
-	if not await path([Vector3(-27.0, MID, -78.2), Vector3(-26.4, MID, -76.0), Vector3(-28.0, MID, -72.6), Vector3(-28.0, MID, -67.0), Vector3(-28.0, MID, -55.0)]):
+	if not await path([Vector3(-31.0, MID, -82.0), Vector3(-30.4, MID, -79.8), Vector3(-32.0, MID, -76.4), Vector3(-28.0, MID, -67.0), Vector3(-28.0, MID, -55.0)]):
 		# round the stone in the middle
 		return false
 	if not await path([Vector3(-28.0, MID, -48.0), Vector3(-28.0, MID, -40.0), Vector3(-28.0, MID, -31.6), Vector3(-25.0, MID, -30.0)]):
 		return false
 	await fight(12.0, 15.0)
-	if not await breathe_in(Vector3(-24.6, MID, -30.2)):
+	if not await breathe_in(Vector3(-24.6, MID, -29.6)):
 		return false
 	if not await get_up("light", Vector3(-25.4, MID, -29.5)):
 		return false
-	if not await path([Vector3(-31.0, MID, -29.5), Vector3(-34.8, MID, -29.5), Vector3(-34.9, MID, -24.0), Vector3(-34.9, MID, -20.6)]):
+	if not await path([Vector3(-31.0, MID, -29.5), Vector3(-34.8, MID, -27.3), Vector3(-34.9, MID, -21.2), Vector3(-34.9, MID, -17.8)]):
 		return false
 	var t0 := frames
 	while not f.done("shell") and (frames - t0) * DT < 16.0 and ally() != null:
@@ -1405,12 +1405,12 @@ func _s_shell() -> bool:
 			await tap("breath", 34)
 			await wait(1.2)
 		else:
-			await go(Vector3(-34.9, MID, -20.2) if fmod((frames - t0) * DT, 4.0) < 2.0 else Vector3(-33.0, MID, -18.8), 0.4, 4.0, true)
+			await go(Vector3(-34.9, MID, -17.4) if fmod((frames - t0) * DT, 4.0) < 2.0 else Vector3(-33.0, MID, -16.0), 0.4, 4.0, true)
 	if not f.done("shell"):
 		problem("the child never reached the plate: %s" % (ally().global_position if ally() else Vector3.ZERO))
 		return false
 	await wait(1.2)
-	if not await path([Vector3(-34.4, MID, -18.6), Vector3(-28.0, MID, -18.9)]):
+	if not await path([Vector3(-34.4, MID, -15.8), Vector3(-28.0, MID, -13.3)]):
 		return false
 	for i in 40:
 		await tick()
@@ -1421,7 +1421,7 @@ func _s_shell() -> bool:
 	if GameState.keys != 1:
 		problem("no key 4: %s" % GameState.prompt_text)
 		return false
-	return await path([Vector3(-34.6, MID, -18.8), Vector3(-34.9, MID, -29.6), Vector3(-28.0, MID, -30.0), Vector3(-28.0, MID, -40.0), Vector3(-26.0, MID, -46.4), Vector3(-15.0, MID, -48.0), Vector3(-9.6, MID, -48.0)])
+	return await path([Vector3(-34.6, MID, -16.0), Vector3(-34.9, MID, -27.4), Vector3(-28.0, MID, -30.0), Vector3(-28.0, MID, -40.0), Vector3(-26.0, MID, -46.4), Vector3(-15.0, MID, -48.0), Vector3(-9.6, MID, -48.0)])
 
 
 func _s_garden() -> bool:
@@ -1439,9 +1439,9 @@ func _s_garden() -> bool:
 		return false
 	await clear_room()
 	for l: UnderStairKit.Lamp in [f.l_beds[0], f.l_beds[1]]:
-		if not await path([Vector3(28.0, MID, -53.4), Vector3(34.4, MID, -52.0)]):
+		if not await path([Vector3(28.0, MID, -53.4), Vector3(36.4, MID, -49.4)]):
 			return false
-		if not await breathe_in(Vector3(34.6, MID, -49.0)):
+		if not await breathe_in(Vector3(37.0, MID, -45.6)):
 			return false
 		await go(Vector3(34.0, MID, -52.4), 0.6)
 		if l == f.l_beds[0]:
@@ -1469,19 +1469,19 @@ func _s_garden() -> bool:
 
 
 func _s_lantern() -> bool:
-	if not await path([Vector3(28.0, MID, -69.4), Vector3(28.0, MID, -73.0)]):
+	if not await path([Vector3(28.0, MID, -73.4), Vector3(28.0, MID, -77.0)]):
 		return false
 	await clear_room()
-	await use("Read the stone", Vector3(22.2, MID, -70.4), 0.5)
-	if not await path([Vector3(28.0, MID, -72.4)]):
+	await use("Read the stone", Vector3(21.0, MID, -71.2), 0.5)
+	if not await path([Vector3(28.0, MID, -76.4)]):
 		return false
-	if not await breathe_in(Vector3(34.6, MID, -73.2)):
+	if not await breathe_in(Vector3(36.4, MID, -73.6)):
 		return false
-	if not await path([Vector3(33.4, MID, -78.6), Vector3(27.4, MID, -79.8)]):
+	if not await path([Vector3(34.6, MID, -82.6), Vector3(27.4, MID, -83.8)]):
 		return false
 	if not await blow_out(f.wash_lamp):
 		return false
-	if not await path([Vector3(24.2, MID, -78.8), Vector3(23.4, MID, -73.0), Vector3(25.0, MID, -69.9)]):
+	if not await path([Vector3(24.2, MID, -82.8), Vector3(23.4, MID, -77.0), Vector3(25.0, MID, -73.9)]):
 		return false
 	# shove it along, and look; wind it, and look
 	for i in 14:
@@ -1501,15 +1501,15 @@ func _s_lantern() -> bool:
 
 
 func _s_arbour() -> bool:
-	if not await path([Vector3(33.0, MID, -72.6)]):
+	if not await path([Vector3(34.0, MID, -74.4)]):
 		return false
-	if not await breathe_in(Vector3(34.6, MID, -73.2)):
+	if not await breathe_in(Vector3(36.4, MID, -73.6)):
 		return false
-	if not await path([Vector3(37.0, MID, -75.0), Vector3(43.0, MID, -75.0), Vector3(46.4, MID, -75.0)]):
+	if not await path([Vector3(38.2, MID, -75.0), Vector3(43.0, MID, -75.0), Vector3(46.4, MID, -75.0)]):
 		return false
 	if not await blow_out(f.lamp_c):
 		return false
-	if not await path([Vector3(43.0, MID, -75.0), Vector3(37.0, MID, -75.0), Vector3(33.0, MID, -72.6), Vector3(28.0, MID, -69.4), Vector3(28.0, MID, -60.0), Vector3(28.0, MID, -53.4), Vector3(23.2, MID, -51.6), Vector3(19.0, MID, -48.0), Vector3(10.0, MID, -48.0)]):
+	if not await path([Vector3(43.0, MID, -75.0), Vector3(38.2, MID, -75.0), Vector3(34.0, MID, -74.4), Vector3(28.0, MID, -73.4), Vector3(28.0, MID, -60.0), Vector3(28.0, MID, -53.4), Vector3(23.2, MID, -51.6), Vector3(19.0, MID, -48.0), Vector3(10.0, MID, -48.0)]):
 		return false
 	return f.done("lamp_c")
 
@@ -1531,11 +1531,11 @@ func _s_ferry() -> bool:
 		return false
 	await clear_room()
 	await use("Read the stone", Vector3(-23.6, LOW, -51.6), 0.5)
-	if not await path([Vector3(-28.0, LOW, -52.0), Vector3(-28.0, LOW, -62.6), Vector3(-25.0, LOW, -64.6)]):
+	if not await path([Vector3(-28.0, LOW, -52.0), Vector3(-30.4, LOW, -62.6), Vector3(-27.4, LOW, -64.6)]):
 		return false
-	if not await breathe_in(Vector3(-24.0, LOW, -64.8)):
+	if not await breathe_in(Vector3(-26.4, LOW, -64.8)):
 		return false
-	if not await get_up("ferryman", Vector3(-31.0, LOW, -64.4)):
+	if not await get_up("ferryman", Vector3(-33.4, LOW, -64.4)):
 		return false
 	await wait(2.6)
 	if not await go(f.boat.global_position + Vector3(0, 0, 1.0), 0.6):
@@ -1552,38 +1552,38 @@ func _s_ferry() -> bool:
 	if f._boat_u < 1.0:
 		problem("still on the water: %.2f" % f._boat_u)
 		return false
-	if not await go(Vector3(-28.0, LOW, -88.6), 0.5):
+	if not await go(Vector3(-30.4, LOW, -88.6), 0.5):
 		return false
 	return await use("Wind up", f.gate_it.global_position + Vector3(0, 0, -0.35), 0.5)
 
 
 func _s_farbank() -> bool:
-	if not await path([Vector3(-28.0, LOW, -90.0), Vector3(-28.0, LOW, -99.6)]):
+	if not await path([Vector3(-30.4, LOW, -90.0), Vector3(-30.4, LOW, -99.8)]):
 		return false
 	await clear_room()
 	await use("Look at the crack", f.far_it.global_position + Vector3(0.5, 0, 0), 0.6)
-	if not await breathe_in(Vector3(-32.6, LOW, -104.4)):
+	if not await breathe_in(Vector3(-35.15, LOW, -107.8)):
 		return false
-	if not await go(Vector3(-30.4, LOW, -104.6), 0.5):
+	if not await go(Vector3(-32.8, LOW, -108.0), 0.5):
 		return false
 	if not await blow_out(f.lamp_d):
 		return false
 	# home by water: the gate is wedged
-	if not await path([Vector3(-28.0, LOW, -101.0), Vector3(-28.0, LOW, -90.0)]):
+	if not await path([Vector3(-30.4, LOW, -103.47), Vector3(-30.4, LOW, -90.0)]):
 		return false
 	_jumped = true
-	if not await go(Vector3(-26.4, LOW, -80.0), 1.2, 20.0):
+	if not await go(Vector3(-28.8, LOW, -80.0), 1.2, 20.0):
 		return false
-	if not await go(Vector3(-28.0, LOW, -75.0), 1.0, 20.0):
+	if not await go(Vector3(-30.4, LOW, -75.0), 1.0, 20.0):
 		return false
-	if not await go(Vector3(-29.4, LOW, -65.6), 0.8, 24.0):
+	if not await go(Vector3(-31.8, LOW, -65.6), 0.8, 24.0):
 		return false
-	return await path([Vector3(-28.0, LOW, -62.0), Vector3(-28.0, LOW, -54.0), Vector3(-21.0, LOW, -48.0), Vector3(-9.6, LOW, -48.0)])
+	return await path([Vector3(-30.4, LOW, -62.0), Vector3(-30.4, LOW, -56.4), Vector3(-21.0, LOW, -48.0), Vector3(-9.6, LOW, -48.0)])
 
 
 var _slip_at := Vector3.INF
 var _slip_since := 0
-const GRATES: Array[Vector3] = [Vector3(-11.4, -9, -82.1), Vector3(11.4, -9, -82.1), Vector3(4.0, -9, -68.3)]
+const GRATES: Array[Vector3] = [Vector3(-13.34, -9, -85.14), Vector3(13.34, -9, -85.14), Vector3(-6.0, -9, -70.1)]
 
 func _s_boss() -> bool:
 	if f.lamps_out() != 4 or not f.is_open(f.great_door):
@@ -1677,7 +1677,7 @@ func _s_boss() -> bool:
 				hold("block", err(d) < (0.75 if ember.guarding else 0.3))      # (raised, it keeps its facing: down again to turn)
 				await tick()
 			continue
-		await _slip(c, f.SLEEP + (ember.global_position - c.global_position).normalized() * 9.0)
+		await _slip(c, f.SLEEP + (ember.global_position - c.global_position).normalized() * 10.8)
 	release_all()
 	print("   Wick: %.0f s (%.0f, %.0f, %.0f), put %d to bed, lit %d again, guttered %d, pinched %d" % [(frames - t0) * DT, marks[1] * DT, marks[2] * DT, marks[3] * DT, c.tends, c.relit, c.guttered, c.pinched])
 	if died:
@@ -1700,10 +1700,10 @@ func _slip(c: UnderStairChandler, to: Vector3) -> void:
 			side = -side
 		way = (side - d.normalized() * (0.7 if d.length() < 3.6 else 0.15)).normalized()
 	var o: Vector3 = (ember.global_position - f.SLEEP) * Vector3(1, 0, 1)
-	if o.length() > 12.2:
+	if o.length() > 14.7:
 		# in among the tombs and shelves along the wall: out into the hall first
 		way = (way * 0.35 - o.normalized()).normalized()
-	elif (o + way).length() > 12.4:
+	elif (o + way).length() > 14.9:
 		way = (way - o.normalized() * way.dot(o.normalized())).normalized()
 	# pushing at the corner of a bed gets nobody anywhere: step round it, one side and then the other
 	if ember.global_position.distance_to(_slip_at) > 0.25:
@@ -1722,18 +1722,18 @@ func _slip(c: UnderStairChandler, to: Vector3) -> void:
 func _s_root() -> bool:
 	if not await opened(f._boss_out):
 		return false
-	if not await path([Vector3(3.0, LOW, -84.0), Vector3(0, LOW, -91.0), Vector3(0, LOW, -99.4)]):
+	if not await path([Vector3(3.51, LOW, -87.36), Vector3(0.0, LOW, -95.55), Vector3(0.0, LOW, -104.6)]):
 		return false
 	await use("Look at the map", f.map_it.global_position + Vector3(0, 0, 0.6), 0.6)
 	await use("Look at the footprints", f.prints_it.global_position + Vector3(0.6, 0, 1.0), 0.8)
-	await path([Vector3(-4.6, LOW, -103.4), Vector3(1.0, LOW, -102.4), Vector3(4.4, LOW, -107.0)])
-	if not await use("Take the medallion", Vector3(-0.4, LOW, -110.1), 0.5):
+	await path([Vector3(-4.6, LOW, -108.6), Vector3(1.0, LOW, -107.6), Vector3(4.4, LOW, -112.2)])
+	if not await use("Take the medallion", Vector3(-0.4, LOW, -115.3), 0.5):
 		return false
 	await wait(0.6)
 	if not Medal.has("understair"):
 		problem("the medallion is not hers")
-	await use("Look at the mural", Vector3(3.6, LOW, -111.6), 0.8)
-	if not await path([Vector3(4.4, LOW, -107.0)]):
+	await use("Look at the mural", Vector3(3.6, LOW, -116.8), 0.8)
+	if not await path([Vector3(4.4, LOW, -112.2)]):
 		return false
 	if not await go(f.exit_it.global_position + Vector3(-1.0, 0, -0.4), 0.6):
 		return false

@@ -3,7 +3,7 @@ extends Node
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_medals.tscn -- play        (add `shots`, without --headless, for pictures)
 
 ## [dungeon, the flag that opens its last room, where she stands to take it, or null = in front of the altar]
-const WHERE: Array = [["sanctum", "sanctum_cleared", Vector3(0, 0.5, -102.7)], ["shrine", "warden_down", Vector3(23.0, 0.5, -160.9)], ["forge", "forge_boss", null], ["heartwood", "heartwood_boss", null],
+const WHERE: Array = [["sanctum", "sanctum_cleared", Vector3(0, 0.5, -102.7)], ["shrine", "warden_down", Vector3(32.0, 0.5, -209.9)], ["forge", "forge_boss", null], ["heartwood", "heartwood_boss", null],
 	["keep", "keep_boss", null], ["aerie", "aerie_boss", null], ["understair", "understair_boss", null]]
 
 var main: Node

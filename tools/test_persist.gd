@@ -414,19 +414,19 @@ func _shrine() -> void:
 		GameState.clear_all_messages()
 	await _frames(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(16, 0.1, -41.0), 70)
+	await tp(Vector3(20.5, 0.1, -43.0), 70)
 	await kill_all()
 	await _frames(80)
 	GameState.clear_all_messages()
 	sh._reed_chest._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(5.4, 0.1, -40.0), 20)
+	await tp(Vector3(9.4, 0.1, -40.0), 20)
 	await kill_all()
 	await _tide(sh, "south")
-	await tp(Vector3(-2.0, -4.2, -61.0), 20)
+	await tp(Vector3(2.0, -4.2, -61.0), 20)
 	lock_of(sh._lock_span).action.call()
 	await _frames(120)
-	await tp(Vector3(-5.0, -4.2, -73.0), 20)
+	await tp(Vector3(-6.5, -4.2, -76.0), 20)
 	for b: int in Shrine.BELL_ORDER:
 		sh._bells[b].take_hit(ember, 1)
 		await _frames(35)
@@ -438,12 +438,12 @@ func _shrine() -> void:
 	sh.deeps.open_span()
 	await _frames(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(-30.0, 0.1, -58.6), 20)
+	await tp(Vector3(-42.0, 0.1, -72.6), 20)
 	await kill_all()
 	lock_of(sh._lock_pike).action.call()
 	await _frames(120)
 	GameState.heal_full()
-	await tp(Vector3(-30.0, 0.1, -50.5), 60)
+	await tp(Vector3(-41.0, 0.1, -63.0), 60)
 	GameState.clear_all_messages()
 	for i in 5400:
 		await get_tree().physics_frame
@@ -453,16 +453,16 @@ func _shrine() -> void:
 		GameState.heal_full()
 		if sh._pike.is_up():
 			var at: Vector3 = sh._pike.global_position
-			var out: Vector3 = (at - Vector3(-23, 0, -45)).normalized()
+			var out: Vector3 = (at - Vector3(-32.0, 0, -53.0)).normalized()
 			ember.global_position = at + out * 2.0 + Vector3(0, 0.1, 0)
 			sh._pike.take_hit(ember, 1)
 	await _frames(90)
 	GameState.clear_all_messages()
 	GameState.heal_full()
-	await tp(Vector3(-23, 0.1, -49.9), 20)
+	await tp(Vector3(-32.0, 0.1, -63.3), 20)
 	sh._wand_chest._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(-16.0, 0.1, -39.5), 20)
+	await tp(Vector3(-20.0, 0.1, -41.5), 20)
 	sh._pike_switch.on_flare(sh._pike_switch.global_position)      # a bolt through the bars
 	await _frames(70)
 	await tp(Vector3(-15.0, 0.1, -24.0), 20)
@@ -479,12 +479,12 @@ func _shrine() -> void:
 	sh._treasury_chest._inter.action.call()
 	GameState.clear_all_messages()
 	# the vestry's wicks, and the key at the head of the mill
-	await tp(Vector3(13.6, -4.2, -48.0), 20)
+	await tp(Vector3(17.6, -4.2, -48.0), 20)
 	for w in sh.deeps.wicks["vestry"]:
-		w.on_flare(Vector3(13.6, -4.2, -48.0))
+		w.on_flare(Vector3(17.6, -4.2, -48.0))
 	await _frames(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(48.0, 2.8, -72.0), 20)
+	await tp(Vector3(60.0, 2.8, -84.0), 20)
 	sh._vestry_chest._inter.action.call()
 	GameState.clear_all_messages()
 	var paid: int = 50 if sh._treasury_chest.taken and GameState.sunstones - st0 >= 50 else 0
@@ -494,11 +494,11 @@ func _shrine() -> void:
 	sh = main.area
 	await _shrine_kept("(a) shrine", sh, false)
 	# the tide came back in: prove that strands nobody - the stones still work, and the undercroft still opens
-	await tp(Vector3(5.4, 0.1, -40.0), 20)
+	await tp(Vector3(9.4, 0.1, -40.0), 20)
 	await kill_all()
 	await _tide(sh, "south")
 	var low: bool = not sh._tide_high
-	await tp(Vector3(14.2, -4.2, -48.0), 40)
+	await tp(Vector3(18.2, -4.2, -48.0), 40)
 	var dry: bool = absf(ember.global_position.y - Shrine.LOW) < 0.6 and GameState.hearts == GameState.max_hearts
 	await _tide(sh, "vestry")
 	await _frames(30)
@@ -523,14 +523,14 @@ func _shrine() -> void:
 	await _shrine_kept("(b) shrine", sh, true)
 
 	# ---- finish it from the restored state
-	await tp(Vector3(23, 0.1, -94.6), 20)
+	await tp(Vector3(32.0, 0.1, -125.6), 20)
 	await kill_all()
 	(sh._three["reflection"]["inter"] as Interactable).action.call()
 	await _frames(70)
 	GameState.clear_all_messages()
 	lock_of(sh._lock_long).action.call()
 	await _frames(120)
-	await tp(Vector3(26.0, 0.1, -102.0), 20)
+	await tp(Vector3(37.0, 0.1, -134.0), 20)
 	sh.deeps.barge_fire.on_flare(sh.deeps.barge_fire.global_position + Vector3(0, 0.6, 0))
 	await _frames(20)
 	GameState.clear_all_messages()
@@ -545,12 +545,12 @@ func _shrine() -> void:
 	for eel in sh._lurkers:
 		if is_instance_valid(eel):
 			eel.active = false
-	await tp(Vector3(19.5, 0.3, -122.0), 30)
+	await tp(Vector3(30.5, 0.3, -156.0), 30)
 	ok("finish: the three doors answered, the last lock opens with the kept key, the barge takes fire and carries her over the Long Water, the hub statue wakes; no small key left over", sh._three_done and is_open(sh._lock_long) and sh._piles_up and sh._hub_statue.enabled and GameState.keys == 0 and shut_locks() == 0)
 	lock_of(sh._boss_door).action.call()
 	await _frames(120)
 	var hearts0: int = GameState.max_hearts
-	await tp(Vector3(23, 0.1, -131.5), 120)
+	await tp(Vector3(32.0, 0.1, -167.2), 120)
 	GameState.clear_all_messages()
 	var w: ShrineWarden = sh._warden
 	var woke: bool = sh._fight == 1 and is_instance_valid(w)
@@ -560,7 +560,7 @@ func _shrine() -> void:
 		if not is_instance_valid(w) or w.hp <= 0:
 			break
 		GameState.hearts = GameState.max_hearts
-		var away: Vector3 = Vector3(23, 0, -139) - w.global_position
+		var away: Vector3 = Vector3(32.0, 0, -181.0) - w.global_position
 		away.y = 0
 		away = away.normalized() if away.length() > 0.5 else Vector3(0, 0, 1)
 		if w.burning > 0.0:
@@ -579,8 +579,8 @@ func _shrine() -> void:
 	GameState.clear_all_messages()
 	ok("finish: the Stillwater Warden wakes and falls - the dungeon can be completed from the restored state (no soft-lock): +1 heart", woke and sh._fight == 2 and is_open(sh._door_pool_out) and GameState.max_hearts == hearts0 + 1 and GameState.flag("warden_down"))
 	st0 = GameState.sunstones
-	await tp(Vector3(23.0, 0.6, -160.6), 10)
-	chest_at(Vector3(23, 0.4, -162.5))._inter.action.call()
+	await tp(Vector3(32.0, 0.6, -209.6), 10)
+	chest_at(Vector3(32.0, 0.4, -211.5))._inter.action.call()
 	GameState.clear_all_messages()
 	paid = GameState.sunstones - st0
 	sh._exit.action.call()
@@ -591,9 +591,9 @@ func _shrine() -> void:
 	await enter("shrine")
 	sh = main.area
 	st0 = GameState.sunstones
-	chest_at(Vector3(23, 0.4, -162.5))._inter.action.call()
+	chest_at(Vector3(32.0, 0.4, -211.5))._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(23, 0.1, -140.0), 90)
+	await tp(Vector3(32.0, 0.1, -182.0), 90)
 	ok("after completion, entered again: the Warden stays beaten (its pool seals nothing), no second heart, the vault chest held the medallion (and %d sunstones) and is empty now" % paid, sh._fight == 2 and sh._warden == null and is_open(sh._boss_door) and is_open(sh._door_pool_out) and sh._door_pool_in.position.y < 0.0 and GameState.max_hearts == hearts0 + 1 and paid == 0 and Medal.has("shrine") and GameState.sunstones == st0)
 	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find; three doors, stones and statue as left", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and sh.keys_left() == 0 and sh.locks_left() == 0 and sh._three_done and sh._piles_up and sh.deeps.barge_fire.lit and sh._hub_statue.enabled)
 
@@ -610,10 +610,10 @@ func _shrine_kept(tag: String, sh: Shrine, later: bool) -> void:
 	ok("%s: the WAND is kept" % tag, GameState.has_item("wand"))
 	ok("%s: the vestry's bars stay down and its wicks lit, the bar stays off the span's door" % tag, sh.deeps.vestry_gate.position.y < Shrine.LOW and (sh.deeps.wicks["vestry"][0] as ShrineDeeps.Wick).kept and is_open(sh.deeps.span_door))
 	ok("%s: mechanisms stay set - the pike's bars and the treasury's bars down, the bar off the hub's west door (shortcut open)" % tag, sh._pike_gate.position.y < 0.0 and sh._treasury_gate.position.y < 0.0 and is_open(sh._door_west) and not sh._bar.enabled and not sh._bar_lever.enabled)
-	await tp(Vector3(20, 0.1, -45.0), 60)
+	await tp(Vector3(24.0, 0.1, -47.0), 60)
 	var reeds_ok: bool = sh._reed_state == 2 and sh._reed_door.position.y < -1.5
 	await kill_all()
-	await tp(Vector3(-27.0, 0.1, -51.0), 60)
+	await tp(Vector3(-38.5, 0.1, -63.5), 60)
 	ok("%s: walking back into the Reed Gallery and the Pike's Pool seals nothing; the Old Pike stays beaten" % tag, reeds_ok and sh._pike_state == 2 and sh._pike == null and sh._pike_door.position.y < 0.0 and GameState.message_text == "")
 	await kill_all()
 	await tp(Vector3(0, 0.1, -2.0), 10)
