@@ -68,19 +68,22 @@ func ribs(x0: float, x1: float, zs: float, zn: float, h: float, rise: float) -> 
 
 ## A bronze hoop of cold lights on three chains, so that the middle of a big hall is not its darkest place.
 func hoop(at: Vector3, r: float, roof: float, energy: float = 2.4) -> void:
-	part(MeshKit.ring(r, r, Vector2(0.09, 0.12), 36), sh._gold, at)
-	part(MeshKit.ring(r * 0.62, r * 0.62, Vector2(0.05, 0.05), 28), sh._gold, at)
+	var gilt: Array = [_one(MeshKit.ring(r, r, Vector2(0.09, 0.12), 36)), _one(MeshKit.ring(r * 0.62, r * 0.62, Vector2(0.05, 0.05), 28))]
+	var up: float = minf(2.2, (roof - at.y) * 0.8)
 	for k in 3:
 		var a: float = k * TAU / 3.0 + 0.4
 		var out := Vector3(cos(a), 0, sin(a))
-		part(MeshKit.tube(PackedVector3Array([at + out * r, at + Vector3(0, minf(2.2, (roof - at.y) * 0.8), 0)]), [0.035, 0.035], 5), sh._gold, Vector3.ZERO)
-		part(MeshKit.tube(PackedVector3Array([at + out * r * 0.62, at - out * r * 0.62]), [0.04, 0.04], 5, Vector3.UP), sh._gold, Vector3.ZERO)
-	part(MeshKit.column([[minf(2.2, (roof - at.y) * 0.8), 0.05, 0.05], [roof - at.y, 0.05, 0.05]], 6), sh._gold, at)
+		gilt.append(_one(MeshKit.tube(PackedVector3Array([out * r, Vector3(0, up, 0)]), [0.035, 0.035], 5)))
+		gilt.append(_one(MeshKit.tube(PackedVector3Array([out * r * 0.62, -out * r * 0.62]), [0.04, 0.04], 5, Vector3.UP)))
+	gilt.append(_one(MeshKit.column([[up, 0.05, 0.05], [roof - at.y, 0.05, 0.05]], 6)))
+	var lights: Array = []
 	for k in 8:
 		var a: float = k * TAU / 8.0
-		var o: Vector3 = at + Vector3(cos(a), 0, sin(a)) * r
-		part(MeshKit.column([[0.04, 0.05, 0.05], [0.16, 0.15, 0.15], [0.22, 0.17, 0.17]], 8), sh._gold, o)
-		part(MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), cold, o + Vector3(0, 0.36, 0), Vector3(0.17, 0.26, 0.17))
+		var o: Vector3 = Vector3(cos(a), 0, sin(a)) * r
+		gilt.append(_one(MeshKit.column([[0.04, 0.05, 0.05], [0.16, 0.15, 0.15], [0.22, 0.17, 0.17]], 8), o))
+		lights.append([MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), Transform3D(Basis.from_scale(Vector3(0.17, 0.26, 0.17)), o + Vector3(0, 0.36, 0))])
+	part(BurntKeepKit.bunch(gilt), sh._gold, at)
+	part(BurntKeepKit.bunch(lights), cold, at)
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.62, 0.90, 1.0)
 	l.light_energy = energy
@@ -88,6 +91,10 @@ func hoop(at: Vector3, r: float, roof: float, energy: float = 2.4) -> void:
 	l.omni_attenuation = 0.8
 	l.position = at + Vector3(0, 0.3, 0)
 	sh._root.add_child(l)
+
+
+func _one(m: Mesh, at: Vector3 = Vector3.ZERO) -> Array:
+	return [m, Transform3D(Basis.IDENTITY, at)]
 
 
 # ------------------------------------------------------------------ underfoot
@@ -164,8 +171,8 @@ func colossus(at: Vector3, foot: float, top: float, yaw: float) -> void:
 		var a: float = PI * (k / 10.0 * 1.36 - 0.18)
 		rim.append(Vector3(cos(a) * w * 0.70, h * 0.88 + sin(a) * w * 0.98, w * (0.30 - 0.10 * absf(cos(a)))))
 	sh._part(n, MeshKit.tube(rim, [w * 0.10, w * 0.15, w * 0.17, w * 0.18, w * 0.18, w * 0.19, w * 0.18, w * 0.18, w * 0.17, w * 0.15, w * 0.10], 8, Vector3.BACK), sh._stone_dark, Vector3.ZERO)
-	sh._part(n, MeshKit.round_box(Vector3(w * 0.66, w * 0.13, w * 0.24), 0.05), sh._trim, Vector3(0, h * 0.905, w * 0.62))
-	sh._part(n, MeshKit.round_box(Vector3(w * 0.17, w * 0.40, w * 0.24), 0.05), sh._trim, Vector3(0, h * 0.883, w * 0.70))
+	sh._part(n, MeshKit.round_box(Vector3(w * 0.74, w * 0.20, w * 0.30), w * 0.09), sh._trim, Vector3(0, h * 0.908, w * 0.50))
+	sh._part(n, MeshKit.round_box(Vector3(w * 0.20, w * 0.46, w * 0.34), w * 0.09), sh._trim, Vector3(0, h * 0.882, w * 0.58))
 	for y: float in [0.34, 0.52]:        # the tide's marks
 		sh._part(n, MeshKit.ring(w * 1.26, w * 1.10, Vector2(0.07, 0.07), 26), sh._gold, Vector3(0, h * y, 0))
 	for sx: float in [-1.0, 1.0]:
@@ -178,6 +185,8 @@ func reeds(at: Vector3, long: float, along_x: bool, tall: float = 2.6) -> void:
 	sh._block(Vector3(long, 0.55, 0.95) if along_x else Vector3(0.95, 0.55, long), at + Vector3(0, 0.275, 0), sh._trim)
 	sh._block(Vector3(long - 0.24, 0.02, 0.70) if along_x else Vector3(0.70, 0.02, long - 0.24), at + Vector3(0, 0.556, 0), wet, false)
 	var n: int = int(long / 0.30)
+	var stalks: Array = []
+	var heads: Array = []
 	for k in n:
 		var o: float = -long * 0.5 + 0.2 + (long - 0.4) * k / maxi(1, n - 1)
 		var root := Vector3(o, 0.5, sh._rng.randf_range(-0.25, 0.25))
@@ -186,9 +195,11 @@ func reeds(at: Vector3, long: float, along_x: bool, tall: float = 2.6) -> void:
 		if not along_x:
 			root = Vector3(root.z, root.y, root.x)
 			tip = Vector3(root.x + sh._rng.randf_range(-0.12, 0.12), 0.5 + h, root.z + sh._rng.randf_range(-0.35, 0.35))
-		part(MeshKit.tube(MeshKit.bezier(root, root + Vector3(0, h * 0.35, 0), root.lerp(tip, 0.6) + Vector3(0, h * 0.12, 0), tip, 5), [0.04, 0.035, 0.032, 0.028, 0.02, 0.01], 5), reed, at)
+		stalks.append(_one(MeshKit.tube(MeshKit.bezier(root, root + Vector3(0, h * 0.35, 0), root.lerp(tip, 0.6) + Vector3(0, h * 0.12, 0), tip, 5), [0.04, 0.035, 0.032, 0.028, 0.02, 0.01], 5)))
 		if k % 4 == 1:           # a bulrush head
-			part(MeshKit.column([[-0.02, 0.02, 0.02], [0.03, 0.06, 0.06], [0.30, 0.06, 0.06], [0.35, 0.02, 0.02]], 7), wood, at + tip + Vector3(0, -0.12, 0))
+			heads.append(_one(MeshKit.column([[-0.02, 0.02, 0.02], [0.03, 0.06, 0.06], [0.30, 0.06, 0.06], [0.35, 0.02, 0.02]], 7), tip + Vector3(0, -0.12, 0)))
+	part(BurntKeepKit.bunch(stalks), reed, at)
+	part(BurntKeepKit.bunch(heads), wood, at)
 
 
 ## A round basin on a foot, water to the brim, with a stone lily in it.
@@ -237,3 +248,17 @@ func pier(at: Vector3, h: float, r: float = 0.5) -> void:
 	for y: float in [0.46, h - 1.1]:
 		part(MeshKit.ring(r * 1.1, r * 1.1, Vector2(0.06, 0.06), 24), sh._gold, at + Vector3(0, y, 0))
 	solid(at, r * 1.1, h)
+
+
+## What is small and far away is behind three walls: nothing of it is drawn, and its light reaches nobody.
+static func out_of_sight(n: Node) -> void:
+	for c in n.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).mesh != null and (c as MeshInstance3D).visibility_range_end == 0.0:
+			var size: Vector3 = (c as MeshInstance3D).mesh.get_aabb().size * (c as MeshInstance3D).scale.abs()
+			if size.length() < 9.0:
+				(c as MeshInstance3D).visibility_range_end = 52.0
+		elif c is OmniLight3D and not (c as OmniLight3D).distance_fade_enabled:
+			(c as OmniLight3D).distance_fade_enabled = true
+			(c as OmniLight3D).distance_fade_begin = 46.0
+			(c as OmniLight3D).distance_fade_length = 10.0
+		out_of_sight(c)

@@ -182,8 +182,8 @@ func step(x0: float, x1: float, zs: float, zn: float, top: float, foot: float) -
 	sh._block(Vector3(x1 - x0 + 0.14, 0.2, zs - zn + 0.14), Vector3(c.x, top - 0.14, c.z), sh._trim, false)
 
 
-## A sheet of falling water.
-func fall(top: Vector3, wide: float, drop: float, along_x: bool) -> void:
+## A sheet of falling water. `way`: which side of its lip it leans out to (+1 south or east, -1 north or west).
+func fall(top: Vector3, wide: float, drop: float, along_x: bool, way: float = 1.0) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(0.55, 0.85, 0.95, 0.5)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -195,7 +195,7 @@ func fall(top: Vector3, wide: float, drop: float, along_x: bool) -> void:
 		var w: float = wide * (0.9 - 0.22 * k)
 		var out: float = 0.10 + 0.10 * k
 		var pts := PackedVector3Array()
-		var side := Vector3(0, 0, out) if along_x else Vector3(out, 0, 0)
+		var side: Vector3 = (Vector3(0, 0, out) if along_x else Vector3(out, 0, 0)) * way
 		pts.append(Vector3.ZERO)          # (round its own top: it swells and thins as it falls)
 		pts.append(side * 1.6 + Vector3(0, -drop * 0.25, 0))
 		pts.append(side * 2.4 + Vector3(0, -drop * 0.62, 0))
@@ -205,7 +205,7 @@ func fall(top: Vector3, wide: float, drop: float, along_x: bool) -> void:
 	var foam := Mats.toon(Color(0.8, 0.95, 1.0), {"emission": Color(0.2, 0.35, 0.4), "outline": 0.0})
 	for k in int(wide * 2.2):
 		var o: float = -wide * 0.5 + 0.2 + k * 0.45
-		sh._part(sh._root, sh._ball, foam, top + Vector3(0, -drop + 0.05, 0) + (Vector3(o, 0, 0.3) if along_x else Vector3(0.3, 0, o)), Vector3.ONE * (0.13 + 0.05 * (k % 3)))
+		sh._part(sh._root, sh._ball, foam, top + Vector3(0, -drop + 0.05, 0) + (Vector3(o, 0, 0.3 * way) if along_x else Vector3(0.3 * way, 0, o)), Vector3.ONE * (0.13 + 0.05 * (k % 3)))
 
 
 func mover(shape: Shape3D, at: Vector3, sink: float) -> AnimatableBody3D:
@@ -248,14 +248,14 @@ func build_weir() -> void:
 	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 1.0})
 	sh._block(Vector3(5.6, 0.08, 8.6), Vector3(51.1, 0.02, -23.8), shallow, false)
 	sh._block(Vector3(6.0, 0.34, 0.4), Vector3(51.1, 0.17, -28.3), sh._trim)
-	fall(Vector3(51.1, 2.86, -19.55), 4.8, 2.8, true)
-	fall(Vector3(58.6, 2.86, -19.55), 3.6, 1.4, true)
+	fall(Vector3(51.1, 2.86, -19.55), 4.8, 2.8, true, -1.0)
+	fall(Vector3(58.6, 2.86, -19.55), 3.6, 1.4, true, -1.0)
 	# where it comes from: three mouths high in the south wall, and the runnels it has worn in the terrace
 	for x: float in [51.1, 58.6]:
 		sh._block(Vector3(1.8, 0.012, 5.9), Vector3(x, 2.906, -16.2), shallow, false)
 		sh._part(sh._root, MeshKit.ring(0.8, 0.8, Vector2(0.16, 0.2), 24), sh._trim, Vector3(x, 6.0, -13.12)).rotation.x = PI * 0.5
 		sh._part(sh._root, MeshKit.column([[-0.02, 0.74, 0.74], [0.02, 0.74, 0.74]], 20), sh._roof, Vector3(x, 6.0, -13.1)).rotation.x = PI * 0.5
-		fall(Vector3(x, 5.6, -13.3), 1.2, 2.7, true)
+		fall(Vector3(x, 5.6, -13.3), 1.2, 2.7, true, -1.0)
 	sh._plaque(Vector3(60.4, 0, -34.2), PI * 0.12, T_WEIR)
 	for at: Vector3 in [Vector3(65.7, 3.6, -30.6), Vector3(65.7, 5.4, -20.0), Vector3(55.0, 5.6, -13.3), Vector3(44.3, 6.2, -17.0), Vector3(46.0, 3.4, -34.7), Vector3(54.0, 3.4, -34.7)]:
 		sh._torch(at)

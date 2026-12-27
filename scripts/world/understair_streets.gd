@@ -393,12 +393,12 @@ func _tallows() -> void:
 		for x: float in [24.0, 32.2]:           # each rod hangs from the roof on a pair of cords
 			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, y, z), Vector3(x + 0.05, TOP + 6.0, z), Vector3(x, TOP + 9.2 - 0.045 * pow(x - 28.0, 2.0) * 0.6, z)]), [0.022, 0.018, 0.018], 5), soft(Color(0.72, 0.56, 0.34)), Vector3.ZERO)
 	# the long bench where they are trimmed and tied, boxes of them ready to go, and tallow in tubs
-	crate(Vector3(33.6, TOP, -11.2), Vector3(4.4, 0.9, 1.1), 0.12)
-	candles(Vector3(32.4, TOP + 0.9, -11.4), 7, 9, "house", false)
-	candles(Vector3(34.6, TOP + 0.9, -11.0), 4, 10, "house", false)
-	for e: Array in [[37.6, -18.6, 1.1, 0.0, 0.2], [37.8, -20.0, 0.9, 0.0, -0.3], [37.6, -18.7, 0.8, 1.1, 0.5], [20.2, -14.4, 1.0, 0.0, 0.4], [18.8, -23.4, 0.9, 0.0, -0.2]]:
+	crate(Vector3(33.4, TOP, -10.4), Vector3(4.2, 0.9, 1.0), -0.10)
+	candles(Vector3(32.2, TOP + 0.9, -10.5), 7, 9, "house", false)
+	candles(Vector3(34.4, TOP + 0.9, -10.3), 4, 10, "house", false)
+	for e: Array in [[37.6, -18.6, 1.1, 0.0, 0.2], [37.8, -20.0, 0.9, 0.0, -0.3], [37.6, -18.7, 0.8, 1.1, 0.5], [20.2, -14.4, 1.0, 0.0, 0.4]]:
 		crate(Vector3(e[0], TOP + float(e[3]), e[1]), Vector3.ONE * float(e[2]), e[4])
-	for e: Array in [[36.4, -25.0, 1.0], [30.8, -10.2, 0.9], [27.2, -9.8, 1.0]]:
+	for e: Array in [[36.4, -25.0, 1.0], [29.8, -9.7, 0.9], [28.8, -9.6, 1.0]]:
 		barrel(Vector3(e[0], TOP, e[1]), e[2])
 	var vat := StaticBody3D.new()
 	vat.position = Vector3(35.2, TOP, -14.6)

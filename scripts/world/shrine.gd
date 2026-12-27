@@ -199,6 +199,7 @@ static func hint() -> String:
 
 func _ready() -> void:
 	super()
+	ShrineDress.out_of_sight(self)
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
 		GameState.show_message("Flick: \"Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom.\"")
