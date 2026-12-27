@@ -234,7 +234,7 @@ func _physics_process(delta: float) -> void:
 			roll = -0.35
 			if half:
 				_sweep_tail(ember, delta)
-			if _timer <= 0.0 and to.length() < 26.0:
+			if _timer <= 0.0 and to.length() < 16.0:
 				state = "aim"
 				_timer = 0.95 if not half else 0.75
 				Sfx.play("ring", -4.0, 0.5)
@@ -243,12 +243,21 @@ func _physics_process(delta: float) -> void:
 			pitch = 0.55
 			beat = 0.03
 			global_position.y = move_toward(global_position.y, home.y + HIGH + 0.9, delta * 1.6)
+			# (it backs off from right over her head: straight down is a blow that no shield can be turned to)
+			var flat := Vector3(to.x, 0, to.z)
+			if flat.length() < 5.0:
+				var away: Vector3 = -flat.normalized() if flat.length() > 0.4 else (home - global_position) * Vector3(1, 0, 1)
+				var next: Vector3 = global_position + away.normalized() * 5.0 * delta
+				if Vector2(next.x - home.x, next.z - home.z).length() < 11.0:
+					global_position = next
+				else:
+					global_position += (home - global_position).normalized() * Vector3(1, 0, 1) * 5.0 * delta
 			_mark.visible = true
 			_mark.global_position = Vector3(ember.global_position.x, home.y + 0.06, ember.global_position.z)
 			_mark.scale = Vector3.ONE * lerpf(2.2, 1.2, clampf(1.0 - _timer, 0.0, 1.0))
 			if _timer <= 0.0:
 				state = "stoop"
-				_timer = 2.0
+				_timer = 1.6
 				_hit = false
 				var at: Vector3 = ember.global_position + Vector3(0, 0.7, 0)
 				_dir = (at - global_position).normalized()

@@ -542,7 +542,7 @@ func _physics_process(delta: float) -> void:
 			_want = Vector3(1.35, 0.62 + 0.04 * sin(_t * 1.8), 1.35)
 			lids = 0.7
 			var goal := Vector3(ember.global_position.x, home.y + FLOAT + 0.35 * sin(_t * 1.1), ember.global_position.z)
-			goal = _inside(goal, 11.0)
+			goal = _inside(goal, 11.8)
 			if not on_top:
 				var step: Vector3 = goal - global_position
 				global_position += step.limit_length(2.7 * delta)
@@ -748,7 +748,7 @@ func _under(flat: Vector3, ember: EmberPlayer) -> void:
 
 func _shove_out(ember: EmberPlayer, flat: Vector3, hurts: bool) -> void:
 	var d: Vector3 = flat.normalized() if flat.length() > 0.2 else global_basis.z
-	var at: Vector3 = _inside(global_position + d * (RAD + 1.2), 15.6)
+	var at: Vector3 = _inside(global_position + d * (RAD + 1.2), 16.6)
 	ember.global_position = Vector3(at.x, maxf(home.y + 0.1, minf(ember.global_position.y, home.y + 1.0)), at.z)
 	ember.velocity = d * 5.0 + Vector3(0, 2.0, 0)
 	if hurts:
@@ -854,7 +854,7 @@ func _wave(ember: EmberPlayer, flat: Vector3, delta: float) -> void:
 	_ring.scale = Vector3(_ring_r, 1.0, _ring_r)
 	if flat.length() >= before and flat.length() < _ring_r and ember.is_on_floor() and ember.global_position.y < home.y + 0.6:
 		ember.hurt(1, global_position)
-	if _ring_r > 17.0:
+	if _ring_r > 19.0:
 		_ring_r = -1.0
 		_ring.visible = false
 

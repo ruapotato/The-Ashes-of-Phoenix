@@ -3,7 +3,7 @@ extends AeriePipes
 ## The Aerie, y 36: the Masthead (the top of the Windpipe), the Cloud Ledge and the Spur (two cowls, two winds, and she
 ## can only hold one), the Harp (the boss), and the Sail-maker's Loft: mural, and the way out.
 
-const HARP := Vector3(0, D4, -32.5)
+const HARP := Vector3(1.0, D4, -32.5)          # (a pace to the east: the Gust Room's roof is on the other side)
 const CLOUD := Vector3(28, D4, 0)
 const SPUR := Vector3(84, 38, 0)
 
@@ -144,7 +144,7 @@ func _build_harp() -> void:
 	b_great.centre = Vector3(0, 3.6, 0)
 	b_great.reach = 40.0
 	b_great.enabled = false
-	ledge_of(PackedVector2Array([Vector2(-3.4, c.z - 18.6), Vector2(3.4, c.z - 18.6), Vector2(3.2, c.z - 15.4), Vector2(1.4, c.z - 14.4), Vector2(-1.4, c.z - 14.4), Vector2(-3.2, c.z - 15.4)]), D4 + 8.9, "high", 2.0, Vector2(0, c.z))
+	ledge_of(PackedVector2Array([Vector2(c.x - 3.4, c.z - 18.6), Vector2(c.x + 3.4, c.z - 18.6), Vector2(c.x + 3.2, c.z - 15.4), Vector2(c.x + 1.4, c.z - 14.4), Vector2(c.x - 1.4, c.z - 14.4), Vector2(c.x - 3.2, c.z - 15.4)]), D4 + 8.9, "high", 2.0, Vector2(c.x, c.z))
 	for k in 9:
 		var a: float = deg_to_rad(20 + k * 40)
 		var e: Vector2 = r.edge(a, -0.4)

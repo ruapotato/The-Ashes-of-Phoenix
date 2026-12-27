@@ -96,7 +96,7 @@ func _plan() -> void:
 	# ---- y 36
 	_chamber("cloud", "Cloud Ledge", "canyon", CLOUD, 11, 9, 10, {"p": 2.3, "gape": _deg(-80, 80), "sd": 6.0, "under": 9.0})
 	_chamber("spur", "The Spur", "canyon", SPUR, 6.6, 6.6, 6, {"p": 2.0, "gape": _deg(4, 4 + 352), "sd": 7.0, "walled": false, "under": 85.0, "under_lean": -0.45})
-	_chamber("harp", "The Harp", "high", HARP, 18.6, 18.4, 9.6, {"p": 2.0, "crown": true, "piers": 14, "sd": 8.0, "low": 3.0, "twist": 0.12})
+	_chamber("harp", "The Harp", "high", HARP, 18.3, 18.4, 9.6, {"p": 2.0, "crown": true, "piers": 14, "sd": 8.0, "low": 3.0, "twist": 0.12})
 	_chamber("loft", "The Sail-maker's Loft", "high", Vector3(0, D4, -62), 8.4, 8.0, 7.6, {"p": 2.4, "piers": 8})
 
 	_way("shaft1", "s", "doorstep", 0.0)

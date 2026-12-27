@@ -10,7 +10,7 @@ extends SanctumReturns
 ##   riddle 3   over the    mirrors               |                     (cools the fire under the Span)
 ##   boss key   wall        [ 7b Ember Niche]-[ 7 The Broken Span ]<--[ 6 Brute's Roost ]  MINI-BOSS, the PLUME
 ##                            ember shard          | pit bed (lower)          = L2
-##  [11 Stair of Ash]------[10 Undercroft]---------+               [5e Coffer Court]  push   (under 5c)
+##  [11 Stair of Ash]------[10 Undercroft]--tunnel-+               [5e Coffer Court]  push   (under 5c)
 ##    | key 3 at the top, and a balcony                                       |
 ##  [ 3 Hall of Cinders ]--[ 2 Hall of the Cycle ]=L1=[5a Drowsing Stones] [5d Slag Run]  run!
 ##    key 1; purse on a perch   riddle 1 (hub)            |                   |
@@ -19,6 +19,10 @@ extends SanctumReturns
 ##
 ## North is -Z. The east wing (5a-5e) is in sanctum_steps.gd, the west wing (13a, 13b, 13) in sanctum_returns.gd, and
 ## what they are all built with in sanctum_kit.gd. The Cinders balcony stands at +3, rooms 5c and 5 at +9.
+##
+## The rooms with a fight in them are 28 m each way and the Crown 38. West of the middle, from the south: the cellar, the
+## Hall of Cinders, the Ember Niche, the Shutters. The Undercroft (floor at -4.5) lies west of the niche, and the way to it
+## from the bed of the Span runs UNDER the niche: whatever asks where she is there must ask how high she stands, too.
 
 const RIDDLE := "THE HALL OF THE CYCLE\n\nBorn of what remains when fire dies,\nI sleep in a shell beneath the skies.\nOn golden wings I greet the sun,\nthen burn - and end where I'd begun.\n\nWake the four braziers in the order of my life."
 const ORDER: Array[String] = ["ash", "egg", "wing", "flame"]
