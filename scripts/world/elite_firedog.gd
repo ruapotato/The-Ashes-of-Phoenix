@@ -169,7 +169,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	_hurt = 0.28
 	_blow_t = 0.0
 	_flash = 0.14
-	frame -= dmg
+	frame -= dmg * (EmberPlayer.keen if from is EmberPlayer else 1)
 	felt(from, dmg)
 	Sfx.play("block", -7.0, 0.7)
 	if frame <= 0:

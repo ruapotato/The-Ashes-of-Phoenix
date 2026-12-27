@@ -391,7 +391,8 @@ class Shot extends Node3D:
 		var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
 		var done: bool = _life <= 0.0
 		if ember and (ember.global_position + Vector3(0, 0.9, 0)).distance_to(global_position + step) < 0.65 and ember._ash <= 0.0:
-			FoeKit.land_blow(ember, global_position - vel.normalized(), damage)
+			if FoeKit.land_blow(ember, global_position - vel.normalized(), damage) == "blocked":
+				MirrorPlate.turn(ember, owner_, global_position)
 			done = true
 		else:
 			var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step * 1.5, 1)

@@ -1242,6 +1242,7 @@ func _boss() -> void:
 	check("two shards and sixty sunstones", GameState.shards == 2 and GameState.sunstones == 60, "%d, %d" % [GameState.shards, GameState.sunstones])
 	await _put(mine.spots["cage"])
 	await _toward(Vector3(-21.4, 0, -67.0), 100, 0.5)
+	await _frames(20)          # (she steps up on to its floor)
 	went.clear()
 	check("the cage goes up", await _use("cage") and went.has("pyre"))
 	while main._busy:

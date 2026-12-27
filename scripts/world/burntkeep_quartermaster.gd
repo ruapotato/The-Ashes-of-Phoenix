@@ -349,6 +349,7 @@ func _plates_move(ember: EmberPlayer, delta: float) -> void:
 					# (it comes from HIM, wherever it left his shoulder: close up, a piece starts beside her, and a shield held
 					# square to him was no use against it)
 					ember.hurt(1, global_position)
+					MirrorPlate.turn(ember, self, n.global_position)
 					pl.vel = -pl.vel * 0.25 + Vector3(0, 2.0, 0)
 					if GameState.hearts == before:
 						_burst(n.global_position)

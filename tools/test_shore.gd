@@ -380,7 +380,7 @@ func _folk() -> void:
 		if who == "Merrin":
 			await _use("Merrin sells")
 			await _frames(3)
-			check("Merrin sells one red sail", ShopMenu.is_open() and ShopMenu.current.item_ids() == ["sail", "leave"] and ShopMenu.current.said.contains("Rope, tar, hooks, hats"))
+			check("Merrin sells one red sail", ShopMenu.is_open() and ShopMenu.current.item_ids() == ["sail", "flask", "leave"] and ShopMenu.current.said.contains("Rope, tar, hooks, hats"))
 			if ShopMenu.is_open():
 				ShopMenu.current.leave()
 			await _frames(60)
@@ -788,7 +788,7 @@ func _errands() -> void:
 	check("Corm asks for his pots", int(GameState.flags.get("sh_pots", 0)) == 1)
 	for i in 3:
 		var q: Vector2 = ShoreTale.POTS[i]
-		await _put(Vector3(q.x + 1.0, -1.2, q.y + 1.0))
+		await _put(Vector3(q.x + 1.0, maxf(-1.2, f.height_at(q.x + 1.0, q.y + 1.0) + 0.1), q.y + 1.0))
 		await _swim(Vector3(q.x + 0.9, f.height_at(q.x, q.y) + 0.3, q.y), 700, 1.0)
 		check("pot %d comes up" % (i + 1), await _use("slip-knot") and GameState.flag("sh_pot%d" % (i + 1)), "%.1f m down, %.1f s of breath left" % [-f.height_at(q.x, q.y), ember.breath])
 		await _up()

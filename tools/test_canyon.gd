@@ -1209,7 +1209,7 @@ func _part_after() -> void:
 	var st: Transform3D = CanyonPlaces.frame("still")
 	await _put(st * Vector3(0, 0.3, -0.8))
 	await _use("Stand here")
-	check("after: there is a breeze in the Still", (await _read()).contains("allowed"))
+	check("after: there is a breeze in the Still", (await _read()).contains("a little wind"))
 
 
 # ---------------------------------------------------------------- does everything stand on something?

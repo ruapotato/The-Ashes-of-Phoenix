@@ -32,11 +32,10 @@ func _init() -> void:
 		add_child(p)
 		_players.append(p)
 	_skitter = AudioStreamPlayer.new()
-	_skitter.bus = &"Sfx"
+	_skitter.bus = Sfx.channel("skitter", &"Sfx")      # (its own: it fades while it plays)
 	add_child(_skitter)
 	_build()
 	_skitter.stream = _streams["skitter"]
-	_skitter.volume_db = -60.0
 
 
 func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
@@ -45,6 +44,7 @@ func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
 		return
 	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % _players.size()
+	p.stop()
 	p.stream = _streams[sound]
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
@@ -61,7 +61,7 @@ func skitter(cadence: float, loud: float) -> void:
 		return
 	# the loop holds four strides a second (eight tripod landings)
 	_skitter.pitch_scale = clampf(cadence / 4.0, 0.35, 2.6)
-	_skitter.volume_db = lerpf(-30.0, -11.0, clampf(loud, 0.0, 1.0))
+	Sfx.fade_to(_skitter.bus, lerpf(-30.0, -11.0, clampf(loud, 0.0, 1.0)))
 	if not _skitter.playing:
 		_skitter.play()
 

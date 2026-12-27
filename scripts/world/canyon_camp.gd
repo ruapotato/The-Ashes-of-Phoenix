@@ -517,6 +517,12 @@ func _people() -> void:
 		if not GameState.flag("cn_met") and not GameState.flag("cn_door"):
 			GameState.flags["cn_met"] = true
 			g.goal.call_deferred()
+		if GameState.flag("cn_door") and not Flask.has("hettie") and hettie._line >= 1:
+			Flask.gain("hettie")
+			HeldUp.show_it(self, ShopPics.flask, "You got a FLASK!")
+			g.say("Hettie: \"Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore.\"\n---\nYou got a FLASK!\n\nIt is full of hot soup. Press {drink} to drink it when you are hurt. It gives you back four hearts.\n---\nHettie: \"It's good for tea as well. Anybody who sells tea can fill it for you.\"")
+			GameState.save_game()
+			return " "
 		return ""
 	_person("gil", 57.6, 0.80, PI * 0.5, {"robe": Color(0.22, 0.44, 0.50), "hair": Color(0.18, 0.13, 0.11), "hat": "cap", "scale": 1.05}, [
 		func() -> String:
@@ -543,6 +549,7 @@ func _people() -> void:
 			["flag:aerie_done", "Sukie: \"There are phoenixes up there, on the wind! They're not even moving their wings!\""],
 			["", "Sukie: \"All my kites have names. That one is Gravy, and that one is Mister Tibbs.\""]])])
 	sukie.lead = _sukie_says
+	sukie.trader = "sukie"
 	_person("fenn", 40.6, 0.86, 1.3, {"robe": Color(0.46, 0.34, 0.44), "hair": Color(0.90, 0.88, 0.84), "beard": true, "staff": false, "scale": 0.95}, [
 		"Old Fenn: \"A girl flew in this canyon once. She made herself a pair of wings out of an old tent, and she jumped off that ledge over there. She had long red hair, and she never came down again.\n\nMy grandfather's grandfather saw it.\"",
 		"Old Fenn: \"People say that girl comes back sometimes, and that she always looks the same.\"",

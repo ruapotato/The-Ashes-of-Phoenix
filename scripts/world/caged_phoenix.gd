@@ -9,6 +9,8 @@ const THANKS: Array[String] = [
 	"Flick: \"That's four of my friends now! You're really good at this. I hope we find the rest.\"",
 ]
 
+const ALL_FREE := "Flick: \"Ember, that was the last cage! They're all free now! Let's go home to Hearthvale. I bet everybody is there already!\""
+
 var id: String
 var _bars: Array[Node3D] = []
 var _bird: PhoenixModel
@@ -84,5 +86,5 @@ func _free() -> void:
 		if k.begins_with("freed_"):
 			count += 1
 	GameState.show_message("The cage breaks open and falls to ash. The phoenix looks at you for a moment, then flies up into the sky.")
-	GameState.show_message(THANKS[mini(count - 1, THANKS.size() - 1)])
+	GameState.show_message(THANKS[count - 1] if count <= THANKS.size() else (ALL_FREE if count == GameState.CAGES else THANKS[1 + count % 2]))
 	GameState.add_shard()

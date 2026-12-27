@@ -1131,15 +1131,20 @@ func _bearers() -> void:
 	for m: Dictionary in b.men.slice(2, 4):
 		b._drop(m)
 	var gasped := false
+	var pressed := false
 	for i in 1200:
 		GameState.clear_all_messages()
 		fresh()
 		await get_tree().physics_frame
+		if ember.global_position.y < -0.4:
+			pressed = true
+			break
 		if b.state == "gasp":
 			gasped = true
 			break
 		elif b.state == "land":
 			b.take_hit(ember, 1)
+	ok("coming down on her, it never presses her into the floor", not pressed, "%s" % ember.global_position)
 	ok("shut, it cannot be hurt; and then it has to open", gasped and b.inside == 5)
 	for i in 2400:
 		if b.inside <= 0:

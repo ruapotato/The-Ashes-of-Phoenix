@@ -52,6 +52,7 @@ func _init() -> void:
 		add_child(WorldVillage.new(self))
 		add_child(HollowDoor.new(self))
 		add_child(GorgeStair.new(self))
+		add_child(AfterVillage.new(self))
 	# MOUNT begin
 	EarwigRanch.place_notice(self, 30.0, 4.2, PI)      # a notice on the bridge road, pointing riders at the ranch
 	# MOUNT end
@@ -66,6 +67,8 @@ func spawn_for(prev: String) -> Array:
 			return [ground(0, VillageBuild.GATE_Z + 4.0) + Vector3(0, 0.3, 0), 0.0]      # just inside the gate, walking away from it
 		"gorge":
 			return GorgeStair.way_out(self)
+		"afterhall":
+			return AfterVillage.way_out(self)
 		"thehollow":
 			return [ground(6.4, -4.4) + Vector3(0, 0.3, 0), 0.85]      # beside the split root
 		"field":

@@ -13,7 +13,7 @@ const GOLD := Color(1.0, 0.72, 0.2)
 const CREAM := Color(1.0, 0.93, 0.7)
 const DIM := Color(0.80, 0.70, 0.56)
 const SEA_INK := Color(0.12, 0.29, 0.36)
-const ITEM_NAMES := {"emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form", "egg": "Phoenix Egg - burn up, hatch there", "rekindle": "Rekindle - make one broken thing whole", "updraft": "Updraft - climb on her own wings", "breath": "Second Breath - heal, or raise the fallen"}
+const ITEM_NAMES := {"flask": "Flask - hot tea for later", "mirror": "Mirror plate - sends back what is thrown", "emberblade": "Emberblade", "wingshield": "Wingshield", "phoenix_plume": "Phoenix Plume - glide", "wand": "Sunstone Wand - fire", "ashform": "Ash Form", "egg": "Phoenix Egg - burn up, hatch there", "rekindle": "Rekindle - make one broken thing whole", "updraft": "Updraft - climb on her own wings", "breath": "Second Breath - heal, or raise the fallen"}
 const ZOOM_MAX := 5.0
 const VIEW_LO := Vector2(-338, -262)      # what the whole map shows
 const VIEW_HI := Vector2(246, 246)
@@ -32,6 +32,7 @@ const NAMES: Array = [
 	["the_snag", 2, Vector2(-229, 154)], ["dorcas", 2, Vector2(-192, 129)], ["lamp_rock", 2, Vector2(59, 200)], ["gannet_head", 2, Vector2(22, 211)], ["drowned_road", 2, Vector2(38, 214)],
 	["two_sisters", 2, Vector2(56, 217)], ["the_throat", 2, Vector2(42, 229)], ["forge_door", 2, Vector2(16, -180)], ["pyre_crater", 2, Vector2(-22, -177)], ["pyre_workings", 2, Vector2(-16, -146)],
 	["sanctum", 1, Vector2(-250, -139)],
+	["sunreach_steps", 2, Vector2(196, -33)], ["sunreach_yards", 2, Vector2(212, 5)], ["sunreach_wash", 2, Vector2(188, 31)],
 ]
 ## The dungeons' seals: [area, where the seal goes, which seen place gives it away ("" = only having been, or being sent)].
 const SEALS: Array = [
@@ -42,7 +43,7 @@ const SEALS: Array = [
 const AREA_NAMES := {"village": "Hearthvale", "hollow": "Northvale", "field": "Sunreach Field", "town": "Sunreach", "nestwood": "Nestwood", "grounds": "The Keep's Grounds", "canyon": "The Rising Canyon", "pyre": "Mount Pyre",
 	"shore": "The Far Shore", "ashlands": "The Ashlands", "gorge": "The Gorge Floor", "sanctum": "The Sanctum", "shrine": "Mirrormere Shrine", "forge": "The Forge", "heartwood": "The Heartwood", "keep": "The Burnt Keep",
 	"aerie": "The Aerie", "understair": "The Under-Stair", "thehollow": "The Hollow", "barrow": "The Barrow", "glasshouse": "The Glasshouse", "mine": "Number Two", "seacave": "The Sea Cave", "home": "Ember's house",
-	"smithy": "The smithy", "house_maren": "Maren's house", "house_pip": "Hesta's house", "house_tolle": "Tolle's house"}
+	"smithy": "The smithy", "sr_star": "The star house", "sr_inn": "The Long Table", "sr_foundry": "The bell foundry", "sr_dyer": "The dye house", "afterhall": "The Ring", "house_maren": "Maren's house", "house_pip": "Hesta's house", "house_tolle": "Tolle's house"}
 
 var label_spots: Array[Rect2] = []      # where names were last written (tests look for overlaps)
 var shown: Array[String] = []           # and which
@@ -839,7 +840,9 @@ func _draw_panel() -> void:
 	var have: Array[String] = []
 	for id: String in ITEM_NAMES:
 		if GameState.has_item(id):
-			have.append(str(ITEM_NAMES[id]))
+			have.append("Emberblade - mended, hits twice as hard" if id == "emberblade" and GameState.has_item("brightblade") else ("Flasks, %d of %d full" % [Flask.full(), Flask.owned()] if id == "flask" and Flask.owned() > 1 else str(ITEM_NAMES[id])))
+	if Trade.carrying() != "":
+		have.append(Trade.carrying().capitalize())
 	if GameState.flags.get("has_rod", false):
 		have.append("Tolle's fishing rod")
 	if int(GameState.flags.get("fish", 0)) > 0:
@@ -873,7 +876,7 @@ func _draw_panel() -> void:
 		if state != 1:
 			continue
 		any = true
-		var what: String = str(q["what"])
+		var what: String = str(q["what"]) if id != "trade" else Trade.errand()
 		var wh: float = font.get_multiline_string_size(what, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 12, 3).y
 		if _y + wh + 16.0 > bottom:
 			draw_string(font, Vector2(x, minf(_y, bottom)), "...and more.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
@@ -891,7 +894,7 @@ func _draw_panel() -> void:
 		draw_string(font, Vector2(x + 16.0, _y), title, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 13, Color(GOLD, 0.80))
 		_y += 17.0
 	if not any and _y < bottom:
-		draw_string(font, Vector2(x, _y), "None yet. Talk to people, and they will ask you for help.", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, DIM)
+		draw_multiline_string(font, Vector2(x, _y), "None yet. Talk to people, and they will ask you for help.", HORIZONTAL_ALIGNMENT_LEFT, w, 13, 2, DIM)
 
 
 static func heart_shape(center: Vector2, s: float) -> PackedVector2Array:

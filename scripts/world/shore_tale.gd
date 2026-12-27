@@ -317,6 +317,7 @@ func _people() -> void:
 	h.position = Vector3(hal.x, maxf(s.height_at(hal.x, hal.y), 0.0), hal.y)
 	h.rotation.y = -2.0
 	h.set_meta("lamp", true)
+	h.trader = "halden"
 	s.add_child(h)
 	_stand_later.append(h)
 	# the ferry is lying at the jetty, with Moll; and, once it is over, somebody beside her
@@ -402,8 +403,10 @@ func _corm() -> String:
 	return "Corm: \"I saw the man that Eben took across. I said good evening to him, and he didn't answer. And after that, there was ice on my fishing net.\""
 
 
+const FLASK_PRICE := 80
+
 func _merrin() -> String:
-	if flag("sail"):
+	if flag("sail") and Flask.has("merrin"):
 		return "Merrin: \"How do you like the red sail? I made it out of an old festival tent. People used to dance under it.\""
 	open_shop()
 	return ""
@@ -423,8 +426,21 @@ func open_shop() -> void:
 					_rail.queue_free()
 				if _rail_it != null:
 					_rail_it.queue_free()
-				_say_merrin("Talk")
-				return "The RED SAIL is yours! Merrin puts it on the Dabchick for you.\n\nThe boat goes a third faster now."}]})
+				if Flask.has("merrin"):
+					_say_merrin("Talk")
+				return "The RED SAIL is yours! Merrin puts it on the Dabchick for you.\n\nThe boat goes a third faster now."},
+			{"id": "flask", "name": "Flask", "price": FLASK_PRICE, "pic": ShopPics.flask, "closes": true,
+				"what": "It is a good strong flask. You can carry hot tea in it. Press {drink} to drink it.",
+				"sold": func() -> bool: return Flask.has("merrin"),
+				"gone": "Merrin: \"That was my last flask, sorry. The fishermen buy them all.\"",
+				"poor": func() -> String: return "Merrin: \"The flask is %d sunstones, and you have %d. It won't leak, even if you fall in.\"" % [FLASK_PRICE, GameState.sunstones],
+				"buy": func() -> String:
+					Flask.gain("merrin")
+					GameState.save_game()
+					if flag("sail"):
+						_say_merrin("Talk")
+					HeldUp.show_it(self, ShopPics.flask, "You got a FLASK!")
+					return "You got a FLASK!\n\nMerrin has filled it with hot tea. Press {drink} to drink it when you are hurt. It gives you back four hearts."}]})
 
 
 func _say_merrin(words: String) -> void:
@@ -562,6 +578,8 @@ func _places() -> void:
 		WorldProps.collider(r, Vector3(1.8, 1.4, 0.3), Vector3(0, 0.7, 0))
 		_rail = r
 		_rail_it = look_at_thing(r.position + Vector3(0, 1.0, 0), "See what Merrin sells", open_shop, 2.1)
+		_say_merrin("See what Merrin sells")
+	elif not Flask.has("merrin"):
 		_say_merrin("See what Merrin sells")
 	# the hammock
 	look_at_thing(village.hammock + Vector3(0, 1.0, 0), "Lie in the hammock", func() -> void:

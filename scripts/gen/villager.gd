@@ -19,6 +19,8 @@ var speed := 1.3
 var walking := false
 ## Optional: asked before the ordinary lines every time. If it returns text, that is what is said (errands).
 var lead: Callable
+## Who this is in the long swap (scripts/world/trade.gd), "" until it has been looked up.
+var trader := ""
 var inside := false
 var _inter: Interactable
 var _shape: CollisionShape3D
@@ -152,6 +154,7 @@ func _p(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, 
 
 func _ready() -> void:
 	_rest_yaw = rotation.y
+	Trade.dress(self)
 	# arrive already where the hour says (nobody should be caught walking home at noon)
 	if not routine.is_empty():
 		var at: Vector2 = spot_at(GameState.time_of_day)
@@ -174,6 +177,8 @@ func talk() -> void:
 
 
 func _talk() -> void:
+	if Trade.meet(self):
+		return
 	if lead.is_valid():
 		var first: String = lead.call()
 		if first != "":
@@ -183,7 +188,7 @@ func _talk() -> void:
 	var entry: Variant = lines[_line]
 	_line = mini(_line + 1, lines.size() - 1)
 	# a line may be plain text, or a Callable that returns the text (so it can react to progress)
-	var text: String = entry.call() if entry is Callable else str(entry)
+	var text: String = AfterWords.instead(self, entry.call() if entry is Callable else str(entry))
 	if text != "":
 		GameState.show_message(text)
 

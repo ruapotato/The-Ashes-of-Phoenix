@@ -443,12 +443,13 @@ func _people() -> void:
 	var keeper := _person(2, 3.15, 5.0, {"robe": Color(0.26, 0.40, 0.28), "hair": Color(0.80, 0.80, 0.78), "staff": true, "hat": "hood"}, [
 		"Nestwarden Ysolde: \"My grandmother lit those lamps every night. My mother did too, until the birds were gone. Now I keep the nests clean, in case they come back.\""])
 	keeper.lead = _ysolde
-	_person(1, 3.5, 5.4, {"robe": Color(0.62, 0.36, 0.20), "hair": Color(0.32, 0.18, 0.10), "apron": true}, [
+	var hob := _person(1, 3.5, 5.4, {"robe": Color(0.62, 0.36, 0.20), "hair": Color(0.32, 0.18, 0.10), "apron": true}, [
 		Villager.by_story([
 			["flag:nw_road_down", "Hob: \"I can see all five lamps from my window! I keep looking at them, and now I've burned my dinner twice.\""],
 			["night", "Hob: \"Be careful near the edge when it's dark. We drop a lot of spoons that way.\""],
 			["", "Hob: \"Welcome to Highbough! Do you want some soup? It's mushroom soup. Everything is made of mushrooms up here.\""]]),
 		"Hob: \"We used to live on the ground. Then our people cut down too many trees, and the birds left. We felt so bad about it that we moved up here.\""])
+	hob.trader = "hob"
 	_person(3, -2.0, 5.0, {"robe": Color(0.34, 0.44, 0.58), "hair": Color(0.70, 0.62, 0.50), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
 			["flag:nw_lamp_3", "Old Fenn: \"You lit the lamp on the tall stump! That was the last tree we ever cut down. My grandfather did it, and he was sorry all his life. Thank you.\""],

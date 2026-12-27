@@ -84,6 +84,8 @@ func _company(base: Vector3) -> void:
 		var w := Villager.new(e[1], str(e[2]).split("\n---\n") as Array)
 		w.position = v.ground(at.x, at.y)
 		w.rotation.y = atan2(base.x - at.x, base.z - at.y)
+		if done:
+			w.set_meta("after_own", true)      # (what they say here is about this, and already new: see AfterWords)
 		add_child(w)
 		people.append(w)
 	# the Elder has the rest of it. (He stands where he always stands: only what he says first is new.)

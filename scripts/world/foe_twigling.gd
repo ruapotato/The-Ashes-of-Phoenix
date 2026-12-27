@@ -148,6 +148,10 @@ class Coal extends StaticBody3D:
 		heat(1.6)
 		if mode == "shot" and ember and (ember.global_position + Vector3(0, 0.9, 0)).distance_to(global_position) < 0.65:
 			var got: String = FoeKit.land_blow(ember, global_position - vel.normalized() * 0.8, 1)
+			if got == "blocked" and ember.caught_in_time():
+				MirrorPlate.flash(ember)          # (their own coal is worth more to them than a spark)
+				take_hit(ember, 1)
+				return
 			if got != "":
 				vel = -vel * 0.15 + Vector3(0, 2.5, 0)
 				mode = "ground"

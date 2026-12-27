@@ -274,7 +274,9 @@ func _tick_shell(ember: EmberPlayer) -> void:
 			if tile.visible and Vector2(tile.global_position.x - ember.global_position.x, tile.global_position.z - ember.global_position.z).length() < 1.1:
 				tile.visible = false
 				hit = true
-				get_tree().create_timer(5.0).timeout.connect(func() -> void: tile.visible = true)
+				get_tree().create_timer(5.0).timeout.connect(func() -> void:
+					if is_instance_valid(tile):       # (she may have left by then)
+						tile.visible = true)
 		if hit:
 			falls_shell += 1
 			Sfx.play("shatter", -5.0, 1.4)

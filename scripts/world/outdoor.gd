@@ -92,6 +92,11 @@ func path_color() -> Color:
 	return Color(0.62, 0.48, 0.32)
 
 
+## A last word on the colour of a spot of ground (streets of different towns, cinders, damp).
+func ground_tint(_x: float, _z: float, c: Color) -> Color:
+	return c
+
+
 ## Colour of ground too steep for grass.
 func bank_color(_x: float, _z: float) -> Color:
 	return Color(0.50, 0.42, 0.38)
@@ -159,6 +164,7 @@ func build_terrain() -> void:
 			var c: Color = tones[0].lerp(tones[1], patch)
 			c = c.lerp(bank_color(x, z), smoothstep(0.75, 1.3, slope_at(x, z)))
 			c = c.lerp(path_color(), path_at(x, z) * 0.9)
+			c = ground_tint(x, z, c)
 			cols.append(c.srgb_to_linear())
 	for j in res:
 		for i in res:
@@ -575,7 +581,7 @@ func _process(delta: float) -> void:
 	for e: Array in _exits:
 		var p: Vector3 = e[0]
 		if Vector2(ember.global_position.x - p.x, ember.global_position.z - p.z).length() < float(e[1]):
-			if e[3] != "" and ((GameState.is_night() or GameState.daylight() < 0.5) if e[3] == "@day" else not GameState.has_item(e[3])):
+			if e[3] != "" and (((GameState.is_night() or GameState.daylight() < 0.5) and not GameState.flag("post_badge")) if e[3] == "@day" else not GameState.has_item(e[3])):
 				if _refused <= 0.0:
 					_refused = 3.0
 					GameState.show_message(e[4])

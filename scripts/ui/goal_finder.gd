@@ -9,12 +9,12 @@ const NOWHERE := Vector2(INF, INF)
 
 ## Every way out of an area: {area: {area it leads to: where}}.
 const LINKS := {
-	"village": {"hollow": Vector2(0, -64), "field": Vector2(66, 0), "gorge": Vector2(32, -5.6), "barrow": Vector2(-3.2, 4.7), "smithy": Vector2(13.5, -11.7), "home": Vector2(-10.4, 12.1),
+	"village": {"hollow": Vector2(0, -64), "field": Vector2(66, 0), "gorge": Vector2(32, -5.6), "afterhall": Vector2(0, -14.4), "barrow": Vector2(-3.2, 4.7), "smithy": Vector2(13.5, -11.7), "home": Vector2(-10.4, 12.1),
 		"house_maren": Vector2(10.4, 3.0), "house_pip": Vector2(-15.8, -4.2), "house_tolle": Vector2(7.6, 26.7), "thehollow": Vector2(5.0, -5.6)},
 	"hollow": {"village": Vector2(0, 72), "sanctum": Vector2(0, -36)},
 	"field": {"village": Vector2(-462, 0), "town": Vector2(380, 0), "shrine": Vector2(18, 387), "pyre": Vector2(0, -388), "nestwood": Vector2(390, 390), "grounds": Vector2(-282, -262),
 		"canyon": Vector2(255, -372), "ashlands": Vector2(-471, 300), "shore": Vector2(3.7, 368.6), "gorge": Vector2(-444.4, 19.2)},
-	"town": {"field": Vector2(-63, 0), "understair": Vector2(-15, -30)},
+	"town": {"field": Vector2(-63, 0), "understair": Vector2(-15, -30), "sr_star": Vector2(1.6, -94.4), "sr_foundry": Vector2(93.0, -8.0), "sr_inn": Vector2(12.8, 66.0), "sr_dyer": Vector2(-26.1, 95.5)},
 	"nestwood": {"field": Vector2(-127, -127), "heartwood": Vector2(76, 76)},
 	"grounds": {"field": Vector2(0, 107), "keep": Vector2(0, -61)},
 	"canyon": {"field": Vector2(4, 141), "aerie": Vector2(0, -138)},
@@ -22,10 +22,12 @@ const LINKS := {
 	"shore": {"field": Vector2(0, -132), "seacave": Vector2(10, 88)},
 	"ashlands": {"field": Vector2(112, -118), "glasshouse": Vector2(-8, -42)},
 	"gorge": {"village": Vector2(-20, 33), "field": Vector2(22, 63)},
+	"afterhall": {"village": Vector2(0, 9)},
 	"home": {"village": Vector2(0, 4.6)}, "smithy": {"village": Vector2(0, 4.6)}, "house_maren": {"village": Vector2(0, 4.6)}, "house_pip": {"village": Vector2(0, 4.6)}, "house_tolle": {"village": Vector2(0, 4.6)},
+	"sr_star": {"town": Vector2(0, 4.2)}, "sr_foundry": {"town": Vector2(0, 4.5)}, "sr_inn": {"town": Vector2(0, 3.7)}, "sr_dyer": {"town": Vector2(0, 3.1)},
 }
 ## Doors nobody has told her about: they are only marked once she has been through them.
-const QUIET := ["barrow", "thehollow", "gorge", "glasshouse", "mine", "seacave", "understair", "ashlands", "aerie", "heartwood", "keep", "grounds"]
+const QUIET := ["barrow", "afterhall", "thehollow", "gorge", "glasshouse", "mine", "seacave", "understair", "ashlands", "aerie", "heartwood", "keep", "grounds"]
 
 ## The eight dungeons: [area, name on the map, where it stands on the world map, the flag that says it is done].
 const DUNGEONS: Array = [

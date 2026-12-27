@@ -18,12 +18,13 @@ var vessa: Villager
 var brill: Villager
 var oda: Villager
 var tufts: WorldTufts
+var city: SunreachCity
 var shop: Dictionary = {}      # id -> Interactable
 
 
 func _init() -> void:
-	size = 170.0
-	res = 96
+	size = SunreachLand.SIZE          # (the old ring is WALL_R; the city outside it is SunreachCity's)
+	res = 208
 	setup(83)
 	noise.frequency = 0.03
 	build_terrain()
@@ -41,13 +42,18 @@ func _init() -> void:
 	exit_to("field", -63.0, 0.0, 4.0)
 	surface_zones.append([Vector2.ZERO, 14.0, "stone"])
 	places = [[Vector2(BELL.x, BELL.y + 8.0), 9.0, "sunreach"]]
-	life = WorldLife.new(self, {"butterflies": 10, "fireflies": 26, "clouds": 6, "flocks": [Vector2(6, 8), Vector2(-20, -14), Vector2(22, 26)]})
+	city = SunreachCity.new(self)
+	add_child(city)
+	life = WorldLife.new(self, {"butterflies": 10, "fireflies": 26, "clouds": 6, "flocks": [Vector2(6, 8), Vector2(-20, -14), Vector2(22, 26), SunreachLand.polar(279.0, 99.0), SunreachLand.polar(84.0, 72.0)],
+		"water": [[SunreachLand.polar(89.0, 80.0), 7.0], [SunreachLand.polar(68.0, 86.0), 7.0], [SunreachLand.polar(112.0, 86.0), 7.0]]})
 	add_child(life)
 
 
 func spawn_for(prev: String) -> Array:
 	if prev == "understair":
 		return [ground(VAULT.x + 1.5, VAULT.y + 4.9) + Vector3(0, 0.3, 0), 0.3]      # in front of the mouth, her back to it
+	if city.step_out.has(prev):
+		return city.step_out[prev]
 	return [ground(-49, 0) + Vector3(0, 0.3, 0), PI / 2.0]
 
 
@@ -61,21 +67,93 @@ func path_color() -> Color:
 
 func height_at(x: float, z: float) -> float:
 	var d: float = Vector2(x, z).length()
-	var h: float = noise.get_noise_2d(x, z) * 0.5
+	var side: float = SunreachLand.bearing(x, z) if d > 56.0 else 0.0
+	if d > 56.0 and SunreachLand.quarter(side) != "":
+		return SunreachLand.height(x, z)
+	var h: float = noise.get_noise_2d(x, z) * 0.5 * (1.0 - smoothstep(49.0, 54.0, d))
 	h *= smoothstep(12.0, 20.0, d) * smoothstep(7.0, 13.0, Vector2(x - 41.0, z - GALLERY.y).length())
 	var west: float = (1.0 - smoothstep(5.0, 9.0, absf(z))) * stepf(x, 0.0)
-	h += pow(smoothstep(60.0, 76.0, d), 1.3) * 18.0 * (1.0 - west)
+	h += pow(smoothstep(60.0, 76.0, d), 1.3) * 18.0 * (1.0 - west) * smoothstep(0.0, 13.0, minf(side - SunreachLand.WASH.y, SunreachLand.STEPS.x - side))
 	return h
+
+
+static var _ground: Array = []         # [mesh, shape]: worked out once a run
+
+## The same ground Outdoor would make, but there is a lot of it now: measured on every core, and kept for the next visit.
+func build_terrain() -> void:
+	if _ground.is_empty():
+		var n: int = res + 1
+		var rows: Array = []
+		rows.resize(n)
+		var job: int = WorkerThreadPool.add_group_task(_measure_row.bind(rows), n, -1, true)
+		WorkerThreadPool.wait_for_group_task_completion(job)
+		var verts := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		for j in n:
+			verts.append_array(rows[j][0])
+			uvs.append_array(rows[j][1])
+			cols.append_array(rows[j][2])
+			idx.append_array(rows[j][3])
+		var mesh := MeshKit.build(verts, uvs, idx, cols)
+		_ground = [mesh, mesh.create_trimesh_shape()]
+	var mi := MeshInstance3D.new()
+	mi.mesh = _ground[0]
+	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = _ground[1]
+	body.add_child(cs)
+	body.add_child(mi)
+	add_child(body)
+
+
+func _measure_row(j: int, rows: Array) -> void:
+	var n: int = res + 1
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var tones: Array[Color] = grass_tones()
+	var cell: float = size / res
+	var z: float = j * cell - size * 0.5
+	for i in n:
+		var x: float = i * cell - size * 0.5
+		verts.append(Vector3(x, height_at(x, z), z))
+		uvs.append(Vector2(i, j))
+		var c: Color = tones[0].lerp(tones[1], noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5)
+		c = c.lerp(bank_color(x, z), smoothstep(0.75, 1.3, slope_at(x, z)))
+		c = ground_tint(x, z, c.lerp(path_color(), path_at(x, z) * 0.9))
+		cols.append(c.srgb_to_linear())
+		if j < res and i < res and not (terrain_hole(x, z) or terrain_hole(x + cell, z) or terrain_hole(x, z + cell) or terrain_hole(x + cell, z + cell)):
+			var a: int = j * n + i
+			idx.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
+	rows[j] = [verts, uvs, cols, idx]
+
+
+func terrain_hole(x: float, z: float) -> bool:
+	return SunreachLand.hole(x, z)
+
+
+func water_level(p: Vector3) -> float:
+	return SunreachLand.WATER_Y if p.y < 1.6 and SunreachLand.wet(p.x, p.z) else -INF
 
 
 func path_at(x: float, z: float) -> float:
 	var d: float = Vector2(x, z).length()
+	if d > 56.0:
+		return 1.0 if d < SunreachLand.OUT + 5.0 and SunreachLand.quarter(SunreachLand.bearing(x, z)) != "" else 0.0
 	var p: float = 1.0 - smoothstep(13.5, 15.0, d)
 	var wob: float = sin(x * 0.21) * 0.6 + sin(z * 0.17) * 0.6
 	p = maxf(p, (1.0 - smoothstep(2.4, 3.4, absf(z + wob * 0.6))) * stepf(d, 66.0))                 # the east-west street
 	p = maxf(p, (1.0 - smoothstep(2.0, 3.0, absf(x + wob * 0.6))) * stepf(d, 52.0))                 # the north-south street
 	p = maxf(p, (1.0 - smoothstep(1.4, 2.4, absf(d - 32.5 + wob))))                                 # the ring lane
 	return p
+
+
+func ground_tint(x: float, z: float, c: Color) -> Color:
+	return SunreachLand.tint(x, z, c, noise)
 
 
 func growable(x: float, z: float) -> bool:
@@ -114,6 +192,9 @@ func _walls() -> void:
 	for k in 15:
 		var a2: Vector2 = verts[k]
 		var b2: Vector2 = verts[k + 1]
+		if k in SunreachCity.GATES:
+			SunreachCity.arch(wall, a2, b2, stone)
+			continue
 		var mid: Vector2 = (a2 + b2) * 0.5
 		var yaw: float = atan2(b2.x - a2.x, b2.y - a2.y)
 		block(wall, Vector3(2.4, 10.5, a2.distance_to(b2)), Vector3(mid.x, 5.25, mid.y), stone, Vector3(0, yaw, 0))
@@ -145,7 +226,7 @@ func _walls() -> void:
 	# out through the gate the road runs between banks to the field; hills close the rest
 	for side2: float in [-1.0, 1.0]:
 		WorldProps.pennant(self, g0.x + 2.5, side2 * 4.2, Color(0.85, 0.25, 0.15), 7.0)
-	signpost(-50.0, 4.4, PI / 2.0, "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Dawnbell is north of the square.\nThe gates close at sunset, but you can leave through the small door at any time.")
+	signpost(-50.0, 4.4, PI / 2.0, "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Steps are north, past the Dawnbell. The Yards are east, and the Wash is south.\nThe gates close at sunset, but you can leave through the small door at any time.")
 
 
 # ---------------------------------------------------------------- the square

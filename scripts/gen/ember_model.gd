@@ -63,6 +63,11 @@ const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
 
 var _m_torso: ShaderMaterial
 var sword: Node3D
+var flask: Node3D                # in her hand while she drinks
+var _blade_old: Node3D
+var _blade_new: Node3D
+var _shield_old: Node3D
+var _shield_new: Node3D
 var flick: PhoenixModel          # her companion, nesting in her hair
 var cast := -1.0                 # 0..1 while she is casting with the wand, otherwise < 0
 var charge := 0.0                # seconds the wand button has been held (she draws it and gathers fire)
@@ -632,18 +637,26 @@ func _build_gear() -> void:
 	# The Emberblade, carried in her right hand (blade runs along +Z of the hand).
 	sword = _joint(elbows[1], Vector3(0.004, -0.306, 0.014), "Sword")
 	sword.rotation.x = 0.30
-	var m_blade := Mats.toon(Color(1.0, 0.86, 0.55), {"color2": Color(1.0, 0.45, 0.1), "gradient": 1.0, "emission": Color(0.9, 0.35, 0.05), "spec": 1.0, "rim": 0.8, "outline": 0.004})
-	var blade_pts := PackedVector3Array([Vector3(0, 0, 0.05), Vector3(0, 0, 0.30), Vector3(0, 0, 0.66), Vector3(0, 0, 0.80)])
-	_mesh(sword, MeshKit.tube(blade_pts, [Vector2(0.026, 0.006), Vector2(0.030, 0.006), Vector2(0.024, 0.005), Vector2(0.001, 0.001)], 8, Vector3.UP), m_blade)
-	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, -0.075, 0.045), Vector3(0, 0.075, 0.045)]), [0.010, 0.010], 8), _m_gold)
-	_mesh(sword, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.011, 0.011], 8), Mats.toon(LEATHER))
-	_mesh(sword, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
-		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
+	_blade_old = _joint(sword, Vector3.ZERO, "Blade")
+	_blade_new = _joint(sword, Vector3.ZERO, "BrightBlade")
+	_build_blade(_blade_old)
+	_build_bright_blade(_blade_new)
+	# the flask she drinks from (scripts/player/flask.gd), neck toward her
+	flask = _joint(elbows[1], Vector3(0.004, -0.330, 0.030), "Flask")
+	flask.rotation = Vector3(1.10, 0.0, 0.0)
+	flask.scale = Vector3.ONE * 0.36
+	var held := _joint(flask, Vector3(0, -0.12, 0))
+	ShopPics.flask_body(held)
+	flask.visible = false
 	# The Wingshield, strapped to the outside of her left forearm.
 	shield = _joint(elbows[0], Vector3(SHIELD_MOUNT.x, -SHIELD_MOUNT.y, 0.0), "Shield")
 	shield.rotation = Vector3(0.0, PI / 2.0, 0.0)
 	shield.scale = Vector3.ONE * 0.80
-	build_shield(shield)
+	_shield_old = _joint(shield, Vector3.ZERO, "Face")
+	_shield_new = _joint(shield, Vector3.ZERO, "MirrorFace")
+	build_shield(_shield_old)
+	build_shield(_shield_new, true)
+	set_upgrades(false, false)
 	_shield_rest = shield.transform
 	_shield_fittings = _joint(elbows[0], Vector3.ZERO, "ShieldFittings")
 	var strap := Mats.toon(LEATHER, {"outline": 0.004})
@@ -682,8 +695,56 @@ func _shield_back_x(y: float, z: float) -> float:
 	return SHIELD_MOUNT.x + sc * 0.06 * (1.0 - pow(lx / 0.24, 2.0)) * (1.0 - 0.3 * t) + 0.003
 
 
-## Builds the Wingshield under `parent` (also used for the one on display at the smithy).
-func build_shield(parent: Node3D) -> void:
+## Which sword and which shield she has: the Emberblade as it was found or mended, the Wingshield plain or with the plate on it.
+func set_upgrades(blade: bool, mirror: bool) -> void:
+	_blade_old.visible = not blade
+	_blade_new.visible = blade
+	_shield_old.visible = not mirror
+	_shield_new.visible = mirror
+
+
+func _build_blade(parent: Node3D) -> void:
+	var m_blade := Mats.toon(Color(1.0, 0.86, 0.55), {"color2": Color(1.0, 0.45, 0.1), "gradient": 1.0, "emission": Color(0.9, 0.35, 0.05), "spec": 1.0, "rim": 0.8, "outline": 0.004})
+	var blade_pts := PackedVector3Array([Vector3(0, 0, 0.05), Vector3(0, 0, 0.30), Vector3(0, 0, 0.66), Vector3(0, 0, 0.80)])
+	_mesh(parent, MeshKit.tube(blade_pts, [Vector2(0.026, 0.006), Vector2(0.030, 0.006), Vector2(0.024, 0.005), Vector2(0.001, 0.001)], 8, Vector3.UP), m_blade)
+	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, -0.075, 0.045), Vector3(0, 0.075, 0.045)]), [0.010, 0.010], 8), _m_gold)
+	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.011, 0.011], 8), Mats.toon(LEATHER))
+	_mesh(parent, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "outline": 0.003}),
+		Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.03, 0.03, 0.03))
+
+
+## Mended with iron from the sky: longer, broad where it was thin, white-hot down the middle, its edge running like flame.
+func _build_bright_blade(parent: Node3D) -> void:
+	var steel := Mats.toon(Color(0.93, 0.95, 1.0), {"color2": Color(0.55, 0.68, 0.98), "gradient": 1.0, "emission": Color(0.16, 0.20, 0.32), "spec": 1.0, "rim": 1.0, "rim_color": Color(1.0, 0.85, 0.6), "outline": 0.004})
+	var core := Mats.toon(Color(1.0, 0.92, 0.62), {"emission": Color(1.3, 0.75, 0.2), "outline": 0.0})
+	var flame := Mats.toon(Color(1.0, 0.58, 0.14), {"emission": Color(0.95, 0.30, 0.03), "outline": 0.003})
+	# the edge: one long sheet of flame that swells and narrows to the point, with the plate of the blade lying over the middle of it
+	var wave := PackedVector3Array()
+	var wide: Array = []
+	for i in 49:
+		var t: float = i / 48.0
+		wave.append(Vector3(0, 0.0035 * sin(t * 26.0), lerpf(0.055, 1.0, t)))
+		wide.append(Vector2(0.0042 * (1.0 - t) + 0.001, (lerpf(0.050, 0.033, t) + 0.0060 * sin(t * 26.0 + 1.0)) * minf(1.0, 0.55 + t * 9.0) * minf(1.0, (1.0 - t) * 5.0) + 0.0008))
+	_mesh(parent, MeshKit.tube(wave, wide, 8, Vector3.UP), flame)
+	var pts := PackedVector3Array([Vector3(0, 0, 0.05), Vector3(0, 0, 0.11), Vector3(0, 0, 0.42), Vector3(0, 0, 0.72), Vector3(0, 0, 0.92)])
+	_mesh(parent, MeshKit.tube(pts, [Vector2(0.0085, 0.024), Vector2(0.0085, 0.036), Vector2(0.0075, 0.029), Vector2(0.0065, 0.022), Vector2(0.001, 0.001)], 8, Vector3.UP), steel)
+	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0.10), Vector3(0, 0, 0.26), Vector3(0, 0, 0.52), Vector3(0, 0, 0.66)]), [Vector2(0.0092, 0.002), Vector2(0.0094, 0.0062), Vector2(0.0085, 0.0045), Vector2(0.004, 0.001)], 8, Vector3.UP), core)
+	# a guard of two small wings
+	for sy: float in [-1.0, 1.0]:
+		for k in 3:
+			var tip := Vector3(0, sy * (0.125 - k * 0.030), 0.110 - k * 0.022)
+			_mesh(parent, MeshKit.tube(MeshKit.bezier(Vector3(0, 0, 0.045), Vector3(0, sy * 0.045, 0.030 - k * 0.006), tip * Vector3(1, 0.8, 0.6), tip, 7), MeshKit.taper(8, Vector2(0.010, 0.010), Vector2(0.015, 0.008), 0.4), 6, Vector3.RIGHT), _m_gold)
+	_mesh(parent, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(2.2, 0.8, 0.08), "outline": 0.003}), Vector3(0, 0, 0.052), Vector3(PI / 2.0, 0, 0), Vector3(0.036, 0.030, 0.036))
+	_mesh(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.085), Vector3(0, 0, 0.045)]), [0.0115, 0.0115], 8), Mats.toon(Color(0.42, 0.08, 0.08)))
+	for k in 4:
+		_mesh(parent, MeshKit.ring(0.0120, 0.0120, Vector2(0.0025, 0.0025), 12), _m_gold, Vector3(0, 0, -0.072 + k * 0.030), Vector3(PI / 2.0, 0, 0))
+	_mesh(parent, MeshKit.gem(6, 0.5, 0.8, 0.8, 0.1), Mats.toon(Color(0.80, 0.90, 1.0), {"emission": Color(0.5, 0.7, 1.4), "outline": 0.003}), Vector3(0, 0, -0.10), Vector3(PI / 2.0, 0, 0), Vector3(0.032, 0.032, 0.032))
+
+
+## Builds the Wingshield under `parent` (also used for the one on display at the smithy); `mirror` with Cuthbert's plate on it.
+func build_shield(parent: Node3D, mirror: bool = false) -> void:
+	if mirror:
+		_mirror_plate(parent)
 	var face := Mats.toon(Color(0.70, 0.10, 0.10), {"color2": Color(0.38, 0.04, 0.08), "gradient": 1.0, "double_sided": true, "spec": 0.4, "rim": 0.5, "outline": 0.0})
 	var trim := Mats.toon(GOLD, {"spec": 0.9, "rim": 0.5, "emission": Color(0.25, 0.14, 0.0), "outline": 0.006})
 	_mesh(parent, MeshKit.shield_face(), face)
@@ -700,6 +761,47 @@ func build_shield(parent: Node3D) -> void:
 		var a: float = (k - 1) * 0.28
 		var tip := Vector3(sin(a) * 0.13, -0.26 + absf(a) * 0.12, 0.022)
 		_mesh(parent, MeshKit.tube(MeshKit.bezier(Vector3(0, 0.02, 0.066), Vector3(sin(a) * 0.03, -0.06, 0.06), tip * 0.8 + Vector3(0, 0, 0.02), tip, 6), MeshKit.taper(7, Vector2(0.008, 0.004), Vector2(0.020, 0.005), 0.55), 6, Vector3.RIGHT), trim)
+
+
+## A plate of polished steel over the red of the shield: sky at the top of it, ground at the bottom, and light across it.
+func _mirror_plate(parent: Node3D) -> void:
+	var steel := Mats.toon(Color(0.90, 0.96, 1.0), {"color2": Color(0.34, 0.50, 0.72), "gradient": 1.0, "spec": 1.0, "rim": 1.0, "rim_color": Color(1.0, 0.95, 0.8), "emission": Color(0.10, 0.14, 0.20), "outline": 0.0, "double_sided": true})
+	# it lies on the red, a finger's breadth proud of it, and follows its curve
+	var on := func(x: float, y: float, up: float) -> Vector3:
+		return Vector3(x, y, 0.06 * (1.0 - pow(x / 0.24, 2.0)) * (1.0 - 0.3 * clampf((0.30 - y) / 0.70, 0.0, 1.0)) + up)
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for j in 21:
+		var t: float = j / 20.0
+		var y: float = lerpf(0.248, -0.335, t)
+		var hw: float = MeshKit.shield_half_width(y, 0.190, 0.248, 0.335)
+		for i in 13:
+			var u: float = lerpf(-1.0, 1.0, i / 12.0)
+			verts.append(on.call(u * hw, y, 0.006))
+			uvs.append(Vector2(u * 0.5 + 0.5, t))
+			if i < 12 and j < 20:
+				var q: int = j * 13 + i
+				idx.append_array(PackedInt32Array([q, q + 1, q + 13, q + 1, q + 14, q + 13]))
+	_mesh(parent, MeshKit.build(verts, uvs, idx), steel)
+	var edge := Mats.toon(Color(0.96, 0.98, 1.0), {"spec": 1.0, "emission": Color(0.12, 0.14, 0.18), "outline": 0.004})
+	var ring := PackedVector3Array()
+	for side: float in [1.0, -1.0]:
+		for i in 25:
+			var t: float = i / 24.0 if side > 0.0 else 1.0 - i / 24.0
+			var y: float = lerpf(0.248, -0.335, t)
+			ring.append(on.call(side * MeshKit.shield_half_width(y, 0.190, 0.248, 0.335), y, 0.008))
+	ring.append(ring[0])
+	_mesh(parent, MeshKit.tube(ring, ShopPics._same(0.0065, ring.size()), 6, Vector3.BACK), edge)
+	var light := Mats.toon(Color(1, 1, 1), {"emission": Color(0.9, 0.95, 1.0), "outline": 0.0})
+	for e: Array in [[-0.115, 0.018], [-0.055, 0.007]]:
+		var pts := PackedVector3Array()
+		for i in 7:
+			var t: float = i / 6.0
+			var x: float = float(e[0]) - 0.02 + 0.10 * t
+			var y: float = -0.13 + 0.30 * t
+			pts.append(on.call(x, y, 0.0085))
+		_mesh(parent, MeshKit.tube(pts, MeshKit.taper(7, Vector2(0.002, 0.001), Vector2(float(e[1]), 0.0015), 0.5), 6, Vector3.RIGHT), light)
 
 
 func _build_tail() -> void:

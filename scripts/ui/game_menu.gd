@@ -26,10 +26,11 @@ const CONTROL_ROWS := [
 	["hint", "Ask Flick the way", ""], ["attack", "Sword", "emberblade"],
 	["block", "Shield", "wingshield"], ["jump", "Glide: hold in the air", "phoenix_plume"],
 	["flare", "Wand: tap = bolt, hold = burst", "wand"], ["ash", "Ash form", "ashform"],
-	["egg", "Egg: set down / burn to it. Hold = call it back", "egg"],
-	["rekindle", "Rekindle: make one broken thing whole", "rekindle"],
+	["egg", "Egg: put down, burn (hold: call back)", "egg"],
+	["rekindle", "Rekindle: repair one broken thing", "rekindle"],
 	["jump", "Updraft: tap again while gliding", "updraft"],
-	["breath", "Second Breath: tap = heal, hold = raise the fallen", "breath"],
+	["breath", "Second Breath: heal (hold: raise)", "breath"],
+	["drink", "Drink from your flask", "flask"],
 	["whistle", "Whistle for your mount", "pinch"], ["map", "Map and errands", ""], ["pause", "Pause", ""],
 	["mute_music", "Music on / off", ""],
 ]
@@ -128,7 +129,10 @@ func _build() -> void:
 				_items.append(_btn("map", "Map & errands"))
 				_items.append(_btn("controls", "Controls"))
 				_items.append(_btn("options", "Options"))
-				_items.append(_btn("save", "Save"))
+				if Rematch.on():
+					_items.append(_btn("leave_memory", "Stop this fight and go back"))
+				else:
+					_items.append(_btn("save", "Save"))
 				_items.append(_btn("title", "Quit to title"))
 				_items.append(_btn("quit", "Quit game"))
 		"options":
@@ -426,6 +430,10 @@ func _activate() -> void:
 			map_requested.emit()
 		"options", "controls", "chapters":
 			_goto(id)
+		"leave_memory":
+			_later(func() -> void:
+				resumed.emit()
+				Rematch.give_up())
 		"save":
 			GameState.save_game()
 			_note = "Saved"
@@ -687,7 +695,7 @@ func _draw_controls(sheet: Rect2) -> void:
 		if not GameState.KEY_LABELS.has(row[0]) or not GameState.PAD_LABELS.has(row[0]):
 			continue
 		if need == "pinch":
-			if not (GameState.flag("has_pinch") or GameState.flag("pinch") or GameState.flag("earwig_owned")):
+			if not GameState.flag("earwig"):
 				continue
 		elif need != "" and not GameState.has_item(need):
 			continue

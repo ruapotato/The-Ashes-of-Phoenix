@@ -11,6 +11,7 @@ extends CharacterBody3D
 
 signal done_
 
+const WIDE := 1.35             # half its width, and room for her beside it
 const LONG := 1.55                    # from the middle to the front of the coffin
 const RUN := 10.5
 const EDGE := 9.6                     # where the wall stops them
@@ -186,6 +187,25 @@ func _drop(m: Dictionary) -> void:
 		Sfx.play("stone", 0.0, 0.6)
 
 
+## Coming down, it shoulders her out from under itself: it must never press her into the floor.
+func _shoulder(ember: EmberPlayer, u: float, delta: float) -> void:
+	if u >= 1.0:
+		ember.remove_collision_exception_with(self)
+	elif not ember.get_collision_exceptions().has(self):
+		ember.add_collision_exception_with(self)
+	var l: Vector3 = to_local(ember.global_position)
+	if u < 0.45 or absf(l.x) > WIDE or absf(l.z) > LONG + 0.45 or ember.global_position.y > global_position.y + 1.1:
+		return
+	var side: float = 1.0 if l.x >= 0.0 else -1.0
+	for s: float in [side, -side]:
+		var way: Vector3 = global_basis.x * (s * WIDE - l.x)
+		if u < 1.0:
+			way = way.limit_length(9.0 * delta)
+		if ember.move_and_collide(way, true) == null:
+			ember.move_and_collide(way)
+			return
+
+
 func _finish() -> void:
 	state = "over"
 	st = 0.0
@@ -259,6 +279,7 @@ func _physics_process(delta: float) -> void:
 			var u: float = minf(st / 0.75, 1.0)
 			global_position = Vector3(lerpf(_from.x, _to.x, u), arena.y + 0.05 + sin(u * PI) * 1.7, lerpf(_from.z, _to.z, u))
 			_turn(to, 2.6, delta)
+			_shoulder(ember, u, delta)
 			if u >= 1.0:
 				go("land")
 				Sfx.play("stone", -1.0, 0.8)

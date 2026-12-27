@@ -108,7 +108,21 @@
   "Pinch",
   "Sunpetal",
   "Sunpetals",
-  "Plum"
+  "Plum",
+  "Petra",
+  "Sella",
+  "Wim",
+  "Magda",
+  "Corwin",
+  "Tobias",
+  "Rolf",
+  "Odger",
+  "Lorcan",
+  "Nettie",
+  "Greta",
+  "Isolde",
+  "Bettina",
+  "Ines"
  ],
  "names_caps": [
   "EMBER",
@@ -1168,6 +1182,200 @@
     55
    ],
    "range": 0.6
+  },
+  "petra": {
+   "who": "Postwoman Petra: brisk, cheerful, a sore ankle",
+   "ref": "ASH074_F205.flac",
+   "style": [
+    "happy",
+    14,
+    60
+   ],
+   "range": 0.6,
+   "fx": "rubberband=pitch=1.03"
+  },
+  "sella": {
+   "who": "Sella, who dyes cloth: worried, then kind",
+   "ref": "ASH011_F200.flac",
+   "style": [
+    "curious",
+    13,
+    50
+   ],
+   "range": 0.6
+  },
+  "wim": {
+   "who": "Wim, a boy who is going to fly",
+   "ref": "ASH010_F242.flac",
+   "style": [
+    "excited",
+    14.5,
+    80
+   ],
+   "range": 0.8,
+   "fx": "rubberband=pitch=1.10"
+  },
+  "abel": {
+   "who": "Old Abel, ninety today",
+   "ref": "ASH002_M125.flac",
+   "style": [
+    "warm",
+    11,
+    34
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.95"
+  },
+  "magda": {
+   "who": "Magda, who does the washing: tired and proud of it",
+   "ref": "ASH082_F200.flac",
+   "style": [
+    "neutral",
+    12.5,
+    42
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.96"
+  },
+  "corwin": {
+   "who": "Boatman Corwin: slow, easy, a teller of small stories",
+   "ref": "ASH032_M140.flac",
+   "style": [
+    "warm",
+    12.5,
+    42
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.98"
+  },
+  "kit": {
+   "who": "Kit, a child with a kite string and an opinion",
+   "ref": "ASH063_F242.flac",
+   "style": [
+    "excited",
+    14.5,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.08"
+  },
+  "dill": {
+   "who": "Dill, who is always with Kit",
+   "ref": "INV101_F258.flac",
+   "style": [
+    "happy",
+    14,
+    75
+   ],
+   "range": 0.7,
+   "fx": "rubberband=pitch=1.14"
+  },
+  "tobias": {
+   "who": "Glassblower Tobias: careful, hot, short of sleep",
+   "ref": "ASH025_M157.flac",
+   "style": [
+    "neutral",
+    12.5,
+    40
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=1.03"
+  },
+  "rolf": {
+   "who": "Cooper Rolf: big, plain, generous",
+   "ref": "INV43_M126.flac",
+   "style": [
+    "happy",
+    13,
+    45
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.97"
+  },
+  "odger": {
+   "who": "Old Odger, who knew the quarry",
+   "ref": "INV35_M149.flac",
+   "style": [
+    "bored",
+    11.5,
+    30
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.92"
+  },
+  "lorcan": {
+   "who": "Lorcan, who has a garden on his roof: gentle",
+   "ref": "ASH037_M168.flac",
+   "style": [
+    "warm",
+    12.5,
+    46
+   ],
+   "range": 0.5
+  },
+  "amble": {
+   "who": "Mrs Amble, who is looking for her cat",
+   "ref": "ASH007_F200.flac",
+   "style": [
+    "curious",
+    12,
+    45
+   ],
+   "range": 0.5,
+   "fx": "rubberband=pitch=0.97"
+  },
+  "nettie": {
+   "who": "Nettie, queen of the roofs: a dare in every word",
+   "ref": "ASH076_F229.flac",
+   "style": [
+    "excited",
+    14.5,
+    75
+   ],
+   "range": 0.8,
+   "fx": "rubberband=pitch=1.09"
+  },
+  "greta": {
+   "who": "Greta, bell founder: deafened, very loud, kind",
+   "ref": "ASH054_F210.flac",
+   "style": [
+    "excited",
+    14,
+    70
+   ],
+   "range": 0.8
+  },
+  "isolde": {
+   "who": "Isolde, who watches the stars and sleeps all day",
+   "ref": "ASH072_F222.flac",
+   "style": [
+    "warm",
+    12,
+    40
+   ],
+   "range": 0.5
+  },
+  "bettina": {
+   "who": "Bettina, innkeeper: has seen everybody and likes most of them",
+   "ref": "ASH033_F195.flac",
+   "style": [
+    "happy",
+    13.5,
+    55
+   ],
+   "range": 0.6,
+   "fx": "rubberband=pitch=1.02"
+  },
+  "ines": {
+   "who": "Granny Ines, dyer: old, and she knows that colour",
+   "ref": "ASH036_F205.flac",
+   "style": [
+    "warm",
+    11,
+    32
+   ],
+   "range": 0.4,
+   "fx": "rubberband=pitch=0.93"
   }
  }
 }

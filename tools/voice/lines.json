@@ -676,6 +676,45 @@
   "src": "player/ember_player:_watch_water"
  },
  {
+  "id": "1ed599fd3c7c",
+  "text": "You have no empty flask. The one you have is still full.",
+  "parts": [
+   [
+    "narrator",
+    "You have no empty flask. The one you have is still full."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "player/flask:offer"
+ },
+ {
+  "id": "4625d79b6d47",
+  "text": "All of your flasks are still full.",
+  "parts": [
+   [
+    "narrator",
+    "All of your flasks are still full."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "player/flask:offer"
+ },
+ {
+  "id": "5cce244fa4b8",
+  "text": "Your flask is full of hot tea now. Press {drink} to drink it when you need it.",
+  "parts": [
+   [
+    "narrator",
+    "Your flask is full of hot tea now. Press the drink button to drink it when you need it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "player/flask:offer"
+ },
+ {
   "id": "65892c6221e0",
   "text": "Flick: \"The egg fell down into nothing, but now it's back in your bag. That's pretty handy!\"",
   "parts": [
@@ -886,6 +925,19 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/caged_phoenix:THANKS"
+ },
+ {
+  "id": "0fa3d38c9531",
+  "text": "Flick: \"Ember, that was the last cage! They're all free now! Let's go home to Hearthvale. I bet everybody is there already!\"",
+  "parts": [
+   [
+    "flick",
+    "Ember, that was the last cage! They're all free now! Let's go home to Hearthvale. I bet everybody is there already!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 1,
+  "src": "world/caged_phoenix:ALL_FREE"
  },
  {
   "id": "08c064eecddc",
@@ -6190,6 +6242,58 @@
   "src": "world/interior:_smithy"
  },
  {
+  "id": "c85a8940e505",
+  "text": "You got a FLASK!\n\nIt is full of Orra's forge-tea. Press {drink} to drink it when you are hurt. It gives you back four hearts.",
+  "parts": [
+   [
+    "narrator",
+    "You got a FLASK!\n\nIt is full of Orra's forge-tea. Press the drink button to drink it when you are hurt. It gives you back four hearts."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "world/interior:FLASK_GOT"
+ },
+ {
+  "id": "8ecf7dfcaca1",
+  "text": "Smith Orra: \"When it's empty, bring it back here. Anybody who sells tea can fill it for you.\"",
+  "parts": [
+   [
+    "orra",
+    "When it's empty, bring it back here. Anybody who sells tea can fill it for you."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 1,
+  "src": "world/interior:FLASK_GOT"
+ },
+ {
+  "id": "738300e83587",
+  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones.\"",
+  "parts": [
+   [
+    "orra",
+    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 1,
+  "src": "world/interior:orra_greets"
+ },
+ {
+  "id": "495fe45d5188",
+  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free.\"",
+  "parts": [
+   [
+    "orra",
+    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 1,
+  "src": "world/interior:orra_greets"
+ },
+ {
   "id": "c95d91ca228b",
   "text": "Smith Orra: \"That shield looks good on you! If you get hurt out there, come back and have some forge-tea.\"",
   "parts": [
@@ -6303,6 +6407,32 @@
    ]
   ],
   "speaker": "narrator",
+  "tier": 1,
+  "src": "world/interior:orra_shop"
+ },
+ {
+  "id": "32e03805cf80",
+  "text": "Smith Orra: \"You've got my only flask already. When it's empty, bring it back and I'll fill it for you.\"",
+  "parts": [
+   [
+    "orra",
+    "You've got my only flask already. When it's empty, bring it back and I'll fill it for you."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 1,
+  "src": "world/interior:orra_shop"
+ },
+ {
+  "id": "f11fb39a472b",
+  "text": "Smith Orra: \"The flask is 30 sunstones. It keeps tea hot all day long.\"",
+  "parts": [
+   [
+    "orra",
+    "The flask is 30 sunstones. It keeps tea hot all day long."
+   ]
+  ],
+  "speaker": "orra",
   "tier": 1,
   "src": "world/interior:orra_shop"
  },
@@ -7640,12 +7770,12 @@
   "src": "world/sanctum_steps:_build_coffer"
  },
  {
-  "id": "585a0b6c4cb1",
-  "text": "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Dawnbell is north of the square.\nThe gates close at sunset, but you can leave through the small door at any time.",
+  "id": "ee74c987a3fe",
+  "text": "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Steps are north, past the Dawnbell. The Yards are east, and the Wash is south.\nThe gates close at sunset, but you can leave through the small door at any time.",
   "parts": [
    [
     "narrator",
-    "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Dawnbell is north of the square.\nThe gates close at sunset, but you can leave through the small door at any time."
+    "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Steps are north, past the Dawnbell. The Yards are east, and the Wash is south.\nThe gates close at sunset, but you can leave through the small door at any time."
    ]
   ],
   "speaker": "narrator",
@@ -9442,6 +9572,19 @@
   "src": "world/world_village:_story"
  },
  {
+  "id": "04c2d903c21e",
+  "text": "There is a new drawing on the slate. It shows the Roost again, with lots of orange birds.\n\nThe grey man is still there, but now he is small, and he has a smile. A girl with red hair is holding his hand.",
+  "parts": [
+   [
+    "narrator",
+    "There is a new drawing on the slate. It shows the Roost again, with lots of orange birds.\n\nThe grey man is still there, but now he is small, and he has a smile. A girl with red hair is holding his hand."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "world/world_village:_story"
+ },
+ {
   "id": "96efcd965b76",
   "text": "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.",
   "parts": [
@@ -9529,6 +9672,32 @@
    ]
   ],
   "speaker": "narrator",
+  "tier": 1,
+  "src": "world/world_village:_story"
+ },
+ {
+  "id": "61d846fbc423",
+  "text": "You put your ear against the bark. Nobody is breathing down there anymore. It is quiet, and warm.",
+  "parts": [
+   [
+    "narrator",
+    "You put your ear against the bark. Nobody is breathing down there anymore. It is quiet, and warm."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "world/world_village:_story"
+ },
+ {
+  "id": "ecba747bbd8b",
+  "text": "Flick: \"It's a nice kind of quiet, isn't it?\"",
+  "parts": [
+   [
+    "flick",
+    "It's a nice kind of quiet, isn't it?"
+   ]
+  ],
+  "speaker": "flick",
   "tier": 1,
   "src": "world/world_village:_story"
  },
@@ -9934,721 +10103,6 @@
   "speaker": "narrator",
   "tier": 1,
   "src": "world/heartwood_sapworks:_tick_years"
- },
- {
-  "id": "a2ec1f5eb6d4",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 0.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 0."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "820170d2445d",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 1.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 1."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "6872163aa0bd",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 2.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 2."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "0aaefdcaa109",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 3.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 3."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "4065b954c64e",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 4.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 4."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "2f72eddb9249",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 5.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 5."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "6bbf93bbe90c",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 6.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 6."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c5c6e17132c6",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 7.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 7."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "05baf114f4b0",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 8.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 8."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "e57f08077852",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 9.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 9."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c6a9674e2e73",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 10.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 10."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "3a60e66719c1",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 11.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 11."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "1e8efb16b773",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 12.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 12."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c05943ff1da4",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 13.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 13."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "51800ab2a509",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 14.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 14."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "47141460318a",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 15.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 15."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c8e7d2d6581e",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 16.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 16."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "4a3f30c56c8e",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 17.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 17."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "bf792d208832",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 18.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 18."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "51025f0387a9",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 19.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 19."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "9c1ef36efdb3",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 20.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 20."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "1726e22950f0",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 21.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 21."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c1926cdddee8",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 22.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 22."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c5827b37db41",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 23.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 23."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "22e59a403774",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 24.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 24."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "2d4c7c50fc38",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 25.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 25."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "b029816b9add",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 26.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 26."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "030e2bf1cd4a",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 27.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 27."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "6f4ad58c7e56",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 28.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 28."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "f8c39f29257b",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 29.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 29."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "0b12cfb166d0",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 30.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 30."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "4ff84eea83a5",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 31.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 31."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "87505748f52c",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 32.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 32."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "f9d16d585d2a",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 33.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 33."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "21e828fb8065",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 34.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 34."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c990d8967755",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 35.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 35."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "731c06023f05",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 36.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 36."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "03388396a62d",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 37.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 37."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "eb938e240520",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 38.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 38."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "cf950dcc23a3",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 39.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 39."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "5e80acef4d49",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 40.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 40."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "a32b41ec9482",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 41.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 41."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "1894c17a6728",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 42.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 42."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "e2358159b575",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 43.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 43."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "df7859061283",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 44.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 44."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "b4063db9dff8",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 45.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 45."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "8ea27929be10",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 46.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 46."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "9a8b018fe596",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 47.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 47."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "b77eddb5c392",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 48.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 48."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "8df1bea539cb",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 49.\"",
-  "parts": [
-   [
-    "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones, and you have 49."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "25aaef11337e",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 0. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 0. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "60cfc26d5279",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 1. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 1. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "ce55ef771eb5",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 2. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 2. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "8b10dd5625bb",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 3. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 3. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "124920e8b768",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 4. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have 4. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
  },
  {
   "id": "5cc6ca297a2e",
@@ -12265,6 +11719,19 @@
    [
     "narrator",
     "The tea is strong and very hot. You sit and talk for a while.\n\nWhen you look up, it is evening. All your hearts are full again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 2,
+  "src": "world/ash_folk:_sit"
+ },
+ {
+  "id": "a85ff3618885",
+  "text": "Dorcas has filled your flask, too.",
+  "parts": [
+   [
+    "narrator",
+    "Dorcas has filled your flask, too."
    ]
   ],
   "speaker": "narrator",
@@ -15486,6 +14953,58 @@
   "src": "world/canyon_camp:_people"
  },
  {
+  "id": "f7189ebbb00e",
+  "text": "You got a FLASK!",
+  "parts": [
+   [
+    "narrator",
+    "You got a FLASK!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 2,
+  "src": "world/canyon_camp:_people"
+ },
+ {
+  "id": "f122bb31332e",
+  "text": "Hettie: \"Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore.\"",
+  "parts": [
+   [
+    "hettie",
+    "Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore."
+   ]
+  ],
+  "speaker": "hettie",
+  "tier": 2,
+  "src": "world/canyon_camp:_people"
+ },
+ {
+  "id": "8900194658a1",
+  "text": "You got a FLASK!\n\nIt is full of hot soup. Press {drink} to drink it when you are hurt. It gives you back four hearts.",
+  "parts": [
+   [
+    "narrator",
+    "You got a FLASK!\n\nIt is full of hot soup. Press the drink button to drink it when you are hurt. It gives you back four hearts."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 2,
+  "src": "world/canyon_camp:_people"
+ },
+ {
+  "id": "32f69e1c2bca",
+  "text": "Hettie: \"It's good for tea as well. Anybody who sells tea can fill it for you.\"",
+  "parts": [
+   [
+    "hettie",
+    "It's good for tea as well. Anybody who sells tea can fill it for you."
+   ]
+  ],
+  "speaker": "hettie",
+  "tier": 2,
+  "src": "world/canyon_camp:_people"
+ },
+ {
   "id": "639f91d60fbb",
   "text": "Gil: \"You bought everything I had! Now I have to make some new kites.\"",
   "parts": [
@@ -17931,6 +17450,32 @@
    [
     "ambrose",
     "You found the middle of the bridge! I wrote a label for it forty years ago, just in case."
+   ]
+  ],
+  "speaker": "ambrose",
+  "tier": 2,
+  "src": "world/gorge_folk:_ambrose"
+ },
+ {
+  "id": "b094ff801b9e",
+  "text": "Ambrose: \"The surveyor got his hat back? That's the first time anybody has ever got something back from here!\"",
+  "parts": [
+   [
+    "ambrose",
+    "The surveyor got his hat back? That's the first time anybody has ever got something back from here!"
+   ]
+  ],
+  "speaker": "ambrose",
+  "tier": 2,
+  "src": "world/gorge_folk:_ambrose"
+ },
+ {
+  "id": "31cea7191087",
+  "text": "Ambrose: \"I hope you find the surveyor. If he doesn't want his hat anymore, just bring it back.\"",
+  "parts": [
+   [
+    "ambrose",
+    "I hope you find the surveyor. If he doesn't want his hat anymore, just bring it back."
    ]
   ],
   "speaker": "ambrose",
@@ -20523,6 +20068,71 @@
   "src": "world/pyre_town:open_shop"
  },
  {
+  "id": "1961e9402694",
+  "text": "Cuthbert Rowe: \"There was only the one plate, and it's on your shield. It looks good there!\"",
+  "parts": [
+   [
+    "cuthbert",
+    "There was only the one plate, and it's on your shield. It looks good there!"
+   ]
+  ],
+  "speaker": "cuthbert",
+  "tier": 2,
+  "src": "world/pyre_town:open_shop"
+ },
+ {
+  "id": "1560297bda59",
+  "text": "Cuthbert Rowe: \"It goes on the front of a shield. You need to have a shield first.\"",
+  "parts": [
+   [
+    "cuthbert",
+    "It goes on the front of a shield. You need to have a shield first."
+   ]
+  ],
+  "speaker": "cuthbert",
+  "tier": 2,
+  "src": "world/pyre_town:open_shop"
+ },
+ {
+  "id": "4c24118bb625",
+  "text": "Cuthbert fixes the MIRROR PLATE to the front of your shield!\n\nNow you can send things back that are thrown at you. Raise your shield with {block} just before they hit it.",
+  "parts": [
+   [
+    "narrator",
+    "Cuthbert fixes the MIRROR PLATE to the front of your shield!\n\nNow you can send things back that are thrown at you. Raise your shield with the shield button just before they hit it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 2,
+  "src": "world/pyre_town:open_shop"
+ },
+ {
+  "id": "125ab5649a6f",
+  "text": "Cuthbert Rowe: \"You have to be quick. If you just stand there and hold it up, it's only a shield.\"",
+  "parts": [
+   [
+    "cuthbert",
+    "You have to be quick. If you just stand there and hold it up, it's only a shield."
+   ]
+  ],
+  "speaker": "cuthbert",
+  "tier": 2,
+  "src": "world/pyre_town:open_shop"
+ },
+ {
+  "id": "890ba0743ebc",
+  "text": "Flick: \"I can see myself in it! Hello, Flick!\"",
+  "parts": [
+   [
+    "flick",
+    "I can see myself in it! Hello, Flick!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 2,
+  "src": "world/pyre_town:open_shop"
+ },
+ {
   "id": "8b0850c7f8f2",
   "text": "THE BATHS\n\nPlease take off your boots.\nThe water today is: \"LOVELY\"",
   "parts": [
@@ -21078,6 +20688,23 @@
    ]
   ],
   "speaker": "flick",
+  "tier": 2,
+  "src": "world/pyre_town:_people"
+ },
+ {
+  "id": "ed37c56efabf",
+  "text": "Mrs Winnow: \"Is that flask empty, love? Give it here. Nobody leaves my house without something hot.\"\n\nShe fills it with tea and gives it back to you.",
+  "parts": [
+   [
+    "winnow",
+    "Is that flask empty, love? Give it here. Nobody leaves my house without something hot."
+   ],
+   [
+    "narrator",
+    "She fills it with tea and gives it back to you."
+   ]
+  ],
+  "speaker": "winnow",
   "tier": 2,
   "src": "world/pyre_town:_people"
  },
@@ -23520,6 +23147,32 @@
    [
     "narrator",
     "The RED SAIL is yours! Merrin puts it on the Dabchick for you.\n\nThe boat goes a third faster now."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 2,
+  "src": "world/shore_tale:open_shop"
+ },
+ {
+  "id": "0c7c4a98e296",
+  "text": "Merrin: \"That was my last flask, sorry. The fishermen buy them all.\"",
+  "parts": [
+   [
+    "merrin",
+    "That was my last flask, sorry. The fishermen buy them all."
+   ]
+  ],
+  "speaker": "merrin",
+  "tier": 2,
+  "src": "world/shore_tale:open_shop"
+ },
+ {
+  "id": "1b22940a111b",
+  "text": "You got a FLASK!\n\nMerrin has filled it with hot tea. Press {drink} to drink it when you are hurt. It gives you back four hearts.",
+  "parts": [
+   [
+    "narrator",
+    "You got a FLASK!\n\nMerrin has filled it with hot tea. Press the drink button to drink it when you are hurt. It gives you back four hearts."
    ]
   ],
   "speaker": "narrator",
@@ -27945,6 +27598,773 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_pipes:_flick_flies"
+ },
+ {
+  "id": "e1ced00fc015",
+  "text": "Flick: \"Look, it's all eight medallions! They're the same as yours.\"",
+  "parts": [
+   [
+    "flick",
+    "Look, it's all eight medallions! They're the same as yours."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:TOLD"
+ },
+ {
+  "id": "37069b2310a7",
+  "text": "Flick: \"I think they remember! If you touch one, you could do that fight again. It wouldn't be real, so nobody gets hurt. Do you want to?\"",
+  "parts": [
+   [
+    "flick",
+    "I think they remember! If you touch one, you could do that fight again. It wouldn't be real, so nobody gets hurt. Do you want to?"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:TOLD"
+ },
+ {
+  "id": "36a1ee5b513d",
+  "text": "Flick: \"You did it again! And I wasn't scared at all this time. Well, maybe a little.\"",
+  "parts": [
+   [
+    "flick",
+    "You did it again! And I wasn't scared at all this time. Well, maybe a little."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:WON"
+ },
+ {
+  "id": "30f67b89d31c",
+  "text": "Flick: \"That was even better than the first time!\"",
+  "parts": [
+   [
+    "flick",
+    "That was even better than the first time!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:WON"
+ },
+ {
+  "id": "2716d4fa8830",
+  "text": "Flick: \"You make it look so easy now.\"",
+  "parts": [
+   [
+    "flick",
+    "You make it look so easy now."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:WON"
+ },
+ {
+  "id": "5cd7c03ade65",
+  "text": "Flick: \"That's your fastest one yet!\"",
+  "parts": [
+   [
+    "flick",
+    "That's your fastest one yet!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:FASTER"
+ },
+ {
+  "id": "33c9538a9591",
+  "text": "Flick: \"It's okay, that one didn't count. Do you want to try again?\"",
+  "parts": [
+   [
+    "flick",
+    "It's okay, that one didn't count. Do you want to try again?"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:LOST"
+ },
+ {
+  "id": "fbf4cc13788e",
+  "text": "Flick: \"We're back! Are you all right? You didn't lose anything, I checked.\"",
+  "parts": [
+   [
+    "flick",
+    "We're back! Are you all right? You didn't lose anything, I checked."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:LOST"
+ },
+ {
+  "id": "2fef9fd9a052",
+  "text": "Flick: \"All eight of them! In a ROW! Ember, I don't think anybody has ever done that before!\"",
+  "parts": [
+   [
+    "flick",
+    "All eight of them! In a ROW! Ember, I don't think anybody has ever done that before!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:ALL_WON"
+ },
+ {
+  "id": "2f84e4408fb3",
+  "text": "Flick: \"All eight in a row is really hard. But you got further than I would have!\"",
+  "parts": [
+   [
+    "flick",
+    "All eight in a row is really hard. But you got further than I would have!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_hall:ALL_LOST"
+ },
+ {
+  "id": "6cc1c8a71b31",
+  "text": "Flick: \"That's everybody! Every single one of them! And somebody hung up swings for them!\"",
+  "parts": [
+   [
+    "flick",
+    "That's everybody! Every single one of them! And somebody hung up swings for them!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_village:THANKS"
+ },
+ {
+  "id": "b89874eb7555",
+  "text": "Flick: \"You looked in every corner of the world for my friends, Ember. I don't know how to say thank you for that. So we all thought of something together.\"",
+  "parts": [
+   [
+    "flick",
+    "You looked in every corner of the world for my friends, Ember. I don't know how to say thank you for that. So we all thought of something together."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_village:THANKS"
+ },
+ {
+  "id": "7c4063a81a65",
+  "text": "Flick: \"It wasn't there yesterday! I would know, I live in this tree. Well, I live in your hair. But I USED to live in this tree!\"",
+  "parts": [
+   [
+    "flick",
+    "It wasn't there yesterday! I would know, I live in this tree. Well, I live in your hair. But I USED to live in this tree!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/after_village:_door"
+ },
+ {
+  "id": "c2d05827cd06",
+  "text": "Maren: \"There you are, dear! Come and look at the garlands. Everybody helped. Pip fell off the ladder twice, and he's very proud of it.\"",
+  "parts": [
+   [
+    "maren",
+    "There you are, dear! Come and look at the garlands. Everybody helped. Pip fell off the ladder twice, and he's very proud of it."
+   ]
+  ],
+  "speaker": "maren",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "9d003cd1ac8c",
+  "text": "Maren: \"I woke up early that morning, and the whole sky was gold. I don't know what you did down there, Ember, but I'm so glad you came home.\"",
+  "parts": [
+   [
+    "maren",
+    "I woke up early that morning, and the whole sky was gold. I don't know what you did down there, Ember, but I'm so glad you came home."
+   ]
+  ],
+  "speaker": "maren",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "72251eeceff6",
+  "text": "Bram: \"I baked twelve loaves today and they're all gone already. Nobody in this village had any appetite for years. I never noticed until now.\"",
+  "parts": [
+   [
+    "bram",
+    "I baked twelve loaves today and they're all gone already. Nobody in this village had any appetite for years. I never noticed until now."
+   ]
+  ],
+  "speaker": "bram",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "b30b1fd46f56",
+  "text": "Bram: \"There's always a loaf here for you. You don't have to ask.\"",
+  "parts": [
+   [
+    "bram",
+    "There's always a loaf here for you. You don't have to ask."
+   ]
+  ],
+  "speaker": "bram",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "79b222911775",
+  "text": "Pip: \"The quiet man is gone! I looked for him three nights in a row. I think he went home. Do you know where he lived?\"",
+  "parts": [
+   [
+    "pip",
+    "The quiet man is gone! I looked for him three nights in a row. I think he went home. Do you know where he lived?"
+   ]
+  ],
+  "speaker": "pip",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "1d1225c4a7eb",
+  "text": "Pip: \"When I grow up, I want to have hair like yours.\"",
+  "parts": [
+   [
+    "pip",
+    "When I grow up, I want to have hair like yours."
+   ]
+  ],
+  "speaker": "pip",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "c3e063b8ede5",
+  "text": "Wren: \"We have a new game now. Nobody has to be the ash anymore! We're all phoenixes, and we just run around.\"",
+  "parts": [
+   [
+    "wren",
+    "We have a new game now. Nobody has to be the ash anymore! We're all phoenixes, and we just run around."
+   ]
+  ],
+  "speaker": "wren",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "2cd15bf5082e",
+  "text": "Wren: \"I saw a really big bird, Ember. Bigger than our house! Mum says I dreamed it, but Pip saw it too.\"",
+  "parts": [
+   [
+    "wren",
+    "I saw a really big bird, Ember. Bigger than our house! Mum says I dreamed it, but Pip saw it too."
+   ]
+  ],
+  "speaker": "wren",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "75692cd7db37",
+  "text": "Old Tolle: \"I caught something today! It was a boot, but still. It's a start.\"",
+  "parts": [
+   [
+    "tolle",
+    "I caught something today! It was a boot, but still. It's a start."
+   ]
+  ],
+  "speaker": "tolle",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "a20bebd2faed",
+  "text": "Old Tolle: \"I wrote in my log this morning. For forty years I've written: nothing today. Today I wrote: something. I couldn't think of a better word.\"",
+  "parts": [
+   [
+    "tolle",
+    "I wrote in my log this morning. For forty years I've written: nothing today. Today I wrote: something. I couldn't think of a better word."
+   ]
+  ],
+  "speaker": "tolle",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "68d36d3dd9b3",
+  "text": "Ysolde: \"You look tired, and you look happy. I haven't seen you look like both before. Sit down for a minute, will you?\"",
+  "parts": [
+   [
+    "ysolde",
+    "You look tired, and you look happy. I haven't seen you look like both before. Sit down for a minute, will you?"
+   ]
+  ],
+  "speaker": "ysolde",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "93516f90e0cd",
+  "text": "Ysolde: \"I grew those white flowers from seed, year after year, and they never came up. Then they all came up in one night.\"",
+  "parts": [
+   [
+    "ysolde",
+    "I grew those white flowers from seed, year after year, and they never came up. Then they all came up in one night."
+   ]
+  ],
+  "speaker": "ysolde",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "cd9790ff744d",
+  "text": "Granny Iseult: \"I slept the whole night through, and I dreamed about you. You were very old in the dream, much older than me. And you were laughing.\"",
+  "parts": [
+   [
+    "iseult",
+    "I slept the whole night through, and I dreamed about you. You were very old in the dream, much older than me. And you were laughing."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "274cd5144b34",
+  "text": "Granny Iseult: \"You won't be off again too soon, will you? No, don't answer that. Just come and sit with me sometimes.\"",
+  "parts": [
+   [
+    "iseult",
+    "You won't be off again too soon, will you? No, don't answer that. Just come and sit with me sometimes."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "6064208313a4",
+  "text": "Hesta: \"Both of my children slept until nine this morning. NINE! Whatever you did, Ember, thank you.\"",
+  "parts": [
+   [
+    "hesta",
+    "Both of my children slept until nine this morning. NINE! Whatever you did, Ember, thank you."
+   ]
+  ],
+  "speaker": "hesta",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "87ef812f493e",
+  "text": "Hesta: \"Pip drew a new picture for you. It's outside, on his slate. He used all of my orange chalk.\"",
+  "parts": [
+   [
+    "hesta",
+    "Pip drew a new picture for you. It's outside, on his slate. He used all of my orange chalk."
+   ]
+  ],
+  "speaker": "hesta",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "6569d3459991",
+  "text": "Watchman Brandt: \"The north gate stays open now. I still stand here, though. I like it, and somebody has to say good morning to people.\"",
+  "parts": [
+   [
+    "brandt",
+    "The north gate stays open now. I still stand here, though. I like it, and somebody has to say good morning to people."
+   ]
+  ],
+  "speaker": "brandt",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "c8c5e34d6824",
+  "text": "Watchman Brandt: \"I tell everybody that I was the one who let you through that gate. I hope you don't mind.\"",
+  "parts": [
+   [
+    "brandt",
+    "I tell everybody that I was the one who let you through that gate. I hope you don't mind."
+   ]
+  ],
+  "speaker": "brandt",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "9ace67e1a418",
+  "text": "Henkeeper Dalla: \"I took the lock off the pen, and they all came back for dinner anyway. I'm not crying, I have straw in my eye.\"",
+  "parts": [
+   [
+    "dalla",
+    "I took the lock off the pen, and they all came back for dinner anyway. I'm not crying, I have straw in my eye."
+   ]
+  ],
+  "speaker": "dalla",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "79ef127a91df",
+  "text": "Smith Orra: \"Look at that shield! It has a dent for every place you've been. Don't let me fix them. I think you should keep them.\"",
+  "parts": [
+   [
+    "orra",
+    "Look at that shield! It has a dent for every place you've been. Don't let me fix them. I think you should keep them."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "9e3a68d8b996",
+  "text": "Bellwarden Harrow: \"I rang the bell the morning the sky turned gold. Nobody told me to. My family has waited nine hundred years for a good reason, and I thought that was one.\"",
+  "parts": [
+   [
+    "harrow",
+    "I rang the bell the morning the sky turned gold. Nobody told me to. My family has waited nine hundred years for a good reason, and I thought that was one."
+   ]
+  ],
+  "speaker": "harrow",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "ed3017fd9b4e",
+  "text": "Bellwarden Harrow: \"She told us to ring it until she came back. So now I'm wondering whether I can stop. But I think I'll keep ringing it. I've got used to it.\"",
+  "parts": [
+   [
+    "harrow",
+    "She told us to ring it until she came back. So now I'm wondering whether I can stop. But I think I'll keep ringing it. I've got used to it."
+   ]
+  ],
+  "speaker": "harrow",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "685c329f5f90",
+  "text": "Draper Lune: \"I've started selling red cloth again. I sold all of it in one morning! Everybody said the same thing: it just felt like the right day for it.\"",
+  "parts": [
+   [
+    "lune",
+    "I've started selling red cloth again. I sold all of it in one morning! Everybody said the same thing: it just felt like the right day for it."
+   ]
+  ],
+  "speaker": "lune",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "d0876d5332aa",
+  "text": "Potter Hask: \"I made a pot with a bird on it, and I've never made such a good one. Please don't break that one.\"",
+  "parts": [
+   [
+    "hask",
+    "I made a pot with a bird on it, and I've never made such a good one. Please don't break that one."
+   ]
+  ],
+  "speaker": "hask",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "f556a5eeb233",
+  "text": "Fruiterer Pell: \"The apple trees at Millbrook are blossoming, and they still have apples on them! Hobb says he has never seen anything like it.\"",
+  "parts": [
+   [
+    "fruiterer",
+    "The apple trees at Millbrook are blossoming, and they still have apples on them! Hobb says he has never seen anything like it."
+   ]
+  ],
+  "speaker": "fruiterer",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "cfd3849bdd09",
+  "text": "Marketgoer Anwen: \"They say the bridge at Hearthvale is still broken, but people wave to each other across it now. I went there just to wave.\"",
+  "parts": [
+   [
+    "anwen",
+    "They say the bridge at Hearthvale is still broken, but people wave to each other across it now. I went there just to wave."
+   ]
+  ],
+  "speaker": "anwen",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "53d5ee75b818",
+  "text": "Carter Bram: \"I drove home in the dark last night, and for once I wasn't scared. I sang the whole way. I'm not sure the horse liked it.\"",
+  "parts": [
+   [
+    "carter",
+    "I drove home in the dark last night, and for once I wasn't scared. I sang the whole way. I'm not sure the horse liked it."
+   ]
+  ],
+  "speaker": "carter",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "3056199634db",
+  "text": "Tibb: \"A giant bird flew over the square! My hat blew off! It was the best day of my LIFE!\"",
+  "parts": [
+   [
+    "tibb",
+    "A giant bird flew over the square! My hat blew off! It was the best day of my LIFE!"
+   ]
+  ],
+  "speaker": "tibb",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "18219ea0d6fe",
+  "text": "Sorrel: \"I found a feather in the fountain, and it's still warm. I'm not giving it to anybody. You can hold it for a bit, if you want.\"",
+  "parts": [
+   [
+    "sorrel",
+    "I found a feather in the fountain, and it's still warm. I'm not giving it to anybody. You can hold it for a bit, if you want."
+   ]
+  ],
+  "speaker": "sorrel",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "442b5f3bd1e6",
+  "text": "Miller Hobb: \"There's been no light in the keep at night, not for days. I looked. I've started to leave my curtains open.\"",
+  "parts": [
+   [
+    "miller",
+    "There's been no light in the keep at night, not for days. I looked. I've started to leave my curtains open."
+   ]
+  ],
+  "speaker": "miller",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "6ba05cf709c3",
+  "text": "Caravaner Idris: \"I've been on this road for forty years, and this is the first time that I haven't wanted to be somewhere else. Will you have some tea?\"",
+  "parts": [
+   [
+    "idris",
+    "I've been on this road for forty years, and this is the first time that I haven't wanted to be somewhere else. Will you have some tea?"
+   ]
+  ],
+  "speaker": "idris",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "c21c1f9aae39",
+  "text": "Mrs Winnow: \"There's a pie on the table with your name on it, love. A whole one. I remembered what my great-gran told me about that girl, and I just felt like baking it.\"",
+  "parts": [
+   [
+    "winnow",
+    "There's a pie on the table with your name on it, love. A whole one. I remembered what my great-gran told me about that girl, and I just felt like baking it."
+   ]
+  ],
+  "speaker": "winnow",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "02945bb96c21",
+  "text": "Old Enoch: \"I'm ninety-one, and this morning I went down the Ash Run on a tray. Don't tell Dilly.\"",
+  "parts": [
+   [
+    "enoch",
+    "I'm ninety-one, and this morning I went down the Ash Run on a tray. Don't tell Dilly."
+   ]
+  ],
+  "speaker": "enoch",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "0f278a666416",
+  "text": "Perkin: \"The whole sky was on FIRE, but in a nice way! Did you see it? Where were you?\"",
+  "parts": [
+   [
+    "perkin",
+    "The whole sky was on FIRE, but in a nice way! Did you see it? Where were you?"
+   ]
+  ],
+  "speaker": "perkin",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "d0ccc3567d32",
+  "text": "Hettie: \"All of the kites pulled toward your village that morning, every single one. We just stood there and held on to the strings. It was lovely.\"",
+  "parts": [
+   [
+    "hettie",
+    "All of the kites pulled toward your village that morning, every single one. We just stood there and held on to the strings. It was lovely."
+   ]
+  ],
+  "speaker": "hettie",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "96bd12a84370",
+  "text": "Old Fenn: \"My grandfather's grandfather saw a girl jump off that ledge, and she never came down. I always thought that was a sad story. I don't think so anymore.\"",
+  "parts": [
+   [
+    "fenn",
+    "My grandfather's grandfather saw a girl jump off that ledge, and she never came down. I always thought that was a sad story. I don't think so anymore."
+   ]
+  ],
+  "speaker": "fenn",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "196e749783bf",
+  "text": "Nance: \"I'm sewing a new girl on the big kite. I can't get the face right. Could you hold still for a minute? Just like that. Thank you.\"",
+  "parts": [
+   [
+    "nance",
+    "I'm sewing a new girl on the big kite. I can't get the face right. Could you hold still for a minute? Just like that. Thank you."
+   ]
+  ],
+  "speaker": "nance",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "f7819d344c23",
+  "text": "Hob: \"There were nine birds on my deck this morning, and they ate all my mushrooms. I was so happy that I made some more.\"",
+  "parts": [
+   [
+    "hob",
+    "There were nine birds on my deck this morning, and they ate all my mushrooms. I was so happy that I made some more."
+   ]
+  ],
+  "speaker": "hob",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "6b21d2b40925",
+  "text": "Linnet: \"There's a real nest right outside my window! I say good night to them, and one of them says something back.\"",
+  "parts": [
+   [
+    "linnet",
+    "There's a real nest right outside my window! I say good night to them, and one of them says something back."
+   ]
+  ],
+  "speaker": "linnet",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "76128367c7ff",
+  "text": "Dob: \"We don't put out the lanterns anymore. Everybody has come home. Well, we did it last night, but only because it's pretty.\"",
+  "parts": [
+   [
+    "dob",
+    "We don't put out the lanterns anymore. Everybody has come home. Well, we did it last night, but only because it's pretty."
+   ]
+  ],
+  "speaker": "dob",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "eb4a871f8aec",
+  "text": "Nell: \"I saw a bird on FIRE fly over the sea! It wasn't hurt, though. It was just like that.\"",
+  "parts": [
+   [
+    "nell",
+    "I saw a bird on FIRE fly over the sea! It wasn't hurt, though. It was just like that."
+   ]
+  ],
+  "speaker": "nell",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "2b4933c5f19b",
+  "text": "Clem: \"I saw it from under the bridge. It was a big gold light, up there in the gap, and all the posts went tonng at the same time. I nearly fell in the river!\"",
+  "parts": [
+   [
+    "clem",
+    "I saw it from under the bridge. It was a big gold light, up there in the gap, and all the posts went tonng at the same time. I nearly fell in the river!"
+   ]
+  ],
+  "speaker": "clem",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "3b8c66b85ec5",
+  "text": "Bea: \"I made a boat for you! It has a bird on the front. I put it in the river, and it didn't come back, so I think it's a very good one.\"",
+  "parts": [
+   [
+    "bea",
+    "I made a boat for you! It has a bird on the front. I put it in the river, and it didn't come back, so I think it's a very good one."
+   ]
+  ],
+  "speaker": "bea",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "04f54d194489",
+  "text": "Dorrit: \"Something warm came down the river that morning. All the ice in my kettle melted. I thought about my mother, and it didn't hurt for once.\"",
+  "parts": [
+   [
+    "dorrit",
+    "Something warm came down the river that morning. All the ice in my kettle melted. I thought about my mother, and it didn't hurt for once."
+   ]
+  ],
+  "speaker": "dorrit",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "49ba87138019",
+  "text": "Dorcas: \"It rained yesterday! Real rain, for the first time in thirty-one years. There's something green next to my step. I don't know what it is, but I've put a little fence around it.\"",
+  "parts": [
+   [
+    "dorcas",
+    "It rained yesterday! Real rain, for the first time in thirty-one years. There's something green next to my step. I don't know what it is, but I've put a little fence around it."
+   ]
+  ],
+  "speaker": "dorcas",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
+ },
+ {
+  "id": "02b75988b584",
+  "text": "Ned: \"I have a new letter to deliver, and it's for you! Well, it was. It got wet, and all I can read is: thank you.\"",
+  "parts": [
+   [
+    "ned",
+    "I have a new letter to deliver, and it's for you! Well, it was. It got wet, and all I can read is: thank you."
+   ]
+  ],
+  "speaker": "ned",
+  "tier": 3,
+  "src": "world/after_words:WORDS"
  },
  {
   "id": "148631789517",
@@ -36221,6 +36641,1860 @@
   "src": "world/shrine_watchers:wake"
  },
  {
+  "id": "4cabe9da9eb4",
+  "text": "Postwoman Petra: \"Are you any good at climbing stairs? I twisted my ankle this morning, and I still have five letters to deliver.\"",
+  "parts": [
+   [
+    "petra",
+    "Are you any good at climbing stairs? I twisted my ankle this morning, and I still have five letters to deliver."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "9bd46b418729",
+  "text": "Postwoman Petra: \"The rain got into my bag, too, so the names have washed off. Could you work out who they are for? If you're not sure, just ask people. Everybody here knows everybody.\"",
+  "parts": [
+   [
+    "petra",
+    "The rain got into my bag, too, so the names have washed off. Could you work out who they are for? If you're not sure, just ask people. Everybody here knows everybody."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "96f6cdbbfa63",
+  "text": "Postwoman Petra: \"This one says: 'To the lady who sleeps all day.'\"",
+  "parts": [
+   [
+    "petra",
+    "This one says: 'To the lady who sleeps all day.'"
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "d8e00f040a38",
+  "text": "Postwoman Petra: \"This one says: 'To the man whose garden is on a roof.'\"",
+  "parts": [
+   [
+    "petra",
+    "This one says: 'To the man whose garden is on a roof.'"
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "781c5b69ae07",
+  "text": "Postwoman Petra: \"This one says: 'To the loudest woman in Sunreach.'\"",
+  "parts": [
+   [
+    "petra",
+    "This one says: 'To the loudest woman in Sunreach.'"
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "b21ba0ffe220",
+  "text": "Postwoman Petra: \"This one says: 'To the man who makes things to hold water.'\"",
+  "parts": [
+   [
+    "petra",
+    "This one says: 'To the man who makes things to hold water.'"
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "95c6e1498a4c",
+  "text": "Postwoman Petra: \"This one says: 'To the woman with the cleanest hands in the city.'\"",
+  "parts": [
+   [
+    "petra",
+    "This one says: 'To the woman with the cleanest hands in the city.'"
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "590fb7fe8545",
+  "text": "Postwoman Petra: \"You found all five of them? That's wonderful! Here are FORTY SUNSTONES, and you've earned this too.\"",
+  "parts": [
+   [
+    "petra",
+    "You found all five of them? That's wonderful! Here are FORTY SUNSTONES, and you've earned this too."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "a68f6e18613b",
+  "text": "Postwoman Petra: \"Old Abel wrote those letters. He's ninety years old today, and he has invited everyone to supper. It's this evening, at the long table by the canal. You should go.\"",
+  "parts": [
+   [
+    "petra",
+    "Old Abel wrote those letters. He's ninety years old today, and he has invited everyone to supper. It's this evening, at the long table by the canal. You should go."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "cd415fcbce15",
+  "text": "Sella: \"Did you see anyone run past with a big red cloth? I hung it up to dry last night, and this morning it was gone.\"",
+  "parts": [
+   [
+    "sella",
+    "Did you see anyone run past with a big red cloth? I hung it up to dry last night, and this morning it was gone."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "a346949e4908",
+  "text": "Sella: \"It was still wet, so it must have dripped all the way. I can't leave my vats, or the other colors will spoil. Could you follow the drops for me?\"",
+  "parts": [
+   [
+    "sella",
+    "It was still wet, so it must have dripped all the way. I can't leave my vats, or the other colors will spoil. Could you follow the drops for me?"
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "e64c1fb02ca8",
+  "text": "Sella: \"The red drops start right here by the empty frame, and then they go over the bridge. Please find out where they end.\"",
+  "parts": [
+   [
+    "sella",
+    "The red drops start right here by the empty frame, and then they go over the bridge. Please find out where they end."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "bbec327038f7",
+  "text": "Sella: \"So it was Wim! He came and told me himself, and he said sorry. He even washed it. I'm not angry. I'm just glad he didn't jump.\"",
+  "parts": [
+   [
+    "sella",
+    "So it was Wim! He came and told me himself, and he said sorry. He even washed it. I'm not angry. I'm just glad he didn't jump."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "6286534ff346",
+  "text": "Sella: \"We only make one red cloth a year. We never sell it. My family has always hung it out here, in case the girl it belongs to ever comes back and needs a new coat.\"",
+  "parts": [
+   [
+    "sella",
+    "We only make one red cloth a year. We never sell it. My family has always hung it out here, in case the girl it belongs to ever comes back and needs a new coat."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "68f168b92634",
+  "text": "Sella: \"My grandmother found this in the bottom of the red vat, years ago. She said to give it to somebody kind. Here.\"",
+  "parts": [
+   [
+    "sella",
+    "My grandmother found this in the bottom of the red vat, years ago. She said to give it to somebody kind. Here."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_sella"
+ },
+ {
+  "id": "99226ed2e585",
+  "text": "Wim: \"Don't come any closer! I'm going to fly. I've got wings and everything.\"\n\nHe is wearing a wet red cloth, tied around his neck.",
+  "parts": [
+   [
+    "wim",
+    "Don't come any closer! I'm going to fly. I've got wings and everything."
+   ],
+   [
+    "narrator",
+    "He is wearing a wet red cloth, tied around his neck."
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wim"
+ },
+ {
+  "id": "c471f6549ef8",
+  "text": "Wim: \"Only, it's a lot higher than it looked from down there. I've been standing here all day, and now my legs won't move.\"",
+  "parts": [
+   [
+    "wim",
+    "Only, it's a lot higher than it looked from down there. I've been standing here all day, and now my legs won't move."
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wim"
+ },
+ {
+  "id": "fe5f7853edc0",
+  "text": "Flick: \"Hey, I can't fly very well either, and I have real wings! It's okay to climb down. Nobody will laugh.\"",
+  "parts": [
+   [
+    "flick",
+    "Hey, I can't fly very well either, and I have real wings! It's okay to climb down. Nobody will laugh."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wim"
+ },
+ {
+  "id": "9245427df5c1",
+  "text": "Wim: \"Will you go first, so I can see where to put my feet? Okay. I'll take the cloth back to Sella and say sorry. I promise.\"",
+  "parts": [
+   [
+    "wim",
+    "Will you go first, so I can see where to put my feet? Okay. I'll take the cloth back to Sella and say sorry. I promise."
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wim"
+ },
+ {
+  "id": "68e4cbd5f138",
+  "text": "Postwoman Petra: \"I'm just finishing up for the night. You can use the gate whenever you want with that badge.\"",
+  "parts": [
+   [
+    "petra",
+    "I'm just finishing up for the night. You can use the gate whenever you want with that badge."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "237e34ca808d",
+  "text": "Postwoman Petra: \"My ankle is much better, thank you. I still take the stairs slowly, though.\"",
+  "parts": [
+   [
+    "petra",
+    "My ankle is much better, thank you. I still take the stairs slowly, though."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "2c72a587f118",
+  "text": "Postwoman Petra: \"If you want to see the whole city, go up the Steps to the star house. You can even see the sea from there on a clear day.\"",
+  "parts": [
+   [
+    "petra",
+    "If you want to see the whole city, go up the Steps to the star house. You can even see the sea from there on a clear day."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "36d687d67d0b",
+  "text": "Old Abel: \"They all came to my supper. I'm ninety years old, and I think that was the best evening of my life.\"",
+  "parts": [
+   [
+    "abel",
+    "They all came to my supper. I'm ninety years old, and I think that was the best evening of my life."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "3702fa9a9dbd",
+  "text": "Old Abel: \"I sent out some letters today. I hope people come. My eyes are bad now, so I just wrote what I know about each of them.\"",
+  "parts": [
+   [
+    "abel",
+    "I sent out some letters today. I hope people come. My eyes are bad now, so I just wrote what I know about each of them."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "bee482aef45a",
+  "text": "Old Abel: \"I was a stonemason. I built the top stairs on the Steps, all by hand. Now I need an hour to walk up them.\"",
+  "parts": [
+   [
+    "abel",
+    "I was a stonemason. I built the top stairs on the Steps, all by hand. Now I need an hour to walk up them."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "c493e767c18b",
+  "text": "Old Abel: \"The city used to end at the old wall. When I was a boy, this was all grass, and there were cows where the inn is now.\"",
+  "parts": [
+   [
+    "abel",
+    "The city used to end at the old wall. When I was a boy, this was all grass, and there were cows where the inn is now."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "62194c2691cb",
+  "text": "Sella: \"I have to stir the vats one more time, and then I'm going to bed.\"",
+  "parts": [
+   [
+    "sella",
+    "I have to stir the vats one more time, and then I'm going to bed."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "e41e8fdc3d38",
+  "text": "Sella: \"The blue comes from leaves, the yellow comes from onion skins, and the green is both of them together. The red is a family secret.\"",
+  "parts": [
+   [
+    "sella",
+    "The blue comes from leaves, the yellow comes from onion skins, and the green is both of them together. The red is a family secret."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "39595b9a26dd",
+  "text": "Sella: \"My mother is in the house. She doesn't hear very well, but she loves visitors. She'll tell you about the red cloth, if you ask her.\"",
+  "parts": [
+   [
+    "sella",
+    "My mother is in the house. She doesn't hear very well, but she loves visitors. She'll tell you about the red cloth, if you ask her."
+   ]
+  ],
+  "speaker": "sella",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "9711c35aff6e",
+  "text": "Magda: \"The washing is all in. I can finally sit down.\"",
+  "parts": [
+   [
+    "magda",
+    "The washing is all in. I can finally sit down."
+   ]
+  ],
+  "speaker": "magda",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "e38fbac41cb9",
+  "text": "Magda: \"I wash clothes for half the city. My hands have been in soap for thirty years. They've never been dirty, not even once.\"",
+  "parts": [
+   [
+    "magda",
+    "I wash clothes for half the city. My hands have been in soap for thirty years. They've never been dirty, not even once."
+   ]
+  ],
+  "speaker": "magda",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "0dfc7159c137",
+  "text": "Magda: \"Please don't run through the wet sheets. I know it's fun. I used to do it too.\"",
+  "parts": [
+   [
+    "magda",
+    "Please don't run through the wet sheets. I know it's fun. I used to do it too."
+   ]
+  ],
+  "speaker": "magda",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "4880b59c9faa",
+  "text": "Magda: \"A letter for me? 'To the woman with the cleanest hands in the city.' That's so sweet! It's from old Abel. He's having a birthday supper tonight!\"",
+  "parts": [
+   [
+    "magda",
+    "A letter for me? 'To the woman with the cleanest hands in the city.' That's so sweet! It's from old Abel. He's having a birthday supper tonight!"
+   ]
+  ],
+  "speaker": "magda",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "eaddf79c7d88",
+  "text": "Boatman Corwin: \"You got into the old boathouse? And the money was still there? My uncle always said it was, and we all laughed at him.\"",
+  "parts": [
+   [
+    "corwin",
+    "You got into the old boathouse? And the money was still there? My uncle always said it was, and we all laughed at him."
+   ]
+  ],
+  "speaker": "corwin",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "c9bfd9dd1ce4",
+  "text": "Boatman Corwin: \"That old boathouse belonged to my uncle. He barred the door on the inside, swam out, and never told anyone why. The water gate doesn't go all the way down, you see.\"",
+  "parts": [
+   [
+    "corwin",
+    "That old boathouse belonged to my uncle. He barred the door on the inside, swam out, and never told anyone why. The water gate doesn't go all the way down, you see."
+   ]
+  ],
+  "speaker": "corwin",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "22a858013587",
+  "text": "Boatman Corwin: \"The canal is lovely at night. It's warmer than you'd think, too.\"",
+  "parts": [
+   [
+    "corwin",
+    "The canal is lovely at night. It's warmer than you'd think, too."
+   ]
+  ],
+  "speaker": "corwin",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "55d2b2018f9e",
+  "text": "Boatman Corwin: \"You can swim in the canal if you like. Just climb out wherever the edge is low.\"",
+  "parts": [
+   [
+    "corwin",
+    "You can swim in the canal if you like. Just climb out wherever the edge is low."
+   ]
+  ],
+  "speaker": "corwin",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "3011fe666ccb",
+  "text": "Boatman Corwin: \"'The man who makes things to hold water'? That's not me. I make things that keep water out! It must be Rolf, the barrel maker. He works down in the Yards.\"",
+  "parts": [
+   [
+    "corwin",
+    "'The man who makes things to hold water'? That's not me. I make things that keep water out! It must be Rolf, the barrel maker. He works down in the Yards."
+   ]
+  ],
+  "speaker": "corwin",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "4c1974b5b995",
+  "text": "Kit: \"Have you seen Wim? He said he was going to fly today, but he does say that a lot.\"",
+  "parts": [
+   [
+    "kit",
+    "Have you seen Wim? He said he was going to fly today, but he does say that a lot."
+   ]
+  ],
+  "speaker": "kit",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "1c2897ed9c18",
+  "text": "Dill: \"Have you seen Wim? He said he was going to fly today, but he does say that a lot.\"",
+  "parts": [
+   [
+    "dill",
+    "Have you seen Wim? He said he was going to fly today, but he does say that a lot."
+   ]
+  ],
+  "speaker": "dill",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "699f6d91f8b1",
+  "text": "Kit: \"We're having a boat race! Mine is the leaf, and hers is the stick.\"",
+  "parts": [
+   [
+    "kit",
+    "We're having a boat race! Mine is the leaf, and hers is the stick."
+   ]
+  ],
+  "speaker": "kit",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "be454c25f6ae",
+  "text": "Dill: \"We're having a boat race! Mine is the leaf, and hers is the stick.\"",
+  "parts": [
+   [
+    "dill",
+    "We're having a boat race! Mine is the leaf, and hers is the stick."
+   ]
+  ],
+  "speaker": "dill",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "50a13e647a7b",
+  "text": "Dill: \"My stick always wins, because it's a very good stick.\"",
+  "parts": [
+   [
+    "dill",
+    "My stick always wins, because it's a very good stick."
+   ]
+  ],
+  "speaker": "dill",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "d3cc1ab601d5",
+  "text": "Wim: \"Sella lets me help with the vats now, because I said sorry. My hands are blue. Look!\"",
+  "parts": [
+   [
+    "wim",
+    "Sella lets me help with the vats now, because I said sorry. My hands are blue. Look!"
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "e3ad0fb9ecc1",
+  "text": "Wim: \"I'm going to build real wings when I'm older. I'll try them on a very small wall first.\"",
+  "parts": [
+   [
+    "wim",
+    "I'm going to build real wings when I'm older. I'll try them on a very small wall first."
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "9230cdcbea58",
+  "text": "Wim: \"I'm coming down now. I'll go slowly.\"",
+  "parts": [
+   [
+    "wim",
+    "I'm coming down now. I'll go slowly."
+   ]
+  ],
+  "speaker": "wim",
+  "tier": 3,
+  "src": "world/sunreach_folk:_wash_people"
+ },
+ {
+  "id": "e78c90d0a28b",
+  "text": "Glassblower Tobias: \"I have to keep the fire going all night, or the glass will crack. I don't mind. It's quiet.\"",
+  "parts": [
+   [
+    "tobias",
+    "I have to keep the fire going all night, or the glass will crack. I don't mind. It's quiet."
+   ]
+  ],
+  "speaker": "tobias",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "cae2b5793bb7",
+  "text": "Glassblower Tobias: \"Is that a sunstone in your wand? It's beautiful. I've tried to make glass that color for years, and I can't.\"",
+  "parts": [
+   [
+    "tobias",
+    "Is that a sunstone in your wand? It's beautiful. I've tried to make glass that color for years, and I can't."
+   ]
+  ],
+  "speaker": "tobias",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "55103dd24557",
+  "text": "Glassblower Tobias: \"I make the glass for every lamp in Sunreach. That big kiln has been hot since before I was born.\"",
+  "parts": [
+   [
+    "tobias",
+    "I make the glass for every lamp in Sunreach. That big kiln has been hot since before I was born."
+   ]
+  ],
+  "speaker": "tobias",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "3d86e4e5350c",
+  "text": "Glassblower Tobias: \"I made the lenses for the telescope up at the star house. It took me two years. Go and look through it some night. It's worth it.\"",
+  "parts": [
+   [
+    "tobias",
+    "I made the lenses for the telescope up at the star house. It took me two years. Go and look through it some night. It's worth it."
+   ]
+  ],
+  "speaker": "tobias",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "831595571777",
+  "text": "Glassblower Tobias: \"'The lady who sleeps all day'? That's Isolde. She watches the stars at night, so she's in bed when everyone else is up. She lives in the star house, at the top of the Steps.\"",
+  "parts": [
+   [
+    "tobias",
+    "'The lady who sleeps all day'? That's Isolde. She watches the stars at night, so she's in bed when everyone else is up. She lives in the star house, at the top of the Steps."
+   ]
+  ],
+  "speaker": "tobias",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "d8aa810c5941",
+  "text": "Cooper Rolf: \"I'm finished for today. My back hurts.\"",
+  "parts": [
+   [
+    "rolf",
+    "I'm finished for today. My back hurts."
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "7236cba2a1ee",
+  "text": "Cooper Rolf: \"A good barrel has no nails and no glue. The wood just holds itself together. When it's done right, not one drop gets out.\"",
+  "parts": [
+   [
+    "rolf",
+    "A good barrel has no nails and no glue. The wood just holds itself together. When it's done right, not one drop gets out."
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "e7c386c649aa",
+  "text": "Cooper Rolf: \"Red drops? Yes, I saw them this morning. They go along the top of the wall and on toward the Steps. I thought somebody was hurt.\"",
+  "parts": [
+   [
+    "rolf",
+    "Red drops? Yes, I saw them this morning. They go along the top of the wall and on toward the Steps. I thought somebody was hurt."
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "4698a6bd6061",
+  "text": "Cooper Rolf: \"That big wheel over there is the old crane. Two men used to walk inside it to lift the stones for the city wall.\"",
+  "parts": [
+   [
+    "rolf",
+    "That big wheel over there is the old crane. Two men used to walk inside it to lift the stones for the city wall."
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "c73da7b37185",
+  "text": "Cooper Rolf: \"'To the man who makes things to hold water.' That's me, all right! It's an invitation from Abel. I'll bring him a barrel of apple juice.\"",
+  "parts": [
+   [
+    "rolf",
+    "'To the man who makes things to hold water.' That's me, all right! It's an invitation from Abel. I'll bring him a barrel of apple juice."
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "702411e87384",
+  "text": "Old Odger: \"I like to walk around down here when it's quiet.\"",
+  "parts": [
+   [
+    "odger",
+    "I like to walk around down here when it's quiet."
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "7b3aeed2cacc",
+  "text": "Old Odger: \"So it was a phoenix on top of the water tower! I kept hearing it, but my knees won't let me climb anymore.\"",
+  "parts": [
+   [
+    "odger",
+    "So it was a phoenix on top of the water tower! I kept hearing it, but my knees won't let me climb anymore."
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "90ebba4270b5",
+  "text": "Old Odger: \"I keep hearing a bird up on the water tower. It sounds sad. You have wings, don't you? Could you have a look?\"",
+  "parts": [
+   [
+    "odger",
+    "I keep hearing a bird up on the water tower. It sounds sad. You have wings, don't you? Could you have a look?"
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "f4f79e5bd85d",
+  "text": "Old Odger: \"I keep hearing a bird up on the water tower, and it sounds sad. You can't climb up there from here. You'd have to come down on it from the edge of the Steps.\"",
+  "parts": [
+   [
+    "odger",
+    "I keep hearing a bird up on the water tower, and it sounds sad. You can't climb up there from here. You'd have to come down on it from the edge of the Steps."
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "aa036924a418",
+  "text": "Old Odger: \"This was a quarry once. Every stone in the old city wall came out of this hole.\"",
+  "parts": [
+   [
+    "odger",
+    "This was a quarry once. Every stone in the old city wall came out of this hole."
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "b09db661d5b2",
+  "text": "Old Odger: \"'The loudest woman in Sunreach'? That's got to be Greta. She makes bells, and she tests every single one. Knock on the foundry door, the one with the tall chimney.\"",
+  "parts": [
+   [
+    "odger",
+    "'The loudest woman in Sunreach'? That's got to be Greta. She makes bells, and she tests every single one. Knock on the foundry door, the one with the tall chimney."
+   ]
+  ],
+  "speaker": "odger",
+  "tier": 3,
+  "src": "world/sunreach_folk:_yard_people"
+ },
+ {
+  "id": "3ffee5ecb265",
+  "text": "Lorcan: \"I water the plants at night in summer. It's cooler, and they drink more.\"",
+  "parts": [
+   [
+    "lorcan",
+    "I water the plants at night in summer. It's cooler, and they drink more."
+   ]
+  ],
+  "speaker": "lorcan",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "7d7c8afa405f",
+  "text": "Lorcan: \"There's no soil on the Steps, so I carried all of mine up here in buckets. Now I grow beans, tomatoes and roses, all on my own roof.\"",
+  "parts": [
+   [
+    "lorcan",
+    "There's no soil on the Steps, so I carried all of mine up here in buckets. Now I grow beans, tomatoes and roses, all on my own roof."
+   ]
+  ],
+  "speaker": "lorcan",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "f4c9bcdec8f2",
+  "text": "Lorcan: \"You can walk on the flat roofs if you like. Everybody does. Just please don't step on the lettuce.\"",
+  "parts": [
+   [
+    "lorcan",
+    "You can walk on the flat roofs if you like. Everybody does. Just please don't step on the lettuce."
+   ]
+  ],
+  "speaker": "lorcan",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "d2fb416e1439",
+  "text": "Lorcan: \"'To the man whose garden is on a roof.' Ha, that's me! Abel is turning ninety? I'll cut him some roses.\"",
+  "parts": [
+   [
+    "lorcan",
+    "'To the man whose garden is on a roof.' Ha, that's me! Abel is turning ninety? I'll cut him some roses."
+   ]
+  ],
+  "speaker": "lorcan",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "599f5075975e",
+  "text": "Mrs Amble: \"Have you seen a gray cat? He comes home when he feels like it.\"",
+  "parts": [
+   [
+    "amble",
+    "Have you seen a gray cat? He comes home when he feels like it."
+   ]
+  ],
+  "speaker": "amble",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "a2444e30640b",
+  "text": "Mrs Amble: \"Somebody has dripped red all over the stairs, and they went right up to the top. I just washed those!\"",
+  "parts": [
+   [
+    "amble",
+    "Somebody has dripped red all over the stairs, and they went right up to the top. I just washed those!"
+   ]
+  ],
+  "speaker": "amble",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "95d19a2a06a9",
+  "text": "Mrs Amble: \"I have four cats, or maybe five. They sleep on the roofs all day, so it's hard to count them.\"",
+  "parts": [
+   [
+    "amble",
+    "I have four cats, or maybe five. They sleep on the roofs all day, so it's hard to count them."
+   ]
+  ],
+  "speaker": "amble",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "65506aab0445",
+  "text": "Mrs Amble: \"There are 48 stairs from here to the star house. I count them every time I go up.\"",
+  "parts": [
+   [
+    "amble",
+    "There are 48 stairs from here to the star house. I count them every time I go up."
+   ]
+  ],
+  "speaker": "amble",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "bd14a72fbc9d",
+  "text": "Mrs Amble: \"'The man whose garden is on a roof'? That's Lorcan. He's on the second terrace, just up those stairs. He gives me tomatoes.\"",
+  "parts": [
+   [
+    "amble",
+    "'The man whose garden is on a roof'? That's Lorcan. He's on the second terrace, just up those stairs. He gives me tomatoes."
+   ]
+  ],
+  "speaker": "amble",
+  "tier": 3,
+  "src": "world/sunreach_folk:_steps_people"
+ },
+ {
+  "id": "41ba9b3ae201",
+  "text": "Nettie: \"Go on, then! The seven ribbons are tied to the chimneys below us. You can stop whenever you want. Just step onto the street.\"",
+  "parts": [
+   [
+    "nettie",
+    "Go on, then! The seven ribbons are tied to the chimneys below us. You can stop whenever you want. Just step onto the street."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "02b12b4b026c",
+  "text": "Nettie: \"It's too dark for the roofs now. Come back when it's light.\"",
+  "parts": [
+   [
+    "nettie",
+    "It's too dark for the roofs now. Come back when it's light."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "6026089721a6",
+  "text": "Nettie: \"I'm a chimney sweep. I can cross the whole city without touching the street. You'd need wings to keep up with me.\"",
+  "parts": [
+   [
+    "nettie",
+    "I'm a chimney sweep. I can cross the whole city without touching the street. You'd need wings to keep up with me."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "c61f8250e73c",
+  "text": "Nettie: \"I bet you can't cross the roofs as well as I can. I tied seven red ribbons to seven chimneys on the two terraces below us.\"",
+  "parts": [
+   [
+    "nettie",
+    "I bet you can't cross the roofs as well as I can. I tied seven red ribbons to seven chimneys on the two terraces below us."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "a57cfd2eb1d7",
+  "text": "Nettie: \"Do you want to go again? I've tied the ribbons back on.\"",
+  "parts": [
+   [
+    "nettie",
+    "Do you want to go again? I've tied the ribbons back on."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "d783663cade5",
+  "text": "Nettie: \"Get all seven without touching the street. You can jump, climb and glide. Take as long as you like. Start by hopping down onto a roof.\"",
+  "parts": [
+   [
+    "nettie",
+    "Get all seven without touching the street. You can jump, climb and glide. Take as long as you like. Start by hopping down onto a roof."
+   ]
+  ],
+  "speaker": "nettie",
+  "tier": 3,
+  "src": "world/sunreach_folk:_nettie"
+ },
+ {
+  "id": "81d7a5092bd9",
+  "text": "Flick: \"We did it! I didn't look down once. Well, I kept my eyes shut.\"",
+  "parts": [
+   [
+    "flick",
+    "We did it! I didn't look down once. Well, I kept my eyes shut."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/sunreach_folk:_run_over"
+ },
+ {
+  "id": "72a15f4b9137",
+  "text": "Greta: \"I MADE HIM A BELL! Sorry. I made him a bell. It's a small one, for his door.\"",
+  "parts": [
+   [
+    "greta",
+    "I MADE HIM A BELL! Sorry. I made him a bell. It's a small one, for his door."
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_folk:_table"
+ },
+ {
+  "id": "4b956caca78d",
+  "text": "Isolde: \"This is my breakfast. It's nice to eat it with other people for once.\"",
+  "parts": [
+   [
+    "isolde",
+    "This is my breakfast. It's nice to eat it with other people for once."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_folk:_table"
+ },
+ {
+  "id": "6a95b338d843",
+  "text": "Lorcan: \"The roses are from my roof. So is the salad, and so are most of the caterpillars. Sorry about that.\"",
+  "parts": [
+   [
+    "lorcan",
+    "The roses are from my roof. So is the salad, and so are most of the caterpillars. Sorry about that."
+   ]
+  ],
+  "speaker": "lorcan",
+  "tier": 3,
+  "src": "world/sunreach_folk:_table"
+ },
+ {
+  "id": "4f06403866af",
+  "text": "Rolf: \"There's a whole barrel of apple juice. Have some! Have two!\"",
+  "parts": [
+   [
+    "rolf",
+    "There's a whole barrel of apple juice. Have some! Have two!"
+   ]
+  ],
+  "speaker": "rolf",
+  "tier": 3,
+  "src": "world/sunreach_folk:_table"
+ },
+ {
+  "id": "02a32a1e4950",
+  "text": "Magda: \"I used to think Abel didn't even know my name. It turns out he knows something kind about every one of us.\"",
+  "parts": [
+   [
+    "magda",
+    "I used to think Abel didn't even know my name. It turns out he knows something kind about every one of us."
+   ]
+  ],
+  "speaker": "magda",
+  "tier": 3,
+  "src": "world/sunreach_folk:_table"
+ },
+ {
+  "id": "65f951755f36",
+  "text": "Old Abel: \"Have some more cake. There's plenty.\"",
+  "parts": [
+   [
+    "abel",
+    "Have some more cake. There's plenty."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_abel_party"
+ },
+ {
+  "id": "09a5fae2f1b9",
+  "text": "Old Abel: \"They came! Every one of them. And you're the one who found them. Sit down, sit down. Have some cake.\"\n\nThe cake is still warm. All your hearts are full.",
+  "parts": [
+   [
+    "abel",
+    "They came! Every one of them. And you're the one who found them. Sit down, sit down. Have some cake."
+   ],
+   [
+    "narrator",
+    "The cake is still warm. All your hearts are full."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_abel_party"
+ },
+ {
+  "id": "2bb8e9dd375f",
+  "text": "Old Abel: \"You know, when I was five, a red-haired girl helped me carry a bucket up those stairs. She was so kind. That was 85 years ago, and you look just like her.\"",
+  "parts": [
+   [
+    "abel",
+    "You know, when I was five, a red-haired girl helped me carry a bucket up those stairs. She was so kind. That was 85 years ago, and you look just like her."
+   ]
+  ],
+  "speaker": "abel",
+  "tier": 3,
+  "src": "world/sunreach_folk:_abel_party"
+ },
+ {
+  "id": "ebe861fcadc8",
+  "text": "Flick: \"That's a funny coincidence. Isn't it, Ember?\"",
+  "parts": [
+   [
+    "flick",
+    "That's a funny coincidence. Isn't it, Ember?"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/sunreach_folk:_abel_party"
+ },
+ {
+  "id": "7bbaf4109ca7",
+  "text": "Isolde: \"You came at the right time! Go on, have a look. Sometimes I see little lights down on the ground, too, and I don't know what they are.\"",
+  "parts": [
+   [
+    "isolde",
+    "You came at the right time! Go on, have a look. Sometimes I see little lights down on the ground, too, and I don't know what they are."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "1cd62cc43952",
+  "text": "Isolde: \"Oh, a visitor. What time is it? I work at night, so I'm usually asleep now. The telescope is no use until it gets dark.\"",
+  "parts": [
+   [
+    "isolde",
+    "Oh, a visitor. What time is it? I work at night, so I'm usually asleep now. The telescope is no use until it gets dark."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "d379ac1f1df5",
+  "text": "Isolde: \"I write down where the little lights are. Some of them go out after a while, as if somebody had found something there.\"",
+  "parts": [
+   [
+    "isolde",
+    "I write down where the little lights are. Some of them go out after a while, as if somebody had found something there."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "743480792ea8",
+  "text": "Isolde: \"There's one star that comes back every hundred years. The old charts call it the Girl. It's due any day now.\"",
+  "parts": [
+   [
+    "isolde",
+    "There's one star that comes back every hundred years. The old charts call it the Girl. It's due any day now."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "6ccbc9751e90",
+  "text": "Isolde: \"'To the lady who sleeps all day.' That's very funny, and it's true. Abel is ninety? Then I'll get up early for once.\"",
+  "parts": [
+   [
+    "isolde",
+    "'To the lady who sleeps all day.' That's very funny, and it's true. Abel is ninety? Then I'll get up early for once."
+   ]
+  ],
+  "speaker": "isolde",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "4e550f6498fa",
+  "text": "Bettina: \"It's late, and you look tired. We have a bed upstairs, and it's free for travelers. Just use the stairs over there.\"",
+  "parts": [
+   [
+    "bettina",
+    "It's late, and you look tired. We have a bed upstairs, and it's free for travelers. Just use the stairs over there."
+   ]
+  ],
+  "speaker": "bettina",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "2ebf0f2ea521",
+  "text": "Bettina: \"Welcome to the Long Table! There's a bed upstairs if you're tired. You can sleep until this evening or until tomorrow.\"",
+  "parts": [
+   [
+    "bettina",
+    "Welcome to the Long Table! There's a bed upstairs if you're tired. You can sleep until this evening or until tomorrow."
+   ]
+  ],
+  "speaker": "bettina",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "9a8f43d6b02a",
+  "text": "Bettina: \"The gates close at sunset, so most visitors never see the city at night. That's a pity. It's my favorite time.\"",
+  "parts": [
+   [
+    "bettina",
+    "The gates close at sunset, so most visitors never see the city at night. That's a pity. It's my favorite time."
+   ]
+  ],
+  "speaker": "bettina",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "9d95f6144a80",
+  "text": "Bettina: \"'The woman with the cleanest hands in the city'? That sounds like Magda. She does everyone's washing. You'll find her on the grass, where all the sheets are hanging.\"",
+  "parts": [
+   [
+    "bettina",
+    "'The woman with the cleanest hands in the city'? That sounds like Magda. She does everyone's washing. You'll find her on the grass, where all the sheets are hanging."
+   ]
+  ],
+  "speaker": "bettina",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "4c6f0223bbf0",
+  "text": "Greta: \"SORRY, WHAT? Oh, I'm shouting again. I've been ringing bells since I was ten. I don't hear so well now.\"",
+  "parts": [
+   [
+    "greta",
+    "SORRY, WHAT? Oh, I'm shouting again. I've been ringing bells since I was ten. I don't hear so well now."
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_foundry"
+ },
+ {
+  "id": "34f7c98f436f",
+  "text": "Greta: \"The knocking under the city has stopped! I felt it in my feet for months, and now it's gone.\"",
+  "parts": [
+   [
+    "greta",
+    "The knocking under the city has stopped! I felt it in my feet for months, and now it's gone."
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_foundry"
+ },
+ {
+  "id": "b2d2c5e6c392",
+  "text": "Greta: \"My great-great-grandmother mended the Dawnbell once. She said it was already old when the city was new, and it was warm when she touched it.\"",
+  "parts": [
+   [
+    "greta",
+    "My great-great-grandmother mended the Dawnbell once. She said it was already old when the city was new, and it was warm when she touched it."
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_foundry"
+ },
+ {
+  "id": "c47a022d4c9a",
+  "text": "Greta: \"Try the bells on the beam if you want. They're finished, so you can't hurt them.\"",
+  "parts": [
+   [
+    "greta",
+    "Try the bells on the beam if you want. They're finished, so you can't hurt them."
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_foundry"
+ },
+ {
+  "id": "da1e18fc8329",
+  "text": "Greta: \"WHAT DOES IT SAY? 'To the loudest woman in Sunreach.' HA! That's me! Abel is having a birthday? I'LL BE THERE!\"",
+  "parts": [
+   [
+    "greta",
+    "WHAT DOES IT SAY? 'To the loudest woman in Sunreach.' HA! That's me! Abel is having a birthday? I'LL BE THERE!"
+   ]
+  ],
+  "speaker": "greta",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_foundry"
+ },
+ {
+  "id": "254dcfe32c1d",
+  "text": "Flick: \"That coat would look really good on you.\"",
+  "parts": [
+   [
+    "flick",
+    "That coat would look really good on you."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_dyer"
+ },
+ {
+  "id": "c0a116627567",
+  "text": "Granny Ines: \"Sit down, dear. Let me look at your hair. My goodness. That's exactly the color. We've been trying to get that red right for nine hundred years.\"",
+  "parts": [
+   [
+    "ines",
+    "Sit down, dear. Let me look at your hair. My goodness. That's exactly the color. We've been trying to get that red right for nine hundred years."
+   ]
+  ],
+  "speaker": "ines",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_dyer"
+ },
+ {
+  "id": "ca1420ff23f5",
+  "text": "Granny Ines: \"The first dyer in our family made a red coat for a girl. She wore it to light the Dawnbell, and then she went away. We promised to make her a new one when she came back.\"",
+  "parts": [
+   [
+    "ines",
+    "The first dyer in our family made a red coat for a girl. She wore it to light the Dawnbell, and then she went away. We promised to make her a new one when she came back."
+   ]
+  ],
+  "speaker": "ines",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_dyer"
+ },
+ {
+  "id": "3f5c1c9b0133",
+  "text": "Granny Ines: \"So we dye one red cloth every year, and we never sell it. People think it's bad luck to wear that color. It isn't. It just belongs to someone.\"",
+  "parts": [
+   [
+    "ines",
+    "So we dye one red cloth every year, and we never sell it. People think it's bad luck to wear that color. It isn't. It just belongs to someone."
+   ]
+  ],
+  "speaker": "ines",
+  "tier": 3,
+  "src": "world/sunreach_rooms:_dyer"
+ },
+ {
+  "id": "6790aa907c0a",
+  "text": "Flick: \"We still have Granny's scarf, too. The old man by the bell in Sunreach stands outside all night. I bet he's freezing!\"",
+  "parts": [
+   [
+    "flick",
+    "We still have Granny's scarf, too. The old man by the bell in Sunreach stands outside all night. I bet he's freezing!"
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "0f1feafaee55",
+  "text": "Flick: \"And we've got that old rope. Doesn't Ambrose pull things out of the river, down under the broken bridge? He'd want a good rope.\"",
+  "parts": [
+   [
+    "flick",
+    "And we've got that old rope. Doesn't Ambrose pull things out of the river, down under the broken bridge? He'd want a good rope."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "4d463b5d82b4",
+  "text": "Flick: \"Don't forget the hat! It belongs to a surveyor. He's probably standing in the wind, up by the Rising Canyon.\"",
+  "parts": [
+   [
+    "flick",
+    "Don't forget the hat! It belongs to a surveyor. He's probably standing in the wind, up by the Rising Canyon."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "bb6fe55e0b22",
+  "text": "Flick: \"You know who'd love that spyglass? The lighthouse man, on the Far Shore. All he does is look at the sea.\"",
+  "parts": [
+   [
+    "flick",
+    "You know who'd love that spyglass? The lighthouse man, on the Far Shore. All he does is look at the sea."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "11cf4b013be3",
+  "text": "Flick: \"Can we get rid of the seaweed soon? It really smells. It's for gardens, so let's give it to the man with the leeks, in Cinderford.\"",
+  "parts": [
+   [
+    "flick",
+    "Can we get rid of the seaweed soon? It really smells. It's for gardens, so let's give it to the man with the leeks, in Cinderford."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "bf555447bd34",
+  "text": "Flick: \"That leek is bigger than me! Hob in Highbough only ever eats mushroom soup. Let's bring it to him.\"",
+  "parts": [
+   [
+    "flick",
+    "That leek is bigger than me! Hob in Highbough only ever eats mushroom soup. Let's bring it to him."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "845b5dc081ae",
+  "text": "Flick: \"We've got glue! Kites break all the time, don't they? Let's ask Sukie, at the camp in the Rising Canyon.\"",
+  "parts": [
+   [
+    "flick",
+    "We've got glue! Kites break all the time, don't they? Let's ask Sukie, at the camp in the Rising Canyon."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "9795190c609a",
+  "text": "Flick: \"I only tasted the honey once. Okay, twice. Dorcas in the Ashlands said her tea wants sugar, so let's take it to her before I eat it all.\"",
+  "parts": [
+   [
+    "flick",
+    "I only tasted the honey once. Okay, twice. Dorcas in the Ashlands said her tea wants sugar, so let's take it to her before I eat it all."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "1061ac01cb09",
+  "text": "Flick: \"That black stone is so heavy! I think it might be metal. Marta runs the big lift in Cinderford, so she should know.\"",
+  "parts": [
+   [
+    "flick",
+    "That black stone is so heavy! I think it might be metal. Marta runs the big lift in Cinderford, so she should know."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "5304492754e4",
+  "text": "Flick: \"We should show the shiny bar to Orra. She's the best smith in the whole world. Well, she's the only one I know.\"",
+  "parts": [
+   [
+    "flick",
+    "We should show the shiny bar to Orra. She's the best smith in the whole world. Well, she's the only one I know."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:THINGS"
+ },
+ {
+  "id": "72addc04ac41",
+  "text": "Granny Iseult: \"I'm glad you came by, dear. I've just finished this scarf. It's very long, because I kept talking and forgot to stop.\"",
+  "parts": [
+   [
+    "iseult",
+    "I'm glad you came by, dear. I've just finished this scarf. It's very long, because I kept talking and forgot to stop."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 3,
+  "src": "world/trade:meet"
+ },
+ {
+  "id": "849e2da70081",
+  "text": "Granny Iseult: \"It's too warm for you, though. You never get cold. Could you give it to somebody who does? Somebody who has to stand outside at night.\"",
+  "parts": [
+   [
+    "iseult",
+    "It's too warm for you, though. You never get cold. Could you give it to somebody who does? Somebody who has to stand outside at night."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 3,
+  "src": "world/trade:meet"
+ },
+ {
+  "id": "8eac25580528",
+  "text": "Bellwarden Harrow: \"Is that scarf for me? I've stood out here every night for forty years, and nobody has ever brought me a scarf.\"",
+  "parts": [
+   [
+    "harrow",
+    "Is that scarf for me? I've stood out here every night for forty years, and nobody has ever brought me a scarf."
+   ]
+  ],
+  "speaker": "harrow",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "d46f17ed7bc0",
+  "text": "Bellwarden Harrow: \"I'd like to give you something, too. This is the old bell rope. Somebody cut it, so it's too short for the bell now. But it's good, strong rope, and somebody must need one.\"",
+  "parts": [
+   [
+    "harrow",
+    "I'd like to give you something, too. This is the old bell rope. Somebody cut it, so it's too short for the bell now. But it's good, strong rope, and somebody must need one."
+   ]
+  ],
+  "speaker": "harrow",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "ae5886936a99",
+  "text": "Ambrose: \"That's a strong rope! Mine broke last week, and I need one to pull things out of the river. There's a whole wardrobe down there right now.\"",
+  "parts": [
+   [
+    "ambrose",
+    "That's a strong rope! Mine broke last week, and I need one to pull things out of the river. There's a whole wardrobe down there right now."
+   ]
+  ],
+  "speaker": "ambrose",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "184131c5d84d",
+  "text": "Ambrose: \"Take something from the shelf for it. Not the trombone, though. I'm learning to play it. How about the surveyor's hat? You travel a lot more than I do, so you might meet him.\"",
+  "parts": [
+   [
+    "ambrose",
+    "Take something from the shelf for it. Not the trombone, though. I'm learning to play it. How about the surveyor's hat? You travel a lot more than I do, so you might meet him."
+   ]
+  ],
+  "speaker": "ambrose",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "4a3896e9e37b",
+  "text": "Surveyor Plum: \"That's my hat! The wind took it right off my head, and I watched it fly all the way to the gorge. My ears have been cold ever since.\"",
+  "parts": [
+   [
+    "plum",
+    "That's my hat! The wind took it right off my head, and I watched it fly all the way to the gorge. My ears have been cold ever since."
+   ]
+  ],
+  "speaker": "plum",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "641033310d4f",
+  "text": "Surveyor Plum: \"Please take my spyglass for it. I bought it to look at this canyon, but all I ever see is dust. It would be much better for looking at the sea.\"",
+  "parts": [
+   [
+    "plum",
+    "Please take my spyglass for it. I bought it to look at this canyon, but all I ever see is dust. It would be much better for looking at the sea."
+   ]
+  ],
+  "speaker": "plum",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "1bb85ffcb09e",
+  "text": "Halden: \"Is that a real spyglass? The keeper before me had one. I've wanted one ever since I was a boy.\"",
+  "parts": [
+   [
+    "halden",
+    "Is that a real spyglass? The keeper before me had one. I've wanted one ever since I was a boy."
+   ]
+  ],
+  "speaker": "halden",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "a7bb2542e6c5",
+  "text": "Halden: \"I can see the old dock on the other side! There's a heron on it! Thank you. Here, take this sack of seaweed. There's nothing better for a garden, and I don't have a garden. I live on a rock.\"",
+  "parts": [
+   [
+    "halden",
+    "I can see the old dock on the other side! There's a heron on it! Thank you. Here, take this sack of seaweed. There's nothing better for a garden, and I don't have a garden. I live on a rock."
+   ]
+  ],
+  "speaker": "halden",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "78ccb0ec07cb",
+  "text": "Otho Peck: \"Is that seaweed? Real seaweed, from the sea? My leeks have never had anything that good!\"",
+  "parts": [
+   [
+    "otho",
+    "Is that seaweed? Real seaweed, from the sea? My leeks have never had anything that good!"
+   ]
+  ],
+  "speaker": "otho",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "03b04aaec26a",
+  "text": "Otho Peck: \"Here, this is my best one. Please give it to somebody who will really enjoy it. Somebody who's tired of eating the same thing every day.\"",
+  "parts": [
+   [
+    "otho",
+    "Here, this is my best one. Please give it to somebody who will really enjoy it. Somebody who's tired of eating the same thing every day."
+   ]
+  ],
+  "speaker": "otho",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "7eb18555a281",
+  "text": "Hob: \"Is that a leek? A real vegetable? I've had mushroom soup every single day for thirty years. Can I have it? Please?\"",
+  "parts": [
+   [
+    "hob",
+    "Is that a leek? A real vegetable? I've had mushroom soup every single day for thirty years. Can I have it? Please?"
+   ]
+  ],
+  "speaker": "hob",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "8cec4627c519",
+  "text": "Hob: \"Take this jar for it. It used to be soup, but I cooked it too long, and now it's glue. It's really good glue. I can't get the spoon out.\"",
+  "parts": [
+   [
+    "hob",
+    "Take this jar for it. It used to be soup, but I cooked it too long, and now it's glue. It's really good glue. I can't get the spoon out."
+   ]
+  ],
+  "speaker": "hob",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "4c24979aa421",
+  "text": "Sukie: \"Is that glue? Gravy broke in half yesterday! He's my best kite! Can I use some?\"",
+  "parts": [
+   [
+    "sukie",
+    "Is that glue? Gravy broke in half yesterday! He's my best kite! Can I use some?"
+   ]
+  ],
+  "speaker": "sukie",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "dad8be40ff63",
+  "text": "Sukie: \"He's as good as new! You can have my honey. I got it from the bees on the cliff, all by myself. Nance says I've had enough sweet things this year.\"",
+  "parts": [
+   [
+    "sukie",
+    "He's as good as new! You can have my honey. I got it from the bees on the cliff, all by myself. Nance says I've had enough sweet things this year."
+   ]
+  ],
+  "speaker": "sukie",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "40dcd405135a",
+  "text": "Dorcas: \"Honey! I said my tea wanted sugar, but honey is even better!\"",
+  "parts": [
+   [
+    "dorcas",
+    "Honey! I said my tea wanted sugar, but honey is even better!"
+   ]
+  ],
+  "speaker": "dorcas",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "6c0c32d6bb44",
+  "text": "Dorcas: \"Let me give you my doorstop. It fell out of the sky one night, and it made a hole in my step. It's very heavy, and the ash never sticks to it. I'm sure it's good for more than holding a door.\"",
+  "parts": [
+   [
+    "dorcas",
+    "Let me give you my doorstop. It fell out of the sky one night, and it made a hole in my step. It's very heavy, and the ash never sticks to it. I'm sure it's good for more than holding a door."
+   ]
+  ],
+  "speaker": "dorcas",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "f05e9017ba64",
+  "text": "Marta Gudge: \"Where did you get this? This isn't a stone. It's iron, and it came out of the sky! I've only ever read about it.\"",
+  "parts": [
+   [
+    "marta",
+    "Where did you get this? This isn't a stone. It's iron, and it came out of the sky! I've only ever read about it."
+   ]
+  ],
+  "speaker": "marta",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "f73f28ebc1d3",
+  "text": "Marta Gudge: \"The Forge is hot again, so I could melt it down for you. Can I keep a small piece? My lift needs a new bearing, and one made of this would last for a hundred years.\"",
+  "parts": [
+   [
+    "marta",
+    "The Forge is hot again, so I could melt it down for you. Can I keep a small piece? My lift needs a new bearing, and one made of this would last for a hundred years."
+   ]
+  ],
+  "speaker": "marta",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "17d7e48f6223",
+  "text": "Marta Gudge: \"Here's the rest of it. I'm no good at making swords, but there must be a smith somewhere who can do something with this. Take it to the best one you know.\"",
+  "parts": [
+   [
+    "marta",
+    "Here's the rest of it. I'm no good at making swords, but there must be a smith somewhere who can do something with this. Take it to the best one you know."
+   ]
+  ],
+  "speaker": "marta",
+  "tier": 3,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "d897b82962c6",
+  "text": "Smith Orra: \"What have you got there, Ember? I've never seen iron like that.\"",
+  "parts": [
+   [
+    "orra",
+    "What have you got there, Ember? I've never seen iron like that."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
+  "id": "5522d3822b6f",
+  "text": "Smith Orra: \"You know I don't make swords. But I can mend one. There's a crack in the Emberblade, right here by the handle. I've been worried about it since the day you found it.\"",
+  "parts": [
+   [
+    "orra",
+    "You know I don't make swords. But I can mend one. There's a crack in the Emberblade, right here by the handle. I've been worried about it since the day you found it."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
+  "id": "df57c558fd15",
+  "text": "Smith Orra: \"Give me the sword and the bar, and sit down by the fire. This will take a while.\"",
+  "parts": [
+   [
+    "orra",
+    "Give me the sword and the bar, and sit down by the fire. This will take a while."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
+  "id": "cdd805d960e7",
+  "text": "Smith Orra: \"That's the best work I've ever done. I felt as if I had done it before, a long time ago. Isn't that strange?\"",
+  "parts": [
+   [
+    "orra",
+    "That's the best work I've ever done. I felt as if I had done it before, a long time ago. Isn't that strange?"
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
+  "id": "8d1157ec6f02",
+  "text": "Smith Orra: \"Be careful with it. It's much sharper than it was.\"",
+  "parts": [
+   [
+    "orra",
+    "Be careful with it. It's much sharper than it was."
+   ]
+  ],
+  "speaker": "orra",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
+  "id": "4c0985e78ba0",
+  "text": "Flick: \"Wow! Can I touch it? Okay, no. I won't touch it.\"",
+  "parts": [
+   [
+    "flick",
+    "Wow! Can I touch it? Okay, no. I won't touch it."
+   ]
+  ],
+  "speaker": "flick",
+  "tier": 3,
+  "src": "world/trade:_mend"
+ },
+ {
   "id": "e09b201bb778",
   "text": "Flick: \"Please don't hit them, Ember! If you do that too often, they all get angry.\"",
   "parts": [
@@ -39587,6 +41861,58 @@
   "src": "world/shrine_watchers:_physics_process"
  },
  {
+  "id": "38a1606ae8e8",
+  "text": "Postwoman Petra: \"How is it going? You still have 1 to deliver. Here, let me read them to you again.\"",
+  "parts": [
+   [
+    "petra",
+    "How is it going? You still have 1 to deliver. Here, let me read them to you again."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "64994caa7033",
+  "text": "Postwoman Petra: \"How is it going? You still have 2 to deliver. Here, let me read them to you again.\"",
+  "parts": [
+   [
+    "petra",
+    "How is it going? You still have 2 to deliver. Here, let me read them to you again."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "cc4acbf09b1b",
+  "text": "Postwoman Petra: \"How is it going? You still have 3 to deliver. Here, let me read them to you again.\"",
+  "parts": [
+   [
+    "petra",
+    "How is it going? You still have 3 to deliver. Here, let me read them to you again."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "11d43520a63c",
+  "text": "Postwoman Petra: \"How is it going? You still have 4 to deliver. Here, let me read them to you again.\"",
+  "parts": [
+   [
+    "petra",
+    "How is it going? You still have 4 to deliver. Here, let me read them to you again."
+   ]
+  ],
+  "speaker": "petra",
+  "tier": 3,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
   "id": "e34ce7e1a7ba",
   "text": "Flick: \"These lamps are still burning: the one in the chapel (pull the bell rope above the door, by the stairs). We can do them in any order.\"",
   "parts": [
@@ -39978,6 +42304,71 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "ui/shop_menu:_draw_side"
+ },
+ {
+  "id": "dc468bf27030",
+  "text": "The wall is warm. When you put your hand near one of the medallions, you can hear the fight it came from, very quietly.",
+  "parts": [
+   [
+    "narrator",
+    "The wall is warm. When you put your hand near one of the medallions, you can hear the fight it came from, very quietly."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/after_hall:TOLD"
+ },
+ {
+  "id": "07895556514f",
+  "text": "THE RING\n\nTouch a medallion to fight that battle again. It is only a memory, so you cannot lose anything in it.\nTo stop early, open the pause menu.\n\nLight the bowl in the middle to fight all eight in a row.",
+  "parts": [
+   [
+    "narrator",
+    "THE RING\n\nTouch a medallion to fight that battle again. It is only a memory, so you cannot lose anything in it.\nTo stop early, open the pause menu.\n\nLight the bowl in the middle to fight all eight in a row."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/after_hall:BOARD"
+ },
+ {
+  "id": "541289091008",
+  "text": "The fire in the bowl turns gold. It does not go out again.",
+  "parts": [
+   [
+    "narrator",
+    "The fire in the bowl turns gold. It does not go out again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/after_hall:ALL_WON"
+ },
+ {
+  "id": "ac9b0a9d5efb",
+  "text": "One after another, the phoenixes fly down and touch your hair. Each of them leaves one small spark behind.\n\nYou gained a HEART.",
+  "parts": [
+   [
+    "narrator",
+    "One after another, the phoenixes fly down and touch your hair. Each of them leaves one small spark behind.\n\nYou gained a HEART."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/after_village:THANKS"
+ },
+ {
+  "id": "dcfce8944337",
+  "text": "There is a small round door in the back of the Roost. You have walked past here every day of your life, and you have never seen it before.",
+  "parts": [
+   [
+    "narrator",
+    "There is a small round door in the back of the Roost. You have walked past here every day of your life, and you have never seen it before."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/after_village:_door"
  },
  {
   "id": "8a27af8f7526",
@@ -42032,6 +44423,1085 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "world/medal:give"
+ },
+ {
+  "id": "e0352d295155",
+  "text": "THE STEPS\n\nThe stairs on both sides go up to the three terraces.\nThe star house is at the very top.\nPlease keep the stairs clear.",
+  "parts": [
+   [
+    "narrator",
+    "THE STEPS\n\nThe stairs on both sides go up to the three terraces.\nThe star house is at the very top.\nPlease keep the stairs clear."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_steps"
+ },
+ {
+  "id": "9a386863b339",
+  "text": "THE STAR HOUSE\n\nVisitors are welcome after sunset. Isolde works at night and sleeps in the day, so please be quiet.",
+  "parts": [
+   [
+    "narrator",
+    "THE STAR HOUSE\n\nVisitors are welcome after sunset. Isolde works at night and sleeps in the day, so please be quiet."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_star_house"
+ },
+ {
+  "id": "d949b60cf3f9",
+  "text": "THE YARDS\n\nMind the carts on the ramp.\nBell foundry, glass kiln and cooperage are straight down.\nThe stairs at both ends are for people on foot.",
+  "parts": [
+   [
+    "narrator",
+    "THE YARDS\n\nMind the carts on the ramp.\nBell foundry, glass kiln and cooperage are straight down.\nThe stairs at both ends are for people on foot."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_yards"
+ },
+ {
+  "id": "942d84bc685f",
+  "text": "You push the new bell. It rings with a clear, bright sound.",
+  "parts": [
+   [
+    "narrator",
+    "You push the new bell. It rings with a clear, bright sound."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_foundry"
+ },
+ {
+  "id": "7504b902f13c",
+  "text": "THE WASH\n\nThe inn is the big house on the left, called the Long Table.\nThe dye yard is across the bridge.\nPlease do not wash dogs in the canal.",
+  "parts": [
+   [
+    "narrator",
+    "THE WASH\n\nThe inn is the big house on the left, called the Long Table.\nThe dye yard is across the bridge.\nPlease do not wash dogs in the canal."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_wash"
+ },
+ {
+  "id": "4681fd78a9ad",
+  "text": "The door is barred on the inside. You can hear water splashing in there, so it must be open to the canal somehow.",
+  "parts": [
+   [
+    "narrator",
+    "The door is barred on the inside. You can hear water splashing in there, so it must be open to the canal somehow."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_boathouse"
+ },
+ {
+  "id": "c27da5fa9011",
+  "text": "Behind the ropes you find a box with a boatman's savings in it. It has been here for a very long time.",
+  "parts": [
+   [
+    "narrator",
+    "Behind the ropes you find a box with a boatman's savings in it. It has been here for a very long time."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_city:_boathouse"
+ },
+ {
+  "id": "6fa2e970db78",
+  "text": "You take the FIVE LETTERS. The rain has washed off the names, but you can still read one line on each:\n\n\"To the lady who sleeps all day.\"\n\"To the man whose garden is on a roof.\"\n\"To the loudest woman in Sunreach.\"",
+  "parts": [
+   [
+    "narrator",
+    "You take the FIVE LETTERS. The rain has washed off the names, but you can still read one line on each:\n\n\"To the lady who sleeps all day.\"\n\"To the man whose garden is on a roof.\"\n\"To the loudest woman in Sunreach.\""
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:ADDRESSES"
+ },
+ {
+  "id": "9924a1813648",
+  "text": "\"To the man who makes things to hold water.\"\n\"To the woman with the cleanest hands in the city.\"",
+  "parts": [
+   [
+    "narrator",
+    "\"To the man who makes things to hold water.\"\n\"To the woman with the cleanest hands in the city.\""
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:ADDRESSES2"
+ },
+ {
+  "id": "e030506f95d9",
+  "text": "To the lady who sleeps all day.",
+  "parts": [
+   [
+    "narrator",
+    "To the lady who sleeps all day."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "c7b78f875b6d",
+  "text": "To the man whose garden is on a roof.",
+  "parts": [
+   [
+    "narrator",
+    "To the man whose garden is on a roof."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "5e51895bbbe9",
+  "text": "To the loudest woman in Sunreach.",
+  "parts": [
+   [
+    "narrator",
+    "To the loudest woman in Sunreach."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "51b4f9dd3b40",
+  "text": "To the man who makes things to hold water.",
+  "parts": [
+   [
+    "narrator",
+    "To the man who makes things to hold water."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "1959a2da780c",
+  "text": "To the woman with the cleanest hands in the city.",
+  "parts": [
+   [
+    "narrator",
+    "To the woman with the cleanest hands in the city."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "5822dd7800e7",
+  "text": "You got the POST BADGE! It is a small brass horn on a pin. The gates of Sunreach will now open for you at night as well.",
+  "parts": [
+   [
+    "narrator",
+    "You got the POST BADGE! It is a small brass horn on a pin. The gates of Sunreach will now open for you at night as well."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_petra"
+ },
+ {
+  "id": "353f81eb3878",
+  "text": "You got all seven ribbons! Nettie waves from the top terrace and throws you TEN SUNSTONES.",
+  "parts": [
+   [
+    "narrator",
+    "You got all seven ribbons! Nettie waves from the top terrace and throws you TEN SUNSTONES."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_run_over"
+ },
+ {
+  "id": "cac0000c5287",
+  "text": "You got all seven ribbons! Nettie cheers from the top terrace and throws you a purse. There are FIFTY SUNSTONES in it.",
+  "parts": [
+   [
+    "narrator",
+    "You got all seven ribbons! Nettie cheers from the top terrace and throws you a purse. There are FIFTY SUNSTONES in it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_folk:_run_over"
+ },
+ {
+  "id": "beb3a0a28f3b",
+  "text": "You look through the telescope, but all you can see is bright blue sky. You need to come back at night.",
+  "parts": [
+   [
+    "narrator",
+    "You look through the telescope, but all you can see is bright blue sky. You need to come back at night."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_star"
+ },
+ {
+  "id": "db238ff19df7",
+  "text": "Isolde has drawn a map of the whole country and marked the little lights she sees from here.\n\nEvery one of them has been crossed out.",
+  "parts": [
+   [
+    "narrator",
+    "Isolde has drawn a map of the whole country and marked the little lights she sees from here.\n\nEvery one of them has been crossed out."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_desk"
+ },
+ {
+  "id": "78d3547f87e7",
+  "text": "The soup smells good, but you are not hungry right now.",
+  "parts": [
+   [
+    "narrator",
+    "The soup smells good, but you are not hungry right now."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "832a635ab313",
+  "text": "You eat a bowl of hot soup. All your hearts are full again.",
+  "parts": [
+   [
+    "narrator",
+    "You eat a bowl of hot soup. All your hearts are full again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "542ea0801f45",
+  "text": "You sleep until the sun comes up. All your hearts are full again.",
+  "parts": [
+   [
+    "narrator",
+    "You sleep until the sun comes up. All your hearts are full again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "8a491b644ffb",
+  "text": "You lie down and fall asleep. When you wake up it is evening, and all your hearts are full again.",
+  "parts": [
+   [
+    "narrator",
+    "You lie down and fall asleep. When you wake up it is evening, and all your hearts are full again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_inn"
+ },
+ {
+  "id": "8ce7280e794a",
+  "text": "This is an old picture of a girl trying on a long red coat. Two dyers are kneeling next to her and fixing the hem.",
+  "parts": [
+   [
+    "narrator",
+    "This is an old picture of a girl trying on a long red coat. Two dyers are kneeling next to her and fixing the hem."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_rooms:_dyer"
+ },
+ {
+  "id": "78bfa66f6d71",
+  "text": "You see a small light over Hearthvale, on the west side of the village near the fence.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light over Hearthvale, on the west side of the village near the fence."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "974fce10519d",
+  "text": "You see a small light in Northvale, a little east of the path to the Sanctum.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in Northvale, a little east of the path to the Sanctum."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "aebf2e4ebb7b",
+  "text": "You see a small light in Sunreach Field, north of the west road and not far from the gorge.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in Sunreach Field, north of the west road and not far from the gorge."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "f685b56722d5",
+  "text": "You see a small light in Sunreach Field, southeast of the road that leads to this city.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in Sunreach Field, southeast of the road that leads to this city."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "72f5959fff3b",
+  "text": "You see a small light at the Burnt Keep, behind some iron bars. Only ash could get through them.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the Burnt Keep, behind some iron bars. Only ash could get through them."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "18851cd619d1",
+  "text": "You see a small light near the mouth of the Rising Canyon.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light near the mouth of the Rising Canyon."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "23033d85c81a",
+  "text": "You see a small light at the edge of Nestwood, close to the thorn gate.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the edge of Nestwood, close to the thorn gate."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "8b7574362913",
+  "text": "You see a small light right here in Sunreach. It is on the flat roof next to the Dawnbell.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light right here in Sunreach. It is on the flat roof next to the Dawnbell."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "dda669d72de2",
+  "text": "You see a small light down in the Yards. It is on top of the old water tower.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light down in the Yards. It is on top of the old water tower."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "0c2ff54830b0",
+  "text": "You see a small light inside the Keep's grounds, high up on a stone balcony.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light inside the Keep's grounds, high up on a stone balcony."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "fbc7e472d0e1",
+  "text": "You see a small light at the very top of Mount Pyre, down inside the crater.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the very top of Mount Pyre, down inside the crater."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "4f2768f8b6b7",
+  "text": "You see a small light in the wall of the Rising Canyon, a long way above the river.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the wall of the Rising Canyon, a long way above the river."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "774b9580a97c",
+  "text": "You see a small light far away in the Ashlands.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light far away in the Ashlands."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "0199969410a9",
+  "text": "You see a small light under the trees of Nestwood. It seems to be shining up through water.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light under the trees of Nestwood. It seems to be shining up through water."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "961cb2c2e929",
+  "text": "You see a small light at the bottom of the gorge, behind the bars of an old drain.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the bottom of the gorge, behind the bars of an old drain."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "0aaf8b4fc48c",
+  "text": "You see a small light on the far shore of the lake, up on one of the rocks.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on the far shore of the lake, up on one of the rocks."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "83448a334122",
+  "text": "You see a small light on top of the Needle, the tall rock west of Kite Hill.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on top of the Needle, the tall rock west of Kite Hill."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "81dd9eb65544",
+  "text": "You see a small light in Sunreach Field, in the middle of some white stones. They only seem to wake up at night.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in Sunreach Field, in the middle of some white stones. They only seem to wake up at night."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "a748dae1268f",
+  "text": "You see a small light in Northvale, behind a wall of thorns. A fire would clear them.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in Northvale, behind a wall of thorns. A fire would clear them."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "a844d2eb3015",
+  "text": "You see a small light under the Dawnbell, behind the bars of the Under-Stair. Only ash could get in there.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light under the Dawnbell, behind the bars of the Under-Stair. Only ash could get in there."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "36552dccb02d",
+  "text": "You see a small light on the canal, inside the old boathouse. The doors are shut, but the water goes in underneath.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on the canal, inside the old boathouse. The doors are shut, but the water goes in underneath."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "fc898443b3d3",
+  "text": "You see a small light in the Keep's grounds, inside the washhouse.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Keep's grounds, inside the washhouse."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "9e3b2c342e97",
+  "text": "You see a small light under the graveyard of the Burnt Keep.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light under the graveyard of the Burnt Keep."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "51146efd23c8",
+  "text": "You see a small light in the Keep's grounds, behind a cracked bell.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Keep's grounds, behind a cracked bell."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "5c2897679c20",
+  "text": "You see a small light on top of the Keep's wall, above the garden door.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on top of the Keep's wall, above the garden door."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "93fd76a2ebd5",
+  "text": "You see a small light up in the treetops, behind one of the huts in Highbough.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light up in the treetops, behind one of the huts in Highbough."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "33eb42da7b8e",
+  "text": "You see a small light deep in Nestwood, behind a painted stone.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light deep in Nestwood, behind a painted stone."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "c9c4d21d5a50",
+  "text": "You see a small light on Mount Pyre, under a bench at the lookout.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on Mount Pyre, under a bench at the lookout."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "4a6d9a49b5ee",
+  "text": "You see a small light on Mount Pyre, near the old water tank.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on Mount Pyre, near the old water tank."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "19b436a82f8c",
+  "text": "You see a small light in the Rising Canyon, at the back of a very narrow crack in the rock.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Rising Canyon, at the back of a very narrow crack in the rock."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "98dd97c366aa",
+  "text": "You see a small light in the Rising Canyon, on top of a thin tower of rock.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Rising Canyon, on top of a thin tower of rock."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "0a3899b7fa3b",
+  "text": "You see a small light in the Ashlands, behind the bars of a painted hall.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Ashlands, behind the bars of a painted hall."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "d79ce0a996fd",
+  "text": "You see a small light in the Ashlands, in an old ship that is lying in the sand.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light in the Ashlands, in an old ship that is lying in the sand."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "331ee55387b1",
+  "text": "You see a small light under Lamp Row, at the back of a wardrobe full of coats.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light under Lamp Row, at the back of a wardrobe full of coats."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "a6e41f3a93ef",
+  "text": "You see a small light on the far shore, inside the sea cave. Somebody keeps food there.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on the far shore, inside the sea cave. Somebody keeps food there."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "f265a84c0502",
+  "text": "You see a small light on the far shore, where they keep the oil for the lamp.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on the far shore, where they keep the oil for the lamp."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "3b647b7d873d",
+  "text": "You see a small light on the lake near the far shore, on the roof of a sunken ship.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light on the lake near the far shore, on the roof of a sunken ship."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "96a4479b5de8",
+  "text": "You see a small light at the bottom of the gorge, in the middle of some flowers.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the bottom of the gorge, in the middle of some flowers."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "2b466bd386e9",
+  "text": "You see a small light at the bottom of the gorge, behind a waterfall.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the bottom of the gorge, behind a waterfall."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "6da77dccc06c",
+  "text": "You see a small light at the bottom of the gorge, with thorns all around it.",
+  "parts": [
+   [
+    "narrator",
+    "You see a small light at the bottom of the gorge, with thorns all around it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:LIGHTS"
+ },
+ {
+  "id": "023f8ba0151c",
+  "text": "You look through the telescope. The stars are very bright, but there are no small lights tonight. You have found everything in the places you know.",
+  "parts": [
+   [
+    "narrator",
+    "You look through the telescope. The stars are very bright, but there are no small lights tonight. You have found everything in the places you know."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/sunreach_sky:look"
+ },
+ {
+  "id": "1a56e55a0922",
+  "text": "You got the LONG SCARF!",
+  "parts": [
+   [
+    "narrator",
+    "You got the LONG SCARF!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "e0660cc17d51",
+  "text": "You got the OLD BELL ROPE!",
+  "parts": [
+   [
+    "narrator",
+    "You got the OLD BELL ROPE!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "c54d0a29dcaf",
+  "text": "You got the SURVEYOR'S HAT!",
+  "parts": [
+   [
+    "narrator",
+    "You got the SURVEYOR'S HAT!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "dc4c9a5f5f87",
+  "text": "You got the BRASS SPYGLASS!",
+  "parts": [
+   [
+    "narrator",
+    "You got the BRASS SPYGLASS!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "0ec62517759d",
+  "text": "You got the SACK OF SEAWEED!",
+  "parts": [
+   [
+    "narrator",
+    "You got the SACK OF SEAWEED!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "2e6c5ac60492",
+  "text": "You got the GIANT LEEK!",
+  "parts": [
+   [
+    "narrator",
+    "You got the GIANT LEEK!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "db7be286a6a1",
+  "text": "You got the JAR OF MUSHROOM GLUE!",
+  "parts": [
+   [
+    "narrator",
+    "You got the JAR OF MUSHROOM GLUE!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "6eda8afab4bf",
+  "text": "You got the JAR OF CLIFF HONEY!",
+  "parts": [
+   [
+    "narrator",
+    "You got the JAR OF CLIFF HONEY!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "eecc94e8d660",
+  "text": "You got the SKY STONE!",
+  "parts": [
+   [
+    "narrator",
+    "You got the SKY STONE!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "83275abba940",
+  "text": "You got the BAR OF SKY IRON!",
+  "parts": [
+   [
+    "narrator",
+    "You got the BAR OF SKY IRON!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:GOT"
+ },
+ {
+  "id": "b20b5b1a5d01",
+  "text": "He puts it on. It goes around his neck four times.",
+  "parts": [
+   [
+    "narrator",
+    "He puts it on. It goes around his neck four times."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "4b6a1fd85292",
+  "text": "He looks out over the water for a long time.",
+  "parts": [
+   [
+    "narrator",
+    "He looks out over the water for a long time."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "24d443221333",
+  "text": "He digs it into the ground right away. Then he pulls up his biggest leek, and it is almost as tall as you are.",
+  "parts": [
+   [
+    "narrator",
+    "He digs it into the ground right away. Then he pulls up his biggest leek, and it is almost as tall as you are."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "06371216082c",
+  "text": "He starts to cook, and soon there are people leaning out of every window to smell it.",
+  "parts": [
+   [
+    "narrator",
+    "He starts to cook, and soon there are people leaning out of every window to smell it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "294f4af07ec0",
+  "text": "She sticks the two halves together. Then she sticks her sleeve to the kite by accident, and it takes a while to get it off again.",
+  "parts": [
+   [
+    "narrator",
+    "She sticks the two halves together. Then she sticks her sleeve to the kite by accident, and it takes a while to get it off again."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "8c1f6ab0cf66",
+  "text": "She puts four big spoons of it into her cup and tries it. Then she sits quietly for a while and smiles.",
+  "parts": [
+   [
+    "narrator",
+    "She puts four big spoons of it into her cup and tries it. Then she sits quietly for a while and smiles."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "50840cafaef3",
+  "text": "She is gone for a while. When she comes back, her face is black with soot, and she is carrying a bright bar of metal.",
+  "parts": [
+   [
+    "narrator",
+    "She is gone for a while. When she comes back, her face is black with soot, and she is carrying a bright bar of metal."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:deal"
+ },
+ {
+  "id": "253ad19c4b25",
+  "text": "The EMBERBLADE is whole again!\n\nIts edge is as bright as a flame. It hits twice as hard now.",
+  "parts": [
+   [
+    "narrator",
+    "The EMBERBLADE is whole again!\n\nIts edge is as bright as a flame. It hits twice as hard now."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/trade:_mend"
  },
  {
   "id": "e9f60120f797",

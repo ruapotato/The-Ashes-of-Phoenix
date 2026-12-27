@@ -132,3 +132,31 @@ static func red_sail(n: Node3D) -> void:
 		WorldProps.part(n, MeshKit.tube(pts, rad, 8, Vector3.RIGHT), _m(Color(0.76, 0.15, 0.10), {"double_sided": true, "grain": 0.3, "grain_scale": 5.0}))
 	for y: float in [0.22, -0.08]:
 		WorldProps.part(n, MeshKit.round_box(Vector3(1.28, 0.014, 0.012), 0.004), _m(Color(0.95, 0.84, 0.62), {"outline": 0.0}), Vector3(0, y, 0.118))
+
+
+## A round leather flask with a brass neck, a strap to carry it by, and a curl of steam at the stopper.
+static func flask(n: Node3D) -> void:
+	flask_body(n)
+	WorldProps.part(n, MeshKit.tube(MeshKit.bezier(Vector3(0.10, 0.36, 0), Vector3(0.40, 0.52, 0.02), Vector3(0.44, 0.06, 0.06), Vector3(0.24, 0.0, 0.12), 14), _same(0.014, 15), 6), _m(Color(0.40, 0.22, 0.12), {"grain": 0.4}))
+
+
+static func flask_body(n: Node3D) -> void:
+	var hide := _m(Color(0.70, 0.36, 0.16), {"color2": Color(0.40, 0.17, 0.08), "gradient": 1.0, "spec": 0.5, "grain": 0.4, "grain_scale": 14.0})
+	var brass := _m(Color(0.96, 0.72, 0.28), {"spec": 1.0, "rim": 0.5, "grain": 0.1})
+	WorldProps.part(n, WorldProps.ball(), hide, Vector3(0, 0.19, 0), Vector3(0.20, 0.20, 0.095))
+	WorldProps.part(n, MeshKit.column([[0.355, 0.066, 0.060], [0.385, 0.052, 0.050], [0.44, 0.048, 0.048], [0.455, 0.058, 0.058], [0.475, 0.056, 0.056]], 16), brass)
+	WorldProps.part(n, MeshKit.column([[0.475, 0.036, 0.036], [0.52, 0.044, 0.044], [0.535, 0.034, 0.034]], 12), _m(Color(0.80, 0.62, 0.40), {"grain": 0.5}))
+	# stitched round the edge, and a small sun pressed into each side
+	WorldProps.part(n, MeshKit.ring(0.200, 0.200, Vector2(0.010, 0.016), 30), _m(Color(0.34, 0.16, 0.08)), Vector3(0, 0.19, 0), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
+	for sz: float in [-1.0, 1.0]:
+		WorldProps.part(n, WorldProps.ball(), brass, Vector3(0, 0.19, sz * 0.088), Vector3(0.050, 0.050, 0.014))
+		for k in 8:
+			var a: float = TAU * k / 8.0
+			WorldProps.part(n, WorldProps.ball(), brass, Vector3(cos(a) * 0.088, 0.19 + sin(a) * 0.088, sz * 0.080), Vector3(0.024, 0.008, 0.008), Vector3(0, 0, a))
+
+
+## The Wingshield with the mirror plate on it.
+static func mirror(n: Node3D) -> void:
+	var em := EmberModel.new()
+	em.build_shield(n, true)
+	em.free()

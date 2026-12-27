@@ -10,7 +10,8 @@ const KNOCK := Vector2(7.2, 3.8)      # a blow that lands: speed away from it, s
 const SHOVE := 2.4                    # a blow on the shield
 # edges. One she all but cleared (shin height) she simply steps up onto; one at the height of her hands she hangs from,
 # until jump (up she goes) or anything else (she lets go). Never an edge more than GRAB_RISE above the ground she left.
-const STEP_LOW := 0.12
+const WALK_UP := 0.40           # a kerb this high she takes in her stride, on foot
+const STEP_LOW := 0.05          # (a hand's breadth of kerb used to stop her dead: too high to walk over, too low to step up)
 const STEP_HIGH := 0.55
 const STEP_TIME := 0.22
 const GRAB_RISE := 1.75
@@ -85,6 +86,12 @@ var _grab_mode := ""         # "step", "hang" or "climb"
 var _floor_y := 0.0          # how high the ground was that she last stood on
 var _flew := false           # her wings have been open since then
 var _hang_said := false
+var _drink := -1.0           # seconds into drinking from a flask, or < 0
+var _guard_up := 0.0         # how long the shield has been up
+var _caught := -1            # the frame in which something was caught on a shield only just raised
+## The mended Emberblade does twice the harm. While a blow of the sword is being dealt this is 2 (else 1): foes that ask how
+## HEAVY a blow is (FoeKit.armour, AshBake) are told the plain one, and only then does it count double.
+static var keen := 1
 var _stab := -1.0            # seconds into a thrust past the shield, or < 0
 var pushing := Vector3.ZERO  # whatever she is pushing sets this, every frame she pushes it: the way it goes
 var _push_t := 0.0
@@ -119,6 +126,7 @@ var _ash_fx: CPUParticles3D
 var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
 var gliding := false         # her wings are open
+var _wedged := 0.0           # how long she has been stuck fast in mid-air (see _wedge_tick)
 var _shut_t := 0.0           # how long she has been dropping with her wings shut
 var _windborne := false      # on a wind, last time she looked
 var _on_wing := false        # ...and were, last frame
@@ -311,6 +319,11 @@ func untouchable() -> bool:
 	return _invuln > 0.0 or _guard_t > 0.0 or _ash > 0.0 or frozen
 
 
+## Whether the blow just caught came as the shield went up, with the mirror plate on it (asked by whatever was thrown).
+func caught_in_time() -> bool:
+	return _caught == Engine.get_physics_frames()
+
+
 ## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
 func hurt(amount: int, from: Vector3) -> void:
 	if dying or _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0:
@@ -329,6 +342,7 @@ func hurt(amount: int, from: Vector3) -> void:
 		return
 	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
 		# caught on the shield: no harm done, just a shove
+		_caught = Engine.get_physics_frames() if _guard_up <= MirrorPlate.IN_TIME and GameState.has_item("mirror") else -1
 		_guard_t = 0.35
 		_reel = 0.08
 		velocity = -toward.normalized() * SHOVE
@@ -486,7 +500,9 @@ func _blow_away() -> void:
 		get_parent().add_child(p)
 		p.global_position = global_position + Vector3(0, 0.55 - 6.0, 0) + global_basis.z * 0.12
 		p.emitting = true
-		get_tree().create_timer(DIE_BLOW * 0.85, false).timeout.connect(func() -> void: p.emitting = false)
+		get_tree().create_timer(DIE_BLOW * 0.85, false).timeout.connect(func() -> void:
+			if is_instance_valid(p):
+				p.emitting = false)
 		get_tree().create_timer(DIE_BLOW + 2.0, false).timeout.connect(p.queue_free)
 
 
@@ -915,6 +931,51 @@ func _room_to_stand(at: Vector3) -> Vector3:
 	return at + Vector3(0, 0.05, 0)
 
 
+## Flick, asked the way: what comes next and then, now and again, what else she is carrying about.
+func _ask_flick() -> void:
+	GameState.show_message(GameState.hint())
+	var also: String = Trade.flick()
+	if also != "":
+		GameState.show_message(also)
+
+
+# ---------------------------------------------------------------- the flask
+
+func start_drink() -> void:
+	if _drink >= 0.0 or not is_on_floor() or jump_attack != 0 or hop != "" or _stab >= 0.0 or _attack >= 0.0 or _ash > 0.0 or _charge > 0.0 or _reel > 0.0 or not Flask.ready_to_drink():
+		return
+	_drink = 0.0
+	guarding = false
+	model.play("drink")
+	Sfx.play("pop", -12.0, 0.8)
+
+
+func _stop_drinking() -> void:
+	if _drink >= 0.0:
+		_drink = -1.0
+		model.anim.drop_act()
+
+
+## She walks slowly and does nothing else until it is down. Anything that stops her before the gulp costs her nothing.
+func _drink_tick(delta: float) -> void:
+	if _drink < 0.0:
+		return
+	if frozen or swimming or _grab_t >= 0.0 or _ash > 0.0 or GameState.message_text != "" or (not is_on_floor() and _coyote <= 0.0):
+		_stop_drinking()
+		return
+	var before: float = _drink
+	_drink += delta
+	_ignore_input = maxf(_ignore_input, 0.03)
+	if before < Flask.GULP and _drink >= Flask.GULP:
+		Flask.swallow()
+		Sfx.play("splash", -20.0, 2.0)
+		Sfx.play("item", -12.0, 1.4)
+		_flare_fx.global_position = global_position + Vector3(0, 0.6, 0)
+		_flare_fx.restart()
+	if _drink >= Flask.TIME:
+		_drink = -1.0
+
+
 ## Watches the story for things worth a pose - a find to hold up, a sign to read, someone speaking -
 ## without the world having to tell her.
 func _watch_story(delta: float) -> void:
@@ -940,7 +1001,7 @@ func _watch_story(delta: float) -> void:
 		elif not frozen:
 			_posed = true
 			if found != "":
-				model.held_item = found
+				model.held_item = str({"brightblade": "emberblade", "mirror": "wingshield"}.get(found, found))
 				model.play("item")
 			elif msg.begins_with("Flick"):
 				model.play("flicktalk")
@@ -1098,7 +1159,7 @@ func _swim_tick(delta: float) -> void:
 				_ignore_input = 0.25
 				near.action.call()
 			elif Input.is_action_just_pressed("hint"):
-				GameState.show_message(GameState.hint())
+				_ask_flick()
 		var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam and iv.length() > 0.01:
@@ -1189,16 +1250,19 @@ func _edge_ahead(dir: Vector3, low: float, high: float) -> Vector3:
 
 
 func _try_grab(dir: Vector3) -> bool:
-	if is_on_floor() or _coyote > 0.0 or _grab_wait > 0.0 or _reel > 0.0 or dir.length() < 0.4 or velocity.y > 1.2 or hop != "" or jump_attack != 0 or _attack >= 0.0 or _ignore_input > 0.0:
+	var afoot: bool = is_on_floor()
+	if afoot and not is_on_wall():
+		return false
+	if (_coyote > 0.0 and not afoot) or _grab_wait > 0.0 or _reel > 0.0 or dir.length() < 0.4 or velocity.y > 1.2 or hop != "" or jump_attack != 0 or _attack >= 0.0 or _ignore_input > 0.0:
 		return false
 	var way: Vector3 = dir.normalized()
-	var edge: Vector3 = _edge_ahead(way, STEP_LOW, STEP_HIGH)
+	var edge: Vector3 = _edge_ahead(way, STEP_LOW, WALK_UP if afoot else STEP_HIGH)
 	var mode := "step"
-	if edge == Vector3.INF and velocity.y < 0.0 and not _flew:
+	if edge == Vector3.INF and velocity.y < 0.0 and not _flew and not afoot:
 		# out of a jump or a fall, not out of the air on wings: those she must land with
 		mode = "hang"
 		edge = _edge_ahead(way, STEP_HIGH, GRAB_REACH)
-	if edge == Vector3.INF or edge.y > _floor_y + GRAB_RISE:
+	if edge == Vector3.INF or (not afoot and edge.y > _floor_y + GRAB_RISE):
 		return false
 	_grab_t = 0.0
 	_grab_mode = mode
@@ -1215,6 +1279,60 @@ func _try_grab(dir: Vector3) -> bool:
 		Sfx.play("hit", -16.0, 1.5)
 	velocity = Vector3.ZERO
 	return true
+
+
+## Caught between two steep faces, or in something, she neither stands nor falls. There she has footing enough to
+## jump, and if that does not get her out she is set down on the nearest free floor, or failing that on the last good
+## ground, at no cost: it was not her doing.
+func _wedge_tick(moved: float, due: float, delta: float) -> void:
+	if is_on_floor() or gliding or swimming or _windborne or velocity.y > 0.5 or moved > 0.1 * due:
+		_wedged = 0.0 if is_on_floor() else maxf(0.0, _wedged - delta * 0.5)
+		return
+	_wedged += delta
+	if _wedged < 0.2:
+		return
+	velocity = Vector3.ZERO
+	_coyote = 0.1
+	if jump_attack != 0 or hop != "":
+		jump_attack = 0
+		hop = ""
+		model.anim.drop_act()
+	if _wedged > 1.5:
+		_wedged = 0.0
+		var beside: Vector3 = _nearest_footing()
+		if beside != Vector3.INF:
+			global_position = beside
+		else:
+			get_tree().call_group("main", "respawn")
+
+
+## A free place to stand within a few steps, on the level she last stood on, with no wall between.
+func _nearest_footing() -> Vector3:
+	if absf(global_position.y - _floor_y) > 3.0:
+		return Vector3.INF
+	var space := get_world_3d().direct_space_state
+	var skip: Array[RID] = [get_rid()]
+	var room := PhysicsShapeQueryParameters3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.32
+	cap.height = 1.6
+	room.shape = cap
+	room.collision_mask = collision_mask
+	room.exclude = skip
+	var here := Vector3(global_position.x, _floor_y + 1.2, global_position.z)
+	for far: float in [0.5, 0.9, 1.4, 2.0, 2.7, 3.5]:
+		for k in 12:
+			var there: Vector3 = here + Vector3(sin(TAU * k / 12.0), 0, cos(TAU * k / 12.0)) * far
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(here, there, 5, skip)).is_empty():
+				continue
+			var ground: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(there, there + Vector3(0, -2.2, 0), 1, skip))
+			if ground.is_empty() or (ground["normal"] as Vector3).y < 0.75:
+				continue
+			var stand: Vector3 = (ground["position"] as Vector3) + Vector3(0, 0.05, 0)
+			room.transform = Transform3D(Basis.IDENTITY, stand + Vector3(0, 0.88, 0))
+			if space.intersect_shape(room, 1).is_empty():
+				return stand
+	return Vector3.INF
 
 
 func _let_go() -> void:
@@ -1362,6 +1480,7 @@ func _ride_tick(delta: float) -> void:
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
 	model.shield.visible = GameState.has_item("wingshield")
+	model.set_upgrades(GameState.has_item("brightblade"), GameState.has_item("mirror"))
 	model.set_grip(true, true, GameState.has_item("wand"))
 	model.tired = GameState.hearts <= 1 and GameState.max_hearts > 1
 	model.charge = 0.0
@@ -1456,12 +1575,18 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 	q.collision_mask = _sword_area.collision_mask
 	q.exclude = [get_rid()]
 	var n := 0
+	var keen_edge: bool = GameState.has_item("brightblade")
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 24):
 		var b: Object = hit["collider"]
 		if b == null or b == self or _struck.has(b) or not b.has_method("take_hit"):
 			continue
 		_struck.append(b)
-		b.call("take_hit", self, dmg)
+		if keen_edge and (b.has_method("armour") or b is AshBake):
+			keen = 2
+			b.call("take_hit", self, dmg)
+			keen = 1
+		else:
+			b.call("take_hit", self, dmg * (2 if keen_edge else 1))
 		Sfx.play("hit", -5.0, randf_range(0.9, 1.1) * (0.8 if dmg > 1 else 1.0))
 		n += 1
 	return n
@@ -1469,6 +1594,7 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 
 func _end_moves() -> void:
 	_stab = -1.0
+	_stop_drinking()
 	if _grab_t >= 0.0:
 		_let_go()
 	if jump_attack != 0:
@@ -1556,6 +1682,9 @@ func _physics_process(delta: float) -> void:
 	model.tired = GameState.hearts <= 1 and GameState.max_hearts > 1
 	model.charge = _charge
 	_watch_story(delta)
+	Trade.catch_up()
+	model.set_upgrades(GameState.has_item("brightblade"), GameState.has_item("mirror"))
+	_drink_tick(delta)
 	if frozen:
 		velocity = Vector3.ZERO
 		model.animate(delta, 0.0)
@@ -1611,8 +1740,10 @@ func _physics_process(delta: float) -> void:
 			rekindle()
 		elif Input.is_action_just_pressed("breath") and GameState.has_item("breath"):
 			_breath_hold = 0.001
+		elif Input.is_action_just_pressed("drink"):
+			start_drink()
 		elif Input.is_action_just_pressed("hint"):
-			GameState.show_message(GameState.hint())
+			_ask_flick()
 		elif Input.is_action_just_pressed("attack"):
 			if not is_on_floor() and _coyote <= 0.0:
 				start_jump_attack()
@@ -1681,8 +1812,9 @@ func _physics_process(delta: float) -> void:
 		_yaw_was.pop_front()
 	var face := Vector3(sin(_yaw_was[0]), 0.0, cos(_yaw_was[0]))
 	var swinging: bool = _attack >= 0.0
-	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging
-	var pace: float = 0.35 if (swinging or guarding) else 1.0
+	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging and _drink < 0.0
+	_guard_up = _guard_up + delta if guarding else 0.0
+	var pace: float = 0.35 if (swinging or guarding or _drink >= 0.0) else 1.0
 	var target: Vector3 = dir * SPEED * pace
 	var accel: float = ACCEL if is_on_floor() else ACCEL * 0.35
 	if jump_attack == 2:
@@ -1781,7 +1913,10 @@ func _physics_process(delta: float) -> void:
 	_flew = _flew or gliding
 	_shut_t = _shut_t + delta if not gliding and velocity.y < 0.0 and not is_on_floor() else 0.0
 	_grab_wait = maxf(0.0, _grab_wait - delta)
+	var before: Vector3 = global_position
+	var due: float = velocity.length() * delta
 	move_and_slide()
+	_wedge_tick(global_position.distance_to(before), due, delta)
 	if _try_grab(dir):
 		return
 	if hop != "":

@@ -120,6 +120,18 @@ func _ready() -> void:
 	check("shield up and pressing forward: she leaps and brings the blade down, for two", post.hits == [2] and top > 0.4, "%s, %.2f m high, at %s" % [post.hits, top, ember.global_position])
 	Input.action_release("block")
 	post.queue_free()
+	# ---- kerbs, walked into with no jump: up to her shins she goes up them as anybody would; a bench stops her
+	for k in 8:
+		var high: float = [0.05, 0.08, 0.10, 0.14, 0.20, 0.28, 0.36, 0.80][k]
+		var kx: float = 12.0 + k * 2.0
+		box(Vector3(kx, Y + high * 0.5, -8), Vector3(1.8, high, 4))
+		await put(Vector3(kx, Y + 0.1, -4.5))
+		Input.action_press("move_forward")
+		await frames(50)
+		Input.action_release("move_forward")
+		await frames(8)
+		var mounted: bool = absf(ember.global_position.y - (Y + high)) < 0.03 and ember.global_position.z < -6.0
+		check("a kerb of %d cm: %s" % [roundi(high * 100.0), "she walks up it" if high < 0.4 else "it stops her"], mounted == (high < 0.4), "%.2f up, %.1f past the edge" % [ember.global_position.y - Y, -6.0 - ember.global_position.z])
 	# ---- a shin-high edge: never down on the way up
 	await put(Vector3(-20, Y + 0.1, -3.2))
 	Input.action_press("move_forward")

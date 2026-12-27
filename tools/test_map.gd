@@ -404,7 +404,7 @@ func _world() -> void:
 	await shot("world_all")
 	# closer: every small name is written somewhere
 	var small := {}
-	for v: Array in [["keep", Vector2(-95, -95)], ["canyon", Vector2(85, -130)], ["gorge", Vector2(-205, 0)], ["ash", Vector2(-212, 133)], ["shore", Vector2(40, 205)], ["pyre", Vector2(0, -170)], ["wood", Vector2(150, 160)]]:
+	for v: Array in [["sunreach", Vector2(192, 0)], ["keep", Vector2(-95, -95)], ["canyon", Vector2(85, -130)], ["gorge", Vector2(-205, 0)], ["ash", Vector2(-212, 133)], ["shore", Vector2(40, 205)], ["pyre", Vector2(0, -170)], ["wood", Vector2(150, 160)]]:
 		ms.zoom = 3.4
 		ms.middle = v[1]
 		await frames(20)

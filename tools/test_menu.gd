@@ -371,7 +371,7 @@ func _run() -> void:
 	# ---------------------------------------------------------------- clean up
 	gs.save_path = gs.SAVE_PATH
 	st.path = st.PATH
-	for f: String in [tmp_save, tmp_cfg]:
+	for f: String in [tmp_save, tmp_save + ".bak", tmp_cfg]:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)
 	check("the player's real save and settings were not touched", _hash("user://save.json") == real_save and _hash("user://settings.cfg") == real_cfg)

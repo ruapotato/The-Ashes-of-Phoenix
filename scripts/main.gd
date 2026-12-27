@@ -32,7 +32,7 @@ const OPENING: Array[String] = [
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
-const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(182, 0), 0.75], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14], "canyon": [Vector2(85, -128), 0.14], "pyre": [Vector2(0, -162), 0.26], "shore": [Vector2(40, 204), 0.2], "ashlands": [Vector2(-215, 130), 0.14], "gorge": [Vector2(-200.5, -9.9), 0.22]}
+const MAP_FRAME := {"village": [Vector2(-250, 0), 1.0], "hollow": [Vector2(-250, -124), 0.8], "field": [Vector2(0, 0), 1.0 / 3.0], "town": [Vector2(188, 0), 0.34], "nestwood": [Vector2(152, 152), 0.14], "grounds": [Vector2(-95, -95), 0.14], "canyon": [Vector2(85, -128), 0.14], "pyre": [Vector2(0, -162), 0.26], "shore": [Vector2(40, 204), 0.2], "ashlands": [Vector2(-215, 130), 0.14], "gorge": [Vector2(-200.5, -9.9), 0.22]}
 ## What each place plays. (An area may still say otherwise with meta "music"; anything not named here does.)
 const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "field", "town": "town", "nestwood": "nestwood", "heartwood": "heartwood", "grounds": "grounds", "keep": "keep",
 	"canyon": "canyon", "aerie": "aerie", "pyre": "pyre", "mine": "mine", "shore": "shore", "seacave": "shrine", "understair": "understair", "thehollow": "thehollow",
@@ -82,6 +82,8 @@ func _ready() -> void:
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
+	if not Rematch.allows(target):
+		return
 	if target in UNBUILT:
 		GameState.toast("Nothing beyond here yet: still being built")
 		return
@@ -92,6 +94,7 @@ func goto(target: String, instant: bool = false) -> void:
 	var prev: String = area_name
 	if area:
 		area.queue_free()
+		area = null               # (nobody may reach for it in the frame between: a freed area can close the game)
 		await get_tree().process_frame
 	match target:
 		"sanctum":
@@ -139,6 +142,10 @@ func goto(target: String, instant: bool = false) -> void:
 			area = KeepGrounds.new()    # inside the Burnt Keep's walls
 		"home", "smithy", "house_maren", "house_pip", "house_tolle":
 			area = Interior.new(target)      # inside a Hearthvale hut; its door leads back to the village
+		"sr_star", "sr_inn", "sr_foundry", "sr_dyer":
+			area = SunreachRoom.new(target)  # inside a house in Sunreach; its door leads back to the city
+		"afterhall":
+			area = AfterHall.new()           # the Ring under the Roost, once it is all over
 		"barrow":
 			area = Barrow.new()              # under the hill shrine: down the well, out by the stone door
 		_:
@@ -147,7 +154,7 @@ func goto(target: String, instant: bool = false) -> void:
 	area.name = "Area"
 	area_name = target
 	add_child(area)
-	var spawn: Array = area.spawn_for(prev)
+	var spawn: Array = Rematch.place(area.spawn_for(prev))
 	player.global_position = spawn[0]
 	player.rotation.y = spawn[1]
 	player.velocity = Vector3.ZERO
@@ -185,8 +192,8 @@ func goto(target: String, instant: bool = false) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# F9: a debug short-cut to a fresh game (players use New Game on the title screen)
-	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_F9 and _title_cam == null:
+	# F9: a short-cut to a fresh game while building it, only with `-- debug` (it writes over the save)
+	if OS.get_cmdline_user_args().has("debug") and event is InputEventKey and event.pressed and event.physical_keycode == KEY_F9 and _title_cam == null:
 		GameState.new_game()
 		GameState.save_game()
 		boot_mode = "new"
@@ -213,7 +220,7 @@ func _show_title() -> void:
 	if GameState.save_path == Chapters.SAVE:
 		GameState.save_path = Chapters.real_save          # (back from a chapter: Continue means the real journey)
 	_kept_save_path = GameState.save_path
-	var has_save: bool = FileAccess.file_exists(GameState.save_path)
+	var has_save: bool = GameState.has_save()
 	hud.menu.finished_once = has_save and GameState.saved_flag("game_done")
 	GameState.save_path = ""            # nothing that happens behind the title may write the save
 	GameState.new_game()
@@ -453,6 +460,10 @@ func apply_graphics() -> void:
 
 
 func respawn() -> void:
+	if Rematch.died(player):
+		return                       # it was only a memory
+	if area == null:
+		return                    # she is between two places: the next one will set her down
 	var spawn: Array = area.respawn_point() if area.has_method("respawn_point") else area.spawn_for("")
 	player.global_position = spawn[0]
 	player.velocity = Vector3.ZERO

@@ -478,6 +478,7 @@ func _people() -> void:
 	clem.lead = _clem
 	bea.lead = _bea
 	ambrose.lead = _ambrose
+	ambrose.trader = "ambrose"
 
 
 func _verse(who: String) -> void:
@@ -485,6 +486,10 @@ func _verse(who: String) -> void:
 
 
 func _dorrit() -> String:
+	if GameState.flag("gg_told") or GameState.flag("gg_verse_dorrit") and not GameState.flag("gg_truth"):
+		var after: String = AfterWords.once(dorrit, "Dorrit")
+		if after != "":
+			return after
 	if GameState.flag("gg_told"):
 		return "Dorrit: \"Forty strokes. She must have used the good axe.\"\n\nShe looks up at the end of the bridge for a while.\n\nDorrit: \"I don't think we should build the middle part again. She had a good reason.\""
 	if GameState.flag("gg_truth"):
@@ -535,6 +540,8 @@ func _clem() -> String:
 				g.say("Clem: \"One of them went TUP?\"\n\nHe turns pale.\n\nClem: \"Then it's rotten. Here, take this wedge. I painted it red. Push it in under the bad post, and hit it hard. It won't fit under the good ones.\"")
 				return " "
 			return "Clem: \"You have to test all three posts. %s so far. Go up the west stairs, along the walkway, and hit each one with your sword.\"" % ["None", "One", "Two"][mini(2, _heard())]
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Clem", "gorge")[0])
 	if GameState.flag("gg_told"):
 		return "Clem: \"I changed the number on our sign. Now it tells you how long the bridge has been safe.\""
 	if GameState.flag("gg_middle"):
@@ -570,6 +577,8 @@ func _bea() -> String:
 				GameState.save_game()
 				return " "
 			return "Bea: \"%s so far! Look in the places where the song does NOT go. One is the quiet way, one is the old man's mouth, and one is the dark way.\"" % ["None", "One", "Two"][boats_found()]
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Bea", "gorge")[0])
 	if GameState.flag("gg_middle"):
 		return "Bea: \"You rode on its back! I want to do that, too! Dad says I have to wait until I'm thirty.\""
 	return "Bea: \"I'm building a new boat! This one is going to have a lid.\""
@@ -584,6 +593,10 @@ func _ambrose() -> String:
 		return "Ambrose: \"I have a new label. It says FOUND, and it's for the bridge.\"\n\nHe looks up and smiles."
 	if GameState.flag("gg_middle"):
 		return "Ambrose: \"You found the middle of the bridge! I wrote a label for it forty years ago, just in case.\""
+	if Trade.stage() >= 4:
+		return "Ambrose: \"The surveyor got his hat back? That's the first time anybody has ever got something back from here!\""
+	if Trade.stage() == 3:
+		return "Ambrose: \"I hope you find the surveyor. If he doesn't want his hat anymore, just bring it back.\""
 	return Villager.by_story([["night", "Ambrose: \"At night I can hear things falling into the water. It's mostly boots. I don't know why people take their boots off up there.\""],
 		["", "Ambrose: \"Last month a hat came down. It belongs to a surveyor. If you meet one without a hat, please tell him that I have it.\""]]).call()
 

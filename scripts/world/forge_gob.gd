@@ -39,10 +39,12 @@ func _physics_process(delta: float) -> void:
 		var who: Object = hit["collider"]
 		if who == ember and ember.has_method("hurt"):
 			ember.hurt(1, global_position - dir)
+			MirrorPlate.turn(ember as EmberPlayer, owner_body, global_position)
 	elif ember and (ember.global_position + Vector3(0, 0.9, 0)).distance_to(global_position + step) < 0.6:
 		struck = true
 		if ember.has_method("hurt"):
 			ember.hurt(1, global_position - dir)
+			MirrorPlate.turn(ember as EmberPlayer, owner_body, global_position)
 	if struck or _life <= 0.0:
 		queue_free()
 		return

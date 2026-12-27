@@ -36,7 +36,7 @@
   "WEST pan goes down. The west",
   "You write it on your hand.  to",
   "The WEST pan goes down. The west",
-  "The EAST pan goes down. The east",
+  "The EAST pan goes down. The east", "^You have an? (black )?(LONG SCARF|OLD BELL|SURVEYOR|BRASS SPY|SACK OF|GIANT LEEK|JAR OF|SKY STONE|BAR OF)",
   "You write the number on your hand\\.  to"
  ],
  "skip_in": [
@@ -58,7 +58,7 @@
   "hint": "the hint button",
   "whistle": "the whistle button",
   "map": "the map button",
-  "pause": "the pause button"
+  "pause": "the pause button", "drink": "the drink button"
  },
  "names": {
   "Flick": "flick",
@@ -143,7 +143,7 @@
   "Henkeeper Dalla": "dalla",
   "Granny Iseult": "iseult",
   "Tibb": "tibb",
-  "Sorrel": "sorrel"
+  "Sorrel": "sorrel", "Postwoman Petra": "petra", "Sella": "sella", "Wim": "wim", "Old Abel": "abel", "Magda": "magda", "Boatman Corwin": "corwin", "Kit": "kit", "Dill": "dill", "Glassblower Tobias": "tobias", "Cooper Rolf": "rolf", "Old Odger": "odger", "Lorcan": "lorcan", "Mrs Amble": "amble", "Nettie": "nettie", "Greta": "greta", "Isolde": "isolde", "Bettina": "bettina", "Granny Ines": "ines", "Rolf": "rolf"
  },
  "quotes": [
   [
@@ -418,14 +418,6 @@
    ]
   ],
   [
-   "it's the only one I have. It costs",
-   "0..49"
-  ],
-  [
-   "You look hurt, Ember. A cup",
-   "0..4"
-  ],
-  [
    "No wind is coming out here. ",
    [
     "The Kettle",
@@ -510,6 +502,7 @@
     ]
    ]
   ],
+  ["How is it going? You still have ", "1..4"],
   [
    "You rang \u0000 strokes, but",
    "7..9"

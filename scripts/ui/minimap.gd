@@ -185,7 +185,7 @@ func _enter(a: Node3D, id: String) -> void:
 	if AreaChart.open_air(a):
 		chart = AreaChart.new(a, id)
 		add_child(chart)
-		metres = 74.0 if id == "field" or id == "ashlands" else (40.0 if chart.span < 200.0 else 56.0)
+		metres = 74.0 if id == "field" or id == "ashlands" else (40.0 if chart.span < 200.0 or id == "town" else 56.0)
 		_mat.set_shader_parameter("rooms", false)
 		_show_chart.call_deferred()
 	else:

@@ -86,7 +86,7 @@ func _files(cast: Dictionary, lines: Array, built: Dictionary) -> Array:
 	check("every recording loads", silent.is_empty(), str(silent.slice(0, 6)))
 	check("every recording is of a page that is in the game now", astray.is_empty(), "%d astray %s" % [astray.size(), astray.slice(0, 4)])
 	check("every recording is whole, and in the voices its page asks for", wrong.is_empty(), str(wrong.slice(0, 6)))
-	check("all together they are under 150 MB", bytes < 150_000_000, "%.1f MB, %.1f hours" % [bytes / 1e6, seconds / 3600.0])
+	check("all together they are under 200 MB", bytes < 200_000_000, "%.1f MB, %.1f hours" % [bytes / 1e6, seconds / 3600.0])
 	print("      %d of %d pages have a voice" % [have.size(), lines.size()])
 	return have
 

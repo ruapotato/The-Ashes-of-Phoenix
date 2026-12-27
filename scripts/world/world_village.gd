@@ -186,6 +186,7 @@ func _pen() -> void:
 	dalla = v.villager(at.x, at.y, ga, {"robe": Color(0.66, 0.36, 0.22), "hair": Color(0.40, 0.24, 0.14), "apron": true, "hat": "straw"}, [start_herding])
 	dalla.routine = [[0.0, _door(4) + Vector2(1.5, 0.5)], [6.2, at], [19.6, _door(4) + Vector2(1.5, 0.5)]]
 	dalla.indoors_at_night = true
+	dalla.lead = func() -> String: return "" if herding.running else AfterWords.once(dalla, "Henkeeper Dalla")
 	v.signpost(PEN.x + 8.5, PEN.y - 5.5, 0.8, "DALLA'S PEN\n\nThese phoenixes are not pets. They stay because they like it here.\n(And because Dalla feeds them.)")
 
 
@@ -279,6 +280,7 @@ func _story() -> void:
 			["ashform", "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\""],
 			["", "Granny Iseult: \"Go and have some fun, dear. You have plenty of time.\""]]),
 	])
+	granny.trader = "iseult"
 	# Pip's slate
 	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.6, -2.4), 1.9)
 	WorldProps.box(slate, Vector3(0.9, 0.7, 0.05), Vector3(0, 0.42, 0), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.012}), Vector3(-0.3, 0, 0), false, 0.0)
@@ -290,7 +292,7 @@ func _story() -> void:
 	WorldProps.part(slate, WorldProps.ball(), Mats.toon(Color(0.55, 0.55, 0.58), {"outline": 0.0}), Vector3(0.14, 0.66, -0.03), Vector3(0.05, 0.05, 0.01), Vector3(-0.3, 0, 0))
 	for k in 3:
 		WorldProps.part(slate, WorldProps.ball(), chalk, Vector3(-0.32 + k * 0.1, 0.7 + (k % 2) * 0.04, -0.04), Vector3(0.02, 0.012, 0.005))
-	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.\n---\nFlick: \"That's a bit creepy. Pip probably made him up. Can we go now?\"", 2.0)
+	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "There is a new drawing on the slate. It shows the Roost again, with lots of orange birds.\n\nThe grey man is still there, but now he is small, and he has a smile. A girl with red hair is holding his hand." if GameState.flag("game_done") else "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.\n---\nFlick: \"That's a bit creepy. Pip probably made him up. Can we go now?\"", 2.0)
 	if pip:
 		pip.lines.append(Villager.by_story([["night", "Pip: \"Please don't tell Mum I'm outside. I'm supposed to be in bed.\""], ["", "Pip: \"That's the quiet man. He stands by the Roost at night, when everyone is asleep. Mum says it was a dream, but I really saw him. He doesn't have a face.\""]]))
 	# the Roost's roots, after dark
@@ -300,6 +302,10 @@ func _story() -> void:
 			GameState.show_message("Flick: \"It's probably a badger. A really, really big one. Can we go and stand somewhere else, please?\"")
 		else:
 			GameState.show_message("The bark is warm. You can hear the phoenixes moving around up in the branches."))
+	if GameState.flag("game_done"):
+		roots.action = func() -> void:
+			GameState.show_message("You put your ear against the bark. Nobody is breathing down there anymore. It is quiet, and warm.")
+			GameState.show_message("Flick: \"It's a nice kind of quiet, isn't it?\"")
 	roots.position = WorldProps.gnd(v, Village.ROOST.x - 1.2, Village.ROOST.y - 3.6) + Vector3(0, 1.0, 0)
 	v.add_child(roots)
 

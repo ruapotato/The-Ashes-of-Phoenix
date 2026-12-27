@@ -39,6 +39,7 @@ const FILE_THEMES: Array[String] = ["village", "northvale", "field", "town", "ni
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.seed = 5
+	Settings.apply_audio()     # (the buses the ones below send to)
 	for i in 8:
 		var p := AudioStreamPlayer.new()
 		p.bus = &"Sfx"          # sounds and music each have a bus, so Options can turn them down (see Settings)
@@ -46,8 +47,7 @@ func _ready() -> void:
 		_players.append(p)
 	for i in 2:
 		var m := AudioStreamPlayer.new()
-		m.bus = &"Music"
-		m.volume_db = OFF_DB
+		m.bus = channel("music%d" % i, &"Music")
 		add_child(m)
 		_music.append(m)
 	for th: String in FILE_THEMES:
@@ -59,8 +59,7 @@ func _ready() -> void:
 				_file[th] = st
 	for b: String in Music.BEDS:
 		var bp := AudioStreamPlayer.new()
-		bp.bus = &"Sfx"
-		bp.volume_db = OFF_DB
+		bp.bus = channel("bed_" + b, &"Sfx")
 		add_child(bp)
 		_beds[b] = [bp, OFF_DB, OFF_DB]
 	_build()
@@ -75,11 +74,32 @@ func _exit_tree() -> void:
 		_thread.wait_to_finish()
 
 
+## A bus of its own for something that fades while it plays. NEVER change the volume_db of a player that is playing:
+## the engine then frees the old volumes while its mixing thread may still be reading them, and now and then that
+## closes the game (found 2026-12-26, tools/test_sound.gd). A bus's volume is one number and safe to change.
+static func channel(called: String, into: StringName) -> StringName:
+	var bus := StringName("ch_" + called)
+	if AudioServer.get_bus_index(bus) < 0:
+		AudioServer.add_bus()
+		var i: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, bus)
+		AudioServer.set_bus_send(i, into)
+		AudioServer.set_bus_volume_db(i, OFF_DB)
+	return bus
+
+
+static func fade_to(bus: StringName, db: float) -> void:
+	var i: int = AudioServer.get_bus_index(bus)
+	if i >= 0 and AudioServer.get_bus_volume_db(i) != db:
+		AudioServer.set_bus_volume_db(i, db)
+
+
 func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
 	if not _streams.has(sound):
 		return
 	var p: AudioStreamPlayer = _players[_next]
 	_next = (_next + 1) % _players.size()
+	p.stop()                   # (before its volume is touched: see channel)
 	p.stream = _streams[sound]
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
@@ -134,7 +154,7 @@ func _start_music(theme: String) -> void:
 	var p: AudioStreamPlayer = _music[_music_on]
 	p.stream = _file[theme] if _file.has(theme) else _long["music_" + theme]
 	_music_db[_music_on] = OFF_DB
-	p.volume_db = OFF_DB
+	fade_to(p.bus, OFF_DB)
 	p.play()
 
 
@@ -181,7 +201,7 @@ func _process(delta: float) -> void:
 		var p: AudioStreamPlayer = _music[i]
 		var want: float = MUSIC_DB if (i == _music_on and current_music != "" and not music_muted) else OFF_DB
 		_music_db[i] = move_toward(_music_db[i], want, 24.0 * delta)
-		p.volume_db = _music_db[i]
+		fade_to(p.bus, _music_db[i])
 		if p.playing and want <= OFF_DB and _music_db[i] <= OFF_DB + 0.5:
 			p.stop()
 	if not long_ready:
@@ -192,7 +212,7 @@ func _process(delta: float) -> void:
 		var target: float = e[1]
 		var cur: float = move_toward(float(e[2]), target, 28.0 * delta)
 		e[2] = cur
-		bp.volume_db = cur
+		fade_to(bp.bus, cur)
 		if target > OFF_DB and not bp.playing:
 			bp.play(_rng.randf() * 3.0)
 		elif target <= OFF_DB and cur <= OFF_DB + 0.5 and bp.playing:

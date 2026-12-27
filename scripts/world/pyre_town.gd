@@ -11,6 +11,7 @@ extends Node3D
 const L := preload("res://scripts/world/pyre_land.gd")
 const K := preload("res://scripts/world/pyre_kit.gd")
 const HAT := 60
+const MIRROR := 260
 const PASTY := 12
 const CLINKER_TIME := 58.0
 
@@ -247,6 +248,16 @@ func open_shop() -> void:
 			"buy": func() -> String:
 				GameState.heal_full()
 				return "You eat the turnip end first, and then the jam. All your hearts are full again."},
+		{"id": "mirror", "name": "Mirror plate", "price": MIRROR, "pic": ShopPics.mirror, "closes": true,
+			"what": "Polished steel for your shield. Raise the shield just before something thrown at you hits it, and it flies back.",
+			"sold": func() -> bool: return GameState.has_item("mirror"),
+			"gone": "Cuthbert Rowe: \"There was only the one plate, and it's on your shield. It looks good there!\"",
+			"no": func() -> String: return "" if GameState.has_item("wingshield") else "Cuthbert Rowe: \"It goes on the front of a shield. You need to have a shield first.\"",
+			"poor": func() -> String: return "Cuthbert Rowe: \"It took me a whole winter to polish that. It's %d sunstones, and you have %d. I'll keep it for you.\"" % [MIRROR, GameState.sunstones],
+			"buy": func() -> String:
+				GameState.items["mirror"] = true
+				GameState.save_game()
+				return "Cuthbert fixes the MIRROR PLATE to the front of your shield!\n\nNow you can send things back that are thrown at you. Raise your shield with {block} just before they hit it.\n---\nCuthbert Rowe: \"You have to be quick. If you just stand there and hold it up, it's only a shield.\"\n---\nFlick: \"I can see myself in it! Hello, Flick!\""},
 	]})
 
 
@@ -688,12 +699,14 @@ func _people() -> void:
 			["flag:py_wheel", "Marta Gudge: \"You can ride up now. Go left at the top. Watch out for the steam, and if you see pebbles falling, get out of the way.\""],
 			["", "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel. Just follow it, and fix whatever gets in its way.\""]])])
 	marta.lead = _marta
+	marta.trader = "marta"
 	_person("otho", -22.4, 6.6, 2.4, {"robe": Color(0.34, 0.44, 0.26), "hair": Color(0.72, 0.70, 0.66), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
 			[W, "Otho Peck: \"The ground is warm, even in winter! I've planted a hundred leeks, and they're growing so fast!\""],
 			["", "Otho Peck: \"Leeks take a long time to grow. You have to be patient.\""]]),
 		"Otho Peck: \"People ask me why I only grow leeks. I just like leeks.\""], [[0.0, Vector2(-22.4, 6.6)]])
 	(folk["otho"] as Villager).lead = _otho
+	(folk["otho"] as Villager).trader = "otho"
 	var dilly := _person("dilly", -43.2, 5.6, 1.1, {"robe": Color(0.30, 0.50, 0.56), "hair": Color(0.76, 0.40, 0.20), "apron": true}, [
 		Villager.by_story([
 			[W, "Dilly Farrow: \"The water is hot again! Go on, get in. There's plenty of room.\""],
@@ -711,6 +724,12 @@ func _people() -> void:
 			["night", "Mrs Winnow: \"You can sleep on the bench by the fire, love. You don't have to pay. Nobody should be cold this winter.\""],
 			["", "Mrs Winnow: \"Welcome to the Warm Hearth. This is the last fire in town, so we all look after it. Come and rest for a bit, you look tired.\""]]),
 		"Mrs Winnow: \"My great-gran told me about a girl who stayed here once. She had red hair, and she worked up at the Forge. Every evening she came down, all black with soot, and ate a whole pie. She never told anyone her name.\"\n---\nFlick: \"A whole pie? That sounds like you!\""])
+	(folk["winnow"] as Villager).lead = func() -> String:
+		if Flask.empties() == 0:
+			return ""
+		Flask.fill(3)
+		Sfx.play("pickup", -8.0, 0.8)
+		return "Mrs Winnow: \"Is that flask empty, love? Give it here. Nobody leaves my house without something hot.\"\n\nShe fills it with tea and gives it back to you."
 	var enoch := _person("enoch", 3.3, 8.2, -2.4, {"robe": Color(0.36, 0.34, 0.40), "hair": Color(0.90, 0.88, 0.85), "beard": true, "staff": false, "scale": 0.94}, [
 		Villager.by_story([
 			[W, "Old Enoch: \"I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it.\""],
@@ -799,6 +818,8 @@ func _enoch() -> String:
 			return "Old Enoch: \"Number Seventeen should be down in mine Number Two, wherever Amos ate his lunch. Go in through the old tunnel, on the road below the town. And be careful with fire down there.\""
 		2:
 			return "Old Enoch: \"Is that really Number Seventeen? Thank you. Would you hang it up for me? I'll watch from here.\""
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Old Enoch", "pyre")[0])
 	return "Old Enoch: \"I wrote Amos a letter, to tell him that his tag is home. He'll laugh so much.\""
 
 

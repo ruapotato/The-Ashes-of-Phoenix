@@ -412,20 +412,28 @@ func _show_stock() -> void:
 	_sold_tag.visible = sold
 
 
+const FLASK_PRICE := 30
+const FLASK_GOT := "You got a FLASK!\n\nIt is full of Orra's forge-tea. Press {drink} to drink it when you are hurt. It gives you back four hearts.\n---\nSmith Orra: \"When it's empty, bring it back here. Anybody who sells tea can fill it for you.\""
+
+
 ## What she says as the shop opens.
 func orra_greets() -> String:
 	if not GameState.has_item("wingshield"):
-		return "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs %d sunstones, and you have %d.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones]
+		return "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs %d sunstones.\"" % VillageBuild.SHIELD_PRICE
 	if not GameState.whole():
-		return "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones, and you have %d. If that's too much, you can rest by my fire for free.\"" % GameState.sunstones
+		return "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free.\""
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Smith Orra", "smithy")[0])
 	return "Smith Orra: \"That shield looks good on you! If you get hurt out there, come back and have some forge-tea.\""
 
 
 ## Talking to Orra, or using her counter from either end.
 func orra_shop() -> void:
+	if Trade.deal("orra", self):
+		return
 	var well := func() -> String:
 		return "Smith Orra: \"You're not hurt, so you don't need that right now. Keep your money.\"" if GameState.whole() else ""
-	ShopMenu.open_shop(self, {"title": "ORRA - SMITH", "greet": orra_greets(), "wares": [
+	var wares: Array = [
 		{"id": "wingshield", "name": "Wingshield", "price": VillageBuild.SHIELD_PRICE, "pic": ShopPics.shield, "closes": true,
 			"what": "Hold {block} to raise it. It blocks attacks from the front.",
 			"sold": func() -> bool: return GameState.has_item("wingshield"),
@@ -452,7 +460,19 @@ func orra_shop() -> void:
 			"buy": func() -> String:
 				TruePhoenix.strikes = 0
 				return "You scatter some feed on the doorstep. The phoenixes are not angry with you anymore."},
-	]})
+	]
+	if GameState.has_item("wingshield"):          # (first things first: nobody should be short of a shield for the sake of tea)
+		wares.append({"id": "flask", "name": "Flask", "price": FLASK_PRICE, "pic": ShopPics.flask, "closes": true,
+			"what": "Take some hot tea with you. Press {drink} to drink it when you are hurt.",
+			"sold": func() -> bool: return Flask.has("orra"),
+			"gone": "Smith Orra: \"You've got my only flask already. When it's empty, bring it back and I'll fill it for you.\"",
+			"poor": func() -> String: return "Smith Orra: \"The flask is %d sunstones. It keeps tea hot all day long.\"" % FLASK_PRICE,
+			"buy": func() -> String:
+				Flask.gain("orra")
+				GameState.save_game()
+				HeldUp.show_it(self, ShopPics.flask, "You got a FLASK!")
+				return FLASK_GOT})
+	ShopMenu.open_shop(self, {"title": "ORRA - SMITH", "greet": orra_greets(), "wares": wares})
 
 
 func _sell_shield() -> String:

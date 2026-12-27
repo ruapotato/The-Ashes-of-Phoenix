@@ -512,6 +512,17 @@ func _build(action: String) -> Array:
 				[0.66, {"a1": V(-1.06, 0.66, -0.04), "e1": V(-2.34), "hd": V(-0.20, 0.0, 0.0), "tr": V(-0.10, 0.0, 0.0), "hp": V(0, 0.004, -0.015)}],
 				[1.0, {}],
 			])
+		"drink":      # the flask from her belt to her mouth, head back, and down again (Flask.TIME long)
+			var sip: Dictionary = {"a1": V(-0.80, 0.52, -0.20), "e1": V(-2.04), "hd": V(-0.34, -0.03, 0.03), "tr": V(-0.13, 0.05, 0.0), "hp": V(0, 0.0, -0.015), "wd": V(0.0)}
+			return _fill([
+				[0.0, {}],
+				[0.20, {"a1": V(-0.35, 0.10, -0.12), "e1": V(-1.25), "hd": V(0.12, -0.12, 0.0), "tr": V(0.06, -0.05, 0.0)}],
+				[0.42, sip, "out"],
+				[0.62, sip.merged({"hd": V(-0.42, -0.03, 0.03), "a1": V(-0.86, 0.52, -0.20)}, true)],
+				[0.86, sip],
+				[1.02, {"a1": V(-0.45, 0.12, -0.14), "e1": V(-1.20), "hd": V(0.05, -0.05, 0.0)}],
+				[1.25, {}],
+			])
 		"flicktalk":
 			return _fill([[0.0, {}], [0.6, {"hd": V(-0.30, 0.24, -0.11), "tr": V(-0.04, 0.06, 0.0), "ey": V(0.06, 0.13)}], [1.1, {}]], false)
 		"jump_attack":    # in the air: blade swept up over her head, knees tucked. Holds at 0.18 s until
@@ -1177,7 +1188,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		hr.x -= TAU * fu * fu * (3.0 - 2.0 * fu)
 		if fu >= 1.0:
 			_flip_t = -1.0
-	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (push_w > 0.3 or _act in ["chest", "whistle", "ledge", "haul", "collapse"] or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
+	var hand_busy: bool = ride_w > 0.3 or swim_w > 0.3 or (not _act_cancel and (push_w > 0.3 or _act in ["chest", "whistle", "drink", "ledge", "haul", "collapse"] or (_act == "item" and not (m.held_item in ["emberblade", "wingshield"]))))
+	m.flask.visible = _act == "drink" and not _act_cancel and _act_t > 0.10 and _act_t < 1.10
 	_stow = move_toward(_stow, 1.0 if hand_busy else 0.0, delta / 0.10)
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
 	_prop_w = move_toward(_prop_w, 1.0 if show_prop else 0.0, delta * 5.0)

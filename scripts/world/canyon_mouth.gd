@@ -211,7 +211,7 @@ func _calm(at_once: bool) -> void:
 
 
 func _person() -> void:
-	plum = Villager.new({"robe": Color(0.36, 0.40, 0.50), "hair": Color(0.45, 0.36, 0.24), "hat": "straw", "staff": false, "scale": 1.02}, [
+	plum = Villager.new({"robe": Color(0.36, 0.40, 0.50), "hair": Color(0.45, 0.36, 0.24), "staff": false, "scale": 1.02}, [
 		Villager.by_story([
 			["flag:cn_mouth", "Surveyor Plum: \"You turned off the wind? There was a handle?\"\n\nHe writes something in his notebook.\n\nSurveyor Plum: \"I'm going to write that I knew it all the time.\""],
 			["rekindle", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind keeps blowing me out. It blows, and then it stops for a moment. In that moment I can run as far as those stones, but then there's nothing to hide behind.\n\nThere used to be walls here. If only somebody could put them back up!\""],
@@ -219,6 +219,7 @@ func _person() -> void:
 		Villager.by_story([
 			["flag:cn_mouth", "Surveyor Plum: \"You go first, please. I'd like to stay behind this rock for a while.\""],
 			["", "Surveyor Plum: \"If I were you, I'd leave something behind each wall, so that I could go back there if the wind got me.\""]])])
+	plum.trader = "plum"
 	plum.position = _on(247.4, -362.4)
 	plum.rotation.y = 0.7
 	add_child(plum)

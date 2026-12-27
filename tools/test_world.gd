@@ -1163,7 +1163,9 @@ func _part_save() -> void:
 	check("load: errands, carried things, secrets and places come back", ok and GameState.quest("rings") == 2 and GameState.quest("chick") == 1 and GameState.flag("chick_carried") and int(GameState.flags["fish"]) == 3 and GameState.flag("cache_needle") and int(GameState.flags["cull_kills"]) == 4 and GameState.flag("seen_kite_hill"))
 	check("load: time of day comes back (and it is night)", is_equal_approx(GameState.time_of_day, 21.25) and GameState.is_night(), "%.2f" % GameState.time_of_day)
 	check("load: sunstones, items and area come back", GameState.sunstones == 77 and GameState.has_item("phoenix_plume") and GameState.area == "field")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
+	for tail: String in ["", ".bak"]:
+		if FileAccess.file_exists(tmp + tail):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp + tail))
 	GameState.save_path = real
 	check("scratch save removed, real save path restored", not FileAccess.file_exists(tmp) and GameState.save_path == GameState.SAVE_PATH)
 	GameState.new_game()

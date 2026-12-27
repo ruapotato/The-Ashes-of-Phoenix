@@ -394,6 +394,8 @@ func _wall_feel(r: Cell, cols: Array, hw: float, verts: PackedVector3Array, rows
 		var cs := CollisionShape3D.new()
 		var sh := BoxShape3D.new()
 		var tall: float = (r.h + (6.0 if r.crown else 0.0) if r.tube or r.crown else hw + 1.6) - y0
+		if tall < 0.05:
+			continue                      # a doorway as tall as the wall leaves nothing over it
 		sh.size = Vector3(along.length() + (0.0 if ca[2] else 0.25), tall, 1.0)
 		cs.shape = sh
 		cs.position = Vector3(at.x, r.c.y + y0 + tall * 0.5, at.y)

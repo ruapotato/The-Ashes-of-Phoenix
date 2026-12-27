@@ -58,7 +58,7 @@ static func open_shop(from: Node, p_shop: Dictionary) -> ShopMenu:
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var m := ShopMenu.new()
 	m.shop = p_shop
-	m.wares = p_shop["wares"]
+	m.wares = Flask.offer(p_shop["wares"])
 	current = m
 	layer.add_child(m)
 	(host if host != null else tree.root).add_child(layer)

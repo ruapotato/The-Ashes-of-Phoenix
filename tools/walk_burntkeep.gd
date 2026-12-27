@@ -58,10 +58,19 @@ func release_all() -> void:
 func problem(t: String) -> void:
 	problems.append("%s: %s" % [stage, t])
 	print("   !! PROBLEM ", t, "   she is at ", ember.global_position, " in ", f.here)
+	print("      state: grab %s %.2f, wedged %.2f, floor %s, vel %s, jump held %s, prompt %s" % [ember._grab_mode, ember._grab_t, ember._wedged, ember.is_on_floor(), ember.velocity, Input.is_action_pressed("jump"), GameState.prompt_text])
 
 
 ## One physics frame. Messages are read (at a reader's pace, on paper) and dismissed with "interact".
 func tick() -> void:
+	# caught by an edge after a knock: anybody would climb up
+	if ember._grab_mode == "hang" and ember._grab_t > 0.35:
+		Input.action_release("jump")
+		await get_tree().physics_frame
+		Input.action_press("jump")
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		Input.action_release("jump")
 	while GameState.message_text != "":
 		var t: String = GameState.message_text
 		if t != _last_msg:
@@ -755,7 +764,8 @@ func _s_run() -> bool:
 				await tick()
 			release_all()
 			await wait(0.2)
-			if ember.global_position.x > 58.6:
+			# (the next barrel may still catch her at the far end and throw her back: then it is the gangway again)
+			if ember.global_position.x > 58.6 and await go(Vector3(60.0, 0, -36.4), 0.4, 22.0, true):
 				break
 			print("   off the gangway, or never on it: she is at ", ember.global_position)
 		if ember.global_position.x < 58.6:

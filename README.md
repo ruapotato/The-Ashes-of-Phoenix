@@ -40,13 +40,17 @@ Keyboard and mouse or a controller; the on-screen button names follow whichever 
 | Pause menu (resume, map, controls, options, save, quit) | Esc | Start |
 | Map and errands | Tab (Esc closes) | Back (B closes) |
 | Fullscreen on / off | F11 or Alt+Enter | Options |
-| Music on / off | M | click the right stick |
+| Drink from a flask | G | click the right stick |
+| Music on / off | M | (volume in Options) |
 
 Review modes: `ember`, `emberback`, `emberzoom`, `emberanim` (frames for a clip), `bird`, `sunstone`, `world`,
 and `play` - a scripted playthrough of the first dungeon that drives the real game objects.
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
 - **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`). Each of the six is dressed as whoever lives in it (`village_homes.gd`: roofs are drawn and made solid from one shape). The barrow's mouth in the shrine hill (`barrow_mouth.gd`) is a way out only.
+  Once the game is finished: garlands, flowers and candles, new things to say everywhere (`after_words.gd`), and a small door in
+  the back of the Roost (`after_village.gd`) down to the Ring (`after_hall.gd`), where the eight bosses can be fought again
+  (`after_rematch.gd`: the journey is put away first and put back after). With every cage open the birds come home to the Roost.
 - **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon. The Sanctum's front (`sanctum_front.gd`) is set into a mountain of its own; the lake temple and the town mausoleum are `dungeon_fronts.gd`, and all three are built with `masonry.gd`.
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   A kilometre across (about two and a half minutes by road on foot, half that on Pinch), in eight regions:
@@ -102,15 +106,19 @@ The last room of every dungeon holds a medallion (`scripts/world/medal.gd`); the
 shows the set of eight.
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.
-Options (fullscreen, volumes, camera) are kept in `user://settings.cfg`, apart from the save. F9 is a debug
-short-cut to a fresh game; `-- windowed` and `-- nograb` leave the window and the pointer alone for one run.
+Options (fullscreen, volumes, camera) are kept in `user://settings.cfg`, apart from the save. The save before
+the last is kept beside it (`save.json.bak`) and used if the newest is broken. With `-- debug`, F9 starts a fresh game; `-- windowed` and `-- nograb` leave the window and the pointer alone for one run.
 
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.
 
 ## The living world
 - Day and night (12-minute day), weather, villagers with routines, wildlife, phoenix flocks (three blows and they all come).
-- Sunreach town (open by day): market, shops, notice board, the Dawnbell, a shooting gallery.
-- Seven errands, four hidden caches, eight caged phoenixes, night enemies (wisps, thornbacks).
+- Sunreach (open by day; with the post badge, always): inside the old wall the market, shops, notice board, the Dawnbell and a shooting gallery (`town.gd`).
+  Outside it, on three sides (`sunreach_*.gd`: `land` is the ground, `build` the houses, `city` where everything stands): the **Steps**, three terraces of
+  houses whose roofs can be walked, with the star house on top; the **Yards**, an old quarry full of workshops; the **Wash**, with a canal, an inn and a dye yard.
+  Four houses to go into (`sunreach_rooms.gd`), two errands (`sunreach_folk.gd`), a dare over the roofs (`sunreach_run.gd`), and a telescope that by night
+  shows where something is still hidden (`sunreach_sky.gd`: a new cage or cache anywhere needs a line there). `tools/test_sunreach.tscn` plays it.
+- Errands, hidden caches, caged phoenixes (all counted on the map screen), night enemies (wisps, thornbacks).
 - Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
 - Riding: shield button spurs, attack = pincers, use or jump dismounts.
 - Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
@@ -121,6 +129,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   `-- voicelog` writes every page shown without a recording to `user://voice_missing.txt`.
 
 - Everything sold is sold through one menu (`scripts/ui/shop_menu.gd`; pictures in `shop_pics.gd`): Orra, Vessa and Oda, Gil, Cuthbert, Merrin, Pell.
+- The long swap (`trade.gd`, its things in `trade_pics.gd`): Granny Iseult's scarf, swapped ten times round the whole world, ends with Orra mending the
+  Emberblade (twice the damage). Three flasks (`scripts/player/flask.gd`: Orra, Merrin, Hettie) carry tea for later; the mirror plate (`mirror_plate.gd`,
+  Cuthbert) sends thrown things back when the shield goes up just in time. `tools/test_trade.tscn -- play [chain|flask|mirror|blade]` tests all of it.
 - Washing lines (`world_wash.gd`) are walked under by the posts, and through in the middle: the cloth lies over her and swings.
 
 ## Tests (all take `-- play`, which also stops them touching the save)
@@ -130,9 +141,14 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rooms.tscn -- play [sanctum ...]` - what every dungeon's rooms owe her: chains on locked doors (`scripts/world/door_lock.gd`), heart pots in every sealed fight.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_entrances.tscn -- play [sanctum ...]` - going in at each dungeon's door (`scripts/world/threshold.gd`); `shots` and a window render `screens/enter_*.png`.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_medals.tscn -- play` - the medallions: found, held up, kept, given to old saves; `shots` and a window render `screens/medal_*.png`.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_monkey.tscn -- play area=field secs=240 seed=1 [early] [hop] [rush]` - a player who does anything at all,
+  at random: watches for script errors, falling out of the world, dead controls and places she cannot leave. `hop` drops her into rooms all over a dungeon,
+  `rush` tears her from place to place in the middle of everything. Run many seeds side by side.
+- `tools/test_save.tscn`, `test_wedge.tscn`, `test_sound.tscn` (all `-- play`) - damaged save files; being caught between steep walls; sounds that fade.
 - `tools/dungeon_plans.md` - every dungeon as it is now (path, ideas, what was left), and the survey made before the rebuilding.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`). `walk_sanctum -- play extras` does what players really do there: die in every room, fall into every pit, give every wrong answer, leave and come back.
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).
+- `tools/test_after.tscn -- play [sanctum ... thehollow row quit door birds words]` - after the ending: every rematch won, lost, given up and quit, with the whole of GameState compared; the birds; what people say.
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
 - `tools/test_field.tscn -- world [reach|finds|times|life|map|fps|shots]` - the big field: everything can be walked to, every discovery can be made (with real inputs), crossing times, frame rates, review pictures (`-- laps` times the build).
 - `./godot --headless --fixed-fps 60 -s tools/test_input.gd -- play` - controller and keyboard bindings, button names, music files.

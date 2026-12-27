@@ -363,7 +363,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_hurt = 0.2
 		turned(from)
 		return
-	hp -= d
+	hp -= d * (EmberPlayer.keen if from is EmberPlayer else 1)
 	last_blow = from
 	_hurt = 0.28
 	_blow_t = 0.0

@@ -60,6 +60,7 @@ class Glob extends Node3D:
 		if ember and (ember.global_position + Vector3(0, 0.9, 0)).distance_to(global_position) < 0.65:
 			if ember.has_method("hurt"):
 				ember.hurt(1, global_position - vel.normalized() * 0.6)
+				MirrorPlate.turn(ember as EmberPlayer, owner_body, global_position)
 			queue_free()
 		elif not hit.is_empty() or _life <= 0.0:
 			queue_free()

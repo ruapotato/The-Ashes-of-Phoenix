@@ -74,6 +74,8 @@ const ITEM_TIPS := {
 	"egg": ["Phoenix egg: press {egg} to put it down. Press {egg} again to come back to life where it is.", "egg"],
 	"rekindle": ["Rekindle: face something broken and press {rekindle} to repair it. Only one thing stays repaired at a time.", "rekindle"],
 	"updraft": ["Updraft: while you glide, let go of {jump} and tap it again to fly higher. You can do this three times in a row.", "jump"],
+	"flask": ["Flask: press {drink} to drink hot tea when you are hurt. It gives you back four hearts.", "drink"],
+	"mirror": ["Mirror plate: raise the shield with {block} just before something thrown at you hits it, and it flies back.", "block"],
 	"breath": ["Second Breath: tap {breath} to heal.  Hold it by a fallen enemy to bring it back as a friend. Hold again to make it wait.", "breath"],
 }
 const TIP_ACTION := {"jump": "jump", "talk": "interact", "flick": "hint"}
@@ -586,6 +588,26 @@ func _plume(center: Vector2, s: float) -> void:
 	draw_line(center + Vector2(0, s * 0.9), center + Vector2(0, -s * 0.7), Color(1.0, 0.9, 0.5), 2.0)
 
 
+## Her flasks, side by side: gold-brown with tea in them, an outline without.
+func _flasks(at: Vector2) -> void:
+	for i in Flask.owned():
+		var c := at + Vector2(i * 25.0, 3.0)
+		var body := PackedVector2Array()
+		for k in 21:
+			var a: float = -PI * 0.5 + 0.45 + (TAU - 0.9) * k / 20.0
+			body.append(c + Vector2(cos(a), sin(a)) * 10.5)
+		body.append(c + Vector2(-4.0, -15.0))
+		body.append(c + Vector2(4.0, -15.0))
+		var has_tea: bool = i < Flask.full()
+		draw_colored_polygon(body, Color(0.76, 0.38, 0.14) if has_tea else Color(0.16, 0.09, 0.08, 0.75))
+		if has_tea:
+			draw_circle(c, 3.6, Color(1.0, 0.76, 0.3))
+			draw_arc(c, 7.4, PI * 1.05, PI * 1.45, 8, Color(1.0, 0.90, 0.70), 1.6, true)
+		body.append(body[0])
+		draw_polyline(body, Color(0.32, 0.12, 0.05) if has_tea else Color(0.62, 0.46, 0.34), 1.8, true)
+		draw_rect(Rect2(c + Vector2(-4.5, -19.0), Vector2(9.0, 4.0)), Color(1.0, 0.76, 0.3) if has_tea else Color(0.62, 0.46, 0.34))
+
+
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	if title_mode:
@@ -698,6 +720,8 @@ func _draw() -> void:
 				pts.append(bc + Vector2(cos(a) * 12.0, maxf(sin(a) * 12.0, level)))
 			draw_colored_polygon(pts, Color(0.55, 0.85, 1.0) if full else Color(0.30, 0.45, 0.62))
 		draw_arc(bc, 14.0, 0.0, TAU, 28, Color(1.0, 0.76, 0.3) if full else Color(0.45, 0.42, 0.45), 2.0, true)
+	if Flask.owned() > 0:
+		_flasks(Vector2(slot + 40.0 * (int(GameState.has_item("phoenix_plume")) + int(GameState.has_item("wand")) + int(GameState.has_item("ashform")) + int(GameState.has_item("egg")) + int(GameState.has_item("rekindle")) + int(GameState.has_item("breath"))), 158))
 	if GameState.has_item("updraft") and flyer != null and (flyer.gliding or flyer._wings_t < 0.7):
 		# three small feathers beside her while she flies: the wingbeats she has left
 		for i in EmberPlayer.BEATS:

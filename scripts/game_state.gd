@@ -45,6 +45,7 @@ const QUESTS := {
 	"herd": {"title": "Birds in the Pen", "who": "Henkeeper Dalla, Hearthvale", "what": "Shoo the four loose true phoenixes back into Dalla's pen before her patience runs out.", "reward": "an ember shard"},
 	"chick": {"title": "The Lost Chick", "who": "Maren, Hearthvale", "what": "Maren's chick rode off in a peddler's basket. It was last heard cheeping near Nestwood, south-east of Sunreach Field.", "reward": "an ember shard"},
 	"fish": {"title": "A Fish from Mirrormere", "who": "Old Tolle, Hearthvale", "what": "Take Tolle's rod to the old dock on Mirrormere, catch a real fish, and bring it home to him.", "reward": "an ember shard"},
+	"trade": {"title": "One Thing for Another", "who": "Granny Iseult, Hearthvale", "what": "Give what you carry to somebody who needs it, and see what they give you for it.", "reward": "something for the Emberblade"},
 	"parcel": {"title": "Voss's Parcel", "who": "Peddler Voss, Sunreach Field", "what": "Carry the peddler's parcel across the field to his sister Vessa's stall in Sunreach market.", "reward": "30 sunstones"},
 	"rings": {"title": "The Kite Hill Run", "who": "Jory, Kite Hill", "what": "Glide from the top of Kite Hill through every ring before the sand runs out.", "reward": "an ember shard"},
 	"targets": {"title": "Sparks at the Fair", "who": "Barker Quill, Sunreach market", "what": "Hit eight targets with the wand before the bell.", "reward": "an ember shard"},
@@ -57,11 +58,13 @@ const QUESTS := {
 	"letter": {"title": "Number Six", "who": "Ned, Lamp Row", "what": "Deliver Ned's last letter to Number Six, Lamp Row.", "reward": "an ember shard"},
 	"boats": {"title": "The Trestle Fleet", "who": "Bea, under the broken bridge", "what": "Find Bea's three boats, one down each way the raftmen's song does not go.", "reward": "an ember shard"},
 	"sound": {"title": "Sound Timber", "who": "Clem, under the broken bridge", "what": "Hit the three props along the catwalk, listen, and tell Clem if one is wrong.", "reward": "60 sunstones"},
+	"redcloth": {"title": "The Red Cloth", "who": "Sella the dyer, the Wash, Sunreach", "what": "Someone took Sella's red cloth while it was still wet. Follow the red drops from the dye yard and find out who has it.", "reward": "an ember shard"},
+	"letters": {"title": "Five Letters", "who": "Postwoman Petra, the Wash, Sunreach", "what": "Deliver five letters in the city. They are for: the lady who sleeps all day, the man whose garden is on a roof, the loudest woman in Sunreach, the man who makes things to hold water, and the woman with the cleanest hands.", "reward": "40 sunstones and a post badge"},
 }
 
 ## Places for the map. pos is in map space (metres, Sunstone Circle at the origin, north up).
-const CAGES := 15        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
-const CACHES := 23
+const CAGES := 16        # caged true phoenixes in the whole world, and hidden caches (the map counts them)
+const CACHES := 24
 
 const PLACES := {
 	"hearthvale": {"title": "Hearthvale", "pos": Vector2(-250, 0)},
@@ -112,6 +115,9 @@ const PLACES := {
 	"pyre_pass": {"title": "Pyre Pass", "pos": Vector2(0, -128)},
 	"mount_pyre": {"title": "Mount Pyre", "pos": Vector2(0, -196)},
 	"sunreach": {"title": "Sunreach", "pos": Vector2(182, 0)},
+	"sunreach_steps": {"title": "The Steps", "pos": Vector2(188, -25)},
+	"sunreach_yards": {"title": "The Yards", "pos": Vector2(213, 0)},
+	"sunreach_wash": {"title": "The Wash", "pos": Vector2(188, 24)},
 }
 
 
@@ -158,7 +164,8 @@ func _enter_tree() -> void:
 	_keys("pause", [KEY_ESCAPE])
 	_button("pause", JOY_BUTTON_START)
 	_keys("mute_music", [KEY_M])
-	_button("mute_music", JOY_BUTTON_RIGHT_STICK)
+	_keys("drink", [KEY_G])
+	_button("drink", JOY_BUTTON_RIGHT_STICK)        # (the pad has no button to spare for the music: Options has its volume)
 	_axis("attack", JOY_AXIS_TRIGGER_RIGHT, 1.0)
 	Input.joy_connection_changed.connect(_on_joy_connection)
 
@@ -171,13 +178,13 @@ var pad_device := 0
 
 const KEY_LABELS := {
 	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
-	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "hint": "T", "whistle": "H",
+	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "drink": "G", "hint": "T", "whistle": "H",
 	"map": "Tab", "pause": "Esc", "mute_music": "M",
 }
 const PAD_LABELS := {
 	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
-	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "hint": "D-pad up", "whistle": "D-pad down",
-	"map": "Back", "pause": "Start", "mute_music": "R3",
+	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "drink": "R3", "hint": "D-pad up", "whistle": "D-pad down",
+	"map": "Back", "pause": "Start", "mute_music": "in Options",
 }
 ## The same buttons as they are printed on other pads (Godot numbers buttons by position).
 const PAD_STYLES := {
@@ -506,22 +513,55 @@ func save_game() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if (args.has("play") or args.has("world")) and save_path == SAVE_PATH:
 		return
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
+	if save_path == "":
+		return
+	# written beside the old one and only then put in its place: if the computer goes off in the middle, one
+	# whole save is still there. The one before is kept too, as <name>.bak.
+	var fresh: String = save_path + ".new"
+	var f := FileAccess.open(fresh, FileAccess.WRITE)
+	if f == null:
+		push_warning("The game could not be saved: %s" % error_string(FileAccess.get_open_error()))
+		return
+	f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
+	f.close()
+	if _read_file(fresh).is_empty():
+		return                              # (a full disk: leave the old save alone)
+	if not _read_file(save_path).is_empty():
+		DirAccess.rename_absolute(save_path, save_path + ".bak")
+	DirAccess.rename_absolute(fresh, save_path)
+
+
+## A save file as it stands, or {} if it is missing or not whole.
+func _read_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()                  # (parse_string would shout about a broken file; it is not an error here)
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+
+## The save, or the one before it if that one is broken or gone; {} if there is no journey at all.
+func _read_save() -> Dictionary:
+	if save_path == "":
+		return {}
+	var data: Dictionary = _read_file(save_path)
+	return data if not data.is_empty() else _read_file(save_path + ".bak")
+
+
+func has_save() -> bool:
+	return not _read_save().is_empty()
 
 
 ## One flag out of the save, without loading it.
 func saved_flag(id: String) -> bool:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path)) if FileAccess.file_exists(save_path) else null
-	return data is Dictionary and bool((data.get("flags", {}) as Dictionary).get(id, false))
+	var got: Variant = _read_save().get("flags", {})
+	return got is Dictionary and bool((got as Dictionary).get(id, false))
 
 
 func load_game() -> bool:
-	if not FileAccess.file_exists(save_path):
-		return false
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if not data is Dictionary:
+	var data: Dictionary = _read_save()
+	if data.is_empty():
 		return false
 	sunstones = int(data.get("sunstones", 0))
 	shards = int(data.get("shards", 0))

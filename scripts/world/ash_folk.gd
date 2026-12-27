@@ -160,6 +160,7 @@ func _dorcas() -> void:
 	for q: Array in [[2.45, 1.4, 0.30], [2.62, 0.75, 0.25]]:
 		WorldProps.part(b, CanyonKit.lathe([[0.0, 0.0], [0.0, float(q[2]) * 0.62], [float(q[2]) * 1.15, float(q[2]) * 0.86], [float(q[2]) * 1.15, float(q[2]) * 0.74], [float(q[2]) * 0.8, float(q[2]) * 0.70], [float(q[2]) * 0.78, 0.0]], 14), AshKit.mat("iron"), Vector3(q[0], PORCH, q[1]))
 	dorcas = Villager.new({"robe": Color(0.72, 0.34, 0.20), "hair": Color(0.82, 0.80, 0.77), "apron": true, "scale": 1.02}, [_dorcas_says])
+	dorcas.trader = "dorcas"
 	dorcas.position = b.transform * Vector3(0.35, PORCH, 1.75)
 	dorcas.rotation.y = b.rotation.y
 	add_child(dorcas)
@@ -274,6 +275,8 @@ func _dorcas_says() -> String:
 		GameState.flags["al_n2"] = true
 		a.say("Dorcas: \"That big pile of ash by the tree never goes to the fires. I think it has found something it likes better.\"\n---\nDorcas: \"You'd need something even warmer than a fire to move it. I don't know what that could be.\"")
 		return " "
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Dorcas", "ashlands")[0])
 	return str(Villager.by_story([
 		["flag:al_out", "Dorcas: \"All that ash used to lie on my step in the evening. Now it doesn't seem to know where to go.\""],
 		["night", "Dorcas: \"I think there used to be more stars in the sky. Do you remember that, too?\""],
@@ -282,10 +285,14 @@ func _dorcas_says() -> String:
 
 func _sit() -> void:
 	GameState.heal_full()
+	var filled: bool = Flask.empties() > 0
+	Flask.fill(3)
 	var late: bool = GameState.is_night()
 	GameState.set_time(7.5 if late else 19.6)
 	Sfx.play("item", -10.0, 0.8)
 	a.say("The tea is strong and very hot. You sit and talk for a while.\n\n%s All your hearts are full again." % ("When you look up, it is morning." if late else "When you look up, it is evening."))
+	if filled:
+		GameState.show_message("Dorcas has filled your flask, too.")
 
 
 # ---------------------------------------------------------------- Ned
@@ -337,6 +344,8 @@ func _ned_says() -> String:
 		GameState.flags["al_reply"] = true
 		a.say("Ned: \"Something strange happened. I went back to look at the letterbox at Number Six, and there was a letter coming OUT of it.\"\n---\nThe envelope is soft and grey. There is no name on it, only a small drawing of someone with long hair.\n\nThere are two words inside:\n\nNOT LONG.\n---\nFlick: \"Not long until what? I don't like this, Ember.\"")
 		return " "
+	if GameState.flag("game_done"):
+		return str(AfterWords.lines_for("Ned", "ashlands")[0])
 	return "Ned: \"I'm going to take a week off. And then I'll ask for a nice town to work in, with people in it.\""
 
 
