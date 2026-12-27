@@ -6,7 +6,7 @@ extends BurntKeepUpper
 const TOP := 18.0
 const RING0 := 11.2
 const RING1 := 16.8
-const BELFRY := Vector3(-17.5, TOP, -5.0)
+const BELFRY := Vector3(-21.0, TOP, -5.0)
 const WATCHES: Array[String] = ["candle", "hound", "owl", "moon", "cat", "cock"]
 const RIGHT_WATCH := 3
 
@@ -66,9 +66,9 @@ func _build_roofs() -> void:
 			var gable: float = 1.5 * absf(sin(p.x * 0.35 + 0.4)) + 1.3 * n.get_noise_2d(p.x, p.y)
 			var y: float = 15.6 + gable - pow(maxf(0.0, radii[j] - 44.0), 1.15) * 0.45
 			# (they part round the weight shaft, which comes up through them)
-			var off: float = p.distance_to(Vector2(-52.0, 0.0))
-			if off < 15.0:
-				y = minf(y, lerpf(7.6, y, smoothstep(10.5, 15.0, off)))
+			var off: float = p.distance_to(Vector2(-59.0, 0.0))
+			if off < 19.0:
+				y = minf(y, lerpf(7.6, y, smoothstep(14.0, 19.0, off)))
 			verts.append(Vector3(p.x, y, p.y - 30.0))
 			uvs.append(p * 0.8)
 	for i in 72:
@@ -88,8 +88,8 @@ func _build_roofs() -> void:
 	for i in 60:
 		var a: float = g.randf() * TAU
 		var rr: float = g.randf_range(24.0, 50.0)
-		var p := Vector3(cos(a) * rr, 15.0, -30 + sin(a) * rr)
-		if p.x > -28 and p.x < -7 and p.z > -14 or absf(p.x) < 10.0 and p.z > -16 or absf(absf(p.x) - 29.0) < 11.0 and absf(p.z + 30.0) < 11.0:
+		var p := Vector3(cos(a) * rr, 14.3, -30 + sin(a) * rr)
+		if p.x > -31 and p.x < -7 and p.z > -14 or absf(p.x) < 13.5 and p.z > -16 or absf(absf(p.x) - 32.0) < 14.0 and absf(p.z + 30.0) < 13.5 or Vector2(p.x + 59.0, p.z + 30.0).length() < 15.0:
 			continue
 		var h: float = g.randf_range(2.0, 5.5)
 		list.append([MeshKit.round_box(Vector3(g.randf_range(0.8, 2.4), h, g.randf_range(0.8, 1.8)), 0.12, 0.12, i % 7), Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.12, 0.12), g.randf() * TAU, g.randf_range(-0.12, 0.12))), p + Vector3(0, h * 0.4, 0))])
@@ -243,10 +243,11 @@ func _leads() -> void:
 	r.back = Vector3(0, TOP + 0.3, -9.0)
 	var edge: PackedVector2Array = sector(Vector2(0, -30), RING0, RING1, 65.0, 115.0, 0.12)
 	var pieces: Array = []
-	for p in Geometry2D.clip_polygons(rect_poly(-8.0, 8.0, -18.6, 4.4), edge):
+	for p in Geometry2D.clip_polygons(rect_poly(-8.0, 8.0, -18.6, -12.4), edge):
 		for q in Geometry2D.intersect_polygons(p, rect_poly(-60, 60, -17.0, 60)):
 			pieces.append(q)
-	slab(pieces, TOP, 0.9, rings("tower", Vector2(0, -4)))
+	pieces.append(rect_poly(-11.0, 11.0, -12.4, 9.4))
+	slab(pieces, TOP, 0.9, rings("tower", Vector2(0, -1.5)))
 	var body := StaticBody3D.new()
 	_root.add_child(body)
 	var list: Array = []
@@ -254,24 +255,32 @@ func _leads() -> void:
 		var tall: float = 1.7 if i % 2 == 0 else 0.95
 		list.append([MeshKit.round_box(Vector3(2.0, tall, 0.8) if along_x else Vector3(0.8, tall, 2.0), 0.10, 0.09, i % 6), Transform3D(Basis.IDENTITY, p + Vector3(0, tall * 0.5, 0))])
 		WorldProps.collider(body, Vector3(2.1, 3.4, 0.8) if along_x else Vector3(0.8, 3.4, 2.1), p + Vector3(0, 1.7, 0))
-	for i in 8:
-		put.call(Vector3(-7.0 + i * 2.0, TOP, 4.0), true, i)
-	for i in 10:
-		var z: float = 3.0 - i * 2.0
-		put.call(Vector3(7.7, TOP, z), false, i)
+	for i in 11:
+		put.call(Vector3(-10.0 + i * 2.0, TOP, 9.0), true, i)
+	for i in 11:
+		var z: float = 8.0 - i * 1.98
+		put.call(Vector3(10.7, TOP, z), false, i)
 		if absf(z + 5.0) > 2.9:
-			put.call(Vector3(-7.7, TOP, z), false, i + 1)
+			put.call(Vector3(-10.7, TOP, z), false, i + 1)
+	for sx: float in [-1.0, 1.0]:          # it narrows, where it joins the round
+		put.call(Vector3(sx * 9.3, TOP, -12.1), true, 1)
+		for i in 2:
+			put.call(Vector3(sx * 7.7, TOP, -13.4 - i * 2.0), false, i)
 	_part(_root, bunch(list), stone("tower"), Vector3.ZERO)
 	# the ridge of the chapel roof, and a weathercock somebody has dressed in a scarf
-	for k in 7:
-		_part(_root, MeshKit.round_box(Vector3(1.8 - 0.1 * k, 0.5, 1.5), 0.12, 0.06, k), stone("tower"), Vector3(0.2 * sin(k * 2.0), TOP + 0.18, 2.4 - k * 1.45)).rotation.z = 0.04 * sin(k * 3.0)
-	WorldProps.collider(body, Vector3(1.6, 0.42, 9.8), Vector3(0, TOP + 0.21, -1.9))
-	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(4.6, TOP, 1.0), Vector3(4.6, TOP + 3.2, 1.0)]), [0.07, 0.04], 6), iron(), Vector3.ZERO)
-	_part(_root, sign_mesh("cock", 1.0, Color(0, 0, 0, 0), Color(0.80, 0.58, 0.22)), painted("sign", {"grain": 0.0}), Vector3(4.6, TOP + 3.7, 1.0)).rotation.y = 0.7
-	_light(Vector3(0, TOP + 3.0, -4), Color(1.0, 0.70, 0.54), 2.6, 13.0)
-	pots([Vector3(6.4, TOP, -11.0), Vector3(6.6, TOP, -10.0)])
+	for k in 10:
+		_part(_root, MeshKit.round_box(Vector3(1.8 - 0.07 * k, 0.5, 1.5), 0.12, 0.06, k), stone("tower"), Vector3(0.2 * sin(k * 2.0), TOP + 0.18, 6.6 - k * 1.45)).rotation.z = 0.04 * sin(k * 3.0)
+	WorldProps.collider(body, Vector3(1.6, 0.42, 14.4), Vector3(0, TOP + 0.21, 0.1))
+	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(7.0, TOP, 5.0), Vector3(7.0, TOP + 3.2, 5.0)]), [0.07, 0.04], 6), iron(), Vector3.ZERO)
+	_part(_root, sign_mesh("cock", 1.0, Color(0, 0, 0, 0), Color(0.80, 0.58, 0.22)), painted("sign", {"grain": 0.0}), Vector3(7.0, TOP + 3.7, 5.0)).rotation.y = 0.7
+	_light(Vector3(0, TOP + 3.4, -2), Color(1.0, 0.70, 0.54), 2.8, 17.0)
+	brazier(Vector3(-7.6, TOP, 5.8), 2.0, 9.0)
+	heap(Vector3(8.4, TOP, -4.6), 1.1, 10, 331, "tower")
+	heap(Vector3(-8.6, TOP, 0.6), 0.9, 8, 332, "tower")
+	timber(Vector3(-9.6, TOP + 0.1, 1.6), Vector3(-7.4, TOP + 1.3, -1.6), 0.34)
+	pots([Vector3(9.2, TOP, -10.4), Vector3(9.5, TOP, -9.4)])
 	_say("leads", "Flick: \"I can see our wood from up here!\"")
-	_pack("leads", "leads", [["m", Vector3(-3, TOP + 3.2, 0)], ["m", Vector3(4, TOP + 3.2, -6)], ["c", Vector3(4, TOP + 0.3, -2)]])
+	_pack("leads", "leads", [["m", Vector3(-5, TOP + 3.2, 3)], ["m", Vector3(6, TOP + 3.2, -6)], ["c", Vector3(5, TOP + 0.3, 1)]])
 
 
 func _tick_towers(ember: EmberPlayer) -> void:
@@ -366,7 +375,7 @@ func _belfry() -> void:
 		return T_BELL + "\n---\nStanding order, nailed underneath: THE RELIEF COMES ON TWO WATCHES AFTER THE GATES ARE SHUT.\n\none CANDLE 6 to 8 . two HOUND 8 to 10 . three OWL 10 to 12\nfour MOON 12 to 2 . five CAT 2 to 4 . six COCK 4 to 6" + ("\n---\nYou remember the gate clock. It stopped at TWENTY MINUTES TO NINE, when the gates were shut." if done("saw_clock") else "\n---\nThe GATE CLOCK stopped at the moment the gates were shut."))
 	_light(BELFRY + Vector3(-1, 4.6, 0), Color(1.0, 0.76, 0.56), 2.8, 11.0)
 	window(r, 1.6, 2.6, 1.5, 2.8, [Color(0.4, 0.9, 0.8), Color(1.0, 0.8, 0.5), Color(0.3, 0.6, 0.7)], 1.8)
-	dress_room("belfry", 5, [Vector3(-24, 0, -5), Vector3(-22.6, 0, -7.4), Vector3(-22.0, 0, -9.0), Vector3(-22.6, 0, -2.6), Vector3(-17.5, 0, 1.5), Vector3(-14, 0, -10)])
+	dress_room("belfry", 5, [Vector3(-27.5, 0, -5), Vector3(-26.1, 0, -7.4), Vector3(-25.5, 0, -9.0), Vector3(-26.1, 0, -2.6), Vector3(-21.0, 0, 1.5), Vector3(-17.5, 0, -10)])
 
 
 func _show_dial() -> void:
@@ -473,13 +482,39 @@ func _clock_room() -> void:
 		_clock_t = 2.2 if on else 0.0
 		for hd in _clock_hands:
 			hd.visible = on)
-	carving(Vector3(-30.6, TOP, -26.6), PI * 0.5 + 0.7, T_CLOCK, "Read the plate")
-	_light(Vector3(-28, TOP + 4.8, -30), Color(1.0, 0.80, 0.60), 3.0, 12.0)
-	_light(Vector3(-32.6, TOP + 3.0, -30), Color(1.0, 0.86, 0.66), 1.8, 7.0)
-	dress_room("clock", 6, [Vector3(-36, 0, -30), Vector3(-35.5, 0, -33), Vector3(-35.5, 0, -27)])
-	pots([Vector3(-24.4, TOP, -35.6), Vector3(-25.4, TOP, -36.2)])
+	carving(Vector3(-33.1, TOP, -26.6), PI * 0.5 + 0.7, T_CLOCK, "Read the plate")
+	_light(Vector3(-30.5, TOP + 4.8, -30), Color(1.0, 0.80, 0.60), 3.0, 15.0)
+	_clock_things(r)
+	_light(Vector3(-37.6, TOP + 3.0, -30), Color(1.0, 0.86, 0.66), 1.8, 7.0)
+	dress_room("clock", 9, [Vector3(-41, 0, -30), Vector3(-40.5, 0, -33), Vector3(-40.5, 0, -27)])
+	pots([Vector3(-26.9, TOP, -38.6), Vector3(-27.9, TOP, -39.2)])
 	_say("clock", "Flick: \"The clock isn't ticking. It must have stopped a long time ago.\"")
-	_pack("clock", "clock", [["u", Vector3(-29, TOP + 0.3, -33)], ["c", Vector3(-28, TOP + 0.3, -26)], ["c", Vector3(-31, TOP + 0.3, -31)]])
+	_pack("clock", "clock", [["u", Vector3(-31.5, TOP + 0.3, -33)], ["c", Vector3(-30.5, TOP + 0.3, -26)], ["c", Vector3(-33.5, TOP + 0.3, -31)]])
+
+
+## What drove it, taken down once to be cleaned and never put back: wheels against the walls, one of them on its side.
+func _clock_things(r: Room) -> void:
+	for e: Array in [[0.9, 1.5, 16], [2.35, 1.2, 14], [4.4, 1.35, 15], [5.6, 1.0, 12]]:
+		var t: Transform3D = wall_spot(r, e[0], 0.75, float(e[1]) + 0.12)
+		var list: Array = []
+		var rad: float = e[1]
+		list.append([MeshKit.ring(rad, rad, Vector2(0.09, 0.11), 34, 6), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO)])
+		for k in int(e[2]):
+			var a: float = TAU * k / float(e[2])
+			list.append([MeshKit.round_box(Vector3(0.20, 0.17, 0.17), 0.03), Transform3D(Basis(Vector3.BACK, a), Vector3(cos(a), sin(a), 0) * (rad + 0.10))])
+		for k in 3:
+			list.append([MeshKit.round_box(Vector3(rad * 1.9, 0.13, 0.08), 0.02), Transform3D(Basis(Vector3.BACK, k * PI / 3.0), Vector3.ZERO)])
+		var w := Node3D.new()
+		w.transform = t
+		w.basis = t.basis * Basis(Vector3.RIGHT, -0.20)
+		_root.add_child(w)
+		_part(w, bunch(list), brass() if int(e[2]) % 2 == 0 else iron(), Vector3.ZERO)
+	inlay(Vector3(-30.5, TOP, -30), 4.4, 0.20, "tower")
+	inlay(Vector3(-30.5, TOP, -30), 3.4, 0.08, "tower")
+	for h in 12:
+		var a: float = TAU * h / 12.0
+		_part(_root, MeshKit.round_box(Vector3(0.6, 0.03, 0.12), 0.01), brass(), Vector3(-30.5 + cos(a) * 3.9, TOP + 0.006, -30 + sin(a) * 3.9)).rotation.y = -a
+	skirts(r, 8, 333)
 
 
 ## Numbers as a clock has them, in strokes: five-by-seven, tiled.
@@ -508,32 +543,33 @@ func _tick_clock(delta: float) -> void:
 
 func _beacon() -> void:
 	var r: Room = enter("beacon")
-	r.back = Vector3(25.4, TOP + 0.3, -30.0)
+	r.back = Vector3(27.4, TOP + 0.3, -30.0)
 	var f := Vector3(HEARTH.x, TOP, HEARTH.y)
 	_part(_root, MeshKit.ring(1.30, 1.30, Vector2(0.20, 0.16), 28, 7), stone("tower"), f + Vector3(0, 0.08, 0))
 	_part(_root, MeshKit.column([[4.6, 1.5, 1.6], [6.0, 1.2, 1.3], [7.6, 1.0, 1.1]], 12), stone("tower"), f)
 	_light(f + Vector3(-1.2, 1.6, 0), Color(1.0, 0.52, 0.22), 2.0, 7.0)
 	beacon = FireTarget.new()
-	beacon.position = Vector3(30.6, TOP, -34.6)
+	beacon.position = Vector3(34.6, TOP, -36.6)
 	beacon.scale = Vector3.ONE * 1.25
 	_root.add_child(beacon)
 	beacon.kindled.connect(func() -> void:
 		if not done("beacon"):
 			mark("beacon")
-			spill([Vector3(28.6, TOP, -33.4), Vector3(29.4, TOP, -32.6), Vector3(28.2, TOP, -34.8), Vector3(32.4, TOP, -33.0)], 5)
+			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5)
 			tell("The beacon is burning. Far across the moor, lights go on in the windows, one after another."))
 	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.\n\nIt belongs on the hook next to the big bell.")
-	chest_hand.position = Vector3(29.6, TOP, -25.0)
+	chest_hand.position = Vector3(33.6, TOP, -23.0)
 	chest_hand.rotation.y = 0.15
 	_root.add_child(chest_hand)
-	carving(Vector3(25.8, TOP, -26.6), 0.6, "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?")
-	for e: Array in [[33.6, -26.0], [34.4, -27.0], [33.0, -25.2]]:
+	carving(Vector3(29.8, TOP, -26.6), 0.6, "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?")
+	for e: Array in [[40.0, -24.4], [40.8, -25.5], [39.3, -23.4]]:
 		barrel(Vector3(e[0], TOP, e[1]), 0.9)
 	for k in 5:
-		timber(Vector3(26.0, TOP + 0.2 + 0.24 * (k / 3), -34.6 + 0.4 * (k % 3)), Vector3(27.9, TOP + 0.2 + 0.24 * (k / 3), -35.2 + 0.4 * (k % 3)), 0.28)
+		timber(Vector3(27.6, TOP + 0.2 + 0.24 * (k / 3), -36.0 + 0.4 * (k % 3)), Vector3(29.5, TOP + 0.2 + 0.24 * (k / 3), -36.6 + 0.4 * (k % 3)), 0.28)
 	window(r, 0.62, 2.6, 1.4, 2.6, [Color(1.0, 0.6, 0.3), Color(0.4, 0.8, 0.75), Color(1.0, 0.85, 0.55)], 1.8)
-	_light(Vector3(29, TOP + 4.6, -30), Color(1.0, 0.74, 0.50), 2.8, 12.0)
-	dress_room("beacon", 6, [Vector3(38.5, 0, -30), Vector3(29.6, 0, -23), Vector3(30.6, 0, -37), Vector3(36.6, 0, -25.6)])
+	_light(Vector3(33, TOP + 4.6, -30), Color(1.0, 0.74, 0.50), 2.8, 15.0)
+	skirts(r, 7, 334)
+	dress_room("beacon", 8, [Vector3(44.5, 0, -30), Vector3(33.6, 0, -21), Vector3(34.6, 0, -39), Vector3(42.6, 0, -23.6)])
 	_say("beacon", "Flick: \"We flew up a chimney! I've got soot everywhere now!\"")
 
 

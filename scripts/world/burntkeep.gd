@@ -7,7 +7,7 @@ extends BurntKeepHalls
 ##                    Gallery, the Minstrels' Gallery
 ##   GROUND (y 0)     the Gatehouse, the Inner Ward (hub), the Guardroom, the Kitchen, the Bakehouse, the Red Hall,
 ##                    the Gate Court (boss), the Gate (mural, way out)
-##   CELLARS (y -9)   the Undercroft, the Gaol, the Drill Cellar (mid-boss), the Strongroom (REKINDLE), the Powder
+##   CELLARS (y -11)   the Undercroft, the Gaol, the Drill Cellar (mid-boss), the Strongroom (REKINDLE), the Powder
 ##                    Store, the Cold Cell, *the Barrel Run, *the Root Cellar, *the Dig, *the Cinder Pit
 ##   ALL FOUR         *the Weight Shaft, under the clock
 ##
@@ -30,7 +30,7 @@ extends BurntKeepHalls
 ##
 ## One file to a level: burntkeep_kit <- _cellars <- _ward <- _upper <- _towers <- _halls <- this (the plan, the court, the frame).
 
-const COURT := Vector3(0, 0, -61)
+const COURT := Vector3(0, 0, -65)
 const MURAL := "This painting shows forty-one soldiers walking home across the moor in the morning.\n\nBehind them, a red-haired girl in armor that is too big for her holds a gate shut with both hands. She is looking at something on the other side.\n---\nThere is a hand print in the corner of the painting. It is grey, and much too long."
 
 var boss: BurntKeepCaptain
@@ -68,40 +68,40 @@ func _plan() -> void:
 	# ---- ground
 	_chamber("gatehouse", "Gatehouse", "gate", Vector3(0, 0, -5.5), 7.6, 6.5, 7.0, {"p": 4.6})
 	_chamber("ward", "Inner Ward", "ward", Vector3(0, 0, -30), 13, 13, 9, {"tube": true, "sides": 12, "sd": 2.0, "piers": 0, "sky": true})
-	_chamber("guard", "Guardroom", "guard", Vector3(-28, 0, -30), 10, 8.5, 7.0, {"bare": Rect2(-34.0, -25.0, 12.0, 8.0)})
-	_chamber("kitchen", "Kitchen", "kitchen", Vector3(28, 0, -30), 10.5, 9, 7.4, {"sd": 5.0})
-	_chamber("bake", "Bakehouse", "kitchen", Vector3(28, 0, -51.5), 8, 6.5, 6.4, {"p": 2.6, "piers": 6})
-	_chamber("hall", "Red Hall", "hall", Vector3(-32, 0, -55), 13.5, 9, 9, {"tube": true, "p": 5.0, "sd": 3.0, "sky": true, "piers": 0})
-	_chamber("court", "Gate Court", "gate", COURT, 14.5, 14.5, 8, {"crown": true, "sides": 14, "piers": 10, "low": 1.6})
-	_chamber("gate", "The Gate", "gate", Vector3(0, 0, -86), 8, 7.5, 7.4, {"p": 3.0})
+	_chamber("guard", "Guardroom", "guard", Vector3(-30.5, 0, -30), 12.5, 12.0, 7.9, {"shoulder": 0.72, "piers": 10, "bare": Rect2(-36.5, -21.5, 12.0, 8.0)})
+	_chamber("kitchen", "Kitchen", "kitchen", Vector3(31, 0, -30), 13.5, 12.5, 7.9, {"sd": 5.0, "piers": 11, "shoulder": 0.72})
+	_chamber("bake", "Bakehouse", "kitchen", Vector3(31, 0, -53.5), 9, 8, 7.2, {"p": 2.6, "piers": 6})
+	_chamber("hall", "Red Hall", "hall", Vector3(-36, 0, -58.5), 15, 14, 9, {"tube": true, "p": 5.0, "sd": 3.0, "sky": true, "piers": 0})
+	_chamber("court", "Gate Court", "gate", COURT, 18.5, 18.5, 9.5, {"crown": true, "sides": 14, "piers": 13, "low": 1.6})
+	_chamber("gate", "The Gate", "gate", Vector3(0, 0, -94), 8, 7.5, 7.4, {"p": 3.0})
 	# ---- cellars
-	_chamber("under", "Undercroft", "cellar", Vector3(28, LOW, -30), 10.5, 9, 9, {"tube": true, "sd": 5.0, "low": 1.6, "piers": 10})
-	_chamber("gaol", "Gaol", "cellar", Vector3(28, LOW, -55), 9.5, 8, 6.4, {"p": 5.0, "piers": 6})
-	_chamber("drill", "Drill Cellar", "cellar", Vector3(0, LOW, -57), 12, 11, 7.5, {"sides": 10, "piers": 10})
-	_chamber("strong", "Strongroom", "cellar", Vector3(0, LOW, -30), 9.5, 8, 8, {"tube": true, "low": 1.6})
-	_chamber("powder", "Powder Store", "cellar", Vector3(-27, LOW, -57), 9.5, 9, 7.0, {"p": 4.6})
-	_chamber("deep", "Cold Cell", "cold", Vector3(-27, LOW, -31), 8.5, 8.5, 7.0, {"p": 2.2})
+	_chamber("under", "Undercroft", "cellar", Vector3(31, LOW, -30), 13.5, 12.5, 11, {"tube": true, "sd": 5.0, "low": 1.6, "piers": 12})
+	_chamber("gaol", "Gaol", "cellar", Vector3(31, LOW, -60.5), 12.5, 15.0, 8.8, {"p": 5.0, "piers": 9})
+	_chamber("drill", "Drill Cellar", "cellar", Vector3(0, LOW, -57), 15.5, 15.0, 9.9, {"shoulder": 0.66, "sides": 10, "piers": 12})
+	_chamber("strong", "Strongroom", "cellar", Vector3(0, LOW, -30), 11.5, 8, 10, {"tube": true, "low": 1.6})
+	_chamber("powder", "Powder Store", "cellar", Vector3(-31, LOW, -60), 12.5, 12.5, 8.8, {"p": 4.6, "piers": 10})
+	_chamber("deep", "Cold Cell", "cold", Vector3(-31, LOW, -32.5), 11.5, 11.5, 9.4, {"p": 2.2, "piers": 10})
 	# ---- upper
 	_chamber("wallwalk", "Wall-walk", "ward", Vector3(0, UP, -30), 13, 13, 9, {"tube": true, "sides": 12, "sd": 2.0, "piers": 0, "sky": true})
-	_chamber("armoury", "Armoury", "armoury", Vector3(28, UP, -30), 10.5, 9, 7.6)
-	_chamber("solar", "Captain's Room", "solar", Vector3(28, UP, -52), 8, 7, 7.0, {"p": 3.2, "piers": 6})
-	_chamber("chapel", "Chapel", "chapel", Vector3(0, UP, -4.5), 8, 9, 8.2, {"p": 3.4, "piers": 10})
+	_chamber("armoury", "Armoury", "armoury", Vector3(31, UP, -30), 13.5, 12.5, 7.9, {"piers": 11, "shoulder": 0.72})
+	_chamber("solar", "Captain's Room", "solar", Vector3(31, UP, -52.5), 8.5, 7.5, 7.4, {"p": 3.2, "piers": 6})
+	_chamber("chapel", "Chapel", "chapel", Vector3(0, UP, -2), 11.5, 11.5, 7.9, {"shoulder": 0.74, "p": 3.4, "piers": 12})
 	_chamber("bellstair", "Bell Stair", "tower", STAIR_C, 6.5, 6.5, 9, {"tube": true, "sides": 8, "sd": 1.0, "piers": 0})
-	_chamber("gallery", "Portrait Gallery", "gallery", Vector3(-28, UP, -30), 10.5, 7, 7.4, {"p": 5.0, "piers": 8})
-	_chamber("hallup", "Minstrels' Gallery", "hall", Vector3(-32, UP, -55), 13.5, 9, 7.5, {"crown": true, "p": 5.0, "sd": 3.0, "floored": false, "piers": 8, "low": 0.5})
+	_chamber("gallery", "Portrait Gallery", "gallery", Vector3(-31.5, UP, -30), 14.0, 10.5, 7.9, {"shoulder": 0.72, "p": 5.0, "piers": 10})
+	_chamber("hallup", "Minstrels' Gallery", "hall", Vector3(-36, UP, -58.5), 15, 14, 7.5, {"crown": true, "p": 5.0, "sd": 3.0, "floored": false, "piers": 10, "low": 0.5})
 	# ---- roofs
 	_chamber("batt", "Battlements", "tower", Vector3(0, TOP, -30), 17.4, 17.4, 14, {"walled": false, "floored": false, "low": 1.6, "sd": 2.0, "sides": 48, "sky": true})
-	_chamber("leads", "The Leads", "tower", Vector3(0, TOP, -5.4), 8.2, 9.8, 14, {"walled": false, "floored": false, "low": 1.6, "p": 8.0, "sky": true})
+	_chamber("leads", "The Leads", "tower", Vector3(0, TOP, -2.9), 11.2, 12.3, 14, {"walled": false, "floored": false, "low": 1.6, "p": 8.0, "sky": true})
 	_chamber("belfry", "Belfry", "tower", BELFRY, 6.5, 6.5, 8.4, {"floored": false, "sides": 8, "sd": 1.0, "hull": true, "piers": 0, "low": 0.4})
-	_chamber("clock", "Clock Room", "tower", Vector3(-28, TOP, -30), 8.5, 8, 8.2, {"hull": true, "sides": 10})
-	_chamber("beacon", "Beacon", "tower", Vector3(30, TOP, -30), 8.5, 8, 8.2, {"hull": true, "sides": 10})
+	_chamber("clock", "Clock Room", "tower", Vector3(-30.5, TOP, -30), 11.0, 11.0, 9.4, {"hull": true, "sides": 10})
+	_chamber("beacon", "Beacon", "tower", Vector3(34, TOP, -30), 10.5, 10.0, 9.0, {"hull": true, "sides": 10})
 
 	_way("gatehouse", "n", "ward", 0.0)
 	_way("ward", "w", "guard", -30.0)
 	_way("ward", "e", "kitchen", -30.0)
 	_way("ward", "n", "court", 0.0)
-	_way("kitchen", "n", "bake", 28.0)
-	_way("guard", "n", "hall", -28.0)
+	_way("kitchen", "n", "bake", 31.0)
+	_way("guard", "n", "hall", -32.0)
 	_way("court", "n", "gate", 0.0)
 	_way("gaol", "w", "drill", -51.5)
 	_way("drill", "s", "strong", 0.0)
@@ -112,9 +112,9 @@ func _plan() -> void:
 	_way("wallwalk", "s", "chapel", 0.0)
 	_way("wallwalk", "w", "gallery", -30.0)
 	_way("wallwalk", "n", "", 4.5)
-	_way("armoury", "n", "solar", 28.0)
+	_way("armoury", "n", "solar", 31.0)
 	_way("chapel", "w", "bellstair", -5.0)
-	_way("gallery", "n", "hallup", -28.0)
+	_way("gallery", "n", "hallup", -32.0)
 	_way("belfry", "e", "leads", -5.0)
 	_way("batt", "w", "clock", -30.0)
 	_way("batt", "e", "beacon", -30.0)
@@ -124,7 +124,7 @@ func _plan() -> void:
 	# what is cut out of the floors
 	var c := Vector2(0, -30)
 	_cut("ward", rect_poly(-0.6, 3.8, VAULT_B.z - 1.35, VAULT_B.z + 1.35), false)
-	_cut("kitchen", rect_poly(30.3, 35.3, TRAP_B.z - 1.25, TRAP_B.z + 1.25), false)
+	_cut("kitchen", rect_poly(34.3, 39.3, TRAP_B.z - 1.25, TRAP_B.z + 1.25), false)
 	_cut("kitchen", disc_poly(DUMB, 0.62, 18), false)
 	_cut("wallwalk", disc_poly(c, 9.5, 48), false)
 	_cut("wallwalk", sector(c, 8.0, 15.0, 108.0, 168.0, 0.1), false)
@@ -212,9 +212,9 @@ func _build_court() -> void:
 	_boss_in = way_door("ward", "court", false, 0.9)
 	_boss_out = way_door("court", "gate", not _boss_beaten(), 0.5)
 	# the beat: a hundred years of the same two lines of footprints, worn into the flags
-	for k in 26:
+	for k in 35:
 		for back: bool in [false, true]:       # up the beat on one side, and down it on the other
-			var z: float = COURT.z - 9.0 + k * 0.72 + (0.3 if back else 0.0)
+			var z: float = COURT.z - 12.2 + k * 0.72 + (0.3 if back else 0.0)
 			boot_print(Vector3((-0.42 if back else 0.42) + (0.17 if k % 2 == 0 else -0.17), 0.018, z), PI if back else 0.0, (k % 2 == 0) != back, 1.35, false, 0.62)
 	# the arch
 	var piers := StaticBody3D.new()
@@ -247,26 +247,27 @@ func _build_court() -> void:
 			boss.stones())
 	# what is left round the edge of a garrison: braziers still lit, colours on their poles
 	for a: float in [0.55, 2.6, 3.7, 5.75]:
-		brazier(Vector3(cos(a) * 12.6, 0, COURT.z + sin(a) * 12.6), 2.6, 11.0)
+		brazier(Vector3(cos(a) * 16.0, 0, COURT.z + sin(a) * 16.0), 3.0, 14.0)
 	for e: Array in [[0.15, 6.2, ""], [2.98, 6.2, ""], [4.15, 6.0, ""], [5.27, 6.0, ""]]:
 		hanging_cloth(r, e[0], e[1], 2.0, 4.0, e[2])
 	for e: Array in [[0.95, 41], [2.15, 42]]:
-		var p := Vector3(cos(float(e[0])) * 13.0, 0, COURT.z + sin(float(e[0])) * 13.0)
+		var p := Vector3(cos(float(e[0])) * 16.9, 0, COURT.z + sin(float(e[0])) * 16.9)
 		heap(p, 1.5, 14, e[1], "gate", true)
 		timber(p + Vector3(0.6, 0, -0.5), p + Vector3(-0.2, 3.6, 0.8), 0.4)
 	var stand: Array = []
 	for a: float in [0.10, 0.17, 3.02, 3.09, 6.10]:
-		stand.append(COURT + Vector3(cos(a) * 12.9, 0, sin(a) * 12.9))
+		stand.append(COURT + Vector3(cos(a) * 16.8, 0, sin(a) * 16.8))
 	fight_pots("boss", stand, func() -> int: return 2 if _boss_beaten() else boss_state)
-	_light(COURT + Vector3(0, 9.0, 0), Color(1.0, 0.68, 0.50), 4.4, 24.0)
-	_light(COURT + Vector3(-8, 5.0, 6), Color(0.70, 0.70, 1.0), 1.8, 14.0)
-	ashfall(COURT + Vector3(0, 6, 0), Vector3(12, 5, 12), 140)
-	sparks(COURT + Vector3(0, 0.5, 0), Vector3(11, 0.5, 11), 40)
+	_light(COURT + Vector3(0, 9.0, 0), Color(1.0, 0.68, 0.50), 4.8, 32.0)
+	_court_things(r)
+	_light(COURT + Vector3(-10, 5.0, 8), Color(0.70, 0.70, 1.0), 2.0, 18.0)
+	ashfall(COURT + Vector3(0, 6, 0), Vector3(16, 5, 16), 190)
+	sparks(COURT + Vector3(0, 0.5, 0), Vector3(14, 0.5, 14), 56)
 	if not _boss_beaten():
 		boss = BurntKeepCaptain.new()
 		boss.home = COURT
 		boss.arch = b_arch
-		boss.position = COURT + Vector3(0, 0, -9.0)
+		boss.position = COURT + Vector3(0, 0, -BurntKeepCaptain.BEAT)
 		add_child(boss)
 		boss.kneeling.connect(_on_kneel)
 		boss.died.connect(_on_relieved)
@@ -276,11 +277,36 @@ func _build_court() -> void:
 		boss.add_child(relieve_it)
 
 
+## The rest of the court: rings let into the flags that he has worn a path across, the stumps of the arcade that ran
+## round it, spears where they were grounded, and what fell in from the walls.
+func _court_things(r: Room) -> void:
+	inlay(COURT, 5.0, 0.34, "ward")
+	inlay(COURT, 5.7, 0.10, "ward")
+	inlay(COURT, 13.2, 0.26, "ward")
+	for k in 12:
+		var a: float = TAU * (k + 0.5) / 12.0
+		var o := Vector3(cos(a), 0, sin(a))
+		_part(_root, MeshKit.round_box(Vector3(6.6, 0.03, 0.18), 0.01, 0.02, k), paint("inlay_ward", Color.WHITE), COURT + o * 9.4 + Vector3(0, 0.004, 0)).rotation.y = -a
+	var g := RandomNumberGenerator.new()
+	g.seed = 351
+	for a: float in [0.36, 0.80, 1.22, 1.92, 2.36, 2.78, 3.42, 4.02, 5.40, 6.02]:
+		var tall: float = [0.7, 2.6, 1.3, 1.0, 2.9, 0.8, 1.6, 3.2, 2.2, 0.9][int(g.randi() % 10)]
+		var at: Vector3 = COURT + Vector3(cos(a) * 16.1, 0, sin(a) * 16.1) if absf(a - 0.80) > 0.3 and absf(a - 2.36) > 0.3 else COURT + Vector3(cos(a) * 14.2, 0, sin(a) * 14.2)
+		var b := StaticBody3D.new()
+		b.position = at
+		_root.add_child(b)
+		_part(b, MeshKit.column([[0.0, 0.62, 0.62], [0.24, 0.60, 0.60], [0.30, 0.42, 0.42], [tall - 0.12, 0.37, 0.37], [tall, 0.30, 0.30], [tall + 0.10, 0.12, 0.12]], 9), stone("gate"), Vector3.ZERO).rotation.y = a * 5.0
+		WorldProps.cyl(b, 0.45, tall)
+	for e: Array in [[0.24, 0.1], [2.62, -0.1], [4.42, 0.05]]:
+		_rack(r, e[0], g)
+	skirts(r, 12, 352)
+
+
 func _tick_boss(ember: EmberPlayer, delta: float) -> void:
 	if boss == null or not is_instance_valid(boss) or boss_state >= 2:
 		return
 	var p: Vector3 = ember.global_position
-	var inside: bool = p.y > -2.0 and flat_dist(p, COURT) < 14.6
+	var inside: bool = p.y > -2.0 and flat_dist(p, COURT) < 18.6
 	if boss_state == 0 and inside and p.z < -48.4 and GameState.message_text == "":
 		boss_state = 1
 		_move_door(_boss_in, false)
@@ -329,7 +355,7 @@ func _on_relieved() -> void:
 
 func _build_gate() -> void:
 	var r: Room = enter("gate")
-	r.back = Vector3(0, 0.3, -81.0)
+	r.back = Vector3(0, 0.3, -89.0)
 	mural(Vector3(0, 2.3, r.wall_at("n", 0.0) + 0.75), 0.0, MURAL, Color(0.52, 0.55, 0.62), true)
 	# the inside of the gate: the marks of two hands, burnt in, small ones; and of what pushed from the other side
 	var t: Transform3D = wall_spot(r, PI + 0.25, 0.42, 0.0)
@@ -349,11 +375,11 @@ func _build_gate() -> void:
 	hands.position = t * Vector3(0, 1.0, 1.5)
 	_root.add_child(hands)
 	hands_it = hands
-	Medal.altar(self, _root, "keep", Vector3(0, 0, -86.4), 0.0, stone("gate"), brass())
+	Medal.altar(self, _root, "keep", Vector3(0, 0, -94.4), 0.0, stone("gate"), brass())
 	exit_it = Interactable.new("Lift the bar, and go out onto the moor", 2.4, func() -> void:
 		GameState.flags["keep_done"] = true
 		get_tree().call_group("main", "goto", "grounds"))
-	exit_it.position = Vector3(6.0, 1.0, -86.6)
+	exit_it.position = Vector3(6.0, 1.0, -94.6)
 	_root.add_child(exit_it)
 	var gap: Transform3D = wall_spot(r, -0.08, 0.40, 0.0)
 	var glow := _part(_root, MeshKit.shield_face(1.0, 1.0, 1.4, 0.02), glow_mat("dawn", Color(1.0, 0.76, 0.52), 1.3), gap * Vector3(0, 1.5, 0))
@@ -364,11 +390,11 @@ func _build_gate() -> void:
 	arch_.insert(0, gap * Vector3(-1.15, 0, 0.05))
 	arch_.append(gap * Vector3(1.15, 0, 0.05))
 	_part(_root, MeshKit.tube(arch_, _same(0.22, arch_.size()), 7), stone("gate"), Vector3.ZERO)
-	beam(gap * Vector3(0, 2.0, 0.2), Vector3(0.5, 0.1, -85.4), 0.8, 1.8, Color(1.0, 0.80, 0.58), 0.2)
+	beam(gap * Vector3(0, 2.0, 0.2), Vector3(0.5, 0.1, -93.4), 0.8, 1.8, Color(1.0, 0.80, 0.58), 0.2)
 	_light(gap * Vector3(0, 1.6, 1.8), Color(1.0, 0.80, 0.58), 2.6, 9.0)
-	_light(Vector3(0, 4.6, -86), Color(1.0, 0.76, 0.54), 2.4, 10.0)
-	dress_room("gate", 5, [Vector3(0, 0, -93.5), t.origin, gap.origin])
-	pots([Vector3(-4.8, 0, -81.4), Vector3(-5.6, 0, -82.4), Vector3(4.8, 0, -81.6)])
+	_light(Vector3(0, 4.6, -94), Color(1.0, 0.76, 0.54), 2.4, 10.0)
+	dress_room("gate", 5, [Vector3(0, 0, -101.5), t.origin, gap.origin])
+	pots([Vector3(-4.8, 0, -89.4), Vector3(-5.6, 0, -90.4), Vector3(4.8, 0, -89.6)])
 
 
 # ====================================================================== every frame

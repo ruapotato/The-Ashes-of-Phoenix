@@ -1,19 +1,19 @@
 class_name BurntKeepCellars
 extends BurntKeepKit
-## The Burnt Keep, lowest level: the cellars (floor y = -9). Black brick, live cracks, and one cold room.
+## The Burnt Keep, lowest level: the cellars (floor y = -11). Black brick, live cracks, and one cold room.
 ##
 ##   down the dumb waiter by egg -> the Undercroft -> the Gaol (ash and egg, key 2) -> the Drill Cellar
 ##   (the Quartermaster) -> the Strongroom (REKINDLE), and up its mended stair into the ward.
 ##   West of the Drill Cellar, once she can mend: the Powder Store -> the Cold Cell (key 3) -> back to the Strongroom.
 
-const LOW := -9.0
-const DUMB := Vector2(21.4, -35.4)          # where the dumb waiter comes down
-const TRAP_A := Vector3(21.5, LOW, -24.4)   # the cellar stair: its foot, and its head in the kitchen
-const TRAP_B := Vector3(35.0, 0.0, -24.4)
-const VAULT_A := Vector3(-7.5, LOW, -25.5)  # the strongroom stair: its foot, and its head in the ward
+const LOW := -11.0
+const DUMB := Vector2(21.4, -38.9)          # where the dumb waiter comes down
+const TRAP_A := Vector3(25.5, LOW, -20.9)   # the cellar stair: its foot, and its head in the kitchen
+const TRAP_B := Vector3(39.0, 0.0, -20.9)
+const VAULT_A := Vector3(-9.3, LOW, -25.5)  # the strongroom stair: its foot, and its head in the ward
 const VAULT_B := Vector3(3.5, 0.0, -25.5)
-const LANE := -27.0                         # the middle of the burning lane in the powder store
-const SCREEN_Z := -60.0
+const LANE := -31.0                         # the middle of the burning lane in the powder store
+const SCREEN_Z := -65.5
 
 const T_GAOL := "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened."
 const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO LOOK AFTER IT.\nIT MENDS THINGS, BUT ONLY WHILE SHE HOLDS THEM, AND SHE CAN ONLY HOLD ONE AT A TIME.\nTHINGS WITH GOLD IN THE CRACKS STAY MENDED."
@@ -65,60 +65,61 @@ func _build_cellars() -> void:
 
 func _undercroft() -> void:
 	var r: Room = enter("under")
-	r.back = Vector3(24.5, LOW + 0.3, -31.0)
+	r.back = Vector3(27.5, LOW + 0.3, -31.0)
 	# the kitchen's floor is its roof: big ribs of brick go across under it
-	for x: float in [21.0, 28.0, 35.0]:
+	for x: float in [24.0, 31.0, 38.0]:
 		var pts := PackedVector3Array()
 		for k in 9:
 			var u: float = -1.0 + 0.25 * k
-			if x == 35.0 and u > 0.3:
+			if x == 38.0 and u > 0.3:
 				continue
-			pts.append(Vector3(x, LOW + 7.7 - 1.9 * pow(absf(u), 3.0), -30.0 + u * 8.6))
+			pts.append(Vector3(x, LOW + 9.7 - 2.2 * pow(absf(u), 3.0), -30.0 + u * 11.9))
 		_part(_root, MeshKit.tube(pts, _same(0.42, pts.size()), 7, Vector3.RIGHT), stone("cellar"), Vector3.ZERO)
-	for q: Vector2 in [Vector2(24.5, -31.0), Vector2(31.5, -31.0)]:
+	for q: Vector2 in [Vector2(24.0, -31.0), Vector2(38.0, -31.0)]:
 		var b := StaticBody3D.new()
 		b.position = Vector3(q.x, LOW, q.y)
 		_root.add_child(b)
-		_part(b, MeshKit.column([[0.0, 0.95, 0.95], [0.3, 0.72, 0.72], [0.8, 0.55, 0.55], [4.6, 0.50, 0.50], [5.6, 0.68, 0.68], [6.6, 1.15, 1.15], [8.0, 1.9, 1.9]], 9), stone("cellar"), Vector3.ZERO)
-		WorldProps.cyl(b, 0.6, 8.0)
+		_part(b, MeshKit.column([[0.0, 0.95, 0.95], [0.3, 0.72, 0.72], [0.8, 0.55, 0.55], [6.0, 0.50, 0.50], [7.2, 0.68, 0.68], [8.4, 1.15, 1.15], [10.0, 1.9, 1.9]], 9), stone("cellar"), Vector3.ZERO)
+		WorldProps.cyl(b, 0.6, 10.0)
 	# where the dumb waiter lands
 	_part(_root, MeshKit.ring(0.85, 0.85, Vector2(0.10, 0.10), 24, 6), iron(), Vector3(DUMB.x, LOW + 0.05, DUMB.y))
 	# the shelf with the wheel on it, and the way up to it
-	crate(Vector3(29.6, LOW, -36.3), Vector3(1.8, 1.05, 1.7), 0.1)
-	crate(Vector3(32.0, LOW, -36.5), Vector3(1.7, 2.1, 1.7), -0.06)
-	crate(Vector3(35.4, LOW, -35.6), Vector3(4.4, 3.1, 3.4), 0.0, stone("cellar"))
-	barrel(Vector3(34.4, LOW + 3.1, -34.7), 0.9)
+	crate(Vector3(35.6, LOW, -39.8), Vector3(1.8, 1.05, 1.7), 0.1)
+	crate(Vector3(38.0, LOW, -40.0), Vector3(1.7, 2.1, 1.7), -0.06)
+	crate(Vector3(41.4, LOW, -39.1), Vector3(4.4, 3.1, 3.4), 0.0, stone("cellar"))
+	barrel(Vector3(40.4, LOW + 3.1, -38.2), 0.9)
 	door_under = way_door("under", "run", true, 0.25)
-	under_it = lever(Vector3(36.2, LOW + 3.1, -36.2), -PI * 0.5, "Turn the cellar crank", func() -> void:
+	under_it = lever(Vector3(42.2, LOW + 3.1, -39.7), -PI * 0.5, "Turn the cellar crank", func() -> void:
 		if done("under"):
 			return
 		mark("under")
 		_move_door(door_under, true)
 		tell("The door in the east wall sinks into the floor. There is a locked door behind it."), 2.0)[0]
-	for e: Array in [[20.0, -29.0, 1.0], [20.6, -27.6, 0.8], [30.6, -25.0, 1.0], [37.0, -29.0, 1.1], [36.6, -27.6, 0.9]]:
+	for e: Array in [[20.0, -29.0, 1.0], [20.6, -27.6, 0.8], [41.9, -22.6, 1.0], [43.0, -29.0, 1.1], [42.6, -27.6, 0.9]]:
 		barrel(Vector3(e[0], LOW, e[1]), e[2])
-	barrel(Vector3(29.0, LOW, -27.8), 1.0, true)
+	barrel(Vector3(22.4, LOW, -34.4), 1.0, true)
 	# the stair up to the kitchen, and the bolts on its trap
 	var st := StaticBody3D.new()
 	_root.add_child(st)
 	steps_straight(st, TRAP_A, TRAP_B, 2.2, stone("cellar"), 0.6)
-	for x: float in [25.4, 29.4]:
-		var y: float = LOW + (x - TRAP_A.x) * 9.0 / (TRAP_B.x - TRAP_A.x)
+	for x: float in [29.4, 33.4]:
+		var y: float = LOW + (x - TRAP_A.x) * -LOW / (TRAP_B.x - TRAP_A.x)
 		_part(_root, MeshKit.column([[LOW, 0.62, 0.8], [y - 0.4, 0.5, 0.75]], 8), stone("cellar"), Vector3(x, 0, TRAP_A.z))
-	trap_it = lever(Vector3(19.6, LOW, -25.8), PI * 0.5, "Draw the bolts of the trap", func() -> void:
+	trap_it = lever(Vector3(21.0, LOW, -22.6), PI * 0.5, "Draw the bolts of the trap", func() -> void:
 		if done("trap"):
 			tell("The trapdoor is open now.")
 			return
 		mark("trap")
 		_open_trap(false)
 		tell("Flick: \"So this is how other people get down here!\""), 2.0)[0]
-	carving(Vector3(24.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you.", "Read the cellarer's board")
-	_light(Vector3(28, LOW + 4.6, -31.0), Color(1.0, 0.56, 0.28), 2.4, 13.0)
-	_light(Vector3(35.0, LOW + 5.2, -34.4), Color(1.0, 0.64, 0.34), 2.0, 7.0)
-	dress_room("under", 7, [Vector3(36, 0, -36), Vector3(30, 0, -39), Vector3(28, 0, -21.4), Vector3(21, 0, -36)])
-	sparks(Vector3(28, LOW + 1.5, -29), Vector3(8, 1.2, 7))
+	carving(Vector3(27.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you.", "Read the cellarer's board")
+	hang_lamp(Vector3(31, LOW + 9.6, -31.0), 4.2, 1.25, Color(1.0, 0.60, 0.32), 3.0, 17.0)
+	_light(Vector3(41.0, LOW + 5.2, -34.4), Color(1.0, 0.64, 0.34), 2.2, 9.0)
+	skirts(r, 9, 301, [Vector3(42, 0, -39.5), Vector3(37, 0, -42.5), Vector3(21, 0, -39.5), Vector3(24, 0, -19)])
+	dress_room("under", 9, [Vector3(38, 0, -42.5), Vector3(36, 0, -17.9), Vector3(42, 0, -39.5), Vector3(33, 0, -42.5), Vector3(31, 0, -17.9), Vector3(21, 0, -39.5)])
+	sparks(Vector3(31, LOW + 1.5, -29), Vector3(11, 1.2, 10), 34)
 	_say("under", "Flick: \"We came down here in a dumb waiter! I can't wait to tell everybody at home.\"")
-	_pack("under", "under", [["h", Vector3(28.4, LOW + 0.1, -28.6)], ["h", Vector3(33.6, LOW + 0.1, -31.5)]])
+	_pack("under", "under", [["h", Vector3(31.4, LOW + 0.1, -28.6)], ["h", Vector3(39.6, LOW + 0.1, -31.5)]])
 
 
 ## The trapdoors lie flat until they are opened; then they stand on their long edge.
@@ -157,68 +158,113 @@ func _open_trap(at_once: bool) -> void:
 
 func _gaol() -> void:
 	var r: Room = enter("gaol")
-	r.back = Vector3(28, LOW + 0.3, -49.0)
-	bars(Vector3(24.8, LOW + 2.4, -56.0), Vector3(12.4, 4.8, 0.12))
-	bars(Vector3(24.8, LOW + 2.4, -59.6), Vector3(0.12, 4.8, 7.0))
+	r.back = Vector3(31, LOW + 0.3, -51.6)
+	bars(Vector3(26.25, LOW + 2.4, -68.5), Vector3(15.3, 4.8, 0.12))
+	bars(Vector3(26.0, LOW + 2.4, -72.1), Vector3(0.12, 4.8, 7.0))
 	# the strong cell, all stone, with a door of plate
-	for e: Array in [[Vector3(30.9, 0, -59.6), Vector3(0.7, 5.4, 7.6)], [Vector3(31.7, 0, -56.1), Vector3(1.6, 5.4, 0.7)], [Vector3(36.4, 0, -56.1), Vector3(2.6, 5.4, 0.7)], [Vector3(33.8, 3.0, -56.1), Vector3(2.8, 2.4, 0.7)]]:
+	for e: Array in [[Vector3(33.9, 0, -72.1), Vector3(0.7, 5.4, 7.6)], [Vector3(34.7, 0, -68.6), Vector3(1.6, 5.4, 0.7)], [Vector3(40.9, 0, -68.6), Vector3(5.6, 5.4, 0.7)], [Vector3(36.8, 3.0, -68.6), Vector3(2.8, 2.4, 0.7)]]:
 		var at: Vector3 = e[0]
 		_block(e[1], Vector3(at.x, LOW + at.y + (e[1] as Vector3).y * 0.5, at.z), stone("cellar"))
 	gaol_door = StaticBody3D.new()
-	gaol_door.position = Vector3(33.8, LOW + 1.5, -56.1)
+	gaol_door.position = Vector3(36.8, LOW + 1.5, -68.6)
 	gaol_door.set_meta("base_y", LOW - 0.3)
 	_root.add_child(gaol_door)
 	WorldProps.collider(gaol_door, Vector3(2.7, 3.0, 0.4), Vector3.ZERO)
 	_part(gaol_door, MeshKit.round_box(Vector3(2.7, 3.0, 0.3), 0.05, 0.03), iron(), Vector3.ZERO)
 	for k in 12:
 		_part(gaol_door, _ball, steel(), Vector3(-1.1 + (k % 4) * 0.73, -1.1 + (k / 4) * 1.1, 0.16), Vector3(0.09, 0.09, 0.06))
-	bars(Vector3(34.0, LOW + 2.4, -59.4), Vector3(5.8, 4.8, 0.12))
-	chest_k2 = key_chest(Vector3(32.4, LOW, -61.2), 0.35, false, "k2")
+	bars(Vector3(38.9, LOW + 2.4, -71.9), Vector3(9.4, 4.8, 0.12))
+	chest_k2 = key_chest(Vector3(35.4, LOW, -73.7), 0.35, false, "k2")
 	gaol_plate = EggPlate.new(0.85)
 	dull(gaol_plate)
-	gaol_plate.position = Vector3(21.8, LOW, -59.8)
+	gaol_plate.position = Vector3(21.8, LOW, -72.3)
 	_root.add_child(gaol_plate)
 	gaol_plate.changed.connect(func(down: bool) -> void:
 		if down and not done("gaol"):
 			mark("gaol")
 			_move_door(gaol_door, true)
 			tell("The door of the strong cell drops down and stays open."))
-	carving(Vector3(24.6, LOW, -53.6), 0.0, T_GAOL)
+	carving(Vector3(27.6, LOW, -66.1), 0.0, T_GAOL)
 	# what the cells had in them
-	for x: float in [27.8, 21.0]:
-		crate(Vector3(x, LOW, -61.9 if x > 24.0 else -62.0), Vector3(2.0, 0.42, 0.9), 0.05, oak())
+	for x: float in [29.8, 21.4]:
+		crate(Vector3(x, LOW, -74.4 if x > 24.0 else -74.5), Vector3(2.0, 0.42, 0.9), 0.05, oak())
 	soot_shadow(r, atan2(-7.8, -0.4 * 8.0 / 9.5), 1.5, [[MeshKit.column([[-0.7, 0.34, 0.3], [0.1, 0.22, 0.2], [0.35, 0.10, 0.1]], 10), Vector3(0, -0.1, 0), Vector3.ONE], [_ball, Vector3(0, 0.42, 0), Vector3(0.16, 0.18, 0.16)]])
-	_light(Vector3(27, LOW + 4.0, -51.5), Color(1.0, 0.56, 0.28), 2.2, 10.0)
-	_light(Vector3(22, LOW + 3.0, -60.0), Color(1.0, 0.60, 0.32), 1.6, 6.0)
-	_light(Vector3(34, LOW + 3.0, -58.0), Color(1.0, 0.60, 0.32), 1.8, 6.0)
-	dress_room("gaol", 7, [Vector3(34, 0, -63), Vector3(36, 0, -63), Vector3(32, 0, -63), Vector3(37, 0, -60), Vector3(28, 0, -63), Vector3(21, 0, -62), Vector3(18.5, 0, -58)])
+	hang_lamp(Vector3(31, LOW + 8.2, -57.0), 3.4, 1.1, Color(1.0, 0.58, 0.30), 3.0, 16.0)
+	_light(Vector3(22, LOW + 3.0, -72.5), Color(1.0, 0.60, 0.32), 1.6, 6.0)
+	_light(Vector3(38, LOW + 3.0, -70.4), Color(1.0, 0.60, 0.32), 1.8, 6.0)
+	_gaol_yard(r)
+	dress_room("gaol", 11, [Vector3(37, 0, -75.5), Vector3(28, 0, -75.5), Vector3(24, 0, -75.5), Vector3(19, 0, -72.5), Vector3(43.5, 0, -68.5), Vector3(40, 0, -75.5), Vector3(42, 0, -75.5), Vector3(35, 0, -75.5), Vector3(43, 0, -72.5), Vector3(31, 0, -75.5), Vector3(21, 0, -74.5), Vector3(18.5, 0, -68.5)])
 	_say("gaol", "Flick: \"All of these cells are unlocked. Somebody let the prisoners out before the fire. That was kind.\"")
-	_pack("gaol", "gaol", [["g", Vector3(24, LOW + 0.1, -51.5)], ["c", Vector3(31.5, LOW + 0.3, -52.5)], ["c", Vector3(21.5, LOW + 0.3, -53.5)]])
+	_pack("gaol", "gaol", [["g", Vector3(27, LOW + 0.1, -57.0)], ["c", Vector3(34.5, LOW + 0.3, -58.0)], ["c", Vector3(21.5, LOW + 0.3, -59.0)]])
+
+
+## What stands in the open part of the gaol: a drain, the warders' bench, and a cage for one, hung up out of the way.
+func _gaol_yard(r: Room) -> void:
+	inlay(Vector3(31, LOW, -57), 3.0, 0.16, "cellar")
+	inlay(Vector3(31, LOW, -57), 1.1, 0.30, "cellar")
+	for k in 7:
+		_part(_root, MeshKit.round_box(Vector3(0.10, 0.03, 2.0 - 0.22 * absf(k - 3)), 0.01), iron(), Vector3(30.1 + 0.3 * k, LOW + 0.012, -57))
+	crate(Vector3(22.0, LOW, -55.6), Vector3(1.2, 0.86, 2.6), 0.12)
+	crate(Vector3(24.0, LOW, -55.4), Vector3(0.6, 0.46, 2.0), -0.1)
+	barrel(Vector3(21.0, LOW, -58.0), 0.9)
+	barrel(Vector3(41.4, LOW, -64.6), 1.0)
+	barrel(Vector3(40.4, LOW, -65.6), 0.85)
+	var at := Vector3(40.0, LOW + 3.2, -58.6)
+	var list: Array = []
+	for k in 10:
+		var a: float = TAU * k / 10.0
+		list.append([MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.75, 0, sin(a) * 0.75), Vector3(cos(a) * 0.80, 1.4, sin(a) * 0.80), Vector3(cos(a) * 0.5, 2.1, sin(a) * 0.5), Vector3(0, 2.4, 0)]), _same(0.04, 4), 5), Transform3D.IDENTITY])
+	for y: float in [0.0, 1.1]:
+		list.append([MeshKit.ring(0.77, 0.77, Vector2(0.05, 0.06), 24, 5), Transform3D(Basis.IDENTITY, Vector3(0, y, 0))])
+	list.append([MeshKit.column([[-0.04, 0.02, 0.02], [-0.04, 0.76, 0.76], [0.03, 0.76, 0.76], [0.03, 0.02, 0.02]], 18), Transform3D.IDENTITY])
+	var d := Vector2(at.x - r.c.x, at.z - r.c.z)
+	var roof: float = r.h * 0.6 + r.h * 0.4 * sqrt(maxf(0.0, 1.0 - pow(Vector2(d.x / r.rx, d.y / r.rz).length(), 2.0)))
+	list.append([MeshKit.tube(PackedVector3Array([Vector3(0, 2.4, 0), Vector3(0, roof - 3.0, 0)]), _same(0.045, 2), 5), Transform3D.IDENTITY])
+	_part(_root, bunch(list), iron(), at).rotation.y = 0.3
 
 
 # ====================================================================== the drill cellar: the Quartermaster
 
+## Round the edge of the drill square: straw men, spears in their racks, and the two iron wheels that light it.
+func _drill_yard(r: Room) -> void:
+	inlay(Vector3(0, LOW, -57), 2.4, 0.14, "gate")
+	for e: Array in [[5.6, -65.5], [-5.6, -65.5]]:
+		hang_lamp(Vector3(e[0], LOW + 9.0, e[1]), 3.0, 1.2, Color(1.0, 0.62, 0.34), 2.2, 13.0)
+	hang_lamp(Vector3(0, LOW + 9.4, -48.6), 3.4, 1.2, Color(1.0, 0.62, 0.34), 2.2, 13.0)
+	var straw := paint("straw", Color(0.62, 0.48, 0.24), {"color2": Color(0.80, 0.66, 0.36), "gradient": 1.0, "outline": 0.012, "grain": 0.6, "grain_scale": 8.0})
+	for e: Array in [[0.30, 0.2], [2.80, -0.3], [5.45, 0.1]]:
+		var t: Transform3D = wall_spot(r, e[0], 1.5, 0.0)
+		var man := StaticBody3D.new()
+		man.transform = t
+		_root.add_child(man)
+		_part(man, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.03, 1.2, 0), Vector3(0, 2.1, 0)]), [0.10, 0.08, 0.07], 7), oak(), Vector3.ZERO)
+		_part(man, MeshKit.tube(PackedVector3Array([Vector3(-0.75, 1.42, 0), Vector3(0, 1.50, 0), Vector3(0.75, 1.40, 0)]), [0.06, 0.07, 0.06], 6), oak(), Vector3.ZERO)
+		_part(man, MeshKit.column([[0.72, 0.16, 0.14], [0.85, 0.30, 0.24], [1.2, 0.34, 0.26], [1.55, 0.30, 0.22], [1.66, 0.12, 0.10]], 10), straw, Vector3.ZERO).rotation.z = float(e[1]) * 0.3
+		_part(man, MeshKit.blob(5, 0.14, 1.4), straw, Vector3(0.02, 1.92, 0.02), Vector3(0.20, 0.23, 0.20))
+		WorldProps.cyl(man, 0.34, 1.9)
+
+
 func _drill() -> void:
 	var r: Room = enter("drill")
-	r.back = Vector3(0.4, LOW + 0.3, -73.4)           # (a fight lost begins again outside the north door)
+	r.back = Vector3(0.4, LOW + 0.3, -75.6)           # (a fight lost begins again outside the north door)
 	drill_out = way_door("drill", "strong", true, 0.4)
 	drill_w = way_door("drill", "powder", true, 0.4)
 	# painted in the floor: the square they were drilled on
 	for k in 4:
 		var a: float = k * PI * 0.5 + PI * 0.25
-		_part(_root, MeshKit.round_box(Vector3(9.4, 0.05, 0.16), 0.02, 0.02), paint("limewash", Color(0.72, 0.68, 0.60), {"outline": 0.0, "grain": 0.5, "grain_scale": 4.0}), Vector3(cos(a + PI * 0.25) * 4.7, LOW + 0.015, -57 + sin(a + PI * 0.25) * 4.7)).rotation.y = -(a + PI * 0.75)
+		_part(_root, MeshKit.round_box(Vector3(14.4, 0.05, 0.18), 0.02, 0.02), paint("limewash", Color(0.72, 0.68, 0.60), {"outline": 0.0, "grain": 0.5, "grain_scale": 4.0}), Vector3(cos(a + PI * 0.25) * 7.2, LOW + 0.015, -57 + sin(a + PI * 0.25) * 7.2)).rotation.y = -(a + PI * 0.75)
 	for a: float in [5.9, 1.05, 3.75, 5.0]:
 		_rack(r, a, _rng)
 	# the weight that hangs the west door
 	var frame := Node3D.new()
-	frame.position = Vector3(-9.0, LOW, -51.6)
+	frame.position = Vector3(-11.8, LOW, -50.6)
 	_root.add_child(frame)
 	for sx: float in [-1.0, 1.0]:
 		_part(frame, MeshKit.round_box(Vector3(0.26, 4.2, 0.30), 0.05, 0.04), oak(), Vector3(sx * 0.95, 2.1, 0))
 	_part(frame, MeshKit.round_box(Vector3(2.4, 0.34, 0.36), 0.05, 0.04), oak(), Vector3(0, 4.2, 0))
 	_part(frame, MeshKit.column([[-0.10, 0.34, 0.34], [-0.05, 0.24, 0.24], [0.05, 0.24, 0.24], [0.10, 0.34, 0.34]], 16), iron(), Vector3(0, 3.8, 0)).rotation.x = PI * 0.5
 	_part(frame, MeshKit.tube(PackedVector3Array([Vector3(0.24, 3.8, 0), Vector3(0.24, 2.6, 0)]), [0.035, 0.035], 5), iron(), Vector3.ZERO)
-	b_weight = broken("weight", Vector3(-9.0, LOW, -51.6), 0.0)
+	b_weight = broken("weight", Vector3(-11.8, LOW, -50.6), 0.0)
 	b_weight.centre = Vector3(0, 1.6, 0)
 	for y in 4:
 		for x in 2:
@@ -231,11 +277,13 @@ func _drill() -> void:
 		_move_door(drill_w, on)
 		if on and once("weight"):
 			tell("The west gate sinks into the floor. It stays open while the weight is mended.\n---\nFlick: \"It's only holding together because of you, right? I'm holding my breath.\""))
-	_light(Vector3(0, LOW + 5.4, -57), Color(1.0, 0.60, 0.32), 3.0, 15.0)
-	_light(Vector3(-8, LOW + 3.0, -52), Color(1.0, 0.66, 0.40), 2.0, 8.0)
-	dress_room("drill", 6, [Vector3(-9, 0, -49), Vector3(-12, 0, -57)])
-	drips(r, 9, 1.8, 51)
-	sparks(Vector3(0, LOW + 1.0, -57), Vector3(9, 0.8, 8), 40)
+	_light(Vector3(0, LOW + 6.4, -57), Color(1.0, 0.60, 0.32), 3.4, 20.0)
+	_drill_yard(r)
+	_light(Vector3(-11.5, LOW + 3.0, -52), Color(1.0, 0.66, 0.40), 2.0, 8.0)
+	skirts(r, 10, 302, [Vector3(-12.5, 0, -45), Vector3(-15.5, 0, -57)])
+	dress_room("drill", 11, [Vector3(-12.5, 0, -45), Vector3(-15.5, 0, -57)])
+	drips(r, 14, 2.2, 51)
+	sparks(Vector3(0, LOW + 1.0, -57), Vector3(12, 0.8, 11), 54)
 	var stand: Array = []
 	for a: float in [0.60, 0.70, 2.42, 2.52]:
 		var at: Vector2 = r.edge(a, -1.7)
@@ -247,7 +295,7 @@ func _drill() -> void:
 func _tick_drill(ember: EmberPlayer) -> void:
 	if done("quarter"):
 		return
-	var inside: bool = here == "drill" and ember.global_position.z > -64.8
+	var inside: bool = here == "drill" and ember.global_position.z > -68.8
 	if quarter_state == 0 and inside and GameState.message_text == "":
 		quarter_state = 1
 		_move_door(drill_in, false)
@@ -257,7 +305,7 @@ func _tick_drill(ember: EmberPlayer) -> void:
 		add_child(quarter)
 		quarter.died.connect(_on_quarter_down)
 		tell("There is a pile of clean, shiny armor in the middle of the floor.\n\nIt looks up at you.\n---\nTHE QUARTERMASTER\nHe wants every piece of armor back.\n---\nFlick: \"He's throwing his armor at us!\"")
-	elif quarter_state == 1 and (here != "drill" or ember.global_position.z < -70.6) and not ember.hatching:
+	elif quarter_state == 1 and (here != "drill" or ember.global_position.z < -74.3) and not ember.hatching:
 		quarter_state = 0
 		if is_instance_valid(quarter):
 			quarter.queue_free()
@@ -284,19 +332,19 @@ func _strong() -> void:
 	var r: Room = enter("strong")
 	r.back = Vector3(0, LOW + 0.3, -36.0)
 	chest_rekindle = Chest.new("rekindle", "You found REKINDLE!\n\nLook at something broken and press {rekindle}, and it is whole again. Press again to let it go. You can only hold one thing at a time. If you mend a second thing, the first one breaks again.")
-	chest_rekindle.position = Vector3(5.4, LOW, -31.4)
+	chest_rekindle.position = Vector3(7.4, LOW, -31.4)
 	chest_rekindle.rotation.y = -PI * 0.5
 	_root.add_child(chest_rekindle)
-	carving(Vector3(3.6, LOW, -34.4), 0.5, T_VAULT, "Read the shelf")
+	carving(Vector3(5.6, LOW, -34.4), 0.5, T_VAULT, "Read the shelf")
 	b_vault = broken("vault", Vector3(0, 0, 0), 0.0, true)
 	b_vault.centre = (VAULT_A + VAULT_B) * 0.5 + Vector3(0, 0.4, 0)
-	b_vault.reach = 9.0
+	b_vault.reach = 11.0
 	steps_straight(b_vault.whole, VAULT_A, VAULT_B, 2.3, stone("ward"), 0.55)
 	var seam := PackedVector3Array()
 	for k in 14:
 		seam.append(VAULT_A.lerp(VAULT_B, (k + 0.2) / 16.0) + Vector3(0, 0.40, 0.55 * sin(k * 1.9)))
 	gild(b_vault, [seam])
-	heap(Vector3(-5.0, LOW, -25.6), 1.6, 16, 60, "ward", false, b_vault.ruin)
+	heap(Vector3(-7.0, LOW, -25.6), 1.6, 16, 60, "ward", false, b_vault.ruin)
 	heap(Vector3(0.8, LOW, -25.3), 1.4, 14, 61, "ward", false, b_vault.ruin)
 	b_vault.mended.connect(func(on: bool) -> void:
 		if on and not done("vault"):
@@ -311,29 +359,29 @@ func _strong() -> void:
 			s.basis = t.basis
 			for k in 3:
 				_part(_root, MeshKit.blob(k + int(y * 3.0), 0.2, 1.5, 0.6), brass() if (k + int(a * 3.0)) % 3 == 0 else iron(), t * Vector3(-0.7 + k * 0.7, y + 0.17, 0.02), Vector3(0.17, 0.14, 0.15))
-	brazier(Vector3(-4.6, LOW, -34.6))
+	brazier(Vector3(-6.8, LOW, -34.8))
 	# (hearts, always: she has just come from the Quartermaster, and it is a long way to the next)
-	for hp: Vector3 in [Vector3(4.6, LOW, -28.6), Vector3(5.3, LOW, -28.2)]:
+	for hp: Vector3 in [Vector3(6.6, LOW, -28.6), Vector3(7.3, LOW, -28.2)]:
 		_make_pot(hp, _root, true)
-	_light(Vector3(4.2, LOW + 3.4, -30.0), Color(1.0, 0.76, 0.46), 2.8, 9.0)
+	_light(Vector3(5.4, LOW + 3.8, -30.0), Color(1.0, 0.76, 0.46), 3.0, 11.0)
 	_light(Vector3(-4, LOW + 3.6, -26), Color(1.0, 0.62, 0.36), 2.0, 9.0)
-	for x: float in [-5.5, 0.0, 5.5]:
-		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, LOW + 5.6, -37.6), Vector3(x, LOW + 7.2, -34.0), Vector3(x, LOW + 7.5, -30.0), Vector3(x, LOW + 7.2, -26.0), Vector3(x, LOW + 5.6, -22.4)]) if x != 0.0 else PackedVector3Array([Vector3(x, LOW + 5.6, -37.6), Vector3(x, LOW + 7.2, -34.0), Vector3(x, LOW + 7.4, -31.0)]), _same(0.38, 5 if x != 0.0 else 3), 7), stone("cellar"), Vector3.ZERO)
+	for x: float in [-7.0, 0.0, 7.0]:
+		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, LOW + 7.6, -37.6), Vector3(x, LOW + 9.2, -34.0), Vector3(x, LOW + 9.5, -30.0), Vector3(x, LOW + 9.2, -26.0), Vector3(x, LOW + 7.6, -22.4)]) if x != 0.0 else PackedVector3Array([Vector3(x, LOW + 7.6, -37.6), Vector3(x, LOW + 9.2, -34.0), Vector3(x, LOW + 9.4, -31.0)]), _same(0.38, 5 if x != 0.0 else 3), 7), stone("cellar"), Vector3.ZERO)
 	door_deep = way_door("deep", "strong", true, 0.6)
-	dress_room("strong", 4)
+	dress_room("strong", 5)
 
 
 # ====================================================================== the powder store
 
 func _powder() -> void:
 	var r: Room = enter("powder")
-	r.back = Vector3(-15.0, LOW + 0.3, -57.0)
+	r.back = Vector3(-20.4, LOW + 0.3, -57.0)
 	# the seam in the north wall that has been burning for a hundred years
 	var zn: float = r.wall_at("n", LANE)
 	for k in 5:
 		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(LANE - 1.6 + k * 0.8, LOW + 0.1, zn + 0.5), Vector3(LANE - 1.3 + k * 0.65 + 0.2 * sin(k * 3.0), LOW + 1.2, zn + 0.55), Vector3(LANE - 0.8 + k * 0.4, LOW + 2.6 + 0.3 * (k % 2), zn + 0.5)]), [0.22, 0.17, 0.02], 6), glow_mat("seam", Color(1.0, 0.42, 0.10), 2.2), Vector3.ZERO)
 	for long: bool in [false, true]:
-		var fx: CPUParticles3D = FoeKit.motes(Color(1.0, 0.30, 0.05), 150 if long else 60, 13.0, 0.34, 1.05 if long else 0.32)
+		var fx: CPUParticles3D = FoeKit.motes(Color(1.0, 0.30, 0.05), 200 if long else 64, 13.0, 0.34, 1.5 if long else 0.38)
 		fx.position = Vector3(LANE, LOW + 1.1, zn + 0.9)
 		fx.direction = Vector3(0, 0.02, 1)
 		fx.spread = 4.0
@@ -350,7 +398,7 @@ func _powder() -> void:
 		var tongues := Node3D.new()
 		tongues.position = Vector3(LANE, LOW, zn + 0.7)
 		_root.add_child(tongues)
-		var reach_: float = (-47.6 if long else SCREEN_Z - 0.5) - tongues.position.z
+		var reach_: float = (-47.1 if long else SCREEN_Z - 0.5) - tongues.position.z
 		# sheets of it, crossed through one another, so that from any side it has a body
 		for k in 11:
 			var sheet := PlaneMesh.new()
@@ -366,7 +414,7 @@ func _powder() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_tongues.append(tongues)
 	_light(Vector3(LANE, LOW + 2.2, zn + 2.4), Color(1.0, 0.48, 0.16), 4.0, 11.0)
-	_blaze.append(_light(Vector3(LANE, LOW + 2.0, -52.5), Color(1.0, 0.48, 0.16), 3.0, 9.0))
+	_blaze.append(_light(Vector3(LANE, LOW + 2.0, -55.5), Color(1.0, 0.48, 0.16), 3.2, 14.0))
 	# a screen of stone that used to stand in front of it
 	b_screen = broken("screen", Vector3(LANE, LOW, SCREEN_Z))
 	b_screen.centre = Vector3(0, 1.2, 0)
@@ -394,14 +442,40 @@ func _powder() -> void:
 	b_plug.mended.connect(func(on: bool) -> void:
 		if on and once("plugged"):
 			tell("Flick: \"I think we should leave that one broken, Ember.\""))
-	carving(Vector3(-20.4, LOW, -53.4), 0.5, "POWDER STORE\n\nNO FIRE IN HERE, NOT EVEN A SMALL ONE.\nIF SOMETHING BURNS, STAND BEHIND THE SCREEN.")
-	for e: Array in [[-20.6, -61.0], [-21.6, -62.0], [-20.2, -62.4], [-33.8, -60.4], [-34.4, -59.0], [-33.0, -53.0]]:
+	carving(Vector3(-22.4, LOW, -52.6), 0.5, "POWDER STORE\n\nNO FIRE IN HERE, NOT EVEN A SMALL ONE.\nIF SOMETHING BURNS, STAND BEHIND THE SCREEN.")
+	for e: Array in [[-21.8, -66.0], [-22.8, -67.0], [-21.4, -67.4], [-40.8, -63.4], [-41.4, -62.0], [-40.0, -56.0]]:
 		barrel(Vector3(e[0], LOW, e[1]), 0.85)
-	barrel(Vector3(-32.2, LOW, -56.6), 0.9, true)
-	dress_room("powder", 6, [Vector3(LANE, 0, zn), Vector3(LANE, 0, -48)])
-	_light(Vector3(-20, LOW + 4.0, -57), Color(1.0, 0.58, 0.30), 1.8, 9.0)
+	barrel(Vector3(-39.2, LOW, -59.6), 0.9, true)
+	dress_room("powder", 9, [Vector3(LANE - 3.0, 0, zn), Vector3(LANE + 3.0, 0, zn), Vector3(LANE, 0, zn), Vector3(LANE, 0, -48)])
+	_light(Vector3(-22, LOW + 4.4, -58), Color(1.0, 0.58, 0.30), 2.2, 13.0)
+	_light(Vector3(-39.5, LOW + 4.0, -59), Color(1.0, 0.58, 0.30), 2.0, 12.0)
+	_powder_racks()
+	skirts(r, 8, 303, [Vector3(LANE, 0, zn), Vector3(LANE, 0, -48)])
 	_say("powder", "Flick: \"Has that fire been burning in here for a hundred years?\"")
-	_pack("powder", "powder", [["c", Vector3(-20.5, LOW + 0.3, -58.6)], ["u", Vector3(-22.0, LOW + 0.2, -52.6)]])
+	_pack("powder", "powder", [["c", Vector3(-23.0, LOW + 0.3, -60.0)], ["u", Vector3(-24.4, LOW + 0.2, -53.0)]])
+
+
+## Where the powder kegs used to stand: racks along the west wall and the east one, most of them fallen in.
+func _powder_racks() -> void:
+	for e: Array in [[-41.6, -66.4, 0.5], [-22.0, -63.0, -0.06]]:
+		var b := StaticBody3D.new()
+		b.position = Vector3(e[0], LOW, e[1])
+		b.rotation.y = PI * 0.5 + float(e[2])
+		_root.add_child(b)
+		var wood_: Array = []
+		for x: float in [-1.5, 0.0, 1.5]:
+			for z: float in [-0.42, 0.42]:
+				wood_.append([MeshKit.round_box(Vector3(0.14, 2.3, 0.14), 0.03, 0.03), Transform3D(Basis(Vector3.BACK, 0.02 * x), Vector3(x, 1.15, z))])
+		for y: float in [0.35, 1.35]:
+			for z: float in [-0.42, 0.42]:
+				wood_.append([MeshKit.round_box(Vector3(3.3, 0.12, 0.12), 0.03, 0.03, int(y * 5.0)), Transform3D(Basis(Vector3.BACK, 0.03 * (y - 0.8)), Vector3(0, y, z))])
+		_part(b, bunch(wood_), char_wood(), Vector3.ZERO)
+		var kegs: Array = []
+		for k in 5:
+			var at := Vector3(-0.95 + 0.75 * (k % 3), 0.72 + float(k / 3), 0)
+			kegs.append([MeshKit.column([[-0.42, 0.02, 0.02], [-0.42, 0.24, 0.24], [0.0, 0.32, 0.32], [0.42, 0.24, 0.24], [0.42, 0.02, 0.02]], 12), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), at)])
+		_part(b, bunch(kegs), oak(), Vector3.ZERO)
+		WorldProps.collider(b, Vector3(3.3, 2.3, 1.0), Vector3(0, 1.15, 0))
 
 
 func _blaze_mat() -> ShaderMaterial:
@@ -413,7 +487,7 @@ func _blaze_mat() -> ShaderMaterial:
 
 ## Whether the fire in the powder store reaches a point.
 func in_blaze(p: Vector3) -> bool:
-	if absf(p.x - LANE) > 2.1 or p.y > LOW + 2.4 or p.y < LOW - 0.5 or p.z > -46.6 or p.z < -66.5:
+	if absf(p.x - LANE) > 2.1 or p.y > LOW + 2.4 or p.y < LOW - 0.5 or p.z > -46.1 or p.z < -73.0:
 		return false
 	return not (b_screen.on and p.z > SCREEN_Z)
 
@@ -438,8 +512,8 @@ func _tick_powder(ember: EmberPlayer) -> void:
 
 func _cold_cell() -> void:
 	var r: Room = enter("deep")
-	r.back = Vector3(-27, LOW + 0.3, -37.6)
-	var c := Vector3(-28.6, LOW, -30.6)
+	r.back = Vector3(-31, LOW + 0.3, -42.1)
+	var c := Vector3(-32.6, LOW, -32.1)
 	# a cage, burst from the inside
 	for i in 18:
 		var a: float = TAU * i / 18.0
@@ -474,20 +548,21 @@ func _cold_cell() -> void:
 	var it := Interactable.new("Look at the cage", 2.3, func() -> void: tell(T_COLD))
 	it.position = c + Vector3(1.8, 1.0, -2.6)
 	_root.add_child(it)
-	deep_it = lever(Vector3(-21.0, LOW, -28.0), -PI * 0.5, "Lift the bar on the door", func() -> void:
+	deep_it = lever(Vector3(-22.2, LOW, -28.0), -PI * 0.5, "Lift the bar on the door", func() -> void:
 		if not done("deep"):
 			mark("deep")
 			_move_door(door_deep, true)
 			tell("You lift the bar, and the door opens. The strongroom is behind it, and the stairs with gold in the cracks.")
 		else:
 			tell("The door is already open."))[0]
-	_light(Vector3(-28, LOW + 4.2, -30), Color(0.60, 0.76, 1.0), 2.6, 11.0)
-	_light(Vector3(-33, LOW + 2.2, -31), Color(0.50, 0.66, 0.96), 1.8, 6.0)
-	dress_room("deep", 5, [Vector3(-35.5, 0, -31)])
-	ashfall(Vector3(-27, LOW + 4.5, -31), Vector3(6.5, 0.4, 6.5), 40)
-	drips(r, 8, 1.8, 52)
+	_light(Vector3(-32, LOW + 4.2, -31.5), Color(0.60, 0.76, 1.0), 3.0, 15.0)
+	_light(Vector3(-40, LOW + 2.2, -32.5), Color(0.50, 0.66, 0.96), 2.0, 8.0)
+	skirts(r, 8, 304, [Vector3(-42.5, 0, -32.5)])
+	dress_room("deep", 8, [Vector3(-42.5, 0, -32.5)])
+	ashfall(Vector3(-31, LOW + 4.5, -32.5), Vector3(9, 0.4, 9), 60)
+	drips(r, 15, 2.6, 52)
 	_say("deep", "It is so cold in here that you can see your breath.\n---\nFlick does not say anything.")
-	_pack("deep", "deep", [["g", Vector3(-23, LOW + 0.1, -27.0)], ["g", Vector3(-24, LOW + 0.1, -36.0)]], func() -> bool: return done("k3"))
+	_pack("deep", "deep", [["g", Vector3(-27, LOW + 0.1, -28.5)], ["g", Vector3(-28, LOW + 0.1, -40.5)]], func() -> bool: return done("k3"))
 
 
 func _restore_cellars() -> void:

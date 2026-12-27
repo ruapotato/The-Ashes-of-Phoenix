@@ -2,22 +2,22 @@ class_name BurntKeepHalls
 extends BurntKeepTowers
 ## The Burnt Keep, the rooms between: what lies between a key and its lock.
 ##
-##   CELLARS (y -9)   THE BARREL RUN    east of the Undercroft: barrels come down it, and always have
+##   CELLARS (y -11)   THE BARREL RUN    east of the Undercroft: barrels come down it, and always have
 ##                    THE ROOT CELLAR   north of that, and round to the Gaol
 ##                    THE DIG           what the prisoners were doing behind the strong cell: a tunnel, on planks
 ##                    THE CINDER PIT    where the dig came out, and the Drill Cellar's back door
 ##   y 0 to 18        THE WEIGHT SHAFT  west of the Guardroom, under the clock: up it on the clock's own weights
 
-const RUN := Vector3(54.0, LOW, -30.0)
-const RUN_X := Vector2(46.3, 65.0)                    # how far a barrel rolls: from the east end to the west
+const RUN := Vector3(60.0, LOW, -30.0)
+const RUN_X := Vector2(52.3, 71.0)                    # how far a barrel rolls: from the east end to the west
 const LANE_Z := -32.2                                  # the one way over, and it is as wide as a barrel is long
 const LANE_W := 1.6                                   # (half of it)
-const VATS := Vector2(46.0, 58.0)                     # from here to here there is nothing on either side of it
+const VATS := Vector2(52.0, 64.0)                     # from here to here there is nothing on either side of it
 const ROLL := 5.4                                     # metres a second
 const ROLL_EVERY := 3.0
-const DIG := Vector3(34.0, LOW, -80.0)
+const DIG := Vector3(37.0, LOW, -86.0)
 const PITCH := LOW - 4.6                              # the bottom of the dig
-const SHAFT_C := Vector3(-52.0, 0, -30.0)
+const SHAFT_C := Vector3(-59.0, 0, -30.0)
 const SHAFT_HOLE := 4.7
 const BEAM_Y := 24.5                                  # what the weights hang from
 ## The four weights: [x, z, lowest, highest, where in its swing it starts]. Heights are of the top of it.
@@ -40,17 +40,17 @@ var gaol_back: StaticBody3D
 
 
 func _plan_halls() -> void:
-	_chamber("run", "The Barrel Run", "cellar", RUN, 12.6, 8.0, 6.2, {"p": 4.6, "piers": 8, "low": 3.4})
-	_chamber("roots", "The Root Cellar", "cellar", Vector3(59.0, LOW, -56.0), 8.4, 8.8, 5.6, {"p": 2.5, "piers": 7})
-	_chamber("dig", "The Dig", "cold", DIG, 7.4, 7.6, 6.0, {"p": 2.8, "piers": 0, "low": 6.0})
-	_chamber("cinder", "The Cinder Pit", "cellar", Vector3(4.0, LOW, -84.0), 10.4, 7.8, 6.0, {"sides": 9, "piers": 9})
+	_chamber("run", "The Barrel Run", "cellar", RUN, 12.6, 8.0, 7.6, {"p": 4.6, "piers": 8, "low": 3.4})
+	_chamber("roots", "The Root Cellar", "cellar", Vector3(63.0, LOW, -57.0), 11.5, 11.0, 7.4, {"p": 2.5, "piers": 9})
+	_chamber("dig", "The Dig", "cold", DIG, 7.4, 7.6, 7.0, {"p": 2.8, "piers": 0, "low": 6.0})
+	_chamber("cinder", "The Cinder Pit", "cellar", Vector3(7.0, LOW, -89.5), 13.0, 11.0, 8.4, {"sides": 9, "piers": 11})
 	for k in 3:
-		_chamber("shaft%d" % k, "The Weight Shaft", "tower", SHAFT_C + Vector3(0, 9.0 * k, 0), 7.4, 7.4, 9.0 if k < 2 else 8.2, {"tube": k < 2, "sides": 8, "sd": 4.0, "piers": 0, "hull": k == 2, "low": 1.6 if k == 0 else 0.3})
+		_chamber("shaft%d" % k, "The Weight Shaft", "tower", SHAFT_C + Vector3(0, 9.0 * k, 0), 11.0, 11.0, 9.0 if k < 2 else 8.8, {"tube": k < 2, "sides": 10, "sd": 4.0, "piers": 0, "hull": k == 2, "low": 1.6 if k == 0 else 0.3})
 	_way("under", "e", "run", -32.2)
-	_way("run", "n", "roots", 60.0)
+	_way("run", "n", "roots", 66.0)
 	_way("roots", "w", "gaol", -52.6)
-	_way("gaol", "n", "dig", 34.0)
-	_way("dig", "w", "cinder", -81.4)
+	_way("gaol", "n", "dig", 37.0)
+	_way("dig", "w", "cinder", -87.4)
 	_way("cinder", "s", "drill", 0.0)
 	_way("guard", "w", "shaft0", -26.6)
 	_way("shaft2", "e", "clock", -30.0)
@@ -93,7 +93,7 @@ func _build_halls() -> void:
 
 func _barrel_run() -> void:
 	var r: Room = enter("run")
-	r.back = Vector3(43.0, LOW + 0.3, -32.2)
+	r.back = Vector3(49.0, LOW + 0.3, -32.2)
 	# one gangway, as wide as a hogshead is long, and what was in the vats still burning on both sides of it
 	var mid: float = (VATS.x + VATS.y) * 0.5
 	var pool := _part(_root, MeshKit.round_box(Vector3(VATS.y - VATS.x + 0.4, 0.2, 22.4), 0.02), Mats.molten(Vector2(0.10, 0.05), 0.8), Vector3(mid, LOW - 1.7, RUN.z))
@@ -143,20 +143,20 @@ func _barrel_run() -> void:
 	_root.add_child(beam)
 	_part(beam, MeshKit.round_box(Vector3(0.34, 0.30, 3.5), 0.05, 0.03), iron(), Vector3(0, 0.12, 0))
 	WorldProps.collider(beam, Vector3(0.34, 0.27, 3.5), Vector3(0, 0.135, 0))
-	for p: Vector3 in [Vector3(43.0, LOW, -27.0), Vector3(43.8, LOW, -26.4)]:
+	for p: Vector3 in [Vector3(49.0, LOW, -27.0), Vector3(49.8, LOW, -26.4)]:
 		_make_pot(p, _root, true)
 	lock_kitchen = way_lock("under", "run", "l_kitchen", 0.8)
 	enter("run")
-	carving(Vector3(43.4, LOW, -36.0), PI * 0.5 - 0.5, T_RUN, "Read the board")
-	_light(Vector3(47.5, LOW + 4.4, -30), Color(1.0, 0.60, 0.32), 2.4, 12.0)
-	_light(Vector3(60.5, LOW + 4.4, -30), Color(1.0, 0.64, 0.36), 2.4, 12.0)
+	carving(Vector3(49.4, LOW, -36.0), PI * 0.5 - 0.5, T_RUN, "Read the board")
+	_light(Vector3(53.5, LOW + 4.4, -30), Color(1.0, 0.60, 0.32), 2.4, 12.0)
+	_light(Vector3(66.5, LOW + 4.4, -30), Color(1.0, 0.64, 0.36), 2.4, 12.0)
 	# (nothing against the walls beside the brandy: there is no floor there for it to lie on)
-	var clear: Array = [Vector3(66, 0, -30), Vector3(66, 0, -34), Vector3(66, 0, -26), Vector3(42, 0, -32), Vector3(42, 0, -36)]
-	for x: float in [45.0, 47.5, 50.0, 52.5, 55.0, 57.5, 59.5]:
+	var clear: Array = [Vector3(72, 0, -30), Vector3(72, 0, -34), Vector3(72, 0, -26), Vector3(48, 0, -32), Vector3(48, 0, -36)]
+	for x: float in [51.0, 53.5, 56.0, 58.5, 61.0, 63.5, 65.5]:
 		for side: String in ["n", "s"]:
 			clear.append(Vector3(x, 0, r.wall_at(side, x)))
 	dress_room("run", 6, clear)
-	pots([Vector3(63.6, LOW, -36.2), Vector3(62.8, LOW, -36.5)])
+	pots([Vector3(69.6, LOW, -36.2), Vector3(68.8, LOW, -36.5)])
 	_say("run", "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way!\"")
 
 
@@ -212,33 +212,46 @@ func _tick_run(ember: EmberPlayer, delta: float) -> void:
 
 func _root_cellar() -> void:
 	var r: Room = enter("roots")
-	r.back = Vector3(60.0, LOW + 0.3, -49.4)
-	carving(Vector3(62.8, LOW, -50.6), -0.5, T_ROOTS, "Read the label")
+	r.back = Vector3(66.0, LOW + 0.3, -48.2)
+	carving(Vector3(69.0, LOW, -50.0), -0.5, T_ROOTS, "Read the label")
 	# bins of roots, two high, with a way up over them to what somebody hid
-	crate(Vector3(64.0, LOW, -57.4), Vector3(2.6, 1.35, 2.2), 0.08)
-	crate(Vector3(62.6, LOW, -60.4), Vector3(2.6, 2.7, 2.4), -0.06)
-	crate(Vector3(55.6, LOW, -61.4), Vector3(2.4, 1.2, 1.8), 0.3)
-	crate(Vector3(53.6, LOW, -57.6), Vector3(1.8, 1.0, 2.0), 0.0)
+	crate(Vector3(70.6, LOW, -60.4), Vector3(2.6, 1.35, 2.2), 0.08)
+	crate(Vector3(69.2, LOW, -63.4), Vector3(2.6, 2.7, 2.4), -0.06)
+	crate(Vector3(58.6, LOW, -64.6), Vector3(2.4, 1.2, 1.8), 0.3)
+	crate(Vector3(54.5, LOW, -58.6), Vector3(1.8, 1.0, 2.0), 0.0)
 	var root_ := paint("turnip", Color(0.72, 0.60, 0.62), {"color2": Color(0.44, 0.20, 0.34), "gradient": 1.0, "outline": 0.01})
-	for e: Array in [[64.0, 1.35, -57.4], [55.6, 1.2, -61.4], [53.6, 1.0, -57.6]]:
+	for e: Array in [[70.6, 1.35, -60.4], [58.6, 1.2, -64.6], [54.5, 1.0, -58.6]]:
 		for k in 8:
 			_part(_root, MeshKit.column([[-0.26, 0.02, 0.02], [-0.06, 0.16, 0.16], [0.10, 0.17, 0.17], [0.20, 0.05, 0.05]], 9), root_, Vector3(float(e[0]) - 0.6 + 0.4 * (k % 4), LOW + float(e[1]) + 0.12, float(e[2]) - 0.3 + 0.6 * (k / 4))).rotation = Vector3(1.2 + k, 0, k * 0.8)
-	spill([Vector3(62.2, LOW + 2.8, -60.0), Vector3(62.9, LOW + 2.8, -60.7), Vector3(63.1, LOW + 2.8, -60.0)], 5)
-	for e: Array in [[53.0, -52.0, 0.9], [66.0, -53.6, 1.0]]:
+	spill([Vector3(68.8, LOW + 2.8, -63.0), Vector3(69.5, LOW + 2.8, -63.7), Vector3(69.7, LOW + 2.8, -63.0)], 5)
+	for e: Array in [[53.9, -52.0, 0.9], [73.1, -54.6, 1.0]]:
 		barrel(Vector3(e[0], LOW, e[1]), e[2])
-	_light(Vector3(59, LOW + 4.0, -55), Color(1.0, 0.70, 0.44), 2.4, 12.0)
-	_light(Vector3(63, LOW + 3.8, -60), Color(0.70, 0.80, 1.0), 1.4, 6.0)
-	drips(r, 7, 1.6, 77)
-	dress_room("roots", 5, [Vector3(66, 0, -58), Vector3(62, 0, -63), Vector3(55, 0, -63)])
+	_light(Vector3(63, LOW + 4.0, -56), Color(1.0, 0.70, 0.44), 2.8, 15.0)
+	_root_beds(r)
+	_light(Vector3(67, LOW + 3.8, -61), Color(0.70, 0.80, 1.0), 1.4, 6.0)
+	drips(r, 13, 2.2, 77)
+	dress_room("roots", 8, [Vector3(73.6, 0, -60), Vector3(69, 0, -66.2), Vector3(59, 0, -66.8), Vector3(52, 0, -58)])
 	_say("roots", "Flick: \"It's full of old turnips. Something has been eating them, so be careful.\"")
-	_pack("roots", "roots", [["c", Vector3(56, LOW + 0.3, -56)], ["c", Vector3(61, LOW + 0.3, -55)], ["g", Vector3(58, LOW + 0.1, -60)]])
+	_pack("roots", "roots", [["c", Vector3(60, LOW + 0.3, -57)], ["c", Vector3(65, LOW + 0.3, -56)], ["g", Vector3(62, LOW + 0.1, -61)]])
+
+
+## The beds the roots were laid in, long boxes of sand down both sides, one of them split open.
+func _root_beds(r: Room) -> void:
+	var sand := paint("sand", Color(0.50, 0.42, 0.32), {"color2": Color(0.62, 0.53, 0.40), "gradient": 0.6, "outline": 0.0, "grain": 0.8, "grain_scale": 3.0})
+	for e: Array in [[56.4, -53.6, 0.5], [69.4, -54.4, -0.45]]:
+		var b: StaticBody3D = crate(Vector3(e[0], LOW, e[1]), Vector3(1.6, 0.62, 3.2), e[2], char_wood())
+		_part(b, MeshKit.blob(4, 0.06, 1.2, 0.6), sand, Vector3(0, 0.56, 0), Vector3(0.70, 0.22, 1.5))
+		for k in 4:
+			_part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.05, 0.22, 0.03), Vector3(0.16, 0.36, 0.05 * k)]), [0.05, 0.03, 0.01], 5), paint("sprout", Color(0.62, 0.70, 0.52), {"outline": 0.008}), Vector3(-0.2 + 0.13 * k, 0.70, -1.0 + 0.65 * k)).rotation.y = k * 1.7
+	inlay(Vector3(63, LOW, -57), 2.6, 0.18, "cellar")
+	skirts(r, 8, 346, [Vector3(73.6, 0, -60), Vector3(69, 0, -66.2)])
 
 
 # ====================================================================== the dig
 
 func _dig() -> void:
 	var r: Room = enter("dig")
-	r.back = Vector3(34.0, LOW + 0.3, -74.2)
+	r.back = Vector3(37.0, LOW + 0.3, -80.2)
 	# the way in is the hole the strong cell's prisoners made; what they dug through fell into something older
 	var bed: Rect2 = Rect2(DIG.x - 5.2, DIG.z - 3.4, 10.4, 7.0)
 	slab([rect_poly(bed.position.x - 0.4, bed.end.x + 0.4, bed.position.y - 0.4, bed.end.y + 0.4)], PITCH, 0.6, rings("cold", Vector2(DIG.x, DIG.z)))
@@ -251,7 +264,7 @@ func _dig() -> void:
 		_part(b, MeshKit.round_box(size, 0.08, 0.10, int(at.x)), stone("cold"), Vector3.ZERO)
 		WorldProps.collider(b, size, Vector3.ZERO)
 	# props with a plank across each, no two at a height
-	for e: Array in [[35.6, -77.6, 0.0, 0.2], [32.2, -78.6, 0.5, -0.3], [34.8, -80.8, 0.9, 0.5], [31.4, -82.0, 0.35, -0.1]]:
+	for e: Array in [[38.6, -83.6, 0.0, 0.2], [35.2, -84.6, 0.5, -0.3], [37.8, -86.8, 0.9, 0.5], [34.4, -88.0, 0.35, -0.1]]:
 		var top: float = LOW + float(e[2])
 		var b := StaticBody3D.new()
 		b.position = Vector3(e[0], top, e[1])
@@ -264,16 +277,16 @@ func _dig() -> void:
 			_part(b, MeshKit.tube(PackedVector3Array([Vector3(q.x, -0.1, q.y), Vector3(q.x * 1.25, PITCH - top, q.y * 1.3)]), [0.10, 0.12], 6), oak(), Vector3.ZERO)
 	# the way out of the bottom: rubble, all the way up the south side
 	for k in 3:
-		crate(Vector3(38.0 - k * 0.2, PITCH, -78.0 - 1.9 * k + 1.0), Vector3(2.0, 1.25 + 1.2 * k, 1.8), 0.1 * k, stone("cold"))
-	timber(Vector3(29.6, LOW, -75.0), Vector3(29.9, LOW + 4.8, -75.4), 0.3, true)
-	timber(Vector3(38.6, LOW, -75.2), Vector3(38.2, LOW + 4.8, -75.6), 0.3, true)
-	timber(Vector3(29.6, LOW + 4.7, -75.2), Vector3(38.6, LOW + 4.8, -75.4), 0.3)
+		crate(Vector3(41.0 - k * 0.2, PITCH, -84.0 - 1.9 * k + 1.0), Vector3(2.0, 1.25 + 1.2 * k, 1.8), 0.1 * k, stone("cold"))
+	timber(Vector3(32.6, LOW, -81.0), Vector3(32.9, LOW + 4.8, -81.4), 0.3, true)
+	timber(Vector3(41.6, LOW, -81.2), Vector3(41.2, LOW + 4.8, -81.6), 0.3, true)
+	timber(Vector3(32.6, LOW + 4.7, -81.2), Vector3(41.6, LOW + 4.8, -81.4), 0.3)
 	for k in 5:
-		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(30.0 + k * 0.5, LOW + 0.05, -73.7), Vector3(30.1 + k * 0.5, LOW + 1.4, -73.2)]), [0.03, 0.02], 5), oak(), Vector3.ZERO)
-	carving(Vector3(36.8, LOW, -74.4), -0.6, T_DIG, "Read the prop")
-	spill([Vector3(35.6, LOW + 0.3, -77.6), Vector3(34.8, LOW + 1.2, -80.8)], 5)
-	_light(Vector3(34, LOW + 3.8, -79), Color(0.70, 0.82, 1.0), 2.2, 11.0)
-	_light(Vector3(34, PITCH + 1.4, -80), Color(0.44, 0.58, 1.0), 1.5, 7.0)
+		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(33.0 + k * 0.5, LOW + 0.05, -79.7), Vector3(33.1 + k * 0.5, LOW + 1.4, -79.2)]), [0.03, 0.02], 5), oak(), Vector3.ZERO)
+	carving(Vector3(39.8, LOW, -80.4), -0.6, T_DIG, "Read the prop")
+	spill([Vector3(38.6, LOW + 0.3, -83.6), Vector3(37.8, LOW + 1.2, -86.8)], 5)
+	_light(Vector3(37, LOW + 3.8, -85), Color(0.70, 0.82, 1.0), 2.2, 11.0)
+	_light(Vector3(37, PITCH + 1.4, -86), Color(0.44, 0.58, 1.0), 1.5, 7.0)
 	drips(r, 7, 1.5, 78)
 	_say("dig", "Flick: \"The prisoners dug this whole tunnel. Those planks look like the only way across.\"")
 
@@ -282,45 +295,75 @@ func _dig() -> void:
 
 func _cinder_pit() -> void:
 	var r: Room = enter("cinder")
-	r.back = Vector3(12.0, LOW + 0.3, -81.4)
+	r.back = Vector3(17.6, LOW + 0.3, -87.4)
 	var grey := paint("cinders", Color(0.24, 0.20, 0.20), {"color2": Color(0.40, 0.34, 0.33), "gradient": 0.6, "outline": 0.0, "grain": 0.7, "grain_scale": 2.4})
-	for e: Array in [[-1.6, -86.2, 2.6, 0.55], [6.8, -87.4, 2.0, 0.45], [9.4, -84.8, 1.4, 0.3], [-3.0, -81.4, 1.6, 0.35]]:
+	for e: Array in [[-1.2, -94.4, 2.8, 0.6], [10.6, -95.6, 2.4, 0.5], [16.4, -91.6, 1.5, 0.3], [-3.0, -85.6, 1.7, 0.35], [4.6, -97.6, 1.6, 0.3]]:
 		_part(_root, MeshKit.blob(int(float(e[0]) * 3.0) + 40, 0.16, 1.6, 0.6), grey, Vector3(e[0], LOW, e[1]), Vector3(e[2], e[3], float(e[2]) * 0.8))
 	# three chutes in the roof, and what still comes down them
-	for q: Vector2 in [Vector2(-1.6, -86.2), Vector2(6.8, -87.4), Vector2(3.4, -82.0)]:
-		_part(_root, MeshKit.column([[4.4, 0.9, 0.9], [5.4, 0.7, 0.7], [6.2, 0.7, 0.7]], 10), iron(), Vector3(q.x, LOW, q.y))
-		sparks(Vector3(q.x, LOW + 2.4, q.y), Vector3(0.5, 1.6, 0.5), 14)
-	brazier(Vector3(11.0, LOW, -87.6))
+	for q: Vector2 in [Vector2(-1.2, -94.4), Vector2(10.6, -95.6), Vector2(6.4, -87.0)]:
+		_part(_root, MeshKit.column([[5.6, 1.0, 1.0], [6.8, 0.75, 0.75], [8.6, 0.75, 0.75]], 10), iron(), Vector3(q.x, LOW, q.y))
+		sparks(Vector3(q.x, LOW + 3.0, q.y), Vector3(0.5, 2.2, 0.5), 18)
+	brazier(Vector3(16.8, LOW, -94.0))
 	lock_drill = way_lock("cinder", "drill", "l_drill", 0.12)
 	drill_in = way_door("cinder", "drill", false, 0.8)
 	gaol_back = way_door("gaol", "drill", true, 0.5)
 	enter("cinder")
-	carving(Vector3(10.4, LOW, -78.8), -0.7, T_CINDERS, "Read the notice")
-	_light(Vector3(4, LOW + 4.2, -84), Color(1.0, 0.56, 0.30), 2.6, 13.0)
-	dress_room("cinder", 6, [Vector3(14, 0, -81.4)])
-	for p: Vector3 in [Vector3(-4.0, LOW, -79.4), Vector3(-4.8, LOW, -80.2)]:
+	carving(Vector3(14.4, LOW, -82.0), -0.7, T_CINDERS, "Read the notice")
+	_light(Vector3(8.5, LOW + 5.4, -89.5), Color(1.0, 0.56, 0.30), 2.8, 17.0)
+	_light(Vector3(-1.0, LOW + 3.0, -91.0), Color(1.0, 0.50, 0.24), 1.8, 10.0)
+	_cinder_things(r)
+	dress_room("cinder", 9, [Vector3(19.6, 0, -87.4)])
+	for p: Vector3 in [Vector3(-3.4, LOW, -82.4), Vector3(-4.1, LOW, -83.3)]:
 		_make_pot(p, _root, true)
 	_say("cinder", "Flick: \"Ember, I think something is moving under the ash.\"")
-	_pack("cinder", "cinder", [["c", Vector3(0, LOW + 0.3, -85)], ["c", Vector3(6, LOW + 0.3, -86)], ["u", Vector3(-3, LOW + 0.2, -84)]])
+	_pack("cinder", "cinder", [["c", Vector3(2, LOW + 0.3, -91.0)], ["c", Vector3(9, LOW + 0.3, -92.0)], ["u", Vector3(-3.0, LOW + 0.2, -90.0)]])
+
+
+## The rakes and barrows of whoever kept it level, and drifts of ash that have gone hard along the walls.
+func _cinder_things(r: Room) -> void:
+	var grey := paint("cinders", Color(0.24, 0.20, 0.20))
+	for a: float in [0.55, 1.05, 2.35, 3.05, 3.9, 5.15]:
+		var t: Transform3D = wall_spot(r, a, 0.5, 0.0)
+		_part(_root, MeshKit.blob(int(a * 10.0), 0.18, 1.4, 0.5), grey, t.origin, Vector3(2.2, 0.42, 1.3)).rotation.y = atan2(t.basis.z.x, t.basis.z.z)
+	var b := StaticBody3D.new()
+	b.position = Vector3(13.6, LOW, -96.4)
+	b.rotation.y = 0.8
+	_root.add_child(b)
+	_part(b, MeshKit.round_box(Vector3(1.1, 0.5, 1.5), 0.08, 0.06), char_wood(), Vector3(0, 0.55, 0))
+	_part(b, MeshKit.blob(2, 0.2, 1.3, 0.6), grey, Vector3(0, 0.74, 0), Vector3(0.50, 0.26, 0.68))
+	_part(b, MeshKit.ring(0.30, 0.30, Vector2(0.05, 0.05), 18, 6), iron(), Vector3(0, 0.33, 0.95)).rotation.z = PI * 0.5
+	for sx: float in [-1.0, 1.0]:
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.40, 0.5, 0.9), Vector3(sx * 0.46, 0.52, -0.6), Vector3(sx * 0.42, 0.70, -1.6)]), [0.05, 0.05, 0.04], 6), oak(), Vector3.ZERO)
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.40, 0.45, -0.6), Vector3(sx * 0.46, 0.0, -0.7)]), [0.05, 0.05], 6), oak(), Vector3.ZERO)
+	WorldProps.collider(b, Vector3(1.2, 0.9, 1.8), Vector3(0, 0.45, 0))
+	inlay(Vector3(6.4, LOW, -89.5), 3.6, 0.22, "cellar")
+	skirts(r, 8, 347)
 
 
 # ====================================================================== the weight shaft
 
 func _weight_shaft() -> void:
 	var foot: Room = enter("shaft0")
-	foot.back = Vector3(-46.6, 0.3, -27.0)
-	carving(Vector3(-47.4, 0, -32.6), -1.0, T_SHAFT, "Read the board")
-	heap(Vector3(-56.6, 0, -33.6), 1.0, 9, 210, "tower", true)
-	for p: Vector3 in [Vector3(-55.6, 0, -25.2), Vector3(-54.8, 0, -24.6)]:
+	foot.back = Vector3(-50.0, 0.3, -27.0)
+	carving(Vector3(-50.8, 0, -32.6), -1.0, T_SHAFT, "Read the board")
+	heap(Vector3(-67.2, 0, -33.6), 1.0, 9, 210, "tower", true)
+	for p: Vector3 in [Vector3(-62.6, 0, -21.6), Vector3(-61.8, 0, -21.0)]:
 		_make_pot(p, _root, true)
-	_light(SHAFT_C + Vector3(0, 5.0, 0), Color(1.0, 0.74, 0.52), 2.4, 13.0)
+	_light(SHAFT_C + Vector3(0, 5.0, 0), Color(1.0, 0.74, 0.52), 2.8, 17.0)
+	skirts(foot, 8, 341)
+	dress_room("shaft0", 7, [Vector3(-67.2, 0, -33.6), Vector3(-62, 0, -20)])
+	enter("shaft0")
+	inlay(SHAFT_C, 5.4, 0.24, "tower")
+	heap(Vector3(-65.6, 0, -23.4), 1.1, 9, 342, "tower", true)
 	_say("shaft0", "Four big iron weights go slowly up and down on their chains.\n---\nFlick: \"They go all the way to the top!\"")
-	_pack("shaft0", "shaft0", [["c", Vector3(-55, 0.3, -27)], ["g", Vector3(-54, 0.1, -34)]])
+	_pack("shaft0", "shaft0", [["c", Vector3(-62, 0.3, -27)], ["g", Vector3(-61, 0.1, -37.6)]])
 	for k in [1, 2]:
 		var r: Room = enter("shaft%d" % k)
 		r.back = SHAFT_C + Vector3(5.8, 9.0 * k + 0.3, -0.6)
 		_part(_root, MeshKit.ring(SHAFT_HOLE + 0.1, SHAFT_HOLE + 0.1, Vector2(0.12, 0.10), 44, 6), brass(), SHAFT_C + Vector3(0, 9.0 * k + 0.03, 0))
-		_light(SHAFT_C + Vector3(0, 9.0 * k + 4.6, 0), Color(1.0, 0.76, 0.54), 2.4, 12.0)
+		_light(SHAFT_C + Vector3(0, 9.0 * k + 4.6, 0), Color(1.0, 0.76, 0.54), 2.6, 16.0)
+		skirts(r, 7, 343 + k)
+		heap(SHAFT_C + Vector3(-6.4, 9.0 * k, 6.0), 1.0, 9, 345 + k, "tower", true)
 	enter("shaft1")
 	# wheels on the wall, all of them still turning over
 	for e: Array in [[2.4, 2.4, 1.3, 14], [3.6, 3.0, 0.9, 10], [4.9, 2.2, 1.1, 12]]:
@@ -357,7 +400,7 @@ func _weight_shaft() -> void:
 		weights.append(b)
 	enter("shaft2")
 	for x: float in [-0.6, 3.1]:          # two beams under the roof, and a wheel on them for every chain
-		_part(_root, MeshKit.tube(PackedVector3Array([SHAFT_C + Vector3(x, BEAM_Y + 0.35, -5.2), SHAFT_C + Vector3(x, BEAM_Y + 0.42, 0), SHAFT_C + Vector3(x, BEAM_Y + 0.35, 5.2)]), _same(0.21, 3), 7), oak(), Vector3.ZERO)
+		_part(_root, MeshKit.tube(PackedVector3Array([SHAFT_C + Vector3(x, BEAM_Y + 0.35, -8.4), SHAFT_C + Vector3(x, BEAM_Y + 0.42, 0), SHAFT_C + Vector3(x, BEAM_Y + 0.35, 8.4)]), _same(0.21, 3), 7), oak(), Vector3.ZERO)
 	for e: Array in WEIGHTS:
 		_part(_root, MeshKit.ring(0.26, 0.26, Vector2(0.07, 0.08), 20, 6), brass(), SHAFT_C + Vector3(float(e[0]) + 1.25, BEAM_Y - 0.05, e[1])).rotation.x = PI * 0.5
 	# the lock is at the top, on the clock's own back door; and the clock's front door is bolted on the inside
@@ -386,6 +429,8 @@ func _open_clock() -> void:
 
 
 func _tick_weights(delta: float) -> void:
+	for w in weights:              # (they belong to no room, so nothing else would put them out of sight)
+		w.visible = R(here).near.has("shaft0") or R(here).near.has("shaft2") if here != "" else false
 	if GameState.message_text != "" or not here in ["shaft0", "shaft1", "shaft2", "guard", "clock"]:
 		return
 	_weight_t += delta

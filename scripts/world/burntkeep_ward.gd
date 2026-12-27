@@ -3,9 +3,9 @@ extends BurntKeepCellars
 ## The Burnt Keep, ground level (floor y = 0): the Gatehouse, the Inner Ward that everything looks onto, the
 ## Guardroom (soot shadows, key 1), the Kitchen (dumb waiter, great hearth), the Bakehouse, and the Red Hall.
 
-const HEARTH := Vector2(36.3, -30.0)
+const HEARTH := Vector2(42.3, -30.0)
 const LAND := Vector2(0.0, 4.5)              # the landing of the ward stair: its angle, and its height
-const HALL_C := Vector2(-32.0, -55.0)
+const HALL_C := Vector2(-36.0, -58.5)
 const CHAIR_RIGHT := 5                       # counting from the fire, from nought: the sixth
 const THINGS: Array[String] = ["jug", "helm", "lantern", "glass", "boot"]     # as their shadows stand, left to right
 
@@ -276,12 +276,12 @@ func _thing(parent: Node3D, kind: String, m: Material = null) -> void:
 func _guardroom() -> void:
 	var r: Room = enter("guard")
 	r.back = Vector3(-20.0, 0.3, -30.0)
-	carving(Vector3(-21.4, 0, -34.6), 0.35, T_ROTA, "Read the watch-rota")
-	carving(Vector3(-35.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall.", "Read the sergeant's notice")
+	carving(Vector3(-21.4, 0, -38.1), 0.35, T_ROTA, "Read the watch-rota")
+	carving(Vector3(-40.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall.", "Read the sergeant's notice")
 	# five plinths under a wall the fire painted black, except where something was in the way
 	var pale := paint("pale", Color(0.66, 0.60, 0.54), {"outline": 0.0, "rim": 0.0, "grain": 0.3, "grain_scale": 5.0})
 	for i in 5:
-		var x: float = -32.4 + i * 2.2
+		var x: float = -34.9 + i * 2.2
 		var zw: float = r.wall_at("s", x)
 		# the wall curves: what is painted on it lies along it
 		var turn: float = atan2(r.wall_at("s", x + 0.6) - r.wall_at("s", x - 0.6), 1.2)
@@ -312,19 +312,19 @@ func _guardroom() -> void:
 	add_child(_hand_node)
 	_show_things()
 	# the key locker: a cupboard in the wall behind bars
-	chest_k1 = key_chest(Vector3(-36.0, 0, -31.6), PI * 0.5, false, "k1")
+	chest_k1 = key_chest(Vector3(-41.0, 0, -31.6), PI * 0.5, false, "k1")
 	_locker = Node3D.new()
-	_locker.position = Vector3(-35.2, 0, -31.6)
+	_locker.position = Vector3(-40.2, 0, -31.6)
 	_root.add_child(_locker)
 	var keep: Node3D = _root
 	_root = _locker
 	_grate(Vector3(0, 1.2, 0), Vector3(0.12, 2.4, 2.6))
 	_root = keep
 	for sz: float in [-1.0, 1.0]:
-		crate(Vector3(-36.1, 0, -31.6 + sz * 1.45), Vector3(2.0, 2.6, 0.34), 0.0, stone("guard"))
-	crate(Vector3(-36.1, 2.5, -31.6), Vector3(2.1, 0.3, 3.3), 0.0, oak())
+		crate(Vector3(-41.1, 0, -31.6 + sz * 1.45), Vector3(2.0, 2.6, 0.34), 0.0, stone("guard"))
+	crate(Vector3(-41.1, 2.5, -31.6), Vector3(2.1, 0.3, 3.3), 0.0, oak())
 	# bunks, a cold hearth, a table with a game of dice on it that nobody won
-	for e: Array in [[-33.6, -36.4, 0.0], [-23.2, -36.6, 0.06]]:
+	for e: Array in [[-38.6, -39.9, 0.0], [-25.7, -40.1, 0.06]]:
 		for y: float in [0.45, 1.6]:
 			_part(_root, MeshKit.round_box(Vector3(2.5, 0.14, 1.1), 0.04, 0.03, int(y * 9.0)), char_wood(), Vector3(e[0], y, e[1])).rotation = Vector3(0.0, e[2], 0.10 if y > 1.0 else 0.0)
 		var b := StaticBody3D.new()
@@ -333,9 +333,9 @@ func _guardroom() -> void:
 		WorldProps.collider(b, Vector3(2.5, 1.7, 1.1), Vector3(0, 0.85, 0))
 		for q: Vector2 in [Vector2(-1.2, -0.5), Vector2(1.2, -0.5), Vector2(-1.2, 0.5), Vector2(1.2, 0.5)]:
 			_part(b, MeshKit.round_box(Vector3(0.14, 1.9, 0.14), 0.03, 0.02), char_wood(), Vector3(q.x, 0.95, q.y))
-	crate(Vector3(-26.4, 0, -33.4), Vector3(1.7, 0.8, 1.1), 0.3)
+	crate(Vector3(-28.9, 0, -33.4), Vector3(1.7, 0.8, 1.1), 0.3)
 	for k in 5:
-		_part(_root, MeshKit.round_box(Vector3(0.10, 0.10, 0.10), 0.02), paint("bone", Color(0.86, 0.82, 0.72)), Vector3(-26.8 + k * 0.2, 0.86, -33.3 + 0.14 * sin(k * 2.0))).rotation.y = k
+		_part(_root, MeshKit.round_box(Vector3(0.10, 0.10, 0.10), 0.02), paint("bone", Color(0.86, 0.82, 0.72)), Vector3(-29.3 + k * 0.2, 0.86, -33.3 + 0.14 * sin(k * 2.0))).rotation.y = k
 	b_lintel = broken("lintel", way_point("guard", "hall", 0.4))
 	b_lintel.centre = Vector3(0, 1.8, 0)
 	b_lintel.reach = 9.0
@@ -351,11 +351,28 @@ func _guardroom() -> void:
 	b_lintel.mended.connect(func(on: bool) -> void:
 		if on and once("lintel"):
 			tell("The stones go back together, and now there is a door."))
-	_light(Vector3(-28, 4.6, -30), Color(1.0, 0.74, 0.44), 3.0, 13.0)
-	_light(Vector3(-28, 2.6, -25.0), Color(1.0, 0.80, 0.54), 2.0, 8.0)
-	dress_room("guard", 7, [Vector3(-37.6, 0, -31.6), Vector3(-32, 0, -21), Vector3(-28, 0, -21), Vector3(-24, 0, -21), Vector3(-33.6, 0, -38), Vector3(-23, 0, -38)])
+	_light(Vector3(-30.5, 4.6, -30), Color(1.0, 0.74, 0.44), 2.6, 15.0)
+	hang_lamp(Vector3(-24.4, 7.4, -27.0), 2.6, 0.95, Color(1.0, 0.72, 0.42), 2.0, 11.0)
+	hang_lamp(Vector3(-36.4, 7.4, -33.6), 2.6, 0.95, Color(1.0, 0.72, 0.42), 2.0, 11.0)
+	_guard_things(r)
+	_light(Vector3(-30.5, 2.6, -21.5), Color(1.0, 0.80, 0.54), 2.0, 8.0)
+	dress_room("guard", 10, [Vector3(-42.6, 0, -31.6), Vector3(-34.5, 0, -17.5), Vector3(-30.5, 0, -17.5), Vector3(-26.5, 0, -17.5), Vector3(-38.6, 0, -41.5), Vector3(-25.5, 0, -41.5)])
 	_say("guard", "Flick: \"Look at the wall! The fire left a shadow of everything that was standing there!\"")
-	_pack("guard", "guard", [["c", Vector3(-30, 0.3, -28)], ["c", Vector3(-25, 0.3, -27.5)], ["m", Vector3(-32, 3.0, -34)]])
+	_pack("guard", "guard", [["c", Vector3(-32.5, 0.3, -28)], ["c", Vector3(-27.5, 0.3, -27.5)], ["m", Vector3(-34.5, 3.0, -34)]])
+
+
+## More bunks along the walls, and what the watch played with: a ring let into the boards for quoits.
+func _guard_things(_r: Room) -> void:
+	inlay(Vector3(-25.0, 0, -25.4), 1.9, 0.12, "guard")
+	inlay(Vector3(-25.0, 0, -25.4), 0.5, 0.12, "guard")
+	_part(_root, MeshKit.column([[0.0, 0.10, 0.10], [0.05, 0.06, 0.06], [0.42, 0.05, 0.05], [0.46, 0.0, 0.0]], 8), iron(), Vector3(-25.0, 0, -25.4))
+	for e: Array in [[-25.0, 0.05, -25.4, 0.0], [-24.2, 0.02, -25.9, 0.0], [-26.0, 0.02, -24.6, 0.0], [-23.4, 0.02, -24.5, 0.0]]:
+		_part(_root, MeshKit.ring(0.22, 0.22, Vector2(0.035, 0.035), 18, 5), iron(), Vector3(e[0], float(e[1]) + 0.02, e[2]))
+	crate(Vector3(-19.9, 0, -25.6), Vector3(0.7, 0.46, 2.4), 0.05)
+	crate(Vector3(-38.2, 0, -23.4), Vector3(1.1, 0.8, 1.7), 0.5)
+	crate(Vector3(-37.2, 0, -21.9), Vector3(0.9, 0.55, 0.9), -0.2)
+	barrel(Vector3(-20.6, 0, -22.4), 0.95)
+	barrel(Vector3(-21.6, 0, -21.6), 0.8)
 
 
 func _touch_thing(i: int) -> void:
@@ -435,7 +452,7 @@ func _kitchen() -> void:
 	for sz: float in [-1.0, 1.0]:
 		crate(h + Vector3(0.3, 0, sz * 2.25), Vector3(2.4, 2.7, 0.8), 0.0, stone("kitchen"))
 	_part(_root, MeshKit.tube(PackedVector3Array([h + Vector3(-0.5, 2.75, -2.7), h + Vector3(-0.62, 3.0, -1.2), h + Vector3(-0.62, 3.0, 1.2), h + Vector3(-0.5, 2.75, 2.7)]), _same(0.36, 4), 7), oak(), Vector3.ZERO)
-	_part(_root, MeshKit.column([[2.8, 1.7, 2.6], [3.6, 1.45, 2.1], [4.8, 1.2, 1.5], [6.0, 1.1, 1.3], [8.0, 1.1, 1.3]], 14), stone("kitchen"), h + Vector3(0.45, 0, 0))
+	_part(_root, MeshKit.column([[2.8, 1.7, 2.6], [3.6, 1.45, 2.1], [4.8, 1.2, 1.5], [6.0, 1.1, 1.3], [9.0, 1.1, 1.3]], 14), stone("kitchen"), h + Vector3(0.45, 0, 0))
 	hearth = FireTarget.new()
 	hearth.position = h
 	_root.add_child(hearth)
@@ -458,20 +475,36 @@ func _kitchen() -> void:
 		var a: float = k * TAU / 3.0 + 0.5
 		_part(dumb, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), Vector3(cos(a) * 0.5, 0.7, sin(a) * 0.5)]), [0.02, 0.02], 4), iron(), Vector3.ZERO)
 	dumb_it = lever(Vector3(DUMB.x + 1.7, 0, DUMB.y + 0.55), 0.0, "Wind the dumb waiter", _wind_dumb, 1.9)[0]
-	trap = _hatch(Vector3(32.8, -0.02, TRAP_B.z), Vector2(5.0, 2.7), 1.0)
-	carving(Vector3(24.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose.", "Read the cook's notice")
+	trap = _hatch(Vector3(36.8, -0.02, TRAP_B.z), Vector2(5.0, 2.7), 1.0)
+	carving(Vector3(27.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose.", "Read the cook's notice")
 	# tables, a block, a big pot
-	crate(Vector3(27.6, 0, -29.8), Vector3(4.2, 0.92, 1.5), 0.05)
-	crate(Vector3(24.8, 0, -25.6), Vector3(1.1, 0.8, 1.1), 0.3)
-	for e: Array in [[26.4, -29.6, 0.24], [27.4, -30.0, 0.30], [28.7, -29.6, 0.20]]:
+	crate(Vector3(30.6, 0, -29.8), Vector3(4.2, 0.92, 1.5), 0.05)
+	crate(Vector3(27.8, 0, -25.6), Vector3(1.1, 0.8, 1.1), 0.3)
+	for e: Array in [[29.4, -29.6, 0.24], [30.4, -30.0, 0.30], [31.7, -29.6, 0.20]]:
 		_part(_root, MeshKit.column([[0.0, 0.8, 0.8], [0.3, 1.0, 1.0], [0.75, 0.95, 0.95], [0.8, 1.05, 1.05], [0.75, 0.8, 0.8]], 14), paint("copper", Color(0.72, 0.32, 0.16), {"color2": Color(0.94, 0.56, 0.32), "gradient": 1.0, "outline": 0.012, "spec": 0.9}), Vector3(e[0], 0.92, e[1]), Vector3.ONE * float(e[2]))
-	_light(Vector3(28, 4.8, -30), Color(1.0, 0.86, 0.60), 3.2, 14.0)
-	_light(Vector3(34.2, 1.8, -30), Color(1.0, 0.56, 0.26), 1.8, 7.0)
-	dress_room("kitchen", 9, [Vector3(38, 0, -30), Vector3(21, 0, -37), Vector3(33, 0, -21), Vector3(37, 0, -27), Vector3(37, 0, -33)])
-	pots([Vector3(20.6, 0, -24.6), Vector3(21.4, 0, -23.8), Vector3(36.2, 0, -35.2), Vector3(35.4, 0, -36.2)])
+	_light(Vector3(31, 5.4, -30), Color(1.0, 0.86, 0.60), 3.2, 17.0)
+	_kitchen_things(r)
+	_light(Vector3(40.2, 1.8, -30), Color(1.0, 0.56, 0.26), 1.8, 7.0)
+	dress_room("kitchen", 12, [Vector3(39, 0, -18), Vector3(44, 0, -30), Vector3(21, 0, -40.5), Vector3(36, 0, -17.5), Vector3(43, 0, -27), Vector3(43, 0, -33)])
+	pots([Vector3(20.6, 0, -21.1), Vector3(21.4, 0, -20.3), Vector3(42.2, 0, -38.7), Vector3(41.4, 0, -39.7)])
 	_say("kitchen", "Flick: \"What a nice kitchen! Look at all the little pictures on the tiles!\"")
-	_pack("kitchen", "kitchen", [["c", Vector3(31, 0.3, -33.5)], ["t", Vector3(25.5, 0.1, -36.4)]])
-	_pack("kitchen2", "kitchen", [["firedog", Vector3(31, 0.1, -28.5)]], once_down("kitchen", 1))
+	_pack("kitchen", "kitchen", [["c", Vector3(34, 0.3, -33.5)], ["t", Vector3(28.5, 0.1, -39.9)]])
+	_pack("kitchen2", "kitchen", [["firedog", Vector3(34, 0.1, -28.5)]], once_down("kitchen", 1))
+
+
+## A second table with half a dinner on it, sacks, and the wheel of candles that lit the cooks.
+func _kitchen_things(r: Room) -> void:
+	hang_lamp(Vector3(31.0, 7.7, -34.8), 2.8, 1.3, Color(1.0, 0.80, 0.52), 2.4, 13.0)
+	crate(Vector3(36.0, 0, -37.8), Vector3(3.8, 0.92, 1.3), -0.08)
+	var copper := paint("copper", Color(0.72, 0.32, 0.16), {"color2": Color(0.94, 0.56, 0.32), "gradient": 1.0, "outline": 0.012, "spec": 0.9})
+	for e: Array in [[34.8, -37.7, 0.26], [35.7, -38.0, 0.19], [37.1, -37.8, 0.30]]:
+		_part(_root, MeshKit.column([[0.0, 0.8, 0.8], [0.3, 1.0, 1.0], [0.75, 0.95, 0.95], [0.8, 1.05, 1.05], [0.75, 0.8, 0.8]], 14), copper, Vector3(e[0], 0.93, e[1]), Vector3.ONE * float(e[2]))
+	var cloth := paint("sack", Color(0.50, 0.40, 0.26), {"color2": Color(0.68, 0.58, 0.40), "gradient": 1.0, "outline": 0.012, "grain": 0.6, "grain_scale": 9.0})
+	for e: Array in [[24.6, -19.4, 0.8], [25.7, -19.0, 0.65], [25.2, -20.3, 0.55]]:
+		_part(_root, MeshKit.blob(int(float(e[0]) * 3.0), 0.10, 1.3, 0.9), cloth, Vector3(e[0], 0.30 * float(e[2]), e[1]), Vector3(0.72, 0.80, 0.62) * float(e[2]))
+	for e: Array in [[19.6, -34.6, 0.95], [19.2, -33.4, 0.8]]:
+		barrel(Vector3(e[0], 0, e[1]), e[2])
+	skirts(r, 8, 312, [Vector3(21, 0, -40.5), Vector3(44, 0, -30), Vector3(38, 0, -18)])
 
 
 func _on_hearth() -> void:
@@ -543,13 +576,13 @@ func flue_whole() -> bool:
 
 func _bakehouse() -> void:
 	var r: Room = enter("bake")
-	r.back = Vector3(28, 0.3, -46.6)
-	carving(Vector3(24.6, 0, -49.2), 0.5, func() -> String:
+	r.back = Vector3(31, 0.3, -47.1)
+	carving(Vector3(27.6, 0, -51.2), 0.5, func() -> String:
 		mark("saw_slate")
 		return T_SLATE, "Read the cook's slate")
 	# two bread ovens like a pair of eyes
 	for sx: float in [-1.0, 1.0]:
-		var at := Vector3(28 + sx * 2.5, 0, r.wall_at("n", 28 + sx * 2.5) + 0.4)
+		var at := Vector3(31 + sx * 2.5, 0, r.wall_at("n", 31 + sx * 2.5) + 0.4)
 		_part(_root, MeshKit.blob(3, 0.08, 1.0, 0.7), stone("kitchen"), at + Vector3(0, 0.6, 0), Vector3(1.9, 2.0, 1.3))
 		_part(_root, _ball, soot_mat(), at + Vector3(0, 1.35, 1.08), Vector3(0.66, 0.48, 0.24))
 		_part(_root, MeshKit.tube(PackedVector3Array([at + Vector3(-0.75, 1.1, 1.22), at + Vector3(-0.6, 1.75, 1.18), at + Vector3(0, 1.98, 1.12), at + Vector3(0.6, 1.75, 1.18), at + Vector3(0.75, 1.1, 1.22)]), _same(0.12, 5), 6), stone("gate"), Vector3.ZERO)
@@ -558,17 +591,18 @@ func _bakehouse() -> void:
 		b.position = at
 		_root.add_child(b)
 		WorldProps.cyl(b, 1.5, 2.2)
-	crate(Vector3(32.0, 0, -51.4), Vector3(2.8, 0.92, 1.1), PI * 0.5)
+	crate(Vector3(35.0, 0, -53.4), Vector3(2.8, 0.92, 1.1), PI * 0.5)
 	for k in 6:
-		_part(_root, MeshKit.blob(k, 0.12, 1.2, 0.5), paint("loaf", Color(0.10, 0.07, 0.06), {"outline": 0.01, "grain": 0.5, "grain_scale": 9.0}), Vector3(31.8 + 0.4 * (k % 2), 0.92, -52.4 + k * 0.4), Vector3(0.22, 0.17, 0.17))
+		_part(_root, MeshKit.blob(k, 0.12, 1.2, 0.5), paint("loaf", Color(0.10, 0.07, 0.06), {"outline": 0.01, "grain": 0.5, "grain_scale": 9.0}), Vector3(34.8 + 0.4 * (k % 2), 0.92, -54.4 + k * 0.4), Vector3(0.22, 0.17, 0.17))
 	var shard := Chest.new("keep_shard", "At the bottom of the flour bin you find a clean cloth with a label: FOR EMERGENCIES. An EMBER SHARD is wrapped in it.")
-	shard.position = Vector3(22.4, 0, -53.6)
+	shard.position = Vector3(24.4, 0, -55.6)
 	shard.rotation.y = PI * 0.4
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
-	_light(Vector3(28, 4.4, -51), Color(1.0, 0.82, 0.56), 2.6, 11.0)
-	dress_room("bake", 6, [Vector3(25.5, 0, -58), Vector3(30.5, 0, -58)])
-	pots([Vector3(33.8, 0, -47.8), Vector3(22.6, 0, -48.4), Vector3(22.0, 0, -49.6)])
+	_light(Vector3(31, 4.4, -53), Color(1.0, 0.82, 0.56), 2.6, 11.0)
+	skirts(r, 6, 311, [Vector3(28.5, 0, -61.5), Vector3(33.5, 0, -61.5)])
+	dress_room("bake", 7, [Vector3(28.5, 0, -61.5), Vector3(33.5, 0, -61.5)])
+	pots([Vector3(37.8, 0, -48.3), Vector3(24.6, 0, -50.4), Vector3(24.0, 0, -51.6)])
 	_say("bake", "Flick: \"It smells like toast in here. Really, really old toast.\"")
 
 
@@ -576,22 +610,22 @@ func _bakehouse() -> void:
 
 func _red_hall() -> void:
 	var r: Room = enter("hall")
-	r.back = Vector3(-28, 0.3, -48.0)
-	var zt := -60.0
+	r.back = Vector3(-32, 0.3, -46.5)
+	var zt := -68.5
 	# the high table, on a step, with a cloth that ends in a burnt edge
-	_block(Vector3(14.6, 0.3, 4.6), Vector3(-32, 0.13, -61.0), stone("hall"))
-	crate(Vector3(-32, 0.28, zt), Vector3(12.6, 0.80, 1.2))
+	_block(Vector3(14.6, 0.3, 4.6), Vector3(-36, 0.13, -69.5), stone("hall"))
+	crate(Vector3(-36, 0.28, zt), Vector3(12.6, 0.80, 1.2))
 	for k in 4:
-		_part(_root, rag_mesh(3.0, 0.75, Color(0.80, 0.74, 0.62), Color(0.62, 0.08, 0.06), k + 3), painted("cloth", {"grain": 0.0}), Vector3(-36.6 + k * 3.05, 1.12, zt + 0.66))
+		_part(_root, rag_mesh(3.0, 0.75, Color(0.80, 0.74, 0.62), Color(0.62, 0.08, 0.06), k + 3), painted("cloth", {"grain": 0.0}), Vector3(-40.6 + k * 3.05, 1.12, zt + 0.66))
 	for k in 13:
-		var x: float = -37.6 + k * 0.95
+		var x: float = -41.6 + k * 0.95
 		if k % 2 == 0:
 			_part(_root, MeshKit.column([[0.0, 0.3, 0.3], [0.03, 0.62, 0.62], [0.10, 1.0, 1.0], [0.07, 0.8, 0.8], [0.04, 0.1, 0.1]], 14), iron(), Vector3(x, 1.09, zt - 0.1), Vector3(0.26, 0.6, 0.26))
 		else:
 			_part(_root, MeshKit.column([[0.0, 0.10, 0.10], [0.03, 0.03, 0.03], [0.16, 0.03, 0.03], [0.20, 0.09, 0.09], [0.34, 0.10, 0.10]], 9), brass(), Vector3(x, 1.09, zt + 0.1))
 	for i in 7:
-		_chair(i, Vector3(-37.1 + i * 1.7, 0.28, zt - 1.45))
-	carving(Vector3(-24.0, 0, -58.8), -0.5, func() -> String:
+		_chair(i, Vector3(-41.1 + i * 1.7, 0.28, zt - 1.45))
+	carving(Vector3(-28.0, 0, -67.2), -0.5, func() -> String:
 		# what she has read elsewhere about who sits where, she remembers here
 		var also := ""
 		if done("saw_slate"):
@@ -600,39 +634,52 @@ func _red_hall() -> void:
 			also += "\n---\nYou remember the portrait. BRAND and HOLT never sit side by side. Whoever is NEWEST sits between them."
 		return T_CARD + also, "Read the seating card")
 	# the fireplace in the west wall: which end is the fire end is not in doubt
-	var fx: float = r.wall_at("w", -57.0)
+	var fx: float = r.wall_at("w", -64.5)
 	for sz: float in [-1.0, 1.0]:
-		crate(Vector3(fx + 0.6, 0, -57.0 + sz * 2.0), Vector3(1.4, 2.6, 0.8), 0.0, stone("hall"))
-	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(fx + 0.9, 2.75, -59.6), Vector3(fx + 1.0, 3.0, -57.8), Vector3(fx + 1.0, 3.0, -56.2), Vector3(fx + 0.9, 2.75, -54.4)]), _same(0.34, 4), 7), stone("hall"), Vector3.ZERO)
-	_part(_root, MeshKit.column([[2.9, 0.9, 2.3], [4.6, 0.7, 1.6], [8.6, 0.6, 1.3]], 12), stone("hall"), Vector3(fx + 0.3, 0, -57.0))
+		crate(Vector3(fx + 0.6, 0, -64.5 + sz * 2.0), Vector3(1.4, 2.6, 0.8), 0.0, stone("hall"))
+	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(fx + 0.9, 2.75, -67.1), Vector3(fx + 1.0, 3.0, -65.3), Vector3(fx + 1.0, 3.0, -63.7), Vector3(fx + 0.9, 2.75, -61.9)]), _same(0.34, 4), 7), stone("hall"), Vector3.ZERO)
+	_part(_root, MeshKit.column([[2.9, 0.9, 2.3], [4.6, 0.7, 1.6], [8.6, 0.6, 1.3]], 12), stone("hall"), Vector3(fx + 0.3, 0, -64.5))
 	for k in 5:
-		_part(_root, MeshKit.blob(k, 0.3, 1.5), glow_mat("coal", Color(1.0, 0.36, 0.08), 1.5), Vector3(fx + 0.7, 0.14, -57.8 + k * 0.4), Vector3(0.24, 0.16, 0.2))
+		_part(_root, MeshKit.blob(k, 0.3, 1.5), glow_mat("coal", Color(1.0, 0.36, 0.08), 1.5), Vector3(fx + 0.7, 0.14, -65.3 + k * 0.4), Vector3(0.24, 0.16, 0.2))
 	var fh := Node3D.new()
-	fh.position = Vector3(fx + 0.6, 0.15, -57.0)
+	fh.position = Vector3(fx + 0.6, 0.15, -64.5)
 	_root.add_child(fh)
 	_flames(fh, 1.1)
-	_light(Vector3(fx + 2.2, 1.6, -57.0), Color(1.0, 0.52, 0.22), 3.2, 11.0)
+	_light(Vector3(fx + 2.4, 1.6, -64.5), Color(1.0, 0.52, 0.22), 3.4, 14.0)
 	# pillars of the gallery overhead; benches; the long tables overturned
-	for x: float in [-41.0, -36.4, -31.6, -24.4, -20.8]:
+	for x: float in [-46.5, -41.0, -35.5, -28.3, -23.0]:
 		var b := StaticBody3D.new()
-		b.position = Vector3(x, 0, -49.0)
+		b.position = Vector3(x, 0, -52.5)
 		_root.add_child(b)
 		_part(b, MeshKit.column([[0.0, 0.46, 0.46], [0.3, 0.30, 0.30], [7.0, 0.26, 0.26], [7.8, 0.44, 0.44], [8.2, 0.7, 0.7]], 9), char_wood(), Vector3.ZERO)
 		WorldProps.cyl(b, 0.34, 8.0)
-	crate(Vector3(-39.4, 0, -53.6), Vector3(1.2, 0.86, 3.6), 0.3)
-	timber(Vector3(-24.0, 0, -52.6), Vector3(-20.6, 5.2, -55.0), 0.46, true)
-	timber(Vector3(-25.2, 0, -56.0), Vector3(-19.4, 3.6, -51.2), 0.4)
-	heap(Vector3(-21.6, 0, -54.2), 1.7, 16, 40, "hall", true)
+	crate(Vector3(-46.4, 0, -57.4), Vector3(1.2, 0.86, 4.2), 0.2)
+	timber(Vector3(-26.5, 0, -56.1), Vector3(-23.1, 5.2, -58.5), 0.46, true)
+	timber(Vector3(-27.7, 0, -59.5), Vector3(-21.9, 3.6, -54.7), 0.4)
+	heap(Vector3(-24.1, 0, -57.7), 1.7, 16, 40, "hall", true)
 	for e: Array in [[0.55, 6.6], [2.35, 6.8], [4.1, 6.8], [5.0, 6.8]]:
 		hanging_cloth(r, e[0], e[1], 2.2, 4.2, "")
-	sconce(r, 0.12, 2.6)
-	sconce(r, 2.72, 2.6)
-	_light(Vector3(-32, 6.0, -55), Color(1.0, 0.62, 0.38), 3.4, 16.0)
-	_light(Vector3(-28, 3.0, -61.0), Color(1.0, 0.68, 0.42), 2.0, 9.0)
-	sparks(Vector3(-32, 0.6, -54), Vector3(10, 0.5, 5), 40)
-	pots([Vector3(-43.0, 0, -51.4), Vector3(-42.4, 0, -50.4), Vector3(-20.4, 0, -59.6), Vector3(-21.2, 0, -60.6)])
+	for a: float in [0.12, 0.42, 2.72, 5.95]:
+		sconce(r, a, 2.7, 2.0, 11.0)
+	_light(Vector3(-36, 6.0, -58.5), Color(1.0, 0.62, 0.38), 3.6, 21.0)
+	_hall_things(r)
+	_light(Vector3(-32, 3.2, -69.0), Color(1.0, 0.68, 0.42), 2.2, 11.0)
+	_light(Vector3(-36, 3.6, -48.4), Color(1.0, 0.66, 0.40), 2.0, 12.0)
+	sparks(Vector3(-36, 0.6, -57.5), Vector3(12, 0.5, 9), 56)
+	pots([Vector3(-48.6, 0, -50.0), Vector3(-47.9, 0, -49.0), Vector3(-22.9, 0, -68.1), Vector3(-23.7, 0, -69.1)])
 	_say("hall", "Flick: \"They were just having dinner when it happened.\"")
-	_pack("hall", "hall", [["firedog", Vector3(-33, 0.1, -55)], ["D", Vector3(-30, 0.1, -57)]])
+	_pack("hall", "hall", [["firedog", Vector3(-37, 0.1, -58.5)], ["D", Vector3(-31, 0.1, -62.0)]])
+
+
+## A burnt runner from the door to the high table, and the long tables of the garrison pushed back against the walls.
+func _hall_things(r: Room) -> void:
+	for e: Array in [[-46.6, 9.6, 1.0, -32.0], [-67.0, 6.4, -1.0, -36.0]]:
+		var rug := _part(_root, rag_mesh(2.6, e[1], Color(0.44, 0.07, 0.06), Color(0.72, 0.48, 0.18), int(e[1]) + 5), painted("rug", {"grain": 0.4}), Vector3(e[3], 0.02, e[0]))
+		rug.basis = Basis(Vector3.UP, 0.0 if float(e[2]) > 0.0 else PI) * Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(1, 1, 0.08))
+		rug.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	crate(Vector3(-24.6, 0, -62.6), Vector3(1.2, 0.86, 4.0), -0.10)
+	crate(Vector3(-23.2, 0, -62.6), Vector3(0.5, 0.46, 3.6), -0.16)
+	skirts(r, 9, 313, [Vector3(-51, 0, -64.5)])
 
 
 func _chair(i: int, at: Vector3) -> void:
