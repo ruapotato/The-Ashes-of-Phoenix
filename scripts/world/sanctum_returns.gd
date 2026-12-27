@@ -6,13 +6,13 @@ extends SanctumSteps
 ##   13b The Wheel of Returning   a great wheel over the embers: she rides it up one side of a wall and down the other
 ##   13  The Tally Vault          riddle 3: three things to count, all of them in the room; the boss key
 ##
-## Everything west of x = -31.5 lies further out than it used to: the vault is 44 m west of where it was built first.
+## Everything west of x = -37.5 lies further out than it used to: the vault is 50 m west of where it was built first.
 
 const SHUTTER_TEXT := "THE HALL OF MIRRORS\n\nThe fire goes straight until a mirror turns it.\n\nThe eye by the door is waiting for it."
 const TALLY_TEXT := "THE COUNTING ROOM\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain."
 const TALLY := {"flame": 4, "wing": 2, "egg": 3}
-const VAULT_X := -44.0                         # how far the vault stands west of its old place
-const WHEEL := Vector3(-43.0, 5.2, -65.0)
+const VAULT_X := -50.0                         # how far the vault stands west of its old place
+const WHEEL := Vector3(-49.0, 5.2, -88.0)
 const WHEEL_R := 7.0
 const WHEEL_TURN := 27.0                       # seconds to go right round
 
@@ -67,21 +67,27 @@ func _tick_west(delta: float) -> void:
 # ------------------------------------------------------------------ 13a. the hall of shutters
 
 const RAY_Y := 1.35
-const RAY_FROM := Vector3(-14.5, RAY_Y, -58.0)
-const RAY_EYE := Vector3(-30.7, RAY_Y, -59.2)      # (between two buttresses, where it is seen from everywhere)
+const RAY_FROM := Vector3(-16.5, RAY_Y, -78.0)
+const RAY_EYE := Vector3(-36.7, RAY_Y, -79.2)      # (between two buttresses, where it is seen from everywhere)
 ## Each mirror: where it stands, how it stands at first, how it must stand (eighths of a turn; two sides alike).
-const MIRRORS: Array = [[Vector3(-14.5, 0, -69.5), 2, 3], [Vector3(-23.0, 0, -69.5), 3, 1], [Vector3(-23.0, 0, -59.2), 2, 1]]
+const MIRRORS: Array = [[Vector3(-16.5, 0, -95.5), 2, 3], [Vector3(-28.0, 0, -95.5), 3, 1], [Vector3(-28.0, 0, -79.2), 2, 1]]
 
 
 func _build_shutters() -> void:
 	_own_stone(Color(0.52, 0.50, 0.56), Color(0.36, 0.34, 0.44), Color(0.66, 0.60, 0.58))
 	banner_color = Color(0.86, 0.62, 0.10)
-	chamber(-31, -11, -57, -73, {"w": [-65.0]}, ["e"])
-	_adorn(-31, -11, -57, -73, {"e": [-65.0], "w": [-65.0]})
-	_cut_corners(-31, -11, -57, -73, 3.4, ["ne", "se", "nw"])
-	_revives.append([_rect(-31, -11, -57, -73), Vector3(-13, 0.3, -65)])
-	_arch(Vector3(-31.5, 0, -65), false)
-	_door_eye = door_at(Vector3(-31.5, 0, -65.0), false, true)
+	var tall := 9.0
+	chamber(-37, -13, -77, -99, {"w": [-88.0]}, ["e"])
+	_adorn(-37, -13, -77, -99, {"e": [-88.0], "w": [-88.0], "n": [], "s": []}, false, tall)
+	_cut_corners(-37, -13, -77, -99, 3.4, ["ne", "se", "nw"], 0.0, 12.75, tall - 1.2)
+	_revives.append([_rect(-37, -13, -77, -99), Vector3(-15, 0.3, -88)])
+	_arch(Vector3(-37.5, 0, -88), false)
+	_door_eye = door_at(Vector3(-37.5, 0, -88.0), false, true)
+	_border(-37, -13, -77, -99, 1.9)
+	_round_floor(Vector3(-24.6, 0, -87.6), 4.4, 8)
+	_crown_light(Vector3(-24.6, 12.4, -87.6), 6.8, 1.6, 16.0, 2.2)
+	_bird_recess(Vector3(-22.3, 0, -98.98), 0.0)
+	_jar_recess(Vector3(-32.6, 0, -98.98), 0.0)
 	_ray_mat = StandardMaterial3D.new()
 	_ray_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ray_mat.albedo_color = Color(1.0, 0.72, 0.28, 0.72)
@@ -122,16 +128,20 @@ func _build_shutters() -> void:
 		ray.visible = false
 		_root.add_child(ray)
 		_rays.append(ray)
-	_tablet(Vector3(-15.2, 0, -64.0), PI * 0.5 + 0.35, "Read the tablet", SHUTTER_TEXT)
-	for z: float in [-60.6, -69.4]:
-		_torch(Vector3(-11.6, 3.0, z))
-	_torch(Vector3(-30.4, 3.2, -67.8))
-	_pillar(Vector3(-18.6, 0, -65.0))
-	_pillar(Vector3(-27.4, 0, -65.6))
-	pots([Vector3(-12.2, 0, -62.0), Vector3(-19.6, 0, -57.9), Vector3(-18.8, 0, -58.0), Vector3(-30.2, 0, -68.8)])
-	_when(_rect(-29, -12.5, -57.5, -72.5), func() -> void:
-		_foe("cinderling", Vector3(-26.5, 0.3, -63.0))
-		_foe("cinderling", Vector3(-20.5, 0.3, -71.0))
+	_tablet(Vector3(-17.6, 0, -86.0), PI * 0.5 + 0.35, "Read the tablet", SHUTTER_TEXT)
+	for z: float in [-82.6, -92.8]:
+		_torch(Vector3(-13.6, 3.0, z))
+	_torch(Vector3(-36.4, 3.2, -92.4))
+	_torch(Vector3(-36.4, 3.2, -83.6))
+	_torch(Vector3(-22.3, 4.9, -98.4))
+	_great_pillar(Vector3(-20.6, 0, -82.4), tall)
+	_great_pillar(Vector3(-32.6, 0, -83.6), tall)
+	_great_pillar(Vector3(-32.6, 0, -92.4), tall)
+	_great_pillar(Vector3(-20.6, 0, -92.4), tall)
+	pots([Vector3(-14.2, 0, -84.0), Vector3(-22.4, 0, -77.9), Vector3(-21.6, 0, -78.0), Vector3(-36.2, 0, -94.6)])
+	_when(_rect(-35, -14.5, -77.5, -98.5), func() -> void:
+		_foe("cinderling", Vector3(-30.5, 0.3, -86.0))
+		_foe("cinderling", Vector3(-24.0, 0.3, -95.0))
 		GameState.show_message("Flick: \"Look at that beam of fire! It hits the mirror and stops.\""))
 	_own_stone()
 
@@ -218,7 +228,7 @@ func _cast_ray() -> bool:
 ## How far the ray goes before it meets the wall of this room (its corners are cut).
 func _to_wall(p: Vector3, way: Vector3) -> float:
 	var best := 60.0
-	for e: Array in [[Vector3(1, 0, 0), -11.0], [Vector3(-1, 0, 0), 30.7], [Vector3(0, 0, 1), -57.3], [Vector3(0, 0, -1), 72.9]]:
+	for e: Array in [[Vector3(1, 0, 0), -13.0], [Vector3(-1, 0, 0), 36.7], [Vector3(0, 0, 1), -77.3], [Vector3(0, 0, -1), 98.9]]:
 		var n: Vector3 = e[0]
 		var d: float = way.dot(n)
 		if d > 0.01:
@@ -240,34 +250,34 @@ func _build_wheel() -> void:
 	_own_stone(Color(0.60, 0.40, 0.34), Color(0.46, 0.24, 0.22), Color(0.76, 0.54, 0.40))
 	banner_color = Color(0.80, 0.22, 0.06)
 	var tall := 15.0
-	var x0 := -54.0
-	var x1 := -32.0
-	_wall(x0 - 0.5, x1 + 0.5, -59.5, true, -8.0, tall)
-	_wall(x0 - 0.5, x1 + 0.5, -70.5, true, -8.0, tall)
+	var x0 := -60.0
+	var x1 := -38.0
+	_wall(x0 - 0.5, x1 + 0.5, -82.5, true, -8.0, tall)
+	_wall(x0 - 0.5, x1 + 0.5, -93.5, true, -8.0, tall)
 	# (its end walls stand half inside their neighbours', and their doorways are a finger wider: no face in one plane)
 	for x: float in [x0 - 0.05, x1 + 0.05]:
-		_wall(-71.0, -67.04, x, false, -8.0, tall)
-		_wall(-62.96, -59.0, x, false, -8.0, tall)
-		_wall(-67.04, -62.96, x, false, 3.64, tall)
-		_wall(-67.04, -62.96, x, false, -8.0, -1.03)
-	_arch(Vector3(x0 - 0.5, 0, -65), false)
-	_block(Vector3(x1 - x0 + 2.0, 0.5, 13.0), Vector3(-43, tall + 0.2, -65), Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0}), false)
-	_floor(-35.4, -32.0, -60, -70, 0.0, 8.0)
-	_floor(-54.0, -50.6, -60, -70, 0.0, 8.0)
-	for x: float in [-35.35, -50.65]:
-		_block(Vector3(0.22, 0.12, 10.0), Vector3(x, 0.02, -65), _gold, false)
-	_pit(-50.6, -35.4, -60, -70, [])
+		_wall(-94.0, -90.04, x, false, -8.0, tall)
+		_wall(-85.96, -82.0, x, false, -8.0, tall)
+		_wall(-90.04, -85.96, x, false, 3.64, tall)
+		_wall(-90.04, -85.96, x, false, -8.0, -1.03)
+	_arch(Vector3(x0 - 0.5, 0, -88), false)
+	_block(Vector3(x1 - x0 + 2.0, 0.5, 13.0), Vector3(-49, tall + 0.2, -88), Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0}), false)
+	_floor(-41.4, -38.0, -83, -93, 0.0, 8.0)
+	_floor(-60.0, -56.6, -83, -93, 0.0, 8.0)
+	for x: float in [-41.35, -56.65]:
+		_block(Vector3(0.22, 0.12, 10.0), Vector3(x, 0.02, -88), _gold, false)
+	_pit(-56.6, -41.4, -83, -93, [])
 	# a landing-stage on each side, out to where the boards go by
-	for e: Array in [[-36.6, -35.2], [-50.8, -49.4]]:
-		_floor(e[0], e[1], -63.2, -66.8, -0.012, 0.7, _trim)
-	for x: float in [-36.5, -49.5]:
-		_block(Vector3(0.16, 0.12, 3.6), Vector3(x, 0.0, -65), _gold, false)
+	for e: Array in [[-42.6, -41.2], [-56.8, -55.4]]:
+		_floor(e[0], e[1], -86.2, -89.8, -0.012, 0.7, _trim)
+	for x: float in [-42.5, -55.5]:
+		_block(Vector3(0.16, 0.12, 3.6), Vector3(x, 0.0, -88), _gold, false)
 	# the wall she has to get past: nothing goes through it but the wheel, and nobody climbs it
-	for z: float in [-61.2, -68.8]:
-		var w := _block(Vector3(1.2, 18.5, 2.4), Vector3(-43, 1.75, z), _stone_dark)
+	for z: float in [-84.2, -91.8]:
+		var w := _block(Vector3(1.2, 18.5, 2.4), Vector3(-49, 1.75, z), _stone_dark)
 		w.set_meta("no_grab", true)
-	for z: float in [-62.4, -67.6]:
-		_part(_root, MeshKit.column([[-7.0, 0.62, 0.62], [4.2, 0.50, 0.50], [4.7, 0.80, 0.80], [5.7, 0.80, 0.80], [5.9, 0.5, 0.5], [11.0, 0.44, 0.44]], 11), _trim, Vector3(-43, 0, z))
+	for z: float in [-85.4, -90.6]:
+		_part(_root, MeshKit.column([[-7.0, 0.62, 0.62], [4.2, 0.50, 0.50], [4.7, 0.80, 0.80], [5.7, 0.80, 0.80], [5.9, 0.5, 0.5], [11.0, 0.44, 0.44]], 11), _trim, Vector3(-49, 0, z))
 	# the wheel
 	_wheel_arm = Node3D.new()
 	_wheel_arm.position = WHEEL
@@ -303,17 +313,17 @@ func _build_wheel() -> void:
 		_root.add_child(b)
 		_wheel_boards.append(b)
 	_turn_great_wheel(0.0)
-	for e: Vector3 in [Vector3(-32.6, 3.0, -61.6), Vector3(-32.6, 3.0, -68.4), Vector3(-53.4, 3.0, -61.6), Vector3(-53.4, 3.0, -68.4)]:
+	for e: Vector3 in [Vector3(-38.6, 3.0, -84.6), Vector3(-38.6, 3.0, -91.4), Vector3(-59.4, 3.0, -84.6), Vector3(-59.4, 3.0, -91.4)]:
 		_torch(e)
-	_glow(Vector3(-37.5, 9.0, -65), Color(1.0, 0.74, 0.44), 3.0, 13.0)
-	_glow(Vector3(-48.5, 9.0, -65), Color(1.0, 0.74, 0.44), 3.0, 13.0)
-	_tablet(Vector3(-33.4, 0, -61.4), 0.0, "Read the plaque", "THE TURNING WHEEL\n\nThe steps go up on one side and down on the other.")
-	pots([Vector3(-33.0, 0, -69.3), Vector3(-33.9, 0, -69.4), Vector3(-53.2, 0, -60.8)])
-	zone(-36.7, -32, -60, -70, Vector3(-33.4, 0.3, -65))
-	zone(-54, -49.4, -60, -70, Vector3(-52.6, 0.3, -65))
-	_revives.append([_rect(-35.4, -32, -60, -70), Vector3(-29.0, 0.3, -65)])
-	_revives.append([_rect(-54, -50.6, -60, -70), Vector3(-52.6, 0.3, -65)])
-	_when(_rect(-35.4, -32, -60, -70), func() -> void:
+	_glow(Vector3(-43.5, 9.0, -88.0), Color(1.0, 0.74, 0.44), 3.0, 13.0)
+	_glow(Vector3(-54.5, 9.0, -88.0), Color(1.0, 0.74, 0.44), 3.0, 13.0)
+	_tablet(Vector3(-39.4, 0, -84.4), 0.0, "Read the plaque", "THE TURNING WHEEL\n\nThe steps go up on one side and down on the other.")
+	pots([Vector3(-39.0, 0, -92.3), Vector3(-39.9, 0, -92.4), Vector3(-59.2, 0, -83.8)])
+	zone(-42.7, -38, -83, -93, Vector3(-39.4, 0.3, -88.0))
+	zone(-60, -55.4, -83, -93, Vector3(-58.6, 0.3, -88.0))
+	_revives.append([_rect(-41.4, -38, -83, -93), Vector3(-35.0, 0.3, -88.0)])
+	_revives.append([_rect(-60, -56.6, -83, -93), Vector3(-58.6, 0.3, -88.0)])
+	_when(_rect(-41.4, -38, -83, -93), func() -> void:
 		GameState.show_message("Flick: \"It's like a big water wheel. Can we ride on it?\""))
 	_own_stone()
 
@@ -333,45 +343,45 @@ func _build_tally() -> void:
 	_own_stone(Color(0.56, 0.62, 0.56), Color(0.30, 0.42, 0.42), Color(0.62, 0.64, 0.54))
 	banner_color = Color(0.12, 0.42, 0.40)
 	var d := VAULT_X
-	chamber(-31 + d, -11 + d, -57, -73, {"e": [-65.0]}, [], false)
-	_adorn(-31 + d, -11 + d, -57, -73, {"e": [-65.0]}, true)
-	_floor(-17 + d, -11 + d, -57, -73, 0.0, 8.0)
-	_floor(-31 + d, -25 + d, -57, -73, -1.5, 6.5)
-	_pit(-25 + d, -17 + d, -57, -73, [])
-	_block(Vector3(16, 8, 1), Vector3(-24 + d, -4, -73.5), _stone_dark)
-	_block(Vector3(16, 8, 1), Vector3(-24 + d, -4, -56.5), _stone_dark)
-	_block(Vector3(1, 8, 18), Vector3(-31.5 + d, -4, -65), _stone_dark)
-	_torch(Vector3(-11.6 + d, 3.0, -59.0))
-	_torch(Vector3(-11.6 + d, 3.0, -71.0))
-	zone(-17 + d, -11 + d, -57, -73, Vector3(-13 + d, 0.3, -65))
-	zone(-31 + d, -25 + d, -57, -73, Vector3(-28 + d, -1.2, -61))
-	_revives.append([_rect(-31 + d, -11 + d, -57, -73), Vector3(-13 + d, 0.3, -65)])
-	_tablet(Vector3(-12.6 + d, 0, -61.2), -0.9, "Read the tablet", TALLY_TEXT)
+	chamber(-31 + d, -11 + d, -80, -96, {"e": [-88.0]}, [], false)
+	_adorn(-31 + d, -11 + d, -80, -96, {"e": [-88.0]}, true)
+	_floor(-17 + d, -11 + d, -80, -96, 0.0, 8.0)
+	_floor(-31 + d, -25 + d, -80, -96, -1.5, 6.5)
+	_pit(-25 + d, -17 + d, -80, -96, [])
+	_block(Vector3(16, 8, 1), Vector3(-24 + d, -4, -96.5), _stone_dark)
+	_block(Vector3(16, 8, 1), Vector3(-24 + d, -4, -79.5), _stone_dark)
+	_block(Vector3(1, 8, 18), Vector3(-31.5 + d, -4, -88), _stone_dark)
+	_torch(Vector3(-11.6 + d, 3.0, -82.0))
+	_torch(Vector3(-11.6 + d, 3.0, -94.0))
+	zone(-17 + d, -11 + d, -80, -96, Vector3(-13 + d, 0.3, -88))
+	zone(-31 + d, -25 + d, -80, -96, Vector3(-28 + d, -1.2, -84))
+	_revives.append([_rect(-31 + d, -11 + d, -80, -96), Vector3(-13 + d, 0.3, -88)])
+	_tablet(Vector3(-12.6 + d, 0, -84.2), -0.9, "Read the tablet", TALLY_TEXT)
 	for e: Array in [["flame", -16.0], ["wing", -14.0], ["egg", -12.0]]:
-		_wheel(str(e[0]), Vector3(float(e[1]) + d, 0, -71.6))
+		_wheel(str(e[0]), Vector3(float(e[1]) + d, 0, -94.6))
 	# ---- what there is to count: all of it over there, in plain sight of the ledge
 	_things_to_count(d)
 	# the chain that asks the wheels
 	_tally_ring = Node3D.new()
 	_root.add_child(_tally_ring)
-	_part(_tally_ring, MeshKit.tube(PackedVector3Array([Vector3(-14.5 + d, 5.2, -57.4), Vector3(-14.5 + d, 1.6, -57.4)]), [0.04, 0.04], 6), _gold, Vector3.ZERO)
-	_part(_tally_ring, MeshKit.ring(0.20, 0.20, Vector2(0.045, 0.045), 18), _gold, Vector3(-14.5 + d, 1.42, -57.4)).rotation.x = PI / 2.0
-	_block(Vector3(0.6, 0.4, 0.5), Vector3(-14.5 + d, 4.5, -57.25), _trim, false)
+	_part(_tally_ring, MeshKit.tube(PackedVector3Array([Vector3(-14.5 + d, 5.2, -80.4), Vector3(-14.5 + d, 1.6, -80.4)]), [0.04, 0.04], 6), _gold, Vector3.ZERO)
+	_part(_tally_ring, MeshKit.ring(0.20, 0.20, Vector2(0.045, 0.045), 18), _gold, Vector3(-14.5 + d, 1.42, -80.4)).rotation.x = PI / 2.0
+	_block(Vector3(0.6, 0.4, 0.5), Vector3(-14.5 + d, 4.5, -80.25), _trim, false)
 	var pull := Interactable.new("Pull the chain", 2.2, _pull_chain)
-	pull.position = Vector3(-14.5 + d, 1.2, -57.8)
+	pull.position = Vector3(-14.5 + d, 1.2, -80.8)
 	pull.name = "TallyChain"
 	_root.add_child(pull)
-	_boss_chest = key_chest(Vector3(-28.0 + d, -1.5, -62.2), PI / 2.0, true, "bk")
+	_boss_chest = key_chest(Vector3(-28.0 + d, -1.5, -85.2), PI / 2.0, true, "bk")
 	_stash(_boss_chest)
 	_boss_chest.opened.connect(func() -> void:
 		_home_statue.enabled = true
 		GameState.set_objective("See what is behind the great door")
 		GameState.show_message("Flick: \"That key is shaped like a feather! And look, the stone bird is waking up.\""))
-	warp_statue(Vector3(-28.0 + d, -1.5, -58.6), PI, "Ride the ember back to the ledge", Vector3(-13 + d, 0.3, -65))
-	_home_statue = warp_statue(Vector3(-30.2 + d, -1.5, -70.6), PI * 0.5, "Ride the ember back to the Gallery of Ages", Vector3(-7.5, 0.3, -65))
+	warp_statue(Vector3(-28.0 + d, -1.5, -81.6), PI, "Ride the ember back to the ledge", Vector3(-13 + d, 0.3, -88))
+	_home_statue = warp_statue(Vector3(-30.2 + d, -1.5, -93.6), PI * 0.5, "Ride the ember back to the Gallery of Ages", Vector3(-7.5, 0.3, -88))
 	_home_statue.enabled = false
-	pots([Vector3(-12.2 + d, 0, -58.0), Vector3(-12.0 + d, 0, -69.2), Vector3(-26.0 + d, -1.5, -72.0), Vector3(-30.2 + d, -1.5, -60.6)])
-	_when(_rect(-17 + d, -11 + d, -57, -73), func() -> void:
+	pots([Vector3(-12.2 + d, 0, -81.0), Vector3(-12.0 + d, 0, -92.2), Vector3(-26.0 + d, -1.5, -95.0), Vector3(-30.2 + d, -1.5, -83.6)])
+	_when(_rect(-17 + d, -11 + d, -80, -96), func() -> void:
 		GameState.show_message("Flick: \"This one is about counting. That should be easy!\"\n\nHe looks across the gap.\n\nFlick: \"The things we have to count are over there. I can see fires, birds, and some eggs in a nest.\""))
 	_own_stone()
 
@@ -379,7 +389,7 @@ func _build_tally() -> void:
 func _things_to_count(d: float) -> void:
 	# fires: six bowls on chains over the gap, and four of them burning
 	var cold := Mats.toon(Color(0.24, 0.20, 0.21), {"outline": 0.0, "grain": 0.5})
-	for e: Array in [[-19.0, 3.9, -59.4, true], [-22.6, 3.1, -60.8, false], [-20.2, 4.5, -63.6, true], [-23.4, 3.9, -67.0, true], [-19.4, 3.3, -69.2, false], [-22.4, 4.7, -71.0, true]]:
+	for e: Array in [[-19.0, 3.9, -82.4, true], [-22.6, 3.1, -83.8, false], [-20.2, 4.5, -86.6, true], [-23.4, 3.9, -90.0, true], [-19.4, 3.3, -92.2, false], [-22.4, 4.7, -94.0, true]]:
 		var at := Vector3(float(e[0]) + d, float(e[1]), float(e[2]))
 		_chain(Vector3(at.x, 8.4, at.z), 8.4 - at.y - 0.75)
 		_part(_root, MeshKit.column([[-0.34, 0.06, 0.06], [-0.26, 0.30, 0.30], [0.0, 0.52, 0.52], [0.10, 0.56, 0.56], [0.10, 0.46, 0.46], [-0.02, 0.40, 0.40]], 14), _gold, at)
@@ -393,11 +403,11 @@ func _things_to_count(d: float) -> void:
 			_part(_root, MeshKit.blob(5, 0.3, 1.6, 0.4), cold, at + Vector3(0, 0.02, 0), Vector3(0.36, 0.12, 0.36))
 	# birds: five of them on brackets along the far wall, and two with their wings open
 	var stone_ := Mats.toon(Color(0.74, 0.64, 0.54), {"outline": 0.014, "grain": 0.2, "grain_scale": 3.0})
-	for e: Array in [[1.7, -59.2, false], [3.3, -61.9, true], [1.9, -64.9, false], [3.5, -68.0, false], [2.0, -70.9, true]]:
+	for e: Array in [[1.7, -82.2, false], [3.3, -84.9, true], [1.9, -87.9, false], [3.5, -91.0, false], [2.0, -93.9, true]]:
 		_wall_bird(Vector3(-30.2 + d, float(e[0]), float(e[1])), bool(e[2]), stone_)
 	# eggs: a nest, tipped a little so that all of it is seen
 	var twig := Mats.toon(Color(0.42, 0.26, 0.14), {"outline": 0.012, "grain": 0.4, "grain_scale": 8.0})
-	var nest := Vector3(-27.4 + d, -1.5, -66.6)
+	var nest := Vector3(-27.4 + d, -1.5, -89.6)
 	_part(_root, MeshKit.ring(1.25, 1.25, Vector2(0.28, 0.22), 22), twig, nest + Vector3(0, 0.18, 0))
 	_part(_root, MeshKit.ring(1.05, 1.05, Vector2(0.22, 0.18), 20), twig, nest + Vector3(0, 0.40, 0)).rotation.y = 0.4
 	for k in 22:
@@ -409,8 +419,8 @@ func _things_to_count(d: float) -> void:
 		# side by side as seen from the ledge, so none hides behind another
 		_part(_root, _ball, shell, nest + Vector3(0.15 * absf(k - 1.0), 0.74, (k - 1.0) * 0.72), Vector3(0.33, 0.48, 0.33))
 	_glow(nest + Vector3(0.6, 2.4, 0), Color(1.0, 0.8, 0.5), 3.0, 8.0)
-	_glow(Vector3(-28.6 + d, 3.4, -61.0), Color(1.0, 0.82, 0.62), 1.8, 7.0)
-	_glow(Vector3(-28.6 + d, 3.4, -70.0), Color(1.0, 0.82, 0.62), 1.8, 7.0)
+	_glow(Vector3(-28.6 + d, 3.4, -84.0), Color(1.0, 0.82, 0.62), 1.8, 7.0)
+	_glow(Vector3(-28.6 + d, 3.4, -93.0), Color(1.0, 0.82, 0.62), 1.8, 7.0)
 	var nest_body := StaticBody3D.new()
 	nest_body.position = nest
 	WorldProps.cyl(nest_body, 1.4, 0.8)
@@ -452,7 +462,7 @@ func _wheel(id: String, pos: Vector3) -> void:
 		_part(drum, MeshKit.column([[0.0, 0.05, 0.05], [0.20, 0.06, 0.06], [0.24, 0.03, 0.03]], 8), _trim, Vector3(cos(a) * 0.40, 0.66, 0.05 + sin(a) * 0.38))
 	# the carving
 	var panel := Node3D.new()
-	panel.position = Vector3(pos.x, 2.35, -72.92)
+	panel.position = Vector3(pos.x, 2.35, -95.92)
 	_root.add_child(panel)
 	_part(panel, MeshKit.round_box(Vector3(1.72, 1.62, 0.16), 0.06, 0.03), _trim, Vector3.ZERO)
 	_part(panel, MeshKit.round_box(Vector3(1.48, 1.38, 0.08), 0.05, 0.02), _stone_dark, Vector3(0, 0, 0.07))
@@ -557,7 +567,7 @@ func _arrival() -> void:
 	var eye := Camera3D.new()
 	eye.fov = 50.0
 	add_child(eye)
-	eye.look_at_from_position(Vector3(-14.0 + VAULT_X, 2.0, -66.8), Vector3(-14.0 + VAULT_X, 2.7, -73.0))
+	eye.look_at_from_position(Vector3(-14.0 + VAULT_X, 2.0, -89.8), Vector3(-14.0 + VAULT_X, 2.7, -96.0))
 	eye.make_current()
 	for k in 3:
 		await get_tree().create_timer(0.28, false).timeout

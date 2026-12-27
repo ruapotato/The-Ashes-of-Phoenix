@@ -287,6 +287,13 @@ func _build_gust() -> void:
 
 # ====================================================================== the works
 
+## How high the roof of a domed room is over a spot in it.
+func _roof_over(id: String, p: Vector3) -> float:
+	var r: Nook = nook(id)
+	var f: float = pow(absf(p.x - r.c.x) / r.rx, r.p) + pow(absf(p.z - r.c.z) / r.rz, r.p)
+	return r.c.y + r.h * 0.60 + r.h * 0.40 * sqrt(maxf(0.0, 1.0 - pow(minf(f, 1.0), 2.0 / r.p)))
+
+
 func _wheel_z(k: int) -> float:
 	return -5.4 + 3.6 * k
 
@@ -365,7 +372,7 @@ func _build_works() -> void:
 				_part(_root, MeshKit.blob(3, 0.05, 1.0), brass(), pb, Vector3.ONE * 0.24)          # a corner, in its case
 			for q: float in [0.2, 0.8]:
 				var h: Vector3 = pa.lerp(pb, q)
-				_part(_root, MeshKit.tube(PackedVector3Array([h + Vector3(0, 0.08, 0), h + Vector3(0, 1.4 + (3 - k) * 0.4, 0)]), [0.03, 0.03], 4), pole(), Vector3.ZERO)
+				_part(_root, MeshKit.tube(PackedVector3Array([h + Vector3(0, 0.08, 0), Vector3(h.x, _roof_over("works", h) + 0.2, h.z)]), [0.03, 0.03], 4), pole(), Vector3.ZERO)
 		var end: Vector3 = o + Vector3(path[legs].x, 0, path[legs].y)
 		parts.append([_rod(end + Vector3(0, y, 0), end + Vector3(0, 1.5, 0), steel_), sense, Vector3.UP])
 		_machine(DRIVES[k], end, parts, sense)

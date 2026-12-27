@@ -1426,16 +1426,19 @@ func _stage_to(h: AerieHush, stage: int) -> void:
 
 
 func _fly_core(h: AerieHush) -> void:
-	await tp(Vector3(0, D4 + 0.3, -25.0), N, 4)
+	await tp(Vector3(f.HARP.x, D4 + 0.3, -25.0), N, 4)
 	Input.action_press("jump")
 	var was: int = h.hp
 	for i in 700:
 		await _fight(1)
 		if h.state != "bare" or h.hp < was:
 			break
-		Input.action_press("jump")
 		var p: Vector3 = ember.global_position
 		var c: Vector3 = h._core.global_position
+		if p.y < c.y + 2.2:                       # (carried up past it, she folds her wings and comes down to it again)
+			Input.action_press("jump")
+		else:
+			Input.action_release("jump")
 		_steer(c)
 		Input.action_press("move_forward") if flat(p, c) > 0.5 else Input.action_release("move_forward")
 		if flat(p, c) < 2.0 and p.y > c.y - 0.6 and p.y < c.y + 2.6:

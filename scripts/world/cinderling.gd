@@ -9,6 +9,7 @@ var music_cue := ""
 var size := 1.0        # 1 = ordinary; the brute is far bigger
 var hop_speed := 3.6
 var damage := 1
+var sight := 11.0      # how far off it notices her (a sealed room may be wider than that)
 var _body: MeshInstance3D
 var _mat: ShaderMaterial
 var _hop: float = 0.0
@@ -138,7 +139,7 @@ func _physics_process(delta: float) -> void:
 		if _hop <= 0.0 and ember and _hurt <= 0.0:
 			var to: Vector3 = ember.global_position - global_position
 			to.y = 0.0
-			if to.length() < 11.0:
+			if to.length() < sight:
 				# a hop that got it nowhere, and she is not simply standing in its way: something low
 				# or narrow is. Twice running and it tries round one side, then the other; if that
 				# goes on for long it gives up and makes for where it woke, and comes at her afresh.

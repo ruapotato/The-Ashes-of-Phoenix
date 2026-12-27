@@ -12,28 +12,28 @@ const OUT := "res://screens/"
 const ElitePlay := preload("res://tools/elite_play.gd")
 # name, x0, x1, z_south, z_north, y_low, y_high
 const ROOMS := [
-	["01 Threshold", -6.0, 6.0, 2.0, -10.5, -1.0, 9.0],
-	["02 Hall of the Cycle", -10.5, 10.5, -10.5, -31.5, -1.0, 9.0],
-	["04 Potter's Cellar", -25.0, -13.0, -2.0, -12.5, -1.0, 9.0],
-	["03 Hall of Cinders", -27.5, -10.5, -12.5, -29.5, -1.0, 9.0],
-	["05a Drowsing Stones", 10.5, 31.5, -1.5, -28.5, -9.0, 9.0],
-	["05b Kiln Throat", 31.5, 47.0, 2.5, -12.4, -1.0, 18.0],
-	["05c Censer Walk", 35.5, 43.5, -12.4, -39.5, 6.5, 14.0],
-	["05 Three Birds", 30.0, 49.2, -39.5, -59.5, 8.0, 18.0],
-	["05d Slag Run", 49.2, 60.0, -13.0, -56.0, -1.0, 20.0],
-	["05e Coffer Court", 27.6, 49.2, -14.0, -42.0, -1.0, 6.0],
-	["06 Brute's Roost", 10.5, 27.0, -29.5, -46.0, -1.0, 9.0],
-	["07 Broken Span", -10.5, 10.5, -31.5, -56.5, -9.0, 9.0],
-	["07b Ember Niche", -22.0, -10.5, -46.0, -55.0, -1.0, 9.0],
-	["08 Gallery of Ages", -10.5, 10.5, -56.5, -73.5, -1.0, 9.0],
-	["09 The Flue", 10.5, 29.0, -57.0, -73.0, -9.0, 9.0],
-	["10 Undercroft", -27.5, -10.5, -31.0, -45.0, -9.0, -2.0],
-	["11 Stair of Ash", -33.0, -27.5, -22.0, -45.0, -9.0, 9.0],
-	["13a Shutters", -31.5, -10.5, -57.0, -73.0, -1.0, 9.0],
-	["13b Wheel", -54.5, -31.5, -59.0, -71.0, -9.0, 16.0],
-	["13 Tally Vault", -75.5, -54.5, -57.0, -73.0, -9.0, 9.0],
-	["14 Pyre Crown", -10.0, 10.0, -73.5, -96.5, -1.0, 9.0],
-	["15 Vault of Returning", -6.0, 6.0, -96.5, -109.0, -1.0, 9.0],
+	["01 Threshold", -8.0, 8.0, 2.0, -14.5, -1.0, 12.0],
+	["02 Hall of the Cycle", -12.5, 12.5, -14.5, -39.5, -1.0, 14.0],
+	["04 Potter's Cellar", -33.0, -12.0, 5.0, -12.5, -1.0, 12.0],
+	["03 Hall of Cinders", -41.5, -12.5, -12.5, -41.5, -1.0, 15.0],
+	["05a Drowsing Stones", 12.5, 45.5, 6.5, -38.5, -9.0, 14.0],
+	["05b Kiln Throat", 45.5, 69.6, 0.2, -22.4, -1.0, 18.0],
+	["05c Censer Walk", 54.5, 62.5, -22.4, -49.5, 6.5, 14.0],
+	["05 Three Birds", 46.0, 76.2, -49.5, -77.0, 8.0, 22.0],
+	["05d Slag Run", 76.2, 87.0, -23.0, -70.5, -1.0, 20.0],
+	["05e Coffer Court", 41.6, 76.2, -24.0, -52.0, -1.0, 11.0],
+	["06 Brute's Roost", 12.5, 41.6, -39.5, -68.0, -1.0, 16.0],
+	["07 Broken Span", -12.5, 12.5, -39.5, -75.5, -9.0, 15.0],
+	["07b Ember Niche", -41.0, -12.5, -43.0, -71.0, -1.0, 14.0],
+	["08 Gallery of Ages", -12.5, 12.5, -75.5, -100.5, -1.0, 14.0],
+	["09 The Flue", 12.5, 41.0, -80.0, -96.0, -9.0, 13.0],
+	["10 Undercroft", -71.0, -12.5, -45.5, -73.0, -9.0, -2.0],
+	["11 Stair of Ash", -52.5, -41.5, -22.0, -45.5, -9.0, 9.0],
+	["13a Shutters", -37.5, -12.5, -77.0, -99.0, -1.0, 14.0],
+	["13b Wheel", -60.5, -37.5, -82.0, -94.0, -9.0, 16.0],
+	["13 Tally Vault", -81.5, -60.5, -80.0, -96.0, -9.0, 9.0],
+	["14 Pyre Crown", -19.0, 19.0, -100.5, -139.5, -1.0, 19.0],
+	["15 Vault of Returning", -8.0, 8.0, -139.5, -156.0, -1.0, 10.0],
 ]
 
 var main: Node
@@ -171,7 +171,7 @@ func step() -> void:
 	else:
 		_msg_last = ""
 	# out of the world
-	if p.y < -9.0 or p.x > 61.0 or p.x < -77.0 or p.z > 6.0 or p.z < -114.0:
+	if p.y < -9.0 or p.x > 88.0 or p.x < -83.0 or p.z > 9.0 or p.z < -161.0:
 		problem("OUT OF THE WORLD at %s (last good %s)" % [v3(p), v3(_last_pos)])
 	_last_pos = p
 
@@ -479,7 +479,7 @@ func forage(all: bool = false) -> void:
 	kids(s, list, func(c: Node) -> bool: return c is Pot)
 	list = list.filter(func(c: Node3D) -> bool: return room_of(c.global_position) == here and absf(c.global_position.y - ember.global_position.y) < 1.0)
 	if here.begins_with("09") and not s._gate_done and not s._gate_open:
-		list = list.filter(func(c: Variant) -> bool: return is_instance_valid(c) and (c as Node3D).global_position.z > -67.0)       # (the others are behind the gate)
+		list = list.filter(func(c: Variant) -> bool: return is_instance_valid(c) and (c as Node3D).global_position.z > -90.0)       # (the others are behind the gate)
 	var broke := 0
 	while not list.is_empty():
 		if not all and GameState.hearts >= GameState.max_hearts:
@@ -769,7 +769,7 @@ func _walk() -> void:
 		main._busy = false
 		await main.goto("sanctum", true)
 		s = main.area
-		await tp(Vector3(31.4, 3.1, -38.0))
+		await tp(Vector3(45.4, 3.1, -48.0))
 		_hearts_last = GameState.hearts
 	else:
 		# ---------------------------------------------------------------- 1
@@ -779,39 +779,39 @@ func _walk() -> void:
 		ok(GameState.prompt_text == "Leave the Sanctum", "the way out is offered where she arrives", GameState.prompt_text)
 		await snap("threshold", 0.0)
 		mark = messages.size()
-		await use(find("Read the plaque", Vector3(3.6, 0, -6.5)), "threshold plaque")
+		await use(find("Read the plaque", Vector3(4.4, 0, -10.0)), "threshold plaque")
 		await settle()
 		ok(told(mark), "the plaque reads")
-		await path([Vector3(0, 0, -8.0), Vector3(0, 0, -10.5), Vector3(0, 0, -13.0)])
+		await path([Vector3(0.0, 0, -11.5), Vector3(0.0, 0, -14.5), Vector3(0.0, 0, -17.4)])
 		ok(flick(mark), "Flick speaks on the way in")
 
 		# ---------------------------------------------------------------- 2
 		stage("02 Hall of the Cycle: riddle 1")
 		await snap("hall of the cycle", 0.0, -0.3)
 		mark = messages.size()
-		await use(find("Read the tablet", Vector3(0, 0, -15)), "riddle 1 tablet")
+		await use(find("Read the tablet", Vector3(0.0, 0, -19.6)), "riddle 1 tablet")
 		await settle()
 		ok(told(mark), "riddle 1 reads")
-		await path([Vector3(8.4, 0, -16.0), Vector3(8.4, 0, -20.5)])
+		await path([Vector3(10.08, 0, -21.0), Vector3(10.08, 0, -26.4)])
 		mark = messages.size()
 		await use(lock_of(s._lock1), "lock 1 without a key")
 		await settle()
 		ok(told(mark) and not door_open(s._lock1), "lock 1 refuses without a key")
 		# a wrong answer first: ash, then wing
-		await walk(Vector3(5.2, 0, -22.4))
+		await walk(Vector3(6.24, 0, -28.68))
 		await use(s._braziers["ash"]["inter"], "brazier of ash")
 		await steps(10)
 		ok(s._braziers["ash"]["lit"], "the ash brazier lights")
-		await path([Vector3(0, 0, -21.5), Vector3(-5.0, 0, -22.2)])
+		await path([Vector3(0.0, 0, -27.6), Vector3(-6.0, 0, -28.44)])
 		mark = messages.size()
 		await use(s._braziers["wing"]["inter"], "brazier of wing (wrong)")
 		await settle()
 		ok(told(mark) and not s._braziers["ash"]["lit"] and not door_open(s._door_riddle), "a wrong order puts every brazier out")
 		# the right one: ash, egg, wing, flame
-		await path([Vector3(0, 0, -21.5), Vector3(5.2, 0, -22.4)])
+		await path([Vector3(0.0, 0, -27.6), Vector3(6.24, 0, -28.68)])
 		await use(s._braziers["ash"]["inter"], "brazier of ash")
 		await use(s._braziers["egg"]["inter"], "brazier of egg")
-		await path([Vector3(0, 0, -21.5), Vector3(-5.0, 0, -22.2)])
+		await path([Vector3(0.0, 0, -27.6), Vector3(-6.0, 0, -28.44)])
 		await use(s._braziers["wing"]["inter"], "brazier of wing")
 		mark = messages.size()
 		await use(s._braziers["flame"]["inter"], "brazier of flame")
@@ -821,28 +821,28 @@ func _walk() -> void:
 
 		# ---------------------------------------------------------------- the span, before she has wings
 		stage("07 Broken Span, no wings yet")
-		await path([Vector3(-3.0, 0, -27.0), Vector3(0, 0, -30.0), Vector3(0, 0, -33.5)])
+		await path([Vector3(-3.6, 0, -34.2), Vector3(0.0, 0, -37.8), Vector3(0.0, 0, -42.5)])
 		await settle()
 		mark = messages.size()
-		await use(find("Read the plaque", Vector3(3.0, 0, -37.6)), "span plaque")
+		await use(find("Read the plaque", Vector3(3.0, 0, -50.6)), "span plaque")
 		await settle()
 		ok(told(mark), "the span plaque reads")
-		await path([Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+		await path([Vector3(-3.0, 0, -45.7), Vector3(-3.0, 1, -49.6)])
 		ok(absf(ember.global_position.y - 1.0) < 0.15, "walked up the ramp to the launch ledge", v3(ember.global_position))
 		await snap("the broken span from the ledge", 0.0, -0.3)
 		h0 = GameState.hearts
-		r = await go(Vector3(-3.0, 0, -47.5), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 6.0, "moved_ok": true, "until": func() -> bool: return _moved or (ember.is_on_floor() and ember.global_position.z < -46.0)})
+		r = await go(Vector3(-3.0, 0, -60.5), {"jump": func() -> bool: return ember.global_position.z < -51.7, "time": 6.0, "moved_ok": true, "until": func() -> bool: return _moved or (ember.is_on_floor() and ember.global_position.z < -59.0)})
 		await steps(20)
-		ok(r and GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(0, 0.3, -34.5)) < 2.5, "without wings a running jump falls short: one heart, back on the near ledge", "%s, hearts %d" % [v3(ember.global_position), GameState.hearts])
+		ok(r and GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(0.0, 0.3, -44.0)) < 2.5, "without wings a running jump falls short: one heart, back on the near ledge", "%s, hearts %d" % [v3(ember.global_position), GameState.hearts])
 		await forage()
 
 		# ---------------------------------------------------------------- 3
 		stage("03 Hall of Cinders: sealed fight, key 1")
-		await path([Vector3(0, 0, -30.0), Vector3(-3.0, 0, -25.0), Vector3(-8.0, 0, -21.0)])
+		await path([Vector3(0.0, 0, -37.8), Vector3(-3.6, 0, -31.8), Vector3(-9.6, 0, -27.0)])
 		await forage()
-		await path([Vector3(-8.5, 0, -21.0)])
+		await path([Vector3(-10.2, 0, -27.0)])
 		ok(not s._key1.visible, "the key chest is not there yet")
-		if await sealed("cinders", [Vector3(-12.5, 0, -21.0), Vector3(-15.5, 0, -21.0)], 4):
+		if await sealed("cinders", [Vector3(-15.62, 0, -27.0), Vector3(-20.88, 0, -27.0)], 4):
 			await snap("hall of cinders, cleared", PI / 2.0 + 0.5, -0.12)
 			ok(door_open(s._door_riddle) and door_open(s._door_cellar) and s._key1.visible, "cleared: both doors open and the chest appears")
 			mark = messages.size()
@@ -853,56 +853,56 @@ func _walk() -> void:
 
 		# ---------------------------------------------------------------- 4
 		stage("04 Potter's Cellar (optional)")
-		await path([Vector3(-19.0, 0, -15.0), Vector3(-19.0, 0, -11.0), Vector3(-19.0, 0, -8.5)])
+		await path([Vector3(-22.0, 0, -16.0), Vector3(-22.0, 0, -11.0), Vector3(-22.0, 0, -6.5)])
 		await snap("potter's cellar", PI, -0.25)
 		await fight(40.0)
 		stones0 = GameState.sunstones
 		mark = messages.size()
-		await use(find("Open the chest", Vector3(-19, 0, -3.4)), "cellar chest")
+		await use(find("Open the chest", Vector3(-22.0, 0, 3.6)), "cellar chest")
 		await settle()
 		ok(GameState.sunstones >= stones0 + 50 and told(mark), "the cellar's purse: 50 sunstones")
 		await forage(true)
 		ok(GameState.hearts >= 2, "the cellar's pots leave her with at least 2 hearts", "%d" % GameState.hearts)
-		await path([Vector3(-19.0, 0, -10.0), Vector3(-19.0, 0, -14.5), Vector3(-19.2, 0, -19.9), Vector3(-12.5, 0, -21.0), Vector3(-8.0, 0, -21.0)])
+		await path([Vector3(-22.0, 0, -10.0), Vector3(-22.0, 0, -15.0), Vector3(-27.35, 0, -25.07), Vector3(-15.62, 0, -27.0), Vector3(-9.6, 0, -27.0)])
 
 		# ---------------------------------------------------------------- 5a
 		stage("05a The Drowsing Stones")
-		await path([Vector3(0, 0, -21.5), Vector3(8.2, 0, -21.0)])
+		await path([Vector3(0.0, 0, -27.6), Vector3(9.84, 0, -27.0)])
 		await use(lock_of(s._lock1), "lock 1 with key 1")
 		await settle(120)
 		ok(door_open(s._lock1) and GameState.keys == 0, "lock 1 opens with key 1")
-		await path([Vector3(10.5, 0, -21.0), Vector3(13.0, 0, -21.0)])
+		await path([Vector3(12.6, 0, -27.0), Vector3(15.0, 0, -27.0)])
 		await settle()
 		await snap("the drowsing stones", -PI / 2.0, -0.25)
 		h0 = GameState.hearts
 		for attempt in 5:
-			if ember.global_position.x < 16.0:
-				await walk(Vector3(13.6, 0, -21.0))
-				await hop(Vector3(18.0, 0, -21.0), func() -> bool: return ember.global_position.x > 14.6)
-			if ember.global_position.x < 24.0 and ember.global_position.x > 16.0:
-				await hop(Vector3(22.0, 0, -22.6), func() -> bool: return ember.global_position.x > 18.7)
-				await hop(Vector3(26.4, 0, -23.4), func() -> bool: return ember.global_position.x > 22.7)
-			if ember.global_position.x > 24.9 and ember.global_position.z < -19.0:
+			if ember.global_position.x < 18.0:
+				await walk(Vector3(15.6, 0, -27.0))
+				await hop(Vector3(20.0, 0, -27.0), func() -> bool: return ember.global_position.x > 16.6)
+			if ember.global_position.x < 26.0 and ember.global_position.x > 18.0:
+				await hop(Vector3(24.0, 0, -28.6), func() -> bool: return ember.global_position.x > 20.7)
+				await hop(Vector3(28.4, 0, -29.4), func() -> bool: return ember.global_position.x > 24.7)
+			if ember.global_position.x > 26.9 and ember.global_position.z < -25.0:
 				break
-		ok(ember.global_position.x > 24.9 and ember.global_position.y > -0.3, "over two sinking stones to the island", "%s, hearts %d -> %d" % [v3(ember.global_position), h0, GameState.hearts])
+		ok(ember.global_position.x > 26.9 and ember.global_position.y > -0.3, "over two sinking stones to the island", "%s, hearts %d -> %d" % [v3(ember.global_position), h0, GameState.hearts])
 		await settle()
 		await fight(40.0)
 		await forage()
 		for attempt in 5:
-			if ember.global_position.z < -19.0:
-				await walk(Vector3(27.6, 0, -21.6))
-				await hop(Vector3(27.9, 0, -16.9), func() -> bool: return ember.global_position.z > -20.0)
-				await hop(Vector3(25.3, 0, -13.1), func() -> bool: return ember.global_position.z > -16.3)
-				await hop(Vector3(25.6, 0, -8.6), func() -> bool: return ember.global_position.z > -12.5)
-			if ember.global_position.z > -10.2 and ember.global_position.y > -0.3:
+			if ember.global_position.z < -25.0:
+				await walk(Vector3(29.6, 0, -27.6))
+				await hop(Vector3(29.9, 0, -22.9), func() -> bool: return ember.global_position.z > -26.0)
+				await hop(Vector3(27.3, 0, -19.1), func() -> bool: return ember.global_position.z > -22.3)
+				await hop(Vector3(27.6, 0, -14.6), func() -> bool: return ember.global_position.z > -18.5)
+			if ember.global_position.z > -16.2 and ember.global_position.y > -0.3:
 				break
-		ok(ember.global_position.z > -10.2 and ember.global_position.y > -0.3, "and over two more to the foot of the shaft", "%s, hearts %d" % [v3(ember.global_position), GameState.hearts])
+		ok(ember.global_position.z > -16.2 and ember.global_position.y > -0.3, "and over two more to the foot of the shaft", "%s, hearts %d" % [v3(ember.global_position), GameState.hearts])
 		await fight(40.0)
 		await forage()
 
 		# ---------------------------------------------------------------- 5b
 		stage("05b The Kiln Throat")
-		await path([Vector3(29.0, 0, -5.0), Vector3(33.0, 0, -5.0), Vector3(35.4, 0, -4.2)])
+		await path([Vector3(31.0, 0, -11.0), Vector3(48.0, 0, -11.0), Vector3(54.4, 0, -10.2)])
 		await settle()
 		await snap("the kiln throat from its foot", -PI / 2.0, 0.35)
 		var top_: bool = false
@@ -910,25 +910,25 @@ func _walk() -> void:
 		for attempt in 8:
 			falls += 1
 			top_ = await _climb_throat()
-			if top_ or deaths.size() > 0 and ember.global_position.x < 31.0:
+			if top_ or deaths.size() > 0 and ember.global_position.x < 45.0:
 				break
 			await settle(20)
 			await fight(20.0)
 		ok(top_, "up the shaft by its ledges to the rafters (+9)", "%s, fell %d times" % [v3(ember.global_position), falls])
 		if not top_:
-			await walk(Vector3(39.5, 9, -10.8))
+			await walk(Vector3(58.5, 9, -20.8))
 		await snap("looking down the throat", PI, -0.7)
 
 		# ---------------------------------------------------------------- 5c
 		stage("05c The Censer Walk")
 		mark = messages.size()
-		await path([Vector3(39.5, 9, -11.6), Vector3(39.5, 9, -14.6)])
+		await path([Vector3(58.5, 9, -21.6), Vector3(58.5, 9, -24.6)])
 		await settle()
 		await snap("the censer walk", 0.0, -0.1)
 		h0 = GameState.hearts
 		for c in s.censers:
 			var z: float = c.global_position.z
-			await go(Vector3(39.5, 9, z + 1.75), {"fight": false, "tol": 0.35, "time": 8.0})
+			await go(Vector3(58.5, 9, z + 1.75), {"fight": false, "tol": 0.35, "time": 8.0})
 			var w := 0
 			while w < 400 and not (absf(c.rotation.z) > 0.42 and absf(c.rotation.z) > absf(c._last)) and w >= 0:
 				var before: float = absf(c.rotation.z)
@@ -936,11 +936,11 @@ func _walk() -> void:
 				w += 1
 				if absf(c.rotation.z) > 0.30 and absf(c.rotation.z) > before:
 					break
-			await go(Vector3(39.5, 9, z - 1.8), {"fight": false, "tol": 0.4, "time": 6.0})
-		ok(ember.global_position.z < -36.0, "past the four censers", "%s, hearts %d -> %d" % [v3(ember.global_position), h0, GameState.hearts])
+			await go(Vector3(58.5, 9, z - 1.8), {"fight": false, "tol": 0.4, "time": 6.0})
+		ok(ember.global_position.z < -46.0, "past the four censers", "%s, hearts %d -> %d" % [v3(ember.global_position), h0, GameState.hearts])
 		if ember.global_position.y < 8.6:
-			await walk(Vector3(39.5, 9, -38.2))
-		await path([Vector3(39.5, 9, -39.4), Vector3(39.5, 9, -42.4)])
+			await walk(Vector3(58.5, 9, -48.2))
+		await path([Vector3(58.5, 9, -49.4), Vector3(58.5, 9, -52.4)])
 
 		# ---------------------------------------------------------------- 5
 		stage("05 Three Birds: riddle 2, key 2")
@@ -981,18 +981,18 @@ func _walk() -> void:
 
 		# ---------------------------------------------------------------- 5d
 		stage("05d The Slag Run")
-		await path([s.AVIARY + Vector3(2.0, 0, 1.0), s.AVIARY + Vector3(7.0, 0, 0.2), Vector3(51.4, 9, -49.5), Vector3(53.0, 9, -47.6)])
+		await path([s.AVIARY + Vector3(2.0, 0, 1.0), s.AVIARY + Vector3(7.0, 0, 0.2), Vector3(78.4, 9, -64.5), Vector3(80.0, 9, -57.6)])
 		await forage()
-		await walk(Vector3(53.0, 9, -47.6))
+		await walk(Vector3(80.0, 9, -57.6))
 		await snap("the slag run from the top", PI, -0.3)
 		mark = messages.size()
 		h0 = GameState.hearts
-		await go(Vector3(54.6, 7.5, -43.4), {"fight": false, "until": func() -> bool: return s._run_state == 1})
+		await go(Vector3(81.6, 7.5, -53.4), {"fight": false, "until": func() -> bool: return s._run_state == 1})
 		await settle(0)
-		for z: float in [-39.2, -32.6, -26.4]:
-			await go(Vector3(54.6, 0, z + 2.0), {"fight": false, "time": 6.0, "tol": 0.8, "jump": func() -> bool: return ember.global_position.z > z - 1.5, "moved_ok": true})
-		await go(Vector3(54.9, 0, -19.6), {"fight": false, "time": 5.0, "tol": 0.7})
-		await go(Vector3(57.8, 0, -19.5), {"fight": false, "time": 4.0, "tol": 0.5})
+		for z: float in [-49.2, -42.6, -36.4]:
+			await go(Vector3(81.6, 0, z + 2.0), {"fight": false, "time": 6.0, "tol": 0.8, "jump": func() -> bool: return ember.global_position.z > z - 1.5, "moved_ok": true})
+		await go(Vector3(81.9, 0, -29.6), {"fight": false, "time": 5.0, "tol": 0.7})
+		await go(Vector3(84.8, 0, -29.5), {"fight": false, "time": 4.0, "tol": 0.5})
 		var w2 := 0
 		while s._run_state == 1 and w2 < 600:
 			await step()
@@ -1005,27 +1005,27 @@ func _walk() -> void:
 		# ---------------------------------------------------------------- 5e
 		stage("05e The Coffer Court")
 		if ember.global_position.y > 5.0:      # (it got her: she comes down again, with nothing after her this time)
-			await path([s.AVIARY + Vector3(2.0, 0, 1.0), s.AVIARY + Vector3(7.0, 0, 0.2), Vector3(51.4, 9, -49.5), Vector3(53.0, 9, -47.6), Vector3(53.0, 0, -19.0)])
-		await path([Vector3(54.0, 0, -18.4), Vector3(51.4, 0, -17.0), Vector3(48.0, 0, -17.0), Vector3(45.4, 0, -18.4)])
+			await path([s.AVIARY + Vector3(2.0, 0, 1.0), s.AVIARY + Vector3(7.0, 0, 0.2), Vector3(78.4, 9, -64.5), Vector3(80.0, 9, -57.6), Vector3(80.0, 0, -29.0)])
+		await path([Vector3(81.0, 0, -28.4), Vector3(78.4, 0, -27.0), Vector3(75.0, 0, -27.0), Vector3(64.4, 0, -28.4)])
 		await settle()
 		await fight(60.0)
 		await snap("the coffer court", 0.7, -0.15)
-		await use(find("Read the plaque", Vector3(46.6, 0, -23.6)), "coffer plaque")
+		await use(find("Read the plaque", Vector3(73.6, 0, -33.6)), "coffer plaque")
 		await settle()
-		await path([Vector3(45.6, 0, -26.0), Vector3(44.6, 0, -28.6)])
+		await path([Vector3(64.6, 0, -36.0), Vector3(63.6, 0, -38.6)])
 		await fight(60.0)
-		await walk(Vector3(44.4, 0, -28.6))
+		await walk(Vector3(63.4, 0, -38.6))
 		var w3 := 0
-		while s.coffer.position.x > 36.05 and w3 < 1500:
+		while s.coffer.position.x > 55.05 and w3 < 1500:
 			look(PI / 2.0)
 			hold("move_forward", true)
 			await step()
 			w3 += 1
 		release_all()
-		ok(s.coffer.position.x < 36.1, "pushed west along the groove to its corner", v3(s.coffer.position))
-		await path([Vector3(38.6, 0, -28.6), Vector3(38.4, 0, -26.0), Vector3(36.0, 0, -26.2)])
+		ok(s.coffer.position.x < 55.1, "pushed west along the groove to its corner", v3(s.coffer.position))
+		await path([Vector3(57.6, 0, -38.6), Vector3(57.4, 0, -36.0), Vector3(55.0, 0, -36.2)])
 		await fight(60.0)
-		await walk(Vector3(36.0, 0, -26.6))
+		await walk(Vector3(55.0, 0, -36.6))
 		w3 = 0
 		while not s.coffer.there and w3 < 1500:
 			look(0.0)
@@ -1035,12 +1035,12 @@ func _walk() -> void:
 		release_all()
 		await settle(20)
 		ok(s.coffer.there, "and north, home against the shelf", v3(s.coffer.position))
-		await walk(Vector3(37.9, 0, -37.6))
-		r = await climb(Vector3(36.0, 1.4, -37.6), 1.4, 0.95)
-		r = r and await climb(Vector3(33.9, 2.9, -37.8), 2.9, 0.55)
+		await walk(Vector3(56.9, 0, -47.6))
+		r = await climb(Vector3(55.0, 1.4, -47.6), 1.4, 0.95)
+		r = r and await climb(Vector3(52.9, 2.9, -47.8), 2.9, 0.55)
 		ok(r, "up on the block, and from the block up onto the shelf", v3(ember.global_position))
 		if not r:
-			await walk(Vector3(33.9, 2.9, -37.8))
+			await walk(Vector3(52.9, 2.9, -47.8))
 		await use(lock_of(s._lock2), "lock 2 with key 2")
 		await settle(120)
 		ok(door_open(s._lock2) and GameState.keys == 0, "lock 2 opens with key 2")
@@ -1048,7 +1048,7 @@ func _walk() -> void:
 	# ---------------------------------------------------------------- 6
 	stage("06 Brute's Roost: mini-boss, the plume")
 	mark = messages.size()
-	if await sealed("roost", [Vector3(30.0, 2.9, -38.0), Vector3(25.6, 2.9, -38.0), Vector3(22.4, 0, -37.4)], 1):
+	if await sealed("roost", [Vector3(44.0, 2.9, -48.0), Vector3(39.6, 2.9, -48.0), Vector3(35.6, 0, -47.4)], 1):
 		ok(told(mark), "the brute is announced")
 		ok(s._plume_chest.visible and door_open(s._lock2) and door_open(s._door_roost_exit), "brute down: chest appears, both doors open")
 		await snap("the roost, brute down", 0.0, -0.2)
@@ -1066,19 +1066,19 @@ func _walk() -> void:
 
 	# ---------------------------------------------------------------- 7
 	stage("07 Broken Span: the glide north")
-	await path([Vector3(13.0, 0, -35.0), Vector3(8.5, 0, -35.0), Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+	await path([Vector3(15.0, 0, -46.0), Vector3(10.5, 0, -46.0), Vector3(-3.0, 0, -45.7), Vector3(-3.0, 1, -49.6)])
 	h0 = GameState.hearts
-	r = await go(Vector3(-3.0, 0, -48.0), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -46.2})
+	r = await go(Vector3(-3.0, 0, -61.0), {"jump": func() -> bool: return ember.global_position.z < -51.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -59.2})
 	ok(r and GameState.hearts == h0 and ember.global_position.y > -0.2, "glides north across the span", "%s %s" % [v3(ember.global_position), last_fail])
 	if not r:
-		await walk(Vector3(-3.0, 0, -48.0))
+		await walk(Vector3(-3.0, 0, -61.0))
 	await fight(40.0)
 	await forage()
 
 	# ---------------------------------------------------------------- 7b
 	stage("07b Ember Niche (optional): sealed fight, shard")
-	await path([Vector3(-6.0, 0, -51.0), Vector3(-8.5, 0, -51.0)])
-	if await sealed("niche", [Vector3(-12.5, 0, -51.0), Vector3(-15.5, 0, -51.0)], 3):
+	await path([Vector3(-7.2, 0, -64.0), Vector3(-10.2, 0, -64.0)])
+	if await sealed("niche", [Vector3(-17.0, 0, -64.0), Vector3(-22.0, 0, -64.0)], 3):
 		await snap("ember niche", PI / 2.0, -0.2)
 		var sh0: int = GameState.shards
 		mark = messages.size()
@@ -1086,47 +1086,47 @@ func _walk() -> void:
 		await settle()
 		ok(GameState.shards == sh0 + 1 and told(mark) and door_open(s._door_niche), "an EMBER SHARD, and the door is open again")
 	await forage()
-	await path([Vector3(-12.5, 0, -51.0), Vector3(-8.0, 0, -51.0), Vector3(-1.0, 0, -54.5)])
+	await path([Vector3(-17.0, 0, -64.0), Vector3(-9.6, 0, -64.0), Vector3(-1.0, 0, -72.0)])
 
 	# ---------------------------------------------------------------- 8
 	stage("08 Gallery of Ages")
 	mark = messages.size()
-	await path([Vector3(0, 0, -56.5), Vector3(0, 0, -59.5)])
+	await path([Vector3(0.0, 0, -75.5), Vector3(0.0, 0, -79.75)])
 	await settle()
 	await fight(60.0)
 	await snap("gallery of ages", 0.0, -0.2)
 	ok(flick(mark), "Flick points out the doors")
 	await forage()
-	await path([Vector3(0, 0, -65.0), Vector3(-8.0, 0, -65.0)])
+	await path([Vector3(0.0, 0, -88.0), Vector3(-9.6, 0, -88.0)])
 	mark = messages.size()
 	await use(lock_of(s._lock3), "lock 3 without a key")
 	await settle()
 	ok(told(mark) and not door_open(s._lock3), "lock 3 refuses without a key")
-	await path([Vector3(0, 0, -66.0), Vector3(0, 0, -71.0)])
+	await path([Vector3(0.0, 0, -89.5), Vector3(0.0, 0, -97.0)])
 	mark = messages.size()
 	await use(lock_of(s._boss_door), "boss door without the boss key")
 	await settle()
 	ok(told(mark) and not door_open(s._boss_door), "the great door refuses without the boss key")
-	await walk(Vector3(5.6, 0, -69.8))
+	await walk(Vector3(9.4, 0, -97.0))
 	mark = messages.size()
-	await use(find("Look at the mural", Vector3(6, 0, -72)), "gallery mural")
+	await use(find("Look at the mural", Vector3(9.5, 0, -99.0)), "gallery mural")
 	await settle()
 	ok(told(mark), "the gallery mural reads")
 
 	# ---------------------------------------------------------------- 9
 	stage("09 The Flue: timed gate, the damper")
-	await path([Vector3(2.0, 0, -65.0), Vector3(8.5, 0, -65.0), Vector3(12.8, 0, -65.0)])
+	await path([Vector3(2.4, 0, -88.0), Vector3(10.2, 0, -88.0), Vector3(14.8, 0, -88.0)])
 	await fight(40.0)
 	await snap("the flue", -PI / 2.0 - 0.25, -0.3)
 	mark = messages.size()
-	await use(find("Read the plaque", Vector3(12, 0, -61.5)), "flue plaque")
+	await use(find("Read the plaque", Vector3(14.0, 0, -84.5)), "flue plaque")
 	await settle()
 	ok(told(mark), "the flue plaque reads")
 	await fight(40.0)
 	await forage()
 	var crossed := false
 	for attempt in 4:
-		await walk(Vector3(13.4, 0, -69.6))
+		await walk(Vector3(25.4, 0, -92.6))
 		await fight(30.0)
 		await strike(s._crystal)
 		var t0: int = frames
@@ -1134,17 +1134,17 @@ func _walk() -> void:
 		if not ok(s._gate_t > 0.0, "the crystal rings and the gate starts to open"):
 			break
 		var o := {"fight": false, "time": 6.0}
-		r = await go(Vector3(16.8, 0, -66.4), o)
+		r = await go(Vector3(28.8, 0, -89.4), o)
 		# the first row has just gone down: follow it in
 		var w4 := 0
 		while w4 < 300 and not (fposmod(s._breath_t, Sanctum.BREATH) > Sanctum.BLAZE + 0.1 and fposmod(s._breath_t, Sanctum.BREATH) < Sanctum.BLAZE + 0.22):
 			await step()
 			w4 += 1
-		r = r and await go(Vector3(25.4, 0, -64.6), o)
-		r = r and await go(Vector3(26.5, 0, -64.8), o)
-		r = r and await go(Vector3(26.5, 0, -69.6), o)
+		r = r and await go(Vector3(37.4, 0, -87.6), o)
+		r = r and await go(Vector3(38.5, 0, -87.8), o)
+		r = r and await go(Vector3(38.5, 0, -92.6), o)
 		var secs: float = (frames - t0) / 60.0
-		if r and ember.global_position.z < -68.0:
+		if r and ember.global_position.z < -91.0:
 			ok(secs < Sanctum.GATE_TIME, "the timed run: crystal, through the breathing fires, through the gate", "%.1f s of %.0f, attempt %d" % [secs, Sanctum.GATE_TIME, attempt + 1])
 			crossed = true
 			break
@@ -1152,7 +1152,7 @@ func _walk() -> void:
 		await settle(30)
 	if not crossed:
 		problem("the timed run across the Flue failed four times")
-		await walk(Vector3(26.5, 0, -69.6))
+		await walk(Vector3(38.5, 0, -92.6))
 	mark = messages.size()
 	await use(s._damper, "damper chain")
 	for i in 900:                     # (she hauls it down, and is shown what it did)
@@ -1165,14 +1165,14 @@ func _walk() -> void:
 	await fight(30.0)
 	await forage()
 	h0 = GameState.hearts
-	await path([Vector3(26.5, 0, -68.5), Vector3(26.5, 0, -64.8), Vector3(13.0, 0, -65.0)])
+	await path([Vector3(38.5, 0, -91.5), Vector3(38.5, 0, -87.8), Vector3(15.0, 0, -88.0)])
 	ok(GameState.hearts == h0, "with the great fire starved the grating is cold: she walks back over it")
 
 	# ---------------------------------------------------------------- back to the span, down into it
 	stage("07 Broken Span: down into the cold pit")
-	await path([Vector3(8.5, 0, -65.0), Vector3(0, 0, -62.0), Vector3(0, 0, -56.5), Vector3(-2.5, 0, -52.0), Vector3(-2.5, 0, -47.0)])
+	await path([Vector3(10.2, 0, -88.0), Vector3(0.0, 0, -83.5), Vector3(0.0, 0, -75.5), Vector3(-2.5, 0, -65.0), Vector3(-2.5, 0, -60.0)])
 	h0 = GameState.hearts
-	r = await go(Vector3(-2.5, -4.5, -43.5), {"time": 8.0, "tol": 0.8})
+	r = await go(Vector3(-2.5, -4.5, -56.5), {"time": 8.0, "tol": 0.8})
 	ok(r and absf(ember.global_position.y + 4.5) < 0.2 and GameState.hearts == h0, "steps off the ledge onto the cold bed of the pit, unharmed", v3(ember.global_position))
 	await snap("the bed of the span", PI / 2.0, -0.12)
 	var up: Interactable = find("Ride the ember up to the span")
@@ -1180,23 +1180,23 @@ func _walk() -> void:
 
 	# ---------------------------------------------------------------- 10
 	stage("10 Undercroft: sealed fight")
-	await path([Vector3(-6.0, -4.5, -42.5), Vector3(-9.0, -4.5, -42.5)])
+	await path([Vector3(-6.0, -4.5, -55.5), Vector3(-9.0, -4.5, -55.5)])
 	mark = messages.size()
-	if await sealed("undercroft", [Vector3(-13.0, -4.5, -42.5), Vector3(-16.5, -4.5, -42.2)], 3):
+	if await sealed("undercroft", [Vector3(-44.0, -4.5, -55.5), Vector3(-48.5, -4.5, -56.5)], 3):
 		ok(door_open(s._door_bed) and door_open(s._door_under), "cleared: both doors open")
 		await snap("the undercroft", PI / 2.0 - 0.6, -0.2)
 		mark = messages.size()
-		await use(find("Read the tablet", Vector3(-19.5, -4.5, -33)), "undercroft tablet")
+		await use(find("Read the tablet", Vector3(-57.0, -4.5, -48.4)), "undercroft tablet")
 		await settle()
 		ok(told(mark), "the undercroft tablet reads")
 	await forage()
 
 	# ---------------------------------------------------------------- 11
 	stage("11 Stair of Ash, the balcony, key 3")
-	await path([Vector3(-24.0, -4.5, -43.0), Vector3(-28.5, -4.5, -43.0), Vector3(-31.0, -4.5, -43.0)])
+	await path([Vector3(-49.5, -4.5, -49.0), Vector3(-49.5, -4.5, -43.2), Vector3(-45.0, -4.5, -43.0)])
 	await snap("foot of the stair of ash", PI, 0.05)
 	mark = messages.size()
-	r = await walk(Vector3(-31.0, 3.0, -24.8), {"time": 30.0})
+	r = await walk(Vector3(-45.0, 3.0, -24.8), {"time": 30.0})
 	ok(r and absf(ember.global_position.y - 3.0) < 0.2, "climbs the Stair of Ash (-4.5 up to +3)", v3(ember.global_position))
 	await settle()
 	await snap("top of the stair", -PI / 2.0, -0.25)
@@ -1204,44 +1204,44 @@ func _walk() -> void:
 	await use(s._key3._inter, "key 3 chest")
 	await settle()
 	ok(GameState.keys == 1 and told(mark), "small key 3, at the head of the stair")
-	await walk(Vector3(-25.6, 3.0, -24.5))
+	await walk(Vector3(-39.6, 3.0, -24.5))
 	await steps(6)
 	ok(absf(ember.global_position.y - 3.0) < 0.2 and s._balcony_seen and s._balcony_warp.enabled, "out onto the balcony over the Hall of Cinders; its statue wakes")
 	await snap("the balcony, looking at the perch", atan2(-8.6, -7.0), -0.3)
 	await forage()
-	await walk(Vector3(-25.4, 3.0, -23.6))
+	await walk(Vector3(-39.4, 3.0, -23.6))
 	var perch: Vector3 = s._perch_chest.global_position
-	r = await go(Vector3(-16.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -24.3})
+	r = await go(Vector3(-30.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -38.3})
 	ok(r and absf(ember.global_position.y - perch.y) < 0.2, "glides from the balcony to the perch", "%s %s" % [v3(ember.global_position), last_fail])
 	if not r:
 		# missed: the statue below carries her back up
 		await use(s._balcony_warp, "balcony statue (after a missed glide)")
 		await settle(20)
-		await walk(Vector3(-25.4, 3.0, -23.6))
-		r = await go(Vector3(-16.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -24.3})
+		await walk(Vector3(-39.4, 3.0, -23.6))
+		r = await go(Vector3(-30.9, perch.y, -17.6), {"tol": 0.9, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x > -38.3})
 		ok(r, "second try at the glide to the perch", v3(ember.global_position))
 		if not r:
-			await walk(Vector3(-16.9, perch.y, -17.6))
+			await walk(Vector3(-30.9, perch.y, -17.6))
 	stones0 = GameState.sunstones
 	await use(s._perch_chest._inter, "the purse on the perch")
 	await settle()
 	ok(GameState.keys == 1 and GameState.sunstones == stones0 + 50, "the purse on the perch: 50 sunstones, and no key")
 	# down, and once up again by the statue, to prove the way back up works
-	await path([Vector3(-19.6, 0, -17.5), Vector3(-23.2, 0, -20.0), Vector3(-23.2, 0, -26.0)])
+	await path([Vector3(-33.6, 0, -17.5), Vector3(-32.0, 0, -25.25), Vector3(-32.0, 0, -37.0)])
 	await use(s._balcony_warp, "balcony statue")
 	await steps(10)
 	ok(absf(ember.global_position.y - 3.0) < 0.5, "the statue under the balcony carries her up", v3(ember.global_position))
-	await path([Vector3(-23.2, 0, -24.5), Vector3(-23.2, 0, -20.0), Vector3(-19.2, 0, -19.9), Vector3(-12.5, 0, -21.0), Vector3(-8.0, 0, -21.0)])
+	await path([Vector3(-32.0, 0, -33.0), Vector3(-32.0, 0, -25.25), Vector3(-27.35, 0, -25.07), Vector3(-15.62, 0, -27.0), Vector3(-9.6, 0, -27.0)])
 
 	# ---------------------------------------------------------------- back north
 	stage("07 Broken Span: north again")
-	await path([Vector3(-3.0, 0, -25.0), Vector3(0, 0, -30.0), Vector3(-3.0, 0, -32.7), Vector3(-3.0, 1, -36.6)])
+	await path([Vector3(-3.6, 0, -31.8), Vector3(0.0, 0, -37.8), Vector3(-3.0, 0, -45.7), Vector3(-3.0, 1, -49.6)])
 	h0 = GameState.hearts
-	r = await go(Vector3(-3.0, 0, -48.0), {"jump": func() -> bool: return ember.global_position.z < -38.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -46.2})
+	r = await go(Vector3(-3.0, 0, -61.0), {"jump": func() -> bool: return ember.global_position.z < -51.7, "time": 8.0, "fight": false, "until": func() -> bool: return ember.is_on_floor() and ember.global_position.z < -59.2})
 	ok(r and GameState.hearts == h0 and ember.global_position.y > -0.2, "glides north across the span a second time", v3(ember.global_position))
 	if not r:
-		await walk(Vector3(-3.0, 0, -48.0))
-	await path([Vector3(-1.0, 0, -54.5), Vector3(0, 0, -58.0), Vector3(0, 0, -65.0), Vector3(-8.0, 0, -65.0)])
+		await walk(Vector3(-3.0, 0, -61.0))
+	await path([Vector3(-1.0, 0, -72.0), Vector3(0.0, 0, -77.5), Vector3(0.0, 0, -88.0), Vector3(-9.6, 0, -88.0)])
 
 	# ---------------------------------------------------------------- 13
 	stage("13a The Hall of Shutters")
@@ -1249,11 +1249,11 @@ func _walk() -> void:
 	await settle(120)
 	ok(door_open(s._lock3) and GameState.keys == 0, "lock 3 opens with key 3")
 	mark = messages.size()
-	await path([Vector3(-10.5, 0, -65.0), Vector3(-13.4, 0, -65.6)])
+	await path([Vector3(-12.6, 0, -88.0), Vector3(-15.4, 0, -88.6)])
 	await settle()
 	await fight(60.0)
 	await snap("the hall of shutters", PI / 2.0, -0.15)
-	await use(find("Read the tablet", Vector3(-15.2, 0, -64.0)), "shutters tablet")
+	await use(find("Read the tablet", Vector3(-17.6, 0, -86.0)), "shutters tablet")
 	await settle()
 	ok(told(mark), "the shutters tablet reads")
 	for i in s.mirrors.size():
@@ -1271,12 +1271,12 @@ func _walk() -> void:
 	await forage()
 
 	stage("13b The Wheel of Returning")
-	await path([Vector3(-28.4, 0, -63.4), Vector3(-29.6, 0, -65.0), Vector3(-32.4, 0, -65.0), Vector3(-34.2, 0, -65.0)])
+	await path([Vector3(-34.4, 0, -86.4), Vector3(-35.6, 0, -88.0), Vector3(-38.4, 0, -88.0), Vector3(-40.2, 0, -88.0)])
 	await settle()
 	await snap("the wheel", PI / 2.0, 0.0)
 	r = false
 	for attempt in 4:
-		await go(Vector3(-36.0, 0, -65.0), {"tol": 0.25})
+		await go(Vector3(-42.0, 0, -88.0), {"tol": 0.25})
 		var board: AnimatableBody3D = null
 		var w5 := 0
 		while board == null and w5 < 1200:
@@ -1291,39 +1291,39 @@ func _walk() -> void:
 		while w5 < 1500 and not (board.position.x < s.WHEEL.x and board.position.y < 0.75) and ember.global_position.y > -3.0:
 			await step()
 			w5 += 1
-		if ember.global_position.x > -44.0:
+		if ember.global_position.x > -50.0:
 			await settle(20)
 			continue
-		await go(Vector3(-52.2, 0, -65.0), {"fight": false, "time": 3.0, "tol": 0.6})
-		r = ember.global_position.x < -50.6 and ember.global_position.y > -0.3
+		await go(Vector3(-58.2, 0, -88.0), {"fight": false, "time": 3.0, "tol": 0.6})
+		r = ember.global_position.x < -56.6 and ember.global_position.y > -0.3
 		if r:
 			break
 		await settle(20)
 	ok(r, "up on the wheel, over the wall, and off on the far side", v3(ember.global_position))
 	if not r:
-		await walk(Vector3(-52.2, 0, -65.0))
+		await walk(Vector3(-58.2, 0, -88.0))
 
 	stage("13 Tally Vault: riddle 3, boss key")
 	mark = messages.size()
 	var dx: float = s.VAULT_X
-	await path([Vector3(-54.5, 0, -65.0), Vector3(-13.0 + dx, 0, -65.0)])
+	await path([Vector3(-60.5, 0, -88.0), Vector3(-13.0 + dx, 0, -88.0)])
 	await settle()
 	await snap("the tally vault: everything to count", PI / 2.0, -0.12)
-	await use(find("Read the tablet", Vector3(-12.6 + dx, 0, -61.2)), "riddle 3 tablet")
+	await use(find("Read the tablet", Vector3(-12.6 + dx, 0, -84.2)), "riddle 3 tablet")
 	await settle()
 	ok(told(mark), "riddle 3 reads")
 	mark = messages.size()
 	await use(find("Pull the chain"), "tally chain (wrong count)")
 	await settle()
 	ok(told(mark) and s._tally_misses == 1 and not s._tally_done and not s._boss_chest.visible, "a wrong count is refused, and told how wrong")
-	await walk(Vector3(-14.0 + dx, 0, -67.0))
+	await walk(Vector3(-14.0 + dx, 0, -90.0))
 	for step_: Array in [["flame", 3], ["wing", 1], ["egg", 2]]:
 		for i in int(step_[1]):
 			await use(s._wheels[step_[0]]["inter"], "wheel of %s" % step_[0])
 			await steps(18)
 	ok(int(s._wheels["flame"]["n"]) == 4 and int(s._wheels["wing"]["n"]) == 2 and int(s._wheels["egg"]["n"]) == 3, "the wheels turn to 4, 2, 3 by hand")
 	await snap("the counting wheels", 0.0, -0.1)
-	await walk(Vector3(-14.5 + dx, 0, -60.0))
+	await walk(Vector3(-14.5 + dx, 0, -83.0))
 	mark = messages.size()
 	await use(find("Pull the chain"), "tally chain")
 	var w6 := 0
@@ -1335,27 +1335,27 @@ func _walk() -> void:
 			get_viewport().get_texture().get_image().save_png(OUT + "walk_sanctum_arrival.png")
 	await settle()
 	ok(s._tally_done and s._boss_chest.visible and told(mark), "riddle 3 solved: she is shown the chest coming up by the nest")
-	await walk(Vector3(-15.0 + dx, 0, -63.0))
-	r = await go(Vector3(-26.4 + dx, -1.5, -62.6), {"tol": 1.0, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x < -16.75 + dx})
+	await walk(Vector3(-15.0 + dx, 0, -86.0))
+	r = await go(Vector3(-26.4 + dx, -1.5, -85.6), {"tol": 1.0, "time": 8.0, "fight": false, "jump": func() -> bool: return ember.global_position.x < -16.75 + dx})
 	ok(r and absf(ember.global_position.y + 1.5) < 0.2, "glides down to the nest island", "%s %s" % [v3(ember.global_position), last_fail])
 	if not r:
-		await walk(Vector3(-26.4 + dx, -1.5, -62.6))
+		await walk(Vector3(-26.4 + dx, -1.5, -85.6))
 	mark = messages.size()
 	await use(s._boss_chest._inter, "boss key chest")
 	await settle()
 	ok(GameState.boss_key and told(mark), "the BOSS KEY")
 	await snap("the nest", PI, -0.3)
 	await forage()
-	await path([Vector3(-29.0 + dx, -1.5, -64.0), Vector3(-29.6 + dx, -1.5, -68.8)])
+	await path([Vector3(-29.0 + dx, -1.5, -87.0), Vector3(-29.6 + dx, -1.5, -91.8)])
 	await use(find("Ride the ember back to the Gallery"), "island statue, home")
 	await steps(10)
-	ok(ember.global_position.distance_to(Vector3(-7.5, 0.3, -65)) < 1.5, "the statue that woke carries her all the way back to the gallery", v3(ember.global_position))
+	ok(ember.global_position.distance_to(Vector3(-7.5, 0.3, -88.0)) < 1.5, "the statue that woke carries her all the way back to the gallery", v3(ember.global_position))
 
 	# ---------------------------------------------------------------- 14
 	stage("14 Pyre Crown: the Pyre Sentinel")
-	await path([Vector3(-8.0, 0, -65.0), Vector3(0, 0, -66.0)])
+	await path([Vector3(-9.6, 0, -88.0), Vector3(0.0, 0, -89.5)])
 	await forage()
-	await walk(Vector3(0, 0, -71.0))
+	await walk(Vector3(0.0, 0, -97.0))
 	await use(lock_of(s._boss_door), "boss door")
 	await settle(120)
 	ok(door_open(s._boss_door) and not GameState.boss_key, "the great door opens with the boss key")
@@ -1366,8 +1366,8 @@ func _walk() -> void:
 	var won := false
 	for attempt in 6:
 		var d0: int = deaths.size()
-		await go(Vector3(0, 0, -76.0), {"fight": false})
-		await go(Vector3(0, 0, -79.5), {"fight": false, "until": func() -> bool: return int(f["state"]) == 1})
+		await go(Vector3(0.0, 0, -104.45), {"fight": false})
+		await go(Vector3(0.0, 0, -110.5), {"fight": false, "until": func() -> bool: return int(f["state"]) == 1})
 		await settle()
 		if not shot_boss:
 			shot_boss = true
@@ -1383,22 +1383,22 @@ func _walk() -> void:
 			problem("the boss fight did not end in 5 minutes")
 			break
 		await settle(60)
-		ok(int(f["state"]) == 0 and door_open(s._boss_door) and ember.global_position.z > -73.0, "dying to the boss: she rises in the gallery, door open, fight reset", v3(ember.global_position))
+		ok(int(f["state"]) == 0 and door_open(s._boss_door) and ember.global_position.z > -100.0, "dying to the boss: she rises in the gallery, door open, fight reset", v3(ember.global_position))
 	await settle(60)
 	ok(won and door_open(s._door_vault) and GameState.max_hearts == 4 and GameState.hearts == 4 and GameState.flags.get("sanctum_cleared", false), "the Sentinel falls: +1 heart, healed, the way north opens", "boss fight took %s in all" % clock(frames - boss_t0))
 	ok(told(mark), "the boss is announced and the heart is announced")
 
 	# ---------------------------------------------------------------- 15
 	stage("15 Vault of Returning")
-	await path([Vector3(0, 0, -93.0), Vector3(0, 0, -96.5), Vector3(0, 0, -99.5)])
+	await path([Vector3(0.0, 0, -133.82), Vector3(0.0, 0, -139.5), Vector3(0.0, 0, -142.5)])
 	await snap("the vault of returning", 0.0, -0.2)
 	stones0 = GameState.sunstones
 	mark = messages.size()
-	await use(find("Open the chest", Vector3(0, 0, -104.5)), "vault chest")
+	await use(find("Open the chest", Vector3(0.0, 0, -149.5)), "vault chest")
 	await settle()
 	ok(Medal.has("sanctum") and GameState.sunstones == stones0 and told(mark), "the hoard: the medallion")
 	mark = messages.size()
-	await use(find("Look at the mural", Vector3(5.85, 0, -102)), "vault mural")
+	await use(find("Look at the mural", Vector3(7.85, 0, -148.0)), "vault mural")
 	await settle()
 	ok(told(mark), "the vault mural reads")
 	ok(GameState.keys == 0 and not GameState.boss_key, "no key left over")
@@ -1426,9 +1426,9 @@ func climb(at: Vector3, top: float, near: float) -> bool:
 func _climb_throat() -> bool:
 	var c: Vector3 = s.THROAT
 	var on: Callable = func(deg: float, r: float, y: float) -> Vector3: return c + Vector3(cos(deg_to_rad(deg)) * r, y, sin(deg_to_rad(deg)) * r)
-	await walk(on.call(150.0, 4.4, 0.0))
-	await walk(on.call(128.0, 2.6, 0.0))
-	var steps_: Array = [[128.0, 1.45, 5.3], [91.0, 2.95, 5.3], [53.0, 3.35, 5.3], [16.0, 4.80, 5.3], [-19.0, 6.35, 5.3], [-54.0, 7.80, 5.3], [-84.0, 9.0, 5.3]]
+	await walk(on.call(100.0, 4.4, 0.0))
+	await walk(on.call(s.LEDGES[0][0], s.THROAT_R - 4.0, 0.0))
+	var steps_: Array = s.LEDGES.map(func(e: Array) -> Array: return [e[0], e[1], s.THROAT_R - 1.3]) + [[-86.6, 9.0, s.THROAT_R - 1.3]]
 	for i in steps_.size():
 		var e: Array = steps_[i]
 		var to: Vector3 = on.call(e[0], e[2], e[1])
@@ -1443,7 +1443,7 @@ func _climb_throat() -> bool:
 			print("      . fell off at ledge %d (%s)" % [i + 1, v3(ember.global_position)])
 			return false
 		if i < steps_.size() - 1:       # back off to the near end, to have a run at the next
-			await go(on.call(float(e[0]), 5.4, e[1]), {"fight": false, "time": 2.0, "tol": 0.3})
+			await go(on.call(float(e[0]), s.THROAT_R - 1.2, e[1]), {"fight": false, "time": 2.0, "tol": 0.3})
 	return true
 
 
@@ -1536,11 +1536,11 @@ func _fights() -> void:
 	_quiet = true
 	await _begin()
 	var rooms: Array = [
-		["cinders", Vector3(-12.0, 0.2, -21.0), Vector3(-15.5, 0, -21.0)],
-		["roost", Vector3(19.0, 0.2, -31.0), Vector3(19.0, 0, -34.0)],
-		["niche", Vector3(-12.0, 0.2, -51.0), Vector3(-15.5, 0, -51.0)],
-		["undercroft", Vector3(-12.5, -4.3, -42.5), Vector3(-16.5, -4.5, -42.5)],
-		["crown", Vector3(0, 0.2, -75.5), Vector3(0, 0, -79.5)],
+		["cinders", Vector3(-14.75, 0.2, -27.0), Vector3(-20.88, 0, -27.0)],
+		["roost", Vector3(27.0, 0.2, -41.75), Vector3(27.0, 0, -47.0)],
+		["niche", Vector3(-16.0, 0.2, -64.0), Vector3(-22.0, 0, -64.0)],
+		["undercroft", Vector3(-43.5, -4.3, -55.5), Vector3(-48.5, -4.5, -56.5)],
+		["crown", Vector3(0.0, 0.2, -103.59), Vector3(0.0, 0, -110.5)],
 	]
 	var n := 6
 	var rows: Array = []
@@ -1619,11 +1619,11 @@ func _extras() -> void:
 	# ---------------------------------------------------------------- dying in each sealed room
 	stage("X1 dying in each sealed room")
 	var rooms: Array = [
-		["cinders", Vector3(-12.0, 0.2, -21.0), [Vector3(-15.5, 0, -21.0)], 4, Vector3(-8, 0.3, -21)],
-		["roost", Vector3(25.6, 3.1, -38.0), [Vector3(22.4, 0, -37.4), Vector3(20.0, 0, -37.4)], 1, Vector3(33.6, 3.2, -38.2)],
-		["niche", Vector3(-12.0, 0.2, -51.0), [Vector3(-15.5, 0, -51.0)], 3, Vector3(-8, 0.3, -51)],
-		["undercroft", Vector3(-8.0, -4.3, -42.5), [Vector3(-13.0, -4.5, -42.5), Vector3(-16.5, -4.5, -42.5)], 3, Vector3(-8, -4.2, -42.5)],
-		["crown", Vector3(0, 0.2, -75.5), [Vector3(0, 0, -79.5)], 1, Vector3(0, 0.3, -70.5)],
+		["cinders", Vector3(-14.75, 0.2, -27.0), [Vector3(-20.88, 0, -27.0)], 4, Vector3(-9.6, 0.3, -27.0)],
+		["roost", Vector3(39.6, 3.1, -48.0), [Vector3(35.6, 0, -47.4), Vector3(28.75, 0, -52.95)], 1, Vector3(49.0, 3.2, -48.2)],
+		["niche", Vector3(-16.0, 0.2, -64.0), [Vector3(-22.0, 0, -64.0)], 3, Vector3(-9.6, 0.3, -64.0)],
+		["undercroft", Vector3(-8.0, -4.3, -55.5), [Vector3(-44.0, -4.5, -55.5), Vector3(-48.5, -4.5, -56.5)], 3, Vector3(-8.0, -4.2, -55.5)],
+		["crown", Vector3(0.0, 0.2, -103.59), [Vector3(0.0, 0, -110.5)], 1, Vector3(0.0, 0.3, -97.0)],
 	]
 	for rm: Array in rooms:
 		await fresh(true)
@@ -1643,7 +1643,7 @@ func _extras() -> void:
 		var shut := true
 		for d: Node3D in seal:
 			shut = shut and not door_open(d)
-		ok(int(f["state"]) == 1 and (f["foes"] as Array).size() == int(rm[3]) and shut, "%s: seals, %d foes" % [id, int(rm[3])], "state %d foes %d" % [int(f["state"]), (f["foes"] as Array).size()])
+		ok(int(f["state"]) == 1 and (f["foes"] as Array).size() == int(rm[3]) and enemies_alive() == int(rm[3]) and shut, "%s: seals, %d foes (and no other room wakes)" % [id, int(rm[3])], "state %d foes %d" % [int(f["state"]), (f["foes"] as Array).size()])
 		# she falls
 		await steps(30)
 		GameState.hearts = 1
@@ -1675,18 +1675,18 @@ func _extras() -> void:
 	await fresh(true)
 	for t: Array in s._triggers:
 		t[2] = true
-	for rm: Array in [["the threshold", Vector3(0, 0, -6)], ["the hall of the cycle", Vector3(4, 0, -20)], ["the potter's cellar", Vector3(-19, 0, -6)],
-			["the drowsing stones, first ledge", Vector3(13, 0, -26)], ["the drowsing stones, the island", Vector3(30, 0, -26)], ["the drowsing stones, last ledge", Vector3(24, 0, -4)],
-			["the kiln throat, its floor", Vector3(41, 0, -1)], ["the kiln throat, its top", Vector3(39.5, 9, -10.6)], ["the censer walk", Vector3(39.5, 9, -26)],
-			["three birds", Vector3(39.5, 9, -46.5)], ["the head of the slag run", Vector3(53, 9, -50)], ["the slag run", Vector3(53, 3.9, -31)], ["the foot of the slag run", Vector3(53, 0, -17)],
-			["the coffer court", Vector3(46, 0, -31)], ["the span, south", Vector3(3, 0, -34)], ["the span, north", Vector3(3, 0, -53)], ["the gallery of ages", Vector3(3, 0, -65)],
-			["the flue", Vector3(13.5, 0, -60)], ["the damper's alcove", Vector3(26.5, 0, -70)], ["the stair of ash", Vector3(-31, -4.5, -40)], ["the balcony", Vector3(-25.5, 3, -24.5)],
-			["the shutters", Vector3(-15, 0, -64)], ["the wheel, near side", Vector3(-34, 0, -62)], ["the wheel, far side", Vector3(-52.4, 0, -62)],
-			["the tally, its ledge", Vector3(-57.5, 0, -63)], ["the tally, the island", Vector3(-72, -1.5, -66)], ["the vault", Vector3(0, 0, -101)]]:
+	for rm: Array in [["the threshold", Vector3(0.0, 0, -6.0)], ["the hall of the cycle", Vector3(4.8, 0, -25.8)], ["the potter's cellar", Vector3(-22.0, 0, 0.0)],
+			["the drowsing stones, first ledge", Vector3(15.0, 0, -32.0)], ["the drowsing stones, the island", Vector3(32.0, 0, -32.0)], ["the drowsing stones, last ledge", Vector3(26.0, 0, -10.0)],
+			["the kiln throat, its floor", Vector3(60.0, 0, -7.0)], ["the kiln throat, its top", Vector3(58.5, 9, -20.6)], ["the censer walk", Vector3(58.5, 9, -36.0)],
+			["three birds", Vector3(58.5, 9, -61.5)], ["the head of the slag run", Vector3(80.0, 9, -65.0)], ["the slag run", Vector3(80.0, 3.9, -41.0)], ["the foot of the slag run", Vector3(80.0, 0, -27.0)],
+			["the coffer court", Vector3(65.0, 0, -41.0)], ["the span, south", Vector3(3.0, 0, -47.0)], ["the span, north", Vector3(3.0, 0, -69.0)], ["the gallery of ages", Vector3(3.6, 0, -88.0)],
+			["the flue", Vector3(15.5, 0, -83.0)], ["the damper's alcove", Vector3(38.5, 0, -93.0)], ["the stair of ash", Vector3(-45.0, -4.5, -40.0)], ["the balcony", Vector3(-39.5, 3, -24.5)],
+			["the shutters", Vector3(-17.0, 0, -87.0)], ["the wheel, near side", Vector3(-40.0, 0, -85.0)], ["the wheel, far side", Vector3(-58.4, 0, -85.0)],
+			["the tally, its ledge", Vector3(-63.5, 0, -86.0)], ["the tally, the island", Vector3(-78.0, -1.5, -89.0)], ["the vault", Vector3(0.0, 0, -145.0)]]:
 		await _die_at(str(rm[0]), rm[1])
 	# while the slag is coming down after her, and the door she came by is shut
 	await fresh(true)
-	await tp(Vector3(53.0, 8.4, -44.0))
+	await tp(Vector3(80.0, 8.4, -54.0))
 	await steps(20)
 	GameState.clear_all_messages()
 	ok(s._run_state == 1 and not door_open(s._door_run), "the slag run begins, and the door behind her is shut")
@@ -1699,15 +1699,15 @@ func _extras() -> void:
 	await steps(80)
 	GameState.clear_all_messages()
 	ok(s._run_state == 2 and door_open(s._door_run) and s._run_wall.is_empty(), "the ball goes on without her, breaks the old wall, and the door is open again")
-	var r: bool = await go(Vector3(51.6, 9, -49.5), {"fight": false, "time": 10.0})
-	r = r and await go(Vector3(53.0, 9, -47.0), {"fight": false, "time": 6.0})
-	r = r and await go(Vector3(53.0, 0, -18.5), {"fight": false, "time": 14.0})
+	var r: bool = await go(Vector3(78.6, 9, -64.5), {"fight": false, "time": 10.0})
+	r = r and await go(Vector3(80.0, 9, -57.0), {"fight": false, "time": 6.0})
+	r = r and await go(Vector3(80.0, 0, -28.5), {"fight": false, "time": 14.0})
 	ok(r and ember.global_position.y < 0.3, "...and she can walk down after it", v3(ember.global_position))
 
 	# ---------------------------------------------------------------- reading holds the room still
 	stage("X2 enemies wait while a message is on screen")
 	await fresh(true)
-	await tp(Vector3(25.6, 3.1, -38.0))
+	await tp(Vector3(39.6, 3.1, -48.0))
 	f = s.fight("roost")
 	look(PI / 2.0)
 	Input.action_press("move_forward")
@@ -1735,17 +1735,17 @@ func _extras() -> void:
 	for t: Array in s._triggers:
 		t[2] = true
 	var falls: Array = [
-		["the span's fire, from the south rim", Vector3(0, 0.2, -37.5), Vector3(0, 0, -42.0), Vector3(0, 0.3, -34.5)],
-		["the span's fire, from the north rim", Vector3(0, 0.2, -47.5), Vector3(0, 0, -43.0), Vector3(0, 0.3, -53.0)],
-		["the drowsing stones, from the first ledge", Vector3(14.0, 0.2, -15.6), Vector3(19.5, 0, -15.6), Vector3(12.6, 0.3, -21)],
-		["the drowsing stones, from the island", Vector3(30.3, 0.2, -20.6), Vector3(30.3, 0, -16.6), Vector3(28.4, 0.3, -23.6)],
-		["the drowsing stones, from the last ledge", Vector3(22.2, 0.2, -8.8), Vector3(22.2, 0, -12.6), Vector3(26.0, 0.3, -6.0)],
-		["the slag, west of the fire bowls", Vector3(39.5, 9.2, -14.6), Vector3(36.4, 0, -14.6), Vector3(39.5, 9.1, -11.8)],
-		["the slag, east of the fire bowls", Vector3(39.5, 9.2, -37.4), Vector3(42.6, 0, -37.4), Vector3(39.5, 9.1, -11.8)],
-		["under the great wheel, near side", Vector3(-34.0, 0.2, -61.0), Vector3(-39.0, 0, -61.0), Vector3(-33.4, 0.3, -65)],
-		["under the great wheel, far side", Vector3(-52.0, 0.2, -61.0), Vector3(-47.0, 0, -61.0), Vector3(-52.6, 0.3, -65)],
-		["the tally pit, from the ledge", Vector3(-59.0, 0.2, -65.0), Vector3(-64.0, 0, -65.0), Vector3(-57, 0.3, -65)],
-		["the tally pit, from the nest island", Vector3(-71.0, -1.3, -65.0), Vector3(-65.0, 0, -65.0), Vector3(-72, -1.2, -61)],
+		["the span's fire, from the south rim", Vector3(0.0, 0.2, -50.5), Vector3(0.0, 0, -55.0), Vector3(0.0, 0.3, -44.0)],
+		["the span's fire, from the north rim", Vector3(0.0, 0.2, -60.5), Vector3(0.0, 0, -56.0), Vector3(0.0, 0.3, -69.0)],
+		["the drowsing stones, from the first ledge", Vector3(16.0, 0.2, -21.6), Vector3(21.5, 0, -21.6), Vector3(14.6, 0.3, -27.0)],
+		["the drowsing stones, from the island", Vector3(32.3, 0.2, -26.6), Vector3(32.3, 0, -22.6), Vector3(30.4, 0.3, -29.6)],
+		["the drowsing stones, from the last ledge", Vector3(24.2, 0.2, -14.8), Vector3(24.2, 0, -18.6), Vector3(28.0, 0.3, -12.0)],
+		["the slag, west of the fire bowls", Vector3(58.5, 9.2, -24.6), Vector3(55.4, 0, -24.6), Vector3(58.5, 9.1, -21.8)],
+		["the slag, east of the fire bowls", Vector3(58.5, 9.2, -47.4), Vector3(61.6, 0, -47.4), Vector3(58.5, 9.1, -21.8)],
+		["under the great wheel, near side", Vector3(-40.0, 0.2, -84.0), Vector3(-45.0, 0, -84.0), Vector3(-39.4, 0.3, -88.0)],
+		["under the great wheel, far side", Vector3(-58.0, 0.2, -84.0), Vector3(-53.0, 0, -84.0), Vector3(-58.6, 0.3, -88.0)],
+		["the tally pit, from the ledge", Vector3(-65.0, 0.2, -88.0), Vector3(-70.0, 0, -88.0), Vector3(-63.0, 0.3, -88.0)],
+		["the tally pit, from the nest island", Vector3(-77.0, -1.3, -88.0), Vector3(-71.0, 0, -88.0), Vector3(-78.0, -1.2, -84.0)],
 	]
 	for fl: Array in falls:
 		await tp(fl[1])
@@ -1770,19 +1770,19 @@ func _extras() -> void:
 		await steps(60)
 		ok(deaths.size() == died0 + 1 and GameState.hearts == GameState.max_hearts and ember.is_on_floor() and ember.global_position.y > -4.6, "%s, on her last heart: she rises whole, on her feet" % fl[0], "at %s in %s" % [v3(ember.global_position), room])
 	# the walls of fire in the flue: they burn, but they do not throw her back
-	await tp(Vector3(18.3, 0.2, -65.0))
+	await tp(Vector3(30.3, 0.2, -88.0))
 	GameState.hearts = GameState.max_hearts
 	ember._invuln = 0.0
 	await steps(int(Sanctum.BREATH * 60.0) + 20)
-	ok(GameState.hearts < GameState.max_hearts and ember.global_position.x > 11.0 and ember.global_position.x < 29.0 and ember.global_position.y > -0.3, "standing on a row of slots in the flue she is burnt, and is still in the room", "hearts %d at %s" % [GameState.hearts, v3(ember.global_position)])
+	ok(GameState.hearts < GameState.max_hearts and ember.global_position.x > 13.0 and ember.global_position.x < 41.0 and ember.global_position.y > -0.3, "standing on a row of slots in the flue she is burnt, and is still in the room", "hearts %d at %s" % [GameState.hearts, v3(ember.global_position)])
 	await slay()
 	# the cold pit is a floor, not a fall
 	s._cool_span()
 	await steps(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(0, 0.2, -37.5))
+	await tp(Vector3(0.0, 0.2, -50.5))
 	h0 = GameState.hearts
-	await go(Vector3(0, -4.5, -42.0), {"fight": false, "time": 8.0, "tol": 0.8})
+	await go(Vector3(0.0, -4.5, -55.0), {"fight": false, "time": 8.0, "tol": 0.8})
 	ok(absf(ember.global_position.y + 4.5) < 0.2 and GameState.hearts == h0, "after the damper the span's pit is a floor: no harm", v3(ember.global_position))
 
 	# ---------------------------------------------------------------- every statue
@@ -1790,26 +1790,26 @@ func _extras() -> void:
 	ok(not s._balcony_warp.enabled, "the balcony statue sleeps until she has stood on the balcony")
 	await use(find("Ride the ember up to the span"), "pit statue")
 	await steps(12)
-	ok(ember.global_position.distance_to(Vector3(0, 0.3, -34.5)) < 1.5 and ember.is_on_floor(), "pit bed -> south rim of the span", v3(ember.global_position))
+	ok(ember.global_position.distance_to(Vector3(0.0, 0.3, -44.0)) < 1.5 and ember.is_on_floor(), "pit bed -> south rim of the span", v3(ember.global_position))
 	await slay()
-	await tp(Vector3(-72.0, -1.3, -61.0))
+	await tp(Vector3(-78.0, -1.3, -84.0))
 	await use(find("Ride the ember back to the ledge"), "island statue")
 	await steps(12)
-	ok(ember.global_position.distance_to(Vector3(-57, 0.3, -65)) < 1.5 and ember.is_on_floor(), "nest island -> tally ledge", v3(ember.global_position))
+	ok(ember.global_position.distance_to(Vector3(-63.0, 0.3, -88.0)) < 1.5 and ember.is_on_floor(), "nest island -> tally ledge", v3(ember.global_position))
 	ok(not s._home_statue.enabled, "the statue home to the gallery sleeps until she has the boss key")
 	s._home_statue.enabled = true
-	await tp(Vector3(-72.4, -1.3, -69.6))
+	await tp(Vector3(-78.4, -1.3, -92.6))
 	await use(s._home_statue, "home statue")
 	await steps(12)
-	ok(ember.global_position.distance_to(Vector3(-7.5, 0.3, -65)) < 1.5 and ember.is_on_floor(), "nest island -> gallery of ages", v3(ember.global_position))
+	ok(ember.global_position.distance_to(Vector3(-7.5, 0.3, -88.0)) < 1.5 and ember.is_on_floor(), "nest island -> gallery of ages", v3(ember.global_position))
 	s.fight("cinders")["state"] = 2        # (nobody stands on the balcony before the hall below it has been won)
-	await tp(Vector3(-25.5, 3.2, -24.5))
+	await tp(Vector3(-39.5, 3.2, -24.5))
 	await steps(10)
 	ok(s._balcony_warp.enabled, "standing on the balcony wakes its statue")
-	await tp(Vector3(-21.5, 0.2, -25.5))
+	await tp(Vector3(-31.38, 0.2, -34.88))
 	await use(s._balcony_warp, "balcony statue")
 	await steps(12)
-	ok(ember.global_position.distance_to(Vector3(-25.5, 3.0, -24.5)) < 1.5 and ember.is_on_floor(), "cinders floor -> balcony", v3(ember.global_position))
+	ok(ember.global_position.distance_to(Vector3(-39.5, 3.0, -24.5)) < 1.5 and ember.is_on_floor(), "cinders floor -> balcony", v3(ember.global_position))
 
 	# ---------------------------------------------------------------- the gaps, without wings
 	stage("X5 every plume-gated gap, WITHOUT the plume")
@@ -1818,30 +1818,30 @@ func _extras() -> void:
 	await steps(70)
 	GameState.clear_all_messages()
 	var perch_y: float = s._key3.global_position.y
-	await tp(Vector3(-3.0, 1.2, -36.6))
-	await leap(Vector3(-3.0, 0, -48.0), func() -> bool: return ember.global_position.z < -38.7, func() -> bool: return ember.global_position.z < -39.2)
+	await tp(Vector3(-3.0, 1.2, -49.6))
+	await leap(Vector3(-3.0, 0, -61.0), func() -> bool: return ember.global_position.z < -51.7, func() -> bool: return ember.global_position.z < -52.2)
 	ok(ember.global_position.y < -4.0, "span, northward from the launch ledge: falls short, into the pit", v3(ember.global_position))
-	await tp(Vector3(3.0, 1.2, -48.4))
-	await leap(Vector3(3.0, 0, -37.0), func() -> bool: return ember.global_position.z > -46.3, func() -> bool: return ember.global_position.z > -45.8)
+	await tp(Vector3(3.0, 1.2, -61.4))
+	await leap(Vector3(3.0, 0, -50.0), func() -> bool: return ember.global_position.z > -59.3, func() -> bool: return ember.global_position.z > -58.8)
 	ok(ember.global_position.y < -4.0, "span, southward from the launch ledge: falls short, into the pit", v3(ember.global_position))
-	await tp(Vector3(-58.0, 0.2, -63.0))
+	await tp(Vector3(-64.0, 0.2, -86.0))
 	h0 = GameState.hearts
-	await leap(Vector3(-70.4, 0, -63.0), func() -> bool: return ember.global_position.x < -60.75, func() -> bool: return ember.global_position.x < -61.3)
-	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(-57, 0.3, -65)) < 2.0, "tally gap: falls, one heart, back on the ledge", v3(ember.global_position))
+	await leap(Vector3(-76.4, 0, -86.0), func() -> bool: return ember.global_position.x < -66.75, func() -> bool: return ember.global_position.x < -67.3)
+	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(-63.0, 0.3, -88.0)) < 2.0, "tally gap: falls, one heart, back on the ledge", v3(ember.global_position))
 	await steps(80)
-	await tp(Vector3(-33.0, 0.2, -61.0))
+	await tp(Vector3(-39.0, 0.2, -84.0))
 	h0 = GameState.hearts
-	await leap(Vector3(-52.0, 0, -61.0), func() -> bool: return ember.global_position.x < -35.1, func() -> bool: return ember.global_position.x < -36.0)
-	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(-33.4, 0.3, -65)) < 2.0, "past the great wheel: falls, one heart, back on the near side", v3(ember.global_position))
+	await leap(Vector3(-58.0, 0, -84.0), func() -> bool: return ember.global_position.x < -41.1, func() -> bool: return ember.global_position.x < -42.0)
+	ok(GameState.hearts == h0 - 1 and ember.global_position.distance_to(Vector3(-39.4, 0.3, -88.0)) < 2.0, "past the great wheel: falls, one heart, back on the near side", v3(ember.global_position))
 	await steps(80)
 	# key 3's perch: from the balcony, from the floor, and by climbing on whatever stands near it
 	s._reveal(s._key1)
 	s.fight("cinders")["state"] = 2        # the hall's fight is over by the time anyone tries this
 	var d_before: int = deaths.size()
-	await tp(Vector3(-25.4, 3.2, -23.6))
-	await leap(Vector3(-16.9, 0, -17.6), func() -> bool: return ember.global_position.x > -24.3, func() -> bool: return ember.global_position.x > -23.5)
+	await tp(Vector3(-39.4, 3.2, -23.6))
+	await leap(Vector3(-30.9, 0, -17.6), func() -> bool: return ember.global_position.x > -38.3, func() -> bool: return ember.global_position.x > -37.5)
 	ok(ember.global_position.y < perch_y - 0.5, "balcony to perch without wings: lands on the floor, short of it", v3(ember.global_position))
-	var tries: Array = [["from the floor beside it", Vector3(-20.5, 0.2, -17.5)], ["from the floor, south side", Vector3(-16.5, 0.2, -21.5)]]
+	var tries: Array = [["from the floor beside it", Vector3(-34.5, 0.2, -17.5)], ["from the floor, south side", Vector3(-30.5, 0.2, -21.5)]]
 	tries.append(["standing on the key chest", s._key1.global_position + Vector3(0, 1.0, 0)])
 	var pots_: Array = []
 	kids(s, pots_, func(c: Node) -> bool: return c is Pot and room_of((c as Node3D).global_position) == "03 Hall of Cinders")
@@ -1850,7 +1850,7 @@ func _extras() -> void:
 			tries.append(["standing on the pot at %s" % v3(pt.global_position), pt.global_position + Vector3(0, 1.0, 0)])
 	var dais_top: Vector3 = s._key1.global_position
 	tries.append(["from the dais", Vector3(dais_top.x + 1.2, dais_top.y + 0.2, dais_top.z + 1.2)])
-	var perch_c := Vector3(-16.5, 0, -17.5)
+	var perch_c := Vector3(-30.5, 0, -17.5)
 	for t: Array in tries:
 		var best_y := -9.0
 		for run_up: float in [0.0, 0.6, 1.2]:
@@ -1921,7 +1921,7 @@ func _extras() -> void:
 
 	# ---------------------------------------------------------------- the timed gate
 	stage("X7 the timed gate")
-	await tp(Vector3(13.4, 0.2, -69.6))
+	await tp(Vector3(25.4, 0.2, -92.6))
 	await slay()
 	s._crystal.take_hit(ember, 1)
 	await steps(70)
@@ -1929,20 +1929,20 @@ func _extras() -> void:
 	await steps(int(Sanctum.GATE_TIME * 60.0))
 	ok(not door_open(s._gate), "left alone: it shuts after %.0f seconds" % Sanctum.GATE_TIME)
 	s._crystal.take_hit(ember, 1)
-	await tp(Vector3(26.5, 0.2, -67.0))
+	await tp(Vector3(38.5, 0.2, -90.0))
 	await steps(int(Sanctum.GATE_TIME * 60.0) + 120)
 	ok(door_open(s._gate) and ember.global_position.y > -0.2, "standing in the gateway when time runs out: it does not shut on her")
-	await go(Vector3(26.5, 0, -70.0), {"fight": false})
+	await go(Vector3(38.5, 0, -93.0), {"fight": false})
 	await steps(240)
 	ok(door_open(s._gate), "inside the alcove: it never shuts her in")
-	await go(Vector3(26.5, 0, -63.0), {"fight": false})
+	await go(Vector3(38.5, 0, -86.0), {"fight": false})
 	await steps(120)
 	ok(not door_open(s._gate), "she walks out without pulling the chain: it shuts behind her")
 	GameState.heal_full()
-	await go(Vector3(13.4, 0, -69.6), {"fight": false, "time": 12.0})
+	await go(Vector3(25.4, 0, -92.6), {"fight": false, "time": 12.0})
 	s._crystal.take_hit(ember, 1)
 	await steps(70)
-	ok(ember.global_position.x < 15.0 and door_open(s._gate), "...and she can walk back and strike it again (no lock-out)", v3(ember.global_position))
+	ok(ember.global_position.x < 27.0 and door_open(s._gate), "...and she can walk back and strike it again (no lock-out)", v3(ember.global_position))
 
 	# ---------------------------------------------------------------- leaving and coming back
 	stage("X8 leaving and re-entering")
@@ -1951,13 +1951,13 @@ func _extras() -> void:
 		s._braziers[id]["inter"].action.call()
 	GameState.give_item("phoenix_plume")
 	GameState.keys = 2
-	await tp(Vector3(-19.0, 0.2, -6.0))
+	await tp(Vector3(-22.0, 0.2, 0.0))
 	await slay()
 	var st0: int = GameState.sunstones
-	await use(find("Open the chest", Vector3(-19, 0, -3.4)), "cellar chest")
+	await use(find("Open the chest", Vector3(-22.0, 0, 3.6)), "cellar chest")
 	await settle()
 	var paid: int = GameState.sunstones - st0
-	await tp(Vector3(-16.0, 0.2, -51.0))
+	await tp(Vector3(-23.0, 0.2, -64.0))
 	await steps(40)
 	await slay()
 	await steps(80)
@@ -1978,15 +1978,15 @@ func _extras() -> void:
 	# (the two keys above were conjured by this test, not taken from a chest: nothing is kept of them)
 	ok(GameState.keys == 0 and not GameState.boss_key and door_open(s._door_riddle) and s._progress == Sanctum.ORDER.size() and s._braziers["ash"]["lit"] and GameState.has_item("phoenix_plume") and GameState.hearts == 3, "back in mid-way: the first riddle stays solved (braziers lit, west door open), plume kept, no key that was never found")
 	ok(s.keys_left() + GameState.keys == s.locks_left() and s.locks_left() == 3, "back in mid-way: three keys still to find for three locks still shut", "%d to find, %d held, %d locks" % [s.keys_left(), GameState.keys, s.locks_left()])
-	await tp(Vector3(-19.0, 0.2, -6.0))
+	await tp(Vector3(-22.0, 0.2, 0.0))
 	await slay()
 	st0 = GameState.sunstones
-	var purse: Interactable = find("Open the chest", Vector3(-19, 0, -3.4))
+	var purse: Interactable = find("Open the chest", Vector3(-22.0, 0, 3.6))
 	ok(paid >= 20 and not purse.enabled, "the cellar purse pays once, not once per visit", "paid %d, enabled %s" % [paid, str(purse.enabled)])
 	ok(int(s.fight("niche").size()) == 0 and s._shard_chest.visible and not s._shard_chest._inter.enabled, "the niche, once emptied, stays emptied: no fight, chest open")
-	await tp(Vector3(25.6, 3.1, -38.0))
+	await tp(Vector3(39.6, 3.1, -48.0))
 	f = s.fight("roost")
-	await go(Vector3(20.0, 0, -37.4), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
+	await go(Vector3(28.75, 0, -52.95), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
 	GameState.clear_all_messages()
 	await steps(30)
 	await slay()
@@ -1994,19 +1994,19 @@ func _extras() -> void:
 	GameState.clear_all_messages()
 	ok(int(f["state"]) == 2 and s._plume_chest.visible and not s._chest.enabled and door_open(s._door_roost_exit), "the brute (never beaten on this save: the plume was handed over) still fights; its chest stands open and the way on opens")
 	# finish it, leave by the vault, come back
-	await tp(Vector3(0, 0.2, -75.5))
+	await tp(Vector3(0.0, 0.2, -103.59))
 	f = s.fight("crown")
-	await go(Vector3(0, 0, -79.5), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
+	await go(Vector3(0.0, 0, -110.5), {"fight": false, "time": 6.0, "until": func() -> bool: return int(f["state"]) == 1})
 	await steps(30)
 	GameState.clear_all_messages()
 	await slay()
 	await steps(120)
 	GameState.clear_all_messages()
 	ok(int(f["state"]) == 2 and GameState.max_hearts == 4 and door_open(s._door_vault), "boss down: 4 hearts")
-	await tp(Vector3(0, 0.2, -100.0))
-	await use(find("Open the chest", Vector3(0, 0, -104.5)), "vault chest")
+	await tp(Vector3(0.0, 0.2, -144.0))
+	await use(find("Open the chest", Vector3(0.0, 0, -149.5)), "vault chest")
 	await settle()
-	await tp(Vector3(-3.0, 0.2, -102.0))
+	await tp(Vector3(-3.0, 0.2, -146.0))
 	await use(find("Step into the light"), "the vault's way out")
 	await get_tree().create_timer(1.5).timeout
 	ok(main.area_name == "hollow", "leaving after the boss: out into the hollow", main.area_name)
@@ -2019,18 +2019,18 @@ func _extras() -> void:
 	ok(ember.global_position.distance_to(Sanctum.SPAWN) < 1.0 and GameState.max_hearts == 4 and GameState.hearts == 4, "back in after completion: at the threshold with 4 hearts")
 	f = s.fight("roost")
 	ok(int(f["state"]) == 2 and door_open(s._door_roost_exit), "back in after completion: the brute, once beaten, stays beaten and its room stays open")
-	await tp(Vector3(19.0, 0.2, -31.0))
-	await go(Vector3(19, 0, -38.0), {"fight": false, "time": 6.0})
+	await tp(Vector3(27.0, 0.2, -41.75))
+	await go(Vector3(27.0, 0, -54.0), {"fight": false, "time": 6.0})
 	await steps(30)
 	ok(int(f["state"]) == 2 and s._brute == null, "walking back into the roost seals nothing and wakes no brute")
-	await tp(Vector3(0, 0.2, -75.5))
+	await tp(Vector3(0.0, 0.2, -103.59))
 	f = s.fight("crown")
-	await go(Vector3(0, 0, -85.0), {"fight": false, "time": 6.0})
+	await go(Vector3(0.0, 0, -120.0), {"fight": false, "time": 6.0})
 	await steps(60)
 	GameState.clear_all_messages()
 	ok(int(f["state"]) == 2 and s._sentinel == null and door_open(s._boss_door) and door_open(s._door_vault) and get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e is Warden and not e.is_queued_for_deletion()).is_empty(), "the Sentinel, once beaten, stays beaten: the Crown is empty and both its doors stand open")
 	ok(GameState.max_hearts == 4, "...and there is no second heart to be had", "%d" % GameState.max_hearts)
-	var hoard: Interactable = find("Open the chest", Vector3(0, 0, -104.5))
+	var hoard: Interactable = find("Open the chest", Vector3(0.0, 0, -149.5))
 	ok(not hoard.enabled, "the vault's hoard stays taken")
 
 	_close_stage()

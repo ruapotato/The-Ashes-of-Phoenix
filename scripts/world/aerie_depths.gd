@@ -700,14 +700,15 @@ func _build_slats() -> void:
 	for z: float in [-24.9, -29.2]:
 		for k in 2:
 			sail(_root, Vector3(25.0 + k * 4.2, y + 4.6, z), 3.6, 4.2, [Color(0.40, 0.24, 0.48), Color(0.96, 0.70, 0.44)][k], 0.25)
-	carving(Vector3(35.6, 0 + y, -29.0), -PI * 0.5, "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle.", "Read the board")
+	carving(Vector3(41.4, 0 + y, -27.0), -PI * 0.5, "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle.", "Read the board")
 	_light(Vector3(34, y + 4.4, -26), Color(1.0, 0.76, 0.56), 2.4, 11.0)
 	_light(Vector3(22.0, y + 4.4, -28), Color(1.0, 0.76, 0.56), 2.0, 9.0)
+	_light(Vector3(39.5, y + 4.0, -28), Color(1.0, 0.76, 0.56), 2.4, 11.0)
 	_light(Vector3(27, y - 1.8, -28), Color(0.70, 0.56, 1.0), 1.6, 10.0)
 	fluff(Vector3(24.6, y - 4.0, -24.0), 1.3, 61)
 	fluff(Vector3(28.6, y - 4.0, -30.6), 1.6, 62)
-	dress_room("slats", 6, [Vector3(37, 0, -29), Vector3(27, 0, -36)])
-	_pack("slats", "slats", [["c", Vector3(35.5, y + 0.3, -26)], ["c", Vector3(34.0, y + 0.3, -31)]])
+	dress_room("slats", 6, [Vector3(43, 0, -27), Vector3(27, 0, -36)])
+	_pack("slats", "slats", [["c", Vector3(39.0, y + 0.3, -24.6)], ["c", Vector3(37.0, y + 0.3, -31.4)]])
 	_say("slats", "Flick: \"There are bars on that side and bars on this side, and wind in between.\"")
 
 
@@ -859,7 +860,7 @@ func _build_lungs() -> void:
 	for k in 5:
 		for sz: float in [-1.0, 1.0]:
 			var x: float = -36.6 + k * 2.5
-			var z: float = sz * (4.0 + 1.15 * k - 0.08 * k * k)
+			var z: float = sz * (5.0 + 1.32 * k - 0.08 * k * k)
 			_part(_root, MeshKit.tube(MeshKit.bezier(Vector3(x, y - 0.2, z), Vector3(x - 0.6, y + 3.0, z * 1.18), Vector3(x - 0.3, y + 6.8, z * 0.95), Vector3(x + 0.4, y + 8.4, z * 0.30), 12), [0.62, 0.52, 0.44, 0.40, 0.38, 0.36, 0.35, 0.34, 0.33, 0.32, 0.30, 0.27, 0.22], 9), rock("roots"), Vector3.ZERO)
 			var b := StaticBody3D.new()
 			b.position = Vector3(x, y, z)
@@ -892,9 +893,9 @@ func _build_lungs() -> void:
 	valve_it.enabled = false
 	_light(Vector3(-28, y + 5.0, 0), Color(1.0, 0.70, 0.50), 3.0, 14.0)
 	_light(Vector3(-35.5, y + 2.6, 0), Color(0.60, 0.62, 0.90), 2.2, 10.0)
-	fluff(Vector3(-37.0, y, 2.2), 1.3, 71)
-	fluff(Vector3(-37.0, y, -2.2), 1.2, 72)
-	dress_room("lungs", 6, [Vector3(-40, 0, 0), Vector3(-40, 0, 4), Vector3(-40, 0, -4), Vector3(-27, 0, -10)])
+	fluff(Vector3(-39.6, y, 2.4), 1.3, 71)
+	fluff(Vector3(-39.6, y, -2.4), 1.2, 72)
+	dress_room("lungs", 6, [Vector3(-43, 0, 0), Vector3(-42, 0, 4), Vector3(-42, 0, -4), Vector3(-27, 0, -11.6)])
 	pots([spot("lungs", 40, 1.4), spot("lungs", 48, 1.4), spot("lungs", 320, 1.4)])
 	_say("lungs", "The wind for the whole tower should come in here, but it is quiet.\n\nThree big grey piles are lying across the opening, fast asleep.\n---\nFlick: \"They're lying right in the wind! How can they sleep like that?\"", func() -> bool: return not done("wind"))
 

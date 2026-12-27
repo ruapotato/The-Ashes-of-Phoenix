@@ -10,7 +10,7 @@ const LIMIT := 150.0
 
 ## [area, chapter whose things she has, hearts she would have there, [[fight, where she comes in, or null for the room's own way in]]]
 const FIGHTS: Array = [
-	["sanctum", 0, 3, [["cinders", Vector3(-14.4, 0.3, -21)], ["niche", Vector3(-14.4, 0.3, -51)], ["undercroft", Vector3(-15.4, -4.2, -42.0)]]],
+	["sanctum", 0, 3, [["cinders", Vector3(-16.4, 0.3, -27)], ["niche", Vector3(-16.4, 0.3, -64)], ["undercroft", Vector3(-46.4, -4.2, -55.5)]]],
 	["shrine", 1, 4, [["reeds", Vector3(21.0, 0.3, -43)], ["threedoors", Vector3(20.5, 0.3, -104)]]],
 	["forge", 2, 5, [["furnace", Vector3(54, 0.3, -58)], ["pit", Vector3(44, -3.7, -15.0)], ["gallery", Vector3(-64.5, 9.3, -98.0)]]],
 	["heartwood", 4, 6, [["taproot", null], ["amber", null], ["twonests", null]]],

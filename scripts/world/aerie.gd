@@ -70,10 +70,10 @@ func _plan() -> void:
 		_chamber(SHAFTS[k], ["Foot of the Windpipe", "The Windpipe", "The Windpipe", "The Windpipe", "The Masthead"][k], "shaft" if k < 4 else "high", Vector3(0, D0 + 12.0 * k, 0), 11.0, 11.0, 12.0 if k < 4 else 13.0,
 			{"tube": k < 4, "p": 2.0, "piers": 0 if k < 4 else 8, "sd": 1.0, "twist": 0.16, "low": 3.0 if k > 0 else 1.6, "wins": [] if k < 4 else [[deg_to_rad(35), 1.5, 1.0, 4.8], [deg_to_rad(63), 1.5, 1.0, 4.8], [deg_to_rad(90), 1.5, 1.0, 4.8], [deg_to_rad(117), 1.5, 1.0, 4.8], [deg_to_rad(145), 1.5, 1.0, 4.8], [PI, 1.5, 1.0, 4.8], [deg_to_rad(215), 1.5, 1.0, 4.8]]})
 	# ---- y -12
-	_chamber("vents", "Vent Hall", "roots", Vector3(28, D0, 0), 11, 9, 10.7, {"p": 2.6, "piers": 0})
-	_chamber("slats", "The Slats", "roots", Vector3(28, D0, -27), 10.6, 8.6, 9.8, {"p": 3.2, "piers": 0})
+	_chamber("vents", "Vent Hall", "roots", Vector3(28, D0, 1.8), 11.2, 10.8, 10.9, {"p": 2.6, "piers": 0})
+	_chamber("slats", "The Slats", "roots", Vector3(30.4, D0, -27), 13.0, 8.6, 10.4, {"p": 3.2, "piers": 0})
 	_chamber("flue", "Flue Room", "roots", Vector3(0, D0, -27), 9.4, 8.6, 10.6, {"p": 2.6, "piers": 0})
-	_chamber("lungs", "The Lungs", "roots", Vector3(-28, D0, 0), 12, 10, 10.7, {"p": 2.2, "piers": 0, "twist": 0.3})
+	_chamber("lungs", "The Lungs", "roots", Vector3(-29.6, D0, 0), 13.6, 11.6, 11.2, {"p": 2.2, "piers": 0, "twist": 0.3})
 	# ---- y 0
 	_chamber("doorstep", "The Doorstep", "canyon", Vector3(0, 0, 28), 14, 9.5, 10.6, {"p": 2.4, "gape": _deg(10, 170), "sd": 4.2})
 	_chamber("lodge", "The Lodge", "lodge", Vector3(27, 0, 0), 8.6, 7.6, 7.6, {"p": 2.8, "piers": 8})
@@ -81,14 +81,14 @@ func _plan() -> void:
 	# ---- y 12
 	_chamber("feather", "The Whispering Floor", "loft", Vector3(-28, D2, 0), 11.2, 10.2, 10.6, {"p": 2.2, "piers": 9})
 	_chamber("kites", "Kite Room", "night", Vector3(0, D2, 27), 10.6, 8.6, 10.6, {"p": 2.3, "piers": 9, "hull": true, "wins": [[deg_to_rad(38), 1.6, 0.9, 4.9], [deg_to_rad(64), 1.6, 0.9, 4.9], [deg_to_rad(90), 1.6, 0.9, 4.9], [deg_to_rad(116), 1.6, 0.9, 4.9], [deg_to_rad(142), 1.6, 0.9, 4.9]]})
-	_chamber("sails", "Sail Loft", "loft", Vector3(28, D2, 0), 11.6, 9.2, 10.6, {"p": 2.8, "piers": 10})
-	_chamber("dry", "Drying Loft", "loft", Vector3(28, D2, -29), 13, 12.5, 17, {"p": 2.1, "piers": 12, "twist": 0.2})
+	_chamber("sails", "Sail Loft", "loft", Vector3(25.8, D2, 1.0), 12.4, 11.4, 11.2, {"p": 2.8, "piers": 10})
+	_chamber("dry", "Drying Loft", "loft", DRY, 14.4, 13.8, 18, {"p": 2.1, "piers": 12, "twist": 0.2})
 	_chamber("ropes", "Rope Walk", "loft", Vector3(0, D2, -29), 8.4, 13.4, 12, {"tube": true, "p": 3.4, "piers": 8, "sd": 2.0})
 	_chamber("harness", "Harness Room", "loft", Vector3(-27, D2, -37), 8.6, 7.6, 9.4, {"p": 2.4, "piers": 7})
 	# ---- y 24
 	_chamber("organ", "Organ Room", "pipes", ORG, 12, 10.2, 16, {"p": 2.5, "piers": 9})
 	_chamber("gust", "Gust Room", "pipes", GUST, 11, 11, 17, {"p": 2.1, "piers": 8, "twist": 0.22})
-	_chamber("works", "The Works", "works", WORK, 12, 9.6, 10.8, {"p": 3.2, "piers": 8, "wins": [[deg_to_rad(-26), 1.3, 1.2, 4.4], [0.0, 1.3, 1.2, 4.4], [deg_to_rad(26), 1.3, 1.2, 4.4]]})
+	_chamber("works", "The Works", "works", Vector3(26.7, D3, 0), 13.3, 11.6, 10.9, {"p": 3.2, "piers": 8, "wins": [[deg_to_rad(-26), 1.3, 1.2, 4.4], [0.0, 1.3, 1.2, 4.4], [deg_to_rad(26), 1.3, 1.2, 4.4]]})
 	_chamber("ledge", "The Long Ledge", "canyon", Vector3(0, D3, 29), 15, 9.5, 11, {"p": 2.4, "gape": _deg(8, 172), "sd": 3.1, "under": 2.4, "under_lean": 0.30})
 	_chamber("stack", "The Far Stack", "canyon", STACK, 7.6, 7.0, 6, {"p": 2.0, "gape": _deg(64, 64 + 344), "sd": 5.0, "walled": false, "under": 75.0, "under_lean": -0.35})
 	_chamber("bunks", "Bunk Loft", "still", Vector3(0, D3, -28), 9.0, 12.6, 10.6, {"p": 3.0, "piers": 9, "sd": 2.0})
@@ -96,7 +96,7 @@ func _plan() -> void:
 	# ---- y 36
 	_chamber("cloud", "Cloud Ledge", "canyon", CLOUD, 11, 9, 10, {"p": 2.3, "gape": _deg(-80, 80), "sd": 6.0, "under": 9.0})
 	_chamber("spur", "The Spur", "canyon", SPUR, 6.6, 6.6, 6, {"p": 2.0, "gape": _deg(4, 4 + 352), "sd": 7.0, "walled": false, "under": 85.0, "under_lean": -0.45})
-	_chamber("harp", "The Harp", "high", HARP, 17.6, 17.4, 9.0, {"p": 2.0, "crown": true, "piers": 14, "sd": 8.0, "low": 3.0, "twist": 0.12})
+	_chamber("harp", "The Harp", "high", HARP, 18.3, 18.4, 9.6, {"p": 2.0, "crown": true, "piers": 14, "sd": 8.0, "low": 3.0, "twist": 0.12})
 	_chamber("loft", "The Sail-maker's Loft", "high", Vector3(0, D4, -62), 8.4, 8.0, 7.6, {"p": 2.4, "piers": 8})
 
 	_way("shaft1", "s", "doorstep", 0.0)
@@ -157,10 +157,12 @@ func _build_cliffs() -> void:
 	for i in 17:
 		brow2.append(R("cloud").edge(deg_to_rad(lerpf(76, 284, i / 16.0)), 0.6))
 	cliff(brow2, D4 + 9.4, D4 + 32.0, Vector2(20, 0), -0.10, "canyon", null, 0.0, 1.0)
-	var under := PackedVector2Array()
-	for i in 15:
-		under.append(R("cloud").edge(deg_to_rad(lerpf(-84, 84, i / 14.0)), -0.6))
-	cliff(under, D4 - 8.0, -46.0, Vector2(CLOUD.x, 0), -0.10, "canyon", null, 0.0, 1.4)
+	# (below the ledge the rock stands out in front of the rooms that are in there: the works, the sail loft, the vents)
+	var under: PackedVector2Array = _bent([Vector2(34.0, -13.6), Vector2(38.4, -12.0), Vector2(40.6, -7.0), Vector2(40.9, 0.0), Vector2(40.6, 7.0), Vector2(39.4, 11.5), Vector2(36.5, 14.6), Vector2(31.0, 15.4)])
+	var shelf := under.duplicate()
+	shelf.append_array(PackedVector2Array([Vector2(26.0, 12.0), Vector2(26.0, -12.0)]))
+	slab([shelf], D4 - 1.05, 0.3, rings("canyon", Vector2.ZERO), 0)          # (only to be seen: whoever steps down there falls)
+	cliff(under, D4 - 1.0, -46.0, Vector2(CLOUD.x, 0), -0.10, "canyon", null, 0.0, 1.4)
 
 
 ## East of the ledge the wall turns a corner and goes north, with Cloud Ledge let into it. Above Cloud Ledge the face
@@ -176,9 +178,9 @@ func _build_corner() -> void:
 		far_low.append(Vector2(44.0 + 3.6 * i + 2.0 * sin(i * 1.8), -14.0 - 15.0 * i))
 	var pairs: Array = [
 		[_bent([Vector2(27.5, 8.4), Vector2(30.0, 8.9), Vector2(31.6, 10.8), Vector2(32.6, 15.0), Vector2(35.4, 21.0), Vector2(39.0, 26.0), Vector2(42.0, 30.4)] + south),
-			_bent([Vector2(33.0, 5.0), Vector2(38.8, 7.4), Vector2(42.4, 11.0), Vector2(43.6, 17.0), Vector2(45.6, 22.0), Vector2(46.2, 27.0), Vector2(44.8, 31.2)] + south), 1.0],
+			_bent([Vector2(32.0, 15.4), Vector2(37.0, 15.6), Vector2(42.4, 16.4), Vector2(44.2, 19.6), Vector2(45.8, 23.4), Vector2(46.2, 27.4), Vector2(44.8, 31.2)] + south), 1.0],
 		[_bent(far_up + [Vector2(32.4, -14.0), Vector2(31.4, -10.6), Vector2(30.0, -8.9), Vector2(27.5, -8.4)]),
-			_bent(far_low + [Vector2(43.4, -14.0), Vector2(41.6, -9.8), Vector2(38.4, -7.2), Vector2(33.0, -5.0)]), 1.0]]
+			_bent(far_low + [Vector2(45.0, -19.0), Vector2(43.4, -15.4), Vector2(41.2, -13.2), Vector2(38.0, -12.4)]), 1.0]]
 	face(_bent([Vector2(14.6, 28.4), Vector2(12.6, 25.6), Vector2(9.0, 24.4)]), D3 - 0.8, 10.6, -1.0, 0.5)     # (behind the Kite Room's shell)
 	for p: Array in pairs:
 		var up: PackedVector2Array = p[0]
@@ -207,6 +209,9 @@ func _bent(points: Array) -> PackedVector2Array:
 func _ready() -> void:
 	super()
 	_live = true
+	# the rock under the cloud ledge is part of the view from everywhere that looks along the face of the cliff
+	for id: String in ["ledge", "stack", "doorstep", "kites"]:
+		R(id).near["cloud"] = true
 	# a streak of wind that goes by right in front of the camera looks like a plank: near ones thin out to nothing
 	for n: Node in find_children("*", "Node3D", true, false):
 		if n is Wind and is_instance_valid((n as Wind)._streaks):

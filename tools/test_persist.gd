@@ -214,11 +214,11 @@ func _sanctum() -> void:
 	ok("sanctum: a new game starts it clean (nothing kept, 3 locks shut, no keys)", shut_locks() == 3 and GameState.keys == 0 and not s.done("r1") and not GameState.flags.has("dng_sanctum") and str(_saved().get("dungeon", "")) == "sanctum")
 
 	# ---- part one: riddle 1, a sealed room, key 1, lock 1, riddle 2 (key 2), lock 2, the mini-boss, the plume, the damper
-	await tp(Vector3(0, 0.1, -13.0), 10)
+	await tp(Vector3(0.0, 0.1, -17.4), 10)
 	for id: String in Sanctum.ORDER:
 		(s._braziers[id]["inter"] as Interactable).action.call()
 	await _frames(70)
-	await tp(Vector3(-17, 0.1, -21), 70)
+	await tp(Vector3(-23.5, 0.1, -27.0), 70)
 	await kill_all()
 	await _frames(70)
 	GameState.clear_all_messages()
@@ -226,12 +226,12 @@ func _sanctum() -> void:
 	GameState.clear_all_messages()
 	lock_of(s._lock1).action.call()
 	await _frames(120)
-	await tp(Vector3(13.5, 0.1, -21), 10)
+	await tp(Vector3(15.5, 0.1, -27.0), 10)
 	(s._urns[Sanctum.KEY_URN] as Interactable).action.call()
 	GameState.clear_all_messages()
 	lock_of(s._lock2).action.call()
 	await _frames(120)
-	await tp(Vector3(19, 0.1, -34.0), 70)
+	await tp(Vector3(27.0, 0.1, -47.0), 70)
 	for i in 12:
 		if is_instance_valid(s._brute):
 			s._brute.take_hit(ember, 1)
@@ -243,17 +243,17 @@ func _sanctum() -> void:
 	GameState.heal_full()
 	s._chest.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(-19.0, 0.1, -6.0), 20)
+	await tp(Vector3(-22.0, 0.1, 0.0), 20)
 	await kill_all()
 	var st0: int = GameState.sunstones
-	chest_at(Vector3(-19, 0, -3.4))._inter.action.call()      # the cellar purse
+	chest_at(Vector3(-22.0, 0, 3.6))._inter.action.call()      # the cellar purse
 	GameState.clear_all_messages()
 	var purse_paid: int = GameState.sunstones - st0
-	await tp(Vector3(13.4, 0.1, -70.4), 20)
+	await tp(Vector3(25.4, 0.1, -93.4), 20)
 	await kill_all()
 	s._crystal.take_hit(ember, 1)
 	await _frames(60)
-	await tp(Vector3(26.5, 0.1, -70.0), 10)
+	await tp(Vector3(38.5, 0.1, -93.0), 10)
 	s._damper.action.call()
 	await _frames(70)
 	GameState.clear_all_messages()
@@ -264,34 +264,34 @@ func _sanctum() -> void:
 	await _sanctum_kept("(a) sanctum", s, false)
 
 	# ---- the next step proceeds from the restored state: down through the pit door the damper opened
-	await tp(Vector3(-17.0, -4.4, -42.0), 70)
+	await tp(Vector3(-49.0, -4.4, -56.0), 70)
 	var f: Dictionary = s.fight("undercroft")
 	var sealed: bool = int(f["state"]) == 1
 	await kill_all()
 	await _frames(70)
 	GameState.clear_all_messages()
-	await tp(Vector3(-31.0, 3.2, -24.8), 20)
+	await tp(Vector3(-45.0, 3.2, -24.8), 20)
 	s._key3._inter.action.call()
 	GameState.clear_all_messages()
-	await tp(Vector3(-25.5, 3.1, -24.5), 20)
-	await tp(Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), 10)
+	await tp(Vector3(-39.5, 3.1, -24.5), 20)
+	await tp(Vector3(-30.9, Sanctum.PERCH + 0.1, -17.6), 10)
 	s._perch_chest._inter.action.call()
 	GameState.clear_all_messages()
 	ok("(a) sanctum: the NEXT STEP proceeds - undercroft fought and cleared, up the stair, key 3 at its head, the balcony, the purse off its perch", sealed and int(f["state"]) == 2 and is_open(s._door_under) and s._balcony_warp.enabled and GameState.keys == 1)
 
-	await quit_and_load("sanctum", Vector3(-16.9, Sanctum.PERCH + 0.1, -17.6), ["r1", "urn", "f_cinders", "f_roost", "f_undercroft", "k1", "k3", "perch", "l1", "l2", "damper", "balcony"])
+	await quit_and_load("sanctum", Vector3(-30.9, Sanctum.PERCH + 0.1, -17.6), ["r1", "urn", "f_cinders", "f_roost", "f_undercroft", "k1", "k3", "perch", "l1", "l2", "damper", "balcony"])
 	s = main.area
 	await _sanctum_kept("(b) sanctum", s, true)
 
 	# ---- finish it from the restored state
 	lock_of(s._lock3).action.call()
 	await _frames(120)
-	await tp(Vector3(-13.5, 0.1, -65), 10)
+	await tp(Vector3(-15.5, 0.1, -88.0), 10)
 	await kill_all()
 	for i in s.mirrors.size():
 		while int(s.mirrors[i]["turn"]) != int(Sanctum.MIRRORS[i][2]):
 			(s.mirrors[i]["inter"] as Interactable).action.call()
-	await tp(Vector3(-13.5 + Sanctum.VAULT_X, 0.1, -65), 70)
+	await tp(Vector3(-13.5 + Sanctum.VAULT_X, 0.1, -88), 70)
 	for step: Array in [["flame", 3], ["wing", 1], ["egg", 2]]:
 		for i in int(step[1]):
 			(s._wheels[step[0]]["inter"] as Interactable).action.call()
@@ -304,7 +304,7 @@ func _sanctum() -> void:
 	lock_of(s._boss_door).action.call()
 	await _frames(120)
 	var hearts0: int = GameState.max_hearts
-	await tp(Vector3(0, 0.1, -80.0), 70)
+	await tp(Vector3(0.0, 0.1, -111.36), 70)
 	f = s.fight("crown")
 	var woke: bool = int(f["state"]) == 1 and is_instance_valid(s._sentinel)
 	for i in 5400:
@@ -320,11 +320,11 @@ func _sanctum() -> void:
 	GameState.clear_all_messages()
 	ok("finish: the Pyre Sentinel wakes and falls - the dungeon can be completed from the restored state (no soft-lock): +1 heart", woke and int(f["state"]) == 2 and is_open(s._door_vault) and GameState.max_hearts == hearts0 + 1 and GameState.flag("sanctum_boss"))
 	st0 = GameState.sunstones
-	await tp(Vector3(0, 0.1, -100.0), 10)
-	chest_at(Vector3(0, 0.4, -104.5))._inter.action.call()
+	await tp(Vector3(0.0, 0.1, -144.0), 10)
+	chest_at(Vector3(0.0, 0.4, -149.5))._inter.action.call()
 	GameState.clear_all_messages()
 	var hoard_paid: int = GameState.sunstones - st0
-	await tp(Vector3(-3.0, 0.1, -102.0), 10)
+	await tp(Vector3(-3.0, 0.1, -146.0), 10)
 	find("Step into the light").action.call()
 	for i in 900:
 		await get_tree().physics_frame
@@ -333,10 +333,10 @@ func _sanctum() -> void:
 	await enter("sanctum")
 	s = main.area
 	st0 = GameState.sunstones
-	chest_at(Vector3(0, 0.4, -104.5))._inter.action.call()
-	chest_at(Vector3(0, 0.4, -104.5)).open()
+	chest_at(Vector3(0.0, 0.4, -149.5))._inter.action.call()
+	chest_at(Vector3(0.0, 0.4, -149.5)).open()
 	GameState.clear_all_messages()
-	await tp(Vector3(0, 0.1, -85.0), 90)
+	await tp(Vector3(0.0, 0.1, -120.0), 90)
 	f = s.fight("crown")
 	ok("after completion, entered again: the Sentinel stays beaten (the Crown seals nothing, no boss), no second heart, the hoard held the medallion (and %d sunstones) and is empty now" % hoard_paid, int(f["state"]) == 2 and s._sentinel == null and is_open(s._boss_door) and is_open(s._door_vault) and GameState.max_hearts == hearts0 + 1 and hoard_paid == 0 and Medal.has("sanctum") and GameState.sunstones == st0)
 	ok("after completion: no key in hand, no boss key, no lock shut, nothing left to find", GameState.keys == 0 and not GameState.boss_key and shut_locks() == 0 and s.keys_left() == 0 and s.locks_left() == 0 and s._boss_chest.taken)
@@ -349,14 +349,14 @@ func _sanctum_kept(tag: String, s: Sanctum, later: bool) -> void:
 			lit += 1
 	ok("%s: riddle 1 stays solved (4 braziers lit, west door open); riddle 2 stays solved (urns shut)" % tag, s._progress == 4 and lit == 4 and is_open(s._door_riddle) and s._urn_done and not (s._urns["noon"] as Interactable).enabled and not (s._urns["dawn"] as Interactable).enabled)
 	ok("%s: locks 1 and 2 stay open, lock 3 and the great door stay shut" % tag, is_open(s._lock1) and not lock_of(s._lock1).enabled and is_open(s._lock2) and not is_open(s._lock3) and lock_of(s._lock3).enabled and not is_open(s._boss_door))
-	ok("%s: chests already opened stand open and empty (key 1, the plume, the purse)" % tag, s._key1.visible and s._key1.taken and not s._key1._inter.enabled and s._plume_chest.visible and not s._chest.enabled and not chest_at(Vector3(-19, 0, -3.4))._inter.enabled)
+	ok("%s: chests already opened stand open and empty (key 1, the plume, the purse)" % tag, s._key1.visible and s._key1.taken and not s._key1._inter.enabled and s._plume_chest.visible and not s._chest.enabled and not chest_at(Vector3(-22.0, 0, 3.6))._inter.enabled)
 	ok("%s: the PLUME is kept" % tag, GameState.has_item("phoenix_plume"))
 	ok("%s: the damper stays hauled - fire under the Span out, pit door open, flue gate open" % tag, not s._span_hot and not s._span_lava.visible and is_open(s._door_bed) and is_open(s._gate) and not s._damper.enabled)
 	# sealed rooms that were cleared must not seal again
-	await tp(Vector3(-17, 0.1, -21), 60)
+	await tp(Vector3(-23.5, 0.1, -27.0), 60)
 	var c: Dictionary = s.fight("cinders")
 	var cinders_ok: bool = int(c["state"]) == 2 and is_open(s._door_riddle) and is_open(s._door_cellar)
-	await tp(Vector3(19, 0.1, -38.0), 60)
+	await tp(Vector3(27.0, 0.1, -54.0), 60)
 	var r: Dictionary = s.fight("roost")
 	ok("%s: walking back into the Hall of Cinders and the Brute's Roost seals nothing; the Brute stays beaten" % tag, cinders_ok and int(r["state"]) == 2 and s._brute == null and is_open(s._lock2) and is_open(s._door_roost_exit))
 	await kill_all()
@@ -369,7 +369,7 @@ func _sanctum_kept(tag: String, s: Sanctum, later: bool) -> void:
 	(s._urns["noon"] as Interactable).action.call()
 	s._chest.action.call()
 	s._plume_chest.open()
-	chest_at(Vector3(-19, 0, -3.4))._inter.action.call()
+	chest_at(Vector3(-22.0, 0, 3.6))._inter.action.call()
 	lock_of(s._lock1).action.call()
 	ok("%s: nothing is doubled - using the opened chests, the urn and the open lock again gives and takes nothing" % tag, GameState.keys == k0 and GameState.sunstones == st0 and GameState.shards == sh0 and GameState.message_text == "", "keys %d -> %d, message '%s'" % [k0, GameState.keys, GameState.message_text.left(40)])
 	GameState.clear_all_messages()

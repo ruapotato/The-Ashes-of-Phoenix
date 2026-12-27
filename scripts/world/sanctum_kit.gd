@@ -14,6 +14,28 @@ var _pip_off: ShaderMaterial
 var _lava: ShaderMaterial
 
 
+## There are walls between most of this house and her, but the renderer does not know that: small things a long way off are
+## not drawn at all, and far lights go out. (The nearest of these distances is longer than the longest room, the Crown, is from wall to wall.)
+func _far_things(n: Node) -> void:
+	for c in n.get_children():
+		if c is GeometryInstance3D and not c is CPUParticles3D and not c is MultiMeshInstance3D:
+			var g := c as GeometryInstance3D
+			var box: AABB = g.get_aabb()
+			var size: float = (box.size * g.global_transform.basis.get_scale().abs()).length()
+			if size < 0.8:
+				g.visibility_range_end = 44.0
+			elif size < 2.2:
+				g.visibility_range_end = 52.0
+			elif size < 6.0:
+				g.visibility_range_end = 62.0
+		elif c is OmniLight3D:
+			var l := c as OmniLight3D
+			l.distance_fade_enabled = true
+			l.distance_fade_begin = 48.0
+			l.distance_fade_length = 10.0
+		_far_things(c)
+
+
 ## A low square of dark stone with a gold border, to set a chest on. No collision: it is walked over.
 func _plinth(pos: Vector3, side: float) -> void:
 	_block(Vector3(side, 0.1, side), pos + Vector3(0, 0.05, 0), _stone_dark, false)
@@ -36,6 +58,17 @@ func _stone_bird(pos: Vector3, yaw: float, scale_by: float) -> void:
 ## A drift of cold ash on the floor (no collision).
 func _ash_heap(pos: Vector3, r: float) -> void:
 	var m_ash := Mats.toon(Color(0.52, 0.50, 0.50), {"color2": Color(0.30, 0.28, 0.29), "gradient": 1.0, "outline": 0.0, "grain": 0.35, "grain_scale": 7.0})
+	if r > 0.95:
+		# a big one lies in soft folds, deepest where it was swept to, with crusts of it broken over the top
+		for k in 5:
+			var a: float = pos.x * 3.0 + TAU * k / 5.0
+			var o := Vector3(cos(a), 0, sin(a) * 0.8) * r * (0.0 if k == 0 else 0.42)
+			var by: float = r * (0.72 if k == 0 else 0.42 + 0.10 * absf(sin(k * 2.0 + pos.z)))
+			_part(_root, WorldProps.ball(), m_ash, pos + o, Vector3(by, by * (0.26 if k == 0 else 0.20), by * 0.84)).rotation.y = a
+		for k in 4:
+			var a: float = pos.z + 1.7 * k
+			_part(_root, MeshKit.blob(k + 11, 0.3, 1.8, 0.4), m_ash, pos + Vector3(cos(a), 0, sin(a) * 0.8) * r * 0.62 + Vector3(0, 0.02, 0), Vector3(0.26, 0.10, 0.20) * (0.6 + 0.3 * r)).rotation.y = a
+		return
 	_part(_root, MeshKit.blob(int(absf(pos.x * 7.0 + pos.z)), 0.25, 1.6, 0.4), m_ash, pos + Vector3(0, 0.01, 0), Vector3(r, r * 0.22, r * 0.8)).rotation.y = pos.x
 	_part(_root, MeshKit.blob(int(absf(pos.z * 5.0)), 0.3, 2.0, 0.4), m_ash, pos + Vector3(r * 0.5, 0.01, r * 0.3), Vector3(r * 0.5, r * 0.14, r * 0.45))
 
@@ -45,9 +78,10 @@ func _chain(top: Vector3, length: float) -> void:
 	var iron := Mats.toon(Color(0.16, 0.14, 0.15), {"outline": 0.008, "spec": 0.6})
 	var link: ArrayMesh = MeshKit.ring(0.07, 0.11, Vector2(0.025, 0.025), 10, 6)
 	var n: int = int(length / 0.17)
+	var st := SurfaceTool.new()        # (one mesh for the lot: there are a great many links in this house)
 	for i in n:
-		var l := _part(_root, link, iron, top - Vector3(0, i * 0.17, 0))
-		l.rotation = Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)
+		st.append_from(link, 0, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, -i * 0.17, 0)))
+	_part(_root, st.commit(), iron, top)
 	_part(_root, MeshKit.ring(0.2, 0.2, Vector2(0.04, 0.05), 14), iron, top - Vector3(0, n * 0.17 + 0.16, 0)).rotation.x = PI / 2.0
 
 
@@ -266,7 +300,9 @@ func _near(list: Array, v: float, within: float) -> bool:
 
 ## Architecture for a room anywhere: a dark vault on stone ribs, buttresses (never across a side
 ## doorway, and none over a pit), cornice, base course, banners. side_doors: {"e": [z..], "w": [z..]}.
-func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Dictionary = {}, pit: bool = false) -> void:
+## `tall`: where the vault springs from (a big room wants a high one). side_doors may name the end walls too, "n" and
+## "s": [x..] - an end that is named (an empty list will do) is dressed like the sides (see _end_wall).
+func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Dictionary = {}, pit: bool = false, tall: float = H) -> void:
 	var roof := Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0})
 	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
 	var w: float = x1 - x0
@@ -274,15 +310,18 @@ func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Di
 	var xc: float = (x0 + x1) * 0.5
 	var zc: float = (z_south + z_north) * 0.5
 	var half: float = w * 0.5
-	_block(Vector3(w + 2.0, 0.4, length + 2.0), Vector3(xc, H + 2.7, zc), roof, false)
+	var rise: float = _rise_of(w, tall)
+	var top: float = tall - 0.3 + rise
+	var fat: float = 1.0 if w < 23.0 else 1.5
+	_block(Vector3(w + 2.0, 0.4, length + 2.0), Vector3(xc, top, zc), roof, false)
 	# the walls run on up to the vault, so no black shows between wall-top and roof
 	# (a hand's breadth proud of the wall, and thin: the room next door may be of other stone, and two faces must
 	# never lie in one plane)
 	for sx: float in [-1.0, 1.0]:
-		_block(Vector3(0.46, 2.7, length + 0.9), Vector3(xc + sx * (half + 0.20), H + 1.36, zc), _stone_dark, false)
+		_block(Vector3(0.46, top - H + 0.2, length + 0.9), Vector3(xc + sx * (half + 0.20), (H + top) * 0.5 - 0.09, zc), _stone_dark, false)
 	for sz: float in [-1.0, 1.0]:
-		_block(Vector3(w + 0.8, 2.7, 0.46), Vector3(xc, H + 1.37, zc + sz * (length * 0.5 + 0.20)), _stone_dark, false)
-	var bays: int = int(round(length / 4.0))
+		_block(Vector3(w + 0.8, top - H + 0.22, 0.46), Vector3(xc, (H + top) * 0.5 - 0.09, zc + sz * (length * 0.5 + 0.20)), _stone_dark, false)
+	var bays: int = int(round(length / (4.0 if tall <= H else 4.6)))
 	for i in bays + 1:
 		var z: float = z_south - length * i / bays
 		if i == 0:
@@ -292,28 +331,28 @@ func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Di
 		var rib := PackedVector3Array()
 		for k in 13:
 			var a: float = PI * k / 12.0
-			rib.append(Vector3(xc - cos(a) * half, H - 0.6 + sin(a) * 3.0, z))
-		_part(_root, MeshKit.tube(rib, [0.30, 0.28, 0.27, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.27, 0.28, 0.30], 8, Vector3.BACK), _trim, Vector3.ZERO)
+			rib.append(Vector3(xc - cos(a) * half, tall - 0.6 + sin(a) * rise, z))
+		_part(_root, MeshKit.tube(rib, [0.30, 0.28, 0.27, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.27, 0.28, 0.30].map(func(r: float) -> float: return r * fat), 8, Vector3.BACK), _trim, Vector3.ZERO)
 		for sx: float in [-1.0, 1.0]:
 			var x: float = xc + sx * (half - 0.18)
 			var doors: Array = side_doors.get("w" if sx < 0.0 else "e", [])
 			if not _near(side_doors.get("w_high" if sx < 0.0 else "e_high", []), z, 2.4):
-				_block(Vector3(1.0, 0.35, 1.2), Vector3(x, H - 0.7, z), _trim, false)
+				_block(Vector3(1.0, 0.35, 1.2), Vector3(x, tall - 0.7, z), _trim, false)
 			if pit or _near(doors, z, 2.75):
 				continue
-			_block(Vector3(0.75, H - 0.6, 0.95), Vector3(x, (H - 0.6) * 0.5, z), _trim)
+			_block(Vector3(0.75, tall - 0.6, 0.95), Vector3(x, (tall - 0.6) * 0.5, z), _trim)
 			_block(Vector3(1.0, 0.45, 1.2), Vector3(x, 0.22, z), _trim, false)
 	for sx: float in [-1.0, 1.0]:
 		var doors: Array = side_doors.get("w" if sx < 0.0 else "e", [])
 		# the cornice breaks where a doorway stands high in the wall
 		var high: Array = side_doors.get("w_high" if sx < 0.0 else "e_high", [])
 		if high.is_empty():
-			_block(Vector3(0.40, 0.4, length), Vector3(xc + sx * (half - 0.1), H - 1.2, zc), _trim, false)
+			_block(Vector3(0.40, 0.4, length), Vector3(xc + sx * (half - 0.1), tall - 1.2, zc), _trim, false)
 		for i in bays:
 			var z: float = z_south - length * (i + 0.5) / bays
 			var bay: float = length / bays
 			if not high.is_empty() and not _near(high, z, bay * 0.5 + 1.9):
-				_block(Vector3(0.40, 0.4, bay), Vector3(xc + sx * (half - 0.1), H - 1.2, z), _trim, false)
+				_block(Vector3(0.40, 0.4, bay), Vector3(xc + sx * (half - 0.1), tall - 1.2, z), _trim, false)
 			if _near(doors, z, bay * 0.5 + 2.0):
 				continue
 			if not pit:
@@ -321,10 +360,57 @@ func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Di
 			if i == 0 or i == bays - 1 or (i % 2 == 0 and bays > 4):
 				continue
 			var x: float = xc + sx * (half - 0.12)
-			var pts := PackedVector3Array([Vector3(x, 4.7, z), Vector3(x - sx * 0.05, 3.6, z), Vector3(x - sx * 0.02, 2.5, z), Vector3(x - sx * 0.06, 1.9, z)])
-			_part(_root, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
-			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72, z - 0.7), Vector3(x, 4.72, z + 0.7)]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
-			_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(x - sx * 0.06, 3.7, z), Vector3(0.05, 0.34, 0.34))
+			_banner(Vector3(x, tall - 1.3, z), Vector3(-sx, 0, 0), cloth, 1.0 if tall <= H else 1.35)
+	for side: String in ["n", "s"]:
+		if side_doors.has(side):
+			_end_wall(xc, z_north if side == "n" else z_south, w, 1.0 if side == "n" else -1.0, side_doors[side], cloth, tall, pit)
+
+
+## How far the vault over a room `w` across rises from where it springs.
+static func _rise_of(w: float, tall: float) -> float:
+	return 3.0 if tall <= H else maxf(3.0, w * 0.17)
+
+
+## A long cloth with a gold bar over it and a gold stone on it, hanging from `top` on a wall that faces `out`.
+func _banner(top: Vector3, out: Vector3, cloth: Material, by: float = 1.0) -> void:
+	var along := Vector3(out.z, 0, -out.x)
+	var pts := PackedVector3Array([top, top + out * 0.05 - Vector3(0, 1.1 * by, 0), top + out * 0.02 - Vector3(0, 2.2 * by, 0), top + out * 0.06 - Vector3(0, 2.8 * by, 0)])
+	var wide: float = 0.55 * by
+	var flat: Vector3 = Vector3.BACK if absf(out.x) > 0.5 else Vector3.RIGHT
+	_part(_root, MeshKit.tube(pts, [Vector2(wide, 0.02), Vector2(wide, 0.02), Vector2(wide * 0.9, 0.02), Vector2(0.02, 0.01)], 8, flat), cloth, Vector3.ZERO)
+	_part(_root, MeshKit.tube(PackedVector3Array([top + Vector3(0, 0.02, 0) - along * 0.7 * by, top + Vector3(0, 0.02, 0) + along * 0.7 * by]), [0.045, 0.045], 8), _gold, Vector3.ZERO)
+	var gem := Vector3(0.05, 0.34 * by, 0.34 * by) if absf(out.x) > 0.5 else Vector3(0.34 * by, 0.34 * by, 0.05)
+	_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, top + out * 0.06 - Vector3(0, 1.0 * by, 0), gem)
+
+
+## The end wall of a room, dressed: half-pillars with an arch from each to the next under the cornice, a course of
+## stone along the foot, and cloths in every other bay. `inward` is +1 if the room lies south of it. doors: [x..].
+func _end_wall(xc: float, z: float, w: float, inward: float, doors: Array, cloth: Material, tall: float, pit: bool = false) -> void:
+	var bays: int = maxi(3, int(round(w / 4.7)))
+	var bay: float = w / bays
+	for i in range(1, bays):
+		var x: float = xc - w * 0.5 + bay * i
+		if pit or _near(doors, x, 2.8):       # (nothing to stand on: a bracket carries the arches)
+			_part(_root, MeshKit.shaped_column([[-0.62, 0.05, 0.05, 0.0], [-0.40, 0.18, 0.16, 0.0], [-0.12, 0.34, 0.30, 0.0], [0.0, 0.44, 0.36, 0.0], [0.12, 0.44, 0.36, 0.0]], 14), _trim, Vector3(x, tall - 2.83, z + inward * 0.10))
+			continue
+		if not pit:
+			_block(Vector3(0.95, tall - 1.4, 0.60), Vector3(x, (tall - 1.4) * 0.5, z + inward * 0.14), _trim)
+			_block(Vector3(1.2, 0.45, 0.86), Vector3(x, 0.22, z + inward * 0.14), _trim, false)
+		_block(Vector3(1.2, 0.30, 0.90), Vector3(x, tall - 1.52, z + inward * 0.15), _trim, false)
+	_block(Vector3(w, 0.4, 0.44), Vector3(xc, tall - 1.18, z + inward * 0.1), _trim, false)
+	for i in bays:
+		var x: float = xc - w * 0.5 + bay * (i + 0.5)
+		var arch := PackedVector3Array()
+		for k in 9:
+			var a: float = PI * k / 8.0
+			arch.append(Vector3(x - cos(a) * (bay * 0.5 - 0.12), tall - 2.75 + sin(a) * 1.05, z + inward * 0.12))
+		_part(_root, MeshKit.tube(arch, [0.17, 0.15, 0.14, 0.14, 0.14, 0.14, 0.14, 0.15, 0.17], 7, Vector3.BACK), _trim, Vector3.ZERO)
+		if _near(doors, x, bay * 0.5 + 2.0):
+			continue
+		if not pit:
+			_block(Vector3(bay, 0.5, 0.36), Vector3(x, 0.25, z + inward * 0.1), _trim, false)
+		if i % 2 == 1:
+			_banner(Vector3(x, tall - 2.3, z + inward * 0.12), Vector3(0, 0, inward), cloth, 1.2)
 
 
 # ------------------------------------------------------------------ rooms that are not boxes
@@ -365,7 +451,7 @@ func _when(rect: Rect2, what: Callable, low: float = -3.0, high: float = 99.0) -
 
 ## Cuts the four corners off a box of a room, so that it is eight-sided: `cut` metres along each wall. `only` picks
 ## corners by name ("sw", "se", "nw", "ne"; south is +Z).
-func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: float, only: Array = ["sw", "se", "nw", "ne"], low: float = 0.0, high: float = H + 2.7) -> void:
+func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: float, only: Array = ["sw", "se", "nw", "ne"], low: float = 0.0, high: float = H + 2.7, cornice: float = 4.8) -> void:
 	for c: String in only:
 		var sx: float = -1.0 if c[1] == "w" else 1.0
 		var sz: float = 1.0 if c[0] == "s" else -1.0
@@ -378,9 +464,35 @@ func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: flo
 		var mid: Vector3 = (a + b) * 0.5
 		_block(Vector3(long + 1.0, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), _stone_dark).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.5, 0.36), mid + out * 0.06 + Vector3(0, low + 0.25, 0), _trim, false).rotation.y = yaw
-		_block(Vector3(long - 0.1, 0.4, 0.40), mid + out * 0.06 + Vector3(0, low + 4.8, 0), _trim, false).rotation.y = yaw
+		_block(Vector3(long - 0.1, 0.4, 0.40), mid + out * 0.06 + Vector3(0, low + cornice, 0), _trim, false).rotation.y = yaw
+		if long > 6.4:
+			_corner_dress(mid + Vector3(0, low, 0), atan2(-out.x, -out.z), long, cornice)
 		for e: Vector3 in [a, b]:
 			_part(_root, MeshKit.column([[0.0, 0.40, 0.40], [0.4, 0.30, 0.30], [high - low - 0.5, 0.26, 0.26], [high - low, 0.40, 0.40]], 10), _trim, e + Vector3(0, low, 0))
+
+
+## The slanting wall of a cut corner, when it is a long one: an arch on two half-pillars, a cloth in it, and a fire each side.
+func _corner_dress(foot: Vector3, yaw: float, long: float, cornice: float) -> void:
+	var was: Node3D = _root
+	var cloth := Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0})
+	_root = Node3D.new()
+	_root.position = foot
+	_root.rotation.y = yaw
+	was.add_child(_root)
+	var half: float = minf(long * 0.5 - 1.7, 2.9)
+	var spring: float = cornice - 0.35 - half * 0.62
+	for sx: float in [-1.0, 1.0]:
+		_block(Vector3(0.80, spring, 0.60), Vector3(sx * half, spring * 0.5, 0.12), _trim)
+		_block(Vector3(1.05, 0.45, 0.86), Vector3(sx * half, 0.22, 0.12), _trim, false)
+		_block(Vector3(1.05, 0.28, 0.84), Vector3(sx * half, spring, 0.12), _trim, false)
+	var arch := PackedVector3Array()
+	for k in 13:
+		var a: float = PI * k / 12.0
+		arch.append(Vector3(-cos(a) * half, spring + 0.10 + sin(a) * half * 0.62, 0.16))
+	_part(_root, MeshKit.tube(arch, [0.26, 0.26, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.24, 0.26, 0.26], 8, Vector3.BACK), _trim, Vector3.ZERO)
+	_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, spring + 0.10 + half * 0.62, 0.42), Vector3(0.6, 0.75, 0.3))
+	_banner(Vector3(0, spring + half * 0.42, 0.10), Vector3(0, 0, 1), cloth, minf(1.7, spring / 3.6))
+	_root = was
 
 
 ## The wall of a round room: straight pieces round `c`, `r` metres off, from y0 to y1. holes: [[degrees, from, to], ...]
@@ -403,6 +515,37 @@ func _round_wall(c: Vector3, r: float, y0: float, y1: float, holes: Array = [], 
 			solid = left
 		for s: Vector2 in solid:
 			_block(Vector3(wide, s.y - s.x, 1.0), Vector3(c.x, (s.x + s.y) * 0.5, c.z) + out * (r + 0.5), mat if mat else _stone_dark).rotation.y = PI * 0.5 - a
+	# in a wide room two of those pieces are more than a doorway: the rest of the hole is walled up at both its sides
+	if wide > 2.9:
+		for h: Array in holes:
+			var a: float = deg_to_rad(float(h[0]))
+			var out := Vector3(cos(a), 0, sin(a))
+			for sz: float in [-1.0, 1.0]:
+				var side := Vector3(-out.z, 0, out.x) * sz * (2.05 + (wide - 1.5) * 0.5)
+				_block(Vector3(wide - 1.5, float(h[2]) - float(h[1]), 1.1), Vector3(c.x, (float(h[1]) + float(h[2])) * 0.5, c.z) + out * (r + 0.56) + side, mat if mat else _stone_dark).rotation.y = PI * 0.5 - a
+
+
+## A round vault over a round room, seen from inside: from the wall (`r` off, at height y0) in to a flat stone in the middle.
+func _dome(c: Vector3, r: float, y0: float, y1: float) -> void:
+	var rows: Array = [Vector2(r + 0.35, y0), Vector2(r * 0.80, lerpf(y0, y1, 0.55)), Vector2(r * 0.46, lerpf(y0, y1, 0.90)), Vector2(r * 0.16, y1)]
+	for i in rows.size() - 1:
+		var a: Vector2 = rows[i]
+		var b: Vector2 = rows[i + 1]
+		var tilt: float = atan2(b.y - a.y, a.x - b.x)
+		for k in 24:
+			var t: float = deg_to_rad(7.5 + 15.0 * k)
+			var hold := Node3D.new()
+			hold.position = c + Vector3(cos(t) * (a.x + b.x) * 0.5, (a.y + b.y) * 0.5 + 0.15, sin(t) * (a.x + b.x) * 0.5)
+			hold.rotation = Vector3(0, PI * 0.5 - t, 0)
+			_root.add_child(hold)
+			var slab := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(2.0 * a.x * tan(deg_to_rad(7.5)) + 0.06, 0.3, a.distance_to(b) + 0.12)
+			slab.mesh = bm
+			slab.material_override = _stone_dark
+			slab.rotation.x = tilt
+			hold.add_child(slab)
+	_part(_root, MeshKit.column([[0.0, r * 0.2, r * 0.2], [0.4, r * 0.2, r * 0.2]], 24), _trim, c + Vector3(0, y1 - 0.05, 0))
 
 
 ## A disc to stand on, its top at `top`.
@@ -433,6 +576,146 @@ func _passage(x0: float, x1: float, z_south: float, z_north: float, y: float, al
 		for x: float in [x0 - 0.5, x1 + 0.5]:
 			_block(Vector3(1.0, 4.6 + deep, z_south - z_north), Vector3(x, y + 2.3 - deep * 0.5, zc), _stone_dark)
 	_block(Vector3(x1 - x0 + (0.0 if along_x else 2.0), 1.0, z_south - z_north + (2.0 if along_x else 0.0)), Vector3(xc, y + 4.12, zc), _stone_dark)
+
+
+## A wheel of iron with fires on its rim, hung from the vault on one long chain (`top` is where that starts): what lights the
+## middle of a room too wide for torches.
+func _crown_light(top: Vector3, y: float, r: float = 1.5, reach: float = 17.0, energy: float = 3.4) -> void:
+	var iron := Mats.toon(Color(0.16, 0.14, 0.15), {"outline": 0.008, "spec": 0.6})
+	var hold := Node3D.new()
+	hold.position = Vector3(top.x, y, top.z)
+	_root.add_child(hold)
+	var n: int = int((top.y - y - 1.5) / 0.20)
+	var link: ArrayMesh = MeshKit.ring(0.09, 0.14, Vector2(0.03, 0.03), 8, 5)
+	var st := SurfaceTool.new()
+	for i in n:
+		st.append_from(link, 0, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, 1.6 + i * 0.20, 0)))
+	_part(hold, st.commit(), iron, Vector3.ZERO)
+	_part(hold, MeshKit.ring(r, r, Vector2(0.09, 0.11), 30, 6), iron, Vector3.ZERO)
+	_part(hold, MeshKit.ring(r, r, Vector2(0.11, 0.03), 30, 6), _gold, Vector3(0, 0.12, 0))
+	_part(hold, MeshKit.ring(0.22, 0.22, Vector2(0.05, 0.06), 12, 6), _gold, Vector3(0, 1.5, 0))
+	for k in 4:
+		var a: float = TAU * k / 4.0
+		var o := Vector3(cos(a), 0, sin(a))
+		_part(hold, MeshKit.tube(PackedVector3Array([o * r, o * r * 0.55 + Vector3(0, 0.75, 0), o * 0.2 + Vector3(0, 1.5, 0)]), [0.045, 0.035, 0.035], 6), iron, Vector3.ZERO)
+	for k in 6:
+		var a: float = TAU * k / 6.0 + 0.4
+		var o := Vector3(cos(a) * r, 0.10, sin(a) * r)
+		_part(hold, MeshKit.column([[-0.12, 0.05, 0.05], [0.0, 0.15, 0.15], [0.10, 0.19, 0.19]], 8), _gold, o)
+		_flames(hold, 0.42).position = o + Vector3(0, 0.05, 0)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.66, 0.36)
+	l.light_energy = energy
+	l.omni_range = reach
+	l.position.y = -0.7
+	l.add_to_group("flicker")
+	hold.add_child(l)
+
+
+## An arched recess against a wall, `yaw` 0 looking south: dark inside, two slim columns before it. What stands in it is
+## put there by whoever builds it.
+func _recess(pos: Vector3, yaw: float, tall: float = 4.2, wide: float = 2.6) -> Node3D:
+	var hold := Node3D.new()
+	hold.position = pos
+	hold.rotation.y = yaw
+	_root.add_child(hold)
+	var dark := Mats.toon(Color(0.17, 0.11, 0.10), {"outline": 0.0, "grain": 0.3, "rim": 0.0})
+	var h: float = wide * 0.5
+	var spring: float = tall - h
+	_part(hold, MeshKit.round_box(Vector3(wide - 0.1, spring, 0.10), 0.03), dark, Vector3(0, spring * 0.5, 0.07))
+	_part(hold, MeshKit.column([[-0.05, h - 0.06, h - 0.06], [0.05, h - 0.06, h - 0.06]], 28), dark, Vector3(0, spring, 0.066)).rotation.x = PI * 0.5
+	for sx: float in [-1.0, 1.0]:
+		_part(hold, MeshKit.column([[0.0, 0.26, 0.26], [0.22, 0.17, 0.17], [spring - 0.22, 0.15, 0.15], [spring, 0.25, 0.25]], 10), _trim, Vector3(sx * h, 0, 0.26))
+	var arch := PackedVector3Array()
+	for k in 11:
+		var a: float = PI * k / 10.0
+		arch.append(Vector3(-cos(a) * h, spring + sin(a) * h, 0.24))
+	_part(hold, MeshKit.tube(arch, [0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17, 0.17], 8, Vector3.BACK), _trim, Vector3.ZERO)
+	_part(hold, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, tall, 0.34), Vector3(0.40, 0.50, 0.24))
+	return hold
+
+
+## A stone phoenix standing in a recess.
+func _bird_recess(pos: Vector3, yaw: float) -> void:
+	_recess(pos, yaw)
+	_stone_bird(pos + Vector3(sin(yaw), 0, cos(yaw)) * 0.85, yaw, 3.4)
+
+
+## A row of old jars in a recess, one of them on its side: not to be broken, too big to lift.
+func _jar_recess(pos: Vector3, yaw: float) -> void:
+	var hold: Node3D = _recess(pos, yaw)
+	var clay := Mats.toon(Color(0.52, 0.31, 0.21), {"color2": Color(0.30, 0.17, 0.12), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 4.0})
+	var jar: ArrayMesh = MeshKit.column([[0.0, 0.18, 0.18], [0.08, 0.26, 0.26], [0.55, 0.42, 0.42], [0.95, 0.30, 0.30], [1.12, 0.17, 0.17], [1.24, 0.24, 0.24], [1.27, 0.19, 0.19]], 14)
+	_part(hold, jar, clay, Vector3(-0.52, 0, 0.62))
+	_part(hold, jar, clay, Vector3(0.46, 0, 0.58), Vector3.ONE * 1.18)
+	var b := StaticBody3D.new()
+	b.position = Vector3(0, 0.75, 0.55)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.0, 1.5, 0.95)
+	cs.shape = sh
+	b.add_child(cs)
+	hold.add_child(b)
+
+
+## What is left of a pillar: a stump `h` high with a jagged top, and a drum or two of it lying by. Solid.
+func _stump(pos: Vector3, h: float, yaw: float, drums: int = 1) -> void:
+	var b := StaticBody3D.new()
+	b.position = pos
+	b.rotation.y = yaw
+	_root.add_child(b)
+	_part(b, MeshKit.column([[0.0, 0.80, 0.80], [0.30, 0.76, 0.76], [0.38, 0.60, 0.60], [h, 0.56, 0.56]], 11), _stone, Vector3.ZERO)
+	_part(b, MeshKit.blob(int(absf(pos.x) * 3.0) + 2, 0.45, 2.2, 0.0), _stone, Vector3(0.04, h - 0.04, 0), Vector3(0.52, 0.30, 0.50))
+	WorldProps.cyl(b, 0.64, h + 0.2)
+	for k in drums:
+		var d := StaticBody3D.new()
+		d.position = Vector3(1.75 + 0.2 * k, 0.55, -0.9 + 1.75 * k)
+		d.rotation = Vector3(0, 0.5 - 0.9 * k, 0)
+		b.add_child(d)
+		_part(d, MeshKit.column([[-0.62, 0.52, 0.52], [-0.5, 0.57, 0.57], [0.5, 0.57, 0.57], [0.62, 0.50, 0.52]], 11), _stone if k == 0 else _trim, Vector3.ZERO).rotation.x = PI * 0.5
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(1.05, 1.1, 1.24)
+		cs.shape = sh
+		d.add_child(cs)
+
+
+## A pillar that holds up a high vault: twice as thick as the others, on a square foot, with a gold band.
+func _great_pillar(pos: Vector3, tall: float) -> void:
+	var b := StaticBody3D.new()
+	b.position = pos
+	_root.add_child(b)
+	_part(b, MeshKit.round_box(Vector3(1.9, 0.36, 1.9), 0.07, 0.03, 3), _trim, Vector3(0, 0.18, 0))
+	_part(b, MeshKit.column([[0.34, 0.92, 0.92], [0.60, 0.80, 0.80], [0.70, 0.68, 0.68], [tall - 1.2, 0.60, 0.60], [tall - 1.0, 0.74, 0.74], [tall - 0.4, 1.10, 1.10], [tall, 1.14, 1.14]], 14), _stone, Vector3.ZERO)
+	for y: float in [0.95, tall - 1.35]:
+		_part(b, MeshKit.ring(0.67, 0.67, Vector2(0.06, 0.09), 22, 6), _gold, Vector3(0, y, 0))
+	WorldProps.cyl(b, 0.86, tall)
+
+
+## A band of dark stone with a gold line inside it, let into the floor all round a room, `inset` from its walls. Flat.
+func _border(x0: float, x1: float, z_south: float, z_north: float, inset: float) -> void:
+	var a := Vector2(x0 + inset, z_north + inset)
+	var b := Vector2(x1 - inset, z_south - inset)
+	for e: Array in [[0.0, 0.70, 0.024, _stone_dark], [0.55, 0.10, 0.034, _gold]]:
+		var o: float = e[0]
+		var t: float = e[1]
+		var h: float = e[2]
+		for z: float in [a.y + o, b.y - o]:
+			_block(Vector3(b.x - a.x - 2.0 * o + t, h, t), Vector3((a.x + b.x) * 0.5, h * 0.5, z), e[3], false)
+		for x: float in [a.x + o, b.x - o]:
+			_block(Vector3(t, h, b.y - a.y - 2.0 * o - t), Vector3(x, h * 0.5, (a.y + b.y) * 0.5), e[3], false)
+
+
+## A round of dark flags in the middle of a floor, ringed with gold and crossed by `spokes` thin gold rays. Flat.
+func _round_floor(c: Vector3, r: float, spokes: int, mat: Material = null) -> void:
+	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
+	_part(_root, MeshKit.column([[0.0, r, r], [0.018, r, r]], 64), mat if mat else _stone_dark, c)
+	for e: float in [1.0, 0.94, 0.42]:
+		_part(_root, MeshKit.ring(r * e, r * e, Vector2(0.02, 0.10 if e != 0.94 else 0.05), 64, 6), inlay, c + Vector3(0, 0.02, 0))
+	for k in spokes:
+		var a: float = TAU * k / spokes
+		var o := Vector3(cos(a), 0, sin(a))
+		_part(_root, MeshKit.tube(PackedVector3Array([c + o * r * 0.44 + Vector3(0, 0.02, 0), c + o * r * 0.7 + Vector3(0, 0.02, 0), c + o * r * 0.93 + Vector3(0, 0.02, 0)]), [Vector2(0.015, 0.03), Vector2(0.015, 0.14), Vector2(0.015, 0.02)], 6, Vector3.UP), inlay, Vector3.ZERO)
 
 
 func _glow(at: Vector3, c: Color, energy: float, reach: float) -> OmniLight3D:

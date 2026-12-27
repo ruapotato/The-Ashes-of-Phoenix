@@ -3,7 +3,7 @@ extends AeriePipes
 ## The Aerie, y 36: the Masthead (the top of the Windpipe), the Cloud Ledge and the Spur (two cowls, two winds, and she
 ## can only hold one), the Harp (the boss), and the Sail-maker's Loft: mural, and the way out.
 
-const HARP := Vector3(0, D4, -32.5)
+const HARP := Vector3(1.0, D4, -32.5)          # (a pace to the east: the Gust Room's roof is on the other side)
 const CLOUD := Vector3(28, D4, 0)
 const SPUR := Vector3(84, 38, 0)
 
@@ -140,11 +140,11 @@ func _build_harp() -> void:
 		harp_vents.append(v)
 	carving(c + Vector3(4.2, 0, 13.0), 0.2, "THE HARP'S SIX VENTS\n\nPlease keep the vents clear. Anything light that is put down on one goes straight UP, into whatever is above it.")
 	# the great cowl, up on the wall over the north door, in more pieces than anything ought to be
-	b_great = _cowl_on(c + Vector3(0, 8.9, -15.6), 0.0, "great_cowl", 2.0)
+	b_great = _cowl_on(c + Vector3(0, 8.9, -16.6), 0.0, "great_cowl", 2.0)
 	b_great.centre = Vector3(0, 3.6, 0)
 	b_great.reach = 40.0
 	b_great.enabled = false
-	ledge_of(PackedVector2Array([Vector2(-3.4, c.z - 17.6), Vector2(3.4, c.z - 17.6), Vector2(3.2, c.z - 14.4), Vector2(1.4, c.z - 13.4), Vector2(-1.4, c.z - 13.4), Vector2(-3.2, c.z - 14.4)]), D4 + 8.9, "high", 2.0, Vector2(0, c.z))
+	ledge_of(PackedVector2Array([Vector2(c.x - 3.4, c.z - 18.6), Vector2(c.x + 3.4, c.z - 18.6), Vector2(c.x + 3.2, c.z - 15.4), Vector2(c.x + 1.4, c.z - 14.4), Vector2(c.x - 1.4, c.z - 14.4), Vector2(c.x - 3.2, c.z - 15.4)]), D4 + 8.9, "high", 2.0, Vector2(c.x, c.z))
 	for k in 9:
 		var a: float = deg_to_rad(20 + k * 40)
 		var e: Vector2 = r.edge(a, -0.4)
@@ -163,7 +163,7 @@ func _build_harp() -> void:
 	boss.position = c
 	boss.vents = harp_vents
 	boss.cowl = b_great
-	boss.gale = Wind.new(Vector3(34, 13, 34), Vector3(0, 4.2, 2.8), Color(1.0, 0.95, 0.84))
+	boss.gale = Wind.new(Vector3(36, 13, 36), Vector3(0, 4.2, 2.8), Color(1.0, 0.95, 0.84))
 	boss.gale.position = c + Vector3(0, 6.0, 0)
 	boss.gale.on = false
 	boss.gale.strength = 0.0
@@ -185,8 +185,8 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 	if boss == null or not is_instance_valid(boss) or boss_state >= 2:
 		return
 	var p: Vector3 = ember.global_position
-	var inside: bool = flat_dist(p, HARP) < 17.6 and p.y > D4 - 3.0
-	if boss_state == 0 and inside and p.z < -17.6 and GameState.message_text == "":
+	var inside: bool = flat_dist(p, HARP) < 18.6 and p.y > D4 - 3.0
+	if boss_state == 0 and inside and p.z < -16.8 and GameState.message_text == "":
 		boss_state = 1
 		turn_door(harp_door, false)
 		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
@@ -199,7 +199,7 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 			_out_t = 0.0
 			nudge(ember, delta, boss.stage, boss.hp, ["Flick: \"It has a thin spot on the back of its neck.\"", "Flick: \"All the dust over the vents flies up and sticks to it.\"", "Flick: \"That big wind pipe up on the wall is still in pieces.\""][clampi(boss.stage, 1, 3) - 1])
 		elif not ember.hatching:
-			if p.z > -15.4 and p.z < -4.0 or here == "shaft4":
+			if p.z > -14.4 and p.z < -4.0 or here == "shaft4":
 				boss_state = 0
 				boss.reset()
 				turn_door(harp_door, true)
