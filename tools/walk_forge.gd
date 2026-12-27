@@ -12,31 +12,31 @@ const ElitePlay := preload("res://tools/elite_play.gd")
 const OUT := "res://screens/"
 const DT := 1.0 / 60.0
 const READ_FRAMES := 24
-const STONE_A := Vector3(26.0, 0, -33.0)
-const STONE_B := Vector3(33.0, 0, -33.0)
+const STONE_A := Vector3(36.0, 0, -33.0)
+const STONE_B := Vector3(43.0, 0, -33.0)
 
 # name, x0, x1, z north, z south, floor height
 const ROOMS: Array = [
 	["Cold Hearth (south)", -8.0, 8.0, -6.0, 2.0, 0.0], ["Cold Hearth (north)", -8.0, 8.0, -18.0, -14.0, 0.0],
-	["Anvil Court", -13.0, 13.0, -44.0, -22.0, 0.0], ["Smith's Wall", -33.0, -17.0, -42.0, -24.0, 0.0],
-	["Smith's Rest", -33.0, -20.0, -60.0, -46.0, 0.0], ["Slack Tub", -46.0, -37.0, -58.0, -48.0, 0.0],
-	["Slag Race (west ledge)", 17.0, 21.0, -42.0, -24.0, 0.0], ["Slag Race (east ledge)", 39.0, 47.0, -42.0, -24.0, 0.0],
-	["Great Furnace", 39.0, 55.0, -62.0, -46.0, 0.0], ["Firebox", 42.0, 52.0, -69.0, -64.0, 0.0],
-	["Coal Cellar", 51.0, 61.0, -44.0, -32.0, 0.0], ["Tempering Room", 59.0, 71.0, -60.0, -48.0, 0.0],
-	["Striker's Floor", 21.0, 37.0, -62.0, -46.0, 0.0], ["Ash Vault", 8.0, 17.0, -60.0, -48.0, 0.0],
-	["Barred Cell (outer)", 12.0, 18.3, -20.0, -8.0, 0.0], ["Barred Cell (inner)", 18.7, 24.0, -20.0, -8.0, 0.0],
-	["Bellows Hall (east ledge)", -41.0, -37.0, -42.0, -24.0, 0.0], ["Bellows Hall (high ledge)", -59.0, -53.0, -42.0, -24.0, 4.5],
-	["Bellows Loft", -64.0, -48.0, -58.0, -46.0, 4.5], ["Three Flues", -64.0, -48.0, -76.0, -62.0, 4.5],
-	["Smoke Gallery", -64.0, -48.0, -94.0, -82.0, 9.0], ["Winch Loft", -44.0, -32.0, -94.0, -82.0, 9.0],
-	["Slag Race (dry bed)", 21.0, 39.0, -42.0, -24.0, -4.0], ["Cinder Pit", 26.0, 42.0, -20.0, -6.0, -4.0],
-	["Fire Walk", 46.0, 62.0, -17.0, -9.0, -4.0], ["Clinker Vault", 66.0, 78.0, -19.0, -7.0, -4.0],
-	["Ash Yard (balcony)", -22.0, -14.0, -78.0, -74.6, 4.5], ["Ash Yard", -33.0, -14.0, -78.0, -62.0, 0.0], ["Hammers", -18.4, -7.0, -60.0, -48.0, 0.0],
-	["Ladle Chain", 56.0, 78.0, -86.0, -64.0, 0.0], ["Casting Floor", 22.0, 42.0, -89.0, -69.0, 0.0],
-	["Cold Stack", -29.0, -14.5, -100.0, -82.0, 9.0], ["Cold Stack (low)", -29.0, -14.5, -100.0, -82.0, 5.0],
-	["Hoist Shaft (foot)", 64.0, 78.0, -41.0, -23.0, -4.0], ["Hoist Shaft", 64.0, 78.0, -41.0, -23.0, 0.0], ["Hoist Shaft (head)", 64.0, 78.0, -41.0, -23.0, 4.0],
-	["Crane", 17.0, 47.0, -33.0, -25.0, 6.5],
-	["Smith's Door", -5.0, 5.0, -60.0, -48.0, 0.0], ["Crucible", -12.0, 12.0, -88.0, -64.0, 0.0],
-	["Smith's Last Room", -8.0, 8.0, -104.0, -92.0, 0.0]]
+	["Anvil Court", -19.0, 19.0, -44.0, -22.0, 0.0], ["Smith's Wall", -50.0, -23.0, -42.0, -20.0, 0.0],
+	["Smith's Rest", -44.0, -26.0, -62.0, -46.0, 0.0], ["Slack Tub", -66.0, -48.0, -67.0, -46.0, 0.0],
+	["Slag Race (west ledge)", 27.0, 31.0, -42.0, -24.0, 0.0], ["Slag Race (east ledge)", 49.0, 57.0, -42.0, -24.0, 0.0],
+	["Great Furnace", 50.0, 78.0, -78.0, -50.0, 0.0], ["Firebox", 59.0, 69.0, -85.0, -80.0, 0.0],
+	["Coal Cellar", 60.0, 82.0, -48.0, -32.0, 0.0], ["Tempering Room", 82.0, 98.0, -75.0, -57.0, 0.0],
+	["Striker's Floor", 20.0, 48.0, -74.0, -46.0, 0.0], ["Ash Vault", 8.0, 17.0, -60.0, -48.0, 0.0],
+	["Barred Cell (outer)", 12.0, 26.1, -20.0, 2.0, 0.0], ["Barred Cell (inner)", 26.7, 34.0, -20.0, 2.0, 0.0],
+	["Bellows Hall (east ledge)", -64.0, -54.0, -42.0, -24.0, 0.0], ["Bellows Hall (high ledge)", -82.0, -76.0, -42.0, -24.0, 4.5],
+	["Bellows Loft", -87.0, -71.0, -58.0, -46.0, 4.5], ["Three Flues", -90.0, -68.0, -86.0, -62.0, 4.5],
+	["Smoke Gallery", -90.0, -62.0, -120.0, -92.0, 9.0], ["Winch Loft", -56.0, -38.0, -106.0, -90.0, 9.0],
+	["Slag Race (dry bed)", 31.0, 49.0, -42.0, -24.0, -4.0], ["Cinder Pit", 36.0, 64.0, -20.0, 8.0, -4.0],
+	["Fire Walk", 68.0, 84.0, -17.0, -9.0, -4.0], ["Clinker Vault", 88.0, 102.0, -19.0, -5.0, -4.0],
+	["Ash Yard (balcony)", -28.0, -20.0, -88.0, -84.6, 4.5], ["Ash Yard", -44.0, -20.0, -88.0, -64.0, 0.0], ["Hammers", -24.4, -13.0, -60.0, -48.0, 0.0],
+	["Ladle Chain", 76.0, 98.0, -101.0, -79.0, 0.0], ["Casting Floor", 30.0, 56.0, -107.0, -81.0, 0.0],
+	["Cold Stack", -35.0, -20.5, -110.0, -92.0, 9.0], ["Cold Stack (low)", -35.0, -20.5, -110.0, -92.0, 5.0],
+	["Hoist Shaft (foot)", 84.0, 98.0, -41.0, -23.0, -4.0], ["Hoist Shaft", 84.0, 98.0, -41.0, -23.0, 0.0], ["Hoist Shaft (head)", 84.0, 98.0, -41.0, -23.0, 4.0],
+	["Crane", 27.0, 57.0, -33.0, -25.0, 6.5],
+	["Smith's Door", -5.0, 5.0, -60.0, -48.0, 0.0], ["Crucible", -18.0, 18.0, -100.0, -64.0, 0.0],
+	["Smith's Last Room", -8.0, 8.0, -116.0, -104.0, 0.0]]
 
 var main: Node
 var ember: EmberPlayer
@@ -837,38 +837,38 @@ func race_cross(east: bool) -> bool:
 		if died:
 			return false
 		var p: Vector3 = ember.global_position
-		var at_start: bool = (p.x < 21.0) if east else (p.x > 39.0)
+		var at_start: bool = (p.x < 31.0) if east else (p.x > 49.0)
 		if not at_start:
 			# thrown back to the other bank: that is where the checkpoint was
-			if (east and p.x > 39.0) or (not east and p.x < 21.0):
+			if (east and p.x > 49.0) or (not east and p.x < 31.0):
 				return true
-		if not await walk_to(Vector3(19.0, 0, -33.0) if east else Vector3(41.0, 0, -33.0), 0.4):
+		if not await walk_to(Vector3(29.0, 0, -33.0) if east else Vector3(51.0, 0, -33.0), 0.4):
 			return false
 		var ok := true
 		if east:
-			ok = await hop(STONE_A, func() -> bool: return ember.global_position.x > 20.8, 1.3)
+			ok = await hop(STONE_A, func() -> bool: return ember.global_position.x > 30.8, 1.3)
 			if ok:
 				await _stone_fight(STONE_A)
-				ok = await hop(STONE_B, func() -> bool: return ember.global_position.x > 28.0, 1.2)
+				ok = await hop(STONE_B, func() -> bool: return ember.global_position.x > 38.0, 1.2)
 			if ok:
 				await _stone_fight(STONE_B)
-				ok = await hop(Vector3(41.0, 0, -33.0), func() -> bool: return ember.global_position.x > 34.8, 1.3)
+				ok = await hop(Vector3(51.0, 0, -33.0), func() -> bool: return ember.global_position.x > 44.8, 1.3)
 		else:
-			ok = await hop(STONE_B, func() -> bool: return ember.global_position.x < 39.2, 1.2)
+			ok = await hop(STONE_B, func() -> bool: return ember.global_position.x < 49.2, 1.2)
 			if ok:
 				await _stone_fight(STONE_B)
-				ok = await hop(STONE_A, func() -> bool: return ember.global_position.x < 31.2, 1.3)
+				ok = await hop(STONE_A, func() -> bool: return ember.global_position.x < 41.2, 1.3)
 			if ok:
 				await _stone_fight(STONE_A)
-				ok = await hop(Vector3(19.0, 0, -33.0), func() -> bool: return ember.global_position.x < 24.0, 1.3)
+				ok = await hop(Vector3(29.0, 0, -33.0), func() -> bool: return ember.global_position.x < 34.0, 1.3)
 		if ok:
 			return true
 		note("race crossing attempt %d failed at %s" % [attempt + 1, _fmt(ember.global_position)])
 		await wait(1.3)
 		if f.race_dry and ember.global_position.y < -3.0:
 			# fell onto the dry bed: walk out by the ramp
-			await walk_to(Vector3(33.0, 0, -25.6), 0.5)
-			await walk_to(Vector3(19.5, 0, -25.5), 0.5)
+			await walk_to(Vector3(43.0, 0, -25.6), 0.5)
+			await walk_to(Vector3(29.5, 0, -25.5), 0.5)
 	problem("could not cross the Slag Race %s" % ("eastward" if east else "westward"))
 	return false
 
@@ -878,16 +878,16 @@ func draft_up() -> bool:
 	for attempt in 4:
 		if died:
 			return false
-		if not await walk_to(Vector3(-38.8, 0, -33.0), 0.4):
+		if not await walk_to(Vector3(-58.32, 0, -33.0), 0.4):
 			return false
 		await ash_ready()
-		var to := Vector3(-56.5, 0, -33.0)
+		var to := Vector3(-79.5, 0, -33.0)
 		var stepped := 0
 		var t0 := frames
 		while (frames - t0) * DT < 6.0 and not died:
 			steer(_flat(to))
 			hold("move_forward", true)
-			if stepped == 0 and ember.global_position.x < -40.6:
+			if stepped == 0 and ember.global_position.x < -63.6:
 				hold("jump", true)
 				stepped = frames
 			elif stepped > 0 and frames == stepped + 2:
@@ -901,7 +901,7 @@ func draft_up() -> bool:
 			await tick()
 		release_all()
 		await wait(0.3)
-		if ember.global_position.y > 4.3 and ember.global_position.x < -53.0:
+		if ember.global_position.y > 4.3 and ember.global_position.x < -76.0:
 			return true
 		note("draft attempt %d ended at %s" % [attempt + 1, _fmt(ember.global_position)])
 		await wait(2.2)
@@ -910,15 +910,15 @@ func draft_up() -> bool:
 
 
 func glide_down() -> bool:
-	if not await walk_to(Vector3(-54.6, 0, -33.0), 0.4):
+	if not await walk_to(Vector3(-77.6, 0, -33.0), 0.4):
 		return false
-	var to := Vector3(-38.6, 0, -33.0)
+	var to := Vector3(-57.84, 0, -33.0)
 	var t0 := frames
 	var jumped := -1
 	while (frames - t0) * DT < 9.0 and not died:
 		steer(_flat(to))
 		hold("move_forward", _flat(to).length() > 0.5)
-		if jumped < 0 and ember.global_position.x > -53.3:
+		if jumped < 0 and ember.global_position.x > -76.3:
 			hold("jump", true)
 			jumped = frames
 		if jumped > 0 and frames > jumped + 10 and ember.is_on_floor():
@@ -928,7 +928,7 @@ func glide_down() -> bool:
 		await tick()
 	release_all()
 	await wait(0.3)
-	var ok: bool = ember.global_position.x > -41.5 and absf(ember.global_position.y) < 0.4
+	var ok: bool = ember.global_position.x > -64.5 and absf(ember.global_position.y) < 0.4
 	if not ok:
 		problem("the glide down from the high ledge ended at %s" % _fmt(ember.global_position))
 	return ok
@@ -937,7 +937,7 @@ func glide_down() -> bool:
 ## Stand in a flue, go to ash, be carried. Returns true if she arrives in the Smoke Gallery.
 func flue_up(i: int) -> bool:
 	var c: float = Forge.FLUES[i]
-	if not await walk_to(Vector3(c, 0, -78.3), 0.35):
+	if not await walk_to(Vector3(c, 0, -88.3), 0.35):
 		return false
 	await ash_ready()
 	var north := Vector3(0, 0, -1)
@@ -955,7 +955,7 @@ func flue_up(i: int) -> bool:
 			break
 	release_all()
 	await wait(0.4)
-	return ember.global_position.y > 8.8 and ember.global_position.z < -82.0
+	return ember.global_position.y > 8.8 and ember.global_position.z < -92.0
 
 
 # ====================================================================== the rooms between (forge_steps.gd)
@@ -967,40 +967,40 @@ func leap(to: Vector3, d: float, glide: bool = false, let_go: float = 0.8) -> bo
 
 func over_wall() -> bool:
 	for attempt in 4:
-		if not await walk_to(Vector3(-20.6, 0, -26.6), 0.35):
+		if not await walk_to(Vector3(-26.6, 0, -26.6), 0.35):
 			return false
-		if not await leap(Vector3(-23.7, 1.5, -27.3), 2.6):
+		if not await leap(Vector3(-29.7, 1.5, -27.3), 2.6):
 			note("over the wall, first shelf, attempt %d: %s" % [attempt + 1, _fmt(ember.global_position)])
 			continue
-		if not await leap(Vector3(-22.5, 3.0, -31.2), 2.9):
+		if not await leap(Vector3(-28.5, 3.0, -31.2), 2.9):
 			note("over the wall, second shelf, attempt %d: %s" % [attempt + 1, _fmt(ember.global_position)])
 			continue
-		if not await leap(Vector3(-23.9, 4.4, -31.7), 2.0):
+		if not await leap(Vector3(-29.9, 4.4, -31.7), 2.0):
 			note("over the wall, top, attempt %d: %s" % [attempt + 1, _fmt(ember.global_position)])
 			continue
 		if not did("over_shot"):
 			await shot("over the Smith's Wall", Vector3(-1, 0, -0.3))
-		await walk_to(Vector3(-26.6, 0, -33.0), 0.6, false, 6.0)
+		await walk_to(Vector3(-33.0, 0, -33.0), 0.6, false, 6.0)
 		await wait(0.8)
-		return ember.global_position.y < 0.5 and ember.global_position.x < -24.0
+		return ember.global_position.y < 0.5 and ember.global_position.x < -30.0
 	problem("could not climb over the Smith's Wall")
 	return false
 
 
 func hatch(west: bool) -> bool:
 	for attempt in 4:
-		if not await walk_to(Vector3(-30.4 if west else -38.6, 0, -53.0), 0.35):
+		if not await walk_to(Vector3(-41.4 if west else -49.6, 0, -53.0), 0.35):
 			return false
-		await leap(Vector3(-33.6, 1.5, -53.0), 2.4 if west else 3.4)
+		await leap(Vector3(-44.6, 1.5, -53.0), 2.4 if west else 3.4)
 		if ember.global_position.y > 1.3:
-			return await walk_to(Vector3(-38.6 if west else -31.2, 0, -53.0), 0.5, false, 6.0)
+			return await walk_to(Vector3(-49.6 if west else -42.2, 0, -53.0), 0.5, false, 6.0)
 	problem("could not climb through the hatch to the Slack Tub")
 	return false
 
 
 ## Under each hammer as soon as it lifts.
 func hammers(south: bool) -> bool:
-	var spots: Array = [Vector3(-15.9, 0, -59.1), Vector3(-15.9, 0, -55.4), Vector3(-15.6, 0, -50.6), Vector3(-10.4, 0, -50.5)]
+	var spots: Array = [Vector3(-21.9, 0, -59.1), Vector3(-21.9, 0, -55.4), Vector3(-21.6, 0, -50.6), Vector3(-16.4, 0, -50.5)]
 	var order: Array = [0, 1, 2]
 	if not south:
 		spots.reverse()
@@ -1029,11 +1029,11 @@ func chain_ride() -> bool:
 	for attempt in 5:
 		if died:
 			return false
-		if not await walk_to(Vector3(67.0, 0, -68.3), 0.3):
+		if not await walk_to(Vector3(87.0, 0, -83.3), 0.3):
 			return false
 		var l: AnimatableBody3D = null
 		for k in 600:
-			l = _ladle_near(Vector3(66.4, 0, -71.2), 0.4)
+			l = _ladle_near(Vector3(86.4, 0, -86.2), 0.4)
 			if l != null:
 				break
 			await tick()
@@ -1049,17 +1049,17 @@ func chain_ride() -> bool:
 			await shot("riding the Ladle Chain", Vector3(0, 0, -1))
 		# stand still until the wall comes
 		for k in 1500:
-			if ember.global_position.z < -82.6 and ember.global_position.x < 72.4 or ember.global_position.y < -1.0:
+			if ember.global_position.z < -97.6 and ember.global_position.x < 92.4 or ember.global_position.y < -1.0:
 				break
 			await tick()
-		if not await leap(Vector3(69.0, 1.3, -83.2), 3.2):
+		if not await leap(Vector3(89.0, 1.3, -98.2), 3.2):
 			note("the wall under the chain, attempt %d: %s" % [attempt + 1, _fmt(ember.global_position)])
 			await wait(1.3)
 			continue
-		await walk_to(Vector3(68.75, 1.3, -83.2), 0.2, false, 3.0, true)
+		await walk_to(Vector3(88.75, 1.3, -98.2), 0.2, false, 3.0, true)
 		l = null
 		for k in 800:
-			l = _ladle_near(Vector3(66.6, 0, -83.2), 0.35)
+			l = _ladle_near(Vector3(86.6, 0, -98.2), 0.35)
 			if l != null:
 				break
 			await tick()
@@ -1068,10 +1068,10 @@ func chain_ride() -> bool:
 			await wait(1.3)
 			continue
 		for k in 900:
-			if ember.global_position.z > -80.9 and ember.global_position.x < 64.5 or ember.global_position.y < -1.0:
+			if ember.global_position.z > -95.9 and ember.global_position.x < 84.5 or ember.global_position.y < -1.0:
 				break
 			await tick()
-		if await leap(Vector3(58.4, 0, -79.6), 6.0):
+		if await leap(Vector3(78.4, 0, -94.6), 6.0):
 			return true
 		note("off the chain, attempt %d: %s" % [attempt + 1, _fmt(ember.global_position)])
 		await wait(1.3)
@@ -1149,18 +1149,18 @@ func stack_down() -> bool:
 		if died:
 			return false
 		if ember.global_position.y > 8.0:
-			if not await walk_to(Vector3(-27.3, 9, -90.4), 0.3):
+			if not await walk_to(Vector3(-33.3, 9, -100.4), 0.3):
 				return false
-			var a: bool = await fly([Vector3(-26.8, 0, -94.0), Vector3(-23.6, 0, -98.4)], func() -> bool: return ember.global_position.z < -91.6)
+			var a: bool = await fly([Vector3(-32.8, 0, -104.0), Vector3(-29.6, 0, -108.4)], func() -> bool: return ember.global_position.z < -101.6)
 			if not a:
 				note("cold stack, first glide: %s" % _fmt(ember.global_position))
 				await wait(1.3)
 				continue
 		if not did("stack_shot"):
 			await shot("Cold Stack, the shelf", Vector3(1, 0, 0.6))
-		if not await walk_to(Vector3(-19.4, 7, -98.4), 0.35):
+		if not await walk_to(Vector3(-25.4, 7, -108.4), 0.35):
 			return false
-		if await fly([Vector3(-17.2, 0, -94.0), Vector3(-17.0, 0, -85.6)], func() -> bool: return ember.global_position.z > -97.3):
+		if await fly([Vector3(-23.2, 0, -104.0), Vector3(-23.0, 0, -95.6)], func() -> bool: return ember.global_position.z > -107.3):
 			return true
 		note("cold stack, second glide: %s" % _fmt(ember.global_position))
 		await wait(1.3)
@@ -1169,12 +1169,12 @@ func stack_down() -> bool:
 
 
 func hoist_up() -> bool:
-	const STEPS: Array = [[Vector3(76.4, -2.5, -31.0), 2.9], [Vector3(76.4, -1.0, -37.6), 2.0 + 2.6], [Vector3(71.4, 0.5, -39.4), 4.7], [Vector3(66.2, 2.0, -39.2), 4.7],
-		[Vector3(65.4, 3.5, -33.4), 4.7], [Vector3(69.9, 5.0, -31.4), 4.5], [Vector3(65.6, 6.5, -29.0), 4.7]]
+	const STEPS: Array = [[Vector3(96.4, -2.5, -31.0), 2.9], [Vector3(96.4, -1.0, -37.6), 2.0 + 2.6], [Vector3(91.4, 0.5, -39.4), 4.7], [Vector3(86.2, 2.0, -39.2), 4.7],
+		[Vector3(85.4, 3.5, -33.4), 4.7], [Vector3(89.9, 5.0, -31.4), 4.5], [Vector3(85.6, 6.5, -29.0), 4.7]]
 	for attempt in 6:
 		if died:
 			return false
-		if not await walk_to(Vector3(73.0, -4, -31.0), 0.5):
+		if not await walk_to(Vector3(93.0, -4, -31.0), 0.5):
 			return false
 		var ok := true
 		for st: Array in STEPS:
@@ -1192,8 +1192,8 @@ func hoist_up() -> bool:
 
 
 func crane_cross() -> bool:
-	for x: float in [39.6, 33.0, 26.8, 20.4]:
-		if not await leap(Vector3(x, 6.5, -28.0), {39.6: 4.0, 33.0: 4.2, 26.8: 3.9, 20.4: 4.6}[x]):
+	for x: float in [49.6, 43.0, 36.8, 30.4]:
+		if not await leap(Vector3(x, 6.5, -28.0), {49.6: 4.0, 43.0: 4.2, 36.8: 3.9, 30.4: 4.6}[x]):
 			note("fell from the crane at %s: down on the race, and none the worse" % _fmt(ember.global_position))
 			for k in 240:
 				await tick()
@@ -1226,21 +1226,21 @@ func _open(d: StaticBody3D) -> bool:
 
 func _graph() -> void:
 	N("h_spawn", 0, -1); N("h_s", 0, -4.5); N("h_n", 0, -16); N("h_e", 6.5, -16)
-	N("c_s", 0, -24.5); N("c_mw", -4.8, -33); N("c_w", -11, -33); N("c_e", 11, -33); N("c_n", 0, -42); N("c_ne", 10, -42.3)
-	N("w_e", -18.8, -33); N("w_c", -26.6, -33); N("w_n", -25, -40.5); N("w_w", -31.5, -33)
-	N("r_s", -25, -47.5); N("r_m", -28.4, -52); N("r_w", -31.2, -53); N("r_n", -30, -58.6); N("y_w", -30, -64.2); N("y_m", -24.8, -64.6); N("y_e", -16.3, -63.6); N("hm_n", -16.3, -59.4); N("hm_s", -9.6, -49.4); N("c_nw", -10, -42.6); N("t_e", -38.6, -53)
-	N("ra_w", 19, -33); N("ra_e", 41, -33); N("ra_ne", 44, -40.5); N("ra_top", 19.3, -25.5); N("rb", 33.4, -25.7, -4.0)
-	N("f_s", 44, -48); N("f_c", 47, -54); N("f_n", 47, -60.6); N("fb", 47, -64.4); N("f_w", 41.6, -54); N("f_e", 53.5, -54); N("f_se", 53, -48)
-	N("coal", 53, -42.3); N("t_w", 60.6, -54); N("t_n", 66.5, -58.4); N("lc_s", 66.5, -66.4); N("lc_w", 58.0, -79); N("ca_e", 39.9, -79.0); N("ca_s", 34.4, -71.4); N("ca_d", 32, -70.2); N("sh", 32, -65.5)
-	N("s_e", 32.0, -60.2); N("s_w", 22, -54); N("av_e", 15.9, -54); N("av_m", 15.4, -51.6); N("av_s", 10, -50)
-	N("cell_w", 13.6, -16); N("cell_b", 17.2, -14); N("cell_in", 20.3, -14)
-	N("bh_e", -38.8, -33); N("bh_hi", -56, -33, 4.5); N("bh_n", -56, -40.7, 4.5)
-	N("loft_s", -56, -47.6, 4.5); N("loft_n", -56, -56.5, 4.5); N("fl_s", -56, -63.6, 4.5); N("fl_c", -56, -71, 4.5)
-	N("fl_L", -61, -74.3, 4.5); N("shaft_L", -61, -78.4, 4.5)
-	N("g_s", -61, -84.5, 9.0); N("g_e", -49.5, -88, 9.0); N("wl_w", -42.4, -88, 9.0); N("wl_e", -33.4, -88, 9.0); N("st_t", -27.4, -88, 9.0); N("st_o", -17, -84.4, 4.5); N("y_hi", -17, -76.4, 4.5)
-	N("tun", 34, -22, -4.0); N("pit_c", 34, -13, -4.0); N("pit_e", 40.5, -13, -4.0)
-	N("fw_w", 48.0, -13, -4.0); N("fw_e", 60.2, -13, -4.0); N("v_w", 67.6, -13, -4.0); N("v_n", 72, -17.6, -4.0); N("ho_f", 72, -24.8, -4.0); N("ho_t", 65.4, -28, 6.5); N("cr_e", 45.2, -28, 6.5); N("cr_w", 19.4, -28, 6.5)
-	N("sd_s", 0, -49.6); N("sd_n", 0, -58.5); N("cr_s", 0, -65.6); N("cr_sw", -6.5, -70); N("cr_nw", -6.5, -82); N("cr_n", 0, -86.4); N("last_s", 0, -93.8)
+	N("c_s", 0, -24.5); N("c_mw", -4.8, -33); N("c_w", -17, -33); N("c_e", 13, -33); N("c_n", 0, -42); N("c_ne", 10, -42.3)
+	N("w_e", -24.8, -33); N("w_c", -33.0, -33); N("w_n", -34, -40.5); N("w_w", -48.5, -33)
+	N("r_s", -34, -47.5); N("r_m", -36.72, -52); N("r_w", -40.4, -53); N("r_n", -38, -60.6); N("y_w", -38, -66.2); N("y_m", -31.5, -66.6); N("y_e", -22.3, -65.6); N("hm_n", -22.3, -59.4); N("hm_s", -15.6, -49.4); N("c_nw", -16, -42.6); N("t_e", -49.6, -53)
+	N("ra_w", 29, -33); N("ra_e", 51, -33); N("ra_ne", 54, -40.5); N("ra_top", 29.3, -25.5); N("rb", 43.4, -25.7, -4.0)
+	N("f_s", 54, -52); N("f_c", 64, -66); N("f_n", 64, -76.6); N("fb", 64, -80.4); N("f_w", 52.3, -66); N("f_e", 76.0, -66); N("f_se", 75.3, -52)
+	N("coal", 74, -45.7); N("t_w", 83.6, -66); N("t_n", 86.5, -73.4); N("lc_s", 86.5, -81.4); N("lc_w", 78.0, -94); N("ca_e", 53.27, -94.0); N("ca_s", 46.12, -84.12); N("ca_d", 43, -82.56); N("sh", 43, -77.5)
+	N("s_e", 43.0, -65); N("s_c", 34, -60); N("s_w", 22, -54); N("av_e", 15.9, -54); N("av_m", 15.4, -51.6); N("av_s", 10, -50)
+	N("cell_w", 13.6, -16); N("cell_b", 25.2, -10); N("cell_in", 28.4, -10)
+	N("bh_e", -58.32, -33); N("bh_hi", -79, -33, 4.5); N("bh_n", -79, -40.7, 4.5)
+	N("loft_s", -79, -47.6, 4.5); N("loft_n", -79, -56.5, 4.5); N("fl_s", -79, -64.7, 4.5); N("fl_c", -76.4, -77.4, 4.5)
+	N("fl_L", -85.5, -83.1, 4.5); N("shaft_L", -85.5, -88.4, 4.5)
+	N("g_s", -85.5, -94.5, 9.0); N("g_e", -64.7, -98, 9.0); N("wl_w", -53.6, -98, 9.0); N("wl_e", -40.1, -98, 9.0); N("st_t", -33.4, -98, 9.0); N("st_o", -23, -94.4, 4.5); N("y_hi", -23, -86.4, 4.5)
+	N("tun", 44, -22, -4.0); N("pit_c", 44, -13, -4.0); N("pit_e", 62.5, -13, -4.0)
+	N("fw_w", 70.0, -13, -4.0); N("fw_e", 82.2, -13, -4.0); N("v_w", 89.1, -13, -4.0); N("v_n", 92, -17.6, -4.0); N("ho_f", 92, -24.8, -4.0); N("ho_t", 85.4, -28, 6.5); N("cr_e", 55.2, -28, 6.5); N("cr_w", 29.4, -28, 6.5)
+	N("sd_s", 0, -49.6); N("sd_n", 0, -58.5); N("cr_s", 0, -65.6); N("cr_sw", -8.3, -74.8); N("cr_nw", -8.3, -89.2); N("cr_n", 0, -98.4); N("last_s", 0, -105.8)
 	L("h_spawn", "h_s"); L("h_s", "h_n", "walk", func() -> bool: return f._bridge.position.y > -0.3); L("h_n", "h_e"); L("h_n", "c_s")
 	L("h_e", "cell_w"); L("cell_w", "cell_b"); L("cell_b", "cell_in", "ash")
 	L("c_s", "c_w"); L("c_s", "c_e"); L("c_s", "c_mw"); L("c_mw", "c_n"); L("c_mw", "c_w"); L("c_w", "c_n"); L("c_e", "c_n"); L("c_e", "c_ne"); L("c_n", "c_ne")
@@ -1253,7 +1253,7 @@ func _graph() -> void:
 	L("f_s", "f_c"); L("f_c", "f_n"); L("f_n", "fb", "walk", func() -> bool: return f.furnace_open); L("f_c", "f_w"); L("f_c", "f_e"); L("f_s", "f_se"); L("f_c", "f_se")
 	L("f_se", "coal", "walk", func() -> bool: return _open(f._door_coal)); L("f_e", "t_w")
 	L("t_w", "t_n"); L("t_n", "lc_s"); L1("lc_s", "lc_w", "chain", func() -> bool: return f.furnace_lit); L1("lc_w", "lc_s", "chain_back", func() -> bool: return f.furnace_lit); L("lc_w", "ca_e")
-	L("ca_e", "ca_s"); L("ca_s", "ca_d"); L("ca_d", "sh", "walk", func() -> bool: return _open(f.lock2)); L("sh", "s_e", "walk", func() -> bool: return _open(f._mini_in)); L("s_e", "s_w"); L("s_w", "av_e", "walk", func() -> bool: return _open(f._mini_out))
+	L("ca_e", "ca_s"); L("ca_s", "ca_d"); L("ca_d", "sh", "walk", func() -> bool: return _open(f.lock2)); L("sh", "s_e", "walk", func() -> bool: return _open(f._mini_in)); L("s_e", "s_c"); L("s_c", "s_w"); L("s_w", "av_e", "walk", func() -> bool: return _open(f._mini_out))
 	L("av_e", "av_m"); L("av_m", "av_s")
 	L1("bh_e", "bh_hi", "draft", func() -> bool: return f.furnace_lit and GameState.has_item("ashform")); L1("bh_hi", "bh_e", "glide"); L("bh_hi", "bh_n")
 	L("bh_n", "loft_s"); L1("loft_s", "loft_n", "boards"); L1("loft_n", "loft_s", "boards_back"); L("loft_n", "fl_s", "walk", func() -> bool: return _open(f.lock3)); L("fl_s", "fl_c"); L("fl_c", "fl_L"); L("fl_L", "shaft_L")
@@ -1619,8 +1619,8 @@ func _s_hearth() -> bool:
 		await travel("h_e")
 		await travel("cell_b")
 		await push(Vector3(1, 0, 0), 1.0)
-		check("she sees the cell early; its bars stop her in the flesh", ember.global_position.x < 18.5, "x %.2f" % ember.global_position.x)
-		await clear(Rect2(12, -20, 12, 12), 0.0, room_rect("Barred Cell (outer)", 0.8), 40.0)
+		check("she sees the cell early; its bars stop her in the flesh", ember.global_position.x < 26.5, "x %.2f" % ember.global_position.x)
+		await clear(Rect2(12, -20, 22, 22), 0.0, room_rect("Barred Cell (outer)", 0.8), 40.0)
 	return await travel("c_s")
 
 
@@ -1645,7 +1645,7 @@ func _s_court() -> bool:
 		await use("Read the plate", Vector3(-3.4, 0, -23.7))
 		await use("Lay a hand on the great anvil", Vector3(0, 0, -30.4))
 		await travel("c_nw")
-		await use("Try the door", Vector3(-10.0, 0, -42.6))
+		await use("Try the door", Vector3(-16.0, 0, -42.6))
 		check("the hammers' door is barred from the other side", msgs[-1].contains("Barred"))
 		await travel("c_n")
 		await use("Open the great door", Vector3(0, 0, -42.4))
@@ -1662,8 +1662,8 @@ func _s_wall() -> bool:
 		return false
 	if not did("wall_shot"):
 		await wait(0.4)
-		await use("Read the plate", Vector3(-19.4, 0, -36.6))
-		await walk_to(Vector3(-18.8, 0, -30.0), 0.4)
+		await use("Read the plate", Vector3(-25.5, 0, -36.6))
+		await walk_to(Vector3(-24.8, 0, -30.0), 0.4)
 		await shot("Smith's Wall", Vector3(-1, 0, 0.6))
 	if not await travel("w_c"):
 		return false
@@ -1687,22 +1687,22 @@ func _s_rest() -> bool:
 	if not did("rest_reads"):
 		await wait(0.5)
 		await shot("Smith's Rest", Vector3(0, 0, -1))
-		await use("Read the verse", Vector3(-25.0, 0, -49.6))
-		await use("Read the slate", Vector3(-22.4, 0, -47.8))
+		await use("Read the verse", Vector3(-34.0, 0, -49.6))
+		await use("Read the slate", Vector3(-28.4, 0, -47.8))
 	if not f._anvil_done:
 		if not did("rest_wrong"):
-			await use("Lay a hand on the hammer", Vector3(-26.4, 0, -56.8))
+			await use("Lay a hand on the hammer", Vector3(-34.2, 0, -58.8))
 			check("anvil verse: the wrong thing (hammer) is refused and cinders come", f.chest_key1 == null and f.foes.has("rest"))
 			await clear(room_rect("Smith's Rest"), 0.0, room_rect("Smith's Rest", 0.9))
 			if died:
 				return false
-		if not await use("Lay a hand on the anvil", Vector3(-23.1, 0, -55.2)):
+		if not await use("Lay a hand on the anvil", Vector3(-29.2, 0, -56.4)):
 			return false
 	if f.chest_key1 == null:
 		problem("the anvil did not give a chest")
 		return false
 	if GameState.keys == 0 and not did("key1"):
-		if not await use("Open the chest", Vector3(-25.0, 0, -53.1)):
+		if not await use("Open the chest", Vector3(-34.0, 0, -53.6)):
 			return false
 		keys_found += 1
 	check("KEY 1 from the anvil chest", GameState.keys == 1)
@@ -1716,7 +1716,7 @@ func _s_loop() -> bool:
 	await wait(0.4)
 	if not did("yard_shot"):
 		await shot("Ash Yard", Vector3(1, 0, -1))
-	await walk_to(Vector3(-25.0, 0, -65.0), 0.5)
+	await walk_to(Vector3(-31.75, 0, -67.0), 0.5)
 	if not await clear(room_rect("Ash Yard"), 0.0, room_rect("Ash Yard", 0.9)):
 		if not died:
 			problem("yard pack not cleared")
@@ -1732,7 +1732,7 @@ func _s_loop() -> bool:
 		return false
 	check("under three trip-hammers, unhurt", GameState.hearts == h0, "%d -> %d" % [h0, GameState.hearts])
 	if not _open(f.steps.loop_door):
-		if not await use("Lift the bar", Vector3(-10.0, 0, -47.0)):
+		if not await use("Lift the bar", Vector3(-16.0, 0, -47.0)):
 			return false
 		await wait(2.2)
 	check("the bar lifts and she is back in the court", _open(f.steps.loop_door) and await travel("c_nw"))
@@ -1745,10 +1745,10 @@ func _s_chain() -> bool:
 	await wait(0.4)
 	if not did("chain_shot0"):
 		await shot("Ladle Chain", Vector3(0.1, 0, -1))
-	await fight(func() -> bool: return _foes_in(Rect2(56, -86, 22, 22), 0.0) == 0, Rect2(64, -68.4, 13, 3.6), 25.0)
+	await fight(func() -> bool: return _foes_in(Rect2(76, -101, 22, 22), 0.0) == 0, Rect2(84, -83.4, 13, 3.6), 25.0)
 	if died or not await travel("lc_w"):
 		return false
-	check("rode the Ladle Chain round to the west ledge", ember.global_position.x < 60.5)
+	check("rode the Ladle Chain round to the west ledge", ember.global_position.x < 80.5)
 	if not await travel("ca_e"):
 		return false
 	await wait(0.4)
@@ -1788,7 +1788,7 @@ func _s_hoist() -> bool:
 	await wait(0.4)
 	if not did("crane_shot"):
 		await shot("the Crane over the Race", Vector3(-1, 0, 0))
-	await fight(func() -> bool: return _threat(9.0) == null, Rect2(43.6, -29.2, 3.0, 2.4), 15.0)
+	await fight(func() -> bool: return _threat(9.0) == null, Rect2(53.6, -29.2, 3.0, 2.4), 15.0)
 	if not await crane_cross():
 		return false
 	await wait(0.3)
@@ -1802,10 +1802,10 @@ func _s_race() -> bool:
 	await wait(0.4)
 	if not did("race_shot"):
 		await shot("Slag Race", Vector3(1, 0, -0.2))
-		await use("Read the plate", Vector3(19.3, 0, -29.6))
+		await use("Read the plate", Vector3(29.3, 0, -29.6))
 	# moths: wait for them at the edge
-	await walk_to(Vector3(19.6, 0, -33.0), 0.4)
-	await fight(func() -> bool: return _foes_in(Rect2(17, -42, 30, 18), 0.0) == 0, room_rect("Slag Race (west ledge)", 0.8), 25.0)
+	await walk_to(Vector3(29.6, 0, -33.0), 0.4)
+	await fight(func() -> bool: return _foes_in(Rect2(27, -42, 30, 18), 0.0) == 0, room_rect("Slag Race (west ledge)", 0.8), 25.0)
 	if died:
 		return false
 	# a careful player puts out the spitter on the far bank before she tries the stones
@@ -1816,21 +1816,21 @@ func _s_race() -> bool:
 			var at: Vector3 = who.global_position
 			var id: int = who.get_instance_id()
 			var dead := func() -> bool: return not is_instance_id_valid(id)
-			if not await bolt_at(at, Vector3(18.3, 0, at.z), dead, 7):
+			if not await bolt_at(at, Vector3(28.3, 0, at.z), dead, 7):
 				note("could not put out the far spitter with bolts")
 	if died:
 		return false
 	await forage("Slag Race (west ledge)")
 	if not f.step_up:
 		check("the second stone starts sunk", f._step.position.y < -3.0)
-		if not await bolt_at(f.bell.global_position + Vector3(0, 0, 0), Vector3(18.2, 0, -39.4), func() -> bool: return f.step_up):
+		if not await bolt_at(f.bell.global_position + Vector3(0, 0, 0), Vector3(28.2, 0, -39.4), func() -> bool: return f.step_up):
 			problem("the bell-stone would not ring from the west ledge")
 			return false
 		await wait(1.5)
 	if not await travel("ra_e"):
 		return false
-	check("crossed the Slag Race on the stones", ember.global_position.x > 39.0 and ember.global_position.y > -0.3)
-	await clear(Rect2(17, -42, 30, 18), 0.0, room_rect("Slag Race (east ledge)", 0.9), 30.0)
+	check("crossed the Slag Race on the stones", ember.global_position.x > 49.0 and ember.global_position.y > -0.3)
+	await clear(Rect2(27, -42, 30, 18), 0.0, room_rect("Slag Race (east ledge)", 0.9), 30.0)
 	await forage("Slag Race (east ledge)")
 	return not died
 
@@ -1839,13 +1839,13 @@ func _s_furnace() -> bool:
 	if not _open(f.lock1):
 		if not await travel("ra_ne"):
 			return false
-		if not await use("Unlock the door", Vector3(44.0, 0, -40.6)):
+		if not await use("Unlock the door", Vector3(54.0, 0, -40.6)):
 			return false
 		await wait(2.2)
 	check("LOCK 1 opened with key 1", _open(f.lock1) and GameState.keys == 0)
 	if not await travel("f_s"):
 		return false
-	await walk_to(Vector3(44.5, 0, -50.5), 0.4)
+	await walk_to(Vector3(55.7, 0, -56.9), 0.4)
 	await wait(0.4)
 	if not did("furnace_shot"):
 		await shot("Great Furnace")
@@ -1858,11 +1858,11 @@ func _s_furnace() -> bool:
 		return false
 	if not did("furnace_reads"):
 		await travel("f_c")
-		await use("Read the plate", Vector3(52.6, 0, -59.3))
-		await use("Read the plate", Vector3(44.2, 0, -49.6))
+		await use("Read the plate", Vector3(69.6, 0, -75.3))
+		await use("Read the plate", Vector3(52.7, 0, -53.0))
 	if not f.furnace_open and not did("furnace_wrong"):
 		await travel("f_c")
-		if not await use("Pull the furnace lever", Vector3(50.6, 0, -59.6)):
+		if not await use("Pull the furnace lever", Vector3(67.6, 0, -75.6)):
 			return false
 		check("furnace lever: with the board bare it is refused, the furnace coughs cinders", not f.furnace_open and f.foes.has("cough"))
 		await clear(room_rect("Great Furnace"), 0.0, room_rect("Great Furnace", 0.9))
@@ -1876,18 +1876,18 @@ func _s_relight() -> bool:
 		# a wrong one first, then the three that fit
 		for e: Array in [["hammer", 2, 0], ["hammer", 1, 0], ["tongs", 2, 1], ["shoe", 3, 2]]:
 			var t: Interactable = f.fit.tools[str(e[0]) + str(e[1])]["it"]
-			var off: Vector3 = Vector3(47.0, 0, -54.0) - t.global_position
+			var off: Vector3 = Vector3(64.0, 0, -66.0) - t.global_position
 			off.y = 0.0
 			var stand: Vector3 = t.global_position + off.normalized() * 0.5
 			if not await use("Take the %s" % ForgeFit.MAKES[e[0]][e[1]], Vector3(stand.x, 0, stand.z)):
 				return false
-			if not await walk_to(Vector3(46.0, 0, -55.0), 1.0):
+			if not await walk_to(Vector3(60.7, 0, -67.8), 1.0):
 				return false
-			if not await use("Hang up the", Vector3(40.4 + int(e[2]) * 1.5, 0, -59.7)):
+			if not await use("Hang up the", Vector3(56.4 + int(e[2]) * 1.5, 0, -75.7)):
 				return false
 			await wait(0.3)
 		check("three tools in their shadows, one wrong one refused", f.fit.right() == 3 and f.fit._wrong == 1, str(f.fit.hung))
-		if not await use("Pull the furnace lever", Vector3(50.6, 0, -59.6)):
+		if not await use("Pull the furnace lever", Vector3(67.6, 0, -75.6)):
 			return false
 		await wait(2.2)
 	check("the furnace door opens", f.furnace_open and _open(f._door_furnace))
@@ -1895,10 +1895,10 @@ func _s_relight() -> bool:
 		if not await travel("fb"):
 			return false
 		if not did("firebox_reads"):
-			await use("Read the plate", Vector3(43.6, 0, -66.4))
-			await walk_to(Vector3(47.0, 0, -64.6), 0.3)
+			await use("Read the plate", Vector3(60.6, 0, -82.4))
+			await walk_to(Vector3(64.0, 0, -80.6), 0.3)
 			await shot("Firebox", Vector3(0, 0, -1))
-		if not await leap(Vector3(47.0, 0.95, -66.5), 2.2):
+		if not await leap(Vector3(64.0, 0.95, -82.5), 2.2):
 			problem("could not get onto the bellows board")
 			return false
 		for k in 14:
@@ -1925,20 +1925,20 @@ func _s_coal() -> bool:
 		return false
 	var before: int = GameState.sunstones
 	if not f.coal_pilot.lit:
-		if not await bolt_at(f.coal_pilot.global_position, Vector3(46.8, 0, -47.4), func() -> bool: return f.coal_pilot.lit):
+		if not await bolt_at(f.coal_pilot.global_position, Vector3(58.6, 0, -57.0), func() -> bool: return f.coal_pilot.lit):
 			problem("the coal pilot would not light through its bars")
 			return false
 		await wait(2.2)
 	if not await travel("coal"):
 		return false
-	await walk_to(Vector3(54.0, 0, -40.0), 0.4)
+	await walk_to(Vector3(75.0, 0, -42.7), 0.4)
 	await wait(0.5)
 	if not did("coal_shot"):
 		await shot("Coal Cellar")
 	await clear(room_rect("Coal Cellar"), 0.0, room_rect("Coal Cellar", 0.9), 40.0)
 	if died:
 		return false
-	for g: Vector3 in [Vector3(53, 0, -40.5), Vector3(56.5, 0, -41.5), Vector3(57, 0, -38), Vector3(54, 0, -36), Vector3(56, 0, -34.5)]:
+	for g: Vector3 in [Vector3(68, 0, -42.5), Vector3(65.5, 0, -39.5), Vector3(69, 0, -36.5), Vector3(73.5, 0, -35.2), Vector3(75.5, 0, -39)]:
 		await walk_to(g, 0.15, true, 8.0)
 	check("Coal Cellar: the sunstones can be collected", GameState.sunstones >= before + 40, "+%d" % (GameState.sunstones - before))
 	await forage("Coal Cellar")
@@ -1951,11 +1951,11 @@ func _s_baths() -> bool:
 	if not did("baths_shot"):
 		await wait(0.4)
 		await shot("Tempering Room", Vector3(1, 0, 0))
-		await use("Read the verse", Vector3(63.0, 0, -50.4))
+		await use("Read the verse", Vector3(86.0, 0, -59.9))
 	if not f.tempered:
 		if not did("baths_wrong"):
 			for id: String in ["WATER", "OIL", "BRINE"]:
-				if not await use("Quench the blank in the " + id, Vector3(67.5, 0, -50.5 - ["WATER", "OIL", "BRINE"].find(id) * 3.5)):
+				if not await use("Quench the blank in the " + id, Vector3(94.1, 0, -61.0 - ["WATER", "OIL", "BRINE"].find(id) * 5.0)):
 					return false
 			check("three baths: water-oil-brine is refused, a cinder comes", not f.tempered and f.foes.has("baths"))
 			await clear(room_rect("Tempering Room"), 0.0, room_rect("Tempering Room", 0.9))
@@ -1964,7 +1964,7 @@ func _s_baths() -> bool:
 		for id: String in ["OIL", "BRINE", "WATER"]:
 			if f._dips.has(id):
 				continue
-			if not await use("Quench the blank in the " + id, Vector3(67.5, 0, -50.5 - ["WATER", "OIL", "BRINE"].find(id) * 3.5)):
+			if not await use("Quench the blank in the " + id, Vector3(94.1, 0, -61.0 - ["WATER", "OIL", "BRINE"].find(id) * 5.0)):
 				return false
 		if f.tempered:
 			keys_found += 1
@@ -2019,7 +2019,7 @@ func _s_striker() -> bool:
 		if not await travel("ca_d"):
 			return false
 		if not _open(f.lock2):
-			if not await use("Unlock the door", Vector3(32.0, 0, -70.2)):
+			if not await use("Unlock the door", Vector3(43.0, 0, -82.56)):
 				return false
 			await wait(2.2)
 		check("LOCK 2 opened with key 2", _open(f.lock2))
@@ -2027,7 +2027,7 @@ func _s_striker() -> bool:
 		await travel("sh")
 		var h0: int = GameState.hearts
 		var t0 := frames
-		if not await walk_to(Vector3(32.0, 0, -57.5), 0.5, false):
+		if not await walk_to(Vector3(43.0, 0, -62.75), 0.5, false):
 			return false
 		await wait(0.5)
 		check("the Striker's Floor seals behind her", f.mini_state == 1 and not _open(f._mini_in))
@@ -2038,7 +2038,7 @@ func _s_striker() -> bool:
 		note("Striker fight: %.0f s, hearts %d -> %d" % [(frames - t0) * DT, h0, GameState.hearts])
 		if died:
 			await wait(1.5)
-			check("death at the Striker: she rises in the passage before it, the fight resets, the door is open again", ember.global_position.distance_to(Vector3(32, 0.3, -66.4)) < 2.0 and f.mini_state == 0 and not is_instance_valid(f.striker))
+			check("death at the Striker: she rises in the passage before it, the fight resets, the door is open again", ember.global_position.distance_to(Vector3(43, 0.3, -78.4)) < 2.0 and f.mini_state == 0 and not is_instance_valid(f.striker))
 			await wait(1.0)
 			check("...and the way back in is open (no lock-out)", _open(f._mini_in))
 			return false
@@ -2078,20 +2078,20 @@ func _s_cell() -> bool:
 		if not await travel("cell_in"):
 			return false
 		check("ash passage 2: through the bars of the cell", room_at(ember.global_position) == "Barred Cell (inner)")
-		if not await use("Open the chest", Vector3(20.6, 0, -14.0)):
+		if not await use("Open the chest", Vector3(29.1, 0, -10.0)):
 			return false
 		keys_found += 1
 		await wait(0.3)
 	check("KEY 3 from the cell; the ambush stands outside the bars", GameState.keys >= 1 and f.foes.has("cell"))
 	# fight them through the bars, as a person would once she saw she could
 	if room_at(ember.global_position) == "Barred Cell (inner)":
-		await clear(Rect2(12, -20, 12, 12), 0.0, room_rect("Barred Cell (inner)", -0.2), 40.0)
+		await clear(Rect2(12, -20, 22, 22), 0.0, room_rect("Barred Cell (inner)", -0.2), 40.0)
 		if died:
 			return false
 		await forage("Barred Cell (inner)")
 	if not await travel("cell_w"):
 		return false
-	await clear(Rect2(12, -20, 12, 12), 0.0, room_rect("Barred Cell (outer)", 0.8), 60.0)
+	await clear(Rect2(12, -20, 22, 22), 0.0, room_rect("Barred Cell (outer)", 0.8), 60.0)
 	if died:
 		return false
 	if not await travel("h_n"):
@@ -2110,7 +2110,7 @@ func _s_tub() -> bool:
 		return false
 	if not did("tub_chest"):
 		var s0: int = GameState.shards
-		if not await use("Open the chest", Vector3(-42.0, 0, -50.5)):
+		if not await use("Open the chest", Vector3(-62.0, 0, -48.8)):
 			return false
 		check("through the hatch, Slack Tub: EMBER SHARD collected", GameState.shards == s0 + 1)
 	await forage("Slack Tub")
@@ -2123,12 +2123,12 @@ func _s_bellows() -> bool:
 	check("west from the Smith's Wall into the Bellows Hall", room_at(ember.global_position) == "Bellows Hall (east ledge)")
 	await wait(0.5)
 	if not did("bellows_shot"):
-		await walk_to(Vector3(-38.4, 0, -35.5), 0.3)
+		await walk_to(Vector3(-57.36, 0, -35.5), 0.3)
 		await shot("Bellows Hall", Vector3(-1, 0, 0))
-		await use("Read the plate", Vector3(-38.9, 0, -30.0))
+		await use("Read the plate", Vector3(-56.5, 0, -29.6))
 	# the moths over the slag come to her; the spitter on the high ledge cannot be reached from here
-	await walk_to(Vector3(-39.5, 0, -33.0), 0.4)
-	await fight(func() -> bool: return _foes_in(Rect2(-53, -42, 16, 18), 0.0) == 0, room_rect("Bellows Hall (east ledge)", 0.8), 25.0)
+	await walk_to(Vector3(-60.0, 0, -33.0), 0.4)
+	await fight(func() -> bool: return _foes_in(Rect2(-76, -42, 22, 18), 0.0) == 0, room_rect("Bellows Hall (east ledge)", 0.8), 25.0)
 	if died:
 		return false
 	if not await travel("bh_hi"):
@@ -2138,7 +2138,7 @@ func _s_bellows() -> bool:
 	if died:
 		return false
 	if not did("bellows_hi_shot"):
-		await walk_to(Vector3(-56.0, 0, -36.0), 0.4)
+		await walk_to(Vector3(-79.0, 0, -36.0), 0.4)
 		await shot("Bellows Hall from the high ledge", Vector3(1, 0, 0.2))
 	await forage("Bellows Hall (high ledge)")
 	return not died
@@ -2153,10 +2153,10 @@ func _s_loft() -> bool:
 	if not await travel("loft_n"):
 		return false
 	check("over the breathing boards", ember.global_position.z < -55.6 and ember.global_position.y > 4.2)
-	if not await clear(Rect2(-64, -58, 16, 2.4), 4.5, Rect2(-63, -57.6, 14, 1.4), 40.0):
+	if not await clear(Rect2(-87, -58, 16, 2.4), 4.5, Rect2(-86, -57.6, 14, 1.4), 40.0):
 		note("the loft's spitter was left alone")
 	if not _open(f.lock3):
-		if not await use("Unlock the door", Vector3(-56.0, 0, -56.9)):
+		if not await use("Unlock the door", Vector3(-79.0, 0, -56.9)):
 			return false
 		await wait(2.2)
 	check("LOCK 3 opened with key 3", _open(f.lock3))
@@ -2166,7 +2166,7 @@ func _s_loft() -> bool:
 func _s_flues() -> bool:
 	if not await travel("fl_s"):
 		return false
-	await walk_to(Vector3(-56.0, 0, -65.0), 0.4)
+	await walk_to(Vector3(-79.0, 0, -66.6), 0.4)
 	await wait(0.4)
 	if not did("flues_shot"):
 		await shot("Three Flues", Vector3(0, 0, -1))
@@ -2178,10 +2178,10 @@ func _s_flues() -> bool:
 	if died:
 		return false
 	if not did("flues_reads"):
-		await use("Read the plate", Vector3(-56.0, 0, -65.9))
-		await use("Read the plate over the left flue", Vector3(-61.0, 0, -74.2))
-		await use("Read the plate over the middle flue", Vector3(-56.0, 0, -74.2))
-		await use("Read the plate over the right flue", Vector3(-51.0, 0, -74.2))
+		await use("Read the plate", Vector3(-79.0, 0, -67.9))
+		await use("Read the plate over the left flue", Vector3(-85.5, 0, -84.2))
+		await use("Read the plate over the middle flue", Vector3(-79.0, 0, -84.2))
+		await use("Read the plate over the right flue", Vector3(-72.5, 0, -84.2))
 	if not did("flues_wrong"):
 		var h0: int = GameState.hearts
 		var b0: int = f.flue_blasts
@@ -2198,7 +2198,7 @@ func _s_flues() -> bool:
 func _s_gallery() -> bool:
 	if room_at(ember.global_position) != "Smoke Gallery" and not await travel("g_s"):
 		return false
-	await walk_to(Vector3(-60.0, 0, -85.5), 0.4)
+	await walk_to(Vector3(-83.7, 0, -95.5), 0.4)
 	await wait(0.4)
 	if not did("gallery_shot"):
 		await shot("Smoke Gallery")
@@ -2215,16 +2215,16 @@ func _s_winch() -> bool:
 		return false
 	await wait(0.5)
 	if not did("winch_shot"):
-		await walk_to(Vector3(-41.0, 0, -88.0), 0.3)
+		await walk_to(Vector3(-51.5, 0, -98.0), 0.3)
 		await shot("Winch Loft", Vector3(1, 0, 0))
-		await use("Read the plate", Vector3(-38.6, 0, -91.2))
+		await use("Read the plate", Vector3(-47.9, 0, -103.2))
 	if f.chest_key4._inter.enabled:
-		if not await use("Open the chest", Vector3(-38.0, 0, -85.0)):
+		if not await use("Open the chest", Vector3(-47.0, 0, -93.2)):
 			return false
 		keys_found += 1
 	check("KEY 4 from the Winch Loft", GameState.keys >= 1)
 	if not f.race_dry:
-		if not await use("Wind the winch", Vector3(-36.9, 0, -91.0)):
+		if not await use("Wind the winch", Vector3(-44.4, 0, -103.0)):
 			return false
 		await wait(3.2)
 	check("the winch drains the Slag Race", f.race_dry)
@@ -2238,15 +2238,15 @@ func _s_bed() -> bool:
 		return false
 	check("walked down the ramp onto the dry bed (the slag no longer burns)", absf(ember.global_position.y + 4.0) < 0.3)
 	if not did("bed_shot"):
-		await walk_to(Vector3(30.0, 0, -30.0), 0.4)
+		await walk_to(Vector3(40.0, 0, -30.0), 0.4)
 		await shot("Slag Race, drained, from the bed", Vector3(0.3, 0, -1))
 		# and prove the ramp goes both ways
-		await walk_to(Vector3(31.5, 0, -25.5), 0.4)
-		var up: bool = await walk_to(Vector3(19.5, 0, -25.5), 0.5)
+		await walk_to(Vector3(41.5, 0, -25.5), 0.4)
+		var up: bool = await walk_to(Vector3(29.5, 0, -25.5), 0.5)
 		check("the ramp can be climbed again (nobody is stranded on the bed)", up and ember.global_position.y > -0.3)
 		await travel("rb")
 	if not _open(f.lock4):
-		if not await use("Unlock the door", Vector3(34.0, 0, -25.4)):
+		if not await use("Unlock the door", Vector3(44.0, 0, -25.4)):
 			return false
 		await wait(2.2)
 	check("LOCK 4 opened with key 4", _open(f.lock4) and GameState.keys == 0)
@@ -2259,7 +2259,7 @@ func _s_pit() -> bool:
 			return false
 		var h0: int = GameState.hearts
 		var t0 := frames
-		if not await walk_to(Vector3(34.0, 0, -16.5), 0.5, false):
+		if not await walk_to(Vector3(44.0, 0, -16.5), 0.5, false):
 			return false
 		await wait(0.6)
 		check("the Cinder Pit seals", f.pit_state == 1 and not _open(f._pit_in))
@@ -2295,7 +2295,7 @@ func _s_pit() -> bool:
 	check("three waves beaten; both pit doors open", f.pit_state == 2 and _open(f._pit_in) and _open(f._pit_out))
 	await forage("Cinder Pit")
 	if not did("pit_read"):
-		await use("Read the scratches", Vector3(28.4, 0, -9.2))
+		await use("Read the scratches", Vector3(38.4, 0, -9.4))
 	return not died
 
 
@@ -2311,7 +2311,7 @@ func _s_vault() -> bool:
 	await wait(0.3)
 	await shot("Clinker Vault", Vector3(1, 0, 0))
 	if not GameState.boss_key:
-		if not await use("Open the chest", Vector3(71.6, 0, -13.0)):
+		if not await use("Open the chest", Vector3(94.6, 0, -13.0)):
 			return false
 	check("BOSS KEY from the Clinker Vault", GameState.boss_key)
 	await forage("Clinker Vault")
@@ -2341,7 +2341,7 @@ func fight_boss() -> bool:
 	var b: ForgeBoss = f.boss
 	var t0 := frames
 	var c: Vector3 = b.global_position
-	var arena := Rect2(-11.0, -87.0, 22.0, 22.0)
+	var arena := Rect2(-17.0, -99.0, 34.0, 34.0)
 	var shot_flood := did("boss_flood_shot")
 	var shot_in := did("boss_in_shot")
 	var visits := 0
@@ -2444,7 +2444,7 @@ func _s_boss() -> bool:
 		if not await travel("sd_n"):
 			return false
 		var h0: int = GameState.hearts
-		if not await walk_to(Vector3(0, 0, -68.0), 0.5, false):
+		if not await walk_to(Vector3(0, 0, -70.4), 0.5, false):
 			return false
 		await wait(0.8)
 		check("the Crucible seals and the boss wakes", f.boss_state == 1 and not _open(f._boss_in))
@@ -2469,17 +2469,17 @@ func _s_boss() -> bool:
 func _s_last() -> bool:
 	if not await travel("last_s"):
 		return false
-	await walk_to(Vector3(0, 0, -96.6), 0.4)
-	if not await use("Take the medallion", Vector3(0, 0, -96.8)):
+	await walk_to(Vector3(0, 0, -108.6), 0.4)
+	if not await use("Take the medallion", Vector3(0, 0, -108.8)):
 		return false
 	check("the medallion is hers", Medal.has("forge"))
-	await walk_to(Vector3(1.9, 0, -98.0), 0.4)
-	await walk_to(Vector3(1.6, 0, -101.0), 0.4)
+	await walk_to(Vector3(1.9, 0, -110.0), 0.4)
+	await walk_to(Vector3(1.6, 0, -113.0), 0.4)
 	await shot("Smith's Last Room", Vector3(0, 0, -1))
-	if not await use("Look at the mural", Vector3(0, 0, -102.0)):
+	if not await use("Look at the mural", Vector3(0, 0, -114.0)):
 		return false
 	check("the mural reads as written", msgs[-1].contains("A third mural, scorched at the edges."))
-	if not await walk_to(Vector3(5.6, 0, -98.0), 0.4):
+	if not await walk_to(Vector3(5.6, 0, -110.0), 0.4):
 		return false
 	var seen := false
 	for i in 30:
@@ -2588,23 +2588,23 @@ func _extras() -> void:
 	await wait(1.6)
 	for mode: Array in [["a plain jump", false], ["a glide held all the way", true]]:
 		var gl: bool = mode[1]
-		await tp(Vector3(19.0, 0.1, -33.0))
+		await tp(Vector3(29.0, 0.1, -33.0))
 		_calm()
-		var ok: bool = await hop(STONE_A, func() -> bool: return ember.global_position.x > 20.8, 0.0, gl)
+		var ok: bool = await hop(STONE_A, func() -> bool: return ember.global_position.x > 30.8, 0.0, gl)
 		check("race hop 1 (ledge -> first stone) with %s lands" % mode[0], ok and ember.global_position.y > -0.3, _fmt(ember.global_position))
 		await tp(STONE_A + Vector3(-0.6, 0.1, 0))
 		_calm()
-		ok = await hop(STONE_B, func() -> bool: return ember.global_position.x > 28.0, 0.0, gl)
+		ok = await hop(STONE_B, func() -> bool: return ember.global_position.x > 38.0, 0.0, gl)
 		check("race hop 2 (first stone -> second) with %s lands" % mode[0], ok and ember.global_position.y > -0.3, _fmt(ember.global_position))
 		await tp(STONE_B + Vector3(-0.6, 0.1, 0))
 		_calm()
 		GameState.heal_full()
-		ok = await hop(Vector3(41.0, 0, -33.0), func() -> bool: return ember.global_position.x > 34.8, 0.0, gl)
+		ok = await hop(Vector3(51.0, 0, -33.0), func() -> bool: return ember.global_position.x > 44.8, 0.0, gl)
 		if gl:
-			check("race hop 3 (second stone -> far ledge) with a glide lands", ok and ember.global_position.x > 39.0, _fmt(ember.global_position))
+			check("race hop 3 (second stone -> far ledge) with a glide lands", ok and ember.global_position.x > 49.0, _fmt(ember.global_position))
 		else:
 			await wait(1.0)
-			note("race hop 3 with a plain jump: %s at %s (it is the long one: a clean edge-jump just makes it, anything less needs the glide)" % ["lands" if ok and ember.global_position.x > 39.0 else "falls short", _fmt(ember.global_position)])
+			note("race hop 3 with a plain jump: %s at %s (it is the long one: a clean edge-jump just makes it, anything less needs the glide)" % ["lands" if ok and ember.global_position.x > 49.0 else "falls short", _fmt(ember.global_position)])
 	GameState.heal_full()
 
 	# ---------------------------------------------------------------- B. every slag pool
@@ -2613,32 +2613,32 @@ func _extras() -> void:
 	await _fall_in("Cold Hearth, off the south floor", Vector3(0, 0.1, -4.0), Vector3(0, 0, -1), Vector3(0, 0.3, -2.0))
 	await tp(Vector3(-4, 0.1, -16.0))
 	await _fall_in("Cold Hearth, off the north ledge", Vector3(-4, 0.1, -15.5), Vector3(0, 0, 1), Vector3(0, 0.3, -16.0))
-	await tp(Vector3(19.0, 0.1, -36.0))
-	await _fall_in("Slag Race, off the west ledge", Vector3(19.5, 0.1, -37.0), Vector3(1, 0, 0), Vector3(19.0, 0.3, -33.0))
-	await tp(Vector3(42.0, 0.1, -30.0))
-	await _fall_in("Slag Race, off the east ledge", Vector3(40.5, 0.1, -29.0), Vector3(-1, 0, 0), Vector3(42.0, 0.3, -33.0))
+	await tp(Vector3(29.0, 0.1, -36.0))
+	await _fall_in("Slag Race, off the west ledge", Vector3(29.5, 0.1, -37.0), Vector3(1, 0, 0), Vector3(29.0, 0.3, -33.0))
+	await tp(Vector3(52.0, 0.1, -30.0))
+	await _fall_in("Slag Race, off the east ledge", Vector3(50.5, 0.1, -29.0), Vector3(-1, 0, 0), Vector3(52.0, 0.3, -33.0))
 	GameState.heal_full()
 	await tp(STONE_A + Vector3(0, 0.1, 0))
-	await _fall_in("Slag Race, off a stepping-stone (she goes back to the last LEDGE)", STONE_A + Vector3(0, 0.1, 0), Vector3(0, 0, 1), Vector3(42.0, 0.3, -33.0))
-	await tp(Vector3(-39.0, 0.1, -30.0))
-	await _fall_in("Bellows Hall, off the east ledge", Vector3(-39.5, 0.1, -30.0), Vector3(-1, 0, 0), Vector3(-39.0, 0.3, -35.5))
+	await _fall_in("Slag Race, off a stepping-stone (she goes back to the last LEDGE)", STONE_A + Vector3(0, 0.1, 0), Vector3(0, 0, 1), Vector3(52.0, 0.3, -33.0))
+	await tp(Vector3(-58.8, 0.1, -30.0))
+	await _fall_in("Bellows Hall, off the east ledge", Vector3(-60.0, 0.1, -30.0), Vector3(-1, 0, 0), Vector3(-61.5, 0.3, -35.5))
 	GameState.heal_full()
-	await tp(Vector3(-56.0, 4.6, -30.0))
-	await _fall_in("Bellows Hall, off the high ledge without gliding", Vector3(-54.5, 4.6, -30.0), Vector3(1, 0, 0), Vector3(-56.0, 4.8, -36.0))
+	await tp(Vector3(-79.0, 4.6, -30.0))
+	await _fall_in("Bellows Hall, off the high ledge without gliding", Vector3(-77.5, 4.6, -30.0), Vector3(1, 0, 0), Vector3(-79.0, 4.8, -36.0))
 	GameState.heal_full()
 
 	# ---------------------------------------------------------------- C. locks without keys
 	print("---- C. each lock without a key")
 	await _again(ALL)
 	_calm()
-	await _locked("LOCK 1 (race north)", Vector3(44.0, 0.1, -40.6))
-	await _locked("LOCK 2 (casting floor south)", Vector3(32.0, 0.1, -70.2))
+	await _locked("LOCK 1 (race north)", Vector3(54.0, 0.1, -40.6))
+	await _locked("LOCK 2 (casting floor south)", Vector3(43.0, 0.1, -82.56))
 	_calm()
-	await _locked("LOCK 3 (loft north)", Vector3(-56.0, 4.6, -56.9))
+	await _locked("LOCK 3 (loft north)", Vector3(-79.0, 4.6, -56.9))
 	f._drain()
 	await wait(3.5)
 	_calm()
-	await _locked("LOCK 4 (under the race)", Vector3(34.0, -3.9, -25.4))
+	await _locked("LOCK 4 (under the race)", Vector3(44.0, -3.9, -25.4))
 	await tp(Vector3(0, 0.1, -42.4))
 	_calm()
 	var okb: bool = await use("Open the great door", Vector3(0, 0, -42.4), 0.6)
@@ -2651,7 +2651,7 @@ func _extras() -> void:
 	await wait(0.5)
 	check("pressing the ash button without ash form does nothing", true)
 	for g: Array in [["court grate", Vector3(10, 0.1, -43.5), Vector3(0, 0, -1), "z", -46.0, true],
-			["cell inner bars", Vector3(16.5, 0.1, -14), Vector3(1, 0, 0), "x", 18.5, false], ["boss cage bars", Vector3(0, 0.1, -71.0), Vector3(0, 0, -1), "z", -73.0, true]]:
+			["cell inner bars", Vector3(22.5, 0.1, -10), Vector3(1, 0, 0), "x", 26.5, false], ["boss cage bars", Vector3(0, 0.1, -77.0), Vector3(0, 0, -1), "z", -79.0, true]]:
 		await tp(g[1])
 		_calm()
 		steer(g[2])
@@ -2669,21 +2669,21 @@ func _extras() -> void:
 		var more: bool = g[5]
 		check("%s holds her in the flesh" % g[0], (v > limit) if more else (v < limit), "%s %.2f" % [g[3], v])
 	GameState.heal_full()
-	await tp(Vector3(47.6, -3.9, -13.0))
+	await tp(Vector3(69.6, -3.9, -13.0))
 	var hq: int = GameState.hearts
 	await push(Vector3(1, 0, 0), 1.6)
 	await wait(0.5)
-	check("fire curtain burns and stops her in the flesh", ember.global_position.x < 50.5 and GameState.hearts < hq, "x %.2f, hearts %d -> %d" % [ember.global_position.x, hq, GameState.hearts])
+	check("fire curtain burns and stops her in the flesh", ember.global_position.x < 72.5 and GameState.hearts < hq, "x %.2f, hearts %d -> %d" % [ember.global_position.x, hq, GameState.hearts])
 	GameState.heal_full()
-	await tp(Vector3(-38.8, 0.1, -33.0))
+	await tp(Vector3(-58.32, 0.1, -33.0))
 	_calm()
 	await wait(2.2)
 	hq = GameState.hearts
-	await hop(Vector3(-56.0, 4.5, -33.0), func() -> bool: return ember.global_position.x < -40.6, 0.0, true)
+	await hop(Vector3(-79.0, 4.5, -33.0), func() -> bool: return ember.global_position.x < -63.6, 0.0, true)
 	await wait(1.0)
-	check("the Draft does nothing for flesh: jump + glide falls in the slag", GameState.hearts == hq - 1 and ember.global_position.x > -42.0, _fmt(ember.global_position))
+	check("the Draft does nothing for flesh: jump + glide falls in the slag", GameState.hearts == hq - 1 and ember.global_position.x > -65.0, _fmt(ember.global_position))
 	GameState.heal_full()
-	await tp(Vector3(-61.0, 4.6, -78.4))
+	await tp(Vector3(-85.5, 4.6, -88.4))
 	_calm()
 	for i in 150:
 		hold("jump", i % 50 < 25)
@@ -2700,7 +2700,7 @@ func _extras() -> void:
 	await _again(ALL_ASH)
 	f._on_furnace_lit()
 	await wait(0.5)
-	await tp(Vector3(-51.0, 4.6, -75.0))
+	await tp(Vector3(-72.5, 4.6, -84.3))
 	_calm()
 	var b0: int = f.flue_blasts
 	var up: bool = await flue_up(2)
@@ -2709,7 +2709,7 @@ func _extras() -> void:
 	GameState.hearts = 1
 	_prev_hearts = 1
 	await wait(1.5)
-	await tp(Vector3(-56.0, 4.6, -75.0))
+	await tp(Vector3(-79.0, 4.6, -84.3))
 	b0 = f.flue_blasts
 	up = await flue_up(1)
 	await wait(0.5)
@@ -2717,19 +2717,19 @@ func _extras() -> void:
 	GameState.heal_full()
 	_prev_hearts = GameState.hearts
 	await wait(1.5)
-	await tp(Vector3(-61.0, 4.6, -75.0))
+	await tp(Vector3(-85.5, 4.6, -84.3))
 	up = await flue_up(0)
 	check("the LEFT flue carries her to the Smoke Gallery", up, _fmt(ember.global_position))
 	_calm()
 	await wait(1.0)
 	_calm()
 	var hd: int = GameState.hearts
-	await walk_to(Vector3(-61.0, 0, -79.0), 0.7, false, 8.0)
+	await walk_to(Vector3(-85.5, 0, -89.0), 0.7, false, 8.0)
 	await wait(1.5)
 	check("no stranding at the chimney tops: she can step back down the left flue, unhurt", absf(ember.global_position.y - 4.5) < 0.4 and GameState.hearts == hd, _fmt(ember.global_position))
-	var out: bool = await walk_to(Vector3(-61.0, 0, -73.0), 0.5, false, 8.0)
+	var out: bool = await walk_to(Vector3(-85.5, 0, -80.9), 0.5, false, 8.0)
 	check("...and walk out of the flue into the Three Flues room", out)
-	await tp(Vector3(-56.0, 4.6, -34.0))
+	await tp(Vector3(-79.0, 4.6, -34.0))
 	_calm()
 	await wait(0.6)
 	_calm()
@@ -2740,24 +2740,24 @@ func _extras() -> void:
 	print("---- F. dying in the Striker's Floor, the Cinder Pit and the Crucible")
 	await _again(ALL)
 	GameState.keys = 1
-	await tp(Vector3(32.0, 0.1, -71.0))
+	await tp(Vector3(43.0, 0.1, -83.6))
 	_calm()
-	await use("Unlock the door", Vector3(32.0, 0, -70.2), 0.6)
+	await use("Unlock the door", Vector3(43.0, 0, -82.56), 0.6)
 	await wait(2.2)
 	_calm()
-	await walk_to(Vector3(32.0, 0, -65.5), 0.5, false)
-	await walk_to(Vector3(32.0, 0, -57.5), 0.5, false)
+	await walk_to(Vector3(43.0, 0, -77.5), 0.5, false)
+	await walk_to(Vector3(43.0, 0, -62.75), 0.5, false)
 	await wait(3.0)
 	check("Striker: the floor seals and the Striker stands up", f.mini_state == 1 and is_instance_valid(f.striker) and not _open(f._mini_in))
 	GameState.hearts = 2
 	_prev_hearts = 2
 	var fell: bool = await _stand_and_die(60.0)
 	await wait(1.6)
-	check("Striker: standing still gets her killed; she rises before its door with full hearts", fell and ember.global_position.distance_to(Vector3(32, 0.3, -66.4)) < 2.0 and GameState.hearts == GameState.max_hearts, _fmt(ember.global_position))
+	check("Striker: standing still gets her killed; she rises before its door with full hearts", fell and ember.global_position.distance_to(Vector3(43, 0.3, -78.4)) < 2.0 and GameState.hearts == GameState.max_hearts, _fmt(ember.global_position))
 	check("Striker: the fight is reset and the door is open again (no lock-out)", f.mini_state == 0 and not is_instance_valid(f.striker) and _open(f._mini_in))
 	died = false
 	_calm()
-	await walk_to(Vector3(32.0, 0, -57.5), 0.5, false)
+	await walk_to(Vector3(43.0, 0, -62.75), 0.5, false)
 	await wait(3.0)
 	check("Striker: walking back in starts the fight again at full strength", f.mini_state == 1 and is_instance_valid(f.striker) and f.striker.hp == 9)
 	var won: bool = await fight_striker()
@@ -2769,21 +2769,21 @@ func _extras() -> void:
 	GameState.keys = 1
 	GameState.heal_full()
 	_prev_hearts = GameState.hearts
-	await tp(Vector3(34.0, -3.9, -26.0))
-	await use("Unlock the door", Vector3(34.0, 0, -25.4), 0.6)
+	await tp(Vector3(44.0, -3.9, -26.0))
+	await use("Unlock the door", Vector3(44.0, 0, -25.4), 0.6)
 	await wait(2.2)
-	await walk_to(Vector3(34.0, 0, -22.0), 0.4, false)
-	await walk_to(Vector3(34.0, 0, -16.0), 0.5, false)
+	await walk_to(Vector3(44.0, 0, -22.0), 0.4, false)
+	await walk_to(Vector3(44.0, 0, -16.0), 0.5, false)
 	await wait(1.5)
 	check("Cinder Pit: seals, first wave appears", f.pit_state == 1 and f.pit_wave == 1 and not _open(f._pit_in))
 	GameState.hearts = 2
 	_prev_hearts = 2
 	fell = await _stand_and_die(60.0)
 	await wait(1.6)
-	check("Cinder Pit: she rises OUTSIDE the pit, in the tunnel, with full hearts", fell and room_at(ember.global_position) != "Cinder Pit" and ember.global_position.distance_to(Vector3(34, -3.7, -22)) < 2.0 and GameState.hearts == GameState.max_hearts, _fmt(ember.global_position))
+	check("Cinder Pit: she rises OUTSIDE the pit, in the tunnel, with full hearts", fell and room_at(ember.global_position) != "Cinder Pit" and ember.global_position.distance_to(Vector3(44, -3.7, -22)) < 2.0 and GameState.hearts == GameState.max_hearts, _fmt(ember.global_position))
 	check("Cinder Pit: the pit is emptied and reset, its door open again (no lock-out)", f.pit_state == 0 and f._alive(f.pit_foes) == 0 and _open(f._pit_in))
 	died = false
-	await walk_to(Vector3(34.0, 0, -16.0), 0.5, false)
+	await walk_to(Vector3(44.0, 0, -16.0), 0.5, false)
 	await wait(1.5)
 	check("Cinder Pit: walking back in starts again from the first wave", f.pit_state == 1 and f.pit_wave == 1)
 	var guard := frames
@@ -2798,7 +2798,7 @@ func _extras() -> void:
 	await _again(ALL_ASH)
 	await tp(Vector3(0, 0.1, -55.0))
 	await wait(0.5)
-	await walk_to(Vector3(0, 0, -68.5), 0.5, false)
+	await walk_to(Vector3(0, 0, -71.5), 0.5, false)
 	await wait(2.0)
 	check("Crucible: seals, the Last Fire wakes", f.boss_state == 1 and not _open(f._boss_in))
 	GameState.hearts = 2
@@ -2808,7 +2808,7 @@ func _extras() -> void:
 	check("Crucible: she rises at the Smith's Door with full hearts", fell and room_at(ember.global_position) == "Smith's Door" and GameState.hearts == GameState.max_hearts, _fmt(ember.global_position))
 	check("Crucible: the boss sleeps again at full strength, the fire is out, the door is open (no lock-out)", f.boss_state == 0 and f.boss.state == "sleep" and f.boss.hp == ForgeBoss.MAX_HP and not f.boss._fire.emitting and not f.boss._floor.visible and _open(f._boss_in))
 	died = false
-	await walk_to(Vector3(0, 0, -68.5), 0.5, false)
+	await walk_to(Vector3(0, 0, -71.5), 0.5, false)
 	await wait(2.0)
 	check("Crucible: walking back in wakes it again", f.boss_state == 1 and f.boss.state != "sleep")
 	won = await fight_boss()
@@ -2834,14 +2834,14 @@ func _extras() -> void:
 	await wait(2.0)
 	var got: bool = await travel("cell_in")
 	if got:
-		await use("Open the chest", Vector3(20.6, 0, -14.0))
+		await use("Open the chest", Vector3(29.1, 0, -10.0))
 	check("with ash owned, key 3 (the cell) can be taken before any other", got and GameState.keys == 1)
 	_calm()
 	await wait(0.3)
 	_calm()
-	await tp(Vector3(43.5, 0.1, -38.0))
+	await tp(Vector3(53.5, 0.1, -38.0))
 	_calm()
-	await use("Unlock the door", Vector3(44.0, 0, -40.6))
+	await use("Unlock the door", Vector3(54.0, 0, -40.6))
 	await wait(2.2)
 	check("that key opens LOCK 1; three keys (anvil, baths, winch) remain for three locks - no key can be stranded", _open(f.lock1) and GameState.keys == 0 and f.keys_left() == 3 and f.locks_left() == 3)
 	await travel("c_ne")
@@ -2871,9 +2871,9 @@ func _extras() -> void:
 	_calm()
 	var through: bool = await travel("last_s")
 	check("after completion: she can walk from the court straight through the Crucible to the last room", through and f.boss_state == 0)
-	await walk_to(Vector3(1.9, 0, -98.0), 0.4)
-	await walk_to(Vector3(1.6, 0, -101.0), 0.4)
-	var ex: bool = await use("Look at the mural", Vector3(0, 0, -102.0))
+	await walk_to(Vector3(1.9, 0, -110.0), 0.4)
+	await walk_to(Vector3(1.6, 0, -113.0), 0.4)
+	var ex: bool = await use("Look at the mural", Vector3(0, 0, -114.0))
 	check("after completion: the mural can be read again", ex and msgs[-1].contains("A third mural"))
 	print("\nproblems: %d" % problems.size())
 	for pr: String in problems:

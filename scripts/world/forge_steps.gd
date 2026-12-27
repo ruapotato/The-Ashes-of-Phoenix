@@ -25,11 +25,12 @@ const T_HOIST := "THE LIFT SHAFT\n\nThe lift is broken, but you can climb up the
 const LADLES := 6
 const LADLE_SPEED := 2.3
 const LADLE_R := 1.3
-const CHAIN_BOX := Rect2(62.5, -83.2, 12.7, 12.0)       # the loop the ladles travel, corner to corner
-const CAST := Vector3(32.0, 0, -79.0)
-const CAST_R := 10.0
+const CHAIN_BOX := Rect2(82.5, -98.2, 12.7, 12.0)       # the loop the ladles travel, corner to corner
+const CAST := Vector3(43.0, 0, -94.0)
+const CAST_R := 13.0
+const CAST_RING := 7.4       # the round channel
 const HOT_EVERY := 6.4       # seconds from one pour to the next
-const STACK := Vector3(-21.5, 0, -91.0)
+const STACK := Vector3(-27.5, 0, -101.0)
 const CRANE_Y := 6.5
 
 var f: Forge
@@ -210,21 +211,47 @@ func heap(at: Vector3, r: float, h: float, seed_: int) -> void:
 	f._root.add_child(body)
 
 
+## A cold flue coming up through a floor and on through the roof: brick, banded, black with old smoke.
+func stub(at: Vector3, h: float) -> void:
+	var body := StaticBody3D.new()
+	body.position = at
+	var brick := Mats.toon(Color(0.36, 0.22, 0.19), {"outline": 0.0, "tile_size": 0.8, "grain": 0.4, "grain_scale": 2.4, "rim": 0.0, "color2": Color(0.12, 0.09, 0.10), "gradient": 1.0})
+	f._part(body, MeshKit.column([[0.0, 1.55, 1.55], [0.3, 1.6, 1.6], [0.45, 1.3, 1.3], [h * 0.5, 1.2, 1.2], [h + 3.0, 1.08, 1.08]], 16), brick, Vector3.ZERO)
+	for y: float in [1.3, h * 0.45, h * 0.8]:
+		f._part(body, MeshKit.ring(1.27, 1.27, Vector2(0.06, 0.14), 24, 6), f._iron, Vector3(0, y, 0))
+	# the soot door
+	var way := Vector3(sin(at.x), 0, cos(at.x))
+	var turn := Basis(Vector3.UP, atan2(way.x, way.z))
+	f._part(body, MeshKit.round_box(Vector3(1.0, 1.2, 0.3), 0.05, 0.02, 3), f._trim, way * 1.2 + Vector3(0, 2.1, 0)).basis = turn
+	f._part(body, MeshKit.round_box(Vector3(0.74, 0.94, 0.12), 0.05, 0.02, 4), f._iron, way * 1.36 + Vector3(0, 2.1, 0)).basis = turn
+	for y: float in [1.82, 2.38]:
+		f._part(body, MeshKit.round_box(Vector3(0.8, 0.09, 0.08), 0.02), ForgeProps.rust(), way * 1.42 + Vector3(0, y, 0)).basis = turn
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 1.32
+	cyl.height = h
+	cs.shape = cyl
+	cs.position.y = h * 0.5
+	body.add_child(cs)
+	f._root.add_child(body)
+
+
 # ====================================================================== the shelves over the Smith's Wall
 
 ## A wall of shelves across the room, from the south-west to the north-east: up on this side, down on that.
 func build_shelves() -> void:
-	var a := Vector3(-26.4, 0, -23.8)
-	var b := Vector3(-20.4, 0, -42.2)
+	var a := Vector3(-33.7, 0, -19.8)
+	var b := Vector3(-26.4, 0, -42.2)
 	var dir: Vector3 = (b - a).normalized()
 	var east := Vector3(-dir.z, 0, dir.x)
 	if east.x < 0.0:
 		east = -east
 	var yaw: float = atan2(east.x, east.z)
-	var mid: Vector3 = (a + b) * 0.5
+	var mid := Vector3(-29.4, 0, -33.0)              # (where the shelves are counted from)
+	var half_way: Vector3 = (a + b) * 0.5
 	var wood := Mats.toon(Color(0.34, 0.21, 0.13), {"outline": 0.012, "grain": 0.35, "grain_scale": 5.0})
-	f._block(Vector3(a.distance_to(b), 4.4, 1.2), mid + Vector3(0, 2.2, 0), f._stone_dark).rotation.y = yaw
-	f._block(Vector3(a.distance_to(b), 0.22, 1.5), mid + Vector3(0, 4.33, 0), f._trim, false).rotation.y = yaw
+	f._block(Vector3(a.distance_to(b), 4.4, 1.2), half_way + Vector3(0, 2.2, 0), f._stone_dark).rotation.y = yaw
+	f._block(Vector3(a.distance_to(b), 0.22, 1.5), half_way + Vector3(0, 4.33, 0), f._trim, false).rotation.y = yaw
 	# on the east face, planks deep enough to stand on
 	for s: Array in [[-5.6, 1.5, 3.4], [-1.4, 3.0, 3.2], [3.4, 1.5, 3.2]]:
 		var at: Vector3 = mid + dir * float(s[0]) + east * 1.35
@@ -243,43 +270,51 @@ func build_shelves() -> void:
 # ====================================================================== the ash yard
 
 func build_yard() -> void:
-	f._block(Vector3(19, 1.0, 16), Vector3(-23.5, -0.5, -70), f._stone_dark)
-	tall_room(-33, -14, -62, -78, 0.0, 10.0, {"s": [[-30.0, 0.0], [-16.3, 0.0]], "n": [[-17.0, 4.5]]})
-	cut_corner(-33, -78, -1, -1, 5.0, 10.0)
-	f._hall(-32, -28, -60, -62, true)
-	f._hall(-18.3, -14.3, -60, -62, true)
+	f._block(Vector3(24, 1.0, 24), Vector3(-32, -0.5, -76), f._stone_dark)
+	tall_room(-44, -20, -64, -88, 0.0, 12.0, {"s": [[-38.0, 0.0], [-22.3, 0.0]], "n": [[-23.0, 4.5]]})
+	cut_corner(-44, -88, -1, -1, 6.0, 12.0)
+	f._hall(-40, -36, -62, -64, true)
+	f._hall(-24.3, -20.3, -60, -64, true)
 	# the balcony under the way in from the Cold Stack
-	ledge(-22, -14, -74.6, -78, 4.5)
-	for x: float in [-21.4, -14.8]:
-		f._block(Vector3(0.6, 4.0, 0.6), Vector3(x, 2.0, -75.2), f._trim)
+	ledge(-28, -20, -84.6, -88, 4.5)
+	for x: float in [-27.4, -20.8]:
+		f._block(Vector3(0.6, 4.0, 0.6), Vector3(x, 2.0, -85.2), f._trim)
 	# heaps, high and low
-	heap(Vector3(-27.0, 0, -67.5), 1.9, 1.5, 3)
-	heap(Vector3(-22.6, 0, -70.6), 2.4, 1.6, 7)
-	heap(Vector3(-28.6, 0, -73.0), 1.6, 1.0, 11)
-	heap(Vector3(-19.2, 0, -65.8), 1.4, 1.0, 5)
-	heap(Vector3(-17.2, 0, -71.2), 1.7, 1.3, 13)
-	f._plate(Vector3(-26.0, 0, -63.0), PI, T_YARD)
-	for q: Array in [[Vector3(-32.4, 3.0, -68)], [Vector3(-14.6, 3.0, -68)], [Vector3(-24.5, 3.0, -77.4)], [Vector3(-22.3, 6.8, -77.4)], [Vector3(-14.6, 6.8, -74.0)]]:
+	heap(Vector3(-36.6, 0, -71.4), 1.9, 1.5, 3)
+	heap(Vector3(-30.8, 0, -77.2), 2.6, 1.7, 7)
+	heap(Vector3(-37.4, 0, -80.6), 1.7, 1.1, 11)
+	heap(Vector3(-25.6, 0, -69.4), 1.5, 1.0, 5)
+	heap(Vector3(-22.6, 0, -78.4), 1.7, 1.3, 13)
+	# and drifts of it against the walls, higher than she is
+	heap(Vector3(-42.6, 0, -76.4), 2.4, 2.6, 17)
+	heap(Vector3(-42.2, 0, -73.4), 1.7, 1.6, 19)
+	heap(Vector3(-31.4, 0, -86.6), 2.2, 2.2, 23)
+	heap(Vector3(-34.6, 0, -86.8), 1.6, 1.3, 29)
+	f.dress_.hoop(Vector3(-32.0, 6.4, -74.6), 12.0, 1.8, 4.2, 20.0)
+	f.dress_.chains(Vector3(-39.4, 0, -84.0), 12.0, 5.0, 1)
+	f.dress_.wheel(Vector3(-20.1, 5.6, -68.6), -PI * 0.5, 1.6)
+	f._plate(Vector3(-33.0, 0, -65.0), PI, T_YARD)
+	for q: Array in [[Vector3(-43.4, 3.0, -69.0)], [Vector3(-43.4, 4.0, -79.4)], [Vector3(-20.6, 3.0, -73.0)], [Vector3(-33.6, 4.2, -87.4)], [Vector3(-28.3, 6.8, -87.4)], [Vector3(-20.6, 6.8, -84.0)]]:
 		f._torch(q[0])
-	f._gems([Vector3(-22.6, 1.7, -70.6), Vector3(-27.0, 1.6, -67.5)], 5)
-	f.pots([Vector3(-32.2, 0, -63.0), Vector3(-15.0, 0, -76.9), Vector3(-15.9, 0, -77.1), Vector3(-19.6, 4.5, -77.2)])
-	f.zone(-33, -14, -62, -78, Vector3(-30.0, 0.3, -63.4))
-	f._pack("yard", -33, -14, -64.5, -78, [["c", Vector3(-24, 0.3, -74)], ["c", Vector3(-19, 0.3, -74)], ["s", Vector3(-15.4, 0.1, -68.4)]])
-	f._say(-33, -14, -62, -66, "Flick: \"This is where they threw the old ash. Careful, some of it is still burning. And I think it's moving!\"")
+	f._gems([Vector3(-30.8, 1.8, -77.2), Vector3(-36.6, 1.6, -71.4)], 5)
+	f.pots([Vector3(-42.4, 0, -65.0), Vector3(-21.0, 0, -86.9), Vector3(-21.9, 0, -87.1), Vector3(-25.6, 4.5, -87.2)])
+	f.zone(-44, -20, -64, -88, Vector3(-38.0, 0.3, -65.4))
+	f._pack("yard", -44, -20, -66.5, -88, [["c", Vector3(-33.0, 0.3, -81.0)], ["c", Vector3(-26.0, 0.3, -81.6)], ["s", Vector3(-22.0, 0.1, -73.6)]])
+	f._say(-44, -20, -64, -68.5, "Flick: \"This is where they threw the old ash. Careful, some of it is still burning. And I think it's moving!\"")
 
 
 # ====================================================================== the hammers
 
 func build_hammers() -> void:
-	f._block(Vector3(11.4, 1.0, 12), Vector3(-12.7, -0.5, -54), f._stone)
-	tall_room(-18.4, -7, -48, -60, 0.0, 7.0, {"n": [[-16.3, 0.0]], "s": [[-10.0, 0.0]]}, false)
+	f._block(Vector3(11.4, 1.0, 12), Vector3(-18.7, -0.5, -54), f._stone)
+	tall_room(-24.4, -13, -48, -60, 0.0, 7.0, {"n": [[-22.3, 0.0]], "s": [[-16.0, 0.0]]}, false)
 	# the works fill the inside of the bend, behind a wall too high to climb
-	f._block(Vector3(0.5, 2.3, 7.0), Vector3(-13.2, 1.15, -56.6), f._stone_dark)
-	f._block(Vector3(6.4, 2.3, 0.5), Vector3(-10.0, 1.15, -53.2), f._stone_dark)
-	f._block(Vector3(0.7, 0.2, 7.1), Vector3(-13.2, 2.34, -56.6), f._trim, false)
-	f._block(Vector3(6.5, 0.2, 0.7), Vector3(-10.0, 2.34, -53.2), f._trim, false)
+	f._block(Vector3(0.5, 2.3, 7.0), Vector3(-19.2, 1.15, -56.6), f._stone_dark)
+	f._block(Vector3(6.4, 2.3, 0.5), Vector3(-16.0, 1.15, -53.2), f._stone_dark)
+	f._block(Vector3(0.7, 0.2, 7.1), Vector3(-19.2, 2.34, -56.6), f._trim, false)
+	f._block(Vector3(6.5, 0.2, 0.7), Vector3(-16.0, 2.34, -53.2), f._trim, false)
 	_cams = Node3D.new()
-	_cams.position = Vector3(-10.4, 2.6, -56.6)
+	_cams.position = Vector3(-16.4, 2.6, -56.6)
 	f._root.add_child(_cams)
 	f._part(_cams, MeshKit.column([[-3.2, 0.34, 0.34], [3.2, 0.34, 0.34]], 12), ForgeProps.rust(), Vector3.ZERO).rotation.x = PI * 0.5
 	f._part(_cams, MeshKit.ring(1.7, 1.7, Vector2(0.16, 0.3), 26), f._iron, Vector3(0, 0, 0.9)).rotation.x = PI * 0.5
@@ -288,26 +323,26 @@ func build_hammers() -> void:
 	for k in 3:
 		f._part(_cams, MeshKit.round_box(Vector3(0.5, 1.9, 0.5), 0.08), ForgeProps.rust(), Vector3(0, 0, -2.2 + k * 0.9)).rotation.z = k * 1.1
 	# the hammers: two over the first leg, one over the second
-	_hammer(Vector3(-15.92, 0, -57.2), Vector3(4.6, 2.3, 1.7), 0.0)
-	_hammer(Vector3(-15.92, 0, -53.6), Vector3(4.6, 2.3, 1.7), 1.25)
-	_hammer(Vector3(-12.4, 0, -50.5), Vector3(1.7, 2.3, 4.7), 0.6)
-	f._plate(Vector3(-13.9, 0, -59.3), -0.9, T_HAMMERS)
-	for at: Vector3 in [Vector3(-17.75, 3.4, -55.4), Vector3(-15.0, 3.4, -48.65), Vector3(-7.65, 3.4, -50.4), Vector3(-7.65, 4.4, -56.6)]:
+	_hammer(Vector3(-21.92, 0, -57.2), Vector3(4.6, 2.3, 1.7), 0.0)
+	_hammer(Vector3(-21.92, 0, -53.6), Vector3(4.6, 2.3, 1.7), 1.25)
+	_hammer(Vector3(-18.4, 0, -50.5), Vector3(1.7, 2.3, 4.7), 0.6)
+	f._plate(Vector3(-19.9, 0, -59.3), -0.9, T_HAMMERS)
+	for at: Vector3 in [Vector3(-23.75, 3.4, -55.4), Vector3(-21.0, 3.4, -48.65), Vector3(-13.65, 3.4, -50.4), Vector3(-13.65, 4.4, -56.6)]:
 		f._torch(at)
-	f.pots([Vector3(-7.7, 0, -52.2), Vector3(-7.7, 0, -48.8)])
-	f.zone(-18.4, -13.4, -58.4, -60, Vector3(-16.3, 0.3, -59.4))
-	f.zone(-11, -7, -48, -53, Vector3(-9.2, 0.3, -49.6))
-	f._say(-18.4, -13.4, -58, -60, "Flick: \"Look at those hammers! They go up, they shake, and then they drop.\"")
+	f.pots([Vector3(-13.7, 0, -52.2), Vector3(-13.7, 0, -48.8)])
+	f.zone(-24.4, -19.4, -58.4, -60, Vector3(-22.3, 0.3, -59.4))
+	f.zone(-17, -13, -48, -53, Vector3(-15.2, 0.3, -49.6))
+	f._say(-24.4, -19.4, -58, -60, "Flick: \"Look at those hammers! They go up, they shake, and then they drop.\"")
 	# out into the court, by a door barred on this side
-	f._hall(-12, -8, -44, -48, true)
-	loop_door = f.door_at(Vector3(-10.0, 0, -44.5), true, true)
+	f._hall(-18, -14, -44, -48, true)
+	loop_door = f.door_at(Vector3(-16.0, 0, -44.5), true, true)
 	loop_bar = Interactable.new("Lift the bar", 2.2, open_loop)
-	loop_bar.position = Vector3(-10.0, 1.0, -46.2)
+	loop_bar.position = Vector3(-16.0, 1.0, -46.2)
 	f._root.add_child(loop_bar)
 	var it := Interactable.new("Try the door", 1.8, func() -> void:
 		if not f.done("loop"):
 			GameState.show_message("Barred from the other side. You can hear something very heavy going up and down in there."))
-	it.position = Vector3(-10.0, 1.0, -42.9)
+	it.position = Vector3(-16.0, 1.0, -42.9)
 	f._root.add_child(it)
 	loop_door.set_meta("try", it)
 
@@ -341,7 +376,7 @@ func _tick_hammers(delta: float, ember: EmberPlayer) -> void:
 	const SHIVER := 0.45
 	const FALL := 0.13
 	const REST := 0.4
-	var near: bool = ember.global_position.distance_to(Vector3(-13, 0, -54)) < 26.0
+	var near: bool = ember.global_position.distance_to(Vector3(-19, 0, -54)) < 26.0
 	for h: Dictionary in hammers:
 		var t: float = fposmod(float(h["t"]) + delta, RISE + HOLD + SHIVER + FALL + REST)
 		h["t"] = t
@@ -386,21 +421,21 @@ func _tick_hammers(delta: float, ember: EmberPlayer) -> void:
 
 func build_firebox() -> void:
 	pump_board = mover(Vector3(2.7, 0.3, 2.2))
-	pump_board.position = Vector3(47.0, 0.95, -66.5)
+	pump_board.position = Vector3(64.0, 0.95, -82.5)
 	f._root.add_child(pump_board)
 	f._part(pump_board, MeshKit.round_box(Vector3(2.7, 0.18, 2.2), 0.05), ForgeProps.wood(), Vector3(0, -0.09, 0))
 	for sx: float in [-1.0, 1.0]:
 		f._part(pump_board, MeshKit.round_box(Vector3(0.14, 0.24, 2.24), 0.03), f._iron, Vector3(sx * 1.1, -0.1, 0))
-	var base: Node3D = f._block(Vector3(2.6, 0.16, 2.1), Vector3(47.0, 0.08, -66.5), ForgeProps.wood(), false)
+	var base: Node3D = f._block(Vector3(2.6, 0.16, 2.1), Vector3(64.0, 0.08, -82.5), ForgeProps.wood(), false)
 	var lung := f._part(base, MeshKit.blob(4, 0.08, 2.0), Mats.toon(Color(0.42, 0.24, 0.14), {"outline": 0.012, "grain": 0.3, "grain_scale": 4.0}), Vector3(0, 0.32, 0), Vector3(1.22, 0.42, 0.98))
 	pump_board.set_meta("lung", lung)
-	f._part(f._root, MeshKit.tube(PackedVector3Array([Vector3(47, 0.3, -67.4), Vector3(47, 0.3, -69.0), Vector3(47, 0.55, -70.2)]), [0.22, 0.17, 0.12], 10, Vector3.UP), f._iron, Vector3.ZERO)
+	f._part(f._root, MeshKit.tube(PackedVector3Array([Vector3(64, 0.3, -83.4), Vector3(64, 0.3, -85.0), Vector3(64, 0.55, -86.2)]), [0.22, 0.17, 0.12], 10, Vector3.UP), f._iron, Vector3.ZERO)
 	# the banked coals, under their own ash, in the pilot's bowl
 	_coals = Mats.toon(Color(0.22, 0.12, 0.10), {"emission": Color(0.25, 0.04, 0.01), "outline": 0.0, "grain": 0.5, "grain_scale": 5.0})
 	for k in 7:
 		var a: float = k * 0.9
-		f._part(f._root, MeshKit.blob(k + 2, 0.25, 2.0), _coals, Vector3(47.0 + cos(a) * 0.36 * float(k > 0), 1.62, -70.6 + sin(a) * 0.36 * float(k > 0)), Vector3.ONE * 0.24)
-	_coal_light = lamp(Vector3(47.0, 2.4, -70.2), 0.5, 7.0, Color(1.0, 0.4, 0.12))
+		f._part(f._root, MeshKit.blob(k + 2, 0.25, 2.0), _coals, Vector3(64.0 + cos(a) * 0.36 * float(k > 0), 1.62, -86.6 + sin(a) * 0.36 * float(k > 0)), Vector3.ONE * 0.24)
+	_coal_light = lamp(Vector3(64.0, 2.4, -86.2), 0.5, 7.0, Color(1.0, 0.4, 0.12))
 	f.pilot.remove_from_group("flare_target")
 
 
@@ -427,7 +462,7 @@ func _tick_firebox(delta: float, ember: EmberPlayer) -> void:
 	var squash: float = 1.0 - smoothstep(0.0, 1.0, clampf((_pump_t - 0.12) / 0.5, 0.0, 1.0)) if _pump_t > 0.12 else _pump_t / 0.12
 	pump_board.position.y = 0.95 - 0.42 * squash
 	(pump_board.get_meta("lung") as Node3D).scale.y = 0.42 - 0.2 * squash
-	var on: bool = absf(p.x - 47.0) < 1.6 and absf(p.z + 66.5) < 1.35 and p.y > 0.3 and p.y < 1.4
+	var on: bool = absf(p.x - 64.0) < 1.6 and absf(p.z + 82.5) < 1.35 and p.y > 0.3 and p.y < 1.4
 	if ember.is_on_floor():
 		if on and _air > 0.16 and _pump_t > 0.3:
 			pump()
@@ -444,20 +479,20 @@ func _tick_firebox(delta: float, ember: EmberPlayer) -> void:
 # ====================================================================== the ladle chain
 
 func build_chain() -> void:
-	f._hall(64.5, 68.5, -60, -64, true)
-	tall_room(56, 78, -64, -86, 0.0, 9.0, {"s": [[66.5, 0.0]], "w": [[-79.0, 0.0]]})
-	f._pit(56, 78, -64, -86)
-	f._block(Vector3(24, 5.0, 1.0), Vector3(67, -2.5, -63.5), f._stone_dark)
-	f._block(Vector3(15.0, 5.0, 5.0), Vector3(70.5, -2.5, -66.5), f._stone)
-	f._block(Vector3(15.2, 0.2, 0.3), Vector3(70.5, -0.12, -69.02), f._trim, false)
-	f._block(Vector3(4.2, 5.0, 6.6), Vector3(58.1, -2.5, -79.9), f._stone)
-	f._block(Vector3(0.3, 0.2, 6.7), Vector3(60.22, -0.12, -79.9), f._trim, false)
-	f._slag(Vector3(67, -1.6, -75), Vector2(22, 22))
+	f._hall(84.5, 88.5, -75, -79, true)
+	tall_room(76, 98, -79, -101, 0.0, 9.0, {"s": [[86.5, 0.0]], "w": [[-94.0, 0.0]]})
+	f._pit(76, 98, -79, -101)
+	f._block(Vector3(24, 5.0, 1.0), Vector3(87, -2.5, -78.5), f._stone_dark)
+	f._block(Vector3(15.0, 5.0, 5.0), Vector3(90.5, -2.5, -81.5), f._stone)
+	f._block(Vector3(15.2, 0.2, 0.3), Vector3(90.5, -0.12, -84.02), f._trim, false)
+	f._block(Vector3(4.2, 5.0, 6.6), Vector3(78.1, -2.5, -94.9), f._stone)
+	f._block(Vector3(0.3, 0.2, 6.7), Vector3(80.22, -0.12, -94.9), f._trim, false)
+	f._slag(Vector3(87, -1.6, -90), Vector2(22, 22))
 	# the wall the chain runs under
-	for zc: float in [-85.4, -81.05]:
-		f._block(Vector3(1.6, 2.9, 1.2 if zc < -83.0 else 1.1), Vector3(69.0, -0.35, zc), f._stone_dark)
-	f._block(Vector3(1.6, 0.55, 5.5), Vector3(69.0, 1.03, -83.25), f._stone)
-	f._block(Vector3(1.75, 0.16, 5.6), Vector3(69.0, 1.2, -83.25), f._trim, false)
+	for zc: float in [-100.4, -96.05]:
+		f._block(Vector3(1.6, 2.9, 1.2 if zc < -98.0 else 1.1), Vector3(89.0, -0.35, zc), f._stone_dark)
+	f._block(Vector3(1.6, 0.55, 5.5), Vector3(89.0, 1.03, -98.25), f._stone)
+	f._block(Vector3(1.75, 0.16, 5.6), Vector3(89.0, 1.2, -98.25), f._trim, false)
 	# the rail, and what hangs from it
 	var b: Rect2 = CHAIN_BOX
 	var r := 2.2
@@ -499,14 +534,14 @@ func build_chain() -> void:
 		f._root.add_child(l)
 		l.position = _at_loop(_loop_len * i / LADLES)
 		ladles.append(l)
-	f._plate(Vector3(63.8, 0, -65.2), PI, T_CHAIN)
-	for at: Vector3 in [Vector3(72.0, 3.0, -64.62), Vector3(61.0, 3.0, -64.62), Vector3(77.4, 3.0, -72), Vector3(77.4, 3.0, -81), Vector3(56.62, 3.0, -74.4), Vector3(66.0, 3.0, -85.4)]:
+	f._plate(Vector3(83.8, 0, -80.2), PI, T_CHAIN)
+	for at: Vector3 in [Vector3(92.0, 3.0, -79.62), Vector3(81.0, 3.0, -79.62), Vector3(97.4, 3.0, -87), Vector3(97.4, 3.0, -96), Vector3(76.62, 3.0, -89.4), Vector3(86.0, 3.0, -100.4)]:
 		f._torch(at)
-	f.pots([Vector3(77.0, 0, -65.0), Vector3(76.2, 0, -65.1), Vector3(56.8, 0, -82.3)])
-	f.zone(63, 78, -64, -69, Vector3(66.5, 0.3, -66.0))
-	f.zone(56, 60.2, -76.6, -83.2, Vector3(58.0, 0.3, -79.0))
-	f._pack("chain", 63, 78, -64, -69, [["m", Vector3(70, 3.2, -76)]])
-	f._say(63, 78, -64, -69, "Flick: \"Look at those big ladles! Can we ride on them?\"")
+	f.pots([Vector3(97.0, 0, -80.0), Vector3(96.2, 0, -80.1), Vector3(76.8, 0, -97.3)])
+	f.zone(83, 98, -79, -84, Vector3(86.5, 0.3, -81.0))
+	f.zone(76, 80.2, -91.6, -98.2, Vector3(78.0, 0.3, -94.0))
+	f._pack("chain", 83, 98, -79, -84, [["m", Vector3(90, 3.2, -91)]])
+	f._say(83, 98, -79, -84, "Flick: \"Look at those big ladles! Can we ride on them?\"")
 
 
 func _at_loop(d: float) -> Vector3:
@@ -522,7 +557,7 @@ func _at_loop(d: float) -> Vector3:
 # ====================================================================== the casting floor
 
 func build_casting() -> void:
-	passage(43, 55, -77, -81, false)
+	passage(57, 75, -92, -96, false)
 	var body := StaticBody3D.new()
 	body.position = CAST
 	f._part(body, MeshKit.column([[-1.0, CAST_R + 1.2, CAST_R + 1.2], [0.0, CAST_R + 1.2, CAST_R + 1.2]], 24), f._stone, Vector3.ZERO)
@@ -535,7 +570,7 @@ func build_casting() -> void:
 	body.add_child(fc)
 	f._root.add_child(body)
 	# twelve sides; the way in is east, the way on south
-	var h := 7.4
+	var h := 9.6
 	for k in 12:
 		var a: float = k * TAU / 12.0
 		var out := Vector3(cos(a), 0, sin(a))
@@ -551,37 +586,46 @@ func build_casting() -> void:
 		else:
 			f._block(Vector3(1.0, h, w), at + Vector3(0, h * 0.5, 0), f._stone_dark).rotation.y = -a
 			f._block(Vector3(0.4, 0.5, w), CAST + out * (CAST_R - 0.1) + Vector3(0, 0.25, 0), f._trim, false).rotation.y = -a
-			if k % 2 == 1:
+			if k % 2 == 1 and k != 9:
 				f._torch(CAST + out * (CAST_R - 0.55) + Vector3(0, 3.0, 0))
 		f._block(Vector3(0.44, 0.45, w), CAST + out * (CAST_R - 0.1) + Vector3(0, h - 1.4, 0), f._trim, false).rotation.y = -a
 		# a rib from every corner to the crown
 		var c: float = a + PI / 12.0
 		var foot: Vector3 = CAST + Vector3(cos(c), 0, sin(c)) * (CAST_R / cos(PI / 12.0) - 0.15)
-		f._part(f._root, MeshKit.tube(PackedVector3Array([foot, foot + Vector3(0, h - 1.6, 0), foot.lerp(CAST, 0.3) + Vector3(0, h + 0.6, 0), foot.lerp(CAST, 0.7) + Vector3(0, h + 1.9, 0), CAST + Vector3(0, h + 2.2, 0)]), [0.34, 0.3, 0.27, 0.25, 0.3], 8, Vector3(-sin(c), 0, cos(c))), f._trim, Vector3.ZERO)
-	f._block(Vector3(24, 0.4, 24), CAST + Vector3(0, h + 2.6, 0), f._roof_mat, false)
+		f._part(f._root, MeshKit.tube(PackedVector3Array([foot, foot + Vector3(0, h - 1.6, 0), foot.lerp(CAST, 0.3) + Vector3(0, h + 0.7, 0), foot.lerp(CAST, 0.7) + Vector3(0, h + 2.0, 0), CAST + Vector3(0, h + 2.3, 0)]), [0.42, 0.38, 0.34, 0.3, 0.34], 8, Vector3(-sin(c), 0, cos(c))), f._trim, Vector3.ZERO)
+	f._block(Vector3(30, 0.4, 30), CAST + Vector3(0, h + 2.6, 0), f._roof_mat, false)
 	# the channels: a cross and a ring, let into the floor
 	_hot_mat = Mats.toon(Color(0.24, 0.12, 0.09), {"emission": Color(0.1, 0.02, 0.0), "outline": 0.0, "grain": 0.5, "grain_scale": 1.2})
 	# (they stop at the ring on the two sides with doors in them)
-	f._block(Vector3(14.8, 0.1, 1.1), CAST + Vector3(-1.8, -0.02, 0), _hot_mat, false)
-	f._block(Vector3(1.1, 0.1, 8.7), CAST + Vector3(0, -0.02, -4.85), _hot_mat, false)
-	f._block(Vector3(1.1, 0.1, 5.05), CAST + Vector3(0, -0.02, 3.0), _hot_mat, false)
-	f._part(f._root, MeshKit.ring(5.6, 5.6, Vector2(0.05, 0.55), 48), _hot_mat, CAST + Vector3(0, -0.012, 0))
+	f._block(Vector3(19.0, 0.1, 1.1), CAST + Vector3(-1.9, -0.02, 0), _hot_mat, false)
+	f._block(Vector3(1.1, 0.1, 11.2), CAST + Vector3(0, -0.02, -5.9), _hot_mat, false)
+	f._block(Vector3(1.1, 0.1, 6.9), CAST + Vector3(0, -0.02, 3.9), _hot_mat, false)
+	f._part(f._root, MeshKit.ring(CAST_RING, CAST_RING, Vector2(0.05, 0.55), 60), _hot_mat, CAST + Vector3(0, -0.012, 0))
 	for k in 4:
 		var a: float = k * PI * 0.5 + PI * 0.25
-		var at: Vector3 = CAST + Vector3(cos(a), 0, sin(a)) * 3.1
+		var at: Vector3 = CAST + Vector3(cos(a), 0, sin(a)) * 4.2
 		f._block(Vector3(1.9, 0.12, 1.2), at + Vector3(0, 0.0, 0), f._iron, false).rotation.y = -a
 		var made: Node3D = [ForgeProps.tool("shoe"), ForgeProps.tool("hammer"), ForgeProps.tool("tongs"), ForgeProps.tool("shoe")][k]
 		made.position = at + Vector3(0, 0.12, 0) + Vector3(sin(a), 0, -cos(a)) * 0.45
 		made.rotation = Vector3(PI * 0.5, -a, 0)
 		f._root.add_child(made)
-	_hot_light = lamp(CAST + Vector3(0, 1.4, 0), 0.6, 13.0, Color(1.0, 0.45, 0.12))
-	f._plate(CAST + Vector3(8.0, 0, 3.4), -PI * 0.5 - 0.2, T_CAST)
-	f.pots([CAST + Vector3(-8.2, 0, 3.6), CAST + Vector3(-8.6, 0, -2.6), CAST + Vector3(3.4, 0, -8.6)])
-	f.zone(23, 41, -70, -88, CAST + Vector3(8.6, 0.3, 0))
-	f._pack("casting", 23, 40, -70, -88, [["c", CAST + Vector3(-5, 0.3, 4)], ["c", CAST + Vector3(-5, 0.3, -4)], ["c", CAST + Vector3(1, 0.3, -7)], ["s", CAST + Vector3(-7.4, 0.1, 0.6)]])
+		f.dress_.hoop(CAST + Vector3(cos(a), 0, sin(a)) * 7.0 + Vector3(0, 6.0, 0), h + 1.8, 1.1, 2.6, 13.0)
+	# round the walls: beds of sand, what came out of them, and the hearths it was poured from
+	for q: Array in [[1, 11.7, "hammer"], [5, 11.7, "tongs"], [8, 11.7, "shoe"], [10, 11.7, "hammer"]]:
+		var a: float = float(q[0]) * TAU / 12.0
+		f.dress_.mould(CAST + Vector3(cos(a), 0, sin(a)) * float(q[1]), -PI * 0.5 - a, q[2])
+	for q: int in [4, 9]:
+		var a: float = q * TAU / 12.0
+		f.dress_.hearth(CAST + Vector3(cos(a), 0, sin(a)) * (CAST_R - 0.72), -PI * 0.5 - a, h - 1.7)
+	f.dress_.ingots(CAST + Vector3(cos(PI * 1.18), 0, sin(PI * 1.18)) * 11.6, 0.8)
+	_hot_light = lamp(CAST + Vector3(0, 1.4, 0), 0.6, 17.0, Color(1.0, 0.45, 0.12))
+	f._plate(CAST + Vector3(11.2, 0, 3.6), -PI * 0.5 - 0.2, T_CAST)
+	f.pots([CAST + Vector3(-11.4, 0, 3.2), CAST + Vector3(-11.7, 0, 2.2), CAST + Vector3(2.4, 0, -11.8)])
+	f.zone(30, 56, -81, -107, CAST + Vector3(11.6, 0.3, 0))
+	f._pack("casting", 30, 54, -81, -107, [["c", CAST + Vector3(-2.5, 0.3, 5)], ["c", CAST + Vector3(-4, 0.3, -4)], ["c", CAST + Vector3(3.5, 0.3, -6.5)], ["s", CAST + Vector3(-9.6, 0.1, 1.6)]])
 	# south, and down the passage to the Striker's door
-	f._hall(30, 34, -62, -69, true)
-	f.zone(30, 34, -62.8, -67.4, Vector3(32.0, 0.3, -66.4))
+	f._hall(41, 45, -74, -81, true)
+	f.zone(41, 45, -74.8, -79.4, Vector3(43.0, 0.3, -78.4))
 
 
 ## 0 cold, up to 1 as it warns, 2 when it burns.
@@ -610,28 +654,28 @@ func _tick_casting(delta: float, ember: EmberPlayer) -> void:
 
 func on_channel(p: Vector3) -> bool:
 	var q := Vector2(p.x - CAST.x, p.z - CAST.z)
-	if absf(p.y) > 0.4 or q.length() > CAST_R - 0.7:
+	if absf(p.y) > 0.4 or q.length() > CAST_R - 1.5:
 		return false
-	return (absf(q.x) < 0.5 and q.y < 5.6) or (absf(q.y) < 0.5 and q.x < 5.6) or absf(q.length() - 5.6) < 0.5
+	return (absf(q.x) < 0.5 and q.y < CAST_RING) or (absf(q.y) < 0.5 and q.x < CAST_RING) or absf(q.length() - CAST_RING) < 0.5
 
 
 # ====================================================================== the bellows loft: boards that breathe
 
 func build_boards() -> void:
 	# (built in the gallery section: y = Forge.UP)
-	f._block(Vector3(16, 0.8, 2.8), Vector3(-56, -0.4, -47.4), f._stone)
-	f._block(Vector3(16, 0.8, 2.2), Vector3(-56, -0.4, -56.9), f._stone)
-	f._pit(-64, -48, -46, -58)
-	f._block(Vector3(16, 4.4, 0.5), Vector3(-56, -2.6, -48.45), f._stone_dark)
-	f._block(Vector3(16, 4.4, 0.5), Vector3(-56, -2.6, -56.1), f._stone_dark)
-	for x: float in [-63.82, -48.18]:
+	f._block(Vector3(16, 0.8, 2.8), Vector3(-79, -0.4, -47.4), f._stone)
+	f._block(Vector3(16, 0.8, 2.2), Vector3(-79, -0.4, -56.9), f._stone)
+	f._pit(-87, -71, -46, -58)
+	f._block(Vector3(16, 4.4, 0.5), Vector3(-79, -2.6, -48.45), f._stone_dark)
+	f._block(Vector3(16, 4.4, 0.5), Vector3(-79, -2.6, -56.1), f._stone_dark)
+	for x: float in [-86.82, -71.18]:
 		for z: float in [-50.0, -54.0]:
 			f._block(Vector3(0.75, 4.2, 0.95), Vector3(x, -2.1, z), f._trim)
-	var pool: Dictionary = f._slag(Vector3(-56, Forge.UP - 3.2, -52.3), Vector2(16, 7.6))
+	var pool: Dictionary = f._slag(Vector3(-79, Forge.UP - 3.2, -52.3), Vector2(16, 7.6))
 	pool["y"] = Forge.UP - 2.8
 	for i in 3:
 		var b := mover(Vector3(2.7, 0.3, 1.9))
-		b.position = Vector3(-60.4 + i * 4.3, 0, -50.2 - i * 2.05)
+		b.position = Vector3(-83.4 + i * 4.3, 0, -50.2 - i * 2.05)
 		f._root.add_child(b)
 		f._part(b, MeshKit.round_box(Vector3(2.7, 0.2, 1.9), 0.05), ForgeProps.wood(), Vector3(0, -0.1, 0))
 		for sx: float in [-1.0, 1.0]:
@@ -661,16 +705,16 @@ func _tick_boards(delta: float) -> void:
 func build_stack() -> void:
 	# (built in floor coordinates: the way in is at y 9, the way out at y 4.5)
 	var y := Forge.TOP
-	for side: Array in [[-32.0, -29.0]]:
+	for side: Array in [[-38.0, -35.0]]:
 		var keep: Node3D = f._root
 		f.begin_section(y)
-		f._hall(side[0], side[1], -86, -90, false)
+		f._hall(side[0], side[1], -96, -100, false)
 		f.begin_section(4.5)
-		f._hall(-19, -15, -78, -82, true)
+		f._hall(-25, -21, -88, -92, true)
 		f._root = keep
-	tall_room(-29, -14.5, -82, -100, -5.0, 15.0, {"w": [[-88.0, y]], "s": [[-17.0, 4.5]]})
-	f._block(Vector3(16.5, 1.0, 20), Vector3(-21.75, -5.4, -91), f._stone_dark)
-	f._slag(Vector3(-21.75, -1.6, -91), Vector2(14.5, 18))
+	tall_room(-35, -20.5, -92, -110, -5.0, 15.0, {"w": [[-98.0, y]], "s": [[-23.0, 4.5]]})
+	f._block(Vector3(16.5, 1.0, 20), Vector3(-27.75, -5.4, -101), f._stone_dark)
+	f._slag(Vector3(-27.75, -1.6, -101), Vector2(14.5, 18))
 	# the great chimney, and the wall that ties it to the south side
 	var stack := StaticBody3D.new()
 	stack.position = STACK
@@ -683,20 +727,20 @@ func build_stack() -> void:
 	cs.position.y = 5.5
 	stack.add_child(cs)
 	f._root.add_child(stack)
-	f._block(Vector3(1.3, 19.9, 7.0), Vector3(STACK.x, 5.0, -85.3), f._stone_dark)
+	f._block(Vector3(1.3, 19.9, 7.0), Vector3(STACK.x, 5.0, -95.3), f._stone_dark)
 	# where she comes in, a shelf half-way, and where she goes out
-	ledge(-29, -25.6, -84, -92, y)
-	ledge(-25.4, -18.2, -96.9, -100, 6.8)
-	ledge(-19.4, -14.5, -82, -88, 4.5)
-	for q: Array in [[Vector3(-28.0, 8.5, -91.0)], [Vector3(-22.0, 6.3, -99.0)], [Vector3(-16.0, 4.0, -87.0)]]:
+	ledge(-35, -31.6, -94, -102, y)
+	ledge(-31.4, -24.2, -106.9, -110, 6.8)
+	ledge(-25.4, -20.5, -92, -98, 4.5)
+	for q: Array in [[Vector3(-34.0, 8.5, -101.0)], [Vector3(-28.0, 6.3, -109.0)], [Vector3(-22.0, 4.0, -97.0)]]:
 		f._part(f._root, MeshKit.tube(PackedVector3Array([(q[0] as Vector3) + Vector3(0, -2.0, 0), q[0]]), [0.12, 0.5], 7, Vector3.RIGHT), f._trim, Vector3.ZERO)
-	for at: Vector3 in [Vector3(-28.4, 12.0, -85.0), Vector3(-28.4, 12.0, -91.4), Vector3(-24.6, 9.8, -99.4), Vector3(-19.0, 9.8, -99.4), Vector3(-15.1, 7.6, -87.4), Vector3(-15.1, 7.6, -94.0)]:
+	for at: Vector3 in [Vector3(-34.4, 12.0, -95.0), Vector3(-34.4, 12.0, -101.4), Vector3(-30.6, 9.8, -109.4), Vector3(-25.0, 9.8, -109.4), Vector3(-21.1, 7.6, -97.4), Vector3(-21.1, 7.6, -104.0)]:
 		f._torch(at)
-	f._gems([Vector3(-24.6, 6.9, -98.4), Vector3(-22.0, 6.9, -98.6), Vector3(-19.4, 6.9, -98.4)], 5)
-	f.zone(-29, -25.5, -84, -92, Vector3(-27.4, y + 0.3, -88.0))
-	f.zone(-25.4, -18.2, -96.8, -100, Vector3(-22.0, 7.1, -98.4))
-	f.zone(-19.4, -14.5, -82, -88, Vector3(-17.0, 4.8, -84.0))
-	f._say(-29, -25, -84, -92, "Flick: \"It's a long way down, and it's hot at the bottom. Is that a ledge, behind the chimney?\"")
+	f._gems([Vector3(-30.6, 6.9, -108.4), Vector3(-28.0, 6.9, -108.6), Vector3(-25.4, 6.9, -108.4)], 5)
+	f.zone(-35, -31.5, -94, -102, Vector3(-33.4, y + 0.3, -98.0))
+	f.zone(-31.4, -24.2, -106.8, -110, Vector3(-28.0, 7.1, -108.4))
+	f.zone(-25.4, -20.5, -92, -98, Vector3(-23.0, 4.8, -94.0))
+	f._say(-35, -31, -94, -102, "Flick: \"It's a long way down, and it's hot at the bottom. Is that a ledge, behind the chimney?\"")
 
 
 # ====================================================================== the hoist shaft
@@ -704,35 +748,35 @@ func build_stack() -> void:
 func build_hoist() -> void:
 	var y0 := Forge.LOW
 	f.begin_section(y0)
-	f._hall(70, 74, -19, -23, true)
+	f._hall(90, 94, -19, -23, true)
 	f._root = f
-	f._block(Vector3(16, 1.0, 20), Vector3(71, y0 - 0.5, -32), f._stone_dark)
-	tall_room(64, 78, -23, -41, y0, 13.0, {"s": [[72.0, y0]], "w": [[-28.0, CRANE_Y]]})
+	f._block(Vector3(16, 1.0, 20), Vector3(91, y0 - 0.5, -32), f._stone_dark)
+	tall_room(84, 98, -23, -41, y0, 13.0, {"s": [[92.0, y0]], "w": [[-28.0, CRANE_Y]]})
 	# ledge after ledge, a metre and a half at a time, round the walls
-	ledge(75, 78, -29, -34, -2.5, y0)
-	ledge(74.6, 78, -36, -41, -1.0, y0)
-	ledge(69.4, 72.6, -37.8, -41, 0.5)
-	ledge(64, 67.4, -36.6, -41, 2.0, y0)
-	ledge(64, 66.8, -30.6, -34.8, 3.5)
-	ledge(68.6, 71.8, -29.2, -33.0, 5.0, y0)
-	ledge(64, 67.0, -25.0, -30.4, CRANE_Y)
+	ledge(95, 98, -29, -34, -2.5, y0)
+	ledge(94.6, 98, -36, -41, -1.0, y0)
+	ledge(89.4, 92.6, -37.8, -41, 0.5)
+	ledge(84, 87.4, -36.6, -41, 2.0, y0)
+	ledge(84, 86.8, -30.6, -34.8, 3.5)
+	ledge(88.6, 91.8, -29.2, -33.0, 5.0, y0)
+	ledge(84, 87.0, -25.0, -30.4, CRANE_Y)
 	# the hoist: a drum, a chain, a bucket that will never go anywhere again
-	f._part(f._root, MeshKit.column([[-1.4, 0.5, 0.5], [1.4, 0.5, 0.5]], 14), ForgeProps.rust(), Vector3(74.4, 11.0, -27.0)).rotation.z = PI * 0.5
+	f._part(f._root, MeshKit.column([[-1.4, 0.5, 0.5], [1.4, 0.5, 0.5]], 14), ForgeProps.rust(), Vector3(94.4, 11.0, -27.0)).rotation.z = PI * 0.5
 	var link: ArrayMesh = MeshKit.ring(0.13, 0.2, Vector2(0.04, 0.04), 10)
 	for k in 30:
-		f._part(f._root, link, f._iron, Vector3(74.4, 10.4 - k * 0.32, -27.0)).rotation = Vector3(PI * 0.5, 0, (k % 2) * PI * 0.5)
-	f._prop(ForgeProps.tub(Color(0.07, 0.06, 0.07), Color(0, 0, 0), 1.6), Vector3(74.4, y0, -27.0), 0.3, Vector3(1.7, 1.2, 1.7))
-	f._plate(Vector3(69.0, y0, -24.4), PI, T_HOIST)
-	for at: Vector3 in [Vector3(67.0, y0 + 3.0, -23.62), Vector3(77.4, y0 + 3.4, -27.0), Vector3(77.4, 2.6, -36.0), Vector3(71.0, 3.6, -40.4), Vector3(64.62, 5.4, -36.0), Vector3(64.62, 9.4, -31.6), Vector3(71.0, 9.0, -23.62)]:
+		f._part(f._root, link, f._iron, Vector3(94.4, 10.4 - k * 0.32, -27.0)).rotation = Vector3(PI * 0.5, 0, (k % 2) * PI * 0.5)
+	f._prop(ForgeProps.tub(Color(0.07, 0.06, 0.07), Color(0, 0, 0), 1.6), Vector3(94.4, y0, -27.0), 0.3, Vector3(1.7, 1.2, 1.7))
+	f._plate(Vector3(89.0, y0, -24.4), PI, T_HOIST)
+	for at: Vector3 in [Vector3(87.0, y0 + 3.0, -23.62), Vector3(97.4, y0 + 3.4, -27.0), Vector3(97.4, 2.6, -36.0), Vector3(91.0, 3.6, -40.4), Vector3(84.62, 5.4, -36.0), Vector3(84.62, 9.4, -31.6), Vector3(91.0, 9.0, -23.62)]:
 		f._torch(at)
-	f._gems([Vector3(76.4, -0.9, -38.6), Vector3(65.4, 2.1, -39.4), Vector3(70.2, 5.1, -31.2)], 5)
-	f.heart_pots([Vector3(65.0, y0, -24.0), Vector3(77.0, -1.0, -40.0)])
-	f.pots([Vector3(68.8, y0, -39.9)])
-	f.zone(64, 78, -23, -41, Vector3(72.0, y0 + 0.3, -24.6))
-	f._pack("hoist", 64, 78, -26, -41, [["c", Vector3(68, y0 + 0.3, -34)], ["m", Vector3(71, 3.6, -35)], ["m", Vector3(70, 7.6, -30)]])
-	f._say(64, 78, -23, -28, "Flick: \"We have to climb all the way up there. I'd carry you if I could, but I'm too small.\"")
+	f._gems([Vector3(96.4, -0.9, -38.6), Vector3(85.4, 2.1, -39.4), Vector3(90.2, 5.1, -31.2)], 5)
+	f.heart_pots([Vector3(85.0, y0, -24.0), Vector3(97.0, -1.0, -40.0)])
+	f.pots([Vector3(88.8, y0, -39.9)])
+	f.zone(84, 98, -23, -41, Vector3(92.0, y0 + 0.3, -24.6))
+	f._pack("hoist", 84, 98, -26, -41, [["c", Vector3(88, y0 + 0.3, -34)], ["m", Vector3(91, 3.6, -35)], ["m", Vector3(90, 7.6, -30)]])
+	f._say(84, 98, -23, -28, "Flick: \"We have to climb all the way up there. I'd carry you if I could, but I'm too small.\"")
 	f.begin_section(CRANE_Y)
-	passage(48, 63, -26, -30, false)
+	passage(58, 83, -26, -30, false)
 	f._root = f
 
 
@@ -742,8 +786,8 @@ func build_crane() -> void:
 	var y := CRANE_Y
 	# two rails the length of the room, and what is left of the deck between them
 	for z: float in [-26.7, -29.3]:
-		f._part(f._root, MeshKit.tube(PackedVector3Array([Vector3(17.0, y - 0.55, z), Vector3(47.0, y - 0.55, z)]), [0.17, 0.17], 6, Vector3.UP), f._iron, Vector3.ZERO)
-	for d: Array in [[43.0, 47.0], [36.6, 40.4], [30.4, 33.8], [24.4, 27.6]]:
+		f._part(f._root, MeshKit.tube(PackedVector3Array([Vector3(27.0, y - 0.55, z), Vector3(57.0, y - 0.55, z)]), [0.17, 0.17], 6, Vector3.UP), f._iron, Vector3.ZERO)
+	for d: Array in [[53.0, 57.0], [46.6, 50.4], [40.4, 43.8], [34.4, 37.6]]:
 		var x0: float = d[0]
 		var x1: float = d[1]
 		f._block(Vector3(x1 - x0, 0.4, 3.1), Vector3((x0 + x1) * 0.5, y - 0.2, -28.0), f._iron)
@@ -752,11 +796,11 @@ func build_crane() -> void:
 		for sz: float in [-1.0, 1.0]:
 			f._part(f._root, MeshKit.tube(PackedVector3Array([Vector3((x0 + x1) * 0.5, y, -28.0 + sz * 1.5), Vector3((x0 + x1) * 0.5, 12.9, -28.0 + sz * 1.5)]), [0.06, 0.06], 5, Vector3.RIGHT), f._iron, Vector3.ZERO)
 	# the west end: a landing over the ledge she first set out from
-	ledge(17, 21.6, -25.0, -33.0, y)
-	f._torch(Vector3(17.62, y + 2.6, -31.8))
-	f._torch(Vector3(46.4, y + 2.8, -32.0))
-	f.heart_pots([Vector3(17.9, y, -32.2), Vector3(18.8, y, -32.3)])
-	f._gems([Vector3(38.5, y + 0.1, -28), Vector3(32.1, y + 0.1, -28), Vector3(26.0, y + 0.1, -28)], 5)
+	ledge(27, 31.6, -25.0, -33.0, y)
+	f._torch(Vector3(27.62, y + 2.6, -31.8))
+	f._torch(Vector3(56.4, y + 2.8, -32.0))
+	f.heart_pots([Vector3(27.9, y, -32.2), Vector3(28.8, y, -32.3)])
+	f._gems([Vector3(48.5, y + 0.1, -28), Vector3(42.1, y + 0.1, -28), Vector3(36.0, y + 0.1, -28)], 5)
 
 
 ## The gantry's foes come only when she is up there. (The room below has its own.) And none before she stands on
@@ -769,15 +813,15 @@ func _tick_crane(p: Vector3) -> void:
 				if is_instance_valid(m) and m is Moth:
 					(m as Moth)._dive = 0.0
 					(m as Moth)._wait = maxf((m as Moth)._wait, 0.7)
-	if p.y < CRANE_Y - 0.6 or p.x < 17.0 or p.x > 47.0 or p.z > -24.0 or p.z < -42.0 or GameState.message_text != "":
+	if p.y < CRANE_Y - 0.6 or p.x < 27.0 or p.x > 57.0 or p.z > -24.0 or p.z < -42.0 or GameState.message_text != "":
 		return
 	if not _crane_said:
 		_crane_said = true
 		if not f.foes.has("crane"):
 			GameState.show_message("Flick: \"That's the slag race down there! We went over it, and we went under it too.\"")
 			return
-	if not f.foes.has("crane") and p.x < 40.3 and ember and ember.is_on_floor():
-		f.foes["crane"] = [f._spawn("c", Vector3(19.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(33.0, CRANE_Y + 3.0, -31.0))]
+	if not f.foes.has("crane") and p.x < 50.3 and ember and ember.is_on_floor():
+		f.foes["crane"] = [f._spawn("c", Vector3(29.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(43.0, CRANE_Y + 3.0, -31.0))]
 
 
 # ====================================================================== every step

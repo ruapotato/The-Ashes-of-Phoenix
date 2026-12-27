@@ -202,7 +202,7 @@ func _stillwater() -> void:
 
 func _striker() -> void:
 	var f: Forge = await enter("forge", 2)
-	put(Vector3(33.0, 0.2, -54.0))
+	put(Vector3(44.0, 0.2, -54.0))
 	for i in 200:
 		if is_instance_valid(f.striker):
 			break

@@ -660,7 +660,7 @@ func _forge() -> void:
 		t.on_flare(t.global_position + Vector3(0, 0.8, 0))
 	await _frames(100)
 	GameState.clear_all_messages()
-	await tp(Vector3(-25.0, 0.1, -55.5), 20)
+	await tp(Vector3(-34.0, 0.1, -56.75), 20)
 	kill_small()
 	(f._touch["anvil"] as Interactable).action.call()
 	await _frames(5)
@@ -668,16 +668,16 @@ func _forge() -> void:
 	f.chest_key1._inter.action.call()
 	GameState.clear_all_messages()
 	f.steps.open_loop()
-	await tp(Vector3(43.0, 0.1, -38.0), 20)
+	await tp(Vector3(53.0, 0.1, -38.0), 20)
 	kill_small()
 	lock_of(f.lock1).action.call()
 	await _frames(120)
-	await tp(Vector3(19.5, 0.1, -33.0), 20)
+	await tp(Vector3(29.5, 0.1, -33.0), 20)
 	kill_small()
 	f.bell.on_flare(f.bell.global_position)
 	await _frames(90)
 	GameState.clear_all_messages()
-	await tp(Vector3(45.5, 0.1, -55.5), 30)
+	await tp(Vector3(59.0, 0.1, -68.7), 30)
 	kill_small()
 	for i in 3:
 		f.fit.take(ForgeFit.KINDS[i], ForgeFit.FIT[i])
@@ -691,16 +691,16 @@ func _forge() -> void:
 	f.coal_pilot.on_flare(f.coal_pilot.global_position + Vector3(0, 0.8, 0))
 	await _frames(60)
 	GameState.clear_all_messages()
-	await tp(Vector3(62.0, 0.1, -54.0), 20)
+	await tp(Vector3(85.0, 0.1, -66.0), 20)
 	for id: String in Forge.QUENCH:
 		(f.baths[id] as Interactable).action.call()
 		GameState.clear_all_messages()
-	await tp(Vector3(42.0, 0.1, -54.0), 20)
+	await tp(Vector3(56.0, 0.1, -66.0), 20)
 	kill_small()
 	lock_of(f.lock2).action.call()
 	await _frames(120)
 	GameState.clear_all_messages()
-	await tp(Vector3(30.0, 0.1, -54.0), 5)
+	await tp(Vector3(38.8, 0.1, -54.0), 5)
 	for i in 240:
 		GameState.clear_all_messages()
 		await get_tree().physics_frame
@@ -727,36 +727,36 @@ func _forge() -> void:
 	await _forge_kept("(a) forge", f, false)
 
 	# ---- the next step proceeds: as ash through the bars to the cell, and key 3
-	await tp(Vector3(21.0, 0.1, -14.0), 20)
+	await tp(Vector3(29.25, 0.1, -10.0), 20)
 	f.chest_key3._inter.action.call()
 	await _frames(5)
 	GameState.clear_all_messages()
 	kill_small()
 	ok("(a) forge: the NEXT STEP proceeds - key 3 taken from the barred cell", GameState.keys == 1 and f.chest_key3.taken)
 
-	await quit_and_load("forge", Vector3(21.0, 0.1, -14.0), ["hearth", "anvil", "k1", "loop", "l1", "step", "furnace_open", "furnace_lit", "coal", "k2", "l2", "striker", "k3"])
+	await quit_and_load("forge", Vector3(29.25, 0.1, -10.0), ["hearth", "anvil", "k1", "loop", "l1", "step", "furnace_open", "furnace_lit", "coal", "k2", "l2", "striker", "k3"])
 	f = main.area
 	await _forge_kept("(b) forge", f, true)
 
 	# ---- finish it from the restored state
-	await tp(Vector3(-56.0, Forge.UP + 0.1, -40.0), 20)
+	await tp(Vector3(-79.0, Forge.UP + 0.1, -40.0), 20)
 	kill_small()
 	lock_of(f.lock3).action.call()
 	await _frames(120)
-	await tp(Vector3(-40.0, Forge.TOP + 0.1, -88.0), 20)
+	await tp(Vector3(-50.0, Forge.TOP + 0.1, -98.0), 20)
 	kill_small()
 	f.chest_key4._inter.action.call()
 	GameState.clear_all_messages()
 	f.winch.action.call()
 	await _frames(220)
 	GameState.clear_all_messages()
-	await tp(Vector3(30.0, Forge.LOW + 0.1, -33.0), 40)
+	await tp(Vector3(40.0, Forge.LOW + 0.1, -33.0), 40)
 	var bed_ok: bool = absf(ember.global_position.y - Forge.LOW) < 0.5 and GameState.hearts == GameState.max_hearts
-	await tp(Vector3(34.0, Forge.LOW + 0.1, -26.5), 20)
+	await tp(Vector3(44.0, Forge.LOW + 0.1, -26.5), 20)
 	lock_of(f.lock4).action.call()
 	await _frames(120)
 	ok("finish: lock 3 opens with the kept key, key 4 and the winch at the top, the Slag Race runs dry and its bed can be walked, lock 4 opens; no small key left over", is_open(f.lock3) and f.race_dry and bed_ok and is_open(f.lock4) and GameState.keys == 0 and shut_locks() == 0)
-	await tp(Vector3(34.0, Forge.LOW + 0.1, -13.0), 10)
+	await tp(Vector3(44.0, Forge.LOW + 0.1, -13.0), 10)
 	for i in 6000:
 		GameState.clear_all_messages()
 		GameState.heal_full()
@@ -775,7 +775,7 @@ func _forge() -> void:
 	await _frames(120)
 	ok("finish: the Cinder Pit's three waves cleared, the BOSS KEY taken, the great door opens", f.pit_state == 2 and is_open(f._pit_out) and is_open(f.boss_door) and not GameState.boss_key)
 	var hearts0: int = GameState.max_hearts
-	await tp(Vector3(0, 0.1, -68.5), 5)
+	await tp(Vector3(0, 0.1, -71.5), 5)
 	for i in 240:
 		GameState.clear_all_messages()
 		await get_tree().physics_frame
@@ -793,14 +793,14 @@ func _forge() -> void:
 			ember.velocity = Vector3.ZERO
 			b.take_hit(ember, 1)
 		elif b.caged(ember.global_position):
-			ember.global_position = Vector3(8.0, 0.1, -70.0)
+			ember.global_position = Vector3(11.6, 0.1, -74.8)
 		if i % 30 == 0:
 			kill_small()
 		await get_tree().physics_frame
 	await _frames(150)
 	GameState.clear_all_messages()
 	ok("finish: the Last Fire wakes and is put out - the dungeon can be completed from the restored state (no soft-lock): +1 heart", woke and f.boss_state == 2 and is_open(f._boss_out) and GameState.max_hearts == hearts0 + 1 and GameState.flag("forge_boss"))
-	await tp(Vector3(5.0, 0.1, -98.0), 10)
+	await tp(Vector3(5.0, 0.1, -110.0), 10)
 	f.exit_it.action.call()
 	for i in 900:
 		await get_tree().physics_frame
@@ -808,7 +808,7 @@ func _forge() -> void:
 			break
 	await enter("forge")
 	f = main.area
-	await tp(Vector3(0, 0.1, -72.0), 90)
+	await tp(Vector3(0, 0.1, -78.0), 90)
 	ok("after completion, entered again: the Last Fire stays out (no boss, no cage, the Crucible seals nothing), no second heart", f.boss == null and f._cage.is_empty() and f.boss_state == 0 and is_open(f.boss_door) and is_open(f._boss_out) and f._boss_in.position.y < 0.0 and GameState.max_hearts == hearts0 + 1)
 	var k0: int = GameState.keys
 	f.chest_key4.open()
@@ -828,7 +828,7 @@ func _forge_kept(tag: String, f: Forge, later: bool) -> void:
 	ok("%s: the Great Furnace stays LIT - pilot burning, four drafts blowing, the coal cellar open" % tag, f.furnace_lit and f.pilot.lit and f.drafts.size() == 4 and f.coal_pilot.lit and is_open(f._door_coal))
 	ok("%s: locks 1 and 2 stay open, locks 3 and 4 and the great door stay shut" % tag, is_open(f.lock1) and not lock_of(f.lock1).enabled and is_open(f.lock2) and not is_open(f.lock3) and not is_open(f.lock4) and lock_of(f.lock4).enabled and not is_open(f.boss_door))
 	ok("%s: key 1's chest and the ash chest stand open and empty; ASH FORM is kept" % tag, f.chest_key1.taken and not f.chest_key1._inter.enabled and not f.chest_ash._inter.enabled and GameState.has_item("ashform"))
-	await tp(Vector3(30.0, 0.1, -54.0), 5)
+	await tp(Vector3(38.8, 0.1, -54.0), 5)
 	for i in 120:
 		GameState.clear_all_messages()
 		await get_tree().physics_frame

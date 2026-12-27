@@ -12,7 +12,7 @@ const LIMIT := 150.0
 const FIGHTS: Array = [
 	["sanctum", 0, 3, [["cinders", Vector3(-14.4, 0.3, -21)], ["niche", Vector3(-14.4, 0.3, -51)], ["undercroft", Vector3(-15.4, -4.2, -42.0)]]],
 	["shrine", 1, 4, [["reeds", Vector3(17.0, 0.3, -41)], ["threedoors", Vector3(16.5, 0.3, -91)]]],
-	["forge", 2, 5, [["furnace", Vector3(41, 0.3, -55)], ["pit", Vector3(34, -3.7, -16.0)], ["gallery", Vector3(-50.5, 9.3, -85.6)]]],
+	["forge", 2, 5, [["furnace", Vector3(54, 0.3, -58)], ["pit", Vector3(44, -3.7, -15.0)], ["gallery", Vector3(-64.5, 9.3, -98.0)]]],
 	["heartwood", 4, 6, [["taproot", null], ["amber", null], ["twonests", null]]],
 	["keep", 6, 7, [["kitchen", null], ["hall", null], ["gaol", null], ["armoury", null]]],
 	["aerie", 8, 8, [["sails", null], ["works", null], ["slats", null]]],
