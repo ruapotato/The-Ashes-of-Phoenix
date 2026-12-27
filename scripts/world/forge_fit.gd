@@ -187,7 +187,7 @@ func _process(_delta: float) -> void:
 	if ember == null:
 		return
 	var p: Vector3 = ember.global_position
-	if p.x < 38.4 or p.x > 55.6 or p.z > -45.4 or p.z < -62.6:
+	if p.x < 49.4 or p.x > 78.6 or p.z > -49.4 or p.z < -78.6:
 		put_back()
 		GameState.show_message("Flick: \"Let's not leave it lying around.\" You put it back on the rack.")
 		return

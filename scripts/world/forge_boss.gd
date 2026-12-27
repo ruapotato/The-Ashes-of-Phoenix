@@ -53,7 +53,7 @@ func _init() -> void:
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.5, 0.15)
 	_light.light_energy = 2.0
-	_light.omni_range = 22.0
+	_light.omni_range = 28.0
 	_light.position.y = 3.0
 	add_child(_light)
 
@@ -70,7 +70,7 @@ func _ready() -> void:
 	_floor.visible = false
 	add_child(_floor)
 	_fire = CPUParticles3D.new()
-	_fire.amount = 240
+	_fire.amount = int(0.42 * half.x * half.y * 4.0)
 	_fire.lifetime = 0.7
 	_fire.emitting = false
 	_fire.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
@@ -266,7 +266,7 @@ func _summon() -> void:
 		if alive >= 3:
 			return
 		var c := Cinderling.new()
-		c.position = position + Vector3(sx * (half.x - 2.0), 0.3, (half.y - 2.0) * (1.0 if randf() < 0.5 else -1.0))
+		c.position = position + Vector3(sx * minf(half.x - 2.0, 9.0), 0.3, minf(half.y - 2.0, 9.0) * (1.0 if randf() < 0.5 else -1.0))
 		get_parent().add_child(c)
 		_adds.append(c)
 		alive += 1

@@ -1,12 +1,12 @@
 class_name HeartwoodRoots
 extends HeartwoodKit
-## The Heartwood, lowest level: the Roots (floor y = -18). Dark, wet, and cut off from the rest until the
+## The Heartwood, lowest level: the Roots (floor y = -21). Dark, wet, and cut off from the rest until the
 ## Deathwatch is beaten and the first tap is turned.
 ##
 ##   Root Stair -> Blind Roots -> the Dry Cistern -> Deathwatch Court (mid-boss) -> the First Nest (the egg)
 ##   -> the Taproot (first tap) ; the Cistern then carries the egg under a wall into the Lamp Cell (key 3)
 
-const LOW := -18.0
+const LOW := -21.0
 
 const T_BLIND := "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound."
 const T_CISTERN := "THE CISTERN\n\nThe tree drinks from here. Any extra sap flows north, under the wall, into the lamp room.\nThere is no door to the lamp room on this side. Only something very small could get in with the sap."
@@ -47,44 +47,55 @@ func _build_roots() -> void:
 
 func _root_stair() -> void:
 	var r: Room = enter("stairtop")
-	r.back = Vector3(0, -8.7, -11.2)
+	r.back = Vector3(0, -8.7, -13.0)
 	# a shelf inside the door, then the long way round and down
 	var shelf := PackedVector2Array()
 	for i in 13:
 		shelf.append(r.edge(lerpf(-2.05, -1.05, i / 12.0), 0.5))
 	for i in 7:
 		var a: float = lerpf(-1.05, -2.05, i / 6.0)
-		shelf.append(Vector2(r.c.x + cos(a) * 3.4, r.c.z + sin(a) * 3.4))
+		shelf.append(Vector2(r.c.x + cos(a) * 5.2, r.c.z + sin(a) * 5.2))
 	slab([shelf], r.c.y, 0.7, rings("roots", Vector2(3, -20), 0.5))
 	enter("stairlow")
-	winding(Vector2(r.c.x, r.c.z), 3.4, 7.1, -1.10, 2.62, r.c.y, LOW, "roots")
+	winding(Vector2(r.c.x, r.c.z), 5.2, 9.1, -1.10, 2.62, r.c.y, LOW, "roots")
 	dress_room("stairlow", 5)
 	shelves(R("stairtop"), 0.3, 1.2, 4, 0.5, Color(0.30, 0.78, 0.72), 0.8)
 	shelves(R("stairtop"), 2.6, 1.6, 4, 0.5, Color(0.30, 0.78, 0.72), 0.8)
-	hanging(R("stairtop"), 7, 3.0, 3)
+	hanging(R("stairtop"), 9, 3.4, 3)
+	# down in the well of it, a pale thing grows that has never seen the day
+	enter("stairlow")
+	for k in 7:
+		var a: float = k * 0.9 + 0.3
+		var at := Vector3(cos(a) * (1.0 + 0.35 * (k % 3)), LOW, -5.5 + sin(a) * (1.0 + 0.35 * (k % 3)))
+		var tall: float = 0.7 + 0.4 * (k % 4)
+		_part(_root, MeshKit.column([[0.0, 0.09, 0.09], [tall * 0.7, 0.06, 0.06], [tall, 0.05, 0.05]], 8), paint("stalk", Color(0.62, 0.66, 0.62), {"outline": 0.008}), at)
+		_part(_root, MeshKit.column([[0.0, 0.34, 0.34], [0.06, 0.30, 0.30], [0.16, 0.16, 0.16], [0.20, 0.02, 0.02]], 12), _mat("cap", func() -> ShaderMaterial: return Mats.toon(Color(0.30, 0.78, 0.72), {"emission": Color(0.16, 0.52, 0.46), "outline": 0.008})), at + Vector3(0, tall - 0.03, 0))
+	_light(Vector3(0, LOW + 1.8, -5.5), Color(0.40, 0.86, 0.80), 1.8, 9.0)
+	_light(Vector3(0, LOW + 14.0, -5.5), Color(0.56, 0.78, 0.80), 2.4, 13.0)
 	R("stairlow").back = Vector3(0, LOW + 0.3, -7.5)
 	_say("stairtop", "Flick: \"It smells like old rain down here. And like beetles. Really big beetles.\"")
 	_pack("stair", "stairlow", [["m", Vector3(-2, LOW + 3.0, -5)], ["m", Vector3(2, LOW + 3.0, -3)]])
-	pots([Vector3(4.6, LOW, -8.6), Vector3(3.8, LOW, -9.4)])
+	pots([Vector3(3.4, LOW, -8.6), Vector3(2.6, LOW, -9.0)])
 
 
 func _blind_roots() -> void:
 	var r: Room = enter("blind")
-	r.back = Vector3(-15.8, LOW + 0.3, -5.5)
-	carving(Vector3(-16.2, LOW, -8.6), -0.6, T_BLIND, "Read the scratches")
+	r.back = Vector3(-14.2, LOW + 0.3, -5.5)
+	carving(Vector3(-14.8, LOW, -9.0), -0.6, T_BLIND, "Read the scratches")
 	# great roots stand through the room like pillars, and lean on one another
-	for e: Array in [[-20.5, -8.4, 0.5], [-24.0, -3.0, 0.62], [-28.6, -7.2, 0.55], [-31.6, -3.2, 0.5]]:
+	for e: Array in [[-19.6, -9.4, 0.55], [-19.0, -0.6, 0.45], [-24.4, -3.0, 0.70], [-29.6, -7.8, 0.60], [-25.4, 1.6, 0.42], [-32.8, -1.8, 0.55]]:
 		var x: float = e[0]
 		var z: float = e[1]
-		root(PackedVector3Array([Vector3(x, LOW - 0.4, z), Vector3(x + 0.25, LOW + 1.6, z + 0.2), Vector3(x - 0.1, LOW + 3.6, z - 0.1), Vector3(x + 0.6, LOW + 6.4, z + 0.5)]), float(e[2]) * 1.25, float(e[2]) * 0.8, "roots", true)
-	hanging(r, 12, 3.4, 8)
-	dress_room("blind", 6)
-	_light(Vector3(-24, LOW + 5.0, -6.0), Color(0.52, 0.74, 0.80), 1.7, 13.0)
+		root(MeshKit.bezier(Vector3(x, LOW - 0.4, z), Vector3(x + 0.7, LOW + 2.4, z + 0.5), Vector3(x - 0.5, LOW + 4.8, z - 0.4), Vector3(x + 0.6, LOW + 8.2, z + 0.5), 9), float(e[2]) * 1.25, float(e[2]) * 0.8, "roots", true)
+	hanging(r, 17, 4.2, 8)
+	dress_room("blind", 8)
+	_light(Vector3(-20, LOW + 5.6, -6.0), Color(0.52, 0.74, 0.80), 2.6, 15.0)
+	_light(Vector3(-31, LOW + 5.6, -5.0), Color(0.52, 0.74, 0.80), 2.6, 15.0)
 	litter(r, 14, 4, Color(0.55, 0.58, 0.62))
-	var c := _coins("hw_blind", "You find an old lunch box with 30 SUNSTONES in it.", Vector3(-33.0, LOW, -4.6), PI * 0.5, 30)
+	var c := _coins("hw_blind", "You find an old lunch box with 30 SUNSTONES in it.", Vector3(-35.6, LOW, -4.6), PI * 0.5, 30)
 	c.name = "BlindChest"
 	_say("blind", "Flick: (very, very quietly) \"Ember, don't run. They'll hear us.\"")
-	_pack("blind", "blind", [["h", Vector3(-24.5, LOW + 0.1, -8.6)], ["h", Vector3(-29.5, LOW + 0.1, -3.4)]])
+	_pack("blind", "blind", [["h", Vector3(-25.0, LOW + 0.1, -9.6)], ["h", Vector3(-30.0, LOW + 0.1, -3.0)]])
 
 
 ## A chest of sunstones that is found once.
@@ -100,37 +111,44 @@ func _coins(flag: String, text: String, pos: Vector3, yaw: float, amount: int) -
 
 func _cistern() -> void:
 	var r: Room = enter("cistern")
-	r.back = Vector3(-25, LOW + 0.3, -21.0)
-	sap("cis_pool", "cistern", disc_poly(Vector2(-25, -30), 5.2, 30), Vector3(0, 0, -1.3))
-	sap("cis_run", "cistern", rect_poly(-25.8, -24.2, -48.7, -34.8), Vector3(0, 0, -1.6), false)
-	carving(Vector3(-20.6, LOW, -37.6), 0.5, T_CISTERN)
+	r.back = Vector3(-28, LOW + 0.3, -21.8)
+	sap("cis_pool", "cistern", disc_poly(Vector2(-30, -32), 5.2, 30), Vector3(0, 0, -1.3))
+	sap("cis_run", "cistern", rect_poly(-30.8, -29.2, -52.2, -36.8), Vector3(0, 0, -1.6), false)
+	carving(Vector3(-24.6, LOW, -40.2), 0.5, T_CISTERN)
 	# the old spout over the pool: a root with its mouth open
-	root(PackedVector3Array([Vector3(-36.0, LOW + 4.2, -26.0), Vector3(-33.0, LOW + 4.6, -27.5), Vector3(-30.0, LOW + 4.1, -28.8), Vector3(-28.4, LOW + 3.0, -29.4)]), 0.75, 0.42, "roots")
-	hanging(r, 10, 2.4, 15)
-	dress_room("cistern", 7)
-	_light(Vector3(-25, LOW + 5.6, -30), Color(0.60, 0.80, 0.84), 1.9, 14.0)
+	root(PackedVector3Array([Vector3(-43.0, LOW + 4.8, -27.0), Vector3(-39.0, LOW + 5.4, -29.0), Vector3(-35.4, LOW + 4.8, -30.6), Vector3(-33.4, LOW + 3.4, -31.4)]), 0.95, 0.48, "roots")
+	hanging(r, 14, 3.4, 15)
+	dress_room("cistern", 9)
+	# where the water used to stand it has left its marks: a kerb of roots worn smooth, all round the pond
+	for i in 22:
+		var a: float = TAU * i / 22.0
+		var b_: float = a + TAU / 22.0
+		if absf(-30.0 + cos((a + b_) * 0.5) * 5.6 + 30.0) < 1.5 and sin((a + b_) * 0.5) < 0.0:
+			continue               # (not over the channel)
+		root(PackedVector3Array([Vector3(-30 + cos(a) * 5.55, LOW - 0.02, -32 + sin(a) * 5.55), Vector3(-30 + cos((a + b_) * 0.5) * 5.7, LOW + 0.04, -32 + sin((a + b_) * 0.5) * 5.7), Vector3(-30 + cos(b_) * 5.55, LOW - 0.02, -32 + sin(b_) * 5.55)]), 0.11, 0.09, "roots")
+	_light(Vector3(-30, LOW + 6.4, -32), Color(0.60, 0.80, 0.84), 3.4, 19.0)
 	litter(r, 12, 9, Color(0.5, 0.52, 0.58))
-	pots([Vector3(-33.6, LOW, -34.4), Vector3(-33.0, LOW, -35.2), Vector3(-17.0, LOW, -24.2)])
-	_pack("cistern", "cistern", [["c", Vector3(-31.5, LOW + 0.3, -34)], ["c", Vector3(-19, LOW + 0.3, -36)], ["m", Vector3(-25, LOW + 3.4, -30)], ["m", Vector3(-22, LOW + 3.4, -27)]])
+	pots([Vector3(-40.6, LOW, -35.4), Vector3(-40.0, LOW, -36.4), Vector3(-20.4, LOW, -26.2)])
+	_pack("cistern", "cistern", [["c", Vector3(-37.5, LOW + 0.3, -30)], ["c", Vector3(-23, LOW + 0.3, -34)], ["m", Vector3(-31, LOW + 3.4, -31)], ["m", Vector3(-26, LOW + 3.4, -28)]])
 	_say("cistern", "Flick: \"There's no water in this pond. I bet it was a nice one.\"", func() -> bool: return not done("tap1"))
 
 
 func _court() -> void:
 	var r: Room = enter("court")
-	r.back = Vector3(-16.2, LOW + 0.3, -31.0)
+	r.back = Vector3(-19.4, LOW + 0.3, -33.0)
 	_court_in = way_door("cistern", "court", false, 0.75)
 	_court_out = way_door("court", "vault", true, 0.4)
 	_court_south = way_door("court", "stairlow", true, 0.3)
 	for k in 4:
 		var a: float = PI * 0.25 + k * PI * 0.5
-		var p := Vector3(cos(a) * 6.3, LOW, -30 + sin(a) * 6.3)
-		root(PackedVector3Array([p + Vector3(0, -0.4, 0), p + Vector3(0.1, 1.8, 0.1), p + Vector3(-0.1, 4.0, 0), p + Vector3(cos(a) * 0.6, 6.6, sin(a) * 0.6)]), 0.92, 0.62, "roots", true)
+		var p := Vector3(cos(a) * 8.6, LOW, -32 + sin(a) * 8.6)
+		root(MeshKit.bezier(p + Vector3(0, -0.4, 0), p + Vector3(0.5, 2.6, 0.3), p + Vector3(-0.5, 6.0, -0.2), p + Vector3(cos(a) * 1.0, 9.6, sin(a) * 1.0), 9), 1.05, 0.66, "roots", true)
 		for j in 4:
 			var b: float = a + j * PI * 0.5 + 0.5
 			root(MeshKit.bezier(p + Vector3(cos(b) * 0.5, 0.8, sin(b) * 0.5), p + Vector3(cos(b) * 0.9, 0.35, sin(b) * 0.9), p + Vector3(cos(b) * 1.2, 0.12, sin(b) * 1.2), p + Vector3(cos(b) * 1.6, -0.05, sin(b) * 1.6), 5), 0.26, 0.05, "roots")
 	# it has eaten its way about in here for a very long time: round borings in the wall
-	for i in 9:
-		var a: float = 0.55 + i * 0.66
+	for i in 13:
+		var a: float = 0.40 + i * 0.47
 		if absf(cos(a)) > 0.93 or absf(sin(a)) > 0.93:
 			continue                  # not across a doorway
 		var hold := Node3D.new()
@@ -138,24 +156,40 @@ func _court() -> void:
 		_root.add_child(hold)
 		_part(hold, MeshKit.ring(0.42, 0.42, Vector2(0.10, 0.10), 18), wood("roots"), Vector3.ZERO).rotation.x = PI * 0.5
 		_part(hold, _ball, paint("hole", Color(0.02, 0.015, 0.02), {"outline": 0.0, "rim": 0.0}), Vector3(0, 0, -0.05), Vector3(0.40, 0.40, 0.06))
-	dress_room("court", 6)
-	_light(Vector3(0, LOW + 5.6, -30), Color(0.72, 0.86, 0.86), 3.4, 15.0)
-	beam(Vector3(2.0, LOW + 6.6, -32.0), Vector3(0, LOW + 0.1, -30), 0.6, 3.0, Color(0.70, 0.90, 0.88), 0.12)
-	litter(r, 16, 21, Color(0.42, 0.40, 0.42))
-	fight_pots("beetle", [Vector3(-8.0, LOW, -36.6), Vector3(8.0, LOW, -36.6), Vector3(8.4, LOW, -23.6), Vector3(-8.2, LOW, -23.4)], func() -> int: return beetle_state)
+	dress_room("court", 9)
+	# the dust of three hundred years of eating, thrown up in drifts at the foot of the wall, and the runs it has worn
+	for i in 15:
+		var a: float = 0.21 + i * TAU / 15.0
+		if absf(cos(a)) > 0.95 or absf(sin(a)) > 0.95:
+			continue
+		var e: Vector2 = r.edge(a, -0.7)
+		_part(_root, MeshKit.blob(i + 3, 0.3, 1.8, 0.5), paint("frass", Color(0.42, 0.33, 0.24), {"outline": 0.0, "grain": 0.6, "grain_scale": 7.0}), Vector3(e.x, LOW + 0.05, e.y), Vector3(1.5 + 0.5 * sin(i * 2.0), 0.34 + 0.12 * cos(i * 3.0), 0.8)).rotation.y = PI * 0.5 - a
+	for i in 9:
+		var a: float = i * 0.71
+		var o := Vector3(cos(a), 0, sin(a))
+		var s := Vector3(-o.z, 0, o.x)
+		var off: float = 3.4 * sin(i * 2.4)
+		root(PackedVector3Array([Vector3(0, LOW - 0.075, -32) + o * 11.5 + s * off, Vector3(0, LOW - 0.055, -32) + s * off * 1.15, Vector3(0, LOW - 0.075, -32) - o * 11.5 + s * off]), 0.10, 0.10, "roots")
+	_light(Vector3(0, LOW + 7.2, -32), Color(0.72, 0.86, 0.86), 4.2, 21.0)
+	for k in 4:
+		_light(Vector3(cos(k * PI * 0.5) * 9.5, LOW + 3.4, -32 + sin(k * PI * 0.5) * 9.5), Color(0.50, 0.82, 0.80), 1.3, 9.0)
+	hanging(r, 9, 3.0, 23)
+	beam(Vector3(2.0, LOW + 9.6, -34.0), Vector3(0, LOW + 0.1, -32), 0.6, 4.0, Color(0.70, 0.90, 0.88), 0.12)
+	litter(r, 30, 21, Color(0.42, 0.40, 0.42))
+	fight_pots("beetle", [Vector3(-11.6, LOW, -38.0), Vector3(11.6, LOW, -38.0), Vector3(11.8, LOW, -26.4), Vector3(-11.6, LOW, -26.0), Vector3(5.4, LOW, -43.6)], func() -> int: return beetle_state)
 	enter("cistern")
-	carving(Vector3(-15.6, LOW, -26.4), -PI * 0.5, T_COURT, "Read the warning")
+	carving(Vector3(-19.6, LOW, -28.0), -PI * 0.5, T_COURT, "Read the warning")
 
 
 var _mercy := false
 
 func _tick_beetle(ember: EmberPlayer) -> void:
 	# somebody who comes to its door badly hurt finds a little warmth there first (once a visit)
-	if not _mercy and beetle_state == 0 and GameState.hearts * 2 <= GameState.max_hearts and ember.global_position.distance_to(Vector3(-17.4, LOW, -30.0)) < 4.5:
+	if not _mercy and beetle_state == 0 and GameState.hearts * 2 <= GameState.max_hearts and ember.global_position.distance_to(Vector3(-20.4, LOW, -32.0)) < 4.5:
 		_mercy = true
 		for sz: float in [-1.4, 0.0, 1.4]:
 			var h := HeartPickup.new()
-			h.position = Vector3(-17.4, LOW, -30.0 + sz)
+			h.position = Vector3(-20.4, LOW, -32.0 + sz)
 			add_child(h)
 	var inside: bool = R("court").has(ember.global_position, 0.2)
 	match beetle_state:
@@ -169,8 +203,9 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 			if _beetle_pending and GameState.message_text == "":
 				_beetle_pending = false
 				beetle = HeartwoodBeetle.new()
-				beetle.arena = Vector3(0, LOW, -30)
-				beetle.position = Vector3(3.0, LOW + 0.1, -30)
+				beetle.arena = Vector3(0, LOW, -32)
+				beetle.arena_r = 11.6
+				beetle.position = Vector3(3.0, LOW + 0.1, -32)
 				add_child(beetle)
 				beetle.died.connect(_on_beetle_down)
 			elif not _beetle_pending and not inside:
@@ -186,7 +221,7 @@ func _on_beetle_down() -> void:
 	for k in 3:
 		var h := HeartPickup.new()
 		add_child(h)
-		h.global_position = Vector3(cos(k * 2.1) * 1.6, LOW, -30 + sin(k * 2.1) * 1.6)
+		h.global_position = Vector3(cos(k * 2.1) * 1.6, LOW, -32 + sin(k * 2.1) * 1.6)
 	for d: StaticBody3D in [_court_in, _court_out, _court_south]:
 		_move_door(d, true)
 	tell("The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south.\n---\nFlick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
@@ -194,12 +229,12 @@ func _on_beetle_down() -> void:
 
 func _first_nest() -> void:
 	var r: Room = enter("vault")
-	r.back = Vector3(0, LOW + 0.3, -47.2)
+	r.back = Vector3(0, LOW + 0.3, -52.2)
 	# the oldest nest in the tree, as wide as a cart
-	nest(Vector3(0, LOW, -55.6), 2.1)
-	slab([disc_poly(Vector2(0, -55.6), 1.25, 20)], LOW + 0.34, 0.34, paint("down", Color(0.62, 0.56, 0.50), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0}))
+	nest(Vector3(0, LOW, -60.6), 2.1)
+	slab([disc_poly(Vector2(0, -60.6), 1.25, 20)], LOW + 0.34, 0.34, paint("down", Color(0.62, 0.56, 0.50), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0}))
 	chest_egg = Chest.new("egg", "You found the PHOENIX EGG!\n\nPress {egg} to put it down. Press {egg} again, wherever you are, and you will burn up and hatch out of the egg, right where you left it.\n\nIf you hold {egg}, the egg comes back to your hand.")
-	chest_egg.position = Vector3(0, LOW + 0.34, -55.6)
+	chest_egg.position = Vector3(0, LOW + 0.34, -60.6)
 	_root.add_child(chest_egg)
 	chest_egg.opened.connect(func() -> void:
 		mark("egg")
@@ -207,40 +242,50 @@ func _first_nest() -> void:
 		tell("Flick: \"You picked it up like it was yours. Weren't you worried it would break?\"\n---\nFlick: \"If you're going to burn up, please warn me first. I just grew a new tail feather.\""))
 	nest_plate = EggPlate.new(0.8, true)
 	dull(nest_plate)
-	nest_plate.position = Vector3(-3.4, LOW, -50.6)
+	nest_plate.position = Vector3(-3.4, LOW, -55.6)
 	_root.add_child(nest_plate)
 	nest_plate.changed.connect(func(down: bool) -> void:
 		if not done("tap1"):
 			_move_door(door_nest, down))
 	door_nest = way_door("vault", "taproot", true, 0.3)
-	carving(Vector3(-2.0, LOW, -48.6), PI + 0.35, T_NEST)
-	mural(Vector3(3.9, LOW + 2.3, -57.4), -0.62, "This painting is much older than the others. It shows a small figure curled up inside an egg. Next to it, the same figure is standing outside, holding the broken shell.\n\nIt has bright red hair.", Color(0.30, 0.44, 0.28))
-	beam(Vector3(1.5, LOW + 6.2, -57.5), Vector3(0, LOW + 0.2, -55.4), 0.5, 1.9, Color(1.0, 0.72, 0.4), 0.20)
-	_light(Vector3(0, LOW + 3.6, -55.0), Color(1.0, 0.70, 0.40), 2.6, 9.0)
+	carving(Vector3(-2.0, LOW, -53.6), PI + 0.35, T_NEST)
+	mural(Vector3(4.4, LOW + 2.3, -63.3), -0.62, "This painting is much older than the others. It shows a small figure curled up inside an egg. Next to it, the same figure is standing outside, holding the broken shell.\n\nIt has bright red hair.", Color(0.30, 0.44, 0.28))
+	beam(Vector3(1.5, LOW + 7.4, -62.5), Vector3(0, LOW + 0.2, -60.4), 0.5, 1.9, Color(1.0, 0.72, 0.4), 0.20)
+	_light(Vector3(0, LOW + 3.6, -60.0), Color(1.0, 0.70, 0.40), 2.6, 9.0)
 	hanging(r, 6, 2.0, 5)
 	litter(r, 26, 31, Color(0.95, 0.52, 0.25))
-	dress_room("vault", 5, [Vector3(3.9, 0, -57.4)])
+	dress_room("vault", 5, [Vector3(4.4, 0, -63.3)])
 
 
 func _set_nest_glow() -> void:
-	_light(Vector3(-3.4, LOW + 1.2, -50.6), Color(1.0, 0.7, 0.35), 1.6, 5.0, R("vault").node)
+	_light(Vector3(-3.4, LOW + 1.2, -55.6), Color(1.0, 0.7, 0.35), 1.6, 5.0, R("vault").node)
 
 
 func _taproot() -> void:
 	var r: Room = enter("taproot")
-	r.back = Vector3(17.0, LOW + 0.3, -52.5)
-	_tap1_node = HeartwoodProps.tap_wheel(self, Vector3(25.4, LOW, -52.5), -PI * 0.5)
+	r.back = Vector3(14.2, LOW + 0.3, -57.5)
+	_tap1_node = HeartwoodProps.tap_wheel(self, Vector3(31.6, LOW, -57.5), -PI * 0.5)
 	tap1_it = Interactable.new("Turn the tap", 2.4, _turn_tap1)
 	tap1_it.position = Vector3(0, 1.0, 1.4)
 	_tap1_node.add_child(tap1_it)
-	carving(Vector3(22.6, LOW, -56.0), 0.2, T_TAP1)
+	carving(Vector3(27.6, LOW, -61.4), -0.5, T_TAP1)
 	for k in 7:
 		var a: float = -1.1 + k * 0.37
-		root(MeshKit.bezier(Vector3(25.8, LOW + 1.6 + 0.3 * k, -52.5), Vector3(27.0, LOW + 3.0, -52.5 + sin(a) * 2.0), Vector3(27.4, LOW + 3.8, -52.5 + sin(a) * 4.0), Vector3(27.9 - absf(a), LOW + 5.4, -52.5 + sin(a) * 6.0), 8), 0.30, 0.10, "sap")
-	hanging(r, 6, 2.2, 6)
-	dress_room("taproot", 5)
-	pots([Vector3(18.4, LOW, -57.4), Vector3(17.8, LOW, -56.6), Vector3(20.4, LOW, -47.4)])
-	_pack("taproot", "taproot", [["mantis", Vector3(22.6, LOW + 0.1, -52.0)], ["c", Vector3(24, LOW + 0.3, -48.5)]])
+		root(MeshKit.bezier(Vector3(32.0, LOW + 1.6 + 0.3 * k, -57.5), Vector3(33.4, LOW + 3.6, -57.5 + sin(a) * 3.0), Vector3(33.8, LOW + 5.0, -57.5 + sin(a) * 5.6), Vector3(35.8 - 3.0 * a * a, LOW + 7.0, -57.5 + sin(a) * 9.6), 9), 0.36, 0.12, "sap")
+	hanging(r, 13, 3.6, 6)
+	dress_room("taproot", 9)
+	litter(r, 24, 22, Color(0.5, 0.52, 0.58))
+	# the root itself comes down through the roof, as thick as a tower, and goes on down: everything in here leans on it
+	for e: Array in [[17.6, -64.6, 0.8, 1.5], [18.0, -50.2, 0.7, -1.4], [28.0, -49.6, 0.62, -1.0], [27.4, -66.0, 0.7, 1.2]]:
+		var p := Vector3(e[0], LOW, e[1])
+		root(MeshKit.bezier(p + Vector3(0, -0.4, 0), p + Vector3(0.6, 2.6, 0.3), p + Vector3(-0.5, 5.6, float(e[3]) * 0.2), p + Vector3(0.5, 9.6, float(e[3])), 9), float(e[2]) * 1.2, float(e[2]) * 0.75, "roots", true)
+		for j in 4:
+			var b: float = j * PI * 0.5 + float(e[0])
+			root(MeshKit.bezier(p + Vector3(cos(b) * 0.4, 0.8, sin(b) * 0.4), p + Vector3(cos(b) * 0.9, 0.35, sin(b) * 0.9), p + Vector3(cos(b) * 1.3, 0.12, sin(b) * 1.3), p + Vector3(cos(b) * 1.8, -0.05, sin(b) * 1.8), 5), 0.24, 0.05, "roots")
+	_light(Vector3(22.5, LOW + 6.4, -57.5), Color(0.66, 0.84, 0.84), 4.0, 19.0)
+	_light(Vector3(31.0, LOW + 3.0, -55.6), Color(1.0, 0.70, 0.40), 1.8, 9.0)
+	pots([Vector3(14.6, LOW, -62.4), Vector3(14.2, LOW, -61.4), Vector3(21.6, LOW, -46.9)])
+	_pack("taproot", "taproot", [["mantis", Vector3(24.0, LOW + 0.1, -57.0)], ["c", Vector3(24.5, LOW + 0.3, -52.0)]])
 
 
 func _turn_tap1() -> void:
@@ -264,8 +309,8 @@ func _spin(n: Node3D) -> void:
 
 func _lamp_cell() -> void:
 	var r: Room = enter("lampcell")
-	r.back = Vector3(-21.5, LOW + 0.3, -53.0)
-	var c := Vector2(-25, -50.2)
+	r.back = Vector3(-24.0, LOW + 0.3, -58.0)
+	var c := Vector2(-30, -53.7)
 	sap("cell_basin", "lampcell", disc_poly(c, 1.7, 20), Vector3(0, 0, -0.7), false)
 	for k in 4:
 		var a: float = PI * 0.25 + k * PI * 0.5
@@ -276,12 +321,12 @@ func _lamp_cell() -> void:
 		cell_lamps.append(l)
 	key_source("k3")
 	door_cell = way_door("lampcell", "vault", true, 0.12)
-	carving(Vector3(-25.0, LOW, -55.6), 0.0, T_CELL)
+	carving(Vector3(-30.0, LOW, -59.6), 0.0, T_CELL)
 	litter(r, 14, 77, Color(0.7, 0.66, 0.6))
 	hanging(r, 5, 1.6, 2)
 	for a: float in [0.9, 2.4, 3.6, 5.6]:
 		shelves(r, a, 1.4, 3, 0.45, Color(0.40, 0.38, 0.44))
-	_pack("cell", "lampcell", [["m", Vector3(-28, LOW + 3.0, -56)], ["m", Vector3(-22, LOW + 3.0, -57)]], func() -> bool: return done("lamps"))
+	_pack("cell", "lampcell", [["m", Vector3(-33, LOW + 3.0, -60)], ["m", Vector3(-27, LOW + 3.0, -61)]], func() -> bool: return done("lamps"))
 
 
 func _on_cell_lamp() -> void:
@@ -299,7 +344,7 @@ func _on_cell_lamp() -> void:
 
 func _cell_chest() -> void:
 	_root = R("lampcell").node
-	chest_k3 = key_chest(Vector3(-29.6, LOW, -54.6), PI * 0.5 + 0.2, false, "k3")
+	chest_k3 = key_chest(Vector3(-35.2, LOW, -58.6), PI * 0.5 + 0.2, false, "k3")
 	_root = self
 
 

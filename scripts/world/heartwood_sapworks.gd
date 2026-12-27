@@ -176,13 +176,13 @@ func _sluice() -> void:
 	r.back = Vector3(0, WORKS + 0.3, -49.4)
 	var bed := func(id: String, x0: float, x1: float, z0: float, z1: float, flow: Vector3, lit: bool = false) -> void:
 		sap(id, "sluice", rect_poly(x0, x1, z0, z1), flow, lit)
-	bed.call("s_in", -0.8, 0.8, -65.8, -58.3, Vector3(0, 0, 1.4), true)
+	bed.call("s_in", -0.8, 0.8, -70.8, -58.3, Vector3(0, 0, 1.4), true)
 	bed.call("s_heart", -0.8, 0.8, -58.3, -56.7, Vector3.ZERO)
 	bed.call("s_w1", -3.8, -0.8, -58.3, -56.7, Vector3(-1.4, 0, 0))
 	bed.call("s_wj", -5.4, -3.8, -58.3, -56.7, Vector3.ZERO)
 	bed.call("s_w2", -5.4, -3.8, -56.7, -55.3, Vector3(0, 0, 1.4))
 	bed.call("s_w3", -5.4, -3.8, -55.3, -53.7, Vector3(-1.4, 0, 0))
-	bed.call("s_w4", -15.7, -5.4, -55.3, -53.7, Vector3(-1.6, 0, 0), true)
+	bed.call("s_w4", -18.2, -5.4, -55.3, -53.7, Vector3(-1.6, 0, 0), true)
 	bed.call("s_wd", -5.4, -3.8, -62.4, -58.3, Vector3(0, 0, -1.2))
 	bed.call("s_e1", 0.8, 3.8, -58.3, -56.7, Vector3(1.4, 0, 0))
 	bed.call("s_ej", 3.8, 5.4, -58.3, -56.7, Vector3.ZERO)
@@ -204,9 +204,17 @@ func _sluice() -> void:
 		lever_its.append(lv[0])
 		_lever_arms.append(lv[1])
 	carving(Vector3(-4.8, WORKS, -50.2), 0.6, T_SLUICE)
-	dress_room("sluice", 7)
-	pots([Vector3(-7.4, WORKS, -51.0), Vector3(7.6, WORKS, -52.0), Vector3(7.0, WORKS, -61.6)])
-	litter(r, 10, 60)
+	dress_room("sluice", 9)
+	pots([Vector3(-7.4, WORKS, -51.0), Vector3(9.4, WORKS, -52.4), Vector3(8.8, WORKS, -64.6), Vector3(-9.6, WORKS, -64.2)])
+	litter(r, 18, 60)
+	hanging(r, 7, 2.2, 61)
+	# spare boards for the gates, stacked where they were left, and lumps the spout has dripped over the years
+	for e: Array in [[8.6, -61.4, 0.5], [-9.4, -61.0, -0.4]]:
+		for k in 4:
+			_part(_root, MeshKit.round_box(Vector3(1.7, 0.13, 0.95), 0.04, 0.03, k), door_wood(), Vector3(float(e[0]) + 0.05 * k, WORKS + 0.07 + k * 0.135, float(e[1]))).rotation.y = float(e[2]) + 0.09 * sin(k * 2.0)
+	HeartwoodProps.amber(self, Vector3(-4.4, WORKS, -67.0), 1.1, "feather", 0.5)
+	HeartwoodProps.amber(self, Vector3(4.6, WORKS, -67.2), 0.9, "beetle", -0.5)
+	_light(Vector3(0, WORKS + 4.8, -62.0), Color(1.0, 0.70, 0.38), 2.2, 13.0)
 	_pack("sluice", "sluice", [["t", Vector3(1.5, WORKS + 0.1, -54.6)]])
 	_say("sluice", "Flick: \"Three levers! I want to pull all of them.\"")
 
@@ -288,27 +296,27 @@ func _unclench(at_once: bool) -> void:
 
 func _amber_hall() -> void:
 	var r: Room = enter("amber")
-	r.back = Vector3(-17.6, WORKS + 0.3, -60.0)
-	sap("a_run", "amber", rect_poly(-24.0, -15.7, -55.3, -53.7), Vector3(-1.6, 0, 0))
-	sap("a_end", "amber", rect_poly(-41.4, -24.0, -55.3, -53.7), Vector3(-1.6, 0, 0), false)
-	grille = bars(Vector3(-24.0, WORKS - 0.35, -54.5), Vector3(0.2, 1.0, 1.6))
+	r.back = Vector3(-20.0, WORKS + 0.3, -60.0)
+	sap("a_run", "amber", rect_poly(-30.0, -18.2, -55.3, -53.7), Vector3(-1.6, 0, 0))
+	sap("a_end", "amber", rect_poly(-50.9, -30.0, -55.3, -53.7), Vector3(-1.6, 0, 0), false)
+	grille = bars(Vector3(-30.0, WORKS - 0.35, -54.5), Vector3(0.2, 1.0, 1.6))
 	grille.set_meta("shut_y", grille.position.y)
 	# beyond the grating the stream goes on under a hollow log: what is to go down it must come down it
 	var trunk := StaticBody3D.new()
 	_root.add_child(trunk)
 	for sz: float in [-1.0, 1.0]:
-		WorldProps.collider(trunk, Vector3(7.6, 1.1, 0.3), Vector3(-28.4, WORKS + 0.45, -54.5 + sz * 1.0))
-	WorldProps.collider(trunk, Vector3(7.6, 0.3, 2.2), Vector3(-28.4, WORKS + 0.98, -54.5))
+		WorldProps.collider(trunk, Vector3(11.4, 1.1, 0.3), Vector3(-36.3, WORKS + 0.45, -54.5 + sz * 1.0))
+	WorldProps.collider(trunk, Vector3(11.4, 0.3, 2.2), Vector3(-36.3, WORKS + 0.98, -54.5))
 	var arch := PackedVector3Array()
 	var idx := PackedInt32Array()
 	var uvs := PackedVector2Array()
-	for i in 12:
+	for i in 17:
 		for j in 11:
 			var a: float = PI * j / 10.0
 			var rad: float = 1.18 + 0.07 * sin(i * 1.7 + j)
-			arch.append(Vector3(-24.5 - i * 0.74, WORKS - 0.05 + sin(a) * rad, -54.5 + cos(a) * rad))
+			arch.append(Vector3(-30.5 - i * 0.74, WORKS - 0.05 + sin(a) * rad, -54.5 + cos(a) * rad))
 			uvs.append(Vector2(j * 0.36, i * 0.74))
-	for i in 11:
+	for i in 16:
 		for j in 10:
 			var p: int = i * 11 + j
 			idx.append_array(PackedInt32Array([p, p + 1, p + 11, p + 1, p + 12, p + 11]))
@@ -319,44 +327,51 @@ func _amber_hall() -> void:
 			idx[i + 1] = idx[i + 2]
 			idx[i + 2] = t
 	_part(_root, MeshKit.build(arch, uvs, idx), bark("sap"), Vector3.ZERO)
-	_part(_root, MeshKit.ring(1.14, 1.14, Vector2(0.13, 0.13), 24), wood("sap"), Vector3(-24.5, WORKS - 0.05, -54.5)).rotation = Vector3(0, 0, PI * 0.5)
+	_part(_root, MeshKit.ring(1.14, 1.14, Vector2(0.13, 0.13), 24), wood("sap"), Vector3(-30.5, WORKS - 0.05, -54.5)).rotation = Vector3(0, 0, PI * 0.5)
 	grille_plate = EggPlate.new(0.95, false)
 	dull(grille_plate)
-	grille_plate.position = Vector3(-22.6, WORKS, -62.0)
+	grille_plate.position = Vector3(-28.6, WORKS, -62.0)
 	_root.add_child(grille_plate)
 	grille_plate.changed.connect(func(down: bool) -> void:
 		create_tween().tween_property(grille, "position:y", float(grille.get_meta("shut_y")) + (1.3 if down else 0.0), 0.5))
-	carving(Vector3(-19.4, WORKS, -62.2), 0.3, T_AMBER)
-	HeartwoodProps.amber(self, Vector3(-29.0, WORKS, -61.4), 1.5, "feather", 0.7)
-	HeartwoodProps.amber(self, Vector3(-19.4, WORKS, -51.6), 1.1, "beetle", 2.6)
-	HeartwoodProps.amber(self, Vector3(-29.2, WORKS, -51.6), 1.2, "nest", 2.0)
+	carving(Vector3(-24.6, WORKS, -62.4), 0.3, T_AMBER)
+	# (they stand round the walls like people waiting: the biggest is twice her height)
+	HeartwoodProps.amber(self, Vector3(-37.6, WORKS, -63.4), 1.9, "feather", 0.9)
+	HeartwoodProps.amber(self, Vector3(-22.4, WORKS, -49.6), 1.3, "beetle", 2.6)
+	HeartwoodProps.amber(self, Vector3(-37.4, WORKS, -49.8), 1.5, "nest", 2.2)
+	HeartwoodProps.amber(self, Vector3(-31.6, WORKS, -67.0), 1.4, "beetle", 0.1)
+	HeartwoodProps.amber(self, Vector3(-22.8, WORKS, -65.4), 1.0, "nest", -0.6)
+	HeartwoodProps.amber(self, Vector3(-30.6, WORKS, -47.4), 0.9, "feather", 3.0)
+	_light(Vector3(-30.0, WORKS + 6.4, -60.0), Color(1.0, 0.72, 0.38), 3.0, 17.0)
+	_light(Vector3(-28.0, WORKS + 5.6, -50.0), Color(1.0, 0.66, 0.34), 2.0, 13.0)
+	hanging(r, 9, 2.8, 17)
 	var look := Interactable.new("Look into the amber", 2.0, func() -> void: tell("There is a red and gold feather in the amber. It is as long as your arm.\n---\nFlick: \"That's much too big to be from one of us. What kind of bird has feathers like THAT?\""))
-	look.position = Vector3(-28.2, WORKS + 1.0, -60.0)
+	look.position = Vector3(-36.6, WORKS + 1.0, -61.7)
 	_root.add_child(look)
 	door_weigh = way_door("amber", "weigh", true, 0.4)
 	lock_years = way_lock("amber", "years", "l_years", 0.5)
-	dress_room("amber", 7)
-	litter(r, 12, 16)
-	pots([Vector3(-31.0, WORKS, -57.8), Vector3(-17.2, WORKS, -58.0)])
-	_pack("amber", "amber", [["c", Vector3(-22, WORKS + 0.3, -52)], ["m", Vector3(-24, WORKS + 3.2, -58)], ["m", Vector3(-27, WORKS + 3.2, -60)]])
-	_pack("amber2", "amber", [["mantis", Vector3(-26, WORKS + 0.1, -59.6)]], once_down("amber", 1))
+	dress_room("amber", 9)
+	litter(r, 24, 16)
+	pots([Vector3(-41.0, WORKS, -57.4), Vector3(-19.4, WORKS, -57.6), Vector3(-26.6, WORKS, -67.6)])
+	_pack("amber", "amber", [["c", Vector3(-26, WORKS + 0.3, -57.6)], ["m", Vector3(-28, WORKS + 3.2, -59)], ["m", Vector3(-32, WORKS + 3.2, -62)]])
+	_pack("amber2", "amber", [["mantis", Vector3(-30.5, WORKS + 0.1, -60.6)]], once_down("amber", 1))
 
 
 # ====================================================================== the weigh room
 
 func _weigh_room() -> void:
 	var r: Room = enter("weigh")
-	r.back = Vector3(-40.6, WORKS + 0.3, -59.2)
-	sap("w_basin", "weigh", disc_poly(Vector2(-42.6, -54.5), 1.5, 18), Vector3(-0.7, 0, 0))
-	var bar: Array = lever(Vector3(-40.2, WORKS, -62.2), PI * 0.75, "Lift the bar on the door", func() -> void:
+	r.back = Vector3(-50.1, WORKS + 0.3, -59.2)
+	sap("w_basin", "weigh", disc_poly(Vector2(-52.1, -54.5), 1.5, 18), Vector3(-0.7, 0, 0))
+	var bar: Array = lever(Vector3(-49.7, WORKS, -62.2), PI * 0.75, "Lift the bar on the door", func() -> void:
 		if not done("weigh_door"):
 			mark("weigh_door")
 			_move_door(door_weigh, true)
 			tell("You lift the bar, and the door to the Amber Hall opens."))
 	bar[0].reach = 1.8
-	carving(Vector3(-42.8, WORKS, -58.4), PI * 0.5, T_WEIGH)
+	carving(Vector3(-52.3, WORKS, -58.4), PI * 0.5, T_WEIGH)
 	# the scale
-	var c := Vector3(-47.4, WORKS, -56.6)
+	var c := Vector3(-56.9, WORKS, -56.6)
 	var post := StaticBody3D.new()
 	post.position = c
 	_root.add_child(post)
@@ -533,8 +548,8 @@ func _knock() -> void:
 		_shuffle()
 		var list: Array = foes.get("weigh", [])
 		if alive(list) < 2:
-			list.append_array(_spawn("c", Vector3(-49, WORKS + 0.3, -52)))
-			list.append_array(_spawn("c", Vector3(-44, WORKS + 0.3, -61)))
+			list.append_array(_spawn("c", Vector3(-58.5, WORKS + 0.3, -52)))
+			list.append_array(_spawn("c", Vector3(-53.5, WORKS + 0.3, -61)))
 			foes["weigh"] = list
 
 

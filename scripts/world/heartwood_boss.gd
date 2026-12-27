@@ -16,7 +16,7 @@ signal died
 
 const MAX_HP := 12
 const EACH := 4                # blows it feels at one opening
-const FLOOR_R := 12.6
+const FLOOR_R := 16.2
 const SHY := 5.5               # on its feet, it will not go for the egg if she is nearer to it than this
 const DIGEST := 8.0
 
@@ -410,12 +410,12 @@ func _physics_process(delta: float) -> void:
 		"beat":
 			# a wind outward from it: a raised shield holds her ground
 			_gust = 1.0
-			if to.length() < 13.0:
+			if to.length() < 17.0:
 				FoeKit.carry(ember, to.normalized() * delta * (2.0 if ember.guarding else 6.5))
 			if egg != null and egg != _egg:
 				var e: Vector3 = egg.global_position - global_position
 				e.y = 0.0
-				if egg.global_position.distance_to(home) < 11.0:
+				if egg.global_position.distance_to(home) < 14.6:
 					egg.drift += e.normalized() * 4.0
 			if not _hit_once and to.length() < 4.6 and ember.global_position.y < global_position.y + 2.0:
 				_hit_once = true
@@ -425,7 +425,7 @@ func _physics_process(delta: float) -> void:
 		"hop_up":
 			_turn(to, 3.0, delta)
 			if _timer > 0.25:
-				_spot = _clamp_spot(ember.global_position, 99.0)
+				_spot = _clamp_spot(ember.global_position, 21.0)
 			_mark(_spot, 2.6, 1.0 - _timer / 0.9)
 			if _timer <= 0.0:
 				state = "hop"
@@ -453,7 +453,7 @@ func _physics_process(delta: float) -> void:
 				var e: Vector3 = _spot - global_position
 				e.y = 0.0
 				_turn(e, 5.0, delta)
-				if stage == 2 and e.length() > 4.2:
+				if (stage == 2 and e.length() > 4.2) or e.length() > 11.0:      # (it will leave its stones for an egg, if it must)
 					global_position += e.normalized() * delta * 7.0
 				if _timer <= 0.0:
 					_swallow(egg)
@@ -474,7 +474,7 @@ func _physics_process(delta: float) -> void:
 			# a long shallow swoop through the spot and up the other side
 			var u: float = clampf(1.0 - _timer / 1.15, 0.0, 1.0)
 			var far: Vector3 = _spot + (_spot - _from) * Vector3(1, 0, 1) * 0.7
-			far = home + ((far - home) * Vector3(1, 0, 1)).limit_length(11.5) + Vector3(0, 7.0, 0)
+			far = home + ((far - home) * Vector3(1, 0, 1)).limit_length(15.0) + Vector3(0, 7.0, 0)
 			var low := Vector3(_spot.x, home.y + 0.2, _spot.z)
 			var was: Vector3 = global_position
 			global_position = _from.bezier_interpolate(low + (_from - low) * 0.25, low + (far - low) * 0.12, far, u)
@@ -598,7 +598,7 @@ func _hatch_chicks(_ember: EmberPlayer) -> void:
 
 ## It has seen an egg that is not its own. Once it has looked at it long enough, it goes for it.
 func _covet(egg: PhoenixEgg, ember: EmberPlayer, delta: float) -> void:
-	if egg.global_position.y < home.y - 2.0 or Vector2(egg.global_position.x - home.x, egg.global_position.z - home.z).length() > 15.0:
+	if egg.global_position.y < home.y - 2.0 or Vector2(egg.global_position.x - home.x, egg.global_position.z - home.z).length() > 18.8:
 		return
 	if _wary > 0.0:
 		if not _hints.has("wary") and state == "idle" and hp < MAX_HP:
@@ -665,14 +665,14 @@ func _turn(to: Vector3, rate: float, delta: float) -> void:
 ## Round and round over the nest. Its wind rolls the egg along beneath it.
 func _soar(delta: float, egg: PhoenixEgg) -> void:
 	_fly_a += delta * 0.75
-	var want: Vector3 = home + Vector3(cos(_fly_a) * 8.0, 6.4 + sin(_t * 1.3) * 0.5, sin(_fly_a) * 8.0)
+	var want: Vector3 = home + Vector3(cos(_fly_a) * 10.0, 6.4 + sin(_t * 1.3) * 0.5, sin(_fly_a) * 10.0)
 	global_position = global_position.lerp(want, 1.0 - exp(-2.2 * delta))
 	_turn(Vector3(-sin(_fly_a), 0, cos(_fly_a)), 3.0, delta)
 	if egg != null and egg != _egg:
 		var o: Vector3 = egg.global_position - home
 		o.y = 0.0
 		var swirl := Vector3(-o.z, 0, o.x).normalized() * 1.7 if o.length() > 0.5 else Vector3(1, 0, 0)
-		egg.drift += swirl - o * (0.25 if o.length() > 8.0 else 0.0)
+		egg.drift += swirl - o * (0.25 if o.length() > 10.0 else 0.0)
 
 
 func _mark(at: Vector3, rad: float, k: float) -> void:
@@ -693,7 +693,7 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	d.y = 0.0
 	if d.length() >= before and d.length() < _ring_r and ember.is_on_floor():
 		ember.hurt(1, global_position)
-	if _ring_r > 13.0:
+	if _ring_r > 17.0:
 		_ring_r = -1.0
 		_ring.visible = false
 

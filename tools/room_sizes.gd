@@ -8,7 +8,7 @@ const R := 2.15
 const STEP := 0.5
 const DUNGEONS: Array = ["sanctum", "shrine", "forge", "heartwood", "keep", "aerie", "understair", "thehollow"]
 ## Fights that are not in a kit room and have no heart pots to find them by: [name, a spot on the floor inside]
-const EXTRA := {"shrine": [["threedoors", Vector3(25.0, 0.0, -108)]], "forge": [["furnace", Vector3(44, 0, -55)], ["gallery", Vector3(-54, 9.0, -85.6)]]}
+const EXTRA := {"shrine": [["threedoors", Vector3(25.0, 0.0, -108)]], "forge": [["furnace", Vector3(64, 0, -66)], ["gallery", Vector3(-76, 9.0, -100)]]}
 
 var main: Node
 var space: PhysicsDirectSpaceState3D

@@ -560,7 +560,18 @@ func _grow_way(hl: Dictionary) -> void:
 		body.add_child(cs)
 	var mid: float = (s0 + s1) * 0.5
 	var ln: float = s1 - s0
-	add.call(Vector3(w * 2.0 + 1.0, 0.8, ln), at.call(0.0, foot - 0.402, mid))
+	# its floor: where the oval wall slants away from a doorway the floor has to run on until it meets the room's
+	var f0: float = s0
+	var f1: float = s1
+	if kind == "hall":
+		var far_side: String = {"n": "s", "s": "n", "e": "w", "w": "e"}[side]
+		for v: float in [g - w - 0.3, g, g + w + 0.3]:
+			for e: float in [ra.wall_at(side, v), R(hl["b"]).wall_at(far_side, v)]:
+				f0 = minf(f0, e - 0.3)
+				f1 = maxf(f1, e + 0.3)
+	var f_mid: float = (f0 + f1) * 0.5
+	var f_ln: float = f1 - f0
+	add.call(Vector3(w * 2.0 + 1.0, 0.8, f_ln), at.call(0.0, foot - 0.402, f_mid))
 	for sx: float in [-1.0, 1.0]:
 		add.call(Vector3(1.0, h - foot + 0.6, ln), at.call(sx * (w + 0.46), (h + foot) * 0.5, mid))
 	add.call(Vector3(w * 2.0 + 1.0, 0.6, ln), at.call(0.0, h + 0.36, mid))
@@ -607,10 +618,10 @@ func _grow_way(hl: Dictionary) -> void:
 	_root.add_child(mi)
 	var fl := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(w * 2.0 + 0.2, 0.1, ln) if along_z else Vector3(ln, 0.1, w * 2.0 + 0.2)
+	bm.size = Vector3(w * 2.0 + 0.9, 0.1, f_ln) if along_z else Vector3(f_ln, 0.1, w * 2.0 + 0.9)
 	fl.mesh = bm
 	fl.material_override = rings(ra.wing if kind != "sap" else "sap", Vector2(g + 9.0, mid) if along_z else Vector2(mid, g + 9.0), 0.5)
-	fl.position = at.call(0.0, foot - 0.052, mid)
+	fl.position = at.call(0.0, foot - 0.052, f_mid)
 	_root.add_child(fl)
 	# a root grown round each mouth
 	for e: Array in [[span.x, ra, 1.0], [span.y, R(hl["b"]), -1.0]]:

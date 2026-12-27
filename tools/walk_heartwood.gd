@@ -696,46 +696,46 @@ func _s_down() -> bool:
 		if not await use("Unlock", Vector3(0, 0, -16.6)):
 			return false
 		await opened(f.lock_stair)
-	if not await path([Vector3(0, 0, -14.0), Vector3(0.6, 0, -11.2)]):
+	if not await path([Vector3(0, 0, -14.6), Vector3(0.6, 0, -12.8)]):
 		return false
-	if not await wind(Vector2(0, -5.5), 5.3, -66.0, 152.0, -18.0):
+	if not await wind(Vector2(0, -5.5), 7.1, -66.0, 152.0, Heartwood.LOW):
 		return false
 	await clear_room()
 	return true
 
 
 func _s_blind() -> bool:
-	if not await path([Vector3(-6.0, 0, -5.5), Vector3(-10.5, 0, -5.5), Vector3(-15.2, 0, -6.0)]):
+	if not await path([Vector3(-6.0, 0, -5.5), Vector3(-10.5, 0, -5.5), Vector3(-14.0, 0, -6.0)]):
 		return false
-	await use("Read", Vector3(-15.8, 0, -7.6))
-	return await path([Vector3(-18.6, 0, -11.0), Vector3(-23.2, 0, -12.0), Vector3(-25, 0, -14.6)], true) and await path([Vector3(-25, 0, -20.4)])
+	await use("Read", Vector3(-14.3, 0, -8.0))
+	return await path([Vector3(-17.0, 0, -11.4), Vector3(-23.0, 0, -13.2), Vector3(-28, 0, -14.8)], true) and await path([Vector3(-28, 0, -21.0)])
 
 
 func _s_cistern() -> bool:
 	await clear_room()
-	await path([Vector3(-25, 0, -18.4), Vector3(-25, 0, -21.4)])
+	await path([Vector3(-28, 0, -19.0), Vector3(-28, 0, -22.0)])
 	await clear_room()
-	await use("Read", Vector3(-20.4, 0, -36.6)) if await _round_pool(50.0 - 90.0) else false
+	await use("Read", Vector3(-24.2, 0, -39.1)) if await _round_pool(50.0 - 90.0) else false
 	await _round_pool(0.0)
-	return await go(Vector3(-15.6, 0, -30.0))
+	return await go(Vector3(-19.4, 0, -32.0))
 
 
 func _round_pool(a: float) -> bool:
-	return await round_to(a, 7.6, Vector2(-25, -30))
+	return await round_to(a, 8.4, Vector2(-30, -32))
 
 
 func _s_court() -> bool:
 	if f.beetle_state == 2:
 		return true
-	await use("Read the warning", Vector3(-16.4, 0, -27.2))
-	if not await path([Vector3(-15.0, 0, -30), Vector3(-8.0, 0, -30)]):
+	await use("Read the warning", Vector3(-20.8, 0, -28.4))
+	if not await path([Vector3(-19.4, 0, -32), Vector3(-9.6, 0, -32)]):
 		return false
 	await until(func() -> bool: return is_instance_valid(f.beetle) or died, 6.0, "the Deathwatch")
 	var b: HeartwoodBeetle = f.beetle
 	var t0 := frames
 	while is_instance_valid(b) and b.hp > 0 and not died and (frames - t0) * DT < 240.0:
 		var d: Vector3 = flat(b.global_position)
-		var c := Vector3(0, 0, -30)
+		var c := Vector3(0, 0, -32)
 		var p: Vector3 = ember.global_position
 		match b.state:
 			"stuck", "flipped":
@@ -748,7 +748,7 @@ func _s_court() -> bool:
 				var side: Vector3 = b._dir.cross(Vector3.UP)
 				if side.dot(d) > 0.0:
 					side = -side
-				if (p + side * 3.0 - c).length() > 10.0 and absf(d.dot(b._dir.cross(Vector3.UP))) < 0.5:
+				if (p + side * 3.0 - c).length() > 12.8 and absf(d.dot(b._dir.cross(Vector3.UP))) < 0.5:
 					side = -side
 				steer(side)
 				hold("attack", false)
@@ -758,7 +758,7 @@ func _s_court() -> bool:
 			"under", "knock_under":
 				hold("attack", false)
 				var away: Vector3 = -d
-				if ((p + away.normalized() * 2.0 - c) * Vector3(1, 0, 1)).length() > 9.6:
+				if ((p + away.normalized() * 2.0 - c) * Vector3(1, 0, 1)).length() > 12.4:
 					away = (c - p) * Vector3(1, 0, 1) + away.cross(Vector3.UP).normalized() * 4.0
 				steer(away)
 				hold("move_forward", true)
@@ -766,7 +766,7 @@ func _s_court() -> bool:
 				# keep across the room from it, a wall at her back
 				hold("attack", false)
 				var spot: Vector3 = c - (b.global_position - c) * Vector3(1, 0, 1)
-				spot = c + (spot - c).normalized() * 8.2 if (spot - c).length() > 0.5 else c + Vector3(-8.2, 0, 0)
+				spot = c + (spot - c).normalized() * 11.2 if (spot - c).length() > 0.5 else c + Vector3(-11.2, 0, 0)
 				var s: Vector3 = flat(spot)
 				steer(s)
 				hold("move_forward", s.length() > 0.8)
@@ -781,22 +781,22 @@ func _s_court() -> bool:
 
 func _s_nest() -> bool:
 	if not GameState.has_item("egg"):
-		if not await path([Vector3(0, 0, -38.0), Vector3(0, 0, -44), Vector3(0, 0, -48.0)]):
+		if not await path([Vector3(0, 0, -42.0), Vector3(0, 0, -48), Vector3(0, 0, -53.0)]):
 			return false
-		if not await use("Open the chest", Vector3(0, 0, -53.7), 0.6):
+		if not await use("Open the chest", Vector3(0, 0, -58.7), 0.6):
 			return false
-	await use("Read", Vector3(-2.3, 0, -49.6))
-	if not await lay(f.nest_plate.global_position, Vector3(-1.0, 0, -51.5)):
+	await use("Read", Vector3(-2.3, 0, -54.6))
+	if not await lay(f.nest_plate.global_position, Vector3(-1.0, 0, -56.5)):
 		return false
 	return await opened(f.door_nest)
 
 
 func _s_tap1() -> bool:
-	if not await path([Vector3(4.5, 0, -52.5), Vector3(11, 0, -52.5), Vector3(17.4, 0, -52.5)]):
+	if not await path([Vector3(4.5, 0, -57.5), Vector3(10, 0, -57.5), Vector3(15.0, 0, -57.5)]):
 		return false
 	await clear_room()
-	await use("Read", Vector3(22.4, 0, -54.8))
-	if not await use("Turn the tap", Vector3(23.2, 0, -52.5)):
+	await use("Read", Vector3(27.0, 0, -60.2))
+	if not await use("Turn the tap", Vector3(29.4, 0, -57.5)):
 		return false
 	await call_home()
 	return f.done("tap1")
@@ -804,32 +804,32 @@ func _s_tap1() -> bool:
 
 func _s_cell() -> bool:
 	if not f.done("lamps"):
-		if not await path([Vector3(17.4, 0, -52.5), Vector3(11, 0, -52.5), Vector3(4.5, 0, -52.0), Vector3(0, 0, -47.0), Vector3(0, 0, -42), Vector3(-1.5, 0, -36), Vector3(-5.0, 0, -30), Vector3(-15.4, 0, -30)]):
+		if not await path([Vector3(15.0, 0, -57.5), Vector3(10, 0, -57.5), Vector3(4.5, 0, -57.0), Vector3(0, 0, -52.0), Vector3(0, 0, -46.6), Vector3(-1.5, 0, -39), Vector3(-7.0, 0, -32), Vector3(-19.4, 0, -32)]):
 			return false
 		await _round_pool(-90.0 + 180.0)
 		await clear_room()             # (what lives here bites whoever stands still by the water)
 		await wait(2.0)
-		if not await lay(Vector3(-25, 0, -25.4), Vector3(-25, 0, -22.0), 0.45):
+		if not await lay(Vector3(-30, 0, -27.4), Vector3(-30, 0, -24.0), 0.45):
 			return false
-		if not await until(func() -> bool: return egg() != null and egg().global_position.z < -49.0, 40.0, "the egg to float into the cell"):
+		if not await until(func() -> bool: return egg() != null and egg().global_position.z < -52.5, 40.0, "the egg to float into the cell"):
 			return false
 		await wait(0.6)
 		if not await hatch():
 			return false
 	await until(func() -> bool: return f.chest_k3 != null, 3.0, "the lamps")
-	await go(Vector3(-25.0, 0, -53.8), 1.0, 8.0, true)
+	await go(Vector3(-30.0, 0, -57.6), 1.0, 8.0, true)
 	await clear_room()
 	if not await chest(f.chest_k3):
 		return false
-	return await path([Vector3(-20.0, 0, -54.0), Vector3(-17.5, 0, -53), Vector3(-6.0, 0, -53.0)])
+	return await path([Vector3(-24.0, 0, -58.4), Vector3(-20.5, 0, -58), Vector3(-6.0, 0, -58.0)])
 
 
 func _s_up() -> bool:
-	if not await path([Vector3(-1.0, 0, -48.0), Vector3(0, 0, -44), Vector3(0, 0, -37), Vector3(0, 0, -23), Vector3(0, 0, -16), Vector3(-1.0, 0, -9.5)]):
+	if not await path([Vector3(-1.0, 0, -53.0), Vector3(0, 0, -48), Vector3(0, 0, -39), Vector3(0, 0, -23), Vector3(0, 0, -16), Vector3(-1.0, 0, -11.0)]):
 		return false
-	if not await wind(Vector2(0, -5.5), 5.3, 160.0, -66.0, -9.0):
+	if not await wind(Vector2(0, -5.5), 7.1, 160.0, -66.0, -9.0):
 		return false
-	if not await path([Vector3(0, 0, -11.2), Vector3(0, 0, -15), Vector3(0, 0, -19)]):
+	if not await path([Vector3(0, 0, -12.8), Vector3(0, 0, -15.4), Vector3(0, 0, -19)]):
 		return false
 	await round_to(-90.0, 9.6)
 	return true
@@ -863,7 +863,7 @@ func _lever(i: int) -> bool:
 ## Over the empty channels to the west door, and back.
 func _west_door(out: bool) -> bool:
 	if out:
-		return await go(Vector3(-2.9, 0, -55.9)) and await _over(Vector3(-6.6, 0, -56.2)) and await path([Vector3(-8.0, 0, -60.0), Vector3(-12, 0, -60.2), Vector3(-17.4, 0, -60.0)])
+		return await go(Vector3(-2.9, 0, -55.9)) and await _over(Vector3(-6.6, 0, -56.2)) and await path([Vector3(-8.0, 0, -60.0), Vector3(-13, 0, -60.2), Vector3(-20.4, 0, -60.0)])
 	return await path([Vector3(-12, 0, -60.2), Vector3(-7.8, 0, -59.8), Vector3(-6.4, 0, -56.4)]) and await _over(Vector3(-2.9, 0, -55.9))
 
 
@@ -881,7 +881,7 @@ func _s_amber() -> bool:
 	if not await _west_door(true):
 		return false
 	await clear_room()
-	await use("Read", Vector3(-19.2, 0, -61.2))
+	await use("Read", Vector3(-24.3, 0, -61.4))
 	if not await _west_door(false):
 		return false
 	if not await lay(Vector3(-4.15, 0, -54.6), Vector3(-2.0, 0, -54.6)):
@@ -889,9 +889,9 @@ func _s_amber() -> bool:
 	if not await _west_door(true):
 		return false
 	await clear_room()          # nobody stands still on a plate with something biting them
-	if not await go(Vector3(-22.6, 0, -62.0), 0.3):
+	if not await go(Vector3(-28.6, 0, -62.0), 0.3):
 		return false
-	if not await until(func() -> bool: return egg() != null and egg().global_position.x < -42.2, 60.0, "the egg to pass the grating"):
+	if not await until(func() -> bool: return egg() != null and egg().global_position.x < -51.7, 70.0, "the egg to pass the grating"):
 		return false
 	await wait(0.5)
 	return await hatch()
@@ -901,8 +901,8 @@ func _s_weigh() -> bool:
 	if f.weighed:
 		return true
 	await until(func() -> bool: return f.here == "weigh", 2.0, "the weigh room")
-	await go(Vector3(-41.6, 0, -57.2), 0.6, 6.0, true)
-	await use("Read", Vector3(-41.6, 0, -58.4))
+	await go(Vector3(-51.1, 0, -57.2), 0.6, 6.0, true)
+	await use("Read", Vector3(-51.1, 0, -58.4))
 	for i in 6:
 		if not await _put_egg(i, 1 if i < 3 else 2):
 			return false
@@ -914,12 +914,12 @@ func _s_weigh() -> bool:
 	for i in 9:
 		if not await _put_egg(i, 1 if i == it else 0):
 			return false
-	if not await use("Let the knocker", Vector3(-50.0, 0, -53.6)):
+	if not await use("Let the knocker", Vector3(-59.5, 0, -53.6)):
 		return false
 	if not f.weighed:
 		problem("the bot broke the wrong egg")
 		return false
-	if not await use("Lift the bar", Vector3(-41.0, 0, -61.3)):
+	if not await use("Lift the bar", Vector3(-50.5, 0, -61.3)):
 		return false
 	return await opened(f.door_weigh)
 
@@ -928,7 +928,7 @@ func _put_egg(i: int, want: int) -> bool:
 	while f.egg_at[i] != want:
 		var at: Vector3 = f.egg_its[i].global_position
 		if flat(at).length() > 0.9:
-			var c := Vector3(-47.4, 0, -56.6)            # (round the scale, not through it)
+			var c := Vector3(-56.9, 0, -56.6)            # (round the scale, not through it)
 			if flat(at).length() > 6.0 and ember.global_position.distance_to(c) > 2.0:
 				var mid: Vector3 = (ember.global_position + at) * 0.5 - c
 				mid.y = 0.0
@@ -941,7 +941,7 @@ func _put_egg(i: int, want: int) -> bool:
 
 ## 0: the west pan was the lighter, 1: the east, 2: level.
 func _swing_beam() -> int:
-	await use("Let the beam", Vector3(-47.4, 0, -53.9))
+	await use("Let the beam", Vector3(-56.9, 0, -53.9))
 	var d: float = f._weight(1) - f._weight(2)
 	await wait(1.0)
 	return 2 if absf(d) < 0.01 else (0 if d < 0.0 else 1)
@@ -949,16 +949,16 @@ func _swing_beam() -> int:
 
 func _s_years() -> bool:
 	if not f.done("l_years"):
-		if not await path([Vector3(-39.6, 0, -60), Vector3(-35, 0, -60), Vector3(-30.6, 0, -58.8), Vector3(-26.4, 0, -57.6)]):
+		if not await path([Vector3(-49.1, 0, -60), Vector3(-44, 0, -60), Vector3(-37.0, 0, -58.8), Vector3(-29.0, 0, -57.6)]):
 			return false
 		# over the stream (it is running: she wades it, or jumps)
-		if not await go(Vector3(-23.0, 0, -56.4)):
+		if not await go(Vector3(-26.0, 0, -56.4)):
 			return false
-		await _over(Vector3(-22.6, 0, -52.6))
-		if not await use("Unlock", Vector3(-25, 0, -46.6)):
+		await _over(Vector3(-26.0, 0, -52.6))
+		if not await use("Unlock", Vector3(-25, 0, -45.4)):
 			return false
 		await opened(f.lock_years)
-	if not await path([Vector3(-25, 0, -46), Vector3(-25, 0, -40.0)]):
+	if not await path([Vector3(-25, 0, -45), Vector3(-25, 0, -40.0)]):
 		return false
 	await use("Read", Vector3(-23.0, 0, -37.8))
 	for k in 3:
@@ -1121,7 +1121,7 @@ func _s_whistle() -> bool:
 	if not await path([Vector3(-16.5, 0, -30), Vector3(-20, 0, -30)]):
 		return false
 	await clear_room()
-	await use("Read", Vector3(-24.5, 0, -33.6))
+	await use("Read", Vector3(-24.5, 0, -36.4))
 	var z: float = f.R("whistle").wall_at("n", Heartwood.PIPES[1])
 	if not await lay(Vector3(Heartwood.PIPES[1], 0, z + 1.5), Vector3(Heartwood.PIPES[1], 0, z + 4.0), 9.0):
 		return false
@@ -1131,22 +1131,22 @@ func _s_whistle() -> bool:
 
 
 func _s_two() -> bool:
-	await go(Vector3(-22.6, 0, -49.0), 0.8, 6.0, true)
+	await go(Vector3(-24.6, 0, -52.4), 0.8, 6.0, true)
 	await clear_room()
-	await use("Lift the bar", Vector3(-28.0, 0, -49.0))
-	await use("Read", Vector3(-23.4, 0, -50.5))
+	await use("Lift the bar", Vector3(-28.4, 0, -51.5))
+	await use("Read", Vector3(-25.3, 0, -54.2))
 	if not await lay(f.two_plate.global_position, Vector3(-20.4, 0, -53.6)):
 		return false
 	await opened(f.door_pit)
-	if not await path([Vector3(-23.6, 0, -53.0), Vector3(-26.8, 0, -55.4)]):
+	if not await path([Vector3(-29.0, 0, -54.4), Vector3(-33.8, 0, -55.6)]):
 		return false
 	await until(func() -> bool: return ember.is_on_floor(), 3.0, "the floor of the pit")
-	if not await path([Vector3(-29.6, 0, -56.8), Vector3(-33.6, 0, -56.8)]):
+	if not await path([Vector3(-36.6, 0, -56.8), Vector3(-40.6, 0, -56.8)]):
 		return false
-	if not await use("Turn the tap", Vector3(-37.2, 0, -56.8)):
+	if not await use("Turn the tap", Vector3(-44.2, 0, -56.8)):
 		return false
 	for tries in 3:
-		if not await use("Wind the spring", Vector3(-36.4, 0, -58.0)):
+		if not await use("Wind the spring", Vector3(-43.4, 0, -58.0)):
 			return false
 		if not await hatch():
 			return false
@@ -1197,11 +1197,11 @@ func _s_stair() -> bool:
 func _s_boss() -> bool:
 	if f.boss_state == 2:
 		return true
-	if not await path([Vector3(0, 0, -50.0), Vector3(0, 0, -45.6), Vector3(0, 0, -41.8)]):
+	if not await path([Vector3(0, 0, -50), Vector3(0, 0, -45.6), Vector3(0, 0, -41.4)]):
 		return false
 	await until(func() -> bool: return f.boss_state == 1, 4.0, "the Broodless")
 	var b: HeartwoodBroodless = f.boss
-	var c := Vector3(0, 0, -30)
+	var c := Vector3(0, 0, -26.5)
 	var t0 := frames
 	while is_instance_valid(b) and b.hp > 0 and not died and (frames - t0) * DT < 420.0:
 		var p: Vector3 = ember.global_position
@@ -1232,7 +1232,7 @@ func _s_boss() -> bool:
 				hold("block", false)
 				var s: Vector3 = (p - b._spot) * Vector3(1, 0, 1)
 				var run: Vector3 = s if s.length() > 0.2 else Vector3(1, 0, 0)
-				if (o + run.normalized() * 2.0).length() > 11.6:
+				if (o + run.normalized() * 2.0).length() > 15.0:
 					run = run.cross(Vector3.UP) if run.cross(Vector3.UP).dot(-o) > 0.0 else -run.cross(Vector3.UP)
 				steer(run)
 				hold("move_forward", s.length() < 5.0)
@@ -1252,7 +1252,7 @@ func _s_boss() -> bool:
 					# leave it lying, and be somewhere else
 					var away: Vector3 = (p - egg().global_position) * Vector3(1, 0, 1)
 					away = away if away.length() > 0.2 else -d
-					if (o + away.normalized() * 2.0).length() > 11.8:
+					if (o + away.normalized() * 2.0).length() > 15.2:
 						away = away.cross(Vector3.UP) if away.cross(Vector3.UP).dot(-o) > 0.0 else -away.cross(Vector3.UP)
 					steer(away)
 					hold("move_forward", true)
@@ -1268,18 +1268,18 @@ func _s_boss() -> bool:
 
 
 func _s_empty() -> bool:
-	if not await path([Vector3(6.0, 0, -28), Vector3(0, 0, -18.4), Vector3(0, 0, -14), Vector3(0, 0, -9)]):
+	if not await path([Vector3(6.0, 0, -24.5), Vector3(0, 0, -11.4), Vector3(0, 0, -7), Vector3(0, 0, -2)]):
 		return false
-	if not await use("Take the medallion", Vector3(0, 0, -7.2), 0.4):
+	if not await use("Take the medallion", Vector3(0, 0, -0.2), 0.4):
 		return false
 	await wait(0.6)
 	if not Medal.has("heartwood"):
 		problem("the medallion is not hers")
-	if not await path([Vector3(1.8, 0, -6.4), Vector3(1.6, 0, -3.6)]):
+	if not await path([Vector3(1.8, 0, 0.6), Vector3(1.6, 0, 3.4)]):
 		return false
-	if not await use("Look at the mural", Vector3(0, 0, -2.8)):
+	if not await use("Look at the mural", Vector3(0, 0, 4.2)):
 		return false
-	if not await go(Vector3(4.6, 0, -5.0)):
+	if not await go(Vector3(4.6, 0, 2.0)):
 		return false
 	for i in 30:
 		await tick()
