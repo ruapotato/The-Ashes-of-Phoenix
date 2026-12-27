@@ -28,8 +28,8 @@ func _init(p_heart: bool = false) -> void:
 		for e: Array in PROFILE:
 			prof.append([e[0], e[1], e[1]])
 		_mesh = MeshKit.column(prof, 12)
-		_mat = Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012})
-		_pale = Mats.toon(Color(0.95, 0.87, 0.72), {"color2": Color(0.70, 0.52, 0.38), "gradient": 1.0, "outline": 0.012, "grain": 0.2, "grain_scale": 6.0})
+		_mat = Mats.toon(Color(0.70, 0.40, 0.24), {"kind": "pottery", "color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012})
+		_pale = Mats.toon(Color(0.95, 0.87, 0.72), {"kind": "pottery", "color2": Color(0.70, 0.52, 0.38), "gradient": 1.0, "outline": 0.012, "grain": 0.2, "grain_scale": 6.0})
 	var mi := MeshInstance3D.new()
 	mi.mesh = _mesh
 	mi.material_override = _pale if heart else _mat
@@ -137,8 +137,8 @@ static func _shard(a0: float, a1: float, y0: float, y1: float, rng: RandomNumber
 static func _build_shards() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1907
-	_shard_mat = Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.008, "double_sided": true})
-	_pale_shard = Mats.toon(Color(0.95, 0.87, 0.72), {"color2": Color(0.70, 0.52, 0.38), "gradient": 1.0, "outline": 0.008, "double_sided": true})
+	_shard_mat = Mats.toon(Color(0.70, 0.40, 0.24), {"kind": "pottery", "color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.008, "double_sided": true})
+	_pale_shard = Mats.toon(Color(0.95, 0.87, 0.72), {"kind": "pottery", "color2": Color(0.70, 0.52, 0.38), "gradient": 1.0, "outline": 0.008, "double_sided": true})
 	var cuts: Array[float] = [0.0, 1.1, 2.5, 3.6, 5.0, TAU]
 	for k in 5:
 		var split: float = rng.randf_range(0.30, 0.46)

@@ -33,19 +33,19 @@ static func mat(id: String) -> ShaderMaterial:
 		"passage":
 			m = _rock({"smoke": 1.0})
 		"plaster":
-			m = Mats.toon(Color(0.72, 0.52, 0.36), {"outline": 0.0, "grain": 0.4, "grain_scale": 2.2, "shade_soft": 0.3})
+			m = Mats.toon(Color(0.72, 0.52, 0.36), {"kind": "plaster", "unit": -1.0, "outline": 0.0, "grain": 0.4, "grain_scale": 2.2, "shade_soft": 0.3})
 		"carved":
-			m = Mats.toon(Color(0.80, 0.64, 0.44), {"color2": Color(0.86, 0.73, 0.54), "gradient": 1.0, "outline": 0.016, "grain": 0.15, "grain_scale": 5.0, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.80, 0.64, 0.44), {"kind": "stone", "color2": Color(0.86, 0.73, 0.54), "gradient": 1.0, "outline": 0.016, "grain": 0.15, "grain_scale": 5.0, "shade_soft": 0.08})
 		"carved_rock":
 			m = _rock({"bleach": 0.7, "small": 1.0})
 		"blue":
-			m = Mats.toon(Color(0.22, 0.46, 0.50), {"outline": 0.008, "grain": 0.4, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.22, 0.46, 0.50), {"kind": "paint", "outline": 0.008, "grain": 0.4, "grain_scale": 5.0})
 		"red":
-			m = Mats.toon(Color(0.70, 0.20, 0.12), {"outline": 0.008, "grain": 0.4, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.70, 0.20, 0.12), {"kind": "paint", "outline": 0.008, "grain": 0.4, "grain_scale": 5.0})
 		"white":
-			m = Mats.toon(Color(0.90, 0.85, 0.74), {"outline": 0.008, "grain": 0.3, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.90, 0.85, 0.74), {"kind": "paint", "outline": 0.008, "grain": 0.3, "grain_scale": 5.0})
 		"bronze":
-			m = Mats.toon(Color(0.66, 0.44, 0.22), {"color2": Color(0.34, 0.52, 0.44), "gradient": 0.7, "outline": 0.012, "spec": 0.5, "grain": 0.35, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.66, 0.44, 0.22), {"kind": "metal", "color2": Color(0.34, 0.52, 0.44), "gradient": 0.7, "outline": 0.012, "spec": 0.5, "grain": 0.35, "grain_scale": 3.0})
 		"line":
 			m = Mats.toon(Color(0.80, 0.72, 0.56), {"outline": 0.0, "shade_soft": 0.4})
 		"dark":
@@ -112,7 +112,7 @@ static func weathered(mesh: ArrayMesh, amp: float, at: Vector3 = Vector3.ZERO, f
 		var w: Vector3 = (v[i] + at) * fine
 		var bed: float = L._hash(floorf((w.y + w.z * 0.02) / 1.3)) - 0.5
 		v[i] += n[i] * amp * (rnd(w.x * 1.5, w.y * 1.8, w.z * 1.5) * 1.5 + bed * 0.7 * (1.0 - absf(n[i].y)))
-	return MeshKit.build(v, arr[Mesh.ARRAY_TEX_UV], arr[Mesh.ARRAY_INDEX])
+	return MeshKit.weld(MeshKit.build(v, arr[Mesh.ARRAY_TEX_UV], arr[Mesh.ARRAY_INDEX]), v)
 
 
 ## A turned shape whose profile [height, radius] may go up AND back down again (a bowl, a pipe's mouth): MeshKit.column

@@ -1,6 +1,10 @@
 // Cel-shaded material used by nearly everything in the game.
 shader_type spatial;
 //RENDER_MODE
+//KIND  (Mats.toon puts "#define KIND n" here: what the thing is made of, see surface.gdshaderinc. 0 or nothing: plain paint)
+#ifndef KIND
+#define KIND 0
+#endif
 
 uniform vec3 albedo : source_color = vec3(1.0);
 uniform vec3 albedo2 : source_color = vec3(1.0);
@@ -83,6 +87,10 @@ uniform float tile_size = 0.0;
 varying vec3 world_n;
 varying vec3 world_p;
 
+#if KIND > 0
+#include "res://shaders/surface.gdshaderinc"
+#endif
+
 
 // Living fire: locks ripple and lick upward toward their tips, with bright bands running along them.
 // fire_phase is set per mesh so no two locks move together.
@@ -114,6 +122,26 @@ void vertex() {
 	}
 	world_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#if KIND > 0
+	// the piece's own frame (MeshKit says how it is packed), in metres however the thing has been scaled
+	mat3 body = mat3(MODEL_MATRIX);
+	lp = VERTEX * vec3(length(body[0]), length(body[1]), length(body[2]));
+	ln = NORMAL;
+	vec2 code = floor(UV2);
+	face = vec4(floor(code.x / 256.0), floor(code.y / 1024.0) * 7.0, 0.0, 0.0);
+	sp = vec2(0.0);
+	run = vec3(0.0, 1.0, 0.0);
+	if (face.x > 0.5) {
+		vec3 t = normalize(TANGENT);
+		vec3 s = cross(NORMAL, t);
+		float along = length(body * t);
+		float side = dot(s, s) > 0.01 ? length(body * normalize(s)) : along;
+		vec2 size = 0.005 * exp2(mod(code, vec2(256.0, 1024.0)) / vec2(16.0, 64.0)) * vec2(along, side);
+		sp = (UV2 - code - 0.001) / 0.998 * size;
+		face = vec4(face.x, face.y + mod(floor(size.x * 7.0 + size.y * 53.0), 61.0), size.y, size.x);
+		run = body * t / along;
+	}
+#endif
 }
 
 void fragment() {
@@ -121,6 +149,13 @@ void fragment() {
 	float under = smoothstep(0.15, -0.75, normalize(world_n).y);
 	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb * (1.0 - under * under_shade);
 	paint_n = 0.5;
+#if KIND > 0
+	float groove = 0.0;
+	ALBEDO = surface(ALBEDO, world_p, normalize(world_n), groove);
+	if (moss_amount > 0.0) {
+		ALBEDO = mossy(ALBEDO, world_p, moss, moss_amount, groove);
+	}
+#else
 	if (grain > 0.0) {
 		paint_n = fbm3(world_p * grain_scale);
 		float dab = smoothstep(0.38, 0.62, paint_n);
@@ -151,6 +186,7 @@ void fragment() {
 		m *= smoothstep(0.35, 0.6, fbm3(world_p * 0.8 + 11.0));
 		ALBEDO = mix(ALBEDO, moss * (0.7 + 0.6 * paint_n), m);
 	}
+#endif
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	if (fire > 0.0) {
 		float ft = fire_clock >= 0.0 ? fire_clock : TIME * fire_speed;

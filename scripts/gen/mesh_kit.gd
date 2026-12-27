@@ -1,10 +1,95 @@
 class_name MeshKit
 extends RefCounted
 ## Procedural mesh helpers. Every model in the game is assembled from these.
+##
+## Boxes, tubes and everything turned also carry the piece's OWN FRAME, so that a surface drawn in the shader (toon.gdshader:
+## boards, staves, twisted rope, hoops with rivets) lies the way the piece does, and still does when it moves or has been
+## merged with fifty others (WorldProps.bake):
+##   TANGENT  which way the piece runs (its long side)
+##   UV2      how far along it (x) and across the face (y), 0 to 1 from edge to edge, each on top of a whole number:
+##            x: what sort of face (FLAT, END, ROUND) * 256 + how long it is      y: a number of the piece's own * 1024 + how wide
+##            (lengths as steps of a sixteenth or a sixty-fourth of a doubling, from 5 mm up; toon.gdshader unpacks it)
+## (Not in a custom array, which SurfaceTool cannot merge in bytes, and which others who rebuild a mesh would have to declare.)
+## A mesh without them (UV2 = 0) is drawn by where it is instead.
+
+enum { FLAT = 1, END = 2, ROUND = 3 }
+const SOLID := 0.34          # the cut end of anything thicker than this is a side made of boards, not end grain
 
 
-## Builds an indexed, smooth-shaded mesh; normals are computed here.
-static func build(verts: PackedVector3Array, uvs: PackedVector2Array, idx: PackedInt32Array, colors: PackedColorArray = PackedColorArray()) -> ArrayMesh:
+## The whole numbers for a face; add Vector2(along, across) / Vector2(long, wide) through _in.
+static func _code(sort: int, seed_: int, wide: float, long: float) -> Vector2:
+	return Vector2(sort * 256 + clampi(roundi(log(maxf(long, 0.005) * 200.0) / log(2.0) * 16.0), 0, 255), (seed_ & 3) * 1024 + clampi(roundi(log(maxf(wide, 0.005) * 200.0) / log(2.0) * 64.0), 0, 1023))
+
+
+## (Never quite 0 or 1, or the whole numbers would be read wrong.)
+static func _in(along: float, across: float) -> Vector2:
+	return Vector2(0.001 + 0.998 * clampf(along, 0.0, 1.0), 0.001 + 0.998 * clampf(across, 0.0, 1.0))
+
+
+## How a face of a box is laid: [axis it runs along, axis across, FLAT or END].
+static func box_face(size: Vector3, normal_axis: int) -> Array:
+	var most: float = maxf(size.x, maxf(size.y, size.z)) * 0.95
+	var run: int = 0 if size.x >= most else (2 if size.z >= most else 1)
+	if normal_axis != run:
+		return [run, 3 - run - normal_axis, FLAT]
+	var a: int = (run + 1) % 3
+	var b: int = (run + 2) % 3
+	if a == 1 or size[b] > size[a] * 1.05:
+		var t: int = a
+		a = b
+		b = t
+	if size[b] > size[a] * 1.05:
+		var t2: int = a
+		a = b
+		b = t2
+	return [a, b, END if minf(size[a], size[b]) < SOLID else FLAT]
+
+
+## Gives a flat-sided mesh a frame that runs along `along`, each vertex by its own normal.
+static func framed(m: ArrayMesh, along: Vector3, seed_: int = 1) -> ArrayMesh:
+	var arr: Array = m.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var box: AABB = m.get_aabb()
+	var uv2 := PackedVector2Array()
+	var tan := PackedFloat32Array()
+	var span: Vector3 = box.size
+	for i in v.size():
+		var run: Vector3 = along - n[i] * n[i].dot(along)
+		var end: bool = run.length() < 0.5
+		run = (Vector3.UP.cross(n[i]) if absf(n[i].y) < 0.9 else Vector3.RIGHT).normalized() if end else run.normalized()
+		var side: Vector3 = n[i].cross(run)
+		var p: Vector3 = v[i] - box.position
+		var wide: float = absf(side.dot(span)) if absf(side.dot(span)) > 0.001 else 0.01
+		var q: float = p.dot(side)
+		var long: float = maxf(absf(run.dot(span)), 0.01)
+		uv2.append(_code(END if end else FLAT, seed_, wide, long) + _in(absf(p.dot(run)) / long, (q if q >= 0.0 else q + wide) / wide))
+		tan.append_array([run.x, run.y, run.z, 1.0])
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_TANGENT] = tan
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+## Vertices that lie in one place are given one normal (a tube has a seam down its back, and its ends are pieces of their own).
+static func weld(m: ArrayMesh, by: PackedVector3Array) -> ArrayMesh:
+	var arr: Array = m.surface_get_arrays(0)
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var sum: Dictionary = {}
+	for i in by.size():
+		var key := Vector3i((by[i] * 2000.0).round())
+		sum[key] = (sum.get(key, Vector3.ZERO) as Vector3) + n[i]
+	for i2 in by.size():
+		n[i2] = (sum[Vector3i((by[i2] * 2000.0).round())] as Vector3).normalized()
+	arr[Mesh.ARRAY_NORMAL] = n
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+## Builds an indexed, smooth-shaded mesh; normals are computed here. The last two are the piece's own frame, if it has one.
+static func build(verts: PackedVector3Array, uvs: PackedVector2Array, idx: PackedInt32Array, colors: PackedColorArray = PackedColorArray(), uv2: PackedVector2Array = PackedVector2Array(), tan: PackedFloat32Array = PackedFloat32Array()) -> ArrayMesh:
 	var normals := PackedVector3Array()
 	normals.resize(verts.size())
 	for i in range(0, idx.size(), 3):
@@ -25,6 +110,9 @@ static func build(verts: PackedVector3Array, uvs: PackedVector2Array, idx: Packe
 	arr[Mesh.ARRAY_INDEX] = idx
 	if colors.size() == verts.size():
 		arr[Mesh.ARRAY_COLOR] = colors
+	if uv2.size() == verts.size():          # (the piece's own frame, see the top of this file)
+		arr[Mesh.ARRAY_TEX_UV2] = uv2
+		arr[Mesh.ARRAY_TANGENT] = tan
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	return mesh
@@ -62,28 +150,105 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 			var a: float = TAU * j / segs
 			verts.append(points[i] + nrm * cos(a) * r.x + bin * sin(a) * r.y)
 			uvs.append(Vector2(float(j) / segs, float(i) / (n - 1)))
+	# what it is like to walk round it, for the surface (see the top of this file)
+	var far := PackedFloat32Array([0.0])
+	var girth := 0.0
+	for i in n:
+		if i > 0:
+			far.append(far[i - 1] + points[i].distance_to(points[i - 1]))
+		var gv: Variant = radii[i]
+		girth += (gv.x + gv.y) * 0.5 if gv is Vector2 else float(gv)
+	girth *= TAU / n
+	var whole: float = maxf(far[n - 1], 0.001)
+	var own: int = int(absf(far[n - 1] * 37.0 + girth * 91.0 + points[0].x * 13.0 + points[0].z * 29.0))
+	var body_code: Vector2 = _code(ROUND, own, girth, far[n - 1])
+	var uv2 := PackedVector2Array()
+	var tan := PackedFloat32Array()
+	for i in n:
+		var run: Vector3 = (points[mini(i + 1, n - 1)] - points[maxi(i - 1, 0)]).normalized()
+		for j in segs:
+			uv2.append(body_code + _in(far[i] / whole, float(j) / segs))
+			tan.append_array([run.x, run.y, run.z, 1.0])
+	# the seam: the first line of points once more, so that what is drawn round it does not run backwards over the last strip
+	var twin := PackedInt32Array()
+	var seam: int = verts.size()
+	for i in n:
+		verts.append(verts[i * segs])
+		uvs.append(uvs[i * segs])
+		twin.append(i * segs)
+		uv2.append(body_code + _in(far[i] / whole, 1.0))
+		var q: int = i * segs * 4
+		tan.append_array([tan[q], tan[q + 1], tan[q + 2], 1.0])
 	for i in n - 1:
 		for j in segs:
-			var j2: int = (j + 1) % segs
+			var last: bool = j == segs - 1
 			var a0: int = i * segs + j
-			var b0: int = i * segs + j2
+			var b0: int = seam + i if last else a0 + 1
 			var c0: int = (i + 1) * segs + j
-			var d0: int = (i + 1) * segs + j2
+			var d0: int = seam + i + 1 if last else c0 + 1
 			idx.append_array(PackedInt32Array([a0, c0, d0, a0, d0, b0]))
-	if cap_start:
-		verts.append(points[0])
-		uvs.append(Vector2(0.5, 0.0))
-		var ci: int = verts.size() - 1
+	# the ends, each a round piece of its own: a log's rings, or if it is wide the boards of a table top
+	for e in 2:
+		if not (cap_start if e == 0 else cap_end):
+			continue
+		var at: int = 0 if e == 0 else n - 1
+		var mid: Vector3 = points[at]
+		var ev: Variant = radii[at]
+		var er: Vector2 = ev if ev is Vector2 else Vector2(ev, ev)
+		var first: Vector3 = verts[at * segs] - mid
+		var ax: Vector3 = first.normalized() if first.length() > 0.0001 else Vector3.RIGHT
+		var on: Vector3 = (points[1] - points[0]).normalized() if e == 0 else (points[n - 1] - points[n - 2]).normalized()
+		var ay: Vector3 = on.cross(ax).normalized()
+		if er.y > er.x * 1.05:
+			var was: Vector3 = ax
+			ax = ay
+			ay = was
+			er = Vector2(er.y, er.x)
+		var cap_code: Vector2 = _code(END if er.y * 2.0 < 0.5 else FLAT, own + 7 + e, er.y * 2.0, er.x * 2.0)
+		var from: int = verts.size()
+		for j in segs + 1:
+			var p: Vector3 = mid if j == segs else verts[at * segs + j]
+			verts.append(p)
+			uvs.append(Vector2(0.5, float(e)) if j == segs else uvs[at * segs + j])
+			twin.append(-1 if j == segs else at * segs + j)
+			uv2.append(cap_code + _in((p - mid).dot(ax) / maxf(er.x * 2.0, 0.0001) + 0.5, (p - mid).dot(ay) / maxf(er.y * 2.0, 0.0001) + 0.5))
+			tan.append_array([ax.x, ax.y, ax.z, 1.0])
 		for j in segs:
-			idx.append_array(PackedInt32Array([ci, j, (j + 1) % segs]))
-	if cap_end:
-		verts.append(points[n - 1])
-		uvs.append(Vector2(0.5, 1.0))
-		var ce: int = verts.size() - 1
-		var base: int = (n - 1) * segs
-		for j in segs:
-			idx.append_array(PackedInt32Array([ce, base + (j + 1) % segs, base + j]))
-	return build(verts, uvs, idx)
+			var k: int = (j + 1) % segs
+			idx.append_array(PackedInt32Array([from + segs, from + j, from + k] if e == 0 else [from + segs, from + k, from + j]))
+	return _tube_mesh(verts, uvs, idx, uv2, tan, twin, seam)
+
+
+## Normals are smoothed as if every twin were the point it was copied from: the seam and the rims are only there for the surface.
+static func _tube_mesh(verts: PackedVector3Array, uvs: PackedVector2Array, idx: PackedInt32Array, uv2: PackedVector2Array, tan: PackedFloat32Array, twin: PackedInt32Array, seam: int) -> ArrayMesh:
+	var normals := PackedVector3Array()
+	normals.resize(verts.size())
+	for i in range(0, idx.size(), 3):
+		var ia: int = idx[i]
+		var ib: int = idx[i + 1]
+		var ic: int = idx[i + 2]
+		var a: Vector3 = verts[ia]
+		var fn: Vector3 = (verts[ic] - a).cross(verts[ib] - a)
+		for v: int in [ia, ib, ic]:
+			var t: int = twin[v - seam] if v >= seam else v
+			normals[t if t >= 0 else v] += fn
+	for i in normals.size():
+		var t: int = twin[i - seam] if i >= seam else -1
+		if t >= 0:
+			normals[i] = normals[t]
+		else:
+			normals[i] = normals[i].normalized() if normals[i].length_squared() > 0.0 else Vector3.UP
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = verts
+	arr[Mesh.ARRAY_NORMAL] = normals
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
 
 
 ## Vertical lathe-like shape: profile entries are [y, width, depth].
@@ -236,7 +401,7 @@ static func shaped_plank(length: float, w0: float, w1: float, thick: float) -> A
 			st.set_uv(Vector2(0.5, 0.5))
 			st.add_vertex(q[k])
 	st.index()          # (merging mixes this with indexed meshes: an unindexed one would be dropped)
-	return st.commit()
+	return framed(st.commit(), Vector3.RIGHT, int(length * 31.0 + w0 * 77.0))
 
 
 static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, seed_: int = 1) -> ArrayMesh:
@@ -249,6 +414,9 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
+	var uv2 := PackedVector2Array()
+	var tan := PackedFloat32Array()
+	var own: int = int(absf(size.x * 31.0 + size.y * 17.0 + size.z * 47.0)) + seed_ * 5
 	var axes: Array = [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
 		[Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
 		[Vector3.BACK, Vector3.RIGHT, Vector3.UP], [Vector3.FORWARD, Vector3.LEFT, Vector3.UP]]
@@ -262,6 +430,12 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 		var us: Array[float] = [-hu, -(hu - r), -(hu - r) * 0.33, (hu - r) * 0.33, hu - r, hu]
 		var vs: Array[float] = [-hv, -(hv - r), -(hv - r) * 0.33, (hv - r) * 0.33, hv - r, hv]
 		var base: int = verts.size()
+		var lay: Array = box_face(size, n.abs().max_axis_index())
+		var la: int = lay[0]
+		var lb: int = lay[1]
+		var face_code: Vector2 = _code(lay[2], own + base, size[lb], size[la])
+		var run := Vector3.ZERO
+		run[la] = 1.0
 		for j in 6:
 			for i in 6:
 				var q: Vector3 = n * hn + u * us[i] + v * vs[j]
@@ -273,6 +447,8 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 				verts.append(pnt)
 				normals.append(d)
 				uvs.append(Vector2(i / 5.0, j / 5.0))
+				uv2.append(face_code + _in(pnt[la] / size[la] + 0.5, pnt[lb] / size[lb] + 0.5))
+				tan.append_array([run.x, run.y, run.z, 1.0])
 		for j in 5:
 			for i in 5:
 				var a0: int = base + j * 6 + i
@@ -290,6 +466,8 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_NORMAL] = normals
 	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
