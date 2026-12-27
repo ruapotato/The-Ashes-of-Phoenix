@@ -7,7 +7,7 @@ const HARP := Vector3(1.0, D4, -32.5)          # (a pace to the east: the Gust R
 const CLOUD := Vector3(28, D4, 0)
 const SPUR := Vector3(84, 38, 0)
 
-const T_COWLS := "OUT AND BACK\n\nThere are two wind pipes here. This one blows OUT to the Spur. The one on the Spur blows BACK to here.\nOnly one of them can be open at a time."
+const T_COWLS := "OUT AND BACK\n\nThis pipe blows OUT to the Spur.\nThe one on the Spur blows BACK.\nOnly one can be open at a time."
 const T_LAST := "The painting shows a red-haired girl at the top of the tower, in a flying harness. She is letting a lot of small birds go.\n\nShe is not looking at them. She is looking down at a shadow in the canyon, and nobody is standing there.\n---\nThere are three little scratches at the very bottom of the picture.\n\nFlick: \"We make a mark like that when we fly for the first time. So one of us was here with her!\""
 
 var b_out: Broken

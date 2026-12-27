@@ -12,7 +12,7 @@ const RIM := 6.2                         # the hole in the middle of the stair's
 const OFF := PI * 0.25                   # where on the circle the stair meets every floor
 const LAMP_IDS: Array[String] = ["lamp_a", "lamp_b", "lamp_c", "lamp_d"]
 
-const T_LAND := "THE UNDER-STAIR\n\nThis is the oldest part of Sunreach, under the new city.\nVisitors, please talk quietly."
+const T_LAND := "THE UNDER-STAIR\n\nOld Sunreach. Please talk quietly."
 const T_LAND2 := "Someone has scratched a message underneath, and many people have signed it:\n\nSHE SAID SHE WOULD COME BACK AND PUT OUT THE LIGHTS."
 const T_FRIEZE := "This painting shows a child, a baker, a dog, a widow and a bell ringer, all walking in the same direction.\n\nA red-haired girl in a long coat walks in front and lights all the lamps.\n---\nFlick: \"She lit all of these lamps, just for them.\""
 const T_SAMPLER := "This is a picture made of wool. It shows a family.\n\nAMBROSE MARRABLE and WINIFRED\nhad three children, in this order:\nHUGO, MABEL, CLEMENCE.\n---\nHUGO married EDITH, and they had BARNABY.\nMABEL did not wed.\nCLEMENCE married OSGOOD, and they had a dog."

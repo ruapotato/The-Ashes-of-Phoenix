@@ -17,7 +17,7 @@ const FIT := Vector2i(3, 1)                           # where the lantern must s
 const P_GATE := Vector3(28.0, MID, -59.2)
 const G_GATE := Vector3(28.0, MID, -64.2)
 
-const T_LEDGER := "THE GRAVEKEEPER'S BOOK\n\nThe key to the bell workshop is with Barnaby's aunt, the one who never got married.\n\nThere are no names on the graves, sorry. (You can find the whole family in the wool picture, in the Marrables' parlor.)\n\nPlease KNOCK."
+const T_LEDGER := "THE GRAVEKEEPER'S BOOK\n\nBell workshop key: left with Barnaby's aunt, the one who never married.\n\nPlease KNOCK."
 const LIDS: Array = [
 	["MOTHER OF THREE CHILDREN.\nTWO OF THEM GOT MARRIED.", "\"Is it time to get up?\" says a very old voice. \"No? Then please let me sleep.\""],
 	["HER HUSBAND.\nSHE IS ON THE LEFT.", "\"You should ask my wife,\" says a voice."],
@@ -29,11 +29,11 @@ const LIDS: Array = [
 	["AN ONLY CHILD.", "\"Go away, this is my grave!\" says a voice."],
 ]
 const RIGHT_LID := 4
-const T_NARROW := "THE NARROW DOOR\n\nLIVING PEOPLE, PLEASE USE THE STAIRS.\n---\nSomeone has written underneath:\n\nIf you are ashes, you can come right in."
-const T_SHELL := "BE CAREFUL. This floor is as thin as an eggshell, and it cannot hold a living person.\n\nPlease walk around by the rail."
-const T_PANS := "THE BIG LAMP IS ON THE FLOOR BELOW. It comes up when someone heavy stands on the other side and goes down.\n\nYou have to hook the chain onto it first. (The hook is downstairs.)"
-const T_GARDEN := "THE NIGHT GARDEN\n\nThe pale vines open in the DARK. The gold vines open in the LIGHT.\n---\nSomeone has added: Any light will open the gold ones, even a small one that you can carry."
-const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl had a lantern. The baker had a long bread shovel. The gravekeeper had a spade.\nTheir hands are empty in the painting. Use shadows to give the things back to them.\n---\nYou can move the lantern on the track along, and up and down. The big lamp by the wall is too bright."
+const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING, PLEASE USE THE STAIRS."
+const T_SHELL := "THIN FLOOR\n\nPlease walk around by the rail."
+const T_PANS := "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first."
+const T_GARDEN := "THE NIGHT GARDEN\n\nPale vines open in the DARK. Gold vines open in the LIGHT."
+const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl, a lantern. The baker, a bread shovel. The gravekeeper, a spade.\n---\nTheir hands are empty in the painting."
 
 # niches
 var lids: Array = []                  # [interactable, mesh]
@@ -392,7 +392,7 @@ func _garden() -> void:
 			eye_lamp.locked = true
 			_move_door(door_garden, true)
 			tell("The lamp goes out, and the door opens.\n---\nFlick: \"You just blew it out, like a birthday candle!\""))
-	carving(Vector3(9.4, MID, -44.6), -1.9, "This door cannot sleep, because the light is on.\n\n\"Would you please put out that LAMP?\" it says.", "Read the door-stone")
+	carving(Vector3(9.4, MID, -44.6), -1.9, "THE QUIET HALL\n\nPlease put out the LAMP.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
 	enter("garden")

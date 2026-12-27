@@ -16,10 +16,10 @@ const BAND := 1.15                                  # one slat's worth of the we
 const KITE_TOP := 34.0
 const HOOK := 10                                    # the gold hook: ten slats down from the lid
 
-const T_ORGAN := "HOW TO PLAY\n\nThe air leaves a flute through the FIRST open hole. If the air has a short way to go, the note is high. If it has a long way to go, the note is low.\nThe ball in the glass shows you how high the note is.\n\nALL THREE FLUTES MUST BE RIGHT AT THE SAME TIME. THEN THE DOOR OPENS."
-const T_WORKS := "THE MACHINE ROOM\n\nA belt around a corner keeps turning the same way. TWO COGS turn it the other way around.\nFirst find the machine you want, and then follow it back to its wheel.\n\nThe winch with the picture of a LEDGE opens the two vents outside. Turn it THE WAY THE ARROW POINTS."
-const T_LEDGE := "LOOK FIRST.\n\nThen look again.\nThen jump."
-const T_PERCH := "THE LAST PERCH\n\nIf you can read this, you flew here. Well done!\nMake your mark here. (You need three wing beats on your own. Gliding down does not count.)"
+const T_ORGAN := "THE ORGAN\n\nShort way for the air: a high note. Long way: a low note.\n\nAll three flutes right, and the door opens."
+const T_WORKS := "THE MACHINE ROOM\n\nA belt keeps the turn. TWO COGS reverse it.\n\nLEDGE WINCH: turn it the way the arrow points."
+const T_LEDGE := "THE LONG LEDGE\n\nLong drop."
+const T_PERCH := "THE LAST PERCH\n\nThree wing beats. No gliding down."
 
 # organ
 var flutes: Array[Dictionary] = []          # {open: [4], winds: [4], ball, its: [4], lids: [4]}
@@ -277,7 +277,7 @@ func _build_gust() -> void:
 	balcony("gust", 196, 226, 3.0, 4.6)
 	balcony("gust", 330, 378, 3.4, 10.4, 1.8)
 	chest_k4 = key_chest(spot("gust", 358, 1.5, 10.4), -PI * 0.5, false, "k4")
-	carving(Vector3(-24.4, D3, -22.6), -0.6, "THE THREE WINDS\n\nThe three vents blow one after another: one, two, three, and then one again.\nGo up on number ONE, and get over number TWO before it starts.", "Read the board")
+	carving(Vector3(-24.4, D3, -22.6), -0.6, "THE THREE WINDS\n\nThey blow in turn: ONE, TWO, THREE.", "Read the board")
 	_light(GUST + Vector3(0, 9.0, 0), Color(0.80, 1.0, 0.94), 3.4, 18.0)
 	_light(GUST + Vector3(0, 3.0, 4), Color(1.0, 0.82, 0.58), 2.0, 10.0)
 	dress_room("gust", 7, [spot("gust", 354, 0), spot("gust", 210, 0)])

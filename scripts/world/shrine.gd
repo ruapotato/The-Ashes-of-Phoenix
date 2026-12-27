@@ -761,7 +761,7 @@ func _build_lamp_hall(side: float) -> void:
 		_block(Vector3(0.3, 0.3, 4.4), Vector3(-11.1, 1.5, -24), _trim, false)
 		_boss_chest = key_chest(Vector3(-18, 0, -14.8), 0.0, true, "bk")
 		_hide_chest(_boss_chest)
-		_say_once("lamp_w", -22, -14, -15, -33, "Flick: \"Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror.\"")
+		_say_once("lamp_w", -22, -14, -15, -33, "Flick: \"Haven't we been in here before?\"")
 
 
 func _on_lamp(i: int) -> void:
@@ -1699,7 +1699,7 @@ func _process(delta: float) -> void:
 			_show_chest(_reed_chest)
 			mark("f_reeds")
 			GameState.show_message("The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed.")
-			GameState.show_message("Flick: \"We can't go back that way. But there's a gate in the far wall, and a crystal at this end.\"")
+			GameState.show_message("Flick: \"We can't go back that way.\"")
 	elif _reed_shut and _in(p, 14.0, 22.0, -13.0, -35.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again
 		_reed_shut = false

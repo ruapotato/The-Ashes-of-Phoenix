@@ -16,11 +16,11 @@ extends Node3D
 ## and the smaller works inside older rooms: the shelves over the Smith's Wall, the bellows of the firebox,
 ## the breathing boards of the Bellows Loft.
 
-const T_YARD := "THE ASH YARD\n\nBurnt-out ash goes out here. Watch out, because some of it is still hot."
-const T_HAMMERS := "THE HAMMERS\n\nThe hammers shake just before they fall.\nWhen one goes up, run under it."
-const T_CHAIN := "THE LADLE CHAIN\n\nThe chain moves while the furnace is burning. You can ride on the ladles.\nWhen a ladle goes under the wall, jump OVER the wall."
-const T_CAST := "THE CASTING FLOOR\n\nWhen the floor is dark, you can walk on it. When it turns orange, leave. When it is white, it burns you."
-const T_HOIST := "THE LIFT SHAFT\n\nThe lift is broken, but you can climb up the ledges.\nJump, grab an edge, and pull yourself up."
+const T_YARD := "THE ASH YARD\n\nHot ash."
+const T_HAMMERS := "THE HAMMERS\n\nStand clear when they shake."
+const T_CHAIN := "THE LADLE CHAIN\n\nLow walls ahead."
+const T_CAST := "THE CASTING FLOOR\n\nDARK: walk. ORANGE: get off. WHITE: burns."
+const T_HOIST := "THE LIFT SHAFT\n\nOut of order."
 
 const LADLES := 6
 const LADLE_SPEED := 2.3

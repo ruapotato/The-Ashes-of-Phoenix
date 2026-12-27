@@ -9,11 +9,11 @@ extends HeartwoodKit
 const LOW := -21.0
 
 const T_BLIND := "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound."
-const T_CISTERN := "THE CISTERN\n\nThe tree drinks from here. Any extra sap flows north, under the wall, into the lamp room.\nThere is no door to the lamp room on this side. Only something very small could get in with the sap."
+const T_CISTERN := "THE CISTERN\n\nOverflow runs north, under the wall, to the lamp room."
 const T_COURT := "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs at you IN A STRAIGHT LINE.\nIt cannot turn. If you stand in front of something hard, it will crash into it."
-const T_NEST := "THE FIRST NEST\n\nThe dish on the floor is a nest for one egg. Standing on it does not work.\nThe east door stays open while there is an egg in the nest."
-const T_TAP1 := "THE FIRST TAP\n\nThree taps bring sap to the tree: one in the roots, one in the year room, and one in the branches.\nWhen they are closed, the tree sleeps.\nOpen all three, and it will wake up."
-const T_CELL := "THE LAMP ROOM\n\nThese lamps only light up when something hatches in here."
+const T_NEST := "THE FIRST NEST\n\nRoom for one egg. It holds the east door open."
+const T_TAP1 := "THE FIRST TAP\n\nThree taps: the roots, the year room, the branches."
+const T_CELL := "THE LAMP ROOM\n\nLit by hatching."
 
 # the deathwatch
 var beetle: HeartwoodBeetle

@@ -15,7 +15,7 @@ const VAULT_B := Vector3(3.5, 0.0, -25.5)
 const LANE := -27.0                         # the middle of the burning lane in the powder store
 const SCREEN_Z := -60.0
 
-const T_GAOL := "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened."
+const T_GAOL := "GAOL\n\nThe plate in the END cell opens the strong cell."
 const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO LOOK AFTER IT.\nIT MENDS THINGS, BUT ONLY WHILE SHE HOLDS THEM, AND SHE CAN ONLY HOLD ONE AT A TIME.\nTHINGS WITH GOLD IN THE CRACKS STAY MENDED."
 const T_COLD := "The bars are as thick as your arm, and something has bent them OUTWARD.\n\nThe ash on the floor is grey and icy cold. Nothing else in the keep is cold.\n---\nThere is a tall shadow on the wall. Every other shadow in this keep belongs to something, but this one does not.\n---\nFlick: \"Can we go now? Please?\""
 
@@ -112,7 +112,7 @@ func _undercroft() -> void:
 		mark("trap")
 		_open_trap(false)
 		tell("Flick: \"So this is how other people get down here!\""), 2.0)[0]
-	carving(Vector3(24.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you.", "Read the cellarer's board")
+	carving(Vector3(24.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 of wine.\n---\nIn chalk: THEY ARE BLIND. THEY CAN HEAR.", "Read the cellarer's board")
 	_light(Vector3(28, LOW + 4.6, -31.0), Color(1.0, 0.56, 0.28), 2.4, 13.0)
 	_light(Vector3(35.0, LOW + 5.2, -34.4), Color(1.0, 0.64, 0.34), 2.0, 7.0)
 	dress_room("under", 7, [Vector3(36, 0, -36), Vector3(30, 0, -39), Vector3(28, 0, -21.4), Vector3(21, 0, -36)])

@@ -15,8 +15,8 @@ const FLUE := Vector3(0, D0, -32.95)
 const SLOT := Vector3(0, D0, -32.50)       # where the egg must be put
 const LANES: Array[float] = [-22.8, -27.0, -31.4]
 
-const T_DOOR := "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in.\n---\nSomeone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. The one on the mast is tied with TARRED ROPE, so keep fire away from it."
-const T_KITE := "THE WEATHER KITE\n\nThis kite flies in the Windpipe.\nEVERY SHUTTER THAT IS OPEN IN THE SHAFT MAKES IT SINK. Close them, and it rises.\n\nWhen it reaches the GOLD HOOK, it winds up the lid at the top.\n(There are four shutters, one on each floor.)"
+const T_DOOR := "DO NOT KNOCK\n\nThe wind opens this door. Keep the horn uncovered.\n---\nIn chalk: AWAY. The horn is under the sail. Three knots. The mast rope is TARRED: no fire."
+const T_KITE := "THE WEATHER KITE\n\nFlies in the Windpipe.\nOPEN SHUTTERS BRING IT DOWN. There are four."
 const T_LOG := "THE DIARY\n\nMonday. Good weather, windy.\nTuesday. Good weather, windy.\nWednesday. Something lay down up there.\nThursday. We can't hear the pipes anymore.\nFriday. We are all leaving until it gets better. SOMEBODY PLEASE REMEMBER THE LITTLE ONE."
 const T_NAMES := "THESE BIRDS LEARNED TO FLY IN THIS ROOM\n\nBarley, from the first perch.\nTam and Tansy, from the third perch, on the same day.\nOld Drum, from the fifth perch, in his sleep.\n\nAt the bottom, in small letters: \"Not yet. But there is no hurry.\""
 
@@ -609,7 +609,7 @@ func _build_vents() -> void:
 		_lift_bars(slat_gate)
 		tell("Below you, the bars go up."))[0]
 	slat_gate = bars(way_point("vents", "slats", 0.3) + Vector3(0, 1.8, 0), Vector3(4.1, 3.6, 0.12))
-	carving(c + Vector3(-7.0, 0, -4.2), 0.5, "THE AIR VENTS\n\nThere is only ONE wind here. When it blows out of one vent, it does not blow out of the others.\n\nHold {jump} to spread your wings, and it will carry you up. If a vent does not blow, something is probably SITTING on it.", "Read the caution")
+	carving(c + Vector3(-7.0, 0, -4.2), 0.5, "THE AIR VENTS\n\nOne wind, many vents.\nKeep the vents clear.", "Read the caution")
 	_light(c + Vector3(0, 5.4, 0), Color(1.0, 0.74, 0.54), 3.0, 14.0)
 	_light(c + Vector3(5, 1.6, 3), Color(0.86, 0.70, 1.0), 1.4, 7.0)
 	dress_room("vents", 8, [spot("vents", 74, 0), spot("vents", 220, 0), spot("vents", 350, 0)])
@@ -700,7 +700,7 @@ func _build_slats() -> void:
 	for z: float in [-24.9, -29.2]:
 		for k in 2:
 			sail(_root, Vector3(25.0 + k * 4.2, y + 4.6, z), 3.6, 4.2, [Color(0.40, 0.24, 0.48), Color(0.96, 0.70, 0.44)][k], 0.25)
-	carving(Vector3(41.4, 0 + y, -27.0), -PI * 0.5, "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle.", "Read the board")
+	carving(Vector3(41.4, 0 + y, -27.0), -PI * 0.5, "THE DUST ROOM\n\nAsh goes OUT with the wind. Mind the pit.", "Read the board")
 	_light(Vector3(34, y + 4.4, -26), Color(1.0, 0.76, 0.56), 2.4, 11.0)
 	_light(Vector3(22.0, y + 4.4, -28), Color(1.0, 0.76, 0.56), 2.0, 9.0)
 	_light(Vector3(39.5, y + 4.0, -28), Color(1.0, 0.76, 0.56), 2.4, 11.0)
@@ -784,7 +784,7 @@ func _build_flue() -> void:
 		mark("footgate")
 		_lift_bars(foot_gate)
 		tell("The bars in the south door go up. Now you can get back to the bottom of the Windpipe."))[0]
-	carving(Vector3(-3.6, y, -28.0), 0.4, "THE LAUNDRY PIPE\n\nPut your washing in at the bottom, and take it out at the top.\nWind comes in through both of the top windows. KEEP THE EAST SHUTTER CLOSED, or everything slides back down.\n\nPeople are not allowed to ride in the pipe. (This means you, Osric.)", "Read the board")
+	carving(Vector3(-3.6, y, -28.0), 0.4, "THE LAUNDRY PIPE\n\nIn at the bottom, out at the top.\nKEEP THE EAST SHUTTER CLOSED.\n\nNo riding in the pipe.", "Read the board")
 	_light(Vector3(0, y + 4.6, -26), Color(1.0, 0.76, 0.54), 3.0, 13.0)
 	dress_room("flue", 6, [Vector3(0, 0, -35), Vector3(5, 0, -35), Vector3(-5, 0, -33)])
 	pots([spot("flue", 130, 1.5), spot("flue", 140, 1.5)])

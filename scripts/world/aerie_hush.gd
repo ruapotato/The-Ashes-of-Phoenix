@@ -655,7 +655,7 @@ func _physics_process(delta: float) -> void:
 				_timer = 3.0
 				cowl.enabled = true
 				GameState.show_message("The wind has stopped completely.")
-				GameState.show_message("Flick: \"It's blocked all the wind! Look, there's a big broken wind pipe up there, over the wall!\"")
+				GameState.show_message("Flick: \"It's blocked all the wind!\"")
 		"pall":
 			_turn(flat, 1.0, delta)
 			_want = Vector3(1.7 + 0.03 * sin(_t * 1.4), 0.80, 1.7)

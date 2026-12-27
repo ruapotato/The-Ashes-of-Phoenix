@@ -162,7 +162,7 @@ func _build_stones() -> void:
 	_great_pillar(Vector3(39.4, 0, -0.6), tall)
 	_stump(Vector3(28.6, 0, -9.6), 1.5, 3.0, 0)
 	_round_floor(Vector3(34.2, 0, -5.4), 3.4, 8)
-	_tablet(Vector3(14.0, 0, -31.4), PI * 0.5, "Read the plaque", "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one.")
+	_tablet(Vector3(14.0, 0, -31.4), PI * 0.5, "Read the plaque", "THE SINKING STONES\n\nThey do not hold for long.")
 	pots([Vector3(14.0, 0, -21.0), Vector3(44.0, 0, -30.8), Vector3(43.4, 0, -37.0), Vector3(24.2, 0, 4.9), Vector3(25.1, 0, 5.0)])
 	zone(13, 17, -20, -38, Vector3(14.6, 0.3, -27))
 	zone(27, 45, -25.5, -38, Vector3(30.4, 0.3, -29.6))
@@ -220,7 +220,7 @@ func _build_throat() -> void:
 	_rise(_rect(46, 70, 0.0, -22.2), Vector3(43.6, 0.3, -11.0), -2.0, 8.5)
 	_rise(_rect(56, 61, -18.8, -22.6), Vector3(58.5, RAFTERS + 0.3, -21.0), 8.6, 14.0)
 	_when(_rect(47, 69, -0.5, -21), func() -> void:
-		GameState.show_message("Flick: \"I think we have to climb. If you can reach an edge with your hands, jump at it and pull yourself up.\""), -2.0, 1.0)
+		GameState.show_message("Flick: \"That's high! Can you reach that edge?\""), -2.0, 1.0)
 	# (the moth in here is met on the floor: nothing pecks at her while she hangs by her hands)
 	_when(_rect(50, 69, -0.5, -21), func() -> void: _foe("moth", THROAT + Vector3(-1.0, 3.6, 3.0)), -1.0, 1.0)
 	_own_stone()

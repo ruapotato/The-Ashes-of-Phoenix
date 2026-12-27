@@ -16,9 +16,9 @@ const WIN_AT: Array[float] = [38.0, 64.0, 90.0, 116.0, 142.0]
 const BREATHS0 := [130.0, 178.0, 214.0]             # holes in the floor (degrees); the first of them breathes out
 const BREATHS1 := [258.0, 285.0, 312.0]             # and on the gallery; there it is the last
 
-const T_CHART := "THE FIVE KITES\n\nWe fly a kite on each of the five rocks out there, so that everyone knows we are home.\nThe CHART shows which kite belongs to which rock."
-const T_FLOOR := "WATCH THE FLOOR\n\nSome of the holes in this floor blow air out. Some of them suck it in. Some do nothing.\nBefore you step on one, LOOK AT THE THINGS NEXT TO IT."
-const T_SAILS := "THE GATE\n\nFour heavy bags hold this gate down. One good sail can lift THREE of them.\n\nTake one bag off when you want to go through, and please PUT IT BACK afterward."
+const T_CHART := "THE FIVE KITES\n\nOne kite for each rock. See the chart."
+const T_FLOOR := "WATCH THE FLOOR\n\nSome holes blow. Some suck. Some do nothing."
+const T_SAILS := "THE GATE\n\nFour bags hold it down. One sail lifts THREE.\n\nPut the bag back afterward."
 const T_HARNESS := "This is a harness with straps and buckles. It has two small wings on the back, made of kite silk.\n\nYou found the UPDRAFT!"
 const T_BEATS := "While your wings are open, press {jump} AGAIN to beat them and fly higher.\n\nYou can do this three times. After that you have to touch the ground, or find some wind."
 const T_MURAL := "The painting shows a red-haired girl in a harness, high up in the air. She is laughing, and the people at the windows look scared.\n---\nFlick: \"She isn't even looking where she's going! That's just like you.\""

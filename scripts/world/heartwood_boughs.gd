@@ -13,12 +13,12 @@ const LOFT_RISE := 9.0
 const DOOR_TIME := 6.0
 const GUST := 5.6                  # a lull and a gust, together
 
-const T_RING := "THE HIGH RING\n\nEAST: the open branches. Watch out for the wind.\nWEST: the whistling hollow.\n\nThe tap in the wall brings out the shelves, all the way down to the gallery."
-const T_WIND := "THE WINDGATE\n\nThe wind blows, and then it stops for a moment. Walk when it stops."
+const T_RING := "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe tap brings out the shelves."
+const T_WIND := "THE WINDGATE\n\nWalk between the gusts."
 const T_NESTS := "This is the last of the hanging nests. Someone used to sit here and look north.\n\nYou can glide from here to the FAR PERCH, below. There is a chest on it, but there is no way to climb back up.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
-const T_WHISTLE := "THE WHISTLING HOLLOW\n\nThree holes go north through the wall into the next room. Air moves through all of them.\nOne hole only blows OUT. One only sucks air IN. One does both.\n\nAn egg is small enough to go through."
-const T_TWO := "THE TWO NESTS\n\nThere is a nest on this floor. When an egg is in it, the gate at the bottom of the pit stays open. Standing on it does not work.\nBehind that gate is a spring. Wind it up, and the door on THIS floor opens, but only for a short time.\n\nWhen you go back to your egg, the egg is gone, and the gate closes.\nSO THINK ABOUT WHAT YOU NEED DOWN THERE BEFORE YOU COME BACK UP."
-const T_LOFT := "THE COUNTERWEIGHT\n\nTwo pans hang on one root. The WEST pan is over a deep hole. The EAST pan goes up to the top of the tree.\n\nThe heavy side goes down, and the light side goes up.\nYou are heavy, and an egg is light."
+const T_WHISTLE := "THE WHISTLING HOLLOW\n\nThree holes through to the next room: one blows OUT, one sucks IN, one does both."
+const T_TWO := "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens this door, for a short time."
+const T_LOFT := "THE COUNTERWEIGHT\n\nThe heavy pan goes down. The light pan goes up."
 const T_CUCKOO := "Someone has painted a grey bird on this panel. There is a small gold light inside it.\n\nTHE GREY BIRD NEVER HAD AN EGG.\nIT SWALLOWS EVERY ONE LEFT LYING.\nBUT WHAT IS WARM DOES NOT GO COLD,\nAND WHAT IT SWALLOWED STILL CAN HATCH."
 const T_CROWN := "THE CROWN DOOR\n\nI made a hollow in this door in the shape of an egg. Only one egg fits, and only one person will ever carry it.\n\n(Someone wrote underneath later:)  Something has put its own egg in here."
 

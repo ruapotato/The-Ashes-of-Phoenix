@@ -10,8 +10,8 @@ const BELFRY := Vector3(-17.5, TOP, -5.0)
 const WATCHES: Array[String] = ["candle", "hound", "owl", "moon", "cat", "cock"]
 const RIGHT_WATCH := 3
 
-const T_BELL := "WATCH BELL\n\nRing it with the IRON HAND, not with a sword. The board shows how many strokes call each watch.\nRing for the watch that is COMING ON. Then wait quietly, so that they can count.\n\n(The hand is missing. The men at the beacon borrowed it to make toast.)"
-const T_CLOCK := "GATE CLOCK\n\nIt stops when the gate is shut. Then nobody can say they were in before curfew."
+const T_BELL := "WATCH BELL\n\nRing for the watch that is COMING ON. Strokes are on the board.\nThe IRON HAND only."
+const T_CLOCK := "GATE CLOCK\n\nStops when the gate is shut."
 
 # battlements
 var b_span: Broken

@@ -30,22 +30,22 @@ const QUENCH: Array[String] = ["OIL", "BRINE", "WATER"]
 const FLUES: Array[float] = [-85.5, -79.0, -72.5]
 
 const T_HEARTH := "There are words stamped into the iron:\n\nNOBODY LIGHTS THIS FORGE BY HAND. THE SMITH LIT IT FROM WHERE SHE STOOD."
-const T_COURT := "THE ANVIL COURT\n\nWest: my bedroom, behind the wall.\nEast: the slag race, the great furnace and the baths.\nNorth: do not go in there.\n\nSomeone scratched under that: I MEAN IT."
-const T_WALL := "THE SMITH'S WALL\n\nI built this wall to keep the heat out of my bedroom.\nThere are no shelves on the other side. The way back goes past the hammers."
+const T_COURT := "THE ANVIL COURT\n\nWEST: private.\nEAST: the slag race, the great furnace, the baths.\nNORTH: keep out."
+const T_WALL := "THE SMITH'S WALL\n\nNo way through. Go round by the hammers."
 const T_ANVIL := "There is a riddle cut over the door:\n\nI am struck ten thousand times and never once strike back.\nI have a horn that makes no sound, a face without an eye, a heel that never took a step.\nEvery blade this forge has made was born upon my back.\n\nLAY YOUR HAND ON WHAT I AM."
 const T_SLATE := "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours."
-const T_RACE := "THE SLAG RACE\n\nThe second stepping stone comes up when the bell stone rings. The smith always rang it from over here, with a bolt of fire."
-const T_FURNACE := "THE GREAT FURNACE\n\nThree bolts hold this door shut. To open them, hang three tools on the board next to it: a hammer, a pair of tongs and a horseshoe.\nThere are four of each on the racks. Only one of each has the same shape as the black mark on the board."
-const T_PILOT := "There is a bowl behind the bars, full of grey ash.\n\nThe sign says: THIS FIRE HEATS THE BATHS, THE CHAIN AND ALL THE BELLOWS.\nIt is still glowing under the ash. It does not need fire, it needs AIR."
-const T_BATHS := "THE TEMPERING ROOM\n\nCool the hot metal once in each of the three baths, in the right order:\n\nNever use water first. The metal cracks.\nNever use brine first, either.\nNever use brine right after water."
-const T_COAL := "COAL\n\nThis door stays closed until the fire behind the bars is burning."
+const T_RACE := "THE SLAG RACE\n\nThe bell stone raises the second step."
+const T_FURNACE := "THE GREAT FURNACE\n\nHAMMER, TONGS, HORSESHOE. Each to its own mark."
+const T_PILOT := "There is a bowl behind the bars, full of grey ash. It is still glowing underneath.\n\nThe plate says: BATHS, CHAIN, BELLOWS. FEED WITH AIR."
+const T_BATHS := "THE TEMPERING ROOM\n\nOnce in each bath.\n\nNEVER WATER FIRST.\nNEVER BRINE FIRST.\nNEVER BRINE STRAIGHT AFTER WATER."
+const T_COAL := "COAL\n\nOpens when the pilot fire is lit."
 const T_BELLOWS := "THE BELLOWS HALL\n\nThere are no stairs here. The smith went up with the smoke."
-const T_FLUES := "THREE CHIMNEYS\n\nThe smith used one of these to get out. The other two are blocked with soot.\nThere is a sign over each one, but be careful:\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
+const T_FLUES := "THREE CHIMNEYS\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
 const T_FLUE: Array[String] = [
 	"The sign over the LEFT chimney says:\n\n\"The way out is the middle chimney.\"",
 	"The sign over the MIDDLE chimney says:\n\n\"The way out is not here.\"",
 	"The sign over the RIGHT chimney says:\n\n\"The way out is not the left chimney.\""]
-const T_WINCH := "THE RACE GATE\n\nThis winch closes the gate far below. Turn it, and the Slag Race will run dry."
+const T_WINCH := "THE RACE GATE\n\nShuts off the slag race."
 const T_PIT := "Something with claws has scratched words into the wall, low down:\n\nTHE SMITH SWEPT US DOWN HERE. IT IS WARM."
 const T_DOOR := "Someone has written on the wall next to the big door:\n\nDo not open this. If you are me, and you have forgotten why: you left something burning in there."
 
@@ -1119,7 +1119,7 @@ func _pull_lever() -> void:
 		off += 1
 	GameState.show_message(["You pull the lever, but all three bolts are still closed.", "You pull the lever. ONE bolt opens, but the other two are still closed.", "You pull the lever. TWO bolts open, but one is still closed."][right] + " Something moves inside the furnace.")
 	if _wrong_tries == 1:
-		GameState.show_message("Flick: \"There are three empty shapes on that board. And there are so many tools in here!\"")
+		GameState.show_message("Flick: \"There are so many tools in here!\"")
 	elif _wrong_tries >= 2:
 		GameState.show_message("Flick: \"The %s still missing from the board.\"" % ["hammer is", "tongs are", "shoe is"][off])
 	var list: Array = foes.get("cough", [])
@@ -1323,7 +1323,7 @@ func _build_bellows_hall() -> void:
 	zone(-64, -54, -24, -42, Vector3(-61.5, 0.3, -35.5))
 	zone(-82, -76, -24, -42, Vector3(-79.0, UP + 0.3, -36.0))
 	_pack("bellows", -64, -54, -24, -42, [["m", Vector3(-68, 3.5, -29)], ["m", Vector3(-69, 3.5, -37)], ["s", Vector3(-79.5, UP + 0.1, -27.0)]])
-	_say(-64, -54, -24, -42, "Flick: \"It's too far to glide and too high to jump. But look at the sparks flying up over there!\"", "ashform")
+	_say(-64, -54, -24, -42, "Flick: \"Look at all those sparks!\"", "ashform")
 
 
 # ====================================================================== the smith's door, the crucible, the last room

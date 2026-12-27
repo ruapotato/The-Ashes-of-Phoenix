@@ -277,7 +277,7 @@ func _guardroom() -> void:
 	var r: Room = enter("guard")
 	r.back = Vector3(-20.0, 0.3, -30.0)
 	carving(Vector3(-21.4, 0, -34.6), 0.35, T_ROTA, "Read the watch-rota")
-	carving(Vector3(-35.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall.", "Read the sergeant's notice")
+	carving(Vector3(-35.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut.\n---\nEach thing has left its shape on the wall.", "Read the sergeant's notice")
 	# five plinths under a wall the fire painted black, except where something was in the way
 	var pale := paint("pale", Color(0.66, 0.60, 0.54), {"outline": 0.0, "rim": 0.0, "grain": 0.3, "grain_scale": 5.0})
 	for i in 5:
@@ -459,7 +459,7 @@ func _kitchen() -> void:
 		_part(dumb, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.5, 0, sin(a) * 0.5), Vector3(cos(a) * 0.5, 0.7, sin(a) * 0.5)]), [0.02, 0.02], 4), iron(), Vector3.ZERO)
 	dumb_it = lever(Vector3(DUMB.x + 1.7, 0, DUMB.y + 0.55), 0.0, "Wind the dumb waiter", _wind_dumb, 1.9)[0]
 	trap = _hatch(Vector3(32.8, -0.02, TRAP_B.z), Vector2(5.0, 2.7), 1.0)
-	carving(Vector3(24.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose.", "Read the cook's notice")
+	carving(Vector3(24.9, 0, -33.4), 0.2, "DOWN TO THE CELLAR\n\nTrapdoor bolted from below. USE THE DUMB WAITER.\nNothing bigger than a goose.", "Read the cook's notice")
 	# tables, a block, a big pot
 	crate(Vector3(27.6, 0, -29.8), Vector3(4.2, 0.92, 1.5), 0.05)
 	crate(Vector3(24.8, 0, -25.6), Vector3(1.1, 0.8, 1.1), 0.3)

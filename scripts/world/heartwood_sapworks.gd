@@ -14,15 +14,15 @@ const YEARS_ASKED: Array[int] = [4, 11, 10]
 const FIRES: Array[int] = [4, 8]
 const EMPTY: Array[int] = [1, 5, 11]   # years with no gold in them (the first is the seed)
 
-const T_POOL := "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift, but only for very light things."
-const T_STORE := "Words are cut over the door:\n\nSTOREROOM. BARRED FROM THE INSIDE.\n\nSomeone else has written underneath: Who did that?\n\n(There are only bars here, and you can feel air coming through.)"
+const T_POOL := "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift. Light things only."
+const T_STORE := "STOREROOM.\n\nBarred from the inside."
 const T_SLUICE := "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate."
-const T_AMBER := "THE AMBER HALL\n\nThe grating in the stream is open while you stand on the nest by the north wall.\nThe stream can carry small things through it while you wait there."
-const T_WEIGH := "THE WEIGH ROOM\n\nThere are nine eggs here. Eight of them are real eggs that have turned to stone. The ninth one is a fake, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nYou can weigh the eggs three times. After that they all move, and you have to start again.\nWhen you are sure, put the fake egg ALONE in the west pan, and let the knocker fall on it."
+const T_AMBER := "THE AMBER HALL\n\nThe nest by the north wall opens the grating while you stand on it."
+const T_WEIGH := "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker."
 const T_YEARS := "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, even though there was no fire before it.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
 const T_PAGE := "This is a page from the forester's diary.\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer!\"\n---\n\"And the summer after THAT I grew the tree a door.\""
-const T_LIFT := "THE LIFT\n\nThis bowl goes up to the high ring when there is enough sap under it.\nIt can carry an egg, but it cannot carry a person."
-const T_TAP2 := "THE SECOND TAP\n\nThis tap is in the year room."
+const T_LIFT := "THE LIFT\n\nRuns when there is sap under it. Eggs only."
+const T_TAP2 := "THE SECOND TAP"
 
 # the pool, the knot, the lift
 var lock_stair: StaticBody3D
@@ -591,7 +591,7 @@ func _year_room() -> void:
 	_light(Vector3(-26, WORKS + 5.0, -30.5), Color(1.0, 0.74, 0.42), 3.4, 13.0)
 	beam(Vector3(-24.0, WORKS + 7.0, -32.0), Vector3(-26, WORKS + 0.1, -30.5), 0.7, 2.4, Color(1.0, 0.78, 0.45), 0.13)
 	dress_room("years", 6, [Vector3(-34.4, 0, -30.5)])
-	_say("years", "Flick: \"These are tree rings! There's one for every year. So the whole floor is like a calendar.\"")
+	_say("years", "Flick: \"The whole floor is one tree!\"")
 
 
 ## A flat ring lying on the floor, its edge as uneven as a tree's.

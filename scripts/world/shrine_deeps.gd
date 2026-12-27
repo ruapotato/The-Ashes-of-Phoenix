@@ -10,11 +10,11 @@ extends Node3D
 ## and three things inside older rooms: the wicks that only a burst can light, the bars they open, and the barge
 ## of the Long Water, which goes where there is a fire on it.
 
-const T_WICKS := "Light all three wicks at the same moment.\n\nIf you light them one at a time, they go out."
+const T_WICKS := "THE THREE WICKS\n\nAll at the same moment, or none."
 const T_WEIR := "THE WEIR\n\nThe water of the lake flows out over these steps."
-const T_LILY := "THE LILY STAIRS\n\nThese stone flowers are not strong. They sink if you stand on them.\nKeep moving."
-const T_CELLS := "THE BEDROOMS\n\nThe keepers of the shrine slept here. The rising water woke them up every morning."
-const T_MILL := "THE WATER WHEEL\n\nThe keepers rode this wheel up to the floor above."
+const T_LILY := "THE LILY STAIRS\n\nThey sink."
+const T_CELLS := "THE BEDROOMS"
+const T_MILL := "THE WATER WHEEL"
 
 const LOW := Shrine.LOW
 const LILY_C := Vector3(-27.5, 0, -105.0)

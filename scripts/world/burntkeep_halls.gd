@@ -23,11 +23,11 @@ const BEAM_Y := 24.5                                  # what the weights hang fr
 ## The four weights: [x, z, lowest, highest, where in its swing it starts]. Heights are of the top of it.
 const WEIGHTS: Array = [[-1.9, 0.6, 0.35, 5.3, 0.0], [1.9, -0.4, 4.4, 9.05, 2.6], [-1.8, -1.0, 9.35, 14.2, 1.0], [1.8, 0.8, 13.3, 18.05, 3.6]]
 
-const T_RUN := "BARREL RUN\n\nThe barrels are as wide as the gangway, so there is no room to step aside. JUMP over them.\nDo not bring a light near the vats. The brandy burns."
-const T_ROOTS := "TURNIPS\n\nFor the kitchen. Do not throw them at each other during drill."
-const T_DIG := "Scratched on a prop:\n\nDAY 212. The guard still has not noticed the tunnel. The planks hold if you do not stand still in the middle. If you fall, climb out over the rubble on the south side."
-const T_CINDERS := "CINDER PIT\n\nTip the ash from the fires here and rake it level.\nBe careful. Something has started sleeping in it."
-const T_SHAFT := "CLOCK WEIGHTS\n\nThe four weights still go up and down with the clock. You can stand on them.\nStep from one to the next, all the way up to the CLOCK ROOM."
+const T_RUN := "BARREL RUN\n\nNo lights near the vats."
+const T_ROOTS := "TURNIPS\n\nFor the kitchen."
+const T_DIG := "Scratched on a prop:\n\nDAY 212. Still digging."
+const T_CINDERS := "CINDER PIT\n\nTip ash here. Rake it level."
+const T_SHAFT := "CLOCK WEIGHTS\n\nUp to the clock room."
 
 var _rolls: Array = []           # {node, x, hit}
 var _roll_t := 0.0

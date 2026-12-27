@@ -9,7 +9,7 @@ const RIGHT_ARMS: Array[String] = ["tower", "bird", "key", "flame"]        # upp
 const CHARGES: Array[String] = ["flame", "key", "tower", "bird"]
 const STAIR_C := Vector3(-17.5, UP, -5.0)
 
-const T_ARMS := "HERALD'S FRAME\n\nEach lever swaps two pictures that are next to each other. Put all four in the right places before every parade."
+const T_ARMS := "HERALD'S FRAME\n\nEach lever swaps two pictures."
 const T_GLASS := "THIS WINDOW WAS MADE TO BE SEEN FROM THE ROAD, by the people who come to us.\n\nFrom in here, we only see the back of it."
 const T_DESK := "This is the last page of the Captain's diary:\n\n\"We shut the gates tonight, because a new recruit told us to. She has red hair, and her armor is too big for her. She said that it was not to keep something out. It was to keep something IN.\n\nI asked her how long we had to wait. She said that she would send somebody.\"\n---\nFlick: \"But she never sent anybody. They waited for a hundred years.\"\n---\nFlick: \"Maybe she forgot. Or maybe she couldn't.\""
 
@@ -662,7 +662,7 @@ func _minstrels() -> void:
 		_part(drum, MeshKit.column([[0.0, 0.42, 0.42], [0.04, 0.46, 0.46], [0.62, 0.46, 0.46], [0.66, 0.42, 0.42]], 16), paint("drum", Color(0.60, 0.10, 0.08), {"outline": 0.012, "grain": 0.3}), Vector3.ZERO)
 		_part(drum, MeshKit.column([[0.0, 0.41, 0.41], [0.01, 0.40, 0.40]], 16), sign_wood(), Vector3(0, 0.66, 0))
 		WorldProps.cyl(drum, 0.46, 0.68)
-	carving(Vector3(-24.2, UP, -47.8), -0.3, "MUSICIANS, PLEASE\n\ndo not swing on the chandelier.\nThis means you, Corporal Finch.", "Read the notice")
+	carving(Vector3(-24.2, UP, -47.8), -0.3, "MUSICIANS, PLEASE\n\nKeep off the chandelier.", "Read the notice")
 	_light(Vector3(-32, UP + 4.0, -48), Color(1.0, 0.70, 0.46), 2.6, 13.0)
 	_light(Vector3(-32, UP + 3.4, -62), Color(1.0, 0.66, 0.42), 2.4, 10.0)
 	ashfall(Vector3(-32, UP + 4.0, -55), Vector3(11, 4, 7), 70)

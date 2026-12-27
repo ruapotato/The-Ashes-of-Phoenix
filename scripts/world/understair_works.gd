@@ -14,14 +14,14 @@ const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-
 const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
 const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
 
-const T_BELLS := "THE SOUNDING FLOOR\n\nThere is water under this floor, except in one place.\nEach bell draws a circle on the floor. The hidden place is somewhere ON that circle.\n---\nThere are three bells, so you need three circles.\n\nFind the square where all three touch. Then jump, and bring your sword down on it."
+const T_BELLS := "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE."
 const T_CRACKED := "The south bell fell down one cold winter, and nobody has ever repaired it."
 const T_MOULD := "The bell makers wrote this in their book:\n\n\"We made the big bell for the tower today. She came to watch. She said it was the best sound anyone had ever made, and that she would always come back when she heard it.\"\n---\n\"So we ring it every morning.\""
-const T_BIER := "THE BEARERS\n\nThese four strong men have to carry Alderman Pym to his grave.\nNobody told them where it is."
+const T_BIER := "THE BEARERS\n\nFor Alderman Pym."
 const T_CRADLE := "THIS BELONGS TO HER. She left it here before she climbed the stairs.\n\nTAP to use the breath on yourself.\nHOLD to give it to someone else.\nThere is only one breath, but it comes back.\n---\nSomeone has added:\n\nIt also blows out candles."
-const T_ORDER := "HOW TO STAND IN LINE\n\nThe child goes first.\nThe dog goes right behind the one who feeds it.\nThe baker does not want to stand next to the widow.\nThe ringer goes last, and counts.\n---\nThe front of the line is at the altar. The ringer is already in his place."
+const T_ORDER := "THE ORDER OF THE LINE\n\nThe child goes first.\nThe dog goes behind the one who feeds it.\nThe baker does not stand next to the widow.\nThe ringer goes last.\n---\nThe front of the line is at the altar."
 const T_VESTRY := "THREE MUST STAND HERE TO OPEN THE CAGE\n\nONE WHO IS ALIVE.\nONE WHO IS DEAD.\nAND ONE WHO IS NOT BORN YET."
-const T_SCALES := "THE SCALE HOUSE\n\nThe hook hangs on the wall. Hook it onto the lamp to lift the lamp up.\n\nTHERE ARE NO HEARTS DOWN HERE. IF YOU ARE HURT, USE THE BREATH."
+const T_SCALES := "THE SCALE HOUSE\n\nHook the lamp to lift it."
 
 # bell-works
 var lock_works: StaticBody3D
@@ -387,7 +387,7 @@ func _cradle() -> void:
 			return
 		_move_door(cradle_gate, down)
 		if down and once("cradle_held"):
-			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"He's really doing it! If you hold {breath}, he'll stay there.\""))
+			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"He's really doing it!\""))
 	draught(Vector3(23.8, 0, -12.6))
 	carving(Vector3(25.8, 0, -12.8), 0.4, T_CRADLE)
 	_light(Vector3(27.2, 4.4, -16.8), Color(0.62, 0.84, 1.0), 2.8, 10.0)

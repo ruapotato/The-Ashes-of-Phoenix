@@ -14,11 +14,11 @@ const DIP := 5.2                                      # seconds from one dip of 
 const SHAFT := Vector3(25.0, 0, -101.8)
 const SHAFT_R := 6.4
 
-const T_DIP := "THE CANDLE WORKSHOP\n\nThe frames go down into the hot wax, come up, and wait for the wax to get hard.\nPlease do not stand on the frames.\n---\nSomeone has added:\n\nWe all stand on the frames."
+const T_DIP := "THE CANDLE WORKSHOP\n\nDo not stand on the frames."
 const T_COURT := "NO BALL GAMES."
-const T_WALK := "THE CANDLE WALK\n\nThis is a hallway for people who cannot sleep.\nPlease WALK SOFTLY. The others are sleeping."
+const T_WALK := "THE CANDLE WALK\n\nQuiet, please. People are sleeping."
 const T_SHAFT := "Eight bell ropes went down through here, and a boy pulled each one.\n---\nThe ropes were sold a long time ago."
-const T_WORKS_IN := "DELIVERIES: PLEASE USE THE STAIRS.\n\n(This door is bolted on the other side.)"
+const T_WORKS_IN := "DELIVERIES: use the stairs."
 
 var shop_door: StaticBody3D           # Tallow's front door: it shuts when the till has been robbed
 var back_door: StaticBody3D           # ...and the one behind the counter opens

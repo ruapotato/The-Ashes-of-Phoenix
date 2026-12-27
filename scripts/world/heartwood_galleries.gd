@@ -14,10 +14,10 @@ const MOTHERS: Array[String] = [
 	"The FIFTH nest, by the far wall.\n\n\"The strange egg is in a nest that is closer to the door than mine.\""]
 const CUCKOO := 2                 # the third nest
 
-const T_SHAFT := "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester's room, behind bars.\nDOWN: the works, and the roots below them.\nUP: the branches, and the great nest.\n\nThree taps fill the vein in the wall. When all of it is glowing, the great door can open."
-const T_NURSERY := "THE NURSERY\n\nThere are five mothers, five nests and five eggs. A stranger has put its own egg into one of the nests.\n\nFour of the mothers tell the truth. But the mother who is sitting on the strange egg is confused, and she SAYS THE OPPOSITE OF WHAT IS TRUE.\n\nListen to all five. Then take out the egg that does not belong."
-const T_CHOIR := "THE CHOIR\n\nWind up the wooden chick and listen to his song. Then sing it back to him. Do this twice.\n\nThe third song is for his mother, and she ALWAYS SANG IT UPSIDE DOWN. When he sings high, you sing low. When he sings low, you sing high."
-const T_WALK := "THE FEATHER WALK\n\nThe birds did not use the floor. Some of the nests here are not real nests, so watch out."
+const T_SHAFT := "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester.\nDOWN: the works, the roots.\nUP: the branches, the great nest.\n\nThree taps fill the vein."
+const T_NURSERY := "THE NURSERY\n\nFive mothers, five nests, five eggs. One egg does not belong.\n\nThe mother sitting on it SAYS THE OPPOSITE OF WHAT IS TRUE."
+const T_CHOIR := "THE CHOIR\n\nSing his song back to him, twice.\n\nThe third is his mother's. SHE ALWAYS SANG IT UPSIDE DOWN."
+const T_WALK := "THE FEATHER WALK\n\nNot every nest is a nest."
 const T_DIARY := "This is the forester's diary. The handwriting looks a lot like yours.\n---\n\"Year seven. I counted the rings with the children today. A black ring means there was a fire. The birds always leave in the year after a fire.\"\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer! They say I came back with them. I walked out of the ash without any shoes on. I don't remember it at all.\"\n---\n\"The summer after that I grew the tree a door, with a place for an egg in it. If something happens to me, there will always be a way back in.\"\n---\nFlick: \"She GREW a door! I wish I could do that.\""
 
 # the threshold

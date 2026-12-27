@@ -9,7 +9,7 @@ extends SanctumSteps
 ## Everything west of x = -37.5 lies further out than it used to: the vault is 50 m west of where it was built first.
 
 const SHUTTER_TEXT := "THE HALL OF MIRRORS\n\nThe fire goes straight until a mirror turns it.\n\nThe eye by the door is waiting for it."
-const TALLY_TEXT := "THE COUNTING ROOM\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain."
+const TALLY_TEXT := "COUNT ONLY THE LIVING.\n\nWhat is hungry.\nWhat is leaving.\nWhat is waiting."
 const TALLY := {"flame": 4, "wing": 2, "egg": 3}
 const VAULT_X := -50.0                         # how far the vault stands west of its old place
 const WHEEL := Vector3(-49.0, 5.2, -88.0)
@@ -382,7 +382,7 @@ func _build_tally() -> void:
 	_home_statue.enabled = false
 	pots([Vector3(-12.2 + d, 0, -81.0), Vector3(-12.0 + d, 0, -92.2), Vector3(-26.0 + d, -1.5, -95.0), Vector3(-30.2 + d, -1.5, -83.6)])
 	_when(_rect(-17 + d, -11 + d, -80, -96), func() -> void:
-		GameState.show_message("Flick: \"This one is about counting. That should be easy!\"\n\nHe looks across the gap.\n\nFlick: \"The things we have to count are over there. I can see fires, birds, and some eggs in a nest.\""))
+		GameState.show_message("Flick: \"Somebody left the lights on.\""))
 	_own_stone()
 
 
@@ -499,16 +499,13 @@ func _picture(on: Node3D, id: String) -> void:
 			_part(on, MeshKit.tube(MeshKit.bezier(Vector3(-0.56, -0.28, 0.13), Vector3(-0.30, -0.62, 0.20), Vector3(0.30, -0.62, 0.20), Vector3(0.56, -0.28, 0.13), 10), MeshKit.taper(11, Vector2(0.04, 0.04), Vector2(0.10, 0.06), 0.5), 7, Vector3.UP), Mats.toon(Color(0.42, 0.26, 0.14), {"outline": 0.012, "grain": 0.4, "grain_scale": 8.0}), Vector3.ZERO)
 
 
-const TALLY_NAME := {"flame": "FIRES", "wing": "OPEN WINGS", "egg": "EGGS"}
-
-
 func _show_wheel(id: String) -> void:
 	var w: Dictionary = _wheels[id]
 	var n: int = w["n"]
 	var marks: Array = w["marks"]
 	for i in marks.size():
 		(marks[i] as MeshInstance3D).material_override = _pip_on if i < n else _pip_off
-	(w["inter"] as Interactable).prompt = "Turn the wheel of %s (it shows %d)" % [TALLY_NAME[id], n]
+	(w["inter"] as Interactable).prompt = "Turn the wheel (it shows %d)" % n
 
 
 func _turn_wheel(id: String) -> void:
@@ -534,11 +531,11 @@ func _pull_chain() -> void:
 		tw.tween_interval(0.25)
 		tw.tween_property(_tally_ring, "position:y", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
 		Sfx.play("block", -6.0, 0.6)
-		GameState.show_message(["The chain goes back up, and nothing happens.\n\nNone of the three numbers is right.", "The chain goes back up, and a bell rings once.\n\nONE of the three numbers is right.", "The chain goes back up, and a bell rings twice.\n\nTWO of the three numbers are right."][right])
+		GameState.show_message(["The chain goes back up. Nothing happens.", "The chain goes back up. A bell rings once.", "The chain goes back up. A bell rings twice."][right])
 		for k in right:
 			get_tree().create_timer(0.3 + 0.35 * k, false).timeout.connect(func() -> void: Sfx.play("ring", -8.0, 0.8))
-		if _tally_misses == 2:
-			GameState.show_message("Flick: \"Wait, some of those bowls aren't burning. And some of the birds have their wings closed.\"")
+		if _tally_misses == 5:
+			GameState.show_message("Flick: \"Some of those birds look asleep.\"")
 		return
 	_tally_done = true
 	for id: String in _wheels:

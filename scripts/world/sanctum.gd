@@ -153,7 +153,7 @@ static func hint() -> String:
 	elif not did.has("shutters"):
 		t = "The fire bounces right off those mirrors. It's so pretty."
 	elif not did.has("tally"):
-		t = "There's so much to count over there. And they don't all look the same."
+		t = "Hungry, leaving, waiting. That sounds like me!"
 	elif not did.has("bk"):
 		t = "There's a chest over there, by the nest!"
 	return "Flick: \"%s\"" % t
@@ -563,7 +563,7 @@ func _build_birds() -> void:
 	_bird("dusk", -150.0, Color(0.65, 0.35, 0.85), 3.5)
 	pots([AVIARY + Vector3(7.6, 0, 7.8), AVIARY + Vector3(-7.8, 0, 7.6), AVIARY + Vector3(-8.5, 0, 6.8), AVIARY + Vector3(-10.9, 0, 0.9)])
 	_when(_rect(47, 70.4, -52.7, -76.4), func() -> void:
-		GameState.show_message("Flick: \"Look, three stone birds. The sign says only one of them is telling the truth. Let's hear what each one says before we pick.\""), RAFTERS - 1.0, 20.0)
+		GameState.show_message("Flick: \"Three stone birds! They look very serious.\""), RAFTERS - 1.0, 20.0)
 	_own_stone()
 
 
@@ -1052,7 +1052,7 @@ func _build_flue() -> void:
 	_crystal.position = Vector3(24.6, 0, -94.2)
 	_root.add_child(_crystal)
 	_crystal.struck.connect(_on_crystal)
-	_tablet(Vector3(14.0, 0, -84.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nThe chain at the far end puts out the big fire under the Broken Span.\n\nThe crystal opens the gate, but not for long. The fire comes up in three rows, one after another.")
+	_tablet(Vector3(14.0, 0, -84.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long.")
 	# the far ledge: a gated alcove behind bars, and a statue to carry her back
 	_wall(36.0, 36.5, -90.0, true, 0.0, tall)
 	_wall(40.5, 41.0, -90.0, true, 0.0, tall)
