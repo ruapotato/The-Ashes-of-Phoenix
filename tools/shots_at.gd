@@ -52,7 +52,7 @@ func _one(name_: String, her: bool, at: Vector3, to: Vector3, fight: bool) -> vo
 	else:
 		cam.look_at_from_position(at, to)
 		cam.make_current()
-	for i in (150 if fight else 45):
+	for i in (260 if fight else 45):
 		if not her:
 			p.global_position = at
 			p.velocity = Vector3.ZERO

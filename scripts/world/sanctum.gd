@@ -118,6 +118,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	_far_things(self)
 	if not GameState.has_item("phoenix_plume"):
 		GameState.set_objective("Solve the riddles of the Sanctum")
 
@@ -1354,12 +1355,12 @@ func _build_vault() -> void:
 		for k in 4:
 			var g := Mats.toon([Color(1.0, 0.3, 0.1), Color(0.55, 0.85, 1.0), Color(1.0, 0.95, 0.7), Color(0.9, 0.2, 0.5)][k], {"emission": Color(0.5, 0.3, 0.2), "spec": 1.0, "outline": 0.006})
 			_part(_root, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), g, at + Vector3(cos(k * 1.7) * sc * 0.6, sc * 0.36, sin(k * 1.7) * sc * 0.6), Vector3.ONE * 0.2)
-	mural(Vector3(7.85, 1.9, -146.0), -PI / 2.0, MURAL, Color(0.72, 0.10, 0.10))
+	mural(Vector3(7.85, 1.9, -148.0), -PI / 2.0, MURAL, Color(0.72, 0.10, 0.10))
 	var out := Interactable.new("Step into the light", 2.6, func() -> void: get_tree().call_group("main", "goto", "hollow"))
-	out.position = Vector3(-6.6, 1.0, -146.0)
+	out.position = Vector3(-6.6, 1.0, -148.0)
 	out.name = "VaultExit"
 	_root.add_child(out)
-	_block(Vector3(0.2, 3.6, 2.6), Vector3(-7.93, 1.8, -146.0), Mats.toon(Color(0.9, 0.75, 0.5), {"emission": Color(1.3, 1.0, 0.55), "outline": 0.0}), false)
+	_block(Vector3(0.2, 3.6, 2.6), Vector3(-7.93, 1.8, -148.0), Mats.toon(Color(0.9, 0.75, 0.5), {"emission": Color(1.3, 1.0, 0.55), "outline": 0.0}), false)
 
 
 # ------------------------------------------------------------------ running the place

@@ -1398,7 +1398,7 @@ func _walk() -> void:
 	await settle()
 	ok(Medal.has("sanctum") and GameState.sunstones == stones0 and told(mark), "the hoard: the medallion")
 	mark = messages.size()
-	await use(find("Look at the mural", Vector3(7.85, 0, -146.0)), "vault mural")
+	await use(find("Look at the mural", Vector3(7.85, 0, -148.0)), "vault mural")
 	await settle()
 	ok(told(mark), "the vault mural reads")
 	ok(GameState.keys == 0 and not GameState.boss_key, "no key left over")

@@ -14,6 +14,28 @@ var _pip_off: ShaderMaterial
 var _lava: ShaderMaterial
 
 
+## There are walls between most of this house and her, but the renderer does not know that: small things a long way off are
+## not drawn at all, and far lights go out. (The nearest of these distances is longer than the longest room, the Crown, is from wall to wall.)
+func _far_things(n: Node) -> void:
+	for c in n.get_children():
+		if c is GeometryInstance3D and not c is CPUParticles3D and not c is MultiMeshInstance3D:
+			var g := c as GeometryInstance3D
+			var box: AABB = g.get_aabb()
+			var size: float = (box.size * g.global_transform.basis.get_scale().abs()).length()
+			if size < 0.8:
+				g.visibility_range_end = 44.0
+			elif size < 2.2:
+				g.visibility_range_end = 52.0
+			elif size < 6.0:
+				g.visibility_range_end = 62.0
+		elif c is OmniLight3D:
+			var l := c as OmniLight3D
+			l.distance_fade_enabled = true
+			l.distance_fade_begin = 48.0
+			l.distance_fade_length = 10.0
+		_far_things(c)
+
+
 ## A low square of dark stone with a gold border, to set a chest on. No collision: it is walked over.
 func _plinth(pos: Vector3, side: float) -> void:
 	_block(Vector3(side, 0.1, side), pos + Vector3(0, 0.05, 0), _stone_dark, false)
