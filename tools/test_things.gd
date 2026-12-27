@@ -158,7 +158,11 @@ func _part_cage() -> void:
 	c._free()
 	await main.goto("field", true)
 	await read()
-	check("leaving at once costs her nothing", GameState.flag("freed_village") and GameState.shards == 1)
+	await main.goto("village", true)
+	await put(p + Vector3(0.3, 0.2, 0.0), p)
+	await frames(60)
+	await read()
+	check("leaving at once costs her nothing: the shard waits for her", GameState.flag("freed_village") and GameState.shards == 1 and not GameState.flag("left_village"), "%d" % GameState.shards)
 
 
 func _part_plants() -> void:
@@ -339,7 +343,7 @@ func _part_ash() -> void:
 func _part_clouds() -> void:
 	await fresh("field")
 	var life: WorldLife = main.area.find_children("*", "WorldLife", true, false)[0]
-	check("no cloud is in the sun's shadow map", life._clouds.all(func(c: MeshInstance3D) -> bool: return c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+	check("no cloud is in the sun's shadow map", life._clouds.all(func(c: GeometryInstance3D) -> bool: return c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 	await frames(240)
 	check("each lays a soft shade instead", life._shades.size() == life._clouds.size() and life._shades.all(func(d: Decal) -> bool: return d.visible))
 	GameState.set_time(23.0)
