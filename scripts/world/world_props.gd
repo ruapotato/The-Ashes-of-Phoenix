@@ -178,28 +178,34 @@ static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = 
 	var post: Mesh = mesh("fence_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.08, 0.08], [1.12, 0.065, 0.07]], 6))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(absf((pts[0] as Vector2).x * 31.0 + (pts[0] as Vector2).y * 7.0)) + pts.size()
-	var holder: StaticBody3D = body(area, Vector3.ZERO)
+	var run := FenceRun.new(rail, solid)
+	area.add_child(run)
+	var top: float = float(rails.max()) + 0.09
 	for s in pts.size() - 1:
 		var a: Vector2 = pts[s]
 		var b: Vector2 = pts[s + 1]
 		var n: int = maxi(1, int(round(a.distance_to(b) / 2.1)))
 		var prev := Vector3.ZERO
+		var pieces: Array = []
 		for k in n + 1:
 			var q: Vector2 = a.lerp(b, float(k) / n)
 			var g: Vector3 = gnd(area, q.x, q.y)
 			if k > 0 or s == 0:
-				part(holder, post, rail, g, Vector3.ONE, Vector3(rng.randf_range(-0.06, 0.06), rng.randf() * 3.0, rng.randf_range(-0.06, 0.06)))
+				pieces.append([post, Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.06, 0.06), rng.randf() * 3.0, rng.randf_range(-0.06, 0.06))), g)])
 			if k > 0:
 				for hgt: float in rails:
-					part(holder, MeshKit.tube(PackedVector3Array([prev + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0), g + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0)]), [0.045, 0.04], 5), rail)
+					pieces.append([MeshKit.tube(PackedVector3Array([prev + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0), g + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0)]), [0.045, 0.04], 5), Transform3D.IDENTITY])
 				# every fence stops her (she can hop it); a `solid` one is taller than it looks, to pen birds in
 				var mid: Vector3 = (prev + g) * 0.5
-				var top: float = float(rails.max()) + 0.09
+				var yaw := Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0)
 				if solid:
-					collider(holder, Vector3(0.16, 1.6, prev.distance_to(g) + 0.1), mid + Vector3(0, 0.6, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
+					collider(run, Vector3(0.16, 1.6, prev.distance_to(g) + 0.1), mid + Vector3(0, 0.6, 0), yaw)
 				else:
-					collider(holder, Vector3(0.14, top + 0.2, prev.distance_to(g) + 0.1), mid + Vector3(0, (top - 0.2) * 0.5, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
+					collider(run, Vector3(0.14, top + 0.2, prev.distance_to(g) + 0.1), mid + Vector3(0, (top - 0.2) * 0.5, 0), yaw)
+				run.section(prev, g, pieces, run.get_child(run.get_child_count() - 1))
+				pieces = []
 			prev = g
+	run.rebuild()
 
 
 static func haystack(area: Node3D, x: float, z: float, s: float = 1.0) -> void:

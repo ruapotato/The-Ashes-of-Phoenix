@@ -475,7 +475,7 @@ func _no_flame() -> void:
 		if _bring_down("a", at, 4.0):
 			gas_a.want = 0.0
 			tell("Flick: \"That was a huge explosion! Can we do it again?\""))
-	_notice(Vector3(-3.4, 0, -17.0), 0.55, "Read the notice", "NO FIRE.\n\nBLUE AIR collects in low places and dead ends. You cannot smell it.\nIf it touches fire, it explodes, and it can break down walls. Stay away from it.\n---\nSomeone added in pencil: \"But it's great to watch from the other side of the room! - Amos, No. 17\"")
+	_notice(Vector3(-3.4, 0, -17.0), 0.55, "Read the notice", "NO FIRE.\n\nBLUE AIR collects in low places and dead ends. You cannot smell it.\nIf it touches fire, it explodes, and it can break down walls. Stay away from it.")
 	for p: Vector2 in [Vector2(-3.6, -24.0), Vector2(1.5, -26.0)]:
 		var c := Cinderling.new()
 		c.position = Vector3(p.x, 0.12, p.y)
@@ -525,7 +525,7 @@ func _breathing() -> void:
 	_candle_it = Interactable.new("Snuff the candle", 1.8, _snuff)
 	_candle_it.position = Vector3(0, 1.0, 0)
 	_candle.add_child(_candle_it)
-	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM\n\nBlue air comes out of the crack in the south wall about every ten seconds. The wind carries it north.\n\nIt used to reach the wall at the far end.\n---\nIt does not get that far anymore, because AMOS eats his lunch in here and lights a candle.")
+	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos.")
 	pots([Vector3(28.4, 0, -15.4), Vector3(28.9, 0, -16.6), Vector3(19.6, 0, -29.4)])
 
 

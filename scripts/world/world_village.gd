@@ -155,7 +155,7 @@ func _high_span() -> void:
 	WorldProps.box(pier, Vector3(1.6, 3.6, 2.2), Vector3(0, 1.8, 0), stone, Vector3(0, 0, -0.06), true, 0.1)
 	WorldProps.box(pier, Vector3(1.4, 0.5, 1.0), Vector3(1.4, 0.4, -0.9), stone, Vector3(0.2, 0.5, 0.3), false, 0.1)
 	WorldProps.pennant(v, SPAN_X1 + 2.6, SPAN_Z + 1.25, Color(0.85, 0.25, 0.15), 3.2, top_y)
-	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nThe low bridge is broken. The stairs of the old bridge are still standing.")
+	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nBridge down. Awaiting repairs.")
 	v.signpost(64.0, -3.6, -1.6, "EAST: Sunreach Field.\nThe Sunstone Circle, Sunreach, Mirrormere, the Pyre Pass.")
 	v.lantern(58.5, -3.2)
 	v.lantern(63.8, SPAN_Z + 2.6)

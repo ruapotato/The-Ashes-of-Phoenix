@@ -437,7 +437,7 @@ func _yard() -> void:
 	WorldProps.plaque(n, Vector3(0, 1.1, 0.4), "Read the notice", func() -> String:
 		if GameState.flag("gg_told"):
 			return "The paint is still wet.\n\nTHIS BRIDGE DID NOT FALL.\nHARRIET TRESTLE BUILT IT, AND SHE CUT IT DOWN TO KEEP US SAFE."
-		return "THE LOW BRIDGE.\n\nNO PART OF THIS BRIDGE HAS FALLEN DOWN FOR 21,914 DAYS.\n\nWe are sorry about the bridge.\n- the Trestles", 2.4)
+		return "THE LOW BRIDGE\n\nBridge down. Awaiting repairs.\n- the Trestles", 2.4)
 	work(s, 1.8)
 	WorldProps.crates(g, at(-11.4, 26.6).x, 26.6, 3)
 	WorldProps.barrel(g, at(-12.2, 32.6).x, 32.6)

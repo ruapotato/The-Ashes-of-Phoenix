@@ -290,6 +290,18 @@ func _build() -> void:
 			ring += sin(TAU * f * t) * [0.30, 0.22, 0.13, 0.07][k] * exp(-t * (13.0 + k * 7.0))
 			k += 1
 		return knock + ring * smoothstep(0.0, 0.004, t))
+	# steel on stone: a hard bright tick, and the blade ringing after it
+	_make("clang", 0.75, func(t: float) -> float:
+		var tick: float = _noise() * exp(-t * 260.0) * 0.8
+		var ring: float = 0.0
+		var k := 0
+		for f: float in [1570.0, 2447.0, 3718.0, 4980.0, 6320.0]:
+			ring += sin(TAU * f * t + sin(TAU * 9.0 * t) * 0.25) * [0.30, 0.34, 0.24, 0.14, 0.08][k] * exp(-t * (5.5 + k * 3.2))
+			k += 1
+		return tick + ring * 0.8)
+	# steel into wood: short, dull, and it stays where it is
+	_make("thock", 0.20, func(t: float) -> float:
+		return sin(TAU * (240.0 - 420.0 * t) * t) * exp(-t * 34.0) * 0.8 + sin(TAU * 610.0 * t) * exp(-t * 60.0) * 0.25 + _noise() * exp(-t * 120.0) * 0.4)
 	# sunstone: two bright rising notes
 	_make("pickup", 0.28, func(t: float) -> float:
 		var f: float = 1320.0 if t < 0.08 else 1760.0

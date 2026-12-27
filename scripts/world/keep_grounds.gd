@@ -379,7 +379,7 @@ func _main() -> Node:
 func _air(main: Node, day: float) -> void:
 	main.set("weather_dim", maxf(float(main.get("weather_dim")), 0.45))
 	var env: Environment = main.get("_env")
-	var sky: ProceduralSkyMaterial = main.get("_sky_mat")
+	var sky: OpenSky = main.get("_sky_mat")
 	if env == null or sky == null:
 		return
 	env.fog_light_color = Color(0.105, 0.115, 0.19).lerp(Color(0.60, 0.575, 0.60), day)

@@ -1,6 +1,6 @@
 class_name SwimFx
 extends Node3D
-## What the water shows of Ember: rings and spray on the surface, steam off her burning hair, bubbles
+## What the water shows of Ember: a wake behind her, a ripple when she stays put, spray on the surface, steam off her burning hair, bubbles
 ## below, and the murk that closes in when the camera itself goes under.
 
 const RINGS := 8
@@ -119,6 +119,62 @@ func _puffs(col: Color, size: float, count: int, life: float) -> CPUParticles3D:
 	return p
 
 
+const TRAIL := 44
+const WAKE_LIFE := 2.2
+
+var _trail: Array = []                  # where she has been: [where, which way she went, seconds ago, how fast]
+var _wake_mesh := ImmediateMesh.new()
+var _wake_look: MeshInstance3D
+var _was_at := Vector3.INF
+
+## Two lines of broken water that open out behind her from her shoulders, and the churned strip her feet leave between them.
+func _wake(delta: float, on: bool, moving: float, at: Vector3) -> void:
+	if _wake_look == null:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/wake.gdshader")
+		m.render_priority = 1
+		_wake_look = MeshInstance3D.new()
+		_wake_look.mesh = _wake_mesh
+		_wake_look.material_override = m
+		_wake_look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_wake_look.top_level = true
+		add_child(_wake_look)
+	for e: Array in _trail:
+		e[2] = float(e[2]) + delta
+	while not _trail.is_empty() and float((_trail[0] as Array)[2]) > WAKE_LIFE:
+		_trail.pop_front()
+	if on and _was_at != Vector3.INF and _was_at.distance_to(at) > 3.0:
+		_trail.clear()
+	if on and moving > 0.2:
+		var step: Vector3 = at - _was_at if _was_at != Vector3.INF else Vector3.ZERO
+		step.y = 0.0
+		if (_trail.is_empty() or (at - ((_trail[-1] as Array)[0] as Vector3)).length() > 0.12) and step.length() > 0.0005:
+			_trail.append([at, step.normalized(), 0.0, clampf(moving, 0.0, 1.0)])
+			if _trail.size() > TRAIL:
+				_trail.pop_front()
+	_was_at = at if on else Vector3.INF
+	_wake_mesh.clear_surfaces()
+	_wake_look.visible = _trail.size() > 2
+	if not _wake_look.visible:
+		return
+	_wake_look.global_transform = Transform3D(Basis.IDENTITY, (_trail[-1] as Array)[0])
+	var o: Vector3 = _wake_look.global_position
+	# [side, inner and outer edge from the middle at birth, how far each moves out, how white]
+	for arm: Array in [[1.0, 0.17, 0.27, 0.50, 0.66, 0.62], [-1.0, 0.17, 0.27, 0.50, 0.66, 0.62], [0.0, -0.12, 0.12, -0.14, 0.14, 0.36]]:
+		_wake_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for e: Array in _trail:
+			var way: Vector3 = e[1]
+			var side: Vector3 = Vector3(way.z, 0, -way.x) * (float(arm[0]) if float(arm[0]) != 0.0 else 1.0)
+			var age: float = e[2]
+			var fade: float = float(arm[5]) * float(e[3]) * pow(1.0 - age / WAKE_LIFE, 1.3) * smoothstep(0.0, 0.25, age + 0.06)
+			var out: float = 1.0 - exp(-age * 0.9)          # (it slows as it spreads)
+			for edge in 2:
+				_wake_mesh.surface_set_color(Color(1, 1, 1, clampf(fade, 0.0, 1.0)))
+				_wake_mesh.surface_set_uv(Vector2(edge, 0.0))
+				_wake_mesh.surface_add_vertex((e[0] as Vector3) - o + side * (float(arm[1 + edge]) + float(arm[3 + edge]) * out))
+		_wake_mesh.surface_end()
+
+
 func ring(at: Vector3) -> void:
 	var k: int = _n % RINGS
 	_n += 1
@@ -142,11 +198,12 @@ func tick(delta: float, swimming: bool, under: bool, moving: float, surface: flo
 			_age[i] += delta
 			var t: float = _age[i] / 1.5
 			_rings[i].scale = Vector3.ONE * lerpf(0.35, 1.35, t)
-			(_rings[i].material_override as StandardMaterial3D).albedo_color.a = 0.6 * maxf(0.0, 1.0 - t)
+			(_rings[i].material_override as StandardMaterial3D).albedo_color.a = 0.32 * maxf(0.0, 1.0 - t)
 			_rings[i].visible = t < 1.0
-	_next = minf(_next - delta, 0.4) if moving > 0.2 else _next - delta
-	if swimming and not under and _next <= 0.0 and surface > -INF:
-		_next = 0.4 if moving > 0.2 else 1.2
+	_wake(delta, swimming and not under and surface > -INF, moving, Vector3(head.x, surface + 0.025, head.z))
+	_next -= delta
+	if swimming and not under and moving <= 0.2 and _next <= 0.0 and surface > -INF:      # keeping her place: a ripple now and then
+		_next = 1.6
 		ring(Vector3(head.x, surface + 0.02, head.z))
 	_steam.emitting = swimming and not under
 	_steam.global_position = head + Vector3(0, 0.15, 0)

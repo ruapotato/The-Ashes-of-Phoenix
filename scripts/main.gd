@@ -12,7 +12,7 @@ var _sun: DirectionalLight3D
 var _busy := false
 var _stars: MultiMeshInstance3D
 var _star_mat: StandardMaterial3D
-var _sky_mat: ProceduralSkyMaterial
+var _sky_mat: OpenSky
 var weather_dim := 0.0      # 0..1, set by the weather: dulls the sun under rain cloud
 var _sky_wait := 0.0
 var _sky_time := -1.0
@@ -489,8 +489,10 @@ func _apply_time() -> void:
 	var top: Color = Color(0.015, 0.03, 0.10).lerp(Color(0.20, 0.36, 0.72), day)
 	var hor: Color = Color(0.10, 0.15, 0.32).lerp(Color(1.0, 0.74, 0.52), day).lerp(Color(1.0, 0.42, 0.28), dusk * 0.6)
 	var grey: Color = Color(0.55, 0.57, 0.62)
-	top = top.lerp(grey * (0.25 + 0.6 * day), weather_dim * 0.7)
-	hor = hor.lerp(grey * (0.3 + 0.7 * day), weather_dim * 0.6)
+	top = top.lerp(grey * (0.12 + 0.68 * day), weather_dim * 0.8)
+	hor = hor.lerp(grey * (0.15 + 0.80 * day), weather_dim * 0.8)
+	_sky_mat.light(not sun_up, smoothstep(0.0, 0.25, blend), Color(1.0, 0.93, 0.70).lerp(Color(1.0, 0.62, 0.30), smoothstep(0.95, 0.5, day)))
+	_sky_mat.overcast(weather_dim, grey * (0.14 + 0.76 * day))
 	_sky_mat.sky_top_color = top
 	_sky_mat.sky_horizon_color = hor
 	_sky_mat.ground_horizon_color = hor
@@ -563,14 +565,11 @@ func _apply_mood(mood: String) -> void:
 
 
 func _build_sky() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
+	var sky_mat := OpenSky.new()
 	sky_mat.sky_top_color = Color(0.20, 0.36, 0.72)
 	sky_mat.sky_horizon_color = Color(1.0, 0.74, 0.52)
-	sky_mat.sky_curve = 0.12
 	sky_mat.ground_bottom_color = Color(0.35, 0.25, 0.22)
 	sky_mat.ground_horizon_color = Color(1.0, 0.74, 0.52)
-	sky_mat.sun_angle_max = 12.0
-	sky_mat.sun_curve = 0.08
 	_sky_mat = sky_mat
 	# stars: a dome of tiny bright quads that follows the camera and fades in at dusk
 	var quad := QuadMesh.new()

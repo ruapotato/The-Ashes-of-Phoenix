@@ -451,7 +451,7 @@ func _roost_climb() -> void:
 		WorldProps.cyl(body, r, 0.26, at - Vector3(0, 0.26, 0))
 		top = at
 	stone(Village.ROOST.x + top.x, Village.ROOST.y + top.z, 20, top.y, "course_roost")
-	WorldProps.plaque(body, top + Vector3(-sin(-5.85) * 0.9, 0.9, -cos(-5.85) * 0.9), "Look at the bark", "Someone has carved the bark, low down, where a child could reach. The letters are very old:\n\nE WAS HERE\n\nUnder it, in the same handwriting but newer, it says:\n\nE WAS HERE AGAIN\n---\nFlick: \"Your name starts with E too. It's probably somebody else, though. Lots of names start with E.\"", 1.8)
+	WorldProps.plaque(body, top + Vector3(-sin(-5.85) * 0.9, 0.9, -cos(-5.85) * 0.9), "Look at the bark", "There are lines cut into the bark, one above the other. People here have measured their children against the tree for a very long time.", 1.8)
 	# an old bird-table out from the fourth shelf
 	var side: float = -1.6 - 3.0 * 0.85
 	var px: float = Village.ROOST.x + sin(side) * 5.9

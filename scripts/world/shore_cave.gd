@@ -300,7 +300,7 @@ func _upside_down() -> void:
 	safe_at(Vector3(22, 1.9, -40.5), 4.4, Vector3(21.0, 2.2, -39.6))
 	_glow(Vector3(22, 5.2, -41), Color(0.55, 0.90, 0.85), 8.0, 1.6)
 	_glow(Vector3(24, -3.0, -55), Color(0.25, 0.80, 0.85), 13.0, 2.4)
-	note(Vector3(25.0, 1.9, -39.4), -0.9, "THE UPSIDE-DOWN ROOM\n\nWater runs down and collects at the bottom. Everyone knows that.\nUnder water, AIR does the opposite. It runs UP and collects at the top.\nThat is why the gutters are on the ceiling here, and the bucket is upside down.\n\nPull up the shell, and you will see.")
+	note(Vector3(25.0, 1.9, -39.4), -0.9, "THE UPSIDE-DOWN ROOM\n\nUnder water, air runs UP and collects at the top.\nThe gutters are on the ceiling.")
 	_r3 = air.run(PackedVector3Array([Vector3(18.5, -8.7, -58), Vector3(18.5, -4.2, -58), Vector3(21.5, -3.6, -57), Vector3(25.5, -2.9, -56), Vector3(29.0, -2.3, -55.4)]), false)
 	air._gutter(PackedVector3Array([Vector3(18.1, -4.25, -58.1), Vector3(21.5, -3.6, -57), Vector3(25.5, -2.9, -56), Vector3(29.0, -2.3, -55.4)]))
 	air.plug(Vector3(18.5, -8.95, -58), _r3, func() -> void:

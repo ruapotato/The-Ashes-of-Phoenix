@@ -600,9 +600,9 @@ func _places() -> void:
 			GameState.heal_full()
 			Sfx.play("chirp", -10.0, 0.7)
 			s.say(("You put a lantern on the water. There are lots of them tonight, just because they look so pretty.\n\nAll your hearts are full again." if GameState.flag("seacave_done") else "You put a lantern on the water. There are already eleven out there, one for every year.\n\nThe little flame leans toward you as it floats away. All your hearts are full again.")), 2.6)
-	s.signpost(-33.0, -86.0, 0.4, "THE HOLM\n\nTake off your boots if you want to walk into the reeds, or you will lose them. The REED BEDS are to the west.")
-	s.signpost(-66.5, 16.0, 1.9, "GANNET HEAD\n\nThe birds live here. Please walk slowly, and do not look them in the eye.")
-	s.signpost(29.0, 14.0, 1.5, "THE BIG SISTER\n\nSailors use the tall pine to find their way, so please do NOT cut it down.")
+	s.signpost(-33.0, -86.0, 0.4, "THE HOLM\n\nWEST: the reed beds. Deep mud.")
+	s.signpost(-66.5, 16.0, 1.9, "GANNET HEAD\n\nNesting birds. Please walk slowly.")
+	s.signpost(29.0, 14.0, 1.5, "THE BIG SISTER\n\nShips steer by this tree. Do not cut it down.")
 
 
 # ---------------------------------------------------------------- errands

@@ -151,7 +151,7 @@ func _workings() -> void:
 	K.track(self, line)
 	K.tub(self, line[17] + Vector3(0, 0.12, 0), atan2(line[18].x - line[16].x, line[18].z - line[16].z), true)
 	K.tub(self, L.ground(-18.0, 36.4) + Vector3(0, 0.25, 0), 0.7, false, 0.42)
-	_sign(-26.2, 37.0, -0.35, "Read the notice", "THE NUMBER TWO MINE IS CLOSED.\n\nReason: something is KNOCKING down there.\n---\nSomeone else wrote underneath: \"BLUE AIR IS GAS. Fire makes it explode, so stay far away from it. - Amos, No. 17\"")
+	_sign(-26.2, 37.0, -0.35, "Read the notice", "THE NUMBER TWO MINE IS CLOSED.\n\nDANGER: blue air. NO FIRE.")
 	# spoil heaps, a shed with half a roof, picks somebody meant to come back for
 	for e: Array in [[4.0, 36.5, 3.2, 1.9], [9.5, 35.8, 2.4, 1.3], [-50.0, 39.5, 2.8, 1.6]]:
 		var h := WorldProps.body(self, L.ground(e[0], e[1]) - Vector3(0, 0.3, 0), float(e[0]))
@@ -197,7 +197,7 @@ func _workings() -> void:
 
 func _high_road() -> void:
 	var top := L.ground(-1.0, -27.6)
-	_sign(top.x - 6.4, top.z + 0.6, 0.35, "Read the board", "THE HIGH ROAD\n\nThis road goes to the FORGE. Hot steam blows out of the ground.\nFirst it is QUIET, then it RUMBLES, and then it ROARS. Cross while it is QUIET.\nIf you see PEBBLES falling, big rocks are coming. Get out of the way.\n- Silas Grice")
+	_sign(top.x - 6.4, top.z + 0.6, 0.35, "Read the board", "THE HIGH ROAD\n\nTo the Forge.\n\nDANGER: steam and falling rocks. Cross when it is quiet.")
 	_milestone(20.0, -4.2, "THE FORGE, 1/4 of a mile.\n\nSomeone wrote under it: \"Keep going!\"", 2)
 	# vents, one after another, each a little out of step with the last, now on this side of the road and now on that
 	var k := 0
@@ -501,7 +501,7 @@ func _tank_house() -> void:
 		tank_door.rotation.y = -1.9
 		_tank_bar.enabled = false
 	WorldProps.plaque(self, Vector3(c.x - 0.6, floor_y + 1.0, fz + 0.7), "Read the door", func() -> String:
-		return "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread.\n---\nA note on the door says: \"Gone to dinner. The water let me out.\"", 1.5)
+		return "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread.", 1.5)
 	g.spots["tank"] = [Vector3(c.x - 0.4, floor_y + 0.2, c.z + 1.1), 0.0]
 	g.spots["tank_door"] = [Vector3(c.x + 1.2, floor_y + 0.2, fz + 1.2), PI]
 
@@ -681,7 +681,7 @@ func _ash_run() -> void:
 	it.position = home + Vector3(0, 0.6, 0)
 	add_child(it)
 	g.spots["run"] = [home + Vector3(-0.7, 0.2, 0.9), 0.9]
-	_sign(16.4, -93.0, -0.9, "Read the board", "THE ASH RUN\n\nThis slide only goes DOWN. It is the fastest way to Cinderford.\nThe board belongs to the Grice family. Please leave it where you found it.")
+	_sign(16.4, -93.0, -0.9, "Read the board", "THE ASH RUN\n\nDOWN to Cinderford. No way back up.")
 	# marker poles down the gully, with rags on
 	var cl := CanyonKit.Cloth.new()
 	var b := WorldProps.body(self, Vector3.ZERO)

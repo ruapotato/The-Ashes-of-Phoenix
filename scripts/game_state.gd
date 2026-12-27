@@ -135,7 +135,7 @@ func _enter_tree() -> void:
 	_keys("hint", [KEY_T])
 	_keys("ash", [KEY_C])
 	_mouse("ash", MOUSE_BUTTON_MIDDLE)
-	_button("ash", JOY_BUTTON_LEFT_SHOULDER)
+	_button("ash", JOY_BUTTON_RIGHT_SHOULDER)
 	_keys("egg", [KEY_X])
 	_mouse("egg", MOUSE_BUTTON_XBUTTON1)
 	_button("egg", JOY_BUTTON_DPAD_RIGHT)
@@ -157,10 +157,9 @@ func _enter_tree() -> void:
 	_button("jump", JOY_BUTTON_A)
 	_button("attack", JOY_BUTTON_X)
 	_button("interact", JOY_BUTTON_Y)
-	_button("block", JOY_BUTTON_RIGHT_SHOULDER)
-	# (the left trigger used to raise the shield too; one that does not come all the way back would leave it raised)
-	_axis("look", JOY_AXIS_TRIGGER_LEFT, 1.0)
-	_keys("look", [KEY_Z])
+	# the shield also brings the camera round behind her (FollowCamera). Not on the trigger: one that does not come all the way
+	# back would leave the shield raised.
+	_button("block", JOY_BUTTON_LEFT_SHOULDER)
 	_keys("map", [KEY_TAB])
 	_button("map", JOY_BUTTON_BACK)
 	_keys("pause", [KEY_ESCAPE])
@@ -180,12 +179,12 @@ var pad_device := 0
 
 const KEY_LABELS := {
 	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
-	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "drink": "G", "hint": "T", "whistle": "H", "look": "Z",
+	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "drink": "G", "hint": "T", "whistle": "H",
 	"map": "Tab", "pause": "Esc", "mute_music": "M",
 }
 const PAD_LABELS := {
 	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
-	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "drink": "R3", "hint": "D-pad up", "whistle": "D-pad down", "look": "LT",
+	"block": "LB", "flare": "B", "ash": "RB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "drink": "R3", "hint": "D-pad up", "whistle": "D-pad down",
 	"map": "Back", "pause": "Start", "mute_music": "in Options",
 }
 ## The same buttons as they are printed on other pads (Godot numbers buttons by position).

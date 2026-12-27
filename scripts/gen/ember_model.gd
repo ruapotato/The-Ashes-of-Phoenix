@@ -542,21 +542,6 @@ func _lock(parent: Node3D, pts: PackedVector3Array, root: Vector2, mid: Vector2,
 	return mi
 
 
-func _curl(piv: Node3D, p1: Vector3, p2: Vector3, p3: Vector3, out: Vector3, amp: float, turns: float, r: float) -> void:
-	var n: int = 24
-	var pts := PackedVector3Array()
-	var ph: float = _rng.randf() * TAU
-	for i in n + 1:
-		var t: float = float(i) / n
-		var g: Vector3 = Vector3.ZERO.bezier_interpolate(p1, p2, p3, t)
-		var tan: Vector3 = Vector3.ZERO.bezier_derivative(p1, p2, p3, t).normalized()
-		var a: Vector3 = (out - tan * out.dot(tan)).normalized()
-		var b: Vector3 = tan.cross(a)
-		var k: float = amp * smoothstep(0.0, 0.3, t) * (1.0 + t * 0.6)
-		pts.append(g + (a * cos(ph + t * turns * TAU) + b * sin(ph + t * turns * TAU)) * k)
-	_mesh(piv, MeshKit.tube(pts, MeshKit.taper(pts.size(), Vector2(r * 0.8, r * 0.6), Vector2(r * 1.25, r * 0.85), 0.6), 8, out), _m_hair).set_instance_shader_parameter("fire_phase", _rng.randf() * TAU)
-
-
 func _build_hair() -> void:
 	var m_cap := Mats.toon(HAIR_ROOT, {"rim": 0.4, "rim_color": Color(1.0, 0.5, 0.2), "outline_color": Color(0.30, 0.03, 0.02)})
 	# skull cap
@@ -567,43 +552,64 @@ func _build_hair() -> void:
 	for th: float in [-1.24, -1.04, -0.84, -0.66, -0.50, -0.36, -0.20, -0.04, 0.12, 0.28, 0.44, 0.60, 0.78, 0.96, 1.12, 1.26]:
 		var away: float = th - part
 		var p0 := _scalp(part + away * 0.35, 1.18, 0.004)
-		var p1 := _scalp(part + away * 0.75, 0.86, 0.030)
-		var p2 := _scalp(th, 0.50, 0.030)
+		var p1 := _scalp(part + away * 0.75, 0.86, 0.019)
+		var p2 := _scalp(th, 0.50, 0.022)
 		var p3 := _scalp(th + signf(away) * 0.10, 0.26 - absf(away) * 0.24 + _rng.randf_range(-0.04, 0.04), 0.014)
 		var hint := Vector3(cos(th), 0, -sin(th))
 		_lock(head, MeshKit.bezier(p0, p1, p2, p3, 10), Vector2(0.020, 0.012), Vector2(0.024, 0.011), hint, 0.40).material_override = _m_fringe
-	# Slim wavy locks framing the face, resting on the collarbones.
+	# Two long waves either side of her face, falling in front of the shoulders.
 	for sx: float in [1.0, -1.0]:
 		for k in 2:
-			var th: float = sx * (1.28 + k * 0.20)
+			var th: float = sx * (1.26 + k * 0.22)
 			var out := Vector3(sin(th), 0, cos(th))
-			var piv := _joint(head, _scalp(th, 0.55, 0.0))
+			var root := _scalp(th, 0.62, 0.0)
+			var piv := _joint(head, root)
 			hair_front.append(piv)
 			_hair_front_out.append(out)
-			var length: float = 0.33 + k * 0.08
-			_curl(piv, out * 0.035 + Vector3(0, -0.03, 0), out * 0.030 + Vector3(0, -length * 0.55, 0.015),
-				out * 0.045 + Vector3(0, -length, 0.045 - k * 0.03), out, 0.010, length / 0.20, 0.017)
+			var length: float = 0.40 + k * 0.07
+			_wave(piv, PackedVector3Array([Vector3.ZERO, _scalp(th, 0.10, 0.012) - root, Vector3(sx * 0.108, -0.06, 0.030) - root, Vector3(sx * (0.098 - k * 0.012), 0.20 - length, 0.088 - k * 0.030) - root]),
+				out, 0.015, length / 0.17, sx * 0.8 + k * 0.7, 0.021, 0.009)
 
-	# Wild, flowing mane of curls: big volume, falling to the shoulder blades.
-	var total: int = 44
+	# The rest of it lies close over her head and falls long and wavy down her back, in flat locks laid one over another.
+	# Neighbours wave together, so that it reads as one head of hair.
+	var total: int = 40
 	for k in total:
 		var u: float = fposmod(k * 0.6180339, 1.0)
-		var th: float = lerpf(1.55, TAU - 1.55, u)
-		var phi: float = lerpf(0.05, 1.30, fposmod(k * 0.381966 + 0.13, 1.0))
+		var th: float = lerpf(1.50, TAU - 1.50, u)
+		var phi: float = lerpf(0.10, 1.30, fposmod(k * 0.381966 + 0.13, 1.0))
 		var out := Vector3(sin(th), 0, cos(th))
-		var p0 := _scalp(th, phi, -0.006)
-		var frontness: float = maxf(0.0, cos(th))   # locks near the face stay shorter
-		var sideness: float = clampf(1.0 + cos(th), 0.0, 1.0)   # 1 beside the face, 0 at the back
-		var length: float = (0.40 + 0.11 * phi / 1.3 + _rng.randf_range(-0.05, 0.07) - frontness * 0.16) * lerpf(1.0, 0.50, sideness * sideness)
-		var backness: float = clampf(-cos(th), 0.0, 1.0)
-		var puff: float = (0.058 + 0.042 * _rng.randf() + 0.024 * sin(phi)) * (0.45 + 0.55 * backness)
-		var p1 := out * puff + Vector3(0, 0.05, 0)
-		var p2 := out * (puff + 0.055) + Vector3(0, -length * 0.45, -0.01)
-		var p3 := out * (puff + 0.02 + _rng.randf() * 0.07) + Vector3(_rng.randf_range(-0.04, 0.04), -length, -0.03 + frontness * 0.06)
-		var piv := _joint(head, p0)
+		var back: float = clampf(-cos(th), 0.0, 1.0)         # 1 straight behind her, 0 beside her ears
+		var over: float = phi / 1.30                         # locks from the crown lie over those from the nape
+		var layer: float = over * 0.020 + _rng.randf_range(0.0, 0.006)
+		var root := _scalp(th, phi, -0.004)
+		var length: float = lerpf(0.44, 0.66, back) - 0.05 * (1.0 - over) + _rng.randf_range(-0.05, 0.05)
+		var nape := Vector3(out.x * lerpf(0.104, 0.092, back), -0.035, minf(-0.050, out.z * 0.112) - layer)
+		var tip := Vector3(out.x * lerpf(0.125, 0.105, back) + _rng.randf_range(-0.012, 0.012), 0.16 - length, -0.128 - layer - back * 0.028)
+		var piv := _joint(head, root)
 		hair_back.append(piv)
 		_hair_back_out.append(out)
-		_curl(piv, p1, p2, p3, out, _rng.randf_range(0.019, 0.030), length / _rng.randf_range(0.19, 0.25), _rng.randf_range(0.027, 0.036))
+		_wave(piv, PackedVector3Array([Vector3.ZERO, _scalp(th, phi * 0.35, 0.010 + layer) - root, nape - root, tip - root]),
+			out, _rng.randf_range(0.026, 0.034), length / _rng.randf_range(0.19, 0.21), th * 0.9 + _rng.randf_range(-0.35, 0.35), _rng.randf_range(0.027, 0.036), _rng.randf_range(0.010, 0.014))
+
+
+## One long flat lock through four points, waving from side to side as it falls.
+func _wave(piv: Node3D, way: PackedVector3Array, out: Vector3, amp: float, turns: float, ph: float, wide: float, thick: float) -> void:
+	var n := 26
+	var pts := PackedVector3Array()
+	var aside: Vector3 = Vector3.UP.cross(out).normalized()
+	for i in n + 1:
+		var t: float = float(i) / n
+		var x: float = t * 3.0
+		var s: int = mini(int(x), 2)
+		var a: Vector3 = way[s]
+		var b: Vector3 = way[s + 1]
+		var before: Vector3 = way[s - 1] if s > 0 else a * 2.0 - b
+		var after: Vector3 = way[s + 2] if s < 2 else b * 2.0 - a
+		var g: Vector3 = a.cubic_interpolate(b, before, after, x - s)
+		var k: float = amp * smoothstep(0.12, 0.55, t) * (0.7 + t * 0.8)
+		var w: float = ph + t * turns * TAU
+		pts.append(g + aside * sin(w) * k + out * (0.5 + 0.5 * cos(w)) * k * 0.55)
+	_mesh(piv, MeshKit.tube(pts, MeshKit.taper(pts.size(), Vector2(wide * 0.8, thick * 0.8), Vector2(wide, thick), 0.45), 8, aside), _m_hair).set_instance_shader_parameter("fire_phase", ph)
 
 
 # ---------------------------------------------------------------- tail feathers

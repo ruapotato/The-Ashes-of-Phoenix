@@ -27,8 +27,8 @@ var _bfly_data: Array = []          # [anchor: Vector3, phase, colour]
 var _ffly: MultiMesh
 var _ffly_node: MultiMeshInstance3D
 var _ffly_data: Array = []
-var _clouds: Array[MeshInstance3D] = []
-var _cloud_mat: StandardMaterial3D
+var _clouds: Array[MultiMeshInstance3D] = []
+var _cloud_mat: ShaderMaterial
 var _shades: Array[Decal] = []      # the soft shade each cloud lays on the land (see _build_clouds)
 var _shade_dark := -1.0
 var _rain: CPUParticles3D
@@ -402,18 +402,19 @@ func _splash(at: Vector3, dist: float) -> void:
 ## The clouds themselves cast nothing into the sun's shadow map: a thing forty metres wide in there put half the country
 ## in black, hard-edged night, and took every other shadow with it. Their shade is a wide soft stain laid from above.
 func _build_clouds(n: int) -> void:
-	_cloud_mat = StandardMaterial3D.new()
-	_cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_cloud_mat.albedo_color = Color(1.0, 0.96, 0.90)
-	var puff: Mesh = WorldProps.mesh("cloud", func() -> Mesh: return MeshKit.blob(301, 0.30, 1.4, 0.45))
+	_cloud_mat = ShaderMaterial.new()
+	_cloud_mat.shader = load("res://shaders/cloud.gdshader")
+	_cloud_mat.set_shader_parameter("puff", _puff_tex())
+	var ball := QuadMesh.new()
+	ball.size = Vector2(2.0, 2.0)
 	for k in n:
-		var c := MeshInstance3D.new()
-		c.mesh = puff
+		var c := MultiMeshInstance3D.new()
+		var w: float = _rng.randf_range(24.0, 42.0)
+		c.multimesh = _heap(ball, w)
 		c.material_override = _cloud_mat
-		var w: float = _rng.randf_range(22.0, 42.0)
-		c.scale = Vector3(w, w * _rng.randf_range(0.16, 0.24), w * _rng.randf_range(0.5, 0.8))
 		c.position = Vector3(_rng.randf_range(-230.0, 230.0), _rng.randf_range(62.0, 92.0), _rng.randf_range(-230.0, 230.0))
 		c.rotation.y = _rng.randf() * TAU
+		c.extra_cull_margin = 14.0
 		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(c)
 		_clouds.append(c)
@@ -429,6 +430,51 @@ func _build_clouds(n: int) -> void:
 		d.visible = false
 		add_child(d)
 		_shades.append(d)
+
+
+## A heap of round puffs on a level foot, highest somewhere near the middle: big ones first, small ones round the edge and on top.
+func _heap(ball: Mesh, w: float) -> MultiMesh:
+	var spots: Array = []            # [where, how big]
+	var peaks := [Vector2(_rng.randf_range(-0.25, 0.25), 1.0), Vector2(_rng.randf_range(0.3, 0.6) * (1.0 if _rng.randf() < 0.5 else -1.0), _rng.randf_range(0.45, 0.75))]
+	for i in 26:
+		var x: float = _rng.randf_range(-1.0, 1.0)
+		var tall := 0.10
+		for pk: Vector2 in peaks:
+			tall = maxf(tall, pk.y * exp(-pow((x - pk.x) / 0.36, 2.0)))
+		var r: float = w * lerpf(0.13, 0.25, tall) * _rng.randf_range(0.8, 1.15)
+		var y: float = r * 0.55 + _rng.randf() * tall * w * 0.30
+		spots.append([Vector3(x * w * 0.52, y, _rng.randf_range(-0.34, 0.34) * w * (1.0 - absf(x) * 0.6)), r])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) > float(b[1]))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = ball
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		var at: Vector3 = spots[i][0]
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * float(spots[i][1])), at))
+		mm.set_instance_custom_data(i, Color(_rng.randf(), clampf(at.y / (w * 0.36), 0.0, 1.0), 0.0, 0.0))
+	return mm
+
+
+static var _puff_image: ImageTexture
+
+## One puff: thick in the middle, crumbling away to nothing round the edge.
+static func _puff_tex() -> ImageTexture:
+	if _puff_image == null:
+		var n := FastNoiseLite.new()
+		n.seed = 31
+		n.frequency = 0.022
+		n.fractal_octaves = 2
+		var im := Image.create(128, 128, false, Image.FORMAT_L8)
+		for y in 128:
+			for x in 128:
+				var r: float = Vector2(x - 63.5, y - 63.5).length() / 63.5
+				var a: float = 1.0 - smoothstep(0.30, 0.94, r + n.get_noise_2d(x, y) * 0.22)
+				im.set_pixel(x, y, Color.from_hsv(0.0, 0.0, a * (1.0 - smoothstep(0.90, 0.99, r))))
+		im.generate_mipmaps()
+		_puff_image = ImageTexture.create_from_image(im)
+	return _puff_image
 
 
 static var _shade_image: ImageTexture
@@ -519,10 +565,24 @@ func _build_weather() -> void:
 	add_child(_ash)
 
 
+## How far the cloud has come over, 0..1.
+func _gloom() -> float:
+	return float(_main.weather_dim) if _main and "weather_dim" in _main else (1.0 if weather == "rain" else 0.0)
+
+
+## The cloud gathers first: not a drop falls until it has closed over, and the last of the rain is gone before it breaks.
+func is_raining() -> bool:
+	return weather == "rain" and _gloom() > 0.88
+
+
 func _sky(delta: float, ep: Vector3) -> void:
 	var day: float = GameState.daylight()
 	var raining: bool = weather == "rain"
-	_cloud_mat.albedo_color = Color(0.10, 0.13, 0.24).lerp(Color(1.0, 0.96, 0.90), day).lerp(Color(0.48, 0.50, 0.56) * (0.3 + 0.7 * day), 0.7 if raining else 0.0)
+	var gloom: float = _gloom()
+	var lit: Color = Color(0.13, 0.16, 0.29).lerp(Color(1.0, 0.97, 0.93), day).lerp(Color(0.52, 0.54, 0.60) * (0.2 + 0.8 * day), gloom)
+	_cloud_mat.set_shader_parameter("lit", lit)
+	_cloud_mat.set_shader_parameter("dim", lit * Color(0.70, 0.74, 0.86).lerp(Color(0.74, 0.76, 0.80), gloom))
+	_cloud_mat.set_shader_parameter("thick", 1.0 - 0.85 * smoothstep(0.55, 1.0, gloom))       # (by then there is a lid of it over everything)
 	for c in _clouds:
 		c.position.x += delta * 2.6
 		c.position.z += delta * 0.9
@@ -542,10 +602,10 @@ func _sky(delta: float, ep: Vector3) -> void:
 			weather_left = _rng.randf_range(45.0, 75.0) if weather == "rain" else _rng.randf_range(90.0, 160.0)
 	# it does not rain underground (grottoes, dens)
 	var covered: bool = ep.y < area.height_at(ep.x, ep.z) - 1.2
-	_rain.emitting = raining and not covered
+	_rain.emitting = is_raining() and not covered
 	_rain.global_position = ep + Vector3(0, 11.0, 0)
 	if _main and "weather_dim" in _main:
-		_main.weather_dim = move_toward(float(_main.weather_dim), 1.0 if raining else 0.0, delta * 0.35)
+		_main.weather_dim = move_toward(float(_main.weather_dim), 1.0 if raining else 0.0, delta * (0.13 if raining else 0.09))
 	var ash_on := false
 	if cfg.has("ash"):
 		var az: Array = cfg["ash"]
@@ -563,7 +623,7 @@ func _sounds(ep: Vector3) -> void:
 		var d: float = maxf(0.0, Vector2(ep.x - c.x, ep.z - c.y).length() - float(w[1]))
 		water_db = maxf(water_db, lerpf(-17.0, -40.0, clampf(d / 30.0, 0.0, 1.0)) if d < 30.0 else -80.0)
 	GameState.sfx("set_bed", ["water", water_db])
-	GameState.sfx("set_bed", ["rain", -17.0 if weather == "rain" else -80.0])
+	GameState.sfx("set_bed", ["rain", -17.0 if is_raining() else -80.0])
 
 
 func _process(delta: float) -> void:

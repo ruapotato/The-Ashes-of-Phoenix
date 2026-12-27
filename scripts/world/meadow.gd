@@ -44,7 +44,7 @@ func _init() -> void:
 	add_child(gate)
 	for sx: float in [-1.0, 1.0]:
 		TrailGate.palisade(self, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z + 1.5), Callable(self, "height_at"))
-	TrailGate.signpost(self, ground(-4.3, GATE_Z - 6.5), PI - 0.3, "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Please stay out unless you have been called.")
+	TrailGate.signpost(self, ground(-4.3, GATE_Z - 6.5), PI - 0.3, "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum.")
 	TrailGate.signpost(self, ground(3.2, 6.0), PI + 0.4, "NORTH: the Sanctum.\nSOUTH: the gate home to Hearthvale.\nWEST: the Hermit's Cairn.")
 	# wildlife, night creatures, the Hermit's Cairn (scripts/world/world_meadow.gd)
 	set_meta("world_from", get_child_count())

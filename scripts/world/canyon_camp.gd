@@ -330,7 +330,7 @@ func _barney() -> void:
 		WorldProps.box(bb, Vector3(0.10, 0.10 + 0.55 * absf(sin(k2 * 0.9)) , 0.02), Vector3(-0.52 + k2 * 0.13, 0.80 + 0.27 * absf(sin(k2 * 0.9)), 0.15 - 0.27 * absf(sin(k2 * 0.9)) * 0.17), K.mat("white"), Vector3(-0.17, 0, 0), false, 0.0)
 	g.spots["chart"] = [q + Vector3(1.5, 0, 0.4), -PI * 0.5]
 	WorldProps.plaque(bb, Vector3(0, 1.2, 0.8), "Read Barney's board", func() -> String:
-		return "THE WIND, by Barney Tull. DAY 2,914.\n\nMORNING: windy.\nNOON: windy.\nEVENING: very windy.\n---\nBarney has written something at the bottom and underlined it twice:\n\nTHE KETTLE, THE REED, GRANDFATHER AND THE CROWN ALL SHARE ONE WIND.\nWhen you close one, all of its wind goes to the next one up.", 2.2)
+		return "THE WIND, by Barney Tull.\n\nTHE KETTLE, THE REED, GRANDFATHER, THE CROWN: all one wind.\nClose one, and the next one up blows harder.", 2.2)
 
 
 func _cup_wheel(parent: Node3D, p: Vector3, r: float, spin: float) -> WorldSway:

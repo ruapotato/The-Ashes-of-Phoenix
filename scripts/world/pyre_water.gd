@@ -237,7 +237,7 @@ func _tarn() -> void:
 			if GameState.flag("py_gate"):
 				return "The wheel turns easily now."
 			return "The wheel does not move. The whole gate is frozen, and there is a lake behind it.\n---\nFlick: \"My feet are cold just from looking at it.\"", 2.0)
-	WorldProps.plaque(self, L.ground(-77.2, -19.3) + Vector3(0, 0.9, 0), "Read the board", "THE WATER SHELF\n\nThe water runs from the lake to the wheel, 74 yards. No swimming.\n---\nThere is more, in smaller letters: \"Water takes the first way out it finds. TURN A BOARD TO CLOSE THAT WAY.\"", 1.9)
+	WorldProps.plaque(self, L.ground(-77.2, -19.3) + Vector3(0, 0.9, 0), "Read the board", "THE WATER SHELF\n\nFrom the lake to the wheel. No swimming.\n\nTurn a board to close a channel.", 1.9)
 	_notice(L.ground(-77.2, -18.9), 0.1)
 
 

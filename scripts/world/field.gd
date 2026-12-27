@@ -404,7 +404,7 @@ func _mountain() -> void:
 	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void: get_tree().call_group("main", "goto", "pyre"))
 	onward.position = Vector3(0, 1.5, 1.5)
 	cave.add_child(onward)
-	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nThe road is closed. We tried to melt the rocks, but our fires are not hot enough.")
+	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall.")
 
 
 ## The Flare burns the rockslide away and opens the road to Mount Pyre.
@@ -470,7 +470,7 @@ func _watchtower() -> void:
 		part(t, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.15, 0.4, 0), Vector3(-0.1, 0.8, 0), Vector3(0, 1.3, 0), 6), MeshKit.taper(7, Vector2(0.25, 0.25), Vector2(0.3, 0.3), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(0, height + 1.1, 0), Vector3.ONE, Vector3(0, k * 2.1, 0))
 	var toward: Vector2 = (ISLE - TOWER).normalized()
 	block(t, Vector3(1.6, 0.18, 4.6), Vector3(toward.x * 4.4, height - 0.05, toward.y * 4.4), wood, Vector3(0, atan2(toward.x, toward.y), 0))
-	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.")
+	signpost(TOWER.x - 7.5, TOWER.y - 1.0, 0.6, "HERON'S WATCH")
 
 
 ## The island and the door down into the Mirrormere Shrine.

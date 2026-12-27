@@ -29,12 +29,11 @@ Keyboard and mouse or a controller; the on-screen button names follow whichever 
 | Camera | mouse | right stick |
 | Jump, hold to glide | Space | A |
 | Sword (in mid-air: jump strike, double damage) | left click / J / F | X or right trigger |
-| Shield (spur, when riding) | right click / K / Shift | RB |
-| Look the way she faces | Z | left trigger |
+| Shield, and turn the camera the way she faces (spur, when riding) | right click / K / Shift | LB |
 | Hop aside / flip back / leap forward | Jump with the shield up, walking that way | same |
 | Swim: dive / rise | hold the shield button / hold Jump (walk in, no button needed to swim) | same |
 | Wand (tap = bolt, hold = burst) | Q | B |
-| Ash form | C / middle click | LB |
+| Ash form | C / middle click | RB |
 | Use / talk | E / Enter | Y |
 | Ask Flick | T | D-pad up |
 | Whistle for Pinch | H | D-pad down |

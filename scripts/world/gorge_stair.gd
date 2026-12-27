@@ -5,7 +5,8 @@ extends Node3D
 ##
 ## One line puts it in either:     add_child(GorgeStair.new(self))      (after any merging: it does its own)
 ## and spawn_for("gorge") there should return GorgeStair.way_out(self).
-## She goes down once she has the phoenix plume: some of what is down there wants wings.
+## Until she has the phoenix plume (some of what is down there wants wings) its door is barred from the inside; after that the
+## raftmen leave it standing open.
 
 const K := preload("res://scripts/world/gorge_kit.gd")
 const C := preload("res://scripts/world/canyon_kit.gd")
@@ -16,7 +17,7 @@ const FIELD: Array = [-444.4, 19.2, 2.75]
 
 var f: Node3D
 var _going := false
-var _told := 0.0
+var _shut := false                   # the door is barred, and the bar is on the inside
 var _turn: WorldSway
 
 
@@ -43,6 +44,7 @@ func _init(area: Node3D) -> void:
 	position = Vector3(x, y, z)
 	rotation.y = yaw
 	_head()
+	_door(not GameState.has_item("phoenix_plume"))
 	_dressing()
 
 
@@ -97,6 +99,34 @@ func _head() -> void:
 	l.distance_fade_begin = 40.0
 
 
+## A door of old planks on two iron straps, as wide as the arch: shut, or swung back against the stones.
+func _door(shut: bool) -> void:
+	_shut = shut
+	var leaf := StaticBody3D.new()
+	leaf.name = "Door"
+	leaf.position = Vector3(-1.08, 0, 0.44)
+	leaf.rotation.y = 0.0 if shut else -2.05
+	add_child(leaf)
+	for k in 6:
+		var x: float = 0.19 + k * 0.355
+		# each plank is cut to the curve of the arch
+		var top: float = 1.12 + sqrt(maxf(0.05, 1.10 * 1.10 - pow(x - 1.08, 2.0)))
+		var tall: float = top + 0.30 - 0.03 * (k % 3)
+		WorldProps.part(leaf, WorldProps.mesh("gg_door%d" % k, func() -> Mesh: return MeshKit.round_box(Vector3(0.335, tall, 0.09), 0.02, 0.015, 40 + k)), WorldProps.mat("dark_wood" if k % 2 else "wood"), Vector3(x, tall * 0.5 - 0.28, 0.012 * (k % 2)))
+	for y: float in [0.35, 1.35]:
+		WorldProps.part(leaf, WorldProps.mesh("gg_strap", func() -> Mesh: return MeshKit.round_box(Vector3(1.95, 0.13, 0.03), 0.01)), K.mat("rust"), Vector3(1.04, y, 0.075))
+		for k in 5:
+			WorldProps.part(leaf, WorldProps.ball(), K.mat("rust"), Vector3(0.22 + k * 0.40, y, 0.095), Vector3(0.035, 0.035, 0.022))
+	if not shut:
+		return
+	WorldProps.collider(leaf, Vector3(2.16, 2.6, 0.16), Vector3(1.08, 1.0, 0.0))
+	var it := Interactable.new("Try the door", 2.0, func() -> void:
+		Sfx.play("block", -14.0, 0.6)
+		GameState.show_message("It doesn't open from this side."))
+	it.position = Vector3(1.08, 0.9, 0.5)
+	leaf.add_child(it)
+
+
 func _dressing() -> void:
 	var b := StaticBody3D.new()
 	add_child(b)
@@ -121,7 +151,7 @@ func _dressing() -> void:
 	WorldProps.part(b, MeshKit.round_box(Vector3(0.82, 0.24, 0.05), 0.03, 0.03, 8), K.mat("grey_plank"), n + Vector3(-0.05, 1.10, 0.07), Vector3.ONE, Vector3(0, -0.25, -0.05))
 	for k in 5:
 		WorldProps.part(b, WorldProps.mesh("gg_letters%d" % (k % 3), func() -> Mesh: return MeshKit.round_box(Vector3([0.16, 0.10, 0.21][k % 3], 0.035, 0.01), 0.004)), K.mat("dark"), n + Basis(Vector3.UP, -0.25) * Vector3(-0.34 + k * 0.17, 1.45 + 0.05 * (k * 0.17 - 0.34), 0.10), Vector3(1.0, 1.8, 1.0), Vector3(0, -0.25, 0.05))
-	WorldProps.plaque(b, n + Vector3(0, 1.1, 0.3), "Read the notice", "THIS WAY DOWN\n\nWe are sorry about the bridge.\n- the Trestles\n\n(A child has added in crayon: \"There is a RIVER!\")", 2.2)
+	WorldProps.plaque(b, n + Vector3(0, 1.1, 0.3), "Read the notice", "BRIDGE DOWN\n\nAwaiting repairs.", 2.2)
 	# and a basket on a rope, for things that need to go down in a hurry
 	_turn = WorldSway.new()
 	_turn.position = Vector3(1.75, 1.95, 0.75)
@@ -136,22 +166,17 @@ func _dressing() -> void:
 
 func _physics_process(delta: float) -> void:
 	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
-	_told = maxf(0.0, _told - delta)
 	if ember == null or ember.frozen or _going:
 		return
 	var l: Vector3 = to_local(ember.global_position)
 	if absf(l.x) > 1.0 or l.z > 0.75 or l.z < -1.5 or absf(l.y) > 1.8:
 		return
-	if not GameState.has_item("phoenix_plume"):
-		ember.velocity = global_basis.z * 5.0 + Vector3(0, 2.5, 0)
-		if _told <= 0.0:
-			_told = 4.0
-			# he says it once; after that the stairs only turn her back
-			if not GameState.flag("gg_stair_wet"):
-				GameState.flags["gg_stair_wet"] = true
-				GameState.show_message("Flick: \"It's all wet down there. I don't think we have the means.\"")
-			else:
-				GameState.toast("Too wet and slippery")
+	if _shut:
+		if GameState.has_item("phoenix_plume"):
+			var old := get_node("Door")
+			remove_child(old)
+			old.queue_free()
+			_door(false)
 		return
 	_going = true
 	get_tree().call_group("main", "goto", "gorge")

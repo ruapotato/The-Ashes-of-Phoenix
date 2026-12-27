@@ -149,7 +149,7 @@ func _road() -> void:
 	var b := self_body(p, 0.7)
 	WorldProps.part(b, CanyonKit.weathered(MeshKit.column([[-0.4, 0.44, 0.30], [0.9, 0.40, 0.26], [1.35, 0.33, 0.21], [1.55, 0.16, 0.10]], 14), 0.05, p, 3.0), AshKit.mat("smooth"))
 	WorldProps.cyl(b, 0.36, 1.5)
-	_look(p + Vector3(0, 1.0, 0.4), "Read the milestone", "LAMP ROW: right here.\nTHE BOAT: south.\nTHE SNAG: west. That is the big dead tree.\n\nThere is one more arrow with the word HOME, but it has been scratched out many times.")
+	_look(p + Vector3(0, 1.0, 0.4), "Read the milestone", "LAMP ROW.\nSOUTH: the boat.\nWEST: the Snag.")
 
 
 # ---------------------------------------------------------------- the painted hall

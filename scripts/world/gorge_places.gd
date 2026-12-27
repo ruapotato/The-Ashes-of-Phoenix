@@ -68,7 +68,7 @@ func _stairs() -> void:
 		var yaw: float = f.basis.get_euler().y
 		g.spots[id] = [f * Vector3(0, 0.25, 1.9), yaw]
 		# (the board stands on the landing, to one side)
-		_board(f * Vector3(2.9, -0.02, 1.7), yaw - 0.5, "UP: HEARTHVALE.\nDOWN: the Trestle family.\n\nPlease watch your step. The stairs are wet." if home else "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nThe bridge is CLOSED FOR REPAIRS, sorry.", "West stair" if home else "East stair")
+		_board(f * Vector3(2.9, -0.02, 1.7), yaw - 0.5, "UP: HEARTHVALE.\nDOWN: the Trestle family.\n\nPlease watch your step. The stairs are wet." if home else "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nBridge down. Awaiting repairs.", "West stair" if home else "East stair")
 
 
 func _board(at: Vector3, yaw: float, text: String, _title: String = "") -> void:
@@ -468,8 +468,8 @@ func _logs() -> void:
 
 func _signs() -> void:
 	g.works.append([L.tow(-112.0), 1.2])
-	_board(L.ground(L.tow_u(-113.0) + 1.3, -113.0), -1.9, "THE HEAD\n\nRAFTS start here. Follow the song.\nIF YOU ARE WALKING, take the path back down.")
-	_board(L.ground(L.tow_u(70.0) - 1.3, 71.0), -1.2, "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.\n\nThe river only goes one way, but this path goes both ways.")
+	_board(L.ground(L.tow_u(-113.0) + 1.3, -113.0), -1.9, "THE HEAD\n\nRAFTS start here.\nFOOTPATH: back down.")
+	_board(L.ground(L.tow_u(70.0) - 1.3, 71.0), -1.2, "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.")
 	_board(L.ground(L.tow_u(30.5) + 1.2, 31.5), -2.4, "STAIRS, right here: up to Sunreach Field.\nFOOTBRIDGE, a bit further down: the Trestles, and the stairs to Hearthvale.\nUP THE PATH: the Old Man, the garden, the Head.")
 	work(L.ground(L.tow_u(-113.0) + 1.3, -113.0), 0.9)
 	work(L.ground(L.tow_u(70.0) - 1.3, 71.0), 0.9)

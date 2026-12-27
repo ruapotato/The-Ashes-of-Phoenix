@@ -331,7 +331,7 @@ func _part_birds() -> void:
 		main.area.add_child(c)
 		var said: Array[String] = []
 		c._free()
-		await until(func() -> bool: return c._thanked, 3.0)
+		await until(func() -> bool: return c._thanked, 5.0)
 		for i in 6:
 			said.append(GameState.message_text)
 			GameState.clear_message()

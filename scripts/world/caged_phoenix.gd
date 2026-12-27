@@ -2,7 +2,7 @@ class_name CagedPhoenix
 extends StaticBody3D
 ## A true phoenix trapped in a cinder-forged cage. Two or three good blows break it: the blade, the leap with the blade, or
 ## fire. Every one of them shakes it and bends its bars; the last one bursts it, and what is left of it goes to ash. Then
-## the bird stretches its wings and is off. Freeing it earns an ember shard - and Flick's thanks.
+## the bird stretches its wings and is off. An ember shard is left lying where it sat, and Flick says thank you.
 
 const THANKS: Array[String] = [
 	"Flick: \"You saved my friend! That's Bramble. Thank you, thank you, thank you!\"",
@@ -15,7 +15,8 @@ const ALL_FREE := "Flick: \"Ember, that was the last cage! They're all free now!
 
 const STRENGTH := 3            # what it takes: a swing is one, a leap or a burst of fire two
 const BARS := 10
-const THANKS_WAIT := 1.15      # she sees it come apart before anybody says anything about it
+const LIFTS := 1.75            # seconds after the last blow until the bird leaves the ground
+const THANKS_WAIT := 2.9       # it is well away before anybody says anything about it
 
 static var _iron: ShaderMaterial
 static var _mark: ImageTexture
@@ -49,6 +50,8 @@ var _roofed := false
 func _init(p_id: String) -> void:
 	id = p_id
 	if GameState.flags.get("freed_" + id, false):
+		if GameState.flags.get("left_" + id, false):
+			_leave_shard()           # she never picked it up
 		return
 	add_to_group("flare_target")
 	if _iron == null:
@@ -277,7 +280,7 @@ func _sparks(at: Vector3) -> void:
 	FoeKit.puff_in(get_parent(), at, Color(0.75, 0.42, 0.28), 6, 1.2, 0.20)
 
 
-## The last blow. The iron is gone from underfoot at once; the bird takes a moment; then come the thanks and the shard.
+## The last blow. The iron is gone from underfoot at once; the bird takes a moment; then the shard, and the thanks.
 func _free(at: Vector3 = Vector3.INF) -> void:
 	if _out >= 0.0:
 		return
@@ -342,6 +345,14 @@ func _find_way(toward: Vector3) -> void:
 			_away = global_basis.inverse() * way
 
 
+var shard: ShardPickup
+
+## Where it sat for so long there is something small and warm.
+func _leave_shard() -> void:
+	shard = ShardPickup.new(id)
+	add_child(shard)
+
+
 func _thank() -> void:
 	if _thanked:
 		return
@@ -351,14 +362,14 @@ func _thank() -> void:
 	for k: String in GameState.flags:
 		if k.begins_with("freed_"):
 			count += 1
-	GameState.show_message("The cage breaks open and falls to ash. The phoenix looks at you for a moment, then flies up into the sky.")
 	GameState.show_message(THANKS[count - 1] if count <= THANKS.size() else (ALL_FREE if count == GameState.CAGES else THANKS[1 + count % 2]))
-	GameState.add_shard()
 
 
 ## (she may be gone from here before a word is said: it counts all the same - unless it is another journey by now)
 func _exit_tree() -> void:
 	if is_same(GameState.flags, _journey):
+		if shard == null:
+			GameState.flags["left_" + id] = true      # (it will be lying there when she comes back)
 		_thank()
 
 
@@ -409,7 +420,7 @@ func _leave(delta: float) -> void:
 		_bird.position = Vector3(_hop_to.x * k, lerpf(_from_y, 0.0, k) + sin(k * PI) * 0.45, _hop_to.z * k)
 		_bird.rotation.y = lerp_angle(_bird.rotation.y, atan2(_hop_to.x, _hop_to.z), 1.0 - exp(-10.0 * delta))
 		_bird.animate(delta, 0.0, 0.8 if k < 1.0 else 0.1)
-	elif _out < 1.75:
+	elif _out < LIFTS:
 		if was < 0.75:
 			Sfx.play("chirp", -8.0, 1.1)
 		# it looks at her, and tries its wings: how long since there was room for that
@@ -423,11 +434,13 @@ func _leave(delta: float) -> void:
 		_bird.body.rotation.x = -0.32 * open
 		_bird.scale = Vector3.ONE * 0.9 * Vector3(1.0, 1.0 + 0.07 * open, 1.0)
 	else:
-		if was < 1.75:
+		if was < LIFTS:
+			GameState.flags["left_" + id] = true
+			_leave_shard()
 			Sfx.play("swing", -13.0, 1.5)
 			Sfx.play("chirp", -9.0, 1.35)
 			_bird.body.rotation.x = 0.0
-		var v: float = _out - 1.75
+		var v: float = _out - LIFTS
 		var long: float = 1.1 if _roofed else 2.3
 		var out: float = v * v * (2.6 if _roofed else 1.9) + v * 0.7
 		var up: float = 1.1 * smoothstep(0.0, 0.7, v) if _roofed else v * 2.0 + v * v * 1.5

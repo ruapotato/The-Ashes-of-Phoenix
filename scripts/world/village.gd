@@ -271,7 +271,7 @@ func _bridge() -> void:
 		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
 	add_child(WorldChasm.new(self))
-	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nThe bridge is broken.")
+	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nBridge down. Awaiting repairs.")
 
 
 func _people() -> void:
@@ -306,7 +306,7 @@ func _details() -> void:
 	for p: Vector2 in [Vector2(6, 9), Vector2(-7, 8), Vector2(7, -3), Vector2(-7, -3), Vector2(0, 13), Vector2(3, -30), Vector2(26, 2.5), Vector2(-16.0, -15.6)]:
 		lantern(p.x, p.y)
 	signpost(3.6, -18.0, 0.3, "NORTH: the gate to Northvale and the Sanctum.\nWEST: the hill shrine.\nEAST: the gorge.")
-	signpost(-11.7, 14.7, 2.4, "Ember's house.\n(Someone has painted underneath: \"Birds, please stay off the roof.\")")
+	signpost(-11.7, 14.7, 2.4, "Ember's house.")
 	# fences
 	var rail := Mats.toon(Color(0.52, 0.36, 0.22), {"outline": 0.01, "grain": 0.35, "grain_scale": 7.0})
 	for run: Array in [[Vector2(4, -22), Vector2(4, -62)], [Vector2(-4, -22), Vector2(-4, -62)], [Vector2(12, 14), Vector2(12, 20)], [Vector2(-20, 6), Vector2(-26, 14)]]:

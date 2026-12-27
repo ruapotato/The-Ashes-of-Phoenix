@@ -274,7 +274,7 @@ func _kite_hill() -> void:
 	jory = f.villager(KITE.x - 2.2, KITE.y + 1.6, 1.2, {"robe": Color(0.30, 0.55, 0.78), "hair": Color(0.92, 0.80, 0.40), "hat": "cap", "scale": 0.95}, [start_rings])
 	WorldProps.pennant(f, KITE.x + 1.5, KITE.y - 2.4, Color(0.25, 0.5, 0.8), 7.0)
 	WorldProps.pennant(f, KITE.x - 3.0, KITE.y - 1.0, Color(0.95, 0.75, 0.2), 5.5)
-	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL\n\nHold on to your kite.")
+	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL")
 	f.signpost(KITE.x - 3.4, KITE.y + 3.6, -1.0, "WEST: the Needle.")
 	WorldProps.bench(f, KITE.x + 2.6, KITE.y + 2.4, 0.7)
 
@@ -353,7 +353,7 @@ func _keep() -> void:
 			WorldProps.part(gate, MeshKit.tube(PackedVector3Array([Vector3(bx, 6.8, 0.2), Vector3(bx + sin(k * 1.7) * 0.25, 4.0, 0.3), Vector3(bx + sin(k * 2.9) * 0.4, 1.6, 0.25 + 0.1 * (k % 2)), Vector3(bx + sin(k * 0.7) * 0.5, 0.2, 0.6)]), [0.10, 0.12, 0.16, 0.34], 6), slag)
 		WorldProps.collider(gate, Vector3(4.0, 7.0, 0.8), Vector3(0, 3.5, 0.3))
 		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The iron gate has melted, and the bars have run together with the stone.\n\nNo key can open this.\n---\nFlick: \"It must have been a really hot fire. And look, nothing has grown here since. Not even grass.\"", 3.0)
-	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nIt burned down in one night, with the gates closed.")
+	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP")
 	# the postern: a barred sally-port in the back of the mound. A bird is caged in the dark behind it.
 	var pa: float = ga + PI + 0.5
 	var pp: Vector2 = KEEP + Vector2(sin(pa), cos(pa)) * 15.5
@@ -382,7 +382,7 @@ func _keep() -> void:
 		WorldProps.ruin_wall(f, KEEP + w[0], KEEP + w[1], w[2], "burnt", 1.1)
 	for q: Vector2 in [Vector2(40, 20), Vector2(-36, 34), Vector2(58, -30), Vector2(-58, -20), Vector2(26, 54), Vector2(76, 10), Vector2(-20, -52)]:
 		WorldProps.ruin_column(f, KEEP.x + q.x, KEEP.y + q.y, 1.6 + fposmod(q.x * 0.37, 2.6), "burnt")
-	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away after dark.")
+	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThis track: the Burnt Keep.")
 
 
 # ---------------------------------------------------------------- Millbrook Farm
@@ -470,7 +470,7 @@ func _canyon() -> void:
 		var horn := WorldProps.body(f, f.ground(CANYON_X + sx * 13.0, CANYON_Z - 11.0) - Vector3(0, 2.0, 0))
 		WorldProps.part(horn, MeshKit.column([[0.0, 6.0, 5.0], [8.0, 4.2, 4.6], [17.0, 3.0, 2.6], [24.0, 1.6, 1.8], [28.0, 0.3, 0.3]], 9), f._rock_mat, Vector3.ZERO, Vector3.ONE, Vector3(0, sx, sx * 0.08))
 		WorldProps.cyl(horn, 4.4, 14.0)
-	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nVery strong wind. Please be careful.")
+	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nStrong winds.")
 	for k in 5:
 		WorldProps.pennant(f, CANYON_X - 7.0 + k * 3.5, CANYON_Z - 16.0 - (k % 2) * 3.0, Color(0.9, 0.9, 0.85), 3.0 + (k % 3))
 	var cage := CagedPhoenix.new("canyon")
@@ -593,7 +593,7 @@ func _wayside() -> void:
 	var caravaner := f.villager(Field.TOWN_X - 19.5, 11.2, 2.4, {"robe": Color(0.50, 0.30, 0.45), "hair": Color(0.15, 0.12, 0.12), "hat": "hood"}, [
 		Villager.by_story([
 			["night", "Caravaner Idris: \"Did you miss the gate? Come and sit by our fire. Stay close to it tonight, because the pale lights don't like fire.\""],
-			["", "Caravaner Idris: \"When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her.\""]]),
+			["", "Caravaner Idris: \"I like your hair. My mother used to tell a story about a girl with hair like that.\""]]),
 	])
 	caravaner.routine = [[0.0, Vector2(Field.TOWN_X - 19.5, 11.2)], [8.0, Vector2(Field.TOWN_X - 14.0, 12.8)], [17.0, Vector2(Field.TOWN_X - 19.5, 11.2)]]
 	# the wicket in the great gate

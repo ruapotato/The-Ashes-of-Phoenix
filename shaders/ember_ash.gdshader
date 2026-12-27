@@ -5,6 +5,7 @@ render_mode cull_disabled, diffuse_toon, specular_disabled;
 
 instance uniform float hold = 1.0;      // 1 whole, 0 gone
 uniform float floor_y = 0.0;            // the ground she kneels on
+uniform float born = 0.0;               // 1: not going but coming, out of the fire, from the feet up
 
 // Soft hip skinning (used by Ember's pelvis): the lower part of the mesh follows each thigh.
 uniform float hip_skin = 0.0;
@@ -58,7 +59,7 @@ void vertex() {
 void fragment() {
 	float n = noise3(at * 9.0 + vec3(0.0, -TIME * 0.8, 0.0)) * 0.6 + noise3(at * 23.0) * 0.4;
 	// what is highest goes first
-	float left = hold * 1.75 - clamp(high, 0.0, 1.3) * 0.45;
+	float left = born > 0.5 ? hold * 2.6 - clamp(high, 0.0, 1.9) * 0.80 : hold * 1.75 - clamp(high, 0.0, 1.3) * 0.45;
 	if (n > left) {
 		discard;
 	}
@@ -67,5 +68,12 @@ void fragment() {
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	ALBEDO = mix(vec3(0.070, 0.062, 0.062), vec3(0.24, 0.225, 0.22), n);
 	EMISSION = vec3(1.0, 0.30, 0.05) * crack * 0.55 * hold + vec3(0.10, 0.09, 0.09) * rim + vec3(1.0, 0.42, 0.10) * brink * 2.0;
+	if (born > 0.5) {
+		// new flame: gold where she is just coming, deepening to red behind it
+		float fresh = 1.0 - smoothstep(0.0, 0.9, left - n);
+		float lick = noise3(at * 7.0 + vec3(0.0, -TIME * 3.5, 0.0));
+		ALBEDO = vec3(0.30, 0.05, 0.02);
+		EMISSION = mix(vec3(0.62, 0.05, 0.01), vec3(1.0, 0.36, 0.05), clamp(fresh * 0.8 + lick * 0.5 + rim * 0.4 - 0.15, 0.0, 1.0)) * (0.55 + 0.45 * fresh);
+	}
 	ROUGHNESS = 1.0;
 }

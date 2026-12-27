@@ -164,7 +164,7 @@ func _run() -> void:
 			lt += "button %d " % (e as InputEventJoypadButton).button_index
 		elif e is InputEventJoypadMotion:
 			lt += "axis %d " % (e as InputEventJoypadMotion).axis
-	check("the shield is on RB, and on no trigger that could stick", lt.contains("button %d" % JOY_BUTTON_RIGHT_SHOULDER) and not lt.contains("axis"), lt)
+	check("the shield is on LB, and on no trigger that could stick", lt.contains("button %d" % JOY_BUTTON_RIGHT_SHOULDER) and not lt.contains("axis"), lt)
 	check("there is no lock-on action", not InputMap.has_action("target"))
 
 	# ---------------------------------------------------------------- the sword on low things, flat ground

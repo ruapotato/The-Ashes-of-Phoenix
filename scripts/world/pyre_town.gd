@@ -616,7 +616,7 @@ func _pithead() -> void:
 			PyreMine.enter_by_shaft = true
 			get_tree().call_group("main", "goto", "mine")
 		else:
-			g.say("This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING."))
+			g.say("This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. DANGER: BLUE AIR."))
 	down.position = Vector3(0, 1.1, -0.9)
 	if GameState.flag("py_shaft"):
 		down.prompt = "Go down in the cage"

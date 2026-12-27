@@ -482,7 +482,7 @@ func _lone_tree() -> void:
 		var a: float = TAU * k / 5.0 + 0.4
 		WorldProps.part(WorldProps.body(f, f.ground(p.x + sin(a) * 2.2, p.y + cos(a) * 2.2)), MeshKit.tube(MeshKit.bezier(Vector3.ZERO + Vector3(-sin(a), 0.1, -cos(a)) * 1.4, Vector3(0, 0.5, 0), Vector3(sin(a), 0.3, cos(a)) * 1.2, Vector3(sin(a), -0.2, cos(a)) * 2.6, 6), [0.32, 0.28, 0.22, 0.17, 0.12, 0.08, 0.04], 6), f._trunk_mat)
 	_trove("lone_tree", f.ground(p.x + 1.7, p.y + 2.3) - Vector3(0, 0.25, 0), "Dig between the roots", "The ground between the roots is loose and warm. Someone buried something here, and planted the tree on top to mark the place.\n\nYou dig up an EMBER SHARD.\n---\nFlick: \"That tree is really old. Whoever hid this must have left it here hundreds of years ago.\"", true, 0)
-	f.signpost(p.x - 9.0, p.y + 16.0, 2.6, "Nothing else grows on this hill.\nOnly this one tree.")
+	f.signpost(p.x - 9.0, p.y + 16.0, 2.6, "LONE TREE HILL")
 
 
 func _gorge_nest() -> void:
@@ -629,7 +629,7 @@ func _vent() -> void:
 	f.add_child(d)
 	_trove("vent", Vector3(p.x, top_y, p.y), "Take it", "On top of the pillar you find an EMBER SHARD. It is floating in the hot air.", true, 0)
 	sites["vent_foot"] = vent_at
-	f.signpost(vent_at.x + 3.0, vent_at.z + 3.5, 0.5, "THE BREATHING STONE\n\nHot air blows straight up from this stone, all day and all night.\nIt can lift hats, seeds and ash, but nothing heavier than that.")
+	f.signpost(vent_at.x + 3.0, vent_at.z + 3.5, 0.5, "THE BREATHING STONE\n\nHot air. Keep back.")
 
 
 # ---------------------------------------------------------------- Millbrook Vale
@@ -656,7 +656,7 @@ func _scar_cave() -> void:
 	lamp.omni_range = 5.0
 	lamp.position = Vector3(0, 2.0, -1.6)
 	cave.add_child(lamp)
-	_mural("scar_cave", cave, Vector3(0, 1.3, -2.5), "Look at the back wall", "These pictures are very old. Someone painted them with their fingers.\n\nFirst: people stand in a ring around a small figure with red hair.\nSecond: the ring is empty, and something with wings flies above it.\nThird: the small figure is back, and it is even smaller.\n\nThe third picture has been painted again and again.\n---\nFlick: \"I think they saw it happen more than once. But that would take hundreds of years, wouldn't it?\"", 25)
+	_mural("scar_cave", cave, Vector3(0, 1.3, -2.5), "Look at the back wall", "These pictures are very old. Someone painted them with their fingers.\n\nFirst: people stand in a ring around a small figure with red hair.\nSecond: the ring is empty, and something with wings flies above it.\nThird: the small figure is back, and it is even smaller.\n\nThe third picture has been painted again and again.", 25)
 	for k in 3:
 		var pot := Pot.new()
 		pot.position = c + cave.basis * Vector3(1.4 - k * 0.7, 0, -2.6 + absf(k - 1) * 0.3)
@@ -799,7 +799,7 @@ func _stage() -> void:
 	fish.caught.connect(func(_size: float) -> void: _give("stage", false, 25))
 	chests["stage"] = fish
 	sites["stage"] = fish.position
-	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE\n\nThe ferryman came here to fish in peace.")
+	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE")
 	f.surface_zones.append([Vector2(p.x, p.y), 7.5, "wood"])
 
 

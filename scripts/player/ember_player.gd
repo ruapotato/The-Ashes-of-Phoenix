@@ -78,6 +78,8 @@ var model: EmberModel
 var frozen := false          # set during area transitions
 var _coyote := 0.0
 var _attack := -1.0          # seconds into the current swing, or < 0
+var _jarred := 0.0            # the blade is still ringing: no new cut yet
+var _attack_next := false    # the button was pressed again before the swing was over: the next cut follows straight on
 var _struck: Array = []      # bodies already hit by this swing
 var _invuln := 0.0            # nothing touches her (and she blinks) after a real hit
 var _guard_t := 0.0           # nothing touches her after a blow on the shield either, but that does not show
@@ -389,6 +391,7 @@ func _die(words: String) -> void:
 	dying = true
 	frozen = true
 	in_fire = false
+	_whole()
 	_end_moves()
 	_reel = 0.0
 	_charge = 0.0
@@ -427,12 +430,17 @@ func _die(words: String) -> void:
 	_floor_y = global_position.y
 	if screen != null:
 		create_tween().tween_property(screen, "fade", 0.0, 0.45)
-	await get_tree().create_timer(0.25, false).timeout
+	await get_tree().create_timer(0.15, false).timeout
+	_gather(global_position, 0.75, true)
+	Sfx.play("rustle", -8.0, 1.2)
+	await get_tree().create_timer(0.60, false).timeout
 	_flare_fx.global_position = global_position + Vector3(0, 0.6, 0)
 	_flare_fx.restart()
-	model.visible = true
-	model.play("ash_in")
-	Sfx.play("chirp", -10.0, 0.7)
+	_light_up(2.6, 1.3)
+	Sfx.play("flare", -7.0, 0.8)
+	_be_reborn(true)
+	Sfx.play("chirp", -8.0, 0.7)
+	await get_tree().create_timer(0.75, false).timeout
 	_invuln = 1.5
 	frozen = false
 	dying = false
@@ -442,8 +450,125 @@ func _die(words: String) -> void:
 		GameState.show_message(words)
 
 
-## Everything she is made of turns to hot ash. Returns what each part was before.
-func _to_ash() -> Array:
+func _light_up(energy: float, fade: float) -> void:
+	_flare_light.light_energy = energy
+	create_tween().tween_property(_flare_light, "light_energy", 0.0, fade)
+
+
+var _coming: Array = []        # while she takes shape out of the fire: what each part of her is really made of
+var _coming_t: Tween
+
+## Out of the ash: she burns into shape from the feet up, with her wings open, and the fire goes out and leaves her.
+## `grand` when she had run out of hearts; else it is over in a moment and never holds her up.
+func _be_reborn(grand: bool) -> void:
+	_whole()
+	model.visible = true
+	model.play("reborn" if grand else "ash_in")
+	_coming = _to_ash(true)
+	if not grand:
+		_gather(global_position, 0.22, false)
+	_coming_t = create_tween()
+	_coming_t.tween_method(func(h: float) -> void:
+		var bend: Variant = model._m_lower.get_shader_parameter("hip_angle")
+		for e: Array in _coming:
+			if is_instance_valid(e[0]):
+				(e[0] as MeshInstance3D).set_instance_shader_parameter("hold", h)
+				((e[0] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("hip_angle", bend)
+				((e[0] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("floor_y", global_position.y), 0.0, 1.0, 0.85 if grand else 0.30)
+	_coming_t.tween_callback(_whole)
+
+
+## She is herself again, whatever was going on.
+func _whole() -> void:
+	if _coming_t != null:
+		_coming_t.kill()
+		_coming_t = null
+	for e: Array in _coming:
+		if is_instance_valid(e[0]):
+			(e[0] as MeshInstance3D).material_override = e[1]
+	_coming.clear()
+
+
+## Ash and sparks winding in from all round to where she is about to be, and up; then, if it is `grand`, feathers of fire let go.
+func _gather(at: Vector3, time: float, grand: bool) -> void:
+	for k in 2:
+		var p: CPUParticles3D = _ash_fx.duplicate()
+		p.top_level = true
+		p.visible = true
+		p.one_shot = true
+		p.explosiveness = 0.55
+		p.amount = (260 if k == 0 else 110) if grand else (70 if k == 0 else 50)
+		p.lifetime = time
+		var points := PackedVector3Array()
+		var goes := PackedVector3Array()
+		for i in 160:
+			var a: float = randf() * TAU
+			var r: float = randf_range(0.9, 1.9) if grand else randf_range(0.5, 1.0)
+			points.append(Vector3(cos(a) * r, 6.0 + randf_range(0.0, 0.35), sin(a) * r))      # (6 m: see _blow_away)
+			# in toward the middle on a curve, and rising
+			goes.append(Vector3(-cos(a) - sin(a) * 0.9, 0.55 + randf() * 0.7, -sin(a) + cos(a) * 0.9).normalized())
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_DIRECTED_POINTS
+		p.emission_points = points
+		p.emission_normals = goes
+		p.spread = 0.0
+		var pace: float = (1.9 if grand else 1.1) / time
+		p.initial_velocity_min = pace * 0.7
+		p.initial_velocity_max = pace
+		p.damping_min = pace / time * 0.25
+		p.damping_max = pace / time * 0.5
+		p.gravity = Vector3(0, 1.2 / time, 0)
+		p.scale_amount_min = 0.8
+		p.scale_amount_max = 2.2
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color(0.24, 0.22, 0.22, 0.0) if k == 0 else Color(1.0, 0.40, 0.08, 0.0))
+		ramp.add_point(0.25, Color(0.24, 0.21, 0.21, 0.95) if k == 0 else Color(1.0, 0.45, 0.10, 1.0))
+		ramp.add_point(0.75, Color(0.95, 0.30, 0.06, 1.0) if k == 0 else Color(1.0, 0.75, 0.30, 1.0))
+		ramp.set_color(ramp.get_point_count() - 1, Color(1.0, 0.82, 0.40, 0.0))
+		p.color_ramp = ramp
+		var flake: QuadMesh = (_ash_fx.mesh as QuadMesh).duplicate()
+		flake.size = Vector2(0.065, 0.065) if k == 0 else Vector2(0.035, 0.035)
+		p.mesh = flake
+		get_parent().add_child(p)
+		p.global_position = at - Vector3(0, 6.0, 0)
+		p.emitting = true
+		get_tree().create_timer(time * 2.0 + 0.3, false).timeout.connect(p.queue_free)
+	if not grand:
+		return
+	var f := CPUParticles3D.new()
+	f.top_level = true
+	f.one_shot = true
+	f.emitting = false
+	f.explosiveness = 0.9
+	f.amount = 16
+	f.lifetime = 2.2
+	f.direction = Vector3.UP
+	f.spread = 70.0
+	f.initial_velocity_min = 2.0
+	f.initial_velocity_max = 3.6
+	f.gravity = Vector3(0, -2.2, 0)
+	f.damping_min = 0.8
+	f.damping_max = 1.6
+	f.angle_max = 360.0
+	f.angular_velocity_min = -160.0
+	f.angular_velocity_max = 160.0
+	var quill := MeshKit.tube(MeshKit.bezier(Vector3(0, -0.13, 0), Vector3(0.02, -0.04, 0), Vector3(-0.02, 0.05, 0), Vector3(0.03, 0.14, 0), 6), MeshKit.taper(7, Vector2(0.006, 0.003), Vector2(0.030, 0.004), 0.55), 6, Vector3.RIGHT)
+	f.mesh = quill
+	f.material_override = Mats.toon(Color(0.95, 0.22, 0.03), {"color2": Color(1.0, 0.75, 0.25), "gradient": 1.0, "emission": Color(1.3, 0.45, 0.08), "outline": 0.0, "double_sided": true})
+	var small := Curve.new()
+	small.add_point(Vector2(0.0, 1.0))
+	small.add_point(Vector2(0.6, 0.9))
+	small.add_point(Vector2(1.0, 0.0))
+	f.scale_amount_curve = small
+	get_parent().add_child(f)
+	f.global_position = at + Vector3(0, 1.1, 0)
+	get_tree().create_timer(time, false).timeout.connect(func() -> void:
+		if is_instance_valid(f):
+			f.emitting = true)
+	get_tree().create_timer(time + 2.6, false).timeout.connect(f.queue_free)
+
+
+## Everything she is made of turns to hot ash (or, `born`, to new flame). Returns what each part was before.
+func _to_ash(born: bool = false) -> Array:
 	var was: Array = []
 	var shader: Shader = load("res://shaders/ember_ash.gdshader")
 	for n in model.find_children("*", "MeshInstance3D", true, false):
@@ -453,6 +578,7 @@ func _to_ash() -> Array:
 		var ash := ShaderMaterial.new()
 		ash.shader = shader
 		ash.set_shader_parameter("floor_y", global_position.y)
+		ash.set_shader_parameter("born", 1.0 if born else 0.0)
 		var old := mi.material_override as ShaderMaterial
 		if old != null:
 			for k: String in ["hip_skin", "hip_angle", "hip_joint"]:
@@ -461,7 +587,7 @@ func _to_ash() -> Array:
 					ash.set_shader_parameter(k, v)
 		was.append([mi, mi.material_override])
 		mi.material_override = ash
-		mi.set_instance_shader_parameter("hold", 1.0)
+		mi.set_instance_shader_parameter("hold", 0.0 if born else 1.0)
 	return was
 
 
@@ -673,6 +799,7 @@ func ash_form() -> void:
 	if _ash > 0.0 or _ash_cd > 0.0 or not GameState.has_item("ashform"):
 		return
 	_ash = ASH_TIME
+	_whole()
 	_end_moves()
 	model.play("ash_out")
 	collision_mask = 1
@@ -897,8 +1024,7 @@ func _burn_to(egg: PhoenixEgg) -> void:
 	global_position = _room_to_stand(at)
 	_flare_fx.global_position = at + Vector3(0, 0.6, 0)
 	_flare_fx.restart()
-	_flare_light.light_energy = 8.0
-	create_tween().tween_property(_flare_light, "light_energy", 0.0, 0.7)
+	_light_up(4.0, 0.7)
 	Sfx.play("flame", -3.0, 1.2)
 	Sfx.play("chirp", -8.0, 0.7)
 	_invuln = 1.0
@@ -906,8 +1032,7 @@ func _burn_to(egg: PhoenixEgg) -> void:
 		if e is Node3D and (e as Node3D).global_position.distance_to(at) < 3.5 and e.has_method("take_hit"):
 			e.take_hit(self, 2)
 	get_tree().call_group("flare_target", "on_flare", at + Vector3(0, 0.8, 0))
-	model.visible = true
-	model.play("ash_in")
+	_be_reborn(false)
 	frozen = false
 	hatching = false
 	egg_moved.emit("hatched")
@@ -1059,7 +1184,7 @@ func _watch_water(delta: float) -> void:
 				_ash = 0.0           # wet ash does not drift
 				collision_mask = 5
 				_ash_cd = 0.9
-				model.play("ash_in")
+				_be_reborn(false)
 			_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), clampf(-velocity.y / 12.0, 0.1, 1.0))
 	elif _climb_t < 0.0 and depth < SWIM_OUT and (is_on_floor() or depth < 0.9):
 		_stop_swimming()
@@ -1474,6 +1599,7 @@ func set_mount(m: Node3D) -> void:
 ## left for her to do is keep her own timers running and close any message on screen.
 func _ride_tick(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
+	_jarred = maxf(0.0, _jarred - delta)
 	_flare_cd = maxf(0.0, _flare_cd - delta)
 	_ash_cd = maxf(0.0, _ash_cd - delta)
 	_ignore_input = maxf(0.0, _ignore_input - delta)
@@ -1496,7 +1622,7 @@ func _ride_tick(delta: float) -> void:
 
 
 func start_attack() -> void:
-	if _attack < 0.0 and GameState.has_item("emberblade"):
+	if _attack < 0.0 and _jarred <= 0.0 and GameState.has_item("emberblade"):
 		_attack = 0.0
 		Sfx.play("swing", -9.0, randf_range(0.9, 1.1))
 		_struck.clear()
@@ -1593,6 +1719,51 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 	return n
 
 
+## The blade has met nothing that gives. If it is about to go into a wall or a rock, it rings, throws sparks and springs back.
+func _against_stone() -> bool:
+	var f: Vector3 = global_basis.z
+	f.y = 0.0
+	f = f.normalized()
+	var space := get_world_3d().direct_space_state
+	for a: float in [0.0, 0.45, -0.45]:
+		var from: Vector3 = global_position + Vector3(0, 1.05, 0)
+		var q := PhysicsRayQueryParameters3D.create(from, from + f.rotated(Vector3.UP, a) * 1.30, 1, [get_rid()])
+		var hit: Dictionary = space.intersect_ray(q)
+		if hit.is_empty() or (hit["normal"] as Vector3).y > 0.6 or not (hit["collider"] is StaticBody3D) or (hit["collider"] as Object).has_method("take_hit"):
+			continue
+		var at: Vector3 = hit["position"]
+		_attack = -1.0
+		_attack_next = false
+		_jarred = 0.24
+		if _wooden(hit["collider"]):
+			Sfx.play("thock", -7.0, randf_range(0.85, 1.0))
+		else:
+			Sfx.play("clang", -9.0, randf_range(0.94, 1.08))
+			_block_fx.global_position = at + (hit["normal"] as Vector3) * 0.05
+			_block_fx.restart()
+		GameState.rumble(0.35, 0.10, 0.10)
+		model.play("clang")
+		return true
+	return false
+
+
+## Whether a body is made of wood, as far as anyone can see: it says so, or most of what it is made of has a wood's look.
+func _wooden(b: Node) -> bool:
+	if b.has_meta("wooden"):
+		return bool(b.get_meta("wooden"))
+	var yes := 0
+	var no := 0
+	for c in b.get_children():
+		if c is MeshInstance3D and (c as MeshInstance3D).material_override != null:
+			var m: Material = (c as MeshInstance3D).material_override
+			if m in [WorldProps.mat("wood"), WorldProps.mat("dark_wood"), WorldProps.mat("pale_wood")]:
+				yes += 1
+			else:
+				no += 1
+	b.set_meta("wooden", yes > no)
+	return yes > no
+
+
 func _end_moves() -> void:
 	if carried != null:
 		carried.let_go()
@@ -1603,6 +1774,7 @@ func _end_moves() -> void:
 	if jump_attack != 0:
 		model.release()
 	_attack = -1.0
+	_attack_next = false
 	jump_attack = 0
 	hop = ""
 
@@ -1646,6 +1818,7 @@ func _physics_process(delta: float) -> void:
 	if _body_shape.disabled:
 		set_mount(null)           # the area it lived in has gone (a freed mount already reads as null, so ask the collider)
 	_invuln = maxf(0.0, _invuln - delta)
+	_jarred = maxf(0.0, _jarred - delta)
 	_flare_cd = maxf(0.0, _flare_cd - delta)
 	_ash_cd = maxf(0.0, _ash_cd - delta)
 	_ash_fx.emitting = _ash > 0.0
@@ -1658,9 +1831,11 @@ func _physics_process(delta: float) -> void:
 		if _ash <= 0.0:
 			collision_mask = 5
 			_ash_cd = 0.9
-			model.play("ash_in")
+			_be_reborn(false)
+			_light_up(1.6, 0.45)
+			Sfx.play("flame", -12.0, 1.5)
 		# she is seen curling into ash for the first instant, then only the cloud
-		model.visible = _ash > ASH_TIME - 0.14
+		model.visible = _ash > ASH_TIME - 0.14 or _ash <= 0.0
 		if model.visible:
 			model.animate(delta, Vector2(velocity.x, velocity.z).length(), not is_on_floor(), velocity.y)
 		var drift: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
@@ -1764,6 +1939,8 @@ func _physics_process(delta: float) -> void:
 				else:
 					start_stab()
 			elif jump_attack == 0:
+				if _attack > ATTACK_TIME * 0.35:
+					_attack_next = true
 				start_attack()
 
 	if GameState.has_item("rekindle") and _ash <= 0.0:
@@ -1963,8 +2140,13 @@ func _physics_process(delta: float) -> void:
 		attack_p = _attack / ATTACK_TIME
 		if attack_p > 0.22 and attack_p < 0.70:
 			strike(1)
+		if attack_p > 0.40 and attack_p < 0.62 and _struck.is_empty() and _against_stone():
+			attack_p = -1.0
 		if _attack >= ATTACK_TIME:
 			_attack = -1.0
+			if _attack_next and is_on_floor():
+				start_attack()
+			_attack_next = false
 
 	if _stab >= 0.0:
 		_stab += delta

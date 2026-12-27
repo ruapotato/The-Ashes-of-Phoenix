@@ -19,7 +19,12 @@ const ADD_KEYS: Array[String] = ["hp", "hr", "tr", "hd", "f0", "f1", "ey", "fk",
 ## Whole-body moves: while one plays the run cycle is held off, so the move reads the same whether
 ## or not the controller is sliding her along the ground.
 const ACRO: Array[String] = ["jump_attack", "jump_attack_land", "hop_left", "hop_right", "backflip"]
-const RUN_BOB := 0.074                     # how far her hips rise and fall with each running step (m)
+const RUN_BOB := 0.120                     # how far her hips rise and fall with each running step (m)
+# A leg swinging through at a run, by its joints (rad), from the toe leaving the ground to just before the foot lands: the heel
+# comes up behind her under a thigh that is still hanging, then the knee goes forward (never up to her waist) and the shin follows.
+const RUN_THIGH: Array[float] = [-0.42, -0.30, 0.06, 0.46, 0.60, 0.44]
+const RUN_KNEE: Array[float] = [0.36, 1.05, 1.72, 1.50, 0.80, 0.22]
+const RUN_ANKLE: Array[float] = [0.62, 0.55, 0.40, 0.15, 0.0, -0.08]
 # the foot: how far below the ankle joint the sole is, and where it rolls (heel behind, ball in front)
 const ANKLE_Y := 0.078
 const ANKLE_AT := 0.405
@@ -30,6 +35,9 @@ const LIFT_RUN: Array[float] = [0.0, 0.19, 0.36, 0.29, 0.12, 0.0]
 const LIFT_WALK: Array[float] = [0.0, 0.055, 0.065, 0.035, 0.028, 0.0]
 const PITCH_RUN: Array[float] = [0.95, 1.50, 1.40, 0.80, 0.12, -0.14]
 const PITCH_WALK: Array[float] = [0.70, 0.85, 0.40, -0.02, -0.24, -0.28]
+const CHAIN := 0.60                        # seconds after a cut in which the next press goes on to the next one of the three
+const HOLD_E := -1.02                      # standing with the sword drawn: her elbow, and her wrist
+const HOLD_W := 0.06
 const FLIP_FROM := 0.12                    # the backflip's turn: when it starts and ends (s)
 const FLIP_TO := 0.46
 const ARM_KEYS: Array[String] = ["a0", "e0", "a1", "e1", "sw"]
@@ -131,6 +139,7 @@ var _ik_w := 0.0
 var _atk_w := 0.0
 var _atk_p := 0.0
 var _atk_on := false
+var _bounced := false     # the cut struck something harder than the blade
 var _atk_combo := 0
 var _atk_end := -10.0
 var _atk_keys: Array = []
@@ -156,6 +165,7 @@ var _flare_t := 9.0
 # ash
 var _ash_mode := 0        # 1 dissolving, 2 re-forming
 var _ash_t := 0.0
+var _ash_slow := 1.0
 var _ash_scale := Spr.new()
 # one-shot / held actions
 var _act := ""
@@ -273,6 +283,10 @@ func play(action: String, dir: Vector3 = Vector3.ZERO) -> void:
 		"block":
 			_recoil.v += 10.0
 			_hop = maxf(_hop, 0.35)
+		"clang":
+			_bounced = true
+			_flinch_z.v -= 2.6
+			_hop = maxf(_hop, 0.3)
 		"hurt":
 			var d := Vector2(dir.x, dir.z)
 			if d.length() < 0.01:
@@ -287,10 +301,11 @@ func play(action: String, dir: Vector3 = Vector3.ZERO) -> void:
 			_ash_mode = 1
 			_ash_t = 0.0
 			_cancel_act()
-		"ash_in":
+		"ash_in", "reborn":         # "reborn": slower, and grander, after her hearts ran out
 			_ash_mode = 2
 			_ash_t = 0.0
-			_ash_scale.x = 0.2
+			_ash_slow = 1.0 if action == "ash_in" else 2.0
+			_ash_scale.x = 0.7
 			_ash_scale.v = 0.0
 		_:
 			_start_act(action)
@@ -416,8 +431,8 @@ func _rest_arms() -> Dictionary:
 		"a0": V(0.0, 0.0, 0.16) if shield else V(0.02, 0.10, 0.10),
 		"e0": V(-0.18) if shield else V(-0.24),
 		"a1": V(0.0, -0.22, -0.13),
-		"e1": V(-0.30),
-		"sw": V(1.08),
+		"e1": V(HOLD_E if m.sword.visible else -0.30),
+		"sw": V(HOLD_W),
 	}
 
 
@@ -712,8 +727,8 @@ func _jump_raised() -> Dictionary:
 		"tr": V(-0.28, 0.0, 0.0), "hr": V(-0.06, 0.0, 0.0), "hd": V(0.14, 0.0, 0.0), "lg": V(0.30, -0.70), "kn": V(1.55, 1.30)}
 
 
-## Three cuts that chain, all of them level: across from her right, back again, and a long one with a lunge
-## behind it. The arm follows the hilt (see _cut): "hand" = the hilt's bearing round her (0 = straight ahead,
+## Three cuts that always come in the same order: across from her right, back again, and one straight down from over her
+## head with a lunge behind it. The arm follows the hilt (see _cut): "hand" = the hilt's bearing round her (0 = straight ahead,
 ## + = to her left), its height and how far out it is; "bld" = the blade's bearing and how far its point is raised.
 ## The hilt leads and the blade comes after it. Times are the swing's progress (the blade is live from 0.22 to 0.70).
 func _attack_keys(n: int) -> Array:
@@ -727,14 +742,14 @@ func _attack_keys(n: int) -> Array:
 				[0.76, {"hand": V(-1.20, 1.08, 0.52), "bld": V(-2.05, -0.10), "tr": V(0.04, -0.58, 0.0), "hr": V(0, -0.28, 0), "hd": V(0, 0.68, 0), "a0": V(0.04, 0, 0.52), "e0": V(-0.65), "hp": V(-0.03, -0.08, 0.10), "f1": V(0, 0, 0.24)}, "out"],
 				[1.0, {"hand": V(-1.15, 0.98, 0.46), "bld": V(-1.90, -0.45), "tr": V(0.04, -0.36, 0.0), "hr": V(0, -0.18, 0), "hd": V(0, 0.42, 0), "a0": V(0.04, 0, 0.36), "e0": V(-0.5), "hp": V(-0.01, -0.05, 0.05), "f1": V(0, 0, 0.18)}],
 			]
-		2:
+		2:      # (the blade's point goes up and over: past PI/2 it hangs behind her)
 			return [
-				[0.0, {"hand": V(-1.35, 1.10, 0.42), "bld": V(-2.0, 0.0), "a0": V(-0.1, 0, 0.30), "e0": V(-0.6)}],
-				[0.23, {"hand": V(-1.95, 1.30, 0.42), "bld": V(-2.75, 0.10), "tr": V(0.0, -0.66, 0.0), "hr": V(0, -0.32, 0), "hd": V(0, 0.82, 0), "a0": V(-0.65, 0, 0.30), "e0": V(-0.6), "hp": V(-0.03, -0.05, -0.06), "f0": V(0, 0, 0.04)}, "out"],
-				[0.42, {"hand": V(-0.30, 1.16, 0.56), "bld": V(-0.35, 0.0), "tr": V(0.20, 0.05, 0.0), "hr": V(0.03, 0.02, 0), "hd": V(-0.10, -0.06, 0), "a0": V(0.20, 0, 0.40), "e0": V(-0.6), "hp": V(0.0, -0.15, 0.11), "f0": V(0.01, 0, 0.30)}, "in"],
-				[0.56, {"hand": V(0.68, 0.94, 0.48), "bld": V(1.25, -0.22), "tr": V(0.28, 0.56, 0.0), "hr": V(0.05, 0.26, 0), "hd": V(-0.18, -0.68, 0), "a0": V(0.70, 0, 0.44), "e0": V(-0.8), "hp": V(0.02, -0.21, 0.16), "f0": V(0.01, 0, 0.40), "f1": V(0, 0, -0.06)}, "lin"],
-				[0.76, {"hand": V(0.95, 0.86, 0.42), "bld": V(2.05, -0.28), "tr": V(0.30, 0.68, 0.0), "hr": V(0.05, 0.30, 0), "hd": V(-0.20, -0.82, 0), "a0": V(0.80, 0, 0.48), "e0": V(-0.85), "hp": V(0.02, -0.22, 0.16), "f0": V(0.01, 0, 0.40), "f1": V(0, 0, -0.06)}, "out"],
-				[1.0, {"hand": V(0.70, 0.86, 0.42), "bld": V(1.55, -0.45), "tr": V(0.22, 0.46, 0.0), "hr": V(0.04, 0.20, 0), "hd": V(-0.14, -0.55, 0), "a0": V(0.50, 0, 0.36), "e0": V(-0.7), "hp": V(0.01, -0.14, 0.10), "f0": V(0.01, 0, 0.32), "f1": V(0, 0, -0.04)}],
+				[0.0, {"hand": V(-0.85, 1.22, 0.38), "bld": V(-0.35, 1.00), "a0": V(-0.1, 0, 0.30), "e0": V(-0.6)}],
+				[0.24, {"hand": V(-0.80, 1.74, 0.24), "bld": V(-0.12, 2.35), "tr": V(-0.20, -0.22, 0.0), "hr": V(0, -0.10, 0), "hd": V(0.06, 0.26, 0), "a0": V(-0.70, 0, 0.42), "e0": V(-0.7), "hp": V(-0.01, 0.0, -0.05), "f0": V(0, 0, 0.06)}, "out"],
+				[0.40, {"hand": V(-0.18, 1.56, 0.50), "bld": V(0.0, 0.72), "tr": V(0.12, 0.0, 0.0), "hd": V(-0.02, 0.0, 0), "a0": V(0.10, 0, 0.40), "e0": V(-0.6), "hp": V(0.0, -0.08, 0.08), "f0": V(0.01, 0, 0.26)}, "in"],
+				[0.54, {"hand": V(0.02, 1.02, 0.60), "bld": V(0.03, -0.30), "tr": V(0.38, 0.14, 0.0), "hr": V(0.05, 0.08, 0), "hd": V(-0.26, -0.16, 0), "a0": V(0.55, 0, 0.44), "e0": V(-0.7), "hp": V(0.01, -0.20, 0.16), "f0": V(0.01, 0, 0.40), "f1": V(0, 0, -0.06)}, "lin"],
+				[0.70, {"hand": V(0.06, 0.82, 0.54), "bld": V(0.05, -0.62), "tr": V(0.44, 0.18, 0.0), "hr": V(0.05, 0.10, 0), "hd": V(-0.30, -0.22, 0), "a0": V(0.65, 0, 0.46), "e0": V(-0.75), "hp": V(0.01, -0.23, 0.17), "f0": V(0.01, 0, 0.40), "f1": V(0, 0, -0.06)}, "out"],
+				[1.0, {"hand": V(-0.25, 0.92, 0.44), "bld": V(-0.05, 0.10), "tr": V(0.24, 0.06, 0.0), "hr": V(0.03, 0.04, 0), "hd": V(-0.14, -0.08, 0), "a0": V(0.35, 0, 0.34), "e0": V(-0.6), "hp": V(0.0, -0.13, 0.09), "f0": V(0.01, 0, 0.30), "f1": V(0, 0, -0.04)}],
 			]
 	return [
 		[0.0, {"hand": V(-1.25, 0.98, 0.42), "bld": V(-1.6, -0.25), "a0": V(-0.1, 0, 0.24), "e0": V(-0.5)}],
@@ -976,11 +991,11 @@ static func _curve(c: Array[float], u: float) -> float:
 
 ## Steps per second (a pair of them) at a speed, and the share of it each foot spends on the ground.
 static func _cadence(v: float) -> float:
-	return lerpf(0.75 + 0.36 * v, 1.36 + 0.10 * v, _ss(2.0, 4.0, v))
+	return lerpf(0.75 + 0.36 * v, 1.16 + 0.082 * v, _ss(2.0, 4.0, v))
 
 
 static func _duty(v: float) -> float:
-	return lerpf(lerpf(0.62, 0.53, _ss(0.6, 2.2, v)), 0.29, _ss(2.2, 5.2, v))
+	return lerpf(lerpf(0.62, 0.53, _ss(0.6, 2.2, v)), 0.225, _ss(2.2, 5.2, v))
 
 
 ## Where a foot is in the stride. u: 0 = it touches the ground, then it travels back exactly as fast as she
@@ -990,7 +1005,7 @@ func _stride_at(u: float, v: float) -> Vector3:
 	var d: float = _duty(v)
 	var rn: float = _ss(1.9, 4.4, v)
 	var reach: float = d * v / _cadence(v)
-	var mid: float = lerpf(-0.01, -0.095, rn)
+	var mid: float = lerpf(-0.01, -0.11, rn)
 	if u < d:
 		var k: float = u / d
 		var toe: float = lerpf(-0.28, -0.14, rn) * (1.0 - _ss(0.0, lerpf(0.26, 0.20, rn), k))
@@ -1157,7 +1172,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	var amble: float = _ss(0.0, 1.6, _pace)
 	var reach: float = duty * _pace / _cadence(_pace) * 0.5
 	var low: float = 0.975 - (sqrt(maxf(0.8965 * 0.8965 - reach * reach, 0.1)) + 0.095)      # the hips sink as far as the stride needs
-	hp = Vector3(over * lerpf(0.026, 0.016, rn) * amble, -maxf(low, 0.0) + lerpf(0.006, 0.020, rn) - dip * lerpf(-0.013, RUN_BOB * 0.5, rn) * amble, 0.0) * g
+	# walking she vaults over the standing leg; running she sinks onto it and is thrown up off it, and between steps both feet are in the air
+	hp = Vector3(over * lerpf(0.026, 0.016, rn) * amble, lerpf(0.006 - maxf(low, 0.0), -0.030, rn) - dip * lerpf(-0.013, RUN_BOB * 0.5, rn) * amble, 0.0) * g
 	# the hip of the leg that reaches goes with it, and the hip of the leg in the air drops
 	hr = Vector3(lerpf(0.02, 0.09, rn), -tread * lerpf(0.13, 0.20, rn) * amble, over * lerpf(0.055, 0.065, rn) * amble) * g
 	# the shoulders go the other way
@@ -1170,7 +1186,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	hr.y += _step * 0.76 * g             # her hips go where she is going; chest, shield and eyes stay on what she faces
 	tr.y -= _step * 0.70 * g
 	eye = Vector3.ZERO
-	sw = Vector3(1.08, 0.0, 0.0)
+	sw = Vector3(HOLD_W, 0.0, 0.0)
 	wd = Vector3(0.6, 0.0, 0.0)
 	st[0] = Vector3(0.012, 0.0, 0.022)
 	st[1] = Vector3(-0.012, 0.0, -0.022)
@@ -1188,12 +1204,13 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var pump := Vector3(0.22 - fore * 0.72, -sg * (0.16 + 0.22 * maxf(fore, 0.0)), sg * (0.20 - 0.05 * fore))
 		var pump_e: float = -1.42 - 0.30 * late
 		if i == 1 and blade:
-			# the sword arm swings shorter, and the blade trails low behind her
-			stroll = Vector3(0.10 - fore * 0.24 * amble, -0.22, -0.20)
-			stroll_e = -0.28 - (0.5 + 0.5 * late) * 0.22 * amble
-			pump = Vector3(0.30 - fore * 0.46, -0.26, -0.34)
-			pump_e = -0.62 - 0.30 * late
-			sw.x = lerpf(sw.x, lerpf(1.25, 2.02 - 0.16 * late, rn), g)
+			# the sword arm stays bent and swings shorter: her fist is round the grip, and the blade stands up out of it
+			stroll = Vector3(0.10 - fore * 0.16 * amble, -0.30, -0.20)
+			stroll_e = -1.12 - (0.5 + 0.5 * late) * 0.14 * amble
+			pump = Vector3(0.20 - fore * 0.30, -0.34, -0.26)
+			pump_e = -1.44 - 0.12 * late
+			# (her wrist gives a little, so that the blade stays up while her arm swings under it)
+			sw.x = lerpf(sw.x, lerpf(clampf(-1.10 - stroll.x - stroll_e, -0.30, 0.30), clampf(-1.22 - pump.x - pump_e, -0.35, 0.30), rn), g)
 		elif i == 0 and shield:
 			# the shield weighs on the other one
 			stroll = Vector3(0.02 - fore * 0.15 * amble, 0.0, 0.16)
@@ -1202,7 +1219,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			pump_e = -0.62 - 0.20 * late
 		ar[i] = hang.lerp(stroll.lerp(pump, rn), g)
 		ar[i].z += sg * breath * 0.010
-		el[i] = Vector3(lerpf(-0.24 if i == 0 else -0.30, lerpf(stroll_e, pump_e, rn), g), 0.0, 0.0)
+		el[i] = Vector3(lerpf(-0.24 if i == 0 else (HOLD_E if blade else -0.30), lerpf(stroll_e, pump_e, rn), g), 0.0, 0.0)
 
 	# standing: weight on one leg, hips and shoulders tilted against each other, head drifting
 	hp += Vector3(sh * 0.020, -0.0035 - absf(sh) * 0.0025, 0.0) * idle
@@ -1224,7 +1241,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		tr.x += (0.24 + breath * 0.014) * tw * (1.0 - 0.5 * g)
 		hd.x += 0.20 * tw * (1.0 - 0.5 * g)
 		hp += Vector3(0.0, -0.022, -0.02) * tw * idle
-		sw.x += 0.22 * tw * idle
+		sw.x += 0.80 * tw * idle
 		for i in 2:
 			ar[i].x -= 0.07 * tw * idle
 			el[i].x += 0.08 * tw * idle
@@ -1254,9 +1271,9 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			if i == 0 and shield:         # the shield never comes up across her face
 				a_ar = Vector3(maxf(a_ar.x, -0.95), 0.0, minf(a_ar.z, 0.66))
 				a_el = lerpf(-0.95, -0.80, down)
-			elif i == 1 and blade:        # and the blade stays low
-				a_ar.x = maxf(a_ar.x, -0.45)
-				a_el = maxf(a_el, -0.60)
+			elif i == 1 and blade:        # and the blade stays up, clear of her
+				a_ar.x = clampf(a_ar.x, -0.45, 0.10)
+				a_el = -1.15
 			ar[i] = ar[i].lerp(a_ar, air)
 			el[i] = el[i].lerp(Vector3(a_el, 0, 0), air)
 		var own: float = air * (1.0 - acro)      # (a hop or a flip brings its own back and hips)
@@ -1268,7 +1285,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		hd.x += lerpf(-0.10, 0.14, fall) * (air - own)
 		if _hopped and airborne:
 			hp.y -= 0.13 * sin(clampf(_air_t / 0.13, 0.0, 1.0) * PI) * (1.0 - acro)      # she comes up out of a crouch; the jump itself does not wait
-		sw.x = lerpf(sw.x, lerpf(1.35, 0.8, acro), air)
+		sw.x = lerpf(sw.x, lerpf(0.20, 0.8, acro), air)
 
 	# ---- landing squash, push-off stretch
 	hp.y -= maxf(sq, -0.10) * 0.62 * (1.0 - air)
@@ -1318,6 +1335,9 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		tr.z -= clampf(_turn * 0.06, -0.2, 0.2) * gp
 		sw.x = lerpf(sw.x, 1.30, gp)
 	var wing_size: float = clampf(maxf(gw, fl * 0.95), 0.0, 1.25)
+	# out of the ash she comes with her wings open, and they burn away
+	var hatch: float = _ss(0.02, 0.22, _ash_t) * (1.0 - _ss(0.42, 0.88, _ash_t)) if _ash_mode == 2 else 0.0
+	wing_size = maxf(wing_size, hatch * (1.0 if _ash_slow == 1.0 else 1.55))
 	var burst: float = exp(-_gl_t * 5.5) * cos(_gl_t * 13.0) * gp
 	for i in 2:
 		var sg: float = 1.0 if i == 0 else -1.0
@@ -1326,8 +1346,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		w.scale = Vector3.ONE * wing_size
 		w.rotation = Vector3(
 			0.55 * fl,
-			sg * (lerpf(1.25, 0.0, _ss(0.0, 0.9, gw)) * (1.0 - fl) - 0.55 * fl),
-			sg * (sin(time * 4.2 + 0.6) * 0.11 + burst * 0.55 - 0.25 * fl))
+			sg * (lerpf(1.25, 0.0, _ss(0.0, 0.9, maxf(gw, hatch))) * (1.0 - fl) - 0.55 * fl),
+			sg * (sin(time * 4.2 + 0.6) * 0.11 + burst * 0.55 - 0.25 * fl + hatch * 0.35))
 
 	# ---- pushing: all her weight behind both hands, low, leaning in, driving off the back foot
 	if push_w > 0.01:
@@ -1501,9 +1521,13 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 
 	# ---- the Emberblade
 	if attack >= 0.0:
+		if _atk_on and attack < _atk_p - 0.3:      # one cut has run straight into the next
+			_atk_on = false
+			_atk_end = time
 		if not _atk_on:
 			_atk_on = true
-			_atk_combo = (_atk_combo + 1) % 3 if time - _atk_end < 0.45 else 0
+			_bounced = false
+			_atk_combo = (_atk_combo + 1) % 3 if time - _atk_end < CHAIN else 0
 			_atk_keys = _attack_keys(_atk_combo)
 			_atk_from = _atk_last if _atk_w > 0.3 else {}
 		_atk_p = attack
@@ -1512,7 +1536,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		if _atk_on:
 			_atk_on = false
 			_atk_end = time
-		_atk_p += delta / 0.42
+		_atk_p = maxf(0.16, _atk_p - delta / 0.20) if _bounced else _atk_p + delta / 0.42      # (off stone, the blade is thrown back the way it came)
 		_atk_w = move_toward(_atk_w, 0.0, delta / 0.30)
 	var strike: float = _ss(0.0, 1.0, _act_w) if (_act == "jump_attack" or _act == "jump_attack_land") else 0.0
 	if _atk_w > 0.0 and not _atk_keys.is_empty():
@@ -1631,17 +1655,18 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		if _ash_t > 1.0:
 			_ash_mode = 0
 	elif _ash_mode == 2:
-		_ash_t += delta
-		ash_s = _ash_scale.step(1.0, 210.0, 15.0, delta)
+		_ash_t += delta / _ash_slow
+		ash_s = _ash_scale.step(1.0, 210.0, 15.0, delta) if _ash_slow == 1.0 else 1.0
 		var k2: float = 1.0 - _ss(0.0, 0.20, _ash_t)
 		_tuck(k2)
-		hr.y -= k2 * k2 * 2.2
+		hr.y -= k2 * k2 * 2.2 / _ash_slow
 		var open: float = sin(clampf(_ash_t / 0.55, 0.0, 1.0) * PI) * _ss(0.05, 0.2, _ash_t)
 		tr.x -= 0.24 * open
 		hd.x -= 0.26 * open
+		hp.y += 0.05 * open * (_ash_slow - 1.0)
 		for i in 2:
 			var sg: float = 1.0 if i == 0 else -1.0
-			ar[i] = ar[i].lerp(Vector3(0.10 if i == 0 else -0.25, 0.0, sg * (0.60 if (i == 0 and shield) else 0.90)), open)
+			ar[i] = ar[i].lerp(Vector3(0.10 if i == 0 else -0.25, 0.0, sg * (0.60 if (i == 0 and shield) else 0.90)).lerp(Vector3(0.25, 0.0, sg * (1.0 if (i == 0 and shield) else 1.75)), clampf(_ash_slow - 1.0, 0.0, 1.0)), open)
 			el[i] = el[i].lerp(Vector3(-0.65, 0, 0), open)
 		if _ash_t > 0.9:
 			_ash_mode = 0
@@ -1718,6 +1743,13 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 			fk_leg = lerpf(fk_leg, sol[0], _ik_w)
 			fk_knee = lerpf(fk_knee, sol[1], _ik_w)
 			knee_z = lerpf(knee_z, sol[2], _ik_w)
+			if stride > 0.002 and rn > 0.0:
+				var su: float = (fposmod(u0 + (0.0 if i == 0 else 0.5), 1.0) - duty) / (1.0 - duty)
+				var by_joint: float = _ss(0.0, 0.16, su) * (1.0 - _ss(0.80, 1.0, su)) * rn * stride * _ik_w * (1.0 - guard_w)
+				if by_joint > 0.0:
+					fk_leg = lerpf(fk_leg, -_curve(RUN_THIGH, su) - hr.x, by_joint)
+					fk_knee = lerpf(fk_knee, _curve(RUN_KNEE, su), by_joint)
+					ankle_x = lerpf(ankle_x, _curve(RUN_ANKLE, su), by_joint)
 			turn_out = -clampf(hr.y - heading, -0.7, 0.7) * _ik_w
 		if _act == "wake" and _ik_w < 1.0:
 			knee_z = _off_ground(i, fk_leg, fk_knee, knee_z, hx)

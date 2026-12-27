@@ -48,7 +48,7 @@ func _run() -> void:
 	Input.parse_input_event(jb)
 	await physics_frame
 	await physics_frame
-	check("pressing a pad button switches prompts to the controller", gs.pad_active and gs.key_label("jump") == "A" and gs.keys_text("Hold {block}") == "Hold RB", gs.keys_text("{jump} {block} {map}"))
+	check("pressing a pad button switches prompts to the controller", gs.pad_active and gs.key_label("jump") == "A" and gs.keys_text("Hold {block}") == "Hold LB", gs.keys_text("{jump} {block} {map}"))
 	jb = InputEventJoypadButton.new()
 	jb.button_index = JOY_BUTTON_A
 	Input.parse_input_event(jb)
@@ -98,23 +98,34 @@ func _run() -> void:
 	jm.axis = JOY_AXIS_RIGHT_X
 	Input.parse_input_event(jm)
 	check("right stick turns the camera", absf(float(cam.get("yaw")) - yaw0) > 0.3, "%.2f rad" % (float(cam.get("yaw")) - yaw0))
-	# the left trigger turns the camera to look the way she faces
+	# the shield button also turns the camera to look the way she faces; the trigger beside it does nothing at all
 	var her: Node3D = get_first_node_in_group("player")
-	cam.set("yaw", her.rotation.y + PI + 2.0)
 	jm = InputEventJoypadMotion.new()
 	jm.axis = JOY_AXIS_TRIGGER_LEFT
 	jm.axis_value = 1.0
 	Input.parse_input_event(jm)
-	for i in 50:
-		await process_frame
+	await process_frame
+	await process_frame
+	check("the left trigger does not raise the shield", not Input.is_action_pressed("block"))
 	jm = InputEventJoypadMotion.new()
 	jm.axis = JOY_AXIS_TRIGGER_LEFT
 	Input.parse_input_event(jm)
-	check("the left trigger brings the camera round to where she looks", absf(angle_difference(float(cam.get("yaw")), her.rotation.y + PI)) < 0.1, "%.2f rad off" % angle_difference(float(cam.get("yaw")), her.rotation.y + PI))
-	check("...and does not raise the shield", not Input.is_action_pressed("block"))
+	cam.set("yaw", her.rotation.y + PI + 2.0)
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_LEFT_SHOULDER
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	for i in 50:
+		await process_frame
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_LEFT_SHOULDER
+	Input.parse_input_event(jb)
+	check("raising the shield brings the camera round to where she looks", absf(angle_difference(float(cam.get("yaw")), her.rotation.y + PI)) < 0.1, "%.2f rad off" % angle_difference(float(cam.get("yaw")), her.rotation.y + PI))
+	await process_frame
+	await process_frame
 	# a shield button that went down and was never heard of again does not hold the shield up for good
 	jb = InputEventJoypadButton.new()
-	jb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	jb.button_index = JOY_BUTTON_LEFT_SHOULDER
 	jb.pressed = true
 	Input.parse_input_event(jb)
 	await process_frame
