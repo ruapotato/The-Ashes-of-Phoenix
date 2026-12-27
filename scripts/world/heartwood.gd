@@ -215,6 +215,7 @@ func _build_crown() -> void:
 	var r: Room = enter("crownstair")
 	r.back = Vector3(0, TOP + 0.3, -53.0)
 	carving(Vector3(-3.2, TOP, -48.6), PI - 0.5, T_CROWN)
+	carving(Vector3(3.2, TOP, -48.6), PI + 0.5, T_CUCKOO, "Look at the painted panel")
 	dress_room("crownstair", 5)
 	litter(r, 24, 200, Color(0.62, 0.60, 0.60))
 	pots([Vector3(4.6, TOP, -51.8), Vector3(4.8, TOP, -50.6), Vector3(-5.0, TOP, -51.6), Vector3(-4.6, TOP, -52.6)])
@@ -342,7 +343,7 @@ func _make_boss() -> void:
 	boss.died.connect(_on_boss_down)
 
 
-func _tick_boss(ember: EmberPlayer) -> void:
+func _tick_boss(ember: EmberPlayer, delta: float) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
 	var p: Vector3 = ember.global_position
@@ -359,6 +360,8 @@ func _tick_boss(ember: EmberPlayer) -> void:
 		boss_state = 0                # she fell, or slipped out: it settles down again
 		boss.reset()
 		_move_door(_boss_in, true)
+	elif boss_state == 1:
+		nudge(ember, delta, 1 if boss.fed() else 0, boss.hp, "Flick: \"It's still glowing in there. Can you see it?\"" if boss.fed() else "Flick: \"It keeps looking at your egg.\"")
 
 
 func _on_boss_down() -> void:
@@ -408,7 +411,7 @@ func _process(delta: float) -> void:
 	_tick_beetle(ember)
 	_tick_years(ember, delta)
 	_tick_two(ember, delta)
-	_tick_boss(ember)
+	_tick_boss(ember, delta)
 	_tick_falls(ember, delta)
 
 

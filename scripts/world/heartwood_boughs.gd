@@ -13,12 +13,13 @@ const LOFT_RISE := 9.0
 const DOOR_TIME := 6.0
 const GUST := 5.6                  # a lull and a gust, together
 
-const T_RING := "THE HIGH RING\n\nEAST: the open branches. Watch out for the wind.\nWEST: the whistling hollow.\n\nTurn the tap in the wall, and shelves will come out all the way down to the gallery, so that you can climb."
+const T_RING := "THE HIGH RING\n\nEAST: the open branches. Watch out for the wind.\nWEST: the whistling hollow.\n\nThe tap in the wall brings out the shelves, all the way down to the gallery."
 const T_WIND := "THE WINDGATE\n\nThe wind blows, and then it stops for a moment. Walk when it stops."
 const T_NESTS := "This is the last of the hanging nests. Someone used to sit here and look north.\n\nYou can glide from here to the FAR PERCH, below. There is a chest on it, but there is no way to climb back up.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
 const T_WHISTLE := "THE WHISTLING HOLLOW\n\nThree holes go north through the wall into the next room. Air moves through all of them.\nOne hole only blows OUT. One only sucks air IN. One does both.\n\nAn egg is small enough to go through."
 const T_TWO := "THE TWO NESTS\n\nThere is a nest on this floor. When an egg is in it, the gate at the bottom of the pit stays open. Standing on it does not work.\nBehind that gate is a spring. Wind it up, and the door on THIS floor opens, but only for a short time.\n\nWhen you go back to your egg, the egg is gone, and the gate closes.\nSO THINK ABOUT WHAT YOU NEED DOWN THERE BEFORE YOU COME BACK UP."
 const T_LOFT := "THE COUNTERWEIGHT\n\nTwo pans hang on one root. The WEST pan is over a deep hole. The EAST pan goes up to the top of the tree.\n\nThe heavy side goes down, and the light side goes up.\nYou are heavy, and an egg is light."
+const T_CUCKOO := "Someone has painted a grey bird on this panel. There is a small gold light inside it.\n\nTHE GREY BIRD NEVER HAD AN EGG.\nIT SWALLOWS EVERY ONE LEFT LYING.\nBUT WHAT IS WARM DOES NOT GO COLD,\nAND WHAT IT SWALLOWED STILL CAN HATCH."
 const T_CROWN := "THE CROWN DOOR\n\nI made a hollow in this door in the shape of an egg. Only one egg fits, and only one person will ever carry it.\n\n(Someone wrote underneath later:)  Something has put its own egg in here."
 
 # the high ring
@@ -171,7 +172,7 @@ func _windgate() -> void:
 		_light(Vector3(x, HIGH + 3.6, -30), Color(1.0, 0.80, 0.70), 2.0, 9.0)
 	hanging(r, 5, 1.6, 102)
 	dress_room("windgate", 4)
-	_say("windgate", "Flick: \"Look at the red ribbon. When it flies up, the wind is blowing, so hold on. When it hangs down, go!\"")
+	_say("windgate", "Flick: \"Look at that red ribbon! It flies up, and then it hangs down again.\"")
 
 
 var _rags: Array[Node3D] = []
@@ -266,7 +267,7 @@ func _far_perch() -> void:
 		root(MeshKit.bezier(Vector3(52 + cos(a) * 3.8, 4.7, -57 + sin(a) * 3.8), Vector3(52 + cos(a) * 5.0, 6.2, -57 + sin(a) * 5.0), Vector3(52 + cos(a) * 4.6, 8.4, -57 + sin(a) * 4.6), Vector3(52 + cos(a) * 5.8, 10.6 + (k % 2), -57 + sin(a) * 5.8), 8), 0.34, 0.04, "bough")
 	nest(Vector3(53.8, 5.0, -59.6), 1.2)
 	chest_k5 = key_chest(Vector3(51.2, 5.0, -59.4), 0.25, false, "k5")
-	carving(Vector3(49.0, 5.0, -56.8), PI * 0.4, "You are at the end of the north branch. All of Nestwood is far below you.\n\nFlick: \"There's Highbough! I can see all of our lamps from here. It's so pretty.\"\n---\n(It is a long way back up. If you left your egg above, you can go back to it. If not, you can jump down, but it will hurt a little.)", "Look out over the wood")
+	carving(Vector3(49.0, 5.0, -56.8), PI * 0.4, "You are at the end of the north branch. All of Nestwood is far below you.\n\nFlick: \"There's Highbough! I can see all of our lamps from here. It's so pretty.\"\n---\n(It is a long way back up. You can jump down from here, but it will hurt a little.)", "Look out over the wood")
 	_light(Vector3(52, 8, -56), Color(1.0, 0.80, 0.66), 2.6, 11.0)
 	spill([Vector3(50.0, 5.0, -54.6), Vector3(54.6, 5.0, -55.0), Vector3(55.2, 5.0, -57.4)], 5)
 
@@ -360,7 +361,7 @@ func _tick_pipes(delta: float) -> void:
 				if _pipe_no > 0.8 and int(_pipe_told.get(i, 0)) < 2:
 					_pipe_no = 0.0
 					_pipe_told[i] = int(_pipe_told.get(i, 0)) + 1
-					tell("The egg comes straight back out.\n---\nFlick: \"That hole only blows OUT. Look at the ribbon next to it.\"" if i == 0 else "The egg goes in a little way, and then it comes back.\n---\nFlick: \"That hole blows in and out, so the egg never gets through. We need the one that only pulls air in.\"")
+					tell("The egg comes straight back out.\n---\nFlick: \"It came right back! Look at the ribbon next to that hole.\"" if i == 0 else "The egg goes in a little way, and then it comes back.\n---\nFlick: \"That hole can't make up its mind.\"")
 
 
 # ====================================================================== the two nests
@@ -417,7 +418,7 @@ func _turn_tap3() -> void:
 	_light_vein()
 	_free_door(false)
 	tell("You turn the third tap, and it opens easily.\n\nSap rushes up past you, all the way to the top of the tree. Far above, the cold grey egg is washed out of the door.\n---\nFlick: \"That's all three taps! The tree is waking up, Ember! I can feel it moving.\"")
-	GameState.set_objective("The Mother Tree is awake: go up to the crown door")
+	GameState.set_objective("The Mother Tree is awake")
 
 
 ## The crown clears its door when the last tap is turned.
@@ -436,7 +437,7 @@ func _wind_spring() -> void:
 	_move_door(door_two, true)
 	if not _said.has("spring"):
 		_said["spring"] = true
-		tell("You wind up the spring as far as it goes. The door on the floor above opens, but the spring is already running down fast.\n---\nFlick: \"That's not enough time to run all the way back up! We need a quicker way.\"")
+		tell("You wind up the spring as far as it goes. The door on the floor above opens, but the spring is already running down fast.\n---\nFlick: \"That's not enough time to run all the way back up!\"")
 
 
 func _tick_two(ember: EmberPlayer, delta: float) -> void:
@@ -558,11 +559,11 @@ func _tick_loft(ember: EmberPlayer, delta: float) -> void:
 	var stuck := ""
 	if loft_d < 0.1 and GameState.message_text == "":
 		if she_a and not _rides(egg, pan_b):
-			stuck = "The pan goes down a little and stops. There is nothing in the other pan for it to lift.\n---\nFlick: \"If we stand here, this side goes down. So we have to put something light on the other side.\""
+			stuck = "The pan goes down a little and stops. There is nothing in the other pan for it to lift.\n---\nFlick: \"If we stand here, this side goes down.\""
 		elif she_b and not done("peg") and _rides(egg, pan_a):
-			stuck = "You are standing in the pan that goes up, but you are too heavy.\n---\nFlick: \"I think it's the wrong way around. You're the heavy one, so you should stand on the other side. The egg can ride up.\""
+			stuck = "You are standing in the pan that goes up, but you are too heavy.\n---\nFlick: \"I think it's the wrong way around.\""
 		elif she_b and not done("peg"):
-			stuck = "The pan does not move. It only goes up when something heavier is in the other pan.\n---\nFlick: \"We need something heavy on the other side. And you're the heaviest thing here. Sorry.\""
+			stuck = "The pan does not move. It only goes up when something heavier is in the other pan.\n---\nFlick: \"You're the heaviest thing here. Sorry.\""
 	_pan_t = _pan_t + delta if stuck != "" else 0.0
 	if _pan_t > 2.2 and not _said.has(stuck):
 		_said[stuck] = true

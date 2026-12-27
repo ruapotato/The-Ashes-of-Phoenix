@@ -14,8 +14,8 @@ const MISTS := {
 }
 const LOST: Array[String] = [
 	"The mist clears, and you are back in the same glade.\n---\nFlick: \"We were just here! I remember that mushroom. I think we went the wrong way.\"",
-	"The mist clears, and it is the same glade again.\n---\nFlick: \"We're going around in circles. There was a poem on the post in the first glade. Maybe it tells us the way.\"",
-	"You are back in the same glade again.\n---\nFlick: \"The poem has one line for each glade: first, second and last. Let's look at the nests and the stones. And for the last one, think about how we came in.\"",
+	"The mist clears, and it is the same glade again.\n---\nFlick: \"We're going around in circles. I don't like this wood.\"",
+	"You are back in the same glade again.\n---\nFlick: \"Again? Who would write a poem about THIS?\"",
 ]
 const VERSE := "NESTWOOD\n\nYou must choose the right path three times, or the wood will turn you around.\n---\nFIRST, leave by the nest that was not left in vain.\nSECOND, leave by the stone that somebody still sits beside.\nLAST, leave by the only way you know."
 
@@ -74,7 +74,7 @@ func _ready() -> void:
 	if GameState.flag("heartwood_done"):
 		if not GameState.flag("nw_after"):
 			GameState.flags["nw_after"] = true
-			GameState.set_objective("Go back to Sunreach Field: the Burnt Keep, in the north-west")
+			GameState.set_objective("See what else is out there")
 			_say("You hear something new outside. It is birds, lots of them.\n---\nFlick: \"They're back! Ember, they all came back! Listen to them, they're arguing about who gets which nest!\"")
 	elif GameState.has_item("ashform") and not GameState.flag("nest_known"):
 		GameState.set_objective("Find a way through Nestwood")
@@ -206,6 +206,7 @@ func _undergrowth() -> void:
 						caps.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(ms, ms, ms)), ground(mx, mz) - Vector3(0, 0.03, 0)))
 			_batch(fern, fern_mat, ferns, PackedColorArray(), 75.0, false)
 			_batch(cap, cap_mat, caps, PackedColorArray(), 50.0, false)
+	add_child(WorldTufts.new(self, WorldTufts.beside_paths(self, 62, 30, 125.0, 7.0)))
 
 
 ## The sunken lanes' sides: roots that come down out of the wood and hold them up, and boulders.
@@ -350,7 +351,7 @@ func _glades() -> void:
 		var a: float = TAU * k / 26.0
 		var q: Vector2 = L.GLADE_C + Vector2(cos(a), sin(a)) * (5.4 + sin(k * 2.7) * 0.3)
 		part(ring, cap, pale, ground(q.x, q.y), Vector3.ONE * (0.8 + (k % 4) * 0.22), Vector3(0, a, 0.08))
-	WorldProps.plaque(self, ground(L.GLADE_C.x, L.GLADE_C.y) + Vector3(0, 0.8, 0), "Look about", "There is a ring of mushrooms here, but no nests and no stones. Two paths go on into the mist, and one goes back the way you came.\n---\nFlick: \"There's nothing here to choose from. How did the last line of the poem go?\"", 2.6)
+	WorldProps.plaque(self, ground(L.GLADE_C.x, L.GLADE_C.y) + Vector3(0, 0.8, 0), "Look about", "There is a ring of mushrooms here, but no nests and no stones. Two paths go on into the mist, and one goes back the way you came.\n---\nFlick: \"There's nothing here to choose from.\"", 2.6)
 	_mist_mat = ShaderMaterial.new()
 	_mist_mat.shader = load("res://shaders/wood_mist.gdshader")
 	for id: String in MISTS:
@@ -447,7 +448,7 @@ func _turn(id: String, ember: EmberPlayer) -> void:
 	elif id == "c_back" and not GameState.flag("nest_known"):
 		GameState.flags["nest_known"] = true
 		_say("The mist clears, and you can see lights. There are windows, high up in the trees.\n---\nFlick: \"It worked! The only way we knew was the way we came in.\"\n---\nFlick: \"I think the wood knows us now. Next time we can take the path past the spider's nest in the first glade, and come straight here.\"")
-		GameState.set_objective("Climb to Highbough and find someone who knows the wood")
+		GameState.set_objective("Look around Highbough")
 		GameState.save_game()
 	await create_tween().tween_property(main.hud, "fade", 0.0, 0.5).finished
 	turning = false
@@ -604,7 +605,7 @@ func _tree_leaf(t: Node3D, sx: float, gold: Material) -> Node3D:
 ## The door has no handle and wants none: it knows a lit lamp when it sees one.
 func _enter_tree_door() -> void:
 	if village.lit_count() < NestwoodVillage.LAMPS.size():
-		_say("You put your hand on the bark. It is warm, and something inside is moving very slowly.\n---\nThere is an egg-shaped hollow in the middle of the door. It is empty, and the door will not open.\n---\nFlick: \"The lamps in Highbough used to show the birds the way home. Maybe the tree is waiting for them. How many are lit now?\"")
+		_say("You put your hand on the bark. It is warm, and something inside is moving very slowly.\n---\nThere is an egg-shaped hollow in the middle of the door. It is empty, and the door will not open.\n---\nFlick: \"I think it's waiting for something.\"")
 		return
 	if not GameState.flag("nw_door_open"):
 		GameState.flags["nw_door_open"] = true
@@ -669,7 +670,7 @@ func _finds() -> void:
 	add_child(hedge)
 	hedge.burned.connect(func() -> void:
 		if hedge.regrow:
-			_say("The thorns burn, but they grow back at once.\n---\nFlick: \"It's the same as the front gate. I don't think we can go this way. The birds always came over the top of the trees, so maybe we should too.\""))
+			_say("The thorns burn, but they grow back at once.\n---\nFlick: \"They really don't want us in there.\""))
 	var free := Area3D.new()
 	var cs := CollisionShape3D.new()
 	var sh := SphereShape3D.new()
@@ -682,6 +683,6 @@ func _finds() -> void:
 			GameState.flags["nw_low_road"] = true
 			hedge.regrow = false
 			hedge.burnt = false
-			_say("Flick: \"Wow, that is a really big tree! And did you hear the thorns on the low road? I think we could burn them now.\"")
-			GameState.set_objective("Go into the Mother Tree"))
+			_say("Flick: \"Wow, that is a really big tree!\"")
+			GameState.set_objective("See what's inside the Mother Tree"))
 	add_child(free)

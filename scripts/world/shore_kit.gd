@@ -434,7 +434,7 @@ static func hut(area: Node3D, at: Vector3, yaw: float, long: float, wide: float,
 	var arch := PackedVector3Array()
 	for k5 in 13:
 		var a5: float = PI * k5 / 12.0
-		arch.append(Vector3(-cos(a5) * 0.56, 1.35 + sin(a5) * 0.56, zf + 0.03))
+		arch.append(Vector3(-cos(a5) * 0.56, 1.52 + sin(a5) * 0.56, zf + 0.03))
 	arch.insert(0, Vector3(-0.56, 0, zf + 0.03))
 	arch.append(Vector3(0.56, 0, zf + 0.03))
 	WorldProps.part(b, MeshKit.tube(arch, even(15, 0.07), 6, Vector3.BACK), mat("tar"))
@@ -455,9 +455,9 @@ static func _door_mesh() -> Mesh:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in 5:
 			var x: float = -0.40 + i * 0.20
-			var h: float = 1.35 + sqrt(maxf(0.0, 0.27 - x * x))
+			var h: float = 1.52 + sqrt(maxf(0.0, 0.27 - x * x))
 			st.append_from(MeshKit.round_box(Vector3(0.19, h, 0.09), 0.025, 0.012, 60 + i), 0, Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5 + 0.02, 0)))
-		for y: float in [0.45, 1.25]:
+		for y: float in [0.45, 1.45]:
 			st.append_from(MeshKit.round_box(Vector3(0.92, 0.12, 0.05), 0.02, 0.01, 70), 0, Transform3D(Basis.IDENTITY, Vector3(0, y, 0.06)))
 		return st.commit())
 

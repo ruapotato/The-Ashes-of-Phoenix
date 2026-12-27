@@ -15,7 +15,7 @@ const VAULT_B := Vector3(3.5, 0.0, -25.5)
 const LANE := -27.0                         # the middle of the burning lane in the powder store
 const SCREEN_Z := -60.0
 
-const T_GAOL := "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened.\n\n(Someone has added in charcoal: But ash can go through the bars.)"
+const T_GAOL := "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened."
 const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO LOOK AFTER IT.\nIT MENDS THINGS, BUT ONLY WHILE SHE HOLDS THEM, AND SHE CAN ONLY HOLD ONE AT A TIME.\nTHINGS WITH GOLD IN THE CRACKS STAY MENDED."
 const T_COLD := "The bars are as thick as your arm, and something has bent them OUTWARD.\n\nThe ash on the floor is grey and icy cold. Nothing else in the keep is cold.\n---\nThere is a tall shadow on the wall. Every other shadow in this keep belongs to something, but this one does not.\n---\nFlick: \"Can we go now? Please?\""
 
@@ -230,7 +230,7 @@ func _drill() -> void:
 	b_weight.mended.connect(func(on: bool) -> void:
 		_move_door(drill_w, on)
 		if on and once("weight"):
-			tell("The west gate sinks into the floor. It stays open while the weight is mended.\n---\nFlick: \"Don't mend anything else until we're through, or the gate will close again!\""))
+			tell("The west gate sinks into the floor. It stays open while the weight is mended.\n---\nFlick: \"It's only holding together because of you, right? I'm holding my breath.\""))
 	_light(Vector3(0, LOW + 5.4, -57), Color(1.0, 0.60, 0.32), 3.0, 15.0)
 	_light(Vector3(-8, LOW + 3.0, -52), Color(1.0, 0.66, 0.40), 2.0, 8.0)
 	dress_room("drill", 6, [Vector3(-9, 0, -49), Vector3(-12, 0, -57)])
@@ -256,7 +256,7 @@ func _tick_drill(ember: EmberPlayer) -> void:
 		quarter.position = Vector3(-3.0, LOW + 0.05, -58.5)
 		add_child(quarter)
 		quarter.died.connect(_on_quarter_down)
-		tell("There is a pile of clean, shiny armor in the middle of the floor.\n\nIt looks up at you.\n---\nTHE QUARTERMASTER\nHe wants every piece of armor back.\n---\nFlick: \"He's throwing his armor at us! Hold up your shield! He'll run out of pieces soon!\"")
+		tell("There is a pile of clean, shiny armor in the middle of the floor.\n\nIt looks up at you.\n---\nTHE QUARTERMASTER\nHe wants every piece of armor back.\n---\nFlick: \"He's throwing his armor at us!\"")
 	elif quarter_state == 1 and (here != "drill" or ember.global_position.z < -70.6) and not ember.hatching:
 		quarter_state = 0
 		if is_instance_valid(quarter):
@@ -431,7 +431,7 @@ func _tick_powder(ember: EmberPlayer) -> void:
 		ember.guarding = false
 		ember.hurt(1, ember.global_position + Vector3(1.0 if ember.global_position.x < LANE else -1.0, 0, -0.4))
 		if once("blaze"):
-			tell("Flick: \"Ow, that's hot! There was a wall here once, to hide behind. Can you mend it?\"")
+			tell("Flick: \"Ow, that's hot! And there's nothing left to hide behind!\"")
 
 
 # ====================================================================== the cold cell

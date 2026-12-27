@@ -5,6 +5,8 @@ extends CharacterBody3D
 ## short while brings the whole flock down on you - and a few more out of the sky besides.
 
 const STRIKES_TO_ANGER := 3
+const LOAD := 0.72             # how fast she walks with one in her arms, against her own pace
+const BEAR := 1.1              # seconds it can beat its wings and bear her up, when she falls with it
 const FORGIVE_AFTER := 45.0     # seconds without a blow before the count is forgotten
 
 static var strikes := 0         # blows the flock is holding against Ember
@@ -24,6 +26,16 @@ var _angry := 0.0
 var _peck := 0.0
 var _pecking := 0.0             # > 0 while head-down pecking at the ground
 var _scare := 0.0
+var held_by: EmberPlayer        # whose arms it is in
+var _use: Interactable          # "Pick up", for the calm ones
+var _lift_t := 0.0
+var _lift_from := Transform3D.IDENTITY
+var _bear := 0.0
+var _beat := 0.0                # > 0 while it flaps in her arms
+var _next_beat := 2.5
+var _flutter := 0.0             # > 0 while it comes down on its own wings
+var _layers := Vector2i.ZERO
+var _apart: EmberPlayer         # who has just let go of it: they pass through one another until it is clear of her
 var _far := false
 var _far_check := 0.0               # > 0 while fleeing after being struck
 
@@ -46,6 +58,11 @@ func _ready() -> void:
 	rotation.y = randf() * TAU
 	if avenger:
 		_angry = 12.0
+	if not (avenger or herd or chick):
+		_use = Interactable.new("Pick up", 1.75, lift_up)
+		_use.position.y = 0.3
+		_use.set_meta("least", true)
+		add_child(_use)
 
 
 ## Strike a true phoenix and every one of them nearby remembers it.
@@ -89,6 +106,8 @@ func retaliate() -> void:
 
 
 func enrage(seconds: float) -> void:
+	if held_by != null:
+		let_go()
 	if not chick:
 		_angry = seconds
 
@@ -117,13 +136,188 @@ func is_angry() -> bool:
 	return _angry > 0.0
 
 
+# ---------------------------------------------------------------- in her arms
+
+## Up into her arms, like a hen.
+func lift_up() -> void:
+	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
+	if ember == null or held_by != null or ember.carried != null or _angry > 0.0 or ember.is_mounted() or ember.swimming or not ember.is_on_floor():
+		return
+	ember._end_moves()
+	ember._charge = 0.0
+	ember.guarding = false
+	held_by = ember
+	ember.carried = self
+	ember.model.anim.hug = 1.0
+	_layers = Vector2i(collision_layer, collision_mask)
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector3.ZERO
+	model.rotation = Vector3.ZERO
+	_flutter = 0.0
+	_scare = 0.0
+	_lift_t = 0.0
+	_lift_from = global_transform
+	_bear = BEAR
+	_beat = 0.45
+	_use.enabled = false
+	Sfx.play("cluck", -11.0, randf_range(1.25, 1.4))
+
+
+## Every frame that it is in her arms, before she does anything else: the same button puts it down, the sword's throws it.
+func in_hand() -> void:
+	var e: EmberPlayer = held_by
+	GameState.set_prompt("Put down")
+	if e._ignore_input > 0.0:
+		return
+	if Input.is_action_just_pressed("interact"):
+		e._ignore_input = 0.25
+		_set_down()
+	elif Input.is_action_just_pressed("attack"):
+		e._ignore_input = 0.25
+		e.model.play("use")
+		_leave(e.global_basis.z * 4.6 + Vector3(0, 3.2, 0) + Vector3(e.velocity.x, 0, e.velocity.z) * 0.4)
+		Sfx.play("swing", -13.0, 1.3)
+	elif Input.is_action_just_pressed("jump") and not e.is_on_floor() and e._coyote <= 0.0 and GameState.has_item("phoenix_plume"):
+		let_go()                      # she wants her own wings
+
+
+## She falls no faster than this while it has the strength for it.
+func bear_up(fall: float, delta: float) -> float:
+	if held_by.is_on_floor():
+		_bear = BEAR
+	if fall < -2.6 and _bear > 0.0:
+		_bear -= delta
+		_beat = 0.15
+		return maxf(fall, -2.6 - 3.0 * maxf(0.0, 0.3 - _bear))
+	return fall
+
+
+## Against her chest, wherever that has got to.
+func nestle(delta: float) -> void:
+	_lift_t += delta
+	var torso: Transform3D = held_by.model.torso.global_transform
+	var at := Transform3D(torso.basis.orthonormalized() * Basis(Vector3.UP, 1.25), torso * EmberAnim.HUG_BIRD)
+	global_transform = _lift_from.interpolate_with(at, smoothstep(0.0, 0.24, _lift_t)) if _lift_t < 0.24 else at
+
+
+func _ride(delta: float) -> void:
+	if held_by.frozen or held_by.swimming or held_by.is_mounted() or held_by.dying:
+		let_go()
+		return
+	if held_by.is_on_floor():
+		_bear = BEAR
+	_beat = maxf(0.0, _beat - delta)
+	_next_beat -= delta
+	if _next_beat <= 0.0:
+		_next_beat = randf_range(3.0, 6.5)
+		_beat = randf_range(0.25, 0.6)
+		Sfx.play("cluck", -17.0, randf_range(1.35, 1.6))
+	_flap = lerpf(_flap, 0.75 if _beat > 0.0 else 0.0, 1.0 - exp(-14.0 * delta))
+	model.animate(delta, 0.0, _flap)
+	for l in model.legs:
+		l.rotation.x = 1.25           # feet tucked up
+	nestle(delta)
+
+
+## Gently, on to the ground in front of her; or at her feet, if there is no room.
+func _set_down() -> void:
+	var e: EmberPlayer = held_by
+	if not e.is_on_floor():
+		let_go()
+		return
+	var space := get_world_3d().direct_space_state
+	var eye: Vector3 = e.global_position + Vector3(0, 0.6, 0)
+	var at: Vector3 = e.global_position + e.global_basis.z * 0.62
+	var skip: Array[RID] = [e.get_rid(), get_rid()]
+	var under: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.6, 0), at - Vector3(0, 0.9, 0), 5, skip))
+	if under.is_empty() or not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at + e.global_basis.z * 0.3 + Vector3(0, 0.6, 0), 5, skip)).is_empty():
+		at = e.global_position
+	else:
+		at = under["position"]
+	e.model.play("use")
+	_leave(Vector3.ZERO)
+	global_position = at + Vector3(0, 0.06, 0)
+	_flutter = 0.0
+	_scare = 0.0
+	_dir = Vector3.ZERO
+	_timer = 2.2
+	Sfx.play("cluck", -13.0, 1.2)
+
+
+## Out of her arms, for whatever reason: it flaps down by itself, none the worse.
+func let_go() -> void:
+	if held_by == null:
+		return
+	_leave(held_by.global_basis.z * 1.6 + Vector3(randf_range(-0.8, 0.8), 3.0, 0))
+
+
+func _leave(speed: Vector3) -> void:
+	var e: EmberPlayer = held_by
+	held_by = null
+	e.carried = null
+	e.model.anim.hug = 0.0
+	GameState.set_prompt("")
+	collision_layer = _layers.x
+	collision_mask = _layers.y
+	add_collision_exception_with(e)
+	e.add_collision_exception_with(self)
+	_apart = e
+	rotation = Vector3(0, e.rotation.y, 0)
+	velocity = speed
+	_flutter = 1.6
+	_home = global_position          # wherever she has brought it, that is home now
+	Sfx.play("cluck", -10.0, randf_range(1.05, 1.2))
+
+
+## Coming down on its own wings.
+func _flutter_down(delta: float) -> void:
+	_flutter -= delta
+	velocity.y = maxf(velocity.y - 8.5 * delta, -2.4)
+	velocity.x = move_toward(velocity.x, 0.0, 1.8 * delta)
+	velocity.z = move_toward(velocity.z, 0.0, 1.8 * delta)
+	move_and_slide()
+	var flat := Vector2(velocity.x, velocity.z)
+	if flat.length() > 0.4:
+		rotation.y = lerp_angle(rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-10.0 * delta))
+	model.rotation.x = lerpf(model.rotation.x, 0.0, 1.0 - exp(-10.0 * delta))
+	_flap = 1.0
+	model.animate(delta, 0.0, 1.0)
+	if is_on_floor() and velocity.y <= 0.0:
+		_flutter = 0.0
+		_home = global_position
+		_timer = 0.0
+	elif _flutter <= 0.0:
+		_flutter = 0.1               # (still in the air: it goes on until there is something to stand on)
+
+
+func _exit_tree() -> void:
+	if held_by != null:
+		held_by.carried = null
+		held_by.model.anim.hug = 0.0
+		held_by = null
+
+
 func _physics_process(delta: float) -> void:
+	if held_by != null:
+		_ride(delta)
+		return
+	if _apart != null and (not is_instance_valid(_apart) or _apart.global_position.distance_to(global_position) > 0.62):
+		if is_instance_valid(_apart):
+			remove_collision_exception_with(_apart)
+			_apart.remove_collision_exception_with(self)
+		_apart = null
+	if _use != null:
+		_use.enabled = _angry <= 0.0 and _flutter <= 0.0
+	if _flutter > 0.0:
+		_flutter_down(delta)
+		return
 	# far from Ember they neither move nor draw (the field has a lot of them)
 	_far_check -= delta
 	if _far_check <= 0.0:
 		_far_check = 0.5
 		var who: Node3D = get_tree().get_first_node_in_group("player")
-		_far = who != null and _angry <= 0.0 and who.global_position.distance_to(global_position) > 75.0
+		_far = who != null and _angry <= 0.0 and _flutter <= 0.0 and who.global_position.distance_to(global_position) > 75.0
 		model.visible = not _far
 	if _far:
 		return
@@ -187,7 +381,8 @@ func _physics_process(delta: float) -> void:
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember:
 		var away: Vector3 = global_position - ember.global_position
-		var reach: float = 3.2 if herd else (4.5 if _scare > 0.0 else 1.6)
+		# (the calm ones let her come close enough to be picked up, if she does not run at them for long)
+		var reach: float = 3.2 if herd else (4.5 if _scare > 0.0 else 1.6 if _use == null else 0.95)
 		if absf(away.y) < 3.0:
 			away.y = 0
 			if away.length() < reach:

@@ -22,8 +22,8 @@ const DARK := Color(0.10, 0.05, 0.06)
 
 ## What the Controls page lists: [action, what it does, item needed before it is shown ("" = always)].
 const CONTROL_ROWS := [
-	["move", "Move", ""], ["cam", "Look around", ""], ["jump", "Jump", ""], ["interact", "Use / talk", ""],
-	["hint", "Ask Flick the way", ""], ["attack", "Sword", "emberblade"],
+	["move", "Move", ""], ["cam", "Look around", ""], ["look", "Look the way you face", ""], ["jump", "Jump", ""], ["interact", "Use / talk", ""],
+	["hint", "Talk to Flick", ""], ["attack", "Sword", "emberblade"],
 	["block", "Shield", "wingshield"], ["jump", "Glide: hold in the air", "phoenix_plume"],
 	["flare", "Wand: tap = bolt, hold = burst", "wand"], ["ash", "Ash form", "ashform"],
 	["egg", "Egg: put down, burn (hold: call back)", "egg"],

@@ -678,7 +678,7 @@ func coal(wing: String, pos: Vector3, said: String = "") -> Coal:
 		if c.lit:
 			tell("The coal is burning. It gives off a lot of warmth for something so small.")
 		else:
-			tell("A cold coal is lying in a little nest of twigs. Someone has been looking after it.\n---\nFlick: \"Do you think it would burn again? Try {flare}.\""))
+			tell("A cold coal is lying in a little nest of twigs. Someone has been looking after it.\n---\nFlick: \"Do you think it would burn again?\""))
 	it.position.y = 1.0
 	c.add_child(it)
 	c.kindled.connect(func() -> void: it.enabled = false)

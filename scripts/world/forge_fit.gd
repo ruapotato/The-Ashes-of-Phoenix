@@ -160,7 +160,7 @@ func hang(i: int) -> void:
 	else:
 		GameState.show_message("%s. You put it back on the rack." % WHY[make])
 	if _wrong == 2:
-		GameState.show_message("Flick: \"Look at the black shape first, and then find a tool with the same shape. Is it long, wide or small?\"")
+		GameState.show_message("Flick: \"That's not the same shape as the black mark, is it?\"")
 
 
 ## Everything where it belongs, as she left it.

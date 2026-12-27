@@ -235,41 +235,55 @@ func _goals() -> void:
 	var kept: Array = [GameState.items, GameState.objective, GameState.flags]
 	GameState.items = {}
 	GameState.flags = {}
-	GameState.objective = "Speak with Elder Cael at the Roost"
-	check("a new game: the flame stands at the Roost, where the goal line says", GoalFinder.heading("village") == Village.ROOST)
-	GameState.objective = "Find the old blade"
-	check("...and at the hill shrine once she has spoken to him", GoalFinder.heading("village") == Village.SHRINE)
+	check("a new game: no flame on the map, she has to look around", GoalFinder.step().is_empty() and GoalFinder.heading("village") == GoalFinder.NOWHERE)
+	GameState.flags["barrow_hint"] = true
+	GameState.flags["told_arms"] = true
+	check("...nor once she has read the stone and been told at the gate", GoalFinder.heading("village") == GoalFinder.NOWHERE)
 	GameState.items = kept[0]
 	GameState.objective = kept[1]
 	GameState.flags = kept[2]
 	GameState.new_game()
 	var g := GameState
 	var want: Array = []
-	want.append([GoalFinder.step()[0], "village"])
-	want.append([GoalFinder.heading("village") == Village.SHRINE, true])
+	# (a place is only marked once she has found it: each is found here just before it is asked for)
+	want.append([GoalFinder.step().size(), 0])
 	g.items["emberblade"] = true
-	want.append([GoalFinder.heading("village").x > 0.0, true])                      # the smithy
 	g.items["wingshield"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_sanctum"] = true
 	want.append([GoalFinder.next_area("village", GoalFinder.step()[0]), "hollow"])
 	want.append([GoalFinder.heading("village").y < -50.0, true])                    # north
 	want.append([GoalFinder.heading("hollow").y < -30.0, true])                     # north again
 	g.items["phoenix_plume"] = true
+	want.append([GoalFinder.step().size(), 0])                                       # nobody has shown her the lake
+	g.flags["seen_field"] = true
+	g.flags["seen_mirrormere"] = true
 	want.append([GoalFinder.next_area("hollow", GoalFinder.step()[0]), "village"])
 	want.append([GoalFinder.next_area("village", GoalFinder.step()[0]), "field"])   # east, over the bridge
 	want.append([GoalFinder.heading("field").y > 300.0, true])                      # the island
 	g.items["wand"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_pyre_pass"] = true
 	want.append([GoalFinder.heading("field").y < -300.0, true])                     # the pass
 	g.flags["pyre_open"] = true
 	g.items["ashform"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_nestwood"] = true
 	want.append([GoalFinder.heading("field").x > 300.0 and GoalFinder.heading("field").y > 300.0, true])      # Nestwood, south-east
 	g.flags["burnt_nestwood_gate"] = true
 	g.flags["nw_road_down"] = true
 	g.flags["heartwood_done"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_burnt_keep"] = true
 	want.append([GoalFinder.heading("field").x < -200.0 and GoalFinder.heading("field").y < -200.0, true])    # the keep, north-west
 	g.flags["kg_watch"] = 4
 	g.flags["keep_done"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_canyon"] = true
 	want.append([GoalFinder.heading("field").x > 200.0 and GoalFinder.heading("field").y < -300.0, true])     # the canyon, north-east
 	g.flags["aerie_done"] = true
+	want.append([GoalFinder.step().size(), 0])
+	g.flags["seen_sunreach"] = true
 	want.append([GoalFinder.next_area("field", GoalFinder.step()[0]), "town"])
 	g.flags["understair_done"] = true
 	want.append([GoalFinder.next_area("field", GoalFinder.step()[0]), "village"])
@@ -290,7 +304,7 @@ func _hearts() -> void:
 	var ok := true
 	for q in [3, 2, 1]:
 		var a := 0.0
-		for p: PackedVector2Array in MapScreen.heart_pieces(Vector2.ZERO, 16.0, q):
+		for p: PackedVector2Array in Geometry2D.intersect_polygons(HeartArt.shape(Vector2.ZERO, 16.0), HeartArt._cut(Vector2.ZERO, 16.0, q)):
 			for i in p.size():
 				a += p[i].cross(p[(i + 1) % p.size()]) * 0.5
 		ok = ok and absf(a) < last and absf(a) > 10.0
@@ -354,7 +368,7 @@ func _world() -> void:
 	await go("village")
 	var ms: MapScreen = hud.map_screen
 	GameState.flags["seen_roost"] = true
-	GameState.set_objective("Find the old blade the village keeps hidden")
+	GameState.set_objective("Look around Hearthvale")
 	var t0: int = Time.get_ticks_msec()
 	hud.toggle_map()
 	await frames(2)

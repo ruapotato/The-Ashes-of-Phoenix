@@ -10,26 +10,26 @@ const DONE := 11
 ## [what she carries, who wants it, how it is pictured, what the errands page says, what Flick says, what she must have first to get there]
 const THINGS: Array = [
 	[],
-	["LONG SCARF", "harrow", "scarf", "You have a LONG SCARF. It is for somebody who has to stand outside at night. The bellwarden in Sunreach might like it.",
-		"Flick: \"We still have Granny's scarf, too. The old man by the bell in Sunreach stands outside all night. I bet he's freezing!\"", "phoenix_plume"],
-	["OLD BELL ROPE", "ambrose", "rope", "You have an OLD BELL ROPE. Somebody who pulls things out of the water could use it. There is a lost and found under the broken bridge.",
-		"Flick: \"And we've got that old rope. Doesn't Ambrose pull things out of the river, down under the broken bridge? He'd want a good rope.\"", "phoenix_plume"],
-	["SURVEYOR'S HAT", "plum", "hat", "You have a SURVEYOR'S HAT. Its owner must be somewhere windy. Try the mouth of the Rising Canyon.",
-		"Flick: \"Don't forget the hat! It belongs to a surveyor. He's probably standing in the wind, up by the Rising Canyon.\"", "phoenix_plume"],
-	["BRASS SPYGLASS", "halden", "spyglass", "You have a BRASS SPYGLASS. It is best for looking at the sea. The man at the lighthouse on the Far Shore watches it every day.",
-		"Flick: \"You know who'd love that spyglass? The lighthouse man, on the Far Shore. All he does is look at the sea.\"", "wand"],
-	["SACK OF SEAWEED", "otho", "seaweed", "You have a SACK OF SEAWEED. It is good for vegetables. Otho Peck grows leeks in Cinderford, on Mount Pyre.",
-		"Flick: \"Can we get rid of the seaweed soon? It really smells. It's for gardens, so let's give it to the man with the leeks, in Cinderford.\"", "wand"],
-	["GIANT LEEK", "hob", "leek", "You have a GIANT LEEK. It is for somebody who eats the same thing every day. In Highbough, up in the trees of Nestwood, they only have mushrooms.",
-		"Flick: \"That leek is bigger than me! Hob in Highbough only ever eats mushroom soup. Let's bring it to him.\"", "ashform"],
-	["JAR OF MUSHROOM GLUE", "sukie", "glue", "You have a JAR OF MUSHROOM GLUE. Somebody with a broken toy would want it. Sukie in the Rising Canyon has a lot of kites.",
-		"Flick: \"We've got glue! Kites break all the time, don't they? Let's ask Sukie, at the camp in the Rising Canyon.\"", "rekindle"],
-	["JAR OF CLIFF HONEY", "dorcas", "honey", "You have a JAR OF CLIFF HONEY. Dorcas in the Ashlands would like something sweet in her tea, once she can make some.",
-		"Flick: \"I only tasted the honey once. Okay, twice. Dorcas in the Ashlands said her tea wants sugar, so let's take it to her before I eat it all.\"", "updraft"],
-	["SKY STONE", "marta", "skystone", "You have a black SKY STONE. It is as heavy as iron. Somebody who knows about metal should see it. Try Marta Gudge at the lift in Cinderford.",
-		"Flick: \"That black stone is so heavy! I think it might be metal. Marta runs the big lift in Cinderford, so she should know.\"", "ashform"],
+	["LONG SCARF", "harrow", "scarf", "You have a LONG SCARF. It is for somebody who has to stand outside at night.",
+		"Flick: \"We still have Granny's scarf, too. It's so long! I could build a whole nest out of it.\"", "phoenix_plume"],
+	["OLD BELL ROPE", "ambrose", "rope", "You have an OLD BELL ROPE. It is good, strong rope. Somebody must need one.",
+		"Flick: \"And we've got that old rope. It's heavier than it looks!\"", "phoenix_plume"],
+	["SURVEYOR'S HAT", "plum", "hat", "You have a SURVEYOR'S HAT. Somebody must be missing it.",
+		"Flick: \"Don't forget the hat! Somebody out there has very cold ears.\"", "phoenix_plume"],
+	["BRASS SPYGLASS", "halden", "spyglass", "You have a BRASS SPYGLASS. It is best for looking at the sea.",
+		"Flick: \"I looked through that spyglass the wrong way around. You were tiny!\"", "wand"],
+	["SACK OF SEAWEED", "otho", "seaweed", "You have a SACK OF SEAWEED. There is nothing better for a garden.",
+		"Flick: \"Can we get rid of the seaweed soon? It really smells.\"", "wand"],
+	["GIANT LEEK", "hob", "leek", "You have a GIANT LEEK. It is for somebody who eats the same thing every day.",
+		"Flick: \"That leek is bigger than me!\"", "ashform"],
+	["JAR OF MUSHROOM GLUE", "sukie", "glue", "You have a JAR OF MUSHROOM GLUE. It is really good glue. The spoon is still in it.",
+		"Flick: \"We've got glue! Please don't get any in your hair. I live there!\"", "rekindle"],
+	["JAR OF CLIFF HONEY", "dorcas", "honey", "You have a JAR OF CLIFF HONEY. It is very sweet.",
+		"Flick: \"I only tasted the honey once. Okay, twice.\"", "updraft"],
+	["SKY STONE", "marta", "skystone", "You have a black SKY STONE. It is as heavy as iron. It fell out of the sky.",
+		"Flick: \"That black stone is so heavy! It doesn't feel like a stone at all.\"", "ashform"],
 	["BAR OF SKY IRON", "orra", "bar", "You have a BAR OF SKY IRON. Take it to the best smith you know.",
-		"Flick: \"We should show the shiny bar to Orra. She's the best smith in the whole world. Well, she's the only one I know.\"", ""],
+		"Flick: \"I can see my whole face in that shiny bar!\"", ""],
 ]
 
 const GOT: Array[String] = ["", "You got the LONG SCARF!", "You got the OLD BELL ROPE!", "You got the SURVEYOR'S HAT!", "You got the BRASS SPYGLASS!", "You got the SACK OF SEAWEED!",
@@ -59,7 +59,7 @@ static func errand() -> String:
 	return str(THINGS[s][3]) if s > 0 and s < DONE else ""
 
 
-## What Flick adds when he is asked the way, after the way itself: once for each new thing, and again if she asks him twice.
+## What Flick adds when he is asked, after his word about the place itself (never who might want it): once for each new thing, and again if she asks him twice.
 ## Only about somebody she could get to by now.
 static func flick() -> String:
 	var s: int = stage()
@@ -82,13 +82,10 @@ static func say(text: String) -> void:
 		GameState.show_message(page)
 
 
-## Who somebody is in this story: what they were told they are or, for the few nobody told, the name on their lines.
+## Who somebody is in this story: what they were told they are, or "-".
 static func who(v: Villager) -> String:
 	if v.trader == "":
 		v.trader = "-"
-		for l: Variant in v.lines:
-			if l is String and str(l).begins_with("Bellwarden Harrow:"):
-				v.trader = "harrow"
 	return v.trader
 
 
@@ -100,10 +97,18 @@ static func dress(v: Villager) -> void:
 		return
 	if id == "harrow" and s >= 2:
 		v.set_meta("dressed", true)
-		TradePics.worn_scarf(v._body)
+		var scarf := Node3D.new()
+		scarf.position = Vector3(0, -0.375, -0.006)
+		scarf.scale = Vector3(0.88, 0.85, 0.88)
+		TradePics.worn_scarf(scarf)
+		v.wear("chest", scarf)
 	elif id == "plum" and s >= 4:
 		v.set_meta("dressed", true)
-		TradePics.hat(v._head)
+		var hat := Node3D.new()
+		hat.position = Vector3(0, 0.105, -0.006)
+		hat.scale = Vector3(0.61, 0.60, 0.61)
+		TradePics.hat(hat)
+		v.wear("head", hat)
 
 
 ## Ember has come to talk to them. True if the swap is what they talk about.
@@ -113,7 +118,7 @@ static func meet(v: Villager) -> bool:
 		return false
 	# old Iseult gives the first thing, to anybody who has listened to her a little and has a sword to travel with
 	if id == "iseult":
-		if stage() > 0 or v._line < 1 or not GameState.has_item("emberblade"):
+		if stage() > 0 or v.heard < 1 or not GameState.has_item("emberblade"):
 			return false
 		_hand_over(v, "Granny Iseult: \"I'm glad you came by, dear. I've just finished this scarf. It's very long, because I kept talking and forgot to stop.\"\n---\nGranny Iseult: \"It's too warm for you, though. You never get cold. Could you give it to somebody who does? Somebody who has to stand outside at night.\"")
 		return true

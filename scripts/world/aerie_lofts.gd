@@ -498,7 +498,7 @@ func _tick_sails(delta: float) -> void:
 		loft_gate.position.y = D2 + _gate_up
 		_rig.position.y = D2 + 4.7 - _gate_up * 0.10
 	if full and not done("ballast") and _gate_up >= 0.34 and once("short"):
-		tell("The sail fills with wind. The gate goes up a little, and then it stops.\n---\nFlick: \"It's almost strong enough! We have to take some weight off.\"")
+		tell("The sail fills with wind. The gate goes up a little, and then it stops.\n---\nFlick: \"It's almost strong enough!\"")
 
 
 # ====================================================================== the drying loft, and what is hanging in it
@@ -546,7 +546,7 @@ func _tick_dry(ember: EmberPlayer) -> void:
 		patches.position = DRY + Vector3(0, 0, -7.0)
 		add_child(patches)
 		patches.died.connect(_on_patches_down)
-		tell("One of the sails that are hanging here to dry has eyes painted on it.\n\nIts string goes tight.\n---\nOLD PATCHES\nAn old practice kite that nobody ever brought home.\n---\nFlick: \"It can only fly up where the wind blows up. And so can we, so let's follow it!\"")
+		tell("One of the sails that are hanging here to dry has eyes painted on it.\n\nIts string goes tight.\n---\nOLD PATCHES\nAn old practice kite that nobody ever brought home.\n---\nFlick: \"It goes up wherever the wind goes up!\"")
 	elif dry_state == 1 and (here != "dry" or ember.global_position.z > -17.2) and not ember.hatching:
 		dry_state = 0
 		if is_instance_valid(patches):

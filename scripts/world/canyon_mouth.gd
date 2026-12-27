@@ -158,8 +158,6 @@ func _windbreak(i: int) -> void:
 	if i == 0:
 		WorldProps.plaque(self, p + Vector3(1.2, 0.9, 3.4), "Look at the fallen stones", func() -> String:
 			var t := "There was a stone wall here once, as high as your chin. People hid behind it from the wind. You can see two more like it, further up.\n\nWords are cut into the biggest stone: HIDE. WHEN THE WIND STOPS, RUN."
-			if GameState.has_item("rekindle"):
-				return t + "\n---\nFlick: \"You can fix that wall! Only one at a time, though. So we hide behind it, look at the next one, and wait. When the wind stops, you fix the next wall, and then we run!\"\n---\n(Look at the stones and press {rekindle}. You can also leave the egg behind a wall with {egg}, and come back to it.)"
 			return t + "\n---\nFlick: \"We could hide behind that wall, if it wasn't broken.\"", 2.2)
 
 
@@ -214,11 +212,7 @@ func _person() -> void:
 	plum = Villager.new({"robe": Color(0.36, 0.40, 0.50), "hair": Color(0.45, 0.36, 0.24), "staff": false, "scale": 1.02}, [
 		Villager.by_story([
 			["flag:cn_mouth", "Surveyor Plum: \"You turned off the wind? There was a handle?\"\n\nHe writes something in his notebook.\n\nSurveyor Plum: \"I'm going to write that I knew it all the time.\""],
-			["rekindle", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind keeps blowing me out. It blows, and then it stops for a moment. In that moment I can run as far as those stones, but then there's nothing to hide behind.\n\nThere used to be walls here. If only somebody could put them back up!\""],
-			["", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind has blown me out eleven times.\n\nThere used to be walls to hide behind. You can still see the stones. Somebody would have to put them back together.\""]]),
-		Villager.by_story([
-			["flag:cn_mouth", "Surveyor Plum: \"You go first, please. I'd like to stay behind this rock for a while.\""],
-			["", "Surveyor Plum: \"If I were you, I'd leave something behind each wall, so that I could go back there if the wind got me.\""]])])
+			["", "Surveyor Plum: \"I'm trying to make a map of this canyon, but the wind has blown me out eleven times.\n\nThere used to be walls to hide behind. You can still see the stones.\""]])])
 	plum.trader = "plum"
 	plum.position = _on(247.4, -362.4)
 	plum.rotation.y = 0.7
@@ -262,7 +256,7 @@ func _physics_process(delta: float) -> void:
 			if not GameState.flag("cn_mouth_told"):
 				GameState.flags["cn_mouth_told"] = true
 				GameState.show_message("The wind lifts you up and puts you back where you started. Then it stops for a moment.")
-				GameState.show_message("Flick: \"It blows, and then it stops! We could run when it stops, but we need something to hide behind. What are all those stones over there?\"")
+				GameState.show_message("Flick: \"It blows, and then it stops! What are all those stones over there?\"")
 		elif _thrown < 3:
 			GameState.show_message("The wind blows you back to where you started.")
-			GameState.show_message("Flick: \"The wind is much too strong. I think there were walls here once, to hide behind, but they're all broken. We'd need a way to fix them.\"")
+			GameState.show_message("Flick: \"The wind is much too strong. I can't even keep my eyes open!\"")

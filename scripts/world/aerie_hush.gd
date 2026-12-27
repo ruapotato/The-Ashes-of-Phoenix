@@ -403,14 +403,14 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if from_above and stage == 2 and not _hints.has("drum"):
 		_hints["drum"] = true
 		GameState.show_message("It sounds like a drum. It is full of air, and your sword cannot hurt it.")
-		GameState.show_message("Flick: \"There's too much air in it now. Wait until it lies down again. Or can we let some of the air out from below?\"")
+		GameState.show_message("Flick: \"It's all puffed up, like a big pillow!\"")
 	Sfx.play("rustle", -4.0, 0.5)
 	_puff(from.global_position + from.global_basis.z * 1.0 + Vector3(0, 1.0, 0), 14)
 	_bump += 1
 	if _bump >= 2 and not _hints.has("soft"):
 		_hints["soft"] = true
 		GameState.show_message("Your sword goes into the ash and does nothing.")
-		GameState.show_message("Flick: \"There's a thin spot on the back of its neck! You have to get above it. Open the vents, and ride up on the wind!\"")
+		GameState.show_message("Flick: \"Did you see that? There's a thin spot on the back of its neck!\"")
 
 
 func _puff(at: Vector3, n: int) -> void:
@@ -552,7 +552,7 @@ func _physics_process(delta: float) -> void:
 				return
 			if not _hints.has("over") and _over_vent() and _next >= 1:
 				_hints["over"] = true
-				GameState.show_message("Flick: \"It's sitting on the vent, so we can't fly up. But what if we send the egg up through there?\"")
+				GameState.show_message("Flick: \"It's sitting right on top of the vent!\"")
 			if _timer <= 0.0 and not on_top:
 				_next += 1
 				if _next % 2 == 0:
@@ -633,7 +633,7 @@ func _physics_process(delta: float) -> void:
 				if not _hints.has("spat"):
 					_hints["spat"] = true
 					GameState.show_message("It spits out the egg, and the egg comes back to you.")
-					GameState.show_message("Flick: \"The egg was inside it! That's when you have to press {egg}, so that you hatch in there!\"")
+					GameState.show_message("Flick: \"The egg was inside it! I could see it glowing in there!\"")
 		"burst":
 			_want = Vector3(1.5, 0.48, 1.5)
 			open_mouth = 0.8
@@ -655,7 +655,7 @@ func _physics_process(delta: float) -> void:
 				_timer = 3.0
 				cowl.enabled = true
 				GameState.show_message("The wind has stopped completely.")
-				GameState.show_message("Flick: \"It's blocked all the wind! We need a bigger one. Look, there's a big broken wind pipe up there, over the wall! You can fix it!\"")
+				GameState.show_message("Flick: \"It's blocked all the wind! Look, there's a big broken wind pipe up there, over the wall!\"")
 		"pall":
 			_turn(flat, 1.0, delta)
 			_want = Vector3(1.7 + 0.03 * sin(_t * 1.4), 0.80, 1.7)

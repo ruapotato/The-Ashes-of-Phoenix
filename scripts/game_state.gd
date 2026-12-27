@@ -43,7 +43,7 @@ var map_pos := Vector2(-250, 0)     # where Ember is, in map space (set by main 
 ## Side quests. State lives in flags["q_<id>"]: 0 = not begun, 1 = begun, 2 = done.
 const QUESTS := {
 	"herd": {"title": "Birds in the Pen", "who": "Henkeeper Dalla, Hearthvale", "what": "Shoo the four loose true phoenixes back into Dalla's pen before her patience runs out.", "reward": "an ember shard"},
-	"chick": {"title": "The Lost Chick", "who": "Maren, Hearthvale", "what": "Maren's chick rode off in a peddler's basket. It was last heard cheeping near Nestwood, south-east of Sunreach Field.", "reward": "an ember shard"},
+	"chick": {"title": "The Lost Chick", "who": "Maren, Hearthvale", "what": "Find Maren's littlest chick. She climbed into a peddler's basket and rode off.", "reward": "an ember shard"},
 	"fish": {"title": "A Fish from Mirrormere", "who": "Old Tolle, Hearthvale", "what": "Take Tolle's rod to the old dock on Mirrormere, catch a real fish, and bring it home to him.", "reward": "an ember shard"},
 	"trade": {"title": "One Thing for Another", "who": "Granny Iseult, Hearthvale", "what": "Give what you carry to somebody who needs it, and see what they give you for it.", "reward": "something for the Emberblade"},
 	"parcel": {"title": "Voss's Parcel", "who": "Peddler Voss, Sunreach Field", "what": "Carry the peddler's parcel across the field to his sister Vessa's stall in Sunreach market.", "reward": "30 sunstones"},
@@ -158,7 +158,9 @@ func _enter_tree() -> void:
 	_button("attack", JOY_BUTTON_X)
 	_button("interact", JOY_BUTTON_Y)
 	_button("block", JOY_BUTTON_RIGHT_SHOULDER)
-	_axis("block", JOY_AXIS_TRIGGER_LEFT, 1.0)
+	# (the left trigger used to raise the shield too; one that does not come all the way back would leave it raised)
+	_axis("look", JOY_AXIS_TRIGGER_LEFT, 1.0)
+	_keys("look", [KEY_Z])
 	_keys("map", [KEY_TAB])
 	_button("map", JOY_BUTTON_BACK)
 	_keys("pause", [KEY_ESCAPE])
@@ -178,22 +180,58 @@ var pad_device := 0
 
 const KEY_LABELS := {
 	"move": "WASD", "cam": "mouse", "jump": "Space", "interact": "E", "attack": "left click or J",
-	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "drink": "G", "hint": "T", "whistle": "H",
+	"block": "right click or Shift", "flare": "Q", "ash": "C", "egg": "X", "rekindle": "R", "breath": "V", "drink": "G", "hint": "T", "whistle": "H", "look": "Z",
 	"map": "Tab", "pause": "Esc", "mute_music": "M",
 }
 const PAD_LABELS := {
 	"move": "left stick", "cam": "right stick", "jump": "A", "interact": "Y", "attack": "X",
-	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "drink": "R3", "hint": "D-pad up", "whistle": "D-pad down",
+	"block": "RB", "flare": "B", "ash": "LB", "egg": "D-pad right", "rekindle": "D-pad left", "breath": "L3", "drink": "R3", "hint": "D-pad up", "whistle": "D-pad down", "look": "LT",
 	"map": "Back", "pause": "Start", "mute_music": "in Options",
 }
 ## The same buttons as they are printed on other pads (Godot numbers buttons by position).
 const PAD_STYLES := {
-	"ps": {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "Start": "Options", "Back": "Share"},
-	"nintendo": {"A": "B", "B": "A", "X": "Y", "Y": "X", "LB": "L", "RB": "R", "Start": "+", "Back": "-"},
+	"ps": {"A": "Cross", "B": "Circle", "X": "Square", "Y": "Triangle", "LB": "L1", "RB": "R1", "LT": "L2", "Start": "Options", "Back": "Share"},
+	"nintendo": {"A": "B", "B": "A", "X": "Y", "Y": "X", "LB": "L", "RB": "R", "LT": "ZL", "Start": "+", "Back": "-"},
 }
 
 
+## The shield went up by a real button and that button is up again, but nobody was told (the window lost the keyboard, the
+## controller dropped out for a moment): it comes down by itself. What tests and tools press by name is left alone.
+var _shield_by_hand := false
+var _shield_loose := 0
+
+func _process(_delta: float) -> void:
+	if not _shield_by_hand:
+		return
+	if not Input.is_action_pressed("block"):
+		_shield_by_hand = false
+		_shield_loose = 0
+		return
+	_shield_loose = 0 if button_down("block") else _shield_loose + 1
+	if _shield_loose > 4:
+		Input.action_release("block")
+		_shield_by_hand = false
+		_shield_loose = 0
+
+
+## Whether any key, mouse button or controller button that does this is really down, asked of the devices themselves.
+func button_down(action: String) -> bool:
+	for e: InputEvent in InputMap.action_get_events(action):
+		if e is InputEventKey and (Input.is_physical_key_pressed((e as InputEventKey).physical_keycode)):
+			return true
+		if e is InputEventMouseButton and Input.is_mouse_button_pressed((e as InputEventMouseButton).button_index):
+			return true
+		for pad: int in Input.get_connected_joypads():
+			if e is InputEventJoypadButton and Input.is_joy_button_pressed(pad, (e as InputEventJoypadButton).button_index):
+				return true
+			if e is InputEventJoypadMotion and Input.get_joy_axis(pad, (e as InputEventJoypadMotion).axis) * (e as InputEventJoypadMotion).axis_value > 0.25:
+				return true
+	return false
+
+
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("block"):
+		_shield_by_hand = true
 	var pad: bool = pad_active
 	if event is InputEventJoypadButton:
 		pad = true
@@ -317,12 +355,26 @@ func heal_full() -> void:
 	changed.emit()
 
 
+## Goals are short and open: they say what she is wondering about, not what to do (tools/writing_guide.md).
 const NEXT_GOAL := {
-	"emberblade": "Go north into Northvale and enter the Sanctum",
-	"phoenix_plume": "Cross the broken bridge east of Hearthvale - jump, then hold jump to glide",
-	"wand": "Use the wand on the rockslide across the Pyre Pass, north of the Sunstone Circle",
-	"ashform": "Drift through the bars and find the way out of the Forge",
+	"phoenix_plume": "See what's across the gorge",
+	"wand": "See if there's a way up the mountain",
+	"ashform": "Find the way out of the Forge",
 }
+
+
+## The goal for as long as she has never been outside the village. Nobody has spoken of a blade or a shield until
+## the watchman has (flag "told_arms", VillageBuild.brandt_says).
+func arms_goal() -> String:
+	if has_item("emberblade") and has_item("wingshield"):
+		return "See what's outside the village"
+	if not flag("told_arms"):
+		return "Look around Hearthvale"
+	if has_item("emberblade"):
+		return "It's dangerous out there. We might still need a shield."
+	if has_item("wingshield"):
+		return "It's dangerous out there. We might still need a blade."
+	return "It's dangerous out there. We might need a blade and a shield."
 
 
 func give_item(id: String) -> void:
@@ -380,7 +432,8 @@ func add_shard() -> void:
 	changed.emit()
 
 
-## What Flick says when Ember asks for a hint.
+## What Flick says when Ember asks him. He notices, wonders and is afraid; he never says how a thing works, what to use or
+## where to go, and asking twice gives no more than asking once (tools/writing_guide.md, "Let her find it out").
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
 	if dungeon == "sanctum":
@@ -392,15 +445,15 @@ func hint() -> String:
 	if dungeon == "thehollow":
 		if flag("game_done"):
 			return "Flick: \"It feels warmer down here now. Do you feel it too?\""
-		return "Flick: \"When you burn up down here, a copy of you stays behind. So you can be in two places at once! And there's a cold coal in every dark room. Try to light them.\""
+		return "Flick: \"It's so dark down here. And those cold coals look so lonely.\""
 	if dungeon == "understair":
 		return UnderStair.hint()
 	if dungeon == "aerie":
 		if flag("aerie_done"):
-			return "Flick: \"Listen, the wind blows all the way up and out of the top! I think we should go to Sunreach next. I keep hearing a bell.\""
+			return "Flick: \"Listen, the wind blows all the way up and out of the top!\""
 		if has_item("updraft"):
-			return "Flick: \"There's wind in there now! Glide above it, and tap jump to fly higher. If you don't know which way the wind blows, look at the ribbons.\""
-		return "Flick: \"The wind isn't gone, it's stuck. Something is blocking it. Watch the ribbons, they show you where it's blowing.\""
+			return "Flick: \"There's wind in there now! It nearly blew me right out of your hair.\""
+		return "Flick: \"Did you see those ribbons? They keep moving.\""
 	if dungeon == "glasshouse":
 		return AshGlasshouse.hint()
 	if area == "gorge":
@@ -412,93 +465,113 @@ func hint() -> String:
 	if area == "shore":
 		return FarShore.hint()
 	if dungeon == "mine":
-		return "Flick: \"Blue air explodes when it touches fire. So let's only light it when it's next to a wall, and we're far away.\""
+		return "Flick: \"I don't like that blue air. It smells funny, and it makes my feathers tingle.\""
 	if dungeon == "heartwood":
 		if not has_item("egg"):
-			return "Flick: \"Let's read all the carvings, they tell you how things work. And I think we have to go down that big hole in the middle. Somebody hid something down there.\""
-		return "Flick: \"We have to open three taps to wake up the tree. The stripes on the wall of the shaft show how many are open. If you can't get somewhere, maybe the egg can. It floats, it's heavy, and it fits through small gaps.\""
+			return "Flick: \"That big hole in the middle goes down and down. I can't see the bottom!\""
+		return "Flick: \"Did you see the stripes on the wall of the shaft? I wonder what they're for.\""
 	if dungeon == "keep":
 		return BurntKeep.hint()
-	if not has_item("emberblade"):
-		if flag("barrow_hint"):
-			return "Flick: \"The sign said the sword is where the village drinks. That's the WELL in the plaza! Climb up on the edge and jump in. I'll hold on to your hair.\""
-		return "Flick: \"Let's look for the old sword. Follow the stepping stones up the hill, west of the big tree. There's a shrine at the top, and something is written on it.\""
-	if not has_item("wingshield") and not has_item("phoenix_plume"):
-		return "Flick: \"Brandt won't open the gate until we have a shield. Orra sells one in the smithy, northeast of the plaza. If we need more sunstones, let's look on the roofs, on the rock in the pond, and up the big tree.\""
 	if not has_item("phoenix_plume"):
-		return "Flick: \"We're ready to go north! Go past Brandt and through the gate to Northvale. The big stone door at the end is the Sanctum. It has a riddle inside.\""
+		if has_item("emberblade") and has_item("wingshield"):
+			return "Flick: \"Look at that light! It's a door, and it's enormous.\"" if area == "hollow" else "Flick: \"I've never been outside the gate before. I'm a bit scared.\""
+		if flag("barrow_hint") and not has_item("emberblade"):
+			return "Flick: \"Where the village drinks? I don't get it. Do you?\""
+		if not flag("told_arms"):
+			return "Flick: \"What a nice morning! I like it when we just walk around.\""
+		if has_item("emberblade"):
+			return "Flick: \"We've got a blade now! But I think we still need a shield.\""
+		if has_item("wingshield"):
+			return "Flick: \"We've got a shield now! But I think we still need a blade.\""
+		return "Flick: \"It looks like we might need a blade and a shield.\""
 	if not has_item("wand"):
-		if area == "field":
-			return "Flick: \"I think we should go to the island in the lake. The sides are too steep to climb, so swimming won't work. There's a tower on the north shore. We could glide over from the top!\""
-		return "Flick: \"Let's go to the broken bridge, east of the village. You can glide across now. Jump first, and then hold jump to open your wings.\""
+		if area != "field":
+			return "Flick: \"You have WINGS, Ember! I keep thinking about that broken bridge.\""
+		if flag("seen_mirrormere"):
+			return "Flick: \"There's an island out in that lake. I wonder how the ferryman got up there.\""
+		return "Flick: \"It's so big out here! I can't even see where it stops.\""
 	if not flags.get("pyre_open", false):
-		return "Flick: \"There are rocks on the mountain road, north of the Sunstone Circle. Try to melt them with your wand!\""
+		if flag("seen_pyre_pass"):
+			return "Flick: \"Those rocks are huge! No wonder nobody uses this road anymore.\""
+		return "Flick: \"That mountain in the north looks so dark. I wonder if anybody lives up there.\""
 	if area == "pyre" and not has_item("ashform") and not flag("py_met"):
-		return "Flick: \"There's a lift behind the town. Let's ask the woman next to it why it isn't working.\""
+		return "Flick: \"That big lift isn't moving. And everybody here looks so worried.\""
 	if area == "pyre" and not has_item("ashform") and not flag("py_wheel"):
-		return "Flick: \"The water has to get from the tarn to the big wheel. Let's start at the top and walk along with it. If something is frozen, use the wand.\""
+		return "Flick: \"The big wheel is just standing there. Where did all the water go?\""
 	if not has_item("ashform"):
-		return "Flick: \"Let's go into the mountain. And if something is too far away to reach, you can shoot it with the wand.\""
-	if quest("chick") == 1 and not flags.get("chick_carried", false):
-		return "Flick: \"I can hear Maren's little chick! She's southeast of here, where the field ends and the big trees of Nestwood start.\""
+		return "Flick: \"That mountain is so quiet. I thought it would be louder.\""
 	if area != "nestwood" and not flag("burnt_nestwood_gate"):
-		return "Flick: \"Let's go to Nestwood next, southeast of here, where the big trees start. The thorns on the gate grow back when you burn them, but they can only stop SOLID things. You could go through as ash!\""
+		if flag("seen_nestwood"):
+			return "Flick: \"Those thorns are so thick! Not even I could squeeze through there.\""
+		if quest("chick") == 1 and not flags.get("chick_carried", false):
+			return "Flick: \"I hope Maren's little chick is all right. Let's keep our ears open.\""
+		return "Flick: \"There are some really big trees on the other side of the field. I wonder what lives in there.\""
 	if not flag("nest_known"):
-		return "Flick: \"We keep coming back to the same place! There's a poem on the post in the first glade, with one line for each glade. Look at the nests in the first one, and at the stones in the second. The last line is about the way we came in.\""
+		return "Flick: \"We keep coming back to the same place! Or does it only look the same?\""
 	if not flag("nw_met"):
-		return "Flick: \"There's a whole village up in those trees! The stairs go around the first big trunk. Let's find the lady with the stick, she's in charge.\""
+		return "Flick: \"There's a whole village up in those trees!\""
 	if not flag("nw_road_down"):
-		return "Flick: \"We have to light five lamps: at the Stair Tree, the lookout, the little island in the pool, the tall stump in the Cuttings, and the root cellar at the south end. Use the wand!\""
+		return "Flick: \"It gets so dark between these trees. All of the lamps have gone out.\""
 	if not flag("heartwood_done"):
-		return "Flick: \"Let's go to the Mother Tree! Take the High Road from the lookout, over the tops of the trees, and then glide down.\""
+		return "Flick: \"Look how big the Mother Tree is! It's even bigger than the Roost.\""
 	if not flag("kg_arrived"):
-		return "Flick: \"Let's look at that burnt keep, northwest across the field. The gate has melted shut, but there's water running under the wall on the south side. You're too big to get in there, but the egg could float through!\""
+		if flag("seen_burnt_keep"):
+			return "Flick: \"Shh, listen. Can you hear water running somewhere?\""
+		return "Flick: \"That old castle on the moor is all black. What do you think happened there?\""
 	if not flag("kg_boot"):
-		return "Flick: \"There's a board outside the barracks that tells you what to do. And the man in there is missing a boot. I bet the dog has it. Let's look in the kennels.\""
+		return "Flick: \"Did you see that? The man in the barracks only has one boot!\""
 	match int(flags.get("kg_watch", 0)):
 		0:
-			return "Flick: \"We have to find the guard who whistles. I can hear him, he's somewhere high up, above the stables.\""
+			return "Flick: \"Shh! Can you hear somebody whistling?\""
 		1:
-			return "Flick: \"Now we need the guard with the birds. The gate closes when you step off its plate, so leave something heavy on it. Then climb up the burnt oak and glide over.\""
+			return "Flick: \"There are birds flying around up there. Do you think somebody feeds them?\""
 		2:
-			return "Flick: \"Now we need the guard who's always cold. He's by the graveyard gate, and his fire has gone out. You can light it for him!\""
+			return "Flick: \"Brr! It's so cold by the graveyard.\""
 		3:
-			return "Flick: \"Now we need the new girl on the great gate, on the east side. Look at the wall there, and then look at the ground.\""
+			return "Flick: \"That gate is enormous! Imagine having to guard it all by yourself.\""
 	if not flag("keep_done"):
-		return "Flick: \"All the guards have been relieved. I think the great door is open now! Let's go and see.\""
+		return "Flick: \"All the guards have gone home. It's so quiet now.\""
 	if flag("game_done"):
 		return "Flick: \"Everything is all right now! But there are still some places on the map that we haven't seen.\""
 	if flag("understair_done") and area == "village":
-		return "Flick: \"Our tree has split open, around the back, by the roots. I'm scared, but I think we have to go in.\""
+		return "Flick: \"Our tree has split open, Ember. I'm scared.\""
 	if flag("understair_done"):
-		return "Flick: \"All of those roots lead to our home. I don't like that. Let's go back to Hearthvale and see if everybody is all right.\""
+		return "Flick: \"All of those roots lead to our home. I don't like that.\""
 	if flag("understair_open"):
-		return "Flick: \"The stairs under the bell in Sunreach are open now. Let's go down there. I'll be right here in your hair.\""
+		return "Flick: \"It's so dark down those stairs. But I'll be right here in your hair.\""
 	if flag("aerie_done"):
-		return "Flick: \"Let's go to Sunreach! Something is knocking under those stairs by the Dawnbell. Have a look through the bars.\""
+		return "Flick: \"Did you hear that? Something is knocking, right under our feet!\"" if area == "town" else "Flick: \"I keep hearing a bell. It must be a really big one.\""
 	if not flag("cn_mouth"):
-		return "Flick: \"The canyon is in the northeast. The wind there blows you back out, but it stops now and then. Repair a wall, hide behind it, wait until the wind stops, and then run to the next one.\""
+		return "Flick: \"Whoa, that wind! Wait, it stopped. No, there it is again.\"" if area == "canyon" else "Flick: \"Listen to that wind! It's coming from somewhere up in the mountains.\""
 	if not flag("cn_met"):
-		return "Flick: \"Somebody is flying kites up on that ledge. Let's ask them about the big door.\""
+		return "Flick: \"Somebody is flying kites up on that ledge!\""
 	if not flag("cn_reed"):
-		return "Flick: \"There's only one wind, and it goes out by the first open door. So we have to close the first one, the Kettle. It used to have a lid, and you can repair that.\""
+		return "Flick: \"The wind comes out of all those holes in the rock. It sounds like somebody blowing on a bottle!\""
 	if not flag("cn_crown"):
-		return "Flick: \"Something heavy has to stay in Grandfather's dish. What about the egg? And there's an old nest blocking the last mouth. Burn it with your wand!\""
+		return "Flick: \"The wind sounds different now. Did you hear it change?\""
 	if not flag("cn_door"):
-		return "Flick: \"All three mouths have to be closed at the same time, so don't repair anything else! Then we can ride up on the last wind.\""
-	return "Flick: \"The big stone feathers are open! Let's fly up there. I'm a little bit nervous. Are you?\""
+		return "Flick: \"It's gone so quiet in here. Where did all that wind go?\""
+	return "Flick: \"The big stone feathers are open! I'm a little bit nervous. Are you?\""
 
 
-## What to do next, told as she comes out of doors with one of the late dungeons behind her.
+## What she is wondering about, told as she comes out of doors with one of the later dungeons behind her.
 func late_goal() -> String:
 	if flag("understair_done"):
 		if flag("game_done"):
 			return ""
-		return "Look at the split root, at the foot of the Roost" if area == "village" else "Go home to Hearthvale"
+		return "See what has happened to the Roost" if area == "village" else "Go home to Hearthvale"
 	if flag("understair_open"):
-		return "Go down the Under-Stair, by the Dawnbell in Sunreach"
+		return "See what's down the stairs in Sunreach"
 	if flag("aerie_done"):
-		return "Go to Sunreach, and see what is knocking under the Dawnbell"
+		return "Find out where that bell is ringing" if not flag("seen_sunreach") else "Listen to the bell in Sunreach"
+	if area != "field":
+		return ""
+	if flag("keep_done"):
+		return "Find out where the wind comes from" if not flag("cn_mouth") else ""
+	if flag("heartwood_done"):
+		return "Find out what happened to the burnt castle"
+	if has_item("ashform") and not flag("burnt_nestwood_gate"):
+		return "See what lives in the big trees"
 	return ""
 
 

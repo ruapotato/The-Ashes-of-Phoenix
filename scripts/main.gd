@@ -24,11 +24,14 @@ var _kept_save_path := ""
 static var boot_mode := ""
 
 const TITLE_HOUR := 7.4
-const FIRST_GOAL := "Find the old blade the village keeps hidden"
+const FIRST_GOAL := "Look around Hearthvale"
+const WAKE_WORDS := "Flick: \"Ember! Ember, wake up! You slept under the tree all night again.\""
+const WAKE_TIME := 2.6
+const BED := Vector2(0.449, 4.3)      # between two roots of the Roost: [bearing, how far from its middle]
 const OPENING: Array[String] = [
 	"People say the Phoenix has died in fire and come back many times, more than anyone can count.",
 	"But this time it has been gone for so long that most people have stopped waiting for it.",
-	"In the village of Hearthvale, under one enormous tree, a girl called Ember is still asleep.",
+	"In the village of Hearthvale, under one enormous tree, a girl called Ember is fast asleep.",
 ]
 
 ## Where each outdoor area sits on the world map: [offset, scale].
@@ -72,10 +75,9 @@ func _ready() -> void:
 			await _show_title()
 		return
 	GameState.new_game()
-	GameState.set_objective("Speak with Elder Cael at the Roost")
+	GameState.set_objective(FIRST_GOAL)
 	await goto("village", true)
-	GameState.show_message("Hearthvale. Home.\n\nMove: {move}     Camera: {cam}\nJump: {jump}     Use / talk: {interact}     Ask Flick: {hint}\nMap and errands: {map}     Music on / off: {mute_music}\n\n(Keyboard and mouse or a controller - the game follows whichever you touch.)")
-	GameState.show_message("Flick: \"Good, you're awake! The old man by the big tree wants to talk to you. And remember, I live in your hair now, so I'm coming too.\"")
+	GameState.show_message("Hearthvale. Home.\n\nMove: {move}     Camera: {cam}\nJump: {jump}     Use / talk: {interact}     Talk to Flick: {hint}\nMap and errands: {map}     Music on / off: {mute_music}\n\n(Keyboard and mouse or a controller - the game follows whichever you touch.)")
 
 
 ## Swap to another area ("village", "hollow", "sanctum" or "field") with a fade.
@@ -185,6 +187,7 @@ func goto(target: String, instant: bool = false) -> void:
 		GameState.dungeon = target
 		GameState.save_game()
 	await get_tree().physics_frame
+	rig.settle()
 	player.frozen = false
 	if not instant:
 		await create_tween().tween_property(hud, "fade", 0.0, 0.35).finished
@@ -305,15 +308,73 @@ func _on_new_game() -> void:
 ## A new game from a black screen: a few lines of framing, then Flick wakes her and says what to do.
 func _begin_new_game() -> void:
 	GameState.new_game()
+	GameState.set_time(6.7)
 	GameState.set_objective(FIRST_GOAL)
 	await goto("village", true)
 	player.frozen = true
 	await hud.play_cards(OPENING)
-	await create_tween().tween_property(hud, "fade", 0.0, 1.4).finished
+	await _wake_up()
+
+
+## She has slept out under the Roost, between two of its roots. Flick wakes her, she gets to her feet, and that is
+## where the game begins.
+func _wake_up() -> void:
+	var village := area as Village
+	var bed := Vector2(Village.ROOST.x + sin(BED.x) * BED.y, Village.ROOST.y + cos(BED.x) * BED.y)
+	player.global_position = village.ground(bed.x, bed.y) + Vector3(0, 0.02, 0)
+	player.rotation.y = BED.x + 1.2
+	GameState.flags["seen_roost"] = true          # (she needs no telling where she is)
+	player.model.play("sleep")
+	rig.yaw = player.rotation.y + PI
+	var cam := Camera3D.new()
+	cam.fov = 46.0
+	add_child(cam)
+	var at: Vector3 = player.global_position
+	var out := Vector3(sin(BED.x), 0, cos(BED.x))
+	var side := Vector3(out.z, 0, -out.x)
+	cam.look_at_from_position(at + out * 2.3 + side * 1.2 + Vector3(0, 1.0, 0), at + Vector3(0, 0.25, 0), Vector3.UP)
+	cam.make_current()
+	create_tween().tween_property(cam, "position", cam.position + out * 0.5 + Vector3(0, 0.25, 0), 9.0).set_trans(Tween.TRANS_SINE)
+	await create_tween().tween_property(hud, "fade", 0.0, 1.8).finished
+	await get_tree().create_timer(1.0).timeout
+	await _read(WAKE_WORDS)
+	player.model.play("wake")
+	var up: Vector3 = at + Vector3(0, 1.2, 0)
+	var tw := create_tween()
+	var from: Vector3 = at + Vector3(0, 0.25, 0)
+	tw.tween_method(func(k: float) -> void: cam.look_at(from.lerp(up, k), Vector3.UP), 0.0, 1.0, 1.6).set_trans(Tween.TRANS_SINE)
+	await get_tree().create_timer(WAKE_TIME).timeout
+	# the view draws back from her face, and comes round behind her
+	rig.pitch = -0.22
+	rig.yaw = player.rotation.y + PI
+	rig.settle()
+	var end_yaw: float = rig.yaw
+	rig.yaw = atan2(cam.global_position.x - at.x, cam.global_position.z - at.z)
+	rig.settle()
+	var a: Transform3D = cam.global_transform
+	var b: Transform3D = rig.camera.global_transform
+	var over := create_tween()
+	over.tween_method(func(k: float) -> void:
+		cam.global_transform = a.interpolate_with(b, k)
+		cam.fov = lerpf(46.0, rig.camera.fov, k), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+	await over.finished
+	rig.camera.make_current()
+	cam.queue_free()
+	var begin: float = rig.yaw
+	var round_ := create_tween()
+	round_.tween_method(func(k: float) -> void: rig.yaw = lerp_angle(begin, end_yaw, k), 0.0, 1.0, 1.3).set_trans(Tween.TRANS_SINE)
+	await round_.finished
 	player.frozen = false
-	GameState.show_message("Flick: \"Ember, wake up! It's me, Flick. I live in your hair now, remember?\"")
-	GameState.show_message("Flick: \"The big stone door up in Northvale was humming all night, and it scared the other birds. I think we should go and see what's wrong.\"")
-	GameState.show_message("Flick: \"We need a few things first. Let's find the old blade that's hidden in the village, then buy a shield, and then go north. If you ever get stuck, press {hint} and ask me.\"")
+
+
+## A page to be read while she is not free to move (she cannot turn it herself then).
+func _read(words: String) -> void:
+	GameState.show_message(words)
+	await get_tree().process_frame
+	while GameState.message_text != "":
+		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
+			GameState.clear_message()
+		await get_tree().process_frame
 
 
 var _fight_cue := ""

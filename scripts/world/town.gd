@@ -226,7 +226,7 @@ func _walls() -> void:
 	# out through the gate the road runs between banks to the field; hills close the rest
 	for side2: float in [-1.0, 1.0]:
 		WorldProps.pennant(self, g0.x + 2.5, side2 * 4.2, Color(0.85, 0.25, 0.15), 7.0)
-	signpost(-50.0, 4.4, PI / 2.0, "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Steps are north, past the Dawnbell. The Yards are east, and the Wash is south.\nThe gates close at sunset, but you can leave through the small door at any time.")
+	signpost(-50.0, 4.4, PI / 2.0, "SUNREACH - City of the Dawn.\n\nThe market square is straight ahead.\nThe Steps are north, past the Dawnbell. The Yards are east, and the Wash is south.")
 
 
 # ---------------------------------------------------------------- the square
@@ -390,7 +390,7 @@ func _belltower() -> void:
 	# a plank toward the terrace house, for anyone with wings
 	var toward: Vector2 = (TERRACE - BELL).normalized()
 	block(t, Vector3(1.5, 0.18, 4.4), Vector3(toward.x * 4.6, height + 0.3, toward.y * 4.6), wood, Vector3(0, atan2(toward.x, toward.y), 0))
-	signpost(BELL.x + 6.5, BELL.y + 8.5, 0.2, "THE DAWNBELL\n\nThis bell rang at sunrise every day for nine hundred years.\nIt stopped on the night the old gate in Northvale lit up.\n\nA note from the Bellwarden: The stairs are open. Please watch your step.")
+	signpost(BELL.x + 6.5, BELL.y + 8.5, 0.2, "THE DAWNBELL\n\nThis bell rang at sunrise every day for nine hundred years.")
 	surface_zones.append([BELL, 6.0, "stone"])
 
 
@@ -475,14 +475,14 @@ func _gallery() -> void:
 	targets.rotation.y = PI / 2.0
 	add_child(targets)
 	targets.finished.connect(_targets_done)
-	signpost(33.5, GALLERY.y - 7.6, -PI / 2.0, "QUILL'S SPARKS AT THE FAIR\n\nHit eight targets before the bell. Five sunstones to play.\nYou need something that shoots sparks. No swords, please.")
+	signpost(33.5, GALLERY.y - 7.6, -PI / 2.0, "QUILL'S SPARKS AT THE FAIR\n\nHit eight targets before the bell. Five sunstones to play.\nNo swords, please.")
 
 
 func play_targets() -> String:
 	if targets.running:
 		return "Barker Quill: \"The clock is running! Tap {flare} to shoot!\""
 	if not GameState.has_item("wand"):
-		return "Barker Quill: \"Come and play! Hit eight targets before the bell and win a prize! Oh, but you need something that shoots sparks. Come back when you have a wand.\""
+		return "Barker Quill: \"Come and play! Hit eight targets before the bell and win a prize! Oh, but you need something that shoots sparks.\""
 	if GameState.is_night():
 		return "Barker Quill: \"Sorry, we're closed. It's too dark to see the targets. Come back in the morning.\""
 	if not GameState.spend_sunstones(5):
@@ -533,18 +533,12 @@ func _counter(id: String, stall_i: int, prompt: String, open: Callable) -> void:
 	shop[id] = it
 
 
-## Shopkeepers have more than one thing to say: a different one each time the shop opens.
-func _next_line(who: String, lines: Array) -> String:
-	var n: int = int(get_meta("greet_" + who, 0))
-	set_meta("greet_" + who, n + 1)
-	var l: Variant = lines[n % lines.size()]
-	return str((l as Callable).call()) if l is Callable else str(l)
-
-
 func open_vessa() -> void:
-	var first: String = "Vessa: \"I wear Voss's hat every day now. Nobody else likes it, but I do. So, what can I get you?\"" if GameState.quest("parcel") == 2 else "Vessa: \"Hello! I have hot tea, and a few unusual things too. Have a look.\""
-	ShopMenu.open_shop(self, {"title": "VESSA'S STALL", "greet": _next_line("vessa", [first,
-			Villager.by_story([["ashform", "Vessa: \"You smell like smoke. Have you been up on the mountain? Be careful up there.\""], ["", "Vessa: \"If you see my brother Voss out on the west road, tell him to come home for dinner. I'm not even mad anymore. Well, a little.\""]])]),
+	ShopMenu.open_shop(self, {"title": "VESSA'S STALL", "greet": Villager.by_story([
+			["q:parcel=2", "Vessa: \"I wear Voss's hat every day now. Nobody else likes it, but I do. So, what can I get you?\""],
+			["ashform", "Vessa: \"You smell like smoke. Have you been up on the mountain? Be careful up there.\""],
+			["wand", "Vessa: \"If you see my brother Voss out on the west road, tell him to come home for dinner. I'm not even mad anymore. Well, a little.\""],
+			["", "Vessa: \"Hello! I have hot tea, and a few unusual things too. Have a look.\""]]).call(),
 		"wares": [
 			{"id": "tea", "name": "Ember tea", "price": 5, "pic": ShopPics.ember_tea, "what": "A hot, sweet tea. Fills up all your hearts.",
 				"no": func() -> String: return "Vessa: \"You're not hurt, so you don't need any tea. Keep your money.\"" if GameState.whole() else "",
@@ -571,8 +565,9 @@ func open_vessa() -> void:
 
 
 func open_oda() -> void:
-	ShopMenu.open_shop(self, {"title": "ODA'S BREAD", "greet": _next_line("oda", ["Oda: \"Would you like a sunbun? They're fresh, and they'll make you feel better. They're two sunstones each.\"",
-			"Oda: \"My oven stone came from the old city wall. It has been warm for nine hundred years, and nobody knows why. It bakes very good bread.\""]),
+	ShopMenu.open_shop(self, {"title": "ODA'S BREAD", "greet": Villager.by_story([
+			["ashform", "Oda: \"My oven stone came from the old city wall. It has been warm for nine hundred years, and nobody knows why. It bakes very good bread.\""],
+			["", "Oda: \"Would you like a sunbun? They're fresh, and they'll make you feel better. They're two sunstones each.\""]]).call(),
 		"wares": [{"id": "bun", "name": "Sunbun", "price": 2, "pic": ShopPics.sunbun, "what": "Baked this morning. Fills up one heart.",
 			"no": func() -> String: return "Oda: \"You're not hurt, so save your money. Come back when you're hungry.\"" if GameState.whole() else "",
 			"poor": "Oda: \"They're two sunstones each. You don't have enough yet, sorry.\"",
@@ -627,8 +622,7 @@ func _people() -> void:
 		Villager.by_story([["night", "Fruiterer Pell: \"We're closed. Come back tomorrow.\""], ["flag:pyre_open", "Fruiterer Pell: \"Did you hear that the Pyre Pass is open again? Now I can sell my apples to the people up in Cinderford.\""], ["", "Fruiterer Pell: \"These apples come from the farm at Millbrook. They're very sweet, because the ground there is always warm.\""]]),
 	])
 	_keeper(4, {"robe": Color(0.55, 0.40, 0.66), "hair": Color(0.25, 0.16, 0.10), "hat": "hood"}, [
-		"Draper Lune: \"I have cloth in every color except red. People here don't wear that red anymore. They say it belongs to someone.\"",
-		Villager.by_story([["phoenix_plume&!wand", "Draper Lune: \"That's a beautiful feather on your belt. Don't sell it to anyone, not even to me.\""], ["", "Draper Lune: \"You look a lot like the statue in the square. Has anyone ever told you that?\""]]),
+		Villager.by_story([["phoenix_plume&!wand", "Draper Lune: \"That's a beautiful feather on your belt. Don't sell it to anyone, not even to me.\""], ["wand", "Draper Lune: \"You look a lot like the statue in the square. Has anyone ever told you that?\""], ["", "Draper Lune: \"I have cloth in every color except red. People here don't wear that red anymore. They say it belongs to someone.\""]]),
 	])
 	_keeper(5, {"robe": Color(0.70, 0.44, 0.26), "hair": Color(0.60, 0.58, 0.55), "apron": true}, [
 		"Potter Hask: \"Please be careful with my pots. If you really want to break some, use the old ones in the alleys. I don't need those.\"",
@@ -644,10 +638,10 @@ func _people() -> void:
 			["flag:understair_open", "Bellwarden Harrow: \"The stairs are open now. I wanted to go down and look, but I'm too scared.\""],
 			["night", "Bellwarden Harrow: \"I walk around the square at night to keep watch. The knocking under the stairs is always louder after dark.\""],
 			["ashform", "Bellwarden Harrow: \"You've been inside the mountain, haven't you? You look different. But please stay away from the Under-Stair. It isn't time for that yet.\""],
+			["flag:pyre_open", "Bellwarden Harrow: \"My family has looked after that bell for nine hundred years. The girl who lit it gave us the key. She said, 'Ring it until I come back.' We're still waiting for her.\""],
 			["", "Bellwarden Harrow: \"The Dawnbell hasn't rung since the old gate in Northvale lit up. I went up at sunrise, and the rope was on the floor. Someone had cut it from below.\""]]),
-		"Bellwarden Harrow: \"My family has looked after that bell for nine hundred years. The girl who lit it gave us the key. She said, 'Ring it until I come back.' We're still waiting for her.\"",
-		"Bellwarden Harrow: \"Nobody can go down the Under-Stair. The people down there are asleep, and I don't want anyone to wake them up.\"",
 	])
+	harrow.trader = "harrow"
 	harrow.routine = [[0.0, Vector2(4.0, 6.0)], [6.0, Vector2(BELL.x - 6.0, BELL.y + 9.0)], [20.0, Vector2(4.0, 6.0)]]
 	# the gate guard on the inside
 	villager(-51.0, -4.2, PI / 2.0, {"robe": Color(0.75, 0.20, 0.16), "hair": Color(0.3, 0.2, 0.12), "hat": "cap", "scale": 1.1}, [
@@ -655,14 +649,12 @@ func _people() -> void:
 	])
 	# townsfolk about their day
 	var a := villager(-20.0, 2.0, 0.0, {"robe": Color(0.40, 0.56, 0.40), "hair": Color(0.50, 0.28, 0.14), "basket": true}, [
-		Villager.by_story([["wand", "Marketgoer Anwen: \"Is that a real wand? My gran used to tell me a story about a girl with a wand. She walked into the lake, and the water moved out of her way.\""], ["", "Marketgoer Anwen: \"I need bread and fruit, and then I'm going home. The bread here is really good, you should try it.\""]]),
-		"Marketgoer Anwen: \"Are you from Hearthvale? I heard your bridge broke on the same night our bell stopped ringing. That's strange, isn't it?\"",
+		Villager.by_story([["flag:pyre_open", "Marketgoer Anwen: \"Are you from Hearthvale? I heard your bridge broke on the same night our bell stopped ringing. That's strange, isn't it?\""], ["wand", "Marketgoer Anwen: \"Is that a real wand? My gran used to tell me a story about a girl with a wand. She walked into the lake, and the water moved out of her way.\""], ["", "Marketgoer Anwen: \"I need bread and fruit, and then I'm going home. The bread here is really good, you should try it.\""]]),
 	])
 	a.routine = [[0.0, _ring(210.0, 20.0)], [7.0, _ring(335.0, 8.2)], [10.0, _ring(65.0, 8.2)], [13.0, Vector2(-8.5, -6.6)], [15.5, _ring(120.0, 8.2)], [18.5, _ring(210.0, 20.0)]]
 	a.indoors_at_night = true
 	var b := villager(10.0, 20.0, 0.0, {"robe": Color(0.50, 0.38, 0.26), "hair": Color(0.20, 0.14, 0.10), "hat": "straw", "scale": 1.05}, [
-		"Carter Bram: \"I carry flour for the mill. I used to drive to Hearthvale too, before the bridge broke. I liked the people there.\"",
-		Villager.by_story([["night", "Carter Bram: \"I'm going home to bed. You should too.\""], ["", "Carter Bram: \"Stay on the road after dark. I can run away from the cinderlings, but not from those pale lights. They scare me.\""]]),
+		Villager.by_story([["night", "Carter Bram: \"I'm going home to bed. You should too.\""], ["", "Carter Bram: \"I carry flour for the mill. I used to drive to Hearthvale too, before the bridge broke. I liked the people there.\""]]),
 	])
 	b.routine = [[0.0, _ring(62.0, 20.5)], [6.0, Vector2(-30.0, 1.5)], [9.0, Vector2(1.6, 12.2)], [12.0, Vector2(26.0, -2.0)], [16.0, Vector2(-30.0, 1.5)], [19.0, _ring(62.0, 20.5)]]
 	b.indoors_at_night = true
@@ -670,7 +662,6 @@ func _people() -> void:
 		var nm: String = kid[0]
 		var c := villager((kid[3] as Vector2).x, (kid[3] as Vector2).y, 0.0, {"robe": kid[1], "hair": kid[2], "scale": 0.72}, [
 			"%s: \"We're playing Phoenix and Ash! I'm the Phoenix, so I burn up and then I come back.\"" % nm,
-			"%s: \"Nobody wants to be the Ash, because the Ash never gets to come back.\"" % nm,
 		])
 		c.routine = [[0.0, _ring(152.0, 20.0)], [8.0, kid[3]], [18.5, _ring(152.0, 20.0)]]
 		c.wander_radius = 4.0
@@ -697,7 +688,7 @@ func read_board() -> void:
 				GameState.save_game()
 				GameState.show_message("You hand in your strip with five cinderlings on it.\n\nA clerk opens a little window behind the board and gives you FORTY SUNSTONES.")
 			else:
-				GameState.show_message("NOTICE: Cinderling reward. You have %d of 5.\n\nYou will find them away from the roads by day, and close to the roads at night." % kills)
+				GameState.show_message("NOTICE: Cinderling reward. You have %d of 5." % kills)
 		_:
 			GameState.show_message("Someone has stamped PAID on the cinderling notice.")
 	GameState.show_message("There are some other notices:\n\n\"KITE HILL RUN, southwest of the Circle. Ask for Jory. You need wings.\"\n\"LOST: one small phoenix chick. - Maren, Hearthvale\"\n\"I BUY FISH, best from Mirrormere. - Brill\"\n\"PLEASE stay out of Nestwood. People get lost there.\"")

@@ -96,7 +96,7 @@ func _build_organ() -> void:
 	_light(o + Vector3(6, 3.4, -4), Color(1.0, 0.84, 0.60), 2.0, 9.0)
 	dress_room("organ", 7, [spot("organ", 350, 0), spot("organ", 334, 0), spot("organ", 318, 0), spot("organ", 302, 0), spot("organ", 30, 0), spot("organ", 60, 0), spot("organ", 90, 0), spot("organ", 180, 0), spot("organ", 200, 0)])
 	pots([spot("organ", 128, 1.4), spot("organ", 134, 1.5)])
-	_say("organ", "The whole room is one giant organ.\n---\nFlick: \"Can we play it? Try covering some of the holes!\"")
+	_say("organ", "The whole room is one giant organ.\n---\nFlick: \"Can we play it?\"")
 	_blow_flutes()
 
 
@@ -481,7 +481,7 @@ func _drive(k: int, way: int) -> void:
 				GameState.set_objective("Two far winds are up. Look before you jump")
 				tell("The rope unwinds. Far away in the canyon, two stone chimneys start to blow. The wind in the Windpipe gets stronger, too.\n---\nFlick: \"Those are way out there! Do we have to fly to them?\"")
 			else:
-				tell("The rope winds up the wrong way. Outside, something closes even tighter.\n---\nFlick: \"That's the right wheel, but we have to turn it the other way around.\"")
+				tell("The rope winds up the wrong way. Outside, something closes even tighter.\n---\nFlick: \"That didn't sound right.\"")
 		"bell":
 			Sfx.play("bell", -2.0, 1.0)
 			if once("bell"):
@@ -610,9 +610,9 @@ func _what_next() -> void:
 	if done("line") and done("kite"):
 		GameState.set_objective("Fly the weather kite in the Windpipe")
 	elif done("line"):
-		GameState.set_objective("The line is found. The weather kite itself is somewhere very quiet")
+		GameState.set_objective("The string is found. Now for the weather kite")
 	elif done("kite"):
-		GameState.set_objective("The weather kite is found. Its line is on the Far Stack")
+		GameState.set_objective("The weather kite is found. Now for its string")
 
 
 ## The canyon does not let anybody fall far.
@@ -654,7 +654,7 @@ func _build_bunks() -> void:
 	fluff(Vector3(-4.6, D3, -17.8), 1.2, 81)
 	fluff(Vector3(3.8, D3, -38.0), 1.3, 82)
 	dress_room("bunks", 5, [Vector3(-9, 0, -24), Vector3(9, 0, -24), Vector3(-9, 0, -30), Vector3(9, 0, -30), Vector3(7, 0, -18), Vector3(-7, 0, -18), Vector3(7, 0, -37), Vector3(-7, 0, -37)])
-	_say("bunks", "There is no wind in here at all.\n\nThe dust hangs in the air and does not move. Even your footsteps sound strange.\n---\nFlick, whispering: \"The wind can't help you in here. You only have your three wing beats.\"")
+	_say("bunks", "There is no wind in here at all.\n\nThe dust hangs in the air and does not move. Even your footsteps sound strange.\n---\nFlick, whispering: \"It's too quiet. Even my feathers won't move.\"")
 	_pack("bunks", "bunks", [["L", Vector3(-3.0, D3 + 0.1, -18.2)]])
 	_pack("bunks2", "bunks", [["L", Vector3(-3.4, D3 + 0.1, -38.6)]], func() -> bool: return player().global_position.z < -34.0)
 
@@ -798,7 +798,7 @@ func _at_post() -> void:
 		mark("kiteup")
 		_show_weather()
 		GameState.set_objective("Bring the weather kite level with the gold hook")
-		tell("You tie the golden string to the kite, hold it out over the edge, and let go.\n\nIt falls, and then the wind in the Windpipe catches it. But it stays a long way down.\n---\nFlick: \"There are open shutters all the way down the shaft. The wind is getting out! We have to close them.\"")
+		tell("You tie the golden string to the kite, hold it out over the edge, and let go.\n\nIt falls, and then the wind in the Windpipe catches it. But it stays a long way down.\n---\nFlick: \"There are open shutters all the way down the shaft. The wind is getting out!\"")
 	else:
 		tell("You can fly a kite from this post, inside the Windpipe. Next to it is a pole with colored marks, and one of them is gold.\n\nThe hook for the kite is empty. The one for the string: %s." % ("it is empty too" if not done("line") else "you have the string"))
 
@@ -826,7 +826,7 @@ func _tick_weather(delta: float) -> void:
 		mark("hooked")
 		pin_it.enabled = true
 		Sfx.play("quest", -3.0)
-		GameState.set_objective("The lid is wound. Pull its pin, up at the kite-post")
+		GameState.set_objective("The lid is trying to open")
 		tell("CLICK! The weather kite has reached the hook, and the hook is turning.\n\nHigh above you, the lid is trying to open, but there is still a pin in it.")
 
 

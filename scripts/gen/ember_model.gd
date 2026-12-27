@@ -5,7 +5,7 @@ extends Node3D
 
 const SKIN := Color(0.98, 0.72, 0.58)
 const HAIR_ROOT := Color(0.78, 0.05, 0.03)
-const HAIR_TIP := Color(1.0, 0.42, 0.05)
+const HAIR_TIP := Color(0.98, 0.27, 0.035)
 const TUNIC := Color(0.74, 0.11, 0.10)
 const TUNIC_DARK := Color(0.50, 0.06, 0.09)
 const GOLD := Color(1.0, 0.74, 0.22)
@@ -53,10 +53,13 @@ const HAND_SCALE := 1.42           # hands were modelled small; scaled up about 
 const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding, in torso space
 const UPPER_ARM := 0.255
 const FOREARM := 0.238
-const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands, sparks)
+const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands): when she stands in a fire...
+const HAIR_CALM := 0.24           # ...and the rest of the time
+const HAIR_PACE := 0.36           # and how fast it moves then, against its pace in a fire
 const HAIR_SPEED := 2.2          # how fast the flames in it change shape when she stands in a fire
-const HAIR_SPRING := [70.0, 7.0]
-const HAIR_SWING := 2.6          # how far the locks swing per metre of spring offset
+const HAIR_SPRING := [240.0, 24.0]
+const HAIR_SWING := 0.4          # how far the locks swing per metre of spring offset (and in a fire)
+const HAIR_SWING_FIRE := 4.5
 const BUST_SPRING := [105.0, 14.0]      # these two bones move straight up and down only (see _build_body)
 const BUST_LIMIT := 0.026
 const BUST_CENTER := Vector3(0.056, 0.350, 0.060)
@@ -83,11 +86,13 @@ var _shield_arm_feathers: Array[MeshInstance3D] = []
 var _shield_rest: Transform3D
 var _shield_fittings: Node3D
 var _has_shield := true
+var _hands_loose: Array[bool] = [false, false]      # nothing in it: open when she stands, a fist when she runs
 var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
 var wings: Array[Node3D] = []
 var in_fire := false
-var _hair_pace := 0.5
+var _hair_pace := HAIR_PACE
+var blaze := 0.0                 # 0 = her hair is calm, 1 = she stands in a fire
 var _hair_clock := 0.0
 var _hair_springs: Array[Spring3] = []
 var _hair_back_out: Array[Vector3] = []
@@ -110,10 +115,10 @@ func _init() -> void:
 	_m_skin = Mats.toon(SKIN, {"rim": 0.35, "rim_color": Color(1.0, 0.75, 0.6), "outline_color": Color(0.35, 0.12, 0.08)})
 	_m_tunic = Mats.toon(TUNIC, {"rim": 0.3})
 	_m_gold = Mats.toon(GOLD, {"spec": 0.8, "rim": 0.5, "emission": Color(0.25, 0.14, 0.0)})
-	_m_hair = Mats.flame(HAIR_ROOT, HAIR_TIP, 0.9)
+	_m_hair = Mats.flame(HAIR_ROOT, HAIR_TIP, 0.50)
 	_m_hair.set_shader_parameter("grad_pow", 2.2)
 	for m: ShaderMaterial in [_m_hair, _m_hair.next_pass]:
-		m.set_shader_parameter("fire", HAIR_FIRE)
+		m.set_shader_parameter("fire", HAIR_CALM)
 	_m_fringe = Mats.toon(HAIR_ROOT, {"color2": Color(0.95, 0.22, 0.04), "gradient": 0.8, "grad_pow": 2.0, "rim": 0.5, "rim_color": Color(1.0, 0.6, 0.3), "outline_color": Color(0.30, 0.03, 0.02)})
 	_build_body()
 	_build_head()
@@ -360,6 +365,7 @@ func set_grip(left: bool, right: bool, wand: bool = false) -> void:
 	_has_wand = wand
 	for i in 2:
 		var closed: bool = left if i == 0 else right
+		_hands_loose[i] = not closed
 		_hands_fist[i].visible = closed
 		_hands_open[i].visible = not closed
 	_has_shield = left
@@ -590,14 +596,14 @@ func _build_hair() -> void:
 		var sideness: float = clampf(1.0 + cos(th), 0.0, 1.0)   # 1 beside the face, 0 at the back
 		var length: float = (0.40 + 0.11 * phi / 1.3 + _rng.randf_range(-0.05, 0.07) - frontness * 0.16) * lerpf(1.0, 0.50, sideness * sideness)
 		var backness: float = clampf(-cos(th), 0.0, 1.0)
-		var puff: float = (0.07 + 0.05 * _rng.randf() + 0.03 * sin(phi)) * (0.45 + 0.55 * backness)
+		var puff: float = (0.058 + 0.042 * _rng.randf() + 0.024 * sin(phi)) * (0.45 + 0.55 * backness)
 		var p1 := out * puff + Vector3(0, 0.05, 0)
-		var p2 := out * (puff + 0.07) + Vector3(0, -length * 0.45, -0.01)
+		var p2 := out * (puff + 0.055) + Vector3(0, -length * 0.45, -0.01)
 		var p3 := out * (puff + 0.02 + _rng.randf() * 0.07) + Vector3(_rng.randf_range(-0.04, 0.04), -length, -0.03 + frontness * 0.06)
 		var piv := _joint(head, p0)
 		hair_back.append(piv)
 		_hair_back_out.append(out)
-		_curl(piv, p1, p2, p3, out, _rng.randf_range(0.022, 0.034), length / _rng.randf_range(0.19, 0.25), _rng.randf_range(0.030, 0.040))
+		_curl(piv, p1, p2, p3, out, _rng.randf_range(0.019, 0.030), length / _rng.randf_range(0.19, 0.25), _rng.randf_range(0.027, 0.036))
 
 
 # ---------------------------------------------------------------- tail feathers
@@ -810,14 +816,23 @@ func _build_tail() -> void:
 
 # ---------------------------------------------------------------- animation
 
-## Moves the fire in her hair on: at full speed when she stands in a fire, at half that otherwise. (Counted here
+## Moves the fire in her hair on: at full speed when she stands in a fire, slowly otherwise. (Counted here
 ## rather than in the shader, so that a change of pace never makes the flames jump.)
 func _tick_hair(delta: float) -> void:
-	_hair_pace = lerpf(_hair_pace, 1.0 if in_fire else 0.5, 1.0 - exp(-3.0 * delta))
+	var was: float = blaze
+	blaze = move_toward(blaze, 1.0 if in_fire else 0.0, delta * 1.5)
+	_hair_pace = lerpf(HAIR_PACE, 1.0, blaze)
+	if blaze != was:          # (left alone otherwise: some who wear her shape have no fire in their hair)
+		_m_hair.set_shader_parameter("fire", lerpf(HAIR_CALM, HAIR_FIRE, blaze))
+		(_m_hair.next_pass as ShaderMaterial).set_shader_parameter("fire", lerpf(HAIR_CALM, HAIR_FIRE, blaze))
 	_hair_clock = fposmod(_hair_clock + delta * HAIR_SPEED * _hair_pace, 10000.0)
 	_m_hair.set_shader_parameter("fire_clock", _hair_clock)
 	if _m_hair.next_pass != null:
 		(_m_hair.next_pass as ShaderMaterial).set_shader_parameter("fire_clock", _hair_clock)
+
+
+func hair_swing() -> float:
+	return lerpf(HAIR_SWING, HAIR_SWING_FIRE, blaze)
 
 
 ## Keeps a hair lock from swinging inward through the head, neck or shoulders.
@@ -849,7 +864,9 @@ func animate(delta: float, speed: float, airborne: bool = false, vel_y: float = 
 ## in her own space), "ash_out", "ash_in", "use", "chest", "item", "read", "talk", "flicktalk",
 ## the idle fidgets "look", "flick", "stretch", "blade", "hip", and the combat moves "jump_attack"
 ## (sword up overhead; holds until "jump_attack_land", the strike and low lunge), "hop_left",
-## "hop_right" (0.35 s, guard stays up) and "backflip" (0.55 s). A name it does not know does nothing.
+## "hop_right" (0.72 s, guard stays up) and "backflip" (0.55 s). A name it does not know does nothing.
+## "sleep": she lies curled on her right side at the model's origin, head toward -X, from the very next frame until
+## "wake" (2.55 s: up on an arm, sits, rubs an eye, stands with her feet on the origin). Talk and finds do not stir her.
 func play(action: String, dir: Vector3 = Vector3.ZERO) -> void:
 	anim.play(action, dir)
 

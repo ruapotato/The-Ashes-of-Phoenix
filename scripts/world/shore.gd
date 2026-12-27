@@ -267,6 +267,7 @@ func _growth() -> void:
 				bush(x, z)
 		if placed > 34:
 			break
+	add_child(WorldTufts.new(self, WorldTufts.beside_paths(self, 61, 26, 112.0, 7.0)))
 
 
 ## Many of one thing, drawn at once, cut up by the map square.

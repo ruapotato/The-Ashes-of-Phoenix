@@ -143,10 +143,7 @@ func take_hit(from: Node3D, _dmg: int) -> void:
 		Sfx.play("block", -8.0, 0.7)
 		if not GameState.flags.get("briar_seen", false):
 			GameState.flags["briar_seen"] = true
-			if GameState.flags.get("earwig", false):
-				GameState.show_message("Your sword cannot cut these black thorns. They are IRONBRIAR.\n\nFlick: \"Your sword doesn't work, but Pinch has really strong pincers. Let's get her to do it.\"")
-			else:
-				GameState.show_message("Your sword cannot cut these black thorns. They are IRONBRIAR.\n\nFlick: \"Your sword just bounces off. We need something much stronger to cut this, like giant scissors.\"")
+			GameState.show_message("Your sword cannot cut these black thorns. They are IRONBRIAR.\n\nFlick: \"Your sword just bounces off!\"")
 		return
 	cuts += 1
 	_leaves.restart()

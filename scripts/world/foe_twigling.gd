@@ -535,19 +535,3 @@ func die() -> void:
 	if pack_ and is_instance_valid(pack_.coal) and pack_.coal.mode == "held" and pack_.coal.to_who == self:
 		pack_.coal.fall_down()
 	super()
-
-
-## The knot comes undone and it is only sticks again.
-func die_pose(k: float) -> void:
-	var f: float = smoothstep(0.0, 0.6, k)
-	for i in 2:
-		var sx: float = 1.0 if i == 0 else -1.0
-		_arms[i].position += Vector3(sx * 0.02, -0.018, 0.01) * (1.0 - k)
-		_arms[i].rotation.z += sx * 0.13 * (1.0 - k)
-		_legs[i].rotation.x += sx * 0.1 * (1.0 - k)
-	_head.position.y = lerpf(0.90, 0.10, f * f)
-	_head.position.z = 0.02 + f * 0.35
-	_head.rotation.x = f * 2.6
-	body.scale.y = maxf(0.05, body.scale.y - 0.02 * f)
-	if k > 0.7:
-		body.scale = body.scale * 0.9

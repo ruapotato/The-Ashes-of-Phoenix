@@ -114,7 +114,7 @@ func locked_door(pos: Vector3, along_x: bool, boss: bool = false, id: String = "
 			return          # already open: it takes no second key
 		if boss and not GameState.boss_key:
 			chains.rattle()
-			GameState.show_message("Locked. The door is held shut by three gold chains and a big lock with a burning feather on it.\n\nThe key must be somewhere in here.")
+			GameState.show_message("Locked. The door is held shut by three gold chains and a big lock with a burning feather on it.")
 		elif not boss and GameState.keys <= 0:
 			chains.rattle()
 			GameState.show_message("Locked. You need a small key to open this door.")
@@ -459,6 +459,37 @@ func _set_door(d: StaticBody3D, open: bool) -> void:
 
 
 ## A fire target that was lit on an earlier visit burns again, silently.
+## A fight that will not go her way. When she has fallen twice in it, or a minute and a half goes by in which nothing changes
+## (`key`: whatever a blow that counts would change), Flick says the one thing he has noticed: what is to be seen, never
+## what to do. Once for each `part` of a fight. Call it every frame while the fight is on.
+const NUDGE_FALLS := 2
+const NUDGE_DRY := 90.0
+var _nudge_falls := 0
+var _nudge_down := false
+var _nudge_dry := 0.0
+var _nudge_part := -1
+var _nudge_key: Variant = null
+var _nudged := {}
+
+func nudge(ember: EmberPlayer, delta: float, part: int, key: Variant, seen: String) -> void:
+	if ember.dying != _nudge_down:
+		_nudge_down = ember.dying
+		if _nudge_down:
+			_nudge_falls += 1
+	if ember.dying or GameState.message_text != "":
+		return
+	if part != _nudge_part or key != _nudge_key:
+		_nudge_part = part
+		_nudge_key = key
+		_nudge_dry = 0.0
+	_nudge_dry += delta
+	if _nudged.has(part) or _nudge_dry < (6.0 if _nudge_falls >= NUDGE_FALLS else NUDGE_DRY):
+		return
+	_nudged[part] = true
+	_nudge_falls = 0
+	GameState.show_message(seen)
+
+
 func _relight(t: FireTarget) -> void:
 	t.lit = true
 	t._flames.visible = true

@@ -142,18 +142,18 @@ func main_node() -> Node:
 ## What Flick says here when he is asked. (Nothing in the Ashlands has to be done, so mostly he wonders about things.)
 static func hint() -> String:
 	if GameState.flag("al_out"):
-		return "Flick: \"All of the chairs are looking north, and that's where our home is. Can we go back and see if everybody is all right?\""
+		return "Flick: \"All of the chairs are looking north, and that's where our home is.\""
 	if not range(1, 5).any(func(n: int) -> bool: return GameState.flag("al_seen_f%d" % n)):
-		return "Flick: \"There's an iron basket on a post by the gate, with dry wood in it. Let's light it! I don't like how grey everything is.\""
+		return "Flick: \"There's an iron basket on a post by the gate. I wonder who put it there.\""
 	if int(GameState.flags.get("al_letter", 0)) == 1:
-		return "Flick: \"Number Six is on the north side of the street, at the east end, under all that ash. If we light a fire further east, the ash will go there.\""
+		return "Flick: \"That poor boy with the letter! How do you lose a whole house?\""
 	if not GameState.flag("al_seen_f3"):
-		return "Flick: \"The ash always goes to the nearest warm thing. So if we want to see what's under a hill, we have to light a fire somewhere else.\""
+		return "Flick: \"The ash never stays in one place. I think it's cold, and it's looking for something.\""
 	if not GameState.flag("al_seen_f4"):
-		return "Flick: \"There's a fourth fire, far to the south, past the boat. And when the ash piles up over there, you can climb up on it!\""
+		return "Flick: \"There's something far away in the south. Is that a BOAT?\""
 	if not GameState.flag("al_egg_told"):
-		return "Flick: \"That big pile of ash by the tree doesn't care about the fires. It needs something even warmer. What about your egg?\""
-	return "Flick: \"The ash follows the egg everywhere! Put the egg in that big stone hand. Then the ash will go there, and we can see what's under the tree.\""
+		return "Flick: \"That big pile of ash by the tree doesn't care about the fires. So what DOES it like?\""
+	return "Flick: \"The ash follows the egg everywhere! It's a bit creepy.\""
 
 
 # ---------------------------------------------------------------- the ground
@@ -450,9 +450,9 @@ func _show(i: int, first: bool) -> void:
 	ember.frozen = false
 	_showing = false
 	if first:
-		say("Flick: \"The whole hill just got up, and it went TOWARD the fire!\"\n---\nFlick: \"Let's go and see what was under it!\"")
+		say("Flick: \"The whole hill just got up, and it went TOWARD the fire!\"")
 	else:
-		say(["Flick: \"There it goes! Now Dorcas has her step back.\"", "Flick: \"Look, there's half a street under there!\"", "Flick: \"Now the other end of the street is free. And there's a door in that big bottle-shaped house!\"", "Flick: \"The ash went over to the boat! I think you can walk up on it now.\""][i])
+		say(["Flick: \"There it goes! Now Dorcas has her step back.\"", "Flick: \"Look, there's half a street under there!\"", "Flick: \"Now the other end of the street is free. And there's a door in that big bottle-shaped house!\"", "Flick: \"The ash went all the way over to the boat!\""][i])
 
 
 # ---------------------------------------------------------------- light and air

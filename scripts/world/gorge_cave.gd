@@ -522,6 +522,7 @@ func _hall() -> void:
 		_block(sb, Vector3(1.2, 0.8, 1.6), Vector3(0, 0.38, 0), 0.1)
 		if a4 > 0.0:
 			_block(sb, Vector3(1.0, 0.7, 1.1), Vector3(0.05, 1.12, 0.1), 0.4)
+	GorgePlaces.board_at(g, on(HALL, 0.42, 17.4, QUAY), atan2(-cos(0.42), -sin(0.42)), "RAFTMEN, TAKE CARE!\n\nThe old one swims here. Stay out of the water in front of it.\nThe herons ride on its back all day. It never looks up.")
 	# the stair that was
 	var st := WorldProps.body(g, on(HALL, PI, 19.3, 0.0), 0.0)
 	for k2 in 3:

@@ -138,6 +138,7 @@ func _build_harp() -> void:
 		var a: float = TAU * k / 6.0 + PI / 6.0
 		var v := vent(c + Vector3(cos(a), 0, sin(a)) * 11.4, 1.7, 10.5, 7.5, true)
 		harp_vents.append(v)
+	carving(c + Vector3(4.2, 0, 13.0), 0.2, "THE HARP'S SIX VENTS\n\nPlease keep the vents clear. Anything light that is put down on one goes straight UP, into whatever is above it.")
 	# the great cowl, up on the wall over the north door, in more pieces than anything ought to be
 	b_great = _cowl_on(c + Vector3(0, 8.9, -15.6), 0.0, "great_cowl", 2.0)
 	b_great.centre = Vector3(0, 3.6, 0)
@@ -196,6 +197,7 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 	elif boss_state == 1:
 		if inside:
 			_out_t = 0.0
+			nudge(ember, delta, boss.stage, boss.hp, ["Flick: \"It has a thin spot on the back of its neck.\"", "Flick: \"All the dust over the vents flies up and sticks to it.\"", "Flick: \"That big wind pipe up on the wall is still in pieces.\""][clampi(boss.stage, 1, 3) - 1])
 		elif not ember.hatching:
 			if p.z > -15.4 and p.z < -4.0 or here == "shaft4":
 				boss_state = 0

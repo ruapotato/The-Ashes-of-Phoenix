@@ -36,13 +36,15 @@
   "WEST pan goes down. The west",
   "You write it on your hand.  to",
   "The WEST pan goes down. The west",
-  "The EAST pan goes down. The east", "^You have an? (black )?(LONG SCARF|OLD BELL|SURVEYOR|BRASS SPY|SACK OF|GIANT LEEK|JAR OF|SKY STONE|BAR OF)",
+  "The EAST pan goes down. The east",
+  "^You have an? (black )?(LONG SCARF|OLD BELL|SURVEYOR|BRASS SPY|SACK OF|GIANT LEEK|JAR OF|SKY STONE|BAR OF)",
   "You write the number on your hand\\.  to"
  ],
  "skip_in": [
   "game_state:QUESTS",
   "game_state:NEXT_GOAL",
   "game_state:late_goal",
+  "game_state:arms_goal",
   "world/hollow_ending:CREDITS"
  ],
  "keys": {
@@ -58,7 +60,8 @@
   "hint": "the hint button",
   "whistle": "the whistle button",
   "map": "the map button",
-  "pause": "the pause button", "drink": "the drink button"
+  "pause": "the pause button",
+  "drink": "the drink button"
  },
  "names": {
   "Flick": "flick",
@@ -143,7 +146,26 @@
   "Henkeeper Dalla": "dalla",
   "Granny Iseult": "iseult",
   "Tibb": "tibb",
-  "Sorrel": "sorrel", "Postwoman Petra": "petra", "Sella": "sella", "Wim": "wim", "Old Abel": "abel", "Magda": "magda", "Boatman Corwin": "corwin", "Kit": "kit", "Dill": "dill", "Glassblower Tobias": "tobias", "Cooper Rolf": "rolf", "Old Odger": "odger", "Lorcan": "lorcan", "Mrs Amble": "amble", "Nettie": "nettie", "Greta": "greta", "Isolde": "isolde", "Bettina": "bettina", "Granny Ines": "ines", "Rolf": "rolf"
+  "Sorrel": "sorrel",
+  "Postwoman Petra": "petra",
+  "Sella": "sella",
+  "Wim": "wim",
+  "Old Abel": "abel",
+  "Magda": "magda",
+  "Boatman Corwin": "corwin",
+  "Kit": "kit",
+  "Dill": "dill",
+  "Glassblower Tobias": "tobias",
+  "Cooper Rolf": "rolf",
+  "Old Odger": "odger",
+  "Lorcan": "lorcan",
+  "Mrs Amble": "amble",
+  "Nettie": "nettie",
+  "Greta": "greta",
+  "Isolde": "isolde",
+  "Bettina": "bettina",
+  "Granny Ines": "ines",
+  "Rolf": "rolf"
  },
  "quotes": [
   [
@@ -217,11 +239,6 @@
    "ysolde"
   ],
   [
-   "world/village_build",
-   "the watchman calls",
-   "brandt"
-  ],
-  [
    "world/world_field",
    "the guard calls",
    "guard"
@@ -269,10 +286,6 @@
   [
    " was the wrong ring.",
    "1..12"
-  ],
-  [
-   " of the five. They're at the Stair Tree",
-   "0..4"
   ],
   [
    "Marta Gudge: \"\u0000",
@@ -332,10 +345,6 @@
     "50",
     "60"
    ]
-  ],
-  [
-   "The shield is 50 sunstones, and you have",
-   "0..49"
   ],
   [
    "The tea is five sunstones, and you have",
@@ -453,26 +462,6 @@
    ]
   ],
   [
-   "These lamps are still burning: ",
-   [
-    "the one in the chapel (pull the bell rope above the door, by the stairs)",
-    "the one by the graves (go through that narrow door as ash)",
-    "the one in the garden (blow out the small lamp, and see what opens in the dark)",
-    "the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
-    "the one by the graves (go through that narrow door as ash), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)",
-    "the one in the chapel (pull the bell rope above the door, by the stairs), and the one by the graves (go through that narrow door as ash), and the one in the garden (blow out the small lamp, and see what opens in the dark), and the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)"
-   ]
-  ],
-  [
    "You rang \u0000, for the watch",
    [
     [
@@ -502,22 +491,17 @@
     ]
    ]
   ],
-  ["How is it going? You still have ", "1..4"],
+  [
+   "How is it going? You still have ",
+   "1..4"
+  ],
   [
    "You rang \u0000 strokes, but",
    "7..9"
   ],
   [
-   "The big door only opens for the relief. ",
-   [
-    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back",
-    "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand",
-    "To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
-    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand",
-    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
-    "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down",
-    "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back. To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand. To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down"
-   ]
+   " of the five. Ask the others",
+   "0..4"
   ]
  ],
  "extra": [],
@@ -575,6 +559,9 @@
   "music from The Legend of Tux and Rhabdos",
   "Thank you for playing.",
   "Flick: Oh, that's not FAIR. That's not fair!",
-  "Flick: \"That's not fair!\""
+  "Flick: \"That's not fair!\"",
+  "It's dangerous out there. We might still need a shield.",
+  "It's dangerous out there. We might still need a blade.",
+  "It's dangerous out there. We might need a blade and a shield."
  ]
 }

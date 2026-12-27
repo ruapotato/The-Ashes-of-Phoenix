@@ -249,7 +249,7 @@ var _after_quench := false
 func _tick_wet(ember: EmberPlayer) -> void:
 	if _after_quench and here == "quench" and ember.is_on_floor() and GameState.message_text == "":
 		_after_quench = false
-		tell("Flick: \"Let's not guess. Ring all three bells, one right after another, and then look at the floor. It's the square where all three circles touch.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places, so we need a third one. The bell by the south wall is broken, but you can repair things!\"")
+		tell("Flick: \"I don't want to guess anymore. I hate getting wet.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places. That's not fair!\"")
 
 
 func _hollow_open(s: Dictionary) -> void:
@@ -373,7 +373,7 @@ func _cradle() -> void:
 		if not done("cradle"):
 			_cradle_shut = true
 			_move_door(cradle_gate, false)
-			tell("The door closes behind you. In front of it is a step with two bony footprints on it.\n---\nFlick: \"Those aren't your feet. But look, there's a dead man lying over there. Maybe he can help us.\""))
+			tell("The door closes behind you. In front of it is a step with two bony footprints on it.\n---\nFlick: \"Those aren't your feet. They're much too bony.\""))
 	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(25.4, -0.09, -19))
 	for k in 10:
 		var a: float = -1.2 + 2.4 * k / 9.0
@@ -386,7 +386,7 @@ func _cradle() -> void:
 			return
 		_move_door(cradle_gate, down)
 		if down and once("cradle_held"):
-			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"Tell him to stay there! Hold {breath}. And then we can go through.\""))
+			tell("The door opens. It stays open while he is standing on the step.\n---\nFlick: \"He's really doing it! If you hold {breath}, he'll stay there.\""))
 	draught(Vector3(21.4, 0, -14.8))
 	carving(Vector3(23.4, 0, -15.0), 0.4, T_CRADLE)
 	_light(Vector3(24.8, 4.4, -19), Color(0.62, 0.84, 1.0), 2.8, 10.0)
@@ -625,7 +625,7 @@ func _scales() -> void:
 			return
 		hooked = true
 		mark("hook")
-		tell("You hook the chain onto the big lamp. It goes up through the hole in the ceiling.\n---\nFlick: \"Now somebody heavy has to stand on the other side, and the lamp will go up!\""))[0]
+		tell("You hook the chain onto the big lamp. It goes up through the hole in the ceiling.\n---\nFlick: \"That lamp must weigh as much as you do!\""))[0]
 	scale_door = way_door("chapel", "scales", true, 0.5)
 	scale_it = lever(Vector3(-25.0, 0, -66.9), 0.0, "Let down the chapel door", func() -> void:
 		if done("scales"):

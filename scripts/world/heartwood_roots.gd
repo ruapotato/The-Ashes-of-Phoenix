@@ -83,7 +83,7 @@ func _blind_roots() -> void:
 	litter(r, 14, 4, Color(0.55, 0.58, 0.62))
 	var c := _coins("hw_blind", "You find an old lunch box with 30 SUNSTONES in it.", Vector3(-33.0, LOW, -4.6), PI * 0.5, 30)
 	c.name = "BlindChest"
-	_say("blind", "Flick: (very, very quietly) \"Ember, put your shield up and walk slowly. Don't run. They'll hear us.\"")
+	_say("blind", "Flick: (very, very quietly) \"Ember, don't run. They'll hear us.\"")
 	_pack("blind", "blind", [["h", Vector3(-24.5, LOW + 0.1, -8.6)], ["h", Vector3(-29.5, LOW + 0.1, -3.4)]])
 
 
@@ -112,7 +112,7 @@ func _cistern() -> void:
 	litter(r, 12, 9, Color(0.5, 0.52, 0.58))
 	pots([Vector3(-33.6, LOW, -34.4), Vector3(-33.0, LOW, -35.2), Vector3(-17.0, LOW, -24.2)])
 	_pack("cistern", "cistern", [["c", Vector3(-31.5, LOW + 0.3, -34)], ["c", Vector3(-19, LOW + 0.3, -36)], ["m", Vector3(-25, LOW + 3.4, -30)], ["m", Vector3(-22, LOW + 3.4, -27)]])
-	_say("cistern", "Flick: \"There's no water in this pond. If something filled it up, maybe we could float across.\"", func() -> bool: return not done("tap1"))
+	_say("cistern", "Flick: \"There's no water in this pond. I bet it was a nice one.\"", func() -> bool: return not done("tap1"))
 
 
 func _court() -> void:
@@ -164,7 +164,7 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 				beetle_state = 1
 				_beetle_pending = true
 				_move_door(_court_in, false)
-				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nThis beetle has been eating the tree for three hundred years.\n---\nFlick: \"It can't turn when it runs! Stand in front of something hard, and then jump out of the way!\"")
+				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nThis beetle has been eating the tree for three hundred years.\n---\nFlick: \"It can't turn when it runs!\"")
 		1:
 			if _beetle_pending and GameState.message_text == "":
 				_beetle_pending = false
@@ -254,7 +254,7 @@ func _turn_tap1() -> void:
 	_flow()
 	_unclench(false)
 	tell("The tap is stuck, but you pull hard, and it turns.\n\nThe whole root shakes. Then golden sap starts to climb up the wall behind you.\n\nThe SAP IS RUNNING.\n---\nFlick: \"I can hear it filling the cistern! And some of it is going all the way up the tree!\"")
-	GameState.set_objective("Open the tree's three taps")
+	GameState.set_objective("Find out how to wake the tree")
 
 
 func _spin(n: Node3D) -> void:

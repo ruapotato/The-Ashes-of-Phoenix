@@ -460,11 +460,11 @@ static func cottage(area: Node3D, at: Vector3, yaw: float, w: float, d: float, o
 	var paint: Array[String] = ["red_paint", "tile_blue", "tile_green", "pale_wood"]
 	if has_door:
 		var dm: Material = mat(paint[int(rnd(seed_ + 9.0) * 3.99)])
-		WorldProps.part(b2, MeshKit.round_box(Vector3(1.04, 1.84, 0.09), 0.03), dm, Vector3(door_x, 0.92, d * 0.5 - 0.24))
-		WorldProps.part(b2, MeshKit.tube(PackedVector3Array([Vector3(door_x - 0.5, 1.72, d * 0.5 - 0.24), Vector3(door_x, 1.74, d * 0.5 - 0.24), Vector3(door_x + 0.5, 1.72, d * 0.5 - 0.24)]), [Vector2(0.045, 0.02), Vector2(0.045, 0.34), Vector2(0.045, 0.02)], 8, Vector3.BACK), dm)
+		WorldProps.part(b2, MeshKit.round_box(Vector3(1.04, 2.06, 0.09), 0.03), dm, Vector3(door_x, 1.03, d * 0.5 - 0.24))
+		WorldProps.part(b2, MeshKit.tube(PackedVector3Array([Vector3(door_x - 0.5, 1.94, d * 0.5 - 0.24), Vector3(door_x, 1.96, d * 0.5 - 0.24), Vector3(door_x + 0.5, 1.94, d * 0.5 - 0.24)]), [Vector2(0.045, 0.02), Vector2(0.045, 0.34), Vector2(0.045, 0.02)], 8, Vector3.BACK), dm)
 		for px: float in [-0.26, 0.0, 0.26]:
-			WorldProps.box(b2, Vector3(0.018, 1.7, 0.02), Vector3(door_x + px, 0.9, d * 0.5 - 0.19), mat("dark"), Vector3.ZERO, false, 0.0)
-		for hy: float in [0.45, 1.4]:
+			WorldProps.box(b2, Vector3(0.018, 1.92, 0.02), Vector3(door_x + px, 1.01, d * 0.5 - 0.19), mat("dark"), Vector3.ZERO, false, 0.0)
+		for hy: float in [0.45, 1.6]:
 			WorldProps.box(b2, Vector3(0.75, 0.07, 0.03), Vector3(door_x - 0.12, hy, d * 0.5 - 0.18), mat("iron"), Vector3.ZERO, false, 0.0)
 		WorldProps.part(b2, WorldProps.ball(), mat("brass"), Vector3(door_x + 0.38, 0.95, d * 0.5 - 0.15), Vector3.ONE * 0.05)
 		WorldProps.collider(b2, Vector3(1.1, 2.0, 0.12), Vector3(door_x, 1.0, d * 0.5 - 0.24))

@@ -40,11 +40,11 @@ const SITES: Array = [
 const RUMOURS: Array = [
 	["lone_tree", "\"There's a tree on the hill north of the west road, and nothing else grows near it. A man told me his dog dug there and burned its nose. I think something hot is buried under it.\""],
 	["grotto_ring", "\"There's a ring of toadstools in the little wood northwest of the Circle. My gran told me never to step inside. I had a look, and I think there's a hole under it.\""],
-	["sisters", "\"Have you seen the Four Sisters? They're four old stones, southeast of the Circle. You have to touch them in the right order, the way the sun moves through the day.\""],
+	["sisters", "\"Have you seen the Four Sisters? They're four old stones, southeast of the Circle.\""],
 	["wreck", "\"The ferryman had two boats. One is at the dock. I think the other one is somewhere to the west, along the shore, in the reeds.\""],
-	["chimney", "\"There's a tall rock up on the Windscar, next to the cliff. I saw something shining on top. You could only get there if you can fly.\""],
+	["chimney", "\"There's a tall rock up on the Windscar, next to the cliff. I saw something shining on top.\""],
 	["vent", "\"There's a stone on the Cinder Slopes with hot air blowing out of it, straight up. Ash and sparks float up on it. I wonder what's at the top.\""],
-	["barrow", "\"There's an old grave out west of Kite Hill, called Barrow Down. The door has bars and no lock. I saw something shiny inside, but you'd have to be thin as smoke to get in.\""],
+	["barrow", "\"There's an old grave out west of Kite Hill, called Barrow Down. The door has bars and no lock. I saw something shiny inside.\""],
 	["great_nest", "\"There's a huge nest deep in the Eaves, east of the Nestwood path. It's big enough for six people. It's empty, but the woodcutters say it still feels warm.\""],
 	["grotto_moor", "\"There's a hole out past the Burnt Keep, right under the mountains. There are two old fireplaces at the bottom. I don't think anyone has lit them since the keep burned.\""],
 	["sleepers", "\"Follow the shore east until you're in the trees, and you'll find some big stones lying in a ring. One of them has a picture on it. It gave me a strange feeling.\""],
@@ -432,18 +432,15 @@ func _camp() -> void:
 	WorldProps.part(tent, MeshKit.column([[0.0, 1.7, 1.5], [2.0, 0.06, 0.06]], 6), WorldProps.cloth(Color(0.42, 0.52, 0.40)))
 	WorldProps.cyl(tent, 1.3, 1.6)
 	WorldProps.bench(f, c.x + 1.9, c.z + 1.2, -1.0)
-	wayfarer = f.villager(c.x + 1.4, c.z - 1.2, -2.2, {"robe": Color(0.36, 0.44, 0.30), "hair": Color(0.55, 0.50, 0.46), "hat": "hood", "scale": 1.02}, [rumour, rumour, rumour])
+	wayfarer = f.villager(c.x + 1.4, c.z - 1.2, -2.2, {"robe": Color(0.36, 0.44, 0.30), "hair": Color(0.55, 0.50, 0.46), "hat": "hood", "scale": 1.02}, [rumour])
 	sites["camp"] = c + Vector3(1.4, 0, 0.4)
 
 
-## The next thing she has not found yet, as hearsay.
+## The next thing she has not found yet, as hearsay: the same one until she has been there.
 func rumour() -> String:
 	mark.call_deferred("camp")
-	var start: int = int(GameState.flags.get("rumour_at", 0))
-	for k in RUMOURS.size():
-		var r: Array = RUMOURS[(start + k) % RUMOURS.size()]
+	for r: Array in RUMOURS:
 		if not is_found(r[0]):
-			GameState.flags["rumour_at"] = (start + k + 1) % RUMOURS.size()
 			return "Wayfarer Ansel: " + str(r[1])
 	return "Wayfarer Ansel: \"You've been to every place I know! Sit down, and tell me about your travels for a change.\""
 
@@ -578,7 +575,7 @@ func _finger() -> void:
 	s.position = Vector3(p.x - 0.9, top_y, p.y + 0.6)
 	f.add_child(s)
 	_trove("finger", Vector3(p.x + 0.7, top_y, p.y - 0.4), "Lift the capstone", "Under a flat stone at the top, you find 40 SUNSTONES and a bright feather, longer than your arm.\n---\nFlick: \"That's a wing feather, and it's huge! I've never seen a phoenix that big.\"", false, 40)
-	f.signpost(from.x + 3.0, from.y * 0.0 + from.z + 4.0, 0.4, "THE RIMSTONE\n\nThe tall rock to the east is called the Finger. It is lower than this one, and closer than it looks.")
+	f.signpost(from.x + 3.0, from.y * 0.0 + from.z + 4.0, 0.4, "THE RIMSTONE\n\nEAST: the Finger.")
 
 
 # ---------------------------------------------------------------- the Cinder Slopes
@@ -802,7 +799,7 @@ func _stage() -> void:
 	fish.caught.connect(func(_size: float) -> void: _give("stage", false, 25))
 	chests["stage"] = fish
 	sites["stage"] = fish.position
-	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE\n\nThe ferryman came here to fish in peace.\nThere are bigger silverfin at the end of this dock. Bring a rod.")
+	f.signpost(p.x - 2.6, p.y - 8.0, 0.2, "THE REED STAGE\n\nThe ferryman came here to fish in peace.")
 	f.surface_zones.append([Vector2(p.x, p.y), 7.5, "wood"])
 
 

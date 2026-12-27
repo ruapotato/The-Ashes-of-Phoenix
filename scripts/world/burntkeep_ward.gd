@@ -145,7 +145,7 @@ func _inner_ward() -> void:
 		heap(Vector3(cos(a) * 7.9, 0, sin(a) * 7.9), 1.0, 9, int(a * 100.0) + 900, "ward", false, b_stair2.ruin)
 	b_stair1.mended.connect(func(on: bool) -> void:
 		if on and once("stair1"):
-			tell("Flick: \"That's only half of the stairs! And when you mend the other half, this half breaks again. We have to climb up in two steps.\""))
+			tell("Flick: \"That's only half of the stairs!\""))
 	b_stair2.mended.connect(func(on: bool) -> void:
 		if on and once("stair2"):
 			tell("Behind you, the lower half of the stairs falls down again. The upper half holds."))
@@ -478,7 +478,7 @@ func _on_hearth() -> void:
 	if done("damper"):
 		if not done("hearth"):
 			mark("hearth")
-			tell("The fire burns well, and hot air goes up the chimney.\n---\nFlick: \"You can fly on hot air when you're ash! I wonder where that chimney goes.\"")
+			tell("The fire burns well, and hot air goes up the chimney.\n---\nFlick: \"I wonder where that chimney goes.\"")
 		return
 	get_tree().create_timer(1.3, false).timeout.connect(func() -> void:
 		hearth.lit = false
@@ -678,7 +678,7 @@ func _sit(i: int) -> void:
 	if GameState.hearts > 1:
 		ember.hurt(1, ember.global_position + ember.global_basis.z)
 	var who: String = ["the Steward's chair. It smells of brandy", "the Surgeon's chair. Someone has carved a tooth on it", "Father Corm's chair. There are crumbs on it", "the Captain's chair. It is the biggest one", "an old chair, and a sergeant sat in it for years", "", "an old chair, and a sergeant sat in it for years"][i]
-	tell("That is %s. It is not the right one, and it breaks under you.%s" % [who, "\n---\nFlick: \"One person never came to dinner that night. We have to find the chair where nobody ever sat.\"" if once("sat") else ""])
+	tell("That is %s. It is not the right one, and it breaks under you.%s" % [who, "\n---\nFlick: \"One person never came to dinner that night.\"" if once("sat") else ""])
 
 
 func _restore_ward() -> void:

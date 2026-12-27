@@ -401,7 +401,7 @@ func _part_way() -> void:
 	check("way: before the Aerie is done the gate is packed solid", not m.open and not went.has("ashlands") and ember.global_position.x > AshlandsGate.AT.x - 1.0, "%s" % ember.global_position)
 	await _put(_onf(-459.6, 303.6), -PI * 0.5)
 	check("way: the sign can be read", await _use("sign"))
-	check("way: ...and says what it would take", (await _read()).contains("proper wind"))
+	check("way: ...and says what it would take", (await _read()).contains("get through"))
 	GameState.flags["aerie_done"] = true
 	m = await _enter_field()
 	f = main.area
@@ -688,7 +688,7 @@ func _part_secrets() -> void:
 	await _put(_on(L.TALL + Vector2(9.5, 9.5)), 0.0)
 	await _fly_up(L.TALL + Vector2(6, 6), top, true)
 	check("secrets: up the rising ash and on to the tallest stump", ember.global_position.y > top.y - 0.8, "%s, top %s" % [ember.global_position, top])
-	check("secrets: the cage opens", await _use("cage"))
+	check("secrets: the cage opens", await CageBlows.smash(ember))
 	await _read()
 	check("secrets: ...on a shard", GameState.shards == 1 and GameState.flag("freed_ashlands"))
 	await _put(_on(L.TALL + Vector2(-7, 3)), 0.0)

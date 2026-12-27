@@ -385,7 +385,7 @@ func _tick_loop(ember: EmberPlayer) -> void:
 			tell("Flick: \"Four hundred and nine, four hundred and ten. Wait, that's my feather! I dropped it at step ninety. We're going around in circles!\"")
 		elif loops == 5 and _said_loop < 2:
 			_said_loop = 2
-			tell("Flick: \"The sign said that the stairs are longer when nobody is waiting for you. So somebody has to wait at the top. You can leave a copy of yourself there!\"")
+			tell("Flick: \"There's nobody at the top anymore. Nobody is waiting for us.\"")
 		elif not ember.is_on_floor() and loops % 6 == 0:
 			put_back(ember, R("loop").back, false)
 			tell("You fall for a long time. Then something in the dark puts you back.")
@@ -548,7 +548,7 @@ func _plaza() -> void:
 			_part(_root, MeshKit.tube(PackedVector3Array([at + Vector3(0, -0.12, 0.65), at + Vector3(0, -0.22, 0.2), at + Vector3(0, -0.12, 0)]), [0.12, 0.09, 0.08], 6), stone("village"), Vector3.ZERO)
 	great_it = Interactable.new("Look at the ring", 2.6, func() -> void:
 		var n: int = 7 - coals_lit()
-		tell(T_GREAT + "\n---\nFlick: \"%s\"" % ("%s still cold. You can see them from the ledges. They're the dark ones." % ["One's", "Two are", "Three are", "Four are", "Five are", "Six are", "All of them are"][clampi(n - 1, 0, 6)])))
+		tell(T_GREAT + "\n---\nFlick: \"%s\"" % ("%s still cold." % ["One's", "Two are", "Three are", "Four are", "Five are", "Six are", "All of them are"][clampi(n - 1, 0, 6)])))
 	great_it.position = Vector3(0, Y5 + 1.0, GREAT_Z - 1.6)
 	_root.add_child(great_it)
 	_light(Vector3(-5, Y5 + 6.0, -87), Color(1.0, 0.86, 0.60), 3.2, 16.0)

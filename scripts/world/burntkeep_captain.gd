@@ -166,7 +166,7 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		if _bump >= 2 and not _hints.has("steel"):
 			_hints["steel"] = true
 			GameState.show_message("Your sword just bounces off his armor.")
-			GameState.show_message("Flick: \"Your sword can't get through that armor! But look, he always walks under that broken arch, and he never looks up. What if you mend the arch and let it drop?\"")
+			GameState.show_message("Flick: \"Your sword can't get through that armor! But look, he always walks under that broken arch, and he never looks up.\"")
 		return
 	var least: int = maxi(_floor_hp(), hp - maxi(0, EACH - _dealt))
 	var was: int = hp
@@ -426,10 +426,10 @@ func _up_again(ember: EmberPlayer, to: Vector3) -> void:
 		_next = 0
 		if stage == 2:
 			GameState.show_message("He gets up and puts his helmet back on.\n\nFor the first time in a hundred years, he walks away from the gate and comes toward you.")
-			GameState.show_message("Flick: \"He's watching you all the time now! You'd have to be in two places at once. You can do that, with the egg!\"")
+			GameState.show_message("Flick: \"He's watching you all the time now! He won't look away!\"")
 		else:
 			GameState.show_message("He walks backward, step by step, until he is standing right in front of the gate.\n\n\"Nobody,\" says the armor, \"gets through here.\"")
-			GameState.show_message("Flick: \"He's locked himself in behind the bars! But you can go through bars!\"")
+			GameState.show_message("Flick: \"He's locked himself in behind the bars!\"")
 	if to.length() < 4.0:
 		ember.velocity = to.normalized() * 7.0 + Vector3(0, 3.0, 0)
 	Sfx.play("ring", -2.0, 0.7)

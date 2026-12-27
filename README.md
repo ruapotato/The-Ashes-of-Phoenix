@@ -29,7 +29,8 @@ Keyboard and mouse or a controller; the on-screen button names follow whichever 
 | Camera | mouse | right stick |
 | Jump, hold to glide | Space | A |
 | Sword (in mid-air: jump strike, double damage) | left click / J / F | X or right trigger |
-| Shield (spur, when riding) | right click / K / Shift | RB or left trigger |
+| Shield (spur, when riding) | right click / K / Shift | RB |
+| Look the way she faces | Z | left trigger |
 | Hop aside / flip back / leap forward | Jump with the shield up, walking that way | same |
 | Swim: dive / rise | hold the shield button / hold Jump (walk in, no button needed to swim) | same |
 | Wand (tap = bolt, hold = burst) | Q | B |
@@ -113,6 +114,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 
 ## The living world
 - Day and night (12-minute day), weather, villagers with routines, wildlife, phoenix flocks (three blows and they all come).
+- The townspeople (`scripts/gen/villager.gd`): `folk_looks.gd` says what each one looks like (a list of the named ones, chance for the rest), `folk_mesh.gd` makes the pieces (heads, hair, coats, skirts, hats, hands), one small skeleton moves them. A person is one mesh and one draw. The pieces come ready made in `assets/folk_parts.res`: after changing either file run `./godot --headless --path . res://tools/bake_folk.tscn`, or they are made anew at every start.
 - Sunreach (open by day; with the post badge, always): inside the old wall the market, shops, notice board, the Dawnbell and a shooting gallery (`town.gd`).
   Outside it, on three sides (`sunreach_*.gd`: `land` is the ground, `build` the houses, `city` where everything stands): the **Steps**, three terraces of
   houses whose roofs can be walked, with the star house on top; the **Yards**, an old quarry full of workshops; the **Wash**, with a canal, an inn and a dye yard.
@@ -122,6 +124,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
 - Riding: shield button spurs, attack = pincers, use or jump dismounts.
 - Music is recorded (see `assets/music/README.md`); fight music cuts in near mini-bosses and bosses.
+- The camera (`scripts/player/follow_camera.gd`) keeps its distance: with a wall behind it, it climbs or swings round, and her way does not swing with it.
+- People (`scripts/gen/villager.gd`, `folk_*.gd`): one skinned mesh each, from pieces baked into `assets/folk_parts.res` (`tools/bake_folk.tscn` after changing them).
+- What is said gives nothing away: see "Let her find it out" in `tools/writing_guide.md`.
 - Voices: every page of the text box can be read out loud (`scripts/voice.gd`; Options has a switch and a volume). A page
   finds its recording, `voice/<id>.ogg`, by its own words, so text can be changed freely: it is silent until
   `tools/voice/run.sh` has been run again (then `--import`). `tools/voice/extract.py` finds the text, `cast.json` has the
@@ -149,10 +154,12 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`). `walk_sanctum -- play extras` does what players really do there: die in every room, fall into every pit, give every wrong answer, leave and come back.
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).
 - `tools/test_after.tscn -- play [sanctum ... thehollow row quit door birds words]` - after the ending: every rematch won, lost, given up and quit, with the whole of GameState compared; the birds; what people say.
+- `tools/shots_folk.tscn -- play [row 0 6 | face 1 2 3 | turn 4 | in village 0 1]` - the townspeople beside Ember, in a row, close to, from all sides, or where they live. `./godot --headless --path . res://tools/scale_table.tscn -- play` prints how tall doors, eaves, tables, fences and people are beside what is right for her height.
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
 - `tools/test_field.tscn -- world [reach|finds|times|life|map|fps|shots]` - the big field: everything can be walked to, every discovery can be made (with real inputs), crossing times, frame rates, review pictures (`-- laps` times the build).
 - `./godot --headless --fixed-fps 60 -s tools/test_input.gd -- play` - controller and keyboard bindings, button names, music files.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_props.tscn -- play` - the shared props without booting the game: tree crowns can be stood on, bushes block or are cut, pots shatter, chests open (`-- play perf` times the colliders). `tools/shots_props.tscn -- play [chest|pot|colliders|chasm]` renders them for review.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_things.tscn -- play [cage plants birds ash clouds]` - what she touches: cages break under blows (`caged_phoenix.gd`, `cage_wreck.gd`), plants to cut stand in every green area (`world_tufts.gd`), calm birds can be picked up (`true_phoenix.gd`), foes go to ash in one burst, clouds stay out of the shadow map. `tools/shots_things.tscn` takes the pictures.
 - `./godot --headless --fixed-fps 60 -s tools/test_menu.gd -- menutest` - title screen, opening, pause menu, options, pointer rules
   (not `play`: it tests the real start-up, with the save and settings pointed at scratch files). Add `shots windowed nograb`
   without `--headless` to render `screens/menu_*.png`.

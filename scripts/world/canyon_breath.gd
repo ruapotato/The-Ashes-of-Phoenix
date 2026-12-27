@@ -211,7 +211,7 @@ func _mouth(i: int) -> void:
 		elif now < i:
 			t += "\n---\nNo wind is coming out here. %s gets it all, further down." % NAMES[now].capitalize().replace("The ", "The ")
 		if i == 0 and not kettle.on:
-			t += "\n---\nFlick: \"It used to have a lid! You can fix broken things now. Press {rekindle}!\""
+			t += "\n---\nFlick: \"It used to have a lid! Now it's all in pieces.\""
 		if i == 3 and plug != null:
 			t += "\n---\nThe hole is blocked by a huge old nest. The sticks are very dry."
 		return t, 3.4)
@@ -315,7 +315,7 @@ func _dish() -> void:
 		if done():
 			return "This is Grandfather's dish. It has gone up, and it does not come down anymore."
 		if now == 2 or dish.down:
-			return "This is a big bronze dish, hanging on three chains. A rope goes from it all the way down to Grandfather's lid.\n\nThe words on it say: WHILE I AM HEAVY, HE IS CLOSED.\n---\nFlick: \"Something heavy has to stay in there. But we can't both stay here and go on. What could we leave behind?\""
+			return "This is a big bronze dish, hanging on three chains. A rope goes from it all the way down to Grandfather's lid.\n\nThe words on it say: WHILE I AM HEAVY, HE IS CLOSED.\n---\nFlick: \"Something heavy? Don't look at me!\""
 		return "This is a big bronze dish, hanging on three chains. A rope goes from it down to Grandfather's lid.\n\nThe words on it say: WHILE I AM HEAVY, HE IS CLOSED.", 1.9)
 
 
@@ -457,13 +457,13 @@ func _tell(was: int) -> void:
 	GameState.flags[id] = true
 	match now:
 		1:
-			g.say("The roar stops. The kites over the camp come down one by one.\n---\nThen you hear something humming, further up the canyon on the other side.\n---\nFlick: \"The wind has found another door! It's up there, by the green plants.\"")
+			g.say("The roar stops. The kites over the camp come down one by one.\n---\nThen you hear something humming, further up the canyon on the other side.\n---\nFlick: \"The wind has found another door!\"")
 		2:
 			g.say("You hear a very deep note, further up the canyon.\n---\nFlick: \"That's the one they call Grandfather! He has a really deep voice.\"")
 		4:
-			g.say("All the flags in the canyon hang down.\n---\nIt is very quiet, and the rock is shaking. At the far end, under the big cliff, something made of sticks starts to rattle.\n---\nFlick: \"The wind has only got one way left, and it's blocked. We have to open that last one!\"")
+			g.say("All the flags in the canyon hang down.\n---\nIt is very quiet, and the rock is shaking. At the far end, under the big cliff, something made of sticks starts to rattle.\n---\nFlick: \"The wind has nowhere to go! It wants to get out.\"")
 		3:
-			g.say("All the wind in the canyon blows out of the Crown.\n---\nIt goes up and up, all the way to the door at the top of the cliff.\n---\nFlick: \"We can ride up on that!\"")
+			g.say("All the wind in the canyon blows out of the Crown.\n---\nIt goes up and up, all the way to the door at the top of the cliff.\n---\nFlick: \"Look how high it goes!\"")
 
 
 func _physics_process(delta: float) -> void:

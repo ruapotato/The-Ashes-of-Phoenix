@@ -209,7 +209,7 @@ func _tapped(i: int) -> void:
 		return
 	GameState.flags["gg_prop%d" % i] = true
 	if _heard() == 3 and not GameState.flag("gg_wedge"):
-		g.say("Flick: \"Two of them went tonng, and one went TUP. That one sounded different! We should tell Clem.\"")
+		g.say("Flick: \"Two of them went tonng, and one went TUP. That one sounded different!\"")
 
 
 func _heard() -> int:
@@ -253,15 +253,15 @@ func _window(b: Node3D, p: Vector3, r: float, yaw: float) -> void:
 func _door(b: Node3D, p: Vector3, col: String) -> void:
 	for k in 5:
 		var x: float = (k - 2) * 0.24
-		var h: float = 1.55 + 0.42 * sqrt(1.0 - pow(absf(x) / 0.62, 2.0))
+		var h: float = 1.72 + 0.42 * sqrt(1.0 - pow(absf(x) / 0.62, 2.0))
 		WorldProps.part(b, MeshKit.round_box(Vector3(0.23, h, 0.09), 0.025, 0.02, 60 + k), K.mat(col), p + Vector3(x, h * 0.5, 0))
 	var pts := PackedVector3Array([p + Vector3(-0.72, 0, 0.02)])
 	for k2 in 11:
 		var a: float = PI * k2 / 10.0
-		pts.append(p + Vector3(-cos(a) * 0.72, 1.52 + sin(a) * 0.54, 0.02))
+		pts.append(p + Vector3(-cos(a) * 0.72, 1.69 + sin(a) * 0.54, 0.02))
 	pts.append(p + Vector3(0.72, 0, 0.02))
 	WorldProps.part(b, MeshKit.tube(pts, pts_fat(pts.size(), 0.085), 8), K.mat("prop"))
-	for y: float in [0.45, 1.35]:
+	for y: float in [0.45, 1.50]:
 		WorldProps.box(b, Vector3(1.05, 0.08, 0.03), p + Vector3(0, y, 0.065), K.mat("rust"), Vector3.ZERO, false, 0.01)
 	WorldProps.part(b, WorldProps.ball(), K.mat("bronze"), p + Vector3(0.40, 0.95, 0.08), Vector3.ONE * 0.055)
 	WorldProps.box(b, Vector3(1.6, 0.16, 0.62), p + Vector3(0, -0.02, 0.34), K.mat("old"), Vector3.ZERO, true, 0.05)
@@ -503,7 +503,7 @@ func _dorrit() -> String:
 		return "Dorrit: \"That huge animal in the pool has our bridge on its back!\"\n\nShe counts the boards.\n\nDorrit: \"That's the middle part! We've been looking for it for sixty years!\""
 	if GameState.flag("gg_wicket"):
 		return "Dorrit: \"The Wicket is open? My mother's workshop is in there. She closed it herself, after that night. She never talked about it. She only ever said that she was sorry about the bridge.\"\n\nShe looks down at her hands.\n\nDorrit: \"So we've all been sorry about the bridge ever since.\""
-	return "Dorrit: \"My line is about where the water shouts LOUDEST. You have to follow the song while you're in the river.\""
+	return "Dorrit: \"Where the water shouts LOUDEST, that's the way for me. That's my line of the song.\""
 
 
 ## What she has come to say.
@@ -546,7 +546,7 @@ func _clem() -> String:
 		return "Clem: \"I changed the number on our sign. Now it tells you how long the bridge has been safe.\""
 	if GameState.flag("gg_middle"):
 		return "Clem: \"Have you seen it? It's still wearing the middle of our bridge, and the boards are as good as new! My grandmother was a great builder.\""
-	return "Clem: \"All three posts go tonng now. I had two breakfasts today, I was so happy!\"\n\nHe pats the nearest post.\n\nClem: \"If you go into the river, remember my line. Stay away from the old man's mouth.\""
+	return "Clem: \"All three posts go tonng now. I had two breakfasts today, I was so happy!\""
 
 
 func boats_found() -> int:
@@ -576,7 +576,7 @@ func _bea() -> String:
 				GameState.add_shard()
 				GameState.save_game()
 				return " "
-			return "Bea: \"%s so far! Look in the places where the song does NOT go. One is the quiet way, one is the old man's mouth, and one is the dark way.\"" % ["None", "One", "Two"][boats_found()]
+			return "Bea: \"%s so far! They're somewhere the song does NOT go.\"" % ["None", "One", "Two"][boats_found()]
 	if GameState.flag("game_done"):
 		return str(AfterWords.lines_for("Bea", "gorge")[0])
 	if GameState.flag("gg_middle"):

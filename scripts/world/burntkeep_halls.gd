@@ -157,7 +157,7 @@ func _barrel_run() -> void:
 			clear.append(Vector3(x, 0, r.wall_at(side, x)))
 	dress_room("run", 6, clear)
 	pots([Vector3(63.6, LOW, -36.2), Vector3(62.8, LOW, -36.5)])
-	_say("run", "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way. I think we have to jump over them.\"")
+	_say("run", "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way!\"")
 
 
 func _tick_run(ember: EmberPlayer, delta: float) -> void:
@@ -314,7 +314,7 @@ func _weight_shaft() -> void:
 	for p: Vector3 in [Vector3(-55.6, 0, -25.2), Vector3(-54.8, 0, -24.6)]:
 		_make_pot(p, _root, true)
 	_light(SHAFT_C + Vector3(0, 5.0, 0), Color(1.0, 0.74, 0.52), 2.4, 13.0)
-	_say("shaft0", "Four big iron weights go slowly up and down on their chains.\n---\nFlick: \"They go all the way to the top! We could ride up on them.\"")
+	_say("shaft0", "Four big iron weights go slowly up and down on their chains.\n---\nFlick: \"They go all the way to the top!\"")
 	_pack("shaft0", "shaft0", [["c", Vector3(-55, 0.3, -27)], ["g", Vector3(-54, 0.1, -34)]])
 	for k in [1, 2]:
 		var r: Room = enter("shaft%d" % k)

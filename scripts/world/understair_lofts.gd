@@ -230,7 +230,7 @@ func _candle_walk() -> void:
 			var wx: float = r.wall_at("e" if sx > 0.0 else "w", lz)
 			candles(Vector3(wx - sx * 0.45, MID, lz), 3, 160 + k, "bier", false)
 	draught(Vector3(0, MID, -93.6))
-	_say("walk", "This is a long room with beds on both sides. Something at the far end is listening.\n---\nFlick, very quietly: \"It can't see us. Hold up your shield and walk slowly, so it doesn't hear us.\"")
+	_say("walk", "This is a long room with beds on both sides. Something at the far end is listening.\n---\nFlick, very quietly: \"It can't see us. But I think it can hear us.\"")
 	_pack("walk", "walk", [["h", Vector3(0.8, MID + 0.1, -74.6)], ["h", Vector3(-0.8, MID + 0.1, -85.4)]])
 
 

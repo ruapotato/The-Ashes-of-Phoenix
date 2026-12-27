@@ -201,11 +201,3 @@ func pose(delta: float) -> void:
 		_legs[i].rotation.z = sin(_go + (i % 3) * 2.1 + (0.0 if sx > 0.0 else PI)) * 0.30 * minf(1.0, Vector2(velocity.x, velocity.z).length()) + (sin(t * 17.0 + i) * 0.6 if state == "tumbled" else 0.0)
 	for j in 2:
 		_eyes[j].rotation = Vector3(sin(t * 1.3 + j) * 0.15, 0, sin(t * 0.9 + j * 2.0) * 0.12)
-
-
-func die_pose(k: float) -> void:
-	_shell.position.y = sin(minf(k / 0.4, 1.0) * PI) * 0.5
-	_shell.rotation.x = k * 5.0
-	_crab.scale = Vector3.ONE * maxf(0.02, 1.0 - k * 1.3)
-	if k > 0.7:
-		body.scale = Vector3.ONE * maxf(0.03, 1.0 - (k - 0.7) * 3.2)

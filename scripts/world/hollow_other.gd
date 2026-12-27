@@ -106,7 +106,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 				(from as EmberPlayer).velocity = to.normalized() * 6.0 + Vector3(0, 2.0, 0)
 			if _bumps >= 3 and not _hints.has("known"):
 				_hints["known"] = true
-				GameState.show_message("Flick: \"She knows that move! She knows everything you could do on your first day. Use something you learned later!\"")
+				GameState.show_message("Flick: \"She knows that move! She knows everything you could do on your first day.\"")
 			return
 	var was: int = hp
 	hp = maxi(hp - dmg, maxi(_least(), hp - maxi(0, EACH - _dealt)))

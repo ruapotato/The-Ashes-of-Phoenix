@@ -2,25 +2,24 @@ class_name FoeDeath
 extends Node3D
 ## The end of a foe, for everything that has no death of its own. The foe hands its body over and is gone at once - so
 ## the doors open, the count is kept, nothing can be struck or be hurt by it, and nobody trips over it - while what it
-## looked like is thrown back by the last blow, comes down, and burns to ash.
+## looked like takes the last blow and goes to ash.
 ##   FoeDeath.fall(self, from, "tumble")      in place of queue_free(); `from` is whoever struck it (or null)
-## Ways to go:
-##   tumble   knocked head over heels, bounces, goes dark, and cracks into clinker     (cinders)
-##   flutter  one wing gone, round and round and down, and it burns up on the floor    (moths)
-##   gutter   a flame in a draught: leans, leaps, gutters, and a thread of smoke       (wisps)
-##   topple   rocks on its foot, goes over like a chimney, breaks where it lies        (stone and iron)
-##   keel     thrown on its back, legs going, slower, and still                        (beasts)
-##   crumple  knees, then face, then ash                                               (anybody who stood up straight)
-##   burst    swells, and goes off                                                     (whatever was mostly air)
-##   kneel    down on its knees, the head goes forward, the light goes out            (keepers, who may stop now)
-##   shatter  a shiver, and it is potsherds                                            (fired clay)
-##   still    it lies as it lay, and lets go                                           (what was in pieces already)
-##   drain    pulled up thin like smoke, and what is left runs away along the floor    (shadows)
+## An ordinary foe is thrown back for a quarter of a second (JOLT), and then the whole of it is one soft burst of ash
+## that the air takes away. Nothing is left lying about, and nothing happens twice. The style is only how it takes the blow:
+##   tumble   knocked head over heels         (cinders)        keel     thrown up on its back     (beasts)
+##   flutter  flung up and round              (moths)          crumple  doubled up                (who stood up straight)
+##   gutter   leans like a flame in a draught (wisps)          topple   rocks on its foot         (stone and iron)
+##   burst    swells                          (mostly air)     drain    pulled up thin            (shadows)
+## The great ones (the elites, the keepers) take longer over it, and burn where they come down:
+##   topple   goes over like a chimney        crumple  knees, then face        still    it lies as it lay, and lets go
+##   kneel    down on its knees, the head goes forward, the light goes out     shatter  a shiver, and it is gone in its own fire
 ## It belongs to the place the foe was in, and goes with it. While it lasts it is in the group "falling": the heap of
 ## ash she can raise (Remains) waits for it to finish, and lies where it came to rest.
 
 const GRAVITY := 17.0
-const LASTS := {"tumble": 1.0, "flutter": 1.15, "gutter": 0.85, "topple": 1.25, "keel": 1.25, "crumple": 1.2, "burst": 0.62, "drain": 0.9, "kneel": 1.9, "shatter": 0.46, "still": 0.55}
+const LASTS := {"topple": 1.25, "crumple": 1.2, "kneel": 1.9, "shatter": 0.46, "still": 0.55}
+const JOLT := 0.24               # how long an ordinary foe takes the blow
+const ASHES := 0.34              # ...and how long the ash of it takes to go
 const BURN := 0.42               # the last of it: how long the ash takes to go
 
 var style := "crumple"
@@ -29,13 +28,16 @@ var wide := 0.5
 var col := Color(0.55, 0.52, 0.52)
 var _t := 0.0
 var _long := 1.2
+var _great := false              # an elite or a keeper: it goes in its own time
 var _vel := Vector3.ZERO
 var _way := Vector3.BACK         # the way the blow sent it
 var _axis := Vector3.RIGHT       # what it goes over
 var _limp: Node3D                # turned about the middle of it, or about its foot
 var _skin: Node3D                # the foe's own parts, as they were
 var _floor := -INF
+var _heft := GRAVITY
 var _landed := 0
+var _heart := Vector3.ZERO       # the middle of what is seen of it, from where it stood
 var _burning := false
 var _burn_t := 0.0
 var _meshes: Array[MeshInstance3D] = []
@@ -51,7 +53,8 @@ static func fall(foe: Node3D, from: Node3D, p_style: String, p_col: Color = Colo
 	var d := FoeDeath.new()
 	d.style = p_style
 	d.col = p_col
-	d._long = float(LASTS.get(p_style, 1.2))
+	d._great = foe is FoeElite or p_style in ["kneel", "still", "shatter"]
+	d._long = float(LASTS.get(p_style, 1.2)) if d._great else JOLT
 	foe.get_parent().add_child(d)
 	d.global_transform = Transform3D(Basis.IDENTITY, foe.global_position)
 	d._take(foe)
@@ -87,6 +90,7 @@ func _take(foe: Node3D) -> void:
 		var b: AABB = (e[1] as Transform3D) * (e[0] as Mesh).get_aabb()
 		box = box.merge(b) if any else b
 		any = true
+	_heart = foe.global_basis * box.get_center()
 	tall = clampf(box.end.y, 0.3, 5.0)
 	wide = clampf(maxf(box.size.x, box.size.z) * 0.5, 0.2, 2.5)
 	for c in foe.get_children():
@@ -123,17 +127,14 @@ func _begin() -> void:
 			if mi.material_override == g[0]:
 				mi.material_override = mine
 		g[0] = mine
+	if not _great:
+		if style != "topple":
+			_hinge(_heart)
+		_vel = _way * (0.9 if style == "topple" else 1.8 if style in ["gutter", "burst", "drain"] else 4.4) + Vector3(0, 0.0 if style in ["topple", "gutter", "drain"] else 3.4 if style in ["keel", "flutter"] else 2.4, 0)
+		_heft = 0.0 if style in ["gutter", "burst", "drain"] else 9.0 if style == "flutter" else GRAVITY
+		Sfx.play("hit", -4.0, 0.55)
+		return
 	match style:
-		"tumble":
-			_hinge(Vector3(0, minf(tall, wide * 2.0) * 0.5, 0))
-			_vel = _way * _rng.randf_range(4.6, 6.0) + Vector3(0, 4.6, 0)
-		"flutter":
-			_vel = _way * 3.4 + Vector3(0, 2.6, 0)
-		"gutter":
-			_vel = _way * 1.6
-		"keel":
-			_hinge(Vector3(0, minf(tall, wide * 2.0) * 0.45, 0))
-			_vel = _way * 3.8 + Vector3(0, 4.2, 0)
 		"crumple":
 			_vel = _way * 3.2
 		"topple":
@@ -145,9 +146,6 @@ func _begin() -> void:
 			_way.y = 0.0
 			_way = _way.normalized()
 			_axis = Vector3.UP.cross(_way).normalized()
-		"burst":
-			_hinge(Vector3(0, tall * 0.5, 0))
-			_vel = _way * 1.4
 	Sfx.play("hit", -4.0, 0.55)
 
 
@@ -194,47 +192,14 @@ func _carry(delta: float, bounce: float, drag: float = 0.0, fall_: float = GRAVI
 
 
 func _physics_process(delta: float) -> void:
-	if GameState.message_text != "" and _t > 0.0 and style != "burst" and not _burning:
+	if GameState.message_text != "" and _t > 0.0 and not _burning:
 		return            # the world holds its breath while she reads
 	_t += delta
 	var k: float = _t / _long
+	if not _great:
+		_poof(k, delta)
+		return
 	match style:
-		"tumble":
-			if _carry(delta, 0.42):
-				Sfx.play("step_stone", -3.0, 1.2 - 0.25 * _landed)
-				FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.1, 0), Color(1.0, 0.55, 0.2), 8, 2.4, 0.1)
-			var slow: float = maxf(0.0, 1.0 - k * 0.8)
-			_limp.rotate(_axis, 13.0 * delta * slow)
-			_dim(1.0 - k)
-			if k >= 1.0:
-				_shatter()
-				return
-		"flutter":
-			if _landed == 0:
-				var a: float = _t * 15.0
-				var land: bool = _carry(delta, 0.0, 1.6, 9.0)
-				_limp.position = Vector3(cos(a), 0, sin(a)) * 0.22
-				_limp.rotation = Vector3(0.7 * sin(a * 0.7), a, 0.9)
-				if land:
-					Sfx.play("rustle", -7.0, 1.6)
-			else:
-				_limp.rotation = Vector3(0, _limp.rotation.y, move_toward(_limp.rotation.z, 0.25 * sin(_t * 40.0) * maxf(0.0, 1.0 - k), 0.2))
-				_limp.position.y = 0.12
-			_dim(1.0 - k)
-			if (_landed > 0 and k > 0.62) or k >= 1.0:
-				_burn()
-		"gutter":
-			_carry(delta, 0.0, 1.0, 0.0)
-			var lick: float = 1.0 + 0.55 * sin(_t * 41.0) * (1.0 - k)
-			_limp.scale = Vector3(1.0 - 0.75 * k, maxf(0.05, (1.0 - k * k) * lick * 1.25), 1.0 - 0.75 * k)
-			_limp.rotation = _axis * (0.75 * sin(_t * 17.0) * (1.0 - k) + 0.4)
-			_dim((1.0 - k) * (0.6 + 0.6 * absf(sin(_t * 33.0))))
-			if fmod(_t, 0.12) < delta:
-				_smoke(1)
-			if k >= 1.0:
-				Sfx.play("flame", -13.0, 2.4)
-				_smoke(9)
-				queue_free()
 		"topple":
 			_carry(delta, 0.0, 3.0)
 			var rock: float = 0.10 * sin(_t * 15.0) * maxf(0.0, 1.0 - _t * 2.6)
@@ -251,16 +216,6 @@ func _physics_process(delta: float) -> void:
 				for i in 4:
 					FoeKit.puff_in(get_parent(), global_position + _way * tall * (0.2 + i * 0.25) + Vector3(0, 0.15, 0), Color(0.6, 0.57, 0.55), 10, 2.8, 0.30)
 			if k >= 0.92:
-				_burn()
-		"keel":
-			if _carry(delta, 0.30):
-				Sfx.play("step_wood", -3.0, 0.7)
-				FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.1, 0), col, 8, 2.0, 0.16)
-			var flip: float = smoothstep(0.0, 0.36, k) * PI
-			var kick: float = 0.20 * sin(_t * 27.0) * maxf(0.0, 0.85 - k) * (1.0 if k > 0.36 else 0.0)
-			_limp.basis = Basis(_axis, flip) * Basis(Vector3.UP, kick) * Basis(_way, kick)
-			_dim(1.0 - k)
-			if k >= 0.95:
 				_burn()
 		"crumple":
 			_carry(delta, 0.0, 4.0)
@@ -298,37 +253,13 @@ func _physics_process(delta: float) -> void:
 			_limp.position = Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)) * 0.035
 			_dim(1.0 + 1.6 * k)
 			if k >= 1.0:
-				if Pot._shards.is_empty():
-					Pot._build_shards()
-				for i in 3:
-					WorldBreak.burst(get_parent(), global_position + Vector3(0, tall * (0.08 + 0.26 * i), 0), Basis(Vector3.UP, i * 1.3) * Basis.from_scale(Vector3.ONE * wide * [1.0, 1.5, 0.9][i]), Pot._shards, Pot._shard_mat, global_position - _way, col, {"speed": 3.0 + i * 0.5, "up": 3.0 + i, "hold": 0.9, "floor": -tall * (0.08 + 0.26 * i), "dust": 1.0})
 				Sfx.play("shatter", 0.0, 0.62)
-				Sfx.play("stone", -3.0, 2.2)
 				Sfx.play("flame", -5.0, 0.8)
-				FoeKit.puff_in(get_parent(), global_position + Vector3(0, tall * 0.5, 0), Color(1.0, 0.6, 0.2), 34, 5.0, 0.16)
-				queue_free()
+				_burn()
 		"still":
 			_limp.position.y = 0.012 * sin(_t * 70.0) * (1.0 - k)
 			_dim(1.0 - k)
 			if k >= 1.0:
-				_burn()
-		"burst":
-			_carry(delta, 0.0, 2.0, 1.0)
-			var swell: float = 1.0 + 0.42 * smoothstep(0.0, 0.8, k) + 0.05 * sin(_t * 60.0) * k
-			_limp.scale = Vector3(swell, 1.0 + (swell - 1.0) * 0.6, swell)
-			_dim(1.0 + k)
-			if k >= 1.0:
-				Sfx.play("pop", 0.0, 0.7)
-				Sfx.play("splash", -9.0, 1.4)
-				FoeKit.puff_in(get_parent(), global_position + Vector3(0, tall * 0.5, 0), col, 46, 6.5, 0.2)
-				FoeKit.puff_in(get_parent(), global_position + Vector3(0, tall * 0.5, 0), col.lightened(0.4), 20, 3.0, 0.34)
-				queue_free()
-		"drain":
-			var up: float = smoothstep(0.0, 0.55, k)
-			var out: float = smoothstep(0.5, 1.0, k)
-			_limp.scale = Vector3(1.0 - 0.7 * up + 1.8 * out, maxf(0.03, (1.0 + 1.0 * up) * (1.0 - out)), 1.0 - 0.7 * up + 1.8 * out)
-			_limp.rotation.y += delta * 9.0 * up
-			if k >= 0.72:
 				_burn()
 	if _burning:
 		_burn_t += delta
@@ -339,6 +270,47 @@ func _physics_process(delta: float) -> void:
 		_dim(h)
 		if h <= 0.0:
 			queue_free()
+
+
+## An ordinary foe: the blow, and then ash. `k` runs 0 to 1 over the blow.
+func _poof(k: float, delta: float) -> void:
+	_carry(delta, 0.0, 1.0 if not _burning else 5.0, _heft if not _burning else _heft * 0.3)
+	var j: float = minf(k, 1.0)
+	var out: float = 1.0 - (1.0 - j) * (1.0 - j)
+	# struck flat for an instant, and stretched as it goes
+	var sq: float = 0.24 * exp(-j * 5.0) * cos(j * 9.0)
+	var size := Vector3(1.0 + sq, 1.0 - sq, 1.0 + sq)
+	match style:
+		"tumble":
+			_limp.basis = Basis(_axis, 1.5 * out)
+		"flutter":
+			_limp.basis = Basis(_axis, 0.7 * out) * Basis(Vector3.UP, 2.6 * out)
+		"keel":
+			_limp.basis = Basis(_axis, 1.15 * out)
+		"gutter":
+			_limp.basis = Basis(_axis, 0.7 * out)
+			size = Vector3(1.0 - 0.25 * out, 1.0 + 0.35 * out, 1.0 - 0.25 * out)
+		"burst":
+			size = Vector3.ONE * (1.0 + 0.32 * out)
+		"drain":
+			size = Vector3(1.0 - 0.30 * out, 1.0 + 0.40 * out, 1.0 - 0.30 * out)
+		"topple":
+			_limp.basis = Basis(_axis, 0.26 * out)
+		_:
+			_limp.basis = Basis(_axis, 0.62 * out)
+	if _burning:
+		_burn_t += delta
+		var gone: float = _burn_t / ASHES
+		size *= 1.0 + 0.22 * gone          # it loosens as it goes
+		for m in _meshes:
+			if is_instance_valid(m):
+				m.set_instance_shader_parameter("hold", clampf(1.0 - gone, 0.0, 1.0))
+		if gone >= 1.0:
+			queue_free()
+	_limp.basis = _limp.basis.orthonormalized() * Basis.from_scale(size)
+	_dim(1.0 - (0.6 * j if not _burning else 0.6 + 0.4 * _burn_t / ASHES))
+	if k >= 1.0 and not _burning:
+		_burn()
 
 
 func _dim(k: float) -> void:
@@ -358,7 +330,8 @@ func _burn() -> void:
 	if _burning:
 		return
 	_burning = true
-	Sfx.play("rustle", -8.0, 1.1)
+	Sfx.play("rustle", -3.0, 0.62)
+	Sfx.play("flame", -11.0, 0.75)
 	if _ash == null:
 		_ash = ShaderMaterial.new()
 		_ash.shader = load("res://shaders/foe_ash.gdshader")
@@ -366,16 +339,58 @@ func _burn() -> void:
 		if is_instance_valid(m):
 			m.material_override = _ash
 			m.set_instance_shader_parameter("hold", 1.0)
-	var mid: Vector3 = _middle()
-	var p: CPUParticles3D = FoeKit.motes(Color(0.66, 0.65, 0.68), clampi(int(wide * tall * 34.0), 14, 60), 1.5, 0.14, 0.9)
-	p.one_shot = true
-	p.explosiveness = 0.92
-	p.direction = (_way + Vector3(0, 0.8, 0)).normalized()
-	p.emission_sphere_radius = clampf(wide * 0.8, 0.2, 1.2)
-	get_parent().add_child(p)
-	p.global_position = mid
-	p.finished.connect(p.queue_free)
-	p.emitting = true
+	_cloud(_middle())
+
+
+## The one burst: a cloud that swells to about the size it was and thins away on the air, ash in it, a few embers.
+func _cloud(mid: Vector3) -> void:
+	var bulk: float = clampf(sqrt(wide * tall), 0.3, 2.0)
+	var drift: Vector3 = _way * 0.7 + Vector3(0.35, 0.55, 0.15)
+	for kind in 3:
+		var p: CPUParticles3D
+		match kind:
+			0:
+				p = FoeKit.motes(Color(0.50, 0.475, 0.475), clampi(int(bulk * 40.0), 18, 60), 2.4 * bulk + 0.7, 0.62 * bulk + 0.12, 1.0)
+				p.color_ramp = _cloud_ramp()
+				p.scale_amount_curve = _swell()
+				p.angular_velocity_max = 40.0
+			1:
+				p = FoeKit.motes(Color(0.035, 0.03, 0.03), clampi(int(bulk * 90.0), 36, 140), 4.4 * bulk + 1.2, 0.085, 1.3)
+			_:
+				p = FoeKit.motes(Color(1.0, 0.30, 0.03), clampi(int(bulk * 22.0), 10, 30), 4.0 * bulk + 1.2, 0.10, 1.1)
+		p.spread = 180.0
+		p.gravity = drift * (1.0 if kind == 0 else 1.7)
+		p.damping_min = 2.2
+		p.damping_max = 3.6
+		p.one_shot = true
+		p.explosiveness = 0.97
+		# (it comes off the whole of it at once, not out of the middle)
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		p.emission_box_extents = Vector3(wide * 0.6, clampf(tall * 0.36, 0.1, 1.6), wide * 0.6)
+		get_parent().add_child(p)
+		p.global_position = mid
+		p.finished.connect(p.queue_free)
+		p.emitting = true
+
+
+static var _ramp: Gradient
+static var _grow: Curve
+
+static func _cloud_ramp() -> Gradient:
+	if _ramp == null:
+		_ramp = Gradient.new()
+		_ramp.offsets = PackedFloat32Array([0.0, 0.14, 0.5, 1.0])
+		_ramp.colors = PackedColorArray([Color(0.24, 0.10, 0.05, 0.25), Color(0.115, 0.095, 0.092, 0.80), Color(0.13, 0.12, 0.125, 0.42), Color(0.20, 0.19, 0.20, 0.0)])
+	return _ramp
+
+
+static func _swell() -> Curve:
+	if _grow == null:
+		_grow = Curve.new()
+		_grow.add_point(Vector2(0, 0.6))
+		_grow.add_point(Vector2(0.25, 0.85))
+		_grow.add_point(Vector2(1, 1.0))
+	return _grow
 
 
 ## The floor under it, for the heap of ash it leaves; INF while it has none under it.
@@ -388,27 +403,9 @@ func lies() -> Vector3:
 
 ## Where the most of it is lying.
 func _middle() -> Vector3:
-	return _limp.global_transform * (_limp.global_transform.affine_inverse() * _skin.global_position) + (_limp.global_basis.orthonormalized() * Vector3(0, tall * 0.5, 0) if style in ["topple", "crumple"] else Vector3(0, 0.2, 0))
-
-
-func _smoke(n: int) -> void:
-	FoeKit.puff_in(get_parent(), global_position + Vector3(0, tall * 0.4, 0), Color(0.5, 0.5, 0.56), n, 1.0, 0.24)
+	if not _great:
+		return _limp.global_position + (_heart if style == "topple" else Vector3.ZERO)
+	return _skin.global_position + (_limp.global_basis.orthonormalized() * Vector3(0, tall * 0.5, 0) if style in ["topple", "crumple"] else Vector3(0, tall * (0.45 if style == "shatter" else 0.2), 0))
 
 
 static var _ash: ShaderMaterial
-static var _clinker: Array = []
-
-func _shatter() -> void:
-	if _clinker.is_empty():
-		for i in 7:
-			var a: float = TAU * i / 7.0
-			_clinker.append([MeshKit.blob(90 + i, 0.40, 2.0), Vector3(cos(a), 0.4 + 0.5 * (i % 3), sin(a))])
-	var s: float = clampf(wide, 0.2, 1.2)
-	var bits: Array = []
-	for e: Array in _clinker:
-		bits.append([e[0], (e[1] as Vector3) * 0.8])
-	var hot := Mats.toon(Color(0.17, 0.12, 0.12), {"emission": Color(0.22, 0.05, 0.0), "outline": 0.0, "rim": 0.5, "rim_color": Color(1.0, 0.4, 0.1)})
-	WorldBreak.burst(get_parent(), global_position, Basis.from_scale(Vector3.ONE * s * 0.42), bits, hot, global_position - _way, Color(0.42, 0.38, 0.38), {"speed": 2.4, "up": 2.8, "hold": 0.7, "dust": 0.8})
-	Sfx.play("shatter", -8.0, 0.6)
-	Sfx.play("flame", -14.0, 2.0)
-	queue_free()

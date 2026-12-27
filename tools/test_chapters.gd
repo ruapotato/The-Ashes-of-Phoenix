@@ -147,7 +147,7 @@ func _town_mouth() -> void:
 	await main.goto("town", true)
 	await _frames(30)
 	GameState.clear_all_messages()
-	check("after it she is told where to go", GameState.objective.contains("Dawnbell"), GameState.objective)
+	check("after it she is told where to go", GameState.objective.contains("bell"), GameState.objective)
 	_prompt("Look through the bars").action.call()
 	var t: String = await _read_all()
 	check("Harrow comes with the key", t.contains("Harrow") and t.contains("I think that's you") and GameState.flag("understair_open"))
@@ -182,7 +182,7 @@ func _split_root() -> void:
 	await _frames(20)
 	GameState.clear_all_messages()
 	var d: Interactable = _prompt("Go down into the split")
-	check("then the root has split", d != null and GameState.objective.contains("split root"), GameState.objective)
+	check("then the root has split", d != null and GameState.objective.contains("the Roost"), GameState.objective)
 	if d == null:
 		return
 	var out: Vector3 = (d.get_parent() as Node3D).global_basis.z

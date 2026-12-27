@@ -15,7 +15,7 @@ extends SanctumKit
 const RAFTERS := 9.0                              # how high the upper rooms stand
 const THROAT := Vector3(39.5, 0, -5.0)
 const AVIARY := Vector3(39.5, RAFTERS, -49.5)
-const COFFER_TEXT := "This stone block sits in a groove in the floor. One side is worn smooth, because people have pushed it so often.\n\nWalk into it and keep walking to push it along the groove."
+const COFFER_TEXT := "This stone block sits in a groove in the floor. One side is worn smooth, because people have pushed it so often."
 
 var stones: Array[SinkStone] = []
 var censers: Array[Censer] = []
@@ -346,7 +346,7 @@ func _build_censers() -> void:
 	pots([Vector3(37.4, y, -25.0), Vector3(37.4, y, -27.0), Vector3(41.6, y, -25.0), Vector3(41.6, y, -27.0)])
 	_rise(_rect(x0, x1, -12.5, -39.5), Vector3(39.5, y + 0.3, -11.2), low - 0.5, 14.0)
 	_when(_rect(x0, x1, -13.0, -39.5), func() -> void:
-		GameState.show_message("Flick: \"They swing back and forth. Watch one for a moment, and go when it swings away.\"\n---\nFlick: \"And don't step on the glowing part. It's really hot. Stay on the round stones.\""), low, 14.0)
+		GameState.show_message("Flick: \"They swing back and forth, back and forth. It makes me dizzy.\"\n---\nFlick: \"And that glowing part is really hot! I can feel it from here.\""), low, 14.0)
 	_own_stone()
 
 
@@ -539,7 +539,7 @@ func _loose() -> void:
 	_set_door(_door_run, false)            # (no going back to stand in the doorway while it passes)
 	Sfx.play("stone", 0.0, 0.42)
 	GameState.show_message("Behind you, at the top of the passage, something very heavy starts to roll.")
-	GameState.show_message("Flick: \"Oh no. Run! RUN! There's a hole in the wall at the bottom. Jump in there SIDEWAYS, and it can't get us!\"")
+	GameState.show_message("Flick: \"Oh no. Run! RUN! Is that a hole in the wall, down at the bottom?\"")
 	slag.start()
 
 
@@ -773,7 +773,7 @@ func _build_coffer() -> void:
 	_when(_rect(32, 47, -15, -41), func() -> void:
 		_foe("cinderling", Vector3(38.5, 0.3, -24.0))
 		_foe("cinderling", Vector3(41.0, 0.3, -35.0))
-		GameState.show_message("Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though. Maybe we can move that block and climb on it.\""), -1.0, 2.0)
+		GameState.show_message("Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though.\""), -1.0, 2.0)
 	_own_stone()
 
 

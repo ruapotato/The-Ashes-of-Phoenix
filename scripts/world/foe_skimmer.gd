@@ -333,13 +333,3 @@ func pose(delta: float) -> void:
 func die() -> void:
 	_wake.emitting = false
 	super()
-
-
-func die_pose(k: float) -> void:
-	_over = lerpf(_over, 1.0, 0.2)
-	_hull.rotation.z = _over * PI
-	for i in _legs.size():
-		_legs[i].rotation.z = (1.0 if i < 3 else -1.0) * k * 1.3      # they fold up, the way such legs do
-		_feet[i].visible = false
-	body.position.y = -maxf(0.0, k - 0.5) * 1.2
-	body.scale = Vector3.ONE * (1.0 - maxf(0.0, k - 0.6) * 2.2)

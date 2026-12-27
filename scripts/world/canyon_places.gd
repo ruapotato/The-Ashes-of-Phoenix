@@ -252,7 +252,7 @@ func _room() -> void:
 	var slab: Vector3 = f * Vector3(-0.1, 0, -6.52)
 	var sb := WorldProps.body(g, slab, atan2(f.basis.z.x, f.basis.z.z))
 	K.painting(sb, Vector3(0, 1.60, 0), 0.0, Vector2(4.2, 2.2), 0)
-	WorldProps.plaque(sb, Vector3(-0.9, 1.3, 1.1), "Look at the painting", "The painting shows the four mouths, with the wind flowing under them. The same red-haired girl is standing at each one.\n---\nAt the first one she holds up her hand, and the lid is painted in gold.\n\nAt the second one she is behind bars, with a lever.\n---\nAt the third one she is not there. There is only something round and golden in a hanging dish.\n\nAt the fourth one there is a fire. High above it, at the top, there she is again.\n---\nFlick: \"First, second, third, fourth. This isn't just a picture. These are INSTRUCTIONS!\"\n---\nFlick: \"And look at the third one. She had an egg, just like you.\"", 2.5)
+	WorldProps.plaque(sb, Vector3(-0.9, 1.3, 1.1), "Look at the painting", "The painting shows the four mouths, with the wind flowing under them. The same red-haired girl is standing at each one.\n---\nAt the first one she holds up her hand, and the lid is painted in gold.\n\nAt the second one she is behind bars, with a lever.\n---\nAt the third one she is not there. There is only something round and golden in a hanging dish.\n\nAt the fourth one there is a fire. High above it, at the top, there she is again.\n---\nFlick: \"First, second, third, fourth. What was she doing?\"", 2.5)
 	g.spots["room_painting"] = [f * Vector3(-1.0, 0.05, -3.8), atan2(-f.basis.z.x, -f.basis.z.z)]
 	g.spots["room_door"] = [f * Vector3(0, 0.05, 1.4), atan2(-f.basis.z.x, -f.basis.z.z)]
 	var hands: Vector3 = f * Vector3(-2.75, 0, -3.2)
@@ -264,7 +264,7 @@ func _room() -> void:
 	WorldProps.plaque(g, f * Vector3(0, 1.2, 0.2), "Look through the bars", func() -> String:
 		if GameState.flag("cn_reed"):
 			return "This is the keeper's room. The lever is still where you left it."
-		return "There is a small room behind these bars. You can see a painting on the back wall, and a lever with a blue handle.\n---\nFlick: \"You're too big to get through there, and so am I. But ash could get through! Press {ash}!\"", 1.7)
+		return "There is a small room behind these bars. You can see a painting on the back wall, and a lever with a blue handle.\n---\nFlick: \"You're too big to get through there, and so am I.\"", 1.7)
 
 
 # ---------------------------------------------------------------- the whistling gallery
@@ -501,8 +501,8 @@ func _swallow_stair() -> void:
 		WorldProps.part(b, WorldProps.mesh("cn_nest", func() -> Mesh: return K.weathered(K.lathe([[-0.26, 0.04], [-0.16, 0.17], [0.0, 0.25], [0.07, 0.23], [0.02, 0.16]], 12), 0.02, Vector3.ZERO, 6.0)), WorldProps.mat("nest"))
 	WorldProps.plaque(g, L.bench(L.WEST, 0, 41.0, 0.86) + Vector3(0, 1.2, 0), "Look up", func() -> String:
 		if GameState.has_item("updraft"):
-			return "These are the Swallow Stairs, rock shelves that go all the way up to the edge. You need three good wing beats to get from one to the next.\n---\nFlick: \"You can do it! Up, up, up!\""
-		return "There are rock shelves going all the way up to the edge, but even the lowest one is much too high to jump to. Swallows live on them.\n---\nFlick: \"There's no wind here to lift you. You'd have to fly up all by yourself. Maybe we'll learn that one day.\"", 2.0)
+			return "These are the Swallow Stairs, rock shelves that go all the way up to the edge.\n---\nFlick: \"It's even higher than I thought.\""
+		return "There are rock shelves going all the way up to the edge, but even the lowest one is much too high to jump to. Swallows live on them.\n---\nFlick: \"That's so high! How do the swallows do it?\"", 2.0)
 
 
 func _rim() -> void:

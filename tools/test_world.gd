@@ -695,9 +695,9 @@ func _part_secrets() -> void:
 
 	# the keep's sally-port (ash): the caged phoenix behind the bars
 	var cage: CagedPhoenix = null
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if (n as Interactable).prompt == "Break the cage open" and n.get_parent() is CagedPhoenix and (n.get_parent() as CagedPhoenix).id == "keep":
-			cage = n.get_parent()
+	for n in get_tree().get_nodes_in_group("flare_target"):
+		if n is CagedPhoenix and (n as CagedPhoenix).id == "keep":
+			cage = n
 	check("keep: a caged phoenix sits behind the sally-port bars", cage != null)
 	if cage:
 		var post: Node3D = cage.get_parent()
@@ -706,7 +706,10 @@ func _part_secrets() -> void:
 		ember.global_position = outside
 		await _frames(10)
 		await _walk_to(inside, 0.6, 150)
-		check("keep: bars stop her without ash form", post.to_local(ember.global_position).z > 2.2 and (_near() == null or _near().prompt != "Break the cage open"), "local z %.1f" % post.to_local(ember.global_position).z)
+		check("keep: bars stop her without ash form", post.to_local(ember.global_position).z > 2.2, "local z %.1f" % post.to_local(ember.global_position).z)
+		cage.take_hit(ember, 1)
+		cage.on_flare(cage.global_position + Vector3(0, 0.9, 0))
+		check("keep: nor can she break the cage through the bars", cage.hp == CagedPhoenix.STRENGTH, "%d" % cage.hp)
 		_give(["wand", "ashform"])
 		ember.global_position = outside
 		ember._ash_cd = 0.0
@@ -724,11 +727,9 @@ func _part_secrets() -> void:
 				break
 		Input.action_release("move_forward")
 		await _frames(10)
-		var near: Interactable = _near()
-		check("keep: as ash she drifts through the bars (real inputs)", post.to_local(ember.global_position).z < 1.6 and near != null and near.prompt == "Break the cage open", "local z %.1f" % post.to_local(ember.global_position).z)
+		check("keep: as ash she drifts through the bars (real inputs)", post.to_local(ember.global_position).z < 1.6, "local z %.1f" % post.to_local(ember.global_position).z)
 		shards = GameState.shards
-		if near:
-			near.action.call()
+		await CageBlows.smash(ember)
 		GameState.clear_all_messages()
 		check("keep: freeing the bird gives an ember shard", GameState.shards == shards + 1 and GameState.flag("freed_keep"))
 	GameState.items.erase("wand")
@@ -806,12 +807,12 @@ func _part_secrets() -> void:
 	land = await _leap(bell_top, roof)
 	check("roof garden: a glide from the Dawnbell lands on it, or on the cage in the middle of it (real inputs)", land.y > roof.y - 0.8 and land.y < roof.y + 1.6 and Vector2(land.x - roof.x, land.z - roof.z).length() < 4.0, "landed y %.1f (roof %.1f), %.1f m from centre" % [land.y, roof.y, Vector2(land.x - roof.x, land.z - roof.z).length()])
 	shards = GameState.shards
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if (n as Interactable).prompt == "Break the cage open" and (n.get_parent() as CagedPhoenix).id == "town_roof":
-			ember.global_position = n.global_position + Vector3(-1.4, -0.8, 0.6)
+	for n in get_tree().get_nodes_in_group("flare_target"):
+		if n is CagedPhoenix and (n as CagedPhoenix).id == "town_roof":
+			ember.global_position = n.global_position + Vector3(-1.4, 0.1, 0.6)
 			await _frames(6)
-			if _near() == n:
-				n.action.call()
+			await CageBlows.smash(ember)
+			break
 	GameState.clear_all_messages()
 	check("roof garden: the caged phoenix is freed - an ember shard", GameState.shards == shards + 1 and GameState.flag("freed_town_roof"))
 	var caches := 0

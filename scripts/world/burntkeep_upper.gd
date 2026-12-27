@@ -267,7 +267,7 @@ func _frame_of_arms(r: Room) -> void:
 		if on and once("frame"):
 			tell("All four pictures are on the shield, but none of them is in the right place. Each lever swaps two of them."))
 	carving(Vector3(24.8, UP, -23.4), PI + 0.35, func() -> String:
-		return T_ARMS + ("\n---\nYou remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right.\n---\nBut from inside you see the BACK of the window, so left and right are swapped." if done("saw_window") else "\n---\nWritten under it in pencil: The window in the chapel shows how it should look."), "Read the herald's note")
+		return T_ARMS + ("\n---\nYou remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right." if done("saw_window") else "\n---\nWritten under it in pencil: The window in the chapel shows how it should look."), "Read the herald's note")
 	_paint_quarters()
 
 
@@ -502,7 +502,7 @@ func _bell_stair() -> void:
 	_light(STAIR_C + Vector3(0, 5.2, 0), Color(1.0, 0.78, 0.60), 2.6, 11.0)
 	hanging_cloth(r, 4.0, 4.0, 1.5, 2.8)
 	pots([STAIR_C + Vector3(-1.2, 0, 1.6), STAIR_C + Vector3(-1.8, 0, 0.8)])
-	_say("bellstair", "Flick: \"These stairs are broken in two places, and there's nothing in the middle! We have to mend them one half at a time.\"")
+	_say("bellstair", "Flick: \"These stairs are broken in two places, and there's nothing in the middle!\"")
 
 
 # ====================================================================== the portrait gallery

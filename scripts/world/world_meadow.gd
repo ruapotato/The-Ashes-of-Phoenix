@@ -56,7 +56,7 @@ func _cairn() -> void:
 	glow.omni_range = 4.5
 	glow.position = base + Vector3(0, 1.8, 0)
 	m.add_child(glow)
-	WorldProps.plaque(m, base + Vector3(6.0, 1.0, 1.4), "Read the marker", "THE HERMIT'S CAIRN\n\n\"He grew these thorns across his own door. He said that only someone with fire should come in.\"\n\nThe thorns are thick and very dry. They would burn easily.")
+	WorldProps.plaque(m, base + Vector3(6.0, 1.0, 1.4), "Read the marker", "THE HERMIT'S CAIRN\n\n\"He grew these thorns across his own door. He said that only someone with fire should come in.\"\n\nThe thorns are thick and very dry.")
 	WorldProps.standing_stone(m, CAIRN.x + 6.0, CAIRN.y + 1.9, 1.3, 0.08)
 
 
@@ -78,6 +78,16 @@ func _dressing() -> void:
 			var q: Vector2 = c + Vector2(rng.randf_range(-3.5, 3.5), rng.randf_range(-3.5, 3.5))
 			if absf(q.x) > 4.5:
 				spots.append(q)
+	# and on both sides of the road up the valley
+	var z := Meadow.GATE_Z - 9.0
+	while z > -26.0:
+		var side: float = 1.0 if rng.randf() < 0.5 else -1.0
+		var mid := Vector2(m.path_x(z) + side * rng.randf_range(2.7, 3.4), z)
+		for k in rng.randi_range(3, 5):
+			var q: Vector2 = mid + Vector2(side * rng.randf_range(0.0, 1.8), k * 0.85 - 1.6)
+			if absf(q.x - m.path_x(q.y)) > 2.5 and (absf(q.x - m.path_x(q.y)) < 4.2 or m._clear_of_landmarks(q.x, q.y)) and Vector2(q.x, q.y + 34.0).length() > 13.0:
+				spots.append(q)
+		z -= rng.randf_range(3.2, 6.0)
 	tufts = WorldTufts.new(m, spots)
 	m.add_child(tufts)
 	for p: Vector2 in [Vector2(8.3, -30.0), Vector2(9.0, -30.8), Vector2(-8.4, -30.4), Vector2(-22.0, -6.4)]:

@@ -171,7 +171,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			if not _hinted:
 				_hinted = true
 				GameState.show_message("You hit the cloth, but it only moves out of the way.")
-				GameState.show_message("Flick: \"Get above it! Ride up on the wind, and then come down on its head!\"")
+				GameState.show_message("Flick: \"The cloth just flaps away! The only hard part is its head, way up there.\"")
 		return
 	if open_():
 		_strike(dmg)

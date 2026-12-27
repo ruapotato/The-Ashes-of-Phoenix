@@ -189,7 +189,7 @@ func _roof_y(i: int, r: float) -> float:
 		var r1: float = float(prof[k + 1][1]) * s
 		if r <= r0 and r >= r1:
 			return base + lerpf(float(prof[k][0]), float(prof[k + 1][0]), (r0 - r) / (r0 - r1)) * s
-	return base + 2.2 * s
+	return base + VillageHomes.EAVE * s
 
 
 func _roof_pt(i: int, toward: Vector2, r: float) -> Vector3:
@@ -260,7 +260,7 @@ func _part_doors() -> void:
 		var d: float = _xz(ember.global_position, Vector3(sp.x, 0, sp.y))
 		var facing: Vector3 = ember.global_basis.z
 		var away := Vector3(sin(float(step[1])), 0, cos(float(step[1])))
-		check("%s: going out puts her on that hut's doorstep, facing away from the door" % id, out and d < 1.0 and facing.dot(away) > 0.9, "%.2f m from the step, facing dot %.2f" % [d, facing.dot(away)])
+		check("%s: going out puts her on that hut's doorstep, facing away from the door" % id, out and d < VillageBuild.OUT_OF_DOORS + 1.0 and facing.dot(away) > 0.9, "%.2f m from the step, facing dot %.2f" % [d, facing.dot(away)])
 	# the house that stays shut
 	await _go("village")
 	var shut: Array = VillageBuild.doorstep(4)
@@ -268,10 +268,10 @@ func _part_doors() -> void:
 	_put(main.area.ground(p.x, p.y) + Vector3(0, 0.3, 0))
 	await _frames(10)
 	var knock: Interactable = ember._nearest_interactable()
-	check("the closed house: its door offers a knock, not a way in", knock != null and knock.prompt == "Knock", knock.prompt if knock else "nothing")
+	check("the closed house: its door offers a note, not a way in", knock != null and knock.prompt == "Read the note", knock.prompt if knock else "nothing")
 	if knock:
 		knock.action.call()
-	check("the closed house: nobody home", GameState.message_text.contains("Nobody home") and main.area_name == "village", GameState.message_text.left(40))
+	check("the closed house: the note, and nothing else", GameState.message_text.begins_with("We are out with the birds") and main.area_name == "village", GameState.message_text.left(40))
 	GameState.clear_all_messages()
 	# home: the bed and the savings
 	await _go("home")
@@ -394,7 +394,7 @@ func _part_shop() -> void:
 	Input.action_release("move_forward")
 	check("she does not walk while it is open", ember.global_position.distance_to(at) < 0.01)
 	await _key(KEY_ENTER)
-	check("one sunstone short: no sale, and she says where to look", not GameState.has_item("wingshield") and GameState.sunstones == price - 1 and m.said.contains("the roofs, the pond") and ShopMenu.is_open(), m.said.left(60))
+	check("one sunstone short: no sale, and she says the price", not GameState.has_item("wingshield") and GameState.sunstones == price - 1 and m.said.contains("when you have enough") and ShopMenu.is_open(), m.said.left(60))
 	await _choose(m, "tea")
 	await _key(KEY_ENTER)
 	check("whole and well, she is not sold tea", GameState.sunstones == price - 1 and m.state_of(1) == "no" and m.said.contains("not hurt"), m.said)
@@ -552,13 +552,12 @@ func _part_courses() -> void:
 	var c0: Vector2 = VillageBuild.hut_centre(0)
 	var c4: Vector2 = VillageBuild.hut_centre(4)
 	var up := Vector2(sin(-2.0), cos(-2.0))
-	var pa: Vector2 = c0 + up * (3.75 + 1.8)
-	var pb: Vector2 = c0 + up * (3.75 + 0.62)
-	var g: Vector3 = v.ground(pa.x - up.x * -1.6, pa.y - up.y * -1.6)
-	var stack: Array = [[g, 1.0], [Vector3(pa.x, v.height_at(pa.x, pa.y) + 0.95, pa.y), 0.47], [Vector3(pb.x, v.height_at(pb.x, pb.y) + 1.9, pb.y), 0.47], [_roof_pt(0, pb, 3.2), 0.9]]
-	check("roofs: the eaves cannot be reached from the ground without the crates", v.height_at(c0.x, c0.y) + 2.05 - v.height_at(pa.x, pa.y) > 1.5)
+	var tops: Array[Vector3] = w.crate_tops(0, -2.0)
+	var g: Vector3 = v.ground(tops[0].x + up.x * 1.6, tops[0].z + up.y * 1.6)
+	var stack: Array = [[g, 1.0], [tops[0], 0.48], [tops[1], 0.46], [tops[2], 0.45], [_roof_pt(0, Vector2(tops[2].x, tops[2].z), 3.35), 0.9]]
+	check("roofs: the eaves cannot be jumped onto from the ground without the crates", _roof_y(0, 3.9) - g.y > 2.2, "%.2f m up" % (_roof_y(0, 3.9) - g.y))
 	n = await _chain(stack)
-	check("roofs: ground, crate, crates, thatch - three hops put her on her own roof", n == 3, "%d of 3" % n)
+	check("roofs: ground, three piles of crates, thatch - four hops put her on her own roof", n == 4, "%d of 4" % n)
 	# over the crown and down the far side to the eaves
 	var crown := Vector3(c0.x, _roof_y(0, 0.06), c0.y)
 	Input.action_press("move_forward")
@@ -639,12 +638,13 @@ func _part_gate() -> void:
 	GameState.clear_all_messages()
 	_put(v.ground(0.0, gz - 4.0) + Vector3(0, 0.3, 0))
 	await _frames(20)
-	check("unarmed: even past the gate she is turned back", main.area_name == "village" and GameState.message_text.contains("Hold there") and ember.global_position.z > gz, GameState.message_text.left(40))
+	check("unarmed: even past the gate she is turned back", main.area_name == "village" and GameState.message_text.contains("can't let you out") and ember.global_position.z > gz, GameState.message_text.left(40))
 	GameState.clear_all_messages()
-	check("the watchman says what she needs", _say(w.brandt).contains("blade AND a shield"))
+	check("the watchman says what she needs, and no more", _say(w.brandt).contains("a blade and a shield") and GameState.flag("told_arms") and not _say(w.brandt).contains("Orra") and not _say(w.brandt).contains("shrine"))
+	check("...and now Flick may say it too, and so does the goal", GameState.hint().contains("a blade and a shield") and GameState.objective.contains("a blade and a shield"), GameState.objective)
 	_give(["emberblade"])
 	await _frames(40)
-	check("a blade alone: still shut, and he sends her for a shield", not w.gate.is_open and _say(w.brandt).contains("shield") and _say(w.brandt).contains("Orra"), _say(w.brandt).left(50))
+	check("a blade alone: still shut, and he asks for a shield", not w.gate.is_open and _say(w.brandt).contains("without a shield"), _say(w.brandt).left(50))
 	_put(v.ground(0.0, gz - 4.0) + Vector3(0, 0.3, 0))
 	await _frames(20)
 	check("a blade alone: turned back", main.area_name == "village")
@@ -653,7 +653,17 @@ func _part_gate() -> void:
 	await _frames(40)
 	check("a shield alone: still shut", not w.gate.is_open and _say(w.brandt).contains("blade"))
 	_give(["emberblade"])
-	await _frames(90)
+	await _frames(40)
+	check("blade and shield: Brandt has something to say about it", GameState.message_text.begins_with("Watchman Brandt") and not w.gate.is_open)
+	GameState.clear_all_messages()
+	await _frames(20)
+	check("she stands and watches while he opens it", ember.frozen and not main.rig.camera.current)
+	for i in 700:
+		await get_tree().physics_frame
+		if not ember.frozen:
+			break
+	check("then she is free again, behind her own camera", not ember.frozen and main.rig.camera.current and GameState.flag("gate_opened"))
+	await _frames(20)
 	check("blade and shield: the gate swings open", w.gate.is_open and absf(w.gate._leaves[0].rotation.y) > 1.5)
 	_put(v.ground(0.0, gz + 4.0) + Vector3(0, 0.3, 0))
 	await _frames(10)
@@ -789,7 +799,7 @@ func _part_roofs() -> void:
 		var stood: bool = ember.is_on_floor() and absf(ember.global_position.y - want) < 0.3
 		var yaw: float = float((Village.HUTS[i] as Array)[2])
 		var out := Vector3(sin(yaw), 0, cos(yaw))
-		var mid := Vector3(c.x, gy + 2.3 * s, c.y)
+		var mid := Vector3(c.x, gy + (VillageHomes.EAVE + 0.1) * s, c.y)
 		var eave: Dictionary = _ray(mid + out * 6.0 * s, mid)
 		var rim: float = _xz(eave["position"], mid) if not eave.is_empty() else -1.0
 		check("hut %d: the roof holds her, and the eaves are solid out to the rim" % i, stood and absf(rim - 3.75 * s) < 0.3, "stood at %.2f (roof %.2f), rim at %.2f of %.2f" % [ember.global_position.y, want, rim, 3.75 * s])
@@ -969,9 +979,9 @@ func _part_barrow() -> void:
 	check("the blade is no longer in a chest on the hill", not chest_out and not GameState.has_item("emberblade"))
 	_put(v.ground(Village.SHRINE.x + 1.0, Village.SHRINE.y + 1.2) + Vector3(0, 0.6, 0))
 	await _frames(10)
-	check("the plinth on the hill says where it went", _use("Read the plinth") and GameState.message_text.contains("WHERE THE VILLAGE DRINKS") and GameState.flag("barrow_hint"), GameState.message_text.left(40))
+	check("the stone on the hill says where it went", _use("Read the stone") and GameState.message_text.contains("WHERE THE VILLAGE DRINKS") and GameState.flag("barrow_hint"), GameState.message_text.left(40))
 	GameState.clear_all_messages()
-	check("...and Flick's hint turns to the well", GameState.hint().contains("WELL"))
+	check("...and Flick does not solve it for her", not GameState.hint().to_lower().contains("well") and GameState.hint().contains("Where the village drinks"))
 	var hints := 0
 	for id: String in ["house_maren", "house_pip", "house_tolle"]:
 		var room := Interior.new(id)
@@ -985,7 +995,7 @@ func _part_barrow() -> void:
 						hints += 1
 		room.queue_free()
 	await _frames(3)
-	check("villagers indoors point at the well and the courses", hints >= 3, "%d lines" % hints)
+	check("somebody indoors lets slip where the sunstones are", hints >= 1, "%d lines" % hints)
 	_use("Try the stone door")
 	check("the barrow door in the hillside does not open from outside, and says so", main.area_name == "village" and GameState.message_text.contains("It only opens from the inside"), GameState.message_text.left(40))
 	GameState.clear_all_messages()
@@ -1041,7 +1051,7 @@ func _part_barrow() -> void:
 	_use("Open the chest")
 	await _frames(10)
 	check("the chest holds the Emberblade", GameState.has_item("emberblade") and GameState.message_text.contains("EMBERBLADE") and GameState.message_text.contains("{attack}"))
-	check("...and the next thing to do is the shield", GameState.objective.contains("Wingshield"), GameState.objective)
+	check("...and the goal says nothing of a shield nobody has told her about", GameState.objective == GameState.arms_goal() and not GameState.objective.contains("Orra"), GameState.objective)
 	GameState.clear_all_messages()
 	_use("Push the stone door")
 	var out: bool = await _arrive("village")

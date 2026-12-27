@@ -112,21 +112,21 @@ func errand(id: String, state: int, title: String) -> void:
 ## What Flick says here when asked.
 static func hint() -> String:
 	if GameState.flag("gg_told"):
-		return "Flick: \"They've put up their new sign. If you want to go home, the west stairs go to the village, and the east stairs go to the field. Or we could ask that big animal for a ride!\""
+		return "Flick: \"They've put up their new sign. It looks good!\""
 	if GameState.flag("gg_truth"):
-		return "Flick: \"We have to tell Dorrit what her mother wrote. I think she should hear it from you.\""
+		return "Flick: \"Poor Dorrit. She thinks it just fell down, all this time.\""
 	if GameState.flag("gg_middle"):
-		return "Flick: \"There's a room at the back of the Stoneyard, with a lamp in it. Let's have a look in there.\""
+		return "Flick: \"I saw a lamp at the back of the Stoneyard. Who would leave a lamp there?\""
 	if GameState.flag("gg_board"):
-		return "Flick: \"It's really huge, and there are nails in its shell! Climb up high, and wait until it swims under you. Then jump down and hit the nail. And hold your breath when it dives!\""
+		return "Flick: \"It's really huge, and there are nails in its shell! That must hurt so much.\""
 	if GameState.flag("gg_wicket"):
-		return "Flick: \"There are three winches that lift the big board. One is by the water, and you can ride there on a float. One is under water, behind an arch. And you have to jump down to the last one from above.\""
+		return "Flick: \"That big board hangs on three chains. I'm sure I heard something behind it.\""
 	var n: int = int(GameState.flag("gg_verse_dorrit")) + int(GameState.flag("gg_verse_clem")) + int(GameState.flag("gg_verse_bea"))
 	if n == 0:
-		return "Flick: \"The people under the bridge know a song about the river. Three of them know one line each. Let's go and ask them.\""
+		return "Flick: \"Somebody was singing under the bridge. Did you hear it? It was something about the river.\""
 	if n < 3:
-		return "Flick: \"We know %s of the song so far, and we need three. Let's ask the others.\"" % ["None", "one line", "two lines"][n]
-	return "Flick: \"Go to the very top, and swim under the first rope. Then the river carries us. At each fork, think of the song: first go where it's LOUD, then stay away from the old man who is DRINKING, and then follow the LIGHT. And don't get out of the water before the end!\""
+		return "Flick: \"I like that song. But it just stops! There has to be more of it.\""
+	return "Flick: \"That song is stuck in my head! The water that shouts LOUDEST, and the OLD MAN who's DRINKING, and then the LIGHT.\""
 
 
 # ---------------------------------------------------------------- rock

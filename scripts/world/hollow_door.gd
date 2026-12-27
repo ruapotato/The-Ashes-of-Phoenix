@@ -77,8 +77,9 @@ func _go_down() -> void:
 func _company(base: Vector3) -> void:
 	var done := GameState.flag("game_done")
 	var list: Array = [
-		[Vector2(9.0, -1.0), {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20), "apron": true, "basket": true}, "Bram: \"The chicks have gone quiet. They're all sitting in a row and looking at the floor. Maren is with them.\"\n---\nBram: \"I never thought I would miss the noise.\"" if not done else "Bram: \"The chicks started to cheep again at first light, all of them at once! It was the best sound I've ever heard.\""],
-		[Vector2(10.4, -3.0), {"robe": Color(0.52, 0.44, 0.60), "hair": Color(0.70, 0.66, 0.62), "hat": "hood"}, "Granny Hesta: \"The tree has split along that old scar. My gran always told me that it would open one day.\"\n---\nGranny Hesta: \"She said we should be kind when it did. She never told me who to be kind to.\"" if not done else "Granny Hesta: \"I looked up at the sky this morning. I haven't done that for years, and I don't know why.\""]]
+		[Vector2(9.0, -1.0), {"robe": Color(0.34, 0.58, 0.38), "hair": Color(0.85, 0.55, 0.20), "apron": true, "basket": true}, "Bram: \"The chicks have gone quiet. They're all sitting in a row and looking at the floor. Maren is with them.\"" if not done else "Bram: \"The chicks started to cheep again at first light, all of them at once! It was the best sound I've ever heard.\""],
+		[Vector2(10.4, -3.0), {"robe": Color(0.52, 0.44, 0.60), "hair": Color(0.70, 0.66, 0.62), "hat": "hood"}, "Granny Hesta: \"The tree has split along that old scar. My gran always told me that it would open one day. She said we should be kind when it did.\"" if not done else "Granny Hesta: \"I looked up at the sky this morning. I haven't done that for years, and I don't know why.\""]]
+	(list[0] as Array)[1] = {"robe": Color(0.52, 0.40, 0.26), "hair": Color(0.60, 0.58, 0.55), "beard": true, "apron": true, "scale": 1.08}      # Bram, as he is at home (Interior)
 	for e: Array in list:
 		var at: Vector2 = e[0]
 		var w := Villager.new(e[1], str(e[2]).split("\n---\n") as Array)

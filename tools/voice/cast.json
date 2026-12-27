@@ -289,24 +289,23 @@
  "speakers": {
   "narrator": {
    "who": "The storyteller: narration, signs, inscriptions, letters",
-   "ref": "INV16_F215.flac",
+   "ref": "ASH065_F186.flac",
    "style": [
-    "warm",
-    13,
-    45
+    "curious",
+    13.5,
+    70
    ],
-   "range": 0.35
+   "range": 0.5
   },
   "flick": {
    "who": "Flick, a fledgling phoenix who lives in Ember's hair: small, quick, bright, cheeky",
-   "ref": "INV24_F286.flac",
+   "ref": "INV143_F313.flac",
    "style": [
     "happy",
-    15,
-    75
+    14.5,
+    80
    ],
-   "range": 0.6,
-   "fx": "rubberband=pitch=1.12"
+   "range": 0.5
   },
   "king": {
    "who": "The Hollow King, the ash of her that did not come back: her own kind of voice, low, slow and burnt out",
@@ -343,7 +342,7 @@
   },
   "lid": {
    "who": "The dead of the Under-Stair: dry, polite, half asleep",
-   "ref": "ASH065_F186.flac",
+   "ref": "INV16_F215.flac",
    "style": [
     "bored",
     11.5,
@@ -405,7 +404,7 @@
   },
   "wren": {
    "who": "Wren, a girl who is ALWAYS the phoenix",
-   "ref": "INV143_F313.flac",
+   "ref": "INV24_F286.flac",
    "style": [
     "excited",
     14.5,

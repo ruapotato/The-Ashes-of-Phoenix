@@ -195,7 +195,7 @@ func _watchers_hall() -> void:
 	for w: Array in WATCHERS:
 		_watcher(w[0], int(w[1]), int(w[2]))
 	way = door_at(Vector3(0, 0, -44.5), true, true)
-	_tablet(Vector3(-2.8, 0, -31.3), 0.35, "Read the tablet", "THREE BIRDS GUARD THIS DOOR.\n\nTurn all three to face the fire, and the door will open.")
+	_tablet(Vector3(-2.8, 0, -31.3), 0.35, "Read the tablet", "THREE BIRDS GUARD THIS DOOR.\n\nIT OPENS WHEN ALL THREE WATCH THE FIRE.")
 	_torch(Vector3(-6.4, 3.0, -42.5))
 	_torch(Vector3(6.4, 3.0, -42.5))
 	zone(-7, 7, -30, -44, Vector3(0, 0.3, -31.5))
@@ -341,9 +341,8 @@ func _rest() -> void:
 
 func _blade_taken() -> void:
 	GameState.flags["barrow_open"] = true
-	if not GameState.has_item("wingshield"):
-		GameState.set_objective("Buy the Wingshield from Smith Orra (%d sunstones), then go north" % VillageBuild.SHIELD_PRICE)
-	GameState.show_message("Flick: \"Wow, it fits your hand perfectly! Try it on those pots. Then let's go back to that stone door. It has a slot that looks just the right size for your sword.\"")
+	GameState.set_objective(GameState.arms_goal())
+	GameState.show_message("Flick: \"Wow, it fits your hand perfectly!\"")
 	mark("blade")
 
 
@@ -360,5 +359,5 @@ func _process(delta: float) -> void:
 	if ember and ember.global_position.y < WATER - 0.5 and ember.global_position.z < -7.5 and ember.global_position.z > -26.5:
 		if not _dunked:
 			_dunked = true
-			GameState.show_message("Flick: \"Ow, that's cold! There are steps over there, near where we came in. Next time, run and jump, and don't stop on the stones.\"\n\n(Dive with {block}, rise with {jump}.)")
+			GameState.show_message("Flick: \"Ow, that's cold!\"\n\n(Dive with {block}, rise with {jump}.)")
 	super._process(delta)

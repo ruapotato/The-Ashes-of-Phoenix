@@ -419,14 +419,5 @@ func die() -> void:
 	for n: Node in get_tree().get_nodes_in_group("sitter_egg"):
 		if (n as Egg).sitter == self:
 			(n as Egg).burst(false)
-	for i in 3:
-		puff(global_position + Vector3(0, 0.6 + i * 0.5, 0), Color(0.78, 0.76, 0.82), 20, 4.5, 0.26)
 	Sfx.play("cluck", -2.0, 0.35)
 	super()
-
-
-## She sighs flat into her own nest, and the nest is left.
-func die_pose(k: float) -> void:
-	var f: float = smoothstep(0.0, 0.9, k)
-	_down.scale = Vector3(1.0 + f * 0.12, maxf(0.03, 1.0 - f), 1.0 + f * 0.12)
-	_neck[0].rotation.x = lerpf(_neck[0].rotation.x, 1.6, 0.1)

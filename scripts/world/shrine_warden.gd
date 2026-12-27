@@ -191,10 +191,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 	if not hint_given and _wasted >= 4:
 		hint_given = true
-		GameState.show_message("Flick: \"Your sword doesn't work, because it's wet! Wait until its chest opens, and then shoot fire into it!\"")
+		GameState.show_message("Flick: \"Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!\"")
 	if not wave_hint_given and _soaked >= 2:
 		wave_hint_given = true
-		GameState.show_message("Flick: \"Watch out for the wave! Jump over it! Your shield can't stop it!\"")
+		GameState.show_message("Flick: \"Watch out for the wave! Your shield can't stop it!\"")
 	if _hurt > 0.0:
 		return
 	if burning > 0.0:

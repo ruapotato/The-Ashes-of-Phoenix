@@ -31,21 +31,21 @@ const FLUES: Array[float] = [-61.0, -56.0, -51.0]
 
 const T_HEARTH := "There are words stamped into the iron:\n\nNOBODY LIGHTS THIS FORGE BY HAND. THE SMITH LIT IT FROM WHERE SHE STOOD."
 const T_COURT := "THE ANVIL COURT\n\nWest: my bedroom, behind the wall.\nEast: the slag race, the great furnace and the baths.\nNorth: do not go in there.\n\nSomeone scratched under that: I MEAN IT."
-const T_WALL := "THE SMITH'S WALL\n\nI built this wall to keep the heat out of my bedroom.\nClimb up the shelves and over the top. There are no shelves on the other side, so you have to go back past the hammers."
+const T_WALL := "THE SMITH'S WALL\n\nI built this wall to keep the heat out of my bedroom.\nThere are no shelves on the other side. The way back goes past the hammers."
 const T_ANVIL := "There is a riddle cut over the door:\n\nI am struck ten thousand times and never once strike back.\nI have a horn that makes no sound, a face without an eye, a heel that never took a step.\nEvery blade this forge has made was born upon my back.\n\nLAY YOUR HAND ON WHAT I AM."
 const T_SLATE := "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours."
 const T_RACE := "THE SLAG RACE\n\nThe second stepping stone comes up when the bell stone rings. The smith always rang it from over here, with a bolt of fire."
 const T_FURNACE := "THE GREAT FURNACE\n\nThree bolts hold this door shut. To open them, hang three tools on the board next to it: a hammer, a pair of tongs and a horseshoe.\nThere are four of each on the racks. Only one of each has the same shape as the black mark on the board."
-const T_PILOT := "There is a bowl behind the bars, full of grey ash.\n\nThe sign says: THIS FIRE HEATS THE BATHS, THE CHAIN AND ALL THE BELLOWS.\nIt is still glowing under the ash. It does not need fire, it needs AIR.\nJump on the board, and keep jumping."
+const T_PILOT := "There is a bowl behind the bars, full of grey ash.\n\nThe sign says: THIS FIRE HEATS THE BATHS, THE CHAIN AND ALL THE BELLOWS.\nIt is still glowing under the ash. It does not need fire, it needs AIR."
 const T_BATHS := "THE TEMPERING ROOM\n\nCool the hot metal once in each of the three baths, in the right order:\n\nNever use water first. The metal cracks.\nNever use brine first, either.\nNever use brine right after water."
-const T_COAL := "COAL\n\nThis door stays closed until the fire behind the bars is burning. You cannot reach it with your hands.\nBut fire can go through bars."
+const T_COAL := "COAL\n\nThis door stays closed until the fire behind the bars is burning."
 const T_BELLOWS := "THE BELLOWS HALL\n\nThere are no stairs here. The smith went up with the smoke."
 const T_FLUES := "THREE CHIMNEYS\n\nThe smith used one of these to get out. The other two are blocked with soot.\nThere is a sign over each one, but be careful:\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
 const T_FLUE: Array[String] = [
 	"The sign over the LEFT chimney says:\n\n\"The way out is the middle chimney.\"",
 	"The sign over the MIDDLE chimney says:\n\n\"The way out is not here.\"",
 	"The sign over the RIGHT chimney says:\n\n\"The way out is not the left chimney.\""]
-const T_WINCH := "THE RACE GATE\n\nThis winch closes the gate far below. Turn it, and the Slag Race will run dry. Then you can walk on the bottom."
+const T_WINCH := "THE RACE GATE\n\nThis winch closes the gate far below. Turn it, and the Slag Race will run dry."
 const T_PIT := "Something with claws has scratched words into the wall, low down:\n\nTHE SMITH SWEPT US DOWN HERE. IT IS WARM."
 const T_DOOR := "Someone has written on the wall next to the big door:\n\nDo not open this. If you are me, and you have forgotten why: you left something burning in there."
 
@@ -190,32 +190,32 @@ static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_forge")
 	var d: Dictionary = rec if rec is Dictionary else {}
 	if GameState.flag("forge_boss"):
-		return "Flick: \"The fire is really out now. The way out is north, past the painting of her.\""
+		return "Flick: \"The fire is really out now. It's so quiet.\""
 	for step: Array in [
-		["hearth", "There are three empty bowls, and you've got a wand. Shoot fire into all three of them. We don't have to walk over there."],
-		["k1", "Go west, and climb over the wall with the shelves. There's a riddle by the smith's bed. The answer is something in the same room, and you have to put your hand on it. It has a horn, but it isn't an animal."],
-		["loop", "We can't climb back over that wall. We have to go through her yard and under the hammers. They shake just before they fall, so run as soon as one goes up."],
-		["l1", "Go east from the big anvil, across the stepping stones. If a stone is missing, shoot the blue bell with your wand. The locked door is on the other side."],
-		["furnace_open", "There are three black shapes on the board by the furnace door. Find the hammer with the same shape, then the tongs, and then the horseshoe. After that, pull the lever."],
-		["furnace_lit", "Go in behind the furnace door and jump on the board. Jump again before the fire goes out, and then once more."],
-		["k2", "We need the three baths, east of the furnace. Not water first, not brine first, and never brine after water. There's only one order left!"],
-		["l2", "Go north from the baths, and ride on the ladles. Jump over the wall when they go under it. After that, watch the floor. When it glows white, it burns."],
-		["striker", "There's a big iron man behind that locked door. When his hammer hits the floor, jump over the ring. Then hit him while he's resting."],
-		["k3", "You can go through bars now! Do you remember the key behind the bars, right by the entrance? Let's go and get it."],
-		["l3", "Climb over the wall again and go west, to the hall where the sparks fly up. Turn to ash above the sparks, and the hot air will lift you. Then jump across the bellows."],
-		["race_dry", "Only ONE of the three signs tells the truth. So if two of them agree, they must both be lying. Then go up and find the winch with the chain."],
-		["l4", "The slag race is dry now! There's a quick way down behind the winch, if you glide. Then go down the ramp in the race, to the door at the bottom."],
-		["bk", "We're under the race now. Fight whatever wakes up, and go through the fire as ash. You can only get through one curtain of fire at a time."],
+		["hearth", "There are three empty bowls, and they're all cold. They're so far away, too."],
+		["k1", "She built a wall in front of her own bedroom! I wonder what's behind it."],
+		["loop", "There aren't any shelves on this side of the wall. And do you hear that? Boom. Boom. Boom."],
+		["l1", "I saw a blue bell over there, by the slag. Who would ring a bell in here?"],
+		["furnace_open", "The soot left black shapes on that board. They look like tools."],
+		["furnace_lit", "The ash behind those bars is still glowing a little. I thought it was dead."],
+		["k2", "There are three baths, and none of them are for washing. I hope she wrote down which is which."],
+		["l2", "The big ladles are moving! And the floor over there keeps changing color."],
+		["striker", "There's something big behind that locked door. Clang, clang, clang."],
+		["k3", "You can walk through bars now! I've seen a lot of bars in here."],
+		["l3", "Did you see those sparks in the west? They fly up so high. They must be really light."],
+		["race_dry", "Three signs, and only one of them is true. Signs shouldn't lie!"],
+		["l4", "The slag race is dry now! I've never seen the bottom of it."],
+		["bk", "We're right under the race now. And I think we woke something up."],
 	]:
 		if not bool(d.get(step[0], false)):
 			return "Flick: \"%s\"" % step[1]
-	return "Flick: \"We have the big key! Go up the shaft, past where we found it, and over the crane. The big door is by the big anvil. I'm still a bit scared of that door.\""
+	return "Flick: \"We have the big key! I'm still a bit scared of that door.\""
 
 
 func _ready() -> void:
 	super()
 	if not GameState.has_item("ashform"):
-		GameState.set_objective("Relight the Pyre Forge")
+		GameState.set_objective("Look around the Forge")
 		GameState.show_message("Flick: \"Oh, it's warm in here! But all the fires are out. I think somebody put them out on purpose.\"")
 
 
@@ -696,7 +696,7 @@ func _build_court() -> void:
 	_block(Vector3(5.0, 0.3, 4.0), Vector3(0, 0.15, -33.0), _stone_dark)
 	_prop(ForgeProps.anvil(2.4), Vector3(0, 0.3, -33.0), 0.0, Vector3(3.0, 2.3, 1.6))
 	var great := Interactable.new("Lay a hand on the great anvil", 2.4, func() -> void:
-		GameState.show_message("You put your hand on the big anvil, but nothing happens.\n\nThe riddle must mean another one. Look closer to the smith's bed."))
+		GameState.show_message("You put your hand on the big anvil, but nothing happens.\n\nThe riddle must mean another one."))
 	great.position = Vector3(0, 1.0, -31.6)
 	add_child(great)
 	for p: Vector3 in [Vector3(-7, 0, -27), Vector3(7, 0, -27), Vector3(-7, 0, -39), Vector3(7, 0, -39)]:
@@ -715,7 +715,7 @@ func _build_court() -> void:
 	key_source("k2")
 	zone(-13, 13, -22, -44, Vector3(0, 0.3, -25.0))
 	_pack("court", -13, 13, -24, -44, [["c", Vector3(-5, 0.3, -36)], ["c", Vector3(5, 0.3, -36)], ["c", Vector3(0, 0.3, -40)], ["s", Vector3(-9, 0.1, -41)]])
-	_say(-13, 13, -22, -30, "Flick: \"That's a really big anvil, and an even bigger door. I don't like that door. Let's go west first.\"")
+	_say(-13, 13, -22, -30, "Flick: \"That's a really big anvil, and an even bigger door. I don't like that door.\"")
 	# west to the smith's wall, east to the race, the barred way from the ash vault
 	_hall(-17, -13, -31, -35, false)
 	_hall(13, 17, -31, -35, false)
@@ -734,7 +734,7 @@ func _build_west() -> void:
 	zone(-20, -17, -24, -42, Vector3(-18.6, 0.3, -33.0))
 	zone(-33, -27, -24, -42, Vector3(-30.0, 0.3, -34.0))
 	_pack("wall", -33, -25.4, -24, -42, [["c", Vector3(-27, 0.3, -30)], ["c", Vector3(-24, 0.3, -37)], ["s", Vector3(-31, 0.1, -39.5)], ["m", Vector3(-25, 3.0, -33)]])
-	_say(-21, -17, -24, -42, "Flick: \"Why is there a wall in the middle of the room? Look, there are shelves on it. Jump, grab the edge, and pull yourself up.\"")
+	_say(-21, -17, -24, -42, "Flick: \"Why is there a wall in the middle of the room? Look, there are shelves on it.\"")
 	_hall(-27, -23, -42, -46, true)
 	# west, into the bellows hall
 	_hall(-37, -33, -31, -35, false)
@@ -904,7 +904,7 @@ func _drain() -> void:
 				tw.tween_property(lamp, "light_energy", 3.0, 3.0)
 	Sfx.play("stone", -2.0, 0.6)
 	GameState.show_message("You turn the winch, and far below you a gate closes with a loud scream of metal.\n\nThe SLAG RACE is running dry.")
-	GameState.show_message("Flick: \"Do you remember the room with the stepping stones, on the east side? There was a ramp going down into the slag. We can use it now! I think the door behind the winch is a quick way down.\"")
+	GameState.show_message("Flick: \"It's so quiet without the slag. I wonder what's at the bottom of it.\"")
 
 
 # ====================================================================== 7-10. the great furnace
@@ -1015,9 +1015,9 @@ func _pull_lever() -> void:
 		off += 1
 	GameState.show_message(["You pull the lever, but all three bolts are still closed.", "You pull the lever. ONE bolt opens, but the other two are still closed.", "You pull the lever. TWO bolts open, but one is still closed."][right] + " Something moves inside the furnace.")
 	if _wrong_tries == 1:
-		GameState.show_message("Flick: \"There are three empty shapes on that board: a hammer, tongs and a horseshoe. And there are lots of tools on the racks. We just have to find the right ones.\"")
+		GameState.show_message("Flick: \"There are three empty shapes on that board. And there are so many tools in here!\"")
 	elif _wrong_tries >= 2:
-		GameState.show_message("Flick: \"The %s is still missing from the board. Find the one with the same shape as the black mark.\"" % ["hammer", "tongs", "shoe"][off])
+		GameState.show_message("Flick: \"The %s still missing from the board.\"" % ["hammer is", "tongs are", "shoe is"][off])
 	var list: Array = foes.get("cough", [])
 	if _alive(list) < 3:
 		list.append(_spawn("c", Vector3(46, 0.3, -59.5)))
@@ -1029,7 +1029,7 @@ func _on_furnace_lit() -> void:
 	_fire_up()
 	mark("furnace_lit")
 	GameState.show_message("The fire is burning again, and the Great Furnace starts up.\n\nThe walls get warm. Somewhere to the east, water starts to steam. Far away, big bellows begin to move.")
-	GameState.show_message("Flick: \"Can you hear that? Those are the bellows! They're blowing hot air. You'd have to be really light to fly up on it, though.\"")
+	GameState.show_message("Flick: \"Can you hear that? Those are the bellows! They're blowing hot air.\"")
 
 
 ## The Great Furnace is burning: the baths will take a temper, and every bellows in the mountain works.
@@ -1058,7 +1058,7 @@ func _dip(id: String) -> void:
 		GameState.show_message("You already have the key, so you do not need the baths anymore.")
 		return
 	if not furnace_lit:
-		GameState.show_message("The baths are cold, and so is the metal on the rack. You have to light the Great Furnace first.")
+		GameState.show_message("The baths are cold, and so is the metal on the rack.")
 		return
 	if _dips.has(id):
 		GameState.show_message("You have already used that bath. Use each one only once.")
@@ -1107,7 +1107,7 @@ func _build_striker() -> void:
 	add_child(chest_ash)
 	chest_ash.opened.connect(func() -> void:
 		GameState.show_message("Flick: \"Whoa, warn me next time! I was in your hair! But I turned into ash too, and then I came back. That was kind of fun.\"")
-		GameState.show_message("Flick: \"See those bars to the south? The big anvil room is on the other side. Turn into ash and walk right through them!\""))
+		GameState.show_message("Flick: \"See those bars over there? That's the big anvil room on the other side!\""))
 	_sigil(Vector3(12.5, 3.6, -59.9))
 	zone(8, 17, -48, -60, Vector3(13.0, 0.3, -52.0))
 
@@ -1121,7 +1121,7 @@ func _tick_striker(p: Vector3) -> void:
 				_mini_pending = true
 				_move_door(_mini_in, false)
 				GameState.show_message("That iron figure by the wall is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.")
-				GameState.show_message("Flick: \"When it hits the floor, a ring of fire comes at us. Jump over it! Then hit it while it's resting!\"")
+				GameState.show_message("Flick: \"Every time it hits the floor, a ring of fire comes at us!\"")
 		1:
 			if _mini_pending and GameState.message_text == "":
 				_mini_pending = false
@@ -1155,7 +1155,7 @@ func _build_cell() -> void:
 	chest_key3.opened.connect(func() -> void:
 		var list: Array = [_spawn("b", Vector3(15.0, 0.4, -11.0)), _spawn("c", Vector3(14.0, 0.3, -17.5)), _spawn("c", Vector3(16.5, 0.3, -14.0))]
 		foes["cell"] = list
-		GameState.show_message("Flick: \"Um, Ember? There are a lot of monsters on the other side of those bars now. But you can go through bars, so we can surprise them!\""))
+		GameState.show_message("Flick: \"Um, Ember? There are a lot of monsters on the other side of those bars now.\""))
 	pots([Vector3(23.0, 0, -9.2), Vector3(22.2, 0, -9.0), Vector3(23.0, 0, -18.8), Vector3(13.2, 0, -9.2)])
 	zone(12, 18, -8, -20, Vector3(14.0, 0.3, -16.0))
 	_pack("cellguard", 12.5, 18, -8, -20, [["s", Vector3(16.8, 0.1, -9.6)]])
@@ -1190,7 +1190,7 @@ func _build_bellows_hall() -> void:
 	zone(-41, -37, -24, -42, Vector3(-39.0, 0.3, -35.5))
 	zone(-59, -53, -24, -42, Vector3(-56.0, UP + 0.3, -36.0))
 	_pack("bellows", -41, -37, -24, -42, [["m", Vector3(-45, 3.5, -29)], ["m", Vector3(-46, 3.5, -37)], ["s", Vector3(-56.5, UP + 0.1, -27.0)]])
-	_say(-41, -37, -24, -42, "Flick: \"It's too far to glide and too high to jump. But look at the sparks flying up over there! That's hot air. If you're ash, it will carry you up.\"", "ashform")
+	_say(-41, -37, -24, -42, "Flick: \"It's too far to glide and too high to jump. But look at the sparks flying up over there!\"", "ashform")
 
 
 # ====================================================================== the smith's door, the crucible, the last room
@@ -1239,7 +1239,7 @@ func _build_crucible() -> void:
 	zone(-8, 8, -92, -104, Vector3(0, 0.3, -94.0))
 
 
-func _tick_boss(p: Vector3) -> void:
+func _tick_boss(p: Vector3, delta: float) -> void:
 	if boss == null or not is_instance_valid(boss):
 		return
 	var inside: bool = absf(p.x) < 12.0 and p.z < -62.9 and p.z > -89.0
@@ -1253,6 +1253,10 @@ func _tick_boss(p: Vector3) -> void:
 		boss_state = 0
 		boss.reset()
 		_move_door(_boss_in, true)
+	elif boss_state == 1:
+		var her := get_tree().get_first_node_in_group("player") as EmberPlayer
+		if her != null:
+			nudge(her, delta, 0, boss.hp, "Flick: \"The fire breathes out, and then its middle is wide open!\"")
 
 
 func _on_boss_died() -> void:
@@ -1429,7 +1433,7 @@ func _build_galleries() -> void:
 	zone(-64, -48, -55.8, -58, Vector3(-56.0, UP + 0.3, -57.0))
 	zone(-64, -48, -62, -76, Vector3(-56.0, UP + 0.3, -64.0))
 	_pack("loft", -64, -48, -46, -58, [["s", Vector3(-62.5, UP + 0.1, -57.0)]])
-	_say(-64, -48, -46, -49, "Flick: \"The bellows are the floor! They go up and down. Wait until one comes up, step on it, and then jump to the next one.\"")
+	_say(-64, -48, -46, -49, "Flick: \"The bellows are the floor! They go up and down.\"")
 	_pack("flues", -64, -48, -63.5, -76, [["b", Vector3(-56, UP + 0.4, -72)], ["m", Vector3(-60, UP + 3.0, -70)], ["m", Vector3(-52, UP + 3.0, -70)]])
 
 
@@ -1543,4 +1547,4 @@ func _process(delta: float) -> void:
 	_tick_striker(p)
 	_tick_pit(ember, p)
 	_tick_flues(ember, p)
-	_tick_boss(p)
+	_tick_boss(p, delta)

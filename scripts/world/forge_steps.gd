@@ -297,7 +297,7 @@ func build_hammers() -> void:
 	f.pots([Vector3(-7.7, 0, -52.2), Vector3(-7.7, 0, -48.8)])
 	f.zone(-18.4, -13.4, -58.4, -60, Vector3(-16.3, 0.3, -59.4))
 	f.zone(-11, -7, -48, -53, Vector3(-9.2, 0.3, -49.6))
-	f._say(-18.4, -13.4, -58, -60, "Flick: \"Look at those hammers! They go up, they shake, and then they drop. Run under one right after it drops, when it goes back up.\"")
+	f._say(-18.4, -13.4, -58, -60, "Flick: \"Look at those hammers! They go up, they shake, and then they drop.\"")
 	# out into the court, by a door barred on this side
 	f._hall(-12, -8, -44, -48, true)
 	loop_door = f.door_at(Vector3(-10.0, 0, -44.5), true, true)
@@ -506,7 +506,7 @@ func build_chain() -> void:
 	f.zone(63, 78, -64, -69, Vector3(66.5, 0.3, -66.0))
 	f.zone(56, 60.2, -76.6, -83.2, Vector3(58.0, 0.3, -79.0))
 	f._pack("chain", 63, 78, -64, -69, [["m", Vector3(70, 3.2, -76)]])
-	f._say(63, 78, -64, -69, "Flick: \"We can ride on these! Get off at the door on the left. The ladle goes under the wall, so you have to jump over it.\"")
+	f._say(63, 78, -64, -69, "Flick: \"Look at those big ladles! Can we ride on them?\"")
 
 
 func _at_loop(d: float) -> Vector3:
@@ -696,7 +696,7 @@ func build_stack() -> void:
 	f.zone(-29, -25.5, -84, -92, Vector3(-27.4, y + 0.3, -88.0))
 	f.zone(-25.4, -18.2, -96.8, -100, Vector3(-22.0, 7.1, -98.4))
 	f.zone(-19.4, -14.5, -82, -88, Vector3(-17.0, 4.8, -84.0))
-	f._say(-29, -25, -84, -92, "Flick: \"It's a long way down, and it's hot at the bottom. Open your wings and fly around the back of the chimney. There's a ledge over there.\"")
+	f._say(-29, -25, -84, -92, "Flick: \"It's a long way down, and it's hot at the bottom. Is that a ledge, behind the chimney?\"")
 
 
 # ====================================================================== the hoist shaft
@@ -774,7 +774,7 @@ func _tick_crane(p: Vector3) -> void:
 	if not _crane_said:
 		_crane_said = true
 		if not f.foes.has("crane"):
-			GameState.show_message("Flick: \"That's the slag race down there! We went over it, and we went under it too. The big anvil is through the door at the bottom.\"")
+			GameState.show_message("Flick: \"That's the slag race down there! We went over it, and we went under it too.\"")
 			return
 	if not f.foes.has("crane") and p.x < 40.3 and ember and ember.is_on_floor():
 		f.foes["crane"] = [f._spawn("c", Vector3(19.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(33.0, CRANE_Y + 3.0, -31.0))]

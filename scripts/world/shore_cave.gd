@@ -425,7 +425,7 @@ func _on_cord(n: int) -> void:
 		1:
 			say("You cut the grey thread, and it falls apart. One corner of the big mouth moves.\n---\nFlick: \"It let a bit of water out! The water is rising! Watch out, there's a needle on the end of that thread, and it's coming at us!\"")
 		2:
-			say("The second knot falls apart. The water in the pool goes up and down.\n---\nFlick: \"I think it has the hiccups! The last knot is tied to the pillar, and we can't reach it from here. Wait until the water lifts you up to the high ledge!\"")
+			say("The second knot falls apart. The water in the pool goes up and down.\n---\nFlick: \"I think it has the hiccups!\"")
 
 
 func _on_let_go() -> void:
@@ -586,14 +586,14 @@ func debug_complete() -> void:
 static func hint() -> String:
 	var rec: Dictionary = GameState.flags.get("dng_seacave", {})
 	if rec.get("breath", false):
-		return "Flick: \"Let's go around the ledge on the west side, where the grey thread was. I can smell soup!\""
+		return "Flick: \"I can smell soup! Can you smell soup?\""
 	if rec.get("gate4", false):
-		return "Flick: \"Follow the blue lamps, breathe at the gold one, and stay away from the red ones. Then the three knots: first the ledge, then the bottom, then the pillar.\""
+		return "Flick: \"Those lamps are looking at us! I like the gold one best.\""
 	if rec.get("gate3", false):
-		return "Flick: \"Turn the first fish so that the air goes up to the roof, and we have a place to breathe. Then send the air on and fill one bell. After that, turn the second fish and fill the other bell. A full bell comes down slowly, so there's time.\""
+		return "Flick: \"Did you see those bronze fish? They all look the way the air goes.\""
 	if rec.get("shell", false):
-		return "Flick: \"The bell went up and opened the gate, over on the east side! Take a breath under the roof first. There's air up there now.\""
-	return "Flick: \"Air goes up under water. So if we want to fill something with air, we have to start at the bottom. And if we want to get higher, we can wait until the water lifts us.\""
+		return "Flick: \"When that bell went up, something big moved over there! Did you hear it?\""
+	return "Flick: \"The water in here goes up and down. It's like something is breathing.\""
 
 
 func say(t: String) -> void:
@@ -701,7 +701,7 @@ func _process(delta: float) -> void:
 		_left = true
 		get_tree().call_group("main", "goto", "shore")
 	if slack.state == "wait" and p.x < 5.0 and p.x > -30.0 and p.z < -88.0 and p.z > -122.0 and p.y > -2.0:
-		_once("boss", "You are in a round cave with a dark pool. Then you see that the far wall is looking at you.\n---\nIt has two huge eyes and very big cheeks. Someone has sewn its mouth shut with grey thread.\n---\nFlick: \"Oh, you poor thing! Ember, don't fight it. It needs help. Let's get that thread off!\"")
+		_once("boss", "You are in a round cave with a dark pool. Then you see that the far wall is looking at you.\n---\nIt has two huge eyes and very big cheeks. Someone has sewn its mouth shut with grey thread.\n---\nFlick: \"Oh, you poor thing! Ember, don't fight it. It needs help.\"")
 		slack.begin()
 	if stage < 1 and p.distance_to(Vector3(24, -5, -55)) < 9.0 and done("shell"):
 		_once("up", "Flick: \"Look, the air is running up, and along the ceiling! It goes just where the gutter goes!\"")

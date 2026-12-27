@@ -18,7 +18,7 @@ const HOLE_Y := 4.9
 const FLUE := Vector3(28, Y2, -91.6)
 
 const T_UNDER := "Someone has written on the underside of the root, where nobody could ever reach:\n\nI WAS HERE TOO"
-const T_HALL := "These words are upside down, so you have to turn your head to read them:\n\nWHO IS BORN WITHOUT A MOTHER,\nAND IS HER OWN DAUGHTER?\n\nThere is no answer. It only says: ASK HER.\n---\nFlick: \"I don't think this one opens a door. I think he really wants to know.\"\n\nHe looks up at two cold lamps.\n\nFlick: \"Those lamps might open something, though. Let's light them.\""
+const T_HALL := "These words are upside down, so you have to turn your head to read them:\n\nWHO IS BORN WITHOUT A MOTHER,\nAND IS HER OWN DAUGHTER?\n\nThere is no answer. It only says: ASK HER.\n---\nFlick: \"I don't think this one opens a door. I think he really wants to know.\"\n\nHe looks up at two cold lamps."
 const T_CLOAK := "EVERYONE SHE EVER WAS.\n\nI have looked after them. One hook is still empty."
 const T_BARS := "SOMEONE HAS TO STAND ON THIS SIDE.\nSOMEONE HAS TO STAND ON THE OTHER SIDE.\n\nIt was always me who had to stay there."
 const T_FONT := "THERE WAS WATER.\n\nI remember that there was water. I do not remember what was around it."
@@ -448,13 +448,13 @@ func _bars_() -> void:
 				tell("One of you is standing on each side of the bars. The far door opens and stays open.\n---\nFlick: \"I waved at the other you, and she waved back!\"")
 			elif once("one_plate"):
 				Sfx.play("stone", -9.0, 1.3)
-				tell("The far door shakes, but it does not open.\n---\nFlick: \"There's another plate like this one, on the OTHER side of the bars. I think you have to stand on both of them.\""))
+				tell("The far door shakes, but it does not open.\n---\nFlick: \"There's another plate like this one, on the OTHER side of the bars.\""))
 	carving(c + Vector3(-4.4, 0, 4.6), PI - 0.4, T_BARS)
 	_light(c + Vector3(0, 4.6, 5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
 	_light(c + Vector3(0, 4.6, -5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
 	dress_room("bars", 6, [Vector3(-36.5, 0, -56.6), Vector3(-17.5, 0, -56.6)])
 	pots([c + Vector3(6.4, 0, 6.0), c + Vector3(-6.2, 0, -5.6)])
-	_say("bars", "Flick: \"You can go through these bars as ash. But the plate is on this side, and the door is way over there. How can we do both?\"")
+	_say("bars", "Flick: \"The plate is on this side, and the door is way over there. How can we do both?\"")
 	_pack("bars", "bars", [["c", c + Vector3(-3, 0.2, 2.6)], ["h", c + Vector3(4, 0.1, -4.5)]])
 
 
@@ -757,7 +757,7 @@ func _forge_heat() -> void:
 	# a hearth that dies when its bellows stops says so, the first time
 	for i in 2:
 		if _live and _was_lit[i] and not fires[i].lit and not on and once("hearth_out"):
-			tell("The fire goes out again. It only burns while someone stands on the bellows.\n---\nFlick: \"Somebody has to stand on each of the two bellows, and one more has to go up the middle. We need THREE people! I'm too light, so I don't count.\"")
+			tell("The fire goes out again. It only burns while someone stands on the bellows.\n---\nFlick: \"We need THREE people! I'm too light, so I don't count.\"")
 		_was_lit[i] = fires[i].lit
 	if on and forge_draft == null:
 		var keep_: Node3D = _root

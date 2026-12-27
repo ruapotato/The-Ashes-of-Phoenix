@@ -259,7 +259,7 @@ func _run() -> void:
 	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text.contains("Locked"))
 	GameState.clear_all_messages()
 	by_prompt("Lay a hand on the great anvil").action.call()
-	ok("the great anvil says it is not the one", GameState.message_text.contains("smith's bed"))
+	ok("the great anvil says it is not the one", GameState.message_text.contains("must mean another one"))
 	GameState.clear_all_messages()
 	inter(f.lock1).action.call()
 	ok("lock 1 refuses without a key", inter(f.lock1).enabled and GameState.message_text.begins_with("Locked"))

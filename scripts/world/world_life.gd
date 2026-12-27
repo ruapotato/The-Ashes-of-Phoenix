@@ -29,6 +29,8 @@ var _ffly_node: MultiMeshInstance3D
 var _ffly_data: Array = []
 var _clouds: Array[MeshInstance3D] = []
 var _cloud_mat: StandardMaterial3D
+var _shades: Array[Decal] = []      # the soft shade each cloud lays on the land (see _build_clouds)
+var _shade_dark := -1.0
 var _rain: CPUParticles3D
 var _ash: CPUParticles3D
 var _fish: Node3D
@@ -397,6 +399,8 @@ func _splash(at: Vector3, dist: float) -> void:
 
 # ---------------------------------------------------------------- sky: clouds, rain, ash
 
+## The clouds themselves cast nothing into the sun's shadow map: a thing forty metres wide in there put half the country
+## in black, hard-edged night, and took every other shadow with it. Their shade is a wide soft stain laid from above.
 func _build_clouds(n: int) -> void:
 	_cloud_mat = StandardMaterial3D.new()
 	_cloud_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -410,9 +414,57 @@ func _build_clouds(n: int) -> void:
 		c.scale = Vector3(w, w * _rng.randf_range(0.16, 0.24), w * _rng.randf_range(0.5, 0.8))
 		c.position = Vector3(_rng.randf_range(-230.0, 230.0), _rng.randf_range(62.0, 92.0), _rng.randf_range(-230.0, 230.0))
 		c.rotation.y = _rng.randf() * TAU
-		c.extra_cull_margin = 200.0
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(c)
 		_clouds.append(c)
+		var d := Decal.new()
+		d.texture_albedo = _shade_tex()
+		d.size = Vector3(w * 2.6, 130.0, w * 1.9)
+		d.rotation.y = c.rotation.y
+		d.upper_fade = 0.02
+		d.lower_fade = 0.02
+		d.distance_fade_enabled = true
+		d.distance_fade_begin = 130.0
+		d.distance_fade_length = 60.0
+		d.visible = false
+		add_child(d)
+		_shades.append(d)
+
+
+static var _shade_image: ImageTexture
+
+## A stain with no edge to it anywhere, a little ragged, like the shade of something soft.
+static func _shade_tex() -> ImageTexture:
+	if _shade_image == null:
+		var n := FastNoiseLite.new()
+		n.seed = 12
+		n.frequency = 0.028
+		var im := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+		for y in 128:
+			for x in 128:
+				var r: float = Vector2(x - 63.5, y - 63.5).length() / 63.5 + n.get_noise_2d(x, y) * 0.30
+				im.set_pixel(x, y, Color(0.05, 0.07, 0.16, (1.0 - smoothstep(0.15, 0.90, r)) * (1.0 - smoothstep(0.80, 0.98, Vector2(x - 63.5, y - 63.5).length() / 63.5))))
+		im.generate_mipmaps()
+		_shade_image = ImageTexture.create_from_image(im)
+	return _shade_image
+
+
+## Where the sun lays each cloud's shade on the land about her. It thins out toward evening, and there is none in rain.
+func _shade(delta: float, ep: Vector3, day: float, raining: bool) -> void:
+	var want: float = 0.0 if raining else 0.42 * smoothstep(0.55, 1.0, day)
+	_shade_dark = want if _shade_dark < 0.0 else move_toward(_shade_dark, want, delta * 0.12)
+	var sun: DirectionalLight3D = _main.get("_sun") as DirectionalLight3D if _main != null else null
+	var up: Vector3 = sun.global_basis.z if sun != null else Vector3.UP
+	for i in _shades.size():
+		var d: Decal = _shades[i]
+		d.visible = _shade_dark > 0.005 and _clouds[i].visible
+		if not d.visible:
+			continue
+		d.modulate.a = _shade_dark
+		var c: Vector3 = _clouds[i].position
+		var slant: Vector3 = up * ((c.y - ep.y) / maxf(up.y, 0.35))
+		# (it reaches well above and below her, but never up to the clouds)
+		d.position = Vector3(c.x - slant.x, ep.y - 10.0, c.z - slant.z)
 
 
 func _build_weather() -> void:
@@ -478,6 +530,7 @@ func _sky(delta: float, ep: Vector3) -> void:
 			c.position.x -= 480.0
 		if c.position.z - ep.z > 240.0:
 			c.position.z -= 480.0
+	_shade(delta, ep, day, raining)
 	# weather turns now and then
 	weather_left -= delta
 	if weather_left <= 0.0:

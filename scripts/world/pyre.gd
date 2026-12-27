@@ -110,13 +110,13 @@ func goal() -> void:
 		return
 	var t := "Climb the mountain road to Cinderford"
 	if GameState.flag("py_door"):
-		t = "Go in by the door of the Pyre Forge"
+		t = "See what's inside the mountain"
 	elif GameState.flag("py_wheel"):
-		t = "Ride the lift, and take the high road to the Forge's door"
+		t = "The lift is running"
 	elif water_ != null and GameState.flag("py_met"):
 		t = water_.goal()
 	elif GameState.flag("seen_cinderford"):
-		t = "Ask at the lift how to get up the cliff behind Cinderford"
+		t = "Look around Cinderford"
 	GameState.set_objective(t)
 
 

@@ -15,7 +15,7 @@ const FLUE := Vector3(0, D0, -32.95)
 const SLOT := Vector3(0, D0, -32.50)       # where the egg must be put
 const LANES: Array[float] = [-22.8, -27.0, -31.4]
 
-const T_DOOR := "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in.\n---\nSomeone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. You can cut the two low ones. The one on the mast is tied with TARRED ROPE, so keep fire away from it."
+const T_DOOR := "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in.\n---\nSomeone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. The one on the mast is tied with TARRED ROPE, so keep fire away from it."
 const T_KITE := "THE WEATHER KITE\n\nThis kite flies in the Windpipe.\nEVERY SHUTTER THAT IS OPEN IN THE SHAFT MAKES IT SINK. Close them, and it rises.\n\nWhen it reaches the GOLD HOOK, it winds up the lid at the top.\n(There are four shutters, one on each floor.)"
 const T_LOG := "THE DIARY\n\nMonday. Good weather, windy.\nTuesday. Good weather, windy.\nWednesday. Something lay down up there.\nThursday. We can't hear the pipes anymore.\nFriday. We are all leaving until it gets better. SOMEBODY PLEASE REMEMBER THE LITTLE ONE."
 const T_NAMES := "THESE BIRDS LEARNED TO FLY IN THIS ROOM\n\nBarley, from the first perch.\nTam and Tansy, from the third perch, on the same day.\nOld Drum, from the fifth perch, in his sleep.\n\nAt the bottom, in small letters: \"Not yet. But there is no hurry.\""
@@ -439,7 +439,7 @@ func _knot_gone(i: int) -> void:
 	if left > 0:
 		create_tween().tween_property(_canvas, "rotation:z", _canvas.rotation.z + (0.16 if i == 0 else -0.16), 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if left == 1 and not (knots[2] as Lashing).cut:
-			tell("Only the knot at the top of the mast is left.\n---\nFlick: \"You can't reach that one with your sword. But the cord comes all the way down the mast, and tar burns really well.\"")
+			tell("Only the knot at the top of the mast is left.\n---\nFlick: \"That one's much too high for your sword. And the cord is all sticky.\"")
 		else:
 			GameState.toast("One knot left" if left == 1 else "Two knots left")
 		return
@@ -708,7 +708,7 @@ func _build_slats() -> void:
 	fluff(Vector3(28.6, y - 4.0, -30.6), 1.6, 62)
 	dress_room("slats", 6, [Vector3(37, 0, -29), Vector3(27, 0, -36)])
 	_pack("slats", "slats", [["c", Vector3(35.5, y + 0.3, -26)], ["c", Vector3(34.0, y + 0.3, -31)]])
-	_say("slats", "Flick: \"There are bars on that side and bars on this side, and wind in between. You can fly through as ash! I'm coming too, so please hold on to me.\"")
+	_say("slats", "Flick: \"There are bars on that side and bars on this side, and wind in between.\"")
 
 
 func _slat_pit() -> PackedVector2Array:
@@ -818,7 +818,7 @@ func _flue_windows(y: float) -> void:
 		flue_east = on or done("k1")
 		_show_flue(false)
 		if on and once("shutter"):
-			tell("The east window is closed. Now the wind at the top of the pipe blows toward the ledge with the chest.\n---\nFlick: \"Try sending the egg up again!\""))
+			tell("The east window is closed. Now the wind at the top of the pipe blows toward the ledge with the chest.\n---\nFlick: \"It sounds different now! Can you hear it?\""))
 
 
 func _show_flue(at_once: bool) -> void:
@@ -845,7 +845,7 @@ func _tick_flue(ember: EmberPlayer) -> void:
 		put_back(ember, Vector3(0, D0 + 0.1, -30.6), false)
 		Sfx.play("pop", -6.0, 0.7)
 		if once("osric"):
-			tell("You slide back out of the bottom of the pipe, covered in soot.\n---\nFlick: \"The sign said people can't ride in it! But something smaller could.\"")
+			tell("You slide back out of the bottom of the pipe, covered in soot.\n---\nFlick: \"The sign said people can't ride in it!\"")
 
 
 # ====================================================================== the lungs: where the wind comes in
@@ -896,7 +896,7 @@ func _build_lungs() -> void:
 	fluff(Vector3(-37.0, y, -2.2), 1.2, 72)
 	dress_room("lungs", 6, [Vector3(-40, 0, 0), Vector3(-40, 0, 4), Vector3(-40, 0, -4), Vector3(-27, 0, -10)])
 	pots([spot("lungs", 40, 1.4), spot("lungs", 48, 1.4), spot("lungs", 320, 1.4)])
-	_say("lungs", "The wind for the whole tower should come in here, but it is quiet.\n\nThree big grey piles are lying across the opening, fast asleep.\n---\nFlick: \"They're blocking the wind! We have to get them out of there.\"", func() -> bool: return not done("wind"))
+	_say("lungs", "The wind for the whole tower should come in here, but it is quiet.\n\nThree big grey piles are lying across the opening, fast asleep.\n---\nFlick: \"They're lying right in the wind! How can they sleep like that?\"", func() -> bool: return not done("wind"))
 
 
 func _on_lung_lull() -> void:

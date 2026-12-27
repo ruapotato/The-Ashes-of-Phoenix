@@ -488,10 +488,10 @@ func signpost(x: float, z: float, yaw: float, text: String) -> void:
 	var wood := Mats.toon(Color(0.50, 0.32, 0.18), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
 	var s := solid(ground(x, z))
 	s.rotation.y = yaw
-	part(s, MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.055, 0.055]], 8), wood)
-	block(s, Vector3(0.95, 0.42, 0.07), Vector3(0, 1.25, 0.06), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 0, rng.randf_range(-0.06, 0.06)), false)
-	cylinder_collider(s, 0.12, 1.5)
-	WorldProps.collider(s, Vector3(0.95, 0.42, 0.1), Vector3(0, 1.25, 0.06))
+	part(s, MeshKit.column([[0.0, 0.07, 0.07], [1.78, 0.055, 0.055]], 8), wood)
+	block(s, Vector3(1.0, 0.44, 0.07), Vector3(0, 1.50, 0.06), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 0, rng.randf_range(-0.06, 0.06)), false)
+	cylinder_collider(s, 0.12, 1.78)
+	WorldProps.collider(s, Vector3(1.0, 0.44, 0.1), Vector3(0, 1.50, 0.06))
 	var it := Interactable.new("Read the sign", 2.2, func() -> void: GameState.show_message(text))
 	it.position = Vector3(0, 1.0, 0.3)
 	s.add_child(it)
@@ -500,12 +500,12 @@ func signpost(x: float, z: float, yaw: float, text: String) -> void:
 func lantern(x: float, z: float) -> void:
 	var wood := Mats.toon(Color(0.40, 0.26, 0.16), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
 	var s := solid(ground(x, z))
-	part(s, MeshKit.column([[0.0, 0.08, 0.08], [2.2, 0.06, 0.06]], 8), wood)
-	part(s, MeshKit.tube(PackedVector3Array([Vector3(0, 2.15, 0), Vector3(0.35, 2.3, 0), Vector3(0.5, 2.15, 0)]), [0.035, 0.035, 0.03], 6), wood)
+	part(s, MeshKit.column([[0.0, 0.08, 0.08], [2.62, 0.06, 0.06]], 8), wood)
+	part(s, MeshKit.tube(PackedVector3Array([Vector3(0, 2.57, 0), Vector3(0.35, 2.72, 0), Vector3(0.5, 2.57, 0)]), [0.035, 0.035, 0.03], 6), wood)
 	var gem_mat := Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(0.7, 0.3, 0.05), "outline": 0.006})
-	part(s, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), gem_mat, Vector3(0.5, 1.9, 0), Vector3(0.22, 0.22, 0.22))
-	cylinder_collider(s, 0.1, 2.2)
-	lamp_light(s, Vector3(0.5, 1.9, 0), gem_mat)
+	part(s, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.2), gem_mat, Vector3(0.5, 2.32, 0), Vector3(0.22, 0.22, 0.22))
+	cylinder_collider(s, 0.1, 2.6)
+	lamp_light(s, Vector3(0.5, 2.32, 0), gem_mat)
 
 
 ## Registers a lamp that comes on at dusk: its gem brightens and a warm light switches on.

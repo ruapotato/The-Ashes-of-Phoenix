@@ -69,7 +69,7 @@ func tell(t: String) -> void:
 
 
 static func hint() -> String:
-	return "Flick: \"We can't dig through the ash, it just comes back. But if you make it really hot, it turns into glass. And then you can smash it!\""
+	return "Flick: \"The ash just keeps coming back. Did you see those rules on the wall?\""
 
 
 # ---------------------------------------------------------------- how rooms are made

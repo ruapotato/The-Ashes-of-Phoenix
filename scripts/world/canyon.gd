@@ -95,21 +95,21 @@ func _ready() -> void:
 func goal() -> void:
 	if not is_inside_tree() or after or GameState.has_item("updraft"):
 		return
-	var t := "Find a way up to the door in the canyon's head wall"
+	var t := "See what's in the canyon"
 	if GameState.flag("cn_door"):
-		t = "Go in by the feathered door: the Aerie"
+		t = "The feathered door is open"
 	elif breath.now == 3:
-		t = "Ride the Crown's wind up to the door in the head wall"
+		t = "The wind goes all the way up to the door now"
 	elif breath.now == 4:
-		t = "The wind has nowhere to go: clear the last mouth, at the foot of the head wall"
+		t = "The wind has nowhere to go"
 	elif breath.now == 2:
-		t = "Ride Grandfather's wind up to his ledge, and shut him"
+		t = "Grandfather has the wind now"
 	elif breath.now == 1:
-		t = "Ride the Reed's wind up to the painted room, and shut it"
+		t = "The Reed has the wind now"
 	elif GameState.flag("cn_met") or GameState.flag("cn_said_1"):
-		t = "One breath, and it goes out by the first door it finds: shut the Kettle, below the camp"
+		t = "The Kettle has all of the wind"
 	elif GameState.flag("cn_arrived"):
-		t = "Ask the wind-people on the ledge about the door in the head wall"
+		t = "There's a door, high up in the cliff"
 	GameState.set_objective(t)
 
 

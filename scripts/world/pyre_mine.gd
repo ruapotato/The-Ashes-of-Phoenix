@@ -505,7 +505,7 @@ func _breathing() -> void:
 		if _bring_down("b", at, 3.9):
 			return
 		if candle_lit and at.distance_to(_candle.global_position) < 3.4:
-			_say_once("candle", "Flick: \"The blue air was going the right way, and then it hit that candle and blew up.\"\n---\nFlick: \"Why is there a candle down here? Can we put it out?\""))
+			_say_once("candle", "Flick: \"The blue air was going the right way, and then it hit that candle and blew up.\"\n---\nFlick: \"Why is there a candle down here?\""))
 	# somebody's candle, on somebody's keg
 	_candle = Node3D.new()
 	_candle.position = Vector3(25.3, 0, -23.4)
@@ -592,7 +592,7 @@ func _air_doors() -> void:
 		if _bring_down("c", at, 4.3):
 			return
 		if lamp:
-			_say_once("lamp", "Flick: \"The blue air went to the lamp. We have to close some doors, so that it goes where we want.\""))
+			_say_once("lamp", "Flick: \"The blue air went to the lamp!\""))
 	_notice(Vector3(25.8, 0, -45.6), -2.5, "Read the notice", "THE AIR DOORS\n\nAir comes in from the WEST and goes out through the open door.\nIf two doors are open, it goes to the LAMP.\nIf no door is open, it stays in here with you.")
 	var h := FoeHuffer.new()
 	h.position = Vector3(18.4, 0.1, -52.0)
@@ -693,7 +693,7 @@ func _take_tally() -> void:
 	GameState.flags["py_tally"] = 2
 	_tally_node.visible = false
 	Sfx.play("ring", -6.0, 1.5)
-	tell("A brass tag is hanging on a nail, above someone's lunch. It has the number 17 on it.\n---\nOn the back, someone has scratched: \"I went to my wedding.\"" + ("\n---\nFlick: \"That's the one Enoch wants! Number Seventeen! Let's take it back to him.\"" if asked else "\n---\nFlick: \"I think this belongs on that board up in town.\""))
+	tell("A brass tag is hanging on a nail, above someone's lunch. It has the number 17 on it.\n---\nOn the back, someone has scratched: \"I went to my wedding.\"" + ("\n---\nFlick: \"That's the one Enoch wants! Number Seventeen!\"" if asked else "\n---\nFlick: \"He left it here? Then where did he go?\""))
 	save_progress()
 
 
@@ -855,7 +855,7 @@ func _physics_process(delta: float) -> void:
 		elif d > 15.0:
 			mole.settle()
 	if mole != null and is_instance_valid(mole) and mole.state == "sit":
-		_say_once("crust", "Flick: \"It's covered in coal, so your sword doesn't work! But it's sitting in the blue air. You know what that stuff does!\"" if _in_blue() else "Flick: \"It's a giant mole! And it's wearing a hat!\"")
+		_say_once("crust", "Flick: \"It's covered in coal! Your sword just bounces off! And it's sitting right in the blue air!\"" if _in_blue() else "Flick: \"It's a giant mole! And it's wearing a hat!\"")
 
 
 func _in_blue() -> bool:

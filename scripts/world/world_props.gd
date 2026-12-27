@@ -173,9 +173,9 @@ static func painting(parent: Node3D, pos: Vector3, size: Vector2, robe: Color, t
 # ---------------------------------------------------------------- country props
 
 ## A post-and-rail fence along a run of points. `solid` gives it a collider (keeps birds in a pen).
-static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = [0.45, 0.85]) -> void:
+static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = [0.50, 0.96]) -> void:
 	var rail: ShaderMaterial = mat("pale_wood")
-	var post: Mesh = mesh("fence_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.08, 0.08], [1.0, 0.065, 0.07]], 6))
+	var post: Mesh = mesh("fence_post", func() -> Mesh: return MeshKit.column([[-0.2, 0.08, 0.08], [1.12, 0.065, 0.07]], 6))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(absf((pts[0] as Vector2).x * 31.0 + (pts[0] as Vector2).y * 7.0)) + pts.size()
 	var holder: StaticBody3D = body(area, Vector3.ZERO)
@@ -194,7 +194,7 @@ static func fence(area: Node3D, pts: Array, solid: bool = false, rails: Array = 
 					part(holder, MeshKit.tube(PackedVector3Array([prev + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0), g + Vector3(0, hgt + rng.randf_range(-0.04, 0.04), 0)]), [0.045, 0.04], 5), rail)
 				# every fence stops her (she can hop it); a `solid` one is taller than it looks, to pen birds in
 				var mid: Vector3 = (prev + g) * 0.5
-				var top: float = float(rails.max()) + 0.12
+				var top: float = float(rails.max()) + 0.09
 				if solid:
 					collider(holder, Vector3(0.16, 1.6, prev.distance_to(g) + 0.1), mid + Vector3(0, 0.6, 0), Vector3(0, atan2(g.x - prev.x, g.z - prev.z), 0))
 				else:
@@ -212,9 +212,9 @@ static func haystack(area: Node3D, x: float, z: float, s: float = 1.0) -> void:
 
 static func barrel(area: Node3D, x: float, z: float) -> void:
 	var b := body(area, gnd(area, x, z))
-	part(b, mesh("barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)), mat("wood"))
-	part(b, mesh("barrel_hoop", func() -> Mesh: return MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16)), mat("iron"), Vector3(0, 0.4, 0))
-	cyl(b, 0.36, 0.8)
+	part(b, mesh("tall_barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)), mat("wood"))
+	part(b, mesh("tall_barrel_hoop", func() -> Mesh: return MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16)), mat("iron"), Vector3(0, 0.46, 0))
+	cyl(b, 0.39, 0.92)
 
 
 static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
@@ -228,9 +228,9 @@ static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
 
 static func bench(area: Node3D, x: float, z: float, yaw: float) -> void:
 	var b := body(area, gnd(area, x, z), yaw)
-	box(b, Vector3(1.6, 0.09, 0.42), Vector3(0, 0.46, 0), mat("pale_wood"))
+	box(b, Vector3(1.6, 0.09, 0.42), Vector3(0, 0.42, 0), mat("pale_wood"))
 	for sx: float in [-0.65, 0.65]:
-		box(b, Vector3(0.1, 0.46, 0.36), Vector3(sx, 0.23, 0), mat("wood"), Vector3.ZERO, false)
+		box(b, Vector3(0.1, 0.42, 0.36), Vector3(sx, 0.20, 0), mat("wood"), Vector3.ZERO, false)
 
 
 ## A two-wheeled hand cart, optionally loaded with sacks and crates.
@@ -300,13 +300,13 @@ static func stall(area: Node3D, x: float, z: float, yaw: float, awning: Color, g
 	box(b, Vector3(2.6, 0.9, 1.0), Vector3(0, 0.45, 0), wood)
 	box(b, Vector3(2.8, 0.08, 1.2), Vector3(0, 0.93, 0), mat("pale_wood"), Vector3.ZERO, false)
 	for sx: float in [-1.25, 1.25]:
-		part(b, mesh("stall_post", func() -> Mesh: return MeshKit.column([[0.0, 0.07, 0.07], [2.7, 0.06, 0.06]], 6)), wood, Vector3(sx, 0, -0.5))
-		part(b, mesh("stall_post2", func() -> Mesh: return MeshKit.column([[0.9, 0.05, 0.05], [2.25, 0.045, 0.045]], 6)), wood, Vector3(sx, 0, 0.55))
+		part(b, mesh("stall_post", func() -> Mesh: return MeshKit.column([[0.0, 0.07, 0.07], [2.88, 0.06, 0.06]], 6)), wood, Vector3(sx, 0, -0.5))
+		part(b, mesh("stall_post2", func() -> Mesh: return MeshKit.column([[0.9, 0.05, 0.05], [2.43, 0.045, 0.045]], 6)), wood, Vector3(sx, 0, 0.55))
 	# the awning sags in the middle and has a scalloped front edge
 	var aw: ShaderMaterial = cloth(awning, Color(0.96, 0.92, 0.80))
-	part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 2.72, -0.6), Vector3(0, 2.44, 0.2), Vector3(0, 2.26, 1.0)]), [Vector2(1.5, 0.03), Vector2(1.52, 0.03), Vector2(1.55, 0.03)], 8, Vector3.RIGHT), aw)
+	part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 2.90, -0.6), Vector3(0, 2.62, 0.2), Vector3(0, 2.44, 1.0)]), [Vector2(1.5, 0.03), Vector2(1.52, 0.03), Vector2(1.55, 0.03)], 8, Vector3.RIGHT), aw)
 	for k in 6:
-		part(b, mesh("scallop", func() -> Mesh: return MeshKit.column([[-0.22, 0.02, 0.01], [-0.12, 0.2, 0.012], [0.0, 0.26, 0.012]], 8)), aw, Vector3(-1.29 + k * 0.516, 2.24, 1.02))
+		part(b, mesh("scallop", func() -> Mesh: return MeshKit.column([[-0.22, 0.02, 0.01], [-0.12, 0.2, 0.012], [0.0, 0.26, 0.012]], 8)), aw, Vector3(-1.29 + k * 0.516, 2.42, 1.02))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(x * 13.0 + z * 5.0)
 	match goods:
@@ -394,8 +394,8 @@ static func house(area: Node3D, x: float, z: float, yaw: float, w: float = 6.0, 
 		part(b, mesh("gable_%d" % int(d * 10.0), func() -> Mesh: return MeshKit.column([[0.0, 0.12, d * 0.5 + 0.2], [d * 0.56, 0.12, 0.05]], 4)), mat(wall), Vector3(sx2 * (w * 0.5 + 0.12), top - 0.05, 0), Vector3.ONE, Vector3(0, PI / 4.0 * 0.0, 0))
 	# door, step, lamp-lit windows with shutters
 	var door_x: float = rng.randf_range(-w * 0.2, w * 0.2)
-	box(b, Vector3(1.0, 1.9, 0.16), Vector3(door_x, 1.15, d * 0.5 + 0.02), mat("wood"), Vector3.ZERO, false)
-	box(b, Vector3(1.3, 0.18, 0.25), Vector3(door_x, 2.2, d * 0.5 + 0.05), timber, Vector3.ZERO, false)
+	box(b, Vector3(1.05, 2.12, 0.16), Vector3(door_x, 1.26, d * 0.5 + 0.02), mat("wood"), Vector3.ZERO, false)
+	box(b, Vector3(1.35, 0.18, 0.25), Vector3(door_x, 2.40, d * 0.5 + 0.05), timber, Vector3.ZERO, false)
 	box(b, Vector3(1.5, 0.2, 0.7), Vector3(door_x, 0.25, d * 0.5 + 0.35), mat("stone"), Vector3.ZERO, false)
 	part(b, ball(), mat("gold"), Vector3(door_x + 0.34, 1.15, d * 0.5 + 0.12), Vector3.ONE * 0.05)
 	var shutter: ShaderMaterial = mat(["tile_green", "tile_blue", "tile_red"][rng.randi() % 3])

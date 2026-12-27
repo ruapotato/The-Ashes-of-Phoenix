@@ -304,15 +304,3 @@ func die() -> void:
 	Sfx.play("wisp", 0.0, 2.2)
 	super()
 	velocity = Vector3(rng.randf_range(-2, 2), 3.0, rng.randf_range(-2, 2))
-
-
-## Everything left in it comes out at once, and it goes round and round the way they do.
-func die_pose(k: float) -> void:
-	var d: float = get_physics_process_delta_time()
-	var a: float = k * 17.0
-	global_position += Vector3(cos(a) * 5.0, 3.2 * (1.0 - k * 1.3), sin(a) * 5.0) * d * (1.0 - k * 0.4)
-	rotation.y -= 17.0 / 0.75 * d
-	body.rotation.x = sin(a * 1.7) * 0.7
-	for i in 5:
-		_folds[i].position.z = (i - 2) * lerpf(0.2, 0.06, k)
-	body.scale = Vector3.ONE * (1.0 - k * 0.75)

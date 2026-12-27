@@ -94,7 +94,8 @@ func _part(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D = null) -> Me
 func set_open(open: bool, instant: bool = false) -> void:
 	is_open = open
 	_shut.set_deferred("disabled", open)
-	_bar.visible = not open
+	if instant:
+		_bar.visible = not open
 	for i in 2:
 		var want: float = ((1.0 if i == 0 else -1.0) * 1.75) if open else 0.0
 		if instant or not is_inside_tree():
@@ -103,6 +104,16 @@ func set_open(open: bool, instant: bool = false) -> void:
 			create_tween().tween_property(_leaves[i], "rotation:y", want, 1.1).set_trans(Tween.TRANS_SINE)
 	if not instant and is_inside_tree():
 		Sfx.play("stone", -8.0, 1.3)
+
+
+## Somebody lifts the bar off and stands it against the post; the leaves are free then (set_open).
+func unbar() -> void:
+	Sfx.play("step_wood", -2.0, 0.6)
+	var tw := create_tween()
+	tw.tween_property(_bar, "position", Vector3(0, 1.85, 0.34), 0.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(_bar, "position", Vector3(HALF + 1.0, 2.62, 0.62), 0.8).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(_bar, "rotation:z", PI * 0.5 - 0.09, 0.8).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func() -> void: Sfx.play("step_wood", -3.0, 0.5))
 
 
 ## A row of pointed stakes from a to b (points on the ground), with a wall of collision behind them.

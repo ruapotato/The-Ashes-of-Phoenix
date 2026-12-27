@@ -40,7 +40,7 @@ func _init(field: Node3D) -> void:
 	WorldProps.box(s, Vector3(1.15, 0.48, 0.07), Vector3(0, 1.28, 0.06), WorldProps.mat("pale_wood"), Vector3(0, 0, 0.05), false)
 	WorldProps.cyl(s, 0.12, 1.5)
 	WorldProps.plaque(s, Vector3(0, 1.0, 0.4), "Read the sign", func() -> String:
-		return "THE ASHLANDS\n\nThere is nothing in there.\n\nSomeone has written underneath: \"Then who keeps sweeping the step?\"" + ("" if open else "\n---\nThe gate is full of ash from top to bottom.\n---\nFlick: \"I don't think we can get through. We'd need a proper wind to blow all that away. There used to be a lot of wind around here.\""), 2.4)
+		return "THE ASHLANDS\n\nThere is nothing in there.\n\nSomeone has written underneath: \"Then who keeps sweeping the step?\"" + ("" if open else "\n---\nThe gate is full of ash from top to bottom.\n---\nFlick: \"I don't think we can get through.\""), 2.4)
 
 
 func height_at(x: float, z: float) -> float:

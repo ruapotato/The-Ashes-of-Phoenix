@@ -304,13 +304,5 @@ func die() -> void:
 	_dust.emitting = false
 	_rim.visible = false
 	_bed.visible = false
-	puff(global_position + Vector3(0, 0.3, 0), Color(0.66, 0.62, 0.62), 40, 4.0, 0.4)
-	super()
-
-
-func die_pose(k: float) -> void:
 	_pit.visible = false
-	_grub.position.y = lerpf(_grub.position.y, -1.9, k * 0.18)
-	_grub.rotation.z += 0.05
-	for i in _segs.size():
-		_segs[i].rotation.z = sin(k * 40.0 - i) * 0.3 * (1.0 - k)
+	super()

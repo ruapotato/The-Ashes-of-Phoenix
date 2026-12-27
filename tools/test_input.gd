@@ -98,6 +98,47 @@ func _run() -> void:
 	jm.axis = JOY_AXIS_RIGHT_X
 	Input.parse_input_event(jm)
 	check("right stick turns the camera", absf(float(cam.get("yaw")) - yaw0) > 0.3, "%.2f rad" % (float(cam.get("yaw")) - yaw0))
+	# the left trigger turns the camera to look the way she faces
+	var her: Node3D = get_first_node_in_group("player")
+	cam.set("yaw", her.rotation.y + PI + 2.0)
+	jm = InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_TRIGGER_LEFT
+	jm.axis_value = 1.0
+	Input.parse_input_event(jm)
+	for i in 50:
+		await process_frame
+	jm = InputEventJoypadMotion.new()
+	jm.axis = JOY_AXIS_TRIGGER_LEFT
+	Input.parse_input_event(jm)
+	check("the left trigger brings the camera round to where she looks", absf(angle_difference(float(cam.get("yaw")), her.rotation.y + PI)) < 0.1, "%.2f rad off" % angle_difference(float(cam.get("yaw")), her.rotation.y + PI))
+	check("...and does not raise the shield", not Input.is_action_pressed("block"))
+	# a shield button that went down and was never heard of again does not hold the shield up for good
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	jb.pressed = true
+	Input.parse_input_event(jb)
+	await process_frame
+	await process_frame
+	var went_up: bool = Input.is_action_pressed("block")
+	for i in 12:
+		await process_frame
+	check("a shield button whose letting go got lost lets go by itself", went_up and not Input.is_action_pressed("block"))
+	# her back to a wall of any kind, the camera keeps its distance
+	var least := 9.0
+	for i: int in [0, 1, 3]:
+		var hut: Array = main.get("area").HUTS[i]          # (by name only: this script is read before the game's own are)
+		var c := Vector2(hut[0], hut[1])
+		for turn: float in [0.0, PI * 0.5, PI]:
+			var out_ := Vector2(sin(turn + 0.8), cos(turn + 0.8))
+			var at_: Vector2 = c + out_ * (3.0 * float(hut[3]) + 0.8)
+			her.global_position = main.get("area").ground(at_.x, at_.y) + Vector3(0, 0.1, 0)
+			her.rotation.y = turn + 0.8
+			cam.set("yaw", her.rotation.y + PI)
+			await physics_frame
+			await physics_frame
+			cam.call("settle")
+			least = minf(least, float(cam.get("_out")))
+	check("with a wall at her back the camera finds room", least > 1.8, "nearest %.2f m" % least)
 	# Start opens the pause menu, Back opens the map; B closes either (once it is let go)
 	var hud: Node = main.get("hud")
 	var results: Array[bool] = []

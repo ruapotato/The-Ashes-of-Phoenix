@@ -231,7 +231,7 @@ func _gate_room() -> void:
 	_light(Vector3(-28, Y3 + 4.8, -89), Color(1.0, 0.80, 0.56), 2.6, 11.0)
 	dress_room("gate", 6, [Vector3(-36, 0, -83), Vector3(-20, 0, -83)])
 	pots([Vector3(-33.6, Y3, -86.4), Vector3(-22.4, Y3, -77.6)])
-	_say("gate", "The gate is open, and you can see through to the other side.\n\nWhen you take a step toward it, it comes down a little.\n---\nFlick: \"I think it only stays open when you walk away from it.\"", func() -> bool: return not done("gate"))
+	_say("gate", "The gate is open, and you can see through to the other side.\n\nWhen you take a step toward it, it comes down a little.\n---\nFlick: \"It was open a second ago!\"", func() -> bool: return not done("gate"))
 
 
 func _tick_gate(ember: EmberPlayer, delta: float) -> void:

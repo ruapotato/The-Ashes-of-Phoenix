@@ -2,7 +2,7 @@ class_name VillageBuild
 extends Node3D
 ## The parts of Hearthvale that Ember goes into, climbs on, wades through and falls down: the doors of the
 ## huts and their roofs, the well and its shaft, the pond, the three courses (the perch run over the roofs,
-## the jetty posts in the pond, the shelf-fungus climb up the Roost), the empty plinth on the hill and the
+## the jetty posts in the pond, the shelf-fungus climb up the Roost), the empty stone on the hill and the
 ## barrow door under it, the north gate and its watchman, and every sunstone lying about the village.
 ## Village adds one of these as a child named "Works".
 ##
@@ -10,6 +10,7 @@ extends Node3D
 ## does not put them back.
 
 const HOUSES := {0: "home", 1: "house_maren", 2: "house_pip", 3: "smithy", 5: "house_tolle"}
+const OUT_OF_DOORS := 3.0
 const DOOR_PROMPT := {"home": "Go into your house", "smithy": "Go into the smithy", "house_maren": "Go into Maren's house", "house_pip": "Go into Pip and Wren's house", "house_tolle": "Go into Old Tolle's house"}
 ## The well stands on a vertex of the terrain grid (size 190, 120 cells), so that the four cells round it
 ## can be left out of the ground mesh and the shaft is a real hole.
@@ -22,14 +23,15 @@ const BARROW_DOOR := Vector2(-21.0, -15.0)
 const SHIELD_PRICE := 50
 const BIRD_LAYER := 128        # only true phoenixes collide with this: they float on the pond
 const STACKS: Array = [[0, -2.0], [1, 1.9], [3, PI]]                             # [hut, bearing]: crates up to a roof
-const PERCHES: Array = [[6.35, 0.9, 2.6], [8.55, -0.9, 2.85], [10.4, 0.7, 3.1]]   # [along, aside, height] from hut 0 to hut 4
-const BOARD_TOP := 2.85        # the springboard on Ember's roof (above the ground), and how far out it reaches
-const BOARD_END := 4.4
-const PLAY := Vector2(-13.5, -1.0)                                               # where the children run about
+const PERCHES: Array = [[6.45, 0.9, 3.2], [8.60, -0.9, 3.45], [10.4, 0.7, 3.65]]   # [along, aside, height] from hut 0 to hut 4
+const BOARD_TOP := 3.45        # the springboard on Ember's roof (above the ground), and how far out it reaches
+const BOARD_END := 4.55
+const PLAY := Vector2(-13.2, -0.9)                                               # where the children run about
 
 static var _zones: Array = []
 
 var v: Village
+var _shut_door: Interactable
 var gate: TrailGate
 var mouth: BarrowMouth
 var brandt: Villager
@@ -42,6 +44,7 @@ var _ring_age: Array[float] = []
 var _ring_next := 0.0
 var _check := 0.0
 var _refused := 0.0
+var _opening := false
 
 
 func _init(village: Village) -> void:
@@ -125,7 +128,8 @@ func spawn(prev: String) -> Array:
 	for i: int in HOUSES:
 		if HOUSES[i] == prev:
 			var d: Array = doorstep(i)
-			var p: Vector2 = d[0]
+			# (a few steps out, clear of the porch, so that there is room behind her to look from)
+			var p: Vector2 = (d[0] as Vector2) + Vector2(sin(float(d[1])), cos(float(d[1]))) * OUT_OF_DOORS
 			return [v.ground(p.x, p.y) + Vector3(0, 0.3, 0), float(d[1])]
 	if prev == "barrow":
 		if Village.arrival == "barrow_door":
@@ -231,20 +235,20 @@ func _huts() -> void:
 	holder.rotation.y = float(sm[2])
 	v.add_child(holder)
 	var emblem := Node3D.new()
-	emblem.position = Vector3(0, 2.66, 4.02)
+	emblem.position = Vector3(0, 3.26, 4.16)
 	emblem.rotation.x = -0.25
 	emblem.scale = Vector3.ONE * 1.5
 	holder.add_child(emblem)
 	EmberModel.new().build_shield(emblem)
 	var step: Array = doorstep(3)
 	var sp: Vector2 = (step[0] as Vector2) + Vector2(cos(float(step[1])), -sin(float(step[1]))) * 2.0
-	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields, repairs and hot forge-tea.\n(Please come inside to buy.)")
+	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields, repairs and hot forge-tea.")
 	# crates to climb: Ember's roof (the perch run starts there), Maren's, the smithy's
 	for st: Array in STACKS:
 		_stack(int(st[0]), float(st[1]))
 
 
-## A house nobody is in: shutters over the windows, a bar across the door, and a knock that gets no answer.
+## A house nobody is in: shutters over the windows, a bar across the door, and by day a note on it.
 func _shut_up(base: Vector3, yaw: float, s: float, door: Vector3) -> void:
 	var holder := Node3D.new()
 	holder.position = base
@@ -253,37 +257,59 @@ func _shut_up(base: Vector3, yaw: float, s: float, door: Vector3) -> void:
 	v.add_child(holder)
 	var wood: ShaderMaterial = WorldProps.mat("dark_wood")
 	for a: float in [1.15, -1.15, 2.6]:
-		var p := Vector3(sin(a) * 2.99, 1.45, cos(a) * 2.99)
+		var p := Vector3(sin(a) * 2.99, 1.62, cos(a) * 2.99)
 		for half: float in [-1.0, 1.0]:
-			WorldProps.part(holder, MeshKit.round_box(Vector3(0.4, 0.86, 0.07), 0.02, 0.01, 3), wood, p + Vector3(cos(a), 0, -sin(a)) * half * 0.21, Vector3.ONE, Vector3(0, a, 0))
-		WorldProps.part(holder, MeshKit.round_box(Vector3(0.9, 0.08, 0.1), 0.02), WorldProps.mat("iron"), p + Vector3(sin(a), 0, cos(a)) * 0.03, Vector3.ONE, Vector3(0, a, 0))
-	WorldProps.part(holder, MeshKit.round_box(Vector3(1.5, 0.2, 0.14), 0.04, 0.01, 5), WorldProps.mat("wood"), Vector3(0, 1.05, 3.08), Vector3.ONE, Vector3(0, 0, 0.06))
+			WorldProps.part(holder, MeshKit.round_box(Vector3(0.44, 0.94, 0.07), 0.02, 0.01, 3), wood, p + Vector3(cos(a), 0, -sin(a)) * half * 0.23, Vector3.ONE, Vector3(0, a, 0))
+		WorldProps.part(holder, MeshKit.round_box(Vector3(0.98, 0.08, 0.1), 0.02), WorldProps.mat("iron"), p + Vector3(sin(a), 0, cos(a)) * 0.03, Vector3.ONE, Vector3(0, a, 0))
+	WorldProps.part(holder, MeshKit.round_box(Vector3(1.5, 0.2, 0.14), 0.04, 0.01, 5), WorldProps.mat("wood"), Vector3(0, 1.18, 3.08), Vector3.ONE, Vector3(0, 0, 0.06))
 	for sx: float in [-0.72, 0.72]:
-		WorldProps.part(holder, MeshKit.round_box(Vector3(0.12, 0.34, 0.16), 0.02), WorldProps.mat("iron"), Vector3(sx, 1.05, 3.06))
-	WorldProps.part(holder, MeshKit.round_box(Vector3(0.2, 0.26, 0.12), 0.03), WorldProps.mat("iron"), Vector3(0.1, 0.86, 3.17))
-	WorldProps.part(holder, MeshKit.round_box(Vector3(0.42, 0.3, 0.03), 0.01), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.008}), Vector3(-0.2, 1.55, 3.05), Vector3.ONE, Vector3(0, 0, -0.08))
-	var it := Interactable.new("Knock", 2.0, func() -> void:
-		Sfx.play("hit", -10.0, 0.6)
+		WorldProps.part(holder, MeshKit.round_box(Vector3(0.12, 0.34, 0.16), 0.02), WorldProps.mat("iron"), Vector3(sx, 1.18, 3.06))
+	WorldProps.part(holder, MeshKit.round_box(Vector3(0.2, 0.26, 0.12), 0.03), WorldProps.mat("iron"), Vector3(0.1, 0.99, 3.17))
+	WorldProps.part(holder, MeshKit.round_box(Vector3(0.42, 0.3, 0.03), 0.01), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.008}), Vector3(-0.2, 1.68, 3.05), Vector3.ONE, Vector3(0, 0, -0.08))
+	var it := Interactable.new("Knock" if GameState.is_night() else "Read the note", 2.0)
+	_shut_door = it
+	GameState.night_changed.connect(_on_night)
+	it.action = func() -> void:
 		if GameState.is_night():
+			Sfx.play("hit", -10.0, 0.6)
 			GameState.show_message("After a while you hear Ysolde's voice through the door.\n\n\"Ember, it's the middle of the night. Please go to bed.\"")
 		else:
-			GameState.show_message("Nobody home. The door is locked and the shutters are closed.\n\nA note on the door says: \"We are out with the birds. Back this evening. - Dalla and Ysolde\""))
+			GameState.show_message("We are out with the birds. Back this evening.\n\n- Dalla and Ysolde")
 	it.position = door
 	v.add_child(it)
 
 
-## Two crates and a third on top, hard against the eaves: the way up onto a roof.
+func _on_night(night: bool) -> void:
+	_shut_door.prompt = "Knock" if night else "Read the note"
+
+
+## Three piles of crates against the eaves, one, two and three high: the way up onto a roof, a knee-high hop at a time.
 func _stack(i: int, angle: float) -> void:
-	var s: float = float((Village.HUTS[i] as Array)[3])
-	var c: Vector2 = hut_centre(i)
+	var c: float = crate_size(i)
+	var tops: Array[Vector3] = crate_tops(i, angle)
+	for n in 3:
+		var g := Vector3(tops[n].x, v.height_at(tops[n].x, tops[n].z), tops[n].z)
+		var b := WorldProps.body(v, g, angle + [-0.3, 0.15, 0.05][n])
+		for k in n + 1:
+			var wide: float = [1.0, 0.95, 0.92][k]
+			WorldProps.box(b, Vector3(wide, c, wide), Vector3(0.02 * k, c * (k + 0.5), 0), WorldProps.mat("pale_wood" if (k + n) % 2 == 0 else "wood"), Vector3(0, [0.0, 0.25, -0.12][k], 0))
+
+
+## A third of the way up to the eaves of hut i, less a hand.
+static func crate_size(i: int) -> float:
+	return (VillageHomes.EAVE * float((Village.HUTS[i] as Array)[3]) - 0.20) / 3.0
+
+
+## The middle of the top of each pile, the lowest first.
+func crate_tops(i: int, angle: float) -> Array[Vector3]:
 	var dir := Vector2(sin(angle), cos(angle))
-	var pb: Vector2 = c + dir * (3.75 * s + 0.62)
-	var pa: Vector2 = c + dir * (3.75 * s + 1.8)
-	var b := WorldProps.body(v, v.ground(pb.x, pb.y), angle + 0.15)
-	WorldProps.box(b, Vector3(1.05, 1.0, 1.05), Vector3(0, 0.5, 0), WorldProps.mat("pale_wood"))
-	WorldProps.box(b, Vector3(0.95, 0.9, 0.95), Vector3(0, 1.45, 0), WorldProps.mat("wood"), Vector3(0, 0.25, 0))
-	var a := WorldProps.body(v, v.ground(pa.x, pa.y), angle - 0.3)
-	WorldProps.box(a, Vector3(0.95, 0.95, 0.95), Vector3(0, 0.475, 0), WorldProps.mat("wood"))
+	var side := Vector2(dir.y, -dir.x)
+	var rim: float = 3.75 * float((Village.HUTS[i] as Array)[3])
+	var out: Array[Vector3] = []
+	for n in 3:
+		var p: Vector2 = hut_centre(i) + dir * (rim + [1.72, 1.66, 0.58][n]) + side * [1.10, 0.0, 0.0][n]
+		out.append(Vector3(p.x, v.height_at(p.x, p.y) + crate_size(i) * (n + 1), p.y))
+	return out
 
 
 # ---------------------------------------------------------------- the well
@@ -345,7 +371,7 @@ func _well() -> void:
 	WorldProps.plaque(well, Vector3(look.x * 1.5, 1.0, look.y * 1.5), "Look down the well", func() -> String:
 		if GameState.has_item("emberblade"):
 			return "It's dark, and a long way down. The rope is still hanging where you left it."
-		return "It's dark, and a long way down. There is no water at the bottom, but you can feel cool air coming up, so there must be a room down there.\n\nThe rope looks strong enough to hold you.\n---\nFlick: \"We could get in this way. Climb up on the edge and hop in. I'll hold on tight.\"", 2.0)
+		return "It's dark, and a long way down. There is no water at the bottom, but you can feel cool air coming up.\n\nThe rope looks strong enough to hold you.", 2.0)
 
 
 # ---------------------------------------------------------------- the pond
@@ -444,7 +470,7 @@ func _perch_run() -> void:
 	var board := WorldProps.body(v, v.ground(c0.x, c0.y) + Vector3(0, BOARD_TOP, 0), yaw)
 	WorldProps.box(board, Vector3(1.25, 0.12, 1.7), Vector3(0, -0.06, BOARD_END - 0.85), WorldProps.mat("pale_wood"))
 	for sx: float in [-0.5, 0.5]:
-		WorldProps.part(board, MeshKit.tube(PackedVector3Array([Vector3(sx, -0.1, BOARD_END - 0.25), Vector3(sx, -1.0, 3.05)]), [0.05, 0.05], 6), WorldProps.mat("wood"))
+		WorldProps.part(board, MeshKit.tube(PackedVector3Array([Vector3(sx, -0.1, BOARD_END - 0.25), Vector3(sx, -1.0, 3.10)]), [0.05, 0.05], 6), WorldProps.mat("wood"))
 		WorldProps.box(board, Vector3(0.1, 0.1, 1.7), Vector3(sx, -0.16, BOARD_END - 0.85), WorldProps.mat("wood"), Vector3.ZERO, false)
 	var k := 0
 	for e: Array in PERCHES:
@@ -473,12 +499,11 @@ func _shrine() -> void:
 	v.block(plinth, Vector3(1.5, 0.45, 0.6), Vector3(0, 0.72, 0), stone_m)
 	v.part(plinth, MeshKit.round_box(Vector3(1.15, 0.03, 0.09), 0.01), Mats.toon(Color(0.05, 0.04, 0.05), {"outline": 0.0}), Vector3(0, 0.95, 0))
 	v.part(plinth, MeshKit.ring(0.16, 0.16, Vector2(0.03, 0.03), 16), v._gold, Vector3(0, 0.72, 0.31), Vector3.ONE, Vector3(PI / 2.0, 0, 0))
-	WorldProps.plaque(plinth, Vector3(0, 0.9, 0.9), "Read the plinth", func() -> String:
+	WorldProps.plaque(plinth, Vector3(0, 0.9, 0.9), "Read the stone", func() -> String:
 		if GameState.has_item("emberblade"):
 			return "This is the slot where the sword used to be kept. Your blade fits it perfectly."
 		GameState.flags["barrow_hint"] = true
-		GameState.set_objective("Find the way under the hill shrine: \"where the village drinks\"")
-		return "The stone has a slot in it, as long as a sword. It is empty, and moss has grown inside.\n\nThe letters underneath say:\n\nTHE BLADE WAS NOT LEFT ON THE HILL, BUT UNDER IT.\nWHOEVER WANTS IT MUST FIRST GO DOWN\nWHERE THE VILLAGE DRINKS.\n---\nFlick: \"Where the village drinks? That must be the WELL in the plaza! I think we have to climb down it.\"", 2.4)
+		return "The stone has a slot in it, as long as a sword. It is empty, and moss has grown inside.\n\nThe letters underneath say:\n\nTHE BLADE WAS NOT LEFT ON THE HILL, BUT UNDER IT.\nWHOEVER WANTS IT MUST FIRST GO DOWN\nWHERE THE VILLAGE DRINKS.", 2.4)
 	# the barrow's mouth, in the hill's flank below the steps: a way out, and only out
 	mouth = BarrowMouth.new(v)
 	v.add_child(mouth)
@@ -487,29 +512,109 @@ func _shrine() -> void:
 # ---------------------------------------------------------------- the north gate
 
 func _gate() -> void:
-	gate = TrailGate.new(armed())
+	gate = TrailGate.new(gate_open())
 	gate.position = v.ground(0.0, GATE_Z)
 	v.add_child(gate)
 	for sx: float in [-1.0, 1.0]:
 		TrailGate.palisade(v, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z - 1.5), Callable(v, "height_at"))
-	v.signpost(4.3, GATE_Z + 6.5, 0.3, "NORTH, through the gate: Northvale and the Sanctum.\nSOUTH: Hearthvale.\n\n(A note underneath says: \"Nobody goes through without a sword and a shield. - Brandt\")")
+	v.signpost(4.3, GATE_Z + 6.5, 0.3, "NORTH, through the gate: Northvale and the Sanctum.\nSOUTH: Hearthvale.")
 	v.lantern(-4.3, GATE_Z + 7.5)
 	brandt = v.villager(2.2, GATE_Z + 2.6, 0.0, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [brandt_says])
 	brandt.name = "Brandt"
 	_gate_try = Interactable.new("Try the gate", 2.2, func() -> void: GameState.show_message(brandt_says()))
 	_gate_try.position = Vector3(-0.9, 1.3, 0.7)
-	_gate_try.enabled = not armed()
+	_gate_try.enabled = not gate_open()
 	gate.add_child(_gate_try)
 
 
+## Once Brandt has opened it, it stays open. (Whoever has been through it in an older save has had it opened.)
+func gate_open() -> bool:
+	return GameState.flag("gate_opened") or (armed() and (GameState.flag("seen_northvale") or GameState.has_item("phoenix_plume")))
+
+
+## She has come back with a blade and a shield. Brandt says so, lifts the bar off, and the leaves swing back.
+func _open_the_gate(e: EmberPlayer) -> void:
+	if e.is_mounted() or e.dying:
+		return
+	_opening = true
+	GameState.show_message(brandt_says())
+	while GameState.message_text != "":
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	e.frozen = true
+	e.velocity = Vector3.ZERO
+	GameState.set_prompt("")
+	var main: Node = get_tree().get_first_node_in_group("main")
+	var rig: FollowCamera = main.get("rig") if main != null else null
+	var g: Vector3 = gate.global_position
+	# she stands back out of his way
+	var mark: Vector3 = v.ground(-1.7, GATE_Z + 6.2) + Vector3(0, 0.05, 0)
+	if e.global_position.distance_to(g) < 7.5 or absf(e.global_position.x) > 3.0:
+		e.global_position = mark
+	e.rotation.y = atan2(g.x - e.global_position.x, g.z - e.global_position.z)
+	var cam := Camera3D.new()
+	cam.fov = 50.0
+	add_child(cam)
+	var from: Vector3 = v.ground(-3.0, GATE_Z + 10.5) + Vector3(0, 2.3, 0)
+	cam.look_at_from_position(from, g + Vector3(0.5, 1.75, 0), Vector3.UP)
+	cam.make_current()
+	create_tween().tween_property(cam, "position", cam.position + Vector3(0.9, -0.25, -1.9), 7.0).set_trans(Tween.TRANS_SINE)
+	# he walks to the middle of it...
+	var home := Vector2(brandt.position.x, brandt.position.z)
+	var was: Array = brandt.routine
+	var yaw: float = brandt.rotation.y
+	brandt.routine = [[0.0, Vector2(0.4, GATE_Z + 1.15)]]
+	brandt._wander_to = Vector2(0.4, GATE_Z + 1.15)
+	await _wait(2.2)
+	brandt._rest_yaw = PI
+	brandt.minds = false
+	await _wait(0.5)
+	# ...the bar goes up and aside...
+	gate.unbar()
+	await _wait(1.5)
+	brandt.minds = true
+	brandt.routine = [[0.0, home]]
+	await _wait(1.0)
+	# ...and the road is open
+	gate.set_open(true)
+	Sfx.play("quest", -9.0)
+	GameState.flags["gate_opened"] = true
+	_gate_try.enabled = false
+	await _wait(2.3)
+	brandt.routine = was
+	brandt._rest_yaw = yaw
+	cam.queue_free()
+	if rig != null:
+		rig.yaw = PI + e.rotation.y
+		rig.settle()
+		rig.camera.make_current()
+	e.frozen = false
+	_opening = false
+	GameState.save_game()
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false).timeout
+
+
+## He has never been outside himself: he knows that it is dangerous, not what is there. Nobody speaks of a blade and a shield
+## before he has (flag "told_arms"), and he does not know where to get either.
 func brandt_says() -> String:
+	if gate_open():
+		return "Watchman Brandt: \"The gate's open. Please be careful out there.\""
 	if armed():
-		return "Watchman Brandt: \"Good, you have a sword and a shield. I'll open the gate for you. Watch out for the cinderlings. Two hits will finish one.\""
+		return "Watchman Brandt: \"A blade and a shield! All right, I'll open the gate for you. Please be careful out there.\""
+	if not GameState.flag("told_arms"):
+		GameState.flags["told_arms"] = true
+		if not GameState.has_item("emberblade") and not GameState.has_item("wingshield"):
+			GameState.show_message.call_deferred("Flick: \"It looks like we might need a blade and a shield.\"")
+	GameState.set_objective(GameState.arms_goal())
 	if GameState.has_item("emberblade"):
-		return "Watchman Brandt: \"You found the old sword! That's a good start, but you need a shield as well, because the creatures in Northvale hit hard. Orra has one in the smithy. Come back when you have it, and I'll open the gate.\""
+		return "Watchman Brandt: \"That's a fine blade, but it's dangerous out there. I can't let you out without a shield.\""
 	if GameState.has_item("wingshield"):
-		return "Watchman Brandt: \"That's a good shield, but you need a blade to fight with too. People say there's an old one at the hill shrine, west of the big tree. Go and look there first.\""
-	return "\"Hold there, Ember!\" the watchman calls. \"There are dangerous creatures in Northvale, so I can't let you through without a blade AND a shield. There's an old sword at the hill shrine, west of the big tree. Orra sells shields at the smithy.\""
+		return "Watchman Brandt: \"That's a good shield, but it's dangerous out there. I can't let you out without a blade.\""
+	return "Watchman Brandt: \"I can't let you out, Ember. It's dangerous out there. You'd need a blade and a shield.\""
 
 
 # ---------------------------------------------------------------- sunstones
@@ -571,13 +676,13 @@ func _physics_process(delta: float) -> void:
 	_check -= delta
 	if _check <= 0.0:
 		_check = 0.25
-		var want: bool = armed()
-		if want != gate.is_open:
-			gate.set_open(want)
-		_gate_try.enabled = not want
+		_gate_try.enabled = not gate.is_open
+		if armed() and not gate.is_open and not _opening and p.z < GATE_Z + 13.0 and absf(p.x) < 8.0 and GameState.message_text == "":
+			_open_the_gate(e as EmberPlayer)
+			return
 	_refused = maxf(0.0, _refused - delta)
 	if p.z < GATE_Z - 2.4 and absf(p.x) < 9.0:
-		if armed():
+		if gate.is_open:
 			get_tree().call_group("main", "goto", "hollow")
 		else:
 			if _refused <= 0.0:

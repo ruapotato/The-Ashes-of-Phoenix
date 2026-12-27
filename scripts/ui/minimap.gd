@@ -239,10 +239,10 @@ func _look_for_ways() -> Array:
 		for w: Array in _area.get("_ways"):
 			var at := Vector2((w[0] as Vector3).x, (w[0] as Vector3).z)
 			var to: String = w[2]
-			if (not to in GoalFinder.QUIET or been(to)) and at.distance_to(GoalFinder.LINKS.get(area_id, {}).get(to, at)) > 20.0:
+			if (not to in GoalFinder.QUIET or GoalFinder.known(to)) and at.distance_to(GoalFinder.LINKS.get(area_id, {}).get(to, at)) > 20.0:
 				out.append([at, to])
 	for to: String in (GoalFinder.LINKS.get(area_id, {}) as Dictionary):
-		if not to in GoalFinder.QUIET or been(to):
+		if not to in GoalFinder.QUIET or GoalFinder.known(to):
 			out.append([GoalFinder.LINKS[area_id][to], to])
 	if rooms != null and out.is_empty() and _area != null and is_instance_valid(_area) and _area.has_method("spawn_for"):
 		var s: Vector3 = _area.call("spawn_for", "")[0]

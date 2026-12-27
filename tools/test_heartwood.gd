@@ -1087,6 +1087,29 @@ func _boss() -> void:
 	await lay(Vector3(-2, 18, -52.0), N)
 	await _walk_in()
 	ok("an egg left outside the door is in her hand when the fight begins", f.boss_state == 1 and egg() == null)
+	# a fight that goes nowhere: after a minute and a half Flick says what he sees, once; twice defeated, he says it sooner
+	GameState.clear_all_messages()
+	f._nudged.clear()
+	f._nudge_falls = 0
+	for i in 80:
+		f.nudge(ember, 1.0, 7, "same", "Flick: \"seen\"")
+	var early: bool = GameState.message_text != ""
+	for i in 20:
+		f.nudge(ember, 1.0, 7, "same", "Flick: \"seen\"")
+	var late: bool = GameState.message_text == "Flick: \"seen\""
+	GameState.clear_all_messages()
+	for i in 200:
+		f.nudge(ember, 1.0, 7, "same", "Flick: \"seen\"")
+	var once: bool = GameState.message_text == ""
+	for i in 2:
+		ember.dying = true
+		f.nudge(ember, 0.1, 8, "same", "Flick: \"seen\"")
+		ember.dying = false
+		f.nudge(ember, 0.1, 8, "same", "Flick: \"seen\"")
+	for i in 8:
+		f.nudge(ember, 1.0, 8, "same", "Flick: \"seen\"")
+	ok("stuck in a fight: Flick notices one thing after 90 seconds, or soon after a second defeat, and says it once", not early and late and once and GameState.message_text != "", "%s %s %s" % [early, late, once])
+	GameState.clear_all_messages()
 	# let it digest
 	await _feed(Vector3(6.0, 18.0, -30.0))
 	await _frames(20)

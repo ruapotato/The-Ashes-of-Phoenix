@@ -260,14 +260,3 @@ func pose(delta: float) -> void:
 		var sx: float = 1.0 if i == 0 else -1.0
 		_arms[i].rotation.x = near_to(_arms[i].rotation.x, arm - _man.rotation.x * 0.8, rate, delta)
 		_legs[i].rotation.x = sw * sx * 0.7 - _man.rotation.x
-
-
-## He goes first. The door stands there a moment longer, and then it notices.
-func die_pose(k: float) -> void:
-	var f: float = smoothstep(0.0, 0.5, k)
-	_man.scale = Vector3(1.0 + f * 0.3, maxf(0.02, 1.0 - f), 1.0 + f * 0.3)
-	_door.rotation.x = lerpf(_door.rotation.x, PI * 0.5 - 0.03, 0.22 if k > 0.4 else 0.0)
-	_door.rotation.z = 0.0
-	_hatch.rotation.x = 0.0
-	if k > 0.85:
-		_door.scale *= 0.85

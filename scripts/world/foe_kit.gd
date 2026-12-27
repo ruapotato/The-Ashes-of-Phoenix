@@ -25,7 +25,7 @@ var t := 0.0
 var home := Vector3.INF
 var dying := false
 var last_blow: Node3D        # whoever struck it last
-var death := ""              # one of FoeDeath's ways to go; "" plays its own die_pose()
+var death := ""              # one of FoeDeath's ways to go; "" plays its own die_pose() (the elites)
 var fall_time := 0.75         # seconds from its last blow until nothing is left of it
 var body: Node3D              # everything that is posed hangs from this
 var skin: ShaderMaterial
@@ -388,8 +388,11 @@ func die() -> void:
 	remove_from_group("flare_target")
 	collision_layer = 0
 	drop(global_position)
-	puff(global_position + Vector3(0, 0.6, 0), Color(0.55, 0.52, 0.52), 22, 1.8)
-	Sfx.play("rustle", -5.0, 0.6)
+	if death == "" and not self is FoeElite:
+		death = "crumple"
+	if death == "":
+		puff(global_position + Vector3(0, 0.6, 0), Color(0.55, 0.52, 0.52), 22, 1.8)
+		Sfx.play("rustle", -5.0, 0.6)
 	died.emit()
 	if death != "":
 		skin.set_shader_parameter("emission", glow)

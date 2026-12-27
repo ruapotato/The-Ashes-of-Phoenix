@@ -63,8 +63,8 @@ func _huts() -> void:
 	for h: Array in [["shop", -PI * 0.5, 3.4, 2.5, 2.3, Color(0.16, 0.48, 0.54), Color(0.95, 0.88, 0.70), Color(0.92, 0.84, 0.66)],
 		["inn", 0.9, 3.7, 2.7, 2.5, Color(0.86, 0.62, 0.20), Color(0.95, 0.90, 0.76), Color(0.80, 0.86, 0.82)],
 		["loft", -2.2, 3.5, 2.5, 2.3, Color(0.42, 0.52, 0.34), Color(0.90, 0.84, 0.62), Color(0.86, 0.74, 0.56)],
-		["reeve", PI * 0.5, 2.9, 2.2, 2.2, Color(0.78, 0.24, 0.18), Color(0.96, 0.92, 0.82), Color(0.94, 0.90, 0.80)],
-		["ferry", -1.9, 3.0, 2.2, 2.1, Color(0.22, 0.36, 0.60), Color(0.90, 0.88, 0.80), Color(0.66, 0.62, 0.56)]]:
+		["reeve", PI * 0.5, 2.9, 2.2, 2.3, Color(0.78, 0.24, 0.18), Color(0.96, 0.92, 0.82), Color(0.94, 0.90, 0.80)],
+		["ferry", -1.9, 3.0, 2.2, 2.3, Color(0.22, 0.36, 0.60), Color(0.90, 0.88, 0.80), Color(0.66, 0.62, 0.56)]]:
 		var r: float = float(DECKS[h[0]][1]) - float(h[3]) * 0.80 - 0.5
 		var a: float = h[1]
 		var p: Vector3 = at(h[0], sin(a) * r, cos(a) * r)
@@ -412,6 +412,4 @@ func _walk(d: Dictionary, delta: float, ep: Vector3) -> void:
 	v.position += dir * minf(pace * delta, to.length())
 	v._rest_yaw = atan2(dir.x, dir.z)
 	v.rotation.y = lerp_angle(v.rotation.y, v._rest_yaw, 1.0 - exp(-9.0 * delta))
-	v._stride += delta * pace * 5.0
-	v._body.position.y = absf(sin(v._stride)) * 0.05
-	v._body.rotation.z = sin(v._stride) * 0.06
+	v.strode(delta * pace)

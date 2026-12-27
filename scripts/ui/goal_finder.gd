@@ -2,6 +2,7 @@ class_name GoalFinder
 extends RefCounted
 ## Knows where the story is going: which area holds the next step, where in it, and which way out of the area Ember
 ## is in leads there. The small map and the big one both ask it; Flick's hints (GameState.hint) follow the same order.
+## Nothing is marked before she has found it herself: see known().
 ##
 ## Every area is laid out with north at -z, so a place's Vector2(x, z) can be put straight on a north-up map.
 
@@ -26,8 +27,8 @@ const LINKS := {
 	"home": {"village": Vector2(0, 4.6)}, "smithy": {"village": Vector2(0, 4.6)}, "house_maren": {"village": Vector2(0, 4.6)}, "house_pip": {"village": Vector2(0, 4.6)}, "house_tolle": {"village": Vector2(0, 4.6)},
 	"sr_star": {"town": Vector2(0, 4.2)}, "sr_foundry": {"town": Vector2(0, 4.5)}, "sr_inn": {"town": Vector2(0, 3.7)}, "sr_dyer": {"town": Vector2(0, 3.1)},
 }
-## Doors nobody has told her about: they are only marked once she has been through them.
-const QUIET := ["barrow", "afterhall", "thehollow", "gorge", "glasshouse", "mine", "seacave", "understair", "ashlands", "aerie", "heartwood", "keep", "grounds"]
+## Doors and roads she has to find for herself: they are only marked once she has been there (known()).
+const QUIET := ["shrine", "pyre", "nestwood", "canyon", "shore", "forge", "barrow", "afterhall", "thehollow", "gorge", "glasshouse", "mine", "seacave", "understair", "ashlands", "aerie", "heartwood", "keep", "grounds"]
 
 ## The eight dungeons: [area, name on the map, where it stands on the world map, the flag that says it is done].
 const DUNGEONS: Array = [
@@ -42,47 +43,47 @@ const DUNGEONS: Array = [
 ]
 
 
+## The place on the map whose finding means that she knows where an area is.
+const FOUND := {"hollow": "northvale", "sanctum": "sanctum", "field": "field", "shrine": "mirrormere", "pyre": "mount_pyre", "forge": "forge_door", "nestwood": "nestwood", "heartwood": "mother_tree",
+	"grounds": "burnt_keep", "keep": "keep_inner", "canyon": "canyon", "aerie": "aerie_door", "town": "sunreach", "shore": "far_shore", "ashlands": "ashlands"}
+
+
+## Whether she has found a place herself (or, for home, has always known it): only then may a map mark it.
+static func known(area: String) -> bool:
+	return area == "village" or area == "thehollow" and GameState.flag("hollow_met") or Minimap.been(area) or FOUND.has(area) and GameState.flag("seen_" + str(FOUND[area]))
+
+
 ## The next step of the story: [area it is in, where there (NOWHERE = somewhere in that area; she has to look)].
-## Empty when nothing wants doing.
+## Empty when nothing wants doing, or when she has not found the place yet: the maps then show no flame at all.
 static func step() -> Array:
+	var s: Array = _next()
+	if s.is_empty() or not known(s[0]):
+		return []
+	return s
+
+
+static func _next() -> Array:
 	var g := GameState
-	if not g.has_item("emberblade") and g.objective.begins_with("Speak with Elder Cael"):
-		return ["village", Village.ROOST]
-	if not g.has_item("emberblade"):
-		return ["village", LINKS["village"]["barrow"] if g.flag("barrow_hint") else Village.SHRINE]
-	if not g.has_item("wingshield") and not g.has_item("phoenix_plume"):
-		return ["village", LINKS["village"]["smithy"]]
 	if not g.has_item("phoenix_plume"):
-		return ["sanctum", NOWHERE]
+		# in the village she looks around for herself: nothing there is ever marked
+		return ["sanctum", NOWHERE] if g.has_item("emberblade") and g.has_item("wingshield") else []
 	if not g.has_item("wand"):
 		return ["shrine", NOWHERE]
 	if not g.flag("pyre_open"):
-		return ["field", Vector2(0, FieldLand.PASS_Z)]
+		return ["field", Vector2(0, FieldLand.PASS_Z)] if g.flag("seen_pyre_pass") else []
 	if not g.has_item("ashform"):
-		if not g.flag("py_met"):
-			return ["pyre", PyreWater.LIFT]
-		if not g.flag("py_wheel"):
-			return ["pyre", PyreLand.TARN]
-		return ["forge", NOWHERE]
+		return ["forge", NOWHERE] if g.flag("py_wheel") else ["pyre", NOWHERE]
 	if not g.flag("heartwood_done"):
-		if not g.flag("burnt_nestwood_gate"):
-			return ["field", LINKS["field"]["nestwood"]]
-		if not g.flag("nw_road_down"):
-			return ["nestwood", NOWHERE]
-		return ["heartwood", NOWHERE]
+		return ["heartwood", NOWHERE] if g.flag("nw_road_down") else ["nestwood", NOWHERE]
 	if not g.flag("keep_done"):
-		if int(g.flags.get("kg_watch", 0)) < 4:
-			return ["grounds", NOWHERE]
-		return ["keep", NOWHERE]
+		return ["keep", NOWHERE] if int(g.flags.get("kg_watch", 0)) >= 4 else ["grounds", NOWHERE]
 	if g.flag("game_done"):
 		return []
 	if g.flag("understair_done"):
-		return ["thehollow", NOWHERE]
+		return ["thehollow", NOWHERE] if g.flag("hollow_met") else ["village", NOWHERE]
 	if g.flag("aerie_done"):
-		return ["understair", NOWHERE]
-	if not g.flag("cn_door"):
-		return ["canyon", NOWHERE]
-	return ["aerie", NOWHERE]
+		return ["understair", NOWHERE] if Minimap.been("understair") else ["town", NOWHERE]
+	return ["aerie", NOWHERE] if g.flag("cn_door") else ["canyon", NOWHERE]
 
 
 ## The first area to pass through on the shortest way from one area to another ("" if there is none).

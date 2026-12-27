@@ -147,7 +147,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_bump += 1
 		if _bump >= 3 and not _hinted:
 			_hinted = true
-			GameState.show_message("Flick: \"He's wearing all the armor in the whole castle! Let him throw it all at us, and then hit him!\"")
+			GameState.show_message("Flick: \"He's wearing all the armor in the whole castle!\"")
 		return
 	var floor_: int = MAX_HP - EACH * (round_() + 1)
 	hp = maxi(hp - dmg, floor_)

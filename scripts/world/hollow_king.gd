@@ -277,7 +277,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		Sfx.play("rustle", -5.0, 0.8)
 		_bump += 1
 		if _bump >= 2:
-			_say("ash", "Your sword goes right through him, and the cut closes again.\n---\nFlick: \"He's made of ash, so you can't cut him! But what if the ash gets really hot? Then it gets hard, like glass!\"" if phase == 1 else "The cut closes again behind your sword.")
+			_say("ash", "Your sword goes right through him, and the cut closes again.\n---\nFlick: \"He's made of ash, so you can't cut him!\"" if phase == 1 else "The cut closes again behind your sword.")
 		return
 	_hurt = 0.24
 	var least: int = FLOORS[phase - 1]
@@ -509,7 +509,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_misses += 1
 					if _misses == 2:
-						_say("miss", "He opens his hand and looks into it. There is nobody there.\n---\nFlick: \"He just wants to hold on to you. You could leave one of you for him, as ash.\"")
+						_say("miss", "He opens his hand and looks into it. There is nobody there.\n---\nFlick: \"He just wants to hold on to you.\"")
 			if _timer <= 0.0:
 				if _held != null and is_instance_valid(_held):
 					_take_hold()
@@ -634,7 +634,7 @@ func _take_hold() -> void:
 	_set_cage(true)
 	_cage.global_position = Vector3(global_position.x, home.y - 4.4, global_position.z)
 	Sfx.play("stone", -1.0, 0.7)
-	_say("held", "He is holding her now. He sits down on the floor with her, and branches grow up around the two of them.\n---\nFlick: \"Look how careful he is with her.\"\n---\nFlick: \"But he's behind bars now. You could go through as ash.\"")
+	_say("held", "He is holding her now. He sits down on the floor with her, and branches grow up around the two of them.\n---\nFlick: \"Look how careful he is with her.\"\n---\nFlick: \"But he's behind bars now.\"")
 
 
 func _set_cage(on: bool) -> void:

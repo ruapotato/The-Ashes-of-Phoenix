@@ -97,7 +97,7 @@ func _outer_ward() -> void:
 	g.add_child(board)
 	WorldProps.plaque(board, Vector3(0, 0.9, 0.6), "Look at the stone", func() -> String:
 		if board.on:
-			return "This is a map of the keep, for visitors:\n\nThe HALL is in the north, up the ramp and through the gate. The BARRACKS are in the east. The STABLES are in the west, with the GARDEN behind them, and then the KITCHENS. The GRAVES and the CHAPEL are behind the hall.\n---\nSomeone has scratched a message into the corner: \"When the sun shines through the rose window, it shows you a stone. Brother Odo hides something under it.\""
+			return "This is a map of the keep, for visitors:\n\nThe HALL is in the north, up the ramp and through the gate. The BARRACKS are in the east. The STABLES are in the west, with the GARDEN behind them, and then the KITCHENS. The GRAVES and the CHAPEL are behind the hall.\n---\nSomeone has scratched a message into the corner: \"When the sun shines through the rose window, it shows you a stone.\""
 		return "This was a big stone map, but it is broken into many pieces. You can only read the words HALL, STAB, and YOU ARE.\n---\nFlick: \"It would be really useful if it wasn't broken.\"", 2.4)
 	for h: Array in [[-24.0, 84.0, 2.2, 1.3], [30.0, 78.0, 1.7, 1.0], [40.0, 34.0, 2.0, 1.1], [-30.0, 30.0, 1.9, 1.1], [26.0, 20.0, 1.5, 0.9], [84.0, 48.0, 2.1, 1.2], [-46.0, 78.0, 1.8, 1.0], [82.0, -4.0, 1.6, 0.9]]:
 		K.heap(g, h[0], h[1], h[2], h[3])
@@ -270,7 +270,7 @@ func _stables() -> void:
 	WorldProps.plaque(kb, Vector3(0, 1.4, 2.9), "Look through the bars", func() -> String:
 		if GameState.flag("kg_boot"):
 			return "This is the kennel. The ash dog is asleep. He looks happy."
-		return "There is a name over the bars: SERGEANT. That is the dog's name.\n---\nA dog made of ash is lying at the back. He is holding something with laces.\n---\nFlick: \"He's got a BOOT! The bars are there to keep dogs in, but you could go through as ash.\"", 2.2)
+		return "There is a name over the bars: SERGEANT. That is the dog's name.\n---\nA dog made of ash is lying at the back. He is holding something with laces.\n---\nFlick: \"He's got a BOOT!\"", 2.2)
 	var at: Vector3 = kb.transform * Vector3(0.25, 0.62, -0.75)
 	g.spots["boot"] = [at, 1.75]
 	g.spots["kennel"] = [kb.transform * Vector3(0, 0.6, 3.6), 1.75 + PI]
@@ -705,7 +705,7 @@ func _unnamed() -> void:
 	stone.mended.connect(func(on: bool) -> void:
 		if on and not GameState.flag("kg_stone"):
 			GameState.flags["kg_stone"] = true
-			g.say("The pieces go back together, and now you can read the stone.\n---\nKEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU WENT.\nCOME IN WHEN YOU'RE DONE.\n---\nFlick does not say anything for a while.\n---\nFlick: \"That's so nice of them. They saved a place for her. Let's tell Agnes that it's fixed.\"")
+			g.say("The pieces go back together, and now you can read the stone.\n---\nKEPT FOR THE GIRL ON THE GATE.\nWE DON'T KNOW WHERE YOU WENT.\nCOME IN WHEN YOU'RE DONE.\n---\nFlick does not say anything for a while.\n---\nFlick: \"That's so nice of them. They saved a place for her.\"")
 			GameState.save_game())
 	WorldProps.plaque(stone, Vector3(0, 0.9, 0.6), "Read the stone", func() -> String:
 		if stone.on:
@@ -957,7 +957,7 @@ func _agnes() -> String:
 	var s: int = KeepWatch.step()
 	if not GameState.flag("kg_met"):
 		GameState.flags["kg_met"] = true
-		g.say("Agnes Dole: \"Oh, hello! It's nice to see someone who's alive. I don't get many visitors.\"\n---\nAgnes Dole: \"I'm Agnes, and I look after the graves. My great-grandmother worked here. On the night of the fire, a girl held the little door open so that everyone could get out. Then the girl went back in and closed it.\"\n---\nAgnes Dole: \"They put up forty stones afterward, but the graves are empty. Nobody was ever found.\"\n---\nAgnes Dole: \"Those grey people aren't ghosts. They won't hurt you. They think it's still that same evening.\"")
+		g.say("Agnes Dole: \"Oh, hello! It's nice to see someone who's alive. I don't get many visitors.\"\n---\nAgnes Dole: \"I'm Agnes, and I look after the graves. My great-grandmother worked here. On the night of the fire, a girl held the little door open so that everyone could get out. Then the girl went back in and closed it.\"\n---\nAgnes Dole: \"Those grey people aren't ghosts. They won't hurt you. They think it's still that same evening.\"")
 		g.goal()
 		return " "
 	if GameState.flag("keep_done") and not GameState.flag("kg_agnes_peace"):
@@ -977,17 +977,17 @@ func _agnes() -> String:
 			0:
 				if GameState.flag("kg_boot"):
 					return "Agnes Dole: \"Is that Cobb's boot? You should take it to him. He's in the barracks, sitting on his bed.\""
-				return "Agnes Dole: \"The great door won't open until all the guards have been relieved. There's a board about it outside the barracks, in the southeast corner. Young Cobb has to go first, but he's only got one boot.\"\n\n\"I think the dog has the other one.\" (She points southwest, to the kennels.)"
+				return "Agnes Dole: \"The great door won't open until all the guards have been relieved. Young Cobb has to go first, but he's only got one boot.\""
 			1:
-				return "Agnes Dole: \"You found Cobb's boot for him! That's wonderful. The one with the birds is Bess Hollis. Look for the jackdaws, up on the broken tower. You can't climb it, but that big oak tree is even taller.\""
+				return "Agnes Dole: \"You found Cobb's boot for him! That's wonderful. The one with the birds is Bess Hollis.\""
 			2:
 				return "Agnes Dole: \"Dunstan is just outside my gate. The poor man is always cold. I tried to light his brazier for him, but matches don't work on it.\""
 			3:
 				if not GameState.flag("kg_brazier"):
-					return "Agnes Dole: \"He can't leave while his brazier is cold. That's the rule. You'll need something hotter than a match.\""
-				return "Agnes Dole: \"Now only the gate is left, on the east side. Have a look at the wall next to the wheel. I never clean there. It didn't feel right.\""
+					return "Agnes Dole: \"He can't leave while his brazier is cold. That's the rule.\""
+				return "Agnes Dole: \"Now only the gate is left. I never clean the wall there, next to the wheel. It didn't feel right.\""
 			4:
-				return "Agnes Dole: \"I heard a bell! But there isn't any bell here. I think you should go and look at the great door.\""
+				return "Agnes Dole: \"I heard a bell! But there isn't any bell here.\""
 	return ""
 
 
@@ -995,8 +995,8 @@ func _small_talk() -> String:
 	if GameState.flag("keep_done"):
 		return "Agnes Dole: \"Something is growing next to my step! I don't know what it is yet. I'll have to wait and see.\""
 	if GameState.is_night():
-		return "Agnes Dole: \"Those moonflowers open every night. I didn't plant them. Be careful on the other side after dark, because there are strange shadows there.\""
-	return ["Agnes Dole: \"I have a ladder, so I can climb over the wall. I pull it up behind me.\"", "Agnes Dole: \"People ask me if I get lonely here. I don't, really. I like the quiet.\"", "Agnes Dole: \"There's something in the hall. I never go in there, and you should be very careful if you do.\""][Time.get_ticks_msec() / 1000 % 3]
+		return "Agnes Dole: \"Those moonflowers open every night. I didn't plant them.\""
+	return "Agnes Dole: \"There's something in the hall. I never go in there, and you should be very careful if you do.\""
 
 
 # ---------------------------------------------------------------- trees that did not make it

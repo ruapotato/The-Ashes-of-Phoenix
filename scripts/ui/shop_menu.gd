@@ -440,23 +440,6 @@ func _stone(c: Vector2, s: float) -> void:
 	draw_colored_polygon(PackedVector2Array([q[0], q[1], c, q[5]]), Color(1.0, 0.92, 0.5))
 
 
-## `quarters` of it, clockwise from the top.
-func _heart_at(c: Vector2, s: float, col: Color, quarters: int = 4) -> void:
-	var pts := PackedVector2Array()
-	for i in 32:
-		var t: float = TAU * i / 32.0
-		pts.append(c + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * s / 17.0)
-	if quarters >= 4:
-		draw_colored_polygon(pts, col)
-		return
-	var cut := PackedVector2Array([c])
-	for k in quarters * 2 + 1:
-		var a: float = -PI * 0.5 + k * PI * 0.25
-		cut.append(c + Vector2(cos(a), sin(a)) * s * 3.0)
-	for piece: PackedVector2Array in Geometry2D.intersect_polygons(pts, cut):
-		draw_colored_polygon(piece, col)
-
-
 func _band(r: Rect2, col: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([r.position + Vector2(6, 0), r.position + Vector2(r.size.x - 6, 0), r.position + Vector2(r.size.x, r.size.y * 0.5), r.end - Vector2(6, 0), r.position + Vector2(6, r.size.y), r.position + Vector2(0, r.size.y * 0.5)]), col)
 
@@ -488,9 +471,7 @@ func _draw() -> void:
 	draw_string(font, purse + Vector2(-26, 32), "in your purse", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(INK, 0.75))
 	for i in GameState.max_hearts:
 		var hc: Vector2 = sh.position + Vector2(48.0 + (i % 10) * 21.0, 46.0 + (i / 10) * 20.0)
-		_heart_at(hc, 9.0, Color(INK, 0.30))
-		if i < GameState.hearts:
-			_heart_at(hc, 9.0, Color(0.86, 0.14, 0.10), 4 - GameState.chips if i == GameState.hearts - 1 else 4)
+		HeartArt.draw(self, hc, 8.5, 0 if i >= GameState.hearts else 4 - GameState.chips if i == GameState.hearts - 1 else 4)
 	for i in wares.size():
 		_ware_row(i)
 	_leave_row()

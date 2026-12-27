@@ -342,25 +342,25 @@ func _giant_far(at: Vector2, y: float) -> void:
 func _huts() -> void:
 	var walls: Array[String] = ["plaster", "plaster_rose", "plaster", "plaster_blue"]
 	var k := 0
-	for e: Array in [[1, -1.9, 1.75], [1, 0.75 + PI * 1.5, 1.5], [2, -0.45, 1.9], [3, 0.6, 1.7], [4, 2.5, 1.85], [4, 3.9, 1.5]]:
+	for e: Array in [[1, -1.9, 1.75], [1, 0.75 + PI * 1.5, 1.5], [2, 3.06, 1.4], [3, 0.6, 1.7], [4, 2.5, 1.85], [4, 3.9, 1.5]]:
 		var i: int = e[0]
 		var a: float = e[1]
 		var r: float = e[2]
 		var at: Vector3 = on_deck(i, a, float(DECKS[i][2]) - r + 0.25)
 		var b := WorldProps.body(n, at, -a - PI * 0.5 + 0.9)
-		WorldProps.part(b, MeshKit.column([[0.0, r, r], [0.9, r * 1.05, r * 1.05], [1.9, r * 0.96, r * 0.96]], 18), WorldProps.mat(walls[k % 4]))
+		WorldProps.part(b, MeshKit.column([[0.0, r, r], [1.1, r * 1.05, r * 1.05], [2.45, r * 0.96, r * 0.96]], 18), WorldProps.mat(walls[k % 4]))
 		for w in 9:
 			var wa: float = TAU * w / 9.0
-			WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(wa) * r * 1.02, -0.05, sin(wa) * r * 1.02), Vector3(cos(wa + 0.1) * r * 1.08, 1.0, sin(wa + 0.1) * r * 1.08), Vector3(cos(wa) * r * 0.98, 2.0, sin(wa) * r * 0.98)]), [0.08, 0.07, 0.06], 6), _bark)
-		WorldProps.part(b, MeshKit.column([[1.72, r * 1.42, r * 1.42], [1.95, r * 1.30, r * 1.30], [2.7, r * 0.78, r * 0.78], [3.4, r * 0.28, r * 0.28], [3.75, 0.05, 0.05]], 18), WorldProps.mat("thatch"))
-		WorldProps.part(b, WorldProps.ball(), WorldProps.mat("dark_wood"), Vector3(0, 0.85, r * 0.96), Vector3(0.52, 0.98, 0.16))
-		WorldProps.part(b, MeshKit.round_box(Vector3(1.1, 0.42, 0.06), 0.03, 0.08, k), WorldProps.cloth([Color(0.72, 0.26, 0.16), Color(0.26, 0.46, 0.54), Color(0.80, 0.60, 0.20)][k % 3]), Vector3(0, 1.62, r * 1.06), Vector3.ONE, Vector3(0.12, 0, 0))
+			WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(wa) * r * 1.02, -0.05, sin(wa) * r * 1.02), Vector3(cos(wa + 0.1) * r * 1.08, 1.25, sin(wa + 0.1) * r * 1.08), Vector3(cos(wa) * r * 0.98, 2.5, sin(wa) * r * 0.98)]), [0.08, 0.07, 0.06], 6), _bark)
+		WorldProps.part(b, MeshKit.column([[2.27, r * 1.42, r * 1.42], [2.50, r * 1.30, r * 1.30], [3.25, r * 0.78, r * 0.78], [3.95, r * 0.28, r * 0.28], [4.30, 0.05, 0.05]], 18), WorldProps.mat("thatch"))
+		WorldProps.part(b, WorldProps.ball(), WorldProps.mat("dark_wood"), Vector3(0, 1.00, r * 0.96), Vector3(0.56, 1.14, 0.16))
+		WorldProps.part(b, MeshKit.round_box(Vector3(1.1, 0.42, 0.06), 0.03, 0.08, k), WorldProps.cloth([Color(0.72, 0.26, 0.16), Color(0.26, 0.46, 0.54), Color(0.80, 0.60, 0.20)][k % 3]), Vector3(0, 2.02, r * 1.06), Vector3.ONE, Vector3(0.12, 0, 0))
 		for wx: float in [0.95, -1.0]:
 			var ang: float = wx
-			WorldProps.part(b, WorldProps.ball(), WorldProps.mat("glass"), Vector3(sin(ang) * r * 1.0, 1.15, cos(ang) * r * 1.0), Vector3(0.24, 0.24, 0.12), Vector3(0, ang, 0))
-			WorldProps.part(b, MeshKit.ring(0.26, 0.26, Vector2(0.05, 0.05), 14, 6), _wood, Vector3(sin(ang) * r * 1.05, 1.15, cos(ang) * r * 1.05), Vector3.ONE, Vector3(PI * 0.5, ang, 0))
-		WorldProps.cyl(b, r, 2.6)
-		n.lamp_light(b, Vector3(0, 1.5, r + 0.7), null, 7.0)
+			WorldProps.part(b, WorldProps.ball(), WorldProps.mat("glass"), Vector3(sin(ang) * r * 1.0, 1.45, cos(ang) * r * 1.0), Vector3(0.24, 0.24, 0.12), Vector3(0, ang, 0))
+			WorldProps.part(b, MeshKit.ring(0.26, 0.26, Vector2(0.05, 0.05), 14, 6), _wood, Vector3(sin(ang) * r * 1.05, 1.45, cos(ang) * r * 1.05), Vector3.ONE, Vector3(PI * 0.5, ang, 0))
+		WorldProps.cyl(b, r, 3.1)
+		n.lamp_light(b, Vector3(0, 1.9, r + 0.7), null, 7.0)
 		k += 1
 	# strings of little lights and washing between the trees
 	for l: Array in LINKS:
@@ -423,9 +423,9 @@ func _kindled(i: int) -> void:
 		n._say("The old lamp lights up, and a beetle runs out of it.\n---\nFlick: \"They used to light these for the birds, so we could find our way home at night. There must be more of them.\"")
 	elif c == LAMPS.size():
 		Sfx.play("quest", -6.0)
-		n._say("All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.\n---\nFlick: \"They're putting the bridge down! It's up at the lookout, let's go!\"")
+		n._say("All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.\n---\nFlick: \"They're putting the bridge down!\"")
 		GameState.flags["nw_road_down"] = true
-		GameState.set_objective("Take the High Road from Highbough's lookout to the Mother Tree")
+		GameState.set_objective("The High Road is open")
 		_set_road(true)
 	GameState.save_game()
 
@@ -440,29 +440,28 @@ func _person(i: int, a: float, r: float, look: Dictionary, lines: Array) -> Vill
 
 
 func _people() -> void:
-	var keeper := _person(2, 3.15, 5.0, {"robe": Color(0.26, 0.40, 0.28), "hair": Color(0.80, 0.80, 0.78), "staff": true, "hat": "hood"}, [
+	var keeper := _person(2, 3.76, 5.0, {"robe": Color(0.26, 0.40, 0.28), "hair": Color(0.80, 0.80, 0.78), "staff": true, "hat": "hood"}, [
 		"Nestwarden Ysolde: \"My grandmother lit those lamps every night. My mother did too, until the birds were gone. Now I keep the nests clean, in case they come back.\""])
 	keeper.lead = _ysolde
 	var hob := _person(1, 3.5, 5.4, {"robe": Color(0.62, 0.36, 0.20), "hair": Color(0.32, 0.18, 0.10), "apron": true}, [
 		Villager.by_story([
 			["flag:nw_road_down", "Hob: \"I can see all five lamps from my window! I keep looking at them, and now I've burned my dinner twice.\""],
 			["night", "Hob: \"Be careful near the edge when it's dark. We drop a lot of spoons that way.\""],
-			["", "Hob: \"Welcome to Highbough! Do you want some soup? It's mushroom soup. Everything is made of mushrooms up here.\""]]),
-		"Hob: \"We used to live on the ground. Then our people cut down too many trees, and the birds left. We felt so bad about it that we moved up here.\""])
+			["flag:nw_met", "Hob: \"We used to live on the ground. Then our people cut down too many trees, and the birds left. We felt so bad about it that we moved up here.\""],
+			["", "Hob: \"Welcome to Highbough! Do you want some soup? It's mushroom soup. Everything is made of mushrooms up here.\""]])])
 	hob.trader = "hob"
 	_person(3, -2.0, 5.0, {"robe": Color(0.34, 0.44, 0.58), "hair": Color(0.70, 0.62, 0.50), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
 			["flag:nw_lamp_3", "Old Fenn: \"You lit the lamp on the tall stump! That was the last tree we ever cut down. My grandfather did it, and he was sorry all his life. Thank you.\""],
-			["", "Old Fenn: \"One of the lamps is on the tall stump, out in the Cuttings. There are no stairs, so you'd have to throw fire at it from the ground.\""]]),
-		"Old Fenn: \"There's a lamp on the little island in the Still Pool. We had a boat, but it sank years ago.\""])
+			["", "Old Fenn: \"One of the lamps is on the tall stump, out in the Cuttings. And there's one on the little island in the Still Pool.\""]])])
 	_person(4, -0.9, 4.9, {"robe": Color(0.80, 0.46, 0.22), "hair": Color(0.22, 0.12, 0.08), "scale": 0.72, "hat": "cap"}, [
-		"Linnet: \"I know where one of the lamps is! It's in the old root cellar, down on the ground at the south end. Nobody goes there, because it smells bad.\"",
-		"Linnet: \"I've never seen a real phoenix before! Does yours glow? Can I hold him?\"\n\nFlick: \"I like her.\""])
+		Villager.by_story([
+			["flag:nw_lamp_4", "Linnet: \"I've never seen a real phoenix before! Does yours glow? Can I hold him?\"\n\nFlick: \"I like her.\""],
+			["", "Linnet: \"I know where one of the lamps is! It's in the old root cellar, down on the ground at the south end. Nobody goes there, because it smells bad.\""]])])
 	_person(0, 2.6, 4.9, {"robe": Color(0.48, 0.34, 0.46), "hair": Color(0.60, 0.28, 0.12), "basket": true}, [
 		Villager.by_story([
 			["flag:nw_lamp_0", "Corrie: \"That lamp hasn't been lit since I was little. It's so pretty! You look just like the girl in the painting.\""],
-			["", "Corrie: \"Did you walk through the mist? Nobody ever does that. We go up and down with a rope and a basket.\""]]),
-		"Corrie: \"The children jump off the end of Hob's deck with their kites. If you can glide, it's a lovely way to get down.\""])
+			["", "Corrie: \"Did you walk through the mist? Nobody ever does that. We go up and down with a rope and a basket.\""]])])
 
 
 func _ysolde() -> String:
@@ -479,10 +478,10 @@ func _ysolde() -> String:
 		return "Nestwarden Ysolde: \"The door of the Mother Tree has a hollow in it, the shape of an egg. I've looked in every nest in this wood for forty years, and I never found an egg that fits.\""
 	if not GameState.flag("nw_met"):
 		GameState.flags["nw_met"] = true
-		GameState.set_objective("Light Highbough's five night-lamps with the wand")
+		GameState.set_objective("Light Highbough's five night lamps")
 		n._say("Nestwarden Ysolde: \"You have a bird in your hair, and you got through the mist. That's very unusual. What brings you here?\"\n---\nNestwarden Ysolde: \"We have five night lamps here. They used to show the phoenixes the way home. One night they all went out, before I was born, and we have never been able to light them again.\"\n---\nNestwarden Ysolde: \"If you can light all five, I'll open the road to the Mother Tree for you. One is down by the stairs, and one is right above us. Ask the others, and they'll tell you where the rest are.\"")
 		return " "
-	return "Nestwarden Ysolde: \"You've lit %d of the five. They're at the Stair Tree, the lookout, the little island in the Still Pool, the tall stump in the Cuttings, and the old root cellar.\"" % lit_count()
+	return "Nestwarden Ysolde: \"You've lit %d of the five. Ask the others about the rest. Somebody here knows every one of them.\"" % lit_count()
 
 
 # ---------------------------------------------------------------- the floor of the hollow

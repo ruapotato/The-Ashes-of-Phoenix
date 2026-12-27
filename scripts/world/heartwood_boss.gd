@@ -287,7 +287,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		if not _hints.has("hide"):
 			_hints["hide"] = true
 			GameState.show_message("Your sword goes right through the ash and does nothing.")
-			GameState.show_message("Flick: \"It's made of ash all the way through! You can't hurt it from outside. You'd have to get inside it. Ember, it really wants your egg. What if it ate it?\"")
+			GameState.show_message("Flick: \"It's made of ash all the way through! And Ember, it keeps staring at your bag.\"")
 		return
 	var floor_: int = (3 - stage) * EACH          # it is only ever opened for one stage at a time
 	hp = maxi(hp - dmg, floor_)
@@ -533,11 +533,11 @@ func _close(ember: EmberPlayer) -> void:
 		Sfx.play("wisp", 0.0, 0.3)
 		if stage == 2:
 			GameState.show_message("The big bird stands up.\n\nIt looks down at the stones it was sitting on, and then it looks at you.")
-			GameState.show_message("Flick: \"It's being careful now! It won't take the egg if you're standing next to it. Put it down and go somewhere else!\"")
+			GameState.show_message("Flick: \"It's being careful now! It keeps looking at the egg, and then at you.\"")
 		else:
 			_fly_a = PI * 0.5
 			GameState.show_message("It opens its huge grey wings and flies up. The wind smells like cold ashes.")
-			GameState.show_message("Flick: \"Now it can fly! But I think it'll still come down for the egg. It can't help it.\"")
+			GameState.show_message("Flick: \"Now it can fly! It's still looking at your bag, though.\"")
 	elif not done_:
 		GameState.show_message("The hole in its side closes again. But it looks thinner than before.")
 	var push: Vector3 = ember.global_position - global_position
@@ -638,7 +638,7 @@ func _swallow(egg: PhoenixEgg) -> void:
 	if not _hints.has("ate"):
 		_hints["ate"] = true
 		GameState.show_message("It swallows the egg. Then it sits down and looks happy for the first time.\n\nYou can see a small light glowing inside it.")
-		GameState.show_message("Flick: \"It ate the egg! Wait, that's good! You can hatch INSIDE it! Press {egg}! Quick, press {egg}!\"")
+		GameState.show_message("Flick: \"It ate the egg! Ember, that's YOUR egg in there!\"")
 
 
 func _on_egg(what: String) -> void:

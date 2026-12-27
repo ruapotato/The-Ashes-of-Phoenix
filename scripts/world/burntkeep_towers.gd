@@ -335,7 +335,7 @@ func _belfry() -> void:
 	b_bell.mended.connect(func(on: bool) -> void:
 		bell.collision_layer = 1 if on else 0
 		if on and once("bell"):
-			tell("The bell goes back up piece by piece, humming, and hangs there waiting to be rung.\n---\nFlick: \"The board shows how many times to ring for each watch. We have to work out which one.\""))
+			tell("The bell goes back up piece by piece, humming, and hangs there waiting to be rung.\n---\nFlick: \"Now it looks like a real bell again!\""))
 	bell.struck.connect(_strike_bell)
 	# the board on the west wall: six watches, and the strokes that call each
 	var d := Node3D.new()

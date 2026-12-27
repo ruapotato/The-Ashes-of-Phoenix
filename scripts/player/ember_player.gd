@@ -152,6 +152,7 @@ var _used_prompt := ""
 var _used_t := 0.0
 var _face_yaw := 0.0
 var _face_t := 0.0
+var carried: TruePhoenix = null      # the bird in her arms (see TruePhoenix: lift_up, in_hand, let_go)
 var mount: Node3D = null     # the earwig she is riding, vaulting onto or climbing off (scripts/world/earwig.gd)
 var _body_shape: CollisionShape3D
 var hop := ""                # "hop_left", "hop_right" or "backflip" while she is in the air from one
@@ -687,7 +688,7 @@ func broken_ahead() -> Broken:
 	var best: Broken = null
 	var best_s := 0.55
 	var chest: Vector3 = global_position + Vector3(0, 1.0, 0)
-	var look: Vector3 = -cam.global_basis.z
+	var look: Vector3 = FollowCamera.looking(cam)
 	for n in get_tree().get_nodes_in_group("broken"):
 		var b := n as Broken
 		if b == null or not b.in_reach(chest) or (b.on and b.keeps):
@@ -1163,9 +1164,9 @@ func _swim_tick(delta: float) -> void:
 		var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam and iv.length() > 0.01:
-			var f: Vector3 = -cam.global_basis.z
+			var f: Vector3 = -FollowCamera.steering(cam).z
 			f.y = 0.0
-			var r: Vector3 = cam.global_basis.x
+			var r: Vector3 = FollowCamera.steering(cam).x
 			r.y = 0.0
 			dir = r.normalized() * iv.x - f.normalized() * iv.y
 		if not _gasp:
@@ -1387,7 +1388,7 @@ func _grab_tick(delta: float) -> void:
 			var cam: Camera3D = get_viewport().get_camera_3d()
 			var away := false
 			if cam and iv.length() > 0.5:
-				var push: Vector3 = cam.global_basis.x * iv.x + cam.global_basis.z * iv.y
+				var push: Vector3 = FollowCamera.steering(cam).x * iv.x + FollowCamera.steering(cam).z * iv.y
 				push.y = 0.0
 				away = push.normalized().dot(Vector3(sin(_face_yaw), 0, cos(_face_yaw))) < -0.5
 			var other := false
@@ -1507,9 +1508,9 @@ func _stick() -> Vector3:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null or iv.length() < 0.05:
 		return Vector3.ZERO
-	var f: Vector3 = -cam.global_basis.z
+	var f: Vector3 = -FollowCamera.steering(cam).z
 	f.y = 0.0
-	var r: Vector3 = cam.global_basis.x
+	var r: Vector3 = FollowCamera.steering(cam).x
 	r.y = 0.0
 	return r.normalized() * iv.x - f.normalized() * iv.y
 
@@ -1593,6 +1594,8 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 
 
 func _end_moves() -> void:
+	if carried != null:
+		carried.let_go()
 	_stab = -1.0
 	_stop_drinking()
 	if _grab_t >= 0.0:
@@ -1612,7 +1615,12 @@ func _nearest_interactable() -> Interactable:
 		if it == null or not it.enabled or not it.is_inside_tree():
 			continue
 		var d: float = it.global_position.distance_to(global_position + Vector3(0, 0.9, 0))
-		if d < it.reach and d < best_d:
+		if d < it.reach and it.has_meta("least"):
+			d += 3.0            # (anything else in reach comes before a bird underfoot)
+			if d < best_d:
+				best = it
+				best_d = d
+		elif d < it.reach and d < best_d:
 			best = it
 			best_d = d
 	return best
@@ -1659,9 +1667,9 @@ func _physics_process(delta: float) -> void:
 		var cam3: Camera3D = get_viewport().get_camera_3d()
 		var want := Vector3.ZERO
 		if cam3 and drift.length() > 0.01:
-			var f3: Vector3 = -cam3.global_basis.z
+			var f3: Vector3 = -FollowCamera.steering(cam3).z
 			f3.y = 0.0
-			var r3: Vector3 = cam3.global_basis.x
+			var r3: Vector3 = FollowCamera.steering(cam3).x
 			r3.y = 0.0
 			want = (r3.normalized() * drift.x - f3.normalized() * drift.y) * SPEED * ASH_SPEED
 		velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
@@ -1678,7 +1686,7 @@ func _physics_process(delta: float) -> void:
 	model.visible = _invuln <= 0.0 or fmod(_invuln, 0.14) > 0.06
 	model.sword.visible = GameState.has_item("emberblade")
 	model.shield.visible = GameState.has_item("wingshield")
-	model.set_grip(GameState.has_item("wingshield"), GameState.has_item("emberblade"), GameState.has_item("wand"))
+	model.set_grip(GameState.has_item("wingshield") and carried == null, GameState.has_item("emberblade") and carried == null, GameState.has_item("wand"))
 	model.tired = GameState.hearts <= 1 and GameState.max_hearts > 1
 	model.charge = _charge
 	_watch_story(delta)
@@ -1715,9 +1723,11 @@ func _physics_process(delta: float) -> void:
 		model.animate(delta, 0.0, not is_on_floor(), velocity.y)
 		return
 
-	var near: Interactable = _nearest_interactable()
+	var near: Interactable = _nearest_interactable() if carried == null else null
 	GameState.set_prompt(near.prompt if near else "")
-	if _ignore_input <= 0.0:
+	if carried != null:
+		carried.in_hand()
+	if _ignore_input <= 0.0 and carried == null:
 		if near and Input.is_action_just_pressed("interact"):
 			_ignore_input = 0.25
 			_used_prompt = near.prompt
@@ -1778,7 +1788,7 @@ func _physics_process(delta: float) -> void:
 			use_egg()
 
 	# wand: a tap throws a bolt, a hold-and-release lets go a burst
-	if GameState.has_item("wand") and _ignore_input <= 0.0:
+	if GameState.has_item("wand") and _ignore_input <= 0.0 and carried == null:
 		if Input.is_action_just_pressed("flare"):
 			_charge = 0.001
 		elif _charge > 0.0:
@@ -1800,10 +1810,10 @@ func _physics_process(delta: float) -> void:
 	var dir := Vector3.ZERO
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam and iv.length() > 0.01:
-		var f: Vector3 = -cam.global_basis.z
+		var f: Vector3 = -FollowCamera.steering(cam).z
 		f.y = 0.0
 		f = f.normalized()
-		var r: Vector3 = cam.global_basis.x
+		var r: Vector3 = FollowCamera.steering(cam).x
 		r.y = 0.0
 		r = r.normalized()
 		dir = r * iv.x - f * iv.y
@@ -1812,9 +1822,11 @@ func _physics_process(delta: float) -> void:
 		_yaw_was.pop_front()
 	var face := Vector3(sin(_yaw_was[0]), 0.0, cos(_yaw_was[0]))
 	var swinging: bool = _attack >= 0.0
-	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging and _drink < 0.0
+	guarding = GameState.has_item("wingshield") and Input.is_action_pressed("block") and is_on_floor() and not swinging and _drink < 0.0 and carried == null
 	_guard_up = _guard_up + delta if guarding else 0.0
 	var pace: float = 0.35 if (swinging or guarding or _drink >= 0.0) else 1.0
+	if carried != null:
+		pace *= TruePhoenix.LOAD
 	var target: Vector3 = dir * SPEED * pace
 	var accel: float = ACCEL if is_on_floor() else ACCEL * 0.35
 	if jump_attack == 2:
@@ -1853,11 +1865,13 @@ func _physics_process(delta: float) -> void:
 		# (nor is the one that opens them again after she has let herself drop: that spends nothing)
 		var were_open: bool = _open_t > 0.1 and _shut_t < 0.3
 		# Phoenix Plume: hold jump while falling to spread wings of flame.
-		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
+		if GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and velocity.y < 0.0 and _coyote <= 0.0 and jump_attack == 0 and hop == "" and carried == null:
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			gliding = true
-		elif GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and _wings_t < 0.7 and _coyote <= 0.0 and jump_attack == 0 and hop == "":
+		elif GameState.has_item("phoenix_plume") and Input.is_action_pressed("jump") and _wings_t < 0.7 and _coyote <= 0.0 and jump_attack == 0 and hop == "" and carried == null:
 			gliding = true               # climbing, on a wingbeat or on the wind, with the wings still open
+		if carried != null:
+			velocity.y = carried.bear_up(velocity.y, delta)
 		if gliding:
 			var air: Vector3 = Wind.at(get_tree(), global_position + Vector3(0, 0.9, 0))
 			_windborne = air != Vector3.ZERO
@@ -1917,7 +1931,7 @@ func _physics_process(delta: float) -> void:
 	var due: float = velocity.length() * delta
 	move_and_slide()
 	_wedge_tick(global_position.distance_to(before), due, delta)
-	if _try_grab(dir):
+	if (carried == null or is_on_floor()) and _try_grab(dir):
 		return
 	if hop != "":
 		_hop_t += delta
@@ -1975,5 +1989,7 @@ func _physics_process(delta: float) -> void:
 	model.anim.push = 1.0 if _push_t > 0.0 else 0.0
 	model.anim.step_yaw = wrapf(atan2(velocity.x, velocity.z) - rotation.y, -PI, PI) if guarding and hs > 0.3 else 0.0
 	model.animate(delta, hs, not is_on_floor() and _coyote <= 0.0, velocity.y, attack_p, 1.0 if gliding else 0.0, 1.0 if guarding else 0.0)
+	if carried != null:
+		carried.nestle(0.0)
 	if global_position.y < -30.0:
 		get_tree().call_group("main", "fell")

@@ -93,7 +93,7 @@ func _pool_room() -> void:
 	# the knots: ways the tree is not using, clenched shut until it has a reason to
 	lock_sluice = way_lock("foot", "sluice", "l_sluice", 0.62)
 	_knot = _clench(way_point("foot", "sluice", 0.02), 1.0, "A big knot in the wood blocks the way. It is dry.\n\nIt will not open until the tree has some sap again.")
-	_knot_south = _clench(way_point("foot", "stairtop", 0.02), -1.0, "A big knot in the wood blocks the way. When you put your ear to it, you can hear the end of a song.\n\nMaybe it opens when someone sings the rest.")
+	_knot_south = _clench(way_point("foot", "stairtop", 0.02), -1.0, "A big knot in the wood blocks the way. When you put your ear to it, you can hear the end of a song.")
 	# the bowl of the lift, and the pillar of sap that will carry it
 	bowl = mover(Vector3(BOWL.x, WORKS + 0.16, BOWL.y), 0.62, 0.24)
 	_part(bowl, _nest_mesh(), _mat("straw_", func() -> ShaderMaterial: return Mats.toon(Color(0.86, 0.62, 0.26), {"outline": 0.012, "emission": Color(0.25, 0.13, 0.02), "grain": 0.0})), Vector3(0, -0.10, 0), Vector3.ONE * 0.66)
@@ -153,11 +153,11 @@ func _tick_lift(ember: EmberPlayer, delta: float) -> void:
 		_lift_dud += delta
 		if _lift_dud > 1.4 and _lift_dud - delta <= 1.4:
 			if not done("tap2"):
-				tell("The bowl moves a little and stops. There is some sap under it, but not enough.\n---\nFlick: \"I think we have to open the second tap. It's in the room with all the rings.\"")
+				tell("The bowl moves a little and stops. There is some sap under it, but not enough.\n---\nFlick: \"It wants to go up! I think it's just thirsty.\"")
 			elif gates[0]:
-				tell("The bowl moves a little and stops. There is no sap coming this way.\n---\nFlick: \"All the sap is going WEST. We have to turn the HEART gate, in the sluice room.\"")
+				tell("The bowl moves a little and stops. There is no sap coming this way.\n---\nFlick: \"All the sap is going somewhere else. I can hear it.\"")
 			else:
-				tell("The bowl moves a little and stops. The sap comes this way, but then it goes down the drain.\n---\nFlick: \"We have to turn the EAST gate, in the sluice room, so the sap doesn't run away.\"")
+				tell("The bowl moves a little and stops. The sap comes this way, but then it goes down the drain.\n---\nFlick: \"Oh no, it's all running away!\"")
 	else:
 		_lift_dud = 0.0
 	if boots and y < WORKS + 0.3 and lift_ready() and not _said.has("boots"):
@@ -208,7 +208,7 @@ func _sluice() -> void:
 	pots([Vector3(-7.4, WORKS, -51.0), Vector3(7.6, WORKS, -52.0), Vector3(7.0, WORKS, -61.6)])
 	litter(r, 10, 60)
 	_pack("sluice", "sluice", [["t", Vector3(1.5, WORKS + 0.1, -54.6)]])
-	_say("sluice", "Flick: \"There are three levers, and some of them move two gates. Let's try them one at a time and watch what happens.\"")
+	_say("sluice", "Flick: \"Three levers! I want to pull all of them.\"")
 
 
 func _board(at: Vector3, along_x: bool) -> Node3D:
@@ -415,7 +415,7 @@ func _weigh_room() -> void:
 	_name_eggs()
 	dress_room("weigh", 5)
 	litter(r, 14, 90)
-	_say("weigh", "Flick: \"One of these nine eggs is a fake, but they all look the same to me. We can use the scales to find it. The fake one is lighter.\"")
+	_say("weigh", "Flick: \"One of these nine eggs is a fake, but they all look the same to me.\"")
 
 
 ## Tests may fix which egg is the false one (-1: any).
@@ -672,7 +672,7 @@ func _turn_tap2() -> void:
 	HeartwoodProps.tap_stream(_tap2_node)
 	_move_door(door_years_foot, true)
 	_light_vein()
-	tell("You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nTHE LIFT WORKS NOW, if the gates in the sluice room send sap to it. A door to the pool opens in the east wall.\n---\nFlick: \"The sign says the lift can't carry a person, but it can carry an egg. And you've got an egg!\"")
+	tell("You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nA door to the pool opens in the east wall.\n---\nFlick: \"The whole pool is filling up! Can you hear it?\"")
 
 
 ## The great vein in the shaft wall: the galleries build it, and it lights a length for every tap.

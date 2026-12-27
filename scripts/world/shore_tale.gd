@@ -76,20 +76,20 @@ static func pins() -> int:
 
 static func hint() -> String:
 	if GameState.flag("seacave_done"):
-		return "Flick: \"The tide is out! Now we can walk where the water used to be. And we still have the boat, so let's look around.\""
+		return "Flick: \"The tide is out! Now we can walk where the water used to be.\""
 	if flag("open"):
-		return "Flick: \"The gate is open now! It's in the south, in that big black rock with the cave. Take a really deep breath before we go in.\""
+		return "Flick: \"The gate is open now! I'm a bit scared of what's in there.\""
 	if not flag("met"):
-		return "Flick: \"Let's find the person who's in charge here. I think it's the lady with the stick.\""
+		return "Flick: \"The lady with the stick keeps looking at us.\""
 	if not flag("book"):
-		return "Flick: \"Eben's house is out on the west side of the village. It has a blue roof, and there's no smoke. His book is hanging by the door.\""
+		return "Flick: \"Nobody here likes to talk about that Eben. Did you notice?\""
 	if not flag("pin1") and (flag("pin2") or not flag("pin3")):
-		return "Flick: \"For the first anchor, take the boat and go south, until the fish on the church is right under the chimney smoke. Stay on that line until the tall pine is in front of the lighthouse. Then dive down!\""
+		return "Flick: \"Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!\""
 	if not flag("pin2"):
-		return "Flick: \"For the second anchor, we have to climb Gannet Head, on the west side. Watch out for the birds. Then look down to the southeast. Something is written on the bottom of the sea.\""
+		return "Flick: \"Eben wrote about the gannets. Those are the big white birds. I don't think they like us.\""
 	if not flag("pin1"):
-		return "Flick: \"For the first anchor, get the church fish under the smoke, and the tall pine in front of the lighthouse. When both are right, dive straight down.\""
-	return "Flick: \"For the third anchor, follow the sunken road from the Lantern Steps down to the church. Then find the third house. It has a blue door and a boat on the roof. There's air under the roof, too.\""
+		return "Flick: \"Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!\""
+	return "Flick: \"Eben's old house is under the water. Do you think his table is still standing in there?\""
 
 
 # ---------------------------------------------------------------- the three anchors
@@ -297,20 +297,18 @@ func _people() -> void:
 	village.soul("Dob", {"robe": Color(0.34, 0.32, 0.36), "hair": Color(0.52, 0.30, 0.16), "beard": false, "hat": "cap", "scale": 1.12}, [Villager.by_story([
 		[done, "Dob: \"I haven't seen the ground here for eleven years! I got stuck in the mud and lost both of my boots, and I don't even mind!\""],
 		["night", "Dob: \"We put a lantern on the water for everyone who hasn't come home. It's a nice thing to do. I always get smoke in my eyes, though.\""],
-		["", "Dob: \"You can see our chimney from far out at sea. My father built it extra tall, so that all the boats can find their way home.\""]]),
-		"Dob: \"Would you like some smoked fish? No? I think your bird wants some.\"\n\nFlick: \"Yes, please!\""],
+		["", "Dob: \"You can see our chimney from far out at sea. My father built it extra tall, so that all the boats can find their way home.\""]])],
 		[[0.0, "smoke", -1.6, 2.2], [6.0, "smoke", -3.6, -0.6], [20.0, "steps", 0.4, -1.6], [22.5, "smoke", -1.6, 2.2]])
 	village.soul("Hessie", {"robe": Color(0.90, 0.72, 0.36), "hair": Color(0.70, 0.34, 0.16), "apron": true, "scale": 1.04}, [_hessie],
 		[[0.0, "inn", -0.4, 0.2], [18.0, "inn", 0.6, -3.6], [20.0, "steps", -1.8, -1.0], [22.5, "inn", -0.4, 0.2]])
 	village.soul("Tuck", {"robe": Color(0.30, 0.60, 0.44), "hair": Color(0.85, 0.62, 0.28), "scale": 0.72}, [Villager.by_story([
 		["flag:sh_sail", "Tuck: \"You've got the red sail! That's the fastest boat in the whole village now!\""],
-		["", "Tuck: \"You can take the Dabchick, she's everybody's boat. If you leave her somewhere, go to any jetty and whistle, and she'll come to you.\""]]),
-		"Tuck: \"Watch out for the skimmers. If you sail right over one, it flips onto its back. But don't tell anyone that I told you.\""],
+		["", "Tuck: \"You can take the Dabchick, she's everybody's boat. If you leave her somewhere, go to any jetty and whistle, and she'll come to you.\""]])],
 		[[0.0, "boards", 1.8, 3.6], [8.0, "boards", -1.0, 2.6], [15.0, "jetty", 0.0, 0.0], [19.0, "steps", 0.6, 0.6], [21.5, "boards", 1.8, 3.6]], true)
 	village.soul("Nell", {"robe": Color(0.86, 0.46, 0.34), "hair": Color(0.18, 0.12, 0.12), "scale": 0.68}, [Villager.by_story([
 		[done, "Nell: \"There's real ground under the water! I've never seen it before!\""],
-		["", "Nell: \"I can hold my breath until I count to fifty! Tuck says he can do a hundred, but I don't believe him.\""]]),
-		"Nell: \"There are houses down there, under the water. I looked in through a window once, and there were still plates on the table.\""],
+		["flag:sh_book", "Nell: \"There are houses down there, under the water. I looked in through a window once, and there were still plates on the table.\""],
+		["", "Nell: \"I can hold my breath until I count to fifty! Tuck says he can do a hundred, but I don't believe him.\""]])],
 		[[0.0, "boards", 2.6, 3.0], [8.0, "boards", 1.4, 3.0], [15.0, "steps", 0.0, -0.4], [21.5, "boards", 2.6, 3.0]], true)
 	var hal: Vector2 = L.LAMP + Vector2(-9.4, -3.6)
 	var h := Villager.new({"robe": Color(0.24, 0.30, 0.34), "hair": Color(0.66, 0.60, 0.54), "hat": "straw", "beard": true}, [_halden])
@@ -336,9 +334,9 @@ func _people() -> void:
 	add_child(back)
 	if GameState.flag("seacave_done"):
 		village.soul("Eben", {"robe": Color(0.20, 0.36, 0.42), "hair": Color(0.88, 0.86, 0.80), "beard": true, "hat": "hood", "scale": 1.06}, [
-			"Eben: \"They told me it was eleven years. It didn't feel that long. I just kept on reading.\"",
-			"Eben: \"He was tall, and grey all over. It rained the whole way, but he never got wet. And when I looked down at the water, I could see the boat and myself, but not him.\"",
-			"Eben: \"He asked me if I knew you. I said I didn't know who he meant. Then he said that you would come one day. He didn't say it in a nice way.\"\n\nFlick: \"I don't like that. Can we go and sit in the sun for a while?\""],
+			Villager.by_story([["night", "Eben: \"He was tall, and grey all over. It rained the whole way, but he never got wet. And when I looked down at the water, I could see the boat and myself, but not him.\""],
+				["flag:heartwood_done", "Eben: \"He asked me if I knew you. I said I didn't know who he meant. Then he said that you would come one day. He didn't say it in a nice way.\"\n\nFlick: \"I don't like that. Can we go and sit in the sun for a while?\""],
+				["", "Eben: \"They told me it was eleven years. It didn't feel that long. I just kept on reading.\""]])],
 			[[0.0, "ferry", 0.6, 0.8], [8.0, "jetty", 1.0, -1.6], [19.5, "steps", 0.0, 0.9], [22.0, "ferry", 0.6, 0.8]])
 
 
@@ -371,11 +369,11 @@ func _ishbel() -> String:
 		return "Ishbel: \"It was low tide this morning! I had forgotten how pretty the beach is.\""
 	if not flag("met"):
 		keep("met")
-		s.say("Ishbel: \"Visitors! It's been such a long time. Welcome to Slackwater. We used to be called Ebbing, before the tide stopped.\"\n---\nIshbel: \"Eleven years ago, the water came up one evening, and it never went down again. Half of our village is still under there. You may have seen the church.\"\n---\nIshbel: \"On that same evening, Eben took a stranger to the sea cave, a tall grey man. Eben came back alone and chained the cave shut. The next morning he was gone, too.\"\n---\nIshbel: \"Three anchors hold those chains, and he hid them somewhere. We were always too scared to look for them. If you want to try, his book is hanging by the door of his house, on the west side. It has a blue roof.\"")
+		s.say("Ishbel: \"Visitors! It's been such a long time. Welcome to Slackwater. We used to be called Ebbing, before the tide stopped.\"\n---\nIshbel: \"Eleven years ago, the water came up one evening, and it never went down again. Half of our village is still under there. You may have seen the church.\"\n---\nIshbel: \"On that same evening, Eben took a stranger to the sea cave, a tall grey man. Eben came back alone and chained the cave shut. The next morning he was gone, too.\"\n---\nIshbel: \"Three anchors hold those chains, and he hid them somewhere. We were always too scared to look for them.\"")
 		return ""
 	if flag("open"):
 		return "Ishbel: \"We heard the gate open! The whole house was shaking. The cave is open now, but there's no hurry. Have some soup before you go.\""
-	return ["Ishbel: \"Eben's house is on the west side of the village. His book is hanging by the door. Nobody wanted to touch it.\"", "Ishbel: \"You found one of the three? Then I think he wanted somebody to find them. He was never good at hiding things.\"", "Ishbel: \"You've already found two! You're very brave. There's only one more.\""][clampi(pins(), 0, 2)] if not flag("book") or pins() > 0 else "Ishbel: \"So you've read his book. You can take the Dabchick, our boat, she's by the east slip. If you want to know how to find a place out on the water, ask Corm.\""
+	return ["Ishbel: \"Eben's house is on the west side of the village. His book is hanging by the door. Nobody wanted to touch it.\"", "Ishbel: \"You found one of the three? Then I think he wanted somebody to find them. He was never good at hiding things.\"", "Ishbel: \"You've already found two! You're very brave. There's only one more.\""][clampi(pins(), 0, 2)] if not flag("book") or pins() > 0 else "Ishbel: \"So you've read his book. You can take the Dabchick, our boat, she's by the east slip.\""
 
 
 func _corm() -> String:
@@ -517,8 +515,8 @@ func _book() -> void:
 		if not flag("book"):
 			keep("book")
 			GameState.show_message("Under that, there is one more line:\n\nI TOOK HIM OVER. SO I SHOULD BE THE ONE TO CLOSE THE CAVE.")
-			GameState.show_message("Flick: \"There are three anchors, and we can find them in any order. I'll remember what the book says. Press {hint} and ask me if you forget.\"")
-			GameState.toast("The three anchors: any order"))
+			GameState.show_message("Flick: \"He really didn't want anybody to get in there.\"")
+			GameState.toast("The three anchors"))
 
 
 func _whistles() -> void:
@@ -604,7 +602,7 @@ func _places() -> void:
 			s.say(("You put a lantern on the water. There are lots of them tonight, just because they look so pretty.\n\nAll your hearts are full again." if GameState.flag("seacave_done") else "You put a lantern on the water. There are already eleven out there, one for every year.\n\nThe little flame leans toward you as it floats away. All your hearts are full again.")), 2.6)
 	s.signpost(-33.0, -86.0, 0.4, "THE HOLM\n\nTake off your boots if you want to walk into the reeds, or you will lose them. The REED BEDS are to the west.")
 	s.signpost(-66.5, 16.0, 1.9, "GANNET HEAD\n\nThe birds live here. Please walk slowly, and do not look them in the eye.")
-	s.signpost(29.0, 14.0, 1.5, "THE BIG SISTER\n\nSailors use the tall pine to find their way, so please do NOT cut it down.\nThe Long Bar goes east from here to the Little Sister. The water is only up to your ankles.")
+	s.signpost(29.0, 14.0, 1.5, "THE BIG SISTER\n\nSailors use the tall pine to find their way, so please do NOT cut it down.")
 
 
 # ---------------------------------------------------------------- errands
@@ -664,7 +662,7 @@ func _errands() -> void:
 		var first: bool = not flag("heap")
 		if first:
 			keep("heap")
-		s.say("There are hundreds of bottles here, stuck in the reeds, and there is a letter in every one of them.\n---\nThe nearest one says: \"For Eben, wherever you are.\" You do not open it.\n\nFlick: \"I read a bit of it through the glass. It's about soup. It's a really nice letter.\"" + ("\n---\nYou should tell Hessie at the Dry Bed about this." if int(GameState.flags.get("sh_bottle", 0)) == 1 else "")))
+		s.say("There are hundreds of bottles here, stuck in the reeds, and there is a letter in every one of them.\n---\nThe nearest one says: \"For Eben, wherever you are.\" You do not open it.\n\nFlick: \"I read a bit of it through the glass. It's about soup. It's a really nice letter.\""))
 	it2.position = c + Vector3(0, 0.2, 0)
 	it2.set_meta("sunken", true)
 	add_child(it2)
@@ -696,7 +694,7 @@ func _take_pot(n: Node3D) -> void:
 	tw.tween_interval(2.5)
 	tw.tween_callback(n.queue_free)
 	var k: int = int(flag("pot1")) + int(flag("pot2")) + int(flag("pot3"))
-	GameState.toast("Corm's pots: %d of 3%s" % [k, "  - tell him at the net loft" if k == 3 else ""])
+	GameState.toast("Corm's pots: %d of 3" % k)
 
 
 func _launch() -> void:

@@ -525,7 +525,7 @@ func _inner_gate() -> void:
 		WorldProps.part(post, WorldProps.mesh("keep_link", func() -> Mesh: return MeshKit.ring(0.10, 0.2, Vector2(0.032, 0.032), 10, 5)), K.mat("rust"), post.basis.inverse() * (from.lerp(to, f) - Vector3(0, sin(f * PI) * 1.1, 0) - post.position), Vector3(1, 1, 1.25), Vector3(0.2, atan2(to.x - from.x, to.z - from.z) - 0.6, (k3 % 2) * PI * 0.5))
 	WorldProps.plaque(post, Vector3(0.5, 1.4, 0.6), "Read the post", func() -> String:
 		var t := "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN. AND THAT DOES NOT MEAN YOU, PERRIN."
-		return t if GameState.flag("kg_inner") else t + "\n---\nFlick: \"One of us has to stand on the plate, and the other one goes through the gate. I'm too light, though. Do you have something heavy in your bag?\"", 2.0)
+		return t if GameState.flag("kg_inner") else t + "\n---\nFlick: \"I tried standing on the plate. I'm too light.\"", 2.0)
 	# inside: the pawl that holds it up for good
 	var w := WorldProps.body(g, Vector3(-4.6, g.height_at(-4.6, p.y - 4.2), p.y - 4.2), 0.5)
 	for sx2: float in [-1.0, 1.0]:
@@ -852,7 +852,7 @@ func _oak() -> void:
 		WorldProps.part(nest, MeshKit.shaped_plank(NEST_R + 0.4 + sin(k5 * 5.0) * 0.4, 0.30, 1.15, 0.13), K.mat("char"), Vector3(cos(a5) * 0.8, -0.08 + sin(k5 * 3.0) * 0.015, sin(a5) * 0.8), Vector3.ONE, Vector3(0, -a5, 0))
 	WorldProps.cyl(nest, NEST_R + 0.9, 0.3, Vector3(0, -0.32, 0))
 	g.surface_zones.append([L.OAK, 6.4, "wood"])
-	WorldProps.plaque(nest, Vector3(cos(4.2) * 2.6, 1.0, sin(4.2) * 2.6), "Look about", "You are on the lookout platform, and you can see the whole keep. The hall is in the north. The graves and the chapel are in the northeast, the great gate is in the east, the stables are in the southwest, and the garden is in the west.\n---\nClose by, to the west, birds are flying around the broken tower. Someone on top of it is feeding them.\n---\nFlick: \"I think you could glide over there. It's lower than we are.\"", 2.4)
+	WorldProps.plaque(nest, Vector3(cos(4.2) * 2.6, 1.0, sin(4.2) * 2.6), "Look about", "You are on the lookout platform, and you can see the whole keep. The hall is in the north. The graves and the chapel are in the northeast, the great gate is in the east, the stables are in the southwest, and the garden is in the west.\n---\nClose by, to the west, birds are flying around the broken tower. Someone on top of it is feeding them.\n---\nFlick: \"We're so high up that I can see right into that broken tower!\"", 2.4)
 	g.nest = Vector3(c.x, NEST_Y, c.z)
 
 
@@ -889,7 +889,7 @@ func _jackdaw() -> void:
 	# crusts at the foot, and the stair that is not there any more
 	var q := Vector2(L.JACKDAW.x + sin(1.1) * 6.0, L.JACKDAW.y + cos(1.1) * 6.0)
 	K.heap(g, q.x - 1.0, q.y - 2.6, 1.8, 1.0)
-	WorldProps.plaque(g, WorldProps.gnd(g, q.x, q.y) + Vector3(0, 1.0, 0), "Look up at the tower", "There were stairs in here, but they have fallen down.\n---\nJackdaws are flying around the top of the tower. Someone up there is throwing them bread.\n---\nFlick: \"We can't climb up this way. But we could glide over from something taller.\"", 2.6)
+	WorldProps.plaque(g, WorldProps.gnd(g, q.x, q.y) + Vector3(0, 1.0, 0), "Look up at the tower", "There were stairs in here, but they have fallen down.\n---\nJackdaws are flying around the top of the tower. Someone up there is throwing them bread.\n---\nFlick: \"We can't climb up this way.\"", 2.6)
 	var crumbs := WorldProps.body(g, WorldProps.gnd(g, q.x, q.y))
 	for k3 in 9:
 		WorldProps.part(crumbs, WorldProps.ball(), WorldProps.mat("hay"), Vector3(K.rnd(k3 * 9.0) * 3.0, 0.05, K.rnd(k3 * 9.0, 9.0) * 3.0), Vector3(0.07, 0.04, 0.05), Vector3(0, k3, 0))

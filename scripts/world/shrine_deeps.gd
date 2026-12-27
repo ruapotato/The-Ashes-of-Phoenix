@@ -252,7 +252,7 @@ func build_weir() -> void:
 		sh.add_child(s)
 	sh._safe(36, 52, -28.7, -33, Vector3(48.6, 0.3, -31.0))
 	sh._safe(36, 40.2, -15, -28.6, Vector3(38.2, 3.2, -22.4))
-	sh._say_once("weir", 36, 52, -28.7, -33, "Flick: \"We have to climb these steps. They're wet, so be careful. Jump, grab the edge, and pull yourself up.\"")
+	sh._say_once("weir", 36, 52, -28.7, -33, "Flick: \"These steps are all wet. Be careful!\"")
 	sh._spawn("cinderling", Vector3(42.0, 0.3, -30.5))
 	sh._spawn("cinderling", Vector3(48.5, 1.8, -23.0))
 	sh._spawn("moth", Vector3(43.0, 5.6, -21.0))
@@ -498,7 +498,7 @@ func build_mill() -> void:
 	sh.pots([Vector3(38.0, 2.7, -74.2), Vector3(38.9, 2.7, -74.3)])
 	sh._low_safe(37, 55, -55, -75, Vector3(39.6, LOW + 0.3, -58.0))
 	sh._safe(37, 55, -68.4, -75, Vector3(43.0, 3.0, -71.4))
-	sh._say_once("mill", 37, 55, -55, -67, "Flick: \"That's the biggest wheel I've ever seen! Get on at the bottom, and get off at the top. Can we go around twice?\"", true)
+	sh._say_once("mill", 37, 55, -55, -67, "Flick: \"That's the biggest wheel I've ever seen! Can we go around twice?\"", true)
 
 
 func _place_buckets() -> void:
@@ -569,7 +569,7 @@ func build_barge() -> void:
 		Sfx.play("stone", -8.0, 0.8)
 		if not sh._said.has("barge"):
 			sh._said["barge"] = true
-			GameState.show_message("The fire in the bowl is burning. The boat is ready to go.\n\nStep onto it, and it will leave."))
+			GameState.show_message("The fire in the bowl is burning. The boat is ready to go."))
 
 
 func _barge_at(d: float) -> Vector3:

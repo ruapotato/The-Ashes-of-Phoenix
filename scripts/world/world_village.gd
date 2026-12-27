@@ -97,8 +97,7 @@ func _routines() -> void:
 			return "Smith Orra: \"I'm closed for the night, Ember. Come back in the morning and I'll help you then.\"" if GameState.is_night() else ""
 	# another child for Pip to chase
 	var wren := v.villager(-12.0, -3.0, 0.0, {"robe": Color(0.50, 0.70, 0.55), "hair": Color(0.92, 0.78, 0.40), "scale": 0.7}, [
-		"Wren: \"Do you want to play phoenix with us? I'm the phoenix. Pip has to be the ash.\"",
-		Villager.by_story([["phoenix_plume", "Wren: \"I saw you fly over the gorge! Nobody believes me, but I really did see it.\""], ["", "Wren: \"The big birds let me pat them. You have to be really gentle. Pip wasn't, and one of them pecked him.\""]]),
+		Villager.by_story([["phoenix_plume", "Wren: \"I saw you fly over the gorge! Nobody believes me, but I really did see it.\""], ["", "Wren: \"Do you want to play phoenix with us? I'm the phoenix. Pip has to be the ash.\""]]),
 	])
 	wren.routine = [[0.0, _door(2) + Vector2(0.9, 0.6)], [7.6, VillageBuild.PLAY + Vector2(0.5, 0.5)], [18.6, _door(2) + Vector2(0.9, 0.6)]]      # she and Pip share a house
 	wren.wander_radius = 3.4
@@ -156,7 +155,7 @@ func _high_span() -> void:
 	WorldProps.box(pier, Vector3(1.6, 3.6, 2.2), Vector3(0, 1.8, 0), stone, Vector3(0, 0, -0.06), true, 0.1)
 	WorldProps.box(pier, Vector3(1.4, 0.5, 1.0), Vector3(1.4, 0.4, -0.9), stone, Vector3(0.2, 0.5, 0.3), false, 0.1)
 	WorldProps.pennant(v, SPAN_X1 + 2.6, SPAN_Z + 1.25, Color(0.85, 0.25, 0.15), 3.2, top_y)
-	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nThe low bridge is broken, but the stairs of the OLD bridge are still standing, just south of here.\nYou can glide home from the top. Jump first, and then open your wings.")
+	v.signpost(60.5, 3.4, 1.9, "WEST: Hearthvale.\n\nThe low bridge is broken. The stairs of the old bridge are still standing.")
 	v.signpost(64.0, -3.6, -1.6, "EAST: Sunreach Field.\nThe Sunstone Circle, Sunreach, Mirrormere, the Pyre Pass.")
 	v.lantern(58.5, -3.2)
 	v.lantern(63.8, SPAN_Z + 2.6)
@@ -187,7 +186,7 @@ func _pen() -> void:
 	dalla.routine = [[0.0, _door(4) + Vector2(1.5, 0.5)], [6.2, at], [19.6, _door(4) + Vector2(1.5, 0.5)]]
 	dalla.indoors_at_night = true
 	dalla.lead = func() -> String: return "" if herding.running else AfterWords.once(dalla, "Henkeeper Dalla")
-	v.signpost(PEN.x + 8.5, PEN.y - 5.5, 0.8, "DALLA'S PEN\n\nThese phoenixes are not pets. They stay because they like it here.\n(And because Dalla feeds them.)")
+	v.signpost(PEN.x + 8.5, PEN.y - 5.5, 0.8, "DALLA'S PEN\n\nThese phoenixes are not pets. They stay because they like it here.")
 
 
 func start_herding() -> String:
@@ -225,7 +224,7 @@ func maren_lead() -> String:
 			if GameState.is_night():
 				return ""
 			GameState.set_quest("chick", 1)
-			return "Maren: \"Ember, have you seen my littlest chick? She climbed into a peddler's basket, and he left before I noticed. Could you look for her? I think she's near Nestwood, southeast across the field, where the big trees start.\""
+			return "Maren: \"Ember, have you seen my littlest chick? She climbed into a peddler's basket, and he left before I noticed. Could you look for her?\""
 		1:
 			if GameState.flag("chick_carried"):
 				GameState.flags.erase("chick_carried")
@@ -235,12 +234,12 @@ func maren_lead() -> String:
 				c.roam = 2.5
 				c.position = maren.position + maren.basis.z * 0.9 + Vector3(0, 0.3, 0)
 				v.add_child(c)
-				GameState.show_message("Maren: \"There she is! Oh, I was so worried about you! You went all the way to Nestwood by yourself?\"\n\nThe chick looks up at you and cheeps quietly.")
+				GameState.show_message("Maren: \"There she is! Oh, I was so worried about you!\"\n\nThe chick looks up at you and cheeps quietly.")
 				GameState.show_message("Maren: \"She's saying thank you, and so am I. Please take this. It was in her feathers on the day she hatched. I don't know what it is, but I think you should have it.\"")
 				GameState.add_shard()
 				GameState.save_game()
 				return " "
-			return "Maren: \"Try near Nestwood, dear. Go southeast across the field, up to where the big trees start. She cheeps all the time, so listen for her.\""
+			return "Maren: \"Have you found my littlest chick, dear? She cheeps all the time, so listen for her.\""
 	return ""
 
 
@@ -273,12 +272,10 @@ func _story() -> void:
 	# Granny Iseult by her bench at the pond (standing in front of it, not in it)
 	WorldProps.bench(v, 29.0, 20.0, -2.2)
 	granny = v.villager(29.0 + sin(-2.2) * 0.85, 20.0 + cos(-2.2) * 0.85, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
-		"Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\"",
-		"Granny Iseult: \"Did I say that? You can't have been there, dear. I'm old, and I get mixed up sometimes.\"",
 		Villager.by_story([
 			["night", "Granny Iseult: \"I don't sleep much, so I sit here and look at the Roost. Some nights a tall man stands under the tree. He never moves. I don't go near him, and you shouldn't either.\""],
 			["ashform", "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\""],
-			["", "Granny Iseult: \"Go and have some fun, dear. You have plenty of time.\""]]),
+			["", "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\""]]),
 	])
 	granny.trader = "iseult"
 	# Pip's slate
@@ -294,7 +291,7 @@ func _story() -> void:
 		WorldProps.part(slate, WorldProps.ball(), chalk, Vector3(-0.32 + k * 0.1, 0.7 + (k % 2) * 0.04, -0.04), Vector3(0.02, 0.012, 0.005))
 	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "There is a new drawing on the slate. It shows the Roost again, with lots of orange birds.\n\nThe grey man is still there, but now he is small, and he has a smile. A girl with red hair is holding his hand." if GameState.flag("game_done") else "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.\n---\nFlick: \"That's a bit creepy. Pip probably made him up. Can we go now?\"", 2.0)
 	if pip:
-		pip.lines.append(Villager.by_story([["night", "Pip: \"Please don't tell Mum I'm outside. I'm supposed to be in bed.\""], ["", "Pip: \"That's the quiet man. He stands by the Roost at night, when everyone is asleep. Mum says it was a dream, but I really saw him. He doesn't have a face.\""]]))
+		pip.lines = [Villager.by_story([["night", "Pip: \"Please don't tell Mum I'm outside. I'm supposed to be in bed.\""], ["emberblade", "Pip: \"That's the quiet man. He stands by the Roost at night, when everyone is asleep. Mum says it was a dream, but I really saw him. He doesn't have a face.\""], ["", pip.lines[0]]])]
 	# the Roost's roots, after dark
 	var roots := Interactable.new("Listen at the roots", 2.2, func() -> void:
 		if GameState.is_night():
@@ -342,6 +339,13 @@ func _dressing() -> void:
 			var q2: Vector2 = c + Vector2(rng.randf_range(-3.5, 3.5), rng.randf_range(-3.5, 3.5))
 			if v.growable(q2.x, q2.y) and v.path_at(q2.x, q2.y) < 0.2:
 				spots.append(q2)
+	# and in twos and threes beside every path, from her own door on: never on a doorstep, nor in the middle of anything
+	var kept := func(x: float, z: float) -> bool:
+		return VillageBuild.clear_of_built(x, z) and not Village.HUTS.any(func(h: Array) -> bool:
+			return Vector2(x - float(h[0]) - sin(float(h[2])) * 4.2, z - float(h[1]) - cos(float(h[2])) * 4.2).length() < 2.2)
+	for c2: Vector2 in [Vector2(-4.6, 13.2), Vector2(-11.0, 4.4), Vector2(3.6, 13.8), Vector2(-9.6, -4.0), Vector2(9.0, -6.6)]:
+		spots.append_array(WorldTufts.cluster(v, rng, c2, 5, kept))
+	spots.append_array(WorldTufts.beside_paths(v, 78, 26, 58.0, 5.0, kept))
 	tufts = WorldTufts.new(v, spots)
 	v.add_child(tufts)
 	for k in 2:

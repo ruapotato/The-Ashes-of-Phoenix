@@ -251,8 +251,8 @@ func _clue() -> void:
 			return t
 		t += "\n---\nThe hole is very low. But there is a room on the other side, and you can see the back of a door."
 		if GameState.has_item("egg"):
-			return t + "\n---\nFlick: \"We need something small that can float. What about the egg in your bag?\"\n---\n(Press {egg} to put the egg in the water, and let it float through. Press {egg} again to hatch where it is.)"
-		return t + "\n---\nFlick: \"You're much too big to get through there. We need something small that can float. Let's come back when we find something.\"", 2.3)
+			return t + "\n---\nFlick: \"Only ducks? That's not fair to the rest of us.\""
+		return t + "\n---\nFlick: \"You're much too big to get through there.\"", 2.3)
 	if not leads_on:
 		return
 	KeepKit.drift(self, 4.9, 1.6, 1.5, 0.35, 0.4)

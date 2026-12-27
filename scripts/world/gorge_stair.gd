@@ -146,7 +146,12 @@ func _physics_process(delta: float) -> void:
 		ember.velocity = global_basis.z * 5.0 + Vector3(0, 2.5, 0)
 		if _told <= 0.0:
 			_told = 4.0
-			GameState.show_message("Flick: \"These stairs go down into the mist, and they're all wet. Let's not go down there until you have some wings, okay?\"")
+			# he says it once; after that the stairs only turn her back
+			if not GameState.flag("gg_stair_wet"):
+				GameState.flags["gg_stair_wet"] = true
+				GameState.show_message("Flick: \"It's all wet down there. I don't think we have the means.\"")
+			else:
+				GameState.toast("Too wet and slippery")
 		return
 	_going = true
 	get_tree().call_group("main", "goto", "gorge")

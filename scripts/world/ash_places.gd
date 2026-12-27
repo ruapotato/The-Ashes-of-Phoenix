@@ -184,7 +184,7 @@ func _hall() -> void:
 	fr.set_meta("nobake", true)
 	fr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_look(p + Vector3(-7.2, 1.2, -1.6), "Look at the painting", "This is a painting of the red-haired girl in an old blue dress. She is holding something carefully in both hands.\n---\nFlick: \"She has your nose!\"")
-	_look(p + Vector3(-0.95, 1.2, -1.6), "Look at the long painting", "There are three pictures in a row.\n\nIn the first one, there is a big bare tree with a hill in front of it. In the second one, the girl walks away with something bright in her hands, and the hill follows her. In the third one, the hill is gone, and there is a door in the tree.\n---\nFlick: \"The hill goes after her like GEESE go after bread!\"\n\nHe looks at the second picture again.\n\nFlick: \"What's bright, and warm, and fits in two hands?\"")
+	_look(p + Vector3(-0.95, 1.2, -1.6), "Look at the long painting", "There are three pictures in a row.\n\nIn the first one, there is a big bare tree with a hill in front of it. In the second one, the girl walks away with something bright in her hands, and the hill follows her. In the third one, the hill is gone, and there is a door in the tree.\n---\nFlick: \"The hill goes after her like GEESE go after bread!\"")
 	_look(p + Vector3(7.4, 1.2, -1.6), "Look at the painting", "The girl is standing on a flight of stairs with a lamp. Someone tall is standing behind her.\n\nHe was added later, by a different painter.\n---\nFlick: \"I don't think she knows that he's there.\"")
 	# an alcove, with bars across it
 	var n := p + Vector3(4.15, 0, 0)
@@ -291,7 +291,7 @@ func _hand() -> void:
 	a.spots["wrist"] = [b.transform * Vector3(0.0, 0.9, 5.4), 0.75 + PI]
 	_look(b.transform * Vector3(-0.6, 1.4, 3.4), "Look at the stone hand", func() -> String:
 		var t := "This is a giant stone hand, as big as a cart. The palm is facing up.\n\nThere is a smooth hollow in the middle of it."
-		return t + "\n---\nFlick: \"That hollow is just the right shape for an egg!\"", 3.0)
+		return t + "\n---\nFlick: \"It looks like it's waiting for somebody to give it something.\"\n---\nWords are cut into the thumb:\n\nSHE LAID IT IN MY HAND, ROUND AND WARM,\nAND THE HILL CAME DOWN TO KEEP IT.", 3.0)
 
 
 # ---------------------------------------------------------------- the dead wood
@@ -368,7 +368,7 @@ func _wood() -> void:
 	a.spots["upfall"] = [up, 0.0]
 	for e: Array in [[Vector2(-18, -134), 1.0, 11.0], [Vector2(-70, -106), 0.8, 9.0], [Vector2(-4, -116), 0.7, 8.0]]:
 		AshKit.column(self, L.firm(e[0]) - Vector3(0, 0.5, 0), float(e[1]) * 1.3, e[1], e[2], -0.6, 0.26, Color(0.70, 0.69, 0.69))
-	_look(up + Vector3(2.9, 1.0, 1.4), "Look at the ash", "Everywhere else in this wood the ash is falling, but here it is flying up into the air.\n---\nFlick: \"There's wind here! If you open your wings, it might carry us up.\"", 2.6)
+	_look(up + Vector3(2.9, 1.0, 1.4), "Look at the ash", "Everywhere else in this wood the ash is falling, but here it is flying up into the air.\n---\nFlick: \"There's wind here!\"", 2.6)
 
 
 # ---------------------------------------------------------------- where lightning struck
@@ -392,7 +392,7 @@ func _glass() -> void:
 		var tall: float = e[1]
 		WorldProps.part(b, AshKit.fulgurite(e[2]), gm, Vector3.ZERO, Vector3(tall * 0.85, tall, tall * 0.85))
 		WorldProps.cyl(b, tall * 0.05 + 0.1, tall * 0.9)
-	_look(L.firm(c + Vector2(6.0, 5.0)) + Vector3(0, 1.0, 0), "Look at the ground", "The ground has melted here and turned to glass. There is a beetle inside it.\n---\nFlick: \"I think lightning did that. When ash gets really hot, it turns into glass!\"", 2.8)
+	_look(L.firm(c + Vector2(6.0, 5.0)) + Vector3(0, 1.0, 0), "Look at the ground", "The ground has melted here and turned to glass. There is a beetle inside it.\n---\nFlick: \"I think lightning did that.\"", 2.8)
 	# a wardrobe. What was in it the day it broke is in it whenever it is whole
 	var wp: Vector3 = L.firm(c)
 	wardrobe = Broken.new("al_wardrobe")
@@ -434,7 +434,7 @@ func _glass() -> void:
 	_look(wp + wardrobe.basis * Vector3(-1.6, 0.7, 1.5), "Look at the bits of wood", func() -> String:
 		if wardrobe.on:
 			return "It is a very nice wardrobe."
-		return "These pieces of wood were a wardrobe once, until lightning hit it.\n---\nFlick: \"If you put it back together, do you think there would still be something in it?\"", 1.9)
+		return "These pieces of wood were a wardrobe once, until lightning hit it.\n---\nFlick: \"Who keeps a wardrobe all the way out here?\"", 1.9)
 	a.spots["wardrobe"] = [wp + wardrobe.basis * Vector3(0.1, 0.1, 2.0), 1.1 + PI]
 
 

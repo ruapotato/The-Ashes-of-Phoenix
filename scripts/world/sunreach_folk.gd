@@ -62,7 +62,7 @@ static func deliver(id: String, text: String) -> String:
 	GameState.flags["sr_l_" + id] = true
 	Sfx.play("coin", -10.0, 0.9)
 	var n: int = letters_left()
-	GameState.toast("Letters left: %d" % n if n > 0 else "All five delivered. Tell Petra.")
+	GameState.toast("Letters left: %d" % n if n > 0 else "All five delivered.")
 	GameState.save_game()
 	return text
 
@@ -201,26 +201,21 @@ func _drops() -> void:
 func _wash_people() -> void:
 	var petra := _one("petra", 95.6, 69.4, {"robe": Color(0.72, 0.24, 0.16), "hair": Color(0.32, 0.18, 0.10), "hat": "cap", "basket": true}, [
 		Villager.by_story([["night", "Postwoman Petra: \"I'm just finishing up for the night. You can use the gate whenever you want with that badge.\""], ["", "Postwoman Petra: \"My ankle is much better, thank you. I still take the stairs slowly, though.\""]]),
-		"Postwoman Petra: \"If you want to see the whole city, go up the Steps to the star house. You can even see the sea from there on a clear day.\"",
 	], [[0.0, 98.0, 68.0], [6.5, 95.6, 69.4], [20.5, 98.0, 68.0]], _petra)
 	petra.prompt("Talk to the postwoman")
 	petra.indoors_at_night = true
 	_one("abel", 85.2, 70.2, {"robe": Color(0.42, 0.46, 0.34), "hair": Color(0.90, 0.90, 0.88), "beard": true, "staff": true, "scale": 0.95}, [
 		Villager.by_story([["q:letters=2", "Old Abel: \"They all came to my supper. I'm ninety years old, and I think that was the best evening of my life.\""], ["q:letters=1", "Old Abel: \"I sent out some letters today. I hope people come. My eyes are bad now, so I just wrote what I know about each of them.\""], ["", "Old Abel: \"I was a stonemason. I built the top stairs on the Steps, all by hand. Now I need an hour to walk up them.\""]]),
-		"Old Abel: \"The city used to end at the old wall. When I was a boy, this was all grass, and there were cows where the inn is now.\"",
 	], [[0.0, 82.0, 68.0], [7.0, 85.2, 70.2], [20.0, 82.0, 68.0]]).indoors_at_night = true
 	_one("sella", 103.0, 95.2, {"robe": Color(0.55, 0.22, 0.42), "hair": Color(0.18, 0.12, 0.12), "apron": true}, [
 		Villager.by_story([["night", "Sella: \"I have to stir the vats one more time, and then I'm going to bed.\""], ["", "Sella: \"The blue comes from leaves, the yellow comes from onion skins, and the green is both of them together. The red is a family secret.\""]]),
-		"Sella: \"My mother is in the house. She doesn't hear very well, but she loves visitors. She'll tell you about the red cloth, if you ask her.\"",
 	], [[0.0, 105.6, 97.4], [6.0, 103.0, 95.2], [21.0, 105.6, 97.4]], _sella).indoors_at_night = true
 	_one("magda", 65.2, 74.6, {"robe": Color(0.36, 0.50, 0.66), "hair": Color(0.74, 0.44, 0.20), "apron": true, "scale": 1.05}, [
 		Villager.by_story([["night", "Magda: \"The washing is all in. I can finally sit down.\""], ["", "Magda: \"I wash clothes for half the city. My hands have been in soap for thirty years. They've never been dirty, not even once.\""]]),
-		"Magda: \"Please don't run through the wet sheets. I know it's fun. I used to do it too.\"",
 	], [[0.0, 61.4, 66.8], [6.5, 65.2, 74.6], [12.0, 57.4, 77.4], [15.0, 65.2, 74.6], [20.0, 61.4, 66.8]], func() -> String:
 		return deliver("magda", "Magda: \"A letter for me? 'To the woman with the cleanest hands in the city.' That's so sweet! It's from old Abel. He's having a birthday supper tonight!\"")).indoors_at_night = true
 	_one("corwin", 101.8, 71.4, {"robe": Color(0.24, 0.36, 0.42), "hair": Color(0.40, 0.28, 0.18), "beard": true, "hat": "straw"}, [
 		Villager.by_story([["flag:cache_sr_boat", "Boatman Corwin: \"You got into the old boathouse? And the money was still there? My uncle always said it was, and we all laughed at him.\""], ["", "Boatman Corwin: \"That old boathouse belonged to my uncle. He barred the door on the inside, swam out, and never told anyone why. The water gate doesn't go all the way down, you see.\""]]),
-		Villager.by_story([["night", "Boatman Corwin: \"The canal is lovely at night. It's warmer than you'd think, too.\""], ["", "Boatman Corwin: \"You can swim in the canal if you like. Just climb out wherever the edge is low.\""]]),
 	], [[0.0, 113.0, 67.6], [6.0, 101.8, 71.4], [22.5, 113.0, 67.6]], _pointer("corwin", "rolf", "Boatman Corwin: \"'The man who makes things to hold water'? That's not me. I make things that keep water out! It must be Rolf, the barrel maker. He works down in the Yards.\"")).indoors_at_night = true
 	for kid: Array in [["kit", "Kit", Color(0.90, 0.72, 0.25), Color(0.20, 0.12, 0.08), 92.0], ["dill", "Dill", Color(0.40, 0.62, 0.40), Color(0.82, 0.46, 0.18), 97.0]]:
 		var c := _one(kid[0], kid[4], 90.6, {"robe": kid[2], "hair": kid[3], "scale": 0.7}, [
@@ -230,17 +225,16 @@ func _wash_people() -> void:
 		c.indoors_at_night = true
 	var wim := _one("wim", 101.0, 90.2, {"robe": Color(0.30, 0.46, 0.62), "hair": Color(0.52, 0.30, 0.14), "scale": 0.74}, [
 		"Wim: \"Sella lets me help with the vats now, because I said sorry. My hands are blue. Look!\"",
-		"Wim: \"I'm going to build real wings when I'm older. I'll try them on a very small wall first.\"",
 	], [[0.0, 104.4, 97.4], [7.0, 101.0, 90.2], [19.5, 104.4, 97.4]])
 	wim.indoors_at_night = false
 	var up := _one("wim_up", SunreachCity.PIGEON.x, SunreachCity.PIGEON.y, {"robe": Color(0.30, 0.46, 0.62), "hair": Color(0.52, 0.30, 0.14), "scale": 0.74}, [""], [], _wim)
 	up.position.y += 4.86
 	up.lines = ["Wim: \"I'm coming down now. I'll go slowly.\""]
 	var cape := Node3D.new()
-	cape.position = Vector3(0, 0.98, -0.16)
-	cape.scale = Vector3(0.40, 0.32, 1.1)
+	cape.position = Vector3(0, 0.27, -0.095)
+	cape.scale = Vector3(0.32, 0.26, 0.85)
 	cape.rotation = Vector3(0.22, PI, 0)
-	up._body.add_child(cape)
+	up.wear("chest", cape)
 	SunreachCity._sheet(cape, Color(0.78, 0.10, 0.07), Color(0.95, 0.30, 0.12), 2.6, 2.7)
 	cape.get_child(0).position.y = -3.3
 
@@ -250,16 +244,13 @@ func _wash_people() -> void:
 func _yard_people() -> void:
 	_one("tobias", 14.6, 91.6, {"robe": Color(0.42, 0.62, 0.66), "hair": Color(0.70, 0.56, 0.30), "apron": true}, [
 		Villager.by_story([["night", "Glassblower Tobias: \"I have to keep the fire going all night, or the glass will crack. I don't mind. It's quiet.\""], ["wand", "Glassblower Tobias: \"Is that a sunstone in your wand? It's beautiful. I've tried to make glass that color for years, and I can't.\""], ["", "Glassblower Tobias: \"I make the glass for every lamp in Sunreach. That big kiln has been hot since before I was born.\""]]),
-		"Glassblower Tobias: \"I made the lenses for the telescope up at the star house. It took me two years. Go and look through it some night. It's worth it.\"",
 	], [], _pointer("tobias", "isolde", "Glassblower Tobias: \"'The lady who sleeps all day'? That's Isolde. She watches the stars at night, so she's in bed when everyone else is up. She lives in the star house, at the top of the Steps.\""))
 	_one("rolf", 27.0, 96.4, {"robe": Color(0.56, 0.38, 0.22), "hair": Color(0.26, 0.18, 0.12), "beard": true, "apron": true, "scale": 1.1}, [
-		Villager.by_story([["night", "Cooper Rolf: \"I'm finished for today. My back hurts.\""], ["", "Cooper Rolf: \"A good barrel has no nails and no glue. The wood just holds itself together. When it's done right, not one drop gets out.\""]]),
-		Villager.by_story([["q:redcloth=1", "Cooper Rolf: \"Red drops? Yes, I saw them this morning. They go along the top of the wall and on toward the Steps. I thought somebody was hurt.\""], ["", "Cooper Rolf: \"That big wheel over there is the old crane. Two men used to walk inside it to lift the stones for the city wall.\""]]),
+		Villager.by_story([["night", "Cooper Rolf: \"I'm finished for today. My back hurts.\""], ["q:redcloth=1", "Cooper Rolf: \"Red drops? Yes, I saw them this morning. They go along the top of the wall and on toward the Steps. I thought somebody was hurt.\""], ["", "Cooper Rolf: \"A good barrel has no nails and no glue. The wood just holds itself together. When it's done right, not one drop gets out.\""]]),
 	], [[0.0, 32.4, 95.6], [6.5, 27.0, 96.4], [20.0, 32.4, 95.6]], func() -> String:
 		return deliver("rolf", "Cooper Rolf: \"'To the man who makes things to hold water.' That's me, all right! It's an invitation from Abel. I'll bring him a barrel of apple juice.\"")).indoors_at_night = true
 	_one("odger", 342.5, 78.0, {"robe": Color(0.50, 0.44, 0.40), "hair": Color(0.64, 0.62, 0.60), "hat": "cap", "scale": 1.05}, [
-		Villager.by_story([["night", "Old Odger: \"I like to walk around down here when it's quiet.\""], ["flag:freed_sr_tower", "Old Odger: \"So it was a phoenix on top of the water tower! I kept hearing it, but my knees won't let me climb anymore.\""], ["updraft", "Old Odger: \"I keep hearing a bird up on the water tower. It sounds sad. You have wings, don't you? Could you have a look?\""], ["", "Old Odger: \"I keep hearing a bird up on the water tower, and it sounds sad. You can't climb up there from here. You'd have to come down on it from the edge of the Steps.\""]]),
-		"Old Odger: \"This was a quarry once. Every stone in the old city wall came out of this hole.\"",
+		Villager.by_story([["night", "Old Odger: \"I like to walk around down here when it's quiet.\""], ["flag:freed_sr_tower", "Old Odger: \"So it was a phoenix on top of the water tower! I kept hearing it, but my knees won't let me climb anymore.\""], ["", "Old Odger: \"I keep hearing a bird up on the water tower, and it sounds sad.\""]]),
 	], [[0.0, 347.0, 70.6], [7.0, 342.5, 78.0], [13.0, 352.0, 72.4], [17.0, 342.5, 78.0], [22.0, 347.0, 70.6]], _pointer("odger", "greta", "Old Odger: \"'The loudest woman in Sunreach'? That's got to be Greta. She makes bells, and she tests every single one. Knock on the foundry door, the one with the tall chimney.\""))
 
 
@@ -268,12 +259,10 @@ func _yard_people() -> void:
 func _steps_people() -> void:
 	_one("lorcan", 279.6, 81.4, {"robe": Color(0.34, 0.52, 0.28), "hair": Color(0.58, 0.36, 0.18), "hat": "straw", "basket": true}, [
 		Villager.by_story([["night", "Lorcan: \"I water the plants at night in summer. It's cooler, and they drink more.\""], ["", "Lorcan: \"There's no soil on the Steps, so I carried all of mine up here in buckets. Now I grow beans, tomatoes and roses, all on my own roof.\""]]),
-		"Lorcan: \"You can walk on the flat roofs if you like. Everybody does. Just please don't step on the lettuce.\"",
 	], [[0.0, 277.0, 81.8], [6.0, 279.6, 81.4], [11.5, 271.2, 83.0], [15.0, 279.6, 81.4], [20.5, 277.0, 81.8]], func() -> String:
 		return deliver("lorcan", "Lorcan: \"'To the man whose garden is on a roof.' Ha, that's me! Abel is turning ninety? I'll cut him some roses.\"")).indoors_at_night = true
 	_one("amble", 257.4, 69.2, {"robe": Color(0.66, 0.54, 0.70), "hair": Color(0.86, 0.84, 0.80), "scale": 0.92}, [
 		Villager.by_story([["night", "Mrs Amble: \"Have you seen a gray cat? He comes home when he feels like it.\""], ["q:redcloth=1", "Mrs Amble: \"Somebody has dripped red all over the stairs, and they went right up to the top. I just washed those!\""], ["", "Mrs Amble: \"I have four cats, or maybe five. They sleep on the roofs all day, so it's hard to count them.\""]]),
-		"Mrs Amble: \"There are 48 stairs from here to the star house. I count them every time I go up.\"",
 	], [[0.0, 252.8, 69.0], [6.5, 257.4, 69.2], [21.0, 252.8, 69.0]], _pointer("amble", "lorcan", "Mrs Amble: \"'The man whose garden is on a roof'? That's Lorcan. He's on the second terrace, just up those stairs. He gives me tomatoes.\"")).indoors_at_night = true
 	var net := _one("nettie", 265.6, 94.2, {"robe": Color(0.22, 0.20, 0.24), "hair": Color(0.80, 0.34, 0.12), "hat": "cap", "scale": 0.96}, [
 		func() -> String: return _nettie(),

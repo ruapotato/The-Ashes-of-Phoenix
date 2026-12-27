@@ -134,7 +134,7 @@ func on_flare(at: Vector3) -> void:
 	Sfx.play("ring", -6.0, 0.8)
 	Sfx.play("flare", -8.0, 0.7)
 	go("glass")
-	_say("glass", "Flick: \"He's made of glass now! Jump, and hit him from above!\"")
+	_say("glass", "Flick: \"He's made of glass now!\"")
 
 
 func _say(id: String, t: String) -> void:
@@ -145,7 +145,7 @@ func _say(id: String, t: String) -> void:
 
 func armour(_from: Node3D, dmg: int) -> int:
 	if not glassy:
-		_say("smoke", "Your sword goes right through the ash, and the hole runs shut behind it.\n\nFlick: \"You can't cut ash! But you can make it really hot, and turn it into glass!\"")
+		_say("smoke", "Your sword goes right through the ash, and the hole runs shut behind it.\n\nFlick: \"You can't cut ash!\"")
 		return 0
 	_knocks += dmg if dmg >= 2 else 1
 	_skin_glass.set_shader_parameter("cracked", minf(1.0, 0.34 * _knocks))

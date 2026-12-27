@@ -103,10 +103,10 @@ func flat(n: Node3D) -> float:
 
 
 ## One sword cut at it from where she stands; true if it was felt.
-func cut(f: FoeKit) -> bool:
+func cut(f: Variant) -> bool:
 	if not alive(f):
 		return false
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	face(f.global_position)
 	await tap("attack")
 	await until(26, func() -> bool: return not alive(f) or f.hp < hp)
@@ -396,7 +396,7 @@ func _sitter() -> void:
 	check("sitter: lobs an egg at her", laid)
 	check("sitter: an egg does harm if she stands there", await hurt_within(400))
 	await put(Vector3(2.4, Y + 0.1, 0), Vector3(0, Y, 0))
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	await cut(f)
 	check("sitter: a sword is lost in the feathers", f.hp == hp)
 	check("sitter: too near, she gets pecked", await hurt_within(300), "state %s" % f.state)
@@ -458,7 +458,7 @@ func _doorman() -> void:
 	await put(Vector3(0, Y + 0.1, 10))
 	await until(300, func() -> bool: return f.state == "come")
 	await until(300, func() -> bool: return f.in_front(ember.global_position - f.global_position, 0.95))
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	await put(f.global_position + f.global_basis.z * 1.6, f.global_position, 2)
 	await cut(f)
 	check("doorman: a blow from in front is a knock at the door", f.hp == hp)
@@ -522,7 +522,7 @@ func _gloam() -> void:
 	check("gloam: at night it slides under her and grabs", await hurt_within(500), f.state)
 	await until(300, func() -> bool: return f.state == "slide")
 	await put(f.global_position + Vector3(2.0, 0.1, 0), f.global_position, 1)
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	f.set_physics_process(false)      # hold it still for a fair cut at it
 	await cut(f)
 	f.set_physics_process(true)
@@ -593,7 +593,7 @@ func _huffer() -> void:
 	var d1: float = flat(f)
 	release()
 	check("huffer: behind a shield she gains ground on it unhurt", d1 < d0 - 1.0 and GameState.hearts == GameState.max_hearts, "%.1f m to %.1f m" % [d0, d1])
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	await run_to(f, 1.4, 80)
 	await cut(f)
 	check("huffer: spent, it sags into reach of the sword", f.hp < hp and f.state == "spent", "hp %d, %.1f m up" % [f.hp, f.global_position.y - Y])
@@ -697,7 +697,7 @@ func _hark() -> void:
 		await get_tree().physics_frame
 	release()
 	check("hark: awake, its claws stop at the shield", GameState.hearts == GameState.max_hearts)
-	var hp: int = f.hp
+	var hp: int = (f as FoeKit).hp
 	f.go("rush")
 	await cut(f)
 	check("hark: awake, a blow is only a blow", alive(f) and f.hp >= hp - 1, "hp %d" % f.hp)
@@ -1243,6 +1243,7 @@ func _deaths() -> void:
 		GameState.heal_full()
 		for e: Node in others:
 			if is_instance_valid(e):
+				ember._known.erase(e.get_instance_id())          # (taken away, not put down: they leave nothing)
 				e.queue_free()
 		var t0 := 0
 		var heap_early := false
@@ -1305,12 +1306,12 @@ func _death_shots(args: Array) -> void:
 		var long := 1.0
 		var fd: Array = get_tree().get_nodes_in_group("falling")
 		if not fd.is_empty():
-			long = (fd[0] as FoeDeath)._long + 0.3
+			long = (fd[0] as FoeDeath)._long + 0.3 if (fd[0] as FoeDeath)._great else 1.0
 		elif n is FoeKit:
 			long = (n as FoeKit).fall_time
 		look(cam, Vector3(0, Y + tall * 0.4, 1.0), 4.2 + tall * 1.7, PI * 0.5 + 0.5, 0.28)
 		var at := 0
-		for k: float in [0.22, 0.52, 0.86]:
+		for k: float in ([0.08, 0.20, 0.32, 0.55, 0.85] if long == 1.0 else [0.22, 0.52, 0.86]):
 			while at < int(long * k * 60.0):
 				at += 1
 				await get_tree().physics_frame

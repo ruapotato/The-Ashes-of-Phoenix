@@ -451,9 +451,6 @@ func _draw_names(l: Control) -> void:
 func knows(id: String) -> bool:
 	if Minimap.been(id) or _done(id):
 		return true
-	var s: Array = GoalFinder.step()
-	if not s.is_empty() and s[0] == id:
-		return true
 	for d: Array in SEALS:
 		if d[0] == id:
 			return d[2] != "" and _seen(d[2])
@@ -806,11 +803,7 @@ func _draw_panel() -> void:
 	var step: float = minf(25.0, w / maxi(1, GameState.max_hearts))
 	for i in GameState.max_hearts:
 		var c := Vector2(x + 10.0 + i * step, _y)
-		var last: bool = i == GameState.hearts - 1 and GameState.chips > 0
-		_heart(c, 9.5, Color(0.95, 0.16, 0.12) if i < GameState.hearts and not last else Color(0.36, 0.13, 0.13))
-		if last:
-			for q: PackedVector2Array in heart_pieces(c, 9.5, 4 - GameState.chips):
-				draw_colored_polygon(q, Color(0.95, 0.16, 0.12))
+		HeartArt.draw(self, c, 9.5, 0 if i >= GameState.hearts else 4 - GameState.chips if i == GameState.hearts - 1 else 4)
 	_y += 30.0
 	var freed := 0
 	var caches := 0
@@ -895,26 +888,3 @@ func _draw_panel() -> void:
 		_y += 17.0
 	if not any and _y < bottom:
 		draw_multiline_string(font, Vector2(x, _y), "None yet. Talk to people, and they will ask you for help.", HORIZONTAL_ALIGNMENT_LEFT, w, 13, 2, DIM)
-
-
-static func heart_shape(center: Vector2, s: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in 40:
-		var t: float = TAU * (i + 0.5) / 40.0
-		pts.append(center + Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))) * s / 17.0)
-	return pts
-
-
-## What is left of a heart with `quarters` of it remaining: the right half goes first, from the top.
-static func heart_pieces(center: Vector2, s: float, quarters: int) -> Array[PackedVector2Array]:
-	var b: float = s * 2.0
-	var cut := PackedVector2Array([center, center + Vector2(0, -b), center + Vector2(-b, -b), center + Vector2(-b, 0)])
-	if quarters == 2:
-		cut = PackedVector2Array([center + Vector2(0, -b), center + Vector2(-b, -b), center + Vector2(-b, b), center + Vector2(0, b)])
-	elif quarters == 3:
-		cut = PackedVector2Array([center, center + Vector2(0, -b), center + Vector2(-b, -b), center + Vector2(-b, b), center + Vector2(b, b), center + Vector2(b, 0)])
-	return Geometry2D.intersect_polygons(heart_shape(center, s), cut)
-
-
-func _heart(center: Vector2, s: float, col: Color) -> void:
-	draw_colored_polygon(heart_shape(center, s), col)

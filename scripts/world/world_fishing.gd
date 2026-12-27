@@ -34,7 +34,7 @@ func use() -> void:
 	match state:
 		"idle":
 			if not GameState.flag("has_rod"):
-				GameState.show_message("This is the old dock. You can see something silver swimming out in the deep water.\n\nYou need a fishing rod. Old Tolle in Hearthvale used to fish here.")
+				GameState.show_message("This is the old dock. You can see something silver swimming out in the deep water.\n\nYou have nothing to catch it with.")
 				return
 			state = "waiting"
 			_timer = randf_range(2.2, 5.0)

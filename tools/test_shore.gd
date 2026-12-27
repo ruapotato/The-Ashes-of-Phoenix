@@ -925,7 +925,7 @@ func _later() -> void:
 	check("and can stand up in there", ember.is_on_floor() and not ember.swimming, "%s" % (ember.global_position - k))
 	var shards: int = GameState.shards
 	await _toward(k + Vector3(3.0, 0, -1.4), 200, 0.8)
-	check("the cage opens", await _use("Break the cage") and GameState.flag("freed_sh_kettle"))
+	check("the cage opens", await CageBlows.smash(ember) and GameState.flag("freed_sh_kettle"))
 	await _read()
 	check("a shard", GameState.shards == shards + 1)
 	await _toward(k + Vector3(5.6, 0, 0.3), 300, 0.6)

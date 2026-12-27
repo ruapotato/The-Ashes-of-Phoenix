@@ -13,25 +13,25 @@ extends RefCounted
 
 ## [height, radius] from the eaves up. A flat top is a flat top: 3 and 4 can be stood on.
 const ROOFS: Array = [
-	[[2.2, 3.75], [2.55, 3.55], [3.6, 2.4], [4.7, 1.2], [5.5, 0.35], [5.9, 0.05]],
-	[[2.2, 3.75], [2.6, 3.62], [3.5, 2.74], [4.3, 1.82], [4.82, 1.0], [5.08, 0.1]],
-	[[2.2, 3.75], [2.55, 3.55], [3.6, 2.45], [4.7, 1.36], [5.7, 0.62], [6.3, 0.3]],
-	[[2.2, 3.96], [2.5, 3.76], [3.6, 2.6], [4.7, 1.4], [5.15, 0.82]],
-	[[2.2, 3.75], [2.55, 3.55], [3.6, 2.4], [4.7, 1.2], [5.2, 0.66]],
+	[[2.66, 3.75], [3.01, 3.55], [4.06, 2.4], [5.16, 1.2], [5.96, 0.35], [6.36, 0.05]],
+	[[2.66, 3.75], [3.06, 3.62], [3.96, 2.74], [4.76, 1.82], [5.28, 1.0], [5.54, 0.1]],
+	[[2.66, 3.75], [3.01, 3.55], [4.06, 2.45], [5.16, 1.36], [6.16, 0.62], [6.76, 0.3]],
+	[[2.66, 3.96], [2.96, 3.76], [4.06, 2.6], [5.16, 1.4], [5.61, 0.82]],
+	[[2.66, 3.75], [3.01, 3.55], [4.06, 2.4], [5.16, 1.2], [5.66, 0.66]],
 	[],
 ]
 const SIDES: Array[int] = [16, 16, 16, 8, 16, 0]          # how many corners the solid roof has (the slates lie on eight faces)
 const FLAT_TOP: Array[int] = [3, 4]
 ## Solid chimneys: [middle, size].
 const CHIMNEYS: Dictionary = {
-	0: [Vector3(-1.5, 4.3, -0.8), Vector3(0.6, 1.4, 0.6)],
-	1: [Vector3(1.5, 4.2, -1.1), Vector3(0.75, 1.7, 0.75)],
+	0: [Vector3(-1.5, 4.76, -0.8), Vector3(0.6, 1.4, 0.6)],
+	1: [Vector3(1.5, 4.66, -1.1), Vector3(0.75, 1.7, 0.75)],
 }
 # the boat: half its length, half its beam, how high the keel stands over the gunwales
 const BOAT_L := 5.3
 const BOAT_B := 3.72
 const BOAT_H := 2.75
-const EAVE := 2.2
+const EAVE := 2.66            # (a head and a hat above whoever lives there)
 
 static var _mats: Dictionary = {}
 
@@ -282,14 +282,14 @@ static func _box(hut: Node3D, size: Vector3, pos: Vector3, m: Material, rot: Vec
 
 
 static func _wall(hut: Node3D, m: Material) -> void:
-	WorldProps.part(hut, MeshKit.column([[0.0, 2.75, 2.75], [0.25, 2.9, 2.9], [1.3, 2.95, 2.95], [2.5, 2.75, 2.75]], 28), m)
+	WorldProps.part(hut, MeshKit.column([[0.0, 2.75, 2.75], [0.25, 2.9, 2.9], [1.6, 2.95, 2.95], [2.96, 2.75, 2.75]], 28), m)
 
 
 ## Timber posts round the wall, clear of the door and the windows.
 const POSTS: Array[float] = [0.46, -0.46, 1.72, -1.72, 2.12, -2.36, 3.12]
 static func _posts(hut: Node3D, m: Material, r: float = 0.13) -> void:
 	for a: float in POSTS:
-		WorldProps.part(hut, MeshKit.tube(PackedVector3Array([at(a, 2.95), at(a, 3.0, 1.2), at(a, 2.84, 2.55)]), [r * 1.15, r, r * 0.9], 7), m)
+		WorldProps.part(hut, MeshKit.tube(PackedVector3Array([at(a, 2.95), at(a, 3.0, 1.4), at(a, 2.84, 3.01)]), [r * 1.15, r, r * 0.9], 7), m)
 
 
 ## A door of upright planks with a round head, strap hinges and a stone step.
@@ -297,18 +297,18 @@ static func _door(hut: Node3D, col: String, frame: Material) -> void:
 	var m: ShaderMaterial = mat(col)
 	for k in 5:
 		var x: float = -0.40 + k * 0.20
-		var top: float = 1.72 + 0.26 * cos(x * 2.6)
+		var top: float = 1.93 + 0.24 * cos(x * 2.6)
 		_box(hut, Vector3(0.192, top, 0.10), Vector3(x, top * 0.5 + 0.06, 2.96 + 0.01 * (k % 2)), m)
-	for y: float in [0.45, 1.45]:
+	for y: float in [0.50, 1.68]:
 		_box(hut, Vector3(0.72, 0.075, 0.03), Vector3(-0.10, y, 3.025), WorldProps.mat("iron"))
 	for sx: float in [-1.0, 1.0]:
-		_box(hut, Vector3(0.17, 1.80, 0.26), Vector3(sx * 0.60, 0.90, 2.95), frame)
+		_box(hut, Vector3(0.17, 2.04, 0.26), Vector3(sx * 0.60, 1.02, 2.95), frame)
 	var arch := PackedVector3Array()
 	for k2 in 9:
 		var a: float = PI * k2 / 8.0
-		arch.append(Vector3(cos(a) * 0.60, 1.74 + sin(a) * 0.36, 2.97))
+		arch.append(Vector3(cos(a) * 0.60, 1.98 + sin(a) * 0.34, 2.97))
 	WorldProps.part(hut, MeshKit.tube(arch, [0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10], 8), frame)
-	WorldProps.part(hut, WorldProps.ball(), WorldProps.mat("gold"), Vector3(0.36, 0.98, 3.05), Vector3.ONE * 0.05)
+	WorldProps.part(hut, WorldProps.ball(), WorldProps.mat("gold"), Vector3(0.36, 1.10, 3.05), Vector3.ONE * 0.05)
 	_box(hut, Vector3(1.55, 0.14, 0.72), Vector3(0, 0.07, 3.32), mat("field_stone"), Vector3.ZERO, 0.05)
 	_box(hut, Vector3(1.15, 0.10, 0.42), Vector3(0.04, 0.05, 3.84), mat("field_stone"), Vector3(0, 0.05, 0), 0.05)
 
@@ -316,8 +316,9 @@ static func _door(hut: Node3D, col: String, frame: Material) -> void:
 ## A round window: glass, frame, a cross of glazing bar, a sill. shutters: "" or a colour.
 static func _window(hut: Node3D, a: float, frame: Material, shutters: String = "", flowers: bool = false) -> void:
 	var h := Node3D.new()
-	h.position = at(a, 2.93, 1.45)
+	h.position = at(a, 2.93, 1.62)
 	h.rotation.y = a
+	h.scale = Vector3(1.1, 1.1, 1.0)
 	hut.add_child(h)
 	var glass := WorldProps.mat("glass")
 	WorldProps.part(h, WorldProps.ball(), glass, Vector3.ZERO, Vector3(0.35, 0.35, 0.09))
@@ -420,13 +421,13 @@ static func _ember(v: Village, hut: StaticBody3D) -> void:
 	WorldProps.part(hut, thatch(ROOFS[0], 6, Color(0.80, 0.24, 0.10), Color(0.99, 0.66, 0.20), 5, 1.2), mat("straw"))
 	_door(hut, "b8321c", frame)
 	# a sunstone chip set in the door, because she could
-	WorldProps.part(hut, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(1.3, 0.55, 0.08), "outline": 0.005}), Vector3(0, 1.55, 3.05), Vector3(0.14, 0.14, 0.06))
+	WorldProps.part(hut, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(1.3, 0.55, 0.08), "outline": 0.005}), Vector3(0, 1.72, 3.05), Vector3(0.14, 0.14, 0.06))
 	for a: float in [1.15, -1.15, 2.6]:
 		_window(hut, a, frame, "d0602a", a != 2.6)
 	# the porch: a little gable of the same red thatch on two crooked posts
 	for sx: float in [-1.0, 1.0]:
-		WorldProps.part(hut, MeshKit.tube(PackedVector3Array([Vector3(sx * 1.06, 0, 4.16), Vector3(sx * 1.0, 1.1, 4.2), Vector3(sx * 1.05, 2.16, 4.12)]), [0.085, 0.07, 0.065], 7), frame)
-		_rod(hut, Vector3(sx * 1.05, 2.12, 4.14), Vector3(sx * 1.02, 2.30, 2.9), 0.06, frame)
+		WorldProps.part(hut, MeshKit.tube(PackedVector3Array([Vector3(sx * 1.06, 0, 4.16), Vector3(sx * 1.0, 1.3, 4.2), Vector3(sx * 1.05, 2.60, 4.12)]), [0.085, 0.07, 0.065], 7), frame)
+		_rod(hut, Vector3(sx * 1.05, 2.56, 4.14), Vector3(sx * 1.02, 2.76, 2.9), 0.06, frame)
 	var gable: Array = []
 	for k in 4:
 		gable.append(Color(0.80, 0.24, 0.10).lerp(Color(0.97, 0.58, 0.18), k / 3.0))
@@ -436,7 +437,7 @@ static func _ember(v: Village, hut: StaticBody3D) -> void:
 	for side: float in [-1.0, 1.0]:
 		var out := Vector3(side * 0.62, 0.78, 0)
 		for row in 4:
-			var y0: float = 2.06 + row * 0.24
+			var y0: float = 2.50 + row * 0.24
 			var x0: float = 1.42 - row * 0.345
 			for n in 14:
 				var z0: float = 2.75 + n * 0.125
@@ -450,9 +451,9 @@ static func _ember(v: Village, hut: StaticBody3D) -> void:
 				if n == 13:
 					f.poly([lo + step, hi + step, hi + step - out * 0.10, lo + step - out * 0.10], Vector3.BACK, col.darkened(0.2))
 	WorldProps.part(hut, f.mesh(), mat("straw"))
-	_rod(hut, Vector3(0, 3.16, 2.55), Vector3(0, 3.18, 4.62), 0.075, frame)
+	_rod(hut, Vector3(0, 3.60, 2.55), Vector3(0, 3.62, 4.62), 0.075, frame)
 	for sx2: float in [-1.0, 1.0]:
-		_rod(hut, Vector3(sx2 * 1.42, 2.02, 4.42), Vector3(sx2 * -0.12, 3.24, 4.46), 0.05, frame)
+		_rod(hut, Vector3(sx2 * 1.42, 2.46, 4.42), Vector3(sx2 * -0.12, 3.68, 4.46), 0.05, frame)
 	# chimney, and the weather-phoenix on it
 	var c: Array = CHIMNEYS[0]
 	var top: Vector3 = _chimney(hut, c[0], c[1], mat("field_stone"))
@@ -468,7 +469,7 @@ static func _ember(v: Village, hut: StaticBody3D) -> void:
 	# sunflowers up the wall that gets the light, and a watering can
 	for k2 in 6:
 		var a2: float = 1.72 + k2 * 0.19
-		_sunflower(hut, at(a2, 3.95 + 0.14 * sin(k2 * 2.3)), 1.15 + 0.28 * absf(sin(k2 * 1.7)), a2, k2)
+		_sunflower(hut, at(a2, 3.95 + 0.14 * sin(k2 * 2.3)), 1.35 + 0.34 * absf(sin(k2 * 1.7)), a2, k2)
 	var bed := PackedVector3Array()
 	for k3 in 9:
 		bed.append(at(1.58 + k3 * 0.15, 4.22, 0.05))
@@ -537,7 +538,7 @@ static func _maren(v: Village, hut: StaticBody3D) -> void:
 		var a2: float = 0.42 + k2 * 0.36
 		if absf(wrapf(a2, -PI, PI)) < 0.3:
 			continue
-		var p: Vector3 = at(a2, 3.42, 2.16)
+		var p: Vector3 = at(a2, 3.42, 2.62)
 		_rod(hut, p + Vector3(0, 0.12, 0), p - Vector3(0, 0.10, 0), 0.012, WorldProps.mat("rope"))
 		if k2 % 3 == 2:
 			for j2 in 5:
@@ -625,7 +626,7 @@ static func _children(v: Village, hut: StaticBody3D) -> void:
 	_under(hut, ROOFS[2], 0, mat("1c4a50"))
 	WorldProps.part(hut, shingles(ROOFS[2], 13, 0.44, paint, 21, true), mat("shingle"))
 	# the top has gone over to one side, like a hat somebody sat on
-	var tip := MeshKit.bezier(Vector3(0, 6.1, 0), Vector3(0.0, 6.9, 0), Vector3(0.35, 7.5, 0.1), Vector3(1.05, 7.35, 0.25), 9)
+	var tip := MeshKit.bezier(Vector3(0, 6.56, 0), Vector3(0.0, 7.36, 0), Vector3(0.35, 7.96, 0.1), Vector3(1.05, 7.81, 0.25), 9)
 	WorldProps.part(hut, MeshKit.tube(tip, [0.40, 0.37, 0.34, 0.30, 0.26, 0.22, 0.17, 0.12, 0.08, 0.03], 12), mat("2a8086"))
 	for k in 3:
 		WorldProps.part(hut, MeshKit.ring(0.40 - 0.075 * k, 0.40 - 0.075 * k, Vector2(0.045, 0.05), 16), mat(["f2b632", "e2553a", "f1e6c8"][k]), tip[k * 2], Vector3.ONE, Vector3(0, 0, -0.10 * k * k))
@@ -720,12 +721,12 @@ static func _toys(v: Village) -> void:
 	var h: Array = Village.HUTS[2]
 	var a := Vector3(h[0], 0, h[1]) + Vector3(-3.1, 0, 0.9).rotated(Vector3.UP, h[2])
 	var b := Vector3(h[0], 0, h[1]) + Vector3(-6.0, 0, 1.7).rotated(Vector3.UP, h[2])
-	a = WorldProps.gnd(v, a.x, a.z) + Vector3(0, 1.98, 0)
+	a = WorldProps.gnd(v, a.x, a.z) + Vector3(0, 2.36, 0)
 	b = WorldProps.gnd(v, b.x, b.z)
 	var post := WorldProps.body(v, b)
-	_rod(post, Vector3(0, -0.2, 0), Vector3(0.03, 2.05, 0), 0.06, wood)
-	WorldProps.cyl(post, 0.08, 2.0)
-	b += Vector3(0, 1.98, 0)
+	_rod(post, Vector3(0, -0.2, 0), Vector3(0.03, 2.27, 0), 0.06, wood)
+	WorldProps.cyl(post, 0.08, 2.2)
+	b += Vector3(0, 2.20, 0)
 	var line: PackedVector3Array = MeshKit.bezier(a, a.lerp(b, 0.33) - Vector3(0, 0.16, 0), a.lerp(b, 0.66) - Vector3(0, 0.16, 0), b, 12)
 	var fat: Array = []
 	for k3 in 13:
@@ -743,7 +744,7 @@ static func _smithy(v: Village, hut: StaticBody3D) -> void:
 	var frame: ShaderMaterial = WorldProps.mat("dark_wood")
 	var iron: ShaderMaterial = WorldProps.mat("iron")
 	_wall(hut, mat("wall_smithy"))
-	for y: float in [0.30, 2.18]:
+	for y: float in [0.30, 2.62]:
 		WorldProps.part(hut, MeshKit.ring(2.96, 2.96, Vector2(0.03, 0.07), 32), iron, Vector3(0, y, 0))
 	var paint := func(row: int, n: int, rng: RandomNumberGenerator) -> Color:
 		var c: Color = Color(0.25, 0.29, 0.38).lerp(Color(0.40, 0.44, 0.54), rng.randf())
@@ -756,7 +757,7 @@ static func _smithy(v: Village, hut: StaticBody3D) -> void:
 		for e: Array in ROOFS[3]:
 			hip.append(at(a, float(e[1]) + 0.05, float(e[0]) + 0.06))
 		WorldProps.part(hut, MeshKit.tube(hip, [0.07, 0.07, 0.065, 0.06, 0.06], 6), iron)
-	WorldProps.part(hut, MeshKit.column([[5.08, 0.80, 0.80], [5.15, 0.86, 0.86], [5.17, 0.80, 0.80]], 8), mat("394150"))
+	WorldProps.part(hut, MeshKit.column([[5.54, 0.80, 0.80], [5.61, 0.86, 0.86], [5.63, 0.80, 0.80]], 8), mat("394150"))
 	_door(hut, "3d4a63", frame)
 	for a2: float in [1.15, -1.15, 2.6]:
 		if a2 != 1.15:                           # (the forge stands against that one)
@@ -781,13 +782,13 @@ static func _shop_sign(v: Village) -> void:
 ## says SHOP under a picture of what is sold (pic builds it round the origin, about 0.8 m tall, facing +Z).
 static func shop_sign(p: StaticBody3D, pic: Callable) -> void:
 	var wood: ShaderMaterial = WorldProps.mat("dark_wood")
-	WorldProps.part(p, MeshKit.tube(PackedVector3Array([Vector3(0, -0.3, 0), Vector3(0.03, 1.8, 0), Vector3(0, 4.05, 0)]), [0.16, 0.13, 0.11], 9), wood)
-	WorldProps.part(p, MeshKit.column([[4.02, 0.15, 0.15], [4.12, 0.17, 0.17], [4.30, 0.02, 0.02]], 9), WorldProps.mat("gold"))
-	_rod(p, Vector3(-0.35, 3.72, 0), Vector3(2.15, 3.78, 0), 0.085, wood)
-	WorldProps.part(p, MeshKit.tube(PackedVector3Array([Vector3(0.02, 2.75, 0), Vector3(0.36, 3.25, 0), Vector3(1.0, 3.72, 0)]), [0.055, 0.05, 0.05], 7), WorldProps.mat("iron"))
-	WorldProps.cyl(p, 0.2, 4.0)
+	WorldProps.part(p, MeshKit.tube(PackedVector3Array([Vector3(0, -0.3, 0), Vector3(0.03, 1.9, 0), Vector3(0, 4.30, 0)]), [0.16, 0.13, 0.11], 9), wood)
+	WorldProps.part(p, MeshKit.column([[4.27, 0.15, 0.15], [4.37, 0.17, 0.17], [4.55, 0.02, 0.02]], 9), WorldProps.mat("gold"))
+	_rod(p, Vector3(-0.35, 3.97, 0), Vector3(2.15, 4.03, 0), 0.085, wood)
+	WorldProps.part(p, MeshKit.tube(PackedVector3Array([Vector3(0.02, 3.00, 0), Vector3(0.36, 3.50, 0), Vector3(1.0, 3.97, 0)]), [0.055, 0.05, 0.05], 7), WorldProps.mat("iron"))
+	WorldProps.cyl(p, 0.2, 4.25)
 	var s := WorldSway.new()
-	s.position = Vector3(1.22, 3.72, 0)
+	s.position = Vector3(1.22, 3.97, 0)
 	s.axis = Vector3.RIGHT
 	s.amount = 0.045
 	s.rate = 1.0
@@ -833,11 +834,11 @@ static func _forge(v: Village) -> void:
 	var iron: ShaderMaterial = WorldProps.mat("iron")
 	# four posts and a slate pent roof that leans on the house
 	for sx: float in [-1.75, 1.75]:
-		_rod(g, Vector3(sx, -0.2, 1.65), Vector3(sx, 2.15, 1.65), 0.095, wood)
-		WorldProps.cyl(g, 0.12, 2.1, Vector3(sx, 0, 1.65))
-		_rod(g, Vector3(sx, 1.55, 1.65), Vector3(sx * 0.68, 2.12, 1.65), 0.055, wood)
-		_rod(g, Vector3(sx, 2.12, 1.75), Vector3(sx, 2.72, -1.15), 0.07, wood)
-	_rod(g, Vector3(-1.95, 2.14, 1.65), Vector3(1.95, 2.18, 1.65), 0.085, wood)
+		_rod(g, Vector3(sx, -0.2, 1.65), Vector3(sx, 2.57, 1.65), 0.095, wood)
+		WorldProps.cyl(g, 0.12, 2.5, Vector3(sx, 0, 1.65))
+		_rod(g, Vector3(sx, 1.97, 1.65), Vector3(sx * 0.68, 2.54, 1.65), 0.055, wood)
+		_rod(g, Vector3(sx, 2.54, 1.75), Vector3(sx, 3.14, -1.15), 0.07, wood)
+	_rod(g, Vector3(-1.95, 2.56, 1.65), Vector3(1.95, 2.60, 1.65), 0.085, wood)
 	var f := Faces.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
@@ -847,8 +848,8 @@ static func _forge(v: Village) -> void:
 		var lo: float = row / 6.0
 		for n in 9:
 			var x: float = -2.1 + n * 0.467 + (0.0 if row % 2 == 0 else 0.0)
-			var a: Vector3 = Vector3(x, 2.22, 1.98) + lie * lo + out * (0.07 + rng.randf() * 0.03) - lie.normalized() * rng.randf_range(0.0, 0.08)
-			var b: Vector3 = Vector3(x, 2.22, 1.98) + lie * minf(1.0, lo + 0.24) + out * 0.02
+			var a: Vector3 = Vector3(x, 2.64, 1.98) + lie * lo + out * (0.07 + rng.randf() * 0.03) - lie.normalized() * rng.randf_range(0.0, 0.08)
+			var b: Vector3 = Vector3(x, 2.64, 1.98) + lie * minf(1.0, lo + 0.24) + out * 0.02
 			var w := Vector3(0.452, 0, 0)
 			var col: Color = Color(0.25, 0.29, 0.38).lerp(Color(0.42, 0.46, 0.55), rng.randf())
 			f.poly([a, a + w, b + w, b], out, col)
@@ -856,9 +857,9 @@ static func _forge(v: Village) -> void:
 			if n == 0 or n == 8:
 				var e: Vector3 = Vector3.ZERO if n == 0 else w
 				f.poly([a + e, b + e, b + e - out * 0.10, a + e - out * 0.10], Vector3(-1.0 if n == 0 else 1.0, 0, 0), col.darkened(0.3))
-	f.poly([Vector3(-2.1, 2.20, 1.95), Vector3(2.1, 2.20, 1.95), Vector3(2.1, 2.80, -1.06), Vector3(-2.1, 2.80, -1.06)], Vector3.DOWN, Color(0.16, 0.13, 0.13))
+	f.poly([Vector3(-2.1, 2.62, 1.95), Vector3(2.1, 2.62, 1.95), Vector3(2.1, 3.22, -1.06), Vector3(-2.1, 3.22, -1.06)], Vector3.DOWN, Color(0.16, 0.13, 0.13))
 	WorldProps.part(g, f.mesh(), mat("shingle"))
-	WorldProps.collider(g, Vector3(4.2, 0.14, 3.1), Vector3(0, 2.55, 0.45), Vector3(atan2(0.62, 3.05), 0, 0))
+	WorldProps.collider(g, Vector3(4.2, 0.14, 3.1), Vector3(0, 2.97, 0.45), Vector3(atan2(0.62, 3.05), 0, 0))
 	# the hearth
 	WorldProps.box(g, Vector3(1.9, 0.85, 1.15), Vector3(-0.35, 0.36, -0.35), stone, Vector3.ZERO, true, 0.05)
 	_box(g, Vector3(2.05, 0.12, 1.30), Vector3(-0.35, 0.82, -0.35), mat("field_stone"), Vector3.ZERO, 0.04)
@@ -870,12 +871,12 @@ static func _forge(v: Village) -> void:
 		WorldProps.part(g, WorldProps.mesh("home_coal", func() -> Mesh: return MeshKit.blob(12, 0.34, 2.2)), bed if k % 4 != 3 else mat("soot"), q, Vector3(0.12, 0.09, 0.11), Vector3(k, k * 0.7, 0))
 	_fire(g, Vector3(-0.35, 0.98, -0.35), 0.78, 2.6)
 	# the stack goes up through the slates, well clear of the roof: the tallest chimney in the village
-	_box(g, Vector3(1.75, 0.60, 0.95), Vector3(-0.35, 2.02, -0.72), stone, Vector3.ZERO, 0.04)
-	WorldProps.part(g, MeshKit.tube(PackedVector3Array([Vector3(-0.35, 2.2, -0.78), Vector3(-0.35, 3.1, -0.85), Vector3(-0.33, 6.3, -0.85)]), [0.62, 0.50, 0.42], 4), stone)
-	_box(g, Vector3(1.0, 0.20, 1.0), Vector3(-0.33, 6.32, -0.85), mat("field_stone"), Vector3(0, PI * 0.25, 0), 0.04)
-	WorldProps.collider(g, Vector3(0.75, 4.2, 0.75), Vector3(-0.35, 4.2, -0.85), Vector3(0, PI * 0.25, 0))
-	WorldProps.collider(g, Vector3(1.75, 0.9, 0.95), Vector3(-0.35, 2.02, -0.72))
-	PyreKit.smoke(g, Vector3(-0.33, 6.5, -0.85), 1.9, Color(0.36, 0.34, 0.37, 0.50), 1.3, 14, 6.0)
+	_box(g, Vector3(1.75, 0.60, 0.95), Vector3(-0.35, 2.30, -0.72), stone, Vector3.ZERO, 0.04)
+	WorldProps.part(g, MeshKit.tube(PackedVector3Array([Vector3(-0.35, 2.5, -0.78), Vector3(-0.35, 3.5, -0.85), Vector3(-0.33, 6.72, -0.85)]), [0.62, 0.50, 0.42], 4), stone)
+	_box(g, Vector3(1.0, 0.20, 1.0), Vector3(-0.33, 6.74, -0.85), mat("field_stone"), Vector3(0, PI * 0.25, 0), 0.04)
+	WorldProps.collider(g, Vector3(0.75, 4.3, 0.75), Vector3(-0.35, 4.57, -0.85), Vector3(0, PI * 0.25, 0))
+	WorldProps.collider(g, Vector3(1.75, 0.9, 0.95), Vector3(-0.35, 2.30, -0.72))
+	PyreKit.smoke(g, Vector3(-0.33, 6.92, -0.85), 1.9, Color(0.36, 0.34, 0.37, 0.50), 1.3, 14, 6.0)
 	# bellows
 	WorldProps.part(g, MeshKit.tube(PackedVector3Array([Vector3(1.62, 1.02, -0.45), Vector3(1.30, 1.0, -0.42), Vector3(0.90, 0.98, -0.38), Vector3(0.55, 0.96, -0.35)]), [Vector2(0.30, 0.17), Vector2(0.32, 0.20), Vector2(0.15, 0.10), Vector2(0.035, 0.035)], 12, Vector3.BACK), mat("7a4326"))
 	_box(g, Vector3(0.75, 0.05, 0.60), Vector3(1.38, 1.20, -0.43), wood, Vector3(0, 0, -0.10))
@@ -898,14 +899,14 @@ static func _forge(v: Village) -> void:
 	WorldProps.cyl(g, 0.38, 0.5, Vector3(-1.25, 0, 1.05))
 	for k2 in 5:
 		var x2: float = -1.15 + k2 * 0.55
-		_rod(g, Vector3(x2, 2.10, 1.65), Vector3(x2, 1.68 - 0.08 * (k2 % 2), 1.68), 0.016, iron)
+		_rod(g, Vector3(x2, 2.52, 1.65), Vector3(x2, 2.04 - 0.08 * (k2 % 2), 1.68), 0.016, iron)
 		match k2 % 3:
 			0:
-				WorldProps.part(g, MeshKit.ring(0.10, 0.12, Vector2(0.02, 0.03), 14), iron, Vector3(x2, 1.58, 1.68), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+				WorldProps.part(g, MeshKit.ring(0.10, 0.12, Vector2(0.02, 0.03), 14), iron, Vector3(x2, 1.94, 1.68), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 			1:
-				_box(g, Vector3(0.20, 0.09, 0.08), Vector3(x2, 1.60, 1.68), iron)
+				_box(g, Vector3(0.20, 0.09, 0.08), Vector3(x2, 1.96, 1.68), iron)
 			_:
-				_rod(g, Vector3(x2, 1.68, 1.68), Vector3(x2 + 0.07, 1.48, 1.68), 0.014, iron)
+				_rod(g, Vector3(x2, 2.04, 1.68), Vector3(x2 + 0.07, 1.84, 1.68), 0.014, iron)
 
 
 ## Her wares out in front, under a striped awning.
@@ -914,17 +915,17 @@ static func _awning(v: Village) -> void:
 	g.name = "Wares"
 	var wood: ShaderMaterial = WorldProps.mat("wood")
 	for sx: float in [-1.35, 1.35]:
-		_rod(g, Vector3(sx, -0.2, 1.25), Vector3(sx, 2.02, 1.25), 0.06, wood)
-		WorldProps.cyl(g, 0.08, 2.0, Vector3(sx, 0, 1.25))
-	_rod(g, Vector3(-1.5, 2.03, 1.25), Vector3(1.5, 2.03, 1.25), 0.05, wood)
+		_rod(g, Vector3(sx, -0.2, 1.25), Vector3(sx, 2.36, 1.25), 0.06, wood)
+		WorldProps.cyl(g, 0.08, 2.3, Vector3(sx, 0, 1.25))
+	_rod(g, Vector3(-1.5, 2.37, 1.25), Vector3(1.5, 2.37, 1.25), 0.05, wood)
 	var f := Faces.new()
 	for k in 8:
 		var x: float = -1.6 + k * 0.4
 		var col: Color = Color(0.80, 0.20, 0.13) if k % 2 == 0 else Color(0.97, 0.90, 0.74)
-		var prev := Vector3(x, 2.52, -1.05)
+		var prev := Vector3(x, 2.90, -1.05)
 		for j in range(1, 6):
 			var t: float = j / 5.0
-			var next := Vector3(x, lerpf(2.52, 2.06, t) - sin(t * PI) * 0.10, lerpf(-1.05, 1.42, t))
+			var next := Vector3(x, lerpf(2.90, 2.40, t) - sin(t * PI) * 0.10, lerpf(-1.05, 1.42, t))
 			var w := Vector3(0.4, 0, 0)
 			f.poly([prev, prev + w, next + w, next], Vector3.UP, col)
 			f.poly([prev - Vector3(0, 0.02, 0), prev + w - Vector3(0, 0.02, 0), next + w - Vector3(0, 0.02, 0), next - Vector3(0, 0.02, 0)], Vector3.DOWN, col.darkened(0.35))
@@ -953,16 +954,16 @@ static func _awning(v: Village) -> void:
 	for k5 in 3:
 		var sx3: float = -0.95 + k5 * 0.95
 		var boss := Node3D.new()
-		boss.position = Vector3(sx3, 1.62 + 0.05 * (k5 % 2), -0.62)
+		boss.position = Vector3(sx3, 1.80 + 0.05 * (k5 % 2), -0.62)
 		boss.rotation = Vector3(-0.10, 0, 0.05 * (k5 - 1))
 		g.add_child(boss)
 		var hue: String = ["3f6b8c", "b8321c", "5b8a4c"][k5]
 		WorldProps.part(boss, MeshKit.column([[0.0, 0.40, 0.40], [0.05, 0.36, 0.36], [0.08, 0.14, 0.14]], 24), mat(hue), Vector3.ZERO, Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		WorldProps.part(boss, MeshKit.ring(0.39, 0.39, Vector2(0.03, 0.03), 28), mat("steel"), Vector3(0, 0, 0.02), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		WorldProps.part(boss, WorldProps.ball(), mat("steel"), Vector3(0, 0, 0.08), Vector3(0.11, 0.11, 0.07))
-	_rod(g, Vector3(-1.4, 2.05, -0.66), Vector3(1.4, 2.05, -0.66), 0.035, wood)
+	_rod(g, Vector3(-1.4, 2.26, -0.66), Vector3(1.4, 2.26, -0.66), 0.035, wood)
 	for sx4: float in [-1.35, 1.35]:
-		_rod(g, Vector3(sx4, -0.2, -0.66), Vector3(sx4, 2.42, -0.66), 0.05, wood)
+		_rod(g, Vector3(sx4, -0.2, -0.66), Vector3(sx4, 2.80, -0.66), 0.05, wood)
 
 
 # ---- 4: Dalla and Ysolde
@@ -972,14 +973,14 @@ static func _birds(v: Village, hut: StaticBody3D) -> void:
 	_wall(hut, mat("wall_birds"))
 	_posts(hut, frame)
 	WorldProps.part(hut, thatch(ROOFS[4], 6, Color(0.42, 0.27, 0.30), Color(0.62, 0.45, 0.38), 17, 2.0), mat("straw"))
-	_under(hut, [[5.0, 0.86], [5.2, 0.66]], 0, WorldProps.mat("nest"))
+	_under(hut, [[5.46, 0.86], [5.66, 0.66]], 0, WorldProps.mat("nest"))
 	# the crown is a nest: twigs laid round and round
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
 	for k in 34:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(0.66, 0.86)
-		var y: float = 5.08 + rng.randf() * 0.24
+		var y: float = 5.54 + rng.randf() * 0.24
 		var span: float = rng.randf_range(0.35, 0.62)
 		WorldProps.part(hut, MeshKit.tube(PackedVector3Array([at(a - span, r + 0.12, y), at(a, r, y + rng.randf_range(-0.04, 0.06)), at(a + span, r + 0.15, y + rng.randf_range(-0.05, 0.10))]), [0.018, 0.028, 0.012], 5), mat(["6b4a3c", "8a6a4a", "543a30"][k % 3]))
 	_door(hut, "6d5a78", frame)
@@ -989,7 +990,7 @@ static func _birds(v: Village, hut: StaticBody3D) -> void:
 		var w: float = wrapf(a2, -PI, PI)
 		if absf(w) < 0.36 or absf(absf(w) - 1.15) < 0.24 or absf(w - 2.6) < 0.24 or POSTS.any(func(q: float) -> bool: return absf(angle_difference(q, w)) < 0.12):
 			continue
-		var p: Vector3 = at(a2, 2.93, 1.62)
+		var p: Vector3 = at(a2, 2.93, 1.98)
 		WorldProps.part(hut, WorldProps.ball(), mat("soot"), p, Vector3(0.13, 0.13, 0.05), Vector3(0, a2, 0))
 		WorldProps.part(hut, MeshKit.ring(0.145, 0.145, Vector2(0.028, 0.03), 16), WorldProps.mat("pale_wood"), p + dir(a2) * 0.04, Vector3.ONE, Vector3(PI * 0.5, a2, 0))
 		_box(hut, Vector3(0.40, 0.05, 0.22), p + dir(a2) * 0.10 - Vector3(0, 0.18, 0), WorldProps.mat("pale_wood"), Vector3(0, a2, 0))
@@ -1075,7 +1076,7 @@ static func _perches(v: Village) -> void:
 static func _tolle(v: Village, hut: StaticBody3D) -> void:
 	var tar: ShaderMaterial = WorldProps.mat("dark_wood")
 	# the wall: upright boards that have been out in every weather
-	WorldProps.part(hut, MeshKit.column([[0.0, 2.80, 2.80], [2.62, 2.74, 2.74]], 28), mat("3c4148"))
+	WorldProps.part(hut, MeshKit.column([[0.0, 2.80, 2.80], [3.08, 2.74, 2.74]], 28), mat("3c4148"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 55
 	var f := Faces.new()
@@ -1085,7 +1086,7 @@ static func _tolle(v: Village, hut: StaticBody3D) -> void:
 		var a1: float = a + TAU / n * 0.94
 		var col: Color = Color(0.46, 0.55, 0.62).lerp(Color(0.66, 0.70, 0.70), rng.randf()).darkened(0.12 * (k % 2))
 		var r: float = 2.90 + rng.randf() * 0.05
-		var top: float = 2.60
+		var top: float = 3.06
 		var low: float = rng.randf_range(0.0, 0.10)
 		f.poly([at(a, r, low), at(a1, r, low), at(a1, r - 0.05, top), at(a, r - 0.05, top)], dir(a), col)
 		f.poly([at(a, r, low), at(a, r - 0.05, top), at(a, r - 0.16, top), at(a, r - 0.12, low)], dir(a - PI * 0.5), col.darkened(0.5))
@@ -1102,18 +1103,18 @@ static func _tolle(v: Village, hut: StaticBody3D) -> void:
 		_rod(hut, Vector3(p.x, -0.2, p.z), Vector3(p.x, EAVE + 0.12, p.z), 0.095, tar)
 		WorldProps.cyl(hut, 0.11, EAVE, Vector3(p.x, 0, p.z))
 	# a stovepipe out through the planks
-	_rod(hut, Vector3(-1.6, 4.0, -1.5), Vector3(-1.6, 5.35, -1.5), 0.13, WorldProps.mat("iron"))
-	WorldProps.part(hut, MeshKit.column([[0.0, 0.26, 0.26], [0.16, 0.03, 0.03]], 12), WorldProps.mat("iron"), Vector3(-1.6, 5.45, -1.5))
+	_rod(hut, Vector3(-1.6, 4.46, -1.5), Vector3(-1.6, 5.81, -1.5), 0.13, WorldProps.mat("iron"))
+	WorldProps.part(hut, MeshKit.column([[0.0, 0.26, 0.26], [0.16, 0.03, 0.03]], 12), WorldProps.mat("iron"), Vector3(-1.6, 5.91, -1.5))
 	for k2 in 3:
-		_rod(hut, Vector3(-1.6, 5.32, -1.5) + dir(k2 * 2.1) * 0.11, Vector3(-1.6, 5.48, -1.5) + dir(k2 * 2.1) * 0.16, 0.012, WorldProps.mat("iron"))
+		_rod(hut, Vector3(-1.6, 5.78, -1.5) + dir(k2 * 2.1) * 0.11, Vector3(-1.6, 5.94, -1.5) + dir(k2 * 2.1) * 0.16, 0.012, WorldProps.mat("iron"))
 	# floats along the gunwale, and a net thrown over it to dry
 	for side: float in [0.0, PI]:
 		for k3 in 15:
 			var t: float = -0.86 + k3 * 0.115
 			if side == 0.0 and absf(t) < 0.17:
 				continue                                  # (not in front of the door)
-			var g: Vector3 = _boat(t, side) + Vector3(0, -0.34 - 0.06 * sin(k3 * 2.0), 0.07 if side == 0.0 else -0.07)
-			_rod(hut, g + Vector3(0, 0.36, 0), g, 0.010, WorldProps.mat("rope"))
+			var g: Vector3 = _boat(t, side) + Vector3(0, -0.28 - 0.06 * sin(k3 * 2.0), 0.07 if side == 0.0 else -0.07)
+			_rod(hut, g + Vector3(0, 0.30, 0), g, 0.010, WorldProps.mat("rope"))
 			WorldProps.part(hut, WorldProps.ball(), mat(["d8482e", "f1ece0", "f2b632"][k3 % 3]), g, Vector3(0.105, 0.125, 0.105))
 			WorldProps.part(hut, MeshKit.ring(0.105, 0.105, Vector2(0.008, 0.022), 12), WorldProps.mat("dark_wood"), g)
 	_net_over(hut)

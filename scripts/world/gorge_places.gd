@@ -72,7 +72,11 @@ func _stairs() -> void:
 
 
 func _board(at: Vector3, yaw: float, text: String, _title: String = "") -> void:
-	var b := WorldProps.body(g, at, yaw)
+	board_at(g, at, yaw, text)
+
+
+static func board_at(parent: Node3D, at: Vector3, yaw: float, text: String) -> void:
+	var b := WorldProps.body(parent, at, yaw)
 	K.pole(b, Vector3(0, -0.3, 0), Vector3(0.02, 1.7, 0), 0.06, "prop")
 	WorldProps.part(b, MeshKit.round_box(Vector3(0.98, 0.30, 0.05), 0.03, 0.03, 7), K.mat("plank"), Vector3(0.02, 1.42, 0.07), Vector3.ONE, Vector3(0, 0, 0.05))
 	WorldProps.part(b, MeshKit.round_box(Vector3(0.80, 0.24, 0.05), 0.03, 0.03, 8), K.mat("grey_plank"), Vector3(-0.04, 1.10, 0.07), Vector3.ONE, Vector3(0, 0, -0.04))
@@ -323,7 +327,7 @@ func _garden() -> void:
 	WorldProps.plaque(g, a + Vector3(0.9, 0.9, 1.0), "Look at the posts", func() -> String:
 		if span.on:
 			return "This little rope bridge goes up to the garden, where the flowers are."
-		return "There are two posts here and two more on the other side, with a few rotten boards. There was a small bridge here once.\n---\nFlick: \"%s\"" % ("You can fix that now, Ember!" if GameState.has_item("rekindle") else "There isn't a single whole bridge around here!"), 2.4)
+		return "There are two posts here and two more on the other side, with a few rotten boards. There was a small bridge here once.\n---\nFlick: \"There isn't a single whole bridge around here!\"", 2.4)
 
 
 # ---------------------------------------------------------------- the caves
@@ -365,7 +369,7 @@ func _culvert() -> void:
 	WorldProps.plaque(g, f * Vector3(0, 1.1, 0.2), "Look through the bars", func() -> String:
 		if GameState.flag("freed_gg_culvert"):
 			return "There is nobody behind the bars anymore."
-		return "There are bars across this old drain. Behind them is a cage, and two bright eyes are looking at you.\n---\nFlick: \"That's THISTLE! No, it's her sister! Hold on, we'll get you out! %s\"" % ("Ember, you can go through there as ash!" if GameState.has_item("ashform") else "We'll come back as soon as we know how!"), 1.9)
+		return "There are bars across this old drain. Behind them is a cage, and two bright eyes are looking at you.\n---\nFlick: \"That's THISTLE! No, it's her sister! Hold on, we'll get you out!\"", 1.9)
 
 
 func _briar() -> void:

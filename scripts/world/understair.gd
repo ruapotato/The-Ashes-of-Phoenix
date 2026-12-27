@@ -151,26 +151,23 @@ static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_understair")
 	var d: Dictionary = rec if rec is Dictionary else {}
 	if GameState.flag("understair_done"):
-		return "Flick: \"They're all asleep now. But did you see those roots on the floor in there? They all go to our tree. I don't like that, Ember. Let's go home.\""
+		return "Flick: \"They're all asleep now. But did you see those roots on the floor in there? They all go to our tree. I don't like that, Ember.\""
 	for step: Array in [
-		["k1", "Let's look in the candle shop. There's a loft up there with bars in front of it. Glide over to it, and then go through as ash."],
-		["l_well", "He closed the front of the shop, so we have to go out the back! Ride on the candle frames when they come up. Then go through the yard and the alley, to that locked door at the end of the street."],
-		["k2", "Go one floor down, and then west. There are eight graves without any names. The picture made of wool, back in the parlor, tells you about the family. We're looking for the aunt who never got married."],
-		["l_works", "Go north from the stairs, on the floor with the graves. Something in there can hear us, so hold up your shield and walk slowly. Then jump down the hole."],
-		["k3", "Ring the first bell and the second bell. Then repair the third one and ring that, too. Find the place where all three circles touch. Jump, and bring your sword down on it."],
-		["l_bier", "The bearers are waiting for us now, behind the south door on the second floor down. If you're stuck in the bell room, break the floor and drop into the water. That leads to the bottom of the stairs. And you can repair the stairs there."],
-		["bearers", "Let them run into a wall, and they get dizzy. Then hit the ones who are still holding up the coffin."],
-		["cradle", "Somebody has to stay on that step, and there's a dead man lying over there. Stand next to him and hold {breath} to wake him up. Then tell him to stay on the step."],
+		["k1", "There's a loft up there in the candle shop, with bars in front of it. Who puts bars on a loft?"],
+		["l_well", "He closed the front of the shop! And those big candle frames just keep going up and down."],
+		["k2", "There are eight graves, and not one name. How do their families find them?"],
+		["l_works", "It's so quiet north of the stairs. I think something in there is listening."],
+		["k3", "Each of those bells draws its own circle on the floor. Did you see?"],
+		["l_bier", "I heard feet, behind that south door. Lots of feet, all walking together."],
+		["bearers", "They never stop walking! They must be so dizzy."],
+		["cradle", "There's a dead man lying over there, by that step. He looks nice, for a dead man."],
 	]:
 		if not bool(d.get(step[0], false)):
 			return "Flick: \"%s\"" % step[1]
-	var left: Array[String] = []
-	for e: Array in [["lamp_b", "the one in the chapel (pull the bell rope above the door, by the stairs)"], ["lamp_a", "the one by the graves (go through that narrow door as ash)"], ["lamp_c", "the one in the garden (blow out the small lamp, and see what opens in the dark)"], ["lamp_d", "the one across the water (there is a key in the eggshell room, and you have to wake the ferryman)"]]:
-		if not bool(d.get(e[0], false)):
-			left.append(e[1])
-	if left.is_empty():
-		return "Flick: \"All four big lamps are out, so the big door at the bottom is open now. I think he's going to be really sad when we get there.\""
-	return "Flick: \"These lamps are still burning: %s. We can do them in any order.\"" % ", and ".join(left)
+	for lamp: String in ["lamp_b", "lamp_a", "lamp_c", "lamp_d"]:
+		if not bool(d.get(lamp, false)):
+			return "Flick: \"Some of the big lamps are still burning. I couldn't sleep with all that light, either.\""
+	return "Flick: \"All four big lamps are out now. I think he's going to be really sad when we get there.\""
 
 
 func _ready() -> void:
@@ -311,7 +308,7 @@ func _lights_down(at_once: bool) -> void:
 		bark(w).set_shader_parameter("alight", 0.0)
 
 
-func _tick_sleep(ember: EmberPlayer) -> void:
+func _tick_sleep(ember: EmberPlayer, delta: float) -> void:
 	if chandler == null or not is_instance_valid(chandler) or boss_state == 2:
 		return
 	var inside: bool = here == "sleep" and flat_dist(ember.global_position, SLEEP) < 13.6
@@ -325,6 +322,8 @@ func _tick_sleep(ember: EmberPlayer) -> void:
 		tell("You are in a big hall full of beds, and they are all empty.\n\nA very old man made of candle wax is walking along the rows with a long pole.\n---\n\"You can't put them out,\" he says, without turning around. \"She told me to keep them burning until she comes back.\"\n---\nWICK, THE CANDLE MAKER\nHe has not rested for nine hundred years.")
 	elif boss_state == 1 and not inside and flat_dist(ember.global_position, SLEEP) > 16.0 and not ember.hatching:
 		_boss_over()
+	elif boss_state == 1:
+		nudge(ember, delta, chandler.stage, [chandler.wicks, chandler.flame_hp, chandler.rounds], ["Flick: \"He's got candles all over his back.\"", "Flick: \"He always goes back to those four lamps.\"", "Flick: \"He looks so lonely without his people.\""][clampi(chandler.stage, 1, 3) - 1])
 
 
 func _boss_over() -> void:
@@ -340,7 +339,7 @@ func _boss_over() -> void:
 
 func _on_stage(n: int) -> void:
 	if n == 2:
-		tell("He stands up again and lights the four tall lamps with his pole. His own flame gets bright again, too.\n---\nFlick: \"It's the lamps! We can't beat him while they're burning! Blow them out!\"")
+		tell("He stands up again and lights the four tall lamps with his pole. His own flame gets bright again, too.\n---\nFlick: \"It's the lamps! He gets better every time he lights them!\"")
 	else:
 		bark("sleep").set_shader_parameter("alight", 0.10)
 		for l in _hall_lights:
@@ -478,7 +477,7 @@ func _process(delta: float) -> void:
 	_tick_cradle(ember)
 	_tick_narrow(ember)
 	_tick_wet(ember)
-	_tick_sleep(ember)
+	_tick_sleep(ember, delta)
 
 
 func _physics_process(delta: float) -> void:

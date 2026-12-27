@@ -2259,7 +2259,7 @@ func _extras() -> void:
 	await _wait(130)
 	var hinted := false
 	for m in messages:
-		if m.contains("South is still south"):
+		if m.contains("When I look in a mirror"):
 			hinted = true
 	_x("lamps: Flick gives the mirror hint after the second wrong flame", hinted)
 	await _clear()

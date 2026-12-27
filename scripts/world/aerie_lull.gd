@@ -194,12 +194,3 @@ func pose(delta: float) -> void:
 	for i in 2:
 		var sx: float = -1.0 if i == 0 else 1.0
 		_mitts[i].rotation = _mitts[i].rotation.lerp(Vector3(-1.5 * wave, 0, sx * 0.4 * wave), k)
-
-
-func die_pose(k: float) -> void:
-	_heap.scale = Vector3(1.0 + k * 0.7, maxf(0.04, 1.0 - k), 1.0 + k * 0.7)
-
-
-func die() -> void:
-	puff(global_position + Vector3(0, 0.6, 0), Color(0.78, 0.77, 0.80), 50, 6.0, 0.36)
-	super()

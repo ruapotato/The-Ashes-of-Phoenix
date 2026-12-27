@@ -17,8 +17,8 @@ const CUCKOO := 2                 # the third nest
 const T_SHAFT := "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester's room, behind bars.\nDOWN: the works, and the roots below them.\nUP: the branches, and the great nest.\n\nThree taps fill the vein in the wall. When all of it is glowing, the great door can open."
 const T_NURSERY := "THE NURSERY\n\nThere are five mothers, five nests and five eggs. A stranger has put its own egg into one of the nests.\n\nFour of the mothers tell the truth. But the mother who is sitting on the strange egg is confused, and she SAYS THE OPPOSITE OF WHAT IS TRUE.\n\nListen to all five. Then take out the egg that does not belong."
 const T_CHOIR := "THE CHOIR\n\nWind up the wooden chick and listen to his song. Then sing it back to him. Do this twice.\n\nThe third song is for his mother, and she ALWAYS SANG IT UPSIDE DOWN. When he sings high, you sing low. When he sings low, you sing high."
-const T_WALK := "THE FEATHER WALK\n\nThe birds did not use the floor. Climb the root, open your wings, and glide across. Some of the nests here are not real nests, so watch out."
-const T_DIARY := "This is the forester's diary. The handwriting looks a lot like yours.\n---\n\"Year seven. I counted the rings with the children today. A black ring means there was a fire. The birds always leave in the year after a fire.\"\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer! They say I came back with them. I walked out of the ash without any shoes on. I don't remember it at all.\"\n---\n\"The summer after that I grew the tree a door, with a place for an egg in it. If something happens to me, there will always be a way back in.\"\n---\nFlick: \"So she made the door the summer AFTER the birds came back. I think we should remember that.\""
+const T_WALK := "THE FEATHER WALK\n\nThe birds did not use the floor. Some of the nests here are not real nests, so watch out."
+const T_DIARY := "This is the forester's diary. The handwriting looks a lot like yours.\n---\n\"Year seven. I counted the rings with the children today. A black ring means there was a fire. The birds always leave in the year after a fire.\"\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer! They say I came back with them. I walked out of the ash without any shoes on. I don't remember it at all.\"\n---\n\"The summer after that I grew the tree a door, with a place for an egg in it. If something happens to me, there will always be a way back in.\"\n---\nFlick: \"She GREW a door! I wish I could do that.\""
 
 # the threshold
 var plug: HeartwoodProps.DeadNest
@@ -78,7 +78,7 @@ func _threshold() -> void:
 	nest(Vector3(-4.0, 0, -8.0), 0.8, [])
 	nest(Vector3(4.4, 0, -7.0), 0.7, [])
 	nest(Vector3(4.9, 0, -5.0), 0.55, [])
-	carving(Vector3(-2.9, 0, -9.0), 0.2, "There are words around the arch. They look like a child wrote them:\n\nCOME IN IF YOU ARE COMING BACK.\n\nThe way through is blocked with dry old nests.\n---\nFlick: \"Those nests are really dry. I bet they'd burn.\"")
+	carving(Vector3(-2.9, 0, -9.0), 0.2, "There are words around the arch. They look like a child wrote them:\n\nCOME IN IF YOU ARE COMING BACK.\n\nThe way through is blocked with dry old nests.\n---\nFlick: \"Those nests are really dry. They crackle when I touch them.\"")
 	dress_room("threshold", 6, [Vector3(0, 0, 1)])
 	pots([Vector3(-5.2, 0, -3.4), Vector3(5.2, 0, -2.6), Vector3(4.6, 0, -1.7)])
 
@@ -91,7 +91,7 @@ func _shaft() -> void:
 	litter(r, 22, 44)
 	pots([Vector3(-9.4, 0, -37.6), Vector3(9.6, 0, -22.4), Vector3(-10.2, 0, -23.6)])
 	_say("ring", "Flick: \"Look, it goes all the way up! And all the way down. The whole tree is hollow!\"")
-	_say("ring", "Flick: \"There's a ledge up there with some doors, but there aren't any stairs. If we fall down the hole, we can walk back up the ramp.\"")
+	_say("ring", "Flick: \"There's a ledge up there with some doors, but there aren't any stairs.\"")
 	_pack("ring", "ring", [["t", Vector3(-9.5, 0.1, -26)]])
 	# the vein: a great pipe of the tree's own, up the south-east wall from the pool to the crown
 	for k in 3:
@@ -223,7 +223,7 @@ func _mother(i: int) -> void:
 		nursery_its[i].prompt = "Turn out the %s egg" % NAMES[i]
 		tell(MOTHERS[i])
 		if _heard.size() == 5:
-			tell("Flick: \"That's all five. Four of them told the truth, and the one with the strange egg said the opposite. So let's pretend each one is the liar, and see which one works.\"")
+			tell("Flick: \"That's all five. One of them is mixed up, but they all sound so sure!\"")
 		return
 	if _heard.size() < 5:
 		tell(MOTHERS[i] + "\n\n(You have not listened to all of them yet.)")
@@ -294,7 +294,7 @@ func _forester() -> void:
 	_coins("hw_forester", "You look under the bed and find a sock with 20 SUNSTONES in it.", Vector3(-2.0, 0, -53.4), -0.5, 20)
 	dress_room("forester", 4, [peg.origin])
 	litter(r, 10, 66)
-	_say("forester", "Flick: \"There are bars on her own room, but she could go through them as ash. And so can you!\"")
+	_say("forester", "Flick: \"There are bars on her own room! How did she get to bed?\"")
 
 
 # ====================================================================== the choir

@@ -439,7 +439,7 @@ func talk_to_villager(v: Villager) -> void:
 func _hettie() -> void:
 	var hettie: Villager = null
 	for n in main.area.find_children("*", "StaticBody3D", true, false):
-		if n is Villager and str((n as Villager).lines).contains("Hettie: "):
+		if n is Villager and n.name == "Hettie":
 			hettie = n
 	await talk_to_villager(hettie)
 	await read()

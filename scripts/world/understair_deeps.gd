@@ -177,7 +177,7 @@ func _dark_water() -> void:
 	_light(Vector3(-28, LOW + 5.0, -84), Color(0.50, 0.90, 0.80), 2.0, 12.0)
 	_light(Vector3(-28, LOW - 1.6, -72), Color(0.20, 0.80, 0.50), 1.8, 8.0)
 	dress_room("canal", 7, [Vector3(-36, 0, -70), Vector3(-36, 0, -77), Vector3(-20, 0, -77), Vector3(-36, 0, -84), Vector3(-20, 0, -84), Vector3(-20, 0, -72)])
-	_say("canal", "A man is lying on the dock, with his hat over his face.\n---\nFlick: \"He's been dead for a really long time. But you could wake him up, with the Second Breath.\"")
+	_say("canal", "A man is lying on the dock, with his hat over his face.\n---\nFlick: \"He's been dead for a really long time.\"")
 
 
 func _boat_at(u: float) -> Vector3:

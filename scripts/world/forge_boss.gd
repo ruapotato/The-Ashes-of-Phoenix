@@ -138,7 +138,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		Sfx.play("block", -6.0, 0.7)
 		if not _hinted:
 			_hinted = true
-			GameState.show_message("Flick: \"The fire is behind bars, and our fire can't hurt it. But you can go through bars when you're ash! Then hit it from the inside!\"")
+			GameState.show_message("Flick: \"The fire is behind bars, and our fire can't hurt it!\"")
 		return
 	if state != "spent":
 		Sfx.play("block", -6.0, 0.7)

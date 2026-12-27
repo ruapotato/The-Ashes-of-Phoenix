@@ -138,30 +138,27 @@ static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_keep")
 	var d: Dictionary = rec if rec is Dictionary else {}
 	if GameState.flag("keep_boss"):
-		return "Flick: \"We did it. The way out is north, through the gate.\""
+		return "Flick: \"We did it. I hope he's getting some sleep now.\""
 	for step: Array in [
-		["k1", "Put the five things in the guardroom back on the shelves. Each one goes in front of the shadow that has its shape."],
-		["l_kitchen", "Go east to the kitchen. We don't fit in the dumb waiter, but the egg would. Down there, climb the crates and turn the crank. The lock is behind that door."],
-		["k2", "Jump over the barrels, then go round through the turnips to the gaol. The key is in the strong cell. Go through the bars of the end cell as ash and stand on the plate."],
-		["l_drill", "The prisoners dug a tunnel behind the cell where you found the key. Go across the planks and past the cinder pit. The lock is on the other side."],
-		["quarter", "He throws pieces of his armour. Hold your shield up until he has none left, and then hit him."],
-		["vault", "That stair is broken, and you can mend things now. Look at it and press {rekindle}."],
-		["k3", "Go west from the drill cellar. Mend the weight and get through the gate before you mend anything else. Then mend the screen and stay behind it."],
-		["l_gallery", "Go up the stairs in the ward. Mend the lower half first, then the upper half. The lock is on the west side, across the broken bridge. You can mend that too."],
-		["k4", "The key is on the far side of the red hall. Mend the big chandelier and jump across on it."],
-		["l_bell", "Go through the chapel and up the bell stair. You have to mend it one half at a time. The key from the minstrels' gallery fits the lock at the top."],
-		["k5", "Someone is walking round and round on the battlements. If you let go of the bridge while he is on it, he'll fall."],
-		["l_clock", "The clock room has a back door at the top of the weight shaft, west of the guardroom. Stand on the weights and ride up."],
+		["k1", "Did you see that wall in the guardroom? The fire left shadows on it."],
+		["l_kitchen", "That dumb waiter in the kitchen is tiny! I'd fit in it, but you wouldn't."],
+		["k2", "Can you hear those barrels? They just keep rolling and rolling."],
+		["l_drill", "The prisoners dug a whole tunnel! I wonder where they wanted to go."],
+		["quarter", "He's got so much armor! How much of it can he throw?"],
+		["vault", "Everything in here is broken. Even the stairs."],
+		["k3", "That room with the fire in it was so hot! There used to be a wall there."],
+		["l_gallery", "There's a bridge up there on the west side, but the middle of it is gone."],
+		["k4", "That must have been a really pretty chandelier, before it fell down."],
+		["l_bell", "Those stairs behind the chapel are broken in two places. I counted."],
+		["k5", "Someone is walking round and round up there. He never looks where he's going."],
+		["l_clock", "There's something heavy behind the guardroom. It goes up and down, up and down."],
 	]:
 		if not bool(d.get(step[0], false)):
 			return "Flick: \"%s\"" % step[1]
-	var left: Array[String] = []
-	for e: Array in [["arms", "To find out about the ARMS, mend the chapel window, then set the shield in the armoury. You see the window from the back"], ["hour", "To find out the HOUR, mend the clock, then ring the bell in the belfry with the iron hand"], ["word", "To find out the WORD, work out which of the seven chairs in the red hall is yours. Mend it and sit down"]]:
+	for e: Array in [["arms", "I keep thinking about that colored window in the chapel."], ["hour", "That old clock stopped a long time ago. I wonder what time it was."], ["word", "There are seven chairs in the red hall. Somebody never came to dinner."]]:
 		if not bool(d.get(e[0], false)):
-			left.append(e[1])
-	if left.is_empty():
-		return "Flick: \"You have the arms, the hour and the word. Now go to the big door and tell it you're the relief. Get some hearts first.\""
-	return "Flick: \"The big door only opens for the relief. %s.\"" % ". ".join(left)
+			return "Flick: \"%s\"" % e[1]
+	return "Flick: \"We have the arms, the hour and the word. I think he's waiting for us.\""
 
 
 func _ready() -> void:
@@ -279,7 +276,7 @@ func _build_court() -> void:
 		boss.add_child(relieve_it)
 
 
-func _tick_boss(ember: EmberPlayer) -> void:
+func _tick_boss(ember: EmberPlayer, delta: float) -> void:
 	if boss == null or not is_instance_valid(boss) or boss_state >= 2:
 		return
 	var p: Vector3 = ember.global_position
@@ -296,6 +293,8 @@ func _tick_boss(ember: EmberPlayer) -> void:
 		boss_state = 0
 		boss.reset()
 		_move_door(_boss_in, true)
+	elif boss_state == 1:
+		nudge(ember, delta, boss.stage, boss.hp, ["Flick: \"He walks under that broken arch every single time.\"", "Flick: \"He only ever looks at YOU.\"", "Flick: \"He thinks nobody can get through those bars.\""][clampi(boss.stage, 1, 3) - 1])
 
 
 func _on_kneel() -> void:
@@ -386,7 +385,7 @@ func _process(delta: float) -> void:
 	_tick_armoury(ember)
 	_tick_towers(ember)
 	_tick_clock(delta)
-	_tick_boss(ember)
+	_tick_boss(ember, delta)
 	_tick_lost_egg(ember, delta)
 
 

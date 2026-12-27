@@ -477,9 +477,9 @@ func _steer(_delta: float) -> Vector3:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam == null or iv.length() < 0.05:
 		return Vector3.ZERO
-	var f: Vector3 = -cam.global_basis.z
+	var f: Vector3 = -FollowCamera.steering(cam).z
 	f.y = 0.0
-	var r: Vector3 = cam.global_basis.x
+	var r: Vector3 = FollowCamera.steering(cam).x
 	r.y = 0.0
 	return (r.normalized() * iv.x - f.normalized() * iv.y).limit_length(1.0)
 

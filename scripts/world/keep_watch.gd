@@ -211,7 +211,7 @@ func _not_this_one(who: String) -> void:
 		"Bess": "Bess Hollis: \"No, that's not him. Mine is always cold.\"", "Dunstan": "Dunstan: \"No, not here. I'm looking for the new girl, at the GATE.\""}[f]
 	_wrong += 1
 	if _wrong == 2:
-		no += "\n---\nFlick: \"There's a board outside the barracks with the right order on it. We could go and read it again.\""
+		no += "\n---\nFlick: \"That was the wrong person, wasn't it?\""
 	g.call("say", line + "\n---\n" + no)
 
 
@@ -282,7 +282,7 @@ func _dog() -> void:
 		Sfx.play("pickup", -8.0, 0.8)
 		boot.visible = false
 		(boot.get_child(boot.get_child_count() - 1) as Interactable).enabled = false
-		g.call("say", "You carefully take the boot from the dog. He does not mind.\n---\nIt is a LEFT BOOT with a lot of tooth marks. There is a name on it: COBB.\n---\nFlick: \"Somebody must be looking for that! Let's find Cobb.\"")
+		g.call("say", "You carefully take the boot from the dog. He does not mind.\n---\nIt is a LEFT BOOT with a lot of tooth marks. There is a name on it: COBB.\n---\nFlick: \"Somebody must be looking for that!\"")
 		GameState.save_game()
 		g.call("goal"))
 	it.position = Vector3(0, 0.5, 0)
@@ -349,7 +349,7 @@ func _at_the_gate(ember: EmberPlayer) -> void:
 		return
 	if ember.global_position.distance_to(prints) < 9.0 and not _asked_gate and GameState.message_text == "":
 		_asked_gate = true
-		g.call("say", "Dunstan: \"Where is she?\"\n---\nDunstan: \"I can't relieve NOBODY. Someone has to be standing here, or it doesn't count.\"\n---\nFlick: \"Somebody has to stand in those boot prints. My feet are too small. What about yours?\"")
+		g.call("say", "Dunstan: \"Where is she?\"\n---\nDunstan: \"I can't relieve NOBODY. Someone has to be standing here, or it doesn't count.\"\n---\nFlick: \"Look at those boot prints. My feet are much too small for them.\"")
 	var flat := Vector2(ember.global_position.x - prints.x, ember.global_position.z - prints.z)
 	if _asked_gate and GameState.message_text == "" and flat.length() < 0.55 and ember.is_on_floor() and not ember.frozen and not ember.is_mounted():
 		_stand_down(ember)

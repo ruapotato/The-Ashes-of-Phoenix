@@ -273,7 +273,7 @@ func _dorcas_says() -> String:
 		return "Dorcas: \"There's a boy down in Lamp Row with a letter. He can't find the right house, the poor thing. Maybe you can help him.\""
 	if not GameState.flag("al_n2") and not GameState.flag("al_out"):
 		GameState.flags["al_n2"] = true
-		a.say("Dorcas: \"That big pile of ash by the tree never goes to the fires. I think it has found something it likes better.\"\n---\nDorcas: \"You'd need something even warmer than a fire to move it. I don't know what that could be.\"")
+		a.say("Dorcas: \"That big pile of ash by the tree never goes to the fires. I think it has found something it likes better.\"")
 		return " "
 	if GameState.flag("game_done"):
 		return str(AfterWords.lines_for("Dorcas", "ashlands")[0])
@@ -331,8 +331,8 @@ func _ned_says() -> String:
 			return " "
 		1:
 			return str(Villager.by_story([
-				["flag:al_seen_f2", "Ned: \"All the ash on that side just got up and left! You could go and look for the house now. I'm a bit scared of it.\"\n\n(Number Six is on the north side of Lamp Row, at the east end.)"],
-				["", "Ned: \"My gran told me that the ash goes to the road fires. The one for that end is down the south road, past the lamps. But I don't have anything to light it with.\""]]).call())
+				["flag:al_seen_f2", "Ned: \"All the ash on that side just got up and left! You could go and look for the house now. I'm a bit scared of it.\""],
+				["", "Ned: \"My gran told me that the ash goes to the road fires. But I don't have anything to light them with.\""]]).call())
 		2:
 			GameState.flags["al_letter"] = 3
 			a.errand("letter", 2, "Number Six")
@@ -395,11 +395,9 @@ func _ambrose_says() -> String:
 		GameState.flags["al_amb"] = true
 		a.say("Ambrose: \"Please don't sit on anything! I've put a number on every single thing here.\"\n---\nAmbrose: \"Things that were burned end up here, and I'm writing a list of them. I've finished the spoons already.\"\n---\nAmbrose: \"There were ninety-eight chairs on Monday. I counted them twice. This morning there were ninety-nine.\"\n---\nFlick: \"Which one is new?\"\n\nAmbrose: \"I'd rather not know.\"")
 		return " "
-	if randf() < 0.35:
-		return "Ambrose: \"Have you seen that giant stone hand? I think it was made to hold something. Something round, about this big.\""
 	return str(Villager.by_story([
-		["flag:al_seen_f1&flag:al_seen_f2&flag:al_seen_f3&flag:al_seen_f4", "Ambrose: \"You've lit all four fires, but that big pile of ash by the tree still doesn't move. So it doesn't want a fire. There must be something it thinks is even warmer.\n\nThe people who painted the old hall knew what it was. But the hall is under the ash, and I've only seen the tops of the columns.\""],
-		["", "Ambrose: \"There's a wall with old paintings on it, east of here, between the columns. It's under the ash now. I saw it once, when somebody had lit the south fire. It shows a girl, and a hill that follows her.\""]]).call())
+		["flag:al_seen_f1&flag:al_seen_f2&flag:al_seen_f3&flag:al_seen_f4", "Ambrose: \"You've lit all four fires, but that big pile of ash by the tree still doesn't move. The people who painted the old hall must have known why.\""],
+		["", "Ambrose: \"There's a wall with old paintings on it, but it's under the ash now. I only saw it once. It shows a girl, and a hill that follows her.\""]]).call())
 
 
 # ---------------------------------------------------------------- the one who is not there

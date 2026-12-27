@@ -143,7 +143,7 @@ func _ready() -> void:
 	await frames(100)
 	check("she is in the fire", ember.in_fire)
 	var hot: float = await pace.call()
-	check("her hair burns at half pace outside it", absf(cold / hot - 0.5) < 0.05, "%.2f against %.2f" % [cold, hot])
+	check("her hair is far calmer outside it", cold / hot < 0.45 and cold > 0.0 and float(ember.model._m_hair.get_shader_parameter("fire")) > 0.95, "%.2f against %.2f" % [cold, hot])
 	var q0: int = GameState.hearts * 4 - GameState.chips
 	await frames(192)
 	var q: int = GameState.hearts * 4 - GameState.chips - q0

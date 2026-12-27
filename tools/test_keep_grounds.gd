@@ -258,7 +258,7 @@ func _way_in() -> void:
 	await _put(out.call(-2.0, 3.0), d.rotation.y + PI)
 	check("the gutter can be read", await _use("gutter"))
 	var said: String = await _read()
-	check("...and hints at the egg", said.contains("DUCKS") and said.contains("bag"))
+	check("...and hints at the egg", said.contains("ONLY DUCKS") and said.contains("room on the other side"))
 	# straight up the gutter on foot, and as ash
 	await _put(out.call(-2.0, 2.2) + Vector3(0, 0.3, 0), d.rotation.y + PI)
 	await _toward(out.call(-2.0, -3.0), 120)
@@ -621,7 +621,7 @@ func _secrets() -> void:
 	check("from the look-out to the balcony", absf(ember.global_position.y - 11.0) < 0.6, "%s" % ember.global_position)
 	await _toward(KeepWards.BALCONY + Vector3(0.0, 0, 0.6), 60, 0.5)
 	var was: int = GameState.shards
-	check("the cage", await _use("cage"))
+	check("the cage", await CageBlows.smash(ember))
 	await _read()
 	check("...holds a shard", GameState.shards == was + 1)
 	# the washhouse: the drain's trick again

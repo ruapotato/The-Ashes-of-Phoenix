@@ -115,21 +115,21 @@ func goal() -> void:
 	var t := ""
 	var s: int = KeepWatch.step()
 	if GameState.flag("kg_door"):
-		t = "Go in by the great door of the Burnt Keep"
+		t = "The great door is open"
 	elif s >= KeepWatch.LAST:
-		t = "The watch is off: go up to the great door of the hall"
+		t = "Something heavy has opened"
 	elif watch != null and watch.follower != null:
-		t = {"Tam": "Take Tam Cobb to the guard he relieves: the one who whistles", "Perrin": "Take Perrin to the one with the birds", "Bess": "Take Bess Hollis to the one who is always cold", "Dunstan": "Take Dunstan to the new girl, on the great gate"}[watch.follower.who]
+		t = {"Tam": "Take Tam Cobb to the one who whistles", "Perrin": "Take Perrin to the one with the birds", "Bess": "Take Bess Hollis to the one who is always cold", "Dunstan": "Take Dunstan to the new girl at the gate"}[watch.follower.who]
 	elif s > 0:
-		t = "Fetch %s, who has been relieved, and take them to the next post" % ["", "Perrin", "Bess Hollis", "Dunstan"][s]
+		t = "Go back for %s" % ["", "Perrin", "Bess Hollis", "Dunstan"][s]
 	elif GameState.flag("kg_boot"):
-		t = "Take the boot to the man in the barracks"
+		t = "Somebody must be missing this boot"
 	elif GameState.flag("kg_tam"):
 		t = "Find Tam Cobb's other boot"
 	elif GameState.flag("kg_met"):
-		t = "Read the watch board outside the barracks"
+		t = "Find out how the great door opens"
 	else:
-		t = "Find a way to open the great door of the Burnt Keep"
+		t = "Look around the Burnt Keep"
 	GameState.set_objective(t)
 
 

@@ -164,7 +164,7 @@ func _knock(k: int) -> void:
 	Sfx.play("step_wood", -4.0, 1.1)
 	if k != RIGHT_LID:
 		wrong_knocks += 1
-		tell(str(LIDS[k][1]) + ("\n---\nFlick: \"Maybe we should look at that wool picture again. It tells you who is who.\"" if wrong_knocks % 3 == 0 else ""))
+		tell(str(LIDS[k][1]) + ("\n---\nFlick: \"Sorry! Sorry, wrong person!\"" if wrong_knocks % 3 == 0 else ""))
 		return
 	if done("k2"):
 		tell("\"You already have my key, dear.\"")
@@ -682,7 +682,7 @@ func _tick_lantern(delta: float) -> void:
 		_cart_at = _cart_at.move_toward(want, delta * 2.4)
 		_cast_all()
 	if stop == FIT and _cart_at == want and wash_lamp.lit and GameState.message_text == "" and once("washed_out"):
-		tell("For a moment you see faint shadows in the painted hands, but the big lamp is too bright.\n---\nFlick: \"Something was there! We need to make it darker. Blow out the big lamp!\"")
+		tell("For a moment you see faint shadows in the painted hands, but the big lamp is too bright.\n---\nFlick: \"Something was there! But it's so bright in here.\"")
 	var a: float = move_toward(_shadow_mat.albedo_color.a, 0.05 if wash_lamp.lit else 0.84, delta * 1.5)
 	_shadow_mat.albedo_color.a = a
 	if done("lantern"):

@@ -230,7 +230,7 @@ func _arrive() -> void:
 		"Three pins hold this gate shut. The ropes move, but all of the pins stay down.",
 		"Three pins hold this gate shut. The ropes move. ONE pin goes up, and then it drops back down.",
 		"Three pins hold this gate shut. The ropes move. TWO pins go up, but the third one does not, and they all drop back down."][last_count]
-		+ ("\n---\nFlick: \"We were so close! We only took one wrong turn. Let's think about the song again.\"" if last_count == 2 else "\n---\nFlick: \"I think we went the wrong way. The people down here know a song about the river. Maybe it tells us where to go.\""))
+		+ ("\n---\nFlick: \"We were so close! We only took one wrong turn.\"" if last_count == 2 else "\n---\nFlick: \"I think we went the wrong way.\""))
 
 
 func _lift_pin(i: int, wait: float, stay: bool) -> void:
@@ -298,7 +298,7 @@ func _wicket() -> void:
 	WorldProps.plaque(g, L.ground(-L.foot(L.WEST, 137.6) + 1.2, 137.6) + Vector3(0, 1.0, 0), "Look at the gate", func() -> String:
 		if GameState.flag("gg_wicket"):
 			return "The Wicket is open. Dark water flows in under it."
-		return "A black wooden gate stands in the water. Three painted pins hold it shut, and there is a rope on each of them. The ropes go up the river.\n\nThe words over it say: THE WICKET. IT ONLY OPENS IF YOU FOLLOW THE SONG.\n---\nFlick: \"There's no handle. I think it has something to do with the ropes across the river, all the way back to the top.\"", 2.8)
+		return "A black wooden gate stands in the water. Three painted pins hold it shut, and there is a rope on each of them. The ropes go up the river.\n\nThe words over it say: THE WICKET. IT ONLY OPENS IF YOU FOLLOW THE SONG.\n---\nFlick: \"There's no handle! How does anybody get in?\"", 2.8)
 	g.works.append([L.ground(-L.foot(L.WEST, 137.6) + 1.2, 137.6), 1.4])
 	if GameState.flag("gg_wicket"):
 		gate.position.y = _gate_y() + 6.1

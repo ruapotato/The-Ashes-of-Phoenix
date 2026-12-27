@@ -598,9 +598,9 @@ func _ride_input() -> Vector3:
 		var iv: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam and iv.length() > 0.01:
-			var f: Vector3 = -cam.global_basis.z
+			var f: Vector3 = -FollowCamera.steering(cam).z
 			f.y = 0.0
-			var r: Vector3 = cam.global_basis.x
+			var r: Vector3 = FollowCamera.steering(cam).x
 			r.y = 0.0
 			dir = (r.normalized() * iv.x - f.normalized() * iv.y).limit_length(1.0)
 	if not can:
@@ -649,9 +649,9 @@ func refuse(why: String) -> void:
 		GameState.flags[said] = true
 		match why:
 			"water":
-				GameState.show_message("Flick: \"Earwigs can't swim, so she won't go in there. We have to go around, or leave her here.\"")
+				GameState.show_message("Flick: \"Earwigs can't swim, so she won't go in there.\"")
 			"cliff":
-				GameState.show_message("Flick: \"That's a cliff! %s won't jump off there. You'll have to get off if you want to go down.\"" % NAME)
+				GameState.show_message("Flick: \"That's a cliff! %s won't jump off there.\"" % NAME)
 			"door":
 				GameState.show_message("Flick: \"%s doesn't like caves and doors. Get off with {jump}. She'll wait out here, and she'll come when you whistle.\"" % NAME)
 

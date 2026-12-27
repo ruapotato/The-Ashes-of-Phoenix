@@ -403,7 +403,7 @@ func _part_finds() -> void:
 	check("a glide from the Steps lands on the water tower", ember.global_position.y > tank.y - 0.4 and _flat(tank) < 3.0, "%s, tower %s" % [ember.global_position, tank])
 	if ember.global_position.y > tank.y - 0.4:
 		await _toward(tank, 60, 1.5)
-		check("the cage opens", await _use("Break the cage") and GameState.flag("freed_sr_tower"))
+		check("the cage opens", await CageBlows.smash(ember) and GameState.flag("freed_sr_tower"))
 		await _read()
 		check("...on a shard", GameState.shards == 1)
 	# under the boathouse's gate

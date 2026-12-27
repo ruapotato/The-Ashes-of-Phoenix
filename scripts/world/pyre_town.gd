@@ -364,7 +364,7 @@ func take_clinker() -> void:
 	(get_node("Drop") as Interactable).enabled = true
 	Sfx.play("flame", -5.0, 1.3)
 	if first:
-		g.say("This is a clinker, a glowing hot stone from inside the mountain. You can hold it, but nobody else could.\n---\nFlick: \"It'll only stay hot for about a minute! Didn't somebody in town need something hot?\"")
+		g.say("This is a clinker, a glowing hot stone from inside the mountain. You can hold it, but nobody else could.\n---\nFlick: \"It'll only stay hot for about a minute!\"")
 
 
 func _drop_clinker() -> void:
@@ -511,7 +511,7 @@ func _square() -> void:
 	_trough_show.visible = int(GameState.flags.get("py_trough", 0)) == 0 and not PyreWater.running()
 	WorldProps.plaque(bed, Vector3(0, 0.8, 0.9), "Look at the leeks", func() -> String:
 		if _trough_show.visible:
-			return "There are some big leeks growing in a long wooden box. The wood is old oak.\n---\nIt is about as long as the piece that is missing up on the shelf."
+			return "There are some big leeks growing in a long wooden box. The wood is old oak."
 		return "The leeks are growing in a pile of earth now, with string around it.", 1.6)
 	# the arch over the road where it comes in
 	var ar := WorldProps.body(self, _at(53.5, 12.4), PI * 0.5 + 0.12)
@@ -616,7 +616,7 @@ func _pithead() -> void:
 			PyreMine.enter_by_shaft = true
 			get_tree().call_group("main", "goto", "mine")
 		else:
-			g.say("This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING.\n---\nYou can still get in through the old tunnel, on the road below the town."))
+			g.say("This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING."))
 	down.position = Vector3(0, 1.1, -0.9)
 	if GameState.flag("py_shaft"):
 		down.prompt = "Go down in the cage"
@@ -696,23 +696,21 @@ func _people() -> void:
 	var marta := _person("marta", 0.6, -6.6, 0.1, {"robe": Color(0.56, 0.24, 0.16), "hair": Color(0.30, 0.22, 0.18), "hat": "cap", "scale": 1.08}, [
 		Villager.by_story([
 			[W, "Marta Gudge: \"Now I can run the lift with steam or with water! I'm so happy. Do you want to go up or down? It's free for you.\""],
-			["flag:py_wheel", "Marta Gudge: \"You can ride up now. Go left at the top. Watch out for the steam, and if you see pebbles falling, get out of the way.\""],
-			["", "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel. Just follow it, and fix whatever gets in its way.\""]])])
+			["flag:py_wheel", "Marta Gudge: \"It works! You can ride up now, and it's free for you.\""],
+			["", "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel.\""]])])
 	marta.lead = _marta
 	marta.trader = "marta"
 	_person("otho", -22.4, 6.6, 2.4, {"robe": Color(0.34, 0.44, 0.26), "hair": Color(0.72, 0.70, 0.66), "beard": true, "hat": "straw"}, [
 		Villager.by_story([
 			[W, "Otho Peck: \"The ground is warm, even in winter! I've planted a hundred leeks, and they're growing so fast!\""],
-			["", "Otho Peck: \"Leeks take a long time to grow. You have to be patient.\""]]),
-		"Otho Peck: \"People ask me why I only grow leeks. I just like leeks.\""], [[0.0, Vector2(-22.4, 6.6)]])
+			["", "Otho Peck: \"Leeks take a long time to grow. You have to be patient.\""]])], [[0.0, Vector2(-22.4, 6.6)]])
 	(folk["otho"] as Villager).lead = _otho
 	(folk["otho"] as Villager).trader = "otho"
 	var dilly := _person("dilly", -43.2, 5.6, 1.1, {"robe": Color(0.30, 0.50, 0.56), "hair": Color(0.76, 0.40, 0.20), "apron": true}, [
 		Villager.by_story([
 			[W, "Dilly Farrow: \"The water is hot again! Go on, get in. There's plenty of room.\""],
 			["q:bath=2", "Dilly Farrow: \"Get in while it's still hot! Enoch has been in there since you left.\""],
-			["", "Dilly Farrow: \"This is the bathhouse. The water isn't very warm at the moment, I'm afraid.\""]]),
-		"Dilly Farrow: \"You can swim in there if you like. It's deeper than it looks, so be careful.\""])
+			["", "Dilly Farrow: \"This is the bathhouse. The water isn't very warm at the moment, I'm afraid.\""]])])
 	dilly.lead = _dilly
 	_person("cuthbert", 40.4, -1.8, -0.2, {"robe": Color(0.62, 0.50, 0.28), "hair": Color(0.20, 0.16, 0.14), "apron": true, "scale": 1.05}, [
 		func() -> String:
@@ -722,8 +720,8 @@ func _people() -> void:
 		Villager.by_story([
 			[W, "Mrs Winnow: \"Everyone has a fire at home now, but they still come and sit by mine. I had to buy more chairs!\""],
 			["night", "Mrs Winnow: \"You can sleep on the bench by the fire, love. You don't have to pay. Nobody should be cold this winter.\""],
-			["", "Mrs Winnow: \"Welcome to the Warm Hearth. This is the last fire in town, so we all look after it. Come and rest for a bit, you look tired.\""]]),
-		"Mrs Winnow: \"My great-gran told me about a girl who stayed here once. She had red hair, and she worked up at the Forge. Every evening she came down, all black with soot, and ate a whole pie. She never told anyone her name.\"\n---\nFlick: \"A whole pie? That sounds like you!\""])
+			["flag:py_wheel", "Mrs Winnow: \"My great-gran told me about a girl who stayed here once. She had red hair, and she worked up at the Forge. Every evening she came down, all black with soot, and ate a whole pie. She never told anyone her name.\"\n---\nFlick: \"A whole pie? That sounds like you!\""],
+			["", "Mrs Winnow: \"Welcome to the Warm Hearth. This is the last fire in town, so we all look after it. Come and rest for a bit, you look tired.\""]])])
 	(folk["winnow"] as Villager).lead = func() -> String:
 		if Flask.empties() == 0:
 			return ""
@@ -733,9 +731,9 @@ func _people() -> void:
 	var enoch := _person("enoch", 3.3, 8.2, -2.4, {"robe": Color(0.36, 0.34, 0.40), "hair": Color(0.90, 0.88, 0.85), "beard": true, "staff": false, "scale": 0.94}, [
 		Villager.by_story([
 			[W, "Old Enoch: \"I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it.\""],
-			["", "Old Enoch: \"The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do.\""]]),
-		"Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again.\"\n---\nOld Enoch: \"At least, not until now. You do look a lot like her.\"",
-		"Old Enoch: \"I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out.\""], [[0.0, Vector2(3.3, 8.2)]])
+			["flag:py_door", "Old Enoch: \"I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out.\""],
+			["flag:py_wheel", "Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again.\"\n---\nOld Enoch: \"At least, not until now. You do look a lot like her.\""],
+			["", "Old Enoch: \"The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do.\""]])], [[0.0, Vector2(3.3, 8.2)]])
 	enoch.lead = _enoch
 	_person("rhoda", -36.6, -5.6, 2.9, {"robe": Color(0.70, 0.62, 0.52), "hair": Color(0.44, 0.26, 0.16), "basket": true}, [
 		Villager.by_story([
@@ -747,15 +745,13 @@ func _people() -> void:
 		Villager.by_story([
 			["night", "Silas Grice: \"I look after the ten lamps in town. There used to be lamps on the top road too, but the falling rocks kept breaking them.\""],
 			[W, "Silas Grice: \"The lamps don't freeze my fingers anymore! It feels like spring.\""],
-			["", "Silas Grice: \"Listen carefully when you're on the top road. The steam goes quiet, then it rumbles, and then it ROARS. Only cross when it's quiet.\""]]),
-		"Silas Grice: \"If you ever need to get down fast, use the Ash Run, by the Forge's yard. It's a big slide. My brother went down it on a tray, and he was fine.\""],
+			["", "Silas Grice: \"Listen carefully when you're on the top road. The steam goes quiet, then it rumbles, and then it ROARS. Only cross when it's quiet.\""]])],
 		[[0.0, Vector2(-9.0, 13.0)], [6.0, Vector2(-9.0, 11.0)], [9.0, Vector2(14.0, 10.5)], [13.0, Vector2(30.0, 10.0)], [17.0, Vector2(14.0, 10.5)], [19.0, Vector2(-8.0, 11.0)]])
 	var perkin := _person("perkin", 7.0, 12.0, 0.0, {"robe": Color(0.82, 0.48, 0.18), "hair": Color(0.24, 0.15, 0.10), "scale": 0.68, "hat": "cap"}, [
 		Villager.by_story([
 			[W, "Perkin: \"Look, I'm not wearing a coat! It's so warm! I don't need a coat!\""],
 			["flag:py_mole", "Perkin: \"Was it really a giant mole? How big was it? Did it have big claws?\""],
-			["", "Perkin: \"Something is knocking down in Number Two. Enoch says it's only the old wood. But when I shouted at it, it stopped.\""]]),
-		"Perkin: \"Don't light a fire if you're standing in the blue air! But if you're far away from it, it makes a really big bang!\""],
+			["", "Perkin: \"Something is knocking down in Number Two. Enoch says it's only the old wood. But when I shouted at it, it stopped.\""]])],
 		[[0.0, Vector2(7.0, 12.0)], [7.0, Vector2(6.0, 14.0)], [12.0, Vector2(24.0, 13.0)], [16.0, Vector2(6.0, 14.0)]])
 	perkin.wander_radius = 3.2
 	perkin.indoors_at_night = true
@@ -767,17 +763,17 @@ func _marta() -> String:
 		return "" if PyreWater.running() or not GameState.flag("py_gate") else "Marta Gudge: \"%s\"" % _marta_knows()
 	GameState.flags["py_met"] = true
 	g.goal.call_deferred()
-	return "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work. The tarn is a little lake at the west end, up the goat path.\""
+	return "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work.\""
 
 
 func _marta_knows() -> String:
 	if not PyreWater.board(1):
-		return "The water is coming! But it's running into the baths. There's a board on the shelf up there, and I think you have to turn it."
+		return "The water is coming! But now it's running into the baths."
 	if not PyreWater.board(2):
-		return "Now it's running into Rhoda's yard. There's a second board, further along the shelf. Turn that one too."
+		return "Now it's running into Rhoda's yard."
 	if not PyreWater.fitted():
-		return "There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck. Go and ask him, he's the one with the leeks." if int(GameState.flags.get("py_trough", 0)) == 0 else "You got it back from him! Now go up and put it in the gap."
-	return "The water is almost here, but the end is frozen, and so is the wheel. Melt the ice up on the shelf, and then the two big pieces down here."
+		return "There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck." if int(GameState.flags.get("py_trough", 0)) == 0 else "You got it back from him? He's had that for forty years!"
+	return "The water is almost here, but the end is frozen, and so is the wheel."
 
 
 func _otho() -> String:
@@ -802,7 +798,7 @@ func _dilly() -> String:
 	if s == 1 and hot > 0.0:
 		return "Dilly Farrow: \"You did it! Quick, put it in the bath before it gets cold!\""
 	if s == 1:
-		return "Dilly Farrow: \"I need a hot clinker from the top, and it has to get here in less than a minute. Silas's brother once came down the Ash Run on a tray. That was really fast.\""
+		return "Dilly Farrow: \"I need a hot clinker from the top, and it has to get here in less than a minute.\""
 	return ""
 
 
@@ -852,7 +848,7 @@ func _process(delta: float) -> void:
 		elif hot <= 0.0 or (ember != null and ember.swimming):
 			_lose_clinker()
 			Sfx.play("pop", -6.0, 0.6)
-			g.say("The clinker has gone cold and grey.\n---\nFlick: \"There are more of them up there. But we need a faster way to get down.\"")
+			g.say("The clinker has gone cold and grey.\n---\nFlick: \"There are more of them up there.\"")
 
 
 func _exit_tree() -> void:

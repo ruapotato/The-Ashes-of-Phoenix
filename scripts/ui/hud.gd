@@ -60,7 +60,7 @@ const TIPS := [
 	["move", "Move: {move}.   Look around: {cam}."],
 	["jump", "Jump with {jump}."],
 	["talk", "Walk up to people and things, then press {interact}."],
-	["flick", "Not sure where to go?  Press {hint} to ask Flick."],
+	["flick", "Press {hint} to talk to Flick."],
 	["menus", "{map} opens the map and your errands.   {pause} pauses."],
 ]
 ## Taught when the thing is first in her hands: [text, the action that shows she has understood].
@@ -308,12 +308,8 @@ func play_cards(lines: Array) -> void:
 func goal_text() -> String:
 	if GameState.objective != "":
 		return GameState.keys_text(GameState.objective)
-	if not GameState.has_item("emberblade"):
-		return "Find the old blade the village keeps hidden"
-	if not GameState.has_item("wingshield"):
-		return "Get a shield from the shop"
 	if not GameState.has_item("phoenix_plume"):
-		return "Go north into Northvale"
+		return GameState.arms_goal()
 	return ""
 
 
@@ -541,27 +537,6 @@ func _carried() -> void:
 		x += tw + 42.0
 
 
-func _heart(center: Vector2, s: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 40:
-		var t: float = TAU * i / 40.0
-		var x: float = 16.0 * pow(sin(t), 3.0)
-		var y: float = -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
-		pts.append(center + Vector2(x, y) * s / 17.0)
-	draw_colored_polygon(pts, col)
-
-
-## The last of her hearts, with only `quarters` of it left (1..3).
-func _part_heart(center: Vector2, s: float, col: Color, quarters: int) -> void:
-	for q: PackedVector2Array in MapScreen.heart_pieces(center, s, quarters):
-		draw_colored_polygon(q, col)
-	# a dark seam where the rest has come away
-	var seam := Color(0.2, 0.03, 0.03)
-	draw_line(center + Vector2(0, -s * 0.30), center + Vector2(0, 0 if quarters != 2 else s), seam, 1.6, true)
-	if quarters != 2:
-		draw_line(center, center + Vector2(s if quarters == 3 else -s, 0) * 0.86, seam, 1.6, true)
-
-
 func _gem(center: Vector2, s: float) -> void:
 	var p := PackedVector2Array([center + Vector2(0, -s), center + Vector2(s * 0.62, -s * 0.15), center + Vector2(s * 0.62, s * 0.15), center + Vector2(0, s), center + Vector2(-s * 0.62, s * 0.15), center + Vector2(-s * 0.62, -s * 0.15)])
 	draw_colored_polygon(p, Color(0.45, 0.2, 0.0))
@@ -617,11 +592,7 @@ func _draw() -> void:
 		return
 	for i in GameState.max_hearts:
 		var c := Vector2(44 + i * 44, 44)
-		_heart(c, 20.0, Color(0.2, 0.03, 0.03))
-		var last: bool = i == GameState.hearts - 1 and GameState.chips > 0
-		_heart(c, 16.0, Color(0.95, 0.16, 0.12) if i < GameState.hearts and not last else Color(0.35, 0.12, 0.12))
-		if last:
-			_part_heart(c, 16.0, Color(0.95, 0.16, 0.12), 4 - GameState.chips)
+		HeartArt.draw(self, c, 17.5, 0 if i >= GameState.hearts else 4 - GameState.chips if i == GameState.hearts - 1 else 4, 2.4)
 	# ember shards toward the next heart
 	for i in 4:
 		var c := Vector2(48 + GameState.max_hearts * 44 + i * 16, 44)

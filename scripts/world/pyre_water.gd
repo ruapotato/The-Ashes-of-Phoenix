@@ -168,15 +168,15 @@ func iced() -> int:
 ## What is the matter now, in words.
 func goal() -> String:
 	if not GameState.flag("py_gate"):
-		return "Free the tarn's gate: up the goat path, west of Cinderford"
+		return "Get the water running again"
 	if not board(1) or not board(2):
-		return "Walk the water home along the shelf: it goes where it is let"
+		return "Get the water to the wheel"
 	if int(GameState.flags.get("py_trough", 0)) == 0 and not fitted():
-		return "Find the missing length of launder. It was borrowed by somebody called O.P."
+		return "A piece of the channel is missing"
 	if not fitted():
-		return "Fit the length of launder back on the Water Shelf"
+		return "Get the water to the wheel"
 	if iced() > 0:
-		return "Melt the ice off the spout and the great wheel"
+		return "The wheel is frozen"
 	return "See whether the lift goes"
 
 
@@ -236,7 +236,7 @@ func _tarn() -> void:
 		WorldProps.plaque(self, gp + Vector3(0.6, 0.9, 0.4), "Try the wheel", func() -> String:
 			if GameState.flag("py_gate"):
 				return "The wheel turns easily now."
-			return "The wheel does not move. The whole gate is frozen, and there is a lake behind it.\n---\nFlick: \"Ice melts when it gets hot. Use the wand!\"", 2.0)
+			return "The wheel does not move. The whole gate is frozen, and there is a lake behind it.\n---\nFlick: \"My feet are cold just from looking at it.\"", 2.0)
 	WorldProps.plaque(self, L.ground(-77.2, -19.3) + Vector3(0, 0.9, 0), "Read the board", "THE WATER SHELF\n\nThe water runs from the lake to the wheel, 74 yards. No swimming.\n---\nThere is more, in smaller letters: \"Water takes the first way out it finds. TURN A BOARD TO CLOSE THAT WAY.\"", 1.9)
 	_notice(L.ground(-77.2, -18.9), 0.1)
 
@@ -374,7 +374,7 @@ func has_trough() -> void:
 
 func _fit_it() -> void:
 	if int(GameState.flags.get("py_trough", 0)) != 1:
-		g.say("A piece of the channel is missing here, about three yards long. %s\n---\nFlick: \"We have to find the missing piece. Let's ask in town.\"" % ("The water is pouring over the edge." if (strips["m3"] as Strip).full() else "Water would just pour over the edge."))
+		g.say("A piece of the channel is missing here, about three yards long. %s\n---\nFlick: \"Who just takes a piece like that?\"" % ("The water is pouring over the edge." if (strips["m3"] as Strip).full() else "Water would just pour over the edge."))
 		return
 	GameState.flags["py_trough"] = 2
 	Sfx.play("block", -5.0, 0.7)
@@ -808,7 +808,7 @@ func _start_wheel() -> void:
 	GameState.flags["py_wheel"] = true
 	Sfx.play("bell", -4.0, 0.7)
 	g.say("The water runs into the first bucket of the wheel, then the second, and then the third.\n---\nThe wheel creaks and leans, and then it GOES!\n---\nAll over the square, people come out of their houses.\n---\nFlick: \"We did it! The wheel is turning! Now we can ride the lift!\"")
-	GameState.set_objective("Ride the lift, and take the high road to the Forge's door")
+	GameState.set_objective("The lift is running")
 	GameState.save_game()
 
 
@@ -865,11 +865,11 @@ func _arrived(id: String) -> void:
 	_said[id] = true
 	match id:
 		"side1":
-			g.say("The water runs off the shelf and down into the bathhouse.\n---\nSomeone shouts from below: \"Dilly! It's gone COLD! It's even COLDER than before!\"\n---\nFlick: \"That's the wrong way. There's a red board over there. Let's turn it.\"")
+			g.say("The water runs off the shelf and down into the bathhouse.\n---\nSomeone shouts from below: \"Dilly! It's gone COLD! It's even COLDER than before!\"\n---\nFlick: \"I think that's the wrong way.\"")
 		"side2":
 			g.say("The water runs over the edge again, further along.\n---\nSomeone shouts from below: \"My SHEETS!\"")
 		"spill":
-			g.say("A piece of the channel is missing, and the water runs over the edge.\n---\nFlick: \"There's a gap! And somebody left a note. Let's read it.\"")
+			g.say("A piece of the channel is missing, and the water runs over the edge.\n---\nFlick: \"There's a gap! And somebody left a note.\"")
 		"m4":
 			if not GameState.flag("py_ice0"):
-				g.say("The water runs all the way to the end, and then it stops. The end of the channel is frozen, and so is the wheel.\n---\nFlick: \"We're so close! You can walk along the channel to reach the ice.\"")
+				g.say("The water runs all the way to the end, and then it stops. The end of the channel is frozen, and so is the wheel.\n---\nFlick: \"We're so close!\"")

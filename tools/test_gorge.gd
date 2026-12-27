@@ -710,7 +710,7 @@ func _part_folk() -> void:
 	await _enter("village")
 	_quiet_foes()
 	await _read()
-	check("folk: Flick knows where to start", Gorge.hint().contains("song"))
+	check("folk: Flick has heard them singing", Gorge.hint().contains("singing"))
 	for e: Array in [[g.folk.dorrit, "LOUDEST"], [g.folk.clem, "OLD MAN"], [g.folk.bea, "LIGHT"]]:
 		await _by(e[0])
 		check("folk: somebody to talk to", await _use("Talk"))
@@ -1182,7 +1182,7 @@ func _part_secrets() -> void:
 	Input.action_release("move_forward")
 	await _frames(100)
 	var shards: int = GameState.shards
-	check("secrets: as ash, to the cage in the culvert", await _use("cage") and (await _read()).contains("EMBER SHARD") and GameState.shards == shards + 1, "%s" % ember.global_position)
+	check("secrets: as ash, to the cage in the culvert", await CageBlows.smash(ember) and (await _read()).contains("EMBER SHARD") and GameState.shards == shards + 1, "%s" % ember.global_position)
 	Input.action_press("move_forward")
 	await _press("ash")
 	for i2 in 100:
@@ -1478,7 +1478,11 @@ func _part_link() -> void:
 		GameState.items.erase("phoenix_plume")
 		await _toward(st.global_position, 200, 0.3)
 		print("     at the door: %s%s" % [st.to_local(ember.global_position), _against()])
-		check("link: %s: not without wings" % id, went.is_empty() and (await _read()).contains("wings"))
+		check("link: %s: not without wings" % id, went.is_empty() and (await _read()).contains("wet"))
+		await _put(out[0], out[1])
+		await _toward(st.global_position, 200, 0.3)
+		check("link: %s: ...and Flick says so only once" % id, went.is_empty() and GameState.message_text == "", GameState.message_text)
+		GameState.flags.erase("gg_stair_wet")
 		GameState.items["phoenix_plume"] = true
 		await _put(out[0], out[1])
 		await _toward(st.global_position, 260, 0.3)

@@ -122,35 +122,35 @@ func _ready() -> void:
 static func hint() -> String:
 	var rec: Variant = GameState.flags.get("dng_sanctum")
 	var did: Dictionary = rec if rec is Dictionary else {}
-	var t := "There's one door left, and something big is behind it. When it hits the floor, fire spreads out, so jump over the fire. And break the pots first, in case there are hearts in them."
+	var t := "There's one door left, and I can hear something big moving behind it."
 	if GameState.flag("sanctum_boss"):
-		t = "We did it! Let's go north and out into the light. And open that chest on the way. I think there's a scarf in it."
+		t = "We did it! Is that daylight, up ahead?"
 	elif not did.has("r1"):
-		t = "We have to light the four fires in the order of a phoenix's life. It said \"Born of what remains when fire dies\", so what is left after a fire? Start with that one. Then think about what a phoenix hatches from."
+		t = "It's a poem about a phoenix's whole life. I wonder which part comes first."
 	elif not did.has("k1"):
-		t = "Let's go west, through the door that just opened. There's a lot of ash in there, and I think some of it is alive. Keep your shield ready."
+		t = "There's so much ash in that room. Did some of it just move?"
 	elif not did.has("l1"):
-		t = "We have a key! There's a locked door on the east side of the hall, the one with the four fires. Let's try it there."
+		t = "We have a key! I'm sure I saw a locked door somewhere."
 	elif not did.has("urn"):
-		t = "Go east, and climb up. Don't stand still on the stones, because they drop. When you get to the three birds, remember that only ONE of them is telling the truth. Pick a bird, pretend it's honest, and check if the other two would be lying."
+		t = "The birds up there are made of stone, but I think I can hear them talking."
 	elif not did.has("run"):
-		t = "We have to go down the steep passage. Something is going to roll after us, so run! There's a gap in the wall at the bottom. Jump in SIDEWAYS and you'll be safe."
+		t = "I don't like how steep that passage is. Do you?"
 	elif not did.has("coffer"):
-		t = "That block can slide. Walk into it and keep pushing. If we get it under the shelf, we can climb up."
+		t = "There's a groove in the floor here. Something has been sliding along it."
 	elif not GameState.has_item("phoenix_plume"):
-		t = "Climb over the shelf and open the locked door. There's something really big in there, but it's slow. Step aside when it swings, and then hit it."
+		t = "Something is moving behind that locked door. It sounds heavy."
 	elif not did.has("damper"):
-		t = "Go north, over the big gap, and then into the east room where fire comes out of the floor. Hit the crystal to open the gate, and run through when the fire stops."
+		t = "Can you hear that big fire under the broken bridge? It never stops roaring."
 	elif not did.has("k3"):
-		t = "The fire under the broken bridge is out now. There's a door down there, in the side of the pit."
+		t = "It's dark under the broken bridge now that the fire is out. I wonder what's down there."
 	elif not did.has("l3"):
-		t = "The locked door is up north, on the west side of the hall with the long mural."
+		t = "We have another key! Which door was it for?"
 	elif not did.has("shutters"):
-		t = "Turn the first mirror until the fire hits the second one. Then turn the second mirror until the fire hits the eye by the door."
+		t = "The fire bounces right off those mirrors. It's so pretty."
 	elif not did.has("tally"):
-		t = "We have to count the things across the gap. Count only the bowls that are BURNING, only the birds with OPEN wings, and all of the eggs. Set the wheels to those numbers, and then pull the chain."
+		t = "There's so much to count over there. And they don't all look the same."
 	elif not did.has("bk"):
-		t = "There's a chest across the gap, by the nest. Take a run, jump, and glide over to it."
+		t = "There's a chest over there, by the nest!"
 	return "Flick: \"%s\"" % t
 
 
@@ -256,10 +256,10 @@ func _build_threshold() -> void:
 	_carpet(Vector3(0, 0, -4.5), Vector3(2.6, 0.04, 9.0))
 	_stone_bird(Vector3(-4.3, 0, -3.2), PI / 2.0, 3.4)
 	_stone_bird(Vector3(4.3, 0, -3.2), -PI / 2.0, 3.4)
-	_tablet(Vector3(3.6, 0, -6.5), -0.5, "Read the plaque", "THE SANCTUM OF RETURNING\n\nThere are three riddles in this house.\nThe first asks how a phoenix lives.\nThe second asks who is lying.\nThe third asks you to look carefully and count.")
+	_tablet(Vector3(3.6, 0, -6.5), -0.5, "Read the plaque", "THE SANCTUM OF RETURNING\n\nA house of three riddles.")
 	pots([Vector3(-4.6, 0, -8.4), Vector3(-3.8, 0, -8.8), Vector3(4.8, 0, -1.0), Vector3(-4.8, 0, 0.6)])
 	_triggers.append([_rect(-6, 6, -2, -10), func() -> void:
-		GameState.show_message("Flick: \"It's nice and warm in here. The sign says there are three riddles, so let's read everything before we touch anything.\""), false])
+		GameState.show_message("Flick: \"It's nice and warm in here. Three riddles! I like riddles. I'm not very good at them, though.\""), false])
 
 
 # ------------------------------------------------------------------ 2. the hall of the cycle (hub, riddle 1)
@@ -345,7 +345,7 @@ func _kindle(id: String) -> void:
 			mark("r1")
 			_move_door(_door_riddle, true)
 			GameState.show_message("All four fires are burning. In the west wall, a stone door sinks into the floor.")
-			GameState.set_objective("Find the keys of the Sanctum")
+			GameState.set_objective("Look around the Sanctum")
 	else:
 		for k: String in _braziers:
 			_set_lit(k, false)
@@ -410,7 +410,7 @@ func _build_cinders() -> void:
 		_trial_state = 2
 		_reveal(_key1)
 		GameState.show_message("That was the last cinder. The doors open again, and a chest has appeared in the middle of the hall.")
-		GameState.show_message("Flick: \"Look, there's another chest up on that block. There's a doorway up there too, but no stairs. I guess we have to come back when we can get up there.\""))
+		GameState.show_message("Flick: \"Look, there's another chest up on that block. There's a doorway up there too, but no stairs.\""))
 
 
 # ------------------------------------------------------------------ 4. potter's cellar (optional)
@@ -612,13 +612,13 @@ func _build_roost() -> void:
 	_plume_chest.opened.connect(func() -> void:
 		GameState.flags["sanctum_plume"] = true
 		GameState.show_message("Flick: \"You have wings! Hold jump when you're falling and you'll glide. I'm so happy, now we can fly together!\"")
-		GameState.show_message("Flick: \"The west door is open now. Remember that huge gap out there? I bet you can glide across it.\"")
-		GameState.set_objective("Glide across the Broken Span"))
+		GameState.show_message("Flick: \"The west door is open now. Come on, I want to see you fly!\"")
+		GameState.set_objective("See what's across the Broken Span"))
 	fight_pots("roost", [Vector3(12.0, 0, -39.4), Vector3(12.0, 0, -40.2), Vector3(20.4, 0, -31.0), Vector3(21.2, 0, -31.0), Vector3(15.8, 0, -31.0)], _how("roost"))
 	_add_fight("roost", _rect(11.5, 27, -32.5, -46), [_lock2], func() -> Array:
 		_brute = _foe("brute", Vector3(19, 0.6, -41.5)) as Cinderling
 		_brute_shed = false
-		GameState.show_message("The door slams shut. In the middle of the room, a pile of hot rock stands up.\n\nIt is a CINDER BRUTE. It is slow, so step aside when it swings, and then hit it.")
+		GameState.show_message("The door slams shut. In the middle of the room, a pile of hot rock stands up.\n\nIt is a CINDER BRUTE. It is slow, but it is very strong.")
 		return [_brute],
 	func() -> void:
 		_reveal(_plume_chest)
@@ -673,7 +673,7 @@ func _build_span() -> void:
 	_launch(-5, -1, -36, -39, Vector3(-3, 0, -33.25), Vector3(-3, 1, -36), Vector3(0, 0, -1))
 	_launch(1, 5, -46, -49, Vector3(3, 0, -51.75), Vector3(3, 1, -49), Vector3(0, 0, 1))
 	_door_roost_exit = door_at(Vector3(10.5, 0, -35), false, true)
-	_tablet(Vector3(3.0, 0, -37.9), 0.0, "Read the plaque", "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself, so that nobody without wings could follow her.\n\nClimb up, jump, and glide across.")
+	_tablet(Vector3(3.0, 0, -37.9), 0.0, "Read the plaque", "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself, so that nobody without wings could follow her.")
 	zone(-10, 10, -32, -39, Vector3(0, 0.3, -34.5))
 	zone(-10, 10, -46, -56, Vector3(0, 0.3, -53.0))
 	_revives.append([_rect(-10, 10, -32, -39), Vector3(0, 0.3, -34.5)])
@@ -681,7 +681,7 @@ func _build_span() -> void:
 	pots([Vector3(-8.6, 0, -33.2), Vector3(8.6, 0, -54.6), Vector3(7.8, 0, -54.9), Vector3(-8.6, 0, -47.4)])
 	_triggers.append([_rect(-10, 10, -33, -39), func() -> void:
 		if not GameState.has_item("phoenix_plume"):
-			GameState.show_message("Flick: \"That's a really long way across, and a really long way down. You can't jump that far. Let's come back when we have a way to fly.\""), false])
+			GameState.show_message("Flick: \"That's a really long way across, and a really long way down. You can't jump that far.\""), false])
 	_triggers.append([_rect(-10, 10, -46, -56), func() -> void: _foe("moth", Vector3(-5, 3.4, -53)), false])
 
 
@@ -784,7 +784,7 @@ func _build_undercroft() -> void:
 		return first + [second],
 	func() -> void:
 		_move_door(_door_under, true)
-		GameState.set_objective("Climb the Stair of Ash"))
+		GameState.set_objective("See where the stairs go"))
 
 
 # ------------------------------------------------------------------ 11. the stair of ash (lower level up to the balcony)
@@ -825,9 +825,9 @@ func _build_stair() -> void:
 	_block(Vector3(1.7, 0.1, 1.3), Vector3(-31, 3.05, -23.2), _stone_dark, false)
 	_block(Vector3(1.9, 0.07, 1.5), Vector3(-31, 3.035, -23.2), _gold, false)
 	_key3 = key_chest(Vector3(-31, 3.1, -23.2), PI, false, "k3")
-	_key3.opened.connect(func() -> void: GameState.set_objective("Take the key to the west door of the Gallery of Ages"))
+	_key3.opened.connect(func() -> void: GameState.set_objective("Find the door that this key opens"))
 	_triggers.append([_rect(-33, -29, -22.5, -30), func() -> void:
-		GameState.show_message("Flick: \"I know this place! We saw this doorway from below, in the hall with the cinders. Now you can glide from here to that chest on the tall block.\""), false])
+		GameState.show_message("Flick: \"I know this place! We saw this doorway from below, in the hall with the cinders.\""), false])
 
 
 # ------------------------------------------------------------------ 8. the gallery of ages (second hub)
@@ -854,7 +854,7 @@ func _build_gallery() -> void:
 		_foe("cinderling", Vector3(-6, 0.3, -70))
 		_foe("cinderling", Vector3(6, 0.3, -70))
 		_foe("moth", Vector3(0, 3.6, -68))
-		GameState.show_message("Flick: \"That big door has a lock shaped like a feather, so it needs a special key. The west door is locked too, but the east one is open. Let's go east.\""), false])
+		GameState.show_message("Flick: \"That big door has a lock shaped like a feather! I've never seen a key like that.\""), false])
 
 
 # ------------------------------------------------------------------ 9. the flue (timed gate, key 3)
@@ -877,7 +877,7 @@ func _build_flue() -> void:
 	_crystal.position = Vector3(12.6, 0, -71.2)
 	_root.add_child(_crystal)
 	_crystal.struck.connect(_on_crystal)
-	_tablet(Vector3(12.0, 0, -61.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nBehind the gate at the far end is a chain. Pull it down, and the big fire under the Broken Span will go out.\n\nHit the crystal to open the gate. It will only stay open for a short time. Fire comes up out of the floor in three rows, one after another, so run when it stops.")
+	_tablet(Vector3(12.0, 0, -61.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nThe chain at the far end puts out the big fire under the Broken Span.\n\nThe crystal opens the gate, but not for long. The fire comes up in three rows, one after another.")
 	# the far ledge: a gated alcove behind bars, and a statue to carry her back
 	_wall(24.0, 24.5, -67.0, true, 0.0, H)
 	_wall(28.5, 29.0, -67.0, true, 0.0, H)
@@ -980,8 +980,8 @@ func _pull_damper() -> void:
 	if not is_inside_tree():
 		return
 	GameState.show_message("The chain clicks into place, and a heavy iron door closes inside the wall.\n\nFar away to the south, the roar of the big fire stops.")
-	GameState.show_message("Flick: \"That was the fire under the bridge! It's out now. I think there's a door down there, in the wall of the pit. Let's go and look.\"")
-	GameState.set_objective("Climb down into the pit under the Broken Span")
+	GameState.show_message("Flick: \"That was the fire under the bridge! It's out now.\"")
+	GameState.set_objective("The big fire is out. See what has changed")
 
 
 ## She takes the ring in both hands and hangs her weight on it; the chain comes down, the throat over the pit
@@ -1098,7 +1098,7 @@ func _build_crown() -> void:
 		_sentinel.position = Vector3(0, 0.1, -92.0)
 		_root.add_child(_sentinel)
 		GameState.show_message("The big door slams shut. At the other end of the hall, a stone pillar turns to look at you.\n\n%s. It has guarded this room for as long as anyone can remember." % BOSS)
-		GameState.show_message("Flick: \"Your shield can block its fists, but not the fire! When it hits the floor, fire comes at us, so jump over it. Then hit it while it's getting back up!\"")
+		GameState.show_message("Flick: \"It's so big! And there's fire coming out of the floor! Look out, Ember!\"")
 		return [_sentinel],
 	_on_boss_down)
 
@@ -1260,9 +1260,9 @@ func _kiln(pos: Vector3, ring: float, first: bool = false) -> EliteKiln:
 	if first:
 		k.woke.connect(func() -> void:
 			if _kiln_told:
-				GameState.toast("Hold {block} and let it hit the shield")
+				GameState.toast("Hold {block} to keep the shield up")
 			else:
 				_kiln_told = true
 				GameState.show_message("One of the urns stands up!\n\nIt is a KILNGUARD, a guard made of hard clay. Your sword cannot cut it.")
-				GameState.show_message("Flick: \"Your sword just bounces off! Hold up your shield and let it hit that. Then its lid opens, and you can hit it!\"\n\n(Hold {block} to keep the shield up. To turn it, let go and hold it again.)"))
+				GameState.show_message("Flick: \"Your sword just bounces off! It's like hitting a pot with the lid on.\"\n\n(Hold {block} to keep the shield up. To turn it, let go and hold it again.)"))
 	return k

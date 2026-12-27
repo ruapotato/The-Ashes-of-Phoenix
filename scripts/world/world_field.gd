@@ -206,7 +206,7 @@ func _millbrook() -> void:
 			radii.append(0.45)
 		WorldProps.part(body, MeshKit.tube(arch, radii, 6, Vector3.BACK), stone)
 	f.surface_zones.append([BRIDGE, 7.0, "stone"])
-	f.signpost(BRIDGE.x - 10.5, 4.6, 0.4, "THE MILLBROOK\n\nThis brook comes down from the Rising Canyon and flows into Mirrormere.\nUpstream (north): Millbrook Farm, and the Windscar above it.\nDownstream (south): the footbridge on the shore path, and the lake.")
+	f.signpost(BRIDGE.x - 10.5, 4.6, 0.4, "THE MILLBROOK\n\nUpstream: Millbrook Farm.\nDownstream: Mirrormere.")
 	_footbridge()
 	# stepping stones where the canyon trail fords the brook under the Windscar
 	for k in 7:
@@ -274,8 +274,8 @@ func _kite_hill() -> void:
 	jory = f.villager(KITE.x - 2.2, KITE.y + 1.6, 1.2, {"robe": Color(0.30, 0.55, 0.78), "hair": Color(0.92, 0.80, 0.40), "hat": "cap", "scale": 0.95}, [start_rings])
 	WorldProps.pennant(f, KITE.x + 1.5, KITE.y - 2.4, Color(0.25, 0.5, 0.8), 7.0)
 	WorldProps.pennant(f, KITE.x - 3.0, KITE.y - 1.0, Color(0.95, 0.75, 0.2), 5.5)
-	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL\n\nThe wind here always blows from the mountain, so hold on to your kite.\nIf you have wings, ask Jory about flying through the hoops.")
-	f.signpost(KITE.x - 3.4, KITE.y + 3.6, -1.0, "The Needle is west of here.\n\nYou cannot climb it, and there is no path. Things that blow away in the wind often land on top.")
+	f.signpost(KITE.x - 25.0, KITE.y - 21.0, 2.4, "KITE HILL\n\nHold on to your kite.")
+	f.signpost(KITE.x - 3.4, KITE.y + 3.6, -1.0, "WEST: the Needle.")
 	WorldProps.bench(f, KITE.x + 2.6, KITE.y + 2.4, 0.7)
 
 
@@ -352,8 +352,8 @@ func _keep() -> void:
 			var bx: float = -1.8 + k * 0.6
 			WorldProps.part(gate, MeshKit.tube(PackedVector3Array([Vector3(bx, 6.8, 0.2), Vector3(bx + sin(k * 1.7) * 0.25, 4.0, 0.3), Vector3(bx + sin(k * 2.9) * 0.4, 1.6, 0.25 + 0.1 * (k % 2)), Vector3(bx + sin(k * 0.7) * 0.5, 0.2, 0.6)]), [0.10, 0.12, 0.16, 0.34], 6), slag)
 		WorldProps.collider(gate, Vector3(4.0, 7.0, 0.8), Vector3(0, 3.5, 0.3))
-		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The iron gate has melted, and the bars have run together with the stone.\n\nNo key can open this, and more fire would not help. Something would have to undo the burning.\n---\nFlick: \"It must have been a really hot fire. And look, nothing has grown here since. Not even grass.\"", 3.0)
-	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nThis castle guarded the west road for six hundred years. It burned down in one night, from the inside, with the gates closed.\nNobody has been able to get in since then.")
+		WorldProps.plaque(gate, Vector3(0, 1.3, 1.6), "Look at the gate", "The iron gate has melted, and the bars have run together with the stone.\n\nNo key can open this.\n---\nFlick: \"It must have been a really hot fire. And look, nothing has grown here since. Not even grass.\"", 3.0)
+	f.signpost(gp.x + sin(ga) * 7.0 + 3.0, gp.y + cos(ga) * 7.0, ga, "THE BURNT KEEP\n\nIt burned down in one night, with the gates closed.")
 	# the postern: a barred sally-port in the back of the mound. A bird is caged in the dark behind it.
 	var pa: float = ga + PI + 0.5
 	var pp: Vector2 = KEEP + Vector2(sin(pa), cos(pa)) * 15.5
@@ -382,7 +382,7 @@ func _keep() -> void:
 		WorldProps.ruin_wall(f, KEEP + w[0], KEEP + w[1], w[2], "burnt", 1.1)
 	for q: Vector2 in [Vector2(40, 20), Vector2(-36, 34), Vector2(58, -30), Vector2(-58, -20), Vector2(26, 54), Vector2(76, 10), Vector2(-20, -52)]:
 		WorldProps.ruin_column(f, KEEP.x + q.x, KEEP.y + q.y, 1.6 + fposmod(q.x * 0.37, 2.6), "burnt")
-	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away from the moor after dark, because it is dangerous.\nAn older road goes east from the gate, under the mountains, to the Pyre Pass.")
+	f.signpost(KEEP.x + 52.0, KEEP.y + 66.0, 0.6, "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away after dark.")
 
 
 # ---------------------------------------------------------------- Millbrook Farm
@@ -434,8 +434,6 @@ func _farm() -> void:
 			["night", "Miller Hobb: \"I lock my door at night, and I don't look at the keep. One of the windows lights up all by itself. It did that when my grandfather was a boy, too.\""],
 			["flag:pyre_open", "Miller Hobb: \"The pass is open again? That must be why the brook feels so warm today.\""],
 			["", "Miller Hobb: \"Welcome to Millbrook Farm. We grow apples and make flour. The windmill does the hard work.\""]]),
-		"Miller Hobb: \"Those phoenixes just came here one day and stayed. They don't belong to anyone. Please don't hit them, because they remember it.\"",
-		Villager.by_story([["wand", "Miller Hobb: \"There's a ring of old stones on the hill west of here, across the brook. My gran said one of them has a lid that only opens in moonlight. I've never tried it myself.\""], ["", "Miller Hobb: \"You can cut the long grass if you want. That saves me some work, and people often drop sunstones in it.\""]]),
 	])
 	hobb.routine = [[0.0, Vector2(FARM.x + 8.0, FARM.y + 1.5)], [6.0, Vector2(FARM.x + 2.0, FARM.y - 1.0)], [10.0, Vector2(FARM.x + 4.0, FARM.y - 8.0)], [14.0, Vector2(FARM.x - 1.0, FARM.y - 2.8)], [17.0, Vector2(FARM.x + 2.0, FARM.y + 2.0)], [20.0, Vector2(FARM.x + 8.0, FARM.y + 1.5)]]
 	hobb.indoors_at_night = true
@@ -447,7 +445,7 @@ func _farm() -> void:
 	WorldProps.scarecrow(f, FARM.x + 58.0, FARM.y - 34.0, 0.8)
 	WorldProps.scarecrow(f, FARM.x - 6.0, FARM.y + 66.0, 2.6)
 	WorldProps.cart(f, FARM.x + 36.0, FARM.y + 44.0, 2.2)
-	f.signpost(FARM.x - 16.0, FARM.y + 20.0, 2.4, "MILLBROOK FARM\n\nWe sell flour, apples and eggs.\nPlease do not chase the phoenixes.")
+	f.signpost(FARM.x - 16.0, FARM.y + 20.0, 2.4, "MILLBROOK FARM\n\nWe sell flour, apples and eggs.")
 	# the moon-stones on the knoll
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.3
@@ -472,7 +470,7 @@ func _canyon() -> void:
 		var horn := WorldProps.body(f, f.ground(CANYON_X + sx * 13.0, CANYON_Z - 11.0) - Vector3(0, 2.0, 0))
 		WorldProps.part(horn, MeshKit.column([[0.0, 6.0, 5.0], [8.0, 4.2, 4.6], [17.0, 3.0, 2.6], [24.0, 1.6, 1.8], [28.0, 0.3, 0.3]], 9), f._rock_mat, Vector3.ZERO, Vector3.ONE, Vector3(0, sx, sx * 0.08))
 		WorldProps.cyl(horn, 4.4, 14.0)
-	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nA very strong wind blows out of this canyon.\nIt has pushed back carts, mules and three surveyors. Please be careful.")
+	f.signpost(CANYON_X - 9.0, CANYON_Z - 3.0, 0.2, "THE RISING CANYON\n\nVery strong wind. Please be careful.")
 	for k in 5:
 		WorldProps.pennant(f, CANYON_X - 7.0 + k * 3.5, CANYON_Z - 16.0 - (k % 2) * 3.0, Color(0.9, 0.9, 0.85), 3.0 + (k % 3))
 	var cage := CagedPhoenix.new("canyon")
@@ -511,13 +509,13 @@ func _nestwood() -> void:
 	nest_gate.rotation.y = atan2(dir.x, dir.y)
 	f.add_child(nest_gate)
 	nest_gate.burned.connect(func() -> void:
-		GameState.show_message("The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. I don't think anything solid can get through there. Let's come back later.\"" if not GameState.has_item("ashform") else "The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. It stops anything solid. But you can turn into ash now, and ash isn't solid!\""))
+		GameState.show_message("The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. I don't think anything solid can get through there.\""))
 	var inside: Vector2 = NEST_GATE + dir * 13.0
 	f.exit_to("nestwood", inside.x, inside.y, 6.0)
 	for sx: float in [-1.0, 1.0]:
 		var side := Vector2(-dir.y, dir.x) * sx * 8.5
 		f.rock(gate_at.x + side.x, gate_at.y + side.y, 3.0)
-	f.signpost(NEST_GATE.x - 7.0, NEST_GATE.y - 4.0, -2.4, "NESTWOOD\n\nThe phoenixes used to build their nests here.\nThe path is closed, because the briar has grown over it.")
+	f.signpost(NEST_GATE.x - 7.0, NEST_GATE.y - 4.0, -2.4, "NESTWOOD\n\nThe path is closed.")
 	var cage := CagedPhoenix.new("nestwood")
 	cage.position = f.ground(NEST_GATE.x - 16.0, NEST_GATE.y + 12.0)
 	f.add_child(cage)
@@ -595,9 +593,7 @@ func _wayside() -> void:
 	var caravaner := f.villager(Field.TOWN_X - 19.5, 11.2, 2.4, {"robe": Color(0.50, 0.30, 0.45), "hair": Color(0.15, 0.12, 0.12), "hat": "hood"}, [
 		Villager.by_story([
 			["night", "Caravaner Idris: \"Did you miss the gate? Come and sit by our fire. Stay close to it tonight, because the pale lights don't like fire.\""],
-			["", "Caravaner Idris: \"The small door in the gate is open until sunset. If you miss it, you can always wait here by the fire.\""]]),
-		"Caravaner Idris: \"I've traveled this road for forty years. There are lights on the field now, and the bell has stopped. I think something is waking up, and it worries me.\"",
-		"Caravaner Idris: \"When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her.\"",
+			["", "Caravaner Idris: \"When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her.\""]]),
 	])
 	caravaner.routine = [[0.0, Vector2(Field.TOWN_X - 19.5, 11.2)], [8.0, Vector2(Field.TOWN_X - 14.0, 12.8)], [17.0, Vector2(Field.TOWN_X - 19.5, 11.2)]]
 	# the wicket in the great gate
@@ -615,6 +611,18 @@ func _wayside() -> void:
 			var q: Vector2 = c + Vector2(rng.randf_range(-5.0, 5.0), rng.randf_range(-5.0, 5.0))
 			if f.path_at(q.x, q.y) < 0.2 and f.height_at(q.x, q.y) > 0.1 and f.growable(q.x, q.y):
 				spots.append(q)
+	# and all along the great roads
+	for road: String in ["west", "east", "north", "south"]:
+		for side: float in [-1.0, 1.0]:
+			var d: float = rng.randf_range(15.0, 24.0)
+			while d < FieldLand.road_length(road) - 3.0:
+				# (as near the road as anything grows)
+				for off: float in [3.8, 4.6, 5.4, 6.4, 7.6]:
+					var some: Array = WorldTufts.cluster(f, rng, f.on_road(road, d, side * off), rng.randi_range(3, 5))
+					if some.size() > 2:
+						spots.append_array(some)
+						break
+				d += rng.randf_range(14.0, 24.0)
 	tufts = WorldTufts.new(f, spots)
 	f.add_child(tufts)
 	for p: Vector2 in [Vector2(Field.TOWN_X - 16.0, 17.2), Vector2(Field.TOWN_X - 16.8, 17.9), Vector2(-3.4, FieldLand.LAKE.y - 48.0), Vector2(-4.0, FieldLand.LAKE.y - 47.1), Vector2(-143.8, 9.4), Vector2(FARM.x - 5.6, FARM.y + 2.0), Vector2(FARM.x - 6.4, FARM.y + 2.6)]:
@@ -626,7 +634,7 @@ func _wayside() -> void:
 # ---------------------------------------------------------------- errands
 
 func _errands() -> void:
-	# Voss and his parcel: Field's own Voss speaks give_parcel() as his first and last line
+	# Voss and his parcel: Field's own Voss speaks give_parcel() as all he has to say
 	# fishing off the end of the old dock
 	var water_y: float = -0.6
 	var dock_y: float = f.height_at(DOCK_END.x, DOCK_END.y)
@@ -667,7 +675,7 @@ func take_chick() -> void:
 	GameState.show_message("Flick: \"That's Maren's littlest chick! She must have walked all this way to see the old nests. Let's take her home.\"")
 
 
-## Voss's errand line (called from Field's own Voss as his first line).
+## Voss's errand line (called from Field's own Voss as all he has to say).
 func give_parcel() -> String:
 	match GameState.quest("parcel"):
 		0:

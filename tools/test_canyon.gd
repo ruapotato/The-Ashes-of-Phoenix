@@ -356,7 +356,7 @@ func _part_build() -> void:
 	check("built and entered in under two seconds", ms < 2000, "%d ms" % ms)
 	check("she arrives on her feet, in the dry", ember.is_on_floor() and ember.global_position.y > 0.4 and not ember.swimming, "%s" % ember.global_position)
 	check("Flick has something to say", (await _read()).contains("falling UP"))
-	check("and there is something to do", GameState.objective.contains("wind-people"), GameState.objective)
+	check("and there is something to do", GameState.objective.contains("door"), GameState.objective)
 	# what height_at says is what she stands on
 	var worst := 0.0
 	var where := Vector3.ZERO
@@ -439,10 +439,10 @@ func _part_way() -> void:
 	await _frames(170)
 	await _put(m.plum.global_position + Vector3(0.9, 0.2, 1.2), PI + 0.6)
 	check("way: the surveyor can be asked", await _use("Talk"))
-	check("way: ...and knows it breathes", (await _read()).contains("stops"))
+	check("way: ...and knows about the walls", (await _read()).contains("hide behind"))
 	await _put(m.walls[0].global_position + Vector3(1.2, 0.3, 4.4), PI)
 	check("way: the stones can be looked at", await _use("fallen stones"))
-	check("way: ...and say what to do", (await _read()).contains("Only one at a time"))
+	check("way: ...and say what to do", (await _read()).contains("if it wasn't broken"))
 	# wall to wall, by the button and on her feet
 	await _put(on.call(255.0, -374.0), PI)
 	var made := 0
@@ -584,7 +584,7 @@ func _part_road() -> void:
 	check("as ash she is through", ember.global_position.distance_to(g.spots["lever"][0]) < 1.2, "%.1f" % ember.global_position.distance_to(g.spots["lever"][0]))
 	await _toward(g.spots["room_painting"][0], 60, 0.4)
 	check("the painting can be looked at", await _use("painting"))
-	check("...and is instructions", (await _read()).contains("INSTRUCTIONS"))
+	check("...and is instructions", (await _read()).contains("What was she doing"))
 	await _toward(g.spots["lever"][0], 80, 0.4)
 	check("the stick can be leaned on", await _use("stick"))
 	await _read()
@@ -655,6 +655,7 @@ func _part_road() -> void:
 	await _put(Vector3(c.x + 1.0, g.height_at(c.x + 1.0, c.z + 6.5) + 0.2, c.z + 6.5), PI)
 	rig.yaw = 0.0
 	await _toward(c + Vector3(0, 0, 4.5), 60, 0.4)
+	ember.rotation.y = atan2(c.x - ember.global_position.x, c.z - ember.global_position.z)      # (she faces what she shoots at)
 	await _press("flare", 2)
 	await _frames(200)
 	await _read()
@@ -950,7 +951,7 @@ func _part_secrets() -> void:
 	await _read()
 	await _toward(gf * Vector3(0.7, 0, -10.6), 300, 0.5)
 	check("secrets: and then she can walk in", (gf.affine_inverse() * ember.global_position).z < -9.5, "%s" % (gf.affine_inverse() * ember.global_position))
-	check("secrets: the cage opens", await _use("cage"))
+	check("secrets: the cage opens", await CageBlows.smash(ember))
 	await _read()
 	check("secrets: ...on a shard", GameState.shards == 1 and GameState.flag("freed_canyon_gallery"))
 	pl.stopper.set_whole(false)

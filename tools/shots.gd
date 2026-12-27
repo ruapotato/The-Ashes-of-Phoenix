@@ -268,13 +268,13 @@ func _play() -> void:
 	GameState.heal_full()
 	await _frames(70)
 	# free the caged phoenix by the village: Flick is grateful, and it is worth an ember shard
-	for n in get_tree().get_nodes_in_group("interactable"):
-		if n.prompt == "Break the cage open":
-			ember.global_position = n.global_position + Vector3(1.8, -0.6, 1.8)
+	for n in get_tree().get_nodes_in_group("flare_target"):
+		if n is CagedPhoenix:
+			ember.global_position = n.global_position + Vector3(1.1, 0.3, 1.1)
 			rig.yaw = 0.8
 			await _frames(30)
 			await _shot("play_3c_cage.png")
-			n.action.call()
+			await CageBlows.smash(ember)
 	await _frames(20)
 	print("cage: ", GameState.message_text.left(40))
 	GameState.clear_message()

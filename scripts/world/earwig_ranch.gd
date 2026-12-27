@@ -73,7 +73,7 @@ static func place_notice(p_area: Node3D, x: float, z: float, yaw: float, parent:
 	cs.position.y = 0.85
 	s.add_child(cs)
 	var it := Interactable.new("Read the notice", 2.4, func() -> void:
-		GameState.show_message("TANSY'S EARWIG RANCH\nSunreach Field, just past the gorge.\n\nRiding earwigs, trained and looked after. They are strong and steady, but they cannot swim."))
+		GameState.show_message("TANSY'S EARWIG RANCH" if parent != null else "TANSY'S EARWIG RANCH\nSunreach Field, just past the gorge."))
 	it.position = Vector3(0, 1.0, 0.3)
 	s.add_child(it)
 
@@ -315,7 +315,7 @@ func _build_nook() -> void:
 	_mesh(s2, MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.055, 0.055]], 8), wood)
 	_mesh(s2, MeshKit.round_box(Vector3(0.95, 0.42, 0.07), 0.03), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 1.25, 0.06))
 	var it := Interactable.new("Read the sign", 2.2, func() -> void:
-		GameState.show_message("TANSY'S MONEY BOX. Please keep out.\n\n(Only an earwig can cut through ironbriar.)"))
+		GameState.show_message("TANSY'S MONEY BOX. Please keep out."))
 	it.position = Vector3(0, 1.0, 0.3)
 	s2.add_child(it)
 
@@ -337,23 +337,18 @@ func _tansy_says() -> String:
 			GameState.set_objective("Drive the cinderlings out of Tansy's paddock")
 			return "Rancher Tansy: \"Careful, stay behind the fence! That's %s, my last riding earwig. The cinderlings have been burning her tail all morning, and she's really scared.\n\nYou have a sword. Could you get rid of them for me?\"" % Earwig.NAME
 		1:
-			GameState.set_objective("Take a sunpetal, go close to %s, then stand still" % Earwig.NAME)
+			GameState.set_objective("Make friends with %s" % Earwig.NAME)
 			if has_petal:
 				return "Rancher Tansy: \"Go close to her, nice and slowly. Then stand completely still, and let her come to you.\""
 			return "Rancher Tansy: \"Thank you, that was great! She's still scared, though, and she runs away if you rush at her. Take a sunpetal from my basket and go close. Then stand STILL and let her come to you.\n\nShe loves sunpetals.\""
 		2:
-			GameState.set_objective("Mount %s and ride round Tansy's three beacons" % Earwig.NAME)
+			GameState.set_objective("Ride past Tansy's three beacons")
 			return "Rancher Tansy: \"She let you touch her! She must really like you. Now climb on, ride past my three beacon posts, and come back to me before the time runs out.\n\nIf you can do that, you can keep her. She needs somebody to go places with.\""
 		3:
 			return "Rancher Tansy: \"You got off! Quick, get back on, the time is running! Ride past the beacons, and then come back to me.\""
-	var tips: Array[String] = [
-		"Rancher Tansy: \"Just whistle, and she'll come to you, wherever you are in the field. Press {block} to make her run faster. That uses up a honeydrop, but they come back after a while.\"",
-		"Rancher Tansy: \"She can't swim, and she won't jump off cliffs or go into caves. But she can jump over low fences if she's running.\"",
-		"Rancher Tansy: \"Do you see the ironbriar around my money box, behind the paddock? A sword can't cut it, but her pincers can. You can have what's inside. You've earned it.\"",
-		"Rancher Tansy: \"Did you know that mother earwigs look after their babies? Most bugs don't. She'll look after you too.\"",
-	]
-	_hint += 1.0
-	return tips[int(_hint - 1.0) % tips.size()]
+	return str(Villager.by_story([
+		["flag:briar_ranch", "Rancher Tansy: \"Did you know that mother earwigs look after their babies? Most bugs don't. She'll look after you too.\""],
+		["", "Rancher Tansy: \"Do you see the ironbriar around my money box, behind the paddock? A sword can't cut it, but her pincers can. You can have what's inside. You've earned it.\""]]).call())
 
 
 func _take_petal() -> void:
@@ -369,7 +364,7 @@ func _take_petal() -> void:
 	has_petal = true
 	GameState.show_message("You take a SUNPETAL. It smells like honey.")
 	GameState.show_message("Flick: \"Is that for me? Oh, it's for the earwig. That's okay. It does smell good, though.\"")
-	GameState.set_objective("Go close to %s, then stand still and let her come" % Earwig.NAME)
+	GameState.set_objective("Make friends with %s" % Earwig.NAME)
 
 
 func _on_mounted() -> void:
@@ -385,7 +380,7 @@ func _start_trial() -> void:
 	for i in beacons.size():
 		beacons[i].visible = true
 		_rings[i].scale = Vector3.ONE * 0.9
-	GameState.set_objective("Ride under the three beacons, then back to Tansy")
+	GameState.set_objective("Ride past Tansy's three beacons")
 
 
 func _earn() -> void:
@@ -448,7 +443,7 @@ func _process(delta: float) -> void:
 				bug.model.alarm = 1.0
 				EarwigSfx.of(self).play("balk", -6.0)
 				if GameState.message_text == "":
-					_say_once("ran", "Flick: \"You ran at her, and that scared her. Stand STILL and let her come to us.\"")
+					_say_once("ran", "Flick: \"You ran at her, and that scared her.\"")
 			elif _spook <= 0.0 and d < 10.0 and ember_speed < 0.4:
 				if has_petal:
 					bug.set_goal(ember.global_position, 1.7, 2.35)
@@ -459,7 +454,7 @@ func _process(delta: float) -> void:
 					bug.set_goal(ember.global_position, 1.4, 5.0)
 					_hint += delta
 					if _hint > 4.0 and d < 6.5 and GameState.message_text == "":
-						_say_once("sniff", "Flick: \"She's sniffing at us, but we don't have anything to give her. Let's ask the lady in the hat.\"")
+						_say_once("sniff", "Flick: \"She's sniffing at us, but we don't have anything to give her.\"")
 			elif _spook <= 0.0:
 				bug.has_goal = false
 			if trust >= 1.0:

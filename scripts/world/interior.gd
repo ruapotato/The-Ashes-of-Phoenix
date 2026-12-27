@@ -11,7 +11,7 @@ extends Node3D
 
 const IDS: Array[String] = ["home", "smithy", "house_maren", "house_pip", "house_tolle"]
 const R := 4.6
-const WALL := 2.7
+const WALL := 2.95
 const SHOP_PROMPT := "See what Orra sells"
 
 var mood := "day"
@@ -121,10 +121,10 @@ func _room() -> void:
 	lid.set_meta("nobake", true)
 	# the door
 	var door := body(at(0.0, R, 0.0))
-	WorldProps.part(door, MeshKit.round_box(Vector3(1.15, 2.05, 0.14), 0.04, 0.01, 3), Mats.toon(Color(0.36, 0.20, 0.11), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0}), Vector3(0, 1.02, -0.05))
+	WorldProps.part(door, MeshKit.round_box(Vector3(1.15, 2.16, 0.14), 0.04, 0.01, 3), Mats.toon(Color(0.36, 0.20, 0.11), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0}), Vector3(0, 1.08, -0.05))
 	for sx: float in [-0.66, 0.66]:
-		WorldProps.part(door, MeshKit.round_box(Vector3(0.16, 2.2, 0.2), 0.03), _wood, Vector3(sx, 1.1, -0.06))
-	WorldProps.part(door, MeshKit.round_box(Vector3(1.5, 0.18, 0.22), 0.03), _wood, Vector3(0, 2.2, -0.06))
+		WorldProps.part(door, MeshKit.round_box(Vector3(0.16, 2.32, 0.2), 0.03), _wood, Vector3(sx, 1.16, -0.06))
+	WorldProps.part(door, MeshKit.round_box(Vector3(1.5, 0.18, 0.22), 0.03), _wood, Vector3(0, 2.32, -0.06))
 	WorldProps.part(door, WorldProps.ball(), _gold, Vector3(-0.38, 1.0, -0.15), Vector3.ONE * 0.05)
 	WorldProps.part(door, MeshKit.round_box(Vector3(1.3, 0.04, 0.8), 0.01), Mats.toon(Color(0.55, 0.42, 0.30), {"outline": 0.0, "grain": 0.4, "grain_scale": 9.0}), Vector3(0, 0.02, -0.6))
 	var out := Interactable.new("Go outside", 1.9, func() -> void:
@@ -136,7 +136,7 @@ func _room() -> void:
 	var night: bool = GameState.is_night()
 	var glass := Mats.toon(Color(0.10, 0.14, 0.30) if night else Color(0.95, 0.95, 0.85), {"emission": Color(0.05, 0.08, 0.22) if night else Color(1.5, 1.4, 1.1), "outline": 0.0, "rim": 0.0})
 	for a: float in [1.18, -1.18]:
-		var p: Vector3 = at(a, R - 0.02, 1.55)
+		var p: Vector3 = at(a, R - 0.02, 1.64)
 		WorldProps.part(shell_body, WorldProps.ball(), glass, p, Vector3(0.36, 0.36, 0.05), Vector3(0, a, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		WorldProps.part(shell_body, MeshKit.ring(0.38, 0.38, Vector2(0.05, 0.05), 16), _wood, p - at(a, 0.04), Vector3.ONE, Vector3(PI / 2.0, a, 0))
 		WorldProps.part(shell_body, MeshKit.round_box(Vector3(0.74, 0.04, 0.05), 0.01), _wood, p - at(a, 0.06), Vector3.ONE, Vector3(0, a, 0))
@@ -208,9 +208,9 @@ func _bed(pos: Vector3, yaw: float, blanket: Color, lump: bool = false) -> Stati
 
 
 func _table(pos: Vector3, r: float = 0.75) -> StaticBody3D:
-	var t := body(pos)
-	WorldProps.part(t, MeshKit.column([[0.74, r, r], [0.82, r, r]], 16), _pale)
-	WorldProps.part(t, MeshKit.column([[0.0, 0.26, 0.26], [0.08, 0.1, 0.1], [0.74, 0.08, 0.08]], 8), _wood)
+	var t := body(pos - Vector3(0, 0.07, 0))          # (its top is 0.75 from the floor; what stands on it is placed from 0.82)
+	WorldProps.part(t, MeshKit.column([[0.75, r, r], [0.82, r, r]], 16), _pale)
+	WorldProps.part(t, MeshKit.column([[0.07, 0.26, 0.26], [0.13, 0.1, 0.1], [0.75, 0.08, 0.08]], 8), _wood)
 	WorldProps.cyl(t, r, 0.82)
 	return t
 
@@ -249,9 +249,9 @@ func _shelf(a: float, y: float, things: Array) -> void:
 
 func _barrel(pos: Vector3) -> void:
 	var b := body(pos)
-	WorldProps.part(b, WorldProps.mesh("barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.30, 0.30], [0.4, 0.38, 0.38], [0.8, 0.30, 0.30]], 12)), _wood)
-	WorldProps.part(b, WorldProps.mesh("barrel_hoop", func() -> Mesh: return MeshKit.ring(0.37, 0.37, Vector2(0.025, 0.02), 16)), _iron, Vector3(0, 0.4, 0))
-	WorldProps.cyl(b, 0.36, 0.8)
+	WorldProps.part(b, WorldProps.mesh("tall_barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)), _wood)
+	WorldProps.part(b, WorldProps.mesh("tall_barrel_hoop", func() -> Mesh: return MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16)), _iron, Vector3(0, 0.46, 0))
+	WorldProps.cyl(b, 0.39, 0.92)
 
 
 func _pots(spots: Array) -> void:
@@ -438,7 +438,7 @@ func orra_shop() -> void:
 			"what": "Hold {block} to raise it. It blocks attacks from the front.",
 			"sold": func() -> bool: return GameState.has_item("wingshield"),
 			"gone": "Smith Orra: \"I've SOLD that one, to you! I can't make another until spring.\"",
-			"poor": func() -> String: return "Smith Orra: \"The shield is %d sunstones, and you have %d. Look around the village for more. Try the roofs, the pond, and up in the Roost.\"" % [VillageBuild.SHIELD_PRICE, GameState.sunstones],
+			"poor": func() -> String: return "Smith Orra: \"The shield is %d sunstones. Come back when you have enough.\"" % VillageBuild.SHIELD_PRICE,
 			"buy": _sell_shield},
 		{"id": "tea", "name": "Forge-tea", "price": 5, "pic": ShopPics.forge_tea, "no": well,
 			"what": "Fills up all your hearts. You drink it here.",
@@ -477,8 +477,7 @@ func orra_shop() -> void:
 
 func _sell_shield() -> String:
 	GameState.give_item("wingshield")
-	if GameState.has_item("emberblade"):
-		GameState.set_objective("Go north into Northvale and enter the Sanctum")
+	GameState.set_objective(GameState.arms_goal())
 	_show_stock()
 	GameState.save_game()
 	return "You bought the WINGSHIELD for %d sunstones!\n\nHold {block} to raise it. It blocks attacks from the front.\n\nWhile you hold it up, press {jump} to hop to the side or flip backward." % VillageBuild.SHIELD_PRICE
@@ -522,8 +521,9 @@ func _maren() -> void:
 	_stone_here(1, at(-2.3, 2.75))
 	_stone_here(1, at(0.95, 3.7))
 	_person(Vector3(1.4, 0, -1.9), -0.6, {"robe": Color(0.52, 0.40, 0.26), "hair": Color(0.60, 0.58, 0.55), "beard": true, "apron": true, "scale": 1.08}, [
-		Villager.by_story([["night", "Bram: \"Shh, everyone is asleep. Could you walk quietly, please? The floor creaks.\""], ["", "Bram: \"Hello, Ember! The bread isn't ready yet, sorry. Maren is outside, looking for the smallest chick again.\""]]),
-		Villager.by_story([["emberblade", "Bram: \"So there really are rooms under the well! My grandfather always said so, and nobody believed him.\""], ["", "Bram: \"You know that well in the plaza? It has been dry for years. My grandfather used to say there are rooms at the bottom, and a way through to the hill. Maybe that's worth a look.\""]]),
+		Villager.by_story([["night", "Bram: \"Shh, everyone is asleep. Could you walk quietly, please? The floor creaks.\""],
+			["emberblade", "Bram: \"So there really are rooms under the well! My grandfather always said so, and nobody believed him.\""],
+			["", "Bram: \"Hello, Ember! The bread isn't ready yet, sorry. Maren is outside, looking for the smallest chick again.\""]]),
 	])
 
 
@@ -565,9 +565,7 @@ func _pip() -> void:
 	WorldProps.plaque(self, at(1.1, R - 0.7, 1.2), "Look at the drawings", "There are four drawings of the Roost on the wall. In each one, a small red figure is standing at the top of the tree with its arms out.\n\nIn the newest one there is also a tall grey figure at the bottom. Someone has tried to rub it out.", 1.8)
 	_pots([at(-0.62, 3.8), at(0.62, 3.8)])
 	_person(Vector3(-0.9, 0, -1.9), 0.4, {"robe": Color(0.55, 0.35, 0.50), "hair": Color(0.20, 0.13, 0.12), "apron": true}, [
-		Villager.by_story([["night", "Hesta: \"Both of the children are finally asleep. Please be very quiet, Ember.\""], ["", "Hesta: \"If you see Pip on a roof, please tell him to come down. He climbs up on the crates behind your house, because he says the birds leave sunstones up there.\""]]),
-		Villager.by_story([["night", "Hesta: \"Shh.\""], ["", "Hesta: \"Wren says there's a sunstone on the rock in the pond. She wants to jump across on the old jetty posts. I told her it's too dangerous, but you could probably do it if you're quick.\""]]),
-		Villager.by_story([["night", "Hesta: \"SHH.\""], ["", "Hesta: \"You want to climb the Roost? Please be careful. There's shelf fungus growing around the trunk, and I think you can use it like stairs.\""]]),
+		Villager.by_story([["night", "Hesta: \"Both of the children are finally asleep. Please be very quiet, Ember.\""], ["", "Hesta: \"If you see Pip on a roof, please tell him to come down. He says the birds leave sunstones up there.\""]]),
 	])
 
 
@@ -609,7 +607,6 @@ func _tolle() -> void:
 	if GameState.is_night():
 		_person(Vector3(-0.3, 0, -2.0), 0.2, {"robe": Color(0.42, 0.30, 0.55), "hair": Color(0.55, 0.50, 0.48)}, [
 			"Old Tolle: \"Oh, hello, Ember. I must have fallen asleep. Watch out for the nets on the floor.\"",
-			"Old Tolle: \"I was having such a nice dream. I caught a really big fish. I think I'll go back to sleep.\"",
 		])
 	else:
-		WorldProps.plaque(self, at(PI, 2.9, 1.0), "Feel the kettle", "Tolle is not at home. He is probably fishing at the pond.\n\nThe kettle is still warm.", 1.6)
+		WorldProps.plaque(self, at(PI, 2.9, 1.0), "Feel the kettle", "The kettle is still warm.", 1.6)

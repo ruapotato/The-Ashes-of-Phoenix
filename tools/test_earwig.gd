@@ -603,7 +603,7 @@ func _game() -> void:
 	print("---- mounting and dismounting")
 	_put(_g(FieldLand.RANCH.x + 16.0, FieldLand.RANCH.y + 20.0), PI / 2.0)
 	await _pf(30)
-	_ok("camera pulls back in the saddle", rig._zoom > 1.35, "zoom %.2f, arm %.1f m" % [rig._zoom, rig._arm.spring_length])
+	_ok("camera pulls back in the saddle", rig._zoom > 1.35, "zoom %.2f, arm %.1f m" % [rig._zoom, rig._out])
 	_ok("HUD shows the honeydrops", bug._hud != null and bug._hud._show > 0.9, "drops %.1f" % bug.drops)
 	await _tap("interact")
 	await _pf(50)

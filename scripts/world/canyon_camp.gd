@@ -507,17 +507,18 @@ func _people() -> void:
 		Villager.by_story([
 			["flag:aerie_done", "Hettie: \"Can you hear that? That's the tune my gran used to hum when she did the dishes! I always thought she made it up.\""],
 			["flag:cn_door", "Hettie: \"You opened the door! Have some soup first, and then go up and see what's inside. I'm seventy-one, and I've wanted to know all my life.\""],
-			["", _hettie_first()]]),
-		Villager.by_story([
-			["flag:aerie_done", "Hettie: \"The wind blew the soup out of my bowl today, and I don't mind at all. I'm so glad it's back.\""],
-			["", "Hettie: \"There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths.\n\nThe first one is the Kettle, right below us. It used to have a lid, but the lid broke when my gran was young. So now the wind always gets out there, and it never goes any further.\""]]),
-		"Hettie: \"There are four mouths: first the Kettle, then the Reed on the other side of the water, then Grandfather, and then the Crown, right under that big door. If you close one, the wind goes to the next one. Our kites need the Kettle, but we can live without it for a week.\"",
+			["", "Hettie: \"There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths.\""]]),
 	])
+	hettie.name = "Hettie"
 	hettie.lead = func() -> String:
 		if not GameState.flag("cn_met") and not GameState.flag("cn_door"):
 			GameState.flags["cn_met"] = true
 			g.goal.call_deferred()
-		if GameState.flag("cn_door") and not Flask.has("hettie") and hettie._line >= 1:
+			return _hettie_first()
+		# with the door open she has something to say first, and then something to give
+		if GameState.flag("cn_door") and not Flask.has("hettie") and not hettie.has_meta("said_door"):
+			hettie.set_meta("said_door", true)
+		elif GameState.flag("cn_door") and not Flask.has("hettie"):
 			Flask.gain("hettie")
 			HeldUp.show_it(self, ShopPics.flask, "You got a FLASK!")
 			g.say("Hettie: \"Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore.\"\n---\nYou got a FLASK!\n\nIt is full of hot soup. Press {drink} to drink it when you are hurt. It gives you back four hearts.\n---\nHettie: \"It's good for tea as well. Anybody who sells tea can fill it for you.\"")
@@ -532,17 +533,15 @@ func _people() -> void:
 			return ""])
 	(folk["gil"] as Villager).prompt("See what Gil sells")
 	_person("nance", 28.4, 0.50, 2.4, {"robe": Color(0.80, 0.58, 0.24), "hair": Color(0.40, 0.18, 0.10), "scale": 0.98}, [
-		"Nance: \"I make cloth for sails and kites. It's good, strong cloth, and the wind can't tear it.\"",
 		Villager.by_story([
 			["flag:aerie_done", "Nance: \"The wind is so strong now that my cloth keeps trying to fly away!\""],
-			["", "Nance: \"When you cross the bridge, go left to get to the garden, behind the waterfall. The slot is on the right. Something lives in there, and it hears everything, so walk slowly.\""]]),
-		"Nance: \"Do you like the girl on my cloth? We've always sewn her on our kites. Nobody remembers who she was.\""])
+			["flag:cn_said_1", "Nance: \"Do you like the girl on my cloth? We've always sewn her on our kites. Nobody remembers who she was.\""],
+			["", "Nance: \"I make cloth for sails and kites. It's good, strong cloth, and the wind can't tear it.\""]])])
 	var barney := _person("barney", 48.6, 0.30, 1.2, {"robe": Color(0.40, 0.42, 0.30), "hair": Color(0.70, 0.52, 0.30), "hat": "straw", "scale": 1.08}, [
-		"Barney: \"I've measured the wind every day for two thousand nine hundred and fourteen days. I hope it'll be useful to somebody one day.\"",
 		Villager.by_story([
 			["flag:aerie_done", "Barney: \"The wind is a TEN now! My dial only went up to nine, so I had to draw a new number on it!\""],
 			["flag:cn_said_1", "Barney: \"When you closed the Kettle, the wind there went down to zero, and at the Reed it went up to seven. It's the same wind! It just moved to the next one.\""],
-			["", "Barney: \"The wind at the Kettle is always a seven. I think if somebody closed it, one of the others would be a seven instead. But I can't test that.\""]])])
+			["", "Barney: \"I've measured the wind every day for two thousand nine hundred and fourteen days. I hope it'll be useful to somebody one day.\""]])])
 	barney.lead = _barney_says
 	var sukie := _person("sukie", 44.4, 0.24, 1.6, {"robe": Color(0.92, 0.72, 0.28), "hair": Color(0.16, 0.10, 0.08), "scale": 0.72}, [
 		Villager.by_story([
@@ -551,11 +550,10 @@ func _people() -> void:
 	sukie.lead = _sukie_says
 	sukie.trader = "sukie"
 	_person("fenn", 40.6, 0.86, 1.3, {"robe": Color(0.46, 0.34, 0.44), "hair": Color(0.90, 0.88, 0.84), "beard": true, "staff": false, "scale": 0.95}, [
-		"Old Fenn: \"A girl flew in this canyon once. She made herself a pair of wings out of an old tent, and she jumped off that ledge over there. She had long red hair, and she never came down again.\n\nMy grandfather's grandfather saw it.\"",
-		"Old Fenn: \"People say that girl comes back sometimes, and that she always looks the same.\"",
 		Villager.by_story([
 			["flag:aerie_done", "Old Fenn: \"You remind me of someone. I can't stop looking at you, sorry.\"\n---\nFlick: \"Everybody says that to you.\""],
-			["", "Old Fenn: \"There's a cave at the far end, by the river, where the wind never goes. It's a bad place. I wouldn't go in there.\""]])])
+			["flag:cn_door", "Old Fenn: \"People say that girl comes back sometimes, and that she always looks the same.\""],
+			["", "Old Fenn: \"A girl flew in this canyon once. She made herself a pair of wings out of an old tent, and she jumped off that ledge over there. She had long red hair, and she never came down again.\n\nMy grandfather's grandfather saw it.\""]])])
 
 
 func _hettie_first() -> String:
@@ -585,9 +583,9 @@ func _sukie_says() -> String:
 		0:
 			GameState.flags["cn_kite"] = 1
 			_errand("oldkite", 1, "The Old Lady")
-			return "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\n" + ("Sukie: \"Can you fly UP, all on your own? Then you could go up those shelves where the swallows live! Would you get her for me?\"" if GameState.has_item("updraft") else "Sukie: \"You've got wings, but you can only fly down. You'd have to fly up to get her.\"")
+			return "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\n" + ("Sukie: \"Would you get her for me?\"" if GameState.has_item("updraft") else "Sukie: \"I don't think anybody can get up there.\"")
 		1:
-			return "Sukie: \"The Old Lady is still stuck up there. I hope the wind doesn't tear her.\"" if not GameState.has_item("updraft") else "Sukie: \"Go up the rock shelves behind the tents, where the swallows live. There are six of them. Can you fly that high?\""
+			return "Sukie: \"The Old Lady is still stuck up there. I hope the wind doesn't tear her.\""
 		2:
 			GameState.flags["cn_kite"] = 3
 			_errand("oldkite", 2, "The Old Lady")

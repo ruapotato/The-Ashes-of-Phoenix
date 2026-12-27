@@ -94,7 +94,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	_mat.set_shader_parameter("cracked", minf(1.0, 0.35 * _knocks))
 	if _knocks == 3 and not GameState.flag("al_knock_told"):
 		GameState.flags["al_knock_told"] = true
-		GameState.show_message("You hit the glass, but it does not break.\n\nFlick: \"Hit it harder! Jump, and come down on it!\"\n\n(In mid-air, press {attack}.)")
+		GameState.show_message("You hit the glass, but it does not break.\n\nFlick: \"It sounds really thick.\"")
 
 
 func shatter() -> void:

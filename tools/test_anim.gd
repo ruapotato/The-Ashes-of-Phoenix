@@ -8,10 +8,10 @@ extends Node
 const OUT := "res://screens/"
 const SIM_HZ := 60.0
 const NAMES: Array[String] = ["idle", "fidgets", "fidgets_bare", "run", "jump", "sword", "sword_run", "shield", "bolt", "flare", "glide", "ash", "chest", "item_sword", "interact", "hurt", "tired",
-	"jump_attack", "hops", "backflip"]
+	"jump_attack", "hops", "backflip", "sleep"]
 const LENGTH := {"idle": 12.0, "fidgets": 15.0, "fidgets_bare": 9.5, "run": 4.2, "jump": 4.4, "sword": 2.6, "sword_run": 2.4, "shield": 3.2, "bolt": 2.4, "flare": 3.2,
 	"glide": 4.0, "ash": 2.2, "chest": 4.6, "item_sword": 3.2, "interact": 7.0, "hurt": 3.6, "tired": 5.0,
-	"jump_attack": 2.2, "hops": 2.4, "backflip": 2.6}
+	"jump_attack": 2.2, "hops": 2.4, "backflip": 2.6, "sleep": 5.6}
 
 var _vps: Array[SubViewport] = []
 var _cams: Array[Camera3D] = []
@@ -367,11 +367,16 @@ func _drive(anim: String, t: float, dt: float) -> void:
 				if _at(t, hop[0]):
 					ember.play(hop[1])
 					if float(hop[2]) < 0.0:      # the second one with a real hop under it, as the player does it
-						vy = 3.4
+						vy = 4.6
 						airborne = true
-				if t >= float(hop[0]) and t < float(hop[0]) + 0.30:
-					pos += Vector3(cos(yaw), 0, -sin(yaw)) * float(hop[2]) * 4.0 * dt
-					side_speed = 4.0
+				if t >= float(hop[0]) and t < float(hop[0]) + 0.44:
+					pos += Vector3(cos(yaw), 0, -sin(yaw)) * float(hop[2]) * 7.0 * dt
+					side_speed = 7.0
+		"sleep":
+			if _at(t, 0.0):
+				ember.play("sleep")
+			if _at(t, 2.4):
+				ember.play("wake")
 		"backflip":       # first on the ground (the move lifts her itself), then with a real jump under it
 			if _at(t, 0.3) or _at(t, 1.5):
 				ember.play("backflip")
@@ -580,10 +585,32 @@ func _measure() -> void:
 			var nx: float = ember.head.global_basis.get_euler().x
 			nod_r = Vector2(minf(nod_r.x, nx), maxf(nod_r.y, nx))
 	print("run: head rises and falls ", snappedf((head_r.y - head_r.x) * 100.0, 0.01), " cm a step, hips ", snappedf((hips_r.y - hips_r.x) * 100.0, 0.01),
-		" cm, head nod ", snappedf(rad_to_deg(nod_r.y - nod_r.x), 0.1), " deg, steps/s ", snappedf(11.5 / PI, 0.01),
+		" cm, head nod ", snappedf(rad_to_deg(nod_r.y - nod_r.x), 0.1), " deg, steps/s ", snappedf(2.0 * EmberAnim._cadence(5.5), 0.01),
 		", chest springs ", snappedf(bust_r.x * 1000.0, 0.1), " .. ", snappedf(bust_r.y * 1000.0, 0.1), " mm")
+	# ---- the feet: how fast a foot slides while it is on the ground, and how far it dips into it
+	for v: float in [1.0, 1.93, 3.5, 5.5]:
+		_fresh()
+		var was: Array[Vector3] = [Vector3.ONE, Vector3.ONE, Vector3.ONE, Vector3.ONE]
+		var slid := 0.0
+		var on := 0
+		var deep := 0.0
+		for f in int(3.0 * SIM_HZ):
+			pos.z += v * dt
+			ember.position = pos
+			ember.animate(dt, v)
+			for q in 4:
+				var heel_toe := Vector3(0, -0.071, -0.05 if q % 2 == 0 else 0.105)
+				var w: Vector3 = (ember.knees[q / 2].get_node("Ankle%d" % (q / 2)) as Node3D).global_transform * heel_toe
+				if f * dt > 1.0:
+					deep = minf(deep, w.y)
+					if w.y < 0.012 and was[q].y < 0.012:
+						slid += Vector2(w.x - was[q].x, w.z - was[q].z).length() / dt
+						on += 1
+				was[q] = w
+		print("feet at ", v, " m/s: slide on the ground ", snappedf(slid / maxf(on, 1), 0.01), " m/s, deepest ", snappedf(deep * 1000.0, 0.1), " mm")
 	# ---- the sword: is the edge leading? The blade's edges are the sword's own +-Y, its flats +-X.
 	# 1.00 = the edge points straight along the tip's path, 0 = she is slapping with the flat.
+	var highest := -9.0
 	for clip: String in ["sword", "jump_attack"]:
 		_fresh()
 		var tip_was := Vector3.ZERO
@@ -601,6 +628,8 @@ func _measure() -> void:
 				var p: float = attack_t / 0.42
 				live = attack_t >= 0.0 and p >= 0.22 and p <= 0.70
 				arc = "arc %d" % (ember.anim._atk_combo + 1)
+				if attack_t >= 0.0:
+					highest = maxf(highest, tip.y - (ember.global_transform.affine_inverse() * ember.head.global_transform * Vector3(0, 0.27, 0)).y)
 			else:
 				live = ember.anim._act == "jump_attack_land" and ember.anim._act_t > 0.02 and ember.anim._act_t <= 0.15
 				arc = "jump strike"
@@ -620,6 +649,7 @@ func _measure() -> void:
 			var a: Array = arcs[arc]
 			print("sword ", arc, ": edge . tip direction  worst ", snappedf(a[0], 0.001), "  speed-weighted mean ", snappedf(a[1] / maxf(a[2], 0.001), 0.001),
 				"   flat . tip direction worst ", snappedf(a[3], 0.001), "   tip speed peak ", snappedf(a[4], 0.1), " m/s")
+	print("ordinary cuts: the point of the blade is at most ", snappedf(highest, 0.01), " m above her crown")
 	print("measure finished")
 
 

@@ -719,7 +719,7 @@ func _process(delta: float) -> void:
 	var p: Vector3 = ember.global_position
 	if not GameState.flag("py_door") and p.y > 83.0 and Vector2(p.x, p.z).distance_to(L.DOOR) < 13.5 and not g.warm:
 		GameState.flags["py_door"] = true
-		g.say("The door is as big as a house, and it is made of the same rock as the mountain. It is open a little. The air inside is warm, and it smells of iron.\n---\nFlick: \"That's where the heat used to come from, but there's hardly any left. Let's go in and find out why.\"")
+		g.say("The door is as big as a house, and it is made of the same rock as the mountain. It is open a little. The air inside is warm, and it smells of iron.\n---\nFlick: \"That's where the heat used to come from, but there's hardly any left.\"")
 		g.goal()
 		GameState.save_game()
 	elif not GameState.flag("py_view") and p.y > 77.0 and p.x > -30.0:

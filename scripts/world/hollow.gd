@@ -251,6 +251,9 @@ func _tick_great(ember: EmberPlayer) -> void:
 
 # ====================================================================== the bottom
 
+## What he needs of her, for whoever stops to read it: a copy left for him, ash to go through his cage, breath for the three.
+const T_KING := "HIS HANDS ARE EMPTY. HE WILL HOLD\nWHAT SHE LEAVES BEHIND, AND NOT LET GO.\n\nHE GROWS A CAGE AROUND WHAT HE LOVES.\nIT KEEPS OUT EVERYTHING BUT ASH.\n\nTHREE ARE LYING DOWN. THEY ARE NOT GONE.\nTHEY ARE WAITING FOR SOMEBODY'S BREATH."
+
 func _build_bottom() -> void:
 	var r: Room = enter("bottom")
 	r.back = BOTTOM + Vector3(0, 0.3, 11.0)
@@ -365,6 +368,7 @@ func _build_bottom() -> void:
 	for a: float in [0.28, 0.35, 2.84, 2.91, 4.10, 5.35]:
 		stand.append(BOTTOM + Vector3(cos(a) * 12.3, 0, sin(a) * 12.3))
 	fight_pots("king", stand, func() -> int: return 2 if _boss_beaten() else king_state)
+	carving(BOTTOM + Vector3(2.7, 0, 11.9), PI + 0.22, T_KING)
 	king = HollowKing.new(self)
 	king.home = BOTTOM
 	king.position = BOTTOM + Vector3(0, 0.02, -2.2)
@@ -405,6 +409,12 @@ func _tick_king(ember: EmberPlayer, delta: float) -> void:
 			for l in lamps5:
 				if l.lit and flat_dist(l.global_position, p) < 3.4:
 					ember.breath_left = minf(1.0, ember.breath_left + delta * 0.22)
+		var held: bool = king.phase == 3 and king.open_()
+		nudge(ember, delta, 5 if held else king.phase, [king.hp, king.bakes, king.falls, king.holders], "Flick: \"There are gaps between those branches. But only little ones.\"" if held else str({
+			1: "Flick: \"Our fire leaves hard spots on him. The rest of him is so soft.\"",
+			2: "Flick: \"The wind goes just as high up as he does.\"",
+			3: "Flick: \"He only ever tries to grab you.\"",
+			4: "Flick: \"Those three are just lying there. But they don't look dead to me.\""}.get(king.phase, "")))
 
 
 func _on_part(n: int) -> void:
@@ -416,7 +426,7 @@ func _on_part(n: int) -> void:
 	match n:
 		2:
 			if once("part2"):
-				tell("He looks at the cracks in his hands. Then he rises into the air like smoke, and the floor turns to ice.\n---\nFlick: \"The cold is coming up! Get on something high! And look, there's wind over there, and over there!\"")
+				tell("He looks at the cracks in his hands. Then he rises into the air like smoke, and the floor turns to ice.\n---\nFlick: \"The cold is coming up! And look, there's wind over there, and over there!\"")
 		3:
 			if once("part3"):
 				tell("The cold sinks back into the floor.\n\n\"You always go,\" he says. \"And I am always what is left.\"\n---\n\"Stay.\"")
@@ -425,7 +435,7 @@ func _on_part(n: int) -> void:
 			if ember != null:
 				ember.breath_left = 1.0
 			if once("part4"):
-				tell("He is not angry anymore. He only walks toward you, with both hands out.\n---\nThere are five small lights around the edge of the floor. And there are three piles of ash. They look like you.\n---\nFlick: \"They ARE you, Ember. They're the ones he kept. You have the Second Breath. You can wake them up!\"")
+				tell("He is not angry anymore. He only walks toward you, with both hands out.\n---\nThere are five small lights around the edge of the floor. And there are three piles of ash. They look like you.\n---\nFlick: \"They ARE you, Ember. They're the ones he kept.\"")
 
 
 ## Sets the floor for a part of the fight.

@@ -249,9 +249,7 @@ func _star() -> void:
 	var away: bool = SunreachFolk.supper()
 	if not away:
 		keeper = _person(Vector3(-1.9, 0, -0.9), 0.9, {"robe": Color(0.18, 0.22, 0.44), "hair": Color(0.88, 0.86, 0.94)}, [
-			Villager.by_story([["night", "Isolde: \"You came at the right time! Go on, have a look. Sometimes I see little lights down on the ground, too, and I don't know what they are.\""], ["", "Isolde: \"Oh, a visitor. What time is it? I work at night, so I'm usually asleep now. The telescope is no use until it gets dark.\""]]),
-			"Isolde: \"I write down where the little lights are. Some of them go out after a while, as if somebody had found something there.\"",
-			"Isolde: \"There's one star that comes back every hundred years. The old charts call it the Girl. It's due any day now.\"",
+			Villager.by_story([["night", "Isolde: \"You came at the right time! Go on, have a look. Sometimes I see little lights down on the ground, too, and I don't know what they are.\""], ["flag:sr_l_isolde", "Isolde: \"There's one star that comes back every hundred years. The old charts call it the Girl. It's due any day now.\""], ["", "Isolde: \"Oh, a visitor. What time is it? I work at night, so I'm usually asleep now. The telescope is no use until it gets dark.\""]]),
 		])
 		keeper.lead = func() -> String:
 			return SunreachFolk.deliver("isolde", "Isolde: \"'To the lady who sleeps all day.' That's very funny, and it's true. Abel is ninety? Then I'll get up early for once.\"")
@@ -316,7 +314,6 @@ func _inn() -> void:
 	_picture(Vector3(-1.8, 1.7, 3.67), PI, Vector2(1.2, 0.8), false, 3)
 	keeper = _person(Vector3(2.6, 0, -2.4), 0.0, {"robe": Color(0.24, 0.44, 0.38), "hair": Color(0.78, 0.40, 0.16), "apron": true, "scale": 1.06}, [
 		Villager.by_story([["night", "Bettina: \"It's late, and you look tired. We have a bed upstairs, and it's free for travelers. Just use the stairs over there.\""], ["", "Bettina: \"Welcome to the Long Table! There's a bed upstairs if you're tired. You can sleep until this evening or until tomorrow.\""]]),
-		"Bettina: \"The gates close at sunset, so most visitors never see the city at night. That's a pity. It's my favorite time.\"",
 	])
 	keeper.lead = func() -> String:
 		if GameState.quest("letters") == 1 and not GameState.flag("sr_l_magda") and not has_meta("said"):
@@ -387,9 +384,7 @@ func _foundry() -> void:
 		b.add_child(it)
 	if not SunreachFolk.supper():
 		keeper = _person(Vector3(1.0, 0, 0.6), 0.3, {"robe": Color(0.50, 0.26, 0.18), "hair": Color(0.30, 0.16, 0.10), "apron": true, "scale": 1.12}, [
-			"Greta: \"SORRY, WHAT? Oh, I'm shouting again. I've been ringing bells since I was ten. I don't hear so well now.\"",
-			Villager.by_story([["flag:understair_done", "Greta: \"The knocking under the city has stopped! I felt it in my feet for months, and now it's gone.\""], ["", "Greta: \"My great-great-grandmother mended the Dawnbell once. She said it was already old when the city was new, and it was warm when she touched it.\""]]),
-			"Greta: \"Try the bells on the beam if you want. They're finished, so you can't hurt them.\"",
+			Villager.by_story([["flag:understair_done", "Greta: \"The knocking under the city has stopped! I felt it in my feet for months, and now it's gone.\""], ["flag:sr_l_greta", "Greta: \"My great-great-grandmother mended the Dawnbell once. She said it was already old when the city was new, and it was warm when she touched it.\""], ["", "Greta: \"SORRY, WHAT? Oh, I'm shouting again. I've been ringing bells since I was ten. I don't hear so well now.\""]]),
 		])
 		keeper.lead = func() -> String:
 			return SunreachFolk.deliver("greta", "Greta: \"WHAT DOES IT SAY? 'To the loudest woman in Sunreach.' HA! That's me! Abel is having a birthday? I'LL BE THERE!\"")
@@ -425,8 +420,6 @@ func _dyer() -> void:
 	WorldProps.painting(self, Vector3(-1.95, 1.65, -_size.z * 0.5 + 0.02), Vector2(0.9, 1.2), Color(0.70, 0.10, 0.07), 0)
 	WorldProps.plaque(self, Vector3(-1.95, 1.4, -_size.z * 0.5 + 0.7), "Look at the picture", "This is an old picture of a girl trying on a long red coat. Two dyers are kneeling next to her and fixing the hem.\n---\nFlick: \"That coat would look really good on you.\"", 1.5)
 	keeper = _person(Vector3(1.7, 0, -1.2), -0.3, {"robe": Color(0.50, 0.44, 0.56), "hair": Color(0.92, 0.90, 0.88), "scale": 0.9}, [
-		"Granny Ines: \"Sit down, dear. Let me look at your hair. My goodness. That's exactly the color. We've been trying to get that red right for nine hundred years.\"",
-		"Granny Ines: \"The first dyer in our family made a red coat for a girl. She wore it to light the Dawnbell, and then she went away. We promised to make her a new one when she came back.\"",
-		"Granny Ines: \"So we dye one red cloth every year, and we never sell it. People think it's bad luck to wear that color. It isn't. It just belongs to someone.\"",
+		Villager.by_story([["q:redcloth=2", "Granny Ines: \"So we dye one red cloth every year, and we never sell it. People think it's bad luck to wear that color. It isn't. It just belongs to someone.\""], ["q:redcloth=1", "Granny Ines: \"The first dyer in our family made a red coat for a girl. She wore it to light the Dawnbell, and then she went away. We promised to make her a new one when she came back.\""], ["", "Granny Ines: \"Sit down, dear. Let me look at your hair. My goodness. That's exactly the color. We've been trying to get that red right for nine hundred years.\""]]),
 	])
 	_pots([Vector3(-3.0, 0, 2.5), Vector3(3.0, 0, 2.6)])
