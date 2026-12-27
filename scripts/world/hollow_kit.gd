@@ -854,6 +854,91 @@ func _gape_h(r: Room, side: String) -> float:
 	return 5.0
 
 
+## A band let into the floor of a memory, in the colour of that memory.
+func inlay(c: Vector3, rad: float, wide: float, wing: String) -> void:
+	var w: Dictionary = LOOK[wing]
+	var m: ShaderMaterial = _tint_for(wing, "inlay", (w["f_light"] as Color).lerp(w["inlay"], 0.5), {"outline": 0.0, "pale": 0.8, "grain": 0.6, "grain_scale": 3.0})
+	_part(_root, MeshKit.ring(rad, rad, Vector2(wide * 0.5, 0.014), 72, 4), m, c + Vector3(0, 0.004, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The floor of a big room, not left bare: ash drifted up against the walls, and here and there a hand-width of
+## the pressed paper the place is made of, come off the roof in curls.
+func ash_floor(r: Room, n: int, seed_: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var drifts: Array = []
+	var curls: Array = []
+	for i in n:
+		var a: float = TAU * (i + g.randf_range(0.1, 0.9)) / n
+		var e: Vector2 = r.edge(a)
+		var ok := true
+		for o: Dictionary in r.openings:
+			if _faces(r, o, e) and absf(_along(o, e) - float(o["g"])) < float(o["w"]) + 2.2:
+				ok = false
+		if not ok:
+			continue
+		var t: Transform3D = wall_spot(r, a, 0.45, 0.0)
+		for k in 3:
+			var s: float = g.randf_range(0.8, 1.7)
+			drifts.append([MeshKit.blob(g.randi() % 6, 0.14, 1.3, 0.5), t * Transform3D(Basis.from_scale(Vector3(s * 1.3, 0.20 + 0.16 * s, s * 0.7)), Vector3((k - 1) * 1.3 + g.randf_range(-0.4, 0.4), -0.02, g.randf_range(0.0, 0.5)))])
+		for k in 4:
+			var p := t * Vector3(g.randf_range(-2.2, 2.2), 0.05, g.randf_range(1.0, 3.4))
+			var turn: float = g.randf() * TAU
+			var long: float = g.randf_range(0.25, 0.6)
+			curls.append([MeshKit.tube(PackedVector3Array([Vector3(-long, 0.02, 0), Vector3(-long * 0.3, 0.0, 0.03), Vector3(long * 0.5, 0.02, 0), Vector3(long, 0.16, -0.03)]), [Vector2(0.10, 0.012), Vector2(0.17, 0.014), Vector2(0.15, 0.014), Vector2(0.05, 0.01)], 6, Vector3.UP), Transform3D(Basis(Vector3.UP, turn), p)])
+	if drifts.is_empty():
+		return
+	_part(_root, bunch(drifts), stone(r.wing), Vector3.ZERO)
+	_part(_root, bunch(curls), stone("ash"), Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A comb he began on the floor and gave up: six-sided cells standing in a clump, tall in the middle, some of them
+## stopped with ash. Low enough to see over at its edges, and in the way.
+func comb(pos: Vector3, cells: int, tall: float, seed_: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var b := StaticBody3D.new()
+	b.position = pos
+	b.rotation.y = g.randf() * TAU
+	_root.add_child(b)
+	var list: Array = []
+	var spots: Array[Vector2] = []
+	for q in range(-3, 4):
+		for s in range(-3, 4):
+			spots.append(Vector2(q * 0.76 + s * 0.38, s * 0.66))
+	spots.sort_custom(func(m: Vector2, n: Vector2) -> bool: return m.length() < n.length())
+	var lean := Vector2(g.randf_range(-0.5, 0.5), g.randf_range(-0.5, 0.5))
+	for i in mini(cells, spots.size()):
+		var p: Vector2 = spots[i]
+		var h: float = maxf(0.22, tall * (1.0 - 0.24 * (p + lean).length()) * g.randf_range(0.72, 1.1))
+		var stopped: bool = g.randf() < 0.35
+		var prof: Array = [[-0.05, 0.47, 0.47], [h * 0.5, 0.43, 0.43], [h - 0.04, 0.45, 0.45], [h, 0.41, 0.41], [h - 0.03, 0.32, 0.32]]
+		prof.append_array([[h + 0.02, 0.16, 0.16], [h + 0.05, 0.01, 0.01]] if stopped else [[h - 0.20, 0.27, 0.27], [h - 0.22, 0.01, 0.01]])
+		list.append([MeshKit.column(prof, 6), Transform3D(Basis(Vector3.UP, PI / 6.0), Vector3(p.x, 0, p.y))])
+		WorldProps.cyl(b, 0.40, h, Vector3(p.x, 0, p.y))
+	_part(b, bunch(list), stone(_wing()), Vector3.ZERO)
+
+
+## Things that came down through the cracks and were set in rows on the floor, smallest first.
+func keepsakes(c: Vector3, seed_: int) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	for row in 3:
+		for k in 7:
+			var a: float = -0.5 + k * 0.17 + PI * 0.5 * row
+			var at: Vector3 = c + Vector3(cos(a) * (5.6 + row * 0.5), 0.0, sin(a) * (5.6 + row * 0.5))
+			var s: float = 0.6 + 0.16 * k
+			match (k + row) % 4:
+				0:
+					_part(_root, MeshKit.ring(0.16 * s, 0.16 * s, Vector2(0.04, 0.03) * s, 14, 5), brass(), at + Vector3(0, 0.03, 0))
+				1:
+					_part(_root, MeshKit.column([[0.0, 0.12, 0.12], [0.22, 0.09, 0.09], [0.24, 0.02, 0.02]], 9), steel(), at, Vector3.ONE * s)
+				2:
+					_part(_root, MeshKit.blob(k, 0.1, 1.2), paint("trinket%d" % (k % 4), [Color(0.8, 0.2, 0.1), Color(0.9, 0.7, 0.2), Color(0.3, 0.5, 0.7), Color(0.8, 0.8, 0.75)][k % 4]), at + Vector3(0, 0.09 * s, 0), Vector3.ONE * 0.11 * s)
+				_:
+					_part(_root, MeshKit.tube(PackedVector3Array([Vector3(-0.22, 0.03, 0), Vector3(0.05, 0.03, 0.02), Vector3(0.24, 0.04, 0)]), [Vector2(0.015, 0.012), Vector2(0.02, 0.012), Vector2(0.075, 0.02)], 7, Vector3.UP), steel(), at, Vector3.ONE * s).rotation.y = g.randf() * 0.6 - 0.3
+
+
 # ====================================================================== doors, and webs
 
 ## A door of pressed ash: ribs, and in every rib the marks of the long fingers that pressed it.

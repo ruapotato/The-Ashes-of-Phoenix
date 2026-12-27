@@ -243,7 +243,6 @@ func _root_beds(r: Room) -> void:
 		_part(b, MeshKit.blob(4, 0.06, 1.2, 0.6), sand, Vector3(0, 0.56, 0), Vector3(0.70, 0.22, 1.5))
 		for k in 4:
 			_part(b, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.05, 0.22, 0.03), Vector3(0.16, 0.36, 0.05 * k)]), [0.05, 0.03, 0.01], 5), paint("sprout", Color(0.62, 0.70, 0.52), {"outline": 0.008}), Vector3(-0.2 + 0.13 * k, 0.70, -1.0 + 0.65 * k)).rotation.y = k * 1.7
-	inlay(Vector3(63, LOW, -57), 2.6, 0.18, "cellar")
 	skirts(r, 8, 346, [Vector3(73.6, 0, -60), Vector3(69, 0, -66.2)])
 
 
@@ -336,7 +335,6 @@ func _cinder_things(r: Room) -> void:
 		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.40, 0.5, 0.9), Vector3(sx * 0.46, 0.52, -0.6), Vector3(sx * 0.42, 0.70, -1.6)]), [0.05, 0.05, 0.04], 6), oak(), Vector3.ZERO)
 		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.40, 0.45, -0.6), Vector3(sx * 0.46, 0.0, -0.7)]), [0.05, 0.05], 6), oak(), Vector3.ZERO)
 	WorldProps.collider(b, Vector3(1.2, 0.9, 1.8), Vector3(0, 0.45, 0))
-	inlay(Vector3(6.4, LOW, -89.5), 3.6, 0.22, "cellar")
 	skirts(r, 8, 347)
 
 

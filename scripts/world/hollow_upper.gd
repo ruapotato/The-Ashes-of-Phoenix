@@ -12,10 +12,10 @@ const Y3 := 20.0
 const Y4 := 10.0
 const Y5 := 0.0
 const Y6 := -12.0
-const FONT := Vector2(-3.0, -88.5)          # where the water stands
-const ALCOVE_X := 5.4                       # the wall with the hole in it
+const FONT := Vector2(-1.0, -91.5)          # where the water stands
+const ALCOVE_X := 7.4                       # the wall with the hole in it
 const HOLE_Y := 4.9
-const FLUE := Vector3(28, Y2, -91.6)
+const FLUE := Vector3(31, Y2, -99.6)
 
 const T_UNDER := "Someone has written on the underside of the root, where nobody could ever reach:\n\nI WAS HERE TOO"
 const T_HALL := "These words are upside down, so you have to turn your head to read them:\n\nWHO IS BORN WITHOUT A MOTHER,\nAND IS HER OWN DAUGHTER?\n\nThere is no answer. It only says: ASK HER.\n---\nFlick: \"I don't think this one opens a door. I think he really wants to know.\"\n\nHe looks up at two cold lamps."
@@ -149,29 +149,29 @@ class Furnace extends StaticBody3D:
 
 func _plan_upper() -> void:
 	_chamber("under", "Under the Roost", "root", Vector3(0, Y1, -8), 7.0, 7.5, 7.4, {"p": 2.2, "piers": 0})
-	_chamber("ledge1", "The First Ledge", "ash", Vector3(0, Y1, -31), 9.5, 9.0, 8.8, {"p": 2.8})
-	_chamber("hall", "The Hall", "hall", Vector3(27, Y1, -31), 10.0, 9.0, 12.4, {"p": 4.6, "piers": 0})
-	_chamber("cloak", "The Cloakroom", "cloak", Vector3(-27, Y1, -31), 9.0, 8.5, 6.6, {"p": 3.0, "piers": 0})
-	_chamber("bars", "The Bars", "ash", Vector3(-27, Y1, -57), 9.5, 9.5, 7.4, {"p": 3.4})
+	_chamber("ledge1", "The First Ledge", "ash", Vector3(0, Y1, -29), 12.0, 11.0, 10.6, {"p": 2.8, "piers": 9})
+	_chamber("hall", "The Hall", "hall", Vector3(29, Y1, -31), 13.0, 12.0, 14.4, {"p": 4.6, "piers": 0})
+	_chamber("cloak", "The Cloakroom", "cloak", Vector3(-27, Y1, -31), 11.0, 10.5, 8.2, {"p": 3.0, "piers": 0})
+	_chamber("bars", "The Bars", "ash", Vector3(-30, Y1, -57), 12.0, 12.5, 9.6, {"p": 3.4, "piers": 9})
 	_chamber("head1", "The Stair Head", "ash", Vector3(-27, Y1, -83), 7.6, 7.6, 8.2, {"p": 2.0, "piers": 0, "floored": false, "low": 1.0, "sd": 4.0})
-	_chamber("attic", "The Attic", "ash", Vector3(27, Y1, -56), 7.5, 7.5, 6.0, {"p": 2.6, "piers": 5})
+	_chamber("attic", "The Attic", "ash", Vector3(31, Y1, -57.5), 11.5, 11.5, 8.6, {"p": 2.6, "piers": 7})
 
 	_chamber("turn", "The Turn", "ash", Vector3(-27, Y2, -83), 7.6, 7.6, 10.0, {"p": 2.0, "piers": 0, "tube": true, "sd": 4.0})
-	_chamber("shrine", "The Font", "shrine", Vector3(0, Y2, -86), 11.0, 10.0, 8.8, {"p": 3.2, "piers": 0})
-	_chamber("forge", "The Cold Forge", "forge", Vector3(28, Y2, -86), 10.0, 10.0, 13.6, {"p": 3.6, "piers": 6, "bare": Rect2(20, -98, 16, 6)})
-	_chamber("ledge2", "The Second Ledge", "ash", Vector3(28, Y2, -58), 9.5, 6.6, 6.8, {"p": 4.6, "piers": 6})      # long, and low
-	_chamber("quiet", "The Quiet Room", "ash", Vector3(28, Y2, -31), 8.0, 7.5, 6.4, {"p": 2.4, "piers": 5})
+	_chamber("shrine", "The Font", "shrine", Vector3(0, Y2, -89), 14.0, 13.0, 10.6, {"p": 3.2, "piers": 0})
+	_chamber("forge", "The Cold Forge", "forge", Vector3(31, Y2, -90), 12.5, 14.0, 15.6, {"p": 3.6, "piers": 8, "bare": Rect2(22, -106, 18, 7)})
+	_chamber("ledge2", "The Second Ledge", "ash", Vector3(31, Y2, -58), 12.5, 10.0, 8.2, {"p": 4.6, "piers": 8, "shoulder": 0.68})      # long, and low
+	_chamber("quiet", "The Quiet Room", "ash", Vector3(31, Y2, -33.5), 11.5, 11.0, 8.6, {"p": 2.4, "piers": 7})
 
 	_way("under", "n", "ledge1", 0.0)
 	_way("ledge1", "e", "hall", -31.0)
 	_way("ledge1", "w", "cloak", -31.0)
-	_way("hall", "n", "attic", 27.0)
+	_way("hall", "n", "attic", 29.0)
 	_way("cloak", "n", "bars", -27.0)
 	_way("bars", "n", "head1", -27.0)
 	_way("turn", "e", "shrine", -84.0)
-	_way("shrine", "e", "forge", -86.0)
-	_way("forge", "s", "ledge2", 28.0)
-	_way("ledge2", "s", "quiet", 28.0)
+	_way("shrine", "e", "forge", -89.0)
+	_way("forge", "s", "ledge2", 31.0)
+	_way("ledge2", "s", "quiet", 31.0)
 	join("head1", "turn")
 	_gape("ledge1", "n", 0.0, 4.6, 6.0)
 	_gape("ledge2", "w", -58.0, 4.6, 6.0)
@@ -235,34 +235,37 @@ func _under() -> void:
 
 func _ledge1() -> void:
 	var r: Room = enter("ledge1")
-	r.back = Vector3(0, Y1 + 0.3, -26.5)
+	r.back = Vector3(0, Y1 + 0.3, -22.0)
 	lip("ledge1", "n", 0.0, 4.6, 4.2)
 	lock_cloak = way_lock("ledge1", "cloak", "l1", 0.45)
 	var it := Interactable.new("Look down", 2.4, func() -> void: tell("Far below you there is a ring of black spikes. A small light is burning in the middle of it.\n---\nFlick: \"Somebody left a light on down there.\"\n\nHe thinks about it.\n\nFlick: \"Who would live down there?\""))
 	it.position = Vector3(0, Y1 + 1.0, -43.2)
 	_root.add_child(it)
-	_light(Vector3(0, Y1 + 5.0, -30), Color(0.8, 0.86, 1.0), 2.6, 14.0)
+	_light(Vector3(0, Y1 + 6.0, -28.5), Color(0.8, 0.86, 1.0), 3.0, 18.0)
+	ash_floor(r, 7, 401)
+	comb(Vector3(-7.4, Y1, -25.0), 9, 1.5, 431)
+	comb(Vector3(7.8, Y1, -36.4), 6, 1.0, 432)
 	_light(Vector3(0, Y1 + 2.4, -41.5), Color(0.7, 0.8, 1.0), 1.4, 8.0)
-	still(Vector3(0, Y1 + 3, -32), Vector3(8, 3, 8))
-	dress_room("ledge1", 7, [Vector3(0, 0, -40)])
-	pots([Vector3(6.6, Y1, -25.6), Vector3(7.4, Y1, -26.8), Vector3(-7.0, Y1, -36.0)])
+	still(Vector3(0, Y1 + 3.5, -30), Vector3(10, 3.5, 10), 80)
+	dress_room("ledge1", 10, [Vector3(0, 0, -40)])
+	pots([Vector3(8.6, Y1, -21.8), Vector3(9.4, Y1, -23.0), Vector3(-9.0, Y1, -35.4)])
 	_say("ledge1", "These walls are not made of stone. They are made of ash, and you can still see the marks of the hands that built them.\n---\nFlick: \"Somebody built all of these rooms!\"")
-	_pack("ledge1", "ledge1", [["c", Vector3(-4.5, Y1 + 0.2, -33)], ["c", Vector3(4.5, Y1 + 0.2, -35)]])
+	_pack("ledge1", "ledge1", [["c", Vector3(-5.5, Y1 + 0.2, -32)], ["c", Vector3(5.5, Y1 + 0.2, -35)]])
 
 
 ## The Sanctum's hall, remembered the wrong way up: columns, statues and banners grow down out of the roof, the
 ## torches burn downward, and the chest is where a chest would be if you were standing on the ceiling.
 func _hall() -> void:
 	var r: Room = enter("hall")
-	var c := Vector3(27, Y1, -31)
-	r.back = c + Vector3(-7.0, 0.3, 0)
-	for e: Array in [[-5.4, -5.2], [0.0, -6.4], [5.0, -5.4], [-5.4, 5.2], [0.0, 6.4]]:
+	var c := Vector3(29, Y1, -31)
+	r.back = c + Vector3(-10.0, 0.3, 0)
+	for e: Array in [[-7.4, -6.8], [-1.0, -8.4], [5.6, -7.4], [-7.4, 6.8], [-1.0, 8.4], [5.6, 7.4]]:
 		var top := Vector3(c.x + e[0], Y1 + _roof_at(r, e[0], e[1]) + 0.2, c.z + e[1])
-		var ln: float = 6.4 if absf(e[0]) > 1.0 else 6.0
+		var ln: float = 7.4 if absf(e[0]) > 1.0 else 7.0
 		_part(_root, MeshKit.column([[-ln, 0.62, 0.62], [-ln + 0.35, 0.50, 0.50], [-ln + 0.5, 0.40, 0.40], [-0.8, 0.44, 0.44], [-0.3, 0.70, 0.70], [0.0, 0.86, 0.86]], 12), stone("hall"), top)
 		_part(_root, MeshKit.column([[0.0, 0.02, 0.02], [0.5, 0.30, 0.30], [0.7, 0.24, 0.24]], 9), stone("hall"), top - Vector3(0, ln + 0.68, 0))
 	# a proud bird on its plinth, head down, looking surprised
-	for e: Array in [[-2.6, -3.0, 0.4], [-2.6, 3.4, 2.4]]:
+	for e: Array in [[-3.8, -4.0, 0.4], [-3.8, 4.4, 2.4]]:
 		var y: float = _roof_at(r, e[0], e[1])
 		var up := Node3D.new()
 		up.position = Vector3(c.x + e[0], Y1 + y + 0.1, c.z + e[1])
@@ -276,16 +279,16 @@ func _hall() -> void:
 		up.add_child(bird)
 		_paint_bird(bird, Color(0.86, 0.58, 0.22))
 	# banners that hang up
-	for a: float in [0.55, 2.2, 2.75, 3.75, 4.3]:
-		var hold := hanging_cloth(r, a, 0.5, 1.5, 3.0, "bird", Color(0.70, 0.08, 0.06), Color(1.0, 0.74, 0.24))
+	for a: float in [0.62, 2.1, 2.55, 3.75, 4.2, 5.3]:
+		var hold := hanging_cloth(r, a, 0.5, 1.7, 3.0, "bird", Color(0.70, 0.08, 0.06), Color(1.0, 0.74, 0.24))
 		hold.rotate_object_local(Vector3.BACK, PI)
 	# two braziers that hang by their feet
-	for z: float in [-34.6, -27.4]:
+	for z: float in [-35.2, -26.8]:
 		var t := FireTarget.new()
-		t.position = Vector3(31.0, Y1 + 2.30, z)
+		t.position = Vector3(35.8, Y1 + 2.30, z)
 		t.rotation.x = PI
 		_root.add_child(t)
-		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(31.0, Y1 + 2.2, z), Vector3(31.05, Y1 + 4.4, z), Vector3(31.0, Y1 + _roof_at(r, 4.0, z + 31.0) + 0.2, z)]), [0.10, 0.06, 0.09], 7), iron(), Vector3.ZERO)
+		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(35.8, Y1 + 2.2, z), Vector3(35.85, Y1 + 4.4, z), Vector3(35.8, Y1 + _roof_at(r, 6.8, z + 31.0) + 0.2, z)]), [0.10, 0.06, 0.09], 7), iron(), Vector3.ZERO)
 		t.kindled.connect(_hall_warm)
 		hang.append(t)
 	# the gallery the chest is on (it thinks it is a floor), and bars down the front of it
@@ -295,20 +298,24 @@ func _hall() -> void:
 	gallery = Node3D.new()
 	room_.add_child(gallery)
 	_root = gallery
-	slab([PackedVector2Array([Vector2(33.0, -36.2), Vector2(38.4, -36.2), Vector2(38.4, -25.8), Vector2(33.0, -25.8)])], y5, 0.9, rings("hall", Vector2(27, -31)))
-	for e: Array in [[Vector3(33.2, y5 + 1.7, -31.0), Vector3(0.12, 3.6, 10.6)], [Vector3(35.6, y5 + 1.7, -36.1), Vector3(5.0, 3.6, 0.12)], [Vector3(35.6, y5 + 1.7, -25.9), Vector3(5.0, 3.6, 0.12)]]:
+	slab([PackedVector2Array([Vector2(38.0, -36.8), Vector2(43.6, -36.8), Vector2(43.6, -25.2), Vector2(38.0, -25.2)])], y5, 0.9, rings("hall", Vector2(29, -31)))
+	for e: Array in [[Vector3(38.2, y5 + 1.7, -31.0), Vector3(0.12, 3.6, 11.8)], [Vector3(40.7, y5 + 1.7, -36.7), Vector3(5.2, 3.6, 0.12)], [Vector3(40.7, y5 + 1.7, -25.3), Vector3(5.2, 3.6, 0.12)]]:
 		_gallery_bars.append(bars(e[0], e[1]))
 	for z: float in [-35.4, -31.0, -26.6]:          # (what holds it up goes down with it, through the floor)
-		_gallery_bars.append(_part(_root, MeshKit.tube(PackedVector3Array([Vector3(37.0, Y1 + 2.6, z), Vector3(35.6, Y1 + 3.6, z), Vector3(33.5, y5 - 0.8, z)]), [0.42, 0.34, 0.30], 8), stone("hall"), Vector3.ZERO))
-	chest_k1 = key_chest(Vector3(35.6, y5, -33.4), -PI * 0.5, false, "k1")
-	coal("hall", Vector3(35.0, y5, -28.4), "The color comes back to the room. It is still upside down, but it does not feel so sad anymore.\n---\nFlick: \"It's red! It was red all along, under the grey! Let's do another one!\"")
+		_gallery_bars.append(_part(_root, MeshKit.tube(PackedVector3Array([Vector3(42.0, Y1 + 2.6, z), Vector3(40.6, Y1 + 3.6, z), Vector3(38.5, y5 - 0.8, z)]), [0.42, 0.34, 0.30], 8), stone("hall"), Vector3.ZERO))
+	chest_k1 = key_chest(Vector3(40.6, y5, -33.4), -PI * 0.5, false, "k1")
+	coal("hall", Vector3(40.0, y5, -28.4), "The color comes back to the room. It is still upside down, but it does not feel so sad anymore.\n---\nFlick: \"It's red! It was red all along, under the grey! Let's do another one!\"")
 	_root = room_
-	carving(Vector3(22.0, Y1, -35.6), 0.35, T_HALL)
-	_light(Vector3(26, Y1 + 5.4, -31), Color(1.0, 0.70, 0.42), 3.2, 15.0)
-	_light(Vector3(35.0, y5 + 2.0, -31), Color(1.0, 0.72, 0.42), 1.8, 7.0)
-	still(Vector3(27, Y1 + 4, -31), Vector3(8, 3, 7))
+	carving(Vector3(22.6, Y1, -38.0), 0.35, T_HALL)
+	_light(Vector3(28, Y1 + 5.8, -31), Color(1.0, 0.70, 0.42), 3.6, 20.0)
+	_light(Vector3(21.5, Y1 + 3.6, -24.5), Color(1.0, 0.70, 0.42), 1.8, 11.0)
+	ash_floor(r, 6, 402)
+	for a: float in [1.25, 1.9, 4.45]:
+		sconce(r, a, 2.6, 1.6, 9.0)
+	_light(Vector3(40.0, y5 + 2.0, -31), Color(1.0, 0.72, 0.42), 2.0, 8.0)
+	still(Vector3(29, Y1 + 4, -31), Vector3(11, 4, 10), 80)
 	_say("hall", "You know this room. You have been in one just like it, but this one is upside down.\n---\nFlick: \"He put the floor on the ceiling!\"")
-	_pack("hall", "hall", [["kiln", Vector3(25.4, Y1 + 0.1, -31)], ["m", Vector3(27, Y1 + 3.0, -31)], ["c", Vector3(26, Y1 + 0.2, -35)]])
+	_pack("hall", "hall", [["kiln", Vector3(28.4, Y1 + 0.1, -31)], ["m", Vector3(30, Y1 + 3.0, -27)], ["c", Vector3(27, Y1 + 0.2, -37)]])
 
 
 ## Greys a bird, or gives a statue of one the colour it had.
@@ -318,7 +325,7 @@ func _paint_bird(bird: PhoenixModel, c: Color) -> void:
 
 
 func _roof_at(r: Room, dx: float, dz: float) -> float:
-	var hw: float = r.h * 0.6
+	var hw: float = r.h * (r as Cell).shoulder
 	var f: float = clampf(sqrt(pow(dx / r.rx, 2.0) + pow(dz / r.rz, 2.0)), 0.0, 1.0)
 	return hw + (r.h - hw) * sqrt(maxf(0.0, 1.0 - f * f))
 
@@ -337,8 +344,8 @@ func _hall_warm() -> void:
 		_gallery_bars.clear()
 		return
 	var ember: EmberPlayer = player()
-	if ember != null and here == "hall" and ember.global_position.x > 32.2 and ember.global_position.y < Y1 + 4.4:
-		ember.global_position.x = 31.4             # (not on top of her)
+	if ember != null and here == "hall" and ember.global_position.x > 37.2 and ember.global_position.y < Y1 + 4.4:
+		ember.global_position.x = 36.4             # (not on top of her)
 	Sfx.play("stone", -2.0, 0.5)
 	var tw := create_tween()
 	tw.tween_interval(0.5)
@@ -355,12 +362,12 @@ func _hall_warm() -> void:
 func _cloak() -> void:
 	var r: Room = enter("cloak")
 	var c := Vector3(-27, Y1, -31)
-	r.back = c + Vector3(6.2, 0.3, 0)
-	peg = foot_plate(c + Vector3(3.6, 0, 3.6), PI)
+	r.back = c + Vector3(8.2, 0.3, 0)
+	peg = foot_plate(c + Vector3(4.7, 0, 4.7), PI)
 	peg.changed.connect(_on_peg)
 	for i in 8:
 		var a: float = deg_to_rad(208.0 - i * 26.0)
-		var at := Vector3(c.x + cos(a) * 5.1, Y1, c.z + sin(a) * 5.1)
+		var at := Vector3(c.x + cos(a) * 6.65, Y1, c.z + sin(a) * 6.65)
 		if i == 7:
 			at = peg.position
 		var yaw: float = atan2(c.x - at.x, c.z - at.z)
@@ -372,14 +379,15 @@ func _cloak() -> void:
 		if i < 7:
 			_dress(hook, ROBES[i], i)
 	cloak_door = way_door("cloak", "bars", true, 0.35)
-	carving(c + Vector3(-2.0, 0, -5.4), 0.25, T_CLOAK)
-	_light(c + Vector3(0, 4.2, 0), Color(1.0, 0.86, 0.74), 2.6, 13.0)
+	carving(c + Vector3(-2.4, 0, -7.0), 0.25, T_CLOAK)
+	_light(c + Vector3(0, 5.0, 0), Color(1.0, 0.86, 0.74), 2.8, 16.0)
 	_light(peg.position + Vector3(0, 3.0, 0), Color(0.8, 0.88, 1.0), 2.0, 5.0)
-	still(c + Vector3(0, 2.6, 0), Vector3(7, 2, 7), 40)
-	for a: float in [0.6, 2.5, 5.7]:
+	still(c + Vector3(0, 2.6, 0), Vector3(9, 2.4, 9), 56)
+	for a: float in [0.6, 2.5, 3.6, 5.7]:
 		sconce(r, a, 2.5)
+	ash_floor(r, 7, 403)
 	pods(r, 5.0, 2.4, 8)
-	flakes(r, 9, 1.2, 77)
+	flakes(r, 14, 1.8, 77)
 	_say("cloak", "Seven old dresses are hanging on seven hooks. They are all just your size.\n---\nFlick: \"They would all fit you. How does he know your size?\"")
 
 
@@ -428,16 +436,16 @@ func _on_peg(down: bool) -> void:
 ## Bars from wall to wall, a plate on the near side, and a door on the far one that wants somebody on the plate.
 func _bars_() -> void:
 	var r: Room = enter("bars")
-	var c := Vector3(-27, Y1, -57)
-	r.back = c + Vector3(0, 0.3, 7.0)
-	bars(c + Vector3(0, 3.8, 0.4), Vector3(20.0, 7.6, 0.12))
-	for x: float in [-6.0, 0.0, 6.0]:
-		_part(_root, MeshKit.column([[0.0, 0.5, 0.5], [0.3, 0.32, 0.32], [6.6, 0.26, 0.26], [7.4, 0.5, 0.5]], 9), stone("ash"), c + Vector3(x, 0, 0.4))
-	bar_plate = foot_plate(c + Vector3(4.2, 0, 4.6), PI)
+	var c := Vector3(-30, Y1, -57)
+	r.back = c + Vector3(3.0, 0.3, 9.6)
+	bars(c + Vector3(0, 4.8, 0.4), Vector3(25.0, 9.6, 0.12))
+	for x: float in [-9.0, -4.5, 0.0, 4.5, 9.0]:
+		_part(_root, MeshKit.column([[0.0, 0.5, 0.5], [0.3, 0.32, 0.32], [7.0, 0.26, 0.26], [9.4, 0.5, 0.5]], 9), stone("ash"), c + Vector3(x, 0, 0.4))
+	bar_plate = foot_plate(c + Vector3(5.4, 0, 6.2), PI)
 	bar_door = way_door("bars", "head1", true, 0.4)
 	# two plates, one on each side, and both at once. (It used to be one plate and one door, which is what the
 	# Cloakroom next door has just asked.)
-	bar_plate2 = foot_plate(c + Vector3(-4.2, 0, -4.8), 0.0)
+	bar_plate2 = foot_plate(c + Vector3(-5.4, 0, -6.4), 0.0)
 	for p: FootPlate in [bar_plate, bar_plate2]:
 		p.changed.connect(func(down: bool) -> void:
 			if done("bars") or not down:
@@ -449,30 +457,31 @@ func _bars_() -> void:
 			elif once("one_plate"):
 				Sfx.play("stone", -9.0, 1.3)
 				tell("The far door shakes, but it does not open.\n---\nFlick: \"There's another plate like this one, on the OTHER side of the bars.\""))
-	carving(c + Vector3(-4.4, 0, 4.6), PI - 0.4, T_BARS)
-	_light(c + Vector3(0, 4.6, 5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
-	_light(c + Vector3(0, 4.6, -5.0), Color(0.8, 0.86, 1.0), 2.4, 12.0)
-	dress_room("bars", 6, [Vector3(-36.5, 0, -56.6), Vector3(-17.5, 0, -56.6)])
-	pots([c + Vector3(6.4, 0, 6.0), c + Vector3(-6.2, 0, -5.6)])
+	carving(c + Vector3(-5.8, 0, 6.6), PI - 0.4, T_BARS)
+	_light(c + Vector3(0, 5.4, 6.4), Color(0.8, 0.86, 1.0), 2.8, 15.0)
+	_light(c + Vector3(0, 5.4, -6.4), Color(0.8, 0.86, 1.0), 2.8, 15.0)
+	ash_floor(r, 8, 404)
+	dress_room("bars", 10, [Vector3(-42, 0, -56.6), Vector3(-18, 0, -56.6)])
+	pots([c + Vector3(8.6, 0, 7.8), c + Vector3(-8.8, 0, -7.4)])
 	_say("bars", "Flick: \"The plate is on this side, and the door is way over there. How can we do both?\"")
-	_pack("bars", "bars", [["c", c + Vector3(-3, 0.2, 2.6)], ["h", c + Vector3(4, 0.1, -4.5)]])
+	_pack("bars", "bars", [["c", c + Vector3(-4, 0.2, 4.0)], ["h", c + Vector3(5, 0.1, -6.0)]])
 
 
 func _attic() -> void:
 	var r: Room = enter("attic")
-	var c := Vector3(27, Y1, -56)
-	r.back = c + Vector3(0, 0.3, 5.0)
+	var c := Vector3(31, Y1, -57.5)
+	r.back = c + Vector3(-2.0, 0.3, 8.4)
 	var shard := Chest.new("hollow_shard", "There is a smaller chest inside the chest. He made it himself. Inside that one, you find an EMBER SHARD.")
-	shard.position = c + Vector3(-3.4, 0, -3.8)
+	shard.position = c + Vector3(-5.8, 0, -6.4)
 	shard.rotation.y = 0.7
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
 	# a heap of things that fell out of people's pockets, sorted
 	var it := Interactable.new("Look at the shelf", 2.2, func() -> void: tell("These are things that fell through the cracks in Hearthvale: a thimble, eleven buttons, a spoon, and one of Pip's marbles.\n\nSomeone has cleaned all of them.\n---\nFlick: \"Look, that's my other bootlace!\""))
-	it.position = c + Vector3(3.6, 1.0, -3.4)
+	it.position = c + Vector3(5.9, 1.0, -5.6)
 	_root.add_child(it)
 	var hold := Node3D.new()
-	hold.position = c + Vector3(4.6, 0, -4.4)
+	hold.position = c + Vector3(6.9, 0, -6.6)
 	hold.rotation.y = -0.8
 	_root.add_child(hold)
 	for y: float in [0.7, 1.35]:
@@ -481,10 +490,13 @@ func _attic() -> void:
 			_part(hold, [MeshKit.ring(0.05, 0.05, Vector2(0.02, 0.03), 10, 5), MeshKit.gem(5, 0.07, 0.05, 0.05, 0.03), MeshKit.column([[0.0, 0.06, 0.06], [0.12, 0.045, 0.045]], 8)][k % 3], paint("trinket%d" % (k % 4), [Color(0.8, 0.2, 0.1), Color(0.9, 0.7, 0.2), Color(0.3, 0.5, 0.7), Color(0.8, 0.8, 0.75)][k % 4]) if k % 3 != 0 else brass(), Vector3(-1.0 + k * 0.25, y + 0.09, 0.05))
 	for sx: float in [-1.1, 1.1]:
 		_part(hold, MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.06, 0.06]], 7), stone("ash"), Vector3(sx, 0, -0.1))
-	_light(c + Vector3(0, 3.6, 0), Color(0.8, 0.86, 1.0), 2.4, 11.0)
-	dress_room("attic", 5, [hold.position, shard.position])
-	spill([c + Vector3(1.2, 0.1, -5.0), c + Vector3(1.8, 0.1, -4.8)], 5)
-	_pack("attic", "attic", [["m", c + Vector3(2, 3.0, -2)], ["m", c + Vector3(-2, 3.0, -1)]])
+	_light(c + Vector3(0, 4.8, 0), Color(0.8, 0.86, 1.0), 2.8, 16.0)
+	ash_floor(r, 7, 405)
+	comb(c + Vector3(-8.0, 0, 3.4), 7, 1.3, 436)
+	keepsakes(c, 406)
+	dress_room("attic", 8, [hold.position, shard.position])
+	spill([c + Vector3(1.2, 0.1, -8.4), c + Vector3(1.8, 0.1, -8.2)], 5)
+	_pack("attic", "attic", [["m", c + Vector3(3, 3.0, -3)], ["m", c + Vector3(-3, 3.0, -1)]])
 
 
 ## A winding stair of ash, down one level.
@@ -547,13 +559,13 @@ static func sector2(c: Vector2, r0: float, r1: float, a0: float, a1: float) -> P
 ## lid, and the lid wants somebody on the plate.
 func _font() -> void:
 	var r: Room = enter("shrine")
-	var c := Vector3(0, Y2, -86)
-	r.back = Vector3(-8.0, Y2 + 0.3, -84.0)
+	var c := Vector3(0, Y2, -89)
+	r.back = Vector3(-11.0, Y2 + 0.3, -84.4)
 	# the wall, and the hole in it
 	var hz: float = FONT.y
-	var leaf := _slab_wall(Vector3(ALCOVE_X, Y2 + 1.8, -79.6), Vector3(0.74, 3.6, 3.2))
+	var leaf := _slab_wall(Vector3(ALCOVE_X, Y2 + 1.8, -82.6), Vector3(0.74, 3.6, 3.2))
 	leaf.set_meta("leaf", true)
-	for e: Array in [[-74.6, -78.0, 0.0, 9.0], [-78.0, -81.2, 3.6, 9.0], [-81.2, hz + 0.55, 0.0, 9.0], [hz - 0.55, -97.4, 0.0, 9.0], [hz + 0.55, hz - 0.55, 0.0, HOLE_Y - 0.35], [hz + 0.55, hz - 0.55, HOLE_Y + 0.92, 9.0]]:
+	for e: Array in [[-75.4, -81.0, 0.0, 10.8], [-81.0, -84.2, 3.6, 10.8], [-84.2, hz + 0.55, 0.0, 10.8], [hz - 0.55, -103.0, 0.0, 10.8], [hz + 0.55, hz - 0.55, 0.0, HOLE_Y - 0.35], [hz + 0.55, hz - 0.55, HOLE_Y + 0.92, 10.8]]:
 		_slab_wall(Vector3(ALCOVE_X, Y2 + (float(e[2]) + float(e[3])) * 0.5, (float(e[0]) + float(e[1])) * 0.5), Vector3(0.8, float(e[3]) - float(e[2]), float(e[0]) - float(e[1])))
 	_part(_root, MeshKit.ring(0.80, 0.86, Vector2(0.16, 0.16), 24, 7), brass(), Vector3(ALCOVE_X - 0.44, Y2 + HOLE_Y + 0.13, hz)).rotation.z = PI * 0.5
 	shutter = StaticBody3D.new()
@@ -563,7 +575,7 @@ func _font() -> void:
 	_part(shutter, MeshKit.column([[-0.07, 0.72, 0.72], [0.0, 0.78, 0.78], [0.07, 0.72, 0.72]], 20), brass(), Vector3.ZERO).rotation.z = PI * 0.5
 	for k in 6:
 		_part(shutter, MeshKit.tube(PackedVector3Array([Vector3(-0.09, 0, 0), Vector3(-0.09, sin(k * 1.047) * 0.66, cos(k * 1.047) * 0.66)]), [0.05, 0.03], 6), iron(), Vector3.ZERO)
-	shutter_plate = foot_plate(Vector3(-6.2, Y2, -91.4), -PI * 0.5)
+	shutter_plate = foot_plate(Vector3(-6.6, Y2, -95.6), -PI * 0.5)
 	shutter_plate.changed.connect(func(down: bool) -> void: _slide_shutter(down, false))
 	# the water: a pillar, and a stream
 	stand_water("pillar", disc_poly(FONT, 1.35, 22), Y2, Y2 + 5.3, Vector3.ZERO, false)
@@ -587,22 +599,25 @@ func _font() -> void:
 			tell("The water comes back. It stands in the air, as if there were a glass around it.\n---\nFlick: \"Water can't do that! But I'm not going to complain.\""))
 	# the alcove
 	font_door = way_door("shrine", "forge", true, 0.35)
-	coal("shrine", Vector3(8.6, Y2, -83.6), "The walls turn blue, one tile at a time. Far away you can hear water running.")
-	font_it = lever(Vector3(8.6, Y2, -91.6), -PI * 0.5 - 0.3, "Pull the chain", func() -> void:
+	coal("shrine", Vector3(10.8, Y2, -86.2), "The walls turn blue, one tile at a time. Far away you can hear water running.")
+	font_it = lever(Vector3(11.0, Y2, -95.0), -PI * 0.5 - 0.3, "Pull the chain", func() -> void:
 		if done("font"):
 			tell("Both ways are open.")
 			return
 		mark("font")
 		_open_font(false))[0]
 	# a way back through the wall, shut from this side
-	carving(Vector3(-4.8, Y2, -79.0), PI + 0.5, T_FONT)
-	_light(Vector3(-3, Y2 + 5.6, -85), Color(0.66, 0.96, 1.0), 3.0, 15.0)
-	_light(Vector3(8.0, Y2 + 4.0, -86), Color(0.66, 0.96, 1.0), 2.2, 9.0)
-	still(Vector3(-3, Y2 + 3, -86), Vector3(7, 3, 8))
-	dress_room("shrine", 7, [Vector3(5.4, 0, -76), Vector3(5.4, 0, -96), Vector3(8.6, 0, -92)])
-	pots([Vector3(-8.0, Y2, -90.8), Vector3(8.6, Y2, -79.6)])
+	carving(Vector3(-6.0, Y2, -79.4), PI + 0.5, T_FONT)
+	_light(Vector3(-3, Y2 + 6.4, -88), Color(0.66, 0.96, 1.0), 3.4, 19.0)
+	_light(Vector3(10.6, Y2 + 4.4, -89), Color(0.66, 0.96, 1.0), 2.4, 12.0)
+	inlay(Vector3(FONT.x, Y2, FONT.y), 3.4, 0.22, "shrine")
+	inlay(Vector3(FONT.x, Y2, FONT.y), 6.2, 0.16, "shrine")
+	ash_floor(r, 6, 407)
+	still(Vector3(-3, Y2 + 3.6, -89), Vector3(10, 3.6, 11), 80)
+	dress_room("shrine", 11, [Vector3(7.4, 0, -76.6), Vector3(7.4, 0, -101.6), Vector3(12.6, 0, -95)])
+	pots([Vector3(-11.4, Y2, -94.6), Vector3(10.4, Y2, -80.0)])
 	_say("shrine", "This looks like the shrine under the lake, but there is no water in it.")
-	_pack("shrine", "shrine", [["m", Vector3(-2, Y2 + 3, -84)], ["stilt", Vector3(1.4, Y2 + 0.1, -87)]], func() -> bool: return player().global_position.x < ALCOVE_X)
+	_pack("shrine", "shrine", [["m", Vector3(-3, Y2 + 3, -84)], ["stilt", Vector3(2.0, Y2 + 0.1, -86.0)]], func() -> bool: return player().global_position.x < ALCOVE_X)
 
 
 ## At its top the pillar leans over into the stream; and the stream keeps to its own middle.
@@ -675,13 +690,13 @@ func _open_font(at_once: bool) -> void:
 ## Three furnaces' worth of cold. Two hearths, each with a bellows that has to be stood on, and a flue over the middle.
 func _forge() -> void:
 	var r: Room = enter("forge")
-	var c := Vector3(28, Y2, -86)
-	r.back = Vector3(21.0, Y2 + 0.3, -86)
+	var c := Vector3(31, Y2, -90)
+	r.back = Vector3(21.6, Y2 + 0.3, -89)
 	for sx: float in [-1.0, 1.0]:
-		var p := foot_plate(Vector3(c.x + sx * 6.2, Y2, -86.4), PI, 1.05)
+		var p := foot_plate(Vector3(c.x + sx * 6.2, Y2, -94.4), PI, 1.05)
 		bellows.append(p)
 		var f := Furnace.new(p, stone("forge"), iron())
-		f.position = Vector3(c.x + sx * 5.6, Y2, -92.0)
+		f.position = Vector3(c.x + sx * 5.6, Y2, -100.0)
 		f.rotation.y = -sx * 0.30
 		_root.add_child(f)
 		fires.append(f)
@@ -689,33 +704,36 @@ func _forge() -> void:
 		_bellows(p, f, sx)
 	# the loft over the flue
 	var y5: float = Y2 + 5.0
-	slab([PackedVector2Array([Vector2(24.4, -97.0), Vector2(31.6, -97.0), Vector2(31.6, -93.2), Vector2(24.4, -93.2)])], y5, 0.8, rings("forge", Vector2(28, -86)))
-	bars(Vector3(28, y5 + 1.8, -93.3), Vector3(7.4, 3.7, 0.12))
-	bars(Vector3(24.5, y5 + 1.8, -95.2), Vector3(0.12, 3.7, 3.8))
-	bars(Vector3(31.5, y5 + 1.8, -95.2), Vector3(0.12, 3.7, 3.8))
-	for x: float in [24.9, 31.1]:
-		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, Y2 - 0.1, -94.4), Vector3(x, Y2 + 2.4, -94.3), Vector3(x, y5 - 0.7, -93.9)]), [0.55, 0.42, 0.5], 9), stone("forge"), Vector3.ZERO)
-		WorldProps.cyl(WorldProps.body(_root as Node3D, Vector3(x, Y2, -94.4)), 0.45, 4.4)
+	slab([PackedVector2Array([Vector2(27.4, -105.0), Vector2(34.6, -105.0), Vector2(34.6, -101.2), Vector2(27.4, -101.2)])], y5, 0.8, rings("forge", Vector2(31, -90)))
+	bars(Vector3(31, y5 + 1.8, -101.3), Vector3(7.4, 3.7, 0.12))
+	bars(Vector3(27.5, y5 + 1.8, -103.2), Vector3(0.12, 3.7, 3.8))
+	bars(Vector3(34.5, y5 + 1.8, -103.2), Vector3(0.12, 3.7, 3.8))
+	for x: float in [27.9, 34.1]:
+		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, Y2 - 0.1, -102.4), Vector3(x, Y2 + 2.4, -102.3), Vector3(x, y5 - 0.7, -101.9)]), [0.55, 0.42, 0.5], 9), stone("forge"), Vector3.ZERO)
+		WorldProps.cyl(WorldProps.body(_root as Node3D, Vector3(x, Y2, -102.4)), 0.45, 4.4)
 	_part(_root, MeshKit.ring(1.75, 1.75, Vector2(0.18, 0.12), 30, 7), iron(), Vector3(FLUE.x, Y2 + 0.07, FLUE.z))
 	for k in 7:
 		_part(_root, MeshKit.tube(PackedVector3Array([Vector3(FLUE.x - 1.6 + k * 0.53, Y2 + 0.06, FLUE.z - 1.72 * sqrt(1.0 - pow((k - 3) / 3.4, 2.0))), Vector3(FLUE.x - 1.6 + k * 0.53, Y2 + 0.06, FLUE.z + 1.72 * sqrt(1.0 - pow((k - 3) / 3.4, 2.0)))]), [0.05, 0.05], 5), iron(), Vector3.ZERO)
 	_part(_root, _ball, soot_mat(), Vector3(FLUE.x, Y2, FLUE.z), Vector3(1.7, 0.02, 1.7))
-	chest_k2 = key_chest(Vector3(26.0, y5, -95.4), 0.3, false, "k2")
-	coal("forge", Vector3(30.0, y5, -95.4), "Both fireplaces are burning, and this time they keep on burning.\n---\nFlick: \"Now it looks like a real forge!\"")
+	chest_k2 = key_chest(Vector3(29.0, y5, -103.4), 0.3, false, "k2")
+	coal("forge", Vector3(33.0, y5, -103.4), "Both fireplaces are burning, and this time they keep on burning.\n---\nFlick: \"Now it looks like a real forge!\"")
 	# somebody to be the third
-	smith = lie_down(KeepEcho.shape({"apron": true, "cap": true, "left": Vector3(0.3, 0.9, 0.2), "right": Vector3(-0.3, 0.8, 0.25)}), 1.7, Vector3(21.6, Y2 + 0.03, -80.6))
-	sigh(Vector3(33.6, Y2 + 0.02, -80.4))
-	carving(Vector3(24.8, Y2, -79.2), PI - 0.3, T_FORGE)
+	smith = lie_down(KeepEcho.shape({"apron": true, "cap": true, "left": Vector3(0.3, 0.9, 0.2), "right": Vector3(-0.3, 0.8, 0.25)}), 1.7, Vector3(22.6, Y2 + 0.03, -83.4))
+	sigh(Vector3(38.2, Y2 + 0.02, -81.6))
+	carving(Vector3(26.4, Y2, -79.4), PI - 0.3, T_FORGE)
 	# anvils, and what was being made
-	for e: Array in [[28.0, -84.6, 0.5], [25.4, -88.6, 2.2]]:
+	for e: Array in [[36.6, -88.2, 0.5], [25.6, -91.0, 2.2]]:
 		_anvil(Vector3(e[0], Y2, e[1]), e[2])
 	lock_ledge2 = way_lock("forge", "ledge2", "l2", 0.3)
-	_light(c + Vector3(0, 8.0, 1.0), Color(1.0, 0.58, 0.30), 3.2, 18.0)
-	_light(Vector3(28, y5 + 2.2, -95), Color(1.0, 0.60, 0.32), 1.6, 6.0)
-	dress_room("forge", 6, [Vector3(28, 0, -96), Vector3(22, 0, -94), Vector3(34, 0, -94), Vector3(21, 0, -80)])
-	pots([Vector3(35.0, Y2, -83.0), Vector3(35.4, Y2, -84.4)])
+	_light(c + Vector3(0, 8.4, 3.0), Color(1.0, 0.58, 0.30), 3.6, 23.0)
+	_light(Vector3(31, y5 + 2.2, -103), Color(1.0, 0.60, 0.32), 1.8, 7.0)
+	ash_floor(r, 8, 408)
+	for e: Array in [[22.4, -94.6, 0.3], [40.6, -90.6, -0.2]]:
+		crate(Vector3(e[0], Y2, e[1]), Vector3(1.3, 0.8, 1.9), e[2], char_wood())
+	dress_room("forge", 10, [Vector3(31, 0, -104), Vector3(25, 0, -102), Vector3(37, 0, -102), Vector3(20, 0, -83)])
+	pots([Vector3(41.0, Y2, -86.0), Vector3(41.4, Y2, -87.4)])
 	_say("forge", "There are two cold fireplaces here. Someone has swept up the ash of a smith and left it by the wall.\n---\nFlick: \"He keeps everything so tidy.\"")
-	_pack("forge", "forge", [["c", Vector3(27, Y2 + 0.2, -82)], ["temper", Vector3(28.6, Y2 + 0.1, -87)]])
+	_pack("forge", "forge", [["c", Vector3(28, Y2 + 0.2, -82)], ["temper", Vector3(31.6, Y2 + 0.1, -87)]])
 
 
 func _bellows(p: FootPlate, f: Furnace, sx: float) -> void:
@@ -774,30 +792,34 @@ func _forge_heat() -> void:
 
 func _ledge2() -> void:
 	var r: Room = enter("ledge2")
-	r.back = Vector3(31.5, Y2 + 0.3, -58)
+	r.back = Vector3(36.0, Y2 + 0.3, -58)
 	lip("ledge2", "w", -58.0, 4.6, 4.4)
 	web2 = curtain("ledge2", "w", -58.0, 4.6, 6.0)
 	var it := Interactable.new("Look down", 2.4, func() -> void: tell("You are closer now. The black spikes are burnt branches.\n---\nFlick: \"It looks like a crown.\"\n---\nThere is another ledge like this one on the other side of the dark, one floor down."))
 	it.position = Vector3(15.8, Y2 + 1.0, -58)
 	_root.add_child(it)
-	_light(Vector3(28, Y2 + 5.0, -58), Color(0.8, 0.86, 1.0), 2.6, 14.0)
+	_light(Vector3(31, Y2 + 5.4, -58), Color(0.8, 0.86, 1.0), 3.0, 18.0)
+	ash_floor(r, 8, 409)
+	comb(Vector3(24.6, Y2, -51.6), 8, 1.2, 433)
+	comb(Vector3(38.6, Y2, -61.4), 11, 1.8, 434)
+	comb(Vector3(27.0, Y2, -65.4), 4, 0.8, 435)
 	_light(Vector3(18.5, Y2 + 2.4, -58), Color(0.7, 0.8, 1.0), 1.4, 8.0)
-	still(Vector3(26, Y2 + 3, -58), Vector3(8, 3, 8))
-	dress_room("ledge2", 7, [Vector3(18.5, 0, -58)])
-	pots([Vector3(35.2, Y2, -62.4), Vector3(34.3, Y2, -62.9)])
-	_pack("ledge2", "ledge2", [["D", Vector3(27, Y2 + 0.1, -57)], ["c", Vector3(31, Y2 + 0.2, -54)]])
+	still(Vector3(29, Y2 + 3, -58), Vector3(11, 3, 9), 80)
+	dress_room("ledge2", 10, [Vector3(18.5, 0, -58)])
+	pots([Vector3(40.8, Y2, -64.8), Vector3(39.8, Y2, -65.4)])
+	_pack("ledge2", "ledge2", [["D", Vector3(30, Y2 + 0.1, -57)], ["c", Vector3(34, Y2 + 0.2, -52)]])
 
 
 func _quiet() -> void:
 	var r: Room = enter("quiet")
-	var c := Vector3(28, Y2, -31)
-	r.back = c + Vector3(0, 0.3, -5.0)
+	var c := Vector3(31, Y2, -33.5)
+	r.back = c + Vector3(0, 0.3, -8.4)
 	var shard := Chest.new("hollow_shard2", "You find an EMBER SHARD on a piece of cloth.\n\nHe has folded the cloth just the way you do.")
-	shard.position = c + Vector3(3.4, 0, 3.6)
+	shard.position = c + Vector3(5.8, 0, 6.2)
 	shard.rotation.y = PI + 0.7
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
-	carving(c + Vector3(-3.6, 0, 3.4), PI - 0.8, T_QUIET, "Read the wall")
+	carving(c + Vector3(-5.6, 0, 5.6), PI - 0.8, T_QUIET, "Read the wall")
 	var list: Array = []
 	for k in 46:       # the lines of it, going up the wall
 		var a: float = deg_to_rad(60.0 + (k % 9) * 14.0)
@@ -805,10 +827,14 @@ func _quiet() -> void:
 		var t: Transform3D = wall_spot(r, a, 0.18, y)
 		list.append([MeshKit.tube(PackedVector3Array([Vector3(-0.62, 0.02, 0), Vector3(-0.2, -0.02, 0.02), Vector3(0.25, 0.03, 0.02), Vector3(0.6, 0, 0)]), [0.02, 0.028, 0.024, 0.014], 5, Vector3.UP), t])
 	_part(_root, bunch(list), soot_mat(), Vector3.ZERO)
-	_light(c + Vector3(0, 3.8, 0), Color(0.8, 0.86, 1.0), 2.4, 11.0)
-	dress_room("quiet", 4, [shard.position, c + Vector3(-4, 0, 4), c + Vector3(0, 0, 7)])
-	spill([c + Vector3(-1, 0.1, 4.8), c + Vector3(0.2, 0.1, 5.2)], 5)
-	_pack("quiet", "quiet", [["g", c + Vector3(-2, 0.1, 1)], ["g", c + Vector3(3, 0.1, -1)]])
+	_light(c + Vector3(0, 4.8, 0), Color(0.8, 0.86, 1.0), 2.8, 16.0)
+	inlay(c, 3.0, 0.14, "ash")
+	inlay(c, 4.6, 0.14, "ash")
+	inlay(c, 6.2, 0.14, "ash")
+	ash_floor(r, 6, 410)
+	dress_room("quiet", 7, [shard.position, c + Vector3(-6.4, 0, 6.4), c + Vector3(0, 0, 10.6)])
+	spill([c + Vector3(-1, 0.1, 8.0), c + Vector3(0.2, 0.1, 8.4)], 5)
+	_pack("quiet", "quiet", [["g", c + Vector3(-3.4, 0.1, 1.6)], ["g", c + Vector3(4.4, 0.1, -1)]])
 
 
 func _restore_upper() -> void:

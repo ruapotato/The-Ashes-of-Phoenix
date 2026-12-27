@@ -20,6 +20,7 @@ extends HollowLower
 ## One file to a stretch: hollow_kit <- _upper <- _middle <- _lower <- this. HollowOther and HollowKing are who is in it.
 
 const BOTTOM := Vector3(0, Y6, -58)
+const NEST_R := 19.6                      # from the light in the middle to the wall of the nest
 const LEDGES: Array = [["ledge1", Y1], ["ledge2", Y2], ["ledge3", Y3], ["ledge4", Y4]]
 
 var king: HollowKing
@@ -54,7 +55,7 @@ func _init() -> void:
 	_plan_upper()
 	_plan_middle()
 	_plan_lower()
-	_chamber("bottom", "The Bottom of the Dark", "ash", BOTTOM, 15.5, 15.5, 5.0, {"p": 2.0, "piers": 0, "crown": true})
+	_chamber("bottom", "The Bottom of the Dark", "ash", BOTTOM, NEST_R, NEST_R, 6.0, {"p": 2.0, "piers": 0, "crown": true})
 	join("plaza", "bottom")
 	_grow()
 	_build_void()
@@ -102,7 +103,7 @@ func respawn_point() -> Array:
 	refill_fights()
 	if king_state == 1 and king != null:
 		king.begin.call_deferred(king.phase)
-		return [BOTTOM + Vector3(0, 0.3, 11.0), PI]
+		return [BOTTOM + Vector3(0, 0.3, 14.6), PI]
 	return [checkpoint, PI]
 
 
@@ -122,7 +123,7 @@ func _build_void() -> void:
 	var g := RandomNumberGenerator.new()
 	g.seed = 88
 	# the great root of the Roost, that comes down one side of the dark and feels its way to the bottom
-	var pts := MeshKit.bezier(Vector3(6.0, 88.0, -68.0), Vector3(16.0, 48.0, -75.0), Vector3(8.5, 14.0, -73.0), Vector3(11.0, -13.0, -69.0), 16)
+	var pts := MeshKit.bezier(Vector3(6.0, 88.0, -68.0), Vector3(16.0, 48.0, -75.0), Vector3(9.0, 14.0, -73.5), Vector3(16.0, -13.0, -73.0), 16)
 	root(pts, 2.3, 0.9, "root", true)
 	for k in 9:
 		var u: float = 0.12 + k * 0.095
@@ -188,7 +189,7 @@ func _tick_dark(ember: EmberPlayer, delta: float) -> void:
 		_find_lost(ember, delta)
 		return
 	var limit: float = Y4 - 6.0 if done("ledge4") else (Y3 - 6.0 if done("ledge2") else Y1 - 8.0)
-	if p.y < limit and p.y > -20.0 and room_at(p) == "" and flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < 21.0 and not in_keep(p):
+	if p.y < limit and p.y > -20.0 and room_at(p) == "" and flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < 23.0 and not in_keep(p):
 		_hand_back(ember)
 		return
 	_find_lost(ember, delta)
@@ -205,7 +206,7 @@ func _hand_back(ember: EmberPlayer) -> void:
 ## Between the rooms, on top of one, or gone out through a crack: nobody stays lost in here.
 func _find_lost(ember: EmberPlayer, delta: float) -> void:
 	var p: Vector3 = ember.global_position
-	var in_dark: bool = flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < 19.0 and p.y > Y6 - 2.0
+	var in_dark: bool = flat_dist(p, Vector3(EYE.x, 0, EYE.y)) < (NEST_R + 2.5 if p.y < Y6 + 10.0 else 19.0) and p.y > Y6 - 2.0
 	if ember.hatching or ember.frozen or in_keep(p) or here in ["warm", "plaza"] and p.y < 0.5 or in_dark and not ember.is_on_floor():
 		_lost = 0.0
 	else:
@@ -256,16 +257,16 @@ const T_KING := "HIS HANDS ARE EMPTY. HE WILL HOLD\nWHAT SHE LEAVES BEHIND, AND 
 
 func _build_bottom() -> void:
 	var r: Room = enter("bottom")
-	r.back = BOTTOM + Vector3(0, 0.3, 11.0)
+	r.back = BOTTOM + Vector3(0, 0.3, 14.6)
 	# a nest, built by hand by something with very long hands, out of everything that ever burned
 	var g := RandomNumberGenerator.new()
 	g.seed = 61
 	var burnt := Mats.toon(Color(0.050, 0.042, 0.046), {"color2": Color(0.17, 0.13, 0.125), "gradient": 1.0, "outline": 0.0, "grain": 0.6, "grain_scale": 2.4, "rim": 0.5, "rim_color": Color(1.0, 0.62, 0.36)})
 	var list: Array = []
-	for i in 120:
+	for i in 170:
 		var a: float = i * 2.399
-		var y: float = -0.3 + 4.4 * fposmod(i * 0.377, 1.0)
-		var rr: float = 13.7 + 1.1 * (y / 4.4) + g.randf_range(-0.4, 0.5)
+		var y: float = -0.3 + 5.2 * fposmod(i * 0.377, 1.0)
+		var rr: float = NEST_R - 1.8 + 1.1 * (y / 5.2) + g.randf_range(-0.4, 0.5)
 		var ln: float = g.randf_range(0.30, 0.55)
 		var tilt: float = g.randf_range(-1.6, 1.6)
 		var pts := PackedVector3Array()
@@ -275,12 +276,14 @@ func _build_bottom() -> void:
 		var w: float = g.randf_range(0.10, 0.30)
 		list.append([MeshKit.tube(pts, [w * 0.4, w, w * 1.05, w * 0.95, w * 0.7, w * 0.15], 6, Vector3.UP), Transform3D(Basis.IDENTITY, BOTTOM)])
 	# and round the rim of it, points
-	for i in 19:
-		var a: float = TAU * i / 19.0
-		var tall: float = 6.0 + 4.2 * absf(sin(i * 1.9))
+	for i in 25:
+		var a: float = TAU * i / 25.0
+		var tall: float = 7.0 + 4.6 * absf(sin(i * 1.9))
 		var o := Vector3(cos(a), 0, sin(a))
+		if o.x < -0.6 or o.z < -0.6:
+			tall = minf(tall, 7.4)              # (there are rooms over these)
 		var side := Vector3(-sin(a), 0, cos(a)) * g.randf_range(-1.2, 1.2)
-		var pts := MeshKit.bezier(o * 15.0 + Vector3(0, -0.4, 0), o * 16.6 + Vector3(0, tall * 0.35, 0) + side * 0.4, o * 15.8 + Vector3(0, tall * 0.7, 0) + side, o * (13.0 + g.randf() * 1.4) + Vector3(0, tall, 0) + side * 1.6, 9)
+		var pts := MeshKit.bezier(o * (NEST_R - 0.5) + Vector3(0, -0.4, 0), o * (NEST_R + 1.1) + Vector3(0, tall * 0.35, 0) + side * 0.4, o * (NEST_R + 0.3) + Vector3(0, tall * 0.7, 0) + side, o * (NEST_R - 2.6 + g.randf() * 1.4) + Vector3(0, tall, 0) + side * 1.6, 9)
 		var w: float = g.randf_range(0.34, 0.62)
 		list.append([MeshKit.tube(pts, [w * 1.3, w * 1.1, w, w * 0.9, w * 0.8, w * 0.66, w * 0.5, w * 0.34, w * 0.18, 0.02], 7), Transform3D(Basis.IDENTITY, BOTTOM)])
 		if i % 2 == 0:
@@ -290,9 +293,9 @@ func _build_bottom() -> void:
 	# it is as solid as it looks, and wide enough on top to come down on
 	var rim_ := StaticBody3D.new()
 	_root.add_child(rim_)
-	for i in 36:
-		var a: float = TAU * i / 36.0
-		WorldProps.collider(rim_, Vector3(2.8, 4.2, 2.8), BOTTOM + Vector3(cos(a) * 14.75, 2.0, sin(a) * 14.75), Vector3(0, -a, 0))
+	for i in 48:
+		var a: float = TAU * i / 48.0
+		WorldProps.collider(rim_, Vector3(2.8, 4.9, 2.8), BOTTOM + Vector3(cos(a) * (NEST_R - 0.75), 2.35, sin(a) * (NEST_R - 0.75)), Vector3(0, -a, 0))
 	# the light he left on
 	var bed: Array = []
 	for k in 16:
@@ -308,30 +311,31 @@ func _build_bottom() -> void:
 	_root.add_child(pool_)
 	_heart_light = OmniLight3D.new()
 	_heart_light.light_color = Color(1.0, 0.62, 0.30)
-	_heart_light.light_energy = 3.2
-	_heart_light.omni_range = 19.0
+	_heart_light.light_energy = 3.6
+	_heart_light.omni_range = 25.0
 	_heart_light.omni_attenuation = 0.9
 	_heart_light.position = BOTTOM + Vector3(0, 2.4, 0.4)
 	_root.add_child(_heart_light)
-	for a: float in [0.8, 2.4, 3.9, 5.5]:
+	for a: float in [0.6, 1.65, 2.7, 3.75, 4.8, 5.85]:
 		var l := OmniLight3D.new()
 		l.light_color = Color(0.60, 0.70, 1.0)
-		l.light_energy = 1.5
-		l.omni_range = 12.0
-		l.position = BOTTOM + Vector3(cos(a) * 9.0, 5.0, sin(a) * 9.0)
+		l.light_energy = 1.7
+		l.omni_range = 14.0
+		l.position = BOTTOM + Vector3(cos(a) * 12.4, 5.0, sin(a) * 12.4)
 		_root.add_child(l)
-	still(BOTTOM + Vector3(0, 4, 0), Vector3(12, 4, 12), 90)
+	still(BOTTOM + Vector3(0, 4, 0), Vector3(16, 4, 16), 140)
+	_nest_floor(burnt)
 	# ---- the cold that comes up, what stands above it, and where the dark breathes
 	_flood = MeshInstance3D.new()
-	_flood.mesh = MeshKit.column([[0.0, 15.2, 15.2], [0.02, 15.2, 15.2]], 48)
+	_flood.mesh = MeshKit.column([[0.0, NEST_R - 0.3, NEST_R - 0.3], [0.02, NEST_R - 0.3, NEST_R - 0.3]], 56)
 	_flood.material_override = ash_mat("flood", 0.9, 0.0, Color(0.50, 0.53, 0.62), Color(0.20, 0.22, 0.28))
 	_flood.position = BOTTOM + Vector3(0, -0.6, 0)
 	_flood.visible = false
 	_root.add_child(_flood)
-	for k in 5:
-		var a: float = TAU * k / 5.0 + 0.94
+	for k in 7:
+		var a: float = TAU * k / 7.0 + 0.94
 		var b := StaticBody3D.new()
-		b.position = BOTTOM + Vector3(cos(a) * 8.4, -1.5, sin(a) * 8.4)
+		b.position = BOTTOM + Vector3(cos(a) * 11.0, -1.5, sin(a) * 11.0)
 		b.set_meta("at", b.position + Vector3(0, 1.5, 0))
 		_root.add_child(b)
 		var sticks: Array = []
@@ -348,7 +352,7 @@ func _build_bottom() -> void:
 	for k in 3:
 		var a: float = TAU * k / 3.0 + 0.30
 		var w := Wind.new(Vector3(3.6, 15.0, 3.6), Vector3(0, 8.5, 0), Color(0.70, 0.84, 1.0))
-		w.position = BOTTOM + Vector3(cos(a) * 5.6, 7.0, sin(a) * 5.6)
+		w.position = BOTTOM + Vector3(cos(a) * 7.0, 7.0, sin(a) * 7.0)
 		w.pulse = Vector2(5.0, 2.5)
 		w.phase = k * 2.5
 		w.on = false
@@ -359,16 +363,16 @@ func _build_bottom() -> void:
 	for k in 5:
 		var a: float = TAU * k / 5.0 + PI * 0.5 + 0.63
 		var t := FireTarget.new()
-		t.position = BOTTOM + Vector3(cos(a) * 10.8, 0, sin(a) * 10.8)
+		t.position = BOTTOM + Vector3(cos(a) * 14.2, 0, sin(a) * 14.2)
 		_root.add_child(t)
 		t.visible = false
 		(t.get_child(t.get_child_count() - 1) as CollisionShape3D).disabled = true
 		lamps5.append(t)
 	var stand: Array = []
 	for a: float in [0.28, 0.35, 2.84, 2.91, 4.10, 5.35]:
-		stand.append(BOTTOM + Vector3(cos(a) * 12.3, 0, sin(a) * 12.3))
+		stand.append(BOTTOM + Vector3(cos(a) * 16.2, 0, sin(a) * 16.2))
 	fight_pots("king", stand, func() -> int: return 2 if _boss_beaten() else king_state)
-	carving(BOTTOM + Vector3(2.7, 0, 11.9), PI + 0.22, T_KING)
+	carving(BOTTOM + Vector3(3.4, 0, 15.4), PI + 0.22, T_KING)
 	king = HollowKing.new(self)
 	king.home = BOTTOM
 	king.position = BOTTOM + Vector3(0, 0.02, -2.2)
@@ -382,12 +386,44 @@ func _build_bottom() -> void:
 	king.add_child(take_it)
 
 
+## The floor of the nest: the prints of somebody who has walked round the same light for a very long time, what he has
+## swept up against the wall, and the twigs that were left over.
+func _nest_floor(burnt: Material) -> void:
+	var r: Room = R("bottom")
+	ash_floor(r, 14, 420)
+	var g := RandomNumberGenerator.new()
+	g.seed = 421
+	for k in 46:                 # long, narrow and bare, and further apart than hers
+		var a: float = TAU * k / 46.0
+		boot_print(BOTTOM + Vector3(cos(a) * (6.4 + (0.26 if k % 2 == 0 else -0.26)), 0.018, sin(a) * (6.4 + (0.26 if k % 2 == 0 else -0.26))), -a, k % 2 == 0, 1.5, false, 0.8)
+	var list: Array = []
+	for i in 60:
+		var a: float = g.randf() * TAU
+		var rr: float = lerpf(9.0, NEST_R - 3.2, sqrt(g.randf()))
+		var ln: float = g.randf_range(0.4, 1.3)
+		var w: float = g.randf_range(0.02, 0.06)
+		list.append([MeshKit.tube(PackedVector3Array([Vector3(-ln, 0.03, 0), Vector3(-ln * 0.2, 0.05, 0.08), Vector3(ln * 0.5, 0.04, 0), Vector3(ln, 0.09, -0.08)]), [w * 0.5, w, w * 0.8, 0.008], 5, Vector3.UP), Transform3D(Basis(Vector3.UP, g.randf() * TAU), BOTTOM + Vector3(cos(a) * rr, 0.0, sin(a) * rr))])
+	# two rounds of them laid end to end, as a bird begins a nest, that he never built any higher
+	for ring_: float in [4.4, 12.9]:
+		var n: int = int(ring_ * 5.0)
+		for i in n:
+			var a: float = TAU * (i + g.randf_range(-0.3, 0.3)) / n
+			var rr: float = ring_ + g.randf_range(-0.22, 0.22)
+			var half: float = g.randf_range(0.8, 1.5) / rr
+			var pts := PackedVector3Array()
+			for k in 5:
+				var b: float = a + half * (k / 2.0 - 1.0)
+				pts.append(Vector3(cos(b) * (rr + 0.05 * k), 0.03 + 0.03 * (i % 3), sin(b) * (rr + 0.05 * k)))
+			list.append([MeshKit.tube(pts, [0.02, 0.05, 0.06, 0.045, 0.008], 5, Vector3.UP), Transform3D(Basis.IDENTITY, BOTTOM)])
+	_part(_root, bunch(list), burnt, Vector3.ZERO)
+
+
 func _tick_king(ember: EmberPlayer, delta: float) -> void:
 	if king == null or not is_instance_valid(king) or king_state >= 2:
 		return
 	var p: Vector3 = ember.global_position
-	var inside: bool = p.y < Y6 + 26.0 and flat_dist(p, BOTTOM) < 16.5 and not (ember.is_on_floor() and p.y > Y6 + 9.0 and flat_dist(p, BOTTOM) > 12.6)
-	if king_state == 0 and p.y < Y6 + 1.5 and flat_dist(p, BOTTOM) < 13.0 and ember.is_on_floor() and GameState.message_text == "":
+	var inside: bool = p.y < Y6 + 26.0 and flat_dist(p, BOTTOM) < NEST_R + 1.0 and not (ember.is_on_floor() and p.y > Y6 + 9.0 and flat_dist(p, BOTTOM) > NEST_R - 2.9)
+	if king_state == 0 and p.y < Y6 + 1.5 and flat_dist(p, BOTTOM) < 16.8 and ember.is_on_floor() and GameState.message_text == "":
 		king_state = 1
 		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
 		if egg != null:
@@ -464,9 +500,9 @@ func _arrange(n: int) -> void:
 	if n == 4:
 		for k in 3:
 			var a: float = TAU * k / 3.0 + PI * 0.5
-			var rm := lie_down(her_shape(), 1.7, BOTTOM + Vector3(cos(a) * 6.4, 0.03, sin(a) * 6.4))
+			var rm := lie_down(her_shape(), 1.7, BOTTOM + Vector3(cos(a) * 8.6, 0.03, sin(a) * 8.6))
 			sleepers.append(rm)
-	create_tween().tween_property(_heart_light, "light_energy", [3.2, 3.2, 2.4, 2.8, 1.8][n], 1.5)
+	create_tween().tween_property(_heart_light, "light_energy", [3.6, 3.6, 2.8, 3.2, 2.2][n], 1.5)
 
 
 func _tick_flood(ember: EmberPlayer, delta: float) -> void:

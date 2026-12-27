@@ -146,23 +146,23 @@ func _shots(args: PackedStringArray) -> void:
 			only = a.substr(5)
 	var list: Array = [
 		["01_under", Vector3(0, Y1 + 0.1, -4.4), N, -0.08], ["02_under_back", Vector3(0, Y1 + 0.1, -12.4), S, 0.02],
-		["03_ledge1", Vector3(0, Y1 + 0.1, -25.0), N, -0.10], ["04_ledge1_down", Vector3(0, Y1 + 0.1, -42.6), N, -0.75], ["05_ledge1_across", Vector3(0, Y1 + 0.1, -42.0), N, 0.0],
-		["06_hall", Vector3(20.6, Y1 + 0.1, -31.0), E, 0.05], ["07_hall_back", Vector3(30.0, Y1 + 0.1, -30.4), W, 0.15],
-		["08_cloak", Vector3(-20.6, Y1 + 0.1, -31.0), W, -0.10], ["09_cloak_peg", Vector3(-28.0, Y1 + 0.1, -33.0), S - 0.5, -0.15],
-		["10_bars", Vector3(-27, Y1 + 0.1, -50.4), N, -0.12], ["11_head1", Vector3(-27, Y1 + 0.1, -77.4), N, -0.35], ["12_attic", Vector3(27, Y1 + 0.1, -50.6), N, -0.12],
-		["13_turn", Vector3(-22.4, Y2 + 0.1, -83.0), W, 0.20], ["14_font", Vector3(-8.4, Y2 + 0.1, -84.0), E - 0.1, 0.0], ["15_font_alcove", Vector3(8.4, Y2 + 0.1, -87.4), N + 0.2, -0.1],
-		["16_forge", Vector3(28, Y2 + 0.1, -78.6), N, 0.0], ["17_forge_west", Vector3(30, Y2 + 0.1, -84.0), W - 0.3, -0.1],
-		["18_ledge2", Vector3(34, Y2 + 0.1, -58), W, -0.1], ["19_ledge2_down", Vector3(15.4, Y2 + 0.1, -58), W, -0.7], ["20_quiet", Vector3(28, Y2 + 0.1, -36.6), S, -0.05],
-		["21_ledge3", Vector3(-34, Y3 + 0.1, -58), E, -0.1], ["22_ledge3_down", Vector3(-15.4, Y3 + 0.1, -58), E, -0.7], ["23_swept", Vector3(-28, Y3 + 0.1, -36.4), S, -0.2],
-		["24_nest", Vector3(-7.6, Y3 + 0.1, -31.0), E, 0.05], ["25_nest_up", Vector3(0, Y3 + 0.1, -36.0), S, 0.45], ["26_nest_shelf", Vector3(0, Y3 + 12.5, -26.0), N, -0.4],
-		["27_gate", Vector3(-28, Y3 + 0.1, -70.0), N, -0.05], ["28_gate_in", Vector3(-26, Y3 + 0.1, -89.4), S + 0.2, -0.1],
-		["29_likeness", Vector3(-8.0, Y3 + 0.1, -87.0), E, -0.05], ["30_likeness_last", Vector3(0, Y3 + 0.1, -84.0), S, 0.0], ["31_black", Vector3(17.4, Y3 + 0.1, -87.0), E, -0.12],
+		["03_ledge1", Vector3(0, Y1 + 0.1, -21.0), N, -0.10], ["04_ledge1_down", Vector3(0, Y1 + 0.1, -42.6), N, -0.75], ["05_ledge1_across", Vector3(0, Y1 + 0.1, -42.0), N, 0.0],
+		["06_hall", Vector3(19.6, Y1 + 0.1, -31.0), E, 0.05], ["07_hall_back", Vector3(32.0, Y1 + 0.1, -30.4), W, 0.15],
+		["08_cloak", Vector3(-18.6, Y1 + 0.1, -31.0), W, -0.10], ["09_cloak_peg", Vector3(-28.0, Y1 + 0.1, -33.0), S - 0.5, -0.15],
+		["10_bars", Vector3(-27, Y1 + 0.1, -47.4), N, -0.12], ["11_head1", Vector3(-27, Y1 + 0.1, -77.4), N, -0.35], ["12_attic", Vector3(29, Y1 + 0.1, -48.1), N, -0.12],
+		["13_turn", Vector3(-22.4, Y2 + 0.1, -83.0), W, 0.20], ["14_font", Vector3(-11.4, Y2 + 0.1, -84.0), E - 0.1, 0.0], ["15_font_alcove", Vector3(10.4, Y2 + 0.1, -90.4), N + 0.2, -0.1],
+		["16_forge", Vector3(31, Y2 + 0.1, -78.6), N, 0.0], ["17_forge_west", Vector3(33, Y2 + 0.1, -92.0), W - 0.3, -0.1],
+		["18_ledge2", Vector3(40, Y2 + 0.1, -58), W, -0.1], ["19_ledge2_down", Vector3(15.4, Y2 + 0.1, -58), W, -0.7], ["20_quiet", Vector3(31, Y2 + 0.1, -42.6), S, -0.05],
+		["21_ledge3", Vector3(-40, Y3 + 0.1, -58), E, -0.1], ["22_ledge3_down", Vector3(-15.4, Y3 + 0.1, -58), E, -0.7], ["23_swept", Vector3(-29, Y3 + 0.1, -40.9), S, -0.2],
+		["24_nest", Vector3(-10.1, Y3 + 0.1, -31.0), E, 0.05], ["25_nest_up", Vector3(0, Y3 + 0.1, -37.0), S, 0.45], ["26_nest_shelf", Vector3(0, Y3 + 12.5, -23.0), N, -0.4],
+		["27_gate", Vector3(-29, Y3 + 0.1, -72.01), N, -0.05], ["28_gate_in", Vector3(-26, Y3 + 0.1, -89.4), S + 0.2, -0.1],
+		["29_likeness", Vector3(-10.0, Y3 + 0.1, -87.0), E, -0.05], ["30_likeness_last", Vector3(0, Y3 + 0.1, -85.5), S, 0.0], ["31_black", Vector3(18.4, Y3 + 0.1, -88.0), E, -0.12],
 		["32_candle", Vector3(28, Y3 + 0.1, -63.6), S + 0.4, -0.25], ["33_landing", Vector3(23.6, Y4 + 0.1, -58.0), E, 0.2],
 		["34_glass", Vector3(28, Y4 + 0.1, -77.4), N, -0.12], ["35_air", Vector3(28, Y4 + 0.1, -39.6), S, 0.05], ["36_air_up", Vector3(35.0, Y4 + 0.1, -24.0), N + 0.5, 0.4],
 		["37_ledge4_down", Vector3(0, Y4 + 0.1, -42.6), N, -0.7], ["38_loop", Vector3(-20.8, Y4 + 0.1, -31.0), W, -0.35], ["39_foot", Vector3(-28, Y5 + 0.1, -36.6), S, 0.15],
-		["40_kin", Vector3(-28, Y5 + 0.1, -49.6), N, -0.1], ["41_warm", Vector3(-31, Y5 + 0.1, -84.0), E - 0.5, -0.25], ["42_plaza", Vector3(-9.0, Y5 + 0.1, -85.6), E - 0.3, 0.0],
+		["40_kin", Vector3(-28, Y5 + 0.1, -47.6), N, -0.1], ["41_warm", Vector3(-31, Y5 + 0.1, -84.0), E - 0.5, -0.25], ["42_plaza", Vector3(-9.0, Y5 + 0.1, -85.6), E - 0.3, 0.0],
 		["43_plaza_ring", Vector3(0, Y5 + 0.1, -87.0), S, 0.05], ["44_plaza_tree", Vector3(3.0, Y5 + 0.1, -80.6), N + 0.2, 0.15], ["45_home", Vector3(22.4, Y5 + 0.1, -89.0), E, -0.15], ["46_home_hearth", Vector3(27.4, Y5 + 0.1, -86.4), N, -0.1],
-		["47_leap", Vector3(0, Y5 + 0.1, -73.4), S, -0.6], ["48_bottom", Vector3(0, Y6 + 0.1, -46.6), N, -0.05], ["49_bottom_king", Vector3(1.0, Y6 + 0.1, -55.4), N, 0.1]]
+		["47_leap", Vector3(0, Y5 + 0.1, -73.4), S, -0.6], ["48_bottom", Vector3(0, Y6 + 0.1, -42.5), N, -0.05], ["49_bottom_king", Vector3(1.0, Y6 + 0.1, -55.4), N, 0.1]]
 	var marks: Array = ["hall_fire"]
 	if args.has("after"):
 		marks = TO_BOTTOM.duplicate()
@@ -226,7 +226,7 @@ func _action(args: PackedStringArray) -> void:
 		f.king_state = 2
 		await look("a1_dark_from_top", Vector3(0, Y1 + 2.0, -44.6), Vector3(0, Y6, -59.0), "ledge1")
 		await look("a2_dark_mid", Vector3(12.0, Y3 + 5.0, -58.0), Vector3(-6, Y6 + 2, -62), "ledge3")
-		await look("a3_dark_across", Vector3(0, Y1 - 3.0, -44.6), Vector3(0, Y3 - 2, -80), "ledge1")
+		await look("a3_dark_across", Vector3(0, Y1 - 3.0, -44.6), Vector3(0, Y3 - 2, -78), "ledge1")
 	if want == "" or want == "poses":
 		await arrive(TO_BOTTOM)
 		quiet()
@@ -251,8 +251,8 @@ func _action(args: PackedStringArray) -> void:
 		await _save("s2_leaving_play")
 		await arrive(["ledge1", "hall_fire", "k1", "l1", "cloak", "bars", "font", "k2", "l2", "ledge2", "ledge3"])
 		quiet()
-		await tp(Vector3(-28, Y3 + 0.1, -60.0), N, 60)
-		await tp(Vector3(-28, Y3 + 0.1, -70.0), N, 60)
+		await tp(Vector3(-31, Y3 + 0.1, -60.0), N, 60)
+		await tp(Vector3(-29, Y3 + 0.1, -72.01), N, 60)
 		await _save("s3_gate_open")
 		await tp(Vector3(-26.4, Y3 + 0.1, -79.0), N + 0.2, 130)
 		await _save("s4_gate_shut")
@@ -265,7 +265,7 @@ func _action(args: PackedStringArray) -> void:
 		await tp(f.pan_a.global_position + Vector3(0, 0.3, 0), N, 300)
 		await hatch()
 		await _frames(60)
-		await look("s6_balance", Vector3(-1.5, Y3 + 5.0, -38.0), Vector3(0.6, Y3 + 4.6, -29.0), "nest")
+		await look("s6_balance", Vector3(-1.5, Y3 + 5.0, -39.0), Vector3(0.6, Y3 + 4.6, -29.0), "nest")
 		await tp(Vector3(28, Y4 + 0.1, -77.8), N, 10)
 		await go(N, 60)
 		await go(E, 24)
@@ -302,7 +302,7 @@ func _action(args: PackedStringArray) -> void:
 	if want == "" or want == "duel":
 		await arrive(TO_BOTTOM.slice(0, TO_BOTTOM.find("other")))
 		quiet()
-		await tp(Vector3(20.4, Y3 + 0.1, -86.0), E, 40)
+		await tp(Vector3(24.6, Y3 + 0.1, -88.0), E, 40)
 		GameState.clear_all_messages()
 		var o: HollowOther = f.other
 		await look("d0_other_front", o.global_position + Vector3(1.3, 1.5, 1.6), o.global_position + Vector3(0, 1.0, 0), "black")
@@ -536,26 +536,26 @@ func _part_top() -> void:
 	await go(N, 230)
 	ok("she can walk in to the First Ledge", f.here == "ledge1", "%s %s" % [f.here, ember.global_position])
 	# --- the hall
-	await tp(Vector3(24.5, Y1 + 0.1, -34.6), E)
-	await shoot(Vector3(26.0, Y1 + 0.1, -34.6), Vector3(31.0, Y1, -34.6))
+	await tp(Vector3(29.5, Y1 + 0.1, -35.2), E)
+	await shoot(Vector3(31.0, Y1 + 0.1, -35.2), Vector3(35.8, Y1, -35.2))
 	ok("a bolt lights a lamp that hangs by its feet", f.hang[0].lit)
 	ok("one is not enough", not f.gallery_down)
-	await shoot(Vector3(26.0, Y1 + 0.1, -27.4), Vector3(31.0, Y1, -27.4))
+	await shoot(Vector3(31.0, Y1 + 0.1, -26.8), Vector3(35.8, Y1, -26.8))
 	ok("both lit, the gallery lets go of the ceiling", f.hang[1].lit and f.gallery_down)
 	await _frames(260)
 	fresh()
 	ok("...and is down, with no bars round it", absf(f.gallery.position.y + 5.18) < 0.05 and f._gallery_bars.is_empty(), "%.2f" % f.gallery.position.y)
-	await tp(Vector3(30.0, Y1 + 0.1, -31.0), E)
-	await walk_to(Vector3(34.4, 0, -31.0))
-	ok("she can walk onto it", ember.global_position.x > 33.6 and ember.global_position.y < Y1 + 0.4, "%s" % ember.global_position)
+	await tp(Vector3(36.6, Y1 + 0.1, -31.0), E)
+	await walk_to(Vector3(39.4, 0, -31.0))
+	ok("she can walk onto it", ember.global_position.x > 38.6 and ember.global_position.y < Y1 + 0.4, "%s" % ember.global_position)
 	await use(f.chest_k1._inter)
 	ok("key one", GameState.keys == 1 and f.done("k1"))
-	await shoot(Vector3(35.0, Y1 + 0.3, -31.4), Vector3(35.0, Y1 + 0.2, -28.4))
+	await shoot(Vector3(40.0, Y1 + 0.3, -31.4), Vector3(40.0, Y1 + 0.2, -28.4))
 	ok("the coal takes, and the hall comes right", f.right("hall") and f.coals["hall"].lit)
 	await _frames(360)
 	ok("its colours have run right out", float(f.bark("hall").get_shader_parameter("spread")) > 100.0)
 	# --- the cloakroom
-	await tp(Vector3(-9.0, Y1 + 0.1, -31.0), W)
+	await tp(Vector3(-11.5, Y1 + 0.1, -31.0), W)
 	await use(_lock(f.lock_cloak), 120)
 	ok("lock one opens", f.is_open(f.lock_cloak) and GameState.keys == 0)
 	await kill_all()
@@ -576,16 +576,16 @@ func _part_top() -> void:
 	await _frames(70)
 	ok("and then it is gone, and the door is still down", not leaving() and f.is_open(f.cloak_door))
 	# --- the bars
-	await tp(Vector3(-27, Y1 + 0.1, -50.0), N)
+	await tp(Vector3(-27, Y1 + 0.1, -47.0), N)
 	await kill_all()
 	await go(N, 100)
 	ok("the bars stop her", ember.global_position.z > -57.0, "%s" % ember.global_position)
 	await go(N, 90, Callable(), true)
 	ok("ash goes through, with the egg in her bag", ember.global_position.z < -57.4, "%s" % ember.global_position)
 	await go(N, 130)
-	ok("but the far door is shut", ember.global_position.z > -69.7, "%s" % ember.global_position)
-	await lay(Vector3(-25.0, Y1, -61.0))
-	await tp(Vector3(-23.6, Y1 + 0.1, -60.4), S)
+	ok("but the far door is shut", ember.global_position.z > -71.8, "%s" % ember.global_position)
+	await lay(Vector3(-28.0, Y1, -61.0))
+	await tp(Vector3(-26.6, Y1 + 0.1, -60.4), S)
 	await go(S, 90, Callable(), true)
 	ok("and back, without it", ember.global_position.z > -56.4 and egg() != null, "%s" % ember.global_position)
 	await tp(f.bar_plate.global_position + Vector3(0, 0.15, 0), S, 70)
@@ -599,7 +599,7 @@ func _part_top() -> void:
 	await walk_to(Vector3(-27, 0, -78.0))
 	ok("through to the Stair Head", f.here == "head1", "%s %s" % [f.here, ember.global_position])
 	# the attic
-	await tp(Vector3(27, Y1 + 0.1, -51.0), N)
+	await tp(Vector3(29, Y1 + 0.1, -48.5), N)
 	ok("the Attic is a room she can stand in", f.here == "attic" and ember.is_on_floor())
 	# saved and come back to
 	var lit: bool = f.right("hall")
@@ -643,36 +643,36 @@ func _part_second() -> void:
 	Input.action_release("move_forward")
 	ok("the first stair can be walked down", low < Y2 + 0.3 and f.here == "turn", "%.2f %s" % [low, f.here])
 	# --- the font
-	await tp(Vector3(-6.0, Y2 + 0.1, -84.0), N)
+	await tp(Vector3(-4.0, Y2 + 0.1, -87.0), N)
 	await kill_all()
-	ok("no font, no water", f.water_level(Vector3(-3, Y2 + 0.5, -88.5)) == -INF)
+	ok("no font, no water", f.water_level(Vector3(-1, Y2 + 0.5, -91.5)) == -INF)
 	await mend(f.b_font)
-	ok("mended, the water stands up by itself", f.b_font.on and f.water_level(Vector3(-3, Y2 + 0.5, -88.5)) > Y2 + 5.0)
-	ok("and none of it is anywhere else", f.water_level(Vector3(0, Y2 + 0.5, -84.0)) == -INF)
-	await tp(Vector3(-3.0, Y2 + 0.1, -85.6), N)
+	ok("mended, the water stands up by itself", f.b_font.on and f.water_level(Vector3(-1, Y2 + 0.5, -91.5)) > Y2 + 5.0)
+	ok("and none of it is anywhere else", f.water_level(Vector3(2, Y2 + 0.5, -87.0)) == -INF)
+	await tp(Vector3(-1.0, Y2 + 0.1, -88.6), N)
 	await go(N, 40)
 	await _frames(150)
 	ok("she can swim up it", ember.swimming and ember.global_position.y > Y2 + 3.2, "%s" % ember.global_position)
 	await go(E, 330)
-	ok("but she is too big for the hole", ember.global_position.x < 5.2, "%s" % ember.global_position)
-	await lay(Vector3(-2.6, Y2, -86.4))
+	ok("but she is too big for the hole", ember.global_position.x < 7.2, "%s" % ember.global_position)
+	await lay(Vector3(-0.6, Y2, -89.4))
 	await _frames(420)
-	ok("the egg goes up, and along, and stops at the shutter", egg() != null and egg().global_position.y > Y2 + 4.3 and egg().global_position.x > 3.0 and egg().global_position.x < 5.0, "%s" % (egg().global_position if egg() else Vector3.ZERO))
+	ok("the egg goes up, and along, and stops at the shutter", egg() != null and egg().global_position.y > Y2 + 4.3 and egg().global_position.x > 5.0 and egg().global_position.x < 7.0, "%s" % (egg().global_position if egg() else Vector3.ZERO))
 	await tp(f.shutter_plate.global_position + Vector3(0, 0.15, 0), E, 200)
-	ok("with somebody on the plate it goes through", egg() != null and egg().global_position.x > 5.8 and egg().global_position.y < Y2 + 1.0, "%s" % (egg().global_position if egg() else Vector3.ZERO))
+	ok("with somebody on the plate it goes through", egg() != null and egg().global_position.x > 7.8 and egg().global_position.y < Y2 + 1.0, "%s" % (egg().global_position if egg() else Vector3.ZERO))
 	await hatch()
-	ok("and she is on the other side of the wall", ember.global_position.x > 5.6 and ember.global_position.y < Y2 + 1.0, "%s" % ember.global_position)
+	ok("and she is on the other side of the wall", ember.global_position.x > 7.6 and ember.global_position.y < Y2 + 1.0, "%s" % ember.global_position)
 	await use(f.font_it, 80)
 	ok("the chain opens both ways", f.done("font") and f.is_open(f.font_door))
-	await tp(Vector3(8.4, Y2 + 0.1, -79.6), W)
+	await tp(Vector3(11.4, Y2 + 0.1, -82.6), W)
 	await go(W, 90)
-	ok("she can walk back through the wall", ember.global_position.x < 4.0, "%s" % ember.global_position)
-	await shoot(Vector3(8.6, Y2 + 0.1, -87.0), Vector3(8.6, Y2, -83.6))
+	ok("she can walk back through the wall", ember.global_position.x < 6.0, "%s" % ember.global_position)
+	await shoot(Vector3(10.6, Y2 + 0.1, -90.0), Vector3(10.6, Y2, -86.6))
 	ok("the font comes right", f.right("shrine"))
 	# --- the forge
-	await tp(Vector3(24, Y2 + 0.1, -84), N)
+	await tp(Vector3(27, Y2 + 0.1, -92), N)
 	await kill_all()
-	await shoot(Vector3(28, Y2 + 0.1, -87.4), f.fires[0].to_global(Vector3(0, 0, 1.1)))
+	await shoot(Vector3(31, Y2 + 0.1, -95.4), f.fires[0].to_global(Vector3(0, 0, 1.1)))
 	var was: bool = f.fires[0].lit
 	await _frames(130)
 	ok("a cold hearth takes, and goes out again", (was or f.fires[0].lit) and true)
@@ -685,28 +685,28 @@ func _part_second() -> void:
 	await press("breath", 32)
 	await _frames(70)
 	ok("the smith gets up", ember.raised != null and is_instance_valid(ember.raised))
-	await tp(f.bellows[0].global_position + Vector3(1.9, 0.1, 0), W, 70)
+	await tp(f.bellows[0].global_position + Vector3(1.9, 0.1, 0), W, 170)
 	await press("breath", 32)
 	await _frames(100)
 	ok("told to stay, he steps on to the bellows", f.bellows[0].down and f.bellows[0].by == "dead", f.bellows[0].by)
-	await lay(Vector3(28, Y2, -87.2))
+	await lay(Vector3(31, Y2, -95.2))
 	await tp(f.bellows[1].global_position + Vector3(0, 0.15, 0), W, 30)
 	await hatch()
 	ok("and she leaves herself on the other", f.bellows[1].down and f.bellows[1].by == "leaving", f.bellows[1].by)
-	await shoot(Vector3(28, Y2 + 0.1, -87.4), f.fires[0].to_global(Vector3(0, 0, 1.1)))
-	await shoot(Vector3(28, Y2 + 0.1, -87.4), f.fires[1].to_global(Vector3(0, 0, 1.1)))
+	await shoot(Vector3(31, Y2 + 0.1, -95.4), f.fires[0].to_global(Vector3(0, 0, 1.1)))
+	await shoot(Vector3(31, Y2 + 0.1, -95.4), f.fires[1].to_global(Vector3(0, 0, 1.1)))
 	ok("both hearths stay in", f.fires[0].lit and f.fires[1].lit)
 	ok("and the flue draws", f.forge_draft != null)
-	await ride(Vector3(28, Y2 + 0.1, -91.6), N)
-	ok("up it, as ash, through the bars", ember.global_position.y > Y2 + 4.6 and ember.global_position.z < -93.3, "%s" % ember.global_position)
+	await ride(Vector3(31, Y2 + 0.1, -99.6), N)
+	ok("up it, as ash, through the bars", ember.global_position.y > Y2 + 4.6 and ember.global_position.z < -101.3, "%s" % ember.global_position)
 	await use(f.chest_k2._inter)
 	ok("key two", GameState.keys == 1 and f.done("k2"))
-	await shoot(Vector3(27.6, Y2 + 5.1, -95.4), Vector3(30.0, Y2 + 5.0, -95.4))
+	await shoot(Vector3(30.6, Y2 + 5.1, -103.4), Vector3(33.0, Y2 + 5.0, -103.4))
 	ok("the forge comes right, and its hearths stay in for good", f.right("forge") and f.fires[0].keep)
-	await tp(Vector3(28, Y2 + 0.1, -76.0), S)
+	await tp(Vector3(31, Y2 + 0.1, -76.0), S)
 	await use(_lock(f.lock_ledge2), 120)
 	ok("lock two", f.is_open(f.lock_ledge2))
-	await tp(Vector3(28, Y2 + 0.1, -70.0), S)
+	await tp(Vector3(31, Y2 + 0.1, -71.79), S)
 	await go(S, 80)
 	await _frames(120)
 	ok("the web on the Second Ledge comes down when she walks up to it", f.done("ledge2") and f.web2.gone if is_instance_valid(f.web2) else f.done("ledge2"))
@@ -741,7 +741,7 @@ func _part_third() -> void:
 	await arrive(TO_BOTTOM.slice(0, TO_BOTTOM.find("gate")).filter(func(s: String) -> bool: return s != "k3") + ["m_hall", "m_shrine", "m_forge"])
 	quiet()
 	# --- the gate
-	await tp(Vector3(-28, Y3 + 0.1, -66.0), N, 80)
+	await tp(Vector3(-29, Y3 + 0.1, -69.62), N, 80)
 	ok("from a long way off the gate stands open", f.gate_open > 0.95, "%.2f" % f.gate_open)
 	await go(N, 200)
 	ok("it shuts as she comes", ember.global_position.z > GATE_Z_ and f.gate_open < 0.1, "%s %.2f" % [ember.global_position, f.gate_open])
@@ -749,14 +749,14 @@ func _part_third() -> void:
 	ok("ash does not go through oak", ember.global_position.z > GATE_Z_, "%s" % ember.global_position)
 	await _frames(60)
 	await lay(Vector3(-28, Y3, -81.3))
-	await tp(Vector3(-28, Y3 + 0.1, -64.0), S, 90)
+	await tp(Vector3(-29, Y3 + 0.1, -67.7), S, 90)
 	await press("egg")
 	await _frames(28)
 	await go(N, 100)
 	ok("but she can go away, and come back out of the egg, and walk under it", ember.global_position.z < GATE_Z_ - 0.8, "%s gate %.2f" % [ember.global_position, f.gate_open])
 	await use(f.gate_it, 120)
 	ok("told she can stop, the girl lets go", f.done("gate") and f.gate.position.y > Y3 + 4.5)
-	await shoot(Vector3(-28.4, Y3 + 0.1, -90.4), Vector3(-31.8, Y3, -90.4))
+	await shoot(Vector3(-28.4, Y3 + 0.1, -90.4), Vector3(-33.0, Y3, -92.4))
 	ok("the gate comes right", f.right("gate"))
 	# --- the nest
 	await tp(Vector3(-6.4, Y3 + 0.1, -33), E)
@@ -778,12 +778,12 @@ func _part_third() -> void:
 	await tp(Vector3(0, Y3 + 0.1, -31.0), S, 20)
 	await climb(S, 3, 160)
 	ok("and from the floor they do not", ember.global_position.y < Y3 + 11.6, "%s" % ember.global_position)
-	await tp(Vector3(0, Y3 + 12.6, -25.2), N)
+	await tp(Vector3(0, Y3 + 12.6, -22.2), N)
 	await use(f.chest_k3._inter)
 	ok("key three", GameState.keys == 1 and f.done("k3"))
 	await shoot(Vector3(-0.4, Y3 + 12.5, -24.8), Vector3(2.4, Y3 + 12.4, -24.8))
 	ok("the nest comes right", f.right("nest"))
-	await tp(Vector3(10.6, Y3 + 0.1, -87.0), E)
+	await tp(Vector3(13.4, Y3 + 0.1, -88.0), E)
 	await use(_lock(f.lock_black), 120)
 	ok("lock three", f.is_open(f.lock_black))
 	keys_match("third level")
@@ -890,11 +890,11 @@ func _part_fourth() -> void:
 		await walk_to(q, 0.5)
 	ok("and from there she can walk round by the shelf to the west door, winds and all", ember.global_position.y > Y4 - 0.3 and ember.global_position.x < 13.8, "%s" % ember.global_position)
 	# --- the fourth ledge and the stair
-	await tp(Vector3(12.0, Y4 + 0.1, -31.0), W)
+	await tp(Vector3(13.88, Y4 + 0.1, -31.0), W)
 	await go(W, 60)
 	await _frames(10)
 	ok("the Fourth Ledge is noted", f.done("ledge4"))
-	await tp(Vector3(-9.0, Y4 + 0.1, -31.0), W)
+	await tp(Vector3(-12.0, Y4 + 0.1, -31.0), W)
 	await use(_lock(f.lock_stair), 120)
 	ok("lock four", f.is_open(f.lock_stair))
 	keys_match("fourth level")
@@ -980,11 +980,11 @@ func _part_low() -> void:
 	for s: Dictionary in f._says:
 		s["done"] = true
 	GameState.clear_all_messages()
-	await tp(Vector3(-28, Y5 + 0.1, -50.0), N, 60)
+	await tp(Vector3(-29.5, Y5 + 0.1, -50.6), N, 60)
 	ok("the Kin get up, and the door shuts", f.kin_wave == 1 and not f.is_open(f.kin_in) and f.alive(f._kin) >= 3, "%d of them" % f.alive(f._kin))
 	await tp(Vector3(-28, Y5 + 0.1, -36), N, 60)
 	ok("if she is thrown out they sit down again", f.kin_wave == 0 and f.is_open(f.kin_in))
-	await tp(Vector3(-28, Y5 + 0.1, -50.0), N, 70)
+	await tp(Vector3(-29.5, Y5 + 0.1, -50.6), N, 70)
 	for w in 2:
 		for e: Variant in f._kin:
 			if is_instance_valid(e):
@@ -1128,7 +1128,7 @@ func _part_keep() -> void:
 func _part_other() -> void:
 	await arrive(TO_BOTTOM.slice(0, TO_BOTTOM.find("other")))
 	quiet()
-	await tp(Vector3(20.4, Y3 + 0.1, -86.0), E, 40)
+	await tp(Vector3(24.6, Y3 + 0.1, -88.0), E, 40)
 	var o: HollowOther = f.other
 	ok("walking out on the Black Floor shuts the door", f.other_state == 1 and not f.is_open(f.black_in))
 	# her guard
@@ -1207,11 +1207,11 @@ func _part_other() -> void:
 		ember._invuln = 0.0
 		ember.hurt(1, ember.global_position + Vector3(1, 0, 0))
 		await _frames(30)
-		ok("beaten in part %d, she is put down outside with her hearts back" % (part + 1), GameState.hearts == GameState.max_hearts and ember.global_position.x < 15.0 and f.other_state == 0 and f.is_open(f.black_in) or f.other_state == 0, "%s state %d" % [ember.global_position, f.other_state])
+		ok("beaten in part %d, she is put down outside with her hearts back" % (part + 1), GameState.hearts == GameState.max_hearts and ember.global_position.x < 17.4 and f.other_state == 0 and f.is_open(f.black_in) or f.other_state == 0, "%s state %d" % [ember.global_position, f.other_state])
 		await _frames(60)
 		ok("and the other one waits with that part whole, and no more", o.hp == HollowOther.PARTS[part] and o.stage == part + 1 and o.state == "sleep", "%d %d %s" % [o.hp, o.stage, o.state])
 		GameState.clear_all_messages()
-		await tp(Vector3(20.4, Y3 + 0.1, -86.0), E, 60)
+		await tp(Vector3(24.6, Y3 + 0.1, -88.0), E, 60)
 		ok("and the door shuts again behind her", f.other_state == 1, "%d" % f.other_state)
 		GameState.clear_all_messages()
 	o.stage = 3
@@ -1402,7 +1402,7 @@ func _part_king() -> void:
 	k.global_position = lamp.global_position + (BOTTOM_ - lamp.global_position).normalized() * 1.5
 	k._go("snuff", 0.3)
 	await tp(BOTTOM_ + Vector3(0, 0.1, 0.0), N, 30)
-	ok("he puts out a light", not lamp.lit and k.snuffed == 1)
+	ok("he puts out a light", not lamp.lit and k.snuffed == 1, "%s %.1f from it, %s" % [k.state, f.flat_dist(k.global_position, lamp.global_position), GameState.message_text])
 	await shoot(lamp.global_position + (BOTTOM_ - lamp.global_position).normalized() * 4.0 + Vector3(0, 0.1, 0), lamp.global_position)
 	ok("and a bolt puts it back", lamp.lit)
 	for n in 3:
@@ -1442,7 +1442,7 @@ func _part_king() -> void:
 		ember._invuln = 0.0
 		ember.hurt(1, ember.global_position + Vector3(1, 0, 0))
 		await _frames(24)
-		ok("beaten in part %d, she is at the edge of the floor with her hearts back" % n, GameState.hearts == GameState.max_hearts and ember.global_position.distance_to(BOTTOM_ + Vector3(0, 0, 11)) < 2.0, "%s" % ember.global_position)
+		ok("beaten in part %d, she is at the edge of the floor with her hearts back" % n, GameState.hearts == GameState.max_hearts and ember.global_position.distance_to(BOTTOM_ + Vector3(0, 0, 14.6)) < 2.0, "%s" % ember.global_position)
 		ok("and it is still part %d, from the beginning of it" % n, k.phase == n and k.hp == [18, 12, 6, 9][n - 1] and f.king_state == 1, "part %d hp %d" % [k.phase, k.hp])
 		GameState.clear_all_messages()
 	# leaving in the middle

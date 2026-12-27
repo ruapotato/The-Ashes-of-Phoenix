@@ -20,7 +20,7 @@ signal quiet_now                    # there is nothing left to do but let him in
 const MAX_HP := 18
 const FLOORS: Array[int] = [12, 6, 0]
 const EACH := 3
-const ARENA := 12.4
+const ARENA := 16.2
 const HIGH := 7.6
 const CAGE := 2.7
 const BIG := 1.28
@@ -386,7 +386,7 @@ func _physics_process(delta: float) -> void:
 			body.pose("stand")
 			_turn(to, 3.0, delta)
 			if to.length() > 2.8:
-				go = to.normalized() * (1.9 if phase == 1 else 2.4)
+				go = to.normalized() * (2.4 if phase == 1 else 2.9)
 			if _timer <= 0.0:
 				_choose(to)
 		"sweep_up":
@@ -441,7 +441,7 @@ func _physics_process(delta: float) -> void:
 		"hover":
 			body.pose("hover")
 			_orbit += delta * 0.30
-			var goal := home + Vector3(cos(_orbit) * 4.0, HIGH + sin(_t * 0.9) * 0.4, sin(_orbit) * 4.0)
+			var goal := home + Vector3(cos(_orbit) * 5.0, HIGH + sin(_t * 0.9) * 0.4, sin(_orbit) * 5.0)
 			var d: Vector3 = goal - global_position
 			go = HollowGirl.flat(d).limit_length(2.2)
 			up = clampf(d.y * 2.0, -3.0, 3.0)
@@ -461,7 +461,7 @@ func _physics_process(delta: float) -> void:
 				if _next % 3 == 0:
 					for k in 3:
 						var a: float = _t + k * 2.09
-						_clod(home + Vector3(cos(a), 0, sin(a)) * 7.0)
+						_clod(home + Vector3(cos(a), 0, sin(a)) * 9.0)
 				_go("hover", 2.3)
 		"tumble":
 			body.pose("fallen")
@@ -540,7 +540,7 @@ func _physics_process(delta: float) -> void:
 			body.pose("want")
 			_turn(to, 2.6, delta)
 			_chill -= delta
-			go = global_basis.z * [2.7, 2.1, 1.4, 0.0][mini(holders, 3)]
+			go = global_basis.z * [3.2, 2.5, 1.7, 0.0][mini(holders, 3)]
 			if to.length() < 1.5 and absf(ember.global_position.y - global_position.y) < 2.2 and _chill <= 0.0 and ember._ash <= 0.0:
 				_chill = 2.6
 				ember.hurt(1, global_position)
@@ -561,7 +561,7 @@ func _physics_process(delta: float) -> void:
 			else:
 				var d: Vector3 = HollowGirl.flat(_goal_lamp.global_position - global_position)
 				_turn(d, 4.0, delta)
-				go = d.normalized() * [3.6, 2.8, 1.9, 0.0][mini(holders, 3)] if d.length() > 1.9 else Vector3.ZERO
+				go = d.normalized() * [4.6, 3.6, 2.4, 0.0][mini(holders, 3)] if d.length() > 1.9 else Vector3.ZERO
 				if d.length() <= 1.95 or _timer <= 0.0:
 					_go("snuff", 1.5)
 		"snuff":
@@ -662,14 +662,14 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	if _ring_r < 0.0:
 		return
 	var before: float = _ring_r
-	_ring_r += 8.2 * delta
+	_ring_r += 8.8 * delta
 	_ring.visible = true
 	_ring.global_position = Vector3(global_position.x, home.y + 0.16, global_position.z)
 	_ring.scale = Vector3(_ring_r, 1.0, _ring_r)
 	var d: Vector3 = HollowGirl.flat(ember.global_position - _ring.global_position)
 	if d.length() >= before and d.length() < _ring_r and ember.global_position.y < home.y + 0.45:
 		ember.hurt(1, global_position)
-	if _ring_r > 17.0:
+	if _ring_r > 21.0:
 		_ring_r = -1.0
 		_ring.visible = false
 
