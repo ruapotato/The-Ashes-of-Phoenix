@@ -432,8 +432,8 @@ func _feather_walk() -> void:
 	slab([PackedVector2Array([Vector2(20.4, -53.4), Vector2(22.45, -53.4), Vector2(22.45, -50.6), Vector2(20.4, -50.6)])], 3.3, 0.4, rings("gallery", Vector2(18, -52), 0.4))
 	root(PackedVector3Array([Vector3(21.2, -0.3, -53.0), Vector3(21.0, 1.6, -52.4), Vector3(21.4, 3.0, -52.0)]), 0.55, 0.42, "gallery", true)
 	# ...and across on the wing to the old perch at the west end
-	var ledge := PackedVector2Array([Vector2(3.0, -48.0), Vector2(11.4, -49.6), Vector2(12.2, -51.4), Vector2(11.0, -53.4), Vector2(3.0, -56.0)])
-	slab(Geometry2D.intersect_polygons(ledge, disc_poly(Vector2(18, -50.5), 13.2, 40)), 1.75, 2.1, rings("gallery", Vector2(8, -52), 0.4)).set_meta("no_grab", true)      # (she is to come over the root and across, not up from the floor)
+	var ledge := PackedVector2Array([Vector2(3.0, -48.0), Vector2(11.4, -49.6), Vector2(12.2, -51.4), Vector2(11.4, -54.4), Vector2(9.0, -57.0), Vector2(3.0, -61.0)])
+	slab(Geometry2D.intersect_polygons(ledge, disc_poly(Vector2(18, -52.5), 13.2, 40)), 1.75, 2.1, rings("gallery", Vector2(8, -52), 0.4)).set_meta("no_grab", true)      # (she is to come over the root and across, not up from the floor)
 	chest_k2 = key_chest(Vector3(7.2, 1.75, -51.4), PI * 0.5, false, "k2")
 	door_walk = way_door("walk", "ring", true, 0.5)
 	var bar: Array = lever(Vector3(10.6, 0, -47.6), PI * 0.85, "Lift the bar on the door", func() -> void:
@@ -445,15 +445,29 @@ func _feather_walk() -> void:
 	for i in 9:
 		var x: float = 9.0 + i * 2.3
 		var y: float = 5.0 - 0.5 * absf(i - 4.0) * 0.4
-		var z: float = -50.5 + sin(i * 2.4) * 2.6
-		root(PackedVector3Array([Vector3(x, 6.3, z), Vector3(x + 0.1, (y + 6.3) * 0.5, z), Vector3(x, y - 0.5, z)]), 0.03, 0.03, "gallery")
+		var z: float = -52.5 + sin(i * 2.4) * 4.0
+		root(PackedVector3Array([Vector3(x, 7.0, z), Vector3(x + 0.1, (y + 7.0) * 0.5, z), Vector3(x, y - 0.5, z)]), 0.03, 0.03, "gallery")
 		nest(Vector3(x, y - 0.9, z), 0.55 + 0.12 * (i % 3))
 	_light(Vector3(12, 4.6, -50.5), Color(1.0, 0.82, 0.56), 2.2, 11.0)
 	_light(Vector3(24, 4.8, -50.5), Color(1.0, 0.82, 0.56), 2.2, 11.0)
-	dress_room("walk", 8)
-	litter(r, 40, 80)
+	dress_room("walk", 10)
+	# old nests along the north side, where nobody ever swept: these are only nests
+	for e: Array in [[14.6, -57.8, 1.1], [17.6, -58.8, 0.8], [21.4, -58.6, 1.3], [25.2, -57.2, 0.9]]:
+		nest(Vector3(e[0], 0, e[1]), e[2], [Color(0.88, 0.80, 0.66)] if float(e[2]) > 1.0 else [])
+	hanging(r, 8, 1.6, 81)
+	_light(Vector3(19, 4.6, -56.5), Color(1.0, 0.84, 0.60), 1.8, 10.0)
+	litter(r, 60, 80)
 	pots([Vector3(14.6, 0, -47.0), Vector3(28.6, 0, -48.4)])
-	_pack("walk", "walk", [["d", Vector3(24.0, 0.05, -48.2)], ["d", Vector3(16.4, 0.05, -51.5)], ["d", Vector3(13.8, 0.05, -48.4)]])
+	_pack("walk", "walk", [["d", Vector3(24.0, 0.05, -48.2)], ["d", Vector3(17.6, 0.05, -57.0)], ["d", Vector3(13.4, 0.05, -49.0)]])
+
+
+## Each dropnest of the Feather Walk keeps to its own stretch of it: the room is wide enough now for all three to
+## come together over one head, and that would be no fair fight.
+func _spawn(kind: String, at: Vector3) -> Array:
+	var out: Array = super(kind, at)
+	if kind == "d":
+		(out[0] as FoeDropnest).roam = 4.5
+	return out
 
 
 func _restore_galleries() -> void:

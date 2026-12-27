@@ -291,7 +291,7 @@ func _whistling() -> void:
 	var r: Room = enter("whistle")
 	r.back = Vector3(-18.8, HIGH + 0.3, -30.0)
 	lock_whistle = way_lock("upper", "whistle", "l_whistle", 0.5)
-	carving(Vector3(-24.6, HIGH, -34.8), PI * 0.0 + 0.1, T_WHISTLE)
+	carving(Vector3(-24.6, HIGH, -37.6), PI * 0.0 + 0.1, T_WHISTLE)
 	for i in 3:
 		var x: float = PIPES[i]
 		var z: float = r.wall_at("n", x)
@@ -309,13 +309,16 @@ func _whistling() -> void:
 		_part(rib, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0.02, -0.25, 0), Vector3(0, -0.5, 0.0), Vector3(0, -0.72, 0)]), [Vector2(0.012, 0.012), Vector2(0.06, 0.01), Vector2(0.09, 0.01), Vector2(0.02, 0.006)], 7), paint("rag", Color(0.80, 0.30, 0.18), {"outline": 0.008, "double_sided": true}), Vector3.ZERO)
 		_pipe_ribbons.append(rib)
 	door_hollow = way_door("whistle", "twonests", true, 0.7)
-	_light(Vector3(-26, HIGH + 4.6, -30), Color(0.84, 0.88, 1.0), 2.6, 13.0)
-	_light(Vector3(-23, HIGH + 1.8, -34.4), Color(1.0, 0.82, 0.64), 1.8, 7.0)
-	dress_room("whistle", 6, [Vector3(-26, 0, -38), Vector3(-20, 0, -36)])
-	litter(r, 14, 110)
-	pots([Vector3(-33.6, HIGH, -27.4), Vector3(-33.0, HIGH, -26.6), Vector3(-19.4, HIGH, -25.4)])
+	_light(Vector3(-28.5, HIGH + 5.6, -30), Color(0.84, 0.88, 1.0), 3.0, 17.0)
+	_light(Vector3(-23, HIGH + 1.8, -37.4), Color(1.0, 0.82, 0.64), 1.8, 7.0)
+	dress_room("whistle", 9, [Vector3(-26, 0, -41), Vector3(-20, 0, -38.6)])
+	litter(r, 26, 110)
+	hanging(r, 8, 2.2, 111)
+	for e: Array in [[-37.4, -34.0, 1.2], [-36.0, -36.6, 0.8], [-34.4, -21.8, 1.0]]:
+		nest(Vector3(e[0], HIGH, e[1]), e[2], [Color(0.80, 0.78, 0.74)] if float(e[2]) > 1.1 else [])
+	pots([Vector3(-38.6, HIGH, -27.4), Vector3(-38.2, HIGH, -26.4), Vector3(-19.8, HIGH, -24.6)])
 	_say("whistle", "Flick: \"I'd never want to sleep in one of those nests. It's such a long way down.\"")
-	_pack("whistle", "whistle", [["u", Vector3(-29.0, HIGH + 0.1, -26.4)], ["c", Vector3(-30, HIGH + 0.3, -33)], ["c", Vector3(-24, HIGH + 0.3, -25)]])
+	_pack("whistle", "whistle", [["u", Vector3(-32.0, HIGH + 0.1, -26.4)], ["c", Vector3(-31, HIGH + 0.3, -34)], ["c", Vector3(-26, HIGH + 0.3, -24.6)]])
 
 
 ## Which way pipe i is breathing: 1 in (north), -1 out (south).
@@ -368,44 +371,51 @@ func _tick_pipes(delta: float) -> void:
 
 func _two_nests() -> void:
 	var r: Room = enter("twonests")
-	r.back = Vector3(-22.0, HIGH + 0.3, -48.6)
-	var bar: Array = lever(Vector3(-28.8, HIGH, -48.0), PI * 0.8, "Lift the bar on the door", func() -> void:
+	r.back = Vector3(-24.0, HIGH + 0.3, -52.2)
+	var bar: Array = lever(Vector3(-28.8, HIGH, -50.4), PI * 0.9, "Lift the bar on the door", func() -> void:
 		if not done("hollow"):
 			mark("hollow")
 			_move_door(door_hollow, true)
 			tell("You lift the bar, and the door back to the hollow opens."))
 	bar[0].reach = 1.8
-	carving(Vector3(-23.6, HIGH, -51.6), 0.1, T_TWO)
+	carving(Vector3(-25.4, HIGH, -55.4), 0.1, T_TWO)
 	two_plate = EggPlate.new(0.8, true)
 	dull(two_plate)
 	two_plate.position = Vector3(-19.6, HIGH, -55.2)
 	_root.add_child(two_plate)
 	door_two = way_door("twonests", "loft", true, 0.25)
-	_light(Vector3(-20, HIGH + 4.6, -54), Color(0.88, 0.88, 1.0), 2.6, 13.0)
-	hanging(r, 5, 1.6, 120)
-	dress_room("twonests", 6)
-	litter(r, 14, 121)
-	pots([Vector3(-17.4, HIGH, -51.2), Vector3(-18.0, HIGH, -50.2)])
-	_pack("twonests", "twonests", [["c", Vector3(-18.5, HIGH + 0.3, -52)], ["c", Vector3(-20.5, HIGH + 0.3, -59.4)]])
+	_light(Vector3(-24, HIGH + 6.4, -60), Color(0.88, 0.88, 1.0), 3.4, 19.0)
+	_light(Vector3(-34, HIGH + 4.6, -66), Color(1.0, 0.82, 0.64), 2.0, 12.0)
+	hanging(r, 11, 2.8, 120)
+	dress_room("twonests", 10)
+	litter(r, 34, 121)
+	# there were more than two, once: a row of them against the north wall, emptied, and two boughs gone to stone between
+	for e: Array in [[-24.0, -70.8, 1.5], [-28.4, -71.8, 1.1], [-32.6, -70.6, 1.7], [-19.4, -67.4, 1.0], [-37.6, -66.6, 1.2]]:
+		nest(Vector3(e[0], HIGH, e[1]), e[2], [Color(0.70, 0.68, 0.66)] if float(e[2]) > 1.6 else [])
+	for e: Array in [[-22.2, -66.0, 0.55], [-35.6, -63.6, 0.6]]:
+		var p := Vector3(e[0], HIGH, e[1])
+		root(MeshKit.bezier(p + Vector3(0, -0.4, 0), p + Vector3(0.8, 2.8, 0.6), p + Vector3(-0.6, 5.8, -0.4), p + Vector3(0.5, 9.4, 0.6), 9), float(e[2]) * 1.25, float(e[2]) * 0.8, "bough", true)
+	pots([Vector3(-20.0, HIGH, -52.8), Vector3(-20.9, HIGH, -52.0), Vector3(-17.4, HIGH, -64.6)])
+	_pack("twonests", "twonests", [["c", Vector3(-21.5, HIGH + 0.3, -57)], ["c", Vector3(-25.0, HIGH + 0.3, -63.0)]])
 	var pt: Room = enter("pit")
-	pt.back = Vector3(-27.5, 5.3, -54.8)
+	pt.back = Vector3(-34.5, 5.3, -54.8)
 	door_pit = way_door("pit", "cell3", true, 0.5)
 	two_plate.changed.connect(func(down: bool) -> void: _move_door(door_pit, down))
 	# warm air comes up out of the pit, so that nobody made of ash need ever stay down there
 	var d := Draft.new(Vector3(3.0, 8.0, 3.0), Vector3(0, 30, 0))
-	d.position = Vector3(-25.7, 8.6, -58.3)
+	d.position = Vector3(-32.7, 8.6, -58.3)
 	add_child(d)
-	_light(Vector3(-27.5, 7.6, -56.8), Color(1.0, 0.72, 0.44), 2.2, 7.0)
+	_light(Vector3(-34.5, 7.6, -56.8), Color(1.0, 0.72, 0.44), 2.2, 7.0)
 	var c3: Room = enter("cell3")
 	c3.back = pt.back
-	_tap3_node = HeartwoodProps.tap_wheel(self, Vector3(-39.6, 5.0, -56.8), PI * 0.5)
+	_tap3_node = HeartwoodProps.tap_wheel(self, Vector3(-46.6, 5.0, -56.8), PI * 0.5)
 	tap3_it = Interactable.new("Turn the tap", 1.9, _turn_tap3)
 	tap3_it.position = Vector3(0, 1.0, 1.4)
 	_tap3_node.add_child(tap3_it)
-	var lv: Array = lever(Vector3(-36.4, 5.0, -59.0), 0.0, "Wind the spring of the upper door", _wind_spring, 1.6)
+	var lv: Array = lever(Vector3(-43.4, 5.0, -59.0), 0.0, "Wind the spring of the upper door", _wind_spring, 1.6)
 	spring_it = lv[0]
 	_spring_arm = lv[1]
-	_light(Vector3(-37.4, 8.4, -56.8), Color(1.0, 0.80, 0.60), 2.0, 7.0)
+	_light(Vector3(-44.4, 8.4, -56.8), Color(1.0, 0.80, 0.60), 2.0, 7.0)
 
 
 func _turn_tap3() -> void:
@@ -472,10 +482,17 @@ func _loft() -> void:
 			_move_door(door_loft, true)
 			tell("You lift the bar. A long path goes south from here, back to the high ring."))
 	bar[0].reach = 1.9
-	dress_room("loft", 6)
-	pots([Vector3(-5.4, HIGH, -60.6), Vector3(6.4, HIGH, -66.4), Vector3(5.6, HIGH, -67.6)])
-	litter(r, 12, 130)
-	_pack("loft", "loft", [["t", Vector3(0.6, HIGH + 0.1, -67.0)]])
+	dress_room("loft", 9)
+	pots([Vector3(-6.6, HIGH, -60.4), Vector3(9.2, HIGH, -66.4), Vector3(8.8, HIGH, -67.6), Vector3(-8.6, HIGH, -70.6)])
+	litter(r, 24, 130)
+	# coils of the old rope, and weights nobody needed in the end
+	for e: Array in [[5.6, -73.2, 0.7], [-3.6, -75.0, 0.85], [7.4, -71.0, 0.5]]:
+		for k in 4:
+			_part(_root, MeshKit.ring(float(e[2]) - 0.05 * k, float(e[2]) - 0.05 * k, Vector2(0.085, 0.085), 22, 6), paint("cord", Color(0.72, 0.60, 0.42), {"outline": 0.0}), Vector3(float(e[0]) + 0.04 * sin(k * 2.0), HIGH + 0.08 + k * 0.15, float(e[1])))
+	for e: Array in [[1.6, -76.0, 0.55], [2.9, -75.6, 0.42], [-6.6, -72.6, 0.5]]:
+		_part(_root, MeshKit.blob(int(absf(float(e[1]))), 0.2, 1.4, 0.4), paint("stone", Color(0.50, 0.48, 0.48), {"outline": 0.014, "grain": 0.4}), Vector3(e[0], HIGH + float(e[2]) * 0.6, e[1]), Vector3.ONE * float(e[2]))
+	_light(Vector3(0, HIGH + 5.6, -70.0), Color(0.86, 0.88, 1.0), 2.4, 15.0)
+	_pack("loft", "loft", [["t", Vector3(1.0, HIGH + 0.1, -70.6)]])
 	enter("well")
 	R("well").back = Vector3(LOFT_A.x, 0.4, LOFT_A.y)
 	_light(Vector3(LOFT_A.x, 3.0, LOFT_A.y), Color(1.0, 0.70, 0.44), 1.6, 6.0)
@@ -492,7 +509,7 @@ func _loft() -> void:
 	_part(_loft_wheel, MeshKit.column([[-0.5, 1.1, 1.1], [-0.35, 0.85, 0.85], [0.35, 0.85, 0.85], [0.5, 1.1, 1.1]], 18), wood("bough"), Vector3.ZERO).rotation = Vector3(PI * 0.5, 0, 0.0)
 	for k in 4:
 		_part(_loft_wheel, MeshKit.tube(PackedVector3Array([Vector3(-1.0, 0, 0.55), Vector3(1.0, 0, 0.55)]), [0.07, 0.07], 6), _gold, Vector3.ZERO).rotation.z = k * PI * 0.25
-	root(PackedVector3Array([Vector3(-0.5, 23.6, -72.4), Vector3(-0.5, 23.7, -66), Vector3(-0.5, 23.6, -61), Vector3(-0.4, 24.2, -55.6)]), 0.5, 0.42, "bough")
+	root(PackedVector3Array([Vector3(-0.5, 23.6, -78.4), Vector3(-0.5, 23.7, -68), Vector3(-0.5, 23.6, -61), Vector3(-0.4, 24.2, -55.6)]), 0.5, 0.42, "bough")
 	for k in 2:
 		var c: Vector2 = [LOFT_A, LOFT_B][k]
 		var top := _part(_root, MeshKit.column([[0.0, 0.045, 0.045], [1.0, 0.045, 0.045]], 6), paint("cord", Color(0.72, 0.60, 0.42), {"outline": 0.0}), Vector3(c.x, HIGH, c.y))

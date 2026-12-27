@@ -1229,7 +1229,7 @@ func _graph() -> void:
 	N("c_s", 0, -24.5); N("c_mw", -4.8, -33); N("c_w", -17, -33); N("c_e", 13, -33); N("c_n", 0, -42); N("c_ne", 10, -42.3)
 	N("w_e", -24.8, -33); N("w_c", -33.0, -33); N("w_n", -34, -40.5); N("w_w", -48.5, -33)
 	N("r_s", -34, -47.5); N("r_m", -36.72, -52); N("r_w", -40.4, -53); N("r_n", -38, -60.6); N("y_w", -38, -66.2); N("y_m", -31.5, -66.6); N("y_e", -22.3, -65.6); N("hm_n", -22.3, -59.4); N("hm_s", -15.6, -49.4); N("c_nw", -16, -42.6); N("t_e", -49.6, -53)
-	N("ra_w", 29, -33); N("ra_e", 51, -33); N("ra_ne", 54, -40.5); N("ra_top", 29.3, -25.5); N("rb", 43.4, -25.7, -4.0)
+	N("ra_h", 24, -33); N("ra_w", 29, -33); N("ra_e", 51, -33); N("ra_ne", 54, -40.5); N("ra_top", 29.3, -25.5); N("rb", 43.4, -25.7, -4.0)
 	N("f_s", 54, -52); N("f_c", 64, -66); N("f_n", 64, -76.6); N("fb", 64, -80.4); N("f_w", 52.3, -66); N("f_e", 76.0, -66); N("f_se", 75.3, -52)
 	N("coal", 74, -45.7); N("t_w", 83.6, -66); N("t_n", 86.5, -73.4); N("lc_s", 86.5, -81.4); N("lc_w", 78.0, -94); N("ca_e", 53.27, -94.0); N("ca_s", 46.12, -84.12); N("ca_d", 43, -82.56); N("sh", 43, -77.5)
 	N("s_e", 43.0, -65); N("s_c", 34, -60); N("s_w", 22, -54); N("av_e", 15.9, -54); N("av_m", 15.4, -51.6); N("av_s", 10, -50)
@@ -1244,7 +1244,7 @@ func _graph() -> void:
 	L("h_spawn", "h_s"); L("h_s", "h_n", "walk", func() -> bool: return f._bridge.position.y > -0.3); L("h_n", "h_e"); L("h_n", "c_s")
 	L("h_e", "cell_w"); L("cell_w", "cell_b"); L("cell_b", "cell_in", "ash")
 	L("c_s", "c_w"); L("c_s", "c_e"); L("c_s", "c_mw"); L("c_mw", "c_n"); L("c_mw", "c_w"); L("c_w", "c_n"); L("c_e", "c_n"); L("c_e", "c_ne"); L("c_n", "c_ne")
-	L("c_w", "w_e"); L("c_e", "ra_w"); L("c_nw", "c_n"); L("c_nw", "c_w"); L("hm_s", "c_nw", "walk", func() -> bool: return _open(f.steps.loop_door)); L("hm_n", "hm_s", "hammers"); L("y_e", "hm_n"); L("y_w", "y_m"); L("y_m", "y_e"); L("r_n", "y_w"); L("r_s", "r_m"); L("r_m", "r_n"); L("r_m", "r_w"); L("c_ne", "av_s", "ash")
+	L("c_w", "w_e"); L("c_e", "ra_h"); L("ra_h", "ra_w"); L("c_nw", "c_n"); L("c_nw", "c_w"); L("hm_s", "c_nw", "walk", func() -> bool: return _open(f.steps.loop_door)); L("hm_n", "hm_s", "hammers"); L("y_e", "hm_n"); L("y_w", "y_m"); L("y_m", "y_e"); L("r_n", "y_w"); L("r_s", "r_m"); L("r_m", "r_n"); L("r_m", "r_w"); L("c_ne", "av_s", "ash")
 	L1("w_e", "w_c", "over"); L("w_c", "w_n"); L("w_c", "w_w"); L("w_n", "r_s"); L1("r_w", "t_e", "hatch"); L1("t_e", "r_w", "hatch_out"); L("w_w", "bh_e")
 	L("ra_w", "ra_top"); L1("ra_w", "ra_e", "race_e", func() -> bool: return f.step_up); L1("ra_e", "ra_w", "race_w", func() -> bool: return f.step_up)
 	L("ra_e", "ra_ne"); L("ra_ne", "f_s", "walk", func() -> bool: return _open(f.lock1)); L("ra_top", "rb", "walk", func() -> bool: return f.race_dry)
@@ -1365,8 +1365,14 @@ func travel(dest: String) -> bool:
 			"crane":
 				ok = await crane_cross()
 			"down":
-				ok = await walk_to(to, 0.8, true, 12.0)
+				ok = await walk_to(to, 0.8, true, 12.0, a == "cr_w" and f.race_dry)
 				await wait(0.8)
+				if not ok and a == "cr_w" and f.race_dry and ember.global_position.y < -3.0:
+					note("knocked off the crane's landing: down on the dry bed, and round by the ramp")
+					# (to the foot of the ramp first: from the west end of the bed the straight way leads in under it)
+					if not await walk_to(Vector3(43.0, 0, -31.0), 0.6) or not await walk_to(nodes["rb"], 0.5):
+						return false
+					return await travel(dest)
 			"drop":
 				ok = await walk_to(to, 0.7, true, 8.0)
 			_:

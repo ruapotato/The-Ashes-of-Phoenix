@@ -265,6 +265,14 @@ func build_shelves() -> void:
 	f._prop(ForgeProps.tub(Color(0.10, 0.09, 0.09), Color(0, 0, 0), 0.75), mid + dir * -6.7 + east * 1.25 + Vector3(0, 1.5, 0))
 	f._prop(ForgeProps.anvil(0.7), mid + dir * -0.2 + east * 1.2 + Vector3(0, 3.0, 0), yaw + 0.3)
 	lamp(mid + east * 2.4 + Vector3(0, 3.6, 0), 1.6, 8.0)
+	for k: float in [-5.5, 5.0]:            # and two torches on the blind side of it
+		var hold := Node3D.new()
+		hold.position = mid + dir * k - east * 0.72 + Vector3(0, 3.0, 0)
+		f._root.add_child(hold)
+		var keep: Node3D = f._root
+		f._root = hold
+		f._torch(Vector3.ZERO)
+		f._root = keep
 
 
 # ====================================================================== the ash yard

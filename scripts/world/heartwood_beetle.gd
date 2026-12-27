@@ -15,6 +15,7 @@ const MAX_HP := 12
 var hp: int = MAX_HP
 var music_cue := "combat"
 var arena := Vector3.ZERO          # the middle of the floor it lives on
+var arena_r := 8.6                 # and how far out it goes when it is under it
 var state := "wait"
 var knocks := 0
 var charges := 0                   # for tests
@@ -225,7 +226,7 @@ func _physics_process(delta: float) -> void:
 				Sfx.play("stone", -8.0, 1.4)
 		"under":
 			sink = 1.0
-			var want: Vector3 = to.normalized() * minf(to.length() * 3.0, 6.4)
+			var want: Vector3 = to.normalized() * minf(to.length() * 3.0, 7.2 if arena_r > 10.0 else 6.4)
 			velocity.x = move_toward(velocity.x, want.x, 22.0 * delta)
 			velocity.z = move_toward(velocity.z, want.z, 22.0 * delta)
 			if _timer <= 0.0:
@@ -271,8 +272,8 @@ func _physics_process(delta: float) -> void:
 		global_position += velocity * delta
 		var off: Vector3 = global_position - arena
 		off.y = 0.0
-		if off.length() > 8.6:
-			off = off.normalized() * 8.6
+		if off.length() > arena_r:
+			off = off.normalized() * arena_r
 			global_position = Vector3(arena.x + off.x, global_position.y, arena.z + off.z)
 	else:
 		velocity.y = -4.0

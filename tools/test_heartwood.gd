@@ -126,13 +126,13 @@ func _shots(args: PackedStringArray) -> void:
 		["01_threshold", Vector3(0, 0.1, -3.2), N, -0.2], ["02_shaft", Vector3(0, 0.1, -19.6), N, -0.15], ["03_shaft_down", Vector3(-6.2, 0.1, -24.4), N - 0.9, -0.75],
 		["04_shaft_up", Vector3(-2.0, 0.1, -21.2), N, 0.45], ["05_nursery", Vector3(-26.0, 0.1, -32.5), S + 0.3, -0.2], ["06_forester", Vector3(-4.6, 0.1, -48.6), N + 0.5, -0.25],
 		["07_choir", Vector3(21.8, 0.1, -30.6), E, -0.15], ["08_walk", Vector3(28.4, 0.1, -49.0), W, -0.12], ["09_walk_west", Vector3(21.6, 3.4, -52.0), W, -0.3],
-		["10_pool", Vector3(-3.4, -8.9, -21.4), N, -0.2], ["11_pool_lift", Vector3(6.4, -8.9, -39.4), S + 0.35, 0.15], ["12_sluice", Vector3(1.2, -8.9, -54.2), N, -0.5], ["13_amber", Vector3(-20.6, -8.9, -57.6), W + 0.15, -0.25],
-		["14_weigh", Vector3(-41.8, -8.9, -57.4), W, -0.2], ["15_years", Vector3(-25.0, -8.9, -39.6), S, -0.6], ["16_store", Vector3(20.0, -8.9, -32.0), E, -0.25],
-		["17_stair", Vector3(0, -8.9, -11.6), S, -0.35], ["18_blind", Vector3(-17.0, -17.9, -5.5), W, -0.15], ["19_cistern", Vector3(-25, -17.9, -21.0), N, -0.35], ["20_court", Vector3(-8.0, -17.9, -30), E, -0.2],
-		["21_first_nest", Vector3(0, -17.9, -48.2), N, -0.2], ["22_taproot", Vector3(18.0, -17.9, -52.5), E, -0.15], ["23_lampcell", Vector3(-20.6, -17.9, -54.6), W - 0.5, -0.3],
+		["10_pool", Vector3(-3.4, -8.9, -21.4), N, -0.2], ["11_pool_lift", Vector3(6.4, -8.9, -39.4), S + 0.35, 0.15], ["12_sluice", Vector3(1.2, -8.9, -54.2), N, -0.5], ["13_amber", Vector3(-20.6, -8.9, -59.0), W + 0.05, -0.25],
+		["14_weigh", Vector3(-51.3, -8.9, -57.4), W, -0.2], ["15_years", Vector3(-25.0, -8.9, -39.6), S, -0.6], ["16_store", Vector3(20.0, -8.9, -32.0), E, -0.25],
+		["17_stair", Vector3(0, -8.9, -13.2), S, -0.35], ["18_blind", Vector3(-14.0, -20.9, -5.5), W, -0.15], ["19_cistern", Vector3(-28, -20.9, -21.6), N, -0.35], ["20_court", Vector3(-12.0, -20.9, -32), E, -0.2],
+		["21_first_nest", Vector3(0, -20.9, -51.6), N, -0.2], ["22_taproot", Vector3(13.6, -20.9, -57.5), E, -0.15], ["23_lampcell", Vector3(-24.0, -20.9, -59.0), W - 0.5, -0.3],
 		["24_high_ring", Vector3(8.4, 9.1, -36.0), S + 0.4, -0.35], ["25_windgate", Vector3(17.0, 9.1, -30), E, -0.15], ["26_hanging", Vector3(36.6, 9.1, -30), E, -0.12], ["27_hanging_far", Vector3(60.0, 10.0, -32.6), N + 0.5, -0.2],
-		["28_perch", Vector3(52.0, 5.1, -55.2), N, -0.12], ["29_whistle", Vector3(-22.0, 9.1, -31.0), N + 0.2, -0.2], ["30_two_nests", Vector3(-20.6, 9.1, -51.6), N + 0.7, -0.4], ["31_pit", Vector3(-26.0, 5.1, -56.8), W, -0.1],
-		["32_loft", Vector3(1.0, 9.1, -58.2), N, 0.0], ["33_loft_landing", Vector3(0, 18.1, -58.4), N, -0.4], ["34_crown_stair", Vector3(0, 18.1, -53.2), S, -0.12], ["35_great_nest", Vector3(0, 18.1, -41.4), S, 0.0], ["36_empty", Vector3(0, 18.1, -10.6), S, -0.12]]
+		["28_perch", Vector3(52.0, 5.1, -55.2), N, -0.12], ["29_whistle", Vector3(-22.0, 9.1, -31.0), N + 0.2, -0.2], ["30_two_nests", Vector3(-20.6, 9.1, -54.4), N + 0.7, -0.4], ["31_pit", Vector3(-33.0, 5.1, -56.8), W, -0.1],
+		["32_loft", Vector3(1.0, 9.1, -58.2), N, 0.0], ["33_loft_landing", Vector3(0, 18.1, -58.4), N, -0.4], ["34_crown_stair", Vector3(0, 18.1, -53.2), S, -0.12], ["35_great_nest", Vector3(0, 18.1, -41.4), S, 0.0], ["36_empty", Vector3(0, 18.1, -3.6), S, -0.12]]
 	var marks: Array = EVERYTHING.duplicate()
 	await arrive(["emberblade", "wingshield", "phoenix_plume", "wand", "ashform", "egg"], marks)
 	f.gates = [true, true, true]
@@ -177,18 +177,18 @@ func _action_shots(args: PackedStringArray) -> void:
 	await _snap("40_lift", args)
 	await press("egg", 45)
 	rig.pitch = -0.2
-	await tp(Vector3(-17.6, -8.9, -59.4), W, 10)
-	await lay(Vector3(-19.4, -9, -54.0), S)
-	await tp(Vector3(-17.8, -8.9, -57.8), W + 0.5, 60)
+	await tp(Vector3(-23.6, -8.9, -59.4), W, 10)
+	await lay(Vector3(-25.4, -9, -54.0), S)
+	await tp(Vector3(-23.8, -8.9, -57.8), W + 0.5, 60)
 	await _snap("41_stream", args)
 	await press("egg", 45)
 	await arrive(ALL, ["plug", "nursery", "k1", "choir", "l_choir", "k2", "walk_door", "l_stair"])
 	quiet()
-	await tp(Vector3(-6.0, -17.9, -24.4), E - 0.55, 10)
+	await tp(Vector3(-6.0, -20.9, -26.4), E - 0.55, 10)
 	f.beetle_state = 1
 	f.beetle = HeartwoodBeetle.new()
-	f.beetle.arena = Vector3(0, -18, -30)
-	f.beetle.position = Vector3(-1.5, -17.9, -29.0)
+	f.beetle.arena = Vector3(0, -21, -32)
+	f.beetle.position = Vector3(-1.5, -20.9, -31.0)
 	f.add_child(f.beetle)
 	f.beetle.rotation.y = -1.9
 	await _frames(50)
@@ -197,7 +197,7 @@ func _action_shots(args: PackedStringArray) -> void:
 	for i in 500:
 		await get_tree().physics_frame
 		if f.beetle.state == "run":
-			ember.global_position = Vector3(-6.4, -17.95, -25.0)
+			ember.global_position = Vector3(-6.4, -20.95, -27.0)
 			ember._invuln = 9.0
 		if f.beetle.state == "stuck" and f.beetle._timer < 3.0:
 			break
@@ -226,8 +226,8 @@ func _action_shots(args: PackedStringArray) -> void:
 	b._wary = 0.0
 	b.state = "idle"
 	b._timer = 3.0
-	await lay(Vector3(2.0, 18.0, -38.5), S)
-	await tp(Vector3(-2.0, 18.1, -41.0), S - 0.1, 5)
+	await lay(Vector3(2.0, 18.0, -35.0), S)
+	await tp(Vector3(-2.0, 18.1, -37.5), S - 0.1, 5)
 	for i in 300:
 		GameState.clear_all_messages()
 		ember._invuln = 0.5
@@ -246,7 +246,7 @@ func _action_shots(args: PackedStringArray) -> void:
 	b.state = "idle"
 	b._timer = 2.0
 	b._wary = 20.0
-	await tp(Vector3(5.0, 18.1, -39.6), S + 0.3, 40)
+	await tp(Vector3(5.0, 18.1, -36.1), S + 0.3, 40)
 	await _snap("50_broodless_afoot", args)
 	b.stage = 3
 	b.state = "idle"
@@ -499,12 +499,12 @@ func _before() -> void:
 	await unlock("LOCK 2, the root stair", f.lock_stair)
 	await tp(Vector3(0, -8.9, -15.0), S)
 	await go(S, 60, func() -> bool: return ember.global_position.z > -11.8)
-	await climb(Vector2(0, -5.5), 5.4, -1.3, 2.5, -18.0, -9.0)
-	ok("the root stair winds down to the bottom", ember.global_position.y < -17.5, str(ember.global_position))
-	await tp(Vector3(-15.5, -17.9, -5.5), W)
+	await climb(Vector2(0, -5.5), 7.1, -1.3, 2.5, Heartwood.LOW, -9.0)
+	ok("the root stair winds down to the bottom", ember.global_position.y < -20.5, str(ember.global_position))
+	await tp(Vector3(-14.0, -20.9, -5.5), W)
 	ok("a shield-walk is quieter than a hark can hear", EmberPlayer.SPEED * 0.35 < FoeHark.QUIET)
 	var h := FoeHark.new()
-	h.position = Vector3(-22, -17.9, -5.5)
+	h.position = Vector3(-22, -20.9, -5.5)
 	f.add_child(h)
 	Input.action_press("block")
 	await go(W, 60)
@@ -518,15 +518,15 @@ func _before() -> void:
 	ok("THE PHOENIX EGG, from the chest in the first nest", GameState.has_item("egg") and f.done("egg"))
 	fresh()
 	# ---- teach one: hold a plate from afar
-	await tp(Vector3(5.0, -17.9, -52.5), E)
+	await tp(Vector3(6.0, -20.9, -57.5), E)
 	await go(E, 60)
-	ok("first nest: the east door is shut", ember.global_position.x < 9.5, "x %.1f" % ember.global_position.x)
+	ok("first nest: the east door is shut", ember.global_position.x < 10.0, "x %.1f" % ember.global_position.x)
 	await tp(f.nest_plate.global_position + Vector3(0, 0.1, 0), N)
 	ok("first nest: boots do not work the plate", not f.nest_plate.down)
 	await lay(f.nest_plate.global_position)
 	await _frames(60)
 	ok("first nest: the egg does, and the door opens", f.nest_plate.down and f.is_open(f.door_nest))
-	await tp(Vector3(4.0, -17.9, -52.5), E)
+	await tp(Vector3(5.0, -20.9, -57.5), E)
 	await go(E, 260, func() -> bool: return ember.global_position.x > 18.0)
 	ok("she walks through while it lies there", ember.global_position.x > 17.0, "x %.1f" % ember.global_position.x)
 	await press("egg", 45)
@@ -539,20 +539,20 @@ func _before() -> void:
 	ok("...and the knot in the shaft has gone", not is_instance_valid(f._knot))
 	# ---- teach two: down the sap, under a wall, and hatch among cold lamps
 	ok("the lamp cell cannot be walked into", not f.is_open(f.door_cell) and f.chest_k3 == null)
-	await lay(Vector3(-25, -18, -26.0), N)
-	await tp(Vector3(-18, -17.9, -30), N)
+	await lay(Vector3(-30, -21, -28.0), N)
+	await tp(Vector3(-22, -20.9, -32), N)
 	var was := 0.0
 	for i in 1500:
 		await get_tree().physics_frame
 		if egg() == null:
 			break
 		was = egg().global_position.z
-		if was < -49.0:
+		if was < -52.5:
 			break
-	ok("the sap carries the egg out of the cistern, under the wall, into the cell", egg() != null and was < -48.5, "z %.1f" % was)
+	ok("the sap carries the egg out of the cistern, under the wall, into the cell", egg() != null and was < -52.0, "z %.1f" % was)
 	await _frames(60)
 	await hatch()
-	ok("she hatches in the dark, and her fire wakes all four lamps", ember.global_position.z < -46.5 and f.done("lamps"), str(ember.global_position))
+	ok("she hatches in the dark, and her fire wakes all four lamps", ember.global_position.z < -50.0 and f.done("lamps"), str(ember.global_position))
 	ok("the cell opens from within, and there is a chest", f.chest_k3 != null)
 	fresh()
 	await _frames(70)
@@ -585,11 +585,11 @@ func climb(c: Vector2, rad: float, a0: float, a1: float, y_end: float, y0: float
 
 
 func _fight_beetle() -> void:
-	await tp(Vector3(-15.5, -17.9, -30), E)
+	await tp(Vector3(-19.0, -20.9, -32), E)
 	quiet()
-	await go(E, 90, func() -> bool: return ember.global_position.x > -7.6)
+	await go(E, 90, func() -> bool: return ember.global_position.x > -9.6)
 	await _frames(10)
-	ember.global_position = Vector3(-6.5, -17.9, -30)
+	ember.global_position = Vector3(-8.5, -20.9, -32)
 	await _frames(12)
 	fresh()
 	await _frames(80)
@@ -606,7 +606,7 @@ func _fight_beetle() -> void:
 	fresh()
 	await _frames(60)
 	ok("beaten, she rises outside, the door is open again and the fight starts afresh", not f.R("court").has(ember.global_position) and f.beetle_state == 0 and f.is_open(f._court_in), str(ember.global_position))
-	await tp(Vector3(-6.5, -17.9, -30), E, 12)
+	await tp(Vector3(-8.5, -20.9, -32), E, 12)
 	fresh()
 	await _frames(60)
 	b = f.beetle
@@ -621,9 +621,9 @@ func _fight_beetle() -> void:
 		var p: Vector3 = ember.global_position
 		if b.state == "knock" or b.state == "wait":
 			# stand between it and a wall
-			ember.global_position = Vector3(8.6, p.y, -30) if b.global_position.x < 0.0 else Vector3(-8.6, p.y, -30)
+			ember.global_position = Vector3(11.6, p.y, -32) if b.global_position.x < 0.0 else Vector3(-11.6, p.y, -32)
 		elif b.state == "run":
-			ember.global_position = Vector3(p.x, p.y, -25.5)
+			ember.global_position = Vector3(p.x, p.y, -25.0)
 			ember._invuln = 0.5
 		elif b.state == "knock_under":
 			ember.global_position = Vector3(p.x, p.y, -25.0)
@@ -695,21 +695,21 @@ func _works() -> void:
 	ok("sluices: set to feed the weigh room", n >= 0 and f.pool("w_basin").wet, str(f.gates))
 	await _frames(120)
 	# ---- the amber hall: the egg goes down the stream past a grating she must hold up
-	await tp(Vector3(-18, -8.9, -58), W)
+	await tp(Vector3(-24, -8.9, -58), W)
 	await lay(Vector3(-4.6, -9, -55.0), W)
-	await tp(Vector3(-20, -8.9, -58), W)
+	await tp(Vector3(-26, -8.9, -58), W)
 	for i in 1300:
 		await get_tree().physics_frame
-		if egg() == null or egg().global_position.x < -23.3:
+		if egg() == null or egg().global_position.x < -29.3:
 			break
 	await _frames(200)
-	ok("the stream takes the egg out of the sluice room, under the wall, as far as the grating", egg() != null and egg().global_position.x < -22.5 and egg().global_position.x > -24.2, "x %.1f" % (egg().global_position.x if egg() else 0.0))
+	ok("the stream takes the egg out of the sluice room, under the wall, as far as the grating", egg() != null and egg().global_position.x < -28.5 and egg().global_position.x > -30.2, "x %.1f" % (egg().global_position.x if egg() else 0.0))
 	await tp(f.grille_plate.global_position + Vector3(0, 0.1, 0), S)
 	for i in 1300:
 		await get_tree().physics_frame
-		if egg() == null or egg().global_position.x < -42.0:
+		if egg() == null or egg().global_position.x < -51.5:
 			break
-	ok("standing in the nest by the wall lifts it, and the egg goes on into the weigh room", egg() != null and egg().global_position.x < -41.0, "x %.1f" % (egg().global_position.x if egg() else 0.0))
+	ok("standing in the nest by the wall lifts it, and the egg goes on into the weigh room", egg() != null and egg().global_position.x < -50.5, "x %.1f" % (egg().global_position.x if egg() else 0.0))
 	await hatch()
 	ok("...and she hatches there", f.here == "weigh", str(ember.global_position))
 	# ---- the beam
@@ -944,10 +944,10 @@ func _boughs() -> void:
 	for i in 3:
 		var x: float = Heartwood.PIPES[i]
 		var z: float = f.R("whistle").wall_at("n", x)
-		await tp(Vector3(-28, 9.1, -26), N, 40)
+		await tp(Vector3(-30, 9.1, -26), N, 40)
 		quiet()
 		await lay(Vector3(x, 9, z + 0.9), N)
-		await tp(Vector3(-28, 9.1, -26), N, 5)
+		await tp(Vector3(-30, 9.1, -26), N, 5)
 		var through := false
 		for k in 700:
 			await get_tree().physics_frame
@@ -964,9 +964,9 @@ func _boughs() -> void:
 	# ---- the two nests
 	await use(by_prompt("Lift the bar on the door"), 70)
 	ok("its south door is barred on this side only", f.is_open(f.door_hollow))
-	await tp(Vector3(-27.5, 5.1, -55.4), S)
+	await tp(Vector3(-34.5, 5.1, -55.4), S)
 	ok("in the pit without an egg above: the gate is shut", not f.is_open(f.door_pit))
-	await tp(Vector3(-25.7, 5.1, -58.3), S)
+	await tp(Vector3(-32.7, 5.1, -58.3), S)
 	await press("ash")
 	for i in 60:
 		await get_tree().physics_frame
@@ -975,8 +975,8 @@ func _boughs() -> void:
 	await lay(f.two_plate.global_position, N)
 	await _frames(70)
 	ok("the egg on the upper nest opens the gate in the pit", f.is_open(f.door_pit))
-	await tp(Vector3(-28.5, 5.1, -56.8), W)
-	await go(W, 200, func() -> bool: return ember.global_position.x < -36.0)
+	await tp(Vector3(-35.5, 5.1, -56.8), W)
+	await go(W, 200, func() -> bool: return ember.global_position.x < -43.0)
 	ok("she walks into the cell", f.here == "cell3", str(ember.global_position))
 	# the wrong order: the spring first, and back up before the tap
 	await use(f.spring_it, 5)
@@ -1044,7 +1044,7 @@ const TO_CROWN: Array = ["plug", "nursery", "k1", "choir", "walk_door", "k2", "b
 func _walk_in() -> void:
 	await tp(Vector3(0, 18.1, -47.4), S, 10)
 	quiet()
-	await go(S, 200, func() -> bool: return ember.global_position.z > -41.8)
+	await go(S, 200, func() -> bool: return ember.global_position.z > -41.0)
 	await _frames(20)
 	fresh()
 	await _frames(10)
@@ -1059,7 +1059,7 @@ func _feed(at: Vector3) -> bool:
 			return true
 		if egg() == null and f.boss.state == "idle":
 			await lay(at, N)
-			await tp(at + Vector3(0, 0.1, 0) + (Vector3(0, 0, -30) - at).normalized() * Vector3(1, 0, 1) * 0.0 + Vector3(-signf(at.x + 0.01) * 14.0, 0, 0), N, 2)
+			await tp(at + Vector3(0, 0.1, 0) + (Vector3(0, 0, -26.5) - at).normalized() * Vector3(1, 0, 1) * 0.0 + Vector3(-signf(at.x + 0.01) * 14.0, 0, 0), N, 2)
 		await get_tree().physics_frame
 	return false
 
@@ -1073,7 +1073,7 @@ func _boss() -> void:
 	ok("no blade finds anything in it but ash", b.hp == HeartwoodBroodless.MAX_HP)
 	fresh()
 	# lose, with the egg in its belly
-	await _feed(Vector3(6.0, 18.0, -30.0))
+	await _feed(Vector3(6.0, 18.0, -26.5))
 	ok("it cannot leave a real egg alone: it swallows it", b.state == "fed" and egg() != null and egg().has_meta("swallowed"))
 	fresh()
 	GameState.hearts = 1
@@ -1111,7 +1111,7 @@ func _boss() -> void:
 	ok("stuck in a fight: Flick notices one thing after 90 seconds, or soon after a second defeat, and says it once", not early and late and once and GameState.message_text != "", "%s %s %s" % [early, late, once])
 	GameState.clear_all_messages()
 	# let it digest
-	await _feed(Vector3(6.0, 18.0, -30.0))
+	await _feed(Vector3(6.0, 18.0, -26.5))
 	await _frames(20)
 	for i in 700:
 		GameState.clear_all_messages()
@@ -1121,13 +1121,13 @@ func _boss() -> void:
 			break
 	ok("if she does not come for the egg it coughs it up, and she has it again", b.spat == 1 and egg() == null)
 	# call it home out of its throat
-	await _feed(Vector3(6.0, 18.0, -30.0))
+	await _feed(Vector3(6.0, 18.0, -26.5))
 	fresh()
 	await press("egg", 45)
 	await _frames(20)
 	ok("held, the egg comes home even out of its belly", egg() == null and b.state != "fed")
 	for st in range(1, 4):
-		var got: bool = await _feed(Vector3(7.0, 18.0, -30.0))
+		var got: bool = await _feed(Vector3(7.0, 18.0, -26.5))
 		ok("stage %d: it takes the egg" % st, got and b.stage == st, "stage %d %s" % [b.stage, b.state])
 		if not got:
 			return
@@ -1136,7 +1136,7 @@ func _boss() -> void:
 		await _frames(10)
 		ok("stage %d: she is hatched out of the middle of it, and it is open" % st, b.state == "open" and b.hatchings == st and egg() == null, "%s at %s" % [b.state, ember.global_position])
 		var out: float = Vector2(ember.global_position.x - b.global_position.x, ember.global_position.z - b.global_position.z).length()
-		ok("stage %d: she is outside its body, inside the nest" % st, out > 2.4 and Vector2(ember.global_position.x, ember.global_position.z + 30.0).length() < 14.0, "%.1f from it" % out)
+		ok("stage %d: she is outside its body, inside the nest" % st, out > 2.4 and Vector2(ember.global_position.x, ember.global_position.z + 26.5).length() < 17.6, "%.1f from it" % out)
 		for i in 600:
 			GameState.clear_all_messages()
 			GameState.heal_full()
@@ -1150,8 +1150,8 @@ func _boss() -> void:
 	fresh()
 	await _frames(80)
 	ok("...the way south is open", f.is_open(f._boss_out))
-	await tp(Vector3(0, 18.1, -18), S)
-	await go(S, 200, func() -> bool: return ember.global_position.z > -10.0)
+	await tp(Vector3(0, 18.1, -11), S)
+	await go(S, 200, func() -> bool: return ember.global_position.z > -3.0)
 	ok("she walks into the empty nest", f.here == "empty", str(ember.global_position))
 	ok("the mural is there", by_prompt("Look at the mural") != null)
 	ok("before she leaves the dungeon is not marked done", not GameState.flag("heartwood_done"))
@@ -1183,7 +1183,7 @@ func _keep() -> void:
 	ok("kept: all five locks", f.is_open(f.lock_choir) and f.is_open(f.lock_stair) and f.is_open(f.lock_sluice) and f.is_open(f.lock_years) and f.is_open(f.lock_whistle))
 	ok("kept: all five key chests are empty (or their puzzle spent)", f.chest_k1.taken and f.chest_k2.taken and f.chest_k3.taken and f.weighed and f.chest_k5.taken)
 	ok("kept: the Deathwatch stays beaten", f.beetle_state == 2 and f.is_open(f._court_out) and f.is_open(f._court_south))
-	ok("kept: the sap runs, and is already up", f.pool("cis_pool").y > -18.3 and f.pool("pool").y > -9.3 and f.is_open(f.door_nest))
+	ok("kept: the sap runs, and is already up", f.pool("cis_pool").y > -21.3 and f.pool("pool").y > -9.3 and f.is_open(f.door_nest))
 	ok("kept: the lamps burn", f.cell_lamps[0].lit and f.is_open(f.door_cell))
 	ok("kept: weigh room, year room, store", f.is_open(f.door_weigh) and f.year_step == 3 and f.is_open(f.door_years_foot) and f.is_open(f.door_store))
 	ok("kept: shelves, hollow, upper door, loft", f.shelves_up and f.is_open(f.door_hollow) and f.is_open(f.door_two) and f.is_open(f.door_loft))
@@ -1219,7 +1219,7 @@ func _keep() -> void:
 	await _frames(160)
 	ok("an egg that goes over the edge of the boughs is soon back in her bag", egg() == null)
 	fresh()
-	await tp(Vector3(-20, -8.9, -58), W)
+	await tp(Vector3(-26, -8.9, -58), W)
 	f.gates = [false, true, false]
 	f._flow()
 	await _frames(200)
