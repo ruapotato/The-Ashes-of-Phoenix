@@ -13,7 +13,7 @@ signal died
 
 const MAX_HP := 14
 const HIGH := 4.4
-const RING := 7.0
+const RING := 7.8
 
 var hp: int = MAX_HP
 var music_cue := "combat"
@@ -234,7 +234,7 @@ func _physics_process(delta: float) -> void:
 			roll = -0.35
 			if half:
 				_sweep_tail(ember, delta)
-			if _timer <= 0.0 and to.length() < 16.0:
+			if _timer <= 0.0 and to.length() < 26.0:
 				state = "aim"
 				_timer = 0.95 if not half else 0.75
 				Sfx.play("ring", -4.0, 0.5)
@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
 			_mark.scale = Vector3.ONE * lerpf(2.2, 1.2, clampf(1.0 - _timer, 0.0, 1.0))
 			if _timer <= 0.0:
 				state = "stoop"
-				_timer = 1.3
+				_timer = 2.0
 				_hit = false
 				var at: Vector3 = ember.global_position + Vector3(0, 0.7, 0)
 				_dir = (at - global_position).normalized()
@@ -263,7 +263,7 @@ func _physics_process(delta: float) -> void:
 				if got == "blocked":
 					turned += 1
 					_drop("felled", 2.6)
-			if state == "stoop" and (global_position.y <= home.y + 0.5 or _timer <= 0.0 or Vector2(global_position.x - home.x, global_position.z - home.z).length() > 11.4):
+			if state == "stoop" and (global_position.y <= home.y + 0.5 or _timer <= 0.0 or Vector2(global_position.x - home.x, global_position.z - home.z).length() > 12.8):
 				if _hit:
 					state = "rise"
 					_timer = 1.2

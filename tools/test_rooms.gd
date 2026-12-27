@@ -143,15 +143,15 @@ func _first_room() -> void:
 	await main.goto("sanctum", true)
 	await _frames(10)
 	var s: Sanctum = main.area
-	var hall := Rect2(-27, -29, 16, 16)
+	var hall := Rect2(-41, -41, 28, 28)
 	var keys: Array = []
 	for e: Dictionary in s._kept:
 		var c: Chest = e["chest"]
 		if hall.has_point(Vector2(c.global_position.x, c.global_position.z)) and s._key_ids.has(e["id"]):
 			keys.append(e["id"])
 	check("the first fight room hands over ONE key", keys == ["k1"], str(keys))
-	check("the third key is at the head of the Stair of Ash", s._key3.global_position.distance_to(Vector3(-31, 3.1, -23.2)) < 0.3)
-	ember.global_position = Vector3(-19, 0.2, -21)
+	check("the third key is at the head of the Stair of Ash", s._key3.global_position.distance_to(Vector3(-45, 3.1, -23.2)) < 0.3)
+	ember.global_position = Vector3(-27, 0.2, -24)
 	await _frames(20)
 	check("it seals", int(s.fight("cinders")["state"]) == 1)
 	var f: Dictionary = s._fight_pots[0]

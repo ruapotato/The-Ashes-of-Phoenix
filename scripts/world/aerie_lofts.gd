@@ -5,7 +5,7 @@ extends AerieDepths
 ## the Rope Walk, and the Harness Room (the UPDRAFT).
 
 const LOFT := Vector3(28, D2, 0)
-const DRY := Vector3(28, D2, -29)
+const DRY := Vector3(28.8, D2, -30.0)
 const SPIRES: Array[String] = ["twins", "needle", "table", "arch", "hook"]          # as the windows see them, east to west
 const CHART: Array[String] = ["arch", "hook", "needle", "twins", "table"]          # as somebody drew them
 const FLOWN := {"needle": "moon", "arch": "fish", "twins": "delta", "table": "diamond", "hook": "box"}
@@ -379,7 +379,7 @@ func _build_sailloft() -> void:
 		loft_vent.wind.position.y = loft_vent.wind.size.y * 0.5)
 	# the rig: a line from the sail over two blocks to the gate, and the ballast on its hook
 	var blk := c + Vector3(1.0, 8.6, 0.8)
-	var gate_top := Vector3(28, D2 + 6.0, -7.6)
+	var gate_top := Vector3(28, D2 + 6.0, -8.8)
 	_part(_root, MeshKit.tube(PackedVector3Array([blk - Vector3(0, 3.4, 0), blk]), [0.035, 0.035], 5), rope(), Vector3.ZERO)
 	_part(_root, MeshKit.tube(PackedVector3Array([blk, blk.lerp(gate_top, 0.5) - Vector3(0, 0.25, 0), gate_top]), [0.035, 0.035, 0.035], 5), rope(), Vector3.ZERO)
 	for p: Vector3 in [blk, gate_top]:
@@ -395,7 +395,7 @@ func _build_sailloft() -> void:
 		gl.append([MeshKit.round_box(Vector3(3.95, 0.30, 0.30), 0.05, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, y, 0.02))])
 	_part(loft_gate, bunch(gl), pole(), Vector3.ZERO)
 	_rig = Node3D.new()
-	_rig.position = Vector3(24.4, D2 + 4.7, -7.0)
+	_rig.position = Vector3(21.7, D2 + 4.7, -8.0)
 	_root.add_child(_rig)
 	_part(_rig, MeshKit.tube(PackedVector3Array([Vector3(-0.9, 1.0, 0), Vector3(1.0, 1.06, 0)]), [0.07, 0.07], 6), pole(), Vector3.ZERO)
 	for k in 4:
@@ -405,12 +405,12 @@ func _build_sailloft() -> void:
 		_part(bag, MeshKit.column([[-0.42, 0.10, 0.10], [-0.36, 0.22, 0.22], [0.0, 0.25, 0.25], [0.24, 0.14, 0.14], [0.34, 0.06, 0.06], [0.46, 0.11, 0.11]], 11), cloth(Color(0.78, 0.60, 0.38)), Vector3.ZERO)
 		_part(bag, MeshKit.tube(PackedVector3Array([Vector3(0, 0.36, 0), Vector3(0, 1.0, 0)]), [0.025, 0.025], 4), rope(), Vector3.ZERO)
 		_bags.append(bag)
-	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(25.4, D2 + 5.76, -7.0), Vector3(26.6, D2 + 5.9, -7.3), gate_top]), _same(0.03, 3), 5), rope(), Vector3.ZERO)
+	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(22.7, D2 + 5.76, -8.0), Vector3(24.8, D2 + 5.9, -8.4), gate_top]), _same(0.03, 3), 5), rope(), Vector3.ZERO)
 	balcony("sails", 226, 252, 3.0, 4.2)
 	# the way up to the ballast: bales of sailcloth, stacked as such things are, each an arm's reach over the last
-	_bale(spot("sails", 214, 4.4), 0.35, 1.0, 1.4)
+	_bale(spot("sails", 215.5, 4.4), 0.35, 1.0, 1.4)
 	_bale(spot("sails", 229, 4.1), -0.25, 1.05, 2.8)
-	no_huffers(spot("sails", 214, 4.4), 1.7)
+	no_huffers(spot("sails", 215.5, 4.4), 1.7)
 	no_huffers(spot("sails", 229, 4.1), 1.8)
 	bag_it = Interactable.new("Unhook a bag of ballast", 2.2, func() -> void:
 		if done("ballast"):
@@ -418,7 +418,7 @@ func _build_sailloft() -> void:
 		mark("ballast")
 		_drop_bag(false)
 		tell("The bag falls onto the floor below with a loud thump. Three bags are left."))
-	bag_it.position = Vector3(24.8, D2 + 5.2, -6.4)
+	bag_it.position = Vector3(22.1, D2 + 5.2, -7.4)
 	_root.add_child(bag_it)
 	wedge_it = Interactable.new("Kick the wedge in", 2.2, func() -> void:
 		if done("loftgate"):
@@ -430,20 +430,20 @@ func _build_sailloft() -> void:
 	wedge_it.position = way_point("sails", "dry", 0.40) + Vector3(1.4, 0.9, 0)
 	_root.add_child(wedge_it)
 	_part(_root, MeshKit.gem(4, 0.24, 0.5, 0.02, 0.02), pole(), way_point("sails", "dry", 0.40) + Vector3(1.6, 0.12, 0), Vector3(0.8, 1, 0.8)).rotation.z = PI * 0.5
-	carving(Vector3(31.4, D2, -5.4), 0.0 - 0.4, T_SAILS, "Read the notice")
+	carving(Vector3(31.6, D2, -6.4), 0.0 - 0.4, T_SAILS, "Read the notice")
 	# the cutting floor: a long table, cloth over it, sails hung to be looked at
 	trestle(c + Vector3(6.4, 0, 3.2), Vector3(3.6, 0.88, 1.5), 0.5, CREAM)
 	no_huffers(c + Vector3(6.4, 0, 3.2), 1.9)               # (nor over the table, or in the corner behind it)
-	no_huffers(c + Vector3(8.4, 0, 6.2), 2.6)
+	no_huffers(c + Vector3(7.6, 0, 6.8), 2.6)
 	for e: Array in [[62.0, RUST], [118.0, Color(0.12, 0.54, 0.56)], [20.0, CREAM]]:
 		var t: Transform3D = on_wall("sails", e[0], 1.0, 5.4)
 		sail(_root, t.origin, 4.0, 3.8, e[1], 0.5, t.basis.get_euler().y)
 	_light(c + Vector3(0, 6.0, 0), Color(1.0, 0.92, 0.74), 3.2, 15.0)
 	_light(c + Vector3(-6, 2.6, 4), Color(1.0, 0.84, 0.60), 1.6, 8.0)
-	dress_room("sails", 6, [Vector3(24, 0, -8), Vector3(31, 0, -9), spot("sails", 62, 0), spot("sails", 118, 0), spot("sails", 20, 0)])
+	dress_room("sails", 6, [Vector3(21.4, 0, -9), Vector3(31, 0, -10), spot("sails", 62, 0), spot("sails", 118, 0), spot("sails", 20, 0)])
 	pots([spot("sails", 150, 1.4), spot("sails", 157, 1.5)])
 	_say("sails", "They made the kites in here. There is a very long table, and someone has drawn a wing on the floor with chalk.")
-	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -1)], ["u", c + Vector3(3, 0.2, 5)]])
+	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -2)], ["u", c + Vector3(1.5, 0.2, 7)]])
 
 
 ## Bolts of sailcloth roped into a stack, `tall` high, that can be climbed onto.
@@ -469,7 +469,7 @@ func _bale(at: Vector3, yaw: float, half: float, tall: float) -> void:
 func _drop_bag(at_once: bool) -> void:
 	bag_it.enabled = false
 	var bag: Node3D = _bags[3]
-	var down := Vector3(24.9 - _rig.position.x, 0.42 - 4.7, 2.0)
+	var down := Vector3(22.2 - _rig.position.x, 0.42 - 4.7, 2.0)
 	for c in bag.get_children():
 		if (c as MeshInstance3D).material_override == rope():
 			c.visible = false
@@ -510,7 +510,7 @@ func _build_drying() -> void:
 	dry_in = way_door("sails", "dry", false, 0.92)
 	dry_out = way_door("dry", "ropes", not done("patches"), 0.3)
 	for k in 4:
-		var q: Vector2 = [Vector2(6.4, 0), Vector2(0, 6.4), Vector2(-6.4, 0), Vector2(0, -6.4)][k]
+		var q: Vector2 = [Vector2(7.2, 0), Vector2(0, 7.2), Vector2(-7.2, 0), Vector2(0, -7.2)][k]
 		dry_vents.append(vent(DRY + Vector3(q.x, 0, q.y), 1.8, 9.0, 7.5, false))
 	# washing lines, high up, with a hundred years of somebody's sails on them
 	for k in 6:
@@ -536,7 +536,7 @@ func _build_drying() -> void:
 func _tick_dry(ember: EmberPlayer) -> void:
 	if done("patches"):
 		return
-	var inside: bool = here == "dry" and ember.global_position.z < -19.2
+	var inside: bool = here == "dry" and ember.global_position.z < -18.9
 	if dry_state == 0 and inside and GameState.message_text == "":
 		dry_state = 1
 		_move_door(dry_in, false)
@@ -547,7 +547,7 @@ func _tick_dry(ember: EmberPlayer) -> void:
 		add_child(patches)
 		patches.died.connect(_on_patches_down)
 		tell("One of the sails that are hanging here to dry has eyes painted on it.\n\nIts string goes tight.\n---\nOLD PATCHES\nAn old practice kite that nobody ever brought home.\n---\nFlick: \"It goes up wherever the wind goes up!\"")
-	elif dry_state == 1 and (here != "dry" or ember.global_position.z > -17.2) and not ember.hatching:
+	elif dry_state == 1 and (here != "dry" or ember.global_position.z > -16.9) and not ember.hatching:
 		dry_state = 0
 		if is_instance_valid(patches):
 			patches.queue_free()

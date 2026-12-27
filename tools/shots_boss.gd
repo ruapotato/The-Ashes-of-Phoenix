@@ -91,7 +91,7 @@ func until(n: int, cond: Callable) -> bool:
 
 func _sentinel() -> void:
 	var s: Sanctum = await enter("sanctum", 0)
-	put(Vector3(0, 0.1, -79.0))
+	put(Vector3(0, 0.1, -109.0))
 	for i in 60:
 		if is_instance_valid(s._sentinel):
 			break
@@ -299,7 +299,7 @@ func _lastfire() -> void:
 
 func _brute() -> void:
 	var s: Sanctum = await enter("sanctum", 0)
-	put(Vector3(15.0, 0.2, -37.0))
+	put(Vector3(20.0, 0.2, -52.0))
 	for i in 90:
 		if is_instance_valid(s._brute):
 			break

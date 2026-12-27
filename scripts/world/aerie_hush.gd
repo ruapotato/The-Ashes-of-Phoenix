@@ -19,7 +19,7 @@ signal died
 const MAX_HP := 24
 const EACH := 3                       # what one opening is worth
 const RAD := 3.3
-const ARENA := 16.4
+const ARENA := 17.4
 const FLOAT := 6.2                    # how high it hangs
 
 class Plug extends StaticBody3D:

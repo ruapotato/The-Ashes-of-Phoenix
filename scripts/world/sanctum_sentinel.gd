@@ -13,6 +13,8 @@ const RING_DELAY := 0.25      # after the fists land, before the fire starts to 
 const RING_GAP := 0.6         # between the first ring and the second, once it is enraged
 const RING_START := 1.2
 const HP := 14
+const RING_END := 26.0       # the far corner of its hall: nobody stands out of reach of the fire
+const HASTE := 2.0            # how much quicker than a Warden it walks while she is a long way off
 const BLOWS := 3              # how many it takes in one recovery before it gets back up
 
 var _fires: Array = []        # {"wait", "r", "at", "mesh"}
@@ -104,6 +106,10 @@ func _physics_process(delta: float) -> void:
 			_light(RING_DELAY + RING_GAP)
 	_last_state = _state
 	var ember: CharacterBody3D = get_tree().get_first_node_in_group("player") as CharacterBody3D
+	if ember and _state == "chase" and hp > 0 and GameState.message_text == "":
+		var far: float = Vector2(ember.global_position.x - global_position.x, ember.global_position.z - global_position.z).length()
+		velocity = velocity * Vector3(1, 0, 1) * (HASTE / 2.4) * smoothstep(6.0, 11.0, far)
+		move_and_slide()
 	for f: Dictionary in _fires.duplicate():
 		var mesh: MeshInstance3D = f["mesh"]
 		if float(f["wait"]) > 0.0:
@@ -115,13 +121,13 @@ func _physics_process(delta: float) -> void:
 		mesh.visible = true
 		mesh.scale = Vector3(r, 1.0, r)
 		(f["tongues"] as MultiMeshInstance3D).visible = true
-		BossBody.run_crest(f["tongues"], r)
+		BossBody.run_crest(f["tongues"], r, RING_END)
 		if ember:
 			var d: Vector3 = ember.global_position - (f["at"] as Vector3)
 			var flat: float = Vector2(d.x, d.z).length()
 			if flat >= before and flat < r and ember.is_on_floor() and absf(d.y) < 1.5 and ember.has_method("hurt"):
 				# fire underfoot: it comes from no side a shield could face
 				ember.call("hurt", 1, ember.global_position)
-		if r > 15.0:
+		if r > RING_END:
 			mesh.queue_free()
 			_fires.erase(f)

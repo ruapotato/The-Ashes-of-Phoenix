@@ -899,7 +899,7 @@ func _s_slats() -> bool:
 	if not await path([Vector3(34.0, 0, -6.4), Vector3(34.0, 0, -13.0), Vector3(34.0, 0, -21.4)]):
 		return false
 	await clear_room()
-	if not await use("Read the board", Vector3(34.4, 0, -29.0), 0.5):
+	if not await use("Read the board", Vector3(40.1, 0, -27.0), 0.5):
 		return false
 	for tries in 4:
 		await go(Vector3(33.4, 0, f.LANES[2]), 0.3)
@@ -1021,7 +1021,7 @@ func _s_sails() -> bool:
 	if not await path([Vector3(14.0, 0, 0), Vector3(19.4, 0, 0)]):
 		return false
 	await clear_room()
-	if not await use("Read the notice", Vector3(30.8, 0, -4.2), 0.6):
+	if not await use("Read the notice", Vector3(31.0, 0, -5.2), 0.6):
 		return false
 	var pd: Vector3 = f.pedal.global_position
 	if not await lay(pd, pd + Vector3(0, 0, 4)):

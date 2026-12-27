@@ -13,8 +13,13 @@ extends SanctumKit
 ## Then lock 2 and the Roost. Nothing here needs wings.
 
 const RAFTERS := 9.0                              # how high the upper rooms stand
-const THROAT := Vector3(39.5, 0, -5.0)
-const AVIARY := Vector3(39.5, RAFTERS, -49.5)
+const THROAT := Vector3(58.5, 0, -11.0)
+const THROAT_R := 10.6
+const LEDGES: Array = [[32.0, 1.45, 1.35], [11.2, 2.95, 1.35], [-10.2, 3.35, 1.20], [-30.9, 4.80, 1.30], [-50.5, 6.35, 1.25], [-70.0, 7.80, 1.20]]    # [degrees round the shaft, height, half as wide as this]
+const AVIARY := Vector3(58.5, RAFTERS, -64.5)
+const AVIARY_R := 12.0
+const WALK_AT := Vector3(19.0, 0, -10.0)          # the censer walk and the court under it are drawn from here...
+const RUN_AT := Vector3(27.0, 0, -10.0)           # ...and the slag run from here
 const COFFER_TEXT := "This stone block sits in a groove in the floor. One side is worn smooth, because people have pushed it so often."
 
 var stones: Array[SinkStone] = []
@@ -100,55 +105,77 @@ class SinkStone extends AnimatableBody3D:
 		_rim.set_shader_parameter("emission", Color(0.25, 0.12, 0.0).lerp(Color(2.6, 0.7, 0.08), clampf(_held / WAIT, 0.0, 1.0)))
 
 
+## What is built from here on is drawn from another corner of the house: `at` is added to every place in it (but not to
+## the zones, the rects and the foes, which are where they say). Gives back what to put `_root` back to.
+func _drawn_from(at: Vector3) -> Node3D:
+	var was: Node3D = _root
+	_root = Node3D.new()
+	_root.position = at
+	was.add_child(_root)
+	return was
+
+
 func _build_stones() -> void:
 	_own_stone(Color(0.56, 0.47, 0.48), Color(0.37, 0.29, 0.34), Color(0.60, 0.48, 0.44))
 	banner_color = Color(0.80, 0.34, 0.08)
 	# an L: east over the embers to an island, then south to the foot of the shaft
-	_wall(10.0, 32.0, -28.5, true, -8.0, H)
-	_wall(10.0, 20.0, -13.5, true, -8.0, H)
-	_wall(-14.0, -1.0, 20.5, false, -8.0, H)
-	_wall(20.0, 32.0, -1.5, true, -8.0, H)
-	_wall(-29.0, -7.0, 31.5, false, -8.0, H)
-	_wall(-3.0, -1.0, 31.5, false, -8.0, H)
-	_wall(-7.0, -3.0, 31.5, false, 3.6, 4.3)            # (over the door, a window: see the Kiln Throat)
-	_wall(-7.0, -3.0, 31.5, false, -8.0, -1.0)
-	_block(Vector3(1.2, 0.3, 4.4), Vector3(31.5, 3.6, -5), _gold, false)
-	_adorn(11, 31, -14, -28, {"w": [-21.0]}, true)
-	_adorn(21, 31, -2, -14, {"e": [-5.0], "e_high": [-5.0]}, true)
-	_floor(11, 15, -14, -28, 0.0, 8.0)
-	_floor(25, 31, -19.5, -28, 0.0, 8.0)
-	_floor(21, 31, -2, -10, 0.0, 8.0)
-	_pit(15, 25, -14, -28, [])
-	_pit(25, 31, -14, -19.5, [])
-	_pit(21, 31, -10, -14, [])
-	for e: Array in [[Vector3(18.0, 0, -21.0), 1.35, 0.8], [Vector3(22.0, 0, -22.6), 1.25, 1.0], [Vector3(27.9, 0, -16.9), 1.25, 1.0], [Vector3(25.3, 0, -13.1), 1.2, 1.35]]:
+	var tall := 9.0
+	_wall(12.0, 46.0, -38.5, true, -8.0, H)
+	_wall(12.0, 22.0, -19.5, true, -8.0, H)
+	_wall(-20.0, 7.0, 22.5, false, -8.0, H)
+	_wall(22.0, 46.0, 6.5, true, -8.0, H)
+	_wall(-39.0, -13.0, 45.5, false, -8.0, H)
+	_wall(-9.0, 7.0, 45.5, false, -8.0, H)
+	_wall(-13.0, -9.0, 45.5, false, 3.6, 4.3)           # (over the door, a window: see the Kiln Throat)
+	_wall(-13.0, -9.0, 45.5, false, -8.0, -1.0)
+	_wall(-13.0, -9.0, 45.5, false, 5.9, H)
+	_block(Vector3(1.2, 0.3, 4.4), Vector3(45.5, 3.6, -11), _gold, false)
+	_adorn(13, 45, -20, -38, {"w": [-27.0], "n": []}, true, tall)
+	_adorn(23, 45, 6, -20, {"e": [-11.0], "e_high": [-11.0], "s": []}, true, tall)
+	_floor(13, 17, -20, -38, 0.0, 8.0)
+	_floor(27, 45, -25.5, -38, 0.0, 8.0)
+	_floor(23, 45, 6, -16, 0.0, 8.0)
+	_pit(17, 27, -20, -38, [])
+	_pit(27, 45, -20, -25.5, [])
+	_pit(23, 45, -16, -20, [])
+	for e: Array in [[Vector3(20.0, 0, -27.0), 1.35, 0.8], [Vector3(24.0, 0, -28.6), 1.25, 1.0], [Vector3(29.9, 0, -22.9), 1.25, 1.0], [Vector3(27.3, 0, -19.1), 1.2, 1.35]]:
 		var st := SinkStone.new(e[0], e[1], _trim, e[2])
 		_root.add_child(st)
 		stones.append(st)
 	# broken teeth of other stones, too low and too far to be any use
 	for k in 7:
-		var q := Vector3(16.4 + 1.35 * k, -5.2 - 0.3 * (k % 3), -15.8 - 1.3 * (k % 2) if k < 5 else -26.6)
+		var q := Vector3(18.4 + 1.35 * k, -5.2 - 0.3 * (k % 3), -21.8 - 1.3 * (k % 2) if k < 5 else -35.6)
 		_part(_root, MeshKit.column([[-2.0, 0.7, 0.62], [1.0, 0.6, 0.55], [1.4 + 0.3 * (k % 2), 0.32, 0.40]], 7), _stone_dark, q).rotation = Vector3(0.10 * sin(k * 2.0), k, 0.12 * cos(k * 3.0))
-	for z: float in [-16.5, -25.8]:
-		_torch(Vector3(11.6, 3.0, z))
-	for q: Vector3 in [Vector3(30.4, 3.0, -21.5), Vector3(30.4, 3.0, -26.6), Vector3(21.6, 3.0, -8.4), Vector3(21.6, 3.0, -3.4)]:
+	for z: float in [-22.0, -32.4]:
+		_torch(Vector3(13.6, 3.0, z))
+	for q: Vector3 in [Vector3(44.4, 3.0, -27.5), Vector3(44.4, 3.0, -34.6), Vector3(23.6, 3.0, -13.0), Vector3(23.6, 3.0, 1.0), Vector3(44.4, 3.0, -4.4), Vector3(29.6, 3.0, 5.4), Vector3(38.4, 3.0, 5.4), Vector3(31.5, 3.0, -37.4)]:
 		_torch(q)
-	_chain(Vector3(20.0, 8.4, -19.0), 4.6)
-	_chain(Vector3(24.4, 8.4, -16.4), 5.4)
-	_tablet(Vector3(12.0, 0, -25.4), PI * 0.5, "Read the plaque", "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one.")
-	pots([Vector3(12.0, 0, -15.0), Vector3(30.2, 0, -24.6), Vector3(29.6, 0, -27.2), Vector3(22.2, 0, -2.9), Vector3(23.1, 0, -2.8)])
-	zone(11, 15, -14, -28, Vector3(12.6, 0.3, -21))
-	zone(25, 31, -19.5, -28, Vector3(28.4, 0.3, -23.6))
-	zone(21, 31, -2, -10, Vector3(26.0, 0.3, -6.0))
-	_rise(_rect(11, 15, -14, -28), Vector3(8, 0.3, -21))
-	_rise(_rect(25, 31, -19.5, -28), Vector3(28.4, 0.3, -23.6))
-	_rise(_rect(21, 31, -2, -10), Vector3(26.0, 0.3, -6.0))
-	_when(_rect(11, 15, -14, -28), func() -> void:
+	_crown_light(Vector3(36.0, 13.6, -31.8), 6.4, 1.4, 14.0, 2.4)
+	_crown_light(Vector3(34.0, 12.4, -5.0), 6.2, 1.6, 16.0, 3.0)
+	_chain(Vector3(22.0, 12.4, -25.0), 8.4)
+	_chain(Vector3(26.4, 12.4, -22.4), 9.0)
+	# the two shores of it: a kerb along the fire, and what is left of whoever built the stones
+	for e: Array in [[Vector3(0.24, 0.12, 18.0), Vector3(16.9, 0.02, -29.0)], [Vector3(0.24, 0.12, 12.5), Vector3(27.1, 0.02, -31.75)], [Vector3(18.0, 0.12, 0.24), Vector3(36.0, 0.02, -25.6)], [Vector3(22.0, 0.12, 0.24), Vector3(34.0, 0.02, -15.9)]]:
+		_block(e[0], e[1], _gold, false)
+	_stump(Vector3(41.4, 0, -34.8), 2.2, 1.0)
+	_great_pillar(Vector3(29.0, 0, -0.6), tall)
+	_great_pillar(Vector3(39.4, 0, -0.6), tall)
+	_stump(Vector3(28.6, 0, -9.6), 1.5, 3.0, 0)
+	_round_floor(Vector3(34.2, 0, -5.4), 3.4, 8)
+	_tablet(Vector3(14.0, 0, -31.4), PI * 0.5, "Read the plaque", "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one.")
+	pots([Vector3(14.0, 0, -21.0), Vector3(44.0, 0, -30.8), Vector3(43.4, 0, -37.0), Vector3(24.2, 0, 4.9), Vector3(25.1, 0, 5.0)])
+	zone(13, 17, -20, -38, Vector3(14.6, 0.3, -27))
+	zone(27, 45, -25.5, -38, Vector3(30.4, 0.3, -29.6))
+	zone(23, 45, 6, -16, Vector3(28.0, 0.3, -12.0))
+	_rise(_rect(13, 17, -20, -38), Vector3(9.5, 0.3, -27))
+	_rise(_rect(27, 45, -25.5, -38), Vector3(30.4, 0.3, -29.6))
+	_rise(_rect(23, 45, 6, -16), Vector3(28.0, 0.3, -12.0))
+	_when(_rect(13, 17, -20, -38), func() -> void:
 		GameState.show_message("Flick: \"Those stones look wobbly. I don't think we should stand on any of them for long.\""))
-	_when(_rect(25, 31, -20, -28), func() -> void:
-		_foe("cinderling", Vector3(29.6, 0.3, -26.0)))
-	_when(_rect(21, 31, -2, -10), func() -> void:
-		_foe("moth", Vector3(23.0, 3.4, -4.5)))
+	_when(_rect(27, 45, -26, -38), func() -> void:
+		_foe("cinderling", Vector3(38.0, 0.3, -32.6)))
+	_when(_rect(23, 45, 6, -16), func() -> void:
+		_foe("moth", Vector3(33.0, 3.4, -5.0)))
 	_own_stone()
 
 
@@ -156,43 +183,70 @@ func _build_stones() -> void:
 
 func _build_throat() -> void:
 	_own_stone(Color(0.66, 0.44, 0.34), Color(0.60, 0.27, 0.18), Color(0.80, 0.60, 0.44))
-	_passage(32.05, 33.6, -2.97, -7.03, 0.0, true)
-	_arch(Vector3(31.5, 0, -5.0), false)
-	_disc(THROAT, 7.2, 0.0, 1.0, _stone)
-	_round_wall(THROAT, 6.6, 0.0, 18.0, [[180.0, 0.0, 3.6], [180.0, 4.3, 5.9], [270.0, RAFTERS, RAFTERS + 3.6]])
+	_passage(46.05, 48.6, -8.97, -13.03, 0.0, true)
+	_arch(Vector3(45.5, 0, -11.0), false)
+	_disc(THROAT, THROAT_R + 0.6, 0.0, 1.0, _stone)
+	_round_wall(THROAT, THROAT_R, 0.0, 18.0, [[180.0, 0.0, 3.6], [180.0, 4.3, 5.9], [270.0, RAFTERS, RAFTERS + 3.6]])
 	var lid := Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0})
-	_part(_root, MeshKit.column([[18.0, 7.6, 7.6], [18.5, 7.6, 7.6]], 32), lid, THROAT)
-	_part(_root, MeshKit.column([[17.4, 6.8, 6.8], [17.96, 2.0, 2.0]], 32, false, false), _stone_dark, THROAT)
+	_part(_root, MeshKit.column([[19.0, 11.6, 11.6], [19.5, 11.6, 11.6]], 40), lid, THROAT)
+	_dome(THROAT, THROAT_R, 16.4, 18.6)
 	for y: float in [3.95, 8.55, 13.4]:
-		_part(_root, MeshKit.ring(6.55, 6.55, Vector2(0.17, 0.15), 48), _trim if y < 13.0 else _gold, THROAT + Vector3(0, y, 0))
+		_part(_root, MeshKit.ring(THROAT_R - 0.05, THROAT_R - 0.05, Vector2(0.17, 0.15), 60), _trim if y < 13.0 else _gold, THROAT + Vector3(0, y, 0))
 	# ribs of old brick, and what the fires left on them
-	for k in 8:
-		var a: float = deg_to_rad(22.5 + 45.0 * k)
+	for k in 12:
+		var a: float = deg_to_rad(15.0 + 30.0 * k)
 		var o := Vector3(cos(a), 0, sin(a))
-		if k == 3 or k == 4:
+		if k == 5 or k == 6 or k == 8 or k == 9:
 			continue
-		_part(_root, MeshKit.tube(PackedVector3Array([THROAT + o * 6.6, THROAT + o * 6.55 + Vector3(0, 9, 0), THROAT + o * 6.2 + Vector3(0, 14.5, 0), THROAT + o * 3.6 + Vector3(0, 17.6, 0)]), [0.34, 0.27, 0.27, 0.22], 9), _trim, Vector3.ZERO)
-	# the ledges: [degrees, height, half as wide as this]. Up the south wall, along the east, round to the north
-	for e: Array in [[128.0, 1.45, 1.35], [91.0, 2.95, 1.35], [53.0, 3.35, 1.20], [16.0, 4.80, 1.30], [-19.0, 6.35, 1.25], [-54.0, 7.80, 1.20]]:
+		_part(_root, MeshKit.tube(PackedVector3Array([THROAT + o * THROAT_R, THROAT + o * (THROAT_R - 0.05) + Vector3(0, 9, 0), THROAT + o * (THROAT_R - 0.6) + Vector3(0, 13.5, 0), THROAT + o * (THROAT_R - 2.2) + Vector3(0, 16.6, 0), THROAT + o * (THROAT_R - 5.6) + Vector3(0, 17.6, 0)]), [0.34, 0.27, 0.27, 0.25, 0.22], 9), _trim, Vector3.ZERO)
+	# the ledges: [degrees, height, half as wide as this]. Up the east wall and round to the north
+	for e: Array in LEDGES:
 		_ledge(float(e[0]), float(e[1]), float(e[2]))
-	_floor(37.4, 41.6, -9.0, -12.2, RAFTERS, 1.1, _trim)
-	_block(Vector3(4.3, 0.12, 0.22), Vector3(39.5, RAFTERS + 0.02, -9.05), _gold, false)
+	_floor(56.4, 60.6, -19.0, -22.2, RAFTERS, 1.1, _trim)
+	_block(Vector3(4.3, 0.12, 0.22), Vector3(58.5, RAFTERS + 0.02, -19.05), _gold, false)
 	# the kiln's own fire, in the middle of the floor: it has never quite gone out
 	_fire_bowl(THROAT + Vector3(0, 0, 0))
-	_ash_heap(THROAT + Vector3(2.4, 0, 2.6), 0.9)
-	_ash_heap(THROAT + Vector3(-1.6, 0, -4.0), 1.2)
-	for e: Array in [[150.0, 2.9], [35.0, 6.6], [-75.0, 11.4], [200.0, 11.0]]:
+	_round_floor(THROAT, 3.0, 0)
+	for e: Array in [[3.4, 3.2, 0.9], [-2.6, -5.0, 1.3], [-4.6, 5.2, 1.7], [1.4, 8.4, 1.2], [6.4, 6.0, 1.5]]:
+		_ash_heap(THROAT + Vector3(float(e[0]), 0, float(e[1])), float(e[2]))
+	for e: Array in [[150.0, 2.9], [105.0, 2.9], [62.0, 2.9], [20.0, 7.6], [-75.0, 11.9], [200.0, 11.0], [130.0, 9.4], [215.0, 2.9], [245.0, 2.9]]:
 		var a: float = deg_to_rad(float(e[0]))
-		_torch(THROAT + Vector3(cos(a) * 6.0, float(e[1]), sin(a) * 6.0))
-	_glow(THROAT + Vector3(0, 14.0, 0), Color(1.0, 0.80, 0.56), 2.6, 11.0)
-	pots([THROAT + Vector3(-3.4, 0, -4.4), THROAT + Vector3(-2.6, 0, -4.9), THROAT + Vector3(4.9, 0, 2.2)])
-	_rise(_rect(32, 47, 2.5, -12.2), Vector3(29.6, 0.3, -5.0), -2.0, 8.5)
-	_rise(_rect(37, 42, -8.8, -12.6), Vector3(39.5, RAFTERS + 0.3, -11.0), 8.6, 14.0)
-	_when(_rect(33, 46, 2, -11), func() -> void:
+		_torch(THROAT + Vector3(cos(a) * (THROAT_R - 0.6), float(e[1]), sin(a) * (THROAT_R - 0.6)))
+	_glow(THROAT + Vector3(0, 14.0, 0), Color(1.0, 0.80, 0.56), 2.8, 15.0)
+	# the brick the kiln was mended with, still in its stacks along the wall
+	for e: Array in [[88.0, 0.2], [122.0, -0.1], [232.0, 0.15]]:
+		_bricks(THROAT + Vector3(cos(deg_to_rad(float(e[0]))), 0, sin(deg_to_rad(float(e[0])))) * (THROAT_R - 1.3), PI * 0.5 - deg_to_rad(float(e[0])) + float(e[1]))
+	pots([THROAT + Vector3(-4.6, 0, -8.2), THROAT + Vector3(-3.7, 0, -8.7), THROAT + Vector3(3.2, 0, 9.0)])
+	_rise(_rect(46, 70, 0.0, -22.2), Vector3(43.6, 0.3, -11.0), -2.0, 8.5)
+	_rise(_rect(56, 61, -18.8, -22.6), Vector3(58.5, RAFTERS + 0.3, -21.0), 8.6, 14.0)
+	_when(_rect(47, 69, -0.5, -21), func() -> void:
 		GameState.show_message("Flick: \"I think we have to climb. If you can reach an edge with your hands, jump at it and pull yourself up.\""), -2.0, 1.0)
 	# (the moth in here is met on the floor: nothing pecks at her while she hangs by her hands)
-	_when(_rect(35, 46, 2, -11), func() -> void: _foe("moth", THROAT + Vector3(1.5, 3.6, 2.6)), -1.0, 1.0)
+	_when(_rect(50, 69, -0.5, -21), func() -> void: _foe("moth", THROAT + Vector3(-1.0, 3.6, 3.0)), -1.0, 1.0)
 	_own_stone()
+
+
+## A stack of kiln bricks with a few fallen off it. Solid.
+func _bricks(pos: Vector3, yaw: float) -> void:
+	var b := StaticBody3D.new()
+	b.position = pos
+	b.rotation.y = yaw
+	_root.add_child(b)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(1.9, 1.0, 0.95)
+	cs.shape = sh
+	cs.position.y = 0.5
+	b.add_child(cs)
+	var brick: Mesh = WorldProps.mesh("sanctum_brick", func() -> Mesh: return MeshKit.round_box(Vector3(0.58, 0.23, 0.42), 0.035, 0.03, 4))
+	for row in 4:
+		for i in 3:
+			for j in 2:
+				if row == 3 and i == 2:
+					continue
+				_part(b, brick, _stone if (row + i * 2 + j) % 3 else _trim, Vector3(-0.62 + i * 0.62 + 0.03 * (row % 2), 0.115 + row * 0.235, -0.23 + j * 0.46)).rotation.y = 0.05 * sin(row * 5.0 + i * 3.0 + j)
+	for k in 3:
+		_part(b, brick, _trim if k == 1 else _stone, Vector3(-0.8 + k * 0.75, 0.115, -0.98 - 0.22 * (k % 2))).rotation.y = 0.5 + k * 1.1
 
 
 ## A ledge on the wall of the shaft, on two corbels.
@@ -200,13 +254,13 @@ func _ledge(deg: float, top: float, half: float) -> void:
 	var a: float = deg_to_rad(deg)
 	var o := Vector3(cos(a), 0, sin(a))
 	var yaw: float = PI * 0.5 - a
-	var b := _block(Vector3(half * 2.0, 0.85, 2.5), THROAT + o * 5.55 + Vector3(0, top - 0.425, 0), _trim)
+	var b := _block(Vector3(half * 2.0, 0.85, 2.5), THROAT + o * (THROAT_R - 1.05) + Vector3(0, top - 0.425, 0), _trim)
 	b.rotation.y = yaw
-	var lip := _block(Vector3(half * 2.0 + 0.08, 0.14, 0.18), THROAT + o * 4.32 + Vector3(0, top - 0.05, 0), _gold, false)
+	var lip := _block(Vector3(half * 2.0 + 0.08, 0.14, 0.18), THROAT + o * (THROAT_R - 2.28) + Vector3(0, top - 0.05, 0), _gold, false)
 	lip.rotation.y = yaw
 	for sx: float in [-0.7, 0.7]:
 		var side := Vector3(-o.z, 0, o.x) * sx * half
-		_part(_root, MeshKit.tube(PackedVector3Array([THROAT + side + o * 4.9 + Vector3(0, top - 0.8, 0), THROAT + side + o * 5.9 + Vector3(0, top - 1.15, 0), THROAT + side + o * 6.6 + Vector3(0, top - 2.0, 0)]), [0.16, 0.24, 0.20], 8), _stone_dark, Vector3.ZERO)
+		_part(_root, MeshKit.tube(PackedVector3Array([THROAT + side + o * (THROAT_R - 1.7) + Vector3(0, top - 0.8, 0), THROAT + side + o * (THROAT_R - 0.7) + Vector3(0, top - 1.15, 0), THROAT + side + o * THROAT_R + Vector3(0, top - 2.0, 0)]), [0.16, 0.24, 0.20], 8), _stone_dark, Vector3.ZERO)
 
 
 # ------------------------------------------------------------------ 5c. the censer walk
@@ -253,8 +307,8 @@ class Censer extends Node3D:
 
 
 const SLAG_Y := RAFTERS - 1.45
-const RESTS: Array[float] = [-14.6, -19.2, -33.1, -37.4]
-const WALK_HEAD := Vector3(39.5, RAFTERS + 0.1, -11.8)
+const RESTS: Array[float] = [-24.6, -29.2, -43.1, -47.4]
+const WALK_HEAD := Vector3(58.5, RAFTERS + 0.1, -21.8)
 
 
 ## In the slag beside the walk: it burns, and she is back at the head of the passage.
@@ -263,7 +317,7 @@ func _tick_walk() -> void:
 	if ember == null or ember.dying or ember.frozen:
 		return
 	var p: Vector3 = ember.global_position
-	if p.x < 36.0 or p.x > 43.0 or p.z > -13.0 or p.z < -39.0 or p.y > SLAG_Y - 0.15 or p.y < 6.0:
+	if p.x < 55.0 or p.x > 62.0 or p.z > -23.0 or p.z < -49.0 or p.y > SLAG_Y - 0.15 or p.y < 6.0:
 		return
 	Sfx.play("flame", -4.0, 0.7)
 	ember.global_position = WALK_HEAD
@@ -276,6 +330,7 @@ func _tick_walk() -> void:
 func _build_censers() -> void:
 	_own_stone(Color(0.44, 0.38, 0.40), Color(0.33, 0.27, 0.33), Color(0.74, 0.56, 0.40))
 	var y := RAFTERS
+	var house: Node3D = _drawn_from(WALK_AT)
 	var low := RAFTERS - 1.6
 	var x0 := 36.0
 	var x1 := 43.0
@@ -302,8 +357,8 @@ func _build_censers() -> void:
 	_floor(37.0, 42.0, -24.4, -27.6, y - 0.01, 1.5, _trim)
 	# where the bowls do not reach there is a round flag to stand and breathe on
 	for z: float in RESTS:
-		_disc(Vector3(39.5, 0, z), 1.2, y + 0.03, 1.5, _stone)
-		_part(_root, MeshKit.ring(1.02, 1.02, Vector2(0.05, 0.02), 36), _gold, Vector3(39.5, y + 0.035, z))
+		_disc(Vector3(39.5, 0, z - WALK_AT.z), 1.2, y + 0.03, 1.5, _stone)
+		_part(_root, MeshKit.ring(1.02, 1.02, Vector2(0.05, 0.02), 36), _gold, Vector3(39.5, y + 0.035, z - WALK_AT.z))
 	for sx: float in [-1.0, 1.0]:
 		for e: Vector2 in [Vector2(-13.0, -24.4), Vector2(-27.6, -39.0)]:
 			_block(Vector3(0.16, 0.10, e.x - e.y), Vector3(39.5 + sx * 1.10, y + 0.01, (e.x + e.y) * 0.5), _gold, false)
@@ -344,8 +399,9 @@ func _build_censers() -> void:
 	for z: float in [-14.6, -25.8, -38.0]:
 		_glow(Vector3(39.5, y + 2.8, z), Color(1.0, 0.72, 0.42), 0.6, 7.0)
 	pots([Vector3(37.4, y, -25.0), Vector3(37.4, y, -27.0), Vector3(41.6, y, -25.0), Vector3(41.6, y, -27.0)])
-	_rise(_rect(x0, x1, -12.5, -39.5), Vector3(39.5, y + 0.3, -11.2), low - 0.5, 14.0)
-	_when(_rect(x0, x1, -13.0, -39.5), func() -> void:
+	_root = house
+	_rise(_rect(55, 62, -22.5, -49.5), Vector3(58.5, y + 0.3, -21.2), low - 0.5, 14.0)
+	_when(_rect(55, 62, -23.0, -49.5), func() -> void:
 		GameState.show_message("Flick: \"They swing back and forth, back and forth. It makes me dizzy.\"\n---\nFlick: \"And that glowing part is really hot! I can feel it from here.\""), low, 14.0)
 	_own_stone()
 
@@ -412,7 +468,7 @@ class SlagBall extends Node3D:
 
 	## Wall to wall, whatever is where it is, it is on. At the bottom only the niche is out of its way.
 	func _under(p: Vector3, long: float) -> bool:
-		if p.x < 50.2 or p.x > 56.1 or absf(p.y - (global_position.y - R)) > 3.4:
+		if p.x < 77.2 or p.x > 83.1 or absf(p.y - (global_position.y - R)) > 3.4:
 			return false
 		var dz: float = p.z - global_position.z
 		return absf(dz) < R * 0.82 or along > long + 1.6 and dz > -R * 0.82
@@ -421,15 +477,16 @@ class SlagBall extends Node3D:
 func _build_run() -> void:
 	_own_stone(Color(0.50, 0.40, 0.36), Color(0.40, 0.31, 0.27), Color(0.58, 0.46, 0.38))
 	banner_color = Color(0.36, 0.20, 0.16)
+	var house: Node3D = _drawn_from(RUN_AT)
 	var top := Vector3(53.0, RAFTERS, -46.0)
 	var foot := Vector3(53.0, 0.0, -20.0)
 	# out of the aviary by its east side, onto a landing; then down
-	_passage(48.4, 50.4, -47.5, -51.5, RAFTERS, true)
-	_door_run = door_at(Vector3(49.4, RAFTERS, -49.5), false, true)
-	_floor(50.0, 56.0, -46.0, -54.5, RAFTERS, 1.2)
+	_passage(43.1, 50.4, -52.5, -56.5, RAFTERS, true)
+	_door_run = door_at(Vector3(49.4, RAFTERS, -54.5), false, true)
+	_floor(50.0, 56.0, -46.0, -59.5, RAFTERS, 1.2)
 	_ramp(foot, top, 6.0)
 	_floor(50.0, 56.0, -14.0, -20.0, 0.0, 1.0)
-	for e: Array in [[49.5, -1.0, -14.0, -47.4], [49.5, 0.0, -51.6, -55.5], [56.5, 0.0, -21.6, -55.5], [56.5, 0.0, -13.0, -17.4]]:
+	for e: Array in [[49.5, -1.0, -14.0, -47.4], [49.5, 0.0, -56.6, -60.5], [49.5, 0.0, -47.3, -52.4], [56.5, 0.0, -21.6, -60.5], [56.5, 0.0, -13.0, -17.4]]:
 		if float(e[0]) == 49.5 and float(e[2]) == -14.0:
 			_block(Vector3(1.0, 15.0, 25.4), Vector3(49.5, 6.5, -34.7), _stone_dark)
 			_block(Vector3(1.0, 11.4, 9.0), Vector3(49.5, 9.3, -17.6), _stone_dark)
@@ -439,7 +496,11 @@ func _build_run() -> void:
 			_wall(float(e[3]), float(e[2]), float(e[0]), false, -1.0, 14.0)
 	_block(Vector3(1.0, 10.4, 4.4), Vector3(56.5, 8.8, -19.5), _stone_dark)
 	_block(Vector3(8.0, 15.0, 1.0), Vector3(53.0, 6.5, -13.5), _stone_dark)
-	_block(Vector3(8.0, 6.0, 1.0), Vector3(53.0, 11.0, -55.0), _stone_dark)
+	_block(Vector3(8.0, 6.0, 1.0), Vector3(53.0, 11.0, -60.0), _stone_dark)
+	# (the landing at the head of it has a flat roof of its own)
+	_block(Vector3(8.0, 0.5, 11.0), Vector3(53.0, 14.1, -55.5), _stone_dark, false)
+	_block(Vector3(8.0, 4.0, 0.8), Vector3(53.0, 15.9, -50.3), _stone_dark, false)
+	_glow(Vector3(53.0, RAFTERS + 3.6, -57.0), Color(1.0, 0.72, 0.44), 2.0, 8.0)
 	# the passage is no wider than what comes down it
 	for sx: float in [-1.0, 1.0]:
 		_block(Vector3(0.55, 15.0, 24.2), Vector3(53.0 + sx * 2.775, 6.5, -33.8), _stone_dark)
@@ -482,7 +543,7 @@ func _build_run() -> void:
 		cs.shape = sh
 		b.add_child(cs)
 		_root.add_child(b)
-		_run_blocks.append([b, z])
+		_run_blocks.append([b, z + RUN_AT.z])
 	# the niche at the bottom, just deep enough to stand in
 	_floor(56.0, 58.8, -17.4, -21.6, 0.0, 1.0)
 	_block(Vector3(1.0, 5.0, 6.2), Vector3(59.3, 1.9, -19.5), _stone_dark)
@@ -490,7 +551,7 @@ func _build_run() -> void:
 		_block(Vector3(2.4, 5.0, 1.0), Vector3(58.0, 1.9, z), _stone_dark)
 	_block(Vector3(3.4, 0.6, 5.2), Vector3(57.9, 3.7, -19.5), _stone_dark)
 	_glow(Vector3(57.6, 2.2, -19.5), Color(1.0, 0.74, 0.44), 2.4, 5.0)
-	pots([Vector3(58.2, 0, -18.2), Vector3(58.2, 0, -20.9), Vector3(55.2, RAFTERS, -53.6), Vector3(54.3, RAFTERS, -53.8), Vector3(55.4, RAFTERS, -52.7)])
+	pots([Vector3(58.2, 0, -18.2), Vector3(58.2, 0, -20.9), Vector3(55.2, RAFTERS, -58.6), Vector3(54.3, RAFTERS, -58.8), Vector3(55.4, RAFTERS, -57.7)])
 	# old masonry where a doorway was, badly bricked up: it will not stand a knock
 	for row in 6:
 		for k in 5:
@@ -511,8 +572,8 @@ func _build_run() -> void:
 	_run_wall.append(plug)
 	_block(Vector3(1.3, 0.3, 4.4), Vector3(49.5, 3.62, -17.05), _gold, false)
 	slag = SlagBall.new()
-	slag.head = Vector3(53.0, RAFTERS, -52.0)
-	slag.foot = foot
+	slag.head = RUN_AT + Vector3(53.0, RAFTERS, -52.0)
+	slag.foot = RUN_AT + foot
 	_root.add_child(slag)
 	var clinker := Mats.toon(Color(0.24, 0.17, 0.16), {"outline": 0.02, "grain": 0.6, "grain_scale": 1.8})
 	_part(slag.body(), MeshKit.blob(77, 0.12, 2.2), clinker, Vector3.ZERO, Vector3.ONE * SlagBall.R)
@@ -527,8 +588,9 @@ func _build_run() -> void:
 	hot.omni_range = 9.0
 	slag.add_child(hot)
 	slag.landed.connect(_on_slag)
-	_rise(_rect(49.5, 59, -13.5, -55), Vector3(45.6, RAFTERS + 0.3, -49.5), -2.0, 20.0)
-	_when(_rect(50, 56, -14, -44.4), _loose, 4.0, 20.0)
+	_root = house
+	_rise(_rect(76.5, 86, -23.5, -70), AVIARY + Vector3(6.1, 0.3, 0), -2.0, 20.0)
+	_when(_rect(77, 83, -24, -54.4), _loose, 4.0, 20.0)
 	_own_stone()
 
 
@@ -705,25 +767,45 @@ func _build_coffer() -> void:
 	_own_stone(Color(0.70, 0.62, 0.44), Color(0.46, 0.44, 0.32), Color(0.78, 0.66, 0.46))
 	banner_color = Color(0.62, 0.36, 0.12)
 	var tall := 5.7
+	var high := 10.0                      # the east side of it is not under the walk, and has a vault of its own
+	var house: Node3D = _drawn_from(WALK_AT)
 	# a Z of a court under the censer walk: two of its corners were filled in long ago
-	_floor(32.0, 49.0, -15.0, -41.0, 0.0, 1.0)
-	_wall(-42.0, -14.0, 48.0, false, tall, tall + 0.6)
-	_wall(-42.0, -19.05, 48.0, false, 0.0, tall)
-	_wall(-15.05, -14.0, 48.0, false, 0.0, tall)
-	_wall(-19.05, -15.05, 48.0, false, 3.6, tall)
-	_floor(48.4, 50.2, -15.05, -19.05, -0.02, 0.98, _stone_dark)
-	_wall(31.0, 49.0, -14.5, true, 0.0, tall)
-	_wall(31.0, 49.0, -41.5, true, 0.0, tall)
+	_floor(32.0, 57.0, -15.0, -41.0, 0.0, 1.0)
+	_wall(-42.0, -19.05, 56.0, false, 0.0, high)
+	_wall(-15.05, -14.0, 56.0, false, 0.0, high)
+	_wall(-19.05, -15.05, 56.0, false, 3.6, high)
+	_floor(56.4, 58.2, -15.05, -19.05, -0.02, 0.98, _stone_dark)
+	for z: float in [-14.5, -41.5]:
+		_wall(31.0, 44.6, z, true, 0.0, tall)
+		_wall(44.6, 57.0, z, true, 0.0, high)
+	_wall(-42.0, -14.0, 44.4, false, tall - 0.3, high)
 	_wall(-36.0, -14.0, 32.0, false, 0.0, tall)
 	_wall(-42.0, -40.0, 32.0, false, 0.0, tall)
 	_wall(-40.0, -36.0, 32.0, false, 0.0, 1.8)
-	_block(Vector3(17.6, 0.5, 28.0), Vector3(40.0, tall + 0.2, -28.0), _stone_dark, false)
-	_block(Vector3(5.0, tall, 6.0), Vector3(45.0, tall * 0.5, -38.0), _stone_dark)
+	_block(Vector3(13.4, 0.5, 28.0), Vector3(37.9, tall + 0.2, -28.0), _stone_dark, false)
+	_block(Vector3(13.4, 0.5, 28.0), Vector3(50.4, high + 1.9, -28.0), Mats.toon(Color(0.13, 0.08, 0.07), {"outline": 0.0, "rim": 0.0}), false)
+	for x: float in [44.4, 56.0]:
+		_wall(-42.0, -14.0, x, false, high - 0.05, high + 1.8)
+	for z: float in [-14.5, -41.5]:
+		_wall(44.0, 56.4, z, true, high - 0.05, high + 1.8)
+	_block(Vector3(7.0, high, 6.0), Vector3(52.0, high * 0.5, -38.0), _stone_dark)
+	_block(Vector3(7.3, 0.5, 6.3), Vector3(51.9, 0.25, -37.9), _trim, false)
+	for k in 6:
+		var z: float = -15.4 - 5.0 * k
+		var rib := PackedVector3Array()
+		for i in 11:
+			var a: float = PI * i / 10.0
+			rib.append(Vector3(50.2 - cos(a) * 5.3, high - 1.4 + sin(a) * 2.9, z))
+		_part(_root, MeshKit.tube(rib, [0.28, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.28], 8, Vector3.BACK), _trim, Vector3.ZERO)
+		for x: float in [44.92, 55.48]:
+			_part(_root, MeshKit.column([[tall + 0.4 if x < 50.0 or k == 1 else 0.0, 0.20, 0.20], [tall + 0.9 if x < 50.0 or k == 1 else 0.5, 0.30, 0.30], [high - 1.7, 0.27, 0.27], [high - 1.3, 0.42, 0.42]], 9), _trim, Vector3(x, 0, z))
+	for z: float in [-23.0, -28.0]:
+		_banner(Vector3(55.42, high - 2.6, z), Vector3(-1, 0, 0), Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0}), 1.4)
 	_block(Vector3(5.0, tall, 6.0), Vector3(35.0, tall * 0.5, -18.0), _stone_dark)
 	# beams across, on short fat pillars
 	for z: float in [-18.6, -24.4, -30.4, -36.6]:
-		_block(Vector3(16.0, 0.55, 0.62), Vector3(40.0, tall - 0.25, z), _trim, false)
-	for q: Vector3 in [Vector3(39.6, 0, -20.0), Vector3(44.6, 0, -33.2), Vector3(39.9, 0, -39.4)]:
+		_block(Vector3(12.4, 0.55, 0.62), Vector3(38.4, tall - 0.25, z), _trim, false)
+	for q: Vector3 in [Vector3(39.6, 0, -20.0), Vector3(44.4, 0, -33.6), Vector3(39.9, 0, -39.4), Vector3(44.4, 0, -23.4), Vector3(44.4, 0, -18.0), Vector3(44.4, 0, -39.4)]:
 		var b := StaticBody3D.new()
 		b.position = q
 		_part(b, MeshKit.column([[0.0, 0.80, 0.80], [0.4, 0.62, 0.62], [tall - 1.0, 0.54, 0.54], [tall - 0.5, 0.86, 0.86]], 9), _stone, Vector3.ZERO)
@@ -733,19 +815,19 @@ func _build_coffer() -> void:
 	_floor(32.5, 35.0, -35.4, -41.0, 2.9, 2.9, _trim)
 	_block(Vector3(0.2, 0.14, 5.6), Vector3(34.95, 2.87, -38.2), _gold, false)
 	# the groove
-	var pts: Array[Vector3] = [Vector3(42.4, 0, -28.6), Vector3(36.0, 0, -28.6), Vector3(36.0, 0, -37.6)]
+	var pts: Array[Vector3] = [WALK_AT + Vector3(42.4, 0, -28.6), WALK_AT + Vector3(36.0, 0, -28.6), WALK_AT + Vector3(36.0, 0, -37.6)]
 	var worn := Mats.toon(Color(0.30, 0.21, 0.17), {"outline": 0.0, "grain": 0.5, "grain_scale": 3.0})
 	for i in 2:
 		var a: Vector3 = pts[i]
 		var b: Vector3 = pts[i + 1]
-		var mid: Vector3 = (a + b) * 0.5
+		var mid: Vector3 = (a + b) * 0.5 - WALK_AT
 		for side: float in [-1.0, 1.0]:
 			if i == 0:
 				_block(Vector3(a.distance_to(b) + 2.3, 0.05, 0.16), mid + Vector3(0, 0.012, side * 1.02), worn, false)
 			else:
 				_block(Vector3(0.16, 0.05, a.distance_to(b) + 2.3), mid + Vector3(side * 1.02, 0.014, 0), worn, false)
 	coffer = Coffer.new(pts)
-	_root.add_child(coffer)
+	house.add_child(coffer)
 	_part(coffer, MeshKit.round_box(Vector3(1.66, 1.28, 1.66), 0.07, 0.04, 9), _stone, Vector3(0, 0.66, 0))
 	_part(coffer, MeshKit.round_box(Vector3(1.74, 0.16, 1.74), 0.05, 0.02, 4), _trim, Vector3(0, 1.32, 0))
 	_part(coffer, MeshKit.round_box(Vector3(1.74, 0.18, 1.74), 0.05, 0.02, 3), _trim, Vector3(0, 0.09, 0))
@@ -761,18 +843,24 @@ func _build_coffer() -> void:
 	coffer.home.connect(func() -> void:
 		mark("coffer")
 		GameState.show_message("The block slides into place under the shelf. Now you can climb up."))
-	_tablet(Vector3(46.6, 0, -23.6), -PI * 0.5, "Read the plaque", COFFER_TEXT)
-	for q: Vector3 in [Vector3(47.2, 3.0, -21.2), Vector3(47.2, 3.0, -29.4), Vector3(38.2, 3.0, -15.3), Vector3(33.0, 3.0, -23.6), Vector3(33.0, 3.0, -32.6), Vector3(41.0, 3.0, -40.7)]:
+	_tablet(Vector3(54.4, 0, -25.6), -PI * 0.5, "Read the plaque", COFFER_TEXT)
+	for q: Vector3 in [Vector3(55.2, 3.0, -21.2), Vector3(55.2, 3.0, -32.2), Vector3(50.2, 3.0, -15.3), Vector3(38.2, 3.0, -15.3), Vector3(33.0, 3.0, -23.6), Vector3(33.0, 3.0, -32.6), Vector3(41.0, 3.0, -40.7)]:
 		_torch(q)
 	for q: Vector3 in [Vector3(42.0, 4.4, -20.0), Vector3(38.0, 4.4, -28.0), Vector3(38.0, 4.4, -37.0)]:
 		_glow(q, Color(1.0, 0.70, 0.42), 1.8, 9.0)
-	pots([Vector3(46.8, 0, -31.0), Vector3(46.9, 0, -34.2), Vector3(33.4, 0, -22.0), Vector3(41.6, 0, -40.4)])
+	_crown_light(Vector3(50.4, high + 1.4, -25.0), 6.4, 1.4, 15.0, 2.8)
+	_stump(Vector3(53.6, 0, -30.4), 2.1, 2.2)
+	_stump(Vector3(47.0, 0, -16.6), 1.4, 0.6, 0)
+	_border(45.4, 55.4, -14.9, -34.6, 1.3)
+	_jar_recess(Vector3(50.6, 0, -34.98), 0.0)
+	pots([Vector3(54.9, 0, -33.6), Vector3(46.4, 0, -40.0), Vector3(33.4, 0, -22.0), Vector3(41.6, 0, -40.4)])
 	# out by the shelf to the second lock
-	_passage(27.4, 32.6, -36.0, -40.0, 2.9, true, 2.9)
-	_rise(_rect(32, 49, -14, -41.5), Vector3(48.0, 0.3, -17.0), -1.0, 5.6)
-	_when(_rect(32, 47, -15, -41), func() -> void:
-		_foe("cinderling", Vector3(38.5, 0.3, -24.0))
-		_foe("cinderling", Vector3(41.0, 0.3, -35.0))
+	_passage(22.4, 32.6, -36.0, -40.0, 2.9, true, 2.9)
+	_root = house
+	_rise(_rect(51, 76, -24, -51.5), Vector3(74.4, 0.3, -27.0), -1.0, 5.6)
+	_when(_rect(51, 74, -25, -51), func() -> void:
+		_foe("cinderling", Vector3(57.5, 0.3, -35.0))
+		_foe("cinderling", Vector3(65.0, 0.3, -39.0))
 		GameState.show_message("Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though.\""), -1.0, 2.0)
 	_own_stone()
 

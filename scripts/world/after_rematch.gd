@@ -12,7 +12,7 @@ signal over(result: String)
 const HOME := "afterhall"
 ## [flag its fall sets, where she stands, which way she looks, what has been done in there by then]
 const FIGHTS := {
-	"sanctum": ["sanctum_boss", Vector3(0, 0.15, -75.4), PI, ["bd"]],
+	"sanctum": ["sanctum_boss", Vector3(0, 0.15, -102.4), PI, ["bd"]],
 	"shrine": ["warden_down", Vector3(23, 0.15, -126.0), PI, ["bd"]],
 	"forge": ["forge_boss", Vector3(0, 0.15, -61.6), PI, ["bd"]],
 	"heartwood": ["heartwood_boss", Vector3(0, 18.15, -47.4), 0.0, ["plug", "nursery", "k1", "choir", "walk_door", "k2", "beetle", "egg", "tap1", "lamps", "k3", "l_choir", "l_stair", "l_sluice",
