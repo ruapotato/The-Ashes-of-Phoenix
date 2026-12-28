@@ -66,7 +66,9 @@ func _ready() -> void:
 			await frames(12)
 		check("%s: it comes down in as many blows as it had" % area, t0.down and blows == t0.whole, "%d of %d" % [blows, t0.whole])
 		var mm: MultiMesh = t0.drawn[0][0]
-		check("%s: the standing one is gone" % area, mm.get_instance_transform(int(t0.drawn[0][1])).basis.get_scale().length() < 0.001 and t0.shapes[0].disabled)
+		# (without a window nothing is drawn, and a MultiMesh keeps no transforms)
+		var hidden: bool = DisplayServer.get_name() == "headless" or mm.get_instance_transform(int(t0.drawn[0][1])).basis.get_scale().length() < 0.001
+		check("%s: the standing one is gone" % area, hidden and t0.shapes[0].disabled)
 		await frames(20)
 		if shots:
 			await _shot(main, e, "audit_far_deadwood_%s_falling" % area)
