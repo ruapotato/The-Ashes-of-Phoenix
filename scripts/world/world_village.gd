@@ -28,6 +28,8 @@ var lines: Array = []          # the washing on each line: [[WorldWash, ...], ..
 static func clear(x: float, z: float) -> bool:
 	if Vector2(x - PEN.x, z - PEN.y).length() < PEN_R + 7.0:
 		return false
+	if Vector2(x + 18.0, z - 17.5).length() < 7.5:
+		return false          # the ground Dalla's birds are shooed home over
 	if x > 52.0 and absf(z - SPAN_Z) < 4.5:
 		return false
 	if Vector2(x - 27.0, z + 10.0).length() < 7.0 or Vector2(x - 29.0, z - 20.0).length() < 3.0:

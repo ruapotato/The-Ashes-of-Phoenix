@@ -122,7 +122,7 @@ static func palisade(area: Node3D, a: Vector3, b: Vector3, height_at: Callable) 
 	var body := StaticBody3D.new()
 	area.add_child(body)
 	var n: int = maxi(2, int(a.distance_to(b) / 0.5))
-	var stake: ArrayMesh = MeshKit.column([[-0.8, 0.21, 0.21], [2.5, 0.19, 0.19], [3.0, 0.03, 0.03]], 7)
+	var stake: ArrayMesh = MeshKit.column([[-1.7, 0.21, 0.21], [2.5, 0.19, 0.19], [3.0, 0.03, 0.03]], 7)
 	for k in n + 1:
 		var p: Vector3 = a.lerp(b, float(k) / n)
 		p.y = float(height_at.call(p.x, p.z))

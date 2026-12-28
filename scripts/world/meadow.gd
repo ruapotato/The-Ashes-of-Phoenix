@@ -98,8 +98,8 @@ func _build_dressing() -> void:
 		# they can all be cut down (Bush), and have a collider the shape of the bush
 		b.position.y = sc * 0.25
 		var holder := Bush.new(b.material_override as ShaderMaterial, sc)
-		holder.position = Vector3(x, height_at(x, z) - _falls(x, z, sc) * 0.7, z)
-		holder.rotation.y = _rng.randf() * TAU
+		holder.position = Vector3(x, height_at(x, z) - _falls(x, z, sc) * 0.25, z)
+		holder.basis = Stones.turned(self, x, z, sc * 1.1, _rng.randf() * TAU, 0.8)
 		holder.add_child(b)
 		Outdoor.dome_collider(holder, (b.scale.x + b.scale.z) * 0.5 * 0.8, sc * 0.95)
 		_plant(holder)

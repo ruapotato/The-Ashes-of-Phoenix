@@ -373,8 +373,8 @@ func bush(x: float, z: float) -> void:
 	var sc: float = rng.randf_range(0.5, 1.2)
 	var scl := Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
 	var b := Bush.new(mat, sc)
-	b.position = Vector3(x, height_at(x, z) - falls(x, z, sc) * 0.7, z)
-	b.rotation.y = rng.randf() * TAU
+	b.position = Vector3(x, height_at(x, z) - falls(x, z, sc) * 0.25, z)
+	b.basis = Stones.turned(self, x, z, sc * 1.1, rng.randf() * TAU, 0.8)          # it grows out of the slope it is on
 	part(b, mesh, mat, Vector3(0, sc * 0.25, 0), scl)
 	dome_collider(b, (scl.x + scl.z) * 0.5 * 0.8, sc * 0.95)
 	add_child(b)
