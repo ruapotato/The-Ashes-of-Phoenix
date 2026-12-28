@@ -1305,7 +1305,9 @@ func _death_shots(args: Array) -> void:
 		finish(n, ember)
 		var long := 1.0
 		var fd: Array = get_tree().get_nodes_in_group("falling")
-		if not fd.is_empty():
+		if not fd.is_empty() and not fd[0] is FoeDeath:
+			long = 2.4                 # (the keepers of the first dungeons fall in their own way)
+		elif not fd.is_empty():
 			long = (fd[0] as FoeDeath)._long + 0.3 if (fd[0] as FoeDeath)._great else 1.0
 		elif n is FoeKit:
 			long = (n as FoeKit).fall_time

@@ -42,10 +42,12 @@ const BEAT_UP := 10.6        # about 2.7 m of climb
 const BEAT_AGAIN := 0.28
 const ASH_TIME := 1.7
 const ASH_SPEED := 1.4       # how much faster she drifts than she runs
-# the sword strikes everything in a tall drum in front of her, from below her feet to over her head,
-# so pots, small foes and low switches are cut as surely as tall ones, uphill and down
-const SWORD_REACH := 0.95    # how far in front of her the drum is centred
-const SWORD_RADIUS := 1.1
+# the sword strikes everything in a tall half round before her, as far as its point is seen to go (1.4 to 1.6 m ahead, 1.2 to
+# either side: tools/probe_player.tscn -- play reach), from below her feet to over her head, so pots, small foes and low
+# switches are cut as surely as tall ones, uphill and down
+const SWORD_TIP := 1.62
+const SWORD_SIDE := 1.18
+const SWORD_BACK := 0.12
 const SWORD_LOW := -0.7
 const SWORD_HIGH := 2.3
 # jump strike
@@ -168,7 +170,7 @@ var _hop_t := 0.0
 var _yaw_was: Array[float] = []      # her facing over the last FACE_MEMORY seconds, oldest first
 var _hop_yaw := 0.0
 var _lift := 0.0             # just after take-off: the floor does not get to claim her back for a moment
-var _hit_shape: CylinderShape3D
+var _arcs: Dictionary = {}    # what a blow takes in, for each depth below her feet
 var swimming := false
 var diving := false          # she went down on purpose, and stays down until she comes up
 var under := false           # her head is below the surface
@@ -200,15 +202,9 @@ func _init() -> void:
 	GameState.flick_spoke.connect(model.flick_pop)
 	_sword_area = Area3D.new()
 	var ss := CollisionShape3D.new()
-	var drum := CylinderShape3D.new()
-	drum.radius = SWORD_RADIUS
-	drum.height = SWORD_HIGH - SWORD_LOW
-	ss.shape = drum
+	ss.shape = _arc(0.0)
 	_sword_area.add_child(ss)
-	_sword_area.position = Vector3(0, (SWORD_HIGH + SWORD_LOW) * 0.5, SWORD_REACH)
 	add_child(_sword_area)
-	_hit_shape = CylinderShape3D.new()
-	_hit_shape.radius = SWORD_RADIUS
 	# a burst of sparks where a blow meets the shield
 	_block_fx = CPUParticles3D.new()
 	_block_fx.top_level = true
@@ -446,7 +442,7 @@ func _die(words: String) -> void:
 	_be_reborn(true)
 	Sfx.play("chirp", -8.0, 0.7)
 	await get_tree().create_timer(0.75, false).timeout
-	_invuln = 1.5
+	_guard_t = 1.5            # (a moment's grace; she does not blink through it: she has only just come out of the fire)
 	frozen = false
 	dying = false
 	# said the first time only
@@ -1757,6 +1753,22 @@ func start_jump_attack() -> void:
 	Sfx.play("swing", -7.0, 0.8)
 
 
+## The half round the blade sweeps, standing on her feet and facing +Z, and `drop` further down.
+func _arc(drop: float) -> ConvexPolygonShape3D:
+	if not _arcs.has(drop):
+		var pts := PackedVector3Array()
+		for y: float in [SWORD_LOW - drop, SWORD_HIGH]:
+			for k in 11:
+				var a: float = PI * k / 10.0
+				pts.append(Vector3(cos(a) * SWORD_SIDE, y, sin(a) * SWORD_TIP))
+			pts.append(Vector3(SWORD_SIDE * 0.9, y, -SWORD_BACK))
+			pts.append(Vector3(-SWORD_SIDE * 0.9, y, -SWORD_BACK))
+		var s := ConvexPolygonShape3D.new()
+		s.points = pts
+		_arcs[drop] = s
+	return _arcs[drop]
+
+
 ## Everything the blade can reach right now takes a blow (once per swing). drop stretches the reach
 ## further below her feet, for a strike made while she is still coming down. Returns how many were hit.
 func strike(dmg: int, drop: float = 0.0) -> int:
@@ -1765,10 +1777,9 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 	var f: Vector3 = global_basis.z
 	f.y = 0.0
 	f = f.normalized()
-	_hit_shape.height = SWORD_HIGH - SWORD_LOW + drop
 	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = _hit_shape
-	q.transform = Transform3D(Basis.IDENTITY, global_position + f * SWORD_REACH + Vector3(0, (SWORD_HIGH + SWORD_LOW - drop) * 0.5, 0))
+	q.shape = _arc(drop)
+	q.transform = Transform3D(Basis(Vector3.UP.cross(f), Vector3.UP, f), global_position)
 	q.collision_mask = _sword_area.collision_mask
 	q.exclude = [get_rid()]
 	var n := 0
@@ -1800,7 +1811,7 @@ func _walled_off(b: Object) -> bool:
 	var chest: Vector3 = global_position + Vector3(0, 1.05, 0)
 	var at: Vector3 = it.global_position
 	var flat: float = Vector2(at.x - chest.x, at.z - chest.z).length()
-	if flat < 0.6 or flat > SWORD_REACH + SWORD_RADIUS + 0.6:
+	if flat < 0.6 or flat > SWORD_TIP + 1.0:
 		return false                  # (on top of her; or a long thing whose middle is somewhere else)
 	var space := get_world_3d().direct_space_state
 	for aim: Vector3 in [at + Vector3(0, 0.35, 0), Vector3(at.x, chest.y, at.z)]:

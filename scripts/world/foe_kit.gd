@@ -409,21 +409,23 @@ func die_pose(k: float) -> void:
 
 func drop(at: Vector3) -> void:
 	var hit: Dictionary = floor_at(at, 1.0, 12.0)
-	var y: float = (hit["position"] as Vector3).y if not hit.is_empty() else home.y
 	var ember: EmberPlayer = who()
-	if ember and ember.water_here(at) > y + 0.6:
-		at = ember.global_position        # nothing is lost to the bottom of a lake
-		y = at.y
+	if not hit.is_empty() and (ember == null or ember.water_here(at) < (hit["position"] as Vector3).y + 0.6):
+		at = hit["position"]
+	elif ember:
+		at = FoeDeath.floor_under(ember, null)        # nothing is lost to the bottom of a lake, or of a pit
+	else:
+		at.y = home.y
 	var n: int = rng.randi_range(stones.x, stones.y)
 	for i in n:
 		var s := Sunstone.new()
 		s.value = 5 if (i == 0 and rng.randf() < five_chance) else 1
 		get_parent().add_child(s)
-		s.global_position = Vector3(at.x + rng.randf_range(-0.7, 0.7), y, at.z + rng.randf_range(-0.7, 0.7))
+		s.global_position = FoeDeath.beside(self, at, 0.7)
 	if rng.randf() < heart_chance:
 		var h := HeartPickup.new()
 		get_parent().add_child(h)
-		h.global_position = Vector3(at.x, y, at.z)
+		h.global_position = at
 
 
 # ---------------------------------------------------------------- effects

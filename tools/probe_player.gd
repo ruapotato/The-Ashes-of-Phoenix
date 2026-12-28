@@ -1,6 +1,6 @@
 extends Node
 ## Scripted runs at small steps, slopes, corners, thin floors, low roofs and bars: what the suites do not try.
-##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_player.tscn -- play [steps slopes corners fall roof bars wall cam wallrun drops thicket nook early]
+##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_player.tscn -- play [steps slopes corners fall roof bars wall cam wallrun drops thicket nook early reach]
 ## Prints what happened; lines beginning FAIL are faults.
 
 var fails := 0
@@ -540,3 +540,41 @@ func early() -> void:
 		Input.action_release("move_forward")
 		await frames(60)
 	GameState.items["phoenix_plume"] = true
+
+
+## Where the point of the sword really goes while a blow is live, by the picture, next to what the blow takes in.
+func reach() -> void:
+	for what: String in ["cut 1", "cut 2", "cut 3", "stab", "leap"]:
+		if what == "cut 1" or what == "stab":
+			await put(Vector3(0, Y + 0.05, 0))
+			await frames(80)
+		if what == "stab":
+			Input.action_press("block")
+			await frames(30)
+		if what == "leap":
+			Input.action_release("block")
+			await put(Vector3(0, Y + 0.05, 0))
+			Input.action_press("jump")
+			await frames(2)
+			Input.action_release("jump")
+			await frames(14)
+		Input.action_press("attack")
+		await frames(2)
+		Input.action_release("attack")
+		var most := -9.0
+		var left := 0.0
+		var right := 0.0
+		var path := ""
+		for i in 60:
+			await get_tree().physics_frame
+			var live: bool = (ember._stab > 0.09 and ember._stab < 0.22) or (ember.jump_attack == 1 and ember.velocity.y < 0.0) or (ember.jump_attack == 2 and ember._jump_atk_t < 0.12) or (ember.jump_attack == 0 and ember._attack / EmberPlayer.ATTACK_TIME > 0.22 and ember._attack / EmberPlayer.ATTACK_TIME < 0.70)
+			if live:
+				var tip: Vector3 = ember.global_transform.affine_inverse() * (ember.model.sword.global_transform * Vector3(0, 0, 0.80))
+				path += " (%.2f %.2f %.2f)" % [tip.x, tip.y, tip.z]
+				most = maxf(most, tip.z)
+				left = maxf(left, tip.x)
+				right = minf(right, tip.x)
+			elif path != "" and ember._attack < 0.0 and ember._stab < 0.0:
+				break
+		print("%s: point at most %.2f m ahead, %.2f left, %.2f right:%s" % [what, most, left, -right, path])
+		Input.action_release("block")

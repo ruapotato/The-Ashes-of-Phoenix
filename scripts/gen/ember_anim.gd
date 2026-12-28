@@ -190,6 +190,8 @@ var _act_last: Dictionary = {}
 var _queued := ""
 var _prop_gem: MeshInstance3D
 var _prop_plume: MeshInstance3D
+var _prop_own: Node3D         # a find that has a look of its own (the egg, the pearl)
+var _prop_own_id := ""
 var _prop_w := 0.0
 var _stow := 0.0          # 1 = sword hung at her hip because her hand is busy
 # riding (set every frame by the mount; see scripts/world/earwig.gd)
@@ -270,6 +272,31 @@ func _init(model: EmberModel) -> void:
 	_prop_plume.material_override = Mats.flame(Color(0.95, 0.20, 0.03), Color(1.0, 0.80, 0.25), 2.0, 0.004)
 	_prop_plume.visible = false
 	m.elbows[1].add_child(_prop_plume)
+
+
+## Makes the thing itself for her to hold up, once it is wanted.
+func _own_prop(id: String) -> void:
+	if _prop_own_id == id:
+		return
+	_prop_own_id = id
+	if _prop_own != null:
+		_prop_own.queue_free()
+	_prop_own = Node3D.new()
+	m.elbows[1].add_child(_prop_own)
+	if id == "egg":
+		var egg := Node3D.new()
+		egg.scale = Vector3.ONE * 0.62
+		_prop_own.add_child(egg)
+		PhoenixEgg.dress(egg)
+	else:
+		var pearl := MeshInstance3D.new()
+		var ball := SphereMesh.new()
+		ball.radius = 0.075
+		ball.height = 0.15
+		pearl.mesh = ball
+		pearl.material_override = Mats.toon(Color(0.80, 0.93, 0.95), {"color2": Color(0.55, 0.78, 0.92), "gradient": 1.0, "emission": Color(0.10, 0.22, 0.26), "spec": 1.0, "rim": 0.9, "rim_color": Color(1.0, 0.86, 0.94), "outline": 0.004})
+		pearl.position.y = 0.055
+		_prop_own.add_child(pearl)
 
 
 # ---------------------------------------------------------------- events
@@ -1442,7 +1469,15 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	var show_prop: bool = _act == "item" and _act_t > 0.3 and not _act_cancel and not (m.held_item in ["emberblade", "wand", "wingshield"])
 	_prop_w = move_toward(_prop_w, 1.0 if show_prop else 0.0, delta * 5.0)
 	var plume: bool = m.held_item == "phoenix_plume"
-	_prop_gem.visible = _prop_w > 0.01 and not plume
+	var own: bool = m.held_item in ["egg", "tide_pearl"]
+	if show_prop and own:
+		_own_prop(m.held_item)
+	if _prop_own != null:
+		_prop_own.visible = _prop_w > 0.01 and own
+		_prop_own.position = Vector3(0.0, -0.345, 0.012)
+		_prop_own.rotation = Vector3(PI, time * 0.8, 0.0)
+		_prop_own.scale = Vector3.ONE * _prop_w
+	_prop_gem.visible = _prop_w > 0.01 and not plume and not own
 	_prop_plume.visible = _prop_w > 0.01 and plume
 	if _prop_w > 0.01:
 		var bob: float = sin(time * 3.0) * 0.008

@@ -61,15 +61,16 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	away.y = 0.0
 	velocity = away.normalized() * 5.0 + Vector3(0, 3.0, 0)
 	if hp <= 0:
+		var at: Vector3 = FoeDeath.floor_under(self, from)
 		for i in randi_range(3, 5):
 			var s := Sunstone.new()
 			s.value = 5 if i == 0 else 1
 			get_parent().add_child(s)
-			s.global_position = global_position + Vector3(randf_range(-0.7, 0.7), 0.0, randf_range(-0.7, 0.7))
+			s.global_position = FoeDeath.beside(self, at, 0.7)
 		if randf() < 0.4:
 			var h := HeartPickup.new()
 			get_parent().add_child(h)
-			h.global_position = global_position
+			h.global_position = at
 		died.emit()
 		FoeDeath.fall(self, from, "keel", Color(0.40, 0.44, 0.28))
 

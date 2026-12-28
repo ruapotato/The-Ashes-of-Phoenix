@@ -198,9 +198,9 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 			var s := Sunstone.new()
 			s.value = 5 if big else 1
 			get_parent().add_child(s)
-			var ember: Node3D = get_tree().get_first_node_in_group("player")
-			var at: Vector3 = ember.global_position if ember else global_position
-			s.global_position = at + Vector3(_rng.randf_range(-1.2, 1.2), 0.1, _rng.randf_range(-1.2, 1.2))
+			# (it lives in the water: what it leaves lands by her)
+			var ember: EmberPlayer = get_tree().get_first_node_in_group("player") as EmberPlayer
+			s.global_position = FoeDeath.beside(ember, FoeDeath.floor_under(ember, null), 1.2) if ember else global_position
 		died.emit()
 		_state = "dead"
 		remove_from_group("enemy")

@@ -38,15 +38,7 @@ func _init() -> void:
 	add_child(cs)
 	_shell = Node3D.new()
 	add_child(_shell)
-	var m := Mats.toon(Color(1.0, 0.74, 0.40), {"color2": Color(0.93, 0.36, 0.10), "gradient": 1.0, "emission": Color(0.55, 0.20, 0.03), "outline": 0.012, "rim": 0.6, "rim_color": Color(1.0, 0.8, 0.4), "grain": 0.3, "grain_scale": 9.0})
-	_part(MeshKit.column([[0.0, 0.05, 0.05], [0.04, 0.13, 0.13], [0.13, 0.195, 0.195], [0.22, 0.215, 0.215], [0.33, 0.19, 0.19], [0.44, 0.125, 0.125], [0.51, 0.05, 0.05], [0.525, 0.005, 0.005]], 18), m, Vector3.ZERO)
-	# a band of gold leaves about its middle, the same mark as on the Mother Tree's door
-	var gold := Mats.toon(Color(1.0, 0.80, 0.3), {"emission": Color(0.8, 0.4, 0.05), "spec": 0.8, "outline": 0.004})
-	_part(MeshKit.ring(0.214, 0.214, Vector2(0.012, 0.016), 24, 6), gold, Vector3(0, 0.22, 0))
-	for k in 9:
-		var a: float = TAU * k / 9.0
-		var o := Vector3(cos(a), 0, sin(a))
-		_part(MeshKit.tube(PackedVector3Array([o * 0.214 + Vector3(0, 0.22, 0), o * 0.206 + Vector3(0, 0.30, 0), o * 0.168 + Vector3(0, 0.385, 0)]), [Vector2(0.022, 0.012), Vector2(0.028, 0.012), Vector2(0.004, 0.006)], 5), gold, Vector3.ZERO)
+	dress(_shell)
 	_light = OmniLight3D.new()
 	_light.light_color = Color(1.0, 0.62, 0.25)
 	_light.light_energy = 1.6
@@ -55,12 +47,25 @@ func _init() -> void:
 	add_child(_light)
 
 
-func _part(mesh: Mesh, mat: Material, pos: Vector3) -> void:
+## The look of it, standing on the origin of `on` (she holds one up, too, when she finds it: EmberAnim).
+static func dress(on: Node3D) -> void:
+	var m := Mats.toon(Color(1.0, 0.74, 0.40), {"color2": Color(0.93, 0.36, 0.10), "gradient": 1.0, "emission": Color(0.55, 0.20, 0.03), "outline": 0.012, "rim": 0.6, "rim_color": Color(1.0, 0.8, 0.4), "grain": 0.3, "grain_scale": 9.0})
+	_part(on, MeshKit.column([[0.0, 0.05, 0.05], [0.04, 0.13, 0.13], [0.13, 0.195, 0.195], [0.22, 0.215, 0.215], [0.33, 0.19, 0.19], [0.44, 0.125, 0.125], [0.51, 0.05, 0.05], [0.525, 0.005, 0.005]], 18), m, Vector3.ZERO)
+	# a band of gold leaves about its middle, the same mark as on the Mother Tree's door
+	var gold := Mats.toon(Color(1.0, 0.80, 0.3), {"emission": Color(0.8, 0.4, 0.05), "spec": 0.8, "outline": 0.004})
+	_part(on, MeshKit.ring(0.214, 0.214, Vector2(0.012, 0.016), 24, 6), gold, Vector3(0, 0.22, 0))
+	for k in 9:
+		var a: float = TAU * k / 9.0
+		var o := Vector3(cos(a), 0, sin(a))
+		_part(on, MeshKit.tube(PackedVector3Array([o * 0.214 + Vector3(0, 0.22, 0), o * 0.206 + Vector3(0, 0.30, 0), o * 0.168 + Vector3(0, 0.385, 0)]), [Vector2(0.022, 0.012), Vector2(0.028, 0.012), Vector2(0.004, 0.006)], 5), gold, Vector3.ZERO)
+
+
+static func _part(on: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
 	mi.position = pos
-	_shell.add_child(mi)
+	on.add_child(mi)
 
 
 ## The one egg that is out in the world, or null.
