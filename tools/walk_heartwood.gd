@@ -1031,7 +1031,7 @@ func _s_lift() -> bool:
 
 func _s_high() -> bool:
 	await use("Read", Vector3(9.4, 0, -37.2))
-	if not await use("Turn the cock", Vector3(10.2, 0, -34.7)):
+	if not await use("Turn the valve", Vector3(10.2, 0, -34.7)):
 		return false
 	await round_to(-150.0, 11.2)
 	await clear_room()
