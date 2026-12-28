@@ -21,7 +21,7 @@ static func mat(id: String) -> ShaderMaterial:
 		"coals_black":
 			m = _rock({"loose": 1.0, "tint": Color(0.42, 0.38, 0.40)})
 		"mine":
-			m = _rock({"loose": 1.0, "tint": Color(0.82, 0.92, 1.0)})
+			m = _rock({"loose": 1.0, "tint": Color(0.82, 0.92, 1.0), "hewn": 1.0})
 		"wall":
 			m = KeepKit._stone({"stone_a": Color(0.50, 0.44, 0.42), "stone_b": Color(0.33, 0.28, 0.285), "soot": 0.16, "melt": 0.0, "ember": 0.0, "lichen_amount": 0.45, "course": 0.34})
 		"wall_warm":

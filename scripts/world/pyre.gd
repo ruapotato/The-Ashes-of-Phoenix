@@ -285,6 +285,7 @@ func _growth() -> void:
 	var trunks: Array = []
 	var snags: Array = [[], []]
 	var felled: Array = []         # [tree, which pine, its place among them, its place among the trunks]
+	var dead_at: Array = []        # [tree, which snag, its place among them]
 	var heather: Array = []
 	var stones: Array = []
 	var trees := Grove.new()
@@ -332,7 +333,20 @@ func _growth() -> void:
 			elif g.y > 14.0 and (snags[0] as Array).size() + (snags[1] as Array).size() < 46 and roll < 0.10 and L.beyond(x, z) < 1.0:
 				made.append(p)
 				var t2: float = rng.randf_range(2.6, 5.5)
-				(snags[i % 2] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_euler(Vector3(rng.randf_range(-0.16, 0.16), 0, rng.randf_range(-0.16, 0.16))) * Basis.from_scale(Vector3(t2, t2, t2)), g))
+				var sx := Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_euler(Vector3(rng.randf_range(-0.16, 0.16), 0, rng.randf_range(-0.16, 0.16))) * Basis.from_scale(Vector3(t2, t2, t2)), g)
+				# dead and dry: it stands in her way like any tree, and three or four blows snap it
+				var dead: Grove.Stem = trees.add(Transform3D(sx.basis.orthonormalized(), g), PackedVector3Array([Vector3(0, -0.05, 0) * t2, Vector3(0.02, 0.4, 0.01) * t2, Vector3(-0.02, 0.75, 0.02) * t2, Vector3(0.05, 1.0, 0) * t2]), [t2 * 0.050, t2 * 0.036, t2 * 0.023, t2 * 0.004], null, 3 + i % 2)
+				dead.top = [[K.snag_mesh(i % 2), sx, K.mat("dead")]]
+				dead_at.append([dead, i % 2, (snags[i % 2] as Array).size()])
+				(snags[i % 2] as Array).append(sx)
+				var ds := CollisionShape3D.new()
+				var dc := CylinderShape3D.new()
+				dc.radius = t2 * 0.045
+				dc.height = t2 * 0.8
+				ds.shape = dc
+				ds.position = g + Vector3(0, t2 * 0.4, 0)
+				trees.add_child(ds)
+				dead.shapes.append(ds)
 		elif roll < 0.62:
 			if lie.g > 0.2 and st < 1.0:
 				var s: float = rng.randf_range(0.6, 1.3)
@@ -346,8 +360,11 @@ func _growth() -> void:
 	var boles: Array = batch(MeshKit.tube(PackedVector3Array([Vector3(0, -0.02, 0), Vector3(0.004, 0.3, 0), Vector3(0, 0.9, 0)]), [0.032, 0.022, 0.006], 7), K.mat("bark"), trunks)
 	for e: Array in felled:
 		(e[0] as Grove.Stem).drawn = [went[int(e[1])][int(e[2])], boles[int(e[3])]]
+	var bare: Array = []
 	for v2 in 2:
-		batch(K.snag_mesh(v2), K.mat("dead"), snags[v2])
+		bare.append(batch(K.snag_mesh(v2), K.mat("dead"), snags[v2]))
+	for e3: Array in dead_at:
+		(e3[0] as Grove.Stem).drawn = [bare[int(e3[1])][int(e3[2])]]
 	batch(CanyonKit.plant("py_heather", 26, 0.36, 0.013, 0.55), K.mat("heather"), heather, 80.0)
 	batch(K._stone_mesh(2), K.mat("rock_plain"), stones, 90.0)
 	# boulders come to rest under the cliffs

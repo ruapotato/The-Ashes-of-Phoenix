@@ -299,9 +299,9 @@ func _hand() -> void:
 func _wood() -> void:
 	var c: Vector2 = L.WOOD
 	var made: Array = [[], [], [], []]
-	var trees := StaticBody3D.new()
-	trees.set_meta("nobake", true)
-	add_child(trees)
+	var trees := Grove.new()               # burnt through and dry: a few blows and one snaps
+	a.add_child(trees)
+	var stems: Array = []                  # [tree, which shape, its place among them]
 	var placed: Array[Vector2] = []
 	for i in 420:
 		var t: float = i * 2.399
@@ -314,7 +314,14 @@ func _wood() -> void:
 		placed.append(p)
 		var tall: float = (4.5 + 7.5 * pow(AshKit.hash1(i * 7.0), 1.4)) * (1.0 - 0.35 * r / 48.0)
 		var g: Vector3 = L.firm(p)
-		(made[i % 4] as Array).append(Transform3D(Basis(Vector3.UP, i * 1.7) * Basis.from_euler(Vector3(0.07 * sin(i * 2.0), 0, 0.09 * cos(i * 3.0))) * Basis.from_scale(Vector3.ONE * tall), g - Vector3(0, 0.1, 0)))
+		var xf := Transform3D(Basis(Vector3.UP, i * 1.7) * Basis.from_euler(Vector3(0.07 * sin(i * 2.0), 0, 0.09 * cos(i * 3.0))) * Basis.from_scale(Vector3.ONE * tall), g - Vector3(0, 0.1, 0))
+		var v0: int = i % 4
+		var lean := Vector3(0.07 * sin(v0 * 2.0), 0, 0.06 * cos(v0 * 3.0))
+		var line := MeshKit.bezier(Vector3(0, -0.05, 0) * tall, (Vector3(0, 0.3, 0) - lean * 0.6) * tall, (Vector3(0, 0.65, 0) + lean) * tall, (Vector3(0, 1.0, 0) + lean * 1.3) * tall, 3)
+		var stem: Grove.Stem = trees.add(Transform3D(xf.basis.orthonormalized(), xf.origin), line, [tall * 0.056, tall * 0.031, tall * 0.021, tall * 0.004], null, 3 + int(tall / 4.5))
+		stem.top = [[AshKit.dead_tree(v0), xf, AshKit.mat("char_small")]]
+		stems.append([stem, v0, (made[v0] as Array).size()])
+		(made[v0] as Array).append(xf)
 		var cs := CollisionShape3D.new()
 		var cy := CylinderShape3D.new()
 		cy.radius = tall * 0.036
@@ -322,8 +329,12 @@ func _wood() -> void:
 		cs.shape = cy
 		cs.position = g + Vector3(0, tall * 0.4, 0)
 		trees.add_child(cs)
+		stem.shapes.append(cs)
+	var drawn: Array = []
 	for v in 4:
-		a.batch(AshKit.dead_tree(v), AshKit.mat("char_small"), made[v], 0.0, true)
+		drawn.append(a.batch(AshKit.dead_tree(v), AshKit.mat("char_small"), made[v], 0.0, true))
+	for e: Array in stems:
+		(e[0] as Grove.Stem).drawn = [drawn[int(e[1])][int(e[2])]]
 	# the tallest of them, which has no branches, and a flat top, and somebody on it
 	var tp: Vector3 = L.firm(L.TALL)
 	var b := self_body(tp, 0.4)
