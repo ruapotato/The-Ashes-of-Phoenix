@@ -722,8 +722,9 @@ func _build_roost() -> void:
 	_border(13, 41, -40, -68, 2.2)
 	for x: float in [20.0, 29.33]:
 		_jar_recess(Vector3(x, 0, -40.02), PI)
-	_stump(Vector3(17.8, 0, -61.4), 2.6, 0.4)
-	_stump(Vector3(36.4, 0, -61.6), 1.7, 2.4, 2)
+	# (both taller than she can climb, even from the fallen drum beside them: up there the Brute could not come at her)
+	_stump(Vector3(17.8, 0, -61.4), 3.2, 0.4)
+	_stump(Vector3(36.4, 0, -61.6), 2.9, 2.4, 2)
 	_great_pillar(Vector3(18.4, 0, -53.4), tall)
 	for c: Vector3 in [Vector3(20.5, 0, -47.0), Vector3(33.5, 0, -47.0), Vector3(21.0, 0, -59.0), Vector3(33.0, 0, -61.0)]:
 		_chain(c + Vector3(0, 13.4, 0), 6.4 + fmod(absf(c.x), 1.0) * 1.6)
