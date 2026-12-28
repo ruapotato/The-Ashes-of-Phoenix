@@ -212,7 +212,7 @@ func _barracks() -> void:
 	# the board, outside by the door, under what is left of its little roof
 	var face: Vector3 = Vector3(1.9, 1.0, dp * 0.5 + 0.62)
 	WorldProps.box(b, Vector3(1.9, 1.5, 0.12), face + Vector3(0, 1.35, -0.10), K.mat("char"), Vector3.ZERO, false, 0.05)
-	WorldProps.box(b, Vector3(1.6, 1.16, 0.04), face + Vector3(-0.05, 1.33, -0.02), Mats.toon(Color(0.72, 0.62, 0.44), {"color2": Color(0.34, 0.22, 0.14), "gradient": 1.0, "outline": 0.0, "grain": 0.4, "grain_scale": 4.0}), Vector3(0, 0, 0.02), false, 0.04)
+	WorldProps.box(b, Vector3(1.6, 1.16, 0.04), face + Vector3(-0.05, 1.33, -0.02), Mats.toon(Color(0.72, 0.62, 0.44), {"kind": "wood", "color2": Color(0.34, 0.22, 0.14), "gradient": 1.0, "outline": 0.0, "grain": 0.4, "grain_scale": 4.0}), Vector3(0, 0, 0.02), false, 0.04)
 	for k3 in 7:
 		WorldProps.box(b, Vector3(1.15 - (k3 * 37 % 5) * 0.13, 0.035, 0.02), face + Vector3(-0.18 - (k3 % 2) * 0.05, 1.76 - k3 * 0.14, 0.01), K.mat("soot"), Vector3(0, 0, 0.02), false, 0.0)
 	K.beam(b, face + Vector3(-1.1, 2.35, -0.3), face + Vector3(1.2, 2.2, 0.1), 0.09, false)
@@ -481,7 +481,7 @@ func _kitchen() -> void:
 	for sx: float in [2.2, 4.6]:
 		WorldProps.box(b, Vector3(0.18, 0.9, 1.0), Vector3(sx, 1.35, -0.6), K.mat("char"), Vector3.ZERO, false)
 	for k in 4:
-		WorldProps.part(b, MeshKit.column([[0.0, 0.10, 0.10], [0.05 + k * 0.06, 0.16, 0.16], [0.10 + k * 0.10, 0.12, 0.12]], 10), WorldProps.mat("tile_red" if k % 2 else "old_stone"), Vector3(2.2 + k * 0.75, 1.93, -0.6 + sin(k * 3.0) * 0.3))
+		WorldProps.part(b, MeshKit.column([[0.0, 0.10, 0.10], [0.05 + k * 0.06, 0.16, 0.16], [0.10 + k * 0.10, 0.12, 0.12]], 10), WorldProps.mat("paint_red" if k % 2 else "old_stone"), Vector3(2.2 + k * 0.75, 1.93, -0.6 + sin(k * 3.0) * 0.3))
 	# hens, eleven, ash, and Nan
 	var hen := _hen()
 	var pen := c + Vector2(9.0, 5.0)
@@ -534,7 +534,7 @@ func _lane() -> void:
 	# behind the hall there is a round place where the ash will not come down
 	var at := WorldProps.gnd(g, L.COLD.x, L.COLD.y)
 	var b := WorldProps.body(g, at)
-	var bare := Mats.toon(Color(0.40, 0.44, 0.52), {"color2": Color(0.20, 0.22, 0.29), "gradient": 1.0, "outline": 0.0, "grain": 0.25, "grain_scale": 1.2, "rim": 0.5, "rim_color": Color(0.6, 0.7, 1.0), "spec": 0.5})
+	var bare := Mats.toon(Color(0.40, 0.44, 0.52), {"kind": "none", "color2": Color(0.20, 0.22, 0.29), "gradient": 1.0, "outline": 0.0, "grain": 0.25, "grain_scale": 1.2, "rim": 0.5, "rim_color": Color(0.6, 0.7, 1.0), "spec": 0.5})
 	WorldProps.part(b, MeshKit.column([[-0.3, 3.3, 3.1], [0.03, 3.2, 3.0], [0.035, 0.05, 0.05]], 36), bare)
 	for k in 14:
 		var a: float = TAU * k / 14.0
@@ -872,13 +872,13 @@ func _home() -> void:
 	var roof := MeshKit.tube(PackedVector3Array([Vector3(0, 2.70, 1.15), Vector3(0, 3.0, 0.3), Vector3(0, 3.75, -1.6), Vector3(0, 4.55, -3.7)]), [Vector2(3.65, 0.14), Vector2(3.6, 0.20), Vector2(3.5, 0.20), Vector2(3.4, 0.12)], 10)
 	WorldProps.part(b, roof, WorldProps.mat("thatch"))
 	WorldProps.collider(b, Vector3(6.9, 0.3, 5.0), Vector3(0, 3.55, -1.2), Vector3(0.40, 0, 0))
-	WorldProps.box(b, Vector3(1.1, 2.15, 0.12), Vector3(-1.02, 1.5, 0.45), WorldProps.mat("tile_green"), Vector3(0, 0.07, 0), false)
+	WorldProps.box(b, Vector3(1.1, 2.15, 0.12), Vector3(-1.02, 1.5, 0.45), WorldProps.mat("paint_green"), Vector3(0, 0.07, 0), false)
 	WorldProps.part(b, WorldProps.ball(), WorldProps.mat("gold"), Vector3(-0.66, 1.5, 0.56), Vector3.ONE * 0.05)
 	WorldProps.box(b, Vector3(0.98, 0.95, 0.06), Vector3(1.32, 1.95, 0.38), WorldProps.mat("glass"), Vector3(0, -0.1, 0), false, 0.0)
 	WorldProps.box(b, Vector3(0.05, 0.95, 0.1), Vector3(1.32, 1.95, 0.42), WorldProps.mat("dark_wood"), Vector3(0, -0.1, 0), false)
 	WorldProps.box(b, Vector3(1.4, 0.12, 0.34), Vector3(1.32, 1.42, 0.55), WorldProps.mat("wood"), Vector3(0, -0.1, 0), false)
 	for k in 3:
-		WorldProps.part(b, MeshKit.column([[0.0, 0.08, 0.08], [0.16, 0.11, 0.11]], 9), WorldProps.mat("tile_red"), Vector3(0.95 + k * 0.36, 1.48, 0.60))
+		WorldProps.part(b, MeshKit.column([[0.0, 0.08, 0.08], [0.16, 0.11, 0.11]], 9), WorldProps.mat("paint_red"), Vector3(0.95 + k * 0.36, 1.48, 0.60))
 		WorldProps.part(b, g._bush_meshes[k], K.mat("green"), Vector3(0.95 + k * 0.36, 1.72, 0.60), Vector3(0.13, 0.12, 0.13))
 	# a chimney with smoke in it
 	WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(2.3, 2.6, -2.6), Vector3(2.35, 4.6, -2.6), Vector3(2.3, 5.6, -2.55), Vector3(2.3, 5.8, -2.55)]), [0.5, 0.42, 0.38, 0.46], 9), WorldProps.mat("stone"))
@@ -927,7 +927,7 @@ func _home() -> void:
 	var fire: Vector2 = yard.call(Vector3(1.8, 0, 4.6))
 	WorldProps.campfire(g, fire.x, fire.y)
 	var bed := WorldProps.body(g, WorldProps.gnd(g, (yard.call(Vector3(5.6, 0, 2.6)) as Vector2).x, (yard.call(Vector3(5.6, 0, 2.6)) as Vector2).y), HOME_YAW)
-	WorldProps.part(bed, MeshKit.round_box(Vector3(2.0, 0.34, 4.4), 0.12, 0.10), Mats.toon(Color(0.24, 0.16, 0.11), {"outline": 0.012, "grain": 0.5, "grain_scale": 4.0}), Vector3(0, 0.05, 0))
+	WorldProps.part(bed, MeshKit.round_box(Vector3(2.0, 0.34, 4.4), 0.12, 0.10), Mats.toon(Color(0.24, 0.16, 0.11), {"kind": "earth", "outline": 0.012, "grain": 0.5, "grain_scale": 4.0}), Vector3(0, 0.05, 0))
 	WorldProps.collider(bed, Vector3(2.0, 0.34, 4.4), Vector3(0, 0.05, 0))
 	for k2 in 8:
 		var at2 := Vector3((k2 % 2 - 0.5) * 0.95, 0.30, -1.6 + (k2 / 2) * 1.05)

@@ -462,7 +462,7 @@ func _square() -> void:
 			for k0 in 6:
 				if (k0 + r) % 4 == 3 and not warm:
 					continue
-				_part(patch, WorldProps.mesh("py_cabbage", func() -> Mesh: return MeshKit.blob(33, 0.30, 2.6, 0.5)), "tile_green" if not warm else "pine", Vector3(-1.1 + k0 * 0.44, 0.20, (r - 1) * 0.72), Vector3(0.15, 0.11, 0.15) * (1.0 if not warm else 1.35), Vector3(0, k0, 0))
+				_part(patch, WorldProps.mesh("py_cabbage", func() -> Mesh: return MeshKit.blob(33, 0.30, 2.6, 0.5)), "paint_green" if not warm else "pine", Vector3(-1.1 + k0 * 0.44, 0.20, (r - 1) * 0.72), Vector3(0.15, 0.11, 0.15) * (1.0 if not warm else 1.35), Vector3(0, k0, 0))
 	# pit-props, stacked; coal, what there is of it; a pump
 	for st0: Array in [[13.5, 2.6, 0.5], [30.0, 2.8, 1.4], [-20.5, 9.8, 1.7]]:
 		var sb := WorldProps.body(self, _at(st0[0], st0[1]), st0[2])
@@ -476,7 +476,7 @@ func _square() -> void:
 	Outdoor.dome_collider(coal, 1.35, 0.8)
 	var pump := WorldProps.body(self, _at(10.6, 8.6), -2.2)
 	WorldProps.box(pump, Vector3(1.9, 0.5, 0.8), Vector3(0, 0.22, 0.75), K.mat("block"), Vector3.ZERO, true, 0.06)
-	WorldProps.box(pump, Vector3(1.5, 0.05, 0.45), Vector3(0, 0.46, 0.75), K.mat("ice") if not warm else K.mat("tile_blue"), Vector3.ZERO, false, 0.0)
+	WorldProps.box(pump, Vector3(1.5, 0.05, 0.45), Vector3(0, 0.46, 0.75), K.mat("ice") if not warm else K.mat("paint_blue"), Vector3.ZERO, false, 0.0)
 	_part(pump, MeshKit.column([[-0.1, 0.17, 0.17], [1.35, 0.14, 0.14], [1.4, 0.19, 0.19], [1.55, 0.10, 0.10], [1.72, 0.03, 0.03]], 10), "iron")
 	_part(pump, MeshKit.tube(PackedVector3Array([Vector3(0, 1.05, 0.1), Vector3(0, 1.1, 0.42), Vector3(0, 0.92, 0.55)]), [0.06, 0.055, 0.05], 8), "iron")
 	_part(pump, MeshKit.tube(PackedVector3Array([Vector3(0, 1.45, -0.1), Vector3(0, 1.55, -0.45), Vector3(0, 0.9, -0.72)]), [0.03, 0.03, 0.035], 6), "iron")

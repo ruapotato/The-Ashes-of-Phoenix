@@ -1,6 +1,9 @@
 // What things are made of, drawn: boards with nails and knots, courses of stone, trowelled plaster, thatch, woven cloth, beaten
 // iron. toon.gdshader is compiled once for each KIND that is used (Mats.toon), so each pays only for its own drawing.
 //
+// Other shaders may include it too (keep_stone, ashlands_dust): `#define KIND 99` first, `#include` surface_vertex.gdshaderinc in
+// vertex(), and call what they want.
+//
 // Everything is laid out in metres in the piece's own frame (MeshKit: UV2 along and across the face, CUSTOM0 what sort of face),
 // so it runs the way the piece runs, is never stretched, and goes along when the piece moves. Meshes without a frame are drawn
 // by where they are. Lines are crisp near to and are let go before they would shimmer.
@@ -28,6 +31,7 @@
 #define BARK 21
 #define NET 22
 #define CHAR 23
+#define GROUND 24
 
 uniform float unit = 0.0;          // the size of one board, course, tile, layer (0: whatever is usual)
 uniform float relief = 1.0;        // how strongly it is drawn
@@ -161,7 +165,7 @@ vec3 wood(vec3 base, vec2 q, vec2 px, bool painted, inout float groove) {
 	}
 	float own = face.y;
 	float bw0 = unit == 0.0 ? 0.23 : unit;
-	bool split = unit >= 0.0 && ((face.x == 1.0 && wide > 0.34) || (face.x == 3.0 && wide > 1.25));
+	bool split = unit >= 0.0 && ((face.x == 1.0 && wide > 0.34) || (face.x == 3.0 && wide > 1.85));
 	float n = split ? max(1.0, floor(wide / bw0 + 0.5)) : 1.0;
 	float bw = face.x > 0.5 ? wide / n : 0.24;
 	float b = q.y / max(bw, 0.001);
@@ -238,8 +242,8 @@ vec3 wood(vec3 base, vec2 q, vec2 px, bool painted, inout float groove) {
 vec3 bark(vec3 base, vec2 q, vec2 px, inout float groove) {
 	// long plates, split from each other by dark furrows that run up the trunk
 	float w = (vn2(q * vec2(1.6, 5.0)) - 0.5) * 0.10;
-	vec4 c = cells(vec2(q.x * 2.4 + 3.0 * w, (q.y + w) * 11.0) + face.y * 3.7);
-	float p = max(px.x * 2.4, px.y * 11.0);
+	vec4 c = cells(vec2(q.x * 3.1 + 3.0 * w, (q.y + w) * 17.0) + face.y * 3.7);
+	float p = max(px.x * 3.1, px.y * 17.0);
 	vec3 col = base * (0.88 + 0.26 * c.w);
 	col *= 1.0 + 0.16 * smoothstep(0.05, 0.08 + p, c.z) * seen(1.0, p) * relief;
 	float fur = ink(c.x, 0.09 + 0.10 * vn2(q * vec2(3.0, 9.0)), p) * seen(1.0, p * 0.7);
@@ -304,9 +308,8 @@ vec3 stone_face(vec3 base, vec2 p, vec2 h, float d, float id, vec2 q, float px, 
 	return col * (1.0 - 0.24 * pit * step(0.80, h11(ph.x * 91.0)) * seen(0.05 * s, px));
 }
 
-vec3 masonry(vec3 base, vec2 q, vec2 px, inout float groove) {
+vec3 masonry(vec3 base, vec2 q, vec2 px, float t, inout float groove) {
 	// two courses to a `unit`, never quite equal, each stone as long as its neighbour lets it be
-	float t = max(unit, 0.05);
 	float s = clamp(t / 0.8, 0.45, 2.0);
 	q += (vec2(vn2(q * 1.3 / t), vn2(q * 1.3 / t + 31.7)) - 0.5) * 0.07 * t;
 	float p = max(px.x, px.y);
@@ -339,9 +342,8 @@ vec3 masonry(vec3 base, vec2 q, vec2 px, inout float groove) {
 	return mix(col, lime, mortar);
 }
 
-vec3 flags(vec3 base, vec2 q, vec2 px, inout float groove) {
+vec3 flags(vec3 base, vec2 q, vec2 px, float t, inout float groove) {
 	// broken slabs fitted together, or cobbles if `unit` is small
-	float t = unit > 0.0 ? unit : 0.6;
 	float p = max(px.x, px.y);
 	vec4 c = cells(q / t + (vec2(vn2(q * 3.0 / t), vn2(q * 3.0 / t + 9.0)) - 0.5) * 0.10);
 	float d = c.x * 0.5 * t - 0.035 * t;
@@ -431,7 +433,7 @@ vec3 plaster(vec3 base, vec2 px, vec3 wp, vec3 n) {
 	}
 	// hairlines where it has dried or the house has settled
 	float w = vn2(q * 1.5 + 3.0) + 0.22 * vn2(q * 7.0) + 0.08 * vn2(q * 23.0);
-	float where_ = smoothstep(0.60, 0.68, vn2(q * 0.55 + 21.0));
+	float where_ = smoothstep(0.66, 0.74, vn2(q * 0.55 + 21.0));
 	float crack = ink(abs(w - 0.62), 0.0045, p * 2.6) * where_;
 	col = mix(col, base * vec3(0.52, 0.46, 0.42), crack * 0.75);
 	// here and there a piece has come away from the laths (unit -1: there are none, it is mud or stone underneath)
@@ -457,6 +459,20 @@ vec3 plaster(vec3 base, vec2 px, vec3 wp, vec3 n) {
 	vec2 sh = h22(floor(sg));
 	float spot = 1.0 - smoothstep(0.16, 0.16 + p * 16.0, length(fract(sg) - 0.3 - 0.4 * sh));
 	return col * (1.0 - 0.16 * spot * step(up * 1.3, h11(sh.x * 33.0) * 0.9) * seen(0.05, p));
+}
+
+// On a slab of roof x has to run up the slope, whichever its long side is.
+vec2 up_slope(vec2 q, vec3 wp, vec3 n) {
+	if (face.x == 1.0 && n.y < 0.97) {
+		vec2 g = vec2(dFdx(sp.y), dFdy(sp.y)) * vec2(dFdx(wp.y), dFdy(wp.y));
+		if (abs(run.y) < 0.12) {
+			return vec2(g.x + g.y < 0.0 ? face.z - sp.y : sp.y, sp.x);
+		}
+		if (run.y < 0.0) {
+			return vec2(face.w - sp.x, sp.y);
+		}
+	}
+	return q;
 }
 
 vec3 roof(vec3 base, vec2 q, vec2 px) {
@@ -514,16 +530,21 @@ vec3 thatch(vec3 base, vec2 q, vec2 px) {
 	float vis = seen(1.0, px.y * 60.0);
 	col *= 1.0 + relief * (0.46 * (id - 0.5)) * vis;
 	col = mix(col, base * vec3(0.44, 0.38, 0.34), ink(min(fract(s), 1.0 - fract(s)), 0.10, px.y * 78.0) * step(0.45, id) * 0.75 * vis);
-	col *= 0.94 + 0.12 * h11(tuft + row * 13.0);
+	// the bundles it was laid in, which can be told apart from across the green
+	float b = y * 19.0 + 0.5 * vn2(vec2(q.x * 2.0, y * 5.0));
+	float bid = h21(vec2(floor(b), row + floor(q.x * 1.6 + h11(floor(b)) * 7.0)));
+	float bp = px.y * 19.0;
+	col *= 1.0 + 0.20 * relief * (bid - 0.5) * seen(1.0, bp);
+	col *= 1.0 - 0.30 * relief * ink(min(fract(b), 1.0 - fract(b)), 0.045 + 0.05 * bid, bp) * step(0.35, bid) * seen(1.0, bp);
 	return col;
 }
 
 // Loose stalks lying anyhow: three layers of them, each at its own slant.
 vec3 straw(vec3 base, vec2 q, vec2 px) {
-	float t = unit > 0.0 ? unit : 0.16;          // how long they are
+	float t = unit > 0.0 ? unit : 0.30;          // how long they are
 	float p = max(px.x, px.y);
 	vec3 col = base * 0.62;
-	float vis = seen(t * 0.16, p);
+	float vis = seen(t * 0.22, p);
 	for (int k = 0; k < 4; k++) {
 		float a = 0.5 + float(k) * 0.83;
 		vec2 g = vec2(q.x * cos(a) + q.y * sin(a), q.y * cos(a) - q.x * sin(a));
@@ -744,6 +765,51 @@ vec3 turf(vec3 base, vec2 q, vec2 px) {
 	return mix(base * 0.95, col, seen(0.12, p));
 }
 
+// Land painted by its vertices: where it is green it is short turf, where it is not it has been walked on. The edge between the
+// two is ragged, as grass leaves it.
+vec3 ground(vec3 base, vec2 q, vec2 px, float slope) {
+	float p = max(px.x, px.y);
+	float green = base.g - max(base.r, base.b);
+	float lump = vn2(q * 0.9) * 0.55 + vn2(q * 4.1) * 0.30 + vn2(q * 13.0) * 0.15 - 0.5;
+	float turf_ = smoothstep(-0.006, 0.006 + p * 0.05, green + lump * 0.09 * step(abs(green), 0.07));
+	vec3 col = base * (1.0 + 0.10 * lump);
+	if (turf_ > 0.01) {
+		vec3 g = base;
+		float near_ = seen(0.10, p);
+		for (int k = 0; k < 2; k++) {                // tufts, leaning every way
+			vec2 w = q * vec2(9.0, 4.2) + float(k) * vec2(0.37, 0.41);
+			w.x += (h11(floor(w.y) + float(k) * 9.0) - 0.5) * 2.0;
+			vec2 id = floor(w);
+			vec2 f = w - id;
+			float h = h21(id + float(k) * 71.0);
+			float mid = 0.5 + (h - 0.5) * 0.5 * f.y;
+			float half_ = 0.24 * (1.0 - f.y);
+			g = mix(g, base * (h > 0.5 ? 1.13 : 0.84), (1.0 - smoothstep(half_, half_ + p * 9.0, abs(f.x - mid))) * step(0.42, h) * step(0.03, half_) * near_);
+		}
+		g *= 1.0 - 0.09 * smoothstep(0.02, 0.05 + p * 0.3, lump) + 0.05 * smoothstep(-0.10, -0.13 - p * 0.3, lump);
+		col = mix(col, g, turf_);
+	}
+	if (turf_ < 0.99) {
+		vec3 d = base * (1.0 - 0.08 * smoothstep(0.06, 0.09 + p * 0.3, lump) + 0.05 * smoothstep(-0.08, -0.11 - p * 0.3, lump));
+		// stones trodden into it, big ones few and small ones many
+		for (int k = 0; k < 2; k++) {
+			float t = k == 0 ? 1.7 : 6.0;
+			vec4 c = cells(q * t + float(k) * 31.0);
+			float r = 0.12 + 0.14 * h11(c.w * 91.0);
+			float a = c.w * 40.0;
+			vec2 e = vec2(c.y * cos(a) + c.z * sin(a), (c.z * cos(a) - c.y * sin(a)) * 1.4);
+			float on = (1.0 - smoothstep(r, r + p * t, length(e))) * step(k == 0 ? 0.80 : 0.66, c.w) * seen(0.4, p * t);
+			d *= 1.0 - 0.22 * (1.0 - smoothstep(r + 0.03, r + 0.05 + p * t, length(e + vec2(0.02, 0.05)))) * step(k == 0 ? 0.80 : 0.66, c.w) * seen(0.4, p * t);
+			d = mix(d, mix(base, vec3(dot(base, vec3(0.34))), 0.55) * (c.z > 0.02 ? 0.90 : 1.16), on);
+		}
+		// dried cracks, wheel marks worn into nothing
+		float w2 = vn2(q * 1.1 + 5.0) + 0.25 * vn2(q * 5.0);
+		d *= 1.0 - 0.20 * ink(abs(w2 - 0.62), 0.006, p * 2.0) * smoothstep(0.52, 0.60, vn2(q * 0.35 + 9.0));
+		col = mix(d, col, turf_);
+	}
+	return mix(base * (1.0 + 0.10 * lump), col, smoothstep(0.55, 0.75, slope));
+}
+
 // ------------------------------------------------------------------------------------------------ which it is
 
 vec3 surface(vec3 base, vec3 wp, vec3 n, inout float groove) {
@@ -751,7 +817,10 @@ vec3 surface(vec3 base, vec3 wp, vec3 n, inout float groove) {
 #if KIND == MASONRY || KIND == FLAGS
 	q = wall_frame(wp, n, max(unit, 0.05) * 2.0);
 #endif
-#if KIND == EARTH || KIND == SAND || KIND == TURF
+#if KIND == ROOF || KIND == THATCH
+	q = up_slope(q, wp, n);
+#endif
+#if KIND == EARTH || KIND == SAND || KIND == TURF || KIND == GROUND
 	q = abs(n.y) > 0.5 ? wp.xz : (abs(n.x) > abs(n.z) ? wp.zy : wp.xy);
 #endif
 #if KIND == PLASTER || KIND == STONE || KIND == POTTERY
@@ -767,9 +836,9 @@ vec3 surface(vec3 base, vec3 wp, vec3 n, inout float groove) {
 #elif KIND == STONE
 	return stone(base, px, groove);
 #elif KIND == MASONRY
-	return masonry(base, q, px, groove);
+	return masonry(base, q, px, max(unit, 0.05), groove);
 #elif KIND == FLAGS
-	return flags(base, q, px, groove);
+	return flags(base, q, px, unit > 0.0 ? unit : 0.6, groove);
 #elif KIND == PLASTER
 	return plaster(base, px, wp, n);
 #elif KIND == ROOF
@@ -804,6 +873,8 @@ vec3 surface(vec3 base, vec3 wp, vec3 n, inout float groove) {
 	return bark(base, q, px, groove);
 #elif KIND == NET
 	return net(base, q, px);
+#elif KIND == GROUND
+	return ground(base, q, px, n.y);
 #else
 	return charred(base, q, px, groove);
 #endif

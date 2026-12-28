@@ -17,6 +17,9 @@ uniform vec3 stretch = vec3(1.0);  // squeeze the noise along an axis: wood grai
 uniform float shade_soft = 0.07;
 uniform float rim = 0.12;
 
+#define KIND 99
+#include "res://shaders/surface.gdshaderinc"
+
 varying vec3 wp;
 varying vec3 wn;
 varying float gloss;
@@ -42,6 +45,7 @@ float fbm(vec3 p) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+#include "res://shaders/surface_vertex.gdshaderinc"
 }
 
 void fragment() {
@@ -49,40 +53,40 @@ void fragment() {
 	vec3 q = wp * stretch;
 	float big = fbm(q * 0.35 + 3.0);
 	float fine = fbm(q * 2.6);
-	vec3 col = mix(stone_a, stone_b, smoothstep(0.3, 0.7, big));
-	col *= mix(0.80, 1.14, smoothstep(0.36, 0.64, fine));
+	vec3 col = mix(stone_a, stone_b, smoothstep(0.42, 0.58, big));
 	float molten = smoothstep(0.60 - melt * 0.25, 0.74 - melt * 0.25, fbm(q * 0.45 + 21.0)) * step(0.001, melt);
+	float groove = 0.0;
+	vec3 clean = mix(stone_a, stone_b, 0.4);
+	vec2 own = face.x > 0.5 ? sp : bare_frame();
+	vec2 uv = own;
 	if (course > 0.0) {
-		vec2 uv = UV;
+		uv = UV;
 		if (by_world > 0.5) {
-			vec3 a = abs(n);
-			uv = a.y > 0.6 ? wp.xz : (a.x > a.z ? wp.zy : wp.xy);
+			uv = wall_frame(wp, n, course * 4.0);
 		}
-		uv += (vec2(vnoise(wp * 0.9), vnoise(wp * 0.9 + 31.7)) - 0.5) * 0.22;
-		uv /= course;
-		float row = floor(uv.y);
-		uv.x = uv.x * (0.46 + 0.22 * hash3(vec3(row, 2.0, 5.0))) + row * 0.5 + hash3(vec3(row, 3.0, 1.0));
-		vec2 cell = floor(uv);
-		vec2 g = abs(fract(uv) - 0.5);
-		float edge = max(g.x, g.y);
-		float mortar = smoothstep(0.435, 0.485, edge) * (1.0 - molten);
-		float bevel = smoothstep(0.28, 0.44, edge) * (1.0 - molten * 0.7);
-		float tint = hash3(vec3(cell, 9.0));
-		float shift = hash3(vec3(cell, 4.0));
-		col *= (0.78 + 0.40 * tint) * (1.0 - bevel * 0.16);
-		col = mix(col, col * vec3(1.12, 0.98, 0.86), step(0.72, shift) * 0.8);
-		col = mix(col, col * vec3(0.86, 0.95, 1.10), step(shift, 0.25) * 0.8);
-		col = mix(col, col * 0.34, mortar);
 	}
+	vec2 px = max(abs(dFdx(uv)), abs(dFdy(uv))) + 0.00001;
+	vec2 wide = vec2(max(length(dFdx(wp)), length(dFdy(wp)))) * 0.6;
+	vec3 laid;
+	if (course > 0.0) {
+		laid = masonry(clean, uv, px, course * 2.0, groove);
+	} else if (stretch.y < 1.0) {
+		laid = wood(clean, own, px, false, groove);
+	} else if (stretch.y > 1.0) {
+		laid = charred(clean, own, px, groove);
+	} else {
+		laid = stone(clean, wide, groove);
+	}
+	col = mix(col * laid / max(clean, vec3(0.001)), col * mix(0.86, 1.10, fine), molten);
 	// soot ran upward, in tongues
 	float tongue = fbm(vec3(q.x * 0.9, q.y * 0.16, q.z * 0.9) + 11.0);
-	float black = smoothstep(0.66 - soot * 0.42, 0.86 - soot * 0.42, tongue + (fine - 0.5) * 0.16);
-	col = mix(col, soot_color * (0.7 + 0.7 * fine), black * 0.86);
+	float black = smoothstep(0.70 - soot * 0.42, 0.80 - soot * 0.42, tongue + (fine - 0.5) * 0.16);
+	col = mix(col, soot_color * (0.7 + 0.7 * fine), black * mix(0.40, 0.86, smoothstep(0.10, 0.40, soot)));
 	col = mix(col, soot_color * vec3(1.25, 1.15, 1.35) * (0.9 + 0.8 * big), molten * 0.72);
 	// lichen has got a foothold, low down and wherever it can lie flat
 	float hold = smoothstep(3.4, 0.0, wp.y - 1.0) * 0.6 + smoothstep(0.4, 0.9, n.y);
-	float spots = smoothstep(0.50, 0.80, vnoise(wp * 7.0 + 40.0) * 0.45 + vnoise(wp * 19.0) * 0.55) * smoothstep(0.40, 0.70, fbm(wp * 0.7 + 12.0));
-	col = mix(col, mix(lichen, vec3(0.64, 0.58, 0.42), smoothstep(0.4, 0.7, vnoise(wp * 1.1 + 5.0)) * 0.5) * (0.7 + 0.5 * fine), clamp(spots * hold * lichen_amount * 1.3, 0.0, 0.62));
+	float spots = smoothstep(0.62, 0.66, vnoise(wp * 7.0 + 40.0) * 0.45 + vnoise(wp * 19.0) * 0.55) * smoothstep(0.40, 0.70, fbm(wp * 0.7 + 12.0));
+	col = mix(col, mix(lichen, vec3(0.64, 0.58, 0.42), smoothstep(0.4, 0.7, vnoise(wp * 1.1 + 5.0)) * 0.5) * (0.7 + 0.5 * fine), clamp(spots * hold * lichen_amount * 1.6, 0.0, 0.75));
 	col *= 1.0 - smoothstep(0.15, -0.75, n.y) * 0.32;
 	ALBEDO = col * COLOR.rgb;
 	// cracks with a little fire left in them

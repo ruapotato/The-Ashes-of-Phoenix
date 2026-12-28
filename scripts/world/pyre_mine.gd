@@ -668,7 +668,7 @@ func _cabin() -> void:
 		WorldProps.box(b, Vector3(0.12, 0.46, 0.42), Vector3(sx, 0.23, 0), K.mat("timber"), Vector3.ZERO, false, 0.02)
 	WorldProps.part(b, CanyonKit.lathe([[0.0, 0.02], [0.0, 0.16], [0.12, 0.17], [0.13, 0.15], [0.03, 0.13]], 14), K.mat("iron"), Vector3(-0.35, 0.53, 0))
 	WorldProps.part(b, WorldProps.mesh("py_pasty", func() -> Mesh: return MeshKit.blob(17, 0.08, 1.6, 0.6)), K.mat("rock_red"), Vector3(-0.35, 0.60, 0), Vector3(0.10, 0.06, 0.14))
-	WorldProps.part(b, CanyonKit.lathe([[0.0, 0.07], [0.22, 0.075], [0.27, 0.03], [0.33, 0.03]], 10), K.mat("tile_green"), Vector3(0.2, 0.53, 0.02))
+	WorldProps.part(b, CanyonKit.lathe([[0.0, 0.07], [0.22, 0.075], [0.27, 0.03], [0.33, 0.03]], 10), K.mat("paint_green"), Vector3(0.2, 0.53, 0.02))
 	K.beam(b, Vector3(-0.9, 0, -0.55), Vector3(-0.85, 2.2, -0.6), 0.10)
 	K.beam(b, Vector3(-0.86, 1.72, -0.52), Vector3(-0.84, 1.75, -0.38), 0.014, "iron")
 	_tally_node = Node3D.new()

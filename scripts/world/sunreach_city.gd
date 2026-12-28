@@ -402,7 +402,7 @@ func _lawn(a: float, r: float, rad: float) -> void:
 ## A broad old tree of the kind that likes walls: a crooked trunk and a wide crown.
 func _fig(a: float, r: float, s: float) -> void:
 	var t := set_down(a, r, a)
-	var wood := Mats.toon(Color(0.46, 0.36, 0.28), {"outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
+	var wood := Mats.toon(Color(0.46, 0.36, 0.28), {"kind": "wood", "outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
 	var top := Vector3(0.5, 2.7, 0.2) * s
 	WorldProps.part(t, MeshKit.tube(MeshKit.bezier(Vector3(0, -0.5, 0), Vector3(-0.35, 1.0, 0.1) * s, Vector3(0.5, 1.6, -0.1) * s, top, 7), [0.42 * s, 0.34 * s, 0.29 * s, 0.26 * s, 0.24 * s, 0.22 * s, 0.2 * s, 0.17 * s], 9), wood)
 	Outdoor.trunk_collider(t, top, 0.3 * s)

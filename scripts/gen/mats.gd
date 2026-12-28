@@ -9,7 +9,7 @@ static var _shaders: Dictionary = {}
 const KINDS: Dictionary = {
 	"none": 0, "wood": 1, "paint": 2, "stone": 3, "masonry": 4, "flags": 5, "plaster": 6, "roof": 7, "slate": 8, "thatch": 9, "straw": 10,
 	"cloth": 11, "rug": 12, "wicker": 13, "rope": 14, "leather": 15, "metal": 16, "pottery": 17, "earth": 18, "sand": 19, "turf": 20,
-	"bark": 21, "net": 22, "char": 23}
+	"bark": 21, "net": 22, "char": 23, "ground": 24}
 
 
 static func _toon_shader(double_sided: bool, kind: int = 0) -> Shader:

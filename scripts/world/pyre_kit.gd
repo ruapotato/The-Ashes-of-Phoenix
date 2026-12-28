@@ -457,7 +457,7 @@ static func cottage(area: Node3D, at: Vector3, yaw: float, w: float, d: float, o
 	for sz2: float in [-1.0, 1.0]:
 		WorldProps.collider(b2, Vector3(w + 0.9, 0.24, sqrt(hd * hd + rise * rise)), Vector3(0, eave + rise * 0.5 - cos(pitch) * 0.13, sz2 * (hd * 0.5 - sin(pitch) * 0.13)), Vector3(sz2 * pitch, 0, 0))
 	# door, windows
-	var paint: Array[String] = ["red_paint", "tile_blue", "tile_green", "pale_wood"]
+	var paint: Array[String] = ["red_paint", "paint_blue", "paint_green", "pale_wood"]
 	if has_door:
 		var dm: Material = mat(paint[int(rnd(seed_ + 9.0) * 3.99)])
 		WorldProps.part(b2, MeshKit.round_box(Vector3(1.04, 2.06, 0.09), 0.03), dm, Vector3(door_x, 1.03, d * 0.5 - 0.24))

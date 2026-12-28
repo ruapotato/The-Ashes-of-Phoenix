@@ -568,7 +568,7 @@ func _wayside() -> void:
 	var sh := WorldProps.body(f, f.ground(sp.x, sp.y), sp.z - PI / 2.0 + 0.1)
 	WorldProps.box(sh, Vector3(2.2, 2.6, 0.7), Vector3(0, 1.3, 0), WorldProps.mat("old_stone"), Vector3.ZERO, true, 0.08)
 	WorldProps.part(sh, WorldProps.roof_mesh(2.8, 0.75, 0.6), WorldProps.mat("tile_red"), Vector3(0, 2.6, 0))
-	WorldProps.box(sh, Vector3(1.3, 1.5, 0.06), Vector3(0, 1.5, 0.36), Mats.toon(Color(0.70, 0.58, 0.42), {"color2": Color(0.82, 0.30, 0.14), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 6.0}), Vector3.ZERO, false)
+	WorldProps.box(sh, Vector3(1.3, 1.5, 0.06), Vector3(0, 1.5, 0.36), Mats.toon(Color(0.70, 0.58, 0.42), {"kind": "wood", "color2": Color(0.82, 0.30, 0.14), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 6.0}), Vector3.ZERO, false)
 	for k in 3:
 		WorldProps.part(sh, WorldProps.ball(), Mats.toon([Color(1.0, 0.85, 0.25), Color(0.98, 0.96, 0.92), Color(1.0, 0.45, 0.2)][k], {"outline": 0.004}), Vector3(-0.4 + k * 0.4, 0.12, 0.6), Vector3(0.09, 0.06, 0.09))
 	WorldProps.plaque(sh, Vector3(0, 1.3, 0.8), "Look at the painting", func() -> String:

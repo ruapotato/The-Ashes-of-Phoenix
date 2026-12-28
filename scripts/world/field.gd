@@ -167,7 +167,7 @@ func current_at(p: Vector3) -> Vector3:
 ## per run and kept (walking back into the field costs nothing).
 func build_terrain() -> void:
 	if _land_meshes.is_empty():
-		_land_mat = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+		_land_mat = Mats.toon(Color.WHITE, {"kind": "ground", "outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
 		var count: int = (res / CHUNK) * (res / CHUNK)
 		_land_arrays.resize(count)
 		var id: int = WorkerThreadPool.add_group_task(_chunk_arrays, count, -1, true, "field chunks")
@@ -318,7 +318,7 @@ func _circle() -> void:
 ## The west wall of Sunreach: round towers, a great arched gate, shut.
 func _town() -> void:
 	var stone := Mats.toon(Color(0.80, 0.72, 0.60), {"outline": 0.03, "tile_size": 1.6, "grain": 0.22, "grain_scale": 1.2, "moss_amount": 0.5, "shade_soft": 0.06})
-	var roof := Mats.toon(Color(0.70, 0.22, 0.16), {"color2": Color(0.45, 0.10, 0.10), "gradient": 1.0, "outline": 0.03, "grain": 0.35, "grain_scale": 3.0})
+	var roof := Mats.toon(Color(0.70, 0.22, 0.16), {"kind": "roof", "unit": 0.6, "color2": Color(0.45, 0.10, 0.10), "gradient": 1.0, "outline": 0.03, "grain": 0.35, "grain_scale": 3.0})
 	var wood := Mats.toon(Color(0.40, 0.25, 0.15), {"outline": 0.02, "grain": 0.35, "grain_scale": 5.0})
 	var gold := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.015})
 	var base_y: float = height_at(TOWN_X, 0.0) - 1.0
@@ -511,7 +511,7 @@ func _island() -> void:
 	var crag := solid(Vector3(ISLE.x, 0, ISLE.y))
 	part(crag, MeshKit.column([[-4.5, 10.6, 10.4], [-2.0, 10.0, 10.2], [-0.7, 9.7, 9.6], [0.3, 9.75, 9.5], [1.0, 9.35, 9.4], [1.27, 8.9, 8.9]], 17), _rock_mat)
 	WorldProps.cyl(crag, 9.4, 5.75, Vector3(0, -4.5, 0))
-	part(crag, MeshKit.blob(45, 0.16, 2.2), Mats.toon(Color(0.34, 0.54, 0.19), {"outline": 0.0, "rim": 0.0, "grain": 0.35, "grain_scale": 1.4}), Vector3(0, 1.27, 0), Vector3(7.7, 0.09, 7.5))      # turf, in a ragged mat
+	part(crag, MeshKit.blob(45, 0.16, 2.2), Mats.toon(Color(0.34, 0.54, 0.19), {"kind": "turf", "outline": 0.0, "rim": 0.0, "grain": 0.35, "grain_scale": 1.4}), Vector3(0, 1.27, 0), Vector3(7.7, 0.09, 7.5))      # turf, in a ragged mat
 	for a: float in [1.55, 2.55, 3.65, 4.55, 5.45]:           # (clear of the temple, and of the grass in front of its doors)
 		tree(ISLE.x + sin(a) * 7.7, ISLE.y + cos(a) * 7.7, 0.62, 0)
 	for k in 6:
@@ -580,7 +580,7 @@ func _wayside() -> void:
 	])
 	var wood := Mats.toon(Color(0.46, 0.32, 0.20), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
 	var camp := solid(ground(-141.0, 7.5))
-	part(camp, MeshKit.column([[0.0, 1.5, 1.5], [1.9, 0.05, 0.05]], 6), Mats.toon(Color(0.82, 0.70, 0.48), {"outline": 0.02, "grain": 0.3, "grain_scale": 5.0}))
+	part(camp, MeshKit.column([[0.0, 1.5, 1.5], [1.9, 0.05, 0.05]], 6), Mats.toon(Color(0.82, 0.70, 0.48), {"kind": "cloth", "outline": 0.02, "grain": 0.3, "grain_scale": 5.0}))
 	part(camp, MeshKit.column([[0.0, 0.5, 0.5], [0.12, 0.4, 0.4]], 10), _rock_mat, Vector3(2.6, 0, -0.8))
 	for k in 3:
 		part(camp, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.3, 0), Vector3(-0.1, 0.55, 0), Vector3(0, 0.8, 0), 6), MeshKit.taper(7, Vector2(0.14, 0.14), Vector2(0.17, 0.17), 0.3), 6), Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0), Vector3(2.6, 0.1, -0.8), Vector3.ONE, Vector3(0, k * 2.1, 0))

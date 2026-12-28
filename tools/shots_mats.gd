@@ -19,7 +19,8 @@ const KITS: Dictionary = {
 	"ash": ["stone", "brick", "smooth", "plaster", "boards", "beam", "tiles", "packed", "iron", "clay", "red"],
 }
 
-## name: [area, eye, what it looks at]. Outdoors heights are over the ground under the eye.
+## name: [area, eye, what it looks at]. Outdoors heights are over the ground under the eye. An area alone:
+## what she sees as she comes in.
 const PLACES: Dictionary = {
 	"home": ["home", Vector3(0.4, 1.9, 3.6), Vector3(-0.8, 0.9, -2.5)],
 	"home_floor": ["home", Vector3(2.0, 1.6, 2.4), Vector3(-0.6, 0.0, 0.2)],
@@ -42,13 +43,13 @@ const PLACES: Dictionary = {
 	"well": ["village", Vector3(0.6, 2.2, 8.0), Vector3(-3.2, 0.6, 4.7)],
 	"bridge": ["village", Vector3(35.0, 2.4, 2.6), Vector3(42.0, 0.0, -0.6)],
 	"gate": ["village", Vector3(1.0, 2.0, -56.0), Vector3(0.0, 2.2, -66.0)],
-	"shrine_hill": ["village", Vector3(-21.0, 2.0, -17.0), Vector3(-28.0, 3.0, -22.0)],
+	"shrine_hill": ["village", Vector3(-15.5, 2.0, -10.5), Vector3(-24.0, 2.0, -18.0)],
 	"city_gate": ["town", Vector3(-44.0, 2.2, 3.0), Vector3(-30.0, 2.4, -4.0)],
 	"city_square": ["town", Vector3(0.0, 2.2, 16.0), Vector3(-4.0, 3.0, -8.0)],
 	"city_fair": ["town", Vector3(26.0, 2.2, 14.0), Vector3(38.0, 2.2, 28.0)],
 	"city_yard": ["town", Vector3(-20.0, 2.2, 30.0), Vector3(-34.0, 2.4, 44.0)],
-	"shore_boards": ["shore", Vector3(-3.0, 3.4, -70.0), Vector3(-16.0, 2.4, -82.0)],
-	"shore_jetty": ["shore", Vector3(0.0, 3.0, -98.0), Vector3(-6.0, 1.6, -80.0)],
+	"shore_boards": ["shore", Vector3(-3.0, 6.2, -70.0), Vector3(-16.0, 4.6, -82.0)],
+	"shore_jetty": ["shore", Vector3(0.0, 6.0, -98.0), Vector3(-6.0, 4.4, -80.0)],
 	"cinder_square": ["pyre", Vector3(4.0, 2.2, 14.0), Vector3(-10.0, 2.4, -2.0)],
 	"cinder_east": ["pyre", Vector3(20.0, 2.2, 8.0), Vector3(36.0, 2.2, -2.0)],
 	"field_road": ["field", Vector3(-300.0, 2.6, 6.0), Vector3(-280.0, 1.6, 0.0)],
@@ -61,9 +62,12 @@ const PLACES: Dictionary = {
 	"canyon_high": ["canyon", Vector3(-26.0, 3.0, 44.0), Vector3(20.0, 6.0, 10.0)],
 	"gorge_floor": ["gorge", Vector3(0.0, 2.4, 20.0), Vector3(4.0, 8.0, -20.0)],
 	"gorge_side": ["gorge", Vector3(0.0, 2.4, -10.0), Vector3(20.0, 8.0, 0.0)],
-	"sanctum": ["sanctum", Vector3(0.0, 2.4, 3.0), Vector3(0.0, 1.6, -9.0)],
-	"shrine": ["shrine", Vector3(0.0, 2.4, 3.0), Vector3(0.0, 1.6, -9.0)],
-	"forge": ["forge", Vector3(0.0, 2.4, 3.0), Vector3(0.0, 1.6, -9.0)],
+	"shrine": ["shrine"], "sanctum": ["sanctum"], "forge": ["forge"], "heartwood": ["heartwood"], "keep": ["keep"], "aerie": ["aerie"], "understair": ["understair"], "thehollow": ["thehollow"],
+	"grounds": ["grounds"], "ashlands": ["ashlands"], "glasshouse": ["glasshouse"], "seacave": ["seacave"], "mine": ["mine"], "shore": ["shore"], "canyon": ["canyon"], "northvale": ["hollow"],
+	"terrace": ["town", Vector3(-72.0, 2.2, 6.0), Vector3(-92.0, 5.0, -8.0)],
+	"yards": ["town", Vector3(4.0, 2.2, -72.0), Vector3(-14.0, 4.0, -88.0)],
+	"farm": ["field", Vector3(-160.0, 2.4, 60.0), Vector3(-140.0, 1.6, 50.0)],
+	"haystack": ["village", Vector3(-11.5, 1.6, 0.5), Vector3(-15.0, 0.6, 2.0)],
 	"barrow": ["barrow", Vector3(0.0, 2.2, -5.0), Vector3(0.0, 1.2, -16.0)],
 }
 const COSTLY: Array[String] = ["home", "smithy", "hut_smithy", "plaza", "city_square", "city_yard", "shore_boards", "cinder_square", "sanctum"]
@@ -108,7 +112,12 @@ func _ready() -> void:
 		if e[0] != was:
 			await main.goto(e[0], true)
 			was = e[0]
-		await _look(e[1], e[2])
+		if e.size() > 1:
+			await _look(e[1], e[2])
+		else:
+			var at: Array = main.area.spawn_for("") if main.area.has_method("spawn_for") else [main.player.global_position, main.player.rotation.y]
+			var way := Vector3(sin(at[1]), 0, cos(at[1]))
+			await _look((at[0] as Vector3) - way * 1.5 + Vector3(0, 2.3, 0), (at[0] as Vector3) + way * 8.0 + Vector3(0, 1.4, 0), false)
 		if what == "cost":
 			await _cost(id)
 		else:
@@ -116,12 +125,12 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func _look(from: Vector3, to: Vector3) -> void:
+func _look(from: Vector3, to: Vector3, over_ground: bool = true) -> void:
 	main.hud.visible = false
 	main.player.visible = false
 	main.player.frozen = true
 	var up := 0.0
-	if main.area.has_method("height_at"):
+	if over_ground and main.area.has_method("height_at"):
 		up = float(main.area.call("height_at", from.x, from.z))
 	var lift := Vector3(0, up, 0)
 	cam.look_at_from_position(from + lift, to + lift)

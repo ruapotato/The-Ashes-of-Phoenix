@@ -24,7 +24,7 @@ static func mat(id: String) -> ShaderMaterial:
 		"old_stone":
 			m = Mats.toon(Color(0.52, 0.52, 0.50), {"outline": 0.025, "grain": 0.34, "grain_scale": 1.5, "moss_amount": 1.0, "shade_soft": 0.06})
 		"burnt":
-			m = Mats.toon(Color(0.17, 0.14, 0.14), {"kind": "char", "color2": Color(0.32, 0.26, 0.24), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 1.6, "shade_soft": 0.06})
+			m = Mats.toon(Color(0.17, 0.14, 0.14), {"kind": "stone", "color2": Color(0.32, 0.26, 0.24), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 1.6, "shade_soft": 0.06})
 		"plaster":
 			m = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
 		"plaster_rose":
@@ -41,6 +41,12 @@ static func mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.28, 0.40, 0.56), {"kind": "roof", "color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
 		"tile_green":
 			m = Mats.toon(Color(0.34, 0.50, 0.36), {"kind": "roof", "color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+		"paint_red":          # the same three colours, on boards
+			m = Mats.toon(Color(0.72, 0.26, 0.18), {"kind": "paint", "color2": Color(0.46, 0.12, 0.10), "gradient": 1.0, "outline": 0.012})
+		"paint_blue":
+			m = Mats.toon(Color(0.28, 0.40, 0.56), {"kind": "paint", "color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.012})
+		"paint_green":
+			m = Mats.toon(Color(0.34, 0.50, 0.36), {"kind": "paint", "color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.012})
 		"iron":
 			m = Mats.toon(Color(0.20, 0.18, 0.20), {"kind": "metal", "outline": 0.01, "spec": 0.6})
 		"gold":
@@ -362,14 +368,20 @@ static func roof_mesh(length: float, half_depth: float, height: float) -> ArrayM
 			var b0: int = a0 + 4
 			var b1: int = a1 + 4
 			idx.append_array(PackedInt32Array([a0, b0, a1, b0, b1, a1]))
-	for cap: int in [0, n - 1]:
+	for cap: int in [0, n - 1]:          # (the gable ends are pieces of their own: what is drawn on them must not be smeared)
+		var c: int = verts.size()
 		verts.append(Vector3(verts[cap * 4].x, height * 0.3, 0.0))
 		uvs.append(Vector2(0.5, 0.5))
-		uv2.append(mine + MeshKit._in(0.3, 0.0))
-		var c: int = verts.size() - 1
+		var end: Vector2 = MeshKit._code(MeshKit.FLAT, 1, half_depth * 2.2, height)
+		uv2.append(end + MeshKit._in(0.3, 0.5))
 		for k in 4:
-			var p0: int = cap * 4 + k
-			var p1: int = cap * 4 + (k + 1) % 4
+			var q2: Vector3 = verts[cap * 4 + k]
+			verts.append(q2)
+			uvs.append(uvs[cap * 4 + k])
+			uv2.append(end + MeshKit._in(q2.y / height, q2.z / (half_depth * 2.2) + 0.5))
+		for k in 4:
+			var p0: int = c + 1 + k
+			var p1: int = c + 1 + (k + 1) % 4
 			idx.append_array(PackedInt32Array([c, p0, p1] if cap == 0 else [c, p1, p0]))
 	for i in verts.size():
 		tan.append_array([0.0, 1.0, 0.0, 1.0])
@@ -407,7 +419,7 @@ static func house(area: Node3D, x: float, z: float, yaw: float, w: float = 6.0, 
 	box(b, Vector3(1.35, 0.18, 0.25), Vector3(door_x, 2.40, d * 0.5 + 0.05), timber, Vector3.ZERO, false)
 	box(b, Vector3(1.5, 0.2, 0.7), Vector3(door_x, 0.25, d * 0.5 + 0.35), mat("stone"), Vector3.ZERO, false)
 	part(b, ball(), mat("gold"), Vector3(door_x + 0.34, 1.15, d * 0.5 + 0.12), Vector3.ONE * 0.05)
-	var shutter: ShaderMaterial = mat(["tile_green", "tile_blue", "tile_red"][rng.randi() % 3])
+	var shutter: ShaderMaterial = mat(["paint_green", "paint_blue", "paint_red"][rng.randi() % 3])
 	var wins: Array = []
 	for sx3: float in [-1.0, 1.0]:
 		if absf(sx3 * w * 0.3 - door_x) > 1.1:
