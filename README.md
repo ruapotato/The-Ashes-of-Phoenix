@@ -16,7 +16,14 @@ Needs Godot 4.8 (standard build). On a fresh clone:
     ./godot --headless --path . --import                    # once: imports the music
     ./godot --path .                                        # play
 
-The first launch builds the character meshes and caches them, so it takes a little longer.
+The game opens on `start.tscn` (`scripts/ui/start.gd`): the title and a turning mark, while the rest is compiled on another core. Whatever that
+file and the autoloads name by its class has to be compiled before the first picture, so they name no place and no person (`GameState._hint_of`);
+`main.gd` names places by file only (`AREA_FILE`) and reads them behind the title (`_read_ahead`). `tools/start_time.tscn` measures the start,
+`tools/load_times.tscn` every change of place.
+Three things lie ready made, and are made anew (slower, but right) if their source has changed since: `assets/smooth_parts` (after changing
+`ember_model.gd` or `sdf_mesher.gd` run `tools/bake_smooth.tscn`), `assets/folk_parts.res`, and `assets/grass_lots.bin` (after changing the ground
+of a place with grass run `tools/bake_grass.tscn`).
+While a place is made, read meshes through `MeshKit.arrays / add / trimesh`, not from the mesh: that would fetch them back from the graphics card.
 `./godot --path . res://tools/shots.tscn -- <mode>` renders review images to `screens/`.
 
 ## Controls
