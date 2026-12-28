@@ -16,6 +16,7 @@ const ROOST := Vector3(-800, 14, 0)
 var f: Field
 var _smoke: Array[MeshInstance3D] = []
 var _far_mat: StandardMaterial3D
+var _land_mats: Array[ShaderMaterial] = []      # the skirt and Mount Pyre: they take the fog's colour, but less of it
 var _t := 0.0
 var _cam: Camera3D
 var _cam_far := 0.0
@@ -59,6 +60,16 @@ static func skirt_height(x: float, z: float) -> float:
 	return h
 
 
+## Stone, woods and snow seen from a long way off (shaders/field_far.gdshader).
+func far_mat(opts: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	_land_mats.append(m)
+	m.shader = load("res://shaders/field_far.gdshader")
+	for k: String in opts:
+		m.set_shader_parameter(k, opts[k])
+	return m
+
+
 func _build_skirt() -> void:
 	if _skirt == null:
 		var n: int = int(SKIRT_HALF * 2.0 / SKIRT_CELL) + 1
@@ -77,7 +88,7 @@ func _build_skirt() -> void:
 				var c: Color = Color(0.34, 0.50, 0.22).lerp(Color(0.48, 0.52, 0.28), FieldLand.noise.get_noise_2d(x * 0.6, z * 0.6) * 0.5 + 0.5)
 				if z < -FieldLand.HALF:
 					c = c.lerp(Color(0.30, 0.25, 0.25), 0.8)                 # the north is burnt country
-				c = c.lerp(Color(0.46, 0.42, 0.42), smoothstep(3.0, 7.0, slope))
+				c = c.lerp(Color(0.46, 0.42, 0.42), smoothstep(6.0, 12.0, slope))
 				c = c.lerp(Color(0.52, 0.50, 0.54), smoothstep(110.0, 190.0, h))
 				c = c.lerp(Color(0.86, 0.86, 0.90), smoothstep(215.0, 250.0, h))  # a little snow on the highest
 				cols.append(c.srgb_to_linear())
@@ -90,7 +101,7 @@ func _build_skirt() -> void:
 				var a: int = j * n + i
 				idx.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
 		_skirt = MeshKit.build(verts, uvs, idx, cols)
-	var mi := WorldProps.part(self, _skirt, Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.2, "grain_scale": 0.05}))
+	var mi := WorldProps.part(self, _skirt, far_mat({}))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.name = "Skirt"
 
@@ -99,7 +110,7 @@ func _build_skirt() -> void:
 
 func _mount_pyre() -> void:
 	# tall enough to stand over the pass from anywhere on the field, with a glowing crown and a plume that climbs
-	var rock := Mats.toon(Color(0.36, 0.30, 0.32), {"color2": Color(0.20, 0.14, 0.16), "gradient": 0.9, "outline": 0.0, "grain": 0.35, "grain_scale": 0.12, "shade_soft": 0.15})
+	var rock := far_mat({"pale": Color(0.40, 0.34, 0.34), "warm": Color(0.33, 0.25, 0.25), "cool": Color(0.22, 0.19, 0.22), "woods": 0.0, "turf": 0.0, "snow_from": 9000.0, "scale": PYRE_SCALE})
 	var peak := Node3D.new()
 	peak.position = PYRE
 	peak.scale = Vector3.ONE * PYRE_SCALE
@@ -242,6 +253,11 @@ func _process(delta: float) -> void:
 	# the far ranges take the colour of the hour
 	var day: float = GameState.daylight()
 	_far_mat.albedo_color = Color(0.07, 0.09, 0.19).lerp(Color(0.66, 0.70, 0.84), day).lerp(Color(0.80, 0.55, 0.52), (1.0 - absf(day * 2.0 - 1.0)) * 0.5)
+	var env: Environment = get_viewport().find_world_3d().environment if get_viewport().find_world_3d() != null else null
+	if env != null:
+		for m in _land_mats:
+			m.set_shader_parameter("haze_color", env.fog_light_color)
+			m.set_shader_parameter("haze_density", env.fog_density if env.fog_enabled else 0.0)
 	# and the camera has to be able to see that far (it is set back when she leaves the field)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null and cam.far < FAR_CLIP:

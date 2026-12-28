@@ -69,6 +69,19 @@ func _ready() -> void:
 	await main.goto(area, true)
 	for i in 30:
 		await get_tree().physics_frame
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("hide="):          # a child of the area, by name: to find out what something in a picture is
+			var gone: Node = main.area.get_node_or_null(a.substr(5))
+			if gone is Node3D:
+				(gone as Node3D).visible = false
+	if OS.get_cmdline_user_args().has("big"):
+		# every mesh more than a hundred metres across, and what it is drawn with
+		for n: Node in main.area.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			var box: AABB = gi.global_transform * gi.get_aabb()
+			if box.get_longest_axis_size() > 100.0:
+				var m: Material = gi.material_override
+				print("BIG %s  %s  at %s size %s  %s" % [gi.get_path(), gi.get_class(), box.position.round(), box.size.round(), (m as ShaderMaterial).shader.resource_path if m is ShaderMaterial else str(m)])
 	if not grid.is_empty():
 		await _grid(grid)
 	for n in shots.size():
@@ -79,9 +92,10 @@ func _ready() -> void:
 func _shot(name_: String, e: PackedFloat64Array, ride: bool) -> void:
 	var p: EmberPlayer = main.player
 	main.hud.visible = false
-	var g := Vector3(e[0], float(main.area.call("height_at", e[0], e[1])), e[1])
+	# a fourth number is the height to feel down from (indoors, or under a roof); otherwise from well above the land
+	var g := Vector3(e[0], float(main.area.call("height_at", e[0], e[1])) if main.area.has_method("height_at") and e.size() < 4 else 0.0, e[1])
 	var space := p.get_world_3d().direct_space_state
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 30 if e.size() < 4 else e[3], 0), g - Vector3(0, 5, 0), 1, [p.get_rid()]))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(g + Vector3(0, 30 if e.size() < 4 else e[3], 0), g - Vector3(0, 12, 0), 1, [p.get_rid()]))
 	if not hit.is_empty():
 		g = hit["position"]
 	var b: float = deg_to_rad(e[2])
