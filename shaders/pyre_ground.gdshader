@@ -132,6 +132,22 @@ void fragment() {
 		cutrock *= mix(0.86, 1.12, smoothstep(0.3, 0.68, fine)) * mix(0.92, 1.07, grit);
 		rock = mix(rock, cutrock, hewn);
 	}
+	if (loose > 0.5 && hewn <= 0.0) {
+		// boulders and crags have split: upright joints two ways and partings along the bed, every piece its own shade
+		float px = max(length(dFdx(wp)), length(dFdy(wp))) + 0.0005;
+		float by = wp.y * 0.8 + (mid - 0.5) * 2.4 + (fine - 0.5) * 0.3 + (wp.x - wp.z) * 0.12;
+		float bk = floor(by);
+		vec2 j = vec2(wp.x * 0.86 + wp.z * 0.5, wp.z * 0.86 - wp.x * 0.5) / (1.0 + 0.9 * hash1(bk + 31.0)) + bk * 3.7 + (vnoise(wp * 0.8) - 0.5) * 0.5;
+		vec2 jf = min(fract(j), 1.0 - fract(j)) * 1.4;
+		vec2 look = abs(vec2(n.x * 0.86 + n.z * 0.5, n.z * 0.86 - n.x * 0.5));
+		float jw = 0.008 + 0.028 * vnoise(wp * 1.3 + 5.0);
+		float crack = max(line_(jf.x, jw, px) * smoothstep(0.90, 0.6, look.x), line_(jf.y, jw, px) * smoothstep(0.90, 0.6, look.y));
+		crack = max(crack, line_((by - bk) / 0.8, 0.010 + 0.03 * vnoise(wp * 1.1), px) * smoothstep(0.95, 0.7, abs(n.y)));
+		float block = hash2(floor(j) + bk * 7.0);
+		float fa = floor(vnoise(wp * vec3(1.6, 1.1, 1.6) + block * 30.0) * 4.0 + block);
+		rock *= (0.86 + 0.28 * block) * (1.0 + (hash1(fa + block * 9.0) - 0.5) * 0.12);
+		rock *= 1.0 - 0.60 * crack;
+	}
 	// ---- ground: scree lower down, ash higher up
 	vec2 sc = cells(wp.xz * 2.3 + (fine - 0.5) * 0.5);
 	vec3 stone = mix(vec3(0.42, 0.355, 0.335), vec3(0.27, 0.235, 0.25), sc.y) * mix(0.82, 1.15, grit);
