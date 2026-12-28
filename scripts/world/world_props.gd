@@ -630,6 +630,8 @@ static func _rescaled(m: ArrayMesh, surface: int, arr: Array, b: Basis) -> Array
 			var kx: float = (b * t).length()
 			var ky: float = (b * side.normalized()).length() if side.length_squared() > 0.01 else kx
 			more = Vector2(roundf(log(maxf(kx, 0.001)) / log(2.0) * 16.0), roundf(log(maxf(ky, 0.001)) / log(2.0) * 64.0))
+		if more == Vector2.ZERO:
+			continue
 		var w: Vector2 = uv2[i].floor()
 		var at: Vector2 = uv2[i] - w
 		w.x = floorf(w.x / 256.0) * 256.0 + clampf(fmod(w.x, 256.0) + more.x, 0.0, 255.0)
