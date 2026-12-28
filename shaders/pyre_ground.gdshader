@@ -8,6 +8,7 @@ uniform float heat = 0.35;          // how much fire is in the cracks
 uniform float frost = 0.0;          // the mountain has gone cold: rime on the north sides and in the hollows
 uniform float loose = 0.0;          // for boulders: no road, no growth, colour by position only
 uniform vec3 tint : source_color = vec3(1.0);
+uniform float hewn = 0.0;           // underground, cut by hand: beds with partings, joints, a seam of coal, the marks of the pick
 
 varying vec3 wp;
 varying vec3 wn;
@@ -52,6 +53,10 @@ vec2 cells(vec2 p) {
 	return vec2(d2 - d1, id);
 }
 
+float line_(float d, float w, float px) {
+	return (1.0 - smoothstep(w, w + px, d)) * clamp(w * 2.0 / px, 0.0, 1.0);
+}
+
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
@@ -86,6 +91,47 @@ void fragment() {
 	vec3 red = mix(vec3(0.40, 0.235, 0.185), vec3(0.50, 0.33, 0.235), fine);
 	vec3 rock = mix(lava, red, smoothstep(0.84, 0.90, f + (fine - 0.5) * 0.16) * smoothstep(1.02, 0.95, f + (mid - 0.5) * 0.1) * 0.8 * smoothstep(0.35, 0.60, fbm(wp * 0.14 + 70.0)));
 	rock *= mix(0.82, 1.16, smoothstep(0.3, 0.68, fine)) * mix(0.9, 1.08, grit);
+	if (hewn > 0.0) {
+		float px = max(length(dFdx(wp)), length(dFdy(wp))) + 0.0005;
+		float wall = 1.0 - smoothstep(0.45, 0.8, abs(n.y));
+		// beds, no two the same, with a dark parting between
+		float by = wp.y * 1.25 + (mid - 0.5) * 2.6 + (big - 0.5) * 3.0 + (fine - 0.5) * 0.25;
+		by += 0.8 * hash1(floor(by * 0.5));
+		float bk = floor(by);
+		float bf = by - bk;
+		float shade = hash1(bk * 7.3 + 2.0);
+		vec3 bed = mix(vec3(0.215, 0.185, 0.20), vec3(0.42, 0.335, 0.30), shade);
+		bed = mix(bed, vec3(0.43, 0.27, 0.21), step(0.70, hash1(bk * 3.1 + 9.0)) * 0.7);
+		// one bed in five is coal: black, bright where it has broken
+		float coal = step(0.80, hash1(bk * 5.7 + 5.0)) * smoothstep(0.30, 0.50, fbm(wp * 0.12 + 13.0) + 0.15);
+		vec2 cl = cells(vec2((wp.x + wp.z) * 3.1, wp.y * 4.3));
+		bed = mix(bed, vec3(0.050, 0.048, 0.060) * (0.7 + 1.6 * cl.y * cl.y) * mix(0.5, 1.0, smoothstep(0.02, 0.08 + px * 3.0, cl.x)), coal);
+		// upright joints, two ways: each block its own shade
+		vec2 j = vec2(wp.x * 0.86 + wp.z * 0.5, wp.z * 0.86 - wp.x * 0.5) / (1.1 + 0.9 * hash1(bk + 31.0)) + bk * 3.7 + (vnoise(wp * 0.9) - 0.5) * 0.35;
+		vec2 jf = min(fract(j), 1.0 - fract(j)) * 1.4;
+		vec2 look = abs(vec2(n.x * 0.86 + n.z * 0.5, n.z * 0.86 - n.x * 0.5));
+		float jw = 0.012 + 0.03 * vnoise(wp * 1.3 + 5.0);
+		float crack = max(line_(jf.x, jw, px) * smoothstep(0.90, 0.6, look.x), line_(jf.y, jw, px) * smoothstep(0.90, 0.6, look.y));
+		float block = hash2(floor(j) + bk * 7.0);
+		bed *= 0.84 + 0.32 * block;
+		crack = max(crack, line_(bf / 1.25, 0.014 + 0.03 * vnoise(wp * 1.1), px));
+		// the pick: short strokes, all slanting the way the man stood
+		vec2 pk = vec2((wp.x - wp.z) * 3.4 + wp.y * 2.2, wp.y * 1.5 - (wp.x - wp.z) * 0.5 + block * 5.0);
+		vec2 pc = floor(pk);
+		vec2 pf = fract(pk) - 0.5;
+		float ph = hash2(pc + 3.0);
+		float at = pf.x + (ph - 0.5) * 0.5;
+		float len_ = smoothstep(0.48, 0.38, abs(pf.y)) * step(0.45, ph) * (1.0 - coal);
+		float cut = line_(abs(at), 0.05, px * 3.4) * len_;
+		float lit = line_(abs(at - 0.11), 0.05, px * 3.4) * len_;
+		// the roof and the floor's edge came away in flakes
+		vec2 fl = cells(wp.xz * 1.15 + (fine - 0.5) * 0.4);
+		vec3 flake = mix(vec3(0.20, 0.175, 0.19), vec3(0.39, 0.32, 0.29), fl.y) * mix(0.45, 1.0, smoothstep(0.015, 0.05 + px * 1.15, fl.x));
+		vec3 cutrock = bed * (1.0 - 0.34 * cut * wall) * (1.0 + 0.22 * lit * wall) * (1.0 - 0.62 * crack * wall);
+		cutrock = mix(flake, cutrock, wall);
+		cutrock *= mix(0.86, 1.12, smoothstep(0.3, 0.68, fine)) * mix(0.92, 1.07, grit);
+		rock = mix(rock, cutrock, hewn);
+	}
 	// ---- ground: scree lower down, ash higher up
 	vec2 sc = cells(wp.xz * 2.3 + (fine - 0.5) * 0.5);
 	vec3 stone = mix(vec3(0.42, 0.355, 0.335), vec3(0.27, 0.235, 0.25), sc.y) * mix(0.82, 1.15, grit);

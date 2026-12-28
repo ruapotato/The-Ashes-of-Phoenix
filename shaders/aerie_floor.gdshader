@@ -36,14 +36,45 @@ void vertex() {
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
-vec3 rock(vec2 p, float grit, out float hgt) {
+// 1 inside a line `w` wide; thin lines grow faint before they would shimmer
+float line_(float d, float w, float px) {
+	return (1.0 - smoothstep(w, w + px, d)) * clamp(w * 2.0 / px, 0.0, 1.0);
+}
+
+// The wall's own beds, cut across by the floor: bands that swing and pinch out, no two the same tone, each with a
+// cracked edge and thin leaves inside it; joints across them, and small pits where the wind has found a soft place.
+vec3 rock(vec2 p, float grit, float px, out float hgt) {
 	float warp = f2(p * 0.28) * 5.0 + f2(p * 0.9) * 0.9;
-	float w = p.x * 0.9 + p.y * 2.1 + warp;
-	float rip = 0.5 + 0.5 * sin(w * 3.2);
-	rip = pow(rip, 1.6);
-	hgt = rip * 0.55 + grit * 0.4;
-	float t = 0.22 + 0.40 * rip + (grit - 0.5) * 0.45 + (f2(p * 0.17 + 5.0) - 0.5) * 0.7;
-	vec3 c = mix(dark, light_, clamp(t, 0.0, 1.0));
+	float w = (p.x * 0.9 + p.y * 2.1 + warp) * 0.40;
+	float u = w + 0.9 * n2(vec2(w * 0.7, 3.0));
+	float k = floor(u);
+	float f = u - k;
+	float pu = px * 0.95;                          // (u moves about this fast over the floor)
+	float tone = 0.14 + 0.62 * h2(vec2(k, 3.0)) + (grit - 0.5) * 0.30 + (f2(p * 0.17 + 5.0) - 0.5) * 0.5;
+	// the leaves of a bed
+	float lam = u * (2.0 + 3.0 * h2(vec2(k, 7.0))) + (n2(p * 1.3) - 0.5) * 0.7;
+	float lk = floor(lam + 0.5);
+	float here = step(0.52, n2(vec2((p.x - p.y) * 0.45, lk * 3.1)));
+	float leaf = line_(abs(lam - lk), 0.035, pu * 7.0) * here;
+	tone += (h2(vec2(floor(lam), k)) - 0.5) * 0.16 * smoothstep(0.12, 0.03, px);
+	// joints
+	float jw = 1.7 + 1.5 * h2(vec2(k, 31.0));
+	vec2 j = vec2(p.x * 0.86 + p.y * 0.5, p.y * 0.86 - p.x * 0.5) / jw + k * 3.7 + (n2(p * 1.3) - 0.5) * 0.22;
+	vec2 jf = min(fract(j), 1.0 - fract(j)) * jw;
+	float jwd = 0.008 + 0.022 * n2(p * 0.9);
+	float joint = max(line_(jf.x, jwd, px), line_(jf.y, jwd, px) * step(0.35, h2(floor(j) + 3.0)));
+	tone += (h2(floor(j) + k * 7.0) - 0.5) * 0.14;
+	// the edge of the bed: a crack, and the lip beside it catching the light
+	float edge = line_(f, 0.022 + 0.03 * n2(p * 1.7), pu);
+	tone += 0.14 * smoothstep(0.30, 0.04, f) - 0.10 * smoothstep(0.70, 0.98, f);
+	// pits
+	vec2 pc = floor(p * 3.1);
+	vec2 pq = fract(p * 3.1) - 0.5 - (vec2(h2(pc + 3.0), h2(pc + 5.0)) - 0.5) * 0.6;
+	float pit = step(0.86, h2(pc + 11.0)) * (1.0 - smoothstep(0.10, 0.10 + px * 3.1, length(pq * vec2(1.0, 1.6)) / (0.5 + 0.9 * h2(pc + 17.0))));
+	vec3 c = mix(dark, light_, clamp(tone, 0.0, 1.0));
+	float ink = max(max(edge, joint) * 0.75, max(leaf * 0.30, pit * 0.5));
+	c = mix(c, dark * 0.55, ink);
+	hgt = 0.45 + (tone - 0.5) * 0.5 + grit * 0.3 - ink * 0.6;
 	return c;
 }
 
@@ -54,7 +85,8 @@ void fragment() {
 	vec2 p = vec2(w.x * cs - w.y * sn, w.x * sn + w.y * cs);
 	float grit = f2(wp.xz * 2.9) * 0.62 + f2(wp.xz * 12.0 + 7.0) * 0.38;
 	float hgt = 0.5;
-	vec3 col = rock(p, grit, hgt);
+	float px = max(length(dFdx(wp)), length(dFdy(wp))) + 0.0005;
+	vec3 col = rock(p, grit, px, hgt);
 	gloss = 0.0;
 	if (laid == 1) {
 		vec2 size = vec2(4.2, 0.42);
@@ -126,12 +158,17 @@ void fragment() {
 		gloss *= 1.0 - dust;
 	} else {
 		// sand in the corners of everything
-		float drift = smoothstep(0.60, 0.78, f2(wp.xz * 0.40 + 51.0) + (grit - 0.5) * 0.25);
-		col = mix(col, light_ * (0.80 + 0.3 * grit), drift * 0.45);
+		float lie = f2(wp.xz * 0.40 + 51.0) + (grit - 0.5) * 0.16;
+		float drift = smoothstep(0.66, 0.68 + px, lie);
+		float fine_ = n2(wp.xz * 31.0);
+		col = mix(col, light_ * (0.78 + 0.16 * grit + 0.14 * fine_), drift * 0.62 + smoothstep(0.56, 0.66, lie) * 0.14);
+		hgt = mix(hgt, 0.55 + 0.1 * fine_, drift);
 	}
 	float up = smoothstep(0.5, 0.85, wn.y);
 	float yb = wp.y + (n2(vec2(wp.x + wp.z, wp.y) * 0.5) - 0.5) * 1.4;
-	vec3 side_ = mix(dark * 0.8, light_ * 0.85, n2(vec2(yb * 3.1, 7.0)) * 0.7 + 0.3 * f2(vec2((wp.x + wp.z) * 1.3, wp.y * 2.0)));
+	float sb = yb * 2.3 + 1.2 * n2(vec2(yb * 1.1, 3.0));
+	vec3 side_ = mix(dark * 0.8, light_ * 0.85, h2(vec2(floor(sb), 7.0)) * 0.7 + 0.3 * f2(vec2((wp.x + wp.z) * 1.3, wp.y * 2.0)));
+	side_ *= 1.0 - 0.45 * line_(fract(sb), 0.06, px * 2.6);
 	side_ = mix(side_, vec3(dot(side_, vec3(0.33))), dust * 0.8);
 	ALBEDO = mix(side_, col, up) * COLOR.rgb;
 	float h = hgt * 0.05 * up;
