@@ -1057,7 +1057,14 @@ func _burn_to(egg: PhoenixEgg) -> void:
 ## be had from there without going through a wall, a gate or bars. (An egg gets into places she does not fit in.)
 ## Vector3.INF if there is none.
 func _room_to_stand(at: Vector3) -> Vector3:
-	if _fits(at):
+	# (a creature is no wall: some of them swallow eggs, and she comes out of them, on the ground or in the air)
+	var skip: Array[RID] = [get_rid()]
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node3D and (e as Node3D).global_position.distance_to(at) < 12.0:
+			for b: Node in [e] + e.find_children("*", "CollisionObject3D", true, false):
+				if b is CollisionObject3D:
+					skip.append((b as CollisionObject3D).get_rid())
+	if _fits(at, 5, 0.28, skip):
 		return at + Vector3(0, 0.05, 0)
 	var space := get_world_3d().direct_space_state
 	var roll := PhysicsShapeQueryParameters3D.new()
@@ -1065,7 +1072,7 @@ func _room_to_stand(at: Vector3) -> Vector3:
 	ball.radius = 0.12
 	roll.shape = ball
 	roll.collision_mask = 5
-	roll.exclude = [get_rid()]
+	roll.exclude = skip
 	roll.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.30, 0))
 	var wet: float = water_here(at)
 	for r: float in [0.3, 0.6, 0.9, 1.3, 1.7, 2.2, 2.7, 3.3, 4.0]:
@@ -1615,7 +1622,7 @@ func _in_bars() -> bool:
 
 
 ## Whether her body has room at `p` (its feet), as far as what is on these layers goes.
-func _fits(p: Vector3, layers: int = 5, wide: float = 0.28) -> bool:
+func _fits(p: Vector3, layers: int = 5, wide: float = 0.28, skip: Array[RID] = []) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = wide
@@ -1623,7 +1630,7 @@ func _fits(p: Vector3, layers: int = 5, wide: float = 0.28) -> bool:
 	q.shape = cap
 	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
 	q.collision_mask = layers
-	q.exclude = [get_rid()]
+	q.exclude = skip if not skip.is_empty() else ([get_rid()] as Array[RID])
 	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 
 
