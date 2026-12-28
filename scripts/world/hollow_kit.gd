@@ -725,7 +725,6 @@ func _grow_wall(room: Room) -> void:
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_void.add_child(out)
 	# it is closed underneath in a drawn-out point, the way a hornet does it
-	var under := MeshInstance3D.new()
 	var prof: Array = [[0.78, room.rx * 1.045, room.rz * 1.045], [0.0, room.rx * 1.05, room.rz * 1.05], [-0.8, room.rx * 0.98, room.rz * 0.98], [-1.7, room.rx * 0.72, room.rz * 0.72], [-2.3, room.rx * 0.40, room.rz * 0.40], [-3.0, room.rx * 0.16, room.rz * 0.16], [-4.2, 0.10, 0.10]]
 	if not room.floored:
 		return                   # (another storey of the same shaft hangs under it)
@@ -741,6 +740,7 @@ func _grow_wall(room: Room) -> void:
 		if float(e[0]) < 0.0:
 			e[0] = float(e[0]) * clampf(room_for / 4.2, 0.03, 1.0)
 	prof.reverse()
+	var under := MeshInstance3D.new()
 	under.mesh = _wrap_uv(MeshKit.column(prof, 26))
 	var um: ShaderMaterial = _wall_mat("ash")
 	if not _shell_mats.has(room.wing):

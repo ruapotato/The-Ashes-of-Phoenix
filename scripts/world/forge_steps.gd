@@ -621,7 +621,7 @@ func build_casting() -> void:
 		var a: float = k * PI * 0.5 + PI * 0.25
 		var at: Vector3 = CAST + Vector3(cos(a), 0, sin(a)) * 4.2
 		f._block(Vector3(1.9, 0.12, 1.2), at + Vector3(0, 0.0, 0), f._iron, false).rotation.y = -a
-		var made: Node3D = [ForgeProps.tool("shoe"), ForgeProps.tool("hammer"), ForgeProps.tool("tongs"), ForgeProps.tool("shoe")][k]
+		var made: Node3D = ForgeProps.tool(["shoe", "hammer", "tongs", "shoe"][k])
 		made.position = at + Vector3(0, 0.12, 0) + Vector3(sin(a), 0, -cos(a)) * 0.45
 		made.rotation = Vector3(PI * 0.5, -a, 0)
 		f._root.add_child(made)

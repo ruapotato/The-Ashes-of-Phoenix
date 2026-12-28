@@ -119,7 +119,9 @@ func _init(p_kit: HollowKit = null) -> void:
 	pale_.position = Vector3(0, -0.02, 0.45)
 	pale_.scale = Vector3(2.0, 1.0, 2.2)
 	_hand_mark.add_child(pale_)
-	var dark: StandardMaterial3D = FoeKit.blot(Color(0.01, 0.01, 0.03, 0.95)).material_override
+	var pattern := FoeKit.blot(Color(0.01, 0.01, 0.03, 0.95))
+	var dark: StandardMaterial3D = pattern.material_override
+	pattern.free()
 	for e: Array in [[Vector3(0, 0, -0.1), Vector3(0.62, 1, 0.80), 0.0], [Vector3(-0.52, 0, 0.95), Vector3(0.17, 1, 0.66), -0.30], [Vector3(-0.18, 0, 1.18), Vector3(0.17, 1, 0.80), -0.08], [Vector3(0.18, 0, 1.18), Vector3(0.17, 1, 0.80), 0.08], [Vector3(0.52, 0, 0.98), Vector3(0.16, 1, 0.66), 0.30], [Vector3(-0.86, 0, 0.05), Vector3(0.17, 1, 0.55), -1.0]]:
 		var q := MeshInstance3D.new()
 		var pl := QuadMesh.new()

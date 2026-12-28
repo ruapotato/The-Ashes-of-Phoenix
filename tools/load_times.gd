@@ -34,7 +34,8 @@ func _ready() -> void:
 			RenderingServer.force_sync()
 			var t1: int = Time.get_ticks_usec()
 			await get_tree().process_frame
-			await RenderingServer.frame_post_draw
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
 			took.get_or_add(id, []).append([(t1 - t0) / 1000, (Time.get_ticks_usec() - t1) / 1000])
 			for i in 5:
 				await get_tree().process_frame
