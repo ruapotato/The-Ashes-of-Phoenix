@@ -122,7 +122,7 @@ func spawn_for(prev: String) -> Array:
 
 # ---------------------------------------------------------------- what grows
 
-func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = PackedColorArray(), reach: float = 0.0, shadow: bool = true) -> void:
+func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = PackedColorArray(), reach: float = 0.0, shadow: bool = true, beyond: float = 0.0) -> void:
 	if xf.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -144,6 +144,8 @@ func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = Packe
 	mmi.position = mid
 	if reach > 0.0:
 		mmi.visibility_range_end = reach
+	if beyond > 0.0:
+		mmi.visibility_range_begin = beyond
 	if not shadow:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
@@ -268,6 +270,7 @@ func _open_sky(p: Vector2) -> bool:
 
 func _trees() -> void:
 	var crowns: Array[ArrayMesh] = []
+	var far: Array[ArrayMesh] = []          # the same with fewer, bigger leaves, for what is out in the mist
 	for v in 3:
 		var at: Array[Transform3D] = []
 		for k in 7:
@@ -276,6 +279,7 @@ func _trees() -> void:
 			var p := Vector3(cos(a), 0, sin(a)) * (0.0 if k == 0 else rng.randf_range(0.45, 0.75)) + Vector3(0, 0.34 if k == 0 else rng.randf_range(-0.16, 0.2), 0)
 			at.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.66, r)), p))
 		crowns.append(Foliage.crown(at, 140 + v * 10, Foliage.BROAD, 0.21, 200, 0.20, 0.45))
+		far.append(Foliage.crown(at, 140 + v * 10, Foliage.KITE, 0.40, 60, 0.20, 0.45))
 	# a trunk with roots that grip the bank and a few bare boughs under the crown
 	var ts := SurfaceTool.new()
 	ts.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -323,7 +327,8 @@ func _trees() -> void:
 					body.add_child(cs)
 			_batch(trunk, bark, trunks)
 			for v3 in 3:
-				_batch(crowns[v3], leaf, tops[v3], PackedColorArray(tints[v3]))
+				_batch(crowns[v3], leaf, tops[v3], PackedColorArray(tints[v3]), 80.0)
+				_batch(far[v3], leaf, tops[v3], PackedColorArray(tints[v3]), 0.0, true, 80.0)
 
 
 # ---------------------------------------------------------------- the glades that turn strangers round
