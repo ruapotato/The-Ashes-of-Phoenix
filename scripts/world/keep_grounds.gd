@@ -236,12 +236,15 @@ func _growth() -> void:
 
 
 ## Many of one thing, drawn at once.
-func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> void:
+func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> Array:
 	var cells: Dictionary = {}
+	var went: Array = []               # for each of xf: [its MultiMesh, its place in it]
+	var drawn: Dictionary = {}
 	for t: Transform3D in xf:
 		var key := Vector2i(int(floor(t.origin.x / 45.0)), int(floor(t.origin.z / 45.0)))
 		if not cells.has(key):
 			cells[key] = []
+		went.append([key, (cells[key] as Array).size()])
 		(cells[key] as Array).append(t)
 	for key2: Vector2i in cells:
 		var list: Array = cells[key2]
@@ -249,6 +252,7 @@ func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		mm.instance_count = list.size()
+		drawn[key2] = mm
 		var mid: Vector3 = (list[0] as Transform3D).origin
 		for i in list.size():
 			var t2: Transform3D = list[i]
@@ -261,6 +265,9 @@ func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> void:
 			mmi.visibility_range_end = reach
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi)
+	for e: Array in went:
+		e[0] = drawn[e[0]]
+	return went
 
 
 ## What can be seen over the wall: Keepmoor falling away south and east, the mountains close behind.

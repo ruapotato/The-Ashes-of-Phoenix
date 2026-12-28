@@ -658,12 +658,15 @@ func respawn_point() -> Array:
 
 # ---------------------------------------------------------------- what lies about
 
-func batch(mesh: Mesh, material: Material, xf: Array, reach: float = 0.0, shadows: bool = false) -> void:
+func batch(mesh: Mesh, material: Material, xf: Array, reach: float = 0.0, shadows: bool = false) -> Array:
 	var cells: Dictionary = {}
+	var went: Array = []               # for each of xf: [its MultiMesh, its place in it]
+	var drawn: Dictionary = {}
 	for t: Transform3D in xf:
 		var key := Vector2i(int(floor(t.origin.x / 56.0)), int(floor(t.origin.z / 56.0)))
 		if not cells.has(key):
 			cells[key] = []
+		went.append([key, (cells[key] as Array).size()])
 		(cells[key] as Array).append(t)
 	for key2: Vector2i in cells:
 		var list: Array = cells[key2]
@@ -671,6 +674,7 @@ func batch(mesh: Mesh, material: Material, xf: Array, reach: float = 0.0, shadow
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		mm.instance_count = list.size()
+		drawn[key2] = mm
 		var mid: Vector3 = (list[0] as Transform3D).origin
 		for i in list.size():
 			var t2: Transform3D = list[i]
@@ -684,6 +688,9 @@ func batch(mesh: Mesh, material: Material, xf: Array, reach: float = 0.0, shadow
 		if not shadows:
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi)
+	for e: Array in went:
+		e[0] = drawn[e[0]]
+	return went
 
 
 ## Small things on the firm ground, that the ash goes over and comes off again.

@@ -1003,6 +1003,7 @@ func _small_talk() -> String:
 
 func _dead_trees() -> void:
 	var kinds: Array[ArrayMesh] = []
+	var lines: Array = []
 	for v in 3:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1010,6 +1011,7 @@ func _dead_trees() -> void:
 		var lean := Vector3(0.5 - v * 0.4, 0, 0.3 * v)
 		var trunk := MeshKit.bezier(Vector3(0, -0.4, 0), Vector3(0.15, tall * 0.35, 0), lean * 0.7 + Vector3(-0.2, tall * 0.7, 0), lean + Vector3(0, tall, 0), 7)
 		st.append_from(MeshKit.tube(trunk, [0.46, 0.33, 0.28, 0.24, 0.20, 0.15, 0.10, 0.03], 8), 0, Transform3D.IDENTITY)
+		lines.append(trunk)
 		for k in 7:
 			var from: Vector3 = trunk[2 + k % 5]
 			var o: Vector3 = KeepWards.dir(k * 2.4 + v)
@@ -1020,7 +1022,9 @@ func _dead_trees() -> void:
 				st.append_from(MeshKit.tube(PackedVector3Array([bough[3], bough[3] + (o.rotated(Vector3.UP, 1.0 - t * 2.0) + Vector3(0, 0.6, 0)) * 0.8]), [0.05, 0.008], 4), 0, Transform3D.IDENTITY)
 		kinds.append(st.commit())
 	var xf: Array = [[], [], []]
-	var body := WorldProps.body(g, Vector3.ZERO)
+	var body := Grove.new()                # long dead: the blade goes through them in a few blows
+	g.add_child(body)
+	var stems: Array = []                  # [tree, which shape, its place among them]
 	var placed := 0
 	for k2 in 400:
 		if placed >= 46:
@@ -1035,7 +1039,25 @@ func _dead_trees() -> void:
 		placed += 1
 		var at := WorldProps.gnd(g, p.x, p.y)
 		var s: float = 0.75 + fposmod(k2 * 0.37, 0.65)
-		(xf[k2 % 3] as Array).append(Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3.ONE * s), at))
+		var v1: int = k2 % 3
+		var tx := Transform3D(Basis(Vector3.UP, a) * Basis.from_scale(Vector3.ONE * s), at)
+		var line := PackedVector3Array()
+		for q: Vector3 in lines[v1]:
+			line.append(q * s)
+		var thick: Array = []
+		for r2: float in [0.46, 0.33, 0.28, 0.24, 0.20, 0.15, 0.10, 0.03]:
+			thick.append(r2 * s * 0.9)
+		var stem: Grove.Stem = body.add(Transform3D(Basis(Vector3.UP, a), at), line, thick, null, 4 + k2 % 2)
+		stem.top = [[kinds[v1], tx, K.mat("oak")]]
+		stems.append([stem, v1, (xf[v1] as Array).size()])
+		(xf[v1] as Array).append(tx)
+		var before: int = body.get_child_count()
 		WorldProps.cyl(body, 0.32 * s, 4.5 * s, at)
+		for c in range(before, body.get_child_count()):
+			if body.get_child(c) is CollisionShape3D:
+				stem.shapes.append(body.get_child(c) as CollisionShape3D)
+	var drawn: Array = []
 	for v2 in 3:
-		g.batch(kinds[v2], K.mat("oak"), xf[v2], 0.0)
+		drawn.append(g.batch(kinds[v2], K.mat("oak"), xf[v2], 0.0))
+	for e: Array in stems:
+		(e[0] as Grove.Stem).drawn = [drawn[int(e[1])][int(e[2])]]
