@@ -1809,7 +1809,7 @@ func _s_vault() -> bool:
 	if not await _route([_v(32.0, -195.0), _v(32.0, -201.0), _v(32.0, -205.5)]):
 		return false
 	await _snap(-0.2)
-	if not await _walk(_v(28.5, -206.2)):
+	if not await _walk(_v(28.5, -209.0)):
 		return false
 	if not await _use("Look at the mural"):
 		return false

@@ -57,6 +57,7 @@ const WING_UP := Color(0.20, 0.40, 0.24)      # the galleries: verdigris
 const WING_TOP := Color(0.74, 0.72, 0.66)     # the chimney tops: ash white
 
 var _slag_mat: ShaderMaterial
+var _cloths: Array = []         # banners on the side walls: [section, x of the wall, z, cloth, pole]
 var _iron: ShaderMaterial
 var _plate_mat: ShaderMaterial
 var _roof_mat: ShaderMaterial
@@ -338,6 +339,9 @@ func _R(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, floor
 			for g: float in gaps.get(side, []):
 				if absf(g - z) < 3.0:
 					z = g + (3.2 if z >= g else -3.2)
+			for c: Array in _cloths:                    # (a flame stands beside a banner, never in it)
+				if c[0] == _root and is_equal_approx(c[1], x1 if side == "e" else x0) and absf(float(c[2]) - z) < 0.95:
+					z = float(c[2]) + (1.05 if z > float(c[2]) + 0.01 else -1.05)
 			_torch(Vector3(x1 - 0.62 if side == "e" else x0 + 0.62, 3.0, z))
 
 
@@ -454,8 +458,9 @@ func _vault(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, h
 				continue
 			var x: float = xc + sx * (half - 0.12)
 			var pts := PackedVector3Array([Vector3(x, 4.7 + up, z), Vector3(x - sx * 0.05, 3.6 + up * 0.6, z), Vector3(x - sx * 0.02, 2.5, z), Vector3(x - sx * 0.06, 1.9, z)])
-			_part(_root, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
-			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72 + up, z - 0.7), Vector3(x, 4.72 + up, z + 0.7)]), [0.0, 0.0], 8), _gold, Vector3.ZERO)
+			var hung: Node3D = _part(_root, MeshKit.tube(pts, [Vector2(0.55, 0.02), Vector2(0.55, 0.02), Vector2(0.50, 0.02), Vector2(0.02, 0.01)], 8, Vector3.BACK), cloth, Vector3.ZERO)
+			var pole: Node3D = _part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, 4.72 + up, z - 0.7), Vector3(x, 4.72 + up, z + 0.7)]), [0.0, 0.0], 8), _gold, Vector3.ZERO)
+			_cloths.append([_root, x1 if sx > 0.0 else x0, z, hung, pole])
 
 
 ## Pots with a heart in them, always: before a long climb, a course over slag, or a great door.
@@ -804,7 +809,7 @@ func _build_west() -> void:
 	dress_.mould(Vector3(-36.8, 0, -22.0), 0.1, "tongs")
 	dress_.plates(Vector3(-41.5, 0, -31.0), 8, 7, 21)
 	dress_.hoop(Vector3(-41.5, 5.0, -31.0), 10.8, 1.3)
-	dress_.wheel(Vector3(-49.9, 4.3, -39.2), PI * 0.5, 1.2)
+	dress_.wheel(Vector3(-49.9, 4.3, -26.6), PI * 0.5, 1.2)
 	zone(-26.0, -23, -20, -42, Vector3(-24.6, 0.3, -33.0))
 	zone(-50, -34.5, -20, -42, Vector3(-46.0, 0.3, -34.0))
 	_pack("wall", -50, -31.8, -20, -42, [["c", Vector3(-41.0, 0.3, -27)], ["c", Vector3(-39.0, 0.3, -37)], ["s", Vector3(-46.4, 0.1, -38.6)], ["m", Vector3(-38.0, 3.0, -32)]])
@@ -864,7 +869,7 @@ func _build_west() -> void:
 	dress_.hoop(Vector3(-57.0, 4.8, -56.0), 10.2, 1.2)
 	dress_.ingots(Vector3(-50.0, 0, -62.6), 1.5)
 	dress_.bench(Vector3(-55.4, 0, -65.9), 0.0)
-	dress_.wheel(Vector3(-65.9, 4.2, -62.3), PI * 0.5, 1.3)
+	dress_.wheel(Vector3(-65.9, 4.2, -60.7), PI * 0.5, 1.3)
 	dress_.chains(Vector3(-60.6, 0, -61.6), 10.0, 3.2)
 	var shard := Chest.new("forge_shard", "Inside, wrapped in a work glove, you find an EMBER SHARD.")
 	shard.position = Vector3(-63.5, 0, -48.8)
@@ -1218,7 +1223,7 @@ func _build_striker() -> void:
 	dress_.ingots(Vector3(46.5, 0, -63.4), 1.64, 2)
 	dress_.bench(Vector3(21.3, 0, -65.2), PI * 0.5)
 	for sz: float in [-1.0, 1.0]:
-		dress_.wheel(Vector3(47.9, 5.6, -60.2 + sz * 7.6), -PI * 0.5, 1.5)
+		dress_.wheel(Vector3(47.9, 5.6, -57.65 + sz * 4.65), -PI * 0.5, 1.5)
 		_prop(ForgeProps.anvil(1.2), Vector3(22.0, 0, -60.0 + sz * 10.6), 0.4 * sz, Vector3(1.4, 1.2, 0.9))
 	fight_pots("striker", [Vector3(21.2, 0, -47.2), Vector3(46.8, 0, -47.2), Vector3(21.2, 0, -72.8), Vector3(46.8, 0, -72.8), Vector3(46.6, 0, -60.2)], func() -> int: return mini_state)
 	_hall(17, 20, -52, -56, false)
@@ -1394,7 +1399,7 @@ func _dress_crucible() -> void:
 			dress_.hoop(c + Vector3(sx * 8.4, 7.4, sz * 8.4), 16.2, 1.7, 3.6, 18.0)
 			dress_.hearth(Vector3(sx * 9.0, 0, -82.0 + sz * 17.25), PI if sz > 0.0 else 0.0, 10.4)
 			dress_.chains(c + Vector3(sx * 3.2, 0, sz * 3.2), 16.0, 4.2, 2)
-			dress_.wheel(Vector3(sx * 17.9, 7.0, -82.0 + sz * 7.0), -sx * PI * 0.5, 1.7)
+			dress_.wheel(Vector3(sx * 17.9, 7.0, -82.0 + sz * 11.25), -sx * PI * 0.5, 1.7)
 
 
 func _tick_boss(p: Vector3, delta: float) -> void:
@@ -1651,7 +1656,7 @@ func _build_tops() -> void:
 	dress_.plates(Vector3(-76.0, 0, -96.4), 9, 3, 71)
 	dress_.bench(Vector3(-88.7, 0, -100.4), PI * 0.5)
 	dress_.ingots(Vector3(-63.6, 0, -108.4), 1.5)
-	dress_.wheel(Vector3(-89.9, 5.0, -109.6), PI * 0.5, 1.5)
+	dress_.wheel(Vector3(-89.9, 5.0, -108.3), PI * 0.5, 1.5)
 	steps.cut_corner(-62, -92, 1, 1, 2.4, 8.5)
 	steps.cut_corner(-62, -120, 1, -1, 4.0, 8.5)
 	steps.cut_corner(-90, -120, -1, -1, 4.0, 8.5)

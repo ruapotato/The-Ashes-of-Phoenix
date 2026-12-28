@@ -496,13 +496,14 @@ func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: flo
 		var yaw: float = atan2(-(b - a).z, (b - a).x)
 		var mid: Vector3 = (a + b) * 0.5
 		# (its ends stop inside the walls it meets: a whole metre longer, and a sliver of it shows in the room next door)
-		_block(Vector3(long + 0.7, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), _stone_dark).rotation.y = yaw
+		_block(Vector3(long + 0.7, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), across(_stone_dark, sx * sz)).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.5, 0.36), mid + out * 0.06 + Vector3(0, low + 0.25, 0), _trim, false).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.4, 0.40), mid + out * 0.06 + Vector3(0, low + cornice, 0), _trim, false).rotation.y = yaw
 		if long > 6.4:
 			_corner_dress(mid + Vector3(0, low, 0), atan2(-out.x, -out.z), long, cornice)
 		for e: Vector3 in [a, b]:
 			_part(_root, MeshKit.column([[0.0, 0.40, 0.40], [0.4, 0.30, 0.30], [high - low - 0.5, 0.26, 0.26], [high - low, 0.40, 0.40]], 10), _trim, e + Vector3(0, low, 0))
+			eye_box(Vector3(0.62, high - low, 0.62), e + Vector3(0, (low + high) * 0.5, 0), yaw)
 
 
 ## The slanting wall of a cut corner, when it is a long one: an arch on two half-pillars, a cloth in it, and a fire each side.

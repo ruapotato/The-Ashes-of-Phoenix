@@ -1,9 +1,10 @@
 extends Node
 ## Frame time at a few places, turning once round, with the graphics card's own time and how much is drawn.
-##   ./godot --path . --resolution 1280x720 res://tools/fps.tscn -- play [village hollow town field nestwood gorge]
+##   ./godot --path . --resolution 1280x720 res://tools/fps.tscn -- play [village hollow town field nestwood gorge sanctum shrine forge heartwood]
 ## Needs a window and, for numbers that mean anything, a quiet machine.
 
 const SPOTS: Array = [["village", Vector3(0, 0, 8), PI], ["village", Vector3(-16, 0, 2), 0.8], ["hollow", Vector3(0, 0, 40), 0.0], ["town", Vector3(-30, 0, 0), -PI / 2.0], ["field", Vector3(-300, 0, 0), -PI / 2.0], ["field", Vector3(250, 0, 250), 0.0], ["nestwood", Vector3(0, 0, 20), 0.0], ["gorge", Vector3(0, 0, 0), 0.0],
+	["sanctum", Vector3(0, 0, -88), 0.0, true], ["shrine", Vector3(32, 0, -114), 0.0, true], ["forge", Vector3(64, 0, -64), 0.0, true], ["heartwood", Vector3(-28, 9, -30), 0.0, true],
 	["thehollow", Vector3(4, 40, -24), 0.0, true], ["thehollow", Vector3(-31, 0, -52), 0.0, true]]          # (true: the height is given too, for a place with floors above floors)
 
 

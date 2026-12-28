@@ -627,6 +627,13 @@ func _run() -> void:
 	await _go(Vector3(24.0, -4.2, -48.0))
 	await _frames(30)
 	_ok("the drowned cells have company", sh._low_foes.size() >= 4)
+	# the reed gallery is right overhead, and its fight belongs up there
+	var was_reeds: int = sh._reed_state
+	sh._reed_state = 0
+	await _go(Vector3(32.0, -4.2, -48.0), false)
+	_ok("standing in the cells does not wake the reed gallery above", sh._reed_state == 0)
+	sh._reed_state = was_reeds
+	await _go(Vector3(24.0, -4.2, -48.0), false)
 	await _shot(Vector3(23.6, -4.2, -60.6), Vector3(1, 0, 0.7), -0.08)
 	for f: Variant in sh._low_foes.duplicate():
 		await _kill(f, 7)
@@ -727,6 +734,9 @@ func _run() -> void:
 	_ok("a mere-eel killed with REAL BOLTS while it is up", eel_dead)
 	if is_instance_valid(sh._lurkers[1]):
 		sh._lurkers[1].active = false
+	# (what it has spat already is still on its way, and would knock her off the barge as it sets out)
+	for g in get_tree().get_nodes_in_group("shrine_glob"):
+		g.queue_free()
 	GameState.heal_full()
 	ember.global_position = Vector3(37.0, 0.1, -136.2)
 	last_wp = ember.global_position
@@ -822,7 +832,7 @@ func _run() -> void:
 	await _go(Vector3(32.0, 0.1, -197.0))
 	await _go(Vector3(32.0, 0.1, -206.0))
 	await _shot(Vector3(33.5, 0.1, -205.5), Vector3(-0.8, 0, -1), -0.2)
-	await _go(Vector3(28.2, 0.1, -206.2))
+	await _go(Vector3(28.2, 0.1, -209.0))
 	_ok("the mural, with the grey shape", await _use("Look at the mural") and GameState.message_text == Shrine.LORE)
 	GameState.clear_all_messages()
 	await _go(Vector3(35.5, 0.1, -212.0))

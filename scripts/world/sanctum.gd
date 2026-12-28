@@ -896,7 +896,8 @@ func _build_undercroft() -> void:
 		for sz: float in [-1.0, 1.0]:
 			_part(_root, MeshKit.column([[-4.5, 0.26, 0.26], [-4.2, 0.18, 0.18], [-2.55, 0.17, 0.17]], 9), _trim, Vector3(x, 0, -55.5 + sz * 1.86))
 		if k % 3 == 1:
-			_torch(Vector3(x - 1.8, -2.5, -53.75 if k == 4 else -57.25))
+			# (the last one hangs before the end of the tunnel, not in the doorway under its lintel)
+			_torch(Vector3(x - 1.8 if k < 7 else x + 1.8, -2.5, -53.75 if k == 4 else -57.25))
 		if k % 2 == 0:
 			_ash_heap(Vector3(x + 0.9, -4.5, -55.5 + (1.3 if k % 4 == 0 else -1.3)), 0.7 + 0.1 * (k % 3))
 	begin_section(-4.5)
