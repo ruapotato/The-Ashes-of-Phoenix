@@ -9,10 +9,12 @@ uniform float thick = 1.0;
 
 varying float spin;
 varying float high;
+varying float gone;           // 1: not there at all (smoke thinning out)
 
 void vertex() {
 	spin = INSTANCE_CUSTOM.x * TAU;
 	high = INSTANCE_CUSTOM.y;
+	gone = INSTANCE_CUSTOM.z;
 	float r = length(MODEL_MATRIX[0].xyz);
 	vec4 mid = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz, 1.0);
 	mid.xyz += vec3(VERTEX.xy * r, 0.0);
@@ -27,5 +29,5 @@ void fragment() {
 	// each puff is round: bright on its shoulder, dim underneath; and the foot of the whole heap is dimmer than its head
 	float up = clamp(-at.y * 0.55 + 0.45 + high * 0.55, 0.0, 1.0);
 	ALBEDO = mix(dim, lit, smoothstep(0.10, 0.80, up));
-	ALPHA = a * 0.92 * thick;
+	ALPHA = a * 0.92 * thick * (1.0 - gone);
 }

@@ -16,10 +16,12 @@ uniform float tree_line = 120.0;
 uniform vec3 haze_color : source_color = vec3(1.0, 0.78, 0.6);
 uniform float haze_density = 0.0007;
 uniform float haze_thin = 0.30;      // past the first few hundred metres the air is this much clearer than the fog says
+uniform float lava = 0.0;            // 1: Mount Pyre, with fire running down it
 uniform float scale = 1.0;           // a mesh drawn larger than life has its patterns made larger with it
 
 varying vec3 wp;
 varying vec3 wn;
+varying vec3 lp;
 varying float paint;
 
 float h3(vec3 p) {
@@ -36,6 +38,7 @@ float n3(vec3 x) {
 }
 
 void vertex() {
+	lp = VERTEX;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
@@ -83,10 +86,31 @@ void fragment() {
 	// snow lies on what is not too steep, and comes lower in the gullies
 	float white = smoothstep(snow_from - 14.0, snow_from + 14.0, p.y + (big - 0.5) * 50.0 + (0.5 - gully) * 30.0 + (fine - 0.5) * 10.0) * smoothstep(0.30, 0.50, lie);
 	c = mix(c, snow * mix(0.90, 1.0, paint), white);
+	vec3 fire = vec3(0.0);
+	if (lava > 0.0) {
+		// rivers of it from the notches in the rim: they wander, thin out, crust over and break
+		float a = atan(lp.x, lp.z);
+		float down = clamp((205.0 - lp.y) / 205.0, 0.0, 1.0);
+		float r = length(lp.xz);
+		for (int k = 0; k < 4; k++) {
+			float fk = float(k);
+			float home = (k == 0) ? 0.12 : (k == 1) ? -0.62 : (k == 2) ? 0.95 : -1.75;
+			float reach = (k == 0) ? 0.70 : (k == 1) ? 0.50 : (k == 2) ? 0.62 : 0.72;
+			float bend = home + (n3(vec3(lp.y * 0.035, fk * 9.0, 1.0)) - 0.5) * 0.50 * down * (1.0 - 0.5 * down) + (n3(vec3(lp.y * 0.13, fk * 9.0, 5.0)) - 0.5) * 7.0 / max(r, 30.0);
+			float off = abs(a - bend) * r;
+			float wide = mix(3.4, 1.0, down / reach) * (0.55 + 0.9 * n3(vec3(lp.y * 0.09, fk * 5.0, 9.0))) * smoothstep(reach, reach - 0.16, down);
+			float crust = smoothstep(0.34, 0.62, n3(vec3(a * 26.0, lp.y * 0.16, fk)) + 0.30 * (1.0 - down));
+			float hot = smoothstep(wide, wide * 0.45, off) * step(0.05, wide);
+			c *= 1.0 - 0.55 * smoothstep(wide * 3.6 + 1.0, wide, off) * step(0.05, wide);       // burnt black beside it
+			fire = max(fire, mix(vec3(0.75, 0.10, 0.02), vec3(1.0, 0.30, 0.03), crust) * hot * mix(0.35, 1.0, crust));
+			fire += vec3(0.30, 0.06, 0.01) * exp(-off / (wide * 2.2 + 0.5)) * step(0.05, wide) * 0.5;
+		}
+		c = mix(c, vec3(0.20, 0.13, 0.13), 0.6 * smoothstep(150.0, 200.0, lp.y));       // soot round the crown
+	}
 	float far = length(VERTEX);
 	float air = 1.0 - exp(-(min(far, 420.0) + max(far - 420.0, 0.0) * haze_thin) * haze_density);
 	ALBEDO = c * (1.0 - air);
-	EMISSION = haze_color * air;
+	EMISSION = haze_color * air * (1.0 - clamp(max(fire.r, fire.g), 0.0, 1.0) * 0.7) + fire * 1.15;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

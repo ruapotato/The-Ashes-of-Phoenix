@@ -14,7 +14,9 @@ const PYRE_SCALE := 2.8
 const ROOST := Vector3(-800, 14, 0)
 
 var f: Field
-var _smoke: Array[MeshInstance3D] = []
+const PUFFS := 44
+var _smoke: MultiMesh
+var _smoke_mat: ShaderMaterial
 var _far_mat: StandardMaterial3D
 var _land_mats: Array[ShaderMaterial] = []      # the skirt and Mount Pyre: they take the fog's colour, but less of it
 var _t := 0.0
@@ -115,7 +117,8 @@ func _mount_pyre() -> void:
 	peak.position = PYRE
 	peak.scale = Vector3.ONE * PYRE_SCALE
 	add_child(peak)
-	WorldProps.part(peak, MeshKit.column([[-20.0, 270.0, 210.0], [0.0, 250.0, 190.0], [40.0, 165.0, 128.0], [95.0, 100.0, 80.0], [150.0, 56.0, 47.0], [186.0, 35.0, 31.0], [202.0, 28.0, 26.0]], 24, true, false), rock)
+	rock.set_shader_parameter("lava", 1.0)
+	WorldProps.part(peak, WorldProps.mesh("mount_pyre", _cone), rock).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow.albedo_color = Color(1.0, 0.42, 0.08)
@@ -123,23 +126,74 @@ func _mount_pyre() -> void:
 	glow.emission = Color(1.0, 0.35, 0.05)
 	glow.emission_energy_multiplier = 3.0
 	glow.disable_fog = true
-	WorldProps.part(peak, MeshKit.column([[195.0, 28.5, 26.5], [201.0, 22.0, 20.0]], 20), glow)
-	# lava veins down the near face
-	for k in 3:
-		var x0: float = (k - 1) * 13.0
-		WorldProps.part(peak, MeshKit.tube(PackedVector3Array([Vector3(x0, 200, 25.5), Vector3(x0 * 1.6 + 4, 172, 36), Vector3(x0 * 2.3 - 5, 130, 58), Vector3(x0 * 3.0 + 3, 92, 83), Vector3(x0 * 3.4, 60, 108)]), [2.6, 2.4, 2.0, 1.4, 0.3], 5), glow)
-	var smoke_mat := StandardMaterial3D.new()
-	smoke_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	smoke_mat.albedo_color = Color(0.30, 0.25, 0.27)
-	smoke_mat.disable_fog = true
-	for k in 8:
-		var puff := WorldProps.part(peak, WorldProps.mesh("cloud", func() -> Mesh: return MeshKit.blob(301, 0.30, 1.4, 0.45)), smoke_mat)
-		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_smoke.append(puff)
+	# the fire in the crater: seen through the notches in its rim
+	WorldProps.part(peak, MeshKit.column([[186.0, 25.0, 25.0], [192.0, 24.0, 24.0]], 20), glow)
+	# the plume is a heap of soft puffs, as the clouds are
+	_smoke_mat = ShaderMaterial.new()
+	_smoke_mat.shader = load("res://shaders/cloud.gdshader")
+	_smoke_mat.set_shader_parameter("puff", WorldLife._puff_tex())
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	_smoke = MultiMesh.new()
+	_smoke.transform_format = MultiMesh.TRANSFORM_3D
+	_smoke.use_custom_data = true
+	_smoke.mesh = quad
+	_smoke.instance_count = PUFFS
+	_smoke.custom_aabb = AABB(Vector3(-80, 170, -80), Vector3(300, 260, 160))
+	var plume := MultiMeshInstance3D.new()
+	plume.name = "Plume"
+	plume.multimesh = _smoke
+	plume.material_override = _smoke_mat
+	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	peak.add_child(plume)
 	# lesser, dead cones either side: the mountain has shoulders
 	for sh: Array in [[Vector3(-520, 0, -1000), 0.9], [Vector3(470, 0, -1060), 1.1], [Vector3(-900, 0, -1150), 1.3], [Vector3(900, 0, -1200), 1.0]]:
 		var m := WorldProps.part(self, WorldProps.mesh("pyre_shoulder", func() -> Mesh: return MeshKit.column([[-20.0, 300.0, 260.0], [60.0, 190.0, 160.0], [150.0, 90.0, 80.0], [210.0, 30.0, 34.0], [228.0, 6.0, 8.0]], 9, false, true)), rock, sh[0], Vector3.ONE * float(sh[1]), Vector3(0, (sh[0] as Vector3).x * 0.01, 0))
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The mountain itself: a cone that sags outward at its foot, cut by gullies that run down from a broken rim.
+static func _cone() -> Mesh:
+	var n := FastNoiseLite.new()
+	n.seed = 88
+	n.frequency = 0.012
+	n.fractal_octaves = 3
+	var prof: Array = [[-20.0, 262.0], [0.0, 236.0], [40.0, 158.0], [95.0, 95.0], [150.0, 54.0], [186.0, 35.0], [203.0, 28.0]]
+	const AROUND := 144
+	const UP := 44
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	for j in UP + 4:                     # the last rows go over the rim and down inside
+		var t: float = minf(float(j) / UP, 1.0)
+		var y0: float = lerpf(-20.0, 203.0, t)
+		var k: int = 1
+		while k < prof.size() - 1 and y0 > float(prof[k][0]):
+			k += 1
+		var r0: float = lerpf(prof[k - 1][1], prof[k][1], (y0 - float(prof[k - 1][0])) / (float(prof[k][0]) - float(prof[k - 1][0])))
+		for i in AROUND:
+			var a: float = TAU * i / AROUND
+			var c := Vector2(sin(a), cos(a))
+			# gullies: narrow near the top, opening and dividing further down
+			var g1: float = absf(n.get_noise_3d(c.x * 330.0, y0 * 0.35, c.y * 330.0))
+			var g2: float = absf(n.get_noise_3d(c.x * 760.0 + 400.0, y0 * 0.5, c.y * 760.0))
+			var lump: float = n.get_noise_3d(c.x * r0 * 1.3, y0 * 1.6 + 600.0, c.y * r0 * 1.3)
+			var r: float = r0 * (0.93 + 0.36 * minf(g1, 0.5) + 0.12 * minf(g2, 0.5) + 0.10 * lump)
+			var rim: float = 11.0 * n.get_noise_2d(c.x * 95.0 + 50.0, c.y * 95.0) - 9.0 * exp(-pow(angle_difference(a, 0.12) / 0.30, 2.0))
+			var y: float = y0 + rim * smoothstep(0.80, 1.0, t)
+			if j > UP:
+				r *= 1.0 - 0.16 * (j - UP)
+				y -= 7.0 * (j - UP)
+			verts.append(Vector3(c.x * r, y, c.y * r))
+			uvs.append(Vector2(float(i) / AROUND, t))
+			cols.append(Color(0.3, 0.25, 0.25))
+	for j in UP + 3:
+		for i in AROUND:
+			var q: int = j * AROUND + i
+			var q1: int = j * AROUND + (i + 1) % AROUND
+			idx.append_array(PackedInt32Array([q, q + AROUND, q1, q1, q + AROUND, q1 + AROUND]))
+	return MeshKit.build(verts, uvs, idx, cols)
 
 
 # ---------------------------------------------------------------- far ranges
@@ -245,14 +299,18 @@ func _city() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	# Mount Pyre's plume: puffs climb, swell and drift east, one after another
-	for i in _smoke.size():
-		var u: float = fposmod(_t * 0.035 + float(i) / _smoke.size(), 1.0)
-		var sc: float = 16.0 + u * 60.0
-		_smoke[i].position = Vector3(u * u * 90.0 + sin(i * 2.4) * 6.0, 206.0 + u * 130.0, sin(i * 1.3) * 8.0)
-		_smoke[i].scale = Vector3(sc, sc * 0.62, sc) * minf(1.0, minf(u * 8.0, (1.0 - u) * 5.0))
+	for i in PUFFS:
+		var u: float = fposmod(_t * 0.016 + float(i) / PUFFS, 1.0)
+		var turn: float = i * 2.399
+		var wide: float = 5.0 + u * 34.0
+		var at := Vector3(u * u * 120.0 + sin(turn) * wide * 0.62, 190.0 + pow(u, 0.8) * 175.0 + sin(turn * 1.7) * wide * 0.25, cos(turn) * wide * 0.5)
+		_smoke.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (11.0 + u * 34.0)), at))
+		_smoke.set_instance_custom_data(i, Color(fposmod(turn * 0.31, 1.0) + u * 0.12, 0.35 + 0.5 * u, 1.0 - minf(1.0, minf(u * 14.0, (1.0 - u) * 2.2)), 0.0))
 	# the far ranges take the colour of the hour
 	var day: float = GameState.daylight()
 	_far_mat.albedo_color = Color(0.07, 0.09, 0.19).lerp(Color(0.66, 0.70, 0.84), day).lerp(Color(0.80, 0.55, 0.52), (1.0 - absf(day * 2.0 - 1.0)) * 0.5)
+	_smoke_mat.set_shader_parameter("lit", Color(0.12, 0.11, 0.17).lerp(Color(0.47, 0.41, 0.43), day))
+	_smoke_mat.set_shader_parameter("dim", Color(0.13, 0.07, 0.07).lerp(Color(0.24, 0.19, 0.21), day))
 	var env: Environment = get_viewport().find_world_3d().environment if get_viewport().find_world_3d() != null else null
 	if env != null:
 		for m in _land_mats:

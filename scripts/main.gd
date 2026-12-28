@@ -11,7 +11,7 @@ var _sky: Sky
 var _sun: DirectionalLight3D
 var _busy := false
 var _stars: MultiMeshInstance3D
-var _star_mat: StandardMaterial3D
+var _star_mat: ShaderMaterial
 var _sky_mat: OpenSky
 var weather_dim := 0.0      # 0..1, set by the weather: dulls the sun under rain cloud
 var _sky_wait := 0.0
@@ -517,7 +517,7 @@ func _apply_time() -> void:
 		_env.ambient_light_color = _env.ambient_light_color.lerp(Color(0.52, 0.74, 0.56), 0.45 * day)
 		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.30, 0.44, 0.34) * (0.35 + 0.65 * day), 0.8)
 	_stars.visible = day < 0.6
-	_star_mat.albedo_color = Color(1, 1, 1, (1.0 - smoothstep(0.1, 0.6, day)) * (1.0 - weather_dim))
+	_star_mat.set_shader_parameter("shine", (1.0 - smoothstep(0.1, 0.6, day)) * (1.0 - weather_dim))
 
 
 ## The part of the graphics setting that lives in the sky and the sun (see Settings.apply_graphics).
@@ -583,14 +583,9 @@ func _build_sky() -> void:
 	# stars: a dome of tiny bright quads that follows the camera and fades in at dusk
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.0, 1.0)
-	_star_mat = StandardMaterial3D.new()
-	_star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_star_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	_star_mat.billboard_keep_scale = true
-	_star_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_star_mat.vertex_color_use_as_albedo = true
-	_star_mat.disable_fog = true
-	_star_mat.disable_receive_shadows = true
+	_star_mat = ShaderMaterial.new()
+	_star_mat.shader = load("res://shaders/star.gdshader")
+	_star_mat.render_priority = -100          # the clouds go over them
 	quad.material = _star_mat
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -601,7 +596,7 @@ func _build_sky() -> void:
 	srng.seed = 77
 	for i in mm.instance_count:
 		var dir := Vector3(srng.randfn(), absf(srng.randfn()) * 0.8 + 0.06, srng.randfn()).normalized()
-		var sc: float = srng.randf_range(0.9, 2.6) * (2.2 if i % 37 == 0 else 1.0)
+		var sc: float = 1.7 * srng.randf_range(0.9, 2.6) * (2.2 if i % 37 == 0 else 1.0)
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(sc, sc, sc)), dir * 480.0))
 		mm.set_instance_color(i, Color(1.0, 0.92, 0.8).lerp(Color(0.75, 0.85, 1.0), srng.randf()) * srng.randf_range(1.2, 2.6))
 	_stars = MultiMeshInstance3D.new()
