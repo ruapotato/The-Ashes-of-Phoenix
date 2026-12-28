@@ -101,7 +101,7 @@ func _build_lower() -> void:
 func _landing() -> void:
 	var c := Vector2(28, -58)
 	enter("landing")
-	R("landing").back = Vector3(23.6, Y4 + 0.3, -58)
+	R("landing").back = Vector3(29.6, Y4 + 0.3, -62.3)          # (by the north door, clear of the stair: it used to be under the low end of it)
 	var body := StaticBody3D.new()
 	body.position = Vector3(c.x, 0, c.y)
 	_root.add_child(body)
@@ -316,7 +316,7 @@ func _ledge4() -> void:
 ## A stair of two turns that goes on for as long as she goes down it. If somebody is standing at the top, it is a stair.
 func _loop() -> void:
 	var r: Room = enter("loop")
-	r.back = Vector3(-21.4, Y4 + 0.3, -31)
+	r.back = Vector3(-21.4, Y4 + 0.3, -31.8)
 	for h in 2:
 		slab([sector2(SPIN, 5.5, 9.0, h * 180.0, h * 180.0 + 180.0)], Y4, 0.8, rings("stair", SPIN))
 	stair_marks = foot_plate(Vector3(SPIN.x + cos(-0.62) * 7.0, Y4, SPIN.y + sin(-0.62) * 7.0), -PI * 0.5 - 0.62)
@@ -325,7 +325,7 @@ func _loop() -> void:
 	for a: float in [1.2, 2.3, 3.4, 4.6]:
 		sconce(r, a, 2.4, 1.2, 6.0)
 	enter("foot")
-	R("foot").back = Vector3(-28, Y5 + 0.3, -36.6)
+	R("foot").back = Vector3(-28, Y5 + 0.3, -37.5)             # (clear of the last steps)
 	var body := StaticBody3D.new()
 	body.position = Vector3(SPIN.x, 0, SPIN.y)
 	_root.add_child(body)
@@ -455,7 +455,8 @@ func _tick_kin(ember: EmberPlayer) -> void:
 		tell("Grey figures have been sitting along the wall. Now they stand up.\n---\nFlick: \"One of them over there doesn't look angry. I think he might help us.\"")
 		_wave_of(1)
 	elif kin_wave > 0 and kin_wave < 3:
-		if here != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 18.0:
+		# (not `here`: beaten, she is put down in the way outside, which is no room at all, and the door stayed shut on her)
+		if room_at(ember.global_position) != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 18.0:
 			for e: Variant in _kin:
 				if is_instance_valid(e):
 					(e as Node).queue_free()

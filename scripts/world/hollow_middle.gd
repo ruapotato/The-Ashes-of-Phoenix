@@ -345,7 +345,8 @@ func _black() -> void:
 func _tick_black(ember: EmberPlayer) -> void:
 	if other == null or not is_instance_valid(other) or other_state >= 2:
 		return
-	var inside: bool = here == "black" and flat_dist(ember.global_position, BLACK) < 14.2 and absf(ember.global_position.y - Y3) < 6.0
+	# (the wall is as much as 15 m from the middle and the shut door 15.7: at 14.2 the fight began again whenever her back touched the wall)
+	var inside: bool = here == "black" and flat_dist(ember.global_position, BLACK) < 16.2 and absf(ember.global_position.y - Y3) < 6.0
 	if other_state == 0 and inside and flat_dist(ember.global_position, BLACK) < 11.0 and GameState.message_text == "":
 		other_state = 1
 		_move_door(black_in, false)

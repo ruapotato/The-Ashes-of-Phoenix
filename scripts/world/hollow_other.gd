@@ -13,7 +13,7 @@ signal died
 const MAX_HP := 12
 const EACH := 3                 # blows to an opening
 const PARTS: Array[int] = [12, 8, 4]
-const ARENA := 12.6
+const ARENA := 13.9                 # (she can stand as far out as 15 m: at 12.6 nothing of the Other's reached her by the wall)
 
 var hp: int = MAX_HP
 var music_cue := "boss"
