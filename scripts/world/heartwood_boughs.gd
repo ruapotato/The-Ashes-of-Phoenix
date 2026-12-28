@@ -216,7 +216,9 @@ func _hanging_nests() -> void:
 	slab([PackedVector2Array([Vector2(35.0, -32.6), Vector2(37.6, -32.2), Vector2(39.0, -30.6), Vector2(38.8, -28.8), Vector2(37.2, -27.6), Vector2(35.0, -27.4)])], HIGH, 0.8, rings("bough", Vector2(30, -30), 0.4))
 	for k in 6:
 		var a: float = k * 1.05
-		root(PackedVector3Array([Vector3(33.0, HIGH + 1.4 + sin(a) * 2.4, -30 + cos(a) * 3.4), Vector3(35.6, HIGH + 1.6 + sin(a) * 3.2, -30 + cos(a) * 3.9), Vector3(37.6 + (k % 3), HIGH + 2.2 + sin(a) * 4.4, -30 + cos(a) * 4.9)]), 0.55, 0.05, "bough")
+		# (each begins in the Windgate's wall, where that stands at its height: begun short of it, their cut ends hung in the room)
+		var x0: float = R("windgate").wall_at("e", -30 + cos(a) * 3.4) + 0.2
+		root(PackedVector3Array([Vector3(x0, HIGH + 1.4 + sin(a) * 2.4, -30 + cos(a) * 3.4), Vector3(maxf(x0 + 1.0, 35.9), HIGH + 1.6 + sin(a) * 3.2, -30 + cos(a) * 3.9), Vector3(maxf(x0 + 2.4, 37.6 + (k % 3)), HIGH + 2.2 + sin(a) * 4.4, -30 + cos(a) * 4.9)]), 0.55, 0.05, "bough")
 	# the great branch they hang from, and its fellows
 	var limb := func(pts: Array, r0: float, r1: float) -> void:
 		root(MeshKit.bezier(pts[0], pts[1], pts[2], pts[3], 14), r0, r1, "bough")
@@ -228,7 +230,8 @@ func _hanging_nests() -> void:
 		_hung_nest(e[0], e[1])
 	# a stub of bough half way, solid
 	slab([disc_poly(Vector2(60.0, -32.6), 2.9, 22)], HIGH + 0.5, 0.9, rings("bough", Vector2(60, -32), 0.3))
-	root(MeshKit.bezier(Vector3(60.0, HIGH - 0.9, -32.6), Vector3(62, HIGH - 1.9, -31.6), Vector3(67, HIGH - 1.0, -29.6), Vector3(78, HIGH + 3.0, -26.0), 10), 1.9, 2.4, "bough")
+	# (the bough it is the stub of runs under it: its back is not to come up through the rings)
+	root(MeshKit.bezier(Vector3(60.0, HIGH - 2.3, -32.6), Vector3(62, HIGH - 2.7, -31.6), Vector3(67, HIGH - 1.4, -29.6), Vector3(78, HIGH + 3.0, -26.0), 10), 1.9, 2.4, "bough")
 	_hung_nest(Vector3(56.8, HIGH + 0.7, -39.2), 2.1)
 	# (it hangs with the nest, and stands to one side of the way north)
 	_root = swings_[3]["body"]
@@ -261,7 +264,8 @@ func _far_perch() -> void:
 	var r: Room = enter("perch")
 	r.back = R("hanging").back
 	slab([disc_poly(Vector2(52, -57), 4.6, 26)], 5.0, 0.9, rings("bough", Vector2(52.6, -57), 0.36))
-	root(MeshKit.bezier(Vector3(52, 4.2, -57), Vector3(48, 2.6, -60), Vector3(38, 0.6, -62), Vector3(20, -4, -64), 12), 2.6, 3.2, "bough")
+	# (under the perch, not through it: it used to come up in the middle as a grey hump, with the key's chest inside)
+	root(MeshKit.bezier(Vector3(52, 1.4, -57), Vector3(48, 0.9, -60), Vector3(38, 0.0, -62), Vector3(20, -4, -64), 12), 2.6, 3.2, "bough")
 	for k in 5:
 		var a: float = 2.0 + k * 0.7
 		root(MeshKit.bezier(Vector3(52 + cos(a) * 3.8, 4.7, -57 + sin(a) * 3.8), Vector3(52 + cos(a) * 5.0, 6.2, -57 + sin(a) * 5.0), Vector3(52 + cos(a) * 4.6, 8.4, -57 + sin(a) * 4.6), Vector3(52 + cos(a) * 5.8, 10.6 + (k % 2), -57 + sin(a) * 5.8), 8), 0.34, 0.04, "bough")

@@ -330,7 +330,7 @@ func _amber_hall() -> void:
 	_part(_root, MeshKit.ring(1.14, 1.14, Vector2(0.13, 0.13), 24), wood("sap"), Vector3(-30.5, WORKS - 0.05, -54.5)).rotation = Vector3(0, 0, PI * 0.5)
 	grille_plate = EggPlate.new(0.95, false)
 	dull(grille_plate)
-	grille_plate.position = Vector3(-28.6, WORKS, -62.0)
+	grille_plate.position = Vector3(-28.2, WORKS, -66.4)      # ("by the north wall", as the carving says: the hall grew and left it in the middle)
 	_root.add_child(grille_plate)
 	grille_plate.changed.connect(func(down: bool) -> void:
 		create_tween().tween_property(grille, "position:y", float(grille.get_meta("shut_y")) + (1.3 if down else 0.0), 0.5))
@@ -355,6 +355,17 @@ func _amber_hall() -> void:
 	pots([Vector3(-41.0, WORKS, -57.4), Vector3(-19.4, WORKS, -57.6), Vector3(-26.6, WORKS, -67.6)])
 	_pack("amber", "amber", [["c", Vector3(-26, WORKS + 0.3, -57.6)], ["m", Vector3(-28, WORKS + 3.2, -59)], ["m", Vector3(-32, WORKS + 3.2, -62)]])
 	_pack("amber2", "amber", [["mantis", Vector3(-30.5, WORKS + 0.1, -60.6)]], once_down("amber", 1))
+
+
+## The hollow log is one more place with no room to stand: she comes out where it was taking the egg, in the weigh room.
+func _out_from_under(ember: EmberPlayer) -> void:
+	var p: Vector3 = ember.global_position
+	if not ember.hatching and ember._ash <= 0.0 and p.x > -42.3 and p.x < -30.3 and absf(p.z + 54.5) < 0.95 and p.y < WORKS + 0.4 and p.y > WORKS - 1.6:
+		for hl: Dictionary in _halls:
+			if hl["kind"] == "sap" and hl["a"] == "amber" and hl["b"] == "weigh":
+				_set_out(ember, hl, true)
+				return
+	super(ember)
 
 
 # ====================================================================== the weigh room
@@ -699,7 +710,7 @@ func _light_vein() -> void:
 
 func _store() -> void:
 	var r: Room = enter("store")
-	r.back = Vector3(20.6, WORKS + 0.3, -31.0)
+	r.back = Vector3(21.6, WORKS + 0.3, -33.5)         # (inside the door, clear of the lever that lifts its bar)
 	sap("store_basin", "store", disc_poly(Vector2(21.4, -28.0), 1.5, 18), Vector3(0.7, 0, 0))
 	# bars, not boards: she goes in as smoke, and lifts the bar from inside. (It used to take the egg floating in by
 	# the side stream, straight after the Year Room and straight before the lift: the same trick three times running.)

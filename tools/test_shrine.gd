@@ -548,7 +548,7 @@ func _run() -> void:
 	# ---- 10. hall of the reflection
 	await _go(Vector3(-16.0, 0.1, -26.0))
 	await _frames(20)
-	_ok("Flick: the lamp room, backwards", GameState.message_text.begins_with("Flick: \"Oh! It's the lamp room again"))
+	_ok("Flick: the lamp room, backwards", GameState.message_text.begins_with("Flick: \"Haven't we been in here before?"))
 	GameState.clear_all_messages()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e.global_position.x < -13 and e.global_position.z > -36 and e.global_position.x > -37:
@@ -758,7 +758,7 @@ func _run() -> void:
 	await _go(Vector3(32.0, 0.1, -157.6))
 	GameState.boss_key = false
 	await _use("Open the great door")
-	_ok("boss door refuses her without the boss key", sh._boss_door.position.y > 1.0 and GameState.message_text.contains("burning feather"))
+	_ok("boss door refuses her without the boss key", sh._boss_door.position.y > 1.0 and GameState.message_text == "It won't open.")
 	GameState.boss_key = true
 	_ok("BOSS DOOR opened with the boss key", await _use("Open the great door") and not GameState.boss_key)
 	await _frames(125)

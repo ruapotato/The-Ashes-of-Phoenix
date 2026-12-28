@@ -126,7 +126,7 @@ func _plan() -> void:
 	for x in PIPES:
 		_way("whistle", "n", "twonests", x, "pipe")
 	_way("whistle", "n", "twonests", -31.4)
-	_way("pit", "w", "cell3", -56.8)
+	_way("pit", "w", "cell3", -56.8, "hall", 3.0)       # (lower than the rest: the pit is only four metres deep, and the arch came up through the floor above)
 	_way("twonests", "e", "loft", -58.0)
 	_way("upper", "n", "loft", 3.0)
 	_way("lofttop", "s", "crownstair", 0.0)
@@ -157,7 +157,7 @@ func _plan() -> void:
 	_cut("windgate", rect_poly(23.5, 33.2, -28.8, -20), false)
 	var pit := PackedVector2Array()
 	for i in 30:
-		pit.append(R("pit").edge(TAU * i / 30.0, 0.05))
+		pit.append(R("pit").edge(TAU * i / 30.0, -0.45))       # (the floor overhangs the pit's bark: cut flush, one saw out past it)
 	_cut("twonests", pit, false)
 	_cut("loft", disc_poly(LOFT_A, 1.5, 22), false)
 

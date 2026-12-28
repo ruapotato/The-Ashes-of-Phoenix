@@ -374,6 +374,20 @@ func _arch(pos: Vector3, along_x: bool) -> void:
 			radii.append(0.27)
 		_part(holder, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
 		_part(holder, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, az), Vector3(0.5, 0.6, 0.3))
+	# the columns are only looks and stand out from the wall: the camera, backed up against that wall, would hang
+	# inside one and show nothing but its dark edge. It feels them; nobody else does.
+	var eye := StaticBody3D.new()
+	eye.collision_layer = FollowCamera.ONLY_CAMERA
+	eye.collision_mask = 0
+	for side_: float in [0.66, -0.66]:
+		for sx: float in [-1.0, 1.0]:
+			var cs := CollisionShape3D.new()
+			var sh := BoxShape3D.new()
+			sh.size = Vector3(0.72, 3.7, 0.72)
+			cs.shape = sh
+			cs.position = Vector3(sx * 2.25, 1.85, side_)
+			eye.add_child(cs)
+	holder.add_child(eye)
 
 
 ## A short passage joining two rooms. a and b are the edges of the two rooms' floors (same x or same z).
@@ -1012,7 +1026,7 @@ func _build_cistern() -> void:
 	_wall(14, 17, -51.5, true, -1.1, 2.2)
 	_wall(14, 17, -44.5, true, -1.1, 2.2)
 	_wall(-52, -44, 17.5, false, -1.1, 2.2)
-	_block(Vector3(5, 0.5, 9), Vector3(15.5, 2.45, -48), _roof, false)
+	_block(Vector3(4.2, 0.5, 9), Vector3(15.5, 2.45, -48), _roof, false)      # (inside the walls on both sides: flush with their faces it showed as a black bar in the cistern and the gallery)
 	_block(Vector3(0.5, 0.45, 6.0), Vector3(17.2, -1.3, -48), _trim, false)
 	var glim := Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.5, 1.5, 2.0), "outline": 0.0})
 	for z: float in [-50.6, -45.4]:
@@ -1786,7 +1800,7 @@ func _build_sluice() -> void:
 	_wall(-12, -10, -62.5, true, 0.0, h)
 	_wall(-70, -68, -17.5, false, 0.0, h)
 	_wall(-17, -13, -76.5, true, 0.0, h)
-	_block(Vector3(5.4, 0.4, 20.0), Vector3(-15.3, h + 0.2, -67.0), _roof, false)
+	_block(Vector3(4.9, 0.4, 20.0), Vector3(-15.05, h + 0.2, -67.0), _roof, false)        # (short of the face of the Pike's wall)
 	_block(Vector3(3.2, 0.4, 5.6), Vector3(-11.0, h + 0.2, -60.0), _roof, false)
 	_block(Vector3(0.6, 0.012, 13.0), Vector3(-15.0, 0.006, -66.5), dress_.wet, false)          # the runnel down the middle of it
 	_block(Vector3(5.0, 0.012, 0.6), Vector3(-12.7, 0.006, -60.0), dress_.wet, false)

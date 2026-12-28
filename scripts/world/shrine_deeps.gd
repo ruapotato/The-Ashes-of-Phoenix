@@ -534,7 +534,7 @@ func build_mill() -> void:
 	for z: float in [-84.5, -79.5]:
 		sh._block(Vector3(4.0, 3.6, 1.0), Vector3(45.0, 4.4, z), sh._stone_dark)
 	sh._block(Vector3(4.0, 0.4, 5.0), Vector3(45.0, 6.1, -82.0), sh._roof, false)
-	sh._plaque(Vector3(51.4, LOW, -70.6), PI * 0.75, T_MILL)
+	sh._plaque(Vector3(51.4, LOW, -70.6), -PI * 0.24, T_MILL)         # (its face to the door she comes in by)
 	for at: Vector3 in [Vector3(48.3, LOW + 3.2, -72.0), Vector3(56.0, LOW + 3.2, -64.3), Vector3(64.0, LOW + 3.2, -64.3), Vector3(71.7, LOW + 3.4, -71.0), Vector3(48.3, 5.6, -76.0), Vector3(56.0, 5.8, -87.7), Vector3(64.0, 5.8, -87.7)]:
 		sh._torch(at)
 	sh._fill(Vector3(60, 2.6, -74), 22.0, 1.7)

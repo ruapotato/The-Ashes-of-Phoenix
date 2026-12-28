@@ -77,7 +77,11 @@ func _build_shutters() -> void:
 	_own_stone(Color(0.52, 0.50, 0.56), Color(0.36, 0.34, 0.44), Color(0.66, 0.60, 0.58))
 	banner_color = Color(0.86, 0.62, 0.10)
 	var tall := 9.0
-	chamber(-37, -13, -77, -99, {"w": [-88.0]}, ["e"])
+	# (as in the Niche: the end walls stop inside the Gallery's wall, and that wall wears this room's stone)
+	chamber(-37, -13, -77, -99, {"w": [-88.0]}, ["e", "n", "s"])
+	_wall(-38.0, -12.5, -76.5, true, 0.0, H)
+	_wall(-38.0, -12.5, -99.5, true, 0.0, H)
+	_reface(-13.0, -1.0, -77, -99, [-88.0])
 	_adorn(-37, -13, -77, -99, {"e": [-88.0], "w": [-88.0], "n": [], "s": []}, false, tall)
 	_cut_corners(-37, -13, -77, -99, 3.4, ["ne", "se", "nw"], 0.0, 12.75, tall - 1.2)
 	_revives.append([_rect(-37, -13, -77, -99), Vector3(-15, 0.3, -88)])

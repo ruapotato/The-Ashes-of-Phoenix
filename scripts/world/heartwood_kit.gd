@@ -203,9 +203,9 @@ func enter(id: String) -> Room:
 
 ## A way between two rooms on one floor, running along an axis at coordinate g. kind: "hall" (4 m wide, one
 ## can walk it), "sap" (a channel under the wall, for nothing bigger than an egg) or "pipe" (a hollow twig).
-func _way(a: String, side: String, b: String, g: float, kind: String = "hall") -> void:
+func _way(a: String, side: String, b: String, g: float, kind: String = "hall", tall: float = -1.0) -> void:
 	var w: float = {"hall": 2.0, "sap": 0.8, "pipe": 0.5}[kind]
-	var h: float = {"hall": DOOR_H, "sap": 0.56, "pipe": 0.75}[kind]
+	var h: float = {"hall": DOOR_H, "sap": 0.56, "pipe": 0.75}[kind] if tall < 0.0 else tall
 	var other: String = {"n": "s", "s": "n", "e": "w", "w": "e"}[side]
 	R(a).openings.append({"side": side, "g": g, "w": w, "h": h, "kind": kind})
 	if b != "":
@@ -1284,7 +1284,63 @@ func put_back(ember: EmberPlayer, at: Vector3, hurts: bool) -> void:
 		ember.velocity = Vector3.ZERO
 
 
+## She has burned up to an egg that was still under a wall, in a channel or a hollow twig: there is no room in
+## there to stand, or to turn round. Whatever was carrying the egg has her out at the end it was going to.
+func _out_from_under(ember: EmberPlayer) -> void:
+	var p: Vector3 = ember.global_position
+	if ember.hatching or ember._ash > 0.0 or room_at(p) != "":
+		return
+	for hl: Dictionary in _halls:
+		if hl["kind"] == "hall":
+			continue
+		var ra: Room = R(hl["a"])
+		var ns: bool = str(hl["side"]) in ["n", "s"]
+		var span: Vector2 = way_span(hl)
+		var s: float = p.z if ns else p.x
+		if s < minf(span.x, span.y) - 0.5 or s > maxf(span.x, span.y) + 0.5 or absf((p.x if ns else p.z) - float(hl["g"])) > float(hl["w"]) + 0.4 or p.y < ra.c.y - 1.6 or p.y > ra.c.y + 0.9:
+			continue
+		# span.x is the end in room a, span.y the end in room b
+		var flow: Vector3 = current_at(p)
+		var along: float = flow.z if ns else flow.x
+		var to_b: bool = absf(s - span.y) < absf(s - span.x)
+		if absf(along) > 0.1:
+			to_b = signf(along) == signf(span.y - span.x)
+		_set_out(ember, hl, to_b)
+		return
+
+
+## Stands her on the floor beside the mouth of a way, in room b (or a) of it.
+func _set_out(ember: EmberPlayer, hl: Dictionary, to_b: bool) -> void:
+	var ra: Room = R(hl["a"])
+	var ns: bool = str(hl["side"]) in ["n", "s"]
+	var span: Vector2 = way_span(hl)
+	var g: float = hl["g"]
+	var end: float = span.y if to_b else span.x
+	var into: float = signf(span.y - span.x) * (1.0 if to_b else -1.0)
+	var space: PhysicsDirectSpaceState3D = ember.get_world_3d().direct_space_state
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.5
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = cap
+	q.collision_mask = 5
+	var skip: Array[RID] = [ember.get_rid()]
+	q.exclude = skip
+	for inset: float in [1.4, 2.2, 3.0, 4.0]:
+		for side_: float in [1.0, -1.0]:
+			var o: float = g + side_ * (float(hl["w"]) + 0.9)
+			var at := Vector3(o, ra.c.y, end + into * inset) if ns else Vector3(end + into * inset, ra.c.y, o)
+			var down: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.8, 0), at - Vector3(0, 0.5, 0), 1, skip))
+			q.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.95, 0))
+			if down.is_empty() or (down["position"] as Vector3).y < ra.c.y - 0.2 or not space.intersect_shape(q, 1).is_empty():
+				continue
+			put_back(ember, at + Vector3(0, 0.05, 0), false)
+			get_tree().call_group("flare_target", "on_flare", at + Vector3(0, 0.8, 0))
+			return
+
+
 func _tick_kit(ember: EmberPlayer) -> void:
+	_out_from_under(ember)
 	var p: Vector3 = ember.global_position
 	var now: String = room_at(p)
 	if now != "" and now != here:

@@ -372,6 +372,19 @@ func _arch(c: Vector3, along_x: bool) -> void:
 			radii.append(0.27)
 		_part(hold, MeshKit.tube(arch, radii, 8, Vector3.BACK), _trim, Vector3.ZERO)
 		_part(hold, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.08), _gold, Vector3(0, 4.48, side), Vector3(0.5, 0.6, 0.3))
+	# the columns are only looks, and stand most of a metre out from the wall: the camera, backed up against that wall,
+	# would hang inside one and show nothing but its dark edge. It feels them; nobody else does.
+	var eye := StaticBody3D.new()
+	eye.collision_layer = FollowCamera.ONLY_CAMERA
+	eye.collision_mask = 0
+	for sx: float in [-1.0, 1.0]:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = Vector3(0.72, 3.7, 2.04)
+		cs.shape = sh
+		cs.position = Vector3(sx * 2.25, 1.85, 0)
+		eye.add_child(cs)
+	hold.add_child(eye)
 
 
 ## Vault ribs on buttresses, cornice and banners - like Dungeon.dress(), but it knows where the

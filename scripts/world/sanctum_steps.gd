@@ -131,6 +131,7 @@ func _build_stones() -> void:
 	_wall(-13.0, -9.0, 45.5, false, 5.9, H)
 	_block(Vector3(1.2, 0.3, 4.4), Vector3(45.5, 3.6, -11), _gold, false)
 	_adorn(13, 45, -20, -38, {"w": [-27.0], "n": []}, true, tall)
+	_reface(13.0, 1.0, -20, -38, [-27.0])          # (the wall with the lock in it is the Hall of the Cycle's)
 	_adorn(23, 45, 6, -20, {"e": [-11.0], "e_high": [-11.0], "s": []}, true, tall)
 	_floor(13, 17, -20, -38, 0.0, 8.0)
 	_floor(27, 45, -25.5, -38, 0.0, 8.0)
