@@ -832,7 +832,7 @@ func _run() -> void:
 	await _go(Vector3(32.0, 0.1, -197.0))
 	await _go(Vector3(32.0, 0.1, -206.0))
 	await _shot(Vector3(33.5, 0.1, -205.5), Vector3(-0.8, 0, -1), -0.2)
-	await _go(Vector3(28.2, 0.1, -206.2))
+	await _go(Vector3(28.2, 0.1, -209.0))
 	_ok("the mural, with the grey shape", await _use("Look at the mural") and GameState.message_text == Shrine.LORE)
 	GameState.clear_all_messages()
 	await _go(Vector3(35.5, 0.1, -212.0))
