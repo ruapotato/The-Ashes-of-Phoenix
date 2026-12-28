@@ -52,7 +52,7 @@ func _init(village: Village) -> void:
 	v.surface_zones.append([Vector2(41.0, 0.0), 5.5, "wood"])
 	v.surface_zones.append([Vector2(55.0, 0.0), 2.6, "wood"])
 	v.surface_zones.append([Village.SHRINE, 3.4, "stone"])
-	v.life = WorldLife.new(v, {"butterflies": 20, "fireflies": 44, "clouds": 6, "flocks": [Vector2(7, 15), Vector2(-12, -15), Vector2(30, -5), Vector2(-3, 31)], "water": [[Village.POND, 7.5]]})
+	v.life = WorldLife.new(v, {"butterflies": 20, "fireflies": 44, "clouds": 6, "flocks": [Vector2(7, 15), Vector2(-12, -15), Vector2(30, -5), Vector2(-3, 31)], "water": [[Village.POND, 7.5], [VillageLand.PLUNGE, 7.0], [Vector2(-39, 33), 4.0], [Vector2(2, 36), 4.0]]})
 	v.add_child(v.life)
 
 

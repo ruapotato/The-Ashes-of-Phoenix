@@ -540,14 +540,36 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 
 ## Adds a surface to a mesh being merged. SurfaceTool forgets any mesh without an index once another has one,
 ## so those are given one first. Always merge through this.
-static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D) -> void:
-	if m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
+## With `tinted`, one that has no vertex colours is given white ones: SurfaceTool would fill them in as black.
+static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D, tinted: bool = false) -> void:
+	if tinted and not _has_colours(m, surface):
+		var a: Array = m.surface_get_arrays(surface)
+		var white := PackedColorArray()
+		white.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		white.fill(Color.WHITE)
+		a[Mesh.ARRAY_COLOR] = white
+		var w := ArrayMesh.new()
+		w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		append(st, w, 0, xf)
+	elif m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
 		var t := SurfaceTool.new()
 		t.create_from(m, surface)
 		t.index()
 		st.append_from(t.commit(), 0, xf)
 	else:
 		st.append_from(m, surface, xf)
+
+
+static func _tinted(meshes: Array) -> bool:
+	for m: Mesh in meshes:
+		for s in m.get_surface_count():
+			if _has_colours(m, s):
+				return true
+	return false
+
+
+static func _has_colours(m: Mesh, surface: int) -> bool:
+	return m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0
 
 
 ## Merges the plain mesh children of `root` into one mesh per material, so a prop built from fifty parts
@@ -574,9 +596,10 @@ static func bake(root: Node3D) -> void:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var shadows: int = (list[0] as MeshInstance3D).cast_shadow
+		var tinted: bool = _tinted(list.map(func(m: MeshInstance3D) -> Mesh: return m.mesh))
 		for mi2: MeshInstance3D in list:
 			for s in mi2.mesh.get_surface_count():
-				append(st, mi2.mesh, s, mi2.transform)
+				append(st, mi2.mesh, s, mi2.transform, tinted)
 			root.remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
@@ -646,10 +669,11 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 			continue
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tinted: bool = _tinted(list.map(func(e3: Array) -> Mesh: return (e3[0] as MeshInstance3D).mesh))
 		for e2: Array in list:
 			var mi2: MeshInstance3D = e2[0]
 			for s in mi2.mesh.get_surface_count():
-				append(st, mi2.mesh, s, e2[1])
+				append(st, mi2.mesh, s, e2[1], tinted)
 			mi2.get_parent().remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
