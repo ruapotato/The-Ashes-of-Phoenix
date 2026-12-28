@@ -56,6 +56,8 @@ static func mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.24, 0.225, 0.245), {"kind": "metal", "outline": 0.010, "grain": 0.35, "grain_scale": 5.0, "spec": 0.5})
 		"iron_dull":
 			m = Mats.toon(Color(0.20, 0.185, 0.205), {"kind": "metal", "outline": 0.012, "grain": 0.4, "grain_scale": 3.0, "rim": 0.1})
+		"tin":
+			m = Mats.toon(Color(0.60, 0.62, 0.65), {"kind": "metal", "outline": 0.008, "spec": 0.7, "grain": 0.25, "grain_scale": 5.0})
 		"brass":
 			m = Mats.toon(Color(0.82, 0.60, 0.26), {"kind": "metal", "outline": 0.008, "spec": 0.8, "grain": 0.25, "grain_scale": 5.0})
 		"ice":

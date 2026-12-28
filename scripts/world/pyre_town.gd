@@ -218,7 +218,7 @@ func _shop() -> void:
 
 ## A tin hat with a candle on the front of it.
 static func hat_mesh(parent: Node3D) -> void:
-	WorldProps.part(parent, WorldProps.mesh("py_hat", func() -> Mesh: return CanyonKit.lathe([[0.02, 0.27], [0.0, 0.29], [0.03, 0.26], [0.05, 0.185], [0.13, 0.175], [0.20, 0.13], [0.235, 0.06], [0.24, 0.0]], 18)), PyreKit.mat("brass"))
+	WorldProps.part(parent, WorldProps.mesh("py_hat", func() -> Mesh: return CanyonKit.lathe([[0.02, 0.27], [0.0, 0.29], [0.03, 0.26], [0.05, 0.185], [0.13, 0.175], [0.20, 0.13], [0.235, 0.06], [0.24, 0.0]], 18)), PyreKit.mat("tin"))
 	WorldProps.part(parent, MeshKit.tube(PackedVector3Array([Vector3(0, 0.06, 0.18), Vector3(0, 0.14, 0.17), Vector3(0, 0.235, 0.02), Vector3(0, 0.15, -0.16)]), [Vector2(0.02, 0.01), Vector2(0.02, 0.01), Vector2(0.02, 0.01), Vector2(0.015, 0.008)], 5), PyreKit.mat("iron"))
 	WorldProps.part(parent, MeshKit.column([[0.0, 0.026, 0.026], [0.09, 0.024, 0.024]], 8), PyreKit.mat("chalk"), Vector3(0, 0.09, 0.21))
 
