@@ -35,17 +35,17 @@ static func mat(id: String) -> ShaderMaterial:
 		"oak":
 			m = _stone({"stone_a": Color(0.25, 0.215, 0.20), "stone_b": Color(0.13, 0.115, 0.12), "soot": 0.45, "melt": 0.0, "ember": 1.5, "lichen_amount": 0.0, "course": 0.0, "stretch": Vector3(1.5, 0.35, 1.5)}, 0.03)
 		"ash":
-			m = Mats.toon(Color(0.63, 0.61, 0.62), {"color2": Color(0.76, 0.74, 0.74), "gradient": 1.0, "outline": 0.0, "grain": 0.16, "grain_scale": 1.4, "shade_soft": 0.35, "rim": 0.0})
+			m = Mats.toon(Color(0.63, 0.61, 0.62), {"kind": "sand", "color2": Color(0.76, 0.74, 0.74), "gradient": 1.0, "outline": 0.0, "grain": 0.16, "grain_scale": 1.4, "shade_soft": 0.35, "rim": 0.0})
 		"hedge":
 			m = Mats.toon(Color(0.12, 0.10, 0.095), {"color2": Color(0.22, 0.18, 0.165), "gradient": 1.0, "outline": 0.0, "grain": 0.6, "grain_scale": 5.5, "shade_soft": 0.12})
 		"bronze":
-			m = Mats.toon(Color(0.62, 0.46, 0.26), {"color2": Color(0.36, 0.52, 0.43), "gradient": 0.8, "outline": 0.014, "spec": 0.5, "grain": 0.35, "grain_scale": 2.4})
+			m = Mats.toon(Color(0.62, 0.46, 0.26), {"kind": "metal", "color2": Color(0.36, 0.52, 0.43), "gradient": 0.8, "outline": 0.014, "spec": 0.5, "grain": 0.35, "grain_scale": 2.4})
 		"rust":
-			m = Mats.toon(Color(0.36, 0.22, 0.16), {"outline": 0.010, "grain": 0.45, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.36, 0.22, 0.16), {"kind": "metal", "outline": 0.010, "grain": 0.45, "grain_scale": 5.0})
 		"green":
 			m = Mats.toon(Color(0.36, 0.62, 0.24), {"color2": Color(0.62, 0.80, 0.34), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 4.0, "emission": Color(0.03, 0.06, 0.01)})
 		"clean":
-			m = Mats.toon(Color(0.84, 0.78, 0.68), {"outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "rim": 0.0, "emission": Color(0.14, 0.125, 0.11)})
+			m = Mats.toon(Color(0.84, 0.78, 0.68), {"kind": "plaster", "outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "rim": 0.0, "emission": Color(0.14, 0.125, 0.11)})
 		"soot":
 			m = Mats.toon(Color(0.075, 0.065, 0.075), {"outline": 0.0, "grain": 0.35, "grain_scale": 2.0, "rim": 0.0})
 		"dark":

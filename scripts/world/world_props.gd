@@ -24,39 +24,45 @@ static func mat(id: String) -> ShaderMaterial:
 		"old_stone":
 			m = Mats.toon(Color(0.52, 0.52, 0.50), {"outline": 0.025, "grain": 0.34, "grain_scale": 1.5, "moss_amount": 1.0, "shade_soft": 0.06})
 		"burnt":
-			m = Mats.toon(Color(0.17, 0.14, 0.14), {"color2": Color(0.32, 0.26, 0.24), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 1.6, "shade_soft": 0.06})
+			m = Mats.toon(Color(0.17, 0.14, 0.14), {"kind": "stone", "color2": Color(0.32, 0.26, 0.24), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 1.6, "shade_soft": 0.06})
 		"plaster":
-			m = Mats.toon(Color(0.93, 0.86, 0.72), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
 		"plaster_rose":
-			m = Mats.toon(Color(0.90, 0.72, 0.62), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.90, 0.72, 0.62), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
 		"plaster_blue":
-			m = Mats.toon(Color(0.74, 0.80, 0.82), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.74, 0.80, 0.82), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
 		"thatch":
-			m = Mats.toon(Color(0.78, 0.60, 0.28), {"color2": Color(0.52, 0.38, 0.18), "gradient": 1.0, "outline": 0.025, "grain": 0.45, "grain_scale": 5.0, "shade_soft": 0.1})
+			m = Mats.toon(Color(0.78, 0.60, 0.28), {"kind": "thatch", "color2": Color(0.52, 0.38, 0.18), "gradient": 1.0, "outline": 0.025, "grain": 0.45, "grain_scale": 5.0, "shade_soft": 0.1})
 		"hay":
-			m = Mats.toon(Color(0.90, 0.74, 0.30), {"color2": Color(0.66, 0.50, 0.20), "gradient": 1.0, "outline": 0.02, "grain": 0.5, "grain_scale": 7.0, "shade_soft": 0.1})
+			m = Mats.toon(Color(0.90, 0.74, 0.30), {"kind": "straw", "color2": Color(0.66, 0.50, 0.20), "gradient": 1.0, "outline": 0.02, "grain": 0.5, "grain_scale": 7.0, "shade_soft": 0.1})
 		"tile_red":
-			m = Mats.toon(Color(0.72, 0.26, 0.18), {"color2": Color(0.46, 0.12, 0.10), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+			m = Mats.toon(Color(0.72, 0.26, 0.18), {"kind": "roof", "color2": Color(0.46, 0.12, 0.10), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
 		"tile_blue":
-			m = Mats.toon(Color(0.28, 0.40, 0.56), {"color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+			m = Mats.toon(Color(0.28, 0.40, 0.56), {"kind": "roof", "color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
 		"tile_green":
-			m = Mats.toon(Color(0.34, 0.50, 0.36), {"color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+			m = Mats.toon(Color(0.34, 0.50, 0.36), {"kind": "roof", "color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.025, "grain": 0.4, "grain_scale": 4.0, "tile_size": 0.35})
+		"paint_red":          # the same three colours, on boards
+			m = Mats.toon(Color(0.72, 0.26, 0.18), {"kind": "paint", "color2": Color(0.46, 0.12, 0.10), "gradient": 1.0, "outline": 0.012})
+		"paint_blue":
+			m = Mats.toon(Color(0.28, 0.40, 0.56), {"kind": "paint", "color2": Color(0.16, 0.22, 0.36), "gradient": 1.0, "outline": 0.012})
+		"paint_green":
+			m = Mats.toon(Color(0.34, 0.50, 0.36), {"kind": "paint", "color2": Color(0.18, 0.30, 0.22), "gradient": 1.0, "outline": 0.012})
 		"iron":
-			m = Mats.toon(Color(0.20, 0.18, 0.20), {"outline": 0.01, "spec": 0.6})
+			m = Mats.toon(Color(0.20, 0.18, 0.20), {"kind": "metal", "outline": 0.01, "spec": 0.6})
 		"gold":
-			m = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
+			m = Mats.toon(Color(1.0, 0.72, 0.2), {"kind": "metal", "relief": 0.6, "spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
 		"glass":
 			m = Mats.toon(Color(1.0, 0.82, 0.45), {"emission": Color(1.5, 0.95, 0.35), "outline": 0.0})
 		"rope":
-			m = Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008})
+			m = Mats.toon(Color(0.75, 0.62, 0.40), {"kind": "rope", "outline": 0.008})
 		"bramble":
-			m = Mats.toon(Color(0.22, 0.24, 0.14), {"color2": Color(0.36, 0.20, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.22, 0.24, 0.14), {"kind": "bark", "color2": Color(0.36, 0.20, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 5.0})
 		"sparrow":
 			m = Mats.toon(Color(0.36, 0.30, 0.26), {"color2": Color(0.80, 0.70, 0.55), "gradient": 1.0, "outline": 0.0})
 		"sparrow_wing":
 			m = Mats.toon(Color(0.28, 0.24, 0.24), {"outline": 0.0, "double_sided": true})
 		"nest":
-			m = Mats.toon(Color(0.50, 0.36, 0.20), {"outline": 0.02, "grain": 0.5, "grain_scale": 9.0})
+			m = Mats.toon(Color(0.50, 0.36, 0.20), {"kind": "straw", "unit": 0.24, "outline": 0.02, "grain": 0.5, "grain_scale": 9.0})
 		_:
 			m = Mats.toon(Color.MAGENTA)
 	_mats[id] = m
@@ -67,7 +73,7 @@ static func mat(id: String) -> ShaderMaterial:
 static func cloth(c: Color, stripe: Color = Color(-1, 0, 0)) -> ShaderMaterial:
 	var key: String = "cloth_%s_%s" % [c.to_html(), stripe.to_html()]
 	if not _mats.has(key):
-		var opts: Dictionary = {"outline": 0.012, "double_sided": true, "grain": 0.2, "grain_scale": 9.0, "shade_soft": 0.2}
+		var opts: Dictionary = {"kind": "cloth", "outline": 0.012, "double_sided": true, "grain": 0.2, "grain_scale": 9.0, "shade_soft": 0.2}
 		if stripe.r >= 0.0:
 			opts["color2"] = stripe
 			opts["gradient"] = 1.0
@@ -364,6 +370,10 @@ static func roof_mesh(length: float, half_depth: float, height: float) -> ArrayM
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
+	var uv2 := PackedVector2Array()          # (its frame: up the slope, and along the ridge: MeshKit)
+	var tan := PackedFloat32Array()
+	var slope: float = Vector2(half_depth, height).length()
+	var mine: Vector2 = MeshKit._code(MeshKit.FLAT, 0, length, slope)
 	var n: int = 5
 	for i in n:
 		var f: float = i / float(n - 1)
@@ -374,6 +384,8 @@ static func roof_mesh(length: float, half_depth: float, height: float) -> ArrayM
 		for q: Vector3 in [Vector3(x, 0.0, -flare), Vector3(x, height - sag, 0.0), Vector3(x, 0.0, flare), Vector3(x, -0.22, 0.0)]:
 			verts.append(q)
 		uvs.append_array(PackedVector2Array([Vector2(f * length, 0.0), Vector2(f * length, 1.0), Vector2(f * length, 0.0), Vector2(f * length, 0.0)]))
+		for u: float in [0.0, 1.0, 0.0, 0.0]:
+			uv2.append(mine + MeshKit._in(u, f))
 	for i in n - 1:
 		for k in 4:
 			var a0: int = i * 4 + k
@@ -381,15 +393,24 @@ static func roof_mesh(length: float, half_depth: float, height: float) -> ArrayM
 			var b0: int = a0 + 4
 			var b1: int = a1 + 4
 			idx.append_array(PackedInt32Array([a0, b0, a1, b0, b1, a1]))
-	for cap: int in [0, n - 1]:
+	for cap: int in [0, n - 1]:          # (the gable ends are pieces of their own: what is drawn on them must not be smeared)
+		var c: int = verts.size()
 		verts.append(Vector3(verts[cap * 4].x, height * 0.3, 0.0))
 		uvs.append(Vector2(0.5, 0.5))
-		var c: int = verts.size() - 1
+		var end: Vector2 = MeshKit._code(MeshKit.FLAT, 1, half_depth * 2.2, height)
+		uv2.append(end + MeshKit._in(0.3, 0.5))
 		for k in 4:
-			var p0: int = cap * 4 + k
-			var p1: int = cap * 4 + (k + 1) % 4
+			var q2: Vector3 = verts[cap * 4 + k]
+			verts.append(q2)
+			uvs.append(uvs[cap * 4 + k])
+			uv2.append(end + MeshKit._in(q2.y / height, q2.z / (half_depth * 2.2) + 0.5))
+		for k in 4:
+			var p0: int = c + 1 + k
+			var p1: int = c + 1 + (k + 1) % 4
 			idx.append_array(PackedInt32Array([c, p0, p1] if cap == 0 else [c, p1, p0]))
-	return MeshKit.build(verts, uvs, idx)
+	for i in verts.size():
+		tan.append_array([0.0, 1.0, 0.0, 1.0])
+	return MeshKit.build(verts, uvs, idx, PackedColorArray(), uv2, tan)
 
 
 ## A timber-framed town house: stone ground floor, an overhanging plastered upper floor, a steep sagging roof.
@@ -423,7 +444,7 @@ static func house(area: Node3D, x: float, z: float, yaw: float, w: float = 6.0, 
 	box(b, Vector3(1.35, 0.18, 0.25), Vector3(door_x, 2.40, d * 0.5 + 0.05), timber, Vector3.ZERO, false)
 	box(b, Vector3(1.5, 0.2, 0.7), Vector3(door_x, 0.25, d * 0.5 + 0.35), mat("stone"), Vector3.ZERO, false)
 	part(b, ball(), mat("gold"), Vector3(door_x + 0.34, 1.15, d * 0.5 + 0.12), Vector3.ONE * 0.05)
-	var shutter: ShaderMaterial = mat(["tile_green", "tile_blue", "tile_red"][rng.randi() % 3])
+	var shutter: ShaderMaterial = mat(["paint_green", "paint_blue", "paint_red"][rng.randi() % 3])
 	var wins: Array = []
 	for sx3: float in [-1.0, 1.0]:
 		if absf(sx3 * w * 0.3 - door_x) > 1.1:
@@ -560,6 +581,9 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 ## Adds a surface to a mesh being merged. SurfaceTool forgets any mesh without an index once another has one,
 ## so those are given one first. Always merge through this.
 static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D) -> void:
+	if m is ArrayMesh and not xf.basis.get_scale().is_equal_approx(Vector3.ONE):
+		m = _rescaled(m as ArrayMesh, surface, xf.basis)
+		surface = 0
 	if m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
 		var t := SurfaceTool.new()
 		t.create_from(m, surface)
@@ -567,6 +591,44 @@ static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D) -> v
 		st.append_from(t.commit(), 0, xf)
 	else:
 		st.append_from(m, surface, xf)
+
+
+## A piece carries its own length and width (MeshKit): where it is merged larger or smaller than it was made, so are they.
+static func _rescaled(m: ArrayMesh, surface: int, b: Basis) -> ArrayMesh:
+	var has: int = Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_TEX_UV2
+	if (m.surface_get_format(surface) & has) != has or m.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+		return m if surface == 0 and m.get_surface_count() == 1 else _only(m, surface)
+	var arr: Array = m.surface_get_arrays(surface)
+	var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+	var tan: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var last := Vector3.INF
+	var more := Vector2.ZERO
+	for i in uv2.size():
+		if uv2[i].x < 256.0:
+			continue
+		var t := Vector3(tan[i * 4], tan[i * 4 + 1], tan[i * 4 + 2])
+		if t != last or i % 6 == 0:
+			last = t
+			var side: Vector3 = n[i].cross(t)
+			var kx: float = (b * t).length()
+			var ky: float = (b * side.normalized()).length() if side.length_squared() > 0.01 else kx
+			more = Vector2(roundf(log(maxf(kx, 0.001)) / log(2.0) * 16.0), roundf(log(maxf(ky, 0.001)) / log(2.0) * 64.0))
+		var w: Vector2 = uv2[i].floor()
+		var at: Vector2 = uv2[i] - w
+		w.x = floorf(w.x / 256.0) * 256.0 + clampf(fmod(w.x, 256.0) + more.x, 0.0, 255.0)
+		w.y = floorf(w.y / 1024.0) * 1024.0 + clampf(fmod(w.y, 1024.0) + more.y, 0.0, 1023.0)
+		uv2[i] = w + at
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+static func _only(m: ArrayMesh, surface: int) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(m.surface_get_primitive_type(surface), m.surface_get_arrays(surface))
+	return out
 
 
 ## Merges the plain mesh children of `root` into one mesh per material, so a prop built from fifty parts

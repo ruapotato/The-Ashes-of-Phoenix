@@ -25,7 +25,7 @@ func _init() -> void:
 	res = 120
 	kill_y = -14.0
 	setup(31)
-	_plaster = Mats.toon(Color(0.93, 0.86, 0.72), {"outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+	_plaster = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
 	_timber = Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
 	_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
 	build_terrain()
@@ -268,7 +268,7 @@ func _bridge() -> void:
 			for sz: float in [-1.6, 1.6]:
 				part(side[0], MeshKit.column([[-0.6, 0.11, 0.11], [1.3, 0.09, 0.09]], 8), _timber, Vector3(px, 0, sz))
 	for sz: float in [-1.6, 1.6]:
-		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008}))
+		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"kind": "rope", "outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
 	add_child(WorldChasm.new(self))
 	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nBridge down. Awaiting repairs.")

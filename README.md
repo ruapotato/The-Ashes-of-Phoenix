@@ -175,6 +175,8 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
 - `./godot --headless --path . res://tools/check_ground.tscn -- play bare [village hollow town field]` - looks for daylight under things that stand on slopes. `tools/shots_round.tscn -- play sanctum shrine ...` walks a camera round a dungeon's entrance.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
+- `./godot --fixed-fps 60 --disable-vsync --path . res://tools/shots_mats.tscn -- play board|rooms|cost [name ...] [night] [out=word]` - what things are made of: every shared material on a cube, a plank, a wall and a post; the rooms and places; what they cost to draw.
+  A material says what it is with `"kind"` in `Mats.toon` (`Mats.KINDS`, drawn in `shaders/surface.gdshaderinc`); boxes and tubes carry the way they run in their UV2 (`mesh_kit.gd`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_breath.tscn -- play` - the Second Breath: healing, and raising the fallen (`scripts/player/remains.gd`, `raised.gd`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_wind.tscn -- play` - wind (`scripts/world/wind.gd`) and the updraft: columns, streams, gusts, wingbeats, the egg on the wind.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rekindle.tscn -- play` - rekindling (`scripts/world/broken.gd`): one broken thing held whole at a time.

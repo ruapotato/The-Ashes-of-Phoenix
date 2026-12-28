@@ -20,17 +20,17 @@ static func mat(id: String) -> ShaderMaterial:
 		"warm_dark":
 			m = Mats.toon(Color(0.52, 0.46, 0.45), {"outline": 0.03, "shade_soft": 0.06, "tile_size": 1.05, "grain": 0.30, "grain_scale": 1.6, "moss_amount": 1.0})
 		"warm_trim":      # carved work: no joints
-			m = Mats.toon(Color(0.82, 0.74, 0.63), {"outline": 0.02, "shade_soft": 0.07, "grain": 0.32, "grain_scale": 2.6, "moss_amount": 0.5})
+			m = Mats.toon(Color(0.82, 0.74, 0.63), {"kind": "stone", "outline": 0.02, "shade_soft": 0.07, "grain": 0.32, "grain_scale": 2.6, "moss_amount": 0.5})
 		"lake":           # the Mirrormere Shrine's: the blue-green of its island door
 			m = Mats.toon(Color(0.44, 0.56, 0.58), {"outline": 0.03, "tile_size": 0.95, "grain": 0.28, "grain_scale": 1.6, "moss_amount": 1.0, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.06})
 		"lake_trim":
-			m = Mats.toon(Color(0.60, 0.72, 0.71), {"outline": 0.018, "grain": 0.32, "grain_scale": 2.8, "moss_amount": 0.8, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.07})
+			m = Mats.toon(Color(0.60, 0.72, 0.71), {"kind": "stone", "outline": 0.018, "grain": 0.32, "grain_scale": 2.8, "moss_amount": 0.8, "moss": Color(0.20, 0.42, 0.34), "shade_soft": 0.07})
 		"crypt":          # the Under-Stair's
 			m = Mats.toon(Color(0.50, 0.48, 0.52), {"outline": 0.022, "tile_size": 0.62, "grain": 0.32, "grain_scale": 2.2, "moss_amount": 1.0, "shade_soft": 0.06})
 		"crypt_trim":
-			m = Mats.toon(Color(0.63, 0.60, 0.62), {"outline": 0.016, "grain": 0.36, "grain_scale": 3.2, "moss_amount": 0.8, "shade_soft": 0.07})
+			m = Mats.toon(Color(0.63, 0.60, 0.62), {"kind": "stone", "outline": 0.016, "grain": 0.36, "grain_scale": 3.2, "moss_amount": 0.8, "shade_soft": 0.07})
 		"slate":
-			m = Mats.toon(Color.WHITE, {"outline": 0.014, "grain": 0.30, "grain_scale": 3.0, "shade_soft": 0.08})
+			m = Mats.toon(Color.WHITE, {"kind": "slate", "outline": 0.014, "grain": 0.30, "grain_scale": 3.0, "shade_soft": 0.08})
 		"lit":
 			m = Mats.toon(Color(1.0, 0.70, 0.32), {"color2": Color(1.0, 0.45, 0.14), "gradient": 1.0, "emission": Color(1.35, 0.62, 0.16), "outline": 0.0, "rim": 0.0})
 		"lit_blue":
@@ -40,9 +40,9 @@ static func mat(id: String) -> ShaderMaterial:
 		"ivy":
 			m = Mats.toon(Color.WHITE, {"outline": 0.0, "double_sided": true, "grain": 0.3, "grain_scale": 3.0, "shade_soft": 0.2})
 		"rock":
-			m = Mats.toon(Color(0.52, 0.45, 0.41), {"outline": 0.03, "rim": 0.2, "shade_soft": 0.06, "grain": 0.38, "grain_scale": 1.3, "moss_amount": 0.7})
+			m = Mats.toon(Color(0.52, 0.45, 0.41), {"kind": "stone", "outline": 0.03, "rim": 0.2, "shade_soft": 0.06, "grain": 0.38, "grain_scale": 1.3, "moss_amount": 0.7})
 		_:
-			m = Mats.toon(Color(id), {"outline": 0.014, "grain": 0.28, "grain_scale": 4.0})
+			m = Mats.toon(Color(id), {"kind": "paint", "outline": 0.014, "grain": 0.28, "grain_scale": 4.0})
 	_mats[id] = m
 	return m
 

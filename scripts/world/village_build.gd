@@ -84,12 +84,23 @@ static func shell(profile: Array, segs: int = 20, inward: bool = true) -> ArrayM
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var n: int = profile.size()
+	var uv2 := PackedVector2Array()          # (its frame: up the slope, and round: MeshKit)
+	var tan := PackedFloat32Array()
+	var wide := 0.0
+	var far := PackedFloat32Array([0.0])
+	for i in n:
+		wide = maxf(wide, float(profile[i][1]))
+		if i > 0:
+			far.append(far[i - 1] + Vector2(profile[i][0], profile[i][1]).distance_to(Vector2(profile[i - 1][0], profile[i - 1][1])))
+	var mine: Vector2 = MeshKit._code(MeshKit.ROUND, segs, TAU * wide, far[n - 1])
 	for i in n:
 		var e: Array = profile[i]
 		for j in segs + 1:
 			var a: float = TAU * j / segs
 			verts.append(Vector3(cos(a) * float(e[1]), float(e[0]), sin(a) * float(e[1])))
 			uvs.append(Vector2(float(j) / segs, float(i) / (n - 1)))
+			uv2.append(mine + MeshKit._in(far[i] / maxf(far[n - 1], 0.001), float(j) / segs))
+			tan.append_array([-cos(a) * 0.7, 0.7, -sin(a) * 0.7, 1.0])
 	for i in n - 1:
 		for j in segs:
 			var a0: int = i * (segs + 1) + j
@@ -102,7 +113,7 @@ static func shell(profile: Array, segs: int = 20, inward: bool = true) -> ArrayM
 				idx.append_array(PackedInt32Array([a0, b0, c0, b0, d0, c0]))
 			else:
 				idx.append_array(PackedInt32Array([a0, c0, b0, b0, c0, d0]))
-	return MeshKit.build(verts, uvs, idx)
+	return MeshKit.build(verts, uvs, idx, PackedColorArray(), uv2, tan)
 
 
 func stone(x: float, z: float, value: int = 1, lift: float = 0.0, tag: String = "ground") -> void:

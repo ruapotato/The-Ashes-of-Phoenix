@@ -574,7 +574,7 @@ func _harriet() -> void:
 	for k2 in 6:
 		K.plank(b, bed + Vector3(-0.90 + k2 * 0.36, 0.66, -1.45 + 0.05 * sin(k2 * 3.0)), bed + Vector3(-0.90 + k2 * 0.36, 0.66, 1.40 if k2 % 2 else 1.44), 0.34, 0.08, "grey_plank")
 	WorldProps.collider(b, Vector3(2.2, 0.7, 2.9), bed + Vector3(0, 0.35, 0))
-	var ash := Mats.toon(Color(0.62, 0.62, 0.64), {"outline": 0.0, "grain": 0.4, "grain_scale": 9.0, "rim": 0.0})
+	var ash := Mats.toon(Color(0.62, 0.62, 0.64), {"kind": "none", "outline": 0.0, "grain": 0.4, "grain_scale": 9.0, "rim": 0.0})
 	for k3 in 4:                         # long narrow feet, and a long stride
 		var q: Vector3 = bed + Vector3(-0.15 + 0.32 * (k3 % 2), 0.705, 1.12 - k3 * 0.70)
 		WorldProps.part(b, WorldProps.mesh("gg_print", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0.17), Vector3(0, 0, 0.09), Vector3(0, 0, -0.02), Vector3(0, 0, -0.13), Vector3(0, 0, -0.19)]), [Vector2(0.03, 0.005), Vector2(0.052, 0.007), Vector2(0.034, 0.006), Vector2(0.058, 0.007), Vector2(0.03, 0.004)], 10)), ash, q, Vector3.ONE, Vector3(0, 0.08 * (1 - 2 * (k3 % 2)), 0))

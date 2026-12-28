@@ -182,7 +182,7 @@ func _undergrowth() -> void:
 	_grass_mat.set_shader_parameter("dry_amount", 0.25)
 	var fern_mat := ShaderMaterial.new()
 	fern_mat.shader = load("res://shaders/fern.gdshader")
-	var cap_mat := Mats.toon(Color(0.86, 0.72, 0.52), {"color2": Color(0.74, 0.26, 0.12), "gradient": 1.0, "grad_pow": 1.2, "outline": 0.008, "grain": 0.3, "grain_scale": 6.0})
+	var cap_mat := Mats.toon(Color(0.86, 0.72, 0.52), {"kind": "none", "color2": Color(0.74, 0.26, 0.12), "gradient": 1.0, "grad_pow": 1.2, "outline": 0.008, "grain": 0.3, "grain_scale": 6.0})
 	var fern: ArrayMesh = fern_mesh()
 	var cap: ArrayMesh = mushroom_mesh()
 	var cell := 37.5
@@ -211,7 +211,7 @@ func _undergrowth() -> void:
 
 ## The sunken lanes' sides: roots that come down out of the wood and hold them up, and boulders.
 func _banks() -> void:
-	var bark := Mats.toon(Color(0.26, 0.19, 0.14), {"color2": Color(0.40, 0.31, 0.22), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 3.0, "moss_amount": 0.6, "shade_soft": 0.08})
+	var bark := Mats.toon(Color(0.26, 0.19, 0.14), {"kind": "bark", "color2": Color(0.40, 0.31, 0.22), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 3.0, "moss_amount": 0.6, "shade_soft": 0.08})
 	var cells: Dictionary = {}
 	var made := 0
 	for t in 9000:
@@ -289,7 +289,7 @@ func _trees() -> void:
 		var o := Vector3(cos(a2), 0, sin(a2))
 		ts.append_from(MeshKit.tube(PackedVector3Array([o * 0.6 + Vector3(0, 0.11, 0), o * 1.5 + Vector3(0, 0.045, 0), o * 2.7 + Vector3(0, -0.04, 0)]), [Vector2(0.45, 0.03), Vector2(0.34, 0.025), Vector2(0.1, 0.01)], 6), 0, Transform3D.IDENTITY)
 	var trunk: ArrayMesh = ts.commit()
-	var bark := Mats.toon(Color(0.27, 0.20, 0.15), {"color2": Color(0.36, 0.28, 0.20), "gradient": 1.0, "outline": 0.03, "grain": 0.55, "grain_scale": 1.6, "moss_amount": 0.9, "shade_soft": 0.08})
+	var bark := Mats.toon(Color(0.27, 0.20, 0.15), {"kind": "bark", "color2": Color(0.36, 0.28, 0.20), "gradient": 1.0, "outline": 0.03, "grain": 0.55, "grain_scale": 1.6, "moss_amount": 0.9, "shade_soft": 0.08})
 	var leaf := Mats.toon(Color.WHITE, {"color2": Color(0.50, 0.54, 0.50), "gradient": 1.0, "outline": 0.05, "outline_color": Color(0.03, 0.08, 0.04), "rim": 0.25, "shade_soft": 0.12, "grain": 0.5, "grain_scale": 1.1})
 	var step := 9.6
 	var per := 5
@@ -478,7 +478,7 @@ func _process(delta: float) -> void:
 # ---------------------------------------------------------------- the Cuttings, the Still Pool, the Mother Tree
 
 func _cuttings() -> void:
-	var bark := Mats.toon(Color(0.33, 0.27, 0.22), {"outline": 0.025, "grain": 0.5, "grain_scale": 2.0, "moss_amount": 0.7})
+	var bark := Mats.toon(Color(0.33, 0.27, 0.22), {"kind": "bark", "outline": 0.025, "grain": 0.5, "grain_scale": 2.0, "moss_amount": 0.7})
 	var cut := Mats.toon(Color(0.72, 0.58, 0.38), {"outline": 0.0, "grain": 0.4, "grain_scale": 5.0})
 	for e: Array in [[-9.0, -8.0, 1.9, 1.3], [4.0, -13.0, 2.3, 1.0], [12.0, -3.0, 1.7, 1.6], [7.0, 11.0, 2.0, 1.1], [-8.0, 11.0, 1.5, 0.9], [-1.0, 1.0, 2.6, 6.8]]:
 		var q: Vector2 = L.CUTTINGS + Vector2(e[0], e[1])
@@ -518,7 +518,7 @@ func _pool() -> void:
 
 ## The Mother Tree: the oldest thing in the wood, dead at the top and still warm at the root. The way in is shut.
 func _mother_tree() -> void:
-	var bark := Mats.toon(Color(0.47, 0.41, 0.35), {"color2": Color(0.68, 0.62, 0.54), "gradient": 1.0, "outline": 0.05, "grain": 0.6, "grain_scale": 0.9, "moss_amount": 0.6, "shade_soft": 0.07})
+	var bark := Mats.toon(Color(0.47, 0.41, 0.35), {"kind": "bark", "color2": Color(0.68, 0.62, 0.54), "gradient": 1.0, "outline": 0.05, "grain": 0.6, "grain_scale": 0.9, "moss_amount": 0.6, "shade_soft": 0.07})
 	var dark := Mats.toon(Color(0.10, 0.06, 0.05), {"outline": 0.0, "rim": 0.0})
 	var gold := WorldProps.mat("gold")
 	var nest := WorldProps.mat("nest")
@@ -576,7 +576,7 @@ func _tree_leaf(t: Node3D, sx: float, gold: Material) -> Node3D:
 	hinge.set_meta("nobake", true)
 	hinge.position = Vector3(sx * 2.05, 0, 8.12)
 	t.add_child(hinge)
-	var heart := Mats.toon(Color(0.52, 0.33, 0.19), {"color2": Color(0.30, 0.17, 0.10), "gradient": 1.0, "outline": 0.014, "grain": 0.6, "grain_scale": 3.0})
+	var heart := Mats.toon(Color(0.52, 0.33, 0.19), {"kind": "wood", "color2": Color(0.30, 0.17, 0.10), "gradient": 1.0, "outline": 0.014, "grain": 0.6, "grain_scale": 3.0})
 	var pale := Mats.toon(Color(0.66, 0.45, 0.26), {"color2": Color(0.38, 0.22, 0.13), "gradient": 1.0, "outline": 0.012, "grain": 0.6, "grain_scale": 3.4})
 	for k in 5:
 		var x: float = 0.21 + k * 0.405

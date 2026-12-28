@@ -20,27 +20,27 @@ static func mat(id: String) -> ShaderMaterial:
 		"quay":
 			m = Mats.toon(Color(0.58, 0.58, 0.56), {"outline": 0.025, "tile_size": 0.9, "grain": 0.30, "grain_scale": 1.6, "moss_amount": 1.0, "shade_soft": 0.06})
 		"trim":
-			m = Mats.toon(Color(0.86, 0.79, 0.68), {"outline": 0.018, "grain": 0.32, "grain_scale": 2.6, "moss_amount": 0.4, "shade_soft": 0.07})
+			m = Mats.toon(Color(0.86, 0.79, 0.68), {"kind": "stone", "outline": 0.018, "grain": 0.32, "grain_scale": 2.6, "moss_amount": 0.4, "shade_soft": 0.07})
 		"step":
-			m = Mats.toon(Color(0.74, 0.67, 0.58), {"outline": 0.014, "grain": 0.32, "grain_scale": 2.4, "moss_amount": 0.5, "shade_soft": 0.07})
+			m = Mats.toon(Color(0.74, 0.67, 0.58), {"kind": "stone", "outline": 0.014, "grain": 0.32, "grain_scale": 2.4, "moss_amount": 0.5, "shade_soft": 0.07})
 		"lime":
-			m = Mats.toon(Color(0.97, 0.93, 0.84), {"outline": 0.02, "grain": 0.20, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.97, 0.93, 0.84), {"kind": "plaster", "outline": 0.02, "grain": 0.20, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
 		"honey":
-			m = Mats.toon(Color(0.93, 0.76, 0.50), {"outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.93, 0.76, 0.50), {"kind": "plaster", "outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
 		"rose":
-			m = Mats.toon(Color(0.88, 0.60, 0.50), {"outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.88, 0.60, 0.50), {"kind": "plaster", "outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.35, "shade_soft": 0.08})
 		"sky":
-			m = Mats.toon(Color(0.56, 0.72, 0.78), {"outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.4, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.56, 0.72, 0.78), {"kind": "plaster", "outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.4, "shade_soft": 0.08})
 		"mint":
-			m = Mats.toon(Color(0.66, 0.78, 0.62), {"outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.4, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.66, 0.78, 0.62), {"kind": "plaster", "outline": 0.02, "grain": 0.22, "grain_scale": 2.2, "moss_amount": 0.4, "shade_soft": 0.08})
 		"brick":
 			m = Mats.toon(Color(0.62, 0.34, 0.26), {"outline": 0.02, "tile_size": 0.34, "grain": 0.34, "grain_scale": 2.0, "moss_amount": 0.4, "shade_soft": 0.06})
 		"soot":
 			m = Mats.toon(Color(0.40, 0.27, 0.25), {"outline": 0.02, "tile_size": 0.34, "grain": 0.38, "grain_scale": 1.8, "moss_amount": 0.3, "shade_soft": 0.06})
 		"deck":
-			m = Mats.toon(Color(0.80, 0.56, 0.42), {"outline": 0.0, "tile_size": 0.5, "grain": 0.30, "grain_scale": 2.4})
+			m = Mats.toon(Color(0.80, 0.56, 0.42), {"kind": "flags", "outline": 0.0, "tile_size": 0.5, "grain": 0.30, "grain_scale": 2.4})
 		"copper":
-			m = Mats.toon(Color(0.40, 0.66, 0.58), {"color2": Color(0.28, 0.46, 0.44), "gradient": 1.0, "outline": 0.02, "grain": 0.35, "grain_scale": 2.0, "spec": 0.2})
+			m = Mats.toon(Color(0.40, 0.66, 0.58), {"kind": "metal", "color2": Color(0.28, 0.46, 0.44), "gradient": 1.0, "outline": 0.02, "grain": 0.35, "grain_scale": 2.0, "spec": 0.2})
 		"pane":
 			m = Mats.toon(Color(1.0, 0.82, 0.45), {"emission": Color(1.1, 0.66, 0.24), "outline": 0.0, "rim": 0.0})
 		"lamp":
@@ -48,9 +48,9 @@ static func mat(id: String) -> ShaderMaterial:
 		"leaf":
 			m = Mats.toon(Color(0.36, 0.56, 0.22), {"color2": Color(0.20, 0.36, 0.14), "gradient": 1.0, "outline": 0.02, "outline_color": Color(0.10, 0.17, 0.07), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10})
 		"pot":
-			m = Mats.toon(Color(0.76, 0.42, 0.25), {"outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.76, 0.42, 0.25), {"kind": "pottery", "outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
 		"soil":
-			m = Mats.toon(Color(0.33, 0.22, 0.15), {"outline": 0.0, "grain": 0.5, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.33, 0.22, 0.15), {"kind": "earth", "outline": 0.0, "grain": 0.5, "grain_scale": 5.0})
 		_:
 			return VillageHomes.mat(id)          # a colour by its html name
 	_mats[id] = m
@@ -78,6 +78,9 @@ static func _block(size: Vector3, r: float, rough: float, seed_: int) -> ArrayMe
 	var nn := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var idx := PackedInt32Array()
+	var uv2 := PackedVector2Array()
+	var tan := PackedFloat32Array()
+	var lay: Array = [MeshKit.box_face(size, 0), MeshKit.box_face(size, 1), MeshKit.box_face(size, 2)]          # (which way its boards run: MeshKit)
 	var at := func(c: int, axis: int) -> int: return c * 3 + axis
 	for c in 8:
 		var s := Vector3(1.0 if c & 1 else -1.0, 1.0 if c & 2 else -1.0, 1.0 if c & 4 else -1.0)
@@ -90,6 +93,10 @@ static func _block(size: Vector3, r: float, rough: float, seed_: int) -> ArrayMe
 			n[axis] = s[axis]
 			nn.append(n)
 			uv.append(Vector2(p.x / maxf(size.x, 0.01) + 0.5, p.y / maxf(size.y, 0.01) + 0.5))
+			var la: int = lay[axis][0]
+			var lb: int = lay[axis][1]
+			uv2.append(MeshKit._code(lay[axis][2], seed_ + axis + int(s[axis]), size[lb], size[la]) + MeshKit._in(p[la] / size[la] + 0.5, p[lb] / size[lb] + 0.5))
+			tan.append_array([float(la == 0), float(la == 1), float(la == 2), 1.0])
 	var tri := func(a: int, b: int, c: int, out: Vector3) -> void:
 		if (v[c] - v[a]).cross(v[b] - v[a]).dot(out) < 0.0:
 			idx.append_array(PackedInt32Array([a, c, b]))
@@ -123,6 +130,8 @@ static func _block(size: Vector3, r: float, rough: float, seed_: int) -> ArrayMe
 	arr[Mesh.ARRAY_VERTEX] = v
 	arr[Mesh.ARRAY_NORMAL] = nn
 	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_TANGENT] = tan
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh_ := ArrayMesh.new()
 	mesh_.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)

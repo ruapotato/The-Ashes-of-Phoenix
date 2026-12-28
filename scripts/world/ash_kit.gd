@@ -84,11 +84,11 @@ static func mat(id: String) -> ShaderMaterial:
 		"gh_plaster_rose":
 			m = dust(Color(0.62, 0.45, 0.40), Color(0.40, 0.30, 0.28), 5, {"dust": 0.25, "outline": 0.0})
 		"red":
-			m = Mats.toon(Color(0.80, 0.19, 0.09), {"outline": 0.008, "grain": 0.3, "grain_scale": 8.0})
+			m = Mats.toon(Color(0.80, 0.19, 0.09), {"kind": "paint", "outline": 0.008, "grain": 0.3, "grain_scale": 8.0})
 		"leaf":
 			m = Mats.toon(Color(0.26, 0.46, 0.18), {"color2": Color(0.42, 0.60, 0.24), "gradient": 1.0, "outline": 0.006, "double_sided": true})
 		"clay":
-			m = Mats.toon(Color(0.74, 0.40, 0.25), {"outline": 0.010, "grain": 0.35, "grain_scale": 6.0})
+			m = Mats.toon(Color(0.74, 0.40, 0.25), {"kind": "pottery", "outline": 0.010, "grain": 0.35, "grain_scale": 6.0})
 		"lamp":
 			m = Mats.toon(Color(1.0, 0.72, 0.34), {"emission": Color(1.9, 0.95, 0.28), "outline": 0.0})
 		_:

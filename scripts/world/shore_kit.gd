@@ -13,25 +13,25 @@ static func mat(id: String) -> ShaderMaterial:
 	var m: ShaderMaterial
 	match id:
 		"plank":
-			m = Mats.toon(Color(0.62, 0.53, 0.42), {"outline": 0.010, "grain": 0.32, "grain_scale": 5.0, "shade_soft": 0.1})
+			m = Mats.toon(Color(0.62, 0.53, 0.42), {"kind": "wood", "outline": 0.010, "grain": 0.32, "grain_scale": 5.0, "shade_soft": 0.1})
 		"stilt":
-			m = Mats.toon(Color(0.40, 0.31, 0.24), {"outline": 0.012, "grain": 0.4, "grain_scale": 4.0, "moss": Color(0.16, 0.24, 0.14), "moss_amount": 0.9})
+			m = Mats.toon(Color(0.40, 0.31, 0.24), {"kind": "wood", "outline": 0.012, "grain": 0.4, "grain_scale": 4.0, "moss": Color(0.16, 0.24, 0.14), "moss_amount": 0.9})
 		"tar":
-			m = Mats.toon(Color(0.20, 0.17, 0.18), {"outline": 0.012, "grain": 0.35, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.20, 0.17, 0.18), {"kind": "wood", "outline": 0.012, "grain": 0.35, "grain_scale": 5.0})
 		"net":
-			m = Mats.toon(Color(0.30, 0.46, 0.44), {"outline": 0.0, "double_sided": true})
+			m = Mats.toon(Color(0.30, 0.46, 0.44), {"kind": "net", "outline": 0.0, "double_sided": true})
 		"cork":
-			m = Mats.toon(Color(0.86, 0.50, 0.24), {"outline": 0.006, "grain": 0.3, "grain_scale": 12.0})
+			m = Mats.toon(Color(0.86, 0.50, 0.24), {"kind": "stone", "outline": 0.006, "grain": 0.3, "grain_scale": 12.0})
 		"sail":
-			m = Mats.toon(Color(0.95, 0.90, 0.78), {"color2": Color(0.86, 0.76, 0.58), "gradient": 1.0, "outline": 0.010, "double_sided": true, "shade_soft": 0.35})
+			m = Mats.toon(Color(0.95, 0.90, 0.78), {"kind": "cloth", "color2": Color(0.86, 0.76, 0.58), "gradient": 1.0, "outline": 0.010, "double_sided": true, "shade_soft": 0.35})
 		"sail_red":
-			m = Mats.toon(Color(0.84, 0.25, 0.15), {"color2": Color(0.60, 0.13, 0.12), "gradient": 1.0, "outline": 0.010, "double_sided": true, "shade_soft": 0.35})
+			m = Mats.toon(Color(0.84, 0.25, 0.15), {"kind": "cloth", "color2": Color(0.60, 0.13, 0.12), "gradient": 1.0, "outline": 0.010, "double_sided": true, "shade_soft": 0.35})
 		"lamp":
 			m = Mats.toon(Color(1.0, 0.74, 0.34), {"emission": Color(0.7, 0.3, 0.05), "outline": 0.004})
 		"chain":
-			m = Mats.toon(Color(0.36, 0.26, 0.22), {"outline": 0.008, "grain": 0.4, "grain_scale": 6.0, "spec": 0.3})
+			m = Mats.toon(Color(0.36, 0.26, 0.22), {"kind": "metal", "outline": 0.008, "grain": 0.4, "grain_scale": 6.0, "spec": 0.3})
 		"white":
-			m = Mats.toon(Color(0.94, 0.92, 0.86), {"outline": 0.02, "grain": 0.16, "grain_scale": 1.6, "shade_soft": 0.08})
+			m = Mats.toon(Color(0.94, 0.92, 0.86), {"kind": "plaster", "unit": -1.0, "outline": 0.02, "grain": 0.16, "grain_scale": 1.6, "shade_soft": 0.08})
 		"rock":
 			m = rock({})
 		"crag":
@@ -52,7 +52,7 @@ static func mat(id: String) -> ShaderMaterial:
 static func paint(c: Color, inside: Color = Color(-1, 0, 0)) -> ShaderMaterial:
 	var key: String = "paint_" + c.to_html() + inside.to_html()
 	if not _mats.has(key):
-		var o: Dictionary = {"outline": 0.014, "double_sided": true, "grain": 0.26, "grain_scale": 3.5, "shade_soft": 0.1}
+		var o: Dictionary = {"kind": "paint", "outline": 0.014, "double_sided": true, "grain": 0.26, "grain_scale": 3.5, "shade_soft": 0.1}
 		if inside.r >= 0.0:
 			o["color2"] = inside
 			o["gradient"] = 1.0

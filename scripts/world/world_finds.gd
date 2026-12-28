@@ -511,7 +511,7 @@ func _barrow() -> void:
 		WorldProps.box(b, Vector3(0.9, 3.0, 5.2), Vector3(sx * 1.75, 1.5, 0), stone, Vector3.ZERO, true, 0.12)
 	WorldProps.box(b, Vector3(4.4, 3.0, 0.9), Vector3(0, 1.5, -2.6), stone, Vector3.ZERO, true, 0.12)
 	WorldProps.box(b, Vector3(5.2, 0.8, 6.0), Vector3(0, 3.3, -0.1), stone, Vector3(0.03, 0, 0.02), true, 0.14)
-	WorldProps.part(b, WorldProps.mesh("far_crown_turf", func() -> Mesh: return MeshKit.blob(52, 0.12, 1.0, 0.6)), Mats.toon(Color(0.52, 0.60, 0.24), {"outline": 0.0, "grain": 0.3}), Vector3(0, 2.7, -0.3), Vector3(4.4, 1.3, 5.0))
+	WorldProps.part(b, WorldProps.mesh("far_crown_turf", func() -> Mesh: return MeshKit.blob(52, 0.12, 1.0, 0.6)), Mats.toon(Color(0.52, 0.60, 0.24), {"kind": "turf", "outline": 0.0, "grain": 0.3}), Vector3(0, 2.7, -0.3), Vector3(4.4, 1.3, 5.0))
 	var bars := WorldBars.new(2.6, 2.8)
 	bars.position = Vector3(0, 0.2, 2.5)
 	b.add_child(bars)

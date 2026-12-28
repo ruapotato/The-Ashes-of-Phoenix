@@ -72,23 +72,23 @@ static func mat(id: String) -> ShaderMaterial:
 		"pad":
 			m = Mats.toon(Color(0.17, 0.36, 0.13), {"color2": Color(0.34, 0.50, 0.18), "gradient": 1.0, "outline": 0.0, "double_sided": true, "shade_soft": 0.4})
 		"trunk":
-			m = Mats.toon(Color(0.20, 0.17, 0.13), {"color2": Color(0.30, 0.32, 0.18), "gradient": 0.8, "outline": 0.014, "grain": 0.5, "grain_scale": 3.4})
+			m = Mats.toon(Color(0.20, 0.17, 0.13), {"kind": "bark", "color2": Color(0.30, 0.32, 0.18), "gradient": 0.8, "outline": 0.014, "grain": 0.5, "grain_scale": 3.4})
 		"plank":
-			m = Mats.toon(Color(0.47, 0.36, 0.24), {"color2": Color(0.36, 0.33, 0.27), "gradient": 0.6, "outline": 0.011, "grain": 0.42, "grain_scale": 6.0})
+			m = Mats.toon(Color(0.47, 0.36, 0.24), {"kind": "wood", "color2": Color(0.36, 0.33, 0.27), "gradient": 0.6, "outline": 0.011, "grain": 0.42, "grain_scale": 6.0})
 		"grey_plank":
-			m = Mats.toon(Color(0.42, 0.40, 0.36), {"color2": Color(0.32, 0.33, 0.30), "gradient": 0.6, "outline": 0.011, "grain": 0.42, "grain_scale": 6.0})
+			m = Mats.toon(Color(0.42, 0.40, 0.36), {"kind": "wood", "color2": Color(0.32, 0.33, 0.30), "gradient": 0.6, "outline": 0.011, "grain": 0.42, "grain_scale": 6.0})
 		"prop":
-			m = Mats.toon(Color(0.40, 0.29, 0.19), {"color2": Color(0.33, 0.26, 0.18), "gradient": 1.0, "outline": 0.016, "grain": 0.45, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.40, 0.29, 0.19), {"kind": "wood", "color2": Color(0.33, 0.26, 0.18), "gradient": 1.0, "outline": 0.016, "grain": 0.45, "grain_scale": 3.0})
 		"red":
-			m = Mats.toon(Color(0.66, 0.16, 0.10), {"outline": 0.010, "grain": 0.3, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.66, 0.16, 0.10), {"kind": "paint", "outline": 0.010, "grain": 0.3, "grain_scale": 5.0})
 		"cream":
-			m = Mats.toon(Color(0.86, 0.80, 0.64), {"outline": 0.010, "grain": 0.25, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.86, 0.80, 0.64), {"kind": "paint", "outline": 0.010, "grain": 0.25, "grain_scale": 5.0})
 		"blue":
-			m = Mats.toon(Color(0.20, 0.38, 0.48), {"outline": 0.010, "grain": 0.3, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.20, 0.38, 0.48), {"kind": "paint", "outline": 0.010, "grain": 0.3, "grain_scale": 5.0})
 		"rust":
-			m = Mats.toon(Color(0.42, 0.20, 0.11), {"color2": Color(0.28, 0.15, 0.11), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.42, 0.20, 0.11), {"kind": "metal", "color2": Color(0.28, 0.15, 0.11), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 5.0})
 		"bronze":
-			m = Mats.toon(Color(0.60, 0.44, 0.22), {"color2": Color(0.30, 0.50, 0.42), "gradient": 0.6, "outline": 0.012, "spec": 0.5, "grain": 0.35, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.60, 0.44, 0.22), {"kind": "metal", "color2": Color(0.30, 0.50, 0.42), "gradient": 0.6, "outline": 0.012, "spec": 0.5, "grain": 0.35, "grain_scale": 3.0})
 		"dark":
 			m = Mats.toon(Color(0.015, 0.022, 0.026), {"outline": 0.0, "rim": 0.0})
 		"warm":
@@ -163,7 +163,7 @@ static func hewn(seed_: int, size: Vector3) -> ArrayMesh:
 				p -= (e[0] as Vector3) * over * 0.92
 		p *= 1.0 + 0.07 * rnd(p.x * 7.0 + seed_, p.y * 7.0, p.z * 7.0)
 		v[i] = p * size * 0.62
-	return MeshKit.build(v, arr[Mesh.ARRAY_TEX_UV], arr[Mesh.ARRAY_INDEX])
+	return MeshKit.weld(MeshKit.build(v, arr[Mesh.ARRAY_TEX_UV], arr[Mesh.ARRAY_INDEX]), v)
 
 
 ## A boulder sat in the ground, one of six shapes: slabs and wedges, not balls.

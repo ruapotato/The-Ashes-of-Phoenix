@@ -202,8 +202,8 @@ func _build_paddock() -> void:
 
 func _build_yard() -> void:
 	var wood := Mats.toon(Color(0.46, 0.30, 0.18), {"outline": 0.014, "grain": 0.35, "grain_scale": 6.0})
-	var thatch := Mats.toon(Color(0.86, 0.70, 0.36), {"color2": Color(0.62, 0.46, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 5.0})
-	var hay := Mats.toon(Color(0.92, 0.78, 0.38), {"outline": 0.014, "grain": 0.4, "grain_scale": 7.0})
+	var thatch := Mats.toon(Color(0.86, 0.70, 0.36), {"kind": "thatch", "color2": Color(0.62, 0.46, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 5.0})
+	var hay := Mats.toon(Color(0.92, 0.78, 0.38), {"kind": "straw", "outline": 0.014, "grain": 0.4, "grain_scale": 7.0})
 	# a lean-to stable beside the gate
 	var shed := _solid(_g(-7.5, 15.0))
 	shed.rotation.y = 0.5
@@ -238,7 +238,7 @@ func _build_yard() -> void:
 	tansy.rotation.y = PI
 	add_child(tansy)
 	var basket := _solid(_g(8.8, 12.4))
-	_mesh(basket, MeshKit.column([[0.0, 0.26, 0.26], [0.34, 0.36, 0.36], [0.38, 0.33, 0.33]], 12), Mats.toon(Color(0.70, 0.52, 0.28), {"outline": 0.012, "grain": 0.4, "grain_scale": 12.0}))
+	_mesh(basket, MeshKit.column([[0.0, 0.26, 0.26], [0.34, 0.36, 0.36], [0.38, 0.33, 0.33]], 12), Mats.toon(Color(0.70, 0.52, 0.28), {"kind": "wicker", "outline": 0.012, "grain": 0.4, "grain_scale": 12.0}))
 	var petal := Mats.toon(Color(1.0, 0.78, 0.18), {"color2": Color(1.0, 0.45, 0.10), "gradient": 1.0, "emission": Color(0.35, 0.18, 0.0), "outline": 0.006, "double_sided": true})
 	for k in 9:
 		var a: float = k * 2.4

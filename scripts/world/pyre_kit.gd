@@ -37,35 +37,35 @@ static func mat(id: String) -> ShaderMaterial:
 		"pale_slab":
 			m = KeepKit._stone({"stone_a": Color(0.74, 0.68, 0.60), "stone_b": Color(0.60, 0.55, 0.50), "soot": 0.10, "melt": 0.0, "ember": 0.0, "lichen_amount": 0.4, "course": 0.0}, 0.012)
 		"slate":
-			m = Mats.toon(Color(0.33, 0.35, 0.41), {"color2": Color(0.22, 0.22, 0.28), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.33, 0.35, 0.41), {"kind": "roof", "color2": Color(0.22, 0.22, 0.28), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
 		"slate_red":
-			m = Mats.toon(Color(0.50, 0.27, 0.22), {"color2": Color(0.32, 0.16, 0.16), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.50, 0.27, 0.22), {"kind": "roof", "color2": Color(0.32, 0.16, 0.16), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
 		"slate_green":
-			m = Mats.toon(Color(0.36, 0.41, 0.36), {"color2": Color(0.21, 0.26, 0.25), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.36, 0.41, 0.36), {"kind": "roof", "color2": Color(0.21, 0.26, 0.25), "gradient": 1.0, "outline": 0.022, "tile_size": 0.42, "grain": 0.4, "grain_scale": 3.0})
 		"timber":
-			m = Mats.toon(Color(0.36, 0.255, 0.18), {"outline": 0.014, "grain": 0.45, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.36, 0.255, 0.18), {"kind": "wood", "outline": 0.014, "grain": 0.45, "grain_scale": 5.0})
 		"grey_timber":
-			m = Mats.toon(Color(0.47, 0.42, 0.375), {"outline": 0.012, "grain": 0.45, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.47, 0.42, 0.375), {"kind": "wood", "outline": 0.012, "grain": 0.45, "grain_scale": 5.0})
 		"new_timber":
-			m = Mats.toon(Color(0.72, 0.52, 0.30), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
+			m = Mats.toon(Color(0.72, 0.52, 0.30), {"kind": "wood", "outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
 		"rust":
-			m = Mats.toon(Color(0.44, 0.235, 0.155), {"outline": 0.010, "grain": 0.5, "grain_scale": 4.0, "spec": 0.15})
+			m = Mats.toon(Color(0.44, 0.235, 0.155), {"kind": "metal", "outline": 0.010, "grain": 0.5, "grain_scale": 4.0, "spec": 0.15})
 		"red_paint":
-			m = Mats.toon(Color(0.62, 0.17, 0.12), {"outline": 0.012, "grain": 0.45, "grain_scale": 4.0})
+			m = Mats.toon(Color(0.62, 0.17, 0.12), {"kind": "paint", "outline": 0.012, "grain": 0.45, "grain_scale": 4.0})
 		"iron":
-			m = Mats.toon(Color(0.24, 0.225, 0.245), {"outline": 0.010, "grain": 0.35, "grain_scale": 5.0, "spec": 0.5})
+			m = Mats.toon(Color(0.24, 0.225, 0.245), {"kind": "metal", "outline": 0.010, "grain": 0.35, "grain_scale": 5.0, "spec": 0.5})
 		"iron_dull":
-			m = Mats.toon(Color(0.20, 0.185, 0.205), {"outline": 0.012, "grain": 0.4, "grain_scale": 3.0, "rim": 0.1})
+			m = Mats.toon(Color(0.20, 0.185, 0.205), {"kind": "metal", "outline": 0.012, "grain": 0.4, "grain_scale": 3.0, "rim": 0.1})
 		"brass":
-			m = Mats.toon(Color(0.82, 0.60, 0.26), {"outline": 0.008, "spec": 0.8, "grain": 0.25, "grain_scale": 5.0})
+			m = Mats.toon(Color(0.82, 0.60, 0.26), {"kind": "metal", "outline": 0.008, "spec": 0.8, "grain": 0.25, "grain_scale": 5.0})
 		"ice":
 			m = Mats.toon(Color(0.72, 0.86, 0.95), {"color2": Color(0.90, 0.97, 1.0), "gradient": 1.0, "outline": 0.008, "outline_color": Color(0.30, 0.46, 0.60), "spec": 0.9, "rim": 0.8, "rim_color": Color(0.8, 0.95, 1.0), "emission": Color(0.05, 0.09, 0.12), "grain": 0.2, "grain_scale": 3.0})
 		"pine":
 			m = Mats.toon(Color(0.125, 0.215, 0.165), {"color2": Color(0.26, 0.36, 0.21), "gradient": 1.0, "outline": 0.03, "outline_color": Color(0.03, 0.06, 0.05), "rim": 0.2, "shade_soft": 0.15, "grain": 0.5, "grain_scale": 1.6, "double_sided": true})
 		"bark":
-			m = Mats.toon(Color(0.29, 0.205, 0.165), {"outline": 0.02, "grain": 0.5, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.29, 0.205, 0.165), {"kind": "bark", "outline": 0.02, "grain": 0.5, "grain_scale": 3.0})
 		"dead":
-			m = Mats.toon(Color(0.21, 0.175, 0.175), {"color2": Color(0.40, 0.355, 0.34), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 3.0})
+			m = Mats.toon(Color(0.21, 0.175, 0.175), {"kind": "bark", "color2": Color(0.40, 0.355, 0.34), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 3.0})
 		"heather":
 			m = Mats.toon(Color(0.24, 0.23, 0.13), {"color2": Color(0.58, 0.30, 0.40), "gradient": 1.0, "outline": 0.0, "double_sided": true, "shade_soft": 0.3})
 		"leek":
@@ -73,7 +73,7 @@ static func mat(id: String) -> ShaderMaterial:
 		"dark":
 			m = Mats.toon(Color(0.035, 0.028, 0.034), {"outline": 0.0, "rim": 0.0})
 		"soil":
-			m = Mats.toon(Color(0.22, 0.15, 0.115), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0})
+			m = Mats.toon(Color(0.22, 0.15, 0.115), {"kind": "earth", "outline": 0.0, "grain": 0.5, "grain_scale": 6.0})
 		"glow":
 			m = Mats.toon(Color(1.0, 0.42, 0.08), {"emission": Color(2.4, 0.72, 0.08), "outline": 0.0, "grain": 0.5, "grain_scale": 2.0})
 		"window":
@@ -457,7 +457,7 @@ static func cottage(area: Node3D, at: Vector3, yaw: float, w: float, d: float, o
 	for sz2: float in [-1.0, 1.0]:
 		WorldProps.collider(b2, Vector3(w + 0.9, 0.24, sqrt(hd * hd + rise * rise)), Vector3(0, eave + rise * 0.5 - cos(pitch) * 0.13, sz2 * (hd * 0.5 - sin(pitch) * 0.13)), Vector3(sz2 * pitch, 0, 0))
 	# door, windows
-	var paint: Array[String] = ["red_paint", "tile_blue", "tile_green", "pale_wood"]
+	var paint: Array[String] = ["red_paint", "paint_blue", "paint_green", "pale_wood"]
 	if has_door:
 		var dm: Material = mat(paint[int(rnd(seed_ + 9.0) * 3.99)])
 		WorldProps.part(b2, MeshKit.round_box(Vector3(1.04, 2.06, 0.09), 0.03), dm, Vector3(door_x, 1.03, d * 0.5 - 0.24))

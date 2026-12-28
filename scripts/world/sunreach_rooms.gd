@@ -39,8 +39,8 @@ func _room() -> void:
 	var w: float = _size.x
 	var h: float = _size.y
 	var d: float = _size.z
-	var wall_mat: ShaderMaterial = {"sr_inn": Mats.toon(Color(0.95, 0.86, 0.68), {"outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.12}), "sr_foundry": SunreachBuild.mat("soot"), "sr_dyer": Mats.toon(Color(0.90, 0.72, 0.64), {"outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.12})}[id]
-	var floor_mat: ShaderMaterial = Mats.toon(Color(0.50, 0.46, 0.44), {"outline": 0.0, "tile_size": 0.9, "grain": 0.35, "grain_scale": 2.0}) if id == "sr_foundry" else Mats.toon(Color(0.54, 0.37, 0.23), {"outline": 0.0, "grain": 0.4, "grain_scale": 5.0, "tile_size": 0.9})
+	var wall_mat: ShaderMaterial = {"sr_inn": Mats.toon(Color(0.95, 0.86, 0.68), {"kind": "plaster", "outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.12}), "sr_foundry": SunreachBuild.mat("soot"), "sr_dyer": Mats.toon(Color(0.90, 0.72, 0.64), {"kind": "plaster", "outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.12})}[id]
+	var floor_mat: ShaderMaterial = Mats.toon(Color(0.50, 0.46, 0.44), {"kind": "flags", "outline": 0.0, "tile_size": 0.9, "grain": 0.35, "grain_scale": 2.0}) if id == "sr_foundry" else Mats.toon(Color(0.54, 0.37, 0.23), {"kind": "wood", "unit": 0.27, "outline": 0.0})
 	var b := body(Vector3.ZERO)
 	WorldProps.part(b, MeshKit.round_box(Vector3(w + 1.0, 0.4, d + 1.0), 0.02), floor_mat, Vector3(0, -0.2, 0))
 	WorldProps.collider(b, Vector3(w + 1.0, 0.4, d + 1.0), Vector3(0, -0.2, 0))
@@ -69,9 +69,9 @@ func _round_room() -> void:
 	var r: float = _size.x * 0.5
 	var h: float = 3.4
 	var b := body(Vector3.ZERO)
-	WorldProps.part(b, MeshKit.column([[-0.3, r + 0.5, r + 0.5], [0.0, r + 0.5, r + 0.5]], 32), Mats.toon(Color(0.24, 0.28, 0.42), {"outline": 0.0, "grain": 0.3, "grain_scale": 3.0}))
+	WorldProps.part(b, MeshKit.column([[-0.3, r + 0.5, r + 0.5], [0.0, r + 0.5, r + 0.5]], 32), Mats.toon(Color(0.24, 0.28, 0.42), {"kind": "paint", "outline": 0.0, "grain": 0.3, "grain_scale": 3.0}))
 	WorldProps.cyl(b, r + 0.5, 0.3, Vector3(0, -0.3, 0))
-	var white := Mats.toon(Color(0.80, 0.82, 0.90), {"outline": 0.0, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.12})
+	var white := Mats.toon(Color(0.80, 0.82, 0.90), {"kind": "plaster", "outline": 0.0, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.12})
 	var n := 18
 	var wide: float = 2.0 * (r + 0.25) * tan(PI / n) + 0.12
 	for k in n:
@@ -85,7 +85,7 @@ func _round_room() -> void:
 	for k2 in 9:
 		var t: float = PI * 0.5 * k2 / 8.0
 		prof.append([h + sin(t) * 3.4, maxf(0.05, cos(t) * (r + 0.2))])
-	WorldProps.part(b, VillageBuild.shell(prof, 28), Mats.toon(Color(0.12, 0.16, 0.34), {"color2": Color(0.06, 0.07, 0.20), "gradient": 1.0, "outline": 0.0, "rim": 0.0, "grain": 0.2, "grain_scale": 2.0})).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	WorldProps.part(b, VillageBuild.shell(prof, 28), Mats.toon(Color(0.12, 0.16, 0.34), {"kind": "plaster", "color2": Color(0.06, 0.07, 0.20), "gradient": 1.0, "outline": 0.0, "rim": 0.0, "grain": 0.2, "grain_scale": 2.0})).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var spark := Mats.toon(Color(1.0, 0.86, 0.5), {"emission": Color(1.2, 0.9, 0.4), "outline": 0.0})
 	for k3 in 60:
 		var a3: float = k3 * 2.399

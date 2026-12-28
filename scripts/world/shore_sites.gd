@@ -487,7 +487,7 @@ func in_home(p: Vector3) -> bool:
 func _orchard() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
-	var bark := Mats.toon(Color(0.46, 0.38, 0.33), {"outline": 0.012, "grain": 0.35, "grain_scale": 3.0, "moss": Color(0.20, 0.32, 0.18), "moss_amount": 0.5})
+	var bark := Mats.toon(Color(0.46, 0.38, 0.33), {"kind": "bark", "outline": 0.012, "grain": 0.35, "grain_scale": 3.0, "moss": Color(0.20, 0.32, 0.18), "moss_amount": 0.5})
 	var hang: ShaderMaterial = ShoreKit.weed(Color(0.22, 0.34, 0.14), Color(0.62, 0.66, 0.24), 0.5, 1.0)
 	s.waters.append(hang)
 	var clumps: Array = []

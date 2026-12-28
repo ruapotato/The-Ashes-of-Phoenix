@@ -1,6 +1,10 @@
 // Cel-shaded material used by nearly everything in the game.
 shader_type spatial;
 //RENDER_MODE
+//KIND  (Mats.toon puts "#define KIND n" here: what the thing is made of, see surface.gdshaderinc. 0 or nothing: plain paint)
+#ifndef KIND
+#define KIND 0
+#endif
 
 uniform vec3 albedo : source_color = vec3(1.0);
 uniform vec3 albedo2 : source_color = vec3(1.0);
@@ -83,6 +87,10 @@ uniform float tile_size = 0.0;
 varying vec3 world_n;
 varying vec3 world_p;
 
+#if KIND > 0
+#include "res://shaders/surface.gdshaderinc"
+#endif
+
 
 // Living fire: locks ripple and lick upward toward their tips, with bright bands running along them.
 // fire_phase is set per mesh so no two locks move together.
@@ -114,6 +122,9 @@ void vertex() {
 	}
 	world_n = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 	world_p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#if KIND > 0
+#include "res://shaders/surface_vertex.gdshaderinc"
+#endif
 }
 
 void fragment() {
@@ -121,6 +132,13 @@ void fragment() {
 	float under = smoothstep(0.15, -0.75, normalize(world_n).y);
 	ALBEDO = mix(albedo, albedo2, g * gradient) * COLOR.rgb * (1.0 - under * under_shade);
 	paint_n = 0.5;
+#if KIND > 0
+	float groove = 0.0;
+	ALBEDO = surface(ALBEDO, world_p, normalize(world_n), groove);
+	if (moss_amount > 0.0) {
+		ALBEDO = mossy(ALBEDO, world_p, moss, moss_amount, groove);
+	}
+#else
 	if (grain > 0.0) {
 		paint_n = fbm3(world_p * grain_scale);
 		float dab = smoothstep(0.38, 0.62, paint_n);
@@ -151,6 +169,7 @@ void fragment() {
 		m *= smoothstep(0.35, 0.6, fbm3(world_p * 0.8 + 11.0));
 		ALBEDO = mix(ALBEDO, moss * (0.7 + 0.6 * paint_n), m);
 	}
+#endif
 	EMISSION = emission * mix(1.0, g * g, emission_grad);
 	if (fire > 0.0) {
 		float ft = fire_clock >= 0.0 ? fire_clock : TIME * fire_speed;

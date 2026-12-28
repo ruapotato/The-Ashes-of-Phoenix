@@ -42,9 +42,9 @@ static func mat(id: String) -> ShaderMaterial:
 	var m: ShaderMaterial
 	match id:
 		"straw":          # painted by its vertices
-			m = Mats.toon(Color.WHITE, {"color2": Color(0.86, 0.82, 0.78), "gradient": 1.0, "outline": 0.022, "grain": 0.34, "grain_scale": 5.0, "shade_soft": 0.1})
+			m = Mats.toon(Color.WHITE, {"kind": "thatch", "unit": -1.0, "color2": Color(0.86, 0.82, 0.78), "gradient": 1.0, "outline": 0.022, "grain": 0.34, "grain_scale": 5.0, "shade_soft": 0.1})
 		"shingle":
-			m = Mats.toon(Color.WHITE, {"outline": 0.012, "grain": 0.30, "grain_scale": 5.0, "shade_soft": 0.08})
+			m = Mats.toon(Color.WHITE, {"kind": "slate", "outline": 0.012, "grain": 0.30, "grain_scale": 5.0, "shade_soft": 0.08})
 		"wall_home":
 			m = _plaster(Color(0.97, 0.83, 0.64))
 		"wall_maren":
@@ -58,23 +58,23 @@ static func mat(id: String) -> ShaderMaterial:
 		"field_stone":
 			m = Mats.toon(Color(0.66, 0.60, 0.54), {"outline": 0.016, "tile_size": 0.42, "grain": 0.28, "grain_scale": 2.6, "moss_amount": 0.5})
 		"clay":
-			m = Mats.toon(Color(0.80, 0.50, 0.33), {"color2": Color(0.92, 0.66, 0.44), "gradient": 1.0, "outline": 0.018, "grain": 0.32, "grain_scale": 3.6, "shade_soft": 0.1})
+			m = Mats.toon(Color(0.80, 0.50, 0.33), {"kind": "plaster", "unit": -1.0, "color2": Color(0.92, 0.66, 0.44), "gradient": 1.0, "outline": 0.018, "grain": 0.32, "grain_scale": 3.6, "shade_soft": 0.1})
 		"soot":
 			m = Mats.toon(Color(0.10, 0.07, 0.07), {"outline": 0.0, "rim": 0.0})
 		"board":
-			m = Mats.toon(Color.WHITE, {"outline": 0.012, "grain": 0.42, "grain_scale": 6.0, "shade_soft": 0.08})
+			m = Mats.toon(Color.WHITE, {"kind": "paint", "outline": 0.012, "grain": 0.42, "grain_scale": 6.0, "shade_soft": 0.08})
 		"steel":
-			m = Mats.toon(Color(0.68, 0.70, 0.75), {"outline": 0.008, "spec": 0.9})
+			m = Mats.toon(Color(0.68, 0.70, 0.75), {"kind": "metal", "outline": 0.008, "spec": 0.9})
 		"net":
-			m = Mats.toon(Color(0.58, 0.54, 0.40), {"outline": 0.0, "grain": 0.4, "grain_scale": 12.0})
+			m = Mats.toon(Color(0.58, 0.54, 0.40), {"kind": "net", "outline": 0.0, "grain": 0.4, "grain_scale": 12.0})
 		_:
-			m = Mats.toon(Color(id), {"outline": 0.012, "grain": 0.25, "grain_scale": 6.0})          # a colour by its html name
+			m = Mats.toon(Color(id), {"kind": "paint", "outline": 0.012, "grain": 0.25, "grain_scale": 6.0})          # a colour by its html name
 	_mats[id] = m
 	return m
 
 
 static func _plaster(c: Color) -> ShaderMaterial:
-	return Mats.toon(c, {"outline": 0.02, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.08})
+	return Mats.toon(c, {"kind": "plaster", "outline": 0.02, "grain": 0.18, "grain_scale": 3.0, "shade_soft": 0.08})
 
 
 static func dir(a: float) -> Vector3:
@@ -132,24 +132,45 @@ class Faces extends RefCounted:
 	var uv := PackedVector2Array()
 	var c := PackedColorArray()
 	var idx := PackedInt32Array()
+	var uv2 := PackedVector2Array()
+	var tan := PackedFloat32Array()
 
 	func poly(p: Array, out: Vector3, col: Color, f0: float = 0.0, f1: float = 0.0) -> void:
 		var flip: bool = ((p[2] as Vector3) - (p[0] as Vector3)).cross((p[1] as Vector3) - (p[0] as Vector3)).dot(out) < 0.0
 		var k: int = v.size()
 		var lin: Color = col.srgb_to_linear()
+		# its frame (MeshKit): a slate or a bundle of straw runs up from its first edge, a long board runs along it
+		var side: Vector3 = ((p[1] as Vector3) - (p[0] as Vector3)).normalized()
+		var run: Vector3 = side.cross(out).normalized()
+		var lo := Vector2(INF, INF)
+		var hi := Vector2(-INF, -INF)
+		for q: Vector3 in p:
+			var w := Vector2(q.dot(run), q.dot(side))
+			lo = lo.min(w)
+			hi = hi.max(w)
+		if hi.y - lo.y > (hi.x - lo.x) * 1.6:
+			var t: Vector3 = run
+			run = side
+			side = t
+			lo = Vector2(lo.y, lo.x)
+			hi = Vector2(hi.y, hi.x)
+		var mine: Vector2 = MeshKit._code(MeshKit.FLAT, k / 4 + k / 16, hi.y - lo.y, hi.x - lo.x)
+		var span: Vector2 = (hi - lo).max(Vector2(0.001, 0.001))
 		for n in p.size():
 			v.append(p[n])
 			c.append(lin)
 			uv.append(Vector2(0.5, f0 if n < 2 else f1))
+			uv2.append(mine + MeshKit._in(((p[n] as Vector3).dot(run) - lo.x) / span.x, ((p[n] as Vector3).dot(side) - lo.y) / span.y))
+			tan.append_array([run.x, run.y, run.z, 1.0])
 		for n2 in range(1, p.size() - 1):
 			idx.append_array(PackedInt32Array([k, k + n2 + 1, k + n2]) if flip else PackedInt32Array([k, k + n2, k + n2 + 1]))
 
 	func mesh() -> ArrayMesh:
-		return MeshKit.build(v, uv, idx, c)
+		return MeshKit.build(v, uv, idx, c, uv2, tan)
 
 	## The same without its colours, for a material that uncoloured meshes share: the two must not be merged together.
 	func plain() -> ArrayMesh:
-		return MeshKit.build(v, uv, idx)
+		return MeshKit.build(v, uv, idx, PackedColorArray(), uv2, tan)
 
 
 ## A point u (0 eaves .. 1 crown) up a roof profile at bearing a. With `sides` the roof has that many flat faces.
@@ -181,6 +202,10 @@ static func thatch(prof: Array, courses: int, low: Color, high: Color, seed_: in
 	var uv := PackedVector2Array()
 	var c := PackedColorArray()
 	var idx := PackedInt32Array()
+	var uv2 := PackedVector2Array()          # (its frame: up the slope, and round: MeshKit)
+	var tan := PackedFloat32Array()
+	var girth: float = TAU * float(prof[0][1])
+	var slope: float = _on_roof(prof, 0.0, 0.0).distance_to(_on_roof(prof, 1.0, 0.0))
 	var segs := 120
 	for t in courses:
 		var u0: float = float(t) / courses
@@ -211,13 +236,15 @@ static func thatch(prof: Array, courses: int, low: Color, high: Color, seed_: in
 						p = _on_roof(prof, u1, a) + Vector3(0, -0.01, 0)
 				v.append(p)
 				uv.append(Vector2(float(j2) / segs, ring / 4.0))
+				uv2.append(MeshKit._code(MeshKit.ROUND, t, girth, slope * 1.1) + MeshKit._in(0.05 + 0.9 * lerpf(u0, u1, [0.0, -0.1, 0.1, 0.55, 1.0][ring]), float(j2) / segs))
+				tan.append_array([-out.x * 0.7, 0.7, -out.z * 0.7, 1.0])
 				var shade: float = [0.42, 0.72, 1.0, 1.04, 0.86][ring] * tone[k]
 				c.append(Color(base.r * shade, base.g * shade, base.b * shade).srgb_to_linear())
 		for ring2 in 4:
 			for j3 in segs:
 				var a0: int = from + ring2 * (segs + 1) + j3
 				idx.append_array(PackedInt32Array([a0, a0 + segs + 1, a0 + 1, a0 + 1, a0 + segs + 1, a0 + segs + 2]))
-	return MeshKit.build(v, uv, idx, c)
+	return MeshKit.build(v, uv, idx, c, uv2, tan)
 
 
 ## Shingles or slates, one by one. `paint`: Callable(row, n, rng) -> Color. `round_`: fish-scale ends.
