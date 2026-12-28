@@ -1,6 +1,6 @@
 extends Node
 ## A free camera for looking closely at things. Needs a window.
-##   ./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep [flags=a,b] [items=all] [hour=10] eye=x,y,z,tx,ty,tz ...
+##   ./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep [flags=a,b] [only=emberblade,...] [hour=10] eye=x,y,z,tx,ty,tz ...
 ## see=x,z,distance,bearing[,height] looks at a spot on the ground from someone's height instead.
 ## Each eye= is a place to look from and a point to look at; pictures go to screens/peek_<area>_<n>.png.
 
@@ -18,7 +18,11 @@ func _ready() -> void:
 	GameState.time_scale = 0.0
 	GameState.items = {"emberblade": true, "wingshield": true, "phoenix_plume": true, "wand": true, "ashform": true, "egg": true, "rekindle": true}
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("area="):
+		if a.begins_with("only="):          # only these things in her bag
+			GameState.items = {}
+			for k: String in a.trim_prefix("only=").split(","):
+				GameState.items[k] = true
+		elif a.begins_with("area="):
 			area = a.substr(5)
 		elif a.begins_with("eye="):
 			eyes.append(_nums(a.substr(4)))

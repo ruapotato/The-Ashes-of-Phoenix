@@ -17,6 +17,7 @@ const FIELD: Array = [-444.4, 19.2, 2.75]
 
 var f: Node3D
 var _going := false
+var _shine: OmniLight3D             # what comes up out of the open way
 var _shut := false                   # the door is barred, and the bar is on the inside
 var _turn: WorldSway
 
@@ -95,13 +96,14 @@ func _head() -> void:
 	mmi.material_override = K.mat("fern")
 	mmi.visibility_range_end = 70.0
 	add_child(mmi)
-	var l := K.light(self, Vector3(0, 1.0, 0.55), Color(0.55, 0.95, 0.85), 0.9, 3.2)
-	l.distance_fade_begin = 40.0
+	_shine = K.light(self, Vector3(0, 1.0, 0.55), Color(0.55, 0.95, 0.85), 0.9, 3.2)
+	_shine.distance_fade_begin = 40.0
 
 
 ## A door of old planks on two iron straps, as wide as the arch: shut, or swung back against the stones.
 func _door(shut: bool) -> void:
 	_shut = shut
+	_shine.visible = not shut
 	var leaf := StaticBody3D.new()
 	leaf.name = "Door"
 	leaf.position = Vector3(-1.08, 0, 0.44)
