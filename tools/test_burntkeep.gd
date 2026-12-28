@@ -150,7 +150,7 @@ func _shots(args: PackedStringArray) -> void:
 		["27_chapel", Vector3(0, UP + 0.1, -11.4), S, 0.0, null], ["28_chapel_window", Vector3(0, UP + 0.1, -3.7), S, 0.05, "b_window"], ["29_bellstair", Vector3(-16.3, UP + 0.1, -5.0), W, 0.15, "b_half1"], ["30_bellstair2", Vector3(-17.5, UP + 0.1, -2.4), W + 0.1, 0.25, "b_half2"],
 		["31_gallery", Vector3(-19.4, UP + 0.1, -30.0), W, -0.12, null], ["32_gallery_portrait", Vector3(-22.6, UP + 0.1, -27.6), S, 0.0, "b_ports0"], ["33_portrait_garrison", Vector3(-40.4, UP + 0.1, -27.6), S, 0.0, "b_ports2"], ["34_minstrels", Vector3(-32, UP + 0.1, -46.9), N + 0.3, -0.25, null],
 		["35_chandelier", Vector3(-34, UP + 0.1, -47.1), N + 0.2, -0.15, "b_chand"], ["36_leads", Vector3(3.0, TOP + 0.1, 6.6), N + 0.2, -0.12, null], ["37_battlements", Vector3(-2.4, TOP + 0.1, -16.4), W - 0.9, -0.15, "b_span"], ["38_batt_down", Vector3(0, TOP + 0.1, -18.2), N, -0.6, null],
-		["39_belfry", Vector3(-19.1, TOP + 0.1, -2.4), W - 0.45, -0.05, "b_bell"], ["40_belfry_dial", Vector3(-23.5, TOP + 0.1, -4.6), W, 0.05, null], ["41_clock", Vector3(-26.5, TOP + 0.1, -30.0), W, 0.0, "b_clock"], ["42_beacon", Vector3(27.0, TOP + 0.1, -30.0), E, -0.12, null],
+		["39_belfry", Vector3(-19.1, TOP + 0.1, -2.4), W - 0.45, -0.05, "b_bell"], ["40_belfry_dial", Vector3(-23.5, TOP + 0.1, -4.6), W, 0.05, null], ["41_clock", Vector3(-30.5, TOP + 0.1, -27.5), S, 0.0, "b_clock"], ["42_beacon", Vector3(27.0, TOP + 0.1, -30.0), E, -0.12, null],
 		["43_beacon_out", Vector3(12.8, TOP + 0.1, -33.6), E + 0.4, -0.05, null], ["44_court", Vector3(0, 0.1, -48.6), N, -0.05, null], ["45_court_arch", Vector3(3.0, 0.1, -53.0), N + 0.3, 0.05, "b_arch"], ["46_gate", Vector3(0, 0.1, -88.6), N, -0.08, null], ["47_gate_out", Vector3(-2.0, 0.1, -93.4), E, -0.08, null]]
 	var marks: Array = TO_WARD.duplicate()
 	if args.has("after"):
@@ -1018,7 +1018,7 @@ func _roofs() -> void:
 	ok("the clock room, by the back", f.here == "clock", f.here)
 	await use(f.clock_bolt, 80)
 	ok("and its front door unbolts from inside", is_out(f.clock_front))
-	await tp(Vector3(-29.5, TOP + 0.1, -30), W)
+	await tp(Vector3(-30.5, TOP + 0.1, -27.5), S)
 	await mend(f.b_clock)
 	await _frames(150)
 	var mins: float = fposmod(-f._clock_hands[1].rotation.z / TAU, 1.0) * 60.0
@@ -1407,6 +1407,14 @@ func _keep() -> void:
 			marks.append(m)
 			await arrive(ALL, marks)
 			keys_match("re-entered after " + m)
+	# the weight shaft is open from the first hour: the guardroom's key must not go into the clock's lock
+	await arrive(ALL, ["wicket", "shadows", "k1"])
+	await tp(Vector3(-46.4, TOP + 0.1, -30), E)
+	await press("interact")
+	await _frames(125)
+	GameState.clear_all_messages()
+	ok("the clock's lock will not take the guardroom's key", not f.done("l_clock") and GameState.keys == 1 and not is_out(f.lock_clock), "keys %d" % GameState.keys)
+	keys_match("after trying it")
 	await arrive(ALL + ["keep_hand"], TO_DOOR + ["great_door"])
 	ok("wicket up", not is_instance_valid(f.wicket) or f.wicket.is_queued_for_deletion())
 	ok("shelf in order, locker open", f.things == BurntKeepWard.THINGS and f.chest_k1.taken)

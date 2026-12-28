@@ -378,7 +378,7 @@ func _cradle() -> void:
 	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(27.8, -0.09, -16.8))
 	for k in 10:
 		var a: float = -1.2 + 2.4 * k / 9.0
-		candles(Vector3(25.0 + cos(a) * 3.2, 0, -19 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
+		candles(Vector3(27.4 + cos(a) * 3.2, 0, -16.8 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
 	lay_out("bearer", UnderStairFolk.new("bearer"), Vector3(22.8, 0.05, -21.0), 0.6)
 	_part(_root, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04, 0.03), stone("bier"), Vector3(22.8, 0.0, -21.0)).rotation.y = 0.2
 	cradle_plate = plate(Vector3(20.4, 0, -16.8), "dead", 1.05)
@@ -622,7 +622,7 @@ func _scales() -> void:
 		_part(_root, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.05), 40, 6), brass(), Vector3(at.x, 0.01, at.z))
 	hook_it = lever(Vector3(-22.0, 0, -82.0), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
 		if hooked:
-			tell("The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate.")
+			tell("The chain is already hooked on.")
 			return
 		hooked = true
 		mark("hook")

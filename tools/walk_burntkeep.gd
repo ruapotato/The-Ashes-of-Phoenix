@@ -942,6 +942,10 @@ func _s_cold() -> bool:
 	await wait(0.5)
 	await go(Vector3(-29.6, 0, -34.3), 0.6, 8.0, true)
 	await clear_room()
+	# (a fight may have taken her back inside the burst cage: there is one way out of it, and it is not through the bars)
+	if Vector2(ember.global_position.x + 32.6, ember.global_position.z + 32.1).length() < 2.7:
+		await go(Vector3(-31.7, 0, -33.3), 0.5, 6.0, true)
+		await go(Vector3(-30.3, 0, -35.1), 0.6, 6.0, true)
 	if not await use("Lift the bar", Vector3(-23.0, 0, -28.4)):
 		return false
 	await opened(f.door_deep)
@@ -1360,14 +1364,14 @@ func _s_clock() -> bool:
 	if not await path([Vector3(-43.19, 0, -30.0), Vector3(-39.4, 0, -31.6)]):
 		return false
 	await clear_room()
-	if not await use("Read the plate", Vector3(-32.1, 0, -26.8), 0.6):
+	if not await use("Read the plate", Vector3(-27.3, 0, -23.6), 0.6):
 		return false
-	if not await go(Vector3(-31.9, 0, -30.0)):
+	if not await go(Vector3(-30.5, 0, -25.6)):
 		return false
 	if not await mend(f.b_clock):
 		return false
 	await wait(1.5)
-	if not await use("Read the clock", Vector3(-37.0, 0, -30.0), 0.6):
+	if not await use("Read the clock", Vector3(-30.5, 0, -23.2), 0.6):
 		return false
 	if not f.done("clock_front"):
 		if not await use("Draw the bolt", f.clock_bolt.global_position + Vector3(-0.6, 0, 0), 0.6):

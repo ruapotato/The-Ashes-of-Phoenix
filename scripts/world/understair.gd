@@ -430,7 +430,7 @@ func _build_root() -> void:
 	# and somebody's feet
 	var rime := soft(Color(0.70, 0.80, 0.92), 0.25)
 	for k in 11:
-		var at := Vector3(6.4 - k * 1.22, LOW + (0.075 if absf(6.4 - k * 1.22) < 3.4 else 0.015), -106.0 - 0.18 * k + (0.24 if k % 2 == 0 else -0.24))
+		var at := Vector3(6.4 - k * 1.22, LOW + (0.075 if absf(6.4 - k * 1.22) < 3.4 else 0.015), -111.2 - 0.18 * k + (0.24 if k % 2 == 0 else -0.24))
 		_part(_root, _ball, rime, at, Vector3(0.20, 0.008, 0.055))
 		_part(_root, _ball, rime, at + Vector3(0.28, 0, 0), Vector3(0.07, 0.008, 0.045))
 	prints_it = Interactable.new("Look at the footprints", 1.8, func() -> void: tell(T_PRINTS))

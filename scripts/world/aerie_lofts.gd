@@ -484,6 +484,9 @@ func _drop_bag(at_once: bool) -> void:
 func _tick_sails(delta: float) -> void:
 	if loft_gate == null:
 		return
+	# the wedge is kicked in under a gate that is up, or from beyond it: not through the bars from the loft
+	var who: EmberPlayer = player()
+	wedge_it.enabled = not done("loftgate") and (_gate_up > 3.5 or (who != null and who.global_position.z < loft_gate.position.z - 0.3))
 	var full: bool = loft_vent.open and seen(b_sail)
 	var want := 0.0
 	if done("loftgate"):

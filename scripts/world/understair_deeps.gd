@@ -308,8 +308,8 @@ func _far_bank() -> void:
 	for k in 14:
 		var a: float = TAU * k / 14.0
 		_part(_root, MeshKit.blob(k + 5, 0.25, 1.3, 0.4), stone("root"), lamp_d.position + Vector3(cos(a) * 3.6, 0.02, sin(a) * 3.6), Vector3(0.34, 0.20 + 0.06 * (k % 3), 0.30))
-	root(MeshKit.bezier(Vector3(-37.6, LOW + 0.2, -114.6), Vector3(-34.4, LOW + 0.5, -117.0), Vector3(-29.6, LOW + 0.1, -118.4), Vector3(-26.0, LOW - 0.1, -118.8), 12), 0.30, 0.08, "root", true)
-	root(MeshKit.bezier(Vector3(-21.0, LOW + 3.6, -104.2), Vector3(-22.6, LOW + 1.6, -103.0), Vector3(-23.6, LOW + 0.4, -102.2), Vector3(-26.0, LOW - 0.1, -101.6), 12), 0.28, 0.07, "root")
+	root(MeshKit.bezier(Vector3(-42.2, LOW + 1.5, -112.4), Vector3(-37.6, LOW + 0.1, -116.6), Vector3(-29.6, LOW + 0.1, -118.4), Vector3(-26.0, LOW - 0.1, -118.8), 12), 0.30, 0.08, "root", true)
+	root(MeshKit.bezier(Vector3(-18.6, LOW + 4.6, -104.8), Vector3(-22.2, LOW + 2.2, -103.2), Vector3(-23.6, LOW + 0.4, -102.2), Vector3(-26.0, LOW - 0.1, -101.6), 12), 0.28, 0.07, "root")
 	for e: Array in [[0.55, 1.1, "ferryman"], [5.3, 0.6, "widow"], [1.15, 1.9, ""], [6.05, 0.0, "porter"], [3.95, 2.2, "baker"]]:
 		var at: Vector2 = r.edge(e[0], -1.8)
 		tomb(Vector3(at.x, LOW, at.y), e[1], "canal", e[2])

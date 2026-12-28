@@ -121,9 +121,9 @@ func _well() -> void:
 	_say("well3", "The stairs go down and around, and there are hundreds of lamps. All of them are burning.\n---\nFlick: \"Who keeps all of these lamps lit?\"")
 	carving(Vector3(-5.4, TOP, -38.6), 0.4, "THE STAIRS\n\nFirst floor down: the graves, and the garden.\nSecond floor down: the chapel, the bell workshop and the bearers.\nBottom: the water, and the Long Sleep.", "Read the stair-board")
 	enter("well2")
-	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family graves. Please knock first.\nEAST: the garden. The door will not open while its lamp is on.", "Read the stair-board")
+	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family graves.\nEAST: the garden.", "Read the stair-board")
 	enter("well1")
-	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.", "Read the stair-board")
+	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Ring first.\nEAST: the bell workshop.\nSOUTH: the bearers.", "Read the stair-board")
 	# the great door, and what it is waiting for
 	enter("well0")
 	great_door = way_door("well0", "sleep", true, 0.3)

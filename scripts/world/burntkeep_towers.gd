@@ -435,8 +435,9 @@ func _tick_bell(delta: float) -> void:
 func _clock_room() -> void:
 	var r: Room = enter("clock")
 	r.back = Vector3(-21.6, TOP + 0.3, -30.0)
-	var t: Transform3D = wall_spot(r, PI, 0.75, 0.0)
-	b_clock = broken("clock", t.origin, PI * 0.5)
+	# on the south wall. (It hung on the west one until the weight shaft's door was cut through behind it.)
+	var t: Transform3D = wall_spot(r, PI * 0.5, 0.75, 0.0)
+	b_clock = broken("clock", t.origin, t.basis.get_euler().y)
 	b_clock.centre = Vector3(0, 2.8, 0.5)
 	b_clock.reach = 12.0
 	var face := painted("dialface", {"grain": 0.0})
@@ -482,11 +483,11 @@ func _clock_room() -> void:
 		_clock_t = 2.2 if on else 0.0
 		for hd in _clock_hands:
 			hd.visible = on)
-	carving(Vector3(-33.1, TOP, -26.6), PI * 0.5 + 0.7, T_CLOCK, "Read the plate")
+	carving(Vector3(-26.6, TOP, -22.4), PI - 0.5, T_CLOCK, "Read the plate")
 	_light(Vector3(-30.5, TOP + 4.8, -30), Color(1.0, 0.80, 0.60), 3.0, 15.0)
 	_clock_things(r)
 	_light(Vector3(-37.6, TOP + 3.0, -30), Color(1.0, 0.86, 0.66), 1.8, 7.0)
-	dress_room("clock", 9, [Vector3(-41, 0, -30), Vector3(-40.5, 0, -33), Vector3(-40.5, 0, -27)])
+	dress_room("clock", 9, [Vector3(-41, 0, -30), Vector3(-40.5, 0, -33), Vector3(-40.5, 0, -27), Vector3(-30.5, 0, -19), Vector3(-33.5, 0, -19.5), Vector3(-27.5, 0, -19.5)])
 	pots([Vector3(-26.9, TOP, -38.6), Vector3(-27.9, TOP, -39.2)])
 	_say("clock", "Flick: \"The clock isn't ticking. It must have stopped a long time ago.\"")
 	_pack("clock", "clock", [["u", Vector3(-31.5, TOP + 0.3, -33)], ["c", Vector3(-30.5, TOP + 0.3, -26)], ["c", Vector3(-33.5, TOP + 0.3, -31)]])
@@ -514,7 +515,7 @@ func _clock_things(r: Room) -> void:
 	for h in 12:
 		var a: float = TAU * h / 12.0
 		_part(_root, MeshKit.round_box(Vector3(0.6, 0.03, 0.12), 0.01), brass(), Vector3(-30.5 + cos(a) * 3.9, TOP + 0.006, -30 + sin(a) * 3.9)).rotation.y = -a
-	skirts(r, 8, 333)
+	skirts(r, 8, 333, [Vector3(-30.5, 0, -19), Vector3(-33.5, 0, -19.5), Vector3(-27.5, 0, -19.5)])
 
 
 ## Numbers as a clock has them, in strokes: five-by-seven, tiled.
@@ -546,7 +547,14 @@ func _beacon() -> void:
 	r.back = Vector3(27.4, TOP + 0.3, -30.0)
 	var f := Vector3(HEARTH.x, TOP, HEARTH.y)
 	_part(_root, MeshKit.ring(1.30, 1.30, Vector2(0.20, 0.16), 28, 7), stone("tower"), f + Vector3(0, 0.08, 0))
-	_part(_root, MeshKit.column([[4.6, 1.5, 1.6], [6.0, 1.2, 1.3], [7.6, 1.0, 1.1]], 12), stone("tower"), f)
+	_part(_root, MeshKit.column([[4.6, 1.5, 1.6], [6.0, 1.2, 1.3], [9.6, 0.9, 1.0]], 12), stone("tower"), f)
+	# (the hood stands on two piers and goes on up through the vault: it used to hang in the air)
+	for sz: float in [-1.0, 1.0]:
+		var pier := StaticBody3D.new()
+		pier.position = f + Vector3(0.5, 0, sz * 1.5)
+		_root.add_child(pier)
+		_part(pier, MeshKit.column([[0.0, 0.40, 0.40], [0.3, 0.27, 0.27], [4.2, 0.24, 0.24], [4.5, 0.34, 0.34], [4.75, 0.46, 0.46]], 8), stone("tower"), Vector3.ZERO)
+		WorldProps.cyl(pier, 0.27, 4.6)
 	_light(f + Vector3(-1.2, 1.6, 0), Color(1.0, 0.52, 0.22), 2.0, 7.0)
 	beacon = FireTarget.new()
 	beacon.position = Vector3(34.6, TOP, -36.6)

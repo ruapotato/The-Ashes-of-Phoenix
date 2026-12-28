@@ -268,7 +268,7 @@ func _drill_yard(r: Room) -> void:
 		hang_lamp(Vector3(e[0], LOW + 9.0, e[1]), 3.0, 1.2, Color(1.0, 0.62, 0.34), 2.2, 13.0)
 	hang_lamp(Vector3(0, LOW + 9.4, -48.6), 3.4, 1.2, Color(1.0, 0.62, 0.34), 2.2, 13.0)
 	var straw := paint("straw", Color(0.62, 0.48, 0.24), {"color2": Color(0.80, 0.66, 0.36), "gradient": 1.0, "outline": 0.012, "grain": 0.6, "grain_scale": 8.0})
-	for e: Array in [[0.30, 0.2], [2.80, -0.3], [5.45, 0.1]]:
+	for e: Array in [[0.02, 0.2], [2.80, -0.3], [5.45, 0.1]]:          # (clear of the three doors: the east one is at 0.38)
 		var t: Transform3D = wall_spot(r, e[0], 1.5, 0.0)
 		var man := StaticBody3D.new()
 		man.transform = t

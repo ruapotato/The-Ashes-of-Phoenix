@@ -229,6 +229,7 @@ func _eggshell() -> void:
 	for sx: float in [-1.0, 1.0]:
 		_block(Vector3(0.5, 3.4, 1.5), Vector3(-28.0 + sx * 2.0, MID + 1.7, -12.0), stone("bone"))
 	_block(Vector3(4.6, 0.4, 1.7), Vector3(-28.0, MID + 3.4, -12.0), stone("bone"))
+	_block(Vector3(4.2, 3.3, 0.4), Vector3(-28.0, MID + 1.65, -11.05), stone("bone"))          # (its back: the wall is a step behind it)
 	chest_k4 = key_chest(Vector3(-28.0, MID, -11.55), PI, false, "k4")
 	chest_k4._inter.enabled = false
 	shell_plate.changed.connect(func(down: bool) -> void:
@@ -397,7 +398,7 @@ func _garden() -> void:
 	door_garden = way_door("well2", "garden", true, 0.5)
 	enter("garden")
 	pond(PackedVector2Array([Vector2(24.4, -46.3), Vector2(27.0, -47.9), Vector2(31.0, -47.5), Vector2(33.2, -45.1), Vector2(32.0, -42.1), Vector2(28.0, -41.3), Vector2(25.2, -42.9)]), MID - 0.22, 1.0, Vector2.ZERO, "garden")
-	for e: Array in [[20.2, -34.8, 1.1], [37.2, -36.2, 1.5], [38.4, -51.0, 1.1], [18.8, -53.6, 1.0], [30.4, -33.0, 1.2]]:
+	for e: Array in [[23.6, -33.4, 1.1], [37.2, -36.2, 1.5], [38.4, -51.0, 1.1], [18.8, -53.6, 1.0], [30.4, -33.0, 1.2]]:
 		_pale_tree(Vector3(e[0], MID, e[1]), e[2])
 	var g := RandomNumberGenerator.new()
 	g.seed = 77
@@ -408,14 +409,28 @@ func _garden() -> void:
 		if absf(e.x - 28.0) < 2.0 and e.y < -51.0 or absf(e.y + 48.0) < 1.7 and e.x < 23.0 or Vector2(e.x - 28.6, e.y + 44.7).length() < 5.0:
 			continue
 		_flower(Vector3(e.x, MID, e.y), g)
-	for p: Vector3 in [Vector3(23.4, MID, -54.2), Vector3(32.6, MID, -54.2), Vector3(18.7, MID, -37.5)]:
+	for p: Vector3 in [Vector3(23.4, MID, -54.2), Vector3(32.6, MID, -54.2), Vector3(21.2, MID, -39.2)]:
 		l_beds.append(lamp(p, "stand", Color(1.0, 0.86, 0.58), 3.0, 9.0))
 	l_beds[2].set_lit(false, true)
 	hedges.clear()
 	_hedge(P_GATE, true, true)
 	_hedge(G_GATE, false, true)
-	_hedge(Vector3(17.5, MID, -35.1), false, false, 0.72)
-	spill([Vector3(16.5, MID + 0.3, -34.1), Vector3(17.2, MID + 0.3, -33.7), Vector3(16.2, MID + 0.3, -34.9), Vector3(16.8, MID + 0.3, -34.7)], 5)
+	# an alcove in the south-west corner: two stone cheeks out from the wall, a lintel, and gold creeper across the front
+	var nook := Vector3(19.45, MID, -35.95)
+	var bay := StaticBody3D.new()
+	bay.position = nook
+	bay.rotation.y = -PI * 0.25
+	_root.add_child(bay)
+	for sx: float in [-1.0, 1.0]:
+		_part(bay, MeshKit.round_box(Vector3(0.7, 4.0, 2.9), 0.09, 0.05, 3 + int(sx)), stone("bone"), Vector3(sx * 2.4, 2.0, 1.1))
+		WorldProps.collider(bay, Vector3(0.7, 4.0, 2.9), Vector3(sx * 2.4, 2.0, 1.1))
+		_part(bay, MeshKit.round_box(Vector3(0.95, 0.3, 3.1), 0.06, 0.04, 5), stone("bone"), Vector3(sx * 2.4, 0.15, 1.1))
+	_part(bay, MeshKit.round_box(Vector3(5.9, 0.45, 3.1), 0.09, 0.05, 7), stone("bone"), Vector3(0, 4.2, 1.1))
+	WorldProps.collider(bay, Vector3(5.9, 0.45, 3.1), Vector3(0, 4.2, 1.1))
+	_hedge(nook, false, false, -PI * 0.25)
+	var back: Vector3 = Vector3(-0.7071, 0, 0.7071)
+	var along: Vector3 = Vector3(0.7071, 0, 0.7071)
+	spill([nook + back * 1.0 + along * 0.9 + Vector3(0, 0.3, 0), nook + back * 1.15 + along * 0.3 + Vector3(0, 0.3, 0), nook + back * 1.0 - along * 0.3 + Vector3(0, 0.3, 0), nook + back * 1.15 - along * 0.9 + Vector3(0, 0.3, 0)], 5)
 	draught(Vector3(37.0, MID, -45.6))
 	carving(Vector3(24.0, MID, -37.2), 0.3, T_GARDEN)
 	var it := Interactable.new("Look at the grave", 1.8, func() -> void: tell("This is a very small grave with a bone on it.\n\nGOOD DOG."))
@@ -425,9 +440,9 @@ func _garden() -> void:
 	_light(Vector3(28, MID + 6.4, -44.5), Color(0.70, 0.66, 1.0), 2.8, 19.0)
 	_light(Vector3(29, MID + 0.8, -44.5), Color(0.52, 0.80, 1.0), 1.4, 7.0)
 	roots_in(r, 14, 3.4, 21)
-	dress_room("garden", 9, [Vector3(16.5, 0, -34.5), Vector3(39, 0, -41.4)])
+	dress_room("garden", 9, [Vector3(18.6, 0, -35.1), Vector3(21.4, 0, -33.6), Vector3(17.0, 0, -38.0), Vector3(39, 0, -41.4)])
 	_say("garden", "Someone has planted a garden down here, in the dark, and everything is growing.\n---\nFlick: \"Oh, this is so nice! I wonder who waters it.\"")
-	_pack("garden", "garden", [["sexton", Vector3(29.5, MID + 0.1, -45.0)], ["m", Vector3(34, MID + 2.2, -37)]])
+	_pack("garden", "garden", [["sexton", Vector3(35.4, MID + 0.1, -44.0)], ["m", Vector3(34, MID + 2.2, -37)]])
 
 
 func _pale_tree(at: Vector3, s: float) -> void:
@@ -726,8 +741,8 @@ func _arbour() -> void:
 	for i in 22:
 		var a: float = g2.randf() * TAU
 		_flower(Vector3(49 + cos(a) * g2.randf_range(2.6, 5.6), MID, -75 + sin(a) * g2.randf_range(2.6, 5.4)), g2)
-	for e: Array in [[1.9, 0.3], [4.4, 1.2]]:
-		var at: Vector2 = r.edge(e[0], -1.7)
+	for e: Array in [[1.57, 0.0], [4.71, 0.0]]:          # (between the feet of the hoops)
+		var at: Vector2 = r.edge(e[0], -1.5)
 		tomb(Vector3(at.x, MID, at.y), e[1], "bone", "baker" if float(e[0]) < 3.0 else "widow")
 	draught(Vector3(45.4, MID, -78.2))
 	_great_look(lamp_c)

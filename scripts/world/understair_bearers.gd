@@ -14,7 +14,7 @@ signal done_
 const WIDE := 1.35             # half its width, and room for her beside it
 const LONG := 1.55                    # from the middle to the front of the coffin
 const RUN := 10.5
-const EDGE := 11.8                     # where the wall stops them
+const EDGE := 13.0                     # where the wall stops them (there is no standing clear of them against it)
 
 var music_cue := "combat"
 var arena := Vector3.ZERO
@@ -334,7 +334,7 @@ func _leap(to: Vector3) -> void:
 	_from = global_position
 	_to = global_position + to.limit_length(4.2)
 	var o: Vector3 = (_to - arena) * Vector3(1, 0, 1)
-	_to = arena + o.limit_length(11.2)
+	_to = arena + o.limit_length(12.2)
 
 
 func _ram(ember: EmberPlayer) -> void:
