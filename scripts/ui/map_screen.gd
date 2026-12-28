@@ -145,6 +145,7 @@ func _opened() -> void:
 	zoom = 1.0
 	middle = (VIEW_LO + VIEW_HI) * 0.5
 	_drag = false
+	_errand_from = 0
 	_near_begin()
 	close = close_ready and hud != null and hud.minimap.rooms != null and not hud.minimap._area is Interior
 	_place()
@@ -206,6 +207,10 @@ func _place() -> void:
 	_near.visible = close
 	if close:
 		_near_place()
+
+
+var _errand_from := 0          # the first errand shown, when there are more than fit
+var _errand_next := 0          # ...and where the list goes on from (0: it was all shown)
 
 
 func _process(delta: float) -> void:
@@ -272,6 +277,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		toggle_close()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("jump") and not event.is_echo() and (_errand_next > 0 or _errand_from > 0):
+		# more errands than the panel has room for: the list is turned like a page
+		_errand_from = _errand_next
+		Sfx.play("pop", -20.0)
+		queue_redraw()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		var b := event as InputEventMouseButton
@@ -847,6 +858,15 @@ func _draw_panel() -> void:
 	if have.is_empty():
 		draw_string(font, Vector2(x, _y), "Nothing yet.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, DIM)
 		_y += 17.0
+	if have.size() > 8:
+		# a full bag is written in two columns, names only, so that the errands keep their room
+		var half: int = (have.size() + 1) / 2
+		for i in have.size():
+			var at := Vector2(x + (0.0 if i < half else w * 0.5), _y + (i if i < half else i - half) * 17.0)
+			draw_circle(at + Vector2(4.0, -4.5), 2.6, Color(1.0, 0.55, 0.12), true, -1.0, true)
+			draw_string(font, at + Vector2(14.0, 0), have[i].get_slice(" - ", 0), HORIZONTAL_ALIGNMENT_LEFT, w * 0.5 - 18.0, 13, CREAM)
+		_y += half * 17.0
+		have = []
 	for t: String in have:
 		# the thing, and what it is for in a quieter voice
 		var a: String = t.get_slice(" - ", 0)
@@ -861,24 +881,33 @@ func _draw_panel() -> void:
 	var bottom: float = panel.end.y - 12.0
 	var any := false
 	var done: Array[String] = []
+	var begun: Array[String] = []
 	for id: String in GameState.QUESTS:
+		if GameState.quest(id) == 2:
+			done.append(str(GameState.QUESTS[id]["title"]))
+		elif GameState.quest(id) == 1:
+			begun.append(id)
+	if _errand_from >= begun.size():
+		_errand_from = 0
+	_errand_next = 0
+	for n in range(_errand_from, begun.size()):
+		var id: String = begun[n]
 		var q: Dictionary = GameState.QUESTS[id]
-		var state: int = GameState.quest(id)
-		if state == 2:
-			done.append(str(q["title"]))
-		if state != 1:
-			continue
 		any = true
 		var what: String = str(q["what"]) if id != "trade" else Trade.errand()
 		var wh: float = font.get_multiline_string_size(what, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 12, 3).y
-		if _y + wh + 16.0 > bottom:
-			draw_string(font, Vector2(x, minf(_y, bottom)), "...and more.", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
+		if _y + wh + 16.0 + 14.0 > bottom and n > _errand_from:
+			_errand_next = n
+			draw_string(font, Vector2(x, bottom - 2.0), "...and more: %s" % GameState.key_label("jump"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
 			return
 		draw_rect(Rect2(x, _y - 10.0, 9.0, 9.0), CREAM, false, 1.5)
 		draw_string(font, Vector2(x + 16.0, _y), str(q["title"]), HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 14, CREAM)
 		_y += 15.0
 		draw_multiline_string(font, Vector2(x + 16.0, _y), what, HORIZONTAL_ALIGNMENT_LEFT, w - 16.0, 12, 3, DIM)
 		_y += wh + 5.0
+	if _errand_from > 0:
+		draw_string(font, Vector2(x, bottom - 2.0), "%s: the first ones again" % GameState.key_label("jump"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
+		return
 	for title: String in done:
 		if _y > bottom:
 			break

@@ -14,6 +14,12 @@ func _ready() -> void:
 	add_child(main)
 	for i in 30:
 		await get_tree().process_frame
+	for a: String in want:
+		if a.begins_with("g="):                       # g=0 Low, g=1 Medium, g=2 High (the tests' own default)
+			Settings.graphics = clampi(int(a.get_slice("=", 1)), 0, 2)
+			Settings.apply_graphics()
+			want.remove_at(want.find(a))
+			print("FPS graphics: %s" % Settings.GRAPHICS_NAMES[Settings.graphics])
 	var vp: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	for e: Array in SPOTS:

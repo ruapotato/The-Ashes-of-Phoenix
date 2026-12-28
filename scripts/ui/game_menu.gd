@@ -178,7 +178,7 @@ func _sheet() -> Rect2:
 	var sz := Vector2(440, 520)
 	match page:
 		"options":
-			sz = Vector2(680, minf(size.y - 50.0, 166.0 + _items.size() * 54.0))
+			sz = Vector2(680, minf(size.y - 84.0, 166.0 + _items.size() * 54.0))      # (the foot of the screen is the key line's)
 		"controls":
 			sz = Vector2(880, minf(size.y - 70.0, 640.0))
 		"chapters":

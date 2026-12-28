@@ -22,6 +22,12 @@ var area: String = "village"
 var dungeon: String = ""   # the dungeon she is inside ("" under the open sky): a save made there loads at its entrance
 
 const SAVE_PATH := "user://save.json"
+## The save's own number. 1: saves written before they were numbered. 2: numbered, and checked as they are read.
+## A place is never kept as a spot, only as a name (she comes back at the way in), so rooms can be moved freely.
+const SAVE_VERSION := 2
+## The places a save may name: under the open sky (`area`) and the ones with a roof that save by themselves (`dungeon`).
+const SAVE_AREAS: Array[String] = ["village", "hollow", "field", "town", "nestwood", "grounds", "canyon", "pyre", "shore", "ashlands", "gorge"]
+const SAVE_DUNGEONS: Array[String] = ["sanctum", "shrine", "forge", "heartwood", "keep", "aerie", "understair", "thehollow", "seacave", "mine", "glasshouse"]
 ## Where the game is saved. Tests point this at a scratch file; the real save is never written by a test run.
 var save_path: String = SAVE_PATH
 
@@ -239,6 +245,7 @@ func _on_joy_connection(device: int, connected: bool) -> void:
 		pad_active = false
 		toast("Controller disconnected")
 		text_changed.emit()
+		get_tree().call_group("hud", "pad_lost")       # (the game stops and waits: nobody is steering her)
 
 
 func pad_style() -> String:
@@ -572,7 +579,7 @@ func save_game() -> void:
 	if f == null:
 		push_warning("The game could not be saved: %s" % error_string(FileAccess.get_open_error()))
 		return
-	f.store_string(JSON.stringify({"sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
+	f.store_string(JSON.stringify({"version": SAVE_VERSION, "sunstones": sunstones, "shards": shards, "max_hearts": max_hearts, "items": items, "flags": flags, "objective": objective, "area": area, "dungeon": dungeon, "time": time_of_day}))
 	f.close()
 	if _read_file(fresh).is_empty():
 		return                              # (a full disk: leave the old save alone)
@@ -609,24 +616,72 @@ func saved_flag(id: String) -> bool:
 	return got is Dictionary and bool((got as Dictionary).get(id, false))
 
 
+## The number of the save on disk (0: there is none).
+func saved_version() -> int:
+	var data: Dictionary = _read_save()
+	return 0 if data.is_empty() else _whole_number(data.get("version", 1), 1, 1, 9999)
+
+
+## A number out of a save file, whatever was written there.
+func _whole_number(v: Variant, otherwise: int, low: int, high: int) -> int:
+	if typeof(v) != TYPE_INT and typeof(v) != TYPE_FLOAT:
+		return otherwise
+	var f: float = float(v)
+	return otherwise if is_nan(f) else int(clampf(f, low, high))
+
+
+## Makes a save of any age, or one somebody has been at, into one this game can go on from: every part of the kind
+## it should be, every place one that exists. Nothing she holds or has done is thrown away.
+func _mend_save(data: Dictionary) -> Dictionary:
+	var out: Dictionary = data.duplicate()
+	var got_items: Variant = data.get("items")
+	var got_flags: Variant = data.get("flags")
+	var its: Dictionary = (got_items as Dictionary).duplicate() if got_items is Dictionary else {}
+	var fl: Dictionary = (got_flags as Dictionary).duplicate() if got_flags is Dictionary else {}
+	for k: Variant in fl.keys():
+		# a dungeon's record is a list of what is done there; anything else under that name is no record
+		if str(k).begins_with("dng_") and not fl[k] is Dictionary:
+			fl.erase(k)
+	out["items"] = its
+	out["flags"] = fl
+	var where: String = str(data.get("area", "village")) if data.get("area") is String else "village"
+	if where == "meadow":
+		where = "hollow"                # (Northvale's first name)
+	out["area"] = where if where in SAVE_AREAS else "village"
+	var inside: String = str(data.get("dungeon", "")) if data.get("dungeon") is String else ""
+	out["dungeon"] = inside if inside in SAVE_DUNGEONS else ""
+	out["sunstones"] = _whole_number(data.get("sunstones"), 0, 0, 9999)
+	out["shards"] = _whole_number(data.get("shards"), 0, 0, 400)
+	# four shards make a heart: a save can never hold fewer hearts than its shards have made
+	out["max_hearts"] = clampi(maxi(_whole_number(data.get("max_hearts"), 3, 3, 30), 3 + int(out["shards"]) / 4), 3, 30)
+	out["objective"] = str(data.get("objective", "")) if data.get("objective") is String else ""
+	var hour: Variant = data.get("time", 9.5)
+	out["time"] = fposmod(float(hour), 24.0) if (typeof(hour) == TYPE_FLOAT or typeof(hour) == TYPE_INT) and not is_nan(float(hour)) and absf(float(hour)) < 1.0e6 else 9.5
+	out["version"] = SAVE_VERSION
+	return out
+
+
 func load_game() -> bool:
 	var data: Dictionary = _read_save()
 	if data.is_empty():
 		return false
-	sunstones = int(data.get("sunstones", 0))
-	shards = int(data.get("shards", 0))
-	max_hearts = int(data.get("max_hearts", 3))
+	data = _mend_save(data)
+	sunstones = int(data["sunstones"])
+	shards = int(data["shards"])
+	max_hearts = int(data["max_hearts"])
 	hearts = max_hearts
 	chips = 0
-	items = data.get("items", {})
-	flags = data.get("flags", {})
-	objective = str(data.get("objective", ""))
-	area = str(data.get("area", "village"))
-	dungeon = str(data.get("dungeon", ""))
+	items = data["items"]
+	flags = data["flags"]
+	objective = str(data["objective"])
+	area = str(data["area"])
+	dungeon = str(data["dungeon"])
 	keys = 0
 	boss_key = false
-	time_of_day = float(data.get("time", 9.5))
+	time_of_day = float(data["time"])
 	_was_night = is_night()
+	_queue.clear()
+	message_text = ""
 	changed.emit()
 	return true
 
