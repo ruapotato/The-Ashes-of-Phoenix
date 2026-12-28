@@ -1682,7 +1682,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	m.head.rotation = hd
 	for i in 2:
 		var sg: float = 1.0 if i == 0 else -1.0
-		m.arms[i].position = Vector3(sg * 0.158, 0.425 + breath * 0.0035 + maxf(sq, 0.0) * 0.01, 0.0)
+		m.arms[i].position = Vector3(sg * EmberModel.SHOULDER.x, EmberModel.SHOULDER.y + breath * 0.0035 + maxf(sq, 0.0) * 0.01, 0.0)
 		m.arms[i].rotation = ar[i]
 		# all three axes every frame: the guard IK writes a full orientation here and must not linger
 		m.elbows[i].rotation = el[i]

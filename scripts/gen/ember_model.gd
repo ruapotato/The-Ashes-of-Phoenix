@@ -53,6 +53,7 @@ const SWORD_REST_TILT := 0.95       # how far the blade droops toward the ground
 const SHIELD_MOUNT := Vector2(0.014, 0.135)   # shield centre: stand-off from the forearm, distance down it
 const HAND_SCALE := 1.42           # hands were modelled small; scaled up about the wrist
 const GUARD_POS := Vector3(0.015, 0.255, 0.275)   # shield centre while guarding, in torso space
+const SHOULDER := Vector2(0.154, 0.411)     # where each arm turns (torso space)
 const UPPER_ARM := 0.255
 const FOREARM := 0.238
 const HAIR_FIRE := 1.0            # 0 = ordinary hair, 1 = living flame (ripple, heat bands): when she stands in a fire...
@@ -234,13 +235,13 @@ func _build_body() -> void:
 	# Arms.
 	for i in 2:
 		var sx: float = 1.0 if i == 0 else -1.0
-		var arm := _joint(torso, Vector3(sx * 0.158, 0.425, 0), "Arm%d" % i)
+		var arm := _joint(torso, Vector3(sx * SHOULDER.x, SHOULDER.y, 0), "Arm%d" % i)
 		arm.rotation.z = sx * 0.09
 		arms.append(arm)
 		_mesh(arm, _sdf("ember_upper_arm", _upper_arm_field, AABB(Vector3(-0.07, -0.30, -0.07), Vector3(0.14, 0.36, 0.14)), 0.005), _m_skin)
-		# short puffed sleeve with gold edge
-		_ball(arm, _m_tunic, Vector3(0, -0.004, 0), Vector3(0.053, 0.052, 0.053))
-		_mesh(arm, MeshKit.ring(0.049, 0.050, Vector2(0.006, 0.006), 18), _m_gold, Vector3(0, -0.050, 0))
+		# a short sleeve that runs on out of the shoulder (which is part of the torso: see _torso_field), with a gold edge
+		_mesh(arm, MeshKit.column([[-0.092, 0.040, 0.041], [-0.092, 0.0490, 0.0500], [-0.060, 0.0490, 0.0498], [-0.025, 0.0475, 0.0482], [0.010, 0.0430, 0.0435], [0.032, 0.026, 0.026]], 24), _m_tunic)
+		_mesh(arm, MeshKit.ring(0.0480, 0.0490, Vector2(0.0050, 0.0055), 22), _m_gold, Vector3(0, -0.090, 0))
 		var elbow := _joint(arm, Vector3(0, -0.255, 0), "Elbow%d" % i)
 		elbows.append(elbow)
 		_ball(elbow, _m_skin, Vector3.ZERO, Vector3(0.033, 0.034, 0.034))
@@ -300,7 +301,9 @@ func _torso_field(p: Vector3) -> float:
 	var belly: float = SdfMesher.ellipsoid(p, Vector3(0, 0.170, 0.004), Vector3(0.104, 0.115, 0.081))
 	var d: float = SdfMesher.smin(ribs, belly, 0.06)
 	# shoulder girdle sloping from the neck out to the arm
-	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.055, 0.440, -0.006), Vector3(0.150, 0.426, -0.004), 0.040, 0.044), 0.040)
+	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.050, 0.442, -0.006), Vector3(0.138, 0.414, -0.004), 0.038, 0.040), 0.040)
+	# ...and rounding off over the joint itself, so that the arm turns inside it whichever way it goes
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(SHOULDER.x, SHOULDER.y - 0.004, 0.0), Vector3(0.0475, 0.0500, 0.0490)), 0.022)
 	# bust: sits on the ribcage at mid upper-arm height, blended so it reads as part of the chest
 	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(0.056, 0.350, 0.054), Vector3(0.050, 0.052, 0.044)), 0.035)
 	return d
@@ -308,8 +311,8 @@ func _torso_field(p: Vector3) -> float:
 
 ## Upper arm in shoulder space, hanging down -Y to the elbow at y = -0.255.
 func _upper_arm_field(p: Vector3) -> float:
-	var d: float = SdfMesher.cone(p, Vector3.ZERO, Vector3(0, -0.255, 0), 0.040, 0.030)
-	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.035, 0), Vector3(0.045, 0.070, 0.046)), 0.03)
+	var d: float = SdfMesher.cone(p, Vector3(0, -0.030, 0), Vector3(0, -0.255, 0), 0.033, 0.030)      # (its top is hidden in the sleeve, and well inside it)
+	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.075, 0), Vector3(0.036, 0.060, 0.037)), 0.02)
 	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.130, 0.006), Vector3(0.035, 0.085, 0.036)), 0.03)
 	return d
 
