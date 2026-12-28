@@ -105,6 +105,7 @@ const STEP_US := 12000                    # how long the making may hold up a fr
 
 
 func _exit_tree() -> void:
+	MeshKit.holding = false
 	if _making != null:
 		_making.free()
 
@@ -146,9 +147,13 @@ func _make(target: String) -> Node3D:
 	if not in_steps or not file in STEPPED:
 		return script.new()
 	_making = script.new(false)
+	_making.set("patient", true)
 	var since: int = Time.get_ticks_usec()
 	for step: Callable in _making.call("steps"):
-		step.call()
+		var t0: int = Time.get_ticks_usec()
+		await step.call()
+		if OS.get_cmdline_user_args().has("laps"):
+			print("       %-34s %d ms" % [step.get_method(), (Time.get_ticks_usec() - t0) / 1000])
 		if Time.get_ticks_usec() - since > STEP_US:
 			await get_tree().process_frame
 			since = Time.get_ticks_usec()
@@ -157,6 +162,7 @@ func _make(target: String) -> Node3D:
 			_making = null
 			return null
 	var made: Node3D = _making
+	made.set("patient", false)
 	_making = null
 	return made
 
@@ -189,8 +195,10 @@ func goto(target: String, instant: bool = false) -> void:
 		for i in 2:
 			await get_tree().process_frame          # (it has to be on the screen before the work begins)
 	var began: int = Time.get_ticks_msec()
+	MeshKit.holding = true
 	var made: Node3D = await _make(target)
 	if made == null:
+		MeshKit.holding = false
 		_busy = false
 		hud.loading = false
 		return
@@ -198,6 +206,7 @@ func goto(target: String, instant: bool = false) -> void:
 	area.name = "Area"
 	area_name = target
 	add_child(area)
+	MeshKit.holding = false
 	_took[target] = (Time.get_ticks_msec() - began) / 1000.0
 	hud.loading = false
 	await _arrive(prev, instant)

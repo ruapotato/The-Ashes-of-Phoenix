@@ -593,35 +593,29 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 ## so those are given one first. Always merge through this.
 ## With `tinted`, one that has no vertex colours is given white ones: SurfaceTool would fill them in as black.
 static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D, tinted: bool = false) -> void:
+	var arr: Array = MeshKit.peek(m, surface)
 	if m is ArrayMesh and not xf.basis.get_scale().is_equal_approx(Vector3.ONE):
-		m = _rescaled(m as ArrayMesh, surface, xf.basis)
-		surface = 0
+		arr = _rescaled(m as ArrayMesh, surface, arr, xf.basis)
 	if tinted and not _has_colours(m, surface):
-		var a: Array = m.surface_get_arrays(surface)
 		var white := PackedColorArray()
-		white.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		white.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
 		white.fill(Color.WHITE)
-		a[Mesh.ARRAY_COLOR] = white
-		var w := ArrayMesh.new()
-		w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-		m = w
-		surface = 0
-	if m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
+		arr = arr.duplicate()
+		arr[Mesh.ARRAY_COLOR] = white
+	if arr[Mesh.ARRAY_INDEX] == null:
 		var t := SurfaceTool.new()
-		t.create_from(m, surface)
+		t.create_from_arrays(arr)
 		t.index()
-		st.append_from(t.commit(), 0, xf)
-	else:
-		st.append_from(m, surface, xf)
+		arr = t.commit_to_arrays()
+	st.append_from(MeshKit.source(arr), 0, xf)
 
 
 ## A piece carries its own length and width (MeshKit): where it is merged larger or smaller than it was made, so are they.
-static func _rescaled(m: ArrayMesh, surface: int, b: Basis) -> ArrayMesh:
+static func _rescaled(m: ArrayMesh, surface: int, arr: Array, b: Basis) -> Array:
 	var has: int = Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FORMAT_TEX_UV2
 	if (m.surface_get_format(surface) & has) != has or m.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
-		return m if surface == 0 and m.get_surface_count() == 1 else _only(m, surface)
-	var arr: Array = m.surface_get_arrays(surface)
-	var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+		return arr
+	var uv2: PackedVector2Array = (arr[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).duplicate()
 	var tan: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var last := Vector3.INF
@@ -641,15 +635,8 @@ static func _rescaled(m: ArrayMesh, surface: int, b: Basis) -> ArrayMesh:
 		w.x = floorf(w.x / 256.0) * 256.0 + clampf(fmod(w.x, 256.0) + more.x, 0.0, 255.0)
 		w.y = floorf(w.y / 1024.0) * 1024.0 + clampf(fmod(w.y, 1024.0) + more.y, 0.0, 1023.0)
 		uv2[i] = w + at
-	arr[Mesh.ARRAY_TEX_UV2] = uv2
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
-
-
-static func _only(m: ArrayMesh, surface: int) -> ArrayMesh:
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(m.surface_get_primitive_type(surface), m.surface_get_arrays(surface))
+	var out: Array = arr.duplicate()
+	out[Mesh.ARRAY_TEX_UV2] = uv2
 	return out
 
 
@@ -696,7 +683,7 @@ static func bake(root: Node3D) -> void:
 			root.remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
-		merged.mesh = st.commit()
+		merged.mesh = MeshKit.made(st.commit_to_arrays())
 		merged.material_override = key2
 		merged.cast_shadow = shadows as GeometryInstance3D.ShadowCastingSetting
 		root.add_child(merged)
@@ -770,7 +757,7 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 			mi2.get_parent().remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
-		merged.mesh = st.commit()
+		merged.mesh = MeshKit.made(st.commit_to_arrays())
 		merged.material_override = key2[0]
 		merged.cast_shadow = int(key2[3]) as GeometryInstance3D.ShadowCastingSetting
 		holder.add_child(merged)

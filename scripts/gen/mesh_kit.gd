@@ -16,6 +16,97 @@ enum { FLAT = 1, END = 2, ROUND = 3 }
 const SOLID := 0.34          # the cut end of anything thicker than this is a side made of boards, not end grain
 
 
+# ---- what a mesh was made of
+#
+# Asking a mesh what is in it (surface_get_arrays, SurfaceTool.append_from, create_trimesh_shape) fetches it back from the graphics
+# card, and waits for that: a third of a millisecond each time, thousands of times for a village. So while a place is being made
+# (`holding`, set by Main) whatever is made here is also kept in memory, and read from there by arrays(), source() and trimesh().
+
+static var holding := false:
+	set(v):
+		holding = v
+		_lock.lock()
+		_held.clear()
+		_lock.unlock()
+static var _held: Dictionary = {}          # [the mesh's instance id, surface] -> its arrays
+static var _lock := Mutex.new()            # (some places make their meshes on several cores)
+
+
+## Arrays dressed as a mesh, for those who will only take a mesh. Nothing of it ever goes to the graphics card.
+class Source extends Mesh:
+	var arr: Array
+
+	func _get_surface_count() -> int:
+		return 1
+
+	func _surface_get_arrays(_i: int) -> Array:
+		return arr
+
+	func _surface_get_format(_i: int) -> int:
+		var has := 0
+		for k in arr.size():
+			if arr[k] != null:
+				has |= 1 << k
+		return has
+
+	func _surface_get_primitive_type(_i: int) -> int:
+		return Mesh.PRIMITIVE_TRIANGLES
+
+	func _surface_get_array_len(_i: int) -> int:
+		return (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+
+	func _surface_get_array_index_len(_i: int) -> int:
+		return (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if arr[Mesh.ARRAY_INDEX] != null else 0
+
+
+## A mesh of triangles from its arrays.
+static func made(arr: Array) -> ArrayMesh:
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	if holding:
+		_lock.lock()
+		_held[[m.get_instance_id(), 0]] = arr
+		_lock.unlock()
+	return m
+
+
+## What a mesh is made of, to be read and not written to.
+static func peek(m: Mesh, surface: int = 0) -> Array:
+	if not holding or not m is ArrayMesh:
+		return m.surface_get_arrays(surface)
+	var key: Array = [m.get_instance_id(), surface]
+	_lock.lock()
+	var arr: Array = _held.get(key, [])
+	_lock.unlock()
+	if arr.is_empty():
+		arr = m.surface_get_arrays(surface)
+		_lock.lock()
+		_held[key] = arr
+		_lock.unlock()
+	return arr
+
+
+## The same, in a copy that may be changed.
+static func arrays(m: Mesh, surface: int = 0) -> Array:
+	return peek(m, surface).duplicate(true)
+
+
+static func source(arr: Array) -> Source:
+	var s := Source.new()
+	s.arr = arr
+	return s
+
+
+## SurfaceTool.append_from, by way of what is held.
+static func add(st: SurfaceTool, m: Mesh, xf: Transform3D = Transform3D.IDENTITY, surface: int = 0) -> void:
+	st.append_from(source(peek(m, surface)), 0, xf)
+
+
+## The solid shape of a mesh.
+static func trimesh(m: Mesh) -> ConcavePolygonShape3D:
+	return source(peek(m)).create_trimesh_shape() if m.get_surface_count() == 1 else m.create_trimesh_shape()
+
+
 ## The whole numbers for a face; add Vector2(along, across) / Vector2(long, wide) through _in.
 static func _code(sort: int, seed_: int, wide: float, long: float) -> Vector2:
 	return Vector2(sort * 256 + clampi(roundi(log(maxf(long, 0.005) * 200.0) / log(2.0) * 16.0), 0, 255), (seed_ & 3) * 1024 + clampi(roundi(log(maxf(wide, 0.005) * 200.0) / log(2.0) * 64.0), 0, 1023))
@@ -47,7 +138,7 @@ static func box_face(size: Vector3, normal_axis: int) -> Array:
 
 ## Gives a flat-sided mesh a frame that runs along `along`, each vertex by its own normal.
 static func framed(m: ArrayMesh, along: Vector3, seed_: int = 1) -> ArrayMesh:
-	var arr: Array = m.surface_get_arrays(0)
+	var arr: Array = arrays(m)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var box: AABB = m.get_aabb()
@@ -67,14 +158,12 @@ static func framed(m: ArrayMesh, along: Vector3, seed_: int = 1) -> ArrayMesh:
 		tan.append_array([run.x, run.y, run.z, 1.0])
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_TANGENT] = tan
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
+	return made(arr)
 
 
 ## Vertices that lie in one place are given one normal (a tube has a seam down its back, and its ends are pieces of their own).
 static func weld(m: ArrayMesh, by: PackedVector3Array) -> ArrayMesh:
-	var arr: Array = m.surface_get_arrays(0)
+	var arr: Array = arrays(m)
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var sum: Dictionary = {}
 	for i in by.size():
@@ -83,9 +172,7 @@ static func weld(m: ArrayMesh, by: PackedVector3Array) -> ArrayMesh:
 	for i2 in by.size():
 		n[i2] = (sum[Vector3i((by[i2] * 2000.0).round())] as Vector3).normalized()
 	arr[Mesh.ARRAY_NORMAL] = n
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
+	return made(arr)
 
 
 ## Builds an indexed, smooth-shaded mesh; normals are computed here. The last two are the piece's own frame, if it has one.
@@ -113,9 +200,7 @@ static func build(verts: PackedVector3Array, uvs: PackedVector2Array, idx: Packe
 	if uv2.size() == verts.size():          # (the piece's own frame, see the top of this file)
 		arr[Mesh.ARRAY_TEX_UV2] = uv2
 		arr[Mesh.ARRAY_TANGENT] = tan
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
+	return made(arr)
 
 
 ## Sweeps an elliptical cross-section along a path.
@@ -260,9 +345,7 @@ static func _tube_mesh(verts: PackedVector3Array, uvs: PackedVector2Array, idx: 
 	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
+	return made(arr)
 
 
 ## Vertical lathe-like shape: profile entries are [y, width, depth].
@@ -378,15 +461,14 @@ static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, ra
 			idx.append_array(PackedInt32Array([a, a + 2, a + 1, a + 1, a + 2, a + 3]))
 		var last: int = base + segs * 2
 		idx.append_array(PackedInt32Array([last, last + 2, last + 1]))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = norms
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_TEX_UV2] = uv2s
-	arrays[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var arrays_: Array = []
+	arrays_.resize(Mesh.ARRAY_MAX)
+	arrays_[Mesh.ARRAY_VERTEX] = verts
+	arrays_[Mesh.ARRAY_NORMAL] = norms
+	arrays_[Mesh.ARRAY_TEX_UV] = uvs
+	arrays_[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays_[Mesh.ARRAY_INDEX] = idx
+	var mesh: ArrayMesh = made(arrays_)
 	mesh.custom_aabb = mesh.get_aabb().grow(0.2)
 	return mesh
 
@@ -415,7 +497,7 @@ static func shaped_plank(length: float, w0: float, w1: float, thick: float) -> A
 			st.set_uv(Vector2(0.5, 0.5))
 			st.add_vertex(q[k])
 	st.index()          # (merging mixes this with indexed meshes: an unindexed one would be dropped)
-	return framed(st.commit(), Vector3.RIGHT, int(length * 31.0 + w0 * 77.0))
+	return framed(made(st.commit_to_arrays()), Vector3.RIGHT, int(length * 31.0 + w0 * 77.0))
 
 
 static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, seed_: int = 1) -> ArrayMesh:
@@ -494,9 +576,7 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 	arr[Mesh.ARRAY_TANGENT] = tan
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
+	return made(arr)
 
 
 ## Lumpy organic sphere (radius ~1): tree canopies, bushes, smooth boulders.
@@ -649,7 +729,7 @@ static func gem(sides: int = 6, radius: float = 0.5, top: float = 0.9, bottom: f
 		_tri(st, u0, u1, l0)
 		_tri(st, u1, l1, l0)
 	st.index()          # (or merging it with indexed meshes would drop it)
-	return st.commit()
+	return made(st.commit_to_arrays())
 
 
 ## Lumpy flat-shaded boulder.
@@ -677,4 +757,4 @@ static func rock(rng: RandomNumberGenerator, rough: float = 0.25) -> ArrayMesh:
 			out.append(v * float(jitter[key]))
 		_tri(st, out[0], out[1], out[2])
 	st.index()          # (or merging it with indexed meshes would drop it)
-	return st.commit()
+	return made(st.commit_to_arrays())
