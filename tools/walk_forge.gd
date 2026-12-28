@@ -1652,10 +1652,10 @@ func _s_court() -> bool:
 		await use("Lay a hand on the great anvil", Vector3(0, 0, -30.4))
 		await travel("c_nw")
 		await use("Try the door", Vector3(-16.0, 0, -42.6))
-		check("the hammers' door is barred from the other side", msgs[-1].contains("Barred"))
+		check("the hammers' door is barred from the other side", msgs[-1].contains("won't open"))
 		await travel("c_n")
 		await use("Open the great door", Vector3(0, 0, -42.4))
-		check("the great door refuses without the boss key", msgs[-1].contains("burning feather"))
+		check("the great door refuses without the boss key", msgs[-1].contains("won't open"))
 		await use("Read the chalk", Vector3(3.6, 0, -41.4))
 		await travel("c_ne")
 		await push(Vector3(0, 0, -1), 1.5)
@@ -2648,7 +2648,7 @@ func _extras() -> void:
 	await tp(Vector3(0, 0.1, -42.4))
 	_calm()
 	var okb: bool = await use("Open the great door", Vector3(0, 0, -42.4), 0.6)
-	check("the great door without the boss key: refused", okb and msgs[-1].contains("burning feather"))
+	check("the great door without the boss key: refused", okb and msgs[-1].contains("won't open"))
 
 	# ---------------------------------------------------------------- D. ash-gated things, tried in the flesh
 	print("---- D. every ash-gated thing, WITHOUT ash form")

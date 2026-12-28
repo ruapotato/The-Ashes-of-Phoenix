@@ -426,6 +426,8 @@ func _die(words: String) -> void:
 	_stop_swimming()
 	get_tree().call_group("main", "respawn")
 	await get_tree().physics_frame
+	while main != null and is_instance_valid(main) and bool(main.get("_busy")):
+		await get_tree().physics_frame          # (she is being taken somewhere else altogether)
 	velocity = Vector3.ZERO
 	_floor_y = global_position.y
 	if screen != null:

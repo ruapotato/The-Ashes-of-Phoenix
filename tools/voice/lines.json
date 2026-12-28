@@ -910,12 +910,12 @@
   "src": "world/barrow:_rest"
  },
  {
-  "id": "e5c942b63ff0",
-  "text": "This stone door has no handle, only a thin slot the width of a blade.\n\nYou have nothing to put in it.",
+  "id": "154f088837d7",
+  "text": "It won't open.",
   "parts": [
    [
     "narrator",
-    "This stone door has no handle, only a thin slot the width of a blade.\n\nYou have nothing to put in it."
+    "It won't open."
    ]
   ],
   "speaker": "narrator",
@@ -1029,45 +1029,6 @@
   "speaker": "narrator",
   "tier": 1,
   "src": "world/caged_phoenix:_init"
- },
- {
-  "id": "08c064eecddc",
-  "text": "The cage breaks open and falls to ash. The phoenix looks at you for a moment, then flies up into the sky.",
-  "parts": [
-   [
-    "narrator",
-    "The cage breaks open and falls to ash. The phoenix looks at you for a moment, then flies up into the sky."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/caged_phoenix:_thank"
- },
- {
-  "id": "8ffa2fd0d992",
-  "text": "Locked. The door is held shut by three gold chains and a big lock with a burning feather on it.",
-  "parts": [
-   [
-    "narrator",
-    "Locked. The door is held shut by three gold chains and a big lock with a burning feather on it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/dungeon:locked_door"
- },
- {
-  "id": "009555bb7b82",
-  "text": "Locked. You need a small key to open this door.",
-  "parts": [
-   [
-    "narrator",
-    "Locked. You need a small key to open this door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/dungeon:locked_door"
  },
  {
   "id": "c8e61170cf8d",
@@ -1512,12 +1473,12 @@
   "src": "world/forge:T_HEARTH"
  },
  {
-  "id": "870b94bd15f9",
-  "text": "THE ANVIL COURT\n\nWest: my bedroom, behind the wall.\nEast: the slag race, the great furnace and the baths.\nNorth: do not go in there.\n\nSomeone scratched under that: I MEAN IT.",
+  "id": "ad780013d973",
+  "text": "THE ANVIL COURT\n\nWEST: private.\nEAST: the slag race, the great furnace, the baths.\nNORTH: keep out.",
   "parts": [
    [
     "narrator",
-    "THE ANVIL COURT\n\nWest: my bedroom, behind the wall.\nEast: the slag race, the great furnace and the baths.\nNorth: do not go in there.\n\nSomeone scratched under that: I MEAN IT."
+    "THE ANVIL COURT\n\nWEST: private.\nEAST: the slag race, the great furnace, the baths.\nNORTH: keep out."
    ]
   ],
   "speaker": "narrator",
@@ -1525,12 +1486,12 @@
   "src": "world/forge:T_COURT"
  },
  {
-  "id": "5c45277bb8db",
-  "text": "THE SMITH'S WALL\n\nI built this wall to keep the heat out of my bedroom.\nThere are no shelves on the other side. The way back goes past the hammers.",
+  "id": "d5da797984ab",
+  "text": "THE SMITH'S WALL\n\nNo way through. Go round by the hammers.",
   "parts": [
    [
     "narrator",
-    "THE SMITH'S WALL\n\nI built this wall to keep the heat out of my bedroom.\nThere are no shelves on the other side. The way back goes past the hammers."
+    "THE SMITH'S WALL\n\nNo way through. Go round by the hammers."
    ]
   ],
   "speaker": "narrator",
@@ -1564,12 +1525,12 @@
   "src": "world/forge:T_SLATE"
  },
  {
-  "id": "7d14833b41db",
-  "text": "THE SLAG RACE\n\nThe second stepping stone comes up when the bell stone rings. The smith always rang it from over here, with a bolt of fire.",
+  "id": "5ac84ecf685f",
+  "text": "THE SLAG RACE\n\nThe bell stone raises the second step.",
   "parts": [
    [
     "narrator",
-    "THE SLAG RACE\n\nThe second stepping stone comes up when the bell stone rings. The smith always rang it from over here, with a bolt of fire."
+    "THE SLAG RACE\n\nThe bell stone raises the second step."
    ]
   ],
   "speaker": "narrator",
@@ -1577,12 +1538,12 @@
   "src": "world/forge:T_RACE"
  },
  {
-  "id": "0a1a2340cee0",
-  "text": "THE GREAT FURNACE\n\nThree bolts hold this door shut. To open them, hang three tools on the board next to it: a hammer, a pair of tongs and a horseshoe.\nThere are four of each on the racks. Only one of each has the same shape as the black mark on the board.",
+  "id": "db9293768862",
+  "text": "THE GREAT FURNACE\n\nHAMMER, TONGS, HORSESHOE. Each to its own mark.",
   "parts": [
    [
     "narrator",
-    "THE GREAT FURNACE\n\nThree bolts hold this door shut. To open them, hang three tools on the board next to it: a hammer, a pair of tongs and a horseshoe.\nThere are four of each on the racks. Only one of each has the same shape as the black mark on the board."
+    "THE GREAT FURNACE\n\nHAMMER, TONGS, HORSESHOE. Each to its own mark."
    ]
   ],
   "speaker": "narrator",
@@ -1590,12 +1551,12 @@
   "src": "world/forge:T_FURNACE"
  },
  {
-  "id": "4961ddfb1202",
-  "text": "There is a bowl behind the bars, full of grey ash.\n\nThe sign says: THIS FIRE HEATS THE BATHS, THE CHAIN AND ALL THE BELLOWS.\nIt is still glowing under the ash. It does not need fire, it needs AIR.",
+  "id": "fc38494c4cce",
+  "text": "There is a bowl behind the bars, full of grey ash. It is still glowing underneath.\n\nThe plate says: BATHS, CHAIN, BELLOWS. FEED WITH AIR.",
   "parts": [
    [
     "narrator",
-    "There is a bowl behind the bars, full of grey ash.\n\nThe sign says: THIS FIRE HEATS THE BATHS, THE CHAIN AND ALL THE BELLOWS.\nIt is still glowing under the ash. It does not need fire, it needs AIR."
+    "There is a bowl behind the bars, full of grey ash. It is still glowing underneath.\n\nThe plate says: BATHS, CHAIN, BELLOWS. FEED WITH AIR."
    ]
   ],
   "speaker": "narrator",
@@ -1603,12 +1564,12 @@
   "src": "world/forge:T_PILOT"
  },
  {
-  "id": "22dd6fdb5a13",
-  "text": "THE TEMPERING ROOM\n\nCool the hot metal once in each of the three baths, in the right order:\n\nNever use water first. The metal cracks.\nNever use brine first, either.\nNever use brine right after water.",
+  "id": "c99a76ed98a4",
+  "text": "THE TEMPERING ROOM\n\nOnce in each bath.\n\nNEVER WATER FIRST.\nNEVER BRINE FIRST.\nNEVER BRINE STRAIGHT AFTER WATER.",
   "parts": [
    [
     "narrator",
-    "THE TEMPERING ROOM\n\nCool the hot metal once in each of the three baths, in the right order:\n\nNever use water first. The metal cracks.\nNever use brine first, either.\nNever use brine right after water."
+    "THE TEMPERING ROOM\n\nOnce in each bath.\n\nNEVER WATER FIRST.\nNEVER BRINE FIRST.\nNEVER BRINE STRAIGHT AFTER WATER."
    ]
   ],
   "speaker": "narrator",
@@ -1616,12 +1577,12 @@
   "src": "world/forge:T_BATHS"
  },
  {
-  "id": "a742307f7048",
-  "text": "COAL\n\nThis door stays closed until the fire behind the bars is burning.",
+  "id": "66462b9c1a17",
+  "text": "COAL\n\nOpens when the pilot fire is lit.",
   "parts": [
    [
     "narrator",
-    "COAL\n\nThis door stays closed until the fire behind the bars is burning."
+    "COAL\n\nOpens when the pilot fire is lit."
    ]
   ],
   "speaker": "narrator",
@@ -1642,12 +1603,12 @@
   "src": "world/forge:T_BELLOWS"
  },
  {
-  "id": "68dc3c82f744",
-  "text": "THREE CHIMNEYS\n\nThe smith used one of these to get out. The other two are blocked with soot.\nThere is a sign over each one, but be careful:\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH.",
+  "id": "0e59a9eefcc9",
+  "text": "THREE CHIMNEYS\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH.",
   "parts": [
    [
     "narrator",
-    "THREE CHIMNEYS\n\nThe smith used one of these to get out. The other two are blocked with soot.\nThere is a sign over each one, but be careful:\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
+    "THREE CHIMNEYS\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
    ]
   ],
   "speaker": "narrator",
@@ -1694,12 +1655,12 @@
   "src": "world/forge:T_FLUE"
  },
  {
-  "id": "1ee410395847",
-  "text": "THE RACE GATE\n\nThis winch closes the gate far below. Turn it, and the Slag Race will run dry.",
+  "id": "9da9c54743c6",
+  "text": "THE RACE GATE\n\nShuts off the slag race.",
   "parts": [
    [
     "narrator",
-    "THE RACE GATE\n\nThis winch closes the gate far below. Turn it, and the Slag Race will run dry."
+    "THE RACE GATE\n\nShuts off the slag race."
    ]
   ],
   "speaker": "narrator",
@@ -2188,12 +2149,12 @@
   "src": "world/forge:_pull_lever"
  },
  {
-  "id": "1c71aba58fc7",
-  "text": "Flick: \"There are three empty shapes on that board. And there are so many tools in here!\"",
+  "id": "efe50f768e31",
+  "text": "Flick: \"There are so many tools in here!\"",
   "parts": [
    [
     "flick",
-    "There are three empty shapes on that board. And there are so many tools in here!"
+    "There are so many tools in here!"
    ]
   ],
   "speaker": "flick",
@@ -2487,12 +2448,12 @@
   "src": "world/forge:_build_cell"
  },
  {
-  "id": "d1aef29ed026",
-  "text": "Flick: \"It's too far to glide and too high to jump. But look at the sparks flying up over there!\"",
+  "id": "a5ba573ba8aa",
+  "text": "Flick: \"Look at all those sparks!\"",
   "parts": [
    [
     "flick",
-    "It's too far to glide and too high to jump. But look at the sparks flying up over there!"
+    "Look at all those sparks!"
    ]
   ],
   "speaker": "flick",
@@ -3141,12 +3102,12 @@
   "src": "world/forge_fit:_process"
  },
  {
-  "id": "98b7c23619ed",
-  "text": "THE ASH YARD\n\nBurnt-out ash goes out here. Watch out, because some of it is still hot.",
+  "id": "3f5f51a2a601",
+  "text": "THE ASH YARD\n\nHot ash.",
   "parts": [
    [
     "narrator",
-    "THE ASH YARD\n\nBurnt-out ash goes out here. Watch out, because some of it is still hot."
+    "THE ASH YARD\n\nHot ash."
    ]
   ],
   "speaker": "narrator",
@@ -3154,12 +3115,12 @@
   "src": "world/forge_steps:T_YARD"
  },
  {
-  "id": "1749a91ab356",
-  "text": "THE HAMMERS\n\nThe hammers shake just before they fall.\nWhen one goes up, run under it.",
+  "id": "adfd27917e62",
+  "text": "THE HAMMERS\n\nStand clear when they shake.",
   "parts": [
    [
     "narrator",
-    "THE HAMMERS\n\nThe hammers shake just before they fall.\nWhen one goes up, run under it."
+    "THE HAMMERS\n\nStand clear when they shake."
    ]
   ],
   "speaker": "narrator",
@@ -3167,12 +3128,12 @@
   "src": "world/forge_steps:T_HAMMERS"
  },
  {
-  "id": "1b05f3c72d2e",
-  "text": "THE LADLE CHAIN\n\nThe chain moves while the furnace is burning. You can ride on the ladles.\nWhen a ladle goes under the wall, jump OVER the wall.",
+  "id": "60280fd3e727",
+  "text": "THE LADLE CHAIN\n\nLow walls ahead.",
   "parts": [
    [
     "narrator",
-    "THE LADLE CHAIN\n\nThe chain moves while the furnace is burning. You can ride on the ladles.\nWhen a ladle goes under the wall, jump OVER the wall."
+    "THE LADLE CHAIN\n\nLow walls ahead."
    ]
   ],
   "speaker": "narrator",
@@ -3180,12 +3141,12 @@
   "src": "world/forge_steps:T_CHAIN"
  },
  {
-  "id": "742da828e15e",
-  "text": "THE CASTING FLOOR\n\nWhen the floor is dark, you can walk on it. When it turns orange, leave. When it is white, it burns you.",
+  "id": "4c61faed0072",
+  "text": "THE CASTING FLOOR\n\nDARK: walk. ORANGE: get off. WHITE: burns.",
   "parts": [
    [
     "narrator",
-    "THE CASTING FLOOR\n\nWhen the floor is dark, you can walk on it. When it turns orange, leave. When it is white, it burns you."
+    "THE CASTING FLOOR\n\nDARK: walk. ORANGE: get off. WHITE: burns."
    ]
   ],
   "speaker": "narrator",
@@ -3193,12 +3154,12 @@
   "src": "world/forge_steps:T_CAST"
  },
  {
-  "id": "c8d8ad88d6e6",
-  "text": "THE LIFT SHAFT\n\nThe lift is broken, but you can climb up the ledges.\nJump, grab an edge, and pull yourself up.",
+  "id": "c24296308586",
+  "text": "THE LIFT SHAFT\n\nOut of order.",
   "parts": [
    [
     "narrator",
-    "THE LIFT SHAFT\n\nThe lift is broken, but you can climb up the ledges.\nJump, grab an edge, and pull yourself up."
+    "THE LIFT SHAFT\n\nOut of order."
    ]
   ],
   "speaker": "narrator",
@@ -3228,19 +3189,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge_steps:build_hammers"
- },
- {
-  "id": "7e669113e9f5",
-  "text": "Barred from the other side. You can hear something very heavy going up and down in there.",
-  "parts": [
-   [
-    "narrator",
-    "Barred from the other side. You can hear something very heavy going up and down in there."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 1,
   "src": "world/forge_steps:build_hammers"
  },
@@ -3687,12 +3635,12 @@
   "src": "world/heartwood_boss:_swallow"
  },
  {
-  "id": "0445b2b97952",
-  "text": "THE HIGH RING\n\nEAST: the open branches. Watch out for the wind.\nWEST: the whistling hollow.\n\nThe tap in the wall brings out the shelves, all the way down to the gallery.",
+  "id": "1f4c0ce04f16",
+  "text": "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe tap brings out the shelves.",
   "parts": [
    [
     "narrator",
-    "THE HIGH RING\n\nEAST: the open branches. Watch out for the wind.\nWEST: the whistling hollow.\n\nThe tap in the wall brings out the shelves, all the way down to the gallery."
+    "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe tap brings out the shelves."
    ]
   ],
   "speaker": "narrator",
@@ -3700,12 +3648,12 @@
   "src": "world/heartwood_boughs:T_RING"
  },
  {
-  "id": "8314951cce7e",
-  "text": "THE WINDGATE\n\nThe wind blows, and then it stops for a moment. Walk when it stops.",
+  "id": "231ee0fd56a5",
+  "text": "THE WINDGATE\n\nWalk between the gusts.",
   "parts": [
    [
     "narrator",
-    "THE WINDGATE\n\nThe wind blows, and then it stops for a moment. Walk when it stops."
+    "THE WINDGATE\n\nWalk between the gusts."
    ]
   ],
   "speaker": "narrator",
@@ -3726,12 +3674,12 @@
   "src": "world/heartwood_boughs:T_NESTS"
  },
  {
-  "id": "40a4f5c104a7",
-  "text": "THE WHISTLING HOLLOW\n\nThree holes go north through the wall into the next room. Air moves through all of them.\nOne hole only blows OUT. One only sucks air IN. One does both.\n\nAn egg is small enough to go through.",
+  "id": "45d574a297ee",
+  "text": "THE WHISTLING HOLLOW\n\nThree holes through to the next room: one blows OUT, one sucks IN, one does both.",
   "parts": [
    [
     "narrator",
-    "THE WHISTLING HOLLOW\n\nThree holes go north through the wall into the next room. Air moves through all of them.\nOne hole only blows OUT. One only sucks air IN. One does both.\n\nAn egg is small enough to go through."
+    "THE WHISTLING HOLLOW\n\nThree holes through to the next room: one blows OUT, one sucks IN, one does both."
    ]
   ],
   "speaker": "narrator",
@@ -3739,12 +3687,12 @@
   "src": "world/heartwood_boughs:T_WHISTLE"
  },
  {
-  "id": "b18636be1e2b",
-  "text": "THE TWO NESTS\n\nThere is a nest on this floor. When an egg is in it, the gate at the bottom of the pit stays open. Standing on it does not work.\nBehind that gate is a spring. Wind it up, and the door on THIS floor opens, but only for a short time.\n\nWhen you go back to your egg, the egg is gone, and the gate closes.\nSO THINK ABOUT WHAT YOU NEED DOWN THERE BEFORE YOU COME BACK UP.",
+  "id": "a48d3c66891d",
+  "text": "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens this door, for a short time.",
   "parts": [
    [
     "narrator",
-    "THE TWO NESTS\n\nThere is a nest on this floor. When an egg is in it, the gate at the bottom of the pit stays open. Standing on it does not work.\nBehind that gate is a spring. Wind it up, and the door on THIS floor opens, but only for a short time.\n\nWhen you go back to your egg, the egg is gone, and the gate closes.\nSO THINK ABOUT WHAT YOU NEED DOWN THERE BEFORE YOU COME BACK UP."
+    "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens this door, for a short time."
    ]
   ],
   "speaker": "narrator",
@@ -3752,12 +3700,12 @@
   "src": "world/heartwood_boughs:T_TWO"
  },
  {
-  "id": "e33937940dfa",
-  "text": "THE COUNTERWEIGHT\n\nTwo pans hang on one root. The WEST pan is over a deep hole. The EAST pan goes up to the top of the tree.\n\nThe heavy side goes down, and the light side goes up.\nYou are heavy, and an egg is light.",
+  "id": "d06195fa946f",
+  "text": "THE COUNTERWEIGHT\n\nThe heavy pan goes down. The light pan goes up.",
   "parts": [
    [
     "narrator",
-    "THE COUNTERWEIGHT\n\nTwo pans hang on one root. The WEST pan is over a deep hole. The EAST pan goes up to the top of the tree.\n\nThe heavy side goes down, and the light side goes up.\nYou are heavy, and an egg is light."
+    "THE COUNTERWEIGHT\n\nThe heavy pan goes down. The light pan goes up."
    ]
   ],
   "speaker": "narrator",
@@ -4309,12 +4257,12 @@
   "src": "world/heartwood_galleries:MOTHERS"
  },
  {
-  "id": "5d998187e7f1",
-  "text": "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester's room, behind bars.\nDOWN: the works, and the roots below them.\nUP: the branches, and the great nest.\n\nThree taps fill the vein in the wall. When all of it is glowing, the great door can open.",
+  "id": "5fb0ab18efcc",
+  "text": "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester.\nDOWN: the works, the roots.\nUP: the branches, the great nest.\n\nThree taps fill the vein.",
   "parts": [
    [
     "narrator",
-    "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester's room, behind bars.\nDOWN: the works, and the roots below them.\nUP: the branches, and the great nest.\n\nThree taps fill the vein in the wall. When all of it is glowing, the great door can open."
+    "THE HEART OF THE TREE\n\nWEST: the nursery. EAST: the choir.\nNORTH: the forester.\nDOWN: the works, the roots.\nUP: the branches, the great nest.\n\nThree taps fill the vein."
    ]
   ],
   "speaker": "narrator",
@@ -4322,12 +4270,12 @@
   "src": "world/heartwood_galleries:T_SHAFT"
  },
  {
-  "id": "74b96abe4136",
-  "text": "THE NURSERY\n\nThere are five mothers, five nests and five eggs. A stranger has put its own egg into one of the nests.\n\nFour of the mothers tell the truth. But the mother who is sitting on the strange egg is confused, and she SAYS THE OPPOSITE OF WHAT IS TRUE.\n\nListen to all five. Then take out the egg that does not belong.",
+  "id": "9c7c866e1908",
+  "text": "THE NURSERY\n\nFive mothers, five nests, five eggs. One egg does not belong.\n\nThe mother sitting on it SAYS THE OPPOSITE OF WHAT IS TRUE.",
   "parts": [
    [
     "narrator",
-    "THE NURSERY\n\nThere are five mothers, five nests and five eggs. A stranger has put its own egg into one of the nests.\n\nFour of the mothers tell the truth. But the mother who is sitting on the strange egg is confused, and she SAYS THE OPPOSITE OF WHAT IS TRUE.\n\nListen to all five. Then take out the egg that does not belong."
+    "THE NURSERY\n\nFive mothers, five nests, five eggs. One egg does not belong.\n\nThe mother sitting on it SAYS THE OPPOSITE OF WHAT IS TRUE."
    ]
   ],
   "speaker": "narrator",
@@ -4335,12 +4283,12 @@
   "src": "world/heartwood_galleries:T_NURSERY"
  },
  {
-  "id": "3b780392ad79",
-  "text": "THE CHOIR\n\nWind up the wooden chick and listen to his song. Then sing it back to him. Do this twice.\n\nThe third song is for his mother, and she ALWAYS SANG IT UPSIDE DOWN. When he sings high, you sing low. When he sings low, you sing high.",
+  "id": "afbf7b4121e2",
+  "text": "THE CHOIR\n\nSing his song back to him, twice.\n\nThe third is his mother's. SHE ALWAYS SANG IT UPSIDE DOWN.",
   "parts": [
    [
     "narrator",
-    "THE CHOIR\n\nWind up the wooden chick and listen to his song. Then sing it back to him. Do this twice.\n\nThe third song is for his mother, and she ALWAYS SANG IT UPSIDE DOWN. When he sings high, you sing low. When he sings low, you sing high."
+    "THE CHOIR\n\nSing his song back to him, twice.\n\nThe third is his mother's. SHE ALWAYS SANG IT UPSIDE DOWN."
    ]
   ],
   "speaker": "narrator",
@@ -4348,12 +4296,12 @@
   "src": "world/heartwood_galleries:T_CHOIR"
  },
  {
-  "id": "c28c23049304",
-  "text": "THE FEATHER WALK\n\nThe birds did not use the floor. Some of the nests here are not real nests, so watch out.",
+  "id": "4786e7944153",
+  "text": "THE FEATHER WALK\n\nNot every nest is a nest.",
   "parts": [
    [
     "narrator",
-    "THE FEATHER WALK\n\nThe birds did not use the floor. Some of the nests here are not real nests, so watch out."
+    "THE FEATHER WALK\n\nNot every nest is a nest."
    ]
   ],
   "speaker": "narrator",
@@ -4916,12 +4864,12 @@
   "src": "world/heartwood_roots:T_BLIND"
  },
  {
-  "id": "af336dc3e078",
-  "text": "THE CISTERN\n\nThe tree drinks from here. Any extra sap flows north, under the wall, into the lamp room.\nThere is no door to the lamp room on this side. Only something very small could get in with the sap.",
+  "id": "ec29d40fd5e0",
+  "text": "THE CISTERN\n\nOverflow runs north, under the wall, to the lamp room.",
   "parts": [
    [
     "narrator",
-    "THE CISTERN\n\nThe tree drinks from here. Any extra sap flows north, under the wall, into the lamp room.\nThere is no door to the lamp room on this side. Only something very small could get in with the sap."
+    "THE CISTERN\n\nOverflow runs north, under the wall, to the lamp room."
    ]
   ],
   "speaker": "narrator",
@@ -4942,12 +4890,12 @@
   "src": "world/heartwood_roots:T_COURT"
  },
  {
-  "id": "0a6b31dcdab2",
-  "text": "THE FIRST NEST\n\nThe dish on the floor is a nest for one egg. Standing on it does not work.\nThe east door stays open while there is an egg in the nest.",
+  "id": "7868f2a21eb0",
+  "text": "THE FIRST NEST\n\nRoom for one egg. It holds the east door open.",
   "parts": [
    [
     "narrator",
-    "THE FIRST NEST\n\nThe dish on the floor is a nest for one egg. Standing on it does not work.\nThe east door stays open while there is an egg in the nest."
+    "THE FIRST NEST\n\nRoom for one egg. It holds the east door open."
    ]
   ],
   "speaker": "narrator",
@@ -4955,12 +4903,12 @@
   "src": "world/heartwood_roots:T_NEST"
  },
  {
-  "id": "be57b39a9697",
-  "text": "THE FIRST TAP\n\nThree taps bring sap to the tree: one in the roots, one in the year room, and one in the branches.\nWhen they are closed, the tree sleeps.\nOpen all three, and it will wake up.",
+  "id": "d1d14f04fd95",
+  "text": "THE FIRST TAP\n\nThree taps: the roots, the year room, the branches.",
   "parts": [
    [
     "narrator",
-    "THE FIRST TAP\n\nThree taps bring sap to the tree: one in the roots, one in the year room, and one in the branches.\nWhen they are closed, the tree sleeps.\nOpen all three, and it will wake up."
+    "THE FIRST TAP\n\nThree taps: the roots, the year room, the branches."
    ]
   ],
   "speaker": "narrator",
@@ -4968,12 +4916,12 @@
   "src": "world/heartwood_roots:T_TAP1"
  },
  {
-  "id": "d1ff92489685",
-  "text": "THE LAMP ROOM\n\nThese lamps only light up when something hatches in here.",
+  "id": "4aee2aca0193",
+  "text": "THE LAMP ROOM\n\nLit by hatching.",
   "parts": [
    [
     "narrator",
-    "THE LAMP ROOM\n\nThese lamps only light up when something hatches in here."
+    "THE LAMP ROOM\n\nLit by hatching."
    ]
   ],
   "speaker": "narrator",
@@ -5202,12 +5150,12 @@
   "src": "world/heartwood_roots:_on_cell_lamp"
  },
  {
-  "id": "55c02a2646df",
-  "text": "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift, but only for very light things.",
+  "id": "69b3f0d72c97",
+  "text": "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift. Light things only.",
   "parts": [
    [
     "narrator",
-    "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift, but only for very light things."
+    "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift. Light things only."
    ]
   ],
   "speaker": "narrator",
@@ -5215,12 +5163,12 @@
   "src": "world/heartwood_sapworks:T_POOL"
  },
  {
-  "id": "d37b678f648a",
-  "text": "Words are cut over the door:\n\nSTOREROOM. BARRED FROM THE INSIDE.\n\nSomeone else has written underneath: Who did that?\n\n(There are only bars here, and you can feel air coming through.)",
+  "id": "d85a5289658f",
+  "text": "STOREROOM.\n\nBarred from the inside.",
   "parts": [
    [
     "narrator",
-    "Words are cut over the door:\n\nSTOREROOM. BARRED FROM THE INSIDE.\n\nSomeone else has written underneath: Who did that?\n\n(There are only bars here, and you can feel air coming through.)"
+    "STOREROOM.\n\nBarred from the inside."
    ]
   ],
   "speaker": "narrator",
@@ -5241,12 +5189,12 @@
   "src": "world/heartwood_sapworks:T_SLUICE"
  },
  {
-  "id": "01bb127c2d68",
-  "text": "THE AMBER HALL\n\nThe grating in the stream is open while you stand on the nest by the north wall.\nThe stream can carry small things through it while you wait there.",
+  "id": "66cc5e55bb50",
+  "text": "THE AMBER HALL\n\nThe nest by the north wall opens the grating while you stand on it.",
   "parts": [
    [
     "narrator",
-    "THE AMBER HALL\n\nThe grating in the stream is open while you stand on the nest by the north wall.\nThe stream can carry small things through it while you wait there."
+    "THE AMBER HALL\n\nThe nest by the north wall opens the grating while you stand on it."
    ]
   ],
   "speaker": "narrator",
@@ -5254,12 +5202,12 @@
   "src": "world/heartwood_sapworks:T_AMBER"
  },
  {
-  "id": "224327bab1d1",
-  "text": "THE WEIGH ROOM\n\nThere are nine eggs here. Eight of them are real eggs that have turned to stone. The ninth one is a fake, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nYou can weigh the eggs three times. After that they all move, and you have to start again.\nWhen you are sure, put the fake egg ALONE in the west pan, and let the knocker fall on it.",
+  "id": "df3a8274c4d4",
+  "text": "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker.",
   "parts": [
    [
     "narrator",
-    "THE WEIGH ROOM\n\nThere are nine eggs here. Eight of them are real eggs that have turned to stone. The ninth one is a fake, and it is made of ash.\nASH WEIGHS LESS THAN STONE.\n\nYou can weigh the eggs three times. After that they all move, and you have to start again.\nWhen you are sure, put the fake egg ALONE in the west pan, and let the knocker fall on it."
+    "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker."
    ]
   ],
   "speaker": "narrator",
@@ -5319,30 +5267,17 @@
   "src": "world/heartwood_sapworks:T_PAGE"
  },
  {
-  "id": "9080d4fbf725",
-  "text": "THE LIFT\n\nThis bowl goes up to the high ring when there is enough sap under it.\nIt can carry an egg, but it cannot carry a person.",
+  "id": "67a76479705b",
+  "text": "THE LIFT\n\nRuns when there is sap under it. Eggs only.",
   "parts": [
    [
     "narrator",
-    "THE LIFT\n\nThis bowl goes up to the high ring when there is enough sap under it.\nIt can carry an egg, but it cannot carry a person."
+    "THE LIFT\n\nRuns when there is sap under it. Eggs only."
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
   "src": "world/heartwood_sapworks:T_LIFT"
- },
- {
-  "id": "811be01f03d7",
-  "text": "THE SECOND TAP\n\nThis tap is in the year room.",
-  "parts": [
-   [
-    "narrator",
-    "THE SECOND TAP\n\nThis tap is in the year room."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:T_TAP2"
  },
  {
   "id": "992252e89481",
@@ -5878,12 +5813,12 @@
   "src": "world/heartwood_sapworks:_knock"
  },
  {
-  "id": "117d74ef2078",
-  "text": "Flick: \"These are tree rings! There's one for every year. So the whole floor is like a calendar.\"",
+  "id": "54c949f72e85",
+  "text": "Flick: \"The whole floor is one tree!\"",
   "parts": [
    [
     "flick",
-    "These are tree rings! There's one for every year. So the whole floor is like a calendar."
+    "The whole floor is one tree!"
    ]
   ],
   "speaker": "flick",
@@ -6736,12 +6671,12 @@
   "src": "world/interior:_tolle"
  },
  {
-  "id": "68ee21c87724",
-  "text": "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Please stay out unless you have been called.",
+  "id": "30536d98427f",
+  "text": "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum.",
   "parts": [
    [
     "narrator",
-    "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum. Please stay out unless you have been called."
+    "SOUTH, through the gate: Hearthvale.\nNORTH: the Sanctum."
    ]
   ],
   "speaker": "narrator",
@@ -7022,12 +6957,12 @@
   "src": "world/sanctum:hint"
  },
  {
-  "id": "d1505a523522",
-  "text": "Flick: \"There's so much to count over there. And they don't all look the same.\"",
+  "id": "b77e918192a6",
+  "text": "Flick: \"Hungry, leaving, waiting. That sounds like me!\"",
   "parts": [
    [
     "flick",
-    "There's so much to count over there. And they don't all look the same."
+    "Hungry, leaving, waiting. That sounds like me!"
    ]
   ],
   "speaker": "flick",
@@ -7152,12 +7087,12 @@
   "src": "world/sanctum:_build_cellar"
  },
  {
-  "id": "cdea185566d6",
-  "text": "Flick: \"Look, three stone birds. The sign says only one of them is telling the truth. Let's hear what each one says before we pick.\"",
+  "id": "81dddcd8daa4",
+  "text": "Flick: \"Three stone birds! They look very serious.\"",
   "parts": [
    [
     "flick",
-    "Look, three stone birds. The sign says only one of them is telling the truth. Let's hear what each one says before we pick."
+    "Three stone birds! They look very serious."
    ]
   ],
   "speaker": "flick",
@@ -7347,12 +7282,12 @@
   "src": "world/sanctum:_build_gallery"
  },
  {
-  "id": "bbf27482300d",
-  "text": "THE FLUE\n\nThe chain at the far end puts out the big fire under the Broken Span.\n\nThe crystal opens the gate, but not for long. The fire comes up in three rows, one after another.",
+  "id": "f3fd84decd31",
+  "text": "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long.",
   "parts": [
    [
     "narrator",
-    "THE FLUE\n\nThe chain at the far end puts out the big fire under the Broken Span.\n\nThe crystal opens the gate, but not for long. The fire comes up in three rows, one after another."
+    "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long."
    ]
   ],
   "speaker": "narrator",
@@ -7494,12 +7429,12 @@
   "src": "world/sanctum_returns:SHUTTER_TEXT"
  },
  {
-  "id": "3f37b4b296a2",
-  "text": "THE COUNTING ROOM\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain.",
+  "id": "d248ce3270ab",
+  "text": "COUNT ONLY THE LIVING.\n\nWhat is hungry.\nWhat is leaving.\nWhat is waiting.",
   "parts": [
    [
     "narrator",
-    "THE COUNTING ROOM\n\nLook across the gap and count.\n\nHow many FIRES are burning?\nHow many stone birds on the wall have their WINGS open?\nHow many EGGS are in the nest?\n\nTurn each wheel to its number. Then pull the chain."
+    "COUNT ONLY THE LIVING.\n\nWhat is hungry.\nWhat is leaving.\nWhat is waiting."
    ]
   ],
   "speaker": "narrator",
@@ -7572,20 +7507,12 @@
   "src": "world/sanctum_returns:_build_tally"
  },
  {
-  "id": "c25f5e219dd7",
-  "text": "Flick: \"This one is about counting. That should be easy!\"\n\nHe looks across the gap.\n\nFlick: \"The things we have to count are over there. I can see fires, birds, and some eggs in a nest.\"",
+  "id": "f69a8ec6bc37",
+  "text": "Flick: \"Somebody left the lights on.\"",
   "parts": [
    [
     "flick",
-    "This one is about counting. That should be easy!"
-   ],
-   [
-    "narrator",
-    "He looks across the gap."
-   ],
-   [
-    "flick",
-    "The things we have to count are over there. I can see fires, birds, and some eggs in a nest."
+    "Somebody left the lights on."
    ]
   ],
   "speaker": "flick",
@@ -7593,12 +7520,12 @@
   "src": "world/sanctum_returns:_build_tally"
  },
  {
-  "id": "49c725727bd7",
-  "text": "The chain goes back up, and nothing happens.\n\nNone of the three numbers is right.",
+  "id": "29a8518524c7",
+  "text": "The chain goes back up. Nothing happens.",
   "parts": [
    [
     "narrator",
-    "The chain goes back up, and nothing happens.\n\nNone of the three numbers is right."
+    "The chain goes back up. Nothing happens."
    ]
   ],
   "speaker": "narrator",
@@ -7606,12 +7533,12 @@
   "src": "world/sanctum_returns:_pull_chain"
  },
  {
-  "id": "938f9d56e121",
-  "text": "The chain goes back up, and a bell rings once.\n\nONE of the three numbers is right.",
+  "id": "a89c0c6aa5e4",
+  "text": "The chain goes back up. A bell rings once.",
   "parts": [
    [
     "narrator",
-    "The chain goes back up, and a bell rings once.\n\nONE of the three numbers is right."
+    "The chain goes back up. A bell rings once."
    ]
   ],
   "speaker": "narrator",
@@ -7619,12 +7546,12 @@
   "src": "world/sanctum_returns:_pull_chain"
  },
  {
-  "id": "4cea4d7094d5",
-  "text": "The chain goes back up, and a bell rings twice.\n\nTWO of the three numbers are right.",
+  "id": "50b1d30906a5",
+  "text": "The chain goes back up. A bell rings twice.",
   "parts": [
    [
     "narrator",
-    "The chain goes back up, and a bell rings twice.\n\nTWO of the three numbers are right."
+    "The chain goes back up. A bell rings twice."
    ]
   ],
   "speaker": "narrator",
@@ -7632,12 +7559,12 @@
   "src": "world/sanctum_returns:_pull_chain"
  },
  {
-  "id": "f7c93d0c6183",
-  "text": "Flick: \"Wait, some of those bowls aren't burning. And some of the birds have their wings closed.\"",
+  "id": "402a3f141b8b",
+  "text": "Flick: \"Some of those birds look asleep.\"",
   "parts": [
    [
     "flick",
-    "Wait, some of those bowls aren't burning. And some of the birds have their wings closed."
+    "Some of those birds look asleep."
    ]
   ],
   "speaker": "flick",
@@ -7684,12 +7611,12 @@
   "src": "world/sanctum_steps:COFFER_TEXT"
  },
  {
-  "id": "52a9eb98cea4",
-  "text": "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one.",
+  "id": "a9647aeb85b4",
+  "text": "THE SINKING STONES\n\nThey do not hold for long.",
   "parts": [
    [
     "narrator",
-    "THE SINKING STONES\n\nThese stones are very old, and they cannot hold you for long.\n\nWhen one starts to shake, jump to the next one."
+    "THE SINKING STONES\n\nThey do not hold for long."
    ]
   ],
   "speaker": "narrator",
@@ -7710,12 +7637,12 @@
   "src": "world/sanctum_steps:_build_stones"
  },
  {
-  "id": "e05708417c42",
-  "text": "Flick: \"I think we have to climb. If you can reach an edge with your hands, jump at it and pull yourself up.\"",
+  "id": "2fdeca726a8b",
+  "text": "Flick: \"That's high! Can you reach that edge?\"",
   "parts": [
    [
     "flick",
-    "I think we have to climb. If you can reach an edge with your hands, jump at it and pull yourself up."
+    "That's high! Can you reach that edge?"
    ]
   ],
   "speaker": "flick",
@@ -8744,12 +8671,12 @@
   "src": "world/town:read_board"
  },
  {
-  "id": "0c9494259198",
-  "text": "EAST: Sunreach Field.\n\nThe bridge is broken.",
+  "id": "66ccce0bef88",
+  "text": "EAST: Sunreach Field.\n\nBridge down. Awaiting repairs.",
   "parts": [
    [
     "narrator",
-    "EAST: Sunreach Field.\n\nThe bridge is broken."
+    "EAST: Sunreach Field.\n\nBridge down. Awaiting repairs."
    ]
   ],
   "speaker": "narrator",
@@ -8887,12 +8814,12 @@
   "src": "world/village:_details"
  },
  {
-  "id": "af5cc4298f9c",
-  "text": "Ember's house.\n(Someone has painted underneath: \"Birds, please stay off the roof.\")",
+  "id": "5eeffd78599e",
+  "text": "Ember's house.",
   "parts": [
    [
     "narrator",
-    "Ember's house.\n(Someone has painted underneath: \"Birds, please stay off the roof.\")"
+    "Ember's house."
    ]
   ],
   "speaker": "narrator",
@@ -8982,28 +8909,15 @@
   "src": "world/village_build:_well"
  },
  {
-  "id": "10ac5d2a0e47",
-  "text": "Someone has carved the bark, low down, where a child could reach. The letters are very old:\n\nE WAS HERE\n\nUnder it, in the same handwriting but newer, it says:\n\nE WAS HERE AGAIN",
+  "id": "c345e3958063",
+  "text": "There are lines cut into the bark, one above the other. People here have measured their children against the tree for a very long time.",
   "parts": [
    [
     "narrator",
-    "Someone has carved the bark, low down, where a child could reach. The letters are very old:\n\nE WAS HERE\n\nUnder it, in the same handwriting but newer, it says:\n\nE WAS HERE AGAIN"
+    "There are lines cut into the bark, one above the other. People here have measured their children against the tree for a very long time."
    ]
   ],
   "speaker": "narrator",
-  "tier": 1,
-  "src": "world/village_build:_roost_climb"
- },
- {
-  "id": "3d726fdec94c",
-  "text": "Flick: \"Your name starts with E too. It's probably somebody else, though. Lots of names start with E.\"",
-  "parts": [
-   [
-    "flick",
-    "Your name starts with E too. It's probably somebody else, though. Lots of names start with E."
-   ]
-  ],
-  "speaker": "flick",
   "tier": 1,
   "src": "world/village_build:_roost_climb"
  },
@@ -9177,12 +9091,12 @@
   "src": "world/world_village:_routines"
  },
  {
-  "id": "52ef4ff8b172",
-  "text": "WEST: Hearthvale.\n\nThe low bridge is broken. The stairs of the old bridge are still standing.",
+  "id": "9c02c6febd62",
+  "text": "WEST: Hearthvale.\n\nBridge down. Awaiting repairs.",
   "parts": [
    [
     "narrator",
-    "WEST: Hearthvale.\n\nThe low bridge is broken. The stairs of the old bridge are still standing."
+    "WEST: Hearthvale.\n\nBridge down. Awaiting repairs."
    ]
   ],
   "speaker": "narrator",
@@ -11933,12 +11847,12 @@
   "src": "world/ash_glasshouse:_try_north"
  },
  {
-  "id": "6801c94c7285",
-  "text": "Your key opens one of the locks. The other one needs a key of its own.",
+  "id": "d696a9527c8d",
+  "text": "Your key opens one of the two locks.",
   "parts": [
    [
     "narrator",
-    "Your key opens one of the locks. The other one needs a key of its own."
+    "Your key opens one of the two locks."
    ]
   ],
   "speaker": "narrator",
@@ -12132,12 +12046,12 @@
   "src": "world/ash_places:_lamp_row"
  },
  {
-  "id": "8dab82aad7df",
-  "text": "LAMP ROW: right here.\nTHE BOAT: south.\nTHE SNAG: west. That is the big dead tree.\n\nThere is one more arrow with the word HOME, but it has been scratched out many times.",
+  "id": "7d32dc1eb427",
+  "text": "LAMP ROW.\nSOUTH: the boat.\nWEST: the Snag.",
   "parts": [
    [
     "narrator",
-    "LAMP ROW: right here.\nTHE BOAT: south.\nTHE SNAG: west. That is the big dead tree.\n\nThere is one more arrow with the word HOME, but it has been scratched out many times."
+    "LAMP ROW.\nSOUTH: the boat.\nWEST: the Snag."
    ]
   ],
   "speaker": "narrator",
@@ -13045,12 +12959,12 @@
   "src": "world/ashlands:_walk_round"
  },
  {
-  "id": "d0b662d3bd70",
-  "text": "THE ASHLANDS\n\nThere is nothing in there.\n\nSomeone has written underneath: \"Then who keeps sweeping the step?\"",
+  "id": "0c53a4535471",
+  "text": "THE ASHLANDS\n\nRoad closed.",
   "parts": [
    [
     "narrator",
-    "THE ASHLANDS\n\nThere is nothing in there.\n\nSomeone has written underneath: \"Then who keeps sweeping the step?\""
+    "THE ASHLANDS\n\nRoad closed."
    ]
   ],
   "speaker": "narrator",
@@ -13877,25 +13791,12 @@
   "src": "world/canyon_camp:_sell_tells"
  },
  {
-  "id": "3b56b667e097",
-  "text": "THE WIND, by Barney Tull. DAY 2,914.\n\nMORNING: windy.\nNOON: windy.\nEVENING: very windy.",
+  "id": "aee659d1e88f",
+  "text": "THE WIND, by Barney Tull.\n\nTHE KETTLE, THE REED, GRANDFATHER, THE CROWN: all one wind.\nClose one, and the next one up blows harder.",
   "parts": [
    [
     "narrator",
-    "THE WIND, by Barney Tull. DAY 2,914.\n\nMORNING: windy.\nNOON: windy.\nEVENING: very windy."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_camp:_barney"
- },
- {
-  "id": "1607053aeb34",
-  "text": "Barney has written something at the bottom and underlined it twice:\n\nTHE KETTLE, THE REED, GRANDFATHER AND THE CROWN ALL SHARE ONE WIND.\nWhen you close one, all of its wind goes to the next one up.",
-  "parts": [
-   [
-    "narrator",
-    "Barney has written something at the bottom and underlined it twice:\n\nTHE KETTLE, THE REED, GRANDFATHER AND THE CROWN ALL SHARE ONE WIND.\nWhen you close one, all of its wind goes to the next one up."
+    "THE WIND, by Barney Tull.\n\nTHE KETTLE, THE REED, GRANDFATHER, THE CROWN: all one wind.\nClose one, and the next one up blows harder."
    ]
   ],
   "speaker": "narrator",
@@ -15170,12 +15071,12 @@
   "src": "world/field:_town"
  },
  {
-  "id": "1b868a766c83",
-  "text": "NORTH: the Pyre Pass.\n\nThe road is closed. We tried to melt the rocks, but our fires are not hot enough.",
+  "id": "520aef5557a9",
+  "text": "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall.",
   "parts": [
    [
     "narrator",
-    "NORTH: the Pyre Pass.\n\nThe road is closed. We tried to melt the rocks, but our fires are not hot enough."
+    "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall."
    ]
   ],
   "speaker": "narrator",
@@ -15194,19 +15095,6 @@
   "speaker": "narrator",
   "tier": 2,
   "src": "world/field:on_flare"
- },
- {
-  "id": "dc59db488601",
-  "text": "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island.",
-  "parts": [
-   [
-    "narrator",
-    "HERON'S WATCH\n\nThe ferryman kept his lamp here, and watched the island."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/field:_watchtower"
  },
  {
   "id": "07de2c8827d0",
@@ -15772,12 +15660,12 @@
   "src": "world/gorge_folk:_yard"
  },
  {
-  "id": "9e2b886ba59a",
-  "text": "THE LOW BRIDGE.\n\nNO PART OF THIS BRIDGE HAS FALLEN DOWN FOR 21,914 DAYS.\n\nWe are sorry about the bridge.\n- the Trestles",
+  "id": "f7f16b37a36b",
+  "text": "THE LOW BRIDGE\n\nBridge down. Awaiting repairs.\n- the Trestles",
   "parts": [
    [
     "narrator",
-    "THE LOW BRIDGE.\n\nNO PART OF THIS BRIDGE HAS FALLEN DOWN FOR 21,914 DAYS.\n\nWe are sorry about the bridge.\n- the Trestles"
+    "THE LOW BRIDGE\n\nBridge down. Awaiting repairs.\n- the Trestles"
    ]
   ],
   "speaker": "narrator",
@@ -16620,12 +16508,12 @@
   "src": "world/gorge_places:_stairs"
  },
  {
-  "id": "e5f7d39d72c4",
-  "text": "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nThe bridge is CLOSED FOR REPAIRS, sorry.",
+  "id": "691693d4ceae",
+  "text": "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nBridge down. Awaiting repairs.",
   "parts": [
    [
     "narrator",
-    "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nThe bridge is CLOSED FOR REPAIRS, sorry."
+    "UP: SUNREACH FIELD.\nDOWN: the Trestle family.\n\nBridge down. Awaiting repairs."
    ]
   ],
   "speaker": "narrator",
@@ -16862,12 +16750,12 @@
   "src": "world/gorge_places:_logs"
  },
  {
-  "id": "d7ec085ae30e",
-  "text": "THE HEAD\n\nRAFTS start here. Follow the song.\nIF YOU ARE WALKING, take the path back down.",
+  "id": "27d25d6a49c5",
+  "text": "THE HEAD\n\nRAFTS start here.\nFOOTPATH: back down.",
   "parts": [
    [
     "narrator",
-    "THE HEAD\n\nRAFTS start here. Follow the song.\nIF YOU ARE WALKING, take the path back down."
+    "THE HEAD\n\nRAFTS start here.\nFOOTPATH: back down."
    ]
   ],
   "speaker": "narrator",
@@ -16875,12 +16763,12 @@
   "src": "world/gorge_places:_signs"
  },
  {
-  "id": "e8e4ebb69b38",
-  "text": "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.\n\nThe river only goes one way, but this path goes both ways.",
+  "id": "cfa9069c4329",
+  "text": "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.",
   "parts": [
    [
     "narrator",
-    "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool.\n\nThe river only goes one way, but this path goes both ways."
+    "UPSTREAM: the bridge pool, the stairs, the Head.\nDOWNSTREAM: the last pool."
    ]
   ],
   "speaker": "narrator",
@@ -17044,30 +16932,17 @@
   "src": "world/gorge_river:_wicket"
  },
  {
-  "id": "827c2f2630b4",
-  "text": "THIS WAY DOWN\n\nWe are sorry about the bridge.\n- the Trestles\n\n(A child has added in crayon: \"There is a RIVER!\")",
+  "id": "d1e127820732",
+  "text": "BRIDGE DOWN\n\nAwaiting repairs.",
   "parts": [
    [
     "narrator",
-    "THIS WAY DOWN\n\nWe are sorry about the bridge.\n- the Trestles\n\n(A child has added in crayon: \"There is a RIVER!\")"
+    "BRIDGE DOWN\n\nAwaiting repairs."
    ]
   ],
   "speaker": "narrator",
   "tier": 2,
   "src": "world/gorge_stair:_dressing"
- },
- {
-  "id": "76a2c8b21000",
-  "text": "Flick: \"It's all wet down there. I don't think we have the means.\"",
-  "parts": [
-   [
-    "flick",
-    "It's all wet down there. I don't think we have the means."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 2,
-  "src": "world/gorge_stair:_physics_process"
  },
  {
   "id": "02c8951e3933",
@@ -18001,19 +17876,6 @@
   "src": "world/pyre_mine:_no_flame"
  },
  {
-  "id": "23e1d1eafe8a",
-  "text": "Someone added in pencil: \"But it's great to watch from the other side of the room! - Amos, No. 17\"",
-  "parts": [
-   [
-    "narrator",
-    "Someone added in pencil: \"But it's great to watch from the other side of the room! - Amos, No. 17\""
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_mine:_no_flame"
- },
- {
   "id": "84946eea05a4",
   "text": "Flick: \"The blue air was going the right way, and then it hit that candle and blew up.\"",
   "parts": [
@@ -18040,25 +17902,12 @@
   "src": "world/pyre_mine:_breathing"
  },
  {
-  "id": "ce2943de2e4a",
-  "text": "THE LONG ROOM\n\nBlue air comes out of the crack in the south wall about every ten seconds. The wind carries it north.\n\nIt used to reach the wall at the far end.",
+  "id": "38412596f25d",
+  "text": "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos.",
   "parts": [
    [
     "narrator",
-    "THE LONG ROOM\n\nBlue air comes out of the crack in the south wall about every ten seconds. The wind carries it north.\n\nIt used to reach the wall at the far end."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_mine:_breathing"
- },
- {
-  "id": "55f07be5465a",
-  "text": "It does not get that far anymore, because AMOS eats his lunch in here and lights a candle.",
-  "parts": [
-   [
-    "narrator",
-    "It does not get that far anymore, because AMOS eats his lunch in here and lights a candle."
+    "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos."
    ]
   ],
   "speaker": "narrator",
@@ -18378,25 +18227,12 @@
   "src": "world/pyre_road:_foot"
  },
  {
-  "id": "79ee6e3bcf9e",
-  "text": "THE NUMBER TWO MINE IS CLOSED.\n\nReason: something is KNOCKING down there.",
+  "id": "68bb537ec121",
+  "text": "THE NUMBER TWO MINE IS CLOSED.\n\nDANGER: blue air. NO FIRE.",
   "parts": [
    [
     "narrator",
-    "THE NUMBER TWO MINE IS CLOSED.\n\nReason: something is KNOCKING down there."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_road:_workings"
- },
- {
-  "id": "f06825a50d1b",
-  "text": "Someone else wrote underneath: \"BLUE AIR IS GAS. Fire makes it explode, so stay far away from it. - Amos, No. 17\"",
-  "parts": [
-   [
-    "narrator",
-    "Someone else wrote underneath: \"BLUE AIR IS GAS. Fire makes it explode, so stay far away from it. - Amos, No. 17\""
+    "THE NUMBER TWO MINE IS CLOSED.\n\nDANGER: blue air. NO FIRE."
    ]
   ],
   "speaker": "narrator",
@@ -18430,12 +18266,12 @@
   "src": "world/pyre_road:_workings"
  },
  {
-  "id": "0006c49845be",
-  "text": "THE HIGH ROAD\n\nThis road goes to the FORGE. Hot steam blows out of the ground.\nFirst it is QUIET, then it RUMBLES, and then it ROARS. Cross while it is QUIET.\nIf you see PEBBLES falling, big rocks are coming. Get out of the way.\n- Silas Grice",
+  "id": "97ea8c9cff18",
+  "text": "THE HIGH ROAD\n\nTo the Forge.\n\nDANGER: steam and falling rocks. Cross when it is quiet.",
   "parts": [
    [
     "narrator",
-    "THE HIGH ROAD\n\nThis road goes to the FORGE. Hot steam blows out of the ground.\nFirst it is QUIET, then it RUMBLES, and then it ROARS. Cross while it is QUIET.\nIf you see PEBBLES falling, big rocks are coming. Get out of the way.\n- Silas Grice"
+    "THE HIGH ROAD\n\nTo the Forge.\n\nDANGER: steam and falling rocks. Cross when it is quiet."
    ]
   ],
   "speaker": "narrator",
@@ -18672,25 +18508,12 @@
   "src": "world/pyre_road:_tank_house"
  },
  {
-  "id": "9e4f1fbbdb7d",
-  "text": "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread.",
+  "id": "f92608f4c402",
+  "text": "TANK HOUSE. PRIVATE.\n\nIt won't open. The water runs in through a small hole at one end, and out at the other.",
   "parts": [
    [
     "narrator",
-    "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_road:_tank_house"
- },
- {
-  "id": "1231cb2dc0b2",
-  "text": "A note on the door says: \"Gone to dinner. The water let me out.\"",
-  "parts": [
-   [
-    "narrator",
-    "A note on the door says: \"Gone to dinner. The water let me out.\""
+    "TANK HOUSE. PRIVATE.\n\nIt won't open. The water runs in through a small hole at one end, and out at the other."
    ]
   ],
   "speaker": "narrator",
@@ -18711,12 +18534,12 @@
   "src": "world/pyre_road:_ride_rope"
  },
  {
-  "id": "f64af3f92b13",
-  "text": "THE ASH RUN\n\nThis slide only goes DOWN. It is the fastest way to Cinderford.\nThe board belongs to the Grice family. Please leave it where you found it.",
+  "id": "f877ffb4b363",
+  "text": "THE ASH RUN\n\nDOWN to Cinderford. No way back up.",
   "parts": [
    [
     "narrator",
-    "THE ASH RUN\n\nThis slide only goes DOWN. It is the fastest way to Cinderford.\nThe board belongs to the Grice family. Please leave it where you found it."
+    "THE ASH RUN\n\nDOWN to Cinderford. No way back up."
    ]
   ],
   "speaker": "narrator",
@@ -19309,12 +19132,12 @@
   "src": "world/pyre_town:flare_up"
  },
  {
-  "id": "c13145bf6734",
-  "text": "This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING.",
+  "id": "70f3ac037ec2",
+  "text": "This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. DANGER: BLUE AIR.",
   "parts": [
    [
     "narrator",
-    "This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. SOMETHING IS KNOCKING."
+    "This lift goes down to mine Number Two. It is locked from below, and there is a sign:\n\nCLOSED. DANGER: BLUE AIR."
    ]
   ],
   "speaker": "narrator",
@@ -20061,25 +19884,12 @@
   "src": "world/pyre_water:_tarn"
  },
  {
-  "id": "eee6c14ea67b",
-  "text": "THE WATER SHELF\n\nThe water runs from the lake to the wheel, 74 yards. No swimming.",
+  "id": "6bd230841c04",
+  "text": "THE WATER SHELF\n\nFrom the lake to the wheel. No swimming.\n\nTurn a board to close a channel.",
   "parts": [
    [
     "narrator",
-    "THE WATER SHELF\n\nThe water runs from the lake to the wheel, 74 yards. No swimming."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_water:_tarn"
- },
- {
-  "id": "fedb069c8854",
-  "text": "There is more, in smaller letters: \"Water takes the first way out it finds. TURN A BOARD TO CLOSE THAT WAY.\"",
-  "parts": [
-   [
-    "narrator",
-    "There is more, in smaller letters: \"Water takes the first way out it finds. TURN A BOARD TO CLOSE THAT WAY.\""
+    "THE WATER SHELF\n\nFrom the lake to the wheel. No swimming.\n\nTurn a board to close a channel."
    ]
   ],
   "speaker": "narrator",
@@ -20650,12 +20460,12 @@
   "src": "world/shore_cave:_larder"
  },
  {
-  "id": "ca601d6e4f47",
-  "text": "THE UPSIDE-DOWN ROOM\n\nWater runs down and collects at the bottom. Everyone knows that.\nUnder water, AIR does the opposite. It runs UP and collects at the top.\nThat is why the gutters are on the ceiling here, and the bucket is upside down.\n\nPull up the shell, and you will see.",
+  "id": "0d6d43633919",
+  "text": "THE UPSIDE-DOWN ROOM\n\nUnder water, air runs UP and collects at the top.\nThe gutters are on the ceiling.",
   "parts": [
    [
     "narrator",
-    "THE UPSIDE-DOWN ROOM\n\nWater runs down and collects at the bottom. Everyone knows that.\nUnder water, AIR does the opposite. It runs UP and collects at the top.\nThat is why the gutters are on the ceiling here, and the bucket is upside down.\n\nPull up the shell, and you will see."
+    "THE UPSIDE-DOWN ROOM\n\nUnder water, air runs UP and collects at the top.\nThe gutters are on the ceiling."
    ]
   ],
   "speaker": "narrator",
@@ -22299,12 +22109,12 @@
   "src": "world/shore_tale:_places"
  },
  {
-  "id": "c856d8a03539",
-  "text": "THE HOLM\n\nTake off your boots if you want to walk into the reeds, or you will lose them. The REED BEDS are to the west.",
+  "id": "e2bfef8936b5",
+  "text": "THE HOLM\n\nWEST: the reed beds. Deep mud.",
   "parts": [
    [
     "narrator",
-    "THE HOLM\n\nTake off your boots if you want to walk into the reeds, or you will lose them. The REED BEDS are to the west."
+    "THE HOLM\n\nWEST: the reed beds. Deep mud."
    ]
   ],
   "speaker": "narrator",
@@ -22312,12 +22122,12 @@
   "src": "world/shore_tale:_places"
  },
  {
-  "id": "7a9447757bc5",
-  "text": "GANNET HEAD\n\nThe birds live here. Please walk slowly, and do not look them in the eye.",
+  "id": "8a8758ecfcff",
+  "text": "GANNET HEAD\n\nNesting birds. Please walk slowly.",
   "parts": [
    [
     "narrator",
-    "GANNET HEAD\n\nThe birds live here. Please walk slowly, and do not look them in the eye."
+    "GANNET HEAD\n\nNesting birds. Please walk slowly."
    ]
   ],
   "speaker": "narrator",
@@ -22325,12 +22135,12 @@
   "src": "world/shore_tale:_places"
  },
  {
-  "id": "4c3215f986c6",
-  "text": "THE BIG SISTER\n\nSailors use the tall pine to find their way, so please do NOT cut it down.",
+  "id": "f05c41a731cb",
+  "text": "THE BIG SISTER\n\nShips steer by this tree. Do not cut it down.",
   "parts": [
    [
     "narrator",
-    "THE BIG SISTER\n\nSailors use the tall pine to find their way, so please do NOT cut it down."
+    "THE BIG SISTER\n\nShips steer by this tree. Do not cut it down."
    ]
   ],
   "speaker": "narrator",
@@ -22368,25 +22178,12 @@
   "src": "world/shore_tale:_errands"
  },
  {
-  "id": "da7a472fdff0",
-  "text": "The hatch is barred on the inside. You can hear cheeping through the gap.",
-  "parts": [
-   [
-    "narrator",
-    "The hatch is barred on the inside. You can hear cheeping through the gap."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_kettle"
- },
- {
-  "id": "88549ee80f6e",
-  "text": "Flick: \"One of my friends is in there!\"",
+  "id": "3a105d06bd0a",
+  "text": "Flick: \"I can hear one of my friends in there!\"",
   "parts": [
    [
     "flick",
-    "One of my friends is in there!"
+    "I can hear one of my friends in there!"
    ]
   ],
   "speaker": "flick",
@@ -22532,19 +22329,6 @@
   "src": "world/world_field:_kite_hill"
  },
  {
-  "id": "f2b93ee0192e",
-  "text": "KITE HILL\n\nHold on to your kite.",
-  "parts": [
-   [
-    "narrator",
-    "KITE HILL\n\nHold on to your kite."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_field:_kite_hill"
- },
- {
   "id": "5826abcf2ca6",
   "text": "WEST: the Needle.",
   "parts": [
@@ -22623,19 +22407,6 @@
   "src": "world/world_field:_keep"
  },
  {
-  "id": "6abb13215f54",
-  "text": "THE BURNT KEEP\n\nIt burned down in one night, with the gates closed.",
-  "parts": [
-   [
-    "narrator",
-    "THE BURNT KEEP\n\nIt burned down in one night, with the gates closed."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_field:_keep"
- },
- {
   "id": "2d3815cf7e5d",
   "text": "A side door, barred from the inside.\n\n(You can hear cheeping behind the bars.)",
   "parts": [
@@ -22649,12 +22420,12 @@
   "src": "world/world_field:_keep"
  },
  {
-  "id": "ca780ea9d917",
-  "text": "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away after dark.",
+  "id": "31b02812b03c",
+  "text": "KEEPMOOR\n\nThis track: the Burnt Keep.",
   "parts": [
    [
     "narrator",
-    "KEEPMOOR\n\nThis track goes to the Burnt Keep. Stay away after dark."
+    "KEEPMOOR\n\nThis track: the Burnt Keep."
    ]
   ],
   "speaker": "narrator",
@@ -22740,12 +22511,12 @@
   "src": "world/world_field:_farm"
  },
  {
-  "id": "014620bc952a",
-  "text": "THE RISING CANYON\n\nVery strong wind. Please be careful.",
+  "id": "72b2a473cc15",
+  "text": "THE RISING CANYON\n\nStrong winds.",
   "parts": [
    [
     "narrator",
-    "THE RISING CANYON\n\nVery strong wind. Please be careful."
+    "THE RISING CANYON\n\nStrong winds."
    ]
   ],
   "speaker": "narrator",
@@ -22935,12 +22706,12 @@
   "src": "world/world_field:_wayside"
  },
  {
-  "id": "243bda66f89a",
-  "text": "Caravaner Idris: \"When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her.\"",
+  "id": "d8c355248ed0",
+  "text": "Caravaner Idris: \"I like your hair. My mother used to tell a story about a girl with hair like that.\"",
   "parts": [
    [
     "idris",
-    "When my mother was young, she met a red-haired girl on this road. Forty years later she saw the same girl again, and the girl hadn't aged at all. I never knew if I should believe her."
+    "I like your hair. My mother used to tell a story about a girl with hair like that."
    ]
   ],
   "speaker": "idris",
@@ -23463,19 +23234,6 @@
   "src": "world/world_finds:_lone_tree"
  },
  {
-  "id": "df2e65bdc20f",
-  "text": "Nothing else grows on this hill.\nOnly this one tree.",
-  "parts": [
-   [
-    "narrator",
-    "Nothing else grows on this hill.\nOnly this one tree."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_finds:_lone_tree"
- },
- {
   "id": "b65efbd097a5",
   "text": "This is an old phoenix nest. It faces west, toward the big tree in Hearthvale. Inside there are some eggshells and THIRTY SUNSTONES.",
   "parts": [
@@ -23671,12 +23429,12 @@
   "src": "world/world_finds:_vent"
  },
  {
-  "id": "1c17e1598f04",
-  "text": "THE BREATHING STONE\n\nHot air blows straight up from this stone, all day and all night.\nIt can lift hats, seeds and ash, but nothing heavier than that.",
+  "id": "23fe606bdd30",
+  "text": "THE BREATHING STONE\n\nHot air. Keep back.",
   "parts": [
    [
     "narrator",
-    "THE BREATHING STONE\n\nHot air blows straight up from this stone, all day and all night.\nIt can lift hats, seeds and ash, but nothing heavier than that."
+    "THE BREATHING STONE\n\nHot air. Keep back."
    ]
   ],
   "speaker": "narrator",
@@ -23693,19 +23451,6 @@
    ]
   ],
   "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_finds:_scar_cave"
- },
- {
-  "id": "352d8913ee69",
-  "text": "Flick: \"I think they saw it happen more than once. But that would take hundreds of years, wouldn't it?\"",
-  "parts": [
-   [
-    "flick",
-    "I think they saw it happen more than once. But that would take hundreds of years, wouldn't it?"
-   ]
-  ],
-  "speaker": "flick",
   "tier": 2,
   "src": "world/world_finds:_scar_cave"
  },
@@ -23838,19 +23583,6 @@
   "speaker": "flick",
   "tier": 2,
   "src": "world/world_finds:_sunken"
- },
- {
-  "id": "b8a63f5403aa",
-  "text": "THE REED STAGE\n\nThe ferryman came here to fish in peace.",
-  "parts": [
-   [
-    "narrator",
-    "THE REED STAGE\n\nThe ferryman came here to fish in peace."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_finds:_stage"
  },
  {
   "id": "a0bd1d0de45b",
@@ -24451,12 +24183,12 @@
   "src": "world/world_finds:_touch_sister"
  },
  {
-  "id": "e27dd3dde3d2",
-  "text": "OUT AND BACK\n\nThere are two wind pipes here. This one blows OUT to the Spur. The one on the Spur blows BACK to here.\nOnly one of them can be open at a time.",
+  "id": "0d38feee125a",
+  "text": "OUT AND BACK\n\nThis pipe blows OUT to the Spur.\nThe one on the Spur blows BACK.\nOnly one can be open at a time.",
   "parts": [
    [
     "narrator",
-    "OUT AND BACK\n\nThere are two wind pipes here. This one blows OUT to the Spur. The one on the Spur blows BACK to here.\nOnly one of them can be open at a time."
+    "OUT AND BACK\n\nThis pipe blows OUT to the Spur.\nThe one on the Spur blows BACK.\nOnly one can be open at a time."
    ]
   ],
   "speaker": "narrator",
@@ -24663,12 +24395,12 @@
   "src": "world/aerie_crown:_on_hush_down"
  },
  {
-  "id": "f187d6501c3b",
-  "text": "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in.",
+  "id": "83a3635e11d7",
+  "text": "DO NOT KNOCK\n\nThe wind opens this door. Keep the horn uncovered.",
   "parts": [
    [
     "narrator",
-    "DO NOT KNOCK\n\nOnly the wind can open this door.\nKEEP THE HORN OPEN, so that the wind can blow in."
+    "DO NOT KNOCK\n\nThe wind opens this door. Keep the horn uncovered."
    ]
   ],
   "speaker": "narrator",
@@ -24676,12 +24408,12 @@
   "src": "world/aerie_depths:T_DOOR"
  },
  {
-  "id": "a229d7dd58f7",
-  "text": "Someone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. The one on the mast is tied with TARRED ROPE, so keep fire away from it.",
+  "id": "4cdf083facd7",
+  "text": "In chalk: AWAY. The horn is under the sail. Three knots. The mast rope is TARRED: no fire.",
   "parts": [
    [
     "narrator",
-    "Someone has added a note in chalk:\n\nWe covered the horn with a sail while we are away. THREE KNOTS hold it. The one on the mast is tied with TARRED ROPE, so keep fire away from it."
+    "In chalk: AWAY. The horn is under the sail. Three knots. The mast rope is TARRED: no fire."
    ]
   ],
   "speaker": "narrator",
@@ -24689,12 +24421,12 @@
   "src": "world/aerie_depths:T_DOOR"
  },
  {
-  "id": "4570ef07ac78",
-  "text": "THE WEATHER KITE\n\nThis kite flies in the Windpipe.\nEVERY SHUTTER THAT IS OPEN IN THE SHAFT MAKES IT SINK. Close them, and it rises.\n\nWhen it reaches the GOLD HOOK, it winds up the lid at the top.\n(There are four shutters, one on each floor.)",
+  "id": "9e2a448744ed",
+  "text": "THE WEATHER KITE\n\nFlies in the Windpipe.\nOPEN SHUTTERS BRING IT DOWN. There are four.",
   "parts": [
    [
     "narrator",
-    "THE WEATHER KITE\n\nThis kite flies in the Windpipe.\nEVERY SHUTTER THAT IS OPEN IN THE SHAFT MAKES IT SINK. Close them, and it rises.\n\nWhen it reaches the GOLD HOOK, it winds up the lid at the top.\n(There are four shutters, one on each floor.)"
+    "THE WEATHER KITE\n\nFlies in the Windpipe.\nOPEN SHUTTERS BRING IT DOWN. There are four."
    ]
   ],
   "speaker": "narrator",
@@ -24897,12 +24629,12 @@
   "src": "world/aerie_depths:_build_vents"
  },
  {
-  "id": "427bd8693206",
-  "text": "THE AIR VENTS\n\nThere is only ONE wind here. When it blows out of one vent, it does not blow out of the others.\n\nHold {jump} to spread your wings, and it will carry you up. If a vent does not blow, something is probably SITTING on it.",
+  "id": "460e61dcd289",
+  "text": "THE AIR VENTS\n\nOne wind, many vents.\nKeep the vents clear.",
   "parts": [
    [
     "narrator",
-    "THE AIR VENTS\n\nThere is only ONE wind here. When it blows out of one vent, it does not blow out of the others.\n\nHold the jump button to spread your wings, and it will carry you up. If a vent does not blow, something is probably SITTING on it."
+    "THE AIR VENTS\n\nOne wind, many vents.\nKeep the vents clear."
    ]
   ],
   "speaker": "narrator",
@@ -24962,12 +24694,12 @@
   "src": "world/aerie_depths:_throw_flap"
  },
  {
-  "id": "45c5bc175234",
-  "text": "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle.",
+  "id": "54b8f5601267",
+  "text": "THE DUST ROOM\n\nAsh goes OUT with the wind. Mind the pit.",
   "parts": [
    [
     "narrator",
-    "THE DUST ROOM\n\nThe wind carries all the ash and dust through here, on its way OUT.\nSome of it falls into the pit in the middle."
+    "THE DUST ROOM\n\nAsh goes OUT with the wind. Mind the pit."
    ]
   ],
   "speaker": "narrator",
@@ -25001,12 +24733,12 @@
   "src": "world/aerie_depths:_build_flue"
  },
  {
-  "id": "45285162e19b",
-  "text": "THE LAUNDRY PIPE\n\nPut your washing in at the bottom, and take it out at the top.\nWind comes in through both of the top windows. KEEP THE EAST SHUTTER CLOSED, or everything slides back down.\n\nPeople are not allowed to ride in the pipe. (This means you, Osric.)",
+  "id": "cbf1e6b7c68f",
+  "text": "THE LAUNDRY PIPE\n\nIn at the bottom, out at the top.\nKEEP THE EAST SHUTTER CLOSED.\n\nNo riding in the pipe.",
   "parts": [
    [
     "narrator",
-    "THE LAUNDRY PIPE\n\nPut your washing in at the bottom, and take it out at the top.\nWind comes in through both of the top windows. KEEP THE EAST SHUTTER CLOSED, or everything slides back down.\n\nPeople are not allowed to ride in the pipe. (This means you, Osric.)"
+    "THE LAUNDRY PIPE\n\nIn at the bottom, out at the top.\nKEEP THE EAST SHUTTER CLOSED.\n\nNo riding in the pipe."
    ]
   ],
   "speaker": "narrator",
@@ -25265,12 +24997,12 @@
   "src": "world/aerie_hush:_physics_process"
  },
  {
-  "id": "810afb6d69f5",
-  "text": "Flick: \"It's blocked all the wind! Look, there's a big broken wind pipe up there, over the wall!\"",
+  "id": "561cb2fdc947",
+  "text": "Flick: \"It's blocked all the wind!\"",
   "parts": [
    [
     "flick",
-    "It's blocked all the wind! Look, there's a big broken wind pipe up there, over the wall!"
+    "It's blocked all the wind!"
    ]
   ],
   "speaker": "flick",
@@ -25382,12 +25114,12 @@
   "src": "world/aerie_hush:_blow_through"
  },
  {
-  "id": "e05f5cc57011",
-  "text": "THE FIVE KITES\n\nWe fly a kite on each of the five rocks out there, so that everyone knows we are home.\nThe CHART shows which kite belongs to which rock.",
+  "id": "710b249475de",
+  "text": "THE FIVE KITES\n\nOne kite for each rock. See the chart.",
   "parts": [
    [
     "narrator",
-    "THE FIVE KITES\n\nWe fly a kite on each of the five rocks out there, so that everyone knows we are home.\nThe CHART shows which kite belongs to which rock."
+    "THE FIVE KITES\n\nOne kite for each rock. See the chart."
    ]
   ],
   "speaker": "narrator",
@@ -25395,12 +25127,12 @@
   "src": "world/aerie_lofts:T_CHART"
  },
  {
-  "id": "c2136b92e42e",
-  "text": "WATCH THE FLOOR\n\nSome of the holes in this floor blow air out. Some of them suck it in. Some do nothing.\nBefore you step on one, LOOK AT THE THINGS NEXT TO IT.",
+  "id": "0197166c27bc",
+  "text": "WATCH THE FLOOR\n\nSome holes blow. Some suck. Some do nothing.",
   "parts": [
    [
     "narrator",
-    "WATCH THE FLOOR\n\nSome of the holes in this floor blow air out. Some of them suck it in. Some do nothing.\nBefore you step on one, LOOK AT THE THINGS NEXT TO IT."
+    "WATCH THE FLOOR\n\nSome holes blow. Some suck. Some do nothing."
    ]
   ],
   "speaker": "narrator",
@@ -25408,12 +25140,12 @@
   "src": "world/aerie_lofts:T_FLOOR"
  },
  {
-  "id": "a69e28beb1d4",
-  "text": "THE GATE\n\nFour heavy bags hold this gate down. One good sail can lift THREE of them.\n\nTake one bag off when you want to go through, and please PUT IT BACK afterward.",
+  "id": "841ac5a128fe",
+  "text": "THE GATE\n\nFour bags hold it down. One sail lifts THREE.\n\nPut the bag back afterward.",
   "parts": [
    [
     "narrator",
-    "THE GATE\n\nFour heavy bags hold this gate down. One good sail can lift THREE of them.\n\nTake one bag off when you want to go through, and please PUT IT BACK afterward."
+    "THE GATE\n\nFour bags hold it down. One sail lifts THREE.\n\nPut the bag back afterward."
    ]
   ],
   "speaker": "narrator",
@@ -25789,12 +25521,12 @@
   "src": "world/aerie_patches:take_hit"
  },
  {
-  "id": "378561246805",
-  "text": "HOW TO PLAY\n\nThe air leaves a flute through the FIRST open hole. If the air has a short way to go, the note is high. If it has a long way to go, the note is low.\nThe ball in the glass shows you how high the note is.\n\nALL THREE FLUTES MUST BE RIGHT AT THE SAME TIME. THEN THE DOOR OPENS.",
+  "id": "db8689f3f730",
+  "text": "THE ORGAN\n\nShort way for the air: a high note. Long way: a low note.\n\nAll three flutes right, and the door opens.",
   "parts": [
    [
     "narrator",
-    "HOW TO PLAY\n\nThe air leaves a flute through the FIRST open hole. If the air has a short way to go, the note is high. If it has a long way to go, the note is low.\nThe ball in the glass shows you how high the note is.\n\nALL THREE FLUTES MUST BE RIGHT AT THE SAME TIME. THEN THE DOOR OPENS."
+    "THE ORGAN\n\nShort way for the air: a high note. Long way: a low note.\n\nAll three flutes right, and the door opens."
    ]
   ],
   "speaker": "narrator",
@@ -25802,12 +25534,12 @@
   "src": "world/aerie_pipes:T_ORGAN"
  },
  {
-  "id": "0eeac8bf1230",
-  "text": "THE MACHINE ROOM\n\nA belt around a corner keeps turning the same way. TWO COGS turn it the other way around.\nFirst find the machine you want, and then follow it back to its wheel.\n\nThe winch with the picture of a LEDGE opens the two vents outside. Turn it THE WAY THE ARROW POINTS.",
+  "id": "7c37ba81124a",
+  "text": "THE MACHINE ROOM\n\nA belt keeps the turn. TWO COGS reverse it.\n\nLEDGE WINCH: turn it the way the arrow points.",
   "parts": [
    [
     "narrator",
-    "THE MACHINE ROOM\n\nA belt around a corner keeps turning the same way. TWO COGS turn it the other way around.\nFirst find the machine you want, and then follow it back to its wheel.\n\nThe winch with the picture of a LEDGE opens the two vents outside. Turn it THE WAY THE ARROW POINTS."
+    "THE MACHINE ROOM\n\nA belt keeps the turn. TWO COGS reverse it.\n\nLEDGE WINCH: turn it the way the arrow points."
    ]
   ],
   "speaker": "narrator",
@@ -25815,12 +25547,12 @@
   "src": "world/aerie_pipes:T_WORKS"
  },
  {
-  "id": "89040d3c06fa",
-  "text": "LOOK FIRST.\n\nThen look again.\nThen jump.",
+  "id": "4ccf56cf8694",
+  "text": "THE LONG LEDGE\n\nLong drop.",
   "parts": [
    [
     "narrator",
-    "LOOK FIRST.\n\nThen look again.\nThen jump."
+    "THE LONG LEDGE\n\nLong drop."
    ]
   ],
   "speaker": "narrator",
@@ -25828,12 +25560,12 @@
   "src": "world/aerie_pipes:T_LEDGE"
  },
  {
-  "id": "463dbabb4e1d",
-  "text": "THE LAST PERCH\n\nIf you can read this, you flew here. Well done!\nMake your mark here. (You need three wing beats on your own. Gliding down does not count.)",
+  "id": "4af883b48017",
+  "text": "THE LAST PERCH\n\nThree wing beats. No gliding down.",
   "parts": [
    [
     "narrator",
-    "THE LAST PERCH\n\nIf you can read this, you flew here. Well done!\nMake your mark here. (You need three wing beats on your own. Gliding down does not count.)"
+    "THE LAST PERCH\n\nThree wing beats. No gliding down."
    ]
   ],
   "speaker": "narrator",
@@ -25893,12 +25625,12 @@
   "src": "world/aerie_pipes:_blow_flutes"
  },
  {
-  "id": "a1d435af1e6f",
-  "text": "THE THREE WINDS\n\nThe three vents blow one after another: one, two, three, and then one again.\nGo up on number ONE, and get over number TWO before it starts.",
+  "id": "ce5fc6d5a7f6",
+  "text": "THE THREE WINDS\n\nThey blow in turn: ONE, TWO, THREE.",
   "parts": [
    [
     "narrator",
-    "THE THREE WINDS\n\nThe three vents blow one after another: one, two, three, and then one again.\nGo up on number ONE, and get over number TWO before it starts."
+    "THE THREE WINDS\n\nThey blow in turn: ONE, TWO, THREE."
    ]
   ],
   "speaker": "narrator",
@@ -27006,19 +26738,6 @@
   "src": "world/after_words:WORDS"
  },
  {
-  "id": "0e27f9ef8bbe",
-  "text": "Flick: \"This door won't open from out here.\"",
-  "parts": [
-   [
-    "flick",
-    "This door won't open from out here."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 3,
-  "src": "world/barrow_mouth:AFTER_TEXT"
- },
- {
   "id": "5995b77472a3",
   "text": "This painting shows forty-one soldiers walking home across the moor in the morning.\n\nBehind them, a red-haired girl in armor that is too big for her holds a gate shut with both hands. She is looking at something on the other side.",
   "parts": [
@@ -27502,12 +27221,12 @@
   "src": "world/burntkeep_captain:take_hit"
  },
  {
-  "id": "4ba6ecad6805",
-  "text": "Flick: \"Your sword can't get through that armor! But look, he always walks under that broken arch, and he never looks up.\"",
+  "id": "2ca7af89696a",
+  "text": "Flick: \"Your sword can't get through that armor!\"",
   "parts": [
    [
     "flick",
-    "Your sword can't get through that armor! But look, he always walks under that broken arch, and he never looks up."
+    "Your sword can't get through that armor!"
    ]
   ],
   "speaker": "flick",
@@ -27618,12 +27337,12 @@
   "src": "world/burntkeep_captain:_up_again"
  },
  {
-  "id": "815deeeafad2",
-  "text": "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened.",
+  "id": "029bd6ffae74",
+  "text": "GAOL\n\nThe plate in the END cell opens the strong cell.",
   "parts": [
    [
     "narrator",
-    "PRISON RULES\n\nA plate in the END cell opens the strong cell.\nThe end cell itself cannot be opened."
+    "GAOL\n\nThe plate in the END cell opens the strong cell."
    ]
   ],
   "speaker": "narrator",
@@ -27722,12 +27441,25 @@
   "src": "world/burntkeep_cellars:_undercroft"
  },
  {
-  "id": "20ba22f4dcf1",
-  "text": "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you.",
+  "id": "06f3fd02c3af",
+  "text": "THE CELLAR\n\n40 barrels of ale, 11 of wine.",
   "parts": [
    [
     "narrator",
-    "THE CELLAR\n\n40 barrels of ale, 11 barrels of wine.\n\nBe careful of the things in the dark. They cannot see you, but they can hear you."
+    "THE CELLAR\n\n40 barrels of ale, 11 of wine."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_cellars:_undercroft"
+ },
+ {
+  "id": "3b9f8b9a9176",
+  "text": "In chalk: THEY ARE BLIND. THEY CAN HEAR.",
+  "parts": [
+   [
+    "narrator",
+    "In chalk: THEY ARE BLIND. THEY CAN HEAR."
    ]
   ],
   "speaker": "narrator",
@@ -28047,12 +27779,12 @@
   "src": "world/burntkeep_cellars:_cold_cell"
  },
  {
-  "id": "92ea25d55830",
-  "text": "BARREL RUN\n\nThe barrels are as wide as the gangway, so there is no room to step aside. JUMP over them.\nDo not bring a light near the vats. The brandy burns.",
+  "id": "4492d0eda2d0",
+  "text": "BARREL RUN\n\nNo lights near the vats.",
   "parts": [
    [
     "narrator",
-    "BARREL RUN\n\nThe barrels are as wide as the gangway, so there is no room to step aside. JUMP over them.\nDo not bring a light near the vats. The brandy burns."
+    "BARREL RUN\n\nNo lights near the vats."
    ]
   ],
   "speaker": "narrator",
@@ -28060,12 +27792,12 @@
   "src": "world/burntkeep_halls:T_RUN"
  },
  {
-  "id": "0133d697b422",
-  "text": "TURNIPS\n\nFor the kitchen. Do not throw them at each other during drill.",
+  "id": "42c24da90ccb",
+  "text": "TURNIPS\n\nFor the kitchen.",
   "parts": [
    [
     "narrator",
-    "TURNIPS\n\nFor the kitchen. Do not throw them at each other during drill."
+    "TURNIPS\n\nFor the kitchen."
    ]
   ],
   "speaker": "narrator",
@@ -28073,12 +27805,12 @@
   "src": "world/burntkeep_halls:T_ROOTS"
  },
  {
-  "id": "824751dc9db0",
-  "text": "Scratched on a prop:\n\nDAY 212. The guard still has not noticed the tunnel. The planks hold if you do not stand still in the middle. If you fall, climb out over the rubble on the south side.",
+  "id": "986c105b2279",
+  "text": "Scratched on a prop:\n\nDAY 212. Still digging.",
   "parts": [
    [
     "narrator",
-    "Scratched on a prop:\n\nDAY 212. The guard still has not noticed the tunnel. The planks hold if you do not stand still in the middle. If you fall, climb out over the rubble on the south side."
+    "Scratched on a prop:\n\nDAY 212. Still digging."
    ]
   ],
   "speaker": "narrator",
@@ -28086,12 +27818,12 @@
   "src": "world/burntkeep_halls:T_DIG"
  },
  {
-  "id": "f37c9240d386",
-  "text": "CINDER PIT\n\nTip the ash from the fires here and rake it level.\nBe careful. Something has started sleeping in it.",
+  "id": "890f93baf3a9",
+  "text": "CINDER PIT\n\nTip ash here. Rake it level.",
   "parts": [
    [
     "narrator",
-    "CINDER PIT\n\nTip the ash from the fires here and rake it level.\nBe careful. Something has started sleeping in it."
+    "CINDER PIT\n\nTip ash here. Rake it level."
    ]
   ],
   "speaker": "narrator",
@@ -28099,12 +27831,12 @@
   "src": "world/burntkeep_halls:T_CINDERS"
  },
  {
-  "id": "0a973786ac4b",
-  "text": "CLOCK WEIGHTS\n\nThe four weights still go up and down with the clock. You can stand on them.\nStep from one to the next, all the way up to the CLOCK ROOM.",
+  "id": "d7a952300f5f",
+  "text": "CLOCK WEIGHTS\n\nUp to the clock room.",
   "parts": [
    [
     "narrator",
-    "CLOCK WEIGHTS\n\nThe four weights still go up and down with the clock. You can stand on them.\nStep from one to the next, all the way up to the CLOCK ROOM."
+    "CLOCK WEIGHTS\n\nUp to the clock room."
    ]
   ],
   "speaker": "narrator",
@@ -28216,12 +27948,12 @@
   "src": "world/burntkeep_halls:_weight_shaft"
  },
  {
-  "id": "2cae65c1aa55",
-  "text": "The door to the CLOCK ROOM is bolted on the inside. Someone has written on it in chalk:\n\nUse the back door. Go up the WEIGHT SHAFT, west of the guardroom.",
+  "id": "61f98652f509",
+  "text": "In chalk: USE THE WEIGHT SHAFT.",
   "parts": [
    [
     "narrator",
-    "The door to the CLOCK ROOM is bolted on the inside. Someone has written on it in chalk:\n\nUse the back door. Go up the WEIGHT SHAFT, west of the guardroom."
+    "In chalk: USE THE WEIGHT SHAFT."
    ]
   ],
   "speaker": "narrator",
@@ -28242,12 +27974,12 @@
   "src": "world/burntkeep_quartermaster:take_hit"
  },
  {
-  "id": "a380b6777589",
-  "text": "WATCH BELL\n\nRing it with the IRON HAND, not with a sword. The board shows how many strokes call each watch.\nRing for the watch that is COMING ON. Then wait quietly, so that they can count.\n\n(The hand is missing. The men at the beacon borrowed it to make toast.)",
+  "id": "4151c45f8256",
+  "text": "WATCH BELL\n\nRing for the watch that is COMING ON. Strokes are on the board.\nThe IRON HAND only.",
   "parts": [
    [
     "narrator",
-    "WATCH BELL\n\nRing it with the IRON HAND, not with a sword. The board shows how many strokes call each watch.\nRing for the watch that is COMING ON. Then wait quietly, so that they can count.\n\n(The hand is missing. The men at the beacon borrowed it to make toast.)"
+    "WATCH BELL\n\nRing for the watch that is COMING ON. Strokes are on the board.\nThe IRON HAND only."
    ]
   ],
   "speaker": "narrator",
@@ -28255,12 +27987,12 @@
   "src": "world/burntkeep_towers:T_BELL"
  },
  {
-  "id": "2b9c7ba193ee",
-  "text": "GATE CLOCK\n\nIt stops when the gate is shut. Then nobody can say they were in before curfew.",
+  "id": "f58b39446596",
+  "text": "GATE CLOCK\n\nStops when the gate is shut.",
   "parts": [
    [
     "narrator",
-    "GATE CLOCK\n\nIt stops when the gate is shut. Then nobody can say they were in before curfew."
+    "GATE CLOCK\n\nStops when the gate is shut."
    ]
   ],
   "speaker": "narrator",
@@ -28580,12 +28312,12 @@
   "src": "world/burntkeep_towers:_tick_lost_egg"
  },
  {
-  "id": "94003ed1aa29",
-  "text": "HERALD'S FRAME\n\nEach lever swaps two pictures that are next to each other. Put all four in the right places before every parade.",
+  "id": "d7b9ee40814b",
+  "text": "HERALD'S FRAME\n\nEach lever swaps two pictures.",
   "parts": [
    [
     "narrator",
-    "HERALD'S FRAME\n\nEach lever swaps two pictures that are next to each other. Put all four in the right places before every parade."
+    "HERALD'S FRAME\n\nEach lever swaps two pictures."
    ]
   ],
   "speaker": "narrator",
@@ -29074,12 +28806,12 @@
   "src": "world/burntkeep_upper:_minstrels"
  },
  {
-  "id": "bd4a29f62834",
-  "text": "MUSICIANS, PLEASE\n\ndo not swing on the chandelier.\nThis means you, Corporal Finch.",
+  "id": "d115b23faeec",
+  "text": "MUSICIANS, PLEASE\n\nKeep off the chandelier.",
   "parts": [
    [
     "narrator",
-    "MUSICIANS, PLEASE\n\ndo not swing on the chandelier.\nThis means you, Corporal Finch."
+    "MUSICIANS, PLEASE\n\nKeep off the chandelier."
    ]
   ],
   "speaker": "narrator",
@@ -29308,12 +29040,25 @@
   "src": "world/burntkeep_ward:_token"
  },
  {
-  "id": "5783c82dfe86",
-  "text": "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall.",
+  "id": "1dbf09fecf77",
+  "text": "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut.",
   "parts": [
    [
     "narrator",
-    "KIT INSPECTION\n\nPUT EVERYTHING BACK WHERE IT WAS, or the locker with the key stays closed.\nIf you do not remember, look at the shadows on the wall."
+    "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_ward:_guardroom"
+ },
+ {
+  "id": "ac3acad0027f",
+  "text": "Each thing has left its shape on the wall.",
+  "parts": [
+   [
+    "narrator",
+    "Each thing has left its shape on the wall."
    ]
   ],
   "speaker": "narrator",
@@ -29438,12 +29183,12 @@
   "src": "world/burntkeep_ward:_touch_thing"
  },
  {
-  "id": "cd1ab285f54e",
-  "text": "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose.",
+  "id": "5b0b610d5d59",
+  "text": "DOWN TO THE CELLAR\n\nTrapdoor bolted from below. USE THE DUMB WAITER.\nNothing bigger than a goose.",
   "parts": [
    [
     "narrator",
-    "DOWN TO THE CELLAR\n\nThe trapdoor is bolted from below, so please USE THE DUMB WAITER.\nIt cannot carry a person. It can carry things about as big as a goose."
+    "DOWN TO THE CELLAR\n\nTrapdoor bolted from below. USE THE DUMB WAITER.\nNothing bigger than a goose."
    ]
   ],
   "speaker": "narrator",
@@ -34393,19 +34138,6 @@
   "src": "world/shrine:_build_entry"
  },
  {
-  "id": "8d7fd5ea4c4a",
-  "text": "The door does not open. Something heavy is blocking it on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "The door does not open. Something heavy is blocking it on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_build_hub"
- },
- {
   "id": "0e57f28d251f",
   "text": "All four animals are in the right place. You can hear water moving somewhere below.",
   "parts": [
@@ -34445,12 +34177,12 @@
   "src": "world/shrine:_build_lamp_hall"
  },
  {
-  "id": "e05dbfc72c30",
-  "text": "Flick: \"Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror.\"",
+  "id": "3e82b4fdc951",
+  "text": "Flick: \"Haven't we been in here before?\"",
   "parts": [
    [
     "flick",
-    "Oh! It's the lamp room again, but it's the wrong way around. It's like looking in a mirror."
+    "Haven't we been in here before?"
    ]
   ],
   "speaker": "flick",
@@ -34900,12 +34632,12 @@
   "src": "world/shrine:_process"
  },
  {
-  "id": "414ab06bc4cf",
-  "text": "Flick: \"We can't go back that way. But there's a gate in the far wall, and a crystal at this end.\"",
+  "id": "b2d933bfbd54",
+  "text": "Flick: \"We can't go back that way.\"",
   "parts": [
    [
     "flick",
-    "We can't go back that way. But there's a gate in the far wall, and a crystal at this end."
+    "We can't go back that way."
    ]
   ],
   "speaker": "flick",
@@ -34952,12 +34684,12 @@
   "src": "world/shrine:_process"
  },
  {
-  "id": "a9eb973ddbd7",
-  "text": "Light all three wicks at the same moment.\n\nIf you light them one at a time, they go out.",
+  "id": "9a836538bf5f",
+  "text": "THE THREE WICKS\n\nAll at the same moment, or none.",
   "parts": [
    [
     "narrator",
-    "Light all three wicks at the same moment.\n\nIf you light them one at a time, they go out."
+    "THE THREE WICKS\n\nAll at the same moment, or none."
    ]
   ],
   "speaker": "narrator",
@@ -34978,43 +34710,17 @@
   "src": "world/shrine_deeps:T_WEIR"
  },
  {
-  "id": "ae19de56fea9",
-  "text": "THE LILY STAIRS\n\nThese stone flowers are not strong. They sink if you stand on them.\nKeep moving.",
+  "id": "cb751a910e96",
+  "text": "THE LILY STAIRS\n\nThey sink.",
   "parts": [
    [
     "narrator",
-    "THE LILY STAIRS\n\nThese stone flowers are not strong. They sink if you stand on them.\nKeep moving."
+    "THE LILY STAIRS\n\nThey sink."
    ]
   ],
   "speaker": "narrator",
   "tier": 3,
   "src": "world/shrine_deeps:T_LILY"
- },
- {
-  "id": "b91a50ea313f",
-  "text": "THE BEDROOMS\n\nThe keepers of the shrine slept here. The rising water woke them up every morning.",
-  "parts": [
-   [
-    "narrator",
-    "THE BEDROOMS\n\nThe keepers of the shrine slept here. The rising water woke them up every morning."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine_deeps:T_CELLS"
- },
- {
-  "id": "d3cc87e34557",
-  "text": "THE WATER WHEEL\n\nThe keepers rode this wheel up to the floor above.",
-  "parts": [
-   [
-    "narrator",
-    "THE WATER WHEEL\n\nThe keepers rode this wheel up to the floor above."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine_deeps:T_MILL"
  },
  {
   "id": "b1cd62bb1235",
@@ -35080,19 +34786,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/shrine_deeps:build_mill"
- },
- {
-  "id": "39bab13c36dc",
-  "text": "The door does not open. There is a bar across it on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "The door does not open. There is a bar across it on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine_deeps:build_span_bar"
  },
  {
   "id": "5a24d8c3eabd",
@@ -37520,12 +37213,12 @@
   "src": "world/understair:_build_root"
  },
  {
-  "id": "fff7da02878c",
-  "text": "THE FERRY\n\nPlease wake up the ferryman.\n\nHe is lying on the dock, to the north.\nThe water gate only opens for him.",
+  "id": "da9917650e42",
+  "text": "THE FERRY\n\nPlease wake the ferryman. The water gate opens only for him.",
   "parts": [
    [
     "narrator",
-    "THE FERRY\n\nPlease wake up the ferryman.\n\nHe is lying on the dock, to the north.\nThe water gate only opens for him."
+    "THE FERRY\n\nPlease wake the ferryman. The water gate opens only for him."
    ]
   ],
   "speaker": "narrator",
@@ -37719,25 +37412,12 @@
   "src": "world/understair_deeps:_far_bank"
  },
  {
-  "id": "8fdf8b2ff96a",
-  "text": "THE CANDLE WORKSHOP\n\nThe frames go down into the hot wax, come up, and wait for the wax to get hard.\nPlease do not stand on the frames.",
+  "id": "2822dc37410d",
+  "text": "THE CANDLE WORKSHOP\n\nDo not stand on the frames.",
   "parts": [
    [
     "narrator",
-    "THE CANDLE WORKSHOP\n\nThe frames go down into the hot wax, come up, and wait for the wax to get hard.\nPlease do not stand on the frames."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_lofts:T_DIP"
- },
- {
-  "id": "e4fa9073027c",
-  "text": "Someone has added:\n\nWe all stand on the frames.",
-  "parts": [
-   [
-    "narrator",
-    "Someone has added:\n\nWe all stand on the frames."
+    "THE CANDLE WORKSHOP\n\nDo not stand on the frames."
    ]
   ],
   "speaker": "narrator",
@@ -37758,12 +37438,12 @@
   "src": "world/understair_lofts:T_COURT"
  },
  {
-  "id": "37ebfb517224",
-  "text": "THE CANDLE WALK\n\nThis is a hallway for people who cannot sleep.\nPlease WALK SOFTLY. The others are sleeping.",
+  "id": "5bb6592a6aaa",
+  "text": "THE CANDLE WALK\n\nQuiet, please. People are sleeping.",
   "parts": [
    [
     "narrator",
-    "THE CANDLE WALK\n\nThis is a hallway for people who cannot sleep.\nPlease WALK SOFTLY. The others are sleeping."
+    "THE CANDLE WALK\n\nQuiet, please. People are sleeping."
    ]
   ],
   "speaker": "narrator",
@@ -37797,12 +37477,12 @@
   "src": "world/understair_lofts:T_SHAFT"
  },
  {
-  "id": "f5294e8f3c2e",
-  "text": "DELIVERIES: PLEASE USE THE STAIRS.\n\n(This door is bolted on the other side.)",
+  "id": "03c432c52cfd",
+  "text": "DELIVERIES: use the stairs.",
   "parts": [
    [
     "narrator",
-    "DELIVERIES: PLEASE USE THE STAIRS.\n\n(This door is bolted on the other side.)"
+    "DELIVERIES: use the stairs."
    ]
   ],
   "speaker": "narrator",
@@ -37966,12 +37646,12 @@
   "src": "world/understair_lofts:_rope_shaft"
  },
  {
-  "id": "773679b7a287",
-  "text": "THE GRAVEKEEPER'S BOOK\n\nThe key to the bell workshop is with Barnaby's aunt, the one who never got married.\n\nThere are no names on the graves, sorry. (You can find the whole family in the wool picture, in the Marrables' parlor.)\n\nPlease KNOCK.",
+  "id": "67a0494cea1b",
+  "text": "THE GRAVEKEEPER'S BOOK\n\nBell workshop key: left with Barnaby's aunt, the one who never married.\n\nPlease KNOCK.",
   "parts": [
    [
     "narrator",
-    "THE GRAVEKEEPER'S BOOK\n\nThe key to the bell workshop is with Barnaby's aunt, the one who never got married.\n\nThere are no names on the graves, sorry. (You can find the whole family in the wool picture, in the Marrables' parlor.)\n\nPlease KNOCK."
+    "THE GRAVEKEEPER'S BOOK\n\nBell workshop key: left with Barnaby's aunt, the one who never married.\n\nPlease KNOCK."
    ]
   ],
   "speaker": "narrator",
@@ -38214,12 +37894,12 @@
   "src": "world/understair_niches:LIDS"
  },
  {
-  "id": "fbdb581cbe5a",
-  "text": "THE NARROW DOOR\n\nLIVING PEOPLE, PLEASE USE THE STAIRS.",
+  "id": "abf71d0f4fb9",
+  "text": "THE NARROW DOOR\n\nTHE LIVING, PLEASE USE THE STAIRS.",
   "parts": [
    [
     "narrator",
-    "THE NARROW DOOR\n\nLIVING PEOPLE, PLEASE USE THE STAIRS."
+    "THE NARROW DOOR\n\nTHE LIVING, PLEASE USE THE STAIRS."
    ]
   ],
   "speaker": "narrator",
@@ -38227,25 +37907,12 @@
   "src": "world/understair_niches:T_NARROW"
  },
  {
-  "id": "9de20401db49",
-  "text": "Someone has written underneath:\n\nIf you are ashes, you can come right in.",
+  "id": "373d0af6c23e",
+  "text": "THIN FLOOR\n\nPlease walk around by the rail.",
   "parts": [
    [
     "narrator",
-    "Someone has written underneath:\n\nIf you are ashes, you can come right in."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_niches:T_NARROW"
- },
- {
-  "id": "04f3b4dfaf91",
-  "text": "BE CAREFUL. This floor is as thin as an eggshell, and it cannot hold a living person.\n\nPlease walk around by the rail.",
-  "parts": [
-   [
-    "narrator",
-    "BE CAREFUL. This floor is as thin as an eggshell, and it cannot hold a living person.\n\nPlease walk around by the rail."
+    "THIN FLOOR\n\nPlease walk around by the rail."
    ]
   ],
   "speaker": "narrator",
@@ -38253,12 +37920,12 @@
   "src": "world/understair_niches:T_SHELL"
  },
  {
-  "id": "967f18ba72e6",
-  "text": "THE BIG LAMP IS ON THE FLOOR BELOW. It comes up when someone heavy stands on the other side and goes down.\n\nYou have to hook the chain onto it first. (The hook is downstairs.)",
+  "id": "623c99bab951",
+  "text": "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first.",
   "parts": [
    [
     "narrator",
-    "THE BIG LAMP IS ON THE FLOOR BELOW. It comes up when someone heavy stands on the other side and goes down.\n\nYou have to hook the chain onto it first. (The hook is downstairs.)"
+    "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first."
    ]
   ],
   "speaker": "narrator",
@@ -38266,12 +37933,12 @@
   "src": "world/understair_niches:T_PANS"
  },
  {
-  "id": "3b8a011afca1",
-  "text": "THE NIGHT GARDEN\n\nThe pale vines open in the DARK. The gold vines open in the LIGHT.",
+  "id": "30a9b4925f33",
+  "text": "THE NIGHT GARDEN\n\nPale vines open in the DARK. Gold vines open in the LIGHT.",
   "parts": [
    [
     "narrator",
-    "THE NIGHT GARDEN\n\nThe pale vines open in the DARK. The gold vines open in the LIGHT."
+    "THE NIGHT GARDEN\n\nPale vines open in the DARK. Gold vines open in the LIGHT."
    ]
   ],
   "speaker": "narrator",
@@ -38279,25 +37946,12 @@
   "src": "world/understair_niches:T_GARDEN"
  },
  {
-  "id": "52f0eb31066a",
-  "text": "Someone has added: Any light will open the gold ones, even a small one that you can carry.",
+  "id": "3977e824cdbc",
+  "text": "WHAT THEY CARRIED\n\nThe girl, a lantern. The baker, a bread shovel. The gravekeeper, a spade.",
   "parts": [
    [
     "narrator",
-    "Someone has added: Any light will open the gold ones, even a small one that you can carry."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_niches:T_GARDEN"
- },
- {
-  "id": "e47b7c365ec8",
-  "text": "WHAT THEY CARRIED\n\nThe girl had a lantern. The baker had a long bread shovel. The gravekeeper had a spade.\nTheir hands are empty in the painting. Use shadows to give the things back to them.",
-  "parts": [
-   [
-    "narrator",
-    "WHAT THEY CARRIED\n\nThe girl had a lantern. The baker had a long bread shovel. The gravekeeper had a spade.\nTheir hands are empty in the painting. Use shadows to give the things back to them."
+    "WHAT THEY CARRIED\n\nThe girl, a lantern. The baker, a bread shovel. The gravekeeper, a spade."
    ]
   ],
   "speaker": "narrator",
@@ -38305,12 +37959,12 @@
   "src": "world/understair_niches:T_LANTERN"
  },
  {
-  "id": "63befdc2e8b8",
-  "text": "You can move the lantern on the track along, and up and down. The big lamp by the wall is too bright.",
+  "id": "f491a5d51e48",
+  "text": "Their hands are empty in the painting.",
   "parts": [
    [
     "narrator",
-    "You can move the lantern on the track along, and up and down. The big lamp by the wall is too bright."
+    "Their hands are empty in the painting."
    ]
   ],
   "speaker": "narrator",
@@ -38597,23 +38251,15 @@
   "src": "world/understair_niches:_garden"
  },
  {
-  "id": "9352478ff81a",
-  "text": "This door cannot sleep, because the light is on.\n\n\"Would you please put out that LAMP?\" it says.",
+  "id": "7266303e80e6",
+  "text": "THE QUIET HALL\n\nPlease put out the LAMP.",
   "parts": [
    [
     "narrator",
-    "This door cannot sleep, because the light is on."
-   ],
-   [
-    "lid",
-    "Would you please put out that LAMP?"
-   ],
-   [
-    "narrator",
-    "it says."
+    "THE QUIET HALL\n\nPlease put out the LAMP."
    ]
   ],
-  "speaker": "lid",
+  "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_niches:_garden"
  },
@@ -38839,12 +38485,12 @@
   "src": "world/understair_niches:_great_out"
  },
  {
-  "id": "b2012493b2f2",
-  "text": "THE UNDER-STAIR\n\nThis is the oldest part of Sunreach, under the new city.\nVisitors, please talk quietly.",
+  "id": "59adf3061215",
+  "text": "THE UNDER-STAIR\n\nOld Sunreach. Please talk quietly.",
   "parts": [
    [
     "narrator",
-    "THE UNDER-STAIR\n\nThis is the oldest part of Sunreach, under the new city.\nVisitors, please talk quietly."
+    "THE UNDER-STAIR\n\nOld Sunreach. Please talk quietly."
    ]
   ],
   "speaker": "narrator",
@@ -39276,25 +38922,12 @@
   "src": "world/understair_streets:_tallows"
  },
  {
-  "id": "14a891e9fca1",
-  "text": "THE SOUNDING FLOOR\n\nThere is water under this floor, except in one place.\nEach bell draws a circle on the floor. The hidden place is somewhere ON that circle.",
+  "id": "379aa8c9d049",
+  "text": "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE.",
   "parts": [
    [
     "narrator",
-    "THE SOUNDING FLOOR\n\nThere is water under this floor, except in one place.\nEach bell draws a circle on the floor. The hidden place is somewhere ON that circle."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:T_BELLS"
- },
- {
-  "id": "a0b4b9ae2529",
-  "text": "There are three bells, so you need three circles.\n\nFind the square where all three touch. Then jump, and bring your sword down on it.",
-  "parts": [
-   [
-    "narrator",
-    "There are three bells, so you need three circles.\n\nFind the square where all three touch. Then jump, and bring your sword down on it."
+    "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE."
    ]
   ],
   "speaker": "narrator",
@@ -39341,12 +38974,12 @@
   "src": "world/understair_works:T_MOULD"
  },
  {
-  "id": "f65384f78552",
-  "text": "THE BEARERS\n\nThese four strong men have to carry Alderman Pym to his grave.\nNobody told them where it is.",
+  "id": "c85da3fbebee",
+  "text": "THE BEARERS\n\nFor Alderman Pym.",
   "parts": [
    [
     "narrator",
-    "THE BEARERS\n\nThese four strong men have to carry Alderman Pym to his grave.\nNobody told them where it is."
+    "THE BEARERS\n\nFor Alderman Pym."
    ]
   ],
   "speaker": "narrator",
@@ -39380,12 +39013,12 @@
   "src": "world/understair_works:T_CRADLE"
  },
  {
-  "id": "f72d2a44ca65",
-  "text": "HOW TO STAND IN LINE\n\nThe child goes first.\nThe dog goes right behind the one who feeds it.\nThe baker does not want to stand next to the widow.\nThe ringer goes last, and counts.",
+  "id": "ae6472be0674",
+  "text": "THE ORDER OF THE LINE\n\nThe child goes first.\nThe dog goes behind the one who feeds it.\nThe baker does not stand next to the widow.\nThe ringer goes last.",
   "parts": [
    [
     "narrator",
-    "HOW TO STAND IN LINE\n\nThe child goes first.\nThe dog goes right behind the one who feeds it.\nThe baker does not want to stand next to the widow.\nThe ringer goes last, and counts."
+    "THE ORDER OF THE LINE\n\nThe child goes first.\nThe dog goes behind the one who feeds it.\nThe baker does not stand next to the widow.\nThe ringer goes last."
    ]
   ],
   "speaker": "narrator",
@@ -39393,12 +39026,12 @@
   "src": "world/understair_works:T_ORDER"
  },
  {
-  "id": "d56fd0716479",
-  "text": "The front of the line is at the altar. The ringer is already in his place.",
+  "id": "5630bc60e8f7",
+  "text": "The front of the line is at the altar.",
   "parts": [
    [
     "narrator",
-    "The front of the line is at the altar. The ringer is already in his place."
+    "The front of the line is at the altar."
    ]
   ],
   "speaker": "narrator",
@@ -39419,12 +39052,12 @@
   "src": "world/understair_works:T_VESTRY"
  },
  {
-  "id": "09038dabb50d",
-  "text": "THE SCALE HOUSE\n\nThe hook hangs on the wall. Hook it onto the lamp to lift the lamp up.\n\nTHERE ARE NO HEARTS DOWN HERE. IF YOU ARE HURT, USE THE BREATH.",
+  "id": "688c11e62243",
+  "text": "THE SCALE HOUSE\n\nHook the lamp to lift it.",
   "parts": [
    [
     "narrator",
-    "THE SCALE HOUSE\n\nThe hook hangs on the wall. Hook it onto the lamp to lift the lamp up.\n\nTHERE ARE NO HEARTS DOWN HERE. IF YOU ARE HURT, USE THE BREATH."
+    "THE SCALE HOUSE\n\nHook the lamp to lift it."
    ]
   ],
   "speaker": "narrator",
@@ -39687,12 +39320,12 @@
   "src": "world/understair_works:_cradle"
  },
  {
-  "id": "67e484c6d8f2",
-  "text": "Flick: \"He's really doing it! If you hold {breath}, he'll stay there.\"",
+  "id": "7135b0467560",
+  "text": "Flick: \"He's really doing it!\"",
   "parts": [
    [
     "flick",
-    "He's really doing it! If you hold the breath button, he'll stay there."
+    "He's really doing it!"
    ]
   ],
   "speaker": "flick",
@@ -40500,12 +40133,12 @@
   "src": "world/after_hall:TOLD"
  },
  {
-  "id": "07895556514f",
-  "text": "THE RING\n\nTouch a medallion to fight that battle again. It is only a memory, so you cannot lose anything in it.\nTo stop early, open the pause menu.\n\nLight the bowl in the middle to fight all eight in a row.",
+  "id": "48e069e31e97",
+  "text": "THE RING\n\nTouch a medallion to fight that battle again.\nLight the bowl to fight all eight.",
   "parts": [
    [
     "narrator",
-    "THE RING\n\nTouch a medallion to fight that battle again. It is only a memory, so you cannot lose anything in it.\nTo stop early, open the pause menu.\n\nLight the bowl in the middle to fight all eight in a row."
+    "THE RING\n\nTouch a medallion to fight that battle again.\nLight the bowl to fight all eight."
    ]
   ],
   "speaker": "narrator",
@@ -40550,32 +40183,6 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "world/after_village:_door"
- },
- {
-  "id": "8a27af8f7526",
-  "text": "A stone door is set into the hill. It has no handle and no keyhole.\n\nYou push, but it doesn't move. It only opens from the inside.",
-  "parts": [
-   [
-    "narrator",
-    "A stone door is set into the hill. It has no handle and no keyhole.\n\nYou push, but it doesn't move. It only opens from the inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/barrow_mouth:SHUT_TEXT"
- },
- {
-  "id": "bb1659a4cb8c",
-  "text": "The door is made of thick oak, and it is barred on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "The door is made of thick oak, and it is barred on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_drain:_door"
  },
  {
   "id": "a3368679dc4a",
@@ -40851,25 +40458,12 @@
   "src": "world/keep_wards:_postern"
  },
  {
-  "id": "8f6f7b5b2a6b",
-  "text": "The door is open. The inner yard is on the other side.",
+  "id": "ad0af8501c28",
+  "text": "The door is open.",
   "parts": [
    [
     "narrator",
-    "The door is open. The inner yard is on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_wards:_postern"
- },
- {
-  "id": "28a6797e6912",
-  "text": "The door is bolted on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "The door is bolted on the other side."
+    "The door is open."
    ]
   ],
   "speaker": "narrator",
@@ -42656,19 +42250,6 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "world/sunreach_city:_wash"
- },
- {
-  "id": "3d2b88e252a6",
-  "text": "The door is barred on the inside. You can hear water splashing in there.",
-  "parts": [
-   [
-    "narrator",
-    "The door is barred on the inside. You can hear water splashing in there."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/sunreach_city:_boathouse"
  },
  {
   "id": "c27da5fa9011",

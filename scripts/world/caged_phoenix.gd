@@ -455,3 +455,4 @@ func _leave(delta: float) -> void:
 		if v >= long:
 			_bird.queue_free()
 			_bird = null
+			_thank()              # (under a roof it is gone sooner)

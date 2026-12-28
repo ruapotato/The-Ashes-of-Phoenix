@@ -168,15 +168,15 @@ func _physics_process(delta: float) -> void:
 	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
 	if ember == null or ember.frozen or _going:
 		return
+	if _shut and GameState.has_item("phoenix_plume"):
+		var old := get_node("Door")
+		remove_child(old)
+		old.queue_free()
+		_door(false)
 	var l: Vector3 = to_local(ember.global_position)
 	if absf(l.x) > 1.0 or l.z > 0.75 or l.z < -1.5 or absf(l.y) > 1.8:
 		return
 	if _shut:
-		if GameState.has_item("phoenix_plume"):
-			var old := get_node("Door")
-			remove_child(old)
-			old.queue_free()
-			_door(false)
 		return
 	_going = true
 	get_tree().call_group("main", "goto", "gorge")

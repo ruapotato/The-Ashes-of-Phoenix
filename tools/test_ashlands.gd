@@ -1133,7 +1133,7 @@ func _part_samples() -> void:
 	await _frames(30)
 	check("glass: the draught carries her up out of the hole", ember.global_position.y > -0.3 and ember.is_on_floor(), "%s" % ember.global_position)
 	await _way([Vector3(-15.0, 0, -17.5), Vector3(-10.5, 0, -17.5), Vector3(-6.0, 0, -18.5), Vector3(-1.0, 0, -22.5), d.spots["north"]], 500, 0.7)
-	check("glass: one key is not enough", await _use("locks") and (await _read()).contains("key of its own") and not d.done("north"))
+	check("glass: one key is not enough", await _use("locks") and (await _read()).contains("one of the two locks") and not d.done("north"))
 
 
 func _part_eyes() -> void:

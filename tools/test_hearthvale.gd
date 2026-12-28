@@ -941,7 +941,6 @@ func _part_pond() -> void:
 	_put(Vector3(c.x - 2.2, wy, c.y + 0.6))
 	await _frames(100)          # down with the splash and up again
 	var depth: float = wy - ember.global_position.y
-	var rings: int = ember._swim_fx._n
 	from = ember.global_position
 	Input.action_press("move_forward")
 	for i in 60:
@@ -951,7 +950,7 @@ func _part_pond() -> void:
 	var wet: float = _xz(ember.global_position, from)
 	check("Ember swims: she floats with her head above water, and is not thrown back to the bank", depth > 1.3 and depth < 1.55 and main.area_name == "village" and GameState.message_text == "", "%.2f m deep" % depth)
 	check("swimming is slower than running", wet < dry * 0.75 and wet > dry * 0.3, "%.1f m in the time %.1f m takes on land" % [wet, dry])
-	check("she leaves rings on the water", ember._swim_fx._n > rings + 1, "%d rings" % (ember._swim_fx._n - rings))
+	check("she leaves a wake on the water", ember._swim_fx._trail.size() > 8 and ember._swim_fx._wake_look.visible, "%d points of it" % ember._swim_fx._trail.size())
 	# true phoenixes float
 	var bird := TruePhoenix.new()
 	v.add_child(bird)

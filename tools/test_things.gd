@@ -160,7 +160,7 @@ func _part_cage() -> void:
 	await read()
 	await main.goto("village", true)
 	await put(p + Vector3(0.3, 0.2, 0.0), p)
-	await frames(60)
+	await frames(130)
 	await read()
 	check("leaving at once costs her nothing: the shard waits for her", GameState.flag("freed_village") and GameState.shards == 1 and not GameState.flag("left_village"), "%d" % GameState.shards)
 

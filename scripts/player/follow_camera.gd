@@ -231,8 +231,8 @@ func _process(delta: float) -> void:
 		_mine_t = 0.0
 		_align = INF
 	# raising the shield (or pressing its button before she has one) puts the camera behind her, looking where she looks
-	if not get_tree().paused and Input.is_action_just_pressed("block") and not (target and target.has_method("is_mounted") and target.call("is_mounted")):
-		face_her_way()
+	if not get_tree().paused and Input.is_action_just_pressed("block") and not (target and target.has_method("is_mounted") and target.call("is_mounted")) and not (target and target.get("swimming") == true):
+		face_her_way()          # (in the water the same button takes her down)
 	if _align != INF:
 		yaw = lerp_angle(yaw, _align, 1.0 - exp(-13.0 * delta))
 		pitch = lerpf(pitch, -0.22, 1.0 - exp(-8.0 * delta))

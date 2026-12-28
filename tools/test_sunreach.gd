@@ -411,7 +411,7 @@ func _part_finds() -> void:
 	var out_: Vector3 = in_ + (in_ - at(L.BOAT_A, 76.0, 0.0)) * 0.42
 	await _put(at(105.0, 65.6))
 	await _toward(out_, 120, 0.5)
-	check("the boathouse is barred", await _use("Try the door") and (await _read()).contains("barred"))
+	check("the boathouse is barred", await _use("Try the door") and (await _read()).contains("won't open"))
 	await _put(at(L.BOAT_A, 85.0, 0.0) + Vector3(0, 3.0, 0))
 	await _frames(50)
 	check("the canal is deep enough to swim", ember.swimming)

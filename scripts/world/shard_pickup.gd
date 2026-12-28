@@ -41,7 +41,7 @@ func _process(delta: float) -> void:
 	_gem.rotation = Vector3(0.16, _t * 1.5, 0.10)
 	_light.light_energy = 1.1 + 0.25 * sin(_t * 5.0)
 	var who := get_tree().get_first_node_in_group("player") as EmberPlayer
-	if who != null and _t > 0.5 and not who.frozen and GameState.message_text == "" and who.global_position.distance_to(global_position) < 1.0:
+	if who != null and _t > 1.4 and not who.frozen and GameState.message_text == "" and who.global_position.distance_to(global_position) < 1.0:
 		take()
 
 

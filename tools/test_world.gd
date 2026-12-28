@@ -307,6 +307,8 @@ func _part_life() -> void:
 	check("long grass can be cut with the sword", t.cut_count > before, "%d cut" % (t.cut_count - before))
 	lf.force_weather("rain", 30.0)
 	await _frames(30)
+	check("no rain falls while there is still blue in the sky", not lf._rain.emitting and float(main.weather_dim) < 0.5, "%.2f" % float(main.weather_dim))
+	await _frames(480)
 	check("rain falls when the weather turns", lf._rain.emitting)
 	lf.force_weather("clear", 200.0)
 	_put(0.0, Field.PASS_Z + 10.0)
@@ -368,7 +370,7 @@ func _part_clouds() -> void:
 		c.visible = false
 	await _frames(8)
 	var clear: float = await _ground_lum()
-	var cloud: MeshInstance3D = life._clouds[0]
+	var cloud: GeometryInstance3D = life._clouds[0]
 	cloud.visible = true
 	var lift: float = 75.0 - ember.global_position.y
 	cloud.position = ember.global_position - dir * (lift / -dir.y)
@@ -1106,8 +1108,8 @@ func _part_sound() -> void:
 	await _frames(30)
 	check("town by day: town theme, market murmur", Sfx.current_music == "town" and Sfx.bed_playing("town"), Sfx.current_music)
 	var life: WorldLife = _life()
-	life.force_weather("rain", 20.0)
-	await _frames(90)
+	life.force_weather("rain", 40.0)
+	await _frames(560)
 	check("rain is heard when it rains", Sfx.bed_playing("rain"))
 	life.force_weather("clear", 300.0)
 	# M mutes the music

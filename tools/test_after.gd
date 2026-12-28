@@ -184,7 +184,7 @@ func one(id: String) -> void:
 		ember.hurt(1, ember.global_position + Vector3(1, 0, 0))
 		await frames(1)
 	ok("%s: she falls" % id, ember.dying)
-	ok("%s: and is back in the Ring, on her feet" % id, await until(home, 14.0) and ember.model.visible and not ember.dying)
+	ok("%s: and is back in the Ring, on her feet" % id, await until(home, 14.0) and await until(func() -> bool: return ember.model.visible and not ember.dying, 4.0))
 	EmberPlayer.quick_death = true
 	d = differs(kept, state())
 	ok("%s: lost, the journey is as it was" % id, d == "", d)

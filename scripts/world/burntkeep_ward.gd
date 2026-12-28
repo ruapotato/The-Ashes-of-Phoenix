@@ -486,7 +486,7 @@ func _kitchen() -> void:
 	_kitchen_things(r)
 	_light(Vector3(40.2, 1.8, -30), Color(1.0, 0.56, 0.26), 1.8, 7.0)
 	dress_room("kitchen", 12, [Vector3(39, 0, -18), Vector3(44, 0, -30), Vector3(21, 0, -40.5), Vector3(36, 0, -17.5), Vector3(43, 0, -27), Vector3(43, 0, -33)])
-	pots([Vector3(20.6, 0, -21.1), Vector3(21.4, 0, -20.3), Vector3(42.2, 0, -38.7), Vector3(41.4, 0, -39.7)])
+	pots([Vector3(20.9, 0, -23.0), Vector3(21.9, 0, -22.4), Vector3(42.2, 0, -38.7), Vector3(41.4, 0, -39.7)])
 	_say("kitchen", "Flick: \"What a nice kitchen! Look at all the little pictures on the tiles!\"")
 	_pack("kitchen", "kitchen", [["c", Vector3(34, 0.3, -33.5)], ["t", Vector3(28.5, 0.1, -39.9)]])
 	_pack("kitchen2", "kitchen", [["firedog", Vector3(34, 0.1, -28.5)]], once_down("kitchen", 1))

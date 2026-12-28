@@ -37,12 +37,14 @@ static func smash(ember: EmberPlayer) -> bool:
 		for i in 32:
 			await tree.physics_frame
 	var broke: bool = c.hp <= 0
-	for i in 240:
+	for i in 700:
 		if not is_instance_valid(c) or c._thanked:
 			break
 		await tree.process_frame
 	if is_instance_valid(c) and is_instance_valid(c.shard) and c.shard.global_position.distance_to(ember.global_position) < 3.0:
 		c.shard.take()         # (two steps away; test_things walks up to one)
+	if not broke or not GameState.flag("freed_" + c.id):
+		print("     cage: hp %d, out %.2f, thanked %s, paused %s, says '%s', her at %s, it at %s, facing %.2f" % [c.hp, c._out, c._thanked, tree.paused, GameState.message_text.left(30), ember.global_position, c.global_position, ember.rotation.y])
 	if not had:
 		GameState.items.erase("emberblade")
 	return broke and GameState.flag("freed_" + c.id)
