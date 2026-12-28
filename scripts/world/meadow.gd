@@ -275,7 +275,7 @@ func _build_terrain() -> void:
 	var mesh := MeshKit.build(verts, uvs, idx, cols)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+	mi.material_override = Mats.toon(Color.WHITE, {"kind": "ground", "outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	cs.shape = mesh.create_trimesh_shape()
