@@ -3,13 +3,14 @@
 shader_type spatial;
 
 // 0 skin, 1 hair, 2 main cloth, 3 shirt, 4 legs, 5 boots, 6 belt leather, 7 metal, 8 apron, 9 ink, 10 eye, 11 lips,
-// 12 straw, 13 wood, 14 trimming, 15 what glows
+// 12 straw, 13 wood, 14 trimming, 15 what glows; and, coloured by those: 16 the face, 17 eyelids, 18 lashes (FaceMesh)
 uniform vec4 pal[16] : source_color;
 uniform vec4 iris_dark : source_color = vec4(0.2, 0.1, 0.05, 1.0);
 uniform float blink = 0.0;         // 0 open .. 1 shut
 uniform float droop = 0.0;         // how heavy the lids are at rest
 uniform vec2 gaze = vec2(0.0);     // where they are looking (in eye radii, x toward their left)
 uniform float jaw = 0.0;           // 0 shut .. 1 mid-word
+uniform float stubble = 0.0;       // how much of a beard shows in the skin
 uniform float plaid = 0.0;         // > 0: a check woven into the main cloth
 
 varying flat int slot;
@@ -20,6 +21,7 @@ varying float v_rim;
 varying float v_n;
 varying float v_grain;
 varying vec3 v_up;
+varying float v_beard;
 
 float hash2(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -41,39 +43,39 @@ float fbm2(vec2 p) {
 void vertex() {
 	slot = int(UV2.x + 0.5);
 	v_tint = COLOR.rgb;
-	if (slot == 11) {
-		VERTEX.y -= UV.y * jaw * 0.011;      // the lower lip, and the dark behind it
+	v_beard = COLOR.a;
+	if (slot == 16) {
+		VERTEX.y -= UV.y * jaw * 0.0085;     // the lower lip and the chin, and the dark behind them
+	} else if (slot == 17 || slot == 18) {
+		// the lids lie on the eyeball and slide down over it
+		float shut = blink + droop * (1.0 - blink);
+		vec3 along = normalize(vec3(0.0, 1.0, 0.0) - NORMAL * NORMAL.y);
+		VERTEX += (along * UV.x + NORMAL * UV.y) * shut;
 	}
 	v_up = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 }
 
-vec3 eye_colour(vec2 e) {
-	float side = sign(v_tint.r - 0.5);
-	vec2 p = e;
+vec3 eye_colour(vec2 e, float light) {
 	vec3 iris_a = pal[10].rgb;
 	vec3 iris_b = iris_dark.rgb;
-	vec3 col = mix(vec3(0.94, 0.92, 0.91), vec3(0.62, 0.58, 0.66), smoothstep(0.0, 0.8, p.y));
-	vec2 q = vec2((p.x - gaze.x + 0.06 * side) * 1.25, p.y - 0.04 - gaze.y);
+	float shut = blink + droop * (1.0 - blink);
+	vec3 col = mix(vec3(0.70, 0.66, 0.64), vec3(0.66, 0.50, 0.46), smoothstep(0.50, 0.86, abs(e.x)));
+	vec2 q = e - gaze * 0.36;
 	float d = length(q);
-	vec3 iris = mix(iris_a, iris_b, smoothstep(-0.6, 0.6, q.y));
-	iris = mix(iris, iris_b * 0.35, smoothstep(0.56, 0.70, d));
-	iris = mix(iris, vec3(0.05, 0.02, 0.02), smoothstep(0.36, 0.31, d));
-	iris += iris_a * smoothstep(0.42, 0.0, length(q - vec2(0.0, -0.42))) * 0.6;
-	col = mix(col, iris, smoothstep(0.73, 0.69, d));
-	col = mix(col, vec3(0.98), smoothstep(0.20, 0.16, length(q - vec2(-0.24, 0.28))));
-	col = mix(col, vec3(0.98), smoothstep(0.09, 0.07, length(q - vec2(0.26, -0.28))) * 0.8);
-	// the lid comes down over all of it, with the lashes at its edge
-	float open = 0.68 - 0.20 * p.x * p.x + 0.08 * p.x * side;
-	float shut = -0.55 + 0.25 * p.x * p.x;
-	float lash = mix(open, shut, clamp(blink + droop * (1.0 - blink), 0.0, 1.0));
-	col = mix(col, col * 0.55, smoothstep(lash - 0.30, lash, p.y) * 0.6);
-	col = mix(col, vec3(0.13, 0.04, 0.03), smoothstep(lash - 0.05, lash + 0.01, p.y));
-	col = mix(col, pal[0].rgb * vec3(0.90, 0.82, 0.80), smoothstep(lash + 0.12, lash + 0.17, p.y));
+	float ray = vnoise2(vec2(atan(q.y, q.x) * 7.0, d * 6.0));
+	vec3 iris = mix(iris_b, iris_a, smoothstep(0.20, -0.22, q.y) * 0.8 + 0.2) * (0.82 + 0.36 * ray);
+	iris += iris_a * 0.45 * smoothstep(0.26, 0.05, length(q - vec2(0.0, -0.17)));
+	iris = mix(iris, iris_b * 0.30, smoothstep(0.265, 0.335, d));
+	iris = mix(iris, vec3(0.02, 0.012, 0.012), smoothstep(0.150, 0.125, d));
+	col = mix(col, iris, smoothstep(0.350, 0.325, d));
+	light *= mix(1.0, 0.8, shut);
+	col *= light * light;
+	col = mix(col, vec3(0.95), smoothstep(0.075, 0.045, length(q - vec2(-0.115, 0.135))) * (1.0 - shut));
 	return col;
 }
 
 void fragment() {
-	vec3 c = pal[slot].rgb;
+	vec3 c = pal[slot < 16 ? slot : (slot == 18 ? 9 : 0)].rgb;
 	vec2 m = UV;
 	float near = 1.0 - smoothstep(0.0012, 0.0045, fwidth(m.x) + fwidth(m.y));      // (fine weave is only for close to)
 	v_soft = 0.10;
@@ -84,16 +86,21 @@ void fragment() {
 	vec3 glow = vec3(0.0);
 	float under = smoothstep(0.15, -0.75, normalize(v_up).y) * 0.26;
 	if (slot == 10) {
-		c = eye_colour(UV);
+		c = eye_colour(UV, v_tint.b);
 		ALBEDO = vec3(0.0);
 		EMISSION = c * 0.0;
 		glow = c;
 		under = 0.0;
 	} else {
 		c *= v_tint;
-		if (slot == 0) {
-			v_soft = 0.55;
-			glow = c * 0.07;
+		if (slot == 0 || slot >= 16) {
+			if (slot == 16) {
+				c = mix(c, pal[11].rgb * v_tint, UV.x);
+				vec3 shadow = mix(pal[1].rgb, vec3(0.30, 0.30, 0.33), 0.35);
+				c = mix(c, c * mix(vec3(0.62), shadow, 0.55), v_beard * stubble * 0.62);
+			}
+			v_soft = 0.45;
+			glow = c * 0.05;
 		} else if (slot == 1) {
 			float s = vnoise2(vec2(m.x * 150.0, m.y * 9.0)) * 0.6 + vnoise2(vec2(m.x * 420.0, m.y * 16.0)) * 0.4;
 			c *= mix(1.0, 0.72 + 0.5 * s, 0.35 + 0.5 * near);

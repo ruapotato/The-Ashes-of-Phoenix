@@ -4,7 +4,7 @@ extends Node
 ##   ... -- play face <index> [<index> ...]      close to, in twos and threes
 ##   ... -- play turn <index>                    from the front, the side, behind, walking and talking
 ##   ... -- play zoom <index> <bearing/10> <height cm> <distance cm>
-##   ... -- play in <area> [night] [flag=1] <n> ...       the n-th person of a place (in the order they were put there), with Ember beside them
+##   ... -- play in <area> [night] [near] [flag=1] <n> ...       the n-th person of a place (in the order they were put there), with Ember beside them
 ## Pictures go to screens/folk_<mode>_<n>.png.
 
 var cam: Camera3D
@@ -147,6 +147,8 @@ func _in(area: String, who: Array) -> void:
 	GameState.time_scale = 0.0
 	GameState.set_time(22.0 if who.has("night") else 11.0)
 	who.erase("night")
+	var near: bool = who.has("near")       # close, as one stands when talking
+	who.erase("near")
 	for w: String in who.duplicate():           # "trade=5" and the like: how things stand
 		if w.contains("="):
 			GameState.flags[w.get_slice("=", 0)] = int(w.get_slice("=", 1))
@@ -183,7 +185,10 @@ func _in(area: String, who: Array) -> void:
 			await get_tree().physics_frame
 			var at: Vector3 = v.global_position + side * 0.45
 			cam.look_at_from_position(at + f * 3.9 - side * 0.7 + Vector3(0, 1.55, 0), at + Vector3(0, 0.98, 0))
+			if near:
+				cam.fov = 34.0
+				cam.look_at_from_position(at + f * 2.1 - side * 0.25 + Vector3(0, v.tall * 0.5 + 0.85, 0), at + Vector3(0, v.tall * 0.42 + 0.76, 0))
 			cam.make_current()
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("res://screens/folk_%s_%s.png" % [area, w])
+		get_viewport().get_texture().get_image().save_png("res://screens/folk_%s%s_%s.png" % [area, "_near" if near else "", w])
 	print("saved")

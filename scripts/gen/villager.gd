@@ -133,12 +133,12 @@ func _measure() -> void:
 	var m: Dictionary = {}
 	if style["age"] == "child":
 		var t: float = clampf((tall - 1.05) / 0.27, 0.0, 1.0)          # four years old .. nine
-		m = {"trunk": "child", "leg": lerpf(0.475, 0.625, t), "body": lerpf(0.68, 0.80, t), "head": lerpf(0.85, 0.90, t), "wide": lerpf(0.72, 0.80, t) * (1.0 + build * 0.12),
-			"arm": lerpf(0.60, 0.73, t), "limb": lerpf(0.70, 0.76, t) * (1.0 + build * 0.12), "hand": lerpf(0.62, 0.74, t), "foot": lerpf(0.66, 0.78, t), "neck": 0.78}
+		m = {"trunk": "child", "leg": lerpf(0.475, 0.625, t), "body": lerpf(0.68, 0.80, t), "head": lerpf(0.89, 0.93, t), "wide": lerpf(0.72, 0.80, t) * (1.0 + build * 0.12),
+			"arm": lerpf(0.60, 0.73, t), "limb": lerpf(0.70, 0.76, t) * (1.0 + build * 0.12), "hand": lerpf(0.62, 0.74, t), "foot": lerpf(0.66, 0.78, t)}
 	else:
 		var k: float = tall / 1.766
 		m = {"trunk": ("stout" if build > 0.5 else "man") if man else ("matron" if build > 0.38 else "woman"), "leg": 1.0, "body": 1.0, "head": (1.0 if man else 0.97) * (1.0 + 0.3 * (k - 1.0)) / k,
-			"arm": 1.0, "hand": 1.04 if man else 0.90, "foot": 1.10 if man else 0.96, "neck": (1.12 if man else 0.94) + 0.08 * maxf(0.0, build)}
+			"arm": 1.0, "hand": 1.04 if man else 0.90, "foot": 1.10 if man else 0.96}
 		m["wide"] = 1.0 + 0.11 * (build - (0.7 if m["trunk"] == "stout" or m["trunk"] == "matron" else 0.0))
 		m["limb"] = (1.03 if man else 0.90) * (1.0 + 0.10 * build)
 		if style["age"] == "old":
@@ -212,8 +212,6 @@ func _dress() -> void:
 		list.append([FolkMesh.crest(), on_head])
 	elif hat != "":
 		list.append([FolkMesh.hat(hat), on_head])
-	var nk: float = m["neck"]
-	list.append([FolkMesh.neck(1.0), Transform3D(Basis.from_scale(Vector3(nk, body, nk)), Vector3(0, hip, 0))])
 	# from the shoulders to the hips
 	var top: int = FolkMesh.SHIRT if wear == "vest" or wear == "skirt" else FolkMesh.CLOTH
 	list.append([FolkMesh.trunk(trunk, top), on_body])
@@ -320,7 +318,7 @@ func _paint() -> ShaderMaterial:
 	pal[FolkMesh.APRON] = style["apron_c"]
 	pal[FolkMesh.INK] = Color(0.15, 0.06, 0.05)
 	pal[FolkMesh.EYE] = style["eyes"]
-	pal[FolkMesh.LIP] = Color(0.80, 0.36, 0.34).lerp(skin, 0.30 if style["sex"] == "f" and style["age"] != "old" else 0.58)
+	pal[FolkMesh.LIP] = Color(0.80, 0.36, 0.34).lerp(skin, 0.46 if style["sex"] == "f" and style["age"] != "old" else 0.58)
 	pal[FolkMesh.STRAW] = Color(0.88, 0.72, 0.42)
 	pal[FolkMesh.WOOD] = Color(0.46, 0.30, 0.18)
 	pal[FolkMesh.TRIM] = style["trim"]
@@ -330,6 +328,8 @@ func _paint() -> ShaderMaterial:
 	_mat.set_shader_parameter("pal", pal)
 	_mat.set_shader_parameter("iris_dark", (style["eyes"] as Color).darkened(0.62))
 	_mat.set_shader_parameter("droop", 0.20 if style["age"] == "old" else 0.06 if style["sex"] == "m" and style["age"] != "child" else 0.0)
+	if style["sex"] == "m" and style["age"] != "child":       # shaved this morning, or not
+		_mat.set_shader_parameter("stubble", 0.9 if style["whiskers"] != "" else 0.10 + 0.55 * fposmod(_seed * 3.7, 1.0) * (0.3 if style["age"] == "young" else 1.0))
 	_mat.set_shader_parameter("plaid", 1.0 if style["plaid"] else 0.0)
 	_mat.next_pass = _ink
 	return _mat
