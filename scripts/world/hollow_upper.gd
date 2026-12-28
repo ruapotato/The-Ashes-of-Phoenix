@@ -819,7 +819,7 @@ func _quiet() -> void:
 	shard.rotation.y = PI + 0.7
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
-	carving(c + Vector3(-5.6, 0, 5.6), PI - 0.8, T_QUIET, "Read the wall")
+	carving(c + Vector3(-7.2, 0, 7.2), PI - 0.8, T_QUIET, "Read the wall")          # (at the wall it is about)
 	var list: Array = []
 	for k in 46:       # the lines of it, going up the wall
 		var a: float = deg_to_rad(60.0 + (k % 9) * 14.0)
@@ -832,7 +832,7 @@ func _quiet() -> void:
 	inlay(c, 4.6, 0.14, "ash")
 	inlay(c, 6.2, 0.14, "ash")
 	ash_floor(r, 6, 410)
-	dress_room("quiet", 7, [shard.position, c + Vector3(-6.4, 0, 6.4), c + Vector3(0, 0, 10.6)])
+	dress_room("quiet", 7, [shard.position, c + Vector3(-7.6, 0, 7.6), c + Vector3(0, 0, 10.6)])
 	spill([c + Vector3(-1, 0.1, 8.0), c + Vector3(0.2, 0.1, 8.4)], 5)
 	_pack("quiet", "quiet", [["g", c + Vector3(-3.4, 0.1, 1.6)], ["g", c + Vector3(4.4, 0.1, -1)]])
 

@@ -985,6 +985,12 @@ func _part_low() -> void:
 	await tp(Vector3(-28, Y5 + 0.1, -36), N, 60)
 	ok("if she is thrown out they sit down again", f.kin_wave == 0 and f.is_open(f.kin_in))
 	await tp(Vector3(-29.5, Y5 + 0.1, -50.6), N, 70)
+	main.respawn()                  # (beaten: she is put down in the way outside, which is in no room)
+	GameState.heal_full()
+	await _frames(70)
+	GameState.clear_all_messages()
+	ok("beaten by them, she is outside and the door is open again", f.kin_wave == 0 and f.is_open(f.kin_in) and f.room_at(ember.global_position) != "kin", "wave %d at %s" % [f.kin_wave, ember.global_position])
+	await tp(Vector3(-29.5, Y5 + 0.1, -50.6), N, 70)
 	for w in 2:
 		for e: Variant in f._kin:
 			if is_instance_valid(e):
@@ -1131,6 +1137,9 @@ func _part_other() -> void:
 	await tp(Vector3(24.6, Y3 + 0.1, -88.0), E, 40)
 	var o: HollowOther = f.other
 	ok("walking out on the Black Floor shuts the door", f.other_state == 1 and not f.is_open(f.black_in))
+	await tp(Vector3(33.5 + 14.7, Y3 + 0.1, -88.0), E, 30)
+	ok("with her back to the far wall it is still a fight", f.other_state == 1 and not f.is_open(f.black_in), "state %d, %.1f m out" % [f.other_state, f.flat_dist(ember.global_position, f.BLACK)])
+	await tp(Vector3(24.6, Y3 + 0.1, -88.0), E, 10)
 	# her guard
 	GameState.clear_all_messages()
 	await _frames(10)
