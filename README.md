@@ -56,7 +56,7 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
   Once the game is finished: garlands, flowers and candles, new things to say everywhere (`after_words.gd`), and a small door in
   the back of the Roost (`after_village.gd`) down to the Ring (`after_hall.gd`), where the eight bosses can be fought again
   (`after_rematch.gd`: the journey is put away first and put back after). With every cage open the birds come home to the Roost.
-- **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon. The Sanctum's front (`sanctum_front.gd`) is set into a mountain of its own; the lake temple and the town mausoleum are `dungeon_fronts.gd`, and all three are built with `masonry.gd`.
+- **Northvale** (`meadow.gd`) - north of the village; the gate of the first dungeon. Its mountains are made as Hearthvale's are (`meadow_land.gd`; the range behind, pines and crags `meadow_peaks.gd`). The Sanctum's front (`sanctum_front.gd`) is set into a mountain of its own; the lake temple and the town mausoleum are `dungeon_fronts.gd`, and all three are built with `masonry.gd`.
 - **Sunreach Field** (`field.gd`) - the hub, across the gorge east of the village (needs the Phoenix Plume).
   A kilometre across (about two and a half minutes by road on foot, half that on Pinch), in eight regions:
   the Crossways, Gorge March, Kite Downs, Keepmoor, the Cinder Slopes, Millbrook Vale, the Eaves of Nestwood and
@@ -186,6 +186,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
+- `./godot --headless --fixed-fps 60 --path . res://tools/test_drop.tscn -- play area=village [step=8] [reach=70] [top=80]` - sets her down on a grid of points and says where she falls through the ground or cannot walk away.
 - `./godot --headless --path . res://tools/check_ground.tscn -- play bare [village hollow town field]` - looks for daylight under things that stand on slopes, and under every laid rock in ten areas (`rocks` for only those). `tools/shots_round.tscn -- play sanctum shrine ...` walks a camera round a dungeon's entrance.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`); `see=x,z,distance,bearing` looks at a spot from eye height. `tools/fps.tscn -- play [area ...]` times the frames.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/shots_mats.tscn -- play board|rooms|cost [name ...] [night] [out=word]` - what things are made of: every shared material on a cube, a plank, a wall and a post; the rooms and places; what they cost to draw.

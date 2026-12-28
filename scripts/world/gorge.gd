@@ -158,17 +158,17 @@ func surface_at(p: Vector3) -> String:
 func _floor_and_walls() -> void:
 	var chunk := 32
 	if (L.walls[0] as Array).is_empty():
-		for i in range(0, L.N - 1, chunk):
-			var j: int = mini(L.N - 1, i + chunk)
-			for made: Array in [[L.floor_sheet(i, j, 0), "floor"], [L.sheet(L.WEST, i, j), "wall"], [L.sheet(L.EAST, i, j), "wall"]]:
-				var mesh := ArrayMesh.new()
-				mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, made[0][0])
-				var shape := ConcavePolygonShape3D.new()
-				shape.backface_collision = true
-				shape.set_faces(made[0][1])
-				(L.walls[0] as Array).append([mesh, shape, made[1]])
+		var made: Array = L.sheets(chunk)
+		for e: Array in made[0]:
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, e[0])
+			var shape := ConcavePolygonShape3D.new()
+			shape.backface_collision = true
+			shape.set_faces(e[1])
+			(L.walls[0] as Array).append([mesh, shape, e[2]])
+		for arr: Array in made[1]:
 			var w := ArrayMesh.new()
-			w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, L.floor_sheet(i, j, 1)[0])
+			w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 			(L.walls[1] as Array).append(w)
 	for e: Array in L.walls[0]:
 		var body := StaticBody3D.new()
@@ -256,8 +256,67 @@ func clear_of(p: Vector3, r: float) -> bool:
 	return true
 
 
+static var _grown: Array = []            # [what stood where, the sets, where the dice were after]: the same works, the same green
+
 func _growth() -> void:
-	var sets: Dictionary = {}
+	var key: int = hash(works)
+	if _grown.is_empty() or int(_grown[0]) != key:
+		var found: Dictionary = {}
+		_strew(found)
+		_grown = [key, found, rng.state]
+	var sets: Dictionary = _grown[1]
+	rng.state = _grown[2]
+	batch(C.plant("gg_fern", 15, 0.72, 0.075, 0.80), K.mat("fern"), sets.get("fern", []))
+	batch(C.plant("gg_fern2", 12, 0.95, 0.060, 0.62), K.mat("fern_pale"), sets.get("fern_pale", []))
+	batch(C.plant("gg_fern3", 17, 0.52, 0.085, 0.95), K.mat("fern_blue"), sets.get("fern_blue", []))
+	batch(C.plant("gg_tuft", 13, 0.40, 0.018, 0.50), K.mat("fern_pale"), sets.get("tuft", []), 45.0)
+	batch(C.plant("gg_reed", 11, 1.35, 0.022, 0.22), K.mat("reed"), sets.get("reed", []))
+	batch(K.ivy(), K.mat("ivy"), sets.get("ivy", []), 80.0)
+	batch(K.hewn(31, Vector3(2.0, 1.2, 1.6)), K.mat("river"), sets.get("stone", []), 55.0)
+	for k2 in 4:
+		var l2: float = [3.5, 5.5, 7.5, 10.5][k2]
+		batch(K.vine(k2, l2), K.mat("vine"), sets.get("vine%d" % k2, []), 120.0)
+		batch(K.vine(k2, l2), K.mat("vine_red"), sets.get("vine_red%d" % k2, []), 120.0)
+	for id: String in ["petal_pink", "petal_white", "petal_blue"]:
+		for k3 in 2:
+			batch(K.spire(k3), K.mat(id), sets.get(id + str(k3), []), 60.0)
+	# lilies where the water is not going anywhere
+	var pads: Array = []
+	for i4 in 420:
+		var z4: float = rng.randf_range(-146.0, 146.0)
+		var u4: float = rng.randf_range(-12.0, 12.0)
+		var x4: float = L.centre(z4) + u4
+		var d4: float = L.shore(x4, z4)
+		if d4 > -0.4 or d4 < -3.4 or L.flow(x4, z4).length() > 0.85:
+			continue
+		var s4: float = rng.randf_range(0.45, 0.95)
+		pads.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s4, 1.0, s4)), Vector3(x4, L.level(x4, z4) + 0.035, z4)))
+	batch(K.pad(), K.mat("pad"), pads)
+	lap("- batched")
+	# trees that have had to reach for it
+	for e: Array in [[-134.0, 15.0, 1.1], [-126.0, -13.0, 0.9], [-90.0, -1.0, 1.5], [-82.0, 1.5, 1.2], [-101.0, 18.8, 0.9], [-64.0, 17.4, 0.9], [-22.0, -2.0, 0.9], [-8.0, 0.4, 1.35], [4.0, -1.5, 1.1], [10.0, -13.5, 0.8], [86.0, 0.5, 1.4], [96.0, -0.6, 1.1], [104.0, 17.2, 0.9], [138.0, 14.5, 1.0], [126.0, -11.6, 0.8]]:
+		var q: Vector3 = L.ground(e[1], e[0])
+		if clear_of(q, 1.0) and (path_at(q.x, q.z) < 0.01 and absf(q.x - L.centre(q.z) - L.tow_u(q.z)) > 1.9):
+			tree(q.x, q.z, e[2])
+	# and up on the rim, where there is all the light anybody could want
+	for k4 in 34:
+		var z5: float = -140.0 + k4 * 8.4
+		var side5: int = k4 % 2
+		var u5: float = L.wall_u(side5, z5, L.RIM) + 3.5 + 3.0 * absf(sin(k4 * 1.7))
+		var x5: float = L.centre(z5) + (-u5 if side5 == L.WEST else u5)
+		_rim_tree(Vector3(x5, L.RIM + 0.6, z5), 1.1 + 0.6 * absf(sin(k4 * 2.3)))
+	for k5 in 70:
+		var z6: float = -144.0 + k5 * 4.2
+		var side6: int = k5 % 2
+		var q6: Vector3 = L.bank(side6, z6 + sin(k5 * 3.0) * 1.5, 0.84 + 0.14 * absf(sin(k5 * 1.7)))
+		var big: float = 0.4 + 1.0 * pow(absf(sin(k5 * 2.9)), 2.0)
+		if clear_of(q6, 1.4) and absf(q6.x - L.centre(q6.z) - L.tow_u(q6.z)) > 0.9 + big * 1.3 and L.shore(q6.x, q6.z) > 0.8 and not _by_hole(side6, q6.z, q6.y + 1.0):
+			K.boulder(self, q6, big)
+
+
+
+## Everything that grows by chance, into `sets` (name -> transforms): on the floor, on the walls, and let down from the rim.
+func _strew(sets: Dictionary) -> void:
 	var put := func(id: String, t: Transform3D) -> void:
 		if not sets.has(id):
 			sets[id] = []
@@ -324,52 +383,6 @@ func _growth() -> void:
 			continue
 		put.call(("vine_red" if i3 % 13 == 0 else "vine") + str(k), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p3))
 	lap("- strewn")
-	batch(C.plant("gg_fern", 15, 0.72, 0.075, 0.80), K.mat("fern"), sets.get("fern", []))
-	batch(C.plant("gg_fern2", 12, 0.95, 0.060, 0.62), K.mat("fern_pale"), sets.get("fern_pale", []))
-	batch(C.plant("gg_fern3", 17, 0.52, 0.085, 0.95), K.mat("fern_blue"), sets.get("fern_blue", []))
-	batch(C.plant("gg_tuft", 13, 0.40, 0.018, 0.50), K.mat("fern_pale"), sets.get("tuft", []), 45.0)
-	batch(C.plant("gg_reed", 11, 1.35, 0.022, 0.22), K.mat("reed"), sets.get("reed", []))
-	batch(K.ivy(), K.mat("ivy"), sets.get("ivy", []), 80.0)
-	batch(K.hewn(31, Vector3(2.0, 1.2, 1.6)), K.mat("river"), sets.get("stone", []), 55.0)
-	for k2 in 4:
-		var l2: float = [3.5, 5.5, 7.5, 10.5][k2]
-		batch(K.vine(k2, l2), K.mat("vine"), sets.get("vine%d" % k2, []), 120.0)
-		batch(K.vine(k2, l2), K.mat("vine_red"), sets.get("vine_red%d" % k2, []), 120.0)
-	for id: String in ["petal_pink", "petal_white", "petal_blue"]:
-		for k3 in 2:
-			batch(K.spire(k3), K.mat(id), sets.get(id + str(k3), []), 60.0)
-	# lilies where the water is not going anywhere
-	var pads: Array = []
-	for i4 in 420:
-		var z4: float = rng.randf_range(-146.0, 146.0)
-		var u4: float = rng.randf_range(-12.0, 12.0)
-		var x4: float = L.centre(z4) + u4
-		var d4: float = L.shore(x4, z4)
-		if d4 > -0.4 or d4 < -3.4 or L.flow(x4, z4).length() > 0.85:
-			continue
-		var s4: float = rng.randf_range(0.45, 0.95)
-		pads.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s4, 1.0, s4)), Vector3(x4, L.level(x4, z4) + 0.035, z4)))
-	batch(K.pad(), K.mat("pad"), pads)
-	lap("- batched")
-	# trees that have had to reach for it
-	for e: Array in [[-134.0, 15.0, 1.1], [-126.0, -13.0, 0.9], [-90.0, -1.0, 1.5], [-82.0, 1.5, 1.2], [-101.0, 18.8, 0.9], [-64.0, 17.4, 0.9], [-22.0, -2.0, 0.9], [-8.0, 0.4, 1.35], [4.0, -1.5, 1.1], [10.0, -13.5, 0.8], [86.0, 0.5, 1.4], [96.0, -0.6, 1.1], [104.0, 17.2, 0.9], [138.0, 14.5, 1.0], [126.0, -11.6, 0.8]]:
-		var q: Vector3 = L.ground(e[1], e[0])
-		if clear_of(q, 1.0) and (path_at(q.x, q.z) < 0.01 and absf(q.x - L.centre(q.z) - L.tow_u(q.z)) > 1.9):
-			tree(q.x, q.z, e[2])
-	# and up on the rim, where there is all the light anybody could want
-	for k4 in 34:
-		var z5: float = -140.0 + k4 * 8.4
-		var side5: int = k4 % 2
-		var u5: float = L.wall_u(side5, z5, L.RIM) + 3.5 + 3.0 * absf(sin(k4 * 1.7))
-		var x5: float = L.centre(z5) + (-u5 if side5 == L.WEST else u5)
-		_rim_tree(Vector3(x5, L.RIM + 0.6, z5), 1.1 + 0.6 * absf(sin(k4 * 2.3)))
-	for k5 in 70:
-		var z6: float = -144.0 + k5 * 4.2
-		var side6: int = k5 % 2
-		var q6: Vector3 = L.bank(side6, z6 + sin(k5 * 3.0) * 1.5, 0.84 + 0.14 * absf(sin(k5 * 1.7)))
-		var big: float = 0.4 + 1.0 * pow(absf(sin(k5 * 2.9)), 2.0)
-		if clear_of(q6, 1.4) and absf(q6.x - L.centre(q6.z) - L.tow_u(q6.z)) > 0.9 + big * 1.3 and L.shore(q6.x, q6.z) > 0.8 and not _by_hole(side6, q6.z, q6.y + 1.0):
-			K.boulder(self, q6, big)
 
 
 ## Is this place on a wall close to an opening in it?
@@ -381,12 +394,18 @@ func _by_hole(side: int, z: float, y: float, tall: float = 0.0) -> bool:
 	return false
 
 
-func _rim_tree(p: Vector3, s: float) -> void:
-	var b := WorldProps.body(self, p)
-	WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(0, -2.5, 0), Vector3(0.2, 1.6, 0) * s, Vector3(0, 3.4, 0.2) * s]), [0.34 * s, 0.26 * s, 0.15 * s], 7), K.mat("trunk"))
+## `solid`: one she can get to (the Old Man's hat). It stands in her way, and a blade bites it and no more: it is the hat.
+func _rim_tree(p: Vector3, s: float, solid: bool = false) -> void:
+	var b: StaticBody3D = Timber.new() if solid else StaticBody3D.new()
+	b.position = p
+	add_child(b)
+	var top: Vector3 = Vector3(0, 3.4, 0.2) * s
+	WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(0, -2.5, 0), Vector3(0.2, 1.6, 0) * s, top]), [0.34 * s, 0.26 * s, 0.15 * s], 7), K.mat("trunk"))
 	for k in 4:
 		var r: float = (1.3 + 0.5 * absf(sin(k * 2.0 + p.z))) * s
 		WorldProps.part(b, _canopy[k % 5], _leaf_mats[(k + int(absf(p.z))) % 3], Vector3(sin(k * 2.2) * 1.1, 3.6 + 0.5 * sin(k * 1.7 + p.z), cos(k * 2.2) * 1.1) * s, Vector3(r, r * 0.8, r))
+	if solid:
+		limb_collider(b, Vector3(0, -0.6, 0), top, 0.27 * s)
 
 
 # ---------------------------------------------------------------- coming and going

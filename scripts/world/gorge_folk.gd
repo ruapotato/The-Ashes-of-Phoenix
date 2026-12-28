@@ -15,6 +15,12 @@ const C := preload("res://scripts/world/canyon_kit.gd")
 const ROTTEN := 2                        # which prop goes "tup"
 const DECK := 44.2                       # the underside of what is left of the bridge
 const NOTES: Array[float] = [1.0, 1.12, 0.62]
+## Dorrit, Clem, Bea, Ambrose. (tools/bake_folk.gd makes their pieces beforehand: made on the spot they cost half a second.)
+const LOOKS: Array = [
+	{"robe": Color(0.42, 0.20, 0.26), "hair": Color(0.88, 0.87, 0.84), "scale": 0.94, "apron": true},
+	{"robe": Color(0.30, 0.36, 0.30), "hair": Color(0.36, 0.28, 0.22), "hat": "cap", "scale": 1.12},
+	{"robe": Color(0.76, 0.52, 0.20), "hair": Color(0.40, 0.26, 0.16), "scale": 0.74},
+	{"robe": Color(0.28, 0.34, 0.48), "hair": Color(0.46, 0.40, 0.36), "beard": true, "scale": 1.06}]
 const BOATS: Array = [["quiet", -80.0, 2.9, "UNSINKABLE"], ["oldman", 7.0, 2.4, "UNSINKABLE II"], ["dark", 105.0, 2.5, "UNSINKABLE III"]]
 
 
@@ -469,10 +475,10 @@ func _put(v: Villager, u: float, z: float, yaw: float) -> Villager:
 
 
 func _people() -> void:
-	dorrit = _put(Villager.new({"robe": Color(0.42, 0.20, 0.26), "hair": Color(0.88, 0.87, 0.84), "scale": 0.94, "apron": true}, [""]), -12.9, 45.9, 1.4)
-	clem = _put(Villager.new({"robe": Color(0.30, 0.36, 0.30), "hair": Color(0.36, 0.28, 0.22), "hat": "cap", "scale": 1.12}, [""]), -12.2, 30.8, 1.2)
-	bea = _put(Villager.new({"robe": Color(0.76, 0.52, 0.20), "hair": Color(0.40, 0.26, 0.16), "scale": 0.74}, [""]), -10.7, 37.6, 1.5)
-	ambrose = _put(Villager.new({"robe": Color(0.28, 0.34, 0.48), "hair": Color(0.46, 0.40, 0.36), "beard": true, "scale": 1.06}, [""]), -11.9, 49.6, 1.7)
+	dorrit = _put(Villager.new(LOOKS[0], [""]), -12.9, 45.9, 1.4)
+	clem = _put(Villager.new(LOOKS[1], [""]), -12.2, 30.8, 1.2)
+	bea = _put(Villager.new(LOOKS[2], [""]), -10.7, 37.6, 1.5)
+	ambrose = _put(Villager.new(LOOKS[3], [""]), -11.9, 49.6, 1.7)
 	# (an errand that has already said its piece answers with a blank)
 	dorrit.lead = _dorrit
 	clem.lead = _clem

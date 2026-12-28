@@ -36,9 +36,9 @@ func _init() -> void:
 	flowers(48.0, 600)
 	add_to_group("swim_area")
 	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
-	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
 	river = VillageRiver.new(self)
 	add_child(river)
+	river.pond(POND, 7.3, VillageBuild.WATER_Y)
 	for i in HUTS.size():
 		_hut(i)
 	_roost()
@@ -336,8 +336,14 @@ func _bridge() -> void:
 	var west := solid(Vector3(0, y, 0))
 	var far_y: float = height_at(56.0, 0.0) + 0.1
 	var east := solid(Vector3(0, far_y, 0))
+	# (the road is still climbing where the deck begins: the first planks come down to it, so that she walks on, not up a step)
+	var lie := func(px: float) -> float: return minf(0.0, height_at(px, 0.0) + 0.1 - y)
 	for k in 9:
-		block(west, Vector3(0.95, 0.16, 3.0), Vector3(37.0 + k * 1.02, 0, rng.randf_range(-0.05, 0.05)), _timber, Vector3(0, rng.randf_range(-0.03, 0.03), rng.randf_range(-0.02, 0.02)))
+		var px0: float = 37.0 + k * 1.02
+		var at := Vector3(px0, lie.call(px0), rng.randf_range(-0.05, 0.05))
+		var turn := Vector3(0, rng.randf_range(-0.03, 0.03), rng.randf_range(-0.02, 0.02))
+		turn.z += atan(float(lie.call(px0 + 0.5)) - float(lie.call(px0 - 0.5)))
+		block(west, Vector3(0.95, 0.16, 3.0), at, _timber, turn)
 	for k in 4:
 		block(east, Vector3(0.95, 0.16, 3.0), Vector3(53.4 + k * 1.02, 0, 0), _timber, Vector3(0, rng.randf_range(-0.04, 0.04), 0))
 	# a couple of planks still dangle over the drop
@@ -345,9 +351,9 @@ func _bridge() -> void:
 	for side: Array in [[west, [37.0, 41.0, 45.2]], [east, [53.4, 56.4]]]:
 		for px: float in side[1]:
 			for sz: float in [-1.6, 1.6]:
-				part(side[0], MeshKit.column([[-0.6, 0.11, 0.11], [1.3, 0.09, 0.09]], 8), _timber, Vector3(px, 0, sz))
+				part(side[0], MeshKit.column([[-0.6, 0.11, 0.11], [1.3, 0.09, 0.09]], 8), _timber, Vector3(px, float(lie.call(px)) if px < 50.0 else 0.0, sz))
 	for sz: float in [-1.6, 1.6]:
-		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"kind": "rope", "outline": 0.008}))
+		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2 + float(lie.call(37.0)), sz), Vector3(39.0, 1.0 + float(lie.call(39.0)), sz), Vector3(41.0, 1.2 + float(lie.call(41.0)), sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"kind": "rope", "outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
 	var chasm := WorldChasm.new(self)
 	add_child(chasm)

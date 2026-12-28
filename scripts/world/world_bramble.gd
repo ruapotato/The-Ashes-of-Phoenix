@@ -65,6 +65,17 @@ func _prick(half: Vector3) -> void:
 		e.prick(1, global_basis.orthonormalized() * push)
 
 
+## A blade gets nowhere with it: a few dry twigs snap off, and the whole tangle shivers.
+func take_hit(from: Node3D, _dmg: int) -> void:
+	if burnt or from == null or not is_instance_valid(from) or not is_inside_tree():
+		return
+	Axe.thock(self, from)
+	if is_equal_approx(_mesh_root.scale.y, 1.0):
+		var tw := create_tween()
+		tw.tween_property(_mesh_root, "rotation:x", 0.035 * signf(to_local(from.global_position).z), 0.05)
+		tw.tween_property(_mesh_root, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
 func on_flare(at: Vector3) -> void:
 	if burnt:
 		return

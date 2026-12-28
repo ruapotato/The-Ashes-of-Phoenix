@@ -3,7 +3,7 @@ extends Node3D
 ## The Northvale: a quiet valley north of Hearthvale that holds the gate of the Sanctum.
 
 const SIZE := 180.0
-const RES := 120
+const RES := 180             # (a metre a square: the faces of the mountains need it)
 const GATE_Z := 72.0           # the gate home: in a pass through the southern hills, as on the Hearthvale side
 
 var stones: Array = []         # [flag, value] of every sunstone here (each is found once)
@@ -25,6 +25,8 @@ func _init() -> void:
 	_ball.height = 2.0
 	_ball.radial_segments = 12
 	_ball.rings = 6
+	if _turf.is_empty():
+		_dice_job = WorkerThreadPool.add_task(_throw_grass, true, "northvale grass")
 	_build_terrain()
 	_build_grass()
 	_build_trees()
@@ -98,11 +100,16 @@ func _build_dressing() -> void:
 		# they can all be cut down (Bush), and have a collider the shape of the bush
 		b.position.y = sc * 0.25
 		var holder := Bush.new(b.material_override as ShaderMaterial, sc)
-		holder.position = Vector3(x, height_at(x, z) - _falls(x, z, sc) * 0.25, z)
-		holder.basis = Stones.turned(self, x, z, sc * 1.1, _rng.randf() * TAU, 0.8)
+		var yaw: float = _rng.randf() * TAU
+		var gone: bool = SanctumFront.covers(x, z) or wild(x, z)          # (the dice are thrown for it all the same)
 		holder.add_child(b)
-		Outdoor.dome_collider(holder, (b.scale.x + b.scale.z) * 0.5 * 0.8, sc * 0.95)
-		_plant(holder)
+		if gone:
+			holder.queue_free()
+		else:
+			holder.position = Vector3(x, height_at(x, z) - _falls(x, z, sc) * 0.25, z)
+			holder.basis = Stones.turned(self, x, z, sc * 1.1, yaw, 0.8)
+			Outdoor.dome_collider(holder, (b.scale.x + b.scale.z) * 0.5 * 0.8, sc * 0.95)
+			add_child(holder)
 		if _rng.randf() < 0.4:
 			for k in 5:
 				var d := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(0.1, 1), _rng.randf_range(-1, 1)).normalized()
@@ -139,7 +146,7 @@ func _build_dressing() -> void:
 				cx = prev.origin.x + _rng.randf_range(-1.6, 1.6)
 				cz = prev.origin.z + _rng.randf_range(-1.6, 1.6)
 			var sc: float = _rng.randf_range(0.8, 1.5)
-			var under: float = 60.0 if SanctumFront.covers(cx, cz) else 0.02
+			var under: float = 60.0 if SanctumFront.covers(cx, cz) or wild(cx, cz) else 0.02
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(cx, drawn_at(cx, cz) - under, cz)))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
@@ -221,10 +228,28 @@ func valley_at(x: float, z: float) -> float:
 	# the road home leaves through a pass in the southern hills
 	var south: float = (1.0 - smoothstep(5.0, 11.0, absf(x))) * smoothstep(34.0, 54.0, z)
 	h *= 1.0 - south * 0.8
-	h += pow(smoothstep(58.0, 88.0, d), 1.5) * 26.0 * (1.0 - south)
+	h += MeadowLand.mountain(x, z)          # (it stands back from the road by itself)
 	# level the approach to the dungeon gate
 	var gate: float = 1.0 - smoothstep(6.0, 16.0, Vector2(x, z + 34.0).length())
 	return lerpf(h, 0.6, gate)
+
+
+## The valley as it was when smooth hills stood round it. Only the grass asks, and only so that its dice, and those of
+## everything scattered after it, fall as they always did.
+func _old_valley(x: float, z: float) -> float:
+	var d: float = Vector2(x, z).length()
+	var h: float = _noise.get_noise_2d(x, z) * 7.0 + _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.8
+	h *= smoothstep(10.0, 38.0, d) * 0.85 + 0.15 * smoothstep(0.0, 10.0, d)
+	var south: float = (1.0 - smoothstep(5.0, 11.0, absf(x))) * smoothstep(34.0, 54.0, z)
+	h *= 1.0 - south * 0.8
+	h += pow(smoothstep(58.0, 88.0, d), 1.5) * 26.0 * (1.0 - south)
+	var gate: float = 1.0 - smoothstep(6.0, 16.0, Vector2(x, z + 34.0).length())
+	return lerpf(h, 0.6, gate)
+
+
+## True in the mountains: nothing of the valley's is planted or strewn there.
+func wild(x: float, z: float) -> bool:
+	return MeadowLand.mountain(x, z) > 0.6
 
 
 var _grid := PackedFloat32Array()
@@ -242,76 +267,128 @@ func drawn_at(x: float, z: float) -> float:
 	return _grid[k + n + 1] + (_grid[k + n] - _grid[k + n + 1]) * (1.0 - fx) + (_grid[k + 1] - _grid[k + n + 1]) * (1.0 - fz)
 
 
+static var _land: Array = []          # [mesh, shape, heights]: worked out once a run
+
 func _build_terrain() -> void:
-	var verts := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
 	var n: int = RES + 1
-	for j in n:
-		for i in n:
-			var x: float = (float(i) / RES - 0.5) * SIZE
+	if _land.is_empty():
+		MeadowLand.mountain(0.0, 80.0)          # (its noise is made before the cores share it)
+		var rows: Array = []
+		rows.resize(n)
+		var id: int = WorkerThreadPool.add_group_task(func(j: int) -> void:
+			var row := PackedFloat32Array()
+			row.resize(n)
+			var tint := PackedColorArray()
+			tint.resize(n)
 			var z: float = (float(j) / RES - 0.5) * SIZE
-			var h: float = height_at(x, z)
-			verts.append(Vector3(x, h, z))
-			_grid.append(h)
-			uvs.append(Vector2(i, j))
-			var slope: float = absf(height_at(x + 1.0, z) - h) + absf(height_at(x, z + 1.0) - h)
-			var patch: float = _noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
-			var grass: Color = Color(0.31, 0.52, 0.17).lerp(Color(0.42, 0.58, 0.20), patch)
-			var rock: Color = Color(0.50, 0.42, 0.38)
-			var c: Color = grass.lerp(rock, smoothstep(0.75, 1.3, slope))
-			# the worn road from the gate home to the Sanctum
-			var path: float = (1.0 - smoothstep(1.2, 2.8, absf(x - path_x(z)))) * (1.0 - smoothstep(GATE_Z + 4.0, GATE_Z + 9.0, z)) * smoothstep(-38.0, -30.0, z)
-			c = c.lerp(Color(0.62, 0.48, 0.32), path * 0.9)
-			cols.append(c.srgb_to_linear())
-	for j in RES:
-		for i in RES:
-			var a: int = j * n + i
-			var b: int = a + 1
-			var c2: int = a + n
-			var d: int = c2 + 1
-			idx.append_array(PackedInt32Array([a, b, c2, b, d, c2]))
-	var mesh := MeshKit.build(verts, uvs, idx, cols)
+			for i in n:
+				var x: float = (float(i) / RES - 0.5) * SIZE
+				row[i] = height_at(x, z)
+				var patch: float = _noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5
+				var c: Color = Color(0.31, 0.52, 0.17).lerp(Color(0.42, 0.58, 0.20), patch)
+				# the worn road from the gate home to the Sanctum
+				var path: float = (1.0 - smoothstep(1.2, 2.8, absf(x - path_x(z)))) * (1.0 - smoothstep(GATE_Z + 4.0, GATE_Z + 9.0, z)) * smoothstep(-38.0, -30.0, z)
+				c = c.lerp(Color(0.62, 0.48, 0.32), path * 0.9).srgb_to_linear()
+				c.a = path * 0.9          # (the ground's shader leaves a road the colour it was given)
+				tint[i] = c
+			rows[j] = [row, tint], n, -1, true, "northvale")
+		WorkerThreadPool.wait_for_group_task_completion(id)
+		var grid := PackedFloat32Array()
+		var cols := PackedColorArray()
+		for e: Array in rows:
+			grid.append_array(e[0])
+			cols.append_array(e[1])
+		var verts := PackedVector3Array()
+		verts.resize(n * n)
+		var uvs := PackedVector2Array()
+		uvs.resize(n * n)
+		var idx := PackedInt32Array()
+		idx.resize(RES * RES * 6)
+		for j in n:
+			for i in n:
+				verts[j * n + i] = Vector3((float(i) / RES - 0.5) * SIZE, grid[j * n + i], (float(j) / RES - 0.5) * SIZE)
+				uvs[j * n + i] = Vector2(i, j)
+		var at := 0
+		for j in RES:
+			for i in RES:
+				var a: int = j * n + i
+				idx[at] = a
+				idx[at + 1] = a + 1
+				idx[at + 2] = a + n
+				idx[at + 3] = a + 1
+				idx[at + 4] = a + n + 1
+				idx[at + 5] = a + n
+				at += 6
+		var mesh := MeshKit.build(verts, uvs, idx, cols)
+		_land = [mesh, mesh.create_trimesh_shape(), grid]
+	_grid = _land[2]
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = Mats.toon(Color.WHITE, {"kind": "ground", "outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+	mi.mesh = _land[0]
+	mi.material_override = Village.ground_mat()          # the same turf, scree and bedded rock as at home
 	var body := StaticBody3D.new()
 	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = _land[1]
 	body.add_child(cs)
 	body.add_child(mi)
 	add_child(body)
+	add_child(MeadowPeaks.new(self))
+
+
+static var _turf: Array = []          # [[where, MultiMesh], ...] and where the dice were afterwards: worked out once a run
+var _blades: Array = []
+var _dice_job := -1
+
+## Where every blade would stand. It needs nothing but the dice, so it is thrown on a core of its own while the land is made.
+func _throw_grass() -> void:
+	var cell: float = 14.0
+	var per_m2: float = 9.0
+	var half: int = 6
+	for cz in range(-half, half):
+		for cx in range(-half, half):
+			var ox: float = (cx + 0.5) * cell
+			var oz: float = (cz + 0.5) * cell
+			var found := PackedFloat32Array()
+			for i in int(cell * cell * per_m2):
+				var x: float = ox + _rng.randf_range(-0.5, 0.5) * cell
+				var z: float = oz + _rng.randf_range(-0.5, 0.5) * cell
+				var y: float = _old_valley(x, z)          # (as it was before the mountains, so that the dice fall as they did)
+				var slope: float = absf(_old_valley(x + 1.0, z) - y) + absf(_old_valley(x, z + 1.0) - y)
+				var path_d: float = absf(x - path_x(z))
+				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < GATE_Z + 7.0 and z > -46.0):
+					continue
+				if Vector2(x, z + 34.0).length() < 9.0 and z < -27.0:
+					continue
+				found.append(x)
+				found.append(z)
+				found.append(_rng.randf_range(0.7, 1.45))
+				found.append(_rng.randf() * TAU)
+			_blades.append([Vector3(ox, 0, oz), found])
 
 
 func _build_grass() -> void:
 	var clump: ArrayMesh = MeshKit.grass_clump()
 	_grass_mat = ShaderMaterial.new()
 	_grass_mat.shader = load("res://shaders/grass.gdshader")
-	var cell: float = 14.0
-	var per_m2: float = 9.0
-	var half: int = 6
-	for cz in range(-half, half):
-		for cx in range(-half, half):
-			var origin := Vector3((cx + 0.5) * cell, 0, (cz + 0.5) * cell)
+	if _dice_job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_dice_job)
+		_dice_job = -1
+		var made: Array = []
+		for e: Array in _blades:
+			var origin: Vector3 = e[0]
 			origin.y = height_at(origin.x, origin.z)
+			var found: PackedFloat32Array = e[1]
 			var xforms: Array[Transform3D] = []
-			for i in int(cell * cell * per_m2):
-				var x: float = origin.x + _rng.randf_range(-0.5, 0.5) * cell
-				var z: float = origin.z + _rng.randf_range(-0.5, 0.5) * cell
-				var y: float = valley_at(x, z)          # (as it was before the mountain, so that the dice fall as they did)
-				var slope: float = absf(valley_at(x + 1.0, z) - y) + absf(valley_at(x, z + 1.0) - y)
-				var path_d: float = absf(x - path_x(z))
-				if slope > 0.85 or (path_d < 1.9 + _rng.randf() * 0.7 and z < GATE_Z + 7.0 and z > -46.0):
-					continue
-				if Vector2(x, z + 34.0).length() < 9.0 and z < -27.0:
-					continue
-				var sc: float = _rng.randf_range(0.7, 1.45)
-				var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(sc, sc, sc))
+			for k in range(0, found.size(), 4):
+				var x: float = found[k]
+				var z: float = found[k + 1]
+				var sc: float = found[k + 2]
 				if z < -30.0 and (SanctumFront.covers(x, z) and absf(height_at(x + 1.0, z) - height_at(x, z)) + absf(height_at(x, z + 1.0) - height_at(x, z)) > 0.85 or absf(x) < 23.0 and z < -36.0 and z > -47.0):
 					continue
-				xforms.append(Transform3D(basis, Vector3(x, drawn_at(x, z), z) - origin))
+				var here: float = drawn_at(x, z)
+				if x * x + z * z > 2300.0 and absf(drawn_at(x + 1.0, z) - here) + absf(drawn_at(x, z + 1.0) - here) > 0.85:
+					continue                    # rock
+				xforms.append(Transform3D(Basis(Vector3.UP, found[k + 3]).scaled(Vector3(sc, sc, sc)), Vector3(x, here, z) - origin))
 			if xforms.is_empty():
 				continue
 			var mm := MultiMesh.new()
@@ -320,16 +397,21 @@ func _build_grass() -> void:
 			mm.instance_count = xforms.size()
 			for i in xforms.size():
 				mm.set_instance_transform(i, xforms[i])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			mmi.material_override = _grass_mat
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.position = origin
-			mmi.visibility_range_end = 80.0
-			mmi.extra_cull_margin = 2.0
-			mmi.add_to_group("grass")
-			Settings.thin(mmi)
-			add_child(mmi)
+			made.append([origin, mm])
+		_blades.clear()
+		_turf = [made, _rng.state]
+	_rng.state = _turf[1]
+	for e2: Array in _turf[0]:
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = e2[1]
+		mmi.material_override = _grass_mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.position = e2[0]
+		mmi.visibility_range_end = 80.0
+		mmi.extra_cull_margin = 2.0
+		mmi.add_to_group("grass")
+		Settings.thin(mmi)
+		add_child(mmi)
 
 
 func _process(_delta: float) -> void:
@@ -362,9 +444,9 @@ func _falls(x: float, z: float, r: float) -> float:
 	return clampf(h - low, 0.0, r * 0.6)
 
 
-## Puts something scattered down, unless the Sanctum or its mountain stands there.
+## Puts something scattered down, unless the Sanctum or a mountain stands there.
 func _plant(n: Node3D) -> void:
-	if SanctumFront.covers(n.position.x, n.position.z):
+	if SanctumFront.covers(n.position.x, n.position.z) or wild(n.position.x, n.position.z):
 		n.queue_free()
 	else:
 		add_child(n)
@@ -399,8 +481,10 @@ func _build_trees() -> void:
 			radii.append(lerpf(0.34, 0.14, float(k) / (pts.size() - 1)) * s * (1.25 if k == 0 else 1.0))
 		pts.insert(0, Vector3(0, -0.9 * maxf(1.0, s), 0))          # down into the ground: no slope shows its foot
 		radii.insert(0, float(radii[0]) * 1.05)
+		var gone: bool = SanctumFront.covers(x, z) or wild(x, z)          # (the dice are thrown for it all the same)
 		var trunk := MeshInstance3D.new()
-		trunk.mesh = MeshKit.tube(pts, radii, 8)
+		if not gone:
+			trunk.mesh = MeshKit.tube(pts, radii, 8)
 		trunk.material_override = m_trunk
 		tree.add_child(trunk)
 		var which: int = _rng.randi() % leaf_mats.size()
@@ -427,8 +511,11 @@ func _build_trees() -> void:
 		tree.leaf = mat
 		tree.crown = crown
 		tree.hp = 6 + placed % 3
+		if gone:
+			tree.free()
+			continue
 		WorldProps.bake(tree)
-		_plant(tree)
+		add_child(tree)
 
 
 func _build_rocks() -> void:
@@ -441,7 +528,7 @@ func _build_rocks() -> void:
 		if not _clear_of_landmarks(x, z):
 			continue
 		var s: float = _rng.randf_range(0.4, 1.8)
-		if SanctumFront.covers(x, z):
+		if SanctumFront.covers(x, z) or wild(x, z):
 			placed += 1
 			continue
 		var b: StaticBody3D = Stones.lay(self, x, z, s, Stones.mat())
