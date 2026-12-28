@@ -1554,7 +1554,7 @@ func _build_warden() -> void:
 	_door_pool_out = door_at(Vector3(32, 0, -199.5), true, true)
 	# a shallow round pool inlaid in the floor: only a finger deep, and the warden stands in the middle of it
 	var c := Vector3(32, 0, -181)
-	var shallows := Mats.toon(Color(0.16, 0.44, 0.52), {"emission": Color(0.03, 0.16, 0.2), "outline": 0.0, "spec": 1.0})
+	var shallows := Mats.toon(Color(0.16, 0.44, 0.52), {"emission": Color(0.03, 0.16, 0.2), "outline": 0.0, "spec": 0.3})
 	_part(self, MeshKit.column([[0.0, 11.0, 11.0], [0.03, 11.0, 11.0]], 56), shallows, c)
 	_part(self, MeshKit.ring(11.0, 11.0, Vector2(0.18, 0.05), 64), _gold, c + Vector3(0, 0.03, 0))
 	for r: float in [4.6, 7.8]:
@@ -1580,7 +1580,7 @@ func _build_warden() -> void:
 	# the vault
 	_shell(26, 38, -203, -215, {"s": [32.0]})
 	_safe(26, 38, -203, -215, Vector3(32.0, 0.3, -206.0))
-	mural(Vector3(26.15, 1.9, -206.2), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
+	mural(Vector3(26.15, 1.9, -209.0), PI / 2.0, LORE, Color(0.20, 0.45, 0.60), true)
 	_sigil(Vector3(32, 3.6, -214.9))
 	_block(Vector3(5, 0.4, 5), Vector3(32, 0.2, -211), _stone_dark)
 	Medal.catch_up()

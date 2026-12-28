@@ -128,8 +128,14 @@ func cut_corner(x: float, z: float, sx: float, sz: float, cut: float, h: float =
 	var mid := Vector3(x - sx * cut * 0.5, h * 0.5 - 0.02, z - sz * cut * 0.5)
 	var out := Vector3(sx, 0, sz).normalized()
 	var yaw: float = atan2(out.x, out.z)
-	var body: Node3D = f._block(Vector3(cut * sqrt(2.0) + 0.9, h - 0.04, 1.0), mid + out * 0.5, f._stone_dark)
+	var body: Node3D = f._block(Vector3(cut * sqrt(2.0) + 0.9, h - 0.04, 1.0), mid + out * 0.5, f.across(f._stone_dark, sx * sz))
 	body.rotation.y = yaw
+	# (what hung on the wall behind it would stick out through its edge)
+	for c: Array in f._cloths:
+		if c[0] == f._root and is_equal_approx(c[1], x) and (z - float(c[2])) * sz < cut + 0.6 and (z - float(c[2])) * sz > 0.0 and c[3] != null:
+			(c[3] as Node).queue_free()
+			(c[4] as Node).queue_free()
+			c[3] = null
 	f._block(Vector3(cut * sqrt(2.0) + 0.5, 0.5, 0.36), Vector3(mid.x, 0.25, mid.z) - out * 0.06, f._trim, false).rotation.y = yaw
 	f._block(Vector3(cut * sqrt(2.0) + 0.5, 0.4, 0.4), Vector3(mid.x, h - 1.2, mid.z) - out * 0.06, f._trim, false).rotation.y = yaw
 
@@ -611,7 +617,7 @@ func build_casting() -> void:
 		f._part(f._root, MeshKit.tube(PackedVector3Array([foot, foot + Vector3(0, h - 1.6, 0), foot.lerp(CAST, 0.3) + Vector3(0, h + 0.7, 0), foot.lerp(CAST, 0.7) + Vector3(0, h + 2.0, 0), CAST + Vector3(0, h + 2.3, 0)]), [0.42, 0.38, 0.34, 0.3, 0.34], 8, Vector3(-sin(c), 0, cos(c))), f._trim, Vector3.ZERO)
 	f._block(Vector3(30, 0.4, 30), CAST + Vector3(0, h + 2.6, 0), f._roof_mat, false)
 	# the channels: a cross and a ring, let into the floor
-	_hot_mat = Mats.toon(Color(0.24, 0.12, 0.09), {"emission": Color(0.1, 0.02, 0.0), "outline": 0.0, "grain": 0.5, "grain_scale": 1.2})
+	_hot_mat = Mats.toon(Color(0.24, 0.12, 0.09), {"emission": Color(0.1, 0.02, 0.0), "outline": 0.0, "grain": 0.5, "grain_scale": 1.2, "kind": "char"})
 	# (they stop at the ring on the two sides with doors in them)
 	f._block(Vector3(19.0, 0.1, 1.1), CAST + Vector3(-1.9, -0.02, 0), _hot_mat, false)
 	f._block(Vector3(1.1, 0.1, 11.2), CAST + Vector3(0, -0.02, -5.9), _hot_mat, false)

@@ -5,7 +5,7 @@ extends RefCounted
 
 var sh: Shrine
 var cold: ShaderMaterial          # the light the keepers kept
-var wet: ShaderMaterial           # water a finger deep
+var wet: ShaderMaterial           # water a finger deep (a fire's glint on it stays faint: strong, it made a cream-coloured paper of it)
 var pale: ShaderMaterial          # the lighter stone of the floors' patterns
 var reed: ShaderMaterial
 var wood: ShaderMaterial
@@ -14,7 +14,7 @@ var wood: ShaderMaterial
 func _init(shrine: Shrine) -> void:
 	sh = shrine
 	cold = Mats.toon(Color(0.5, 0.9, 1.0), {"emission": Color(0.6, 1.5, 2.0), "outline": 0.0})
-	wet = Mats.toon(Color(0.14, 0.40, 0.48), {"emission": Color(0.02, 0.14, 0.18), "outline": 0.0, "spec": 1.0})
+	wet = Mats.toon(Color(0.14, 0.40, 0.48), {"emission": Color(0.02, 0.14, 0.18), "outline": 0.0, "spec": 0.3})
 	pale = Mats.toon(Color(0.52, 0.64, 0.63), {"outline": 0.0, "rim": 0.0, "grain": 0.25, "grain_scale": 1.8, "tile_size": 1.3})
 	reed = Mats.toon(Color(0.30, 0.52, 0.30), {"color2": Color(0.62, 0.58, 0.30), "gradient": 1.0, "outline": 0.008})
 	wood = Mats.toon(Color(0.36, 0.26, 0.17), {"outline": 0.012, "grain": 0.4, "grain_scale": 6.0})

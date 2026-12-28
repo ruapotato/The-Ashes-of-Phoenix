@@ -515,7 +515,9 @@ func _process(_delta: float) -> void:
 func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) -> Node3D:
 	var mi := MeshInstance3D.new()
 	if maxf(size.x, maxf(size.y, size.z)) <= 6.0:
-		mi.mesh = MeshKit.round_box(size, 0.07, 0.03, int(size.x * 11.0 + size.z * 5.0 + pos.z))
+		# (a thing as thin as a film of water keeps its face flat: roughened, it dips through what it lies on)
+		var thin: float = minf(size.x, minf(size.y, size.z))
+		mi.mesh = MeshKit.round_box(size, 0.07, 0.03 if thin > 0.07 else 0.0, int(size.x * 11.0 + size.z * 5.0 + pos.z))
 	else:
 		var bm := BoxMesh.new()
 		bm.size = size
@@ -535,6 +537,18 @@ func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) ->
 	body.add_child(mi)
 	_root.add_child(body)
 	return body
+
+
+## The stone for a wall set across a corner. `way`: the product of the corner's two sides (+1 where the wall runs along x = -z):
+## there the moss pattern, which is laid along x + z, would be drawn out into long streaks.
+func across(mat: ShaderMaterial, way: float) -> ShaderMaterial:
+	if way < 0.0:
+		return mat
+	if not mat.has_meta("turned"):
+		var t := mat.duplicate() as ShaderMaterial
+		t.set_shader_parameter("moss_turn", 1.0)
+		mat.set_meta("turned", t)
+	return mat.get_meta("turned")
 
 
 ## A chamber from z_front (toward the entrance) to z_back. Gaps are 4 m doorways.

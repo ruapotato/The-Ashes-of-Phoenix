@@ -60,6 +60,7 @@ uniform float grain_scale = 2.0;
 // Moss / grime creeping up from the ground on masonry.
 uniform vec3 moss : source_color = vec3(0.24, 0.36, 0.16);
 uniform float moss_amount = 0.0;
+uniform float moss_turn = 0.0;   // 1 on a wall that runs along x = -z (see Dungeon.across)
 
 varying float paint_n;
 
@@ -136,7 +137,7 @@ void fragment() {
 	float groove = 0.0;
 	ALBEDO = surface(ALBEDO, world_p, normalize(world_n), groove);
 	if (moss_amount > 0.0) {
-		ALBEDO = mossy(ALBEDO, world_p, moss, moss_amount, groove);
+		ALBEDO = mossy(ALBEDO, world_p * vec3(1.0, 1.0, 1.0 - 2.0 * moss_turn), moss, moss_amount, groove);
 	}
 #else
 	if (grain > 0.0) {

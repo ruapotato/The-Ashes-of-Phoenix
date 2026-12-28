@@ -170,7 +170,7 @@ func cut_corner(x: float, z: float, sx: float, sz: float, cut: float, y0: float 
 	var mid := Vector3(x - sx * cut * 0.5, (y0 + h) * 0.5 - 0.02, z - sz * cut * 0.5)
 	var out := Vector3(sx, 0, sz).normalized()
 	var yaw: float = atan2(out.x, out.z)
-	sh._block(Vector3(cut * sqrt(2.0) + 0.9, h - y0 - 0.04, 1.0), mid + out * 0.5, sh._stone_dark).rotation.y = yaw
+	sh._block(Vector3(cut * sqrt(2.0) + 0.9, h - y0 - 0.04, 1.0), mid + out * 0.5, sh.across(sh._stone_dark, sx * sz)).rotation.y = yaw
 	sh._block(Vector3(cut * sqrt(2.0) + 0.4, 0.45, 0.34), Vector3(mid.x, y0 + 0.22, mid.z) - out * 0.06, sh._trim, false).rotation.y = yaw
 	sh._block(Vector3(cut * sqrt(2.0) + 0.4, 0.45, 0.4), Vector3(mid.x, h - 0.5, mid.z) - out * 0.06, sh._trim, false).rotation.y = yaw
 
@@ -245,7 +245,7 @@ func build_weir() -> void:
 	step(48.2, 66, -13, -19.4, 2.9, -0.2)
 	step(44, 48.2, -13, -28.6, 2.9, -0.2)
 	# the water: over the south terrace, into a basin in the crook of the hook, and away under the floor
-	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 1.0})
+	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 0.3})
 	sh._block(Vector3(5.6, 0.08, 8.6), Vector3(51.1, 0.02, -23.8), shallow, false)
 	sh._block(Vector3(6.0, 0.34, 0.4), Vector3(51.1, 0.17, -28.3), sh._trim)
 	fall(Vector3(51.1, 2.86, -19.55), 4.8, 2.8, true, -1.0)
@@ -491,7 +491,7 @@ func build_mill() -> void:
 	dome(48, 72, -64, -88, h)
 	skirt(48, 72, -64, -88, h)
 	# the race it stands in: a channel in the floor, and the water that turns it coming down the east wall
-	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 1.0})
+	var shallow := Mats.toon(Color(0.14, 0.42, 0.50), {"emission": Color(0.03, 0.17, 0.22), "outline": 0.0, "spec": 0.3})
 	sh._block(Vector3(23.6, 0.06, 3.4), Vector3(60, LOW + 0.02, MILL_C.z), shallow, false)
 	sh._block(Vector3(7.2, 0.4, 2.4), Vector3(68.4, 6.2, MILL_C.z), sh._stone_dark)
 	for sz: float in [-1.1, 1.1]:

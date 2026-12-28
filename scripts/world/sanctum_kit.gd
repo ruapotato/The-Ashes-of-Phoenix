@@ -496,7 +496,7 @@ func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: flo
 		var yaw: float = atan2(-(b - a).z, (b - a).x)
 		var mid: Vector3 = (a + b) * 0.5
 		# (its ends stop inside the walls it meets: a whole metre longer, and a sliver of it shows in the room next door)
-		_block(Vector3(long + 0.7, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), _stone_dark).rotation.y = yaw
+		_block(Vector3(long + 0.7, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), across(_stone_dark, sx * sz)).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.5, 0.36), mid + out * 0.06 + Vector3(0, low + 0.25, 0), _trim, false).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.4, 0.40), mid + out * 0.06 + Vector3(0, low + cornice, 0), _trim, false).rotation.y = yaw
 		if long > 6.4:
