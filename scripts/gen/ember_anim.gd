@@ -668,9 +668,10 @@ func _build(action: String) -> Array:
 				[0.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
 				[0.16, {"tr": V(-0.22, 0.10, 0.06), "hd": V(-0.30, 0.0, 0.10), "hp": V(0, -0.05, -0.06), "a0": V(-0.5, 0, 0.5), "e0": V(-0.7), "a1": V(-0.4, 0, -0.55), "e1": V(-0.6), "sw": V(1.0), "lg": V(-0.2, -0.1), "kn": V(0.4, 0.3)}, "out"],
 				[0.52, {"tr": V(0.16, 0.0, 0.0), "hd": V(0.10, 0.0, 0.0), "hp": V(0, -0.45, 0.0), "fk": V(1.0), "lg": V(-0.10, 0.04), "kn": V(1.62, 1.50)}.merged(limp), "in"],
-				[0.70, {"tr": V(0.30, 0.0, 0.03), "hd": V(0.25, 0.0, 0.05), "hp": V(0, -0.50, -0.05), "fk": V(1.0), "lg": V(-0.30, -0.20), "kn": V(1.90, 1.80)}.merged(limp)],
-				[1.10, {"tr": V(0.74, 0.0, 0.05), "hd": V(0.62, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
-				[1.60, {"tr": V(0.74, 0.0, 0.05), "hd": V(0.62, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
+				[0.70, {"tr": V(0.36, 0.0, 0.03), "hd": V(0.14, 0.0, 0.05), "hp": V(0, -0.50, -0.05), "fk": V(1.0), "lg": V(-0.30, -0.20), "kn": V(1.90, 1.80)}.merged(limp)],
+				# (her back bows, her head hardly more: her hair goes where her head goes, and with the head hung it stood out behind her like a board)
+				[1.10, {"tr": V(0.86, 0.0, 0.05), "hd": V(0.16, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
+				[1.60, {"tr": V(0.86, 0.0, 0.05), "hd": V(0.16, 0.0, 0.08), "hp": V(0, -0.58, -0.12), "fk": V(1.0), "lg": V(-0.62, -0.55), "kn": V(2.20, 2.12)}.merged(limp)],
 			])
 		"ledge":          # hands catch the edge, she swings in under it, hauls up, a knee over, and stands (EmberPlayer._grab_tick)
 			return _fill([
