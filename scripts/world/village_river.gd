@@ -71,7 +71,7 @@ func _water() -> void:
 		var across := 9
 		var rows := 0
 		var side := Vector2.ZERO
-		for i in range(0, line.size(), 2):
+		for i in range(0, line.size(), 2 if c == 0 else 1):
 			var e: Array = line[i]
 			var at: Vector3 = e[0]
 			var a: Vector3 = line[maxi(i - 3, 0)][0]
@@ -94,7 +94,8 @@ func _water() -> void:
 		for j in rows - 1:
 			for k in across - 1:
 				var q: int = j * across + k
-				if c == 1 and WorldChasm.cut(v3[q].x, v3[q].z) > 0.9:
+				var o: Vector3 = v3[q + across]
+				if c == 1 and o.x > WorldChasm.centre(o.z) - WorldChasm.lip(o.z, -1.0) + 0.1:
 					continue
 				idx.append_array(PackedInt32Array([q, q + 1, q + across, q + 1, q + across + 1, q + across]))
 		var mi := WorldProps.part(self, _up(MeshKit.build(v3, uv, idx, col)), m)
@@ -155,30 +156,34 @@ func _falls() -> void:
 			pts.append(Vector3(top.x + out.x * clear_, y, top.z + out.z * clear_))
 		_sheet(pts, Vector3(-out.z, 0, out.x), float(e[1]), float(e[2]), m)
 	_spray(Vector3(VillageLand.PLUNGE.x - 2.6, 1.7, VillageLand.PLUNGE.y - 1.2), 1.9)
-	# the gorge
-	var last: Array = VillageLand.courses[1]
-	var z := 26.2
-	for i in last.size():
-		if WorldChasm.cut((last[i][0] as Vector3).x, (last[i][0] as Vector3).z) > 0.6:
-			z = (last[i][0] as Vector3).z
-			break
-	var chasm: WorldChasm = null
+
+
+## Over the lip of the gorge and down its wall into the mist. (Village calls this once the gorge has its walls.)
+func into_gorge(chasm: WorldChasm) -> void:
+	var z: float = _lip().z
 	var c: float = WorldChasm.centre(z)
 	var lu: float = WorldChasm.lip(z, -1.0)
-	var pts2 := PackedVector3Array()
-	var lip_y: float = VillageLand.ground(c - lu, z)
-	pts2.append(Vector3(c - lu - 1.6, -0.44, z))
-	pts2.append(Vector3(c - lu - 0.3, -0.48, z))
-	pts2.append(Vector3(c - lu + 0.35, -0.62, z))
+	var lv: float = _lip().y
+	var pts := PackedVector3Array([Vector3(c - lu - 0.45, lv + 0.02, z), Vector3(c - lu + 0.12, lv - 0.05, z), Vector3(c - lu + 0.42, lv - 0.28, z)])
 	var u: float = lu - 0.55
-	var y2 := -1.0
-	while y2 > WorldChasm.MIST_TOP - 9.0:
-		u -= 0.06
-		pts2.append(Vector3(c - u, y2, z))
-		y2 -= 0.7
-	_sheet(pts2, Vector3(0, 0, 1), 1.5, 0.0, m)
-	if chasm == null and lip_y > 50.0:
-		push_warning("the river does not reach the gorge")
+	var y: float = lv - 0.8
+	while y > WorldChasm.MIST_TOP - 9.0:
+		# water does not run back under an overhang: it keeps the line of whatever stood out furthest above
+		for dz: float in [-1.4, -0.7, 0.0, 0.7, 1.4]:
+			u = minf(u, chasm.wall_u(z + dz, -1.0, y) - 0.22)
+		pts.append(Vector3(c - u, y, z))
+		u -= 0.03
+		y -= 0.6
+	_sheet(pts, Vector3(0, 0, 1), 1.75, 0.0, _mat(true))
+
+
+## Where the river comes to the edge.
+static func _lip() -> Vector3:
+	for e: Array in VillageLand.courses[1]:
+		var p: Vector3 = e[0]
+		if p.x > WorldChasm.centre(p.z) - WorldChasm.lip(p.z, -1.0):
+			return p
+	return VillageLand.courses[1][-1][0]
 
 
 func _level_at(p: Vector2) -> Vector3:

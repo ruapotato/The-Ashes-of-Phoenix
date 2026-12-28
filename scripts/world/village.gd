@@ -13,6 +13,7 @@ var _plaster: ShaderMaterial
 var _timber: ShaderMaterial
 var _gold: ShaderMaterial
 var _scattering := false
+var river: VillageRiver
 var leaves: MultiMesh          # the Roost's fallen leaves, each seated on the ground under it
 var works: VillageBuild        # doors, roofs, the well, the pond, the courses, the north gate (village_build.gd)
 
@@ -36,7 +37,8 @@ func _init() -> void:
 	add_to_group("swim_area")
 	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
 	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
-	add_child(VillageRiver.new(self))
+	river = VillageRiver.new(self)
+	add_child(river)
 	for i in HUTS.size():
 		_hut(i)
 	_roost()
@@ -347,7 +349,9 @@ func _bridge() -> void:
 	for sz: float in [-1.6, 1.6]:
 		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
-	add_child(WorldChasm.new(self))
+	var chasm := WorldChasm.new(self)
+	add_child(chasm)
+	river.into_gorge(chasm)
 	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nThe bridge is broken.")
 
 
