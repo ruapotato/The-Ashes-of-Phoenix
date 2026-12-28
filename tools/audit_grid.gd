@@ -74,6 +74,17 @@ func _ready() -> void:
 			var gone: Node = main.area.get_node_or_null(a.substr(5))
 			if gone is Node3D:
 				(gone as Node3D).visible = false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("what="):          # what=x,z[,radius]: every solid thing within a short way of a spot, to its script and its parent
+			var w: PackedFloat64Array = a.substr(5).split_floats(",")
+			var q := PhysicsShapeQueryParameters3D.new()
+			var ball := SphereShape3D.new()
+			ball.radius = w[2] if w.size() > 2 else 0.4
+			q.shape = ball
+			q.transform = Transform3D(Basis.IDENTITY, Vector3(w[0], float(main.area.call("height_at", w[0], w[1])) + 0.6, w[1]))
+			for h: Dictionary in main.player.get_world_3d().direct_space_state.intersect_shape(q, 16):
+				var n := h["collider"] as Node3D
+				print("WHAT %s  at %s  script %s  children %d" % [n.get_path(), n.global_position.snapped(Vector3.ONE * 0.1), str(n.get_script().get_global_name()) if n.get_script() else "-", n.get_child_count()])
 	if OS.get_cmdline_user_args().has("big"):
 		# every mesh more than a hundred metres across, and what it is drawn with
 		for n: Node in main.area.find_children("*", "GeometryInstance3D", true, false):

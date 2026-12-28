@@ -259,6 +259,7 @@ static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
 		box(b, Vector3(sz, sz, sz), Vector3(k * 0.08, sz * 0.5 + (0.0 if k == 0 else 0.7), k * 0.06), mat("pale_wood" if k % 2 == 0 else "wood"), Vector3(0, k * 0.5, 0))
 	if n > 2:
 		box(b, Vector3(0.55, 0.55, 0.55), Vector3(0.75, 0.27, 0.1), mat("wood"), Vector3(0, 0.3, 0))
+	bake(b)          # (a stack is one or two draws, not four)
 
 
 static func bench(area: Node3D, x: float, z: float, yaw: float) -> void:
@@ -790,6 +791,8 @@ static func cull_small_things(area: Node3D) -> void:
 	for c in area.get_children():
 		if c is CagedPhoenix or c is WorldThornback or c is Pot or c is WorldCache or c is Chest:
 			cull_beyond(c, 80.0)
+		elif c is Breakable:
+			cull_beyond(c, 110.0)
 		elif c is Villager or c is WorldFishing:
 			cull_beyond(c, 110.0)
 		elif c is Cinderling or c is Moth:
