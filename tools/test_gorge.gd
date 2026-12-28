@@ -964,7 +964,7 @@ func _hop_to(top: Vector3) -> void:
 			return
 		Input.action_press("jump")
 		Input.action_press("move_forward")
-		for i in 50:
+		for i in 110:           # (until she has landed: on wings that can take longer than the jump)
 			_aim(top)
 			await get_tree().physics_frame
 			if i > 14 and ember.is_on_floor():
