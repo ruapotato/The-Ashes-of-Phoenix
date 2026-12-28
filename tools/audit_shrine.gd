@@ -68,6 +68,7 @@ func _ready() -> void:
 	await steps(460)
 	check("the tide coming in puts her on a dry ledge", p.global_position.y > -0.5 and p.is_on_floor(), str(p.global_position))
 	print("shrine: %d places looked at" % n)
+	await _saves()
 	print("audit_shrine: %d FAILED" % fails if fails > 0 else "audit_shrine: ALL PASSED")
 	get_tree().quit()
 
@@ -96,3 +97,54 @@ func _spot(what: String, at: Vector3, rect: Rect2) -> void:
 		if not side.is_empty() and (side["collider"] is StaticBody3D or side["collider"] is AnimatableBody3D):
 			check("%s at %s: room round her" % [what, at], false, str((side["collider"] as Node).get_path()).right(60))
 			break
+
+
+## A save made anywhere in it loads at its door, on the dry floor, with the water in and what was done for good kept:
+## the middle of a riddle, the undercroft with the water out, the far side of a lock.
+func _saves() -> void:
+	var path := "user://audit_dun1_shrine.json"
+	var spots: Array = [Vector3(0, 0.3, -24), Vector3(32, 0.3, -53), Vector3(3.5, Shrine.LOW + 0.3, -69.0), Vector3(23.4, Shrine.LOW + 0.3, -48.0), Vector3(50.6, Shrine.LOW + 0.3, -67.0), Vector3(-38.5, 0.3, -63.5), Vector3(28.5, 0.3, -156.0), Vector3(32, 0.3, -166.5), Vector3(32, 0.3, -206)]
+	for i in spots.size():
+		var d: Shrine = main.area
+		var p: EmberPlayer = main.player
+		for e in get_tree().get_nodes_in_group("enemy"):
+			(e as Node).process_mode = Node.PROCESS_MODE_DISABLED
+		var at: Vector3 = spots[i]
+		if at.y < -1.0:
+			d._toggle_tide()
+			await steps(460)
+		if i == 0:
+			d.watch.wake("heron")              # (one of the four is following her)
+		if i == 2:
+			d._on_bell(0)                      # (two notes into the song)
+			d._on_bell(1)
+			d.mark("k_reed")                   # (and something done for good, to see it come back)
+		p.global_position = at
+		p.velocity = Vector3.ZERO
+		await steps(20)
+		GameState.save_path = path
+		GameState.save_game()
+		var before: String = _rec()
+		var ok: bool = GameState.load_game()
+		GameState.save_path = ""
+		await main.goto(GameState.dungeon if GameState.dungeon != "" else GameState.area, true)
+		await steps(40)
+		d = main.area as Shrine
+		p = main.player
+		check("saved at %s: loads into the Shrine" % at, ok and d != null, main.area_name)
+		if d == null:
+			continue
+		check("saved at %s: she stands on the floor by the door" % at, p.is_on_floor() and p.global_position.distance_to(d.spawn_for("")[0]) < 1.5, str(p.global_position))
+		check("saved at %s: the water is in" % at, d._tide_high and is_zero_approx(d._tide_off))
+		check("saved at %s: what was done is kept" % at, before == _rec(), before + " -> " + _rec())
+		check("saved at %s: nobody is following her, no song is half rung" % at, d.watch.who == "" and d._bell_progress == 0)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path + ".bak"))
+	print("shrine: saved and loaded in %d places" % spots.size())
+
+
+func _rec() -> String:
+	var rec: Variant = GameState.flags.get("dng_shrine")
+	var keys: Array = (rec as Dictionary).keys() if rec is Dictionary else []
+	keys.sort()
+	return str(keys)
