@@ -21,6 +21,8 @@ static func mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.66, 0.50, 0.30), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0})
 		"stone":
 			m = Mats.toon(Color(0.63, 0.59, 0.55), {"outline": 0.02, "tile_size": 0.7, "grain": 0.28, "grain_scale": 2.0, "moss_amount": 0.8, "shade_soft": 0.06})
+		"hearth_stone":        # indoors: nothing grows on it
+			m = Mats.toon(Color(0.63, 0.59, 0.55), {"outline": 0.02, "tile_size": 0.7, "grain": 0.28, "grain_scale": 2.0, "shade_soft": 0.06})
 		"old_stone":
 			m = Mats.toon(Color(0.52, 0.52, 0.50), {"outline": 0.025, "grain": 0.34, "grain_scale": 1.5, "moss_amount": 1.0, "shade_soft": 0.06})
 		"burnt":

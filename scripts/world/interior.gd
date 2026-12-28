@@ -38,7 +38,7 @@ func _init(p_id: String) -> void:
 	_wood = WorldProps.mat("wood")
 	_dark = WorldProps.mat("dark_wood")
 	_pale = WorldProps.mat("pale_wood")
-	_stone = WorldProps.mat("stone")
+	_stone = WorldProps.mat("hearth_stone")
 	_iron = WorldProps.mat("iron")
 	_gold = WorldProps.mat("gold")
 	var wall_col: Color = {"home": Color(0.95, 0.84, 0.68), "smithy": Color(0.72, 0.66, 0.60), "house_maren": Color(0.93, 0.88, 0.72), "house_pip": Color(0.80, 0.86, 0.80), "house_tolle": Color(0.74, 0.80, 0.84)}.get(id, Color(0.93, 0.86, 0.72))
