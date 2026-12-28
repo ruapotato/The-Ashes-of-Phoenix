@@ -1,9 +1,10 @@
 extends Node
 ## Frame time at a few places, turning once round, with the graphics card's own time and how much is drawn.
-##   ./godot --path . --resolution 1280x720 res://tools/fps.tscn -- play [village hollow town field nestwood gorge]
+##   ./godot --path . --resolution 1280x720 res://tools/fps.tscn -- play [village hollow town field nestwood gorge sanctum thehollow]
 ## Needs a window and, for numbers that mean anything, a quiet machine.
 
-const SPOTS: Array = [["village", Vector3(0, 0, 8), PI], ["village", Vector3(-16, 0, 2), 0.8], ["hollow", Vector3(0, 0, 40), 0.0], ["town", Vector3(-30, 0, 0), -PI / 2.0], ["field", Vector3(-300, 0, 0), -PI / 2.0], ["field", Vector3(250, 0, 250), 0.0], ["nestwood", Vector3(0, 0, 20), 0.0], ["gorge", Vector3(0, 0, 0), 0.0]]
+const SPOTS: Array = [["village", Vector3(0, 0, 8), PI], ["village", Vector3(-16, 0, 2), 0.8], ["hollow", Vector3(0, 0, 40), 0.0], ["town", Vector3(-30, 0, 0), -PI / 2.0], ["field", Vector3(-300, 0, 0), -PI / 2.0], ["field", Vector3(250, 0, 250), 0.0], ["nestwood", Vector3(0, 0, 20), 0.0], ["gorge", Vector3(0, 0, 0), 0.0],
+	["sanctum", Vector3.INF, 0.0], ["thehollow", Vector3.INF, 0.0]]          # (a dungeon: where she comes in)
 
 
 func _ready() -> void:
@@ -27,7 +28,7 @@ func _ready() -> void:
 			continue
 		await main.goto(e[0], true)
 		var p: Vector3 = e[1]
-		p.y = float(main.area.call("height_at", p.x, p.z)) + 0.2
+		p = main.player.global_position if p == Vector3.INF else Vector3(p.x, float(main.area.call("height_at", p.x, p.z)) + 0.2, p.z)
 		main.player.global_position = p
 		main.rig.yaw = e[2]
 		for i in 260:
