@@ -330,7 +330,7 @@ func _amber_hall() -> void:
 	_part(_root, MeshKit.ring(1.14, 1.14, Vector2(0.13, 0.13), 24), wood("sap"), Vector3(-30.5, WORKS - 0.05, -54.5)).rotation = Vector3(0, 0, PI * 0.5)
 	grille_plate = EggPlate.new(0.95, false)
 	dull(grille_plate)
-	grille_plate.position = Vector3(-28.6, WORKS, -62.0)
+	grille_plate.position = Vector3(-28.2, WORKS, -66.4)      # ("by the north wall", as the carving says: the hall grew and left it in the middle)
 	_root.add_child(grille_plate)
 	grille_plate.changed.connect(func(down: bool) -> void:
 		create_tween().tween_property(grille, "position:y", float(grille.get_meta("shut_y")) + (1.3 if down else 0.0), 0.5))
@@ -699,7 +699,7 @@ func _light_vein() -> void:
 
 func _store() -> void:
 	var r: Room = enter("store")
-	r.back = Vector3(20.6, WORKS + 0.3, -31.0)
+	r.back = Vector3(21.6, WORKS + 0.3, -33.5)         # (inside the door, clear of the lever that lifts its bar)
 	sap("store_basin", "store", disc_poly(Vector2(21.4, -28.0), 1.5, 18), Vector3(0.7, 0, 0))
 	# bars, not boards: she goes in as smoke, and lifts the bar from inside. (It used to take the egg floating in by
 	# the side stream, straight after the Year Room and straight before the lift: the same trick three times running.)

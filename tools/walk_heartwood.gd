@@ -889,7 +889,7 @@ func _s_amber() -> bool:
 	if not await _west_door(true):
 		return false
 	await clear_room()          # nobody stands still on a plate with something biting them
-	if not await go(Vector3(-28.6, 0, -62.0), 0.3):
+	if not await go(Vector3(-28.2, 0, -66.4), 0.3):
 		return false
 	if not await until(func() -> bool: return egg() != null and egg().global_position.x < -51.7, 70.0, "the egg to pass the grating"):
 		return false

@@ -203,9 +203,9 @@ func enter(id: String) -> Room:
 
 ## A way between two rooms on one floor, running along an axis at coordinate g. kind: "hall" (4 m wide, one
 ## can walk it), "sap" (a channel under the wall, for nothing bigger than an egg) or "pipe" (a hollow twig).
-func _way(a: String, side: String, b: String, g: float, kind: String = "hall") -> void:
+func _way(a: String, side: String, b: String, g: float, kind: String = "hall", tall: float = -1.0) -> void:
 	var w: float = {"hall": 2.0, "sap": 0.8, "pipe": 0.5}[kind]
-	var h: float = {"hall": DOOR_H, "sap": 0.56, "pipe": 0.75}[kind]
+	var h: float = {"hall": DOOR_H, "sap": 0.56, "pipe": 0.75}[kind] if tall < 0.0 else tall
 	var other: String = {"n": "s", "s": "n", "e": "w", "w": "e"}[side]
 	R(a).openings.append({"side": side, "g": g, "w": w, "h": h, "kind": kind})
 	if b != "":

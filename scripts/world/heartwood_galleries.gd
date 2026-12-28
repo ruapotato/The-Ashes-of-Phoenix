@@ -292,7 +292,20 @@ func _forester() -> void:
 	sm.position = peg * Vector3(0, -0.8, 1.0)
 	_root.add_child(sm)
 	_coins("hw_forester", "You look under the bed and find a sock with 20 SUNSTONES in it.", Vector3(-2.0, 0, -53.4), -0.5, 20)
-	dress_room("forester", 4, [peg.origin])
+	# the bed itself (it was spoken of and never made): a low cot along the wall, the box at its side
+	var cot: Transform3D = wall_spot(r, -1.32, 0.80, 0.0)
+	var bed := StaticBody3D.new()
+	bed.transform = cot
+	_root.add_child(bed)
+	_part(bed, MeshKit.round_box(Vector3(2.1, 0.14, 0.96), 0.05, 0.03, 5), door_wood(), Vector3(0, 0.40, 0))
+	for sx: float in [-0.92, 0.92]:
+		for sz: float in [-0.36, 0.36]:
+			_part(bed, MeshKit.column([[0.0, 0.11, 0.11], [0.2, 0.07, 0.07], [0.36, 0.09, 0.09]], 8), wood("gallery"), Vector3(sx, 0, sz))
+	_part(bed, MeshKit.round_box(Vector3(2.0, 0.16, 0.88), 0.07, 0.04, 2), paint("tick", Color(0.80, 0.72, 0.56), {"outline": 0.010, "grain": 0.3, "grain_scale": 9.0}), Vector3(0, 0.54, 0))
+	_part(bed, MeshKit.round_box(Vector3(1.25, 0.08, 0.94), 0.04, 0.03, 4), green, Vector3(-0.36, 0.64, 0)).rotation.y = 0.03
+	_part(bed, MeshKit.blob(5, 0.10, 1.2), paint("pillow", Color(0.90, 0.86, 0.76), {"outline": 0.010}), Vector3(0.70, 0.68, 0), Vector3(0.26, 0.10, 0.36))
+	WorldProps.collider(bed, Vector3(2.1, 0.7, 0.96), Vector3(0, 0.35, 0))
+	dress_room("forester", 4, [peg.origin, cot.origin])
 	litter(r, 10, 66)
 	_say("forester", "Flick: \"There are bars on her own room! How did she get to bed?\"")
 

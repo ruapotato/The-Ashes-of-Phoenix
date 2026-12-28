@@ -37,7 +37,9 @@ vec3 bark(vec2 p) {
 	float kr = length(kd);
 	float knot = has * smoothstep(0.62, 0.0, kr);
 	vec2 q = p;
-	q.x += has * sign(kd.x) * 0.45 * exp(-kr * kr * 3.0);              // the grain parts round a knot
+	// the grain parts round a knot: it has closed again before the edge of the knot's own square of wall, and
+	// straight above and below the knot the two halves meet (it was a step there, and showed as a seam)
+	q.x += has * clamp(kd.x / 0.22, -1.0, 1.0) * 0.45 * exp(-kr * kr * 3.0) * smoothstep(0.48, 0.30, kr);
 	q.x += (n2(p * vec2(0.5, 0.35)) - 0.5) * 1.3;
 	float plate = abs(f2(q * vec2(1.55, 0.26)) - 0.5) * 2.0;
 	float crack = 1.0 - smoothstep(0.0, 0.16, plate);
