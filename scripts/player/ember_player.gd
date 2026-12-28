@@ -82,6 +82,7 @@ var _coyote := 0.0
 const JUMP_EARLY := 0.1      # a press of jump this long before she lands still counts
 var _jump_t := 0.0           # what is left of that, after a press
 var _attack := -1.0          # seconds into the current swing, or < 0
+var _wall_was := Vector3.ZERO  # the wall she slid along a frame ago (see _slid_wall)
 var _jarred := 0.0            # the blade is still ringing: no new cut yet
 var _attack_next := false    # the button was pressed again before the swing was over: the next cut follows straight on
 var _struck: Array = []      # bodies already hit by this swing
@@ -1432,6 +1433,29 @@ func _try_grab(dir: Vector3) -> bool:
 	return true
 
 
+## Which way the one long wall faces that she is sliding along on level ground, or zero. Only that: at a corner, square or round,
+## between two walls, or with a stair or a slope under her or before her, her speed along what she touches would throw her off
+## her line, and she goes on as if there were nothing to it.
+func _slid_wall() -> Vector3:
+	var was: Vector3 = _wall_was
+	_wall_was = Vector3.ZERO
+	if not is_on_wall() or not is_on_floor() or get_floor_normal().y < 0.995:
+		return Vector3.ZERO
+	var wall: Vector3 = get_wall_normal()
+	if absf(wall.y) > 0.1:
+		return Vector3.ZERO
+	wall.y = 0.0
+	wall = wall.normalized()
+	for i in get_slide_collision_count():
+		var c: KinematicCollision3D = get_slide_collision(i)
+		for k in c.get_collision_count():
+			var n: Vector3 = c.get_normal(k)
+			if n.y < 0.995 and n.dot(wall) < 0.995:
+				return Vector3.ZERO
+	_wall_was = wall
+	return wall if was.dot(wall) > 0.99999 else Vector3.ZERO
+
+
 ## Caught between two steep faces, or in something, she neither stands nor falls. There she has footing enough to
 ## jump, and if that does not get her out she is set down on the nearest free floor, or failing that on the last good
 ## ground, at no cost: it was not her doing.
@@ -2138,13 +2162,11 @@ func _physics_process(delta: float) -> void:
 	elif _on_wing and not is_on_floor():
 		_glide_steer(target, delta)
 	elif _reel <= 0.0:
-		var wall: Vector3 = get_wall_normal() if is_on_wall() else Vector3.ZERO
-		wall.y = 0.0
+		var wall: Vector3 = _slid_wall()
 		# (met all but head on she stops at it, as she always has)
-		if wall.length() > 0.5 and absf(wall.x) > 0.05 and absf(wall.z) > 0.05 and target.length() > 0.1 and target.normalized().dot(wall.normalized()) > -0.9:
+		if wall != Vector3.ZERO and absf(wall.x) > 0.05 and absf(wall.z) > 0.05 and target.length() > 0.1 and target.normalized().dot(wall.normalized()) > -0.9:
 			# against a wall that does not run north or east: along it and into it, not along the compass. (Taken by
 			# the compass, what she gained along it each frame she lost again, and at anything like head on she crept.)
-			wall = wall.normalized()
 			var along := Vector3(-wall.z, 0.0, wall.x)
 			var flat := Vector3(velocity.x, 0.0, velocity.z)
 			flat = along * move_toward(flat.dot(along), target.dot(along), accel * delta) + wall * move_toward(flat.dot(wall), target.dot(wall), accel * delta)
