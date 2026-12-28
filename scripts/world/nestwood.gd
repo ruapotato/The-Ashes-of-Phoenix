@@ -116,7 +116,7 @@ func safe_ground(p: Vector3) -> bool:
 
 func spawn_for(prev: String) -> Array:
 	if prev == "heartwood":
-		return [ground(L.MOTHER.x - 9.0, L.MOTHER.y - 9.0) + Vector3(0, 0.3, 0), -PI * 0.75]
+		return [ground(L.MOTHER.x - 10.5, L.MOTHER.y - 10.5) + Vector3(0, 0.3, 0), -PI * 0.75]
 	return [ground(-113.5, -117.0) + Vector3(0, 0.3, 0), PI * 0.25]
 
 
@@ -527,6 +527,8 @@ func _mother_tree() -> void:
 	var t := WorldProps.body(self, ground(L.MOTHER.x, L.MOTHER.y) - Vector3(0, 0.8, 0), face)
 	part(t, MeshKit.column([[0.0, 8.6, 8.4], [2.0, 7.2, 7.0], [6.0, 5.9, 6.1], [14.0, 5.2, 5.0], [24.0, 4.6, 4.8], [34.0, 3.4, 3.2], [40.0, 1.5, 1.7]], 26), bark)
 	WorldProps.cyl(t, 6.2, 40.0)
+	WorldProps.cyl(t, 6.9, 4.2)          # (it swells toward its foot: she, and the camera behind her, stay out of the swell too)
+	WorldProps.cyl(t, 7.7, 2.2)
 	for k in 13:
 		var a: float = TAU * k / 13.0 + 0.24
 		if absf(angle_difference(a, PI * 0.5)) < 0.36:

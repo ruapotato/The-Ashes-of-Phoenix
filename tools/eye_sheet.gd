@@ -49,6 +49,7 @@ func _ready() -> void:
 			await main.goto(prev, true)
 			await frames(10)
 			await main.goto(area, true)
+			cam.clear_current(true)
 			main.hud.visible = false
 			await frames(90)
 			await RenderingServer.frame_post_draw
