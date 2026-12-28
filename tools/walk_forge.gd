@@ -1272,7 +1272,7 @@ func _nearest() -> String:
 			continue
 		var d: float = Vector2(q.x - p.x, q.z - p.z).length()
 		if room_at(q) != room_at(p):
-			d += 6.0
+			d += 12.0          # (the nearest may be through a wall)
 		if d < bd:
 			bd = d
 			best = n
