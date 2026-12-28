@@ -359,6 +359,8 @@ func _adorn(x0: float, x1: float, z_south: float, z_north: float, side_doors: Di
 				_block(Vector3(0.36, 0.5, bay), Vector3(xc + sx * (half - 0.1), 0.25, z), _trim, false)
 			if i == 0 or i == bays - 1 or (i % 2 == 0 and bays > 4):
 				continue
+			if _near(side_doors.get("bare", []), z, 1.5):
+				continue                    # (something else is on the wall there: a picture, a way out)
 			var x: float = xc + sx * (half - 0.12)
 			_banner(Vector3(x, tall - 1.3, z), Vector3(-sx, 0, 0), cloth, 1.0 if tall <= H else 1.35)
 	for side: String in ["n", "s"]:
@@ -431,6 +433,23 @@ func _own_stone(floor_: Color = Color.BLACK, walls: Color = Color.BLACK, trim: C
 	_trim = Mats.toon(trim, {"outline": 0.012, "shade_soft": 0.06, "grain": 0.2, "grain_scale": 2.4, "moss_amount": 0.2})
 
 
+## A wall that belongs to the room next door, faced with this room's own stone: a skin a hand thick on the wall that runs
+## north-south at `x`, from z_south to z_north, as high as the house's walls. `into` is +1 if this room lies east of it.
+## doors: [z..] - a doorway in it stays open.
+func _reface(x: float, into: float, z_south: float, z_north: float, doors: Array = []) -> void:
+	var at: float = x + into * 0.045
+	var cuts: Array = doors.duplicate()
+	cuts.sort()
+	var start: float = z_north
+	for g: float in cuts:
+		if g - 2.0 - start > 0.05:
+			_block(Vector3(0.09, H, g - 2.0 - start), Vector3(at, H * 0.5, (start + g - 2.0) * 0.5), _stone_dark, false)
+		_block(Vector3(0.09, H - 3.75, 4.0), Vector3(at, (H + 3.75) * 0.5, g), _stone_dark, false)
+		start = g + 2.0
+	if z_south - start > 0.05:
+		_block(Vector3(0.09, H, z_south - start), Vector3(at, H * 0.5, (start + z_south) * 0.5), _stone_dark, false)
+
+
 ## Is this spot in the zone `z` (a Rect2 first; its lowest and highest y at `i`, if it has them)? Rooms here stand
 ## on top of one another.
 static func in_zone(z: Array, i: int, p: Vector3) -> bool:
@@ -462,7 +481,8 @@ func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: flo
 		var long: float = a.distance_to(b)
 		var yaw: float = atan2(-(b - a).z, (b - a).x)
 		var mid: Vector3 = (a + b) * 0.5
-		_block(Vector3(long + 1.0, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), _stone_dark).rotation.y = yaw
+		# (its ends stop inside the walls it meets: a whole metre longer, and a sliver of it shows in the room next door)
+		_block(Vector3(long + 0.7, high - low, 1.0), mid + out * 0.5 + Vector3(0, (low + high) * 0.5, 0), _stone_dark).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.5, 0.36), mid + out * 0.06 + Vector3(0, low + 0.25, 0), _trim, false).rotation.y = yaw
 		_block(Vector3(long - 0.1, 0.4, 0.40), mid + out * 0.06 + Vector3(0, low + cornice, 0), _trim, false).rotation.y = yaw
 		if long > 6.4:

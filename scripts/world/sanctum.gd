@@ -546,8 +546,17 @@ func _build_birds() -> void:
 		var a: float = TAU * (k + 0.5) / 12.0
 		var o := Vector3(cos(a), 0, sin(a))
 		_part(_root, MeshKit.tube(PackedVector3Array([AVIARY + o * (AVIARY_R - 0.1), AVIARY + o * (AVIARY_R - 0.15) + Vector3(0, 6.4, 0), AVIARY + o * (AVIARY_R - 2.4) + Vector3(0, 9.0, 0), AVIARY + o * 4.6 + Vector3(0, 11.6, 0), AVIARY + Vector3(0, 12.6, 0)]), [0.36, 0.28, 0.24, 0.20, 0.16], 9), _trim, Vector3.ZERO)
-	for y: float in [0.22, 5.7]:
-		_part(_root, MeshKit.ring(AVIARY_R - 0.05, AVIARY_R - 0.05, Vector2(0.18, 0.20), 64), _trim, AVIARY + Vector3(0, y, 0))
+	_part(_root, MeshKit.ring(AVIARY_R - 0.05, AVIARY_R - 0.05, Vector2(0.18, 0.20), 64), _trim, AVIARY + Vector3(0, 5.7, 0))
+	# the course along the foot of the wall stops at the two doorways: it used to run across them, through her shins
+	for e: Vector2 in [Vector2(12.0, 78.0), Vector2(102.0, 348.0)]:
+		var arc := PackedVector3Array()
+		var fat: Array = []
+		var n: int = int((e.y - e.x) / 5.0)
+		for i in n + 1:
+			var a: float = deg_to_rad(lerpf(e.x, e.y, float(i) / n))
+			arc.append(Vector3(cos(a), 0, sin(a)) * (AVIARY_R - 0.05))
+			fat.append(Vector2(0.18, 0.20))
+		_part(_root, MeshKit.tube(arc, fat, 8, Vector3.UP), _trim, AVIARY + Vector3(0, 0.22, 0))
 	var inlay := Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.25, 0.12, 0.0), "outline": 0.0})
 	_part(_root, MeshKit.ring(8.2, 8.2, Vector2(0.09, 0.02), 60), inlay, AVIARY + Vector3(0, 0.02, 0))
 	_round_floor(AVIARY, 3.2, 12)
@@ -818,7 +827,11 @@ func _build_niche() -> void:
 	banner_color = Color(0.60, 0.08, 0.16)
 	var tall := 9.0
 	_own_stone(Color(0.60, 0.42, 0.38), Color(0.42, 0.24, 0.26), Color(0.62, 0.42, 0.38))
-	chamber(-41, -13, -43, -71, {}, ["e"])
+	# (its end walls stop inside the Span's wall, and that wall is faced with this room's stone: the Span is built of another)
+	chamber(-41, -13, -43, -71, {}, ["e", "n", "s"])
+	_wall(-42.0, -12.5, -42.5, true, 0.0, H)
+	_wall(-42.0, -12.5, -71.5, true, 0.0, H)
+	_reface(-13.0, -1.0, -43, -71, [-64.0])
 	_adorn(-41, -13, -43, -71, {"e": [-64.0], "n": [], "s": []}, false, tall)
 	_cut_corners(-41, -13, -43, -71, 8.2, ["sw", "se", "nw"], 0.0, 13.45, tall - 1.2)
 	_cut_corners(-41, -13, -43, -71, 3.4, ["ne"], 0.0, 13.45, tall - 1.2)
@@ -1336,7 +1349,7 @@ func _on_boss_down() -> void:
 func _build_vault() -> void:
 	banner_color = Color(0.72, 0.10, 0.10)
 	chamber(-8, 8, -140, -156, {}, ["s"])
-	_adorn(-8, 8, -140, -156, {"n": [0.0]}, false, 7.0)
+	_adorn(-8, 8, -140, -156, {"n": [0.0], "bare": [-148.0]}, false, 7.0)
 	_lights(-8, 8, -140, -156)
 	_revives.append([_rect(-8, 8, -140, -156), Vector3(0.0, 0.3, -142.0)])
 	_block(Vector3(5, 0.4, 5), Vector3(0.0, 0.2, -149.5), _stone_dark)
