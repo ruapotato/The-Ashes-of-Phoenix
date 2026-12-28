@@ -498,10 +498,20 @@ func _maren() -> void:
 	for a: float in [0.6, 2.4, 4.3]:
 		_stool(Vector3(-0.4 + sin(a) * 1.75, 0, -0.5 + cos(a) * 1.75))
 	# herbs drying from the rafters
+	# (each a bunch of sprigs tied by the stalks, head down on a string from the thatch)
+	var string := WorldProps.mesh("herb_string", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(0, 0.30, 0), Vector3(0.01, 0.8, 0), Vector3(0, 1.3, 0)]), [0.007, 0.006, 0.006], 5))
+	var stalks := WorldProps.mesh("herb_stalks", func() -> Mesh: return MeshKit.column([[0.0, 0.050, 0.050], [0.10, 0.022, 0.022], [0.26, 0.030, 0.030], [0.32, 0.036, 0.036]], 7))
 	for k in 6:
 		var a2: float = 0.4 + k * 1.0
-		var herb := WorldProps.part(self, WorldProps.mesh("sack", func() -> Mesh: return MeshKit.blob(5, 0.16, 1.6, 0.4)), Mats.toon(Color(0.34, 0.52, 0.24) if k % 2 == 0 else Color(0.62, 0.42, 0.52), {"outline": 0.008, "grain": 0.5, "grain_scale": 9.0}), at(a2, 2.6, WALL + 0.35), Vector3(0.12, 0.3, 0.12))
-		herb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var hang := Node3D.new()
+		hang.position = at(a2, 2.6, WALL + 0.22)
+		hang.rotation.y = k * 1.7
+		add_child(hang)
+		var green: bool = k % 2 == 0
+		var sprigs := WorldProps.part(hang, Foliage.clump(70 + k % 3, Foliage.BROAD, 0.30, 46, 0.30, 1.8, 0.55), Foliage.mat(Color(0.36, 0.50, 0.22) if green else Color(0.60, 0.42, 0.58), {"flutter": 0.0}), Vector3(0, -0.02, 0), Vector3(0.17, 0.30, 0.17), Vector3(PI, 0, 0))
+		sprigs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		WorldProps.part(hang, stalks, Mats.toon(Color(0.42, 0.44, 0.24) if green else Color(0.44, 0.38, 0.30), {"outline": 0.006}), Vector3(0, 0.02, 0))
+		WorldProps.part(hang, string, _dark)
 	_shelf(1.0, 1.5, ["pot", "jar", "pot", "jar", "jar"])
 	_shelf(-1.05, 1.5, ["jar", "pot", "pot", "book"])
 	_bed(at(2.25, 3.15), 2.25 - PI / 2.0, Color(0.36, 0.56, 0.40), GameState.is_night())
@@ -581,9 +591,19 @@ func _tolle() -> void:
 	# nets from the rafters, rods on the wall, floats in a row
 	var net_mat := Mats.toon(Color(0.62, 0.56, 0.42), {"kind": "net", "outline": 0.0, "grain": 0.6, "grain_scale": 14.0, "double_sided": true})
 	for k in 3:
-		var a: float = 1.6 + k * 0.55
-		var net := WorldProps.part(self, MeshKit.tube(PackedVector3Array([at(a, R - 0.3, WALL - 0.1), at(a + 0.2, R - 1.0, WALL - 1.0), at(a + 0.45, R - 0.35, WALL - 0.2)]), [Vector2(0.02, 0.5), Vector2(0.02, 0.8), Vector2(0.02, 0.5)], 6, Vector3.UP), net_mat)
+		# each hangs in a swag from two pegs under the wall plate, gathered at the pegs and let out in the belly
+		var a: float = 1.5 + k * 0.56
+		var line := PackedVector3Array()
+		var wide: Array = []
+		for i in 11:
+			var t: float = i / 10.0
+			var sag: float = sin(PI * t)
+			line.append(at(a + 0.5 * t, R - 0.30 - 0.30 * sag, WALL - 0.42 - (0.50 + 0.08 * (k % 2)) * sag))
+			wide.append(Vector2(0.14 + 0.34 * sag, 0.03 + 0.04 * sag))
+		var net := WorldProps.part(self, MeshKit.tube(line, wide, 6, Vector3.UP), net_mat)
 		net.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for end: float in [0.0, 0.5]:
+			WorldProps.part(self, MeshKit.column([[0.0, 0.022, 0.022], [0.34, 0.016, 0.016]], 6), _dark, at(a + end, R - 0.02, WALL - 0.30), Vector3.ONE, Vector3(-1.25, a + end + PI, 0))
 	for k in 3:
 		var a2: float = -1.55 - k * 0.11
 		WorldProps.part(self, MeshKit.column([[0.0, 0.022, 0.022], [2.3, 0.008, 0.008]], 5), _pale, at(a2, R - 0.12, 0.3), Vector3.ONE, Vector3(0, 0, 0.0))
