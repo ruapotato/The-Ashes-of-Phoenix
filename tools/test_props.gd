@@ -72,6 +72,7 @@ func _ready() -> void:
 	await _bushes()
 	await _rocks_and_fences()
 	await _pots()
+	await _casks()
 	await _chests()
 	print("==== %d passed, %d failed" % [passed, failed])
 	get_tree().quit(1 if failed > 0 else 0)
@@ -302,6 +303,73 @@ func _pots() -> void:
 	check("forty pots: hearts and sunstones still come out (about 45% and 40%)", hearts >= 8 and stones >= 6 and hearts + stones < 40, "%d hearts, %d sunstones" % [hearts, stones])
 	check("what was inside hops out and lands beside the pot, on the floor", far < 0.9 and far > 0.2 and low > -0.01, "furthest %.2f m from its pot, lowest y %.2f" % [far, low])
 	holder.queue_free()
+
+
+func _breakables() -> Array:
+	var out: Array = []
+	for c in land.get_children():
+		if c is Breakable and not (c as Breakable).broken:
+			out.append(c)
+	return out
+
+
+## Barrels and crates: the first blow only rocks them, the second breaks them, and they stop her until then.
+func _casks() -> void:
+	print("---- barrels and crates")
+	var from := Node3D.new()
+	add_child(from)
+	from.global_position = Vector3(60, 0, 341.5)
+	WorldProps.barrel(land, 60.0, 340.0)
+	var barrel: Breakable = _breakables().back()
+	var w := _dummy(Vector3(60.0, 0.1, 337.0))
+	w.walk = Vector3(0, 0, 4.0)
+	await _frames(100)
+	check("a barrel stops her", w.global_position.z < 340.0, "z %.2f" % w.global_position.z)
+	barrel.take_hit(from, 1)
+	await _frames(20)
+	check("one blow knocks chips off a barrel and leaves it standing", is_instance_valid(barrel) and not barrel.broken and absf(barrel.rotation.x) + absf(barrel.rotation.z) < 0.12)
+	barrel.take_hit(from, 1)
+	await _frames(3)
+	var bursts := 0
+	var bits := 0
+	for c in land.get_children():
+		if c is WorldBreak:
+			bursts += 1
+			bits += (c as WorldBreak)._bits.size()
+	check("the second breaks it into staves and hoops", not is_instance_valid(barrel) and bits >= 12, "%d pieces" % bits)
+	await _frames(100)
+	check("and she can walk where it stood", w.global_position.z > 341.0, "z %.2f" % w.global_position.z)
+	w.queue_free()
+	WorldProps.crates(land, 70.0, 340.0, 3)
+	var crate: Breakable = _breakables().back()
+	crate.take_hit(from, 1)
+	crate.take_hit(from, 1)
+	await _frames(3)
+	check("a stack of crates breaks in two blows", not is_instance_valid(crate))
+	# a crate standing on another comes down with it
+	var low := Breakable.stand(land, Vector3(80, 0, 340), 0.3, "crate", Vector3.ONE)
+	WorldProps.collider(low, Vector3.ONE, Vector3(0, 0.5, 0))
+	var high := Breakable.stand(land, Vector3(80.2, 1.0, 340.1), 0.7, "crate", Vector3.ONE * 0.7)
+	var apart := Breakable.stand(land, Vector3(83.0, 0, 340), 0.0, "crate", Vector3.ONE)
+	low.take_hit(from, 2)
+	await _frames(3)
+	check("a crate that stood on a broken one comes down with it, one beside it stands", not is_instance_valid(low) and not is_instance_valid(high) and is_instance_valid(apart))
+	apart.queue_free()
+	var before: int = _drops()
+	for k in 60:
+		WorldProps.barrel(land, 100.0 + k * 3.0, 340.0)
+	for b: Breakable in _breakables():
+		b.take_hit(from, 2)
+	await _frames(45)
+	var found: int = _drops() - before
+	check("sixty barrels: now and then something was in one (about three in ten)", found >= 6 and found <= 34, "%d finds" % found)
+	await _frames(120)
+	var left := 0
+	for c in land.get_children():
+		if c is WorldBreak:
+			left += 1
+	check("the pieces are cleared away", left == 0, "%d left" % left)
+	from.queue_free()
 
 
 func _chests() -> void:

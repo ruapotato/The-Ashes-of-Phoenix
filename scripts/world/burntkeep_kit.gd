@@ -1029,10 +1029,15 @@ func soot_shadow(r: Room, a: float, y: float, shapes: Array, size: Vector2 = Vec
 	return hold
 
 
+## A barrel. One standing on its end breaks under two blows of the sword (Breakable); one on its side does not.
 func barrel(pos: Vector3, s: float = 1.0, lying: bool = false) -> void:
-	var b := StaticBody3D.new()
-	b.position = pos
-	_root.add_child(b)
+	var b: StaticBody3D
+	if lying:
+		b = StaticBody3D.new()
+		b.position = pos
+		_root.add_child(b)
+	else:
+		b = Breakable.stand(_root, pos, 0.0, "barrel", Vector3(0.9, 1.1, 0.9) * s)
 	var hold := Node3D.new()
 	b.add_child(hold)
 	if lying:
@@ -1044,12 +1049,17 @@ func barrel(pos: Vector3, s: float = 1.0, lying: bool = false) -> void:
 	WorldProps.cyl(b, 0.42 * s, 0.9 * s if lying else 1.08 * s)
 
 
-## A plain solid box of planks (a crate, a counter, a step), its foot at pos.
+## A plain solid box of planks (a crate, a counter, a step), its foot at pos. A small square one of plain planks is
+## a packing crate, and the sword breaks it (Breakable); benches, counters, shelves and big boxes stand.
 func crate(pos: Vector3, size: Vector3, yaw: float = 0.0, mat: Material = null) -> StaticBody3D:
-	var b := StaticBody3D.new()
-	b.position = pos
-	b.rotation.y = yaw
-	_root.add_child(b)
+	var b: StaticBody3D
+	if mat == null and size.x == size.y and size.x == size.z and size.x <= 1.15:
+		b = Breakable.stand(_root, pos, yaw, "crate", size)
+	else:
+		b = StaticBody3D.new()
+		b.position = pos
+		b.rotation.y = yaw
+		_root.add_child(b)
 	_part(b, MeshKit.round_box(size, 0.06, 0.04, int(pos.x * 7.0)), mat if mat else oak(), Vector3(0, size.y * 0.5, 0))
 	if mat == null:
 		for sy: float in [0.12, 0.88]:

@@ -243,20 +243,23 @@ static func haystack(area: Node3D, x: float, z: float, s: float = 1.0) -> void:
 	cyl(b, 1.1 * s, 1.75 * s)
 
 
+## A barrel. Two blows of the sword break it (Breakable).
 static func barrel(area: Node3D, x: float, z: float) -> void:
-	var b := body(area, gnd(area, x, z))
+	var b := Breakable.stand(area, gnd(area, x, z), 0.0, "barrel", Vector3(0.8, 0.92, 0.8))
 	part(b, mesh("tall_barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)), mat("wood"))
 	part(b, mesh("tall_barrel_hoop", func() -> Mesh: return MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16)), mat("iron"), Vector3(0, 0.46, 0))
 	cyl(b, 0.39, 0.92)
 
 
+## A small stack of crates, which the sword breaks all together (Breakable).
 static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
-	var b := body(area, gnd(area, x, z), x + z)
+	var b := Breakable.stand(area, gnd(area, x, z), x + z, "crate", Vector3(0.9 if n < 3 else 1.5, 1.2, 0.8))
 	for k in n:
 		var sz: float = 0.7 - k * 0.12
 		box(b, Vector3(sz, sz, sz), Vector3(k * 0.08, sz * 0.5 + (0.0 if k == 0 else 0.7), k * 0.06), mat("pale_wood" if k % 2 == 0 else "wood"), Vector3(0, k * 0.5, 0))
 	if n > 2:
 		box(b, Vector3(0.55, 0.55, 0.55), Vector3(0.75, 0.27, 0.1), mat("wood"), Vector3(0, 0.3, 0))
+	bake(b)          # (a stack is one or two draws, not four)
 
 
 static func bench(area: Node3D, x: float, z: float, yaw: float) -> void:
@@ -788,6 +791,8 @@ static func cull_small_things(area: Node3D) -> void:
 	for c in area.get_children():
 		if c is CagedPhoenix or c is WorldThornback or c is Pot or c is WorldCache or c is Chest:
 			cull_beyond(c, 80.0)
+		elif c is Breakable:
+			cull_beyond(c, 110.0)
 		elif c is Villager or c is WorldFishing:
 			cull_beyond(c, 110.0)
 		elif c is Cinderling or c is Moth:

@@ -1,10 +1,14 @@
 // Sea cliffs, stacks and the inside of the cave: rock laid down in beds, tide-marked, weedy at the water line.
 shader_type spatial;
 
+#define KIND 99
+#include "res://shaders/surface.gdshaderinc"
+
+
 uniform vec3 pale : source_color = vec3(0.80, 0.72, 0.58);
 uniform vec3 dark : source_color = vec3(0.52, 0.44, 0.40);
 uniform vec3 seam : source_color = vec3(0.66, 0.42, 0.30);
-uniform vec3 turf : source_color = vec3(0.42, 0.56, 0.24);
+uniform vec3 turf_color : source_color = vec3(0.42, 0.56, 0.24);
 uniform float turf_amount = 0.0;    // grass on whatever faces up, above turf_from
 uniform float turf_from = 1.0;
 uniform float guano = 0.0;          // what a great many birds do to a cliff
@@ -38,6 +42,8 @@ float vn(vec3 x) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
+#include "res://shaders/surface_vertex.gdshaderinc"
+	lp = wp;          // one rock from end to end: the facets are laid by where it is in the world
 }
 
 void fragment() {
@@ -49,16 +55,24 @@ void fragment() {
 	float layer = floor(y);
 	float in_bed = fract(y);
 	float tone = fract(sin(layer * 91.7) * 437.5);
-	vec3 c = mix(dark, pale, 0.25 + 0.75 * tone);
-	c = mix(c, seam, step(0.80, tone) * 0.7);
-	c *= mix(0.66, 1.0, smoothstep(0.0, 0.14, in_bed) * smoothstep(1.0, 0.93, in_bed));   // the shadow line between beds
-	c *= 0.80 + 0.40 * (mid * 0.55 + fine * 0.45);
-	float crack = smoothstep(0.055, 0.0, abs(vn(vec3(wp.x * 0.7, wp.y * 0.14, wp.z * 0.7) + 20.0) - 0.5)) * step(abs(n.y), 0.75);
-	c *= 1.0 - 0.38 * crack;
+	// the beds are there, but they are not a layer cake: near in tone, and each is lost for a stretch and found again
+	float shows = smoothstep(0.38, 0.62, vn(vec3(wp.x * 0.11, layer * 2.3, wp.z * 0.11)));
+	vec3 c = mix(dark, pale, 0.42 + 0.34 * tone * shows + 0.16 * (big - 0.5));
+	c = mix(c, seam, step(0.80, tone) * 0.5 * shows);
+	vec2 px = vec2(length(dFdx(wp)), length(dFdy(wp))) + 0.00001;
+	float pm = max(px.x, px.y);
+	c *= 1.0 - 0.30 * shows * ink(min(in_bed, 1.0 - in_bed) * bed * sqrt(max(1.0 - n.y * n.y, 0.0)), 0.03, pm) * smoothstep(0.85, 0.55, abs(n.y));          // the parting between two beds, as a line
+	// hewn by the sea: facets that meet in edges, with cracks in some of the edges, and pits
+	float groove = 0.0;
+	c = stone(c, px, groove);
+	c *= 0.86 + 0.28 * (mid * 0.55 + fine * 0.45);
+	// long cracks down through it
+	float crack = ink(abs(vn(vec3(wp.x * 0.7, wp.y * 0.14, wp.z * 0.7) + 20.0) - 0.5) * 1.6, 0.008, pm) * step(abs(n.y), 0.75) * step(0.5, vn(wp * 0.3 + 50.0));
+	c *= 1.0 - 0.40 * crack;
 	float flat_ = smoothstep(0.62, 0.82, n.y + (mid - 0.5) * 0.25);
 	float white = guano * smoothstep(guano_from, guano_from + 4.0, wp.y) * smoothstep(0.35, 0.6, vn(vec3(wp.x * 1.3, wp.y * 0.16, wp.z * 1.3)) + 0.18 * flat_);
 	c = mix(c, vec3(0.90, 0.89, 0.83), white * 0.8);
-	c = mix(c, turf * (0.75 + 0.5 * mid), turf_amount * flat_ * smoothstep(turf_from, turf_from + 0.8, wp.y));
+	c = mix(c, turf_color * (0.75 + 0.5 * mid), turf_amount * flat_ * smoothstep(turf_from, turf_from + 0.8, wp.y));
 	float up = wp.y - tide;
 	// barnacles, then weed, then dark wet rock
 	c = mix(c, c * 0.62, smoothstep(1.0, 0.3, up + (mid - 0.5)));

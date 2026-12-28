@@ -74,6 +74,7 @@ static func moving(c: Color, c2: Color = Color(-1, 0, 0), both: bool = true, hig
 static func rock(opts: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/shore_rock.gdshader")
+	m.set_shader_parameter("unit", 0.85)          # how large the facets are that the sea has broken it into
 	for k: String in opts:
 		m.set_shader_parameter(k, opts[k])
 	return m

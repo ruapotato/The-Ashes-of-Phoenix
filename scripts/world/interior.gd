@@ -247,8 +247,9 @@ func _shelf(a: float, y: float, things: Array) -> void:
 				x += 0.3
 
 
-func _barrel(pos: Vector3) -> void:
-	var b := body(pos)
+## A barrel, which the sword breaks; a `firm` one stands whatever she does (the ones that close off a counter).
+func _barrel(pos: Vector3, firm: bool = false) -> void:
+	var b: StaticBody3D = body(pos) if firm else Breakable.stand(self, pos, 0.0, "barrel", Vector3(0.8, 0.92, 0.8))
 	WorldProps.part(b, WorldProps.mesh("tall_barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)), _wood)
 	WorldProps.part(b, WorldProps.mesh("tall_barrel_hoop", func() -> Mesh: return MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16)), _iron, Vector3(0, 0.46, 0))
 	WorldProps.cyl(b, 0.39, 0.92)
@@ -331,9 +332,9 @@ func _smithy() -> void:
 	WorldProps.box(counter, Vector3(5.2, 0.9, 0.7), Vector3(0, 0.45, 0), _wood)
 	WorldProps.box(counter, Vector3(5.4, 0.1, 0.9), Vector3(0, 0.95, 0), _pale, Vector3.ZERO, false)
 	for sx: float in [-3.5, 3.5]:
-		_barrel(Vector3(sx, 0, -0.6))
-	_barrel(Vector3(-4.1, 0, -0.2))
-	_barrel(Vector3(4.1, 0, -0.2))
+		_barrel(Vector3(sx, 0, -0.6), true)
+	_barrel(Vector3(-4.1, 0, -0.2), true)
+	_barrel(Vector3(4.1, 0, -0.2), true)
 	# on the counter: the Wingshield on its stand, a slate of prices, a kettle of forge-tea
 	var stand := Node3D.new()
 	stand.position = Vector3(1.2, 1.0, 0.0)

@@ -407,7 +407,7 @@ func _details() -> void:
 	# barrels by the huts (the well in the plaza is VillageBuild._well)
 	var barrel := MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)
 	for p: Vector2 in [Vector2(-9.8, 7.6), Vector2(-9.0, 7.0), Vector2(17.6, 8.2), Vector2(-15.5, -8.5), Vector2(20.4, -15.6), Vector2(21.1, -14.9), Vector2(12.6, 27.4)]:
-		var b := solid(ground(p.x, p.y))
+		var b := Breakable.stand(self, ground(p.x, p.y), 0.0, "barrel", Vector3(0.8, 0.92, 0.8))
 		part(b, barrel, _timber)
 		part(b, MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16), _gold, Vector3(0, 0.46, 0))
 		cylinder_collider(b, 0.39, 0.92)
