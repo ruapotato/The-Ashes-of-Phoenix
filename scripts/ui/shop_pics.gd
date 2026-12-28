@@ -87,7 +87,7 @@ static func warm_stone(n: Node3D) -> void:
 
 
 static func tin_hat(n: Node3D) -> void:
-	PyreTown.hat_mesh(n)
+	(load("res://scripts/world/pyre_town.gd") as GDScript).call("hat_mesh", n)          # (not by its name: that would bring all of Cinderford into the start of the game)
 
 
 static func pasties(n: Node3D) -> void:
@@ -103,7 +103,7 @@ static func pasties(n: Node3D) -> void:
 
 ## Kite Number Nine: a coal where the sticks cross.
 static func kite_nine(n: Node3D) -> void:
-	CanyonKit.hang(n, CanyonCamp._short_kite(0.55), "cloth_still")
+	CanyonKit.hang(n, (load("res://scripts/world/canyon_camp.gd") as GDScript).call("_short_kite", 0.55), "cloth_still")
 	CanyonKit.kite_frame(n, 0.55)
 	WorldProps.part(n, MeshKit.gem(6, 0.5, 0.9, 0.9, 0.1), Mats.toon(Color(1.0, 0.45, 0.12), {"emission": Color(1.8, 0.6, 0.08), "outline": 0.004}), Vector3(0, 0.09, 0.075), Vector3.ONE * 0.10)
 

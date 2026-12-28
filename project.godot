@@ -4,7 +4,9 @@ config_version=5
 [application]
 
 config/name="The Ashes of Phoenix"
-run/main_scene="res://main.tscn"
+run/main_scene="res://start.tscn"
+boot_splash/bg_color=Color(0.075, 0.03, 0.05, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]

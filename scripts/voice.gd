@@ -18,6 +18,7 @@ static var _spaces: RegEx
 var player: AudioStreamPlayer
 var saying := ""                 # the id of the page being said, or about to be ("" = silence)
 var missing: Dictionary = {}     # text -> true: pages shown that had no recording (kept under "voicelog")
+var shop_menu: Node              # the ShopMenu that is open: it says so itself (this file may not name it: GameState._hint_of)
 var _page := ""                  # the text on screen
 var _from_page := false          # what is being said is that page (and not a card or the ending)
 var _loading := ""
@@ -100,8 +101,8 @@ func _write_missing(text: String) -> void:
 
 
 func _process(delta: float) -> void:
-	var shop: bool = ShopMenu.is_open()
-	var text: String = ShopMenu.current.said if shop else GameState.message_text
+	var shop: bool = shop_menu != null and is_instance_valid(shop_menu)
+	var text: String = str(shop_menu.get("said")) if shop else GameState.message_text
 	if text != _page:
 		_page = text
 		if text != "" or _from_page:

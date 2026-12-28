@@ -180,6 +180,15 @@ static func probe(waiting: bool = false) -> void:
 	save_settings()
 
 
+static var _skins: Array[WeakRef] = []
+
+
+## A material that is dear to draw and follows the graphics step (BossBody.skin).
+static func follow(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("detail", graphics)
+	_skins.append(weakref(m))
+
+
 static func look() -> Dictionary:
 	return GRAPHICS[graphics]
 
@@ -196,7 +205,13 @@ static func apply_graphics() -> void:
 	win.mesh_lod_threshold = float(g["lod"])
 	RenderingServer.directional_shadow_atlas_set_size(int(g["atlas"]), true)
 	win.get_tree().call_group("main", "apply_graphics")
-	BossBody.retune()
+	var kept: Array[WeakRef] = []
+	for w in _skins:
+		var m := w.get_ref() as ShaderMaterial
+		if m != null:
+			m.set_shader_parameter("detail", graphics)
+			kept.append(w)
+	_skins = kept
 	for n in win.get_tree().get_nodes_in_group("grass"):
 		thin(n as MultiMeshInstance3D)
 	if not win.get_tree().node_added.is_connected(_on_node):
