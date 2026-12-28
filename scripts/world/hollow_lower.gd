@@ -15,6 +15,7 @@ const PILLAR := Vector3(25.4, Y4 + 11.2, -30.4)
 const LIFT := Vector3(34.4, Y4, -25.2)
 const SPIN := Vector2(-28, -31)
 const POOL := Rect2(-25.5, -90.0, 15.0, 4.0)
+const KIN := Vector3(-35, Y5, -60)
 const PLAZA := Vector3(0, Y5, -90)
 const GREAT_Z := -77.6
 
@@ -58,11 +59,11 @@ func _plan_lower() -> void:
 	_chamber("landing", "The Landing", "ash", Vector3(28, Y4, -58), 7.6, 7.6, 10.0, {"p": 5.0, "piers": 0, "tube": true, "sd": 9.0})
 	_chamber("glass", "The Long Glass", "mirror", GLASS, 12.0, 10.0, 8.0, {"p": 3.4, "piers": 6})
 	_chamber("air", "The Still Air", "aerie", AIR, 11.0, 10.0, 16.6, {"p": 2.2, "piers": 0, "floored": false, "low": 1.0})
-	_chamber("ledge4", "The Fourth Ledge", "ash", Vector3(0, Y4, -31), 9.0, 9.0, 8.4, {"p": 2.8, "sides": 5, "piers": 5})      # five-sided, like something in a hive
+	_chamber("ledge4", "The Fourth Ledge", "ash", Vector3(0, Y4, -29), 12.0, 11.0, 9.0, {"p": 2.8, "sides": 5, "piers": 5})      # five-sided, like something in a hive
 	_chamber("loop", "The Stair", "stair", Vector3(-28, Y4, -31), 8.4, 8.4, 8.4, {"p": 2.0, "piers": 0, "floored": false, "low": 1.0, "sd": 2.0})
 
 	_chamber("foot", "The Foot", "stair", Vector3(-28, Y5, -31), 8.4, 8.4, 10.0, {"p": 2.0, "piers": 0, "tube": true, "sd": 2.0})
-	_chamber("kin", "The Kin", "ash", Vector3(-28, Y5, -58), 11.0, 10.5, 8.2, {"p": 2.6, "piers": 9})
+	_chamber("kin", "The Kin", "ash", KIN, 15.0, 14.5, 11.4, {"p": 2.6, "piers": 11})
 	_chamber("warm", "The Warm Room", "ash", Vector3(-28, Y5, -87), 7.8, 7.6, 6.6, {"p": 2.4, "piers": 5, "low": 5.0})
 	_chamber("plaza", "Hearthvale", "village", PLAZA, 15.0, 13.0, 15.0, {"p": 2.2, "piers": 0, "low": 5.0})
 	_chamber("home", "Home", "home", Vector3(28, Y5, -89), 7.4, 7.0, 6.0, {"p": 2.1, "piers": 0})
@@ -294,18 +295,21 @@ func _tick_air(ember: EmberPlayer) -> void:
 
 func _ledge4() -> void:
 	var r: Room = enter("ledge4")
-	r.back = Vector3(5.6, Y4 + 0.3, -31)
+	r.back = Vector3(8.0, Y4 + 0.3, -31)
 	lip("ledge4", "n", 0.0, 4.6, 4.2)
 	var it := Interactable.new("Look down", 2.4, func() -> void: tell("The bottom is close now.\n\nSomeone tall and grey is sitting there, with his back to you. He is holding his hands over a small coal to warm them.\n---\nFlick: \"Is he cold?\""))
 	it.position = Vector3(0, Y4 + 1.0, -43.2)
 	_root.add_child(it)
 	lock_stair = way_lock("ledge4", "loop", "l4", 0.45)
-	_light(Vector3(0, Y4 + 5.0, -30), Color(0.70, 0.80, 1.0), 2.6, 14.0)
+	_light(Vector3(0, Y4 + 5.4, -28.5), Color(0.70, 0.80, 1.0), 3.0, 18.0)
+	ash_floor(r, 7, 415)
+	comb(Vector3(7.2, Y4, -35.4), 9, 1.6, 440)
+	comb(Vector3(-8.6, Y4, -27.4), 6, 1.0, 441)
 	_light(Vector3(0, Y4 + 2.4, -41.5), Color(0.8, 0.76, 0.8), 1.4, 8.0)
-	still(Vector3(0, Y4 + 3, -32), Vector3(8, 3, 8))
-	dress_room("ledge4", 7, [Vector3(0, 0, -40)])
-	pots([Vector3(6.4, Y4, -26.0), Vector3(-6.2, Y4, -36.0), Vector3(-6.8, Y4, -35.0)])
-	sigh(Vector3(-5.6, Y4 + 0.02, -26.4))
+	still(Vector3(0, Y4 + 3, -30), Vector3(10, 3, 10), 80)
+	dress_room("ledge4", 10, [Vector3(0, 0, -40)])
+	pots([Vector3(7.6, Y4, -22.6), Vector3(-7.6, Y4, -35.6), Vector3(-8.2, Y4, -34.6)])
+	sigh(Vector3(-6.4, Y4 + 0.02, -23.6))
 	_pack("ledge4", "ledge4", [["D", Vector3(-3, Y4 + 0.1, -32)], ["m", Vector3(2, Y4 + 3, -34)], ["m", Vector3(-3, Y4 + 3, -36)]])
 
 
@@ -396,32 +400,62 @@ func _tick_loop(ember: EmberPlayer) -> void:
 ## A round room where the last of them are.
 func _kin_room() -> void:
 	var r: Room = enter("kin")
-	var c := Vector3(-28, Y5, -58)
-	r.back = Vector3(-28, Y5 + 0.3, -44.6)
+	var c := KIN
+	r.back = Vector3(-28, Y5 + 0.3, -41.6)
 	kin_in = way_door("foot", "kin", false, 0.7)
 	kin_out = way_door("kin", "warm", not done("kin"), 0.3)
-	var who := lie_down(KeepEcho.shape({"spear": true, "helm": true}), 1.8, c + Vector3(-5.5, 0.03, 4.5))
+	var who := lie_down(KeepEcho.shape({"spear": true, "helm": true}), 1.8, c + Vector3(-7.6, 0.03, 6.0))
 	who.rotation.y = 0.8
-	sigh(c + Vector3(5.6, 0.02, 4.4))
-	_light(c + Vector3(0, 5.6, 0), Color(0.90, 0.82, 0.80), 3.2, 16.0)
-	_light(c + Vector3(-6, 2.6, -5), Color(1.0, 0.70, 0.50), 1.4, 8.0)
-	dress_room("kin", 7)
-	still(c + Vector3(0, 3, 0), Vector3(9, 3, 8))
-	fight_pots("kin", [c + Vector3(7.6, 0, 3.0), c + Vector3(8.0, 0, 1.8), c + Vector3(-8.0, 0, -2.6), c + Vector3(-7.6, 0, 2.2)], func() -> int: return 2 if done("kin") else mini(kin_wave, 1))
+	sigh(c + Vector3(9.4, 0.02, 4.6))
+	_light(c + Vector3(0, 6.6, 0), Color(0.90, 0.82, 0.80), 3.6, 22.0)
+	_light(c + Vector3(-8.4, 3.0, -7), Color(1.0, 0.70, 0.50), 1.8, 11.0)
+	_light(c + Vector3(8.6, 3.0, -7), Color(0.80, 0.82, 1.0), 1.6, 11.0)
+	_kin_seats(r)
+	dress_room("kin", 11)
+	still(c + Vector3(0, 4, 0), Vector3(12, 4, 12), 110)
+	fight_pots("kin", [c + Vector3(11.6, 0, 1.4), c + Vector3(12.0, 0, 0.0), c + Vector3(-12.0, 0, -2.6), c + Vector3(-11.6, 0, 2.2)], func() -> int: return 2 if done("kin") else mini(kin_wave, 1))
 	_say("kin", "It is warmer in here. That is strange, so far down.", func() -> bool: return done("kin"))
+
+
+## What they have been sitting on, all along the wall: a low bench of pressed ash, worn into seats, with gaps in it.
+func _kin_seats(r: Room) -> void:
+	inlay(KIN, 5.4, 0.24, "ash")
+	inlay(KIN, 9.6, 0.16, "ash")
+	ash_floor(r, 9, 416)
+	var body := StaticBody3D.new()
+	_root.add_child(body)
+	var list: Array = []
+	for i in 24:
+		var a: float = TAU * (i + 0.5) / 24.0
+		var e: Vector2 = r.edge(a, -0.95)
+		var ok: bool = i % 6 != 2
+		for o: Dictionary in r.openings:
+			if _faces(r, o, r.edge(a)) and absf(_along(o, r.edge(a)) - float(o["g"])) < float(o["w"]) + 2.2:
+				ok = false
+		for f: Dictionary in _fight_pots:
+			for p: Vector3 in f["spots"]:
+				ok = ok and Vector2(p.x, p.z).distance_to(e) > 2.0
+		if not ok or Vector2(KIN.x - 7.6, KIN.z + 6.0).distance_to(e) < 3.2:
+			continue
+		var t: Transform3D = wall_spot(r, a, 0.95, 0.0)
+		list.append([MeshKit.round_box(Vector3(2.5, 0.50 + 0.05 * sin(i * 2.0), 0.95), 0.14, 0.10, i % 6), t * Transform3D(Basis.IDENTITY, Vector3(0, 0.24, 0))])
+		list.append([MeshKit.round_box(Vector3(0.34, 0.86 + 0.12 * sin(i * 3.1), 0.9), 0.12, 0.10, i % 5), t * Transform3D(Basis(Vector3.BACK, 0.06 * sin(i * 1.3)), Vector3(1.25, 0.40, 0))])
+		var cs := WorldProps.collider(body, Vector3(2.5, 0.52, 0.95), t * Vector3(0, 0.25, 0))
+		cs.basis = t.basis
+	_part(_root, bunch(list), stone("ash"), Vector3.ZERO)
 
 
 func _tick_kin(ember: EmberPlayer) -> void:
 	if done("kin"):
 		return
-	var c := Vector3(-28, Y5, -58)
-	var inside: bool = here == "kin" and flat_dist(ember.global_position, c) < 9.4 and absf(ember.global_position.y) < 6.0
+	var c := KIN
+	var inside: bool = here == "kin" and flat_dist(ember.global_position, c) < 12.6 and absf(ember.global_position.y) < 6.0
 	if kin_wave == 0 and inside and GameState.message_text == "":
 		_move_door(kin_in, false)
 		tell("Grey figures have been sitting along the wall. Now they stand up.\n---\nFlick: \"One of them over there doesn't look angry. I think he might help us.\"")
 		_wave_of(1)
 	elif kin_wave > 0 and kin_wave < 3:
-		if here != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 14.0:
+		if here != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 18.0:
 			for e: Variant in _kin:
 				if is_instance_valid(e):
 					(e as Node).queue_free()
@@ -442,8 +476,8 @@ func _tick_kin(ember: EmberPlayer) -> void:
 func _wave_of(n: int) -> void:
 	kin_wave = n
 	_kin.clear()
-	var c := Vector3(-28, Y5, -58)
-	var list: Array = [["c", Vector3(-6, 0.2, -4)], ["c", Vector3(6, 0.2, -4)], ["c", Vector3(0, 0.2, -7)], ["h", Vector3(4, 0.1, -6)]] if n == 1 else [["mourner", Vector3(0, 0.1, -3.4)], ["c", Vector3(-6, 0.2, -3)], ["m", Vector3(2, 3.0, -4)]]
+	var c := KIN
+	var list: Array = [["c", Vector3(-8.4, 0.2, -5)], ["c", Vector3(8.4, 0.2, -5)], ["c", Vector3(0, 0.2, -10)], ["h", Vector3(5.6, 0.1, -8.4)]] if n == 1 else [["mourner", Vector3(0, 0.1, -5.4)], ["c", Vector3(-8.4, 0.2, -4)], ["m", Vector3(3, 3.0, -6)]]
 	for e: Array in list:
 		_kin.append_array(_spawn(e[0], c + (e[1] as Vector3)))
 	Sfx.play("wisp", -4.0, 0.6)

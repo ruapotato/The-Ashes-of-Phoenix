@@ -13,7 +13,7 @@ signal died
 const MAX_HP := 12
 const EACH := 3                 # blows to an opening
 const PARTS: Array[int] = [12, 8, 4]
-const ARENA := 9.6
+const ARENA := 12.6
 
 var hp: int = MAX_HP
 var music_cue := "boss"
@@ -201,7 +201,7 @@ func _physics_process(delta: float) -> void:
 			guard = 1.0
 			turn(to, 9.0, delta)
 			if to.length() > 3.4:
-				go = to.normalized() * (3.0 + 0.5 * stage)
+				go = to.normalized() * (3.0 + 0.5 * stage + (1.4 if to.length() > 7.0 else 0.0))
 			elif to.length() < 2.0:
 				go = -to.normalized() * 2.4
 			else:
@@ -258,7 +258,7 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_lure = _goal
 				var d: Vector3 = flat(_goal - global_position)
-				velocity = d.normalized() * minf(d.length() / 0.62, 11.0) + Vector3(0, 6.5, 0)
+				velocity = d.normalized() * minf(d.length() / 0.62, 12.5) + Vector3(0, 6.5, 0)
 				_go("leap", 1.4)
 				_hit = false
 				model.play("jump_attack")

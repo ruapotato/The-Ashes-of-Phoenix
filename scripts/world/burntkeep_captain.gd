@@ -18,7 +18,8 @@ signal kneeling
 const MAX_HP := 18
 const EACH := 3                      # blows he feels at one opening: two openings to a phase
 const BIG := 1.55
-const ARENA := 11.6
+const ARENA := 15.4
+const BEAT := 12.2                  # how far his beat goes each way from the arch
 const CAGE := 3.0
 
 var hp: int = MAX_HP
@@ -55,6 +56,8 @@ var _ring: MeshInstance3D
 var _ash: CPUParticles3D
 var _dust: CPUParticles3D
 var _mark: MeshInstance3D
+var _round := 0.0                   # a while yet of walking round something that stands between them
+var _round_side := 1.0
 var _knee := 0.0                  # 0 standing, 1 down on one knee
 var _cloak: MeshInstance3D
 
@@ -143,7 +146,7 @@ func reset() -> void:
 	_ring.visible = false
 	_mark.visible = false
 	_set_cage(false)
-	global_position = home + Vector3(0, 0, -9.0)
+	global_position = home + Vector3(0, 0, -BEAT)
 	rotation = Vector3.ZERO
 
 
@@ -269,7 +272,7 @@ func _physics_process(delta: float) -> void:
 	var guard := 0.0
 	match state:
 		"walk":
-			var goal: Vector3 = home + Vector3(0, 0, -9.2 if _end == 1 else 9.2)
+			var goal: Vector3 = home + Vector3(0, 0, -BEAT if _end == 1 else BEAT)
 			var step: Vector3 = goal - global_position
 			step.y = 0.0
 			if step.length() < 0.3:
@@ -278,7 +281,7 @@ func _physics_process(delta: float) -> void:
 				_timer = 1.1
 			else:
 				_turn(step, 3.0, delta)
-				pace = 2.7
+				pace = 3.4
 				if absf(angle_difference(rotation.y, atan2(step.x, step.z))) < 0.5:
 					velocity += step.normalized() * pace
 				# straight down the middle, always
@@ -317,9 +320,17 @@ func _physics_process(delta: float) -> void:
 		"hunt":
 			guard = 1.0
 			_turn(to, 9.0, delta)
-			pace = 2.3
+			pace = 2.8
 			if to.length() > 2.6:
-				velocity += to.normalized() * pace
+				var way: Vector3 = to.normalized()
+				# (the stones of the arch, or a stump: he goes round it, and does not march on the spot)
+				if _round > 0.0:
+					_round -= delta
+					way = way.rotated(Vector3.UP, _round_side * 1.25)
+				elif is_on_wall() and get_wall_normal().dot(way) < -0.4:
+					_round = 0.9
+					_round_side = signf(get_wall_normal().cross(way).y + 0.001)
+				velocity += way * pace
 			_keep_in()
 			if _timer <= 0.0:
 				_next += 1
@@ -338,7 +349,7 @@ func _physics_process(delta: float) -> void:
 			velocity += -_dir * 0.7
 			if _timer <= 0.0:
 				state = "rush"
-				_timer = 0.95
+				_timer = 1.2
 				_hit = false
 				Sfx.play("swing", 0.0, 0.36)
 		"rush":
@@ -361,13 +372,13 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_up_again(ember, to)
 		"back":
-			var goal: Vector3 = home + Vector3(0, 0, -7.6)
+			var goal: Vector3 = home + Vector3(0, 0, -10.8)
 			var step: Vector3 = goal - global_position
 			step.y = 0.0
 			guard = 1.0
 			pace = 4.0
 			_turn(to, 6.0, delta)
-			velocity += step.normalized() * minf(5.0, step.length() * 4.0)
+			velocity += step.normalized() * minf(7.0, step.length() * 4.0)
 			if step.length() < 0.4 or _timer <= 0.0:
 				_drop_cage()
 		"cage":
@@ -441,7 +452,7 @@ func _up_again(ember: EmberPlayer, to: Vector3) -> void:
 
 func _go_cage() -> void:
 	state = "back"
-	_timer = 2.6
+	_timer = 3.6
 
 
 func _drop_cage() -> void:
@@ -475,7 +486,7 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	if _ring_r < 0.0:
 		return
 	var before: float = _ring_r
-	_ring_r += 9.0 * delta
+	_ring_r += 9.6 * delta
 	_ring.visible = true
 	_ring.global_position = Vector3(global_position.x, home.y + 0.14, global_position.z)
 	_ring.scale = Vector3(_ring_r, 1.0, _ring_r)
@@ -483,7 +494,7 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	d.y = 0.0
 	if d.length() >= before and d.length() < _ring_r and ember.is_on_floor():
 		ember.hurt(1, global_position)
-	if _ring_r > 14.0:
+	if _ring_r > 18.0:
 		_ring_r = -1.0
 		_ring.visible = false
 

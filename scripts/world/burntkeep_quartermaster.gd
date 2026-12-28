@@ -184,7 +184,7 @@ func _physics_process(delta: float) -> void:
 	match state:
 		"wait":
 			_face(to, 3.2, delta)
-			_stroll(to, 1.5)
+			_stroll(to, 1.9)
 			if _timer <= 0.0:
 				if to.length() < 3.0 and _slammed <= 0.0:
 					state = "slam"
@@ -231,7 +231,7 @@ func _physics_process(delta: float) -> void:
 			if to.length() < 4.0 and _hurt <= 0.0:
 				var back: Vector3 = global_position - to.normalized() * 1.0 - arena
 				back.y = 0.0
-				if back.length() < 7.5:
+				if back.length() < 10.5:
 					velocity += -to.normalized() * 1.0
 			if _timer <= 0.0:
 				state = "call"
@@ -354,7 +354,7 @@ func _plates_move(ember: EmberPlayer, delta: float) -> void:
 					if GameState.hearts == before:
 						_burst(n.global_position)
 					_fall(pl)
-				elif Vector2(n.global_position.x - arena.x, n.global_position.z - arena.z).length() > 11.0 or n.global_position.y < arena.y + 0.05 or pl.t > 2.4:
+				elif Vector2(n.global_position.x - arena.x, n.global_position.z - arena.z).length() > 14.4 or n.global_position.y < arena.y + 0.05 or pl.t > 2.4:
 					Sfx.play("block", -10.0, 0.6)
 					_fall(pl)
 			"lie":
@@ -399,7 +399,7 @@ func _wave(ember: EmberPlayer, delta: float) -> void:
 	d.y = 0.0
 	if d.length() >= before and d.length() < _ring_r and ember.is_on_floor():
 		ember.hurt(1, global_position)
-	if _ring_r > 9.0:
+	if _ring_r > 11.5:
 		_ring_r = -1.0
 		_ring.visible = false
 

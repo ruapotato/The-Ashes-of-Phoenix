@@ -14,6 +14,7 @@ class Cell extends HeartwoodKit.Room:
 	var crown := false           # no roof: the walls end in a broken line against the sky
 	var piers := 8
 	var bare := Rect2()        # (x, z): no pillars where the wall runs through this
+	var shoulder := 0.60       # how far up its height the walls stand straight, before they go over
 	var sky := false             # the sky can be seen from in here
 
 	func wob(a: float) -> float:
@@ -220,6 +221,7 @@ func _chamber(id: String, title: String, wing: String, c: Vector3, rx: float, rz
 	r.p = float(opts.get("p", 4.2))
 	r.sides = int(opts.get("sides", 0))
 	r.piers = int(opts.get("piers", 8))
+	r.shoulder = float(opts.get("shoulder", 0.60))
 	r.bare = opts.get("bare", Rect2())
 	r.node = Node3D.new()
 	r.node.name = "Room_" + id
@@ -283,7 +285,7 @@ func _grow_wall(room: Room) -> void:
 	var low := 8
 	var straight: bool = r.tube or r.crown
 	var top: int = 2 if r.crown else (1 if r.tube else 7)
-	var hw: float = r.h if straight else r.h * 0.60
+	var hw: float = r.h if straight else r.h * r.shoulder
 	var rows: int = low + top
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -1128,6 +1130,100 @@ func ashfall(at: Vector3, half: Vector3, n: int = 90) -> void:
 	_root.add_child(p)
 
 
+## A cartwheel of iron hung on chains, with candles stuck round it. `hook` is on the vault; the wheel is `drop` below it.
+func hang_lamp(hook: Vector3, drop: float, rad: float, c: Color, energy: float, reach: float) -> void:
+	var hold := Node3D.new()
+	hold.position = hook - Vector3(0, drop, 0)
+	_root.add_child(hold)
+	var fe: Array = [[MeshKit.ring(rad, rad, Vector2(0.07, 0.10), 34, 6), Transform3D.IDENTITY], [MeshKit.ring(rad * 0.28, rad * 0.28, Vector2(0.05, 0.07), 18, 5), Transform3D.IDENTITY]]
+	var wax: Array = []
+	var fire: Array = []
+	for k in 4:
+		fe.append([MeshKit.round_box(Vector3(rad * 0.74, 0.08, 0.07), 0.02), Transform3D(Basis(Vector3.UP, k * PI * 0.5), Basis(Vector3.UP, k * PI * 0.5) * Vector3(rad * 0.63, 0, 0))])
+	for k in 3:
+		var a: float = k * TAU / 3.0 + 0.3
+		fe.append([MeshKit.tube(PackedVector3Array([Vector3(cos(a) * rad, 0.05, sin(a) * rad), Vector3(cos(a) * rad * 0.14, minf(1.5, drop * 0.6), sin(a) * rad * 0.14)]), [0.03, 0.03], 5), Transform3D.IDENTITY])
+	fe.append([MeshKit.tube(PackedVector3Array([Vector3(0, minf(1.5, drop * 0.6) - 0.05, 0), Vector3(0, drop + 0.2, 0)]), [0.05, 0.05], 6), Transform3D.IDENTITY])
+	for k in 7:
+		var a: float = k * TAU / 7.0
+		var tall: float = 0.16 + 0.12 * absf(sin(k * 2.7 + hook.x))
+		var at := Vector3(cos(a) * rad, 0.08, sin(a) * rad)
+		wax.append([MeshKit.column([[0.0, 0.11, 0.11], [0.04, 0.07, 0.07], [tall, 0.055, 0.055]], 8), Transform3D(Basis.IDENTITY, at)])
+		if k != 2:
+			fire.append([MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0.01, 0.10, 0), Vector3(0, 0.24, 0)]), [0.03, 0.055, 0.004], 6), Transform3D(Basis.IDENTITY, at + Vector3(0, tall, 0))])
+	_part(hold, bunch(fe), iron(), Vector3.ZERO)
+	_part(hold, bunch(wax), paint("wax", Color(0.92, 0.84, 0.66), {"outline": 0.008}), Vector3.ZERO)
+	_part(hold, bunch(fire), _flame_mat, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_light(Vector3(0, -0.5, 0), c, energy, reach, hold)
+
+
+## A band of paler stone let into the floor, round `c`.
+func inlay(c: Vector3, rad: float, wide: float, wing: String) -> void:
+	var w: Dictionary = LOOKS[wing]
+	var m: ShaderMaterial = paint("inlay_" + wing, (w["f_light"] as Color).lerp(w["f_dark"], 0.15), {"outline": 0.0, "rim": 0.0, "grain": 0.6, "grain_scale": 3.0})
+	_part(_root, MeshKit.ring(rad, rad, Vector2(wide * 0.5, 0.014), 72, 4), m, c + Vector3(0, 0.004, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## What has come off the walls and lies along the foot of them: low drifts of stone, none of it in the way.
+func skirts(r: Room, n: int, seed_: int, avoid: Array = []) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var list: Array = []
+	for i in n:
+		var a: float = TAU * (i + g.randf_range(0.1, 0.9)) / n
+		var e: Vector2 = r.edge(a)
+		var ok := true
+		for o: Dictionary in r.openings:
+			if _faces(r, o, e) and absf(_along(o, e) - float(o["g"])) < float(o["w"]) + 1.6:
+				ok = false
+		for v: Vector3 in avoid:
+			ok = ok and Vector2(v.x, v.z).distance_to(e) > 2.6
+		if not ok:
+			continue
+		var t: Transform3D = wall_spot(r, a, 0.3, 0.0)
+		for k in g.randi_range(4, 8):
+			var far: float = g.randf() * g.randf()
+			var s: float = g.randf_range(0.16, 0.42) * (1.15 - 0.6 * far)
+			var at: Vector3 = t * Vector3(g.randf_range(-1.7, 1.7) * (1.0 - far * 0.4), s * 0.30, 0.1 + far * 1.5)
+			var bs := Basis.from_euler(Vector3(g.randf_range(-0.5, 0.5), g.randf() * TAU, g.randf_range(-0.5, 0.5)))
+			list.append([MeshKit.round_box(Vector3(s * 1.8, s, s * 1.2), 0.06, 0.06, k) if k % 3 != 0 else MeshKit.blob(k, 0.24, 1.5, 0.3), Transform3D(bs if k % 3 != 0 else bs.scaled(Vector3(s, s * 0.7, s)), at)])
+	if not list.is_empty():
+		_part(_root, bunch(list), stone(r.wing), Vector3.ZERO)
+
+
+## A blind arch against a wall: a moulding, a dark back to it, and something standing in it ("armour", "urn" or "").
+func blind_arch(r: Room, a: float, what: String = "", tall: float = 3.5, wide: float = 1.15) -> void:
+	var hold := Node3D.new()
+	hold.transform = wall_spot(r, a, 0.42, 0.0)
+	_root.add_child(hold)
+	var pts := PackedVector3Array([Vector3(-wide, 0, 0)])
+	var back := PackedVector3Array()
+	for k in ARCH_U.size():
+		pts.append(Vector3(ARCH_U[k] * wide, maxf(0.05, arch(ARCH_U[k] * 0.985, tall)), 0))
+	pts.append(Vector3(wide, 0, 0))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in pts.size() - 1:
+		for v: Vector3 in [Vector3(0, 0.6, 0), pts[k], pts[k + 1]]:
+			st.set_normal(Vector3.BACK)
+			st.set_uv(Vector2(v.x, v.y))
+			st.add_vertex(v)
+			back.append(v)
+	_part(hold, st.commit(), paint("recess", Color(0.05, 0.045, 0.05), {"outline": 0.0, "rim": 0.0, "double_sided": true, "grain": 0.5, "grain_scale": 3.0}), Vector3(0, 0, -0.06))
+	_part(hold, MeshKit.tube(pts, _same(0.19, pts.size()), 7, Vector3.BACK), stone(r.wing), Vector3.ZERO)
+	_part(hold, MeshKit.round_box(Vector3(wide * 2.0 + 0.7, 0.30, 0.95), 0.07, 0.06, int(a * 9.0)), stone(r.wing), Vector3(0, 0.13, 0.22))
+	match what:
+		"armour":
+			for e: Array in BurntKeepArmour.pieces():
+				WorldProps.part(hold, e[1], steel(), (e[3] as Vector3) + (BurntKeepArmour.PIVOTS.get(e[0], Vector3.ZERO) as Vector3) + Vector3(0, 0.28, 0.24), e[5], e[4])
+		"urn":
+			_part(hold, MeshKit.column([[0.0, 0.20, 0.20], [0.08, 0.13, 0.13], [0.35, 0.36, 0.36], [0.75, 0.42, 0.42], [1.05, 0.22, 0.22], [1.2, 0.26, 0.26], [1.16, 0.18, 0.18]], 14), iron() if int(a * 7.0) % 2 == 0 else brass(), Vector3(0, 0.28, 0.14), Vector3.ONE * 0.85)
+	if what != "":
+		var body := StaticBody3D.new()
+		hold.add_child(body)
+		WorldProps.collider(body, Vector3(wide * 1.7, 2.2, 0.9), Vector3(0, 1.1, 0.15))
+
+
 ## Sparks drifting up out of a hot place.
 func sparks(at: Vector3, half: Vector3, n: int = 26) -> void:
 	var p: CPUParticles3D = FoeKit.motes(Color(1.0, 0.52, 0.18), n, 0.9, 0.05, 3.0)
@@ -1149,7 +1245,7 @@ func drips(r: Room, n: int, long: float, seed_: int) -> void:
 		var a: float = g.randf() * TAU
 		var f: float = g.randf_range(0.45, 0.90)
 		var e: Vector2 = Vector2(r.c.x, r.c.z).lerp(r.edge(a), f)
-		var hw: float = r.h * 0.6
+		var hw: float = r.h * (r as Cell).shoulder
 		var top: float = r.c.y + hw + (r.h - hw) * sqrt(maxf(0.0, 1.0 - f * f)) + 0.15
 		var ln: float = minf(long * g.randf_range(0.4, 1.2), top - r.c.y - 2.7)
 		var w: float = g.randf_range(0.10, 0.24)

@@ -7,7 +7,7 @@ extends BurntKeepWard
 const UP := 9.0
 const RIGHT_ARMS: Array[String] = ["tower", "bird", "key", "flame"]        # upper left, upper right, lower left, lower right
 const CHARGES: Array[String] = ["flame", "key", "tower", "bird"]
-const STAIR_C := Vector3(-17.5, UP, -5.0)
+const STAIR_C := Vector3(-21.0, UP, -5.0)
 
 const T_ARMS := "HERALD'S FRAME\n\nEach lever swaps two pictures."
 const T_GLASS := "THIS WINDOW WAS MADE TO BE SEEN FROM THE ROAD, by the people who come to us.\n\nFrom in here, we only see the back of it."
@@ -160,7 +160,7 @@ func _armoury() -> void:
 		var a: float = PI * 0.5 + PI * (k + 0.5) / 7.0
 		_part(kerb, MeshKit.round_box(Vector3(0.45, 0.44 + 0.12 * (k % 2), 0.80), 0.06, 0.06, k), stone("armoury"), Vector3(cos(a) * 1.4, 0.24, sin(a) * 1.55)).rotation.y = -a
 	WorldProps.collider(kerb, Vector3(0.4, 0.5, 3.2), Vector3(-1.35, 0.25, 0))
-	_part(_root, MeshKit.column([[6.4, 1.2, 1.5], [7.4, 1.1, 1.3]], 12), stone("armoury"), f)
+	_part(_root, MeshKit.column([[6.4, 1.2, 1.5], [8.5, 1.1, 1.3]], 12), stone("armoury"), f)
 	_light(f + Vector3(-1.8, 1.4, 0), Color(1.0, 0.50, 0.22), 1.6, 6.0)
 	b_flue.mended.connect(func(on: bool) -> void:
 		if on and once("flue"):
@@ -168,13 +168,13 @@ func _armoury() -> void:
 	# two plates and a door
 	suit_plate = EggPlate.new(0.8)
 	dull(suit_plate)
-	suit_plate.position = Vector3(22.6, UP, -35.2)
+	suit_plate.position = Vector3(22.6, UP, -38.7)
 	_root.add_child(suit_plate)
 	egg_plate_ = EggPlate.new(0.8, true)
 	dull(egg_plate_)
-	egg_plate_.position = Vector3(33.0, UP, -35.4)
+	egg_plate_.position = Vector3(36.0, UP, -38.9)
 	_root.add_child(egg_plate_)
-	b_suit = broken("suit", Vector3(22.6, UP + 0.06, -35.2))
+	b_suit = broken("suit", Vector3(22.6, UP + 0.06, -38.7))
 	b_suit.centre = Vector3(0, 1.2, 0)
 	b_suit.reach = 8.0
 	BurntKeepArmour.into(b_suit)
@@ -185,7 +185,7 @@ func _armoury() -> void:
 	for k in 4:
 		_part(b_suit.ruin, MeshKit.column([[0.0, 0.08, 0.08], [0.4, 0.09, 0.09]], 10), steel(), Vector3(sin(k * 1.9) * 0.6, 0.12, cos(k * 1.9) * 0.6 + 0.2)).rotation = Vector3(PI * 0.5, k * 1.4, 0)
 	door_solar = way_door("armoury", "solar", true, 0.5)
-	carving(Vector3(25.2, UP, -36.0), 0.25, "THE CAPTAIN'S ROOM\n\nTwo guards have to stand here, one on each plate.\nLeft: a man in full armor.\nRight: a boy who weighs about as much as an egg.")
+	carving(Vector3(28.2, UP, -39.5), 0.25, "THE CAPTAIN'S ROOM\n\nTwo guards have to stand here, one on each plate.\nLeft: a man in full armor.\nRight: a boy who weighs about as much as an egg.")
 	_frame_of_arms(r)
 	# one rag of the old colours that the fire only got half of
 	var rag := Node3D.new()
@@ -206,16 +206,35 @@ func _armoury() -> void:
 	rit.position = rag.transform * Vector3(0, -3.0, 1.3)
 	_root.add_child(rit)
 	banner_it = rit
-	_light(Vector3(28, UP + 4.8, -30), Color(0.88, 0.90, 1.0), 3.2, 14.0)
-	_light(Vector3(28, UP + 3.0, -24), Color(1.0, 0.84, 0.66), 2.0, 8.0)
+	_light(Vector3(31, UP + 4.8, -30), Color(0.88, 0.90, 1.0), 3.0, 17.0)
+	_armoury_things(r)
+	_light(Vector3(31, UP + 3.0, -20.5), Color(1.0, 0.84, 0.66), 2.0, 8.0)
 	window(r, 5.25, 2.6, 1.5, 2.9, [Color(0.25, 0.45, 1.0), Color(0.85, 0.9, 1.0), Color(0.15, 0.25, 0.8)])
-	dress_room("armoury", 9, [Vector3(38, 0, -30), Vector3(28, 0, -21), Vector3(25, 0, -21), Vector3(31, 0, -21), rag.position, Vector3(33.4, 0, -37.5)])
-	pots([Vector3(36.0, UP, -24.6), Vector3(35.0, UP, -23.8)])
+	dress_room("armoury", 12, [Vector3(44, 0, -30), Vector3(31, 0, -17.5), Vector3(28, 0, -17.5), Vector3(34, 0, -17.5), rag.position, Vector3(39.4, 0, -41.0)])
+	pots([Vector3(42.0, UP, -21.1), Vector3(41.0, UP, -20.3)])
 	_say("armoury", "Flick: \"Look, a tiny shield, just my size! Oh, it's only a belt buckle. It's still nice.\"")
-	_pack("armoury", "armoury", [["D", Vector3(30, UP + 0.1, -32)], ["c", Vector3(26, UP + 0.3, -26)]])
+	_pack("armoury", "armoury", [["D", Vector3(33, UP + 0.1, -32)], ["c", Vector3(29, UP + 0.3, -26)]])
 	# (hearts, always, just inside the door)
 	for hp: Vector3 in [Vector3(20.2, UP, -26.3), Vector3(20.6, UP, -25.5)]:
 		_make_pot(hp, _root, true)
+
+
+## Suits in their niches, a grindstone, and the ring the squires fenced in.
+func _armoury_things(r: Room) -> void:
+	hang_lamp(Vector3(31, UP + 7.7, -30), 2.7, 1.4, Color(0.92, 0.92, 1.0), 2.0, 13.0)
+	inlay(Vector3(30, UP, -29.5), 5.2, 0.24, "armoury")
+	inlay(Vector3(30, UP, -29.5), 4.6, 0.08, "armoury")
+	for a: float in [0.52, 3.62, 5.82]:
+		blind_arch(r, a, "armour")
+	var b := StaticBody3D.new()
+	b.position = Vector3(20.6, UP, -22.0)
+	b.rotation.y = 0.7
+	_root.add_child(b)
+	for sz: float in [-1.0, 1.0]:
+		_part(b, MeshKit.tube(PackedVector3Array([Vector3(-0.7, 0, sz * 0.3), Vector3(0, 0.95, sz * 0.24), Vector3(0.7, 0, sz * 0.3)]), [0.08, 0.09, 0.08], 6), oak(), Vector3.ZERO)
+	_part(b, MeshKit.column([[-0.14, 0.02, 0.02], [-0.14, 0.60, 0.60], [0.14, 0.60, 0.60], [0.14, 0.02, 0.02]], 22), stone("ward"), Vector3(0, 0.95, 0)).rotation.x = PI * 0.5
+	WorldProps.collider(b, Vector3(1.3, 1.5, 0.7), Vector3(0, 0.75, 0))
+	skirts(r, 9, 322, [Vector3(44, 0, -30), Vector3(31, 0, -17.5)])
 
 
 func _tick_armoury(_ember: EmberPlayer) -> void:
@@ -233,8 +252,8 @@ func _tick_armoury(_ember: EmberPlayer) -> void:
 ## The great shield on the south wall: smashed, it is a hook and a mess. Whole, it has all four charges on it, in the
 ## wrong places, and four levers that each change two of them about.
 func _frame_of_arms(r: Room) -> void:
-	var zw: float = r.wall_at("s", 28.0) - 0.55
-	b_frame = broken("frame", Vector3(28, UP, zw), PI)
+	var zw: float = r.wall_at("s", 31.0) - 0.55
+	b_frame = broken("frame", Vector3(31, UP, zw), PI)
 	b_frame.centre = Vector3(0, 2.6, 0.4)
 	b_frame.reach = 6.5
 	piece(b_frame, MeshKit.shield_rim(1.55, 1.50, 2.0, 0.05, 0.09), brass(), Vector3(0, 3.0, 0.06))
@@ -266,7 +285,7 @@ func _frame_of_arms(r: Room) -> void:
 		_show_quarters(on)
 		if on and once("frame"):
 			tell("All four pictures are on the shield, but none of them is in the right place. Each lever swaps two of them."))
-	carving(Vector3(24.8, UP, -23.4), PI + 0.35, func() -> String:
+	carving(Vector3(27.8, UP, -19.9), PI + 0.35, func() -> String:
 		return T_ARMS + ("\n---\nYou remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right." if done("saw_window") else "\n---\nWritten under it in pencil: The window in the chapel shows how it should look."), "Read the herald's note")
 	_paint_quarters()
 
@@ -328,26 +347,26 @@ func _change(k: int) -> void:
 
 func _solar() -> void:
 	var r: Room = enter("solar")
-	r.back = Vector3(28, UP + 0.3, -47.0)
-	solar_it = lever(Vector3(31.2, UP, -46.6), PI, "Wedge the door open", func() -> void:
+	r.back = Vector3(31, UP + 0.3, -47.0)
+	solar_it = lever(Vector3(34.2, UP, -46.6), PI, "Wedge the door open", func() -> void:
 		if not done("solar"):
 			mark("solar")
 			_move_door(door_solar, true)
 			tell("The door will stay open now, even without the guards."))[0]
-	damper_it = lever(Vector3(33.4, UP, -51.0), -PI * 0.5, "Pull the damper chain", func() -> void:
+	damper_it = lever(Vector3(36.9, UP, -51.5), -PI * 0.5, "Pull the damper chain", func() -> void:
 		if done("damper"):
 			tell("The chimney is already open.")
 			return
 		mark("damper")
 		tell("The big chimney is open now, all the way from the kitchen to the roof.\n---\nFlick: \"You want to go up the chimney, don't you? We're going to get so dirty!\""))[0]
 	# the desk, the chair pushed back, the bed that was not slept in
-	crate(Vector3(24.8, UP, -54.6), Vector3(1.2, 0.86, 2.4), 0.25)
-	_part(_root, MeshKit.round_box(Vector3(0.56, 0.05, 0.42), 0.01, 0.02), sign_wood(), Vector3(24.9, UP + 0.90, -54.5)).rotation.y = PI * 0.5 + 0.3
+	crate(Vector3(27.8, UP, -55.1), Vector3(1.2, 0.86, 2.4), 0.25)
+	_part(_root, MeshKit.round_box(Vector3(0.56, 0.05, 0.42), 0.01, 0.02), sign_wood(), Vector3(27.9, UP + 0.90, -55.0)).rotation.y = PI * 0.5 + 0.3
 	var desk := Interactable.new("Read the captain's daybook", 2.1, func() -> void: tell(T_DESK))
-	desk.position = Vector3(26.2, UP + 1.0, -54.4)
+	desk.position = Vector3(29.2, UP + 1.0, -54.9)
 	_root.add_child(desk)
 	var bed := StaticBody3D.new()
-	bed.position = Vector3(31.6, UP, -55.4)
+	bed.position = Vector3(34.6, UP, -55.9)
 	bed.rotation.y = -0.35
 	_root.add_child(bed)
 	_part(bed, MeshKit.round_box(Vector3(1.8, 0.5, 2.6), 0.08, 0.04), oak(), Vector3(0, 0.3, 0))
@@ -358,13 +377,13 @@ func _solar() -> void:
 	_part(bed, rag_mesh(1.9, 1.2, Color(0.42, 0.16, 0.40), Color(0.88, 0.70, 0.44), 7), painted("cloth", {"grain": 0.0}), Vector3(0, 2.4, -1.3))
 	WorldProps.collider(bed, Vector3(1.8, 0.9, 2.6), Vector3(0, 0.45, 0))
 	var box := Chest.new("keep_box", "You find 30 SUNSTONES, the pay he never collected, and a note: \"If you are the relief, you can have it.\"")
-	box.position = Vector3(26.6, UP, -57.0)
+	box.position = Vector3(29.6, UP, -58.0)
 	box.rotation.y = 0.2
 	_root.add_child(box)
 	box.opened.connect(func() -> void: GameState.add_sunstones(30))
 	window(r, 0.25, 2.5, 1.5, 2.8, [Color(0.95, 0.45, 0.85), Color(1.0, 0.8, 0.5), Color(0.55, 0.2, 0.7)])
-	_light(Vector3(28, UP + 4.6, -52), Color(1.0, 0.78, 0.60), 2.8, 11.0)
-	dress_room("solar", 6, [Vector3(36, 0, -51), Vector3(28, 0, -59), Vector3(33, 0, -57), Vector3(35.5, 0, -49.5)])
+	_light(Vector3(31, UP + 4.6, -52.5), Color(1.0, 0.78, 0.60), 2.8, 11.0)
+	dress_room("solar", 6, [Vector3(39.5, 0, -51.5), Vector3(31, 0, -60), Vector3(36.5, 0, -58), Vector3(39.0, 0, -50.0)])
 	_say("solar", "Flick: \"The castle was on fire, and he still made his bed!\"")
 
 
@@ -403,7 +422,7 @@ func _chapel() -> void:
 	var zw: float = r.wall_at("s", 0.0) - 0.62
 	b_window = broken("window", Vector3(0, UP, zw), PI)
 	b_window.centre = Vector3(0, 3.2, 0.4)
-	b_window.reach = 15.0
+	b_window.reach = 19.0
 	var cell := 0.142
 	for cy in 4:
 		for cx in 3:
@@ -441,7 +460,7 @@ func _chapel() -> void:
 			tell("The evening light shines through the window, and you can see the coat of arms on the floor."))
 	carving(Vector3(-3.0, UP, zw - 1.7), PI + 0.3, T_GLASS, "Read the plate under the window")
 	# pews, in the order they were left in
-	for e: Array in [[-3.4, -7.4, 0.05], [3.4, -7.6, -0.04], [-3.2, -4.9, -0.12], [3.5, -4.8, 0.3], [3.0, -2.2, 0.02]]:
+	for e: Array in [[-5.2, -7.2, 0.05], [5.2, -7.4, -0.04], [-5.0, -4.2, -0.12], [5.3, -4.1, 0.3], [4.9, -1.0, 0.02], [-5.3, -1.0, 0.07], [-5.0, 2.2, -0.35]]:
 		var b := StaticBody3D.new()
 		b.position = Vector3(e[0], UP, e[1])
 		b.rotation.y = e[2]
@@ -460,17 +479,22 @@ func _chapel() -> void:
 	_root.add_child(birds)
 	for a: float in [0.35, 2.8]:
 		window(r, a, 2.5, 1.2, 2.7, [Color(0.35, 0.4, 1.0), Color(0.8, 0.5, 1.0), Color(1.0, 0.8, 0.45)], 1.8)
-	_light(Vector3(0, UP + 5.4, -5), Color(0.90, 0.80, 1.0), 2.8, 13.0)
-	brazier(Vector3(5.4, UP, 1.0), 1.8, 7.0)
-	dress_room("chapel", 7, [Vector3(0, 0, 4), Vector3(-3, 0, 4), Vector3(3, 0, 4), Vector3(7.6, 0, -1.4), Vector3(-7.6, 0, -1.4), Vector3(-8, 0, -5)])
-	_pack("chapel", "chapel", [["g", Vector3(-3, UP + 0.1, -2.6)], ["g", Vector3(4, UP + 0.1, -0.6)]])
+	_light(Vector3(0, UP + 5.8, -2), Color(0.90, 0.80, 1.0), 2.8, 17.0)
+	hang_lamp(Vector3(0, UP + 7.6, -5.6), 2.7, 1.1, Color(1.0, 0.82, 0.70), 1.8, 10.0)
+	for a: float in [0.0, PI - 0.02, 4.15, 5.27]:
+		blind_arch(r, a, "urn")
+	skirts(r, 8, 321)
+	brazier(Vector3(8.0, UP, 5.2), 2.0, 9.0)
+	brazier(Vector3(-8.0, UP, 5.0), 1.8, 8.0)
+	dress_room("chapel", 9, [Vector3(0, 0, 9.5), Vector3(-3, 0, 9.5), Vector3(3, 0, 9.5), Vector3(10.6, 0, 2.2), Vector3(-10.6, 0, 2.2), Vector3(-11.5, 0, -5), Vector3(11.5, 0, -2), Vector3(-11.5, 0, -2), Vector3(-6, 0, -12), Vector3(6, 0, -12)])
+	_pack("chapel", "chapel", [["g", Vector3(-1.8, UP + 0.1, 0.4)], ["g", Vector3(3.4, UP + 0.1, 3.4)]])
 
 
 # ====================================================================== the bell stair
 
 func _bell_stair() -> void:
 	var r: Room = enter("bellstair")
-	r.back = Vector3(-12.6, UP + 0.3, -5.0)
+	r.back = Vector3(-16.1, UP + 0.3, -5.0)
 	b_half1 = broken("half_low", STAIR_C)
 	b_half1.centre = Vector3(cos(1.8) * 4.6, 2.2, sin(1.8) * 4.6)
 	b_half1.reach = 9.0
@@ -515,7 +539,7 @@ func _gallery() -> void:
 		"CAPTAIN ALDOUS VANE. He asked the painter to show him at the gate.",
 		"ALL OF US, IN SUMMER. There are forty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair."]
 	for i in 3:
-		var x: float = [-22.6, -28.0, -33.4][i]
+		var x: float = [-24.1, -31.5, -38.9][i]
 		var zw: float = r.wall_at("s", x) - 0.42
 		var b := broken("portrait%d" % i, Vector3(x, UP, zw), PI)
 		b.centre = Vector3(0, 2.3, 0.3)
@@ -547,18 +571,36 @@ func _gallery() -> void:
 	it2.position = t * Vector3(0, 1.0, 1.5)
 	_root.add_child(it2)
 	# a long carpet, burnt in the shape of somebody running
-	_part(_root, MeshKit.round_box(Vector3(17.0, 0.04, 2.4), 0.02, 0.0), paint("carpet", Color(0.44, 0.12, 0.10), {"outline": 0.0, "grain": 0.5, "grain_scale": 4.0}), Vector3(-27.6, UP + 0.02, -30))
+	_part(_root, MeshKit.round_box(Vector3(24.0, 0.04, 2.4), 0.02, 0.0), paint("carpet", Color(0.44, 0.12, 0.10), {"outline": 0.0, "grain": 0.5, "grain_scale": 4.0}), Vector3(-31.5, UP + 0.02, -30))
 	for sz: float in [-1.0, 1.0]:
-		_part(_root, MeshKit.round_box(Vector3(17.0, 0.045, 0.14), 0.02, 0.0), paint("braid", Color(0.80, 0.64, 0.28), {"outline": 0.0, "grain": 0.4}), Vector3(-27.6, UP + 0.022, -30 + sz * 1.0))
-	for k in 9:
-		boot_print(Vector3(-35.2 + k * 1.7, UP + 0.055, -30 + 0.17 * (1 if k % 2 == 0 else -1)), -PI * 0.5, k % 2 == 0, 1.0, true, 1.0)
-	for x: float in [-31.0, -25.0]:
-		_light(Vector3(x, UP + 4.2, -30), Color(1.0, 0.88, 0.62), 2.6, 11.0)
+		_part(_root, MeshKit.round_box(Vector3(24.0, 0.045, 0.14), 0.02, 0.0), paint("braid", Color(0.80, 0.64, 0.28), {"outline": 0.0, "grain": 0.4}), Vector3(-31.5, UP + 0.022, -30 + sz * 1.0))
+	for k in 13:
+		boot_print(Vector3(-41.9 + k * 1.7, UP + 0.055, -30 + 0.17 * (1 if k % 2 == 0 else -1)), -PI * 0.5, k % 2 == 0, 1.0, true, 1.0)
+	for x: float in [-39.0, -24.0]:
+		hang_lamp(Vector3(x, UP + 7.9, -30), 2.8, 1.1, Color(1.0, 0.88, 0.62), 2.6, 14.0)
+	_gallery_things(r)
 	window(r, PI, 2.5, 1.8, 3.0, [Color(0.75, 0.9, 0.35), Color(1.0, 0.85, 0.45), Color(0.4, 0.6, 0.25)], 2.0)
-	dress_room("gallery", 8, [Vector3(-22.6, 0, -23), Vector3(-28, 0, -23), Vector3(-33.4, 0, -23), t.origin, Vector3(-38.5, 0, -30)])
-	pots([Vector3(-36.6, UP, -33.4), Vector3(-36.0, UP, -34.2)])
+	dress_room("gallery", 11, [Vector3(-24.1, 0, -19.5), Vector3(-31.5, 0, -19.5), Vector3(-38.9, 0, -19.5), t.origin, Vector3(-45.5, 0, -30)])
+	pots([Vector3(-43.6, UP, -33.4), Vector3(-43.0, UP, -37.7)])
 	_say("gallery", "Flick: \"I don't like these paintings. The fire burned all of their eyes away.\"")
-	_pack("gallery", "gallery", [["D", Vector3(-30, UP + 0.1, -31)], ["m", Vector3(-33, UP + 3.0, -28)], ["m", Vector3(-26, UP + 3.0, -33)]])
+	_pack("gallery", "gallery", [["D", Vector3(-33.5, UP + 0.1, -31)], ["m", Vector3(-36.5, UP + 3.0, -28)], ["m", Vector3(-29.5, UP + 3.0, -33)]])
+
+
+## Busts of captains nobody remembers, on plinths down both sides, and benches to look at them from.
+func _gallery_things(r: Room) -> void:
+	for e: Array in [[-27.8, -38.6, 0.0], [-36.8, -38.4, 0.2], [-20.6, -25.4, PI * 0.5 + PI], [-42.6, -24.2, PI * 0.5]]:
+		var b := StaticBody3D.new()
+		b.position = Vector3(e[0], UP, e[1])
+		b.rotation.y = e[2]
+		_root.add_child(b)
+		_part(b, MeshKit.column([[0.0, 0.46, 0.46], [0.14, 0.44, 0.44], [0.2, 0.32, 0.32], [1.05, 0.29, 0.29], [1.14, 0.42, 0.42], [1.24, 0.42, 0.42], [1.24, 0.02, 0.02]], 4), stone("gallery"), Vector3.ZERO).rotation.y = PI * 0.25
+		_part(b, MeshKit.column([[1.24, 0.16, 0.14], [1.32, 0.12, 0.11], [1.46, 0.36, 0.20], [1.70, 0.30, 0.17], [1.80, 0.11, 0.11], [1.90, 0.10, 0.10]], 14), stone("chapel"), Vector3.ZERO)
+		if int(absf(float(e[0]))) % 2 == 1 or float(e[2]) > 1.0:
+			_part(b, MeshKit.blob(int(-float(e[0])), 0.07, 1.6), stone("chapel"), Vector3(0, 2.08, 0.02), Vector3(0.19, 0.25, 0.21))
+		WorldProps.collider(b, Vector3(0.8, 2.0, 0.8), Vector3(0, 1.0, 0))
+	for x: float in [-27.8, -35.2]:
+		crate(Vector3(x, UP, -24.6), Vector3(2.6, 0.48, 0.7), 0.04 * x)
+	skirts(r, 7, 323)
 
 
 func _frame_piece(parent: Node3D, w: float, h: float, gilt: bool) -> void:
@@ -605,7 +647,7 @@ func _portrait(b: Broken, which: int) -> void:
 
 func _minstrels() -> void:
 	var r: Room = enter("hallup")
-	r.back = Vector3(-28, UP + 0.3, -47.6)
+	r.back = Vector3(-32, UP + 0.3, -46.1)
 	var outline := PackedVector2Array()
 	for i in 60:
 		outline.append(r.edge(TAU * i / 60.0, 0.5))
@@ -614,11 +656,11 @@ func _minstrels() -> void:
 		for k in 26:
 			p.append(Vector2(-10 - k * 2.0, z1 + side * 0.18 * sin(k * 2.3)))
 		return p
-	slab(Geometry2D.intersect_polygons(outline, chew.call(-40.0, -49.7, 1.0)), UP, 0.6, rings("hall", Vector2(-30, -47)))
-	slab(Geometry2D.intersect_polygons(outline, chew.call(-70.0, -60.5, -1.0)), UP, 0.6, rings("hall", Vector2(-30, -63)))
-	for x: float in [-43.0, -40.4, -37.8, -26.0, -23.4, -21.0]:
+	slab(Geometry2D.intersect_polygons(outline, chew.call(-40.0, -53.2, 1.0)), UP, 0.6, rings("hall", Vector2(-34, -45.5)))
+	slab(Geometry2D.intersect_polygons(outline, chew.call(-80.0, -64.0, -1.0)), UP, 0.6, rings("hall", Vector2(-34, -71.5)))
+	for x: float in [-48.6, -46.0, -43.4, -29.0, -26.4, -23.8]:
 		var b := StaticBody3D.new()
-		b.position = Vector3(x, UP, -49.4)
+		b.position = Vector3(x, UP, -52.9)
 		_root.add_child(b)
 		var tall: float = 0.75 + 0.2 * sin(x * 3.0)
 		_part(b, MeshKit.round_box(Vector3(2.0, 0.14, 0.18), 0.03, 0.03), oak(), Vector3(0, tall, 0)).rotation.z = 0.05 * sin(x)
@@ -627,11 +669,11 @@ func _minstrels() -> void:
 		WorldProps.collider(b, Vector3(2.0, tall, 0.2), Vector3(0, tall * 0.5, 0))
 	# what is left of the roof: rafters, against the sky
 	for k in 5:
-		var x: float = -42.5 + k * 5.4
-		timber(Vector3(x, UP + 6.4, -64.0), Vector3(x + 0.4, UP + 8.8, -56.0 if k % 2 == 0 else -58.5), 0.5)
+		var x: float = -47.5 + k * 5.75
+		timber(Vector3(x, UP + 6.4, -72.4), Vector3(x + 0.4, UP + 8.8, -61.0 if k % 2 == 0 else -64.5), 0.5)
 		if k != 2:
-			timber(Vector3(x + 0.3, UP + 6.2, -46.4), Vector3(x + 0.1, UP + 8.9, -53.5), 0.5)
-	timber(Vector3(-46, UP + 8.6, -55.6), Vector3(-19, UP + 9.0, -55.0), 0.6)
+			timber(Vector3(x + 0.3, UP + 6.2, -44.8), Vector3(x + 0.1, UP + 8.9, -55.0), 0.5)
+	timber(Vector3(-51.5, UP + 8.6, -59.1), Vector3(-21.5, UP + 9.0, -58.5), 0.6)
 	# the chandelier: a cartwheel of iron and candles, that would bear a regiment
 	b_chand = broken("chandelier", Vector3(HALL_C.x, 0, HALL_C.y))
 	b_chand.centre = Vector3(0, UP - 0.2, 0)
@@ -653,21 +695,45 @@ func _minstrels() -> void:
 	b_chand.mended.connect(func(on: bool) -> void:
 		if on and once("chand"):
 			tell("Flick: \"You're going to jump onto that chandelier, aren't you? I know that look.\""))
-	chest_k4 = key_chest(Vector3(HALL_C.x, UP, -62.4), 0.0, false, "k4")
+	chest_k4 = key_chest(Vector3(HALL_C.x, UP, -70.9), 0.0, false, "k4")
 	# the band's things
-	for e: Array in [[-38.0, 0.0], [-36.0, 0.6]]:
+	for e: Array in [[-44.6, 0.0], [-42.8, 0.6], [-47.4, 0.3]]:
 		var drum := StaticBody3D.new()
-		drum.position = Vector3(e[0], UP, -47.6)
+		drum.position = Vector3(e[0], UP, -48.4 + float(e[1]))
 		_root.add_child(drum)
 		_part(drum, MeshKit.column([[0.0, 0.42, 0.42], [0.04, 0.46, 0.46], [0.62, 0.46, 0.46], [0.66, 0.42, 0.42]], 16), paint("drum", Color(0.60, 0.10, 0.08), {"outline": 0.012, "grain": 0.3}), Vector3.ZERO)
 		_part(drum, MeshKit.column([[0.0, 0.41, 0.41], [0.01, 0.40, 0.40]], 16), sign_wood(), Vector3(0, 0.66, 0))
 		WorldProps.cyl(drum, 0.46, 0.68)
-	carving(Vector3(-24.2, UP, -47.8), -0.3, "MUSICIANS, PLEASE\n\nKeep off the chandelier.", "Read the notice")
-	_light(Vector3(-32, UP + 4.0, -48), Color(1.0, 0.70, 0.46), 2.6, 13.0)
-	_light(Vector3(-32, UP + 3.4, -62), Color(1.0, 0.66, 0.42), 2.4, 10.0)
-	ashfall(Vector3(-32, UP + 4.0, -55), Vector3(11, 4, 7), 70)
-	pots([Vector3(-41.6, UP, -47.8), Vector3(-37.6, UP, -62.6), Vector3(-26.6, UP, -62.4)])
-	_pack("hallup", "hallup", [["m", Vector3(-38, UP + 3.0, -49)], ["u", Vector3(-24.5, UP + 0.4, -47.6)]])
+	carving(Vector3(-26.7, UP, -46.3), -0.3, "MUSICIANS, PLEASE\n\nKeep off the chandelier.", "Read the notice")
+	_light(Vector3(-36, UP + 4.0, -46.5), Color(1.0, 0.70, 0.46), 2.8, 17.0)
+	_band_things(r)
+	_light(Vector3(-36, UP + 3.4, -70.5), Color(1.0, 0.66, 0.42), 2.6, 15.0)
+	ashfall(Vector3(-36, UP + 4.0, -58.5), Vector3(13, 4, 12), 90)
+	pots([Vector3(-47.1, UP, -46.3), Vector3(-41.6, UP, -71.1), Vector3(-30.6, UP, -70.9)])
+	_pack("hallup", "hallup", [["m", Vector3(-42, UP + 3.0, -47.5)], ["u", Vector3(-28.0, UP + 0.4, -49.0)]])
+
+
+## The band's benches and stands, as they were left when the smoke came up; and what the roof did to the far side.
+func _band_things(r: Room) -> void:
+	for e: Array in [[-46.8, -50.6, 0.3], [-26.0, -50.4, -0.25], [-24.2, -48.4, -0.7]]:
+		crate(Vector3(e[0], UP, e[1]), Vector3(2.0, 0.48, 0.6), e[2])
+	for e: Array in [[-46.2, -49.2, 0.3], [-25.6, -49.1, -0.3], [-41.0, -47.2, 0.1]]:
+		var n := Node3D.new()
+		n.position = Vector3(e[0], UP, e[1])
+		n.rotation.y = e[2]
+		_root.add_child(n)
+		_part(n, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 1.15, 0)]), [0.05, 0.035], 6), iron(), Vector3.ZERO)
+		for k in 3:
+			var a: float = k * TAU / 3.0
+			_part(n, MeshKit.tube(PackedVector3Array([Vector3(0, 0.25, 0), Vector3(cos(a) * 0.32, 0.02, sin(a) * 0.32)]), [0.035, 0.03], 5), iron(), Vector3.ZERO)
+		_part(n, MeshKit.round_box(Vector3(0.62, 0.44, 0.04), 0.02, 0.02), oak(), Vector3(0, 1.32, 0)).rotation.x = -0.5
+		_part(n, MeshKit.round_box(Vector3(0.44, 0.32, 0.015), 0.005, 0.03), sign_wood(), Vector3(0, 1.33, 0.035)).rotation.x = -0.5
+	heap(Vector3(-46.8, UP, -67.6), 1.3, 12, 324, "hall", true)
+	heap(Vector3(-24.8, UP, -67.0), 1.2, 11, 325, "hall", true)
+	timber(Vector3(-48.6, UP, -66.0), Vector3(-44.6, UP + 2.6, -69.6), 0.42)
+	brazier(Vector3(-40.4, UP, -69.4), 2.0, 10.0)
+	brazier(Vector3(-31.8, UP, -69.4), 2.0, 10.0)
+	skirts(r, 9, 326)
 
 
 func flue_whole() -> bool:
