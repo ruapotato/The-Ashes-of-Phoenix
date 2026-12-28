@@ -14,6 +14,8 @@ func _ready() -> void:
 			look.merge(extra)
 			Villager.new(look, []).free()
 	Villager.new({"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, []).free()
+	for look: Dictionary in GorgeFolk.LOOKS:          # people who are not in the list, and so are dressed by chance
+		Villager.new(look, []).free()
 	FolkMesh.ember_head()
 	for sx: float in [1.0, -1.0]:
 		FolkMesh.ember_eye(sx)

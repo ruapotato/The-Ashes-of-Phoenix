@@ -266,7 +266,7 @@ func _old_man() -> void:
 	g.batch(K.vine(0, 3.5), K.mat("vine"), beard, 110.0)
 	for k7 in 5:                      # and trees, like a hat
 		var p7: Vector3 = f * Vector3(-3.2 + k7 * 1.6, 12.6 - 0.35 * absf(k7 - 2.0) * absf(k7 - 2.0), -0.3 + 0.6 * sin(k7 * 2.0))
-		g._rim_tree(p7 + Vector3(0, 1.0, 0), 0.55 + 0.15 * absf(sin(k7 * 2.0)))
+		g._rim_tree(p7 + Vector3(0, 1.0, 0), 0.55 + 0.15 * absf(sin(k7 * 2.0)), true)
 	work(f.origin + Vector3(0, 1.0, 0), 8.0)
 	VillageBuild.kept_stone(g, "gg_s_eye", 20, f * Vector3(0.0, 13.0, 0.4))
 	WorldProps.plaque(g, L.ground(-1.6, -19.0) + Vector3(0, 1.0, 0), "Look at the old man", "This is a giant stone head, as big as a barn. Its eyes are closed, and half of the river flows into its mouth.\n\nSomeone carved the lips a long time ago. The wind and the water did the rest.\n---\nFlick: \"So this is the old man who's drinking! Let's not get swallowed.\"", 3.0)

@@ -149,16 +149,31 @@ static func ensure() -> void:
 	_d.resize(N * M)
 	for i in N:
 		var z: float = station(i)
-		var c: float = centre(z)
-		_cx.append(c)
+		_cx.append(centre(z))
 		_fw.append(foot(WEST, z) + 1.2)
 		_fe.append(foot(EAST, z) + 1.2)
+	# each row across on a core of its own
+	var rows: Array = []
+	rows.resize(N)
+	var job: int = WorkerThreadPool.add_group_task(func(i: int) -> void:
+		var z: float = station(i)
+		var c: float = centre(z)
+		var row := PackedFloat32Array()
+		row.resize(M * 3)
 		for j in M:
 			var u: float = lerpf(-_fw[i], _fe[i], float(j) / (M - 1))
 			var f: Vector2 = _field(u, z)
-			_lv[i * M + j] = f.x
-			_d[i * M + j] = f.y
-			_h[i * M + j] = f.x + _rise(u, z, c, f.y)
+			row[j] = f.x
+			row[M + j] = f.y
+			row[M * 2 + j] = f.x + _rise(u, z, c, f.y)
+		rows[i] = row, N, -1, true, "gorge land")
+	WorkerThreadPool.wait_for_group_task_completion(job)
+	for i in N:
+		var row: PackedFloat32Array = rows[i]
+		for j in M:
+			_lv[i * M + j] = row[j]
+			_d[i * M + j] = row[M + j]
+			_h[i * M + j] = row[M * 2 + j]
 	for id: String in HOLES:
 		var s: float = float(HOLES[id][2])
 		_sills[id] = base(int(HOLES[id][0]), float(HOLES[id][1])) + 0.06 if is_nan(s) else s
@@ -295,15 +310,19 @@ static func wall_u(side: int, z: float, y: float) -> float:
 		for id: String in HOLES:
 			if int(HOLES[id][0]) == side and absf(z - float(HOLES[id][1])) <= float(HOLES[id][3]) + 4.5:
 				_mh.append(id)
-	var b: float = _mb
+	return _wall_at(side, z, y, _mb, _mf, _ml, _mh)
+
+
+## The same, with what belongs to the column handed in: nothing is kept, so many can be worked out at once.
+static func _wall_at(side: int, z: float, y: float, b: float, at_foot: float, lean: float, near: Array[String]) -> float:
 	var h: float = maxf(0.0, y - b)
 	var o: float = side * 90.0
 	var ends: float = smoothstep(154.0, 140.0, absf(z))
-	var u: float = _mf
+	var u: float = at_foot
 	# the river has been at the foot of it
 	u += ends * (1.5 + 0.9 * _nz.get_noise_2d(z * 1.2, o + 400.0)) * smoothstep(0.1, 1.6, h) * smoothstep(7.5, 3.6, h)
 	# and it leans
-	u -= _ml * pow(h / 43.0, 1.35)
+	u -= lean * pow(h / 43.0, 1.35)
 	var free: float = smoothstep(1.0, 9.0, h) * ends
 	u += _nz.get_noise_2d(z * 1.0 + o, y * 0.45) * 5.0 * free
 	# slabs of slate, on a slant, one standing out over the next
@@ -317,7 +336,7 @@ static func wall_u(side: int, z: float, y: float) -> float:
 	u += cleft * 1.7 * free
 	u += _fine.get_noise_2d(z * 1.4 + o, y * 1.4) * 0.45 * smoothstep(0.0, 1.0, h)
 	# round an opening it is as flat as whoever cut it could make it
-	for id: String in _mh:
+	for id: String in near:
 		var hl: Array = HOLES[id]
 		var sl: float = _sills[id]
 		var off: float = maxf(absf(z - float(hl[1])) - float(hl[3]) - 0.6, maxf(y - sl - float(hl[4]) - 0.8, sl - 1.0 - y))
@@ -413,12 +432,18 @@ static func sheet(side: int, i0: int, i1: int) -> Array:
 		var sg: float = -1.0 if side == WEST else 1.0
 		var top: float = RIM + _nz.get_noise_2d(z * 1.5, side * 70.0) * 3.0
 		var u := 0.0
+		var at_foot: float = foot(side, z)
+		var lean: float = tab(LEAN_W if side == WEST else LEAN_E, z)
+		var near: Array[String] = []
+		for id: String in HOLES:
+			if int(HOLES[id][0]) == side and absf(z - float(HOLES[id][1])) <= float(HOLES[id][3]) + 4.5:
+				near.append(id)
 		for k in rows.size():
 			var y: float = lerpf(b, top, maxf(0.0, rows[k]) / 43.0) if rows[k] > 9.0 else b + rows[k]
 			y = lerpf(b + rows[k], y, smoothstep(9.0, 20.0, rows[k]))
-			u = wall_u(side, z, y)
+			u = _wall_at(side, z, y, b, at_foot, lean, near)
 			if rows[k] < 0.0:
-				u = foot(side, z) + 0.3 - rows[k] * 0.3
+				u = at_foot + 0.3 - rows[k] * 0.3
 			grid[(i - lo) * r + k] = Vector3(_cx[i] + sg * u, y, z)
 		for k2 in back:
 			var out: float = [1.2, 5.0, 13.0, 26.0][k2]
@@ -513,6 +538,35 @@ static func floor_sheet(i0: int, i1: int, of: int) -> Array:
 	for t in idx.size():
 		faces[t] = v[idx[t]]
 	return [arr, faces]
+
+
+static func _one_sheet(k: int, jobs: Array, made: Array) -> void:
+	var e: Array = jobs[k]
+	if int(e[0]) == 0 or int(e[0]) == 3:
+		made[k] = floor_sheet(e[1], e[2], 0 if int(e[0]) == 0 else 1)
+	else:
+		made[k] = sheet(WEST if int(e[0]) == 1 else EAST, e[1], e[2])
+
+
+## Every sheet there is, in lengths of `chunk` stations, each worked out on a core of its own:
+## [[arrays, faces, "floor" or "wall"], ...] and then the water, [arrays, ...].
+static func sheets(chunk: int) -> Array:
+	var jobs: Array = []
+	for i in range(0, N - 1, chunk):
+		var j: int = mini(N - 1, i + chunk)
+		jobs.append_array([[0, i, j], [1, i, j], [2, i, j], [3, i, j]])
+	var made: Array = []
+	made.resize(jobs.size())
+	var id: int = WorkerThreadPool.add_group_task(_one_sheet.bind(jobs, made), jobs.size(), -1, true, "gorge rock")
+	WorkerThreadPool.wait_for_group_task_completion(id)
+	var solid: Array = []
+	var wet: Array = []
+	for k in jobs.size():
+		if int(jobs[k][0]) == 3:
+			wet.append(made[k][0])
+		else:
+			solid.append([made[k][0], made[k][1], "floor" if int(jobs[k][0]) == 0 else "wall"])
+	return [solid, wet]
 
 
 ## Where the towpath runs: halfway between the water and the east wall.

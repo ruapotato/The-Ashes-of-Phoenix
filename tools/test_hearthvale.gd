@@ -1278,6 +1278,65 @@ func _part_northvale() -> void:
 		Input.action_release("move_forward")
 		Input.action_release("jump")
 		check("she cannot get in behind it from the %s (real inputs, jumping)" % ("west" if side < 0.0 else "east"), absf(ember.global_position.x) > 22.0 or ember.global_position.z > -39.0, "%s" % ember.global_position)
+	# every place she could get to on foot, as in Hearthvale (_part_ring): up anything she can walk or jump, rocks as well
+	var n: int = 181
+	var h := PackedFloat32Array()
+	h.resize(n * n)
+	var stand := PackedByteArray()
+	stand.resize(n * n)
+	for j in n:
+		for i in n:
+			h[j * n + i] = m.drawn_at(i - 90.0, j - 90.0)
+	for j in range(1, n - 1):
+		for i in range(1, n - 1):
+			var k: int = j * n + i
+			stand[k] = 1 if (Vector2(h[k + 1] - h[k - 1], h[k + n] - h[k - n]) / 2.0).length() < tan(deg_to_rad(53.0)) else 0
+	for e: Array in m.get_meta("laid", []):
+		var xf: Transform3D = e[1]
+		var sc: Vector3 = xf.basis.get_scale()
+		for j in range(int(xf.origin.z - sc.z + 90.0), int(xf.origin.z + sc.z + 90.0) + 1):
+			for i in range(int(xf.origin.x - sc.x + 90.0), int(xf.origin.x + sc.x + 90.0) + 1):
+				if i > 0 and j > 0 and i < n - 1 and j < n - 1:
+					h[j * n + i] = maxf(h[j * n + i], xf.origin.y + sc.y * 0.95)
+					stand[j * n + i] = 1
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var at0: int = 150 * n + 90
+	var todo := PackedInt32Array([at0])
+	seen[at0] = 1
+	var best := 0.0
+	var best_at := Vector2.ZERO
+	var leaks := 0
+	var reached := 0
+	while not todo.is_empty():
+		var k: int = todo[todo.size() - 1]
+		todo.remove_at(todo.size() - 1)
+		reached += 1
+		var i: int = k % n
+		var j: int = k / n
+		var p := Vector2(i - 90.0, j - 90.0)
+		if h[k] > best and MeadowLand.way(p.x, p.y) < 0.5 and p.y > -30.0:
+			best = h[k]
+			best_at = p
+		if (absf(p.x) > 87.0 or absf(p.y) > 87.0) and MeadowLand.way(p.x, p.y) < 0.2:
+			leaks += 1
+		if i < 3 or j < 3 or i > n - 4 or j > n - 4:
+			continue
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				var q: int = k + dj * n + di
+				if seen[q] == 0 and stand[q] == 1 and h[q] - h[k] < maxf(1.45, Vector2(di, dj).length() * 1.25):
+					seen[q] = 1
+					todo.append(q)
+	check("nobody walks, jumps or clambers out over Northvale's mountains", leaks == 0 and best < 11.0, "%d of %d spots reached; the highest of them %.1f m up, at %s" % [reached, n * n, best, best_at])
+	check("...and the valley is as big as it was", reached > 9500, "%d square metres to walk on" % reached)
+	var line: Array[float] = []
+	for a in 72:
+		var most := 0.0
+		for d in range(40, 89, 2):
+			most = maxf(most, atan2(m.drawn_at(sin(a * TAU / 72.0) * d, -cos(a * TAU / 72.0) * d) - 1.5, d))
+		line.append(rad_to_deg(most))
+	check("the skyline is a mountain's, not a bowl's", line.max() - line.min() > 14.0, "from %.0f to %.0f degrees above the middle of the valley" % [line.min(), line.max()])
 	var total := 0
 	var count := 0
 	for c in m.get_children():
