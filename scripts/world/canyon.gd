@@ -108,7 +108,7 @@ func goal() -> void:
 	elif breath.now == 1:
 		t = "The Reed has the wind now"
 	elif GameState.flag("cn_met") or GameState.flag("cn_said_1"):
-		t = "The Kettle has all of the wind"
+		t = "The wind doesn't reach the door anymore"
 	elif GameState.flag("cn_arrived"):
 		t = "There's a door, high up in the cliff"
 	GameState.set_objective(t)

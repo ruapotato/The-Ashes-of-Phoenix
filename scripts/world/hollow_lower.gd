@@ -372,7 +372,7 @@ func _tick_loop(ember: EmberPlayer) -> void:
 		mark("stair")
 		Sfx.play("stone", -4.0, 0.5)
 		if _live:
-			tell("Somewhere below you, the stairs stop going around.\n---\nFlick: \"Your copy is still standing up there, waiting for you. So now the stairs have an end!\"" if wait_ == leaving else "Somewhere below you, the stairs stop going around.")
+			tell("Somewhere below you, the stairs stop going around.\n---\nFlick: \"Look, I can see the bottom!\"" if wait_ == leaving else "Somewhere below you, the stairs stop going around.")
 		return
 	if p.y < Y5 + 1.4 and flat_dist(p, Vector3(SPIN.x, 0, SPIN.y)) < 7.6 and absf(p.x - SPIN.x) < 9.0:
 		# one turn up, and nothing to show for it

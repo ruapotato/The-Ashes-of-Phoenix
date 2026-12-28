@@ -701,7 +701,7 @@ func _upper() -> void:
 	await mend(f.b_frame)
 	ok("mending the frame loses the window", f.b_frame.on and not f.b_window.on)
 	await set_arms(["bird", "tower", "flame", "key"])
-	ok("copied straight from the glass it is wrong, and says how", not f.done("arms") and GameState.message_text.contains("looking-glass"), GameState.message_text.left(40))
+	ok("copied straight from the glass it is wrong, and says how", not f.done("arms") and GameState.message_text.contains("inside the chapel"), GameState.message_text.left(40))
 	fresh()
 	await set_arms(BurntKeepUpper.RIGHT_ARMS)
 	ok("the right way round it is the relief's arms", f.done("arms") and f.tokens() == 1)

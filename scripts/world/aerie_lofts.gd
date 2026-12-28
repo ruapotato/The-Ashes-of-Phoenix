@@ -442,7 +442,7 @@ func _build_sailloft() -> void:
 	_light(c + Vector3(-6, 2.6, 4), Color(1.0, 0.84, 0.60), 1.6, 8.0)
 	dress_room("sails", 6, [Vector3(21.4, 0, -9), Vector3(31, 0, -10), spot("sails", 62, 0), spot("sails", 118, 0), spot("sails", 20, 0)])
 	pots([spot("sails", 150, 1.4), spot("sails", 157, 1.5)])
-	_say("sails", "They made the kites in here. There is a very long table, and someone has drawn a wing on the floor with chalk.")
+	_say("sails", "They made the kites in here. There is cloth everywhere.")
 	_pack("sails", "sails", [["vane", c + Vector3(3.5, 0.1, -2)], ["u", c + Vector3(1.5, 0.2, 7)]])
 
 

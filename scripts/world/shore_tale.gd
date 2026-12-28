@@ -473,13 +473,13 @@ func _hessie() -> String:
 			return "Hessie: \"The bottle floated north, around the end of the jetty. Go on, before you lose it!\""
 		keep("bottle", 2)
 		Sfx.play("quest", -8.0)
-		s.say("Hessie: \"They're all stuck in the reeds? Every one of them?\"\n\nShe sits down on a barrel.\n---\nHessie: \"I thought that he got my letters and just didn't want to answer. So he never got them at all. I actually feel better now.\"\n---\nHessie: \"Here, take this. It washed up on the beach years ago, when we still had a tide.\"")
+		s.say("Hessie: \"They're all stuck in the reeds? Every one of them?\"\n\nShe sits down on a barrel.\n---\nHessie: \"I thought he just didn't want to answer. But he never got them at all!\"\n---\nHessie: \"Here, take this. It washed up on the beach years ago, when we still had a tide.\"")
 		GameState.add_shard()
 		return ""
 	keep("bottle", 1)
 	GameState.toast("New errand: Where the bottles go")
 	_launch()
-	return "Hessie: \"You have a boat, don't you? Could you find something out for me? I put a letter in a bottle every Sunday, for my brother Eben. I drop it into the water here, and it always floats away in the same direction.\n\nI just threw in a new one. Could you follow it, and see where it goes?\""
+	return "Hessie: \"Every Sunday I put a letter to my brother Eben in a bottle, and drop it in the water. Could you follow this one, and see where it goes?\""
 
 
 # ---------------------------------------------------------------- the book, the shop, the whistles, a few places

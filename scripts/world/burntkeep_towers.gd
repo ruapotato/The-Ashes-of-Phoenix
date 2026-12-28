@@ -372,7 +372,7 @@ func _belfry() -> void:
 	_root.add_child(ring_it)
 	carving(BELFRY + Vector3(-4.3, 0, 2.9), PI * 0.5 + 0.5, func() -> String:
 		# the rule and the rota are by the bell, where they are wanted; the time is the one thing to be fetched
-		return T_BELL + "\n---\nStanding order, nailed underneath: THE RELIEF COMES ON TWO WATCHES AFTER THE GATES ARE SHUT.\n\none CANDLE 6 to 8 . two HOUND 8 to 10 . three OWL 10 to 12\nfour MOON 12 to 2 . five CAT 2 to 4 . six COCK 4 to 6" + ("\n---\nYou remember the gate clock. It stopped at TWENTY MINUTES TO NINE, when the gates were shut." if done("saw_clock") else "\n---\nThe GATE CLOCK stopped at the moment the gates were shut."))
+		return T_BELL + "\n---\nStanding order, nailed underneath: THE RELIEF COMES ON TWO WATCHES AFTER THE GATES ARE SHUT.\n\none CANDLE 6 to 8 . two HOUND 8 to 10 . three OWL 10 to 12\nfour MOON 12 to 2 . five CAT 2 to 4 . six COCK 4 to 6" + ("\n---\nYou remember the gate clock. It stopped at twenty minutes to nine." if done("saw_clock") else ""))
 	_light(BELFRY + Vector3(-1, 4.6, 0), Color(1.0, 0.76, 0.56), 2.8, 11.0)
 	window(r, 1.6, 2.6, 1.5, 2.8, [Color(0.4, 0.9, 0.8), Color(1.0, 0.8, 0.5), Color(0.3, 0.6, 0.7)], 1.8)
 	dress_room("belfry", 5, [Vector3(-27.5, 0, -5), Vector3(-26.1, 0, -7.4), Vector3(-25.5, 0, -9.0), Vector3(-26.1, 0, -2.6), Vector3(-21.0, 0, 1.5), Vector3(-17.5, 0, -10)])
@@ -427,7 +427,7 @@ func _tick_bell(delta: float) -> void:
 		_show_dial()
 		_token("hour", "You rang four strokes, for the watch of the MOON. Far below, someone stands to attention.")
 		return
-	tell("You rang %s, for the watch of the %s. Nobody comes. %s" % [["one stroke", "two strokes", "three strokes", "", "five strokes", "six strokes"][watch], WATCHES[watch], "That was the watch that SHUT the gates." if watch == 1 else ("That is only ONE watch after the gates were shut. The orders say TWO." if watch == 2 else "The orders say TWO watches after the gates were shut.")])
+	tell("You rang %s, for the watch of the %s. Nobody comes." % [["one stroke", "two strokes", "three strokes", "", "five strokes", "six strokes"][watch], WATCHES[watch]])
 
 
 # ====================================================================== the clock room

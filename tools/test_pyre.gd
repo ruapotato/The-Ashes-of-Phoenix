@@ -421,7 +421,7 @@ func _water() -> void:
 	await _put(L.ground(1.4, -4.8) + Vector3(0, 0.2, 0), PI)
 	check("the banksman can be spoken to", await _use("Talk"))
 	var said: String = await _read()
-	check("...and says what is the matter", said.contains("Water") and GameState.flag("py_met"))
+	check("...and says what is the matter", said.contains("on water") and GameState.flag("py_met"))
 	check("the errand says where to begin", GameState.objective.contains("water"), GameState.objective)
 	await _spot("lift")
 	check("the lift has a lever", await _use("lever"))

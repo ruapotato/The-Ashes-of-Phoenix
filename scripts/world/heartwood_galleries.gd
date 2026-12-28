@@ -386,7 +386,7 @@ func _on_sang(which: int) -> void:
 		birds[which].sing()
 		if verse < 3 and not _said.has("wind"):
 			_said["wind"] = true
-			tell("The wooden bird sings one note and stops. You have to wind up the chick first.")
+			tell("The wooden bird sings one note and stops. The chick in the middle does not move.")
 		return
 	var ok: bool = which == _want[_sung.size()]
 	birds[which].sing(not ok)
@@ -394,8 +394,7 @@ func _on_sang(which: int) -> void:
 		_sung.clear()
 		_choir_fails += 1
 		_want.clear()
-		var hint: String = "\n\nWind him up again. Listen to the notes, and watch which lights come on." if verse < 2 else "\n\nThat is what the chick sang. His mother sang it upside down."
-		tell("That was wrong. All five birds close their beaks." + hint)
+		tell("That was wrong. All five birds close their beaks, and the chick goes quiet.")
 		var list: Array = foes.get("choir", [])
 		if alive(list) < 1:
 			list.append_array(_spawn("m", Vector3(24, 3.6, -35)))

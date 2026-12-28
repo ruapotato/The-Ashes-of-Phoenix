@@ -16,10 +16,10 @@ const EMPTY: Array[int] = [1, 5, 11]   # years with no gold in them (the first i
 
 const T_POOL := "THE POOL\n\nNORTH: the sluice room. SOUTH: the root stairs.\nWEST: the year room. EAST: the storeroom.\nUP: the lift. Light things only."
 const T_STORE := "STOREROOM.\n\nBarred from the inside."
-const T_SLUICE := "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate."
+const T_SLUICE := "THE SLUICE ROOM\n\nWEST: to the weigh room. EAST: to the pool and the lift.\n\nThree gates, and three levers: OAK, ASH and ELM.\nTwo of the levers move more than one gate."
 const T_AMBER := "THE AMBER HALL\n\nThe nest by the north wall opens the grating while you stand on it."
-const T_WEIGH := "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker."
-const T_YEARS := "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
+const T_WEIGH := "THE WEIGH ROOM\n\nEight are stone, and one is ash.\nAsh is lighter, and it hides well.\n\nThree swings of the beam.\nThe knocker takes one egg, alone."
+const T_YEARS := "THE YEAR ROOM\n\nOne ring for every year, and the seed is year one.\nBlack for a fire. Gold leaves for the birds.\n\nLEAVE AN EGG IN\n\nI.  The year of the first fire.\nII.  The year the birds went away, though nothing had burned the year before.\nIII.  The year the door was made."
 const T_PAGE := "This is a page from the forester's diary.\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer!\"\n---\n\"And the summer after THAT I grew the tree a door.\""
 const T_LIFT := "THE LIFT\n\nRuns when there is sap under it. Eggs only."
 const T_TAP2 := "THE SECOND TAP"

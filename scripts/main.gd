@@ -86,9 +86,6 @@ func goto(target: String, instant: bool = false) -> void:
 		return
 	if not Rematch.allows(target):
 		return
-	if target in UNBUILT:
-		GameState.toast("Nothing beyond here yet: still being built")
-		return
 	_busy = true
 	player.frozen = true
 	if not instant:

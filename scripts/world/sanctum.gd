@@ -665,9 +665,9 @@ func _reach(id: String) -> void:
 		give_key("urn")
 		_move_door(_door_run, true)
 		Sfx.play("pickup", -6.0, 0.8)
-		GameState.show_message("You reach in and find a SMALL KEY!\n\nThe bird of Dusk was the one telling the truth. A hidden door opens in the east wall.")
+		GameState.show_message("You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall.")
 	else:
-		GameState.show_message("There is no key in this urn. A cinderling jumps out of it!\n\nTry again. Only ONE of the three birds is telling the truth.")
+		GameState.show_message("There is no key in this urn. A cinderling jumps out of it!")
 		_foe("cinderling", it.global_position + (AVIARY - it.global_position).normalized() * 1.4 * Vector3(1, 0, 1) - Vector3(0, 0.8, 0))
 
 
@@ -730,8 +730,8 @@ func _build_roost() -> void:
 		_chain(c + Vector3(0, 13.4, 0), 6.4 + fmod(absf(c.x), 1.0) * 1.6)
 	_plume_chest.opened.connect(func() -> void:
 		GameState.flags["sanctum_plume"] = true
-		GameState.show_message("Flick: \"You have wings! Hold jump when you're falling and you'll glide. I'm so happy, now we can fly together!\"")
-		GameState.show_message("Flick: \"The west door is open now. Come on, I want to see you fly!\"")
+		GameState.show_message("Flick: \"You have wings! Now we can fly together!\"")
+		GameState.show_message("Flick: \"Come on, I want to see you fly!\"")
 		GameState.set_objective("See what's across the Broken Span"))
 	fight_pots("roost", [Vector3(14.0, 0, -49.6), Vector3(14.0, 0, -56.0), Vector3(24.6, 0, -41.0), Vector3(33.4, 0, -41.0), Vector3(40.0, 0, -54.0)], _how("roost"))
 	_add_fight("roost", _rect(13.5, 41, -42.5, -68), [_lock2], func() -> Array:
@@ -929,7 +929,7 @@ func _build_undercroft() -> void:
 		var far: float = 6.0 + 1.7 * absf(sin(k * 2.1))
 		_part(_root, MeshKit.blob(k + 40, 0.3, 1.5, 0.4), iron, seal + Vector3(cos(a) * far, 0.05, sin(a) * far), Vector3(0.35, 0.12, 0.22) * (0.7 + 0.5 * absf(sin(k * 1.3)))).rotation.y = a
 	_part(_root, _ball, Mats.toon(Color(0.42, 0.42, 0.45), {"outline": 0.0}), seal + Vector3(0, 0.02, 0), Vector3(3.3, 0.03, 3.3))
-	_tablet(Vector3(-57.0, 0, -48.4), 0.0, "Read the tablet", "THE UNDERCROFT\n\nEach time she burned, some of the ash was left over. It was swept down here and locked in, under the fire.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone.")
+	_tablet(Vector3(-57.0, 0, -48.4), 0.0, "Read the tablet", "THE UNDERCROFT\n\nThe ash from the great fire was swept down here and locked in.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone.")
 	fight_pots("undercroft", [Vector3(-69.8, 0, -53.0), Vector3(-44.2, 0, -48.0), Vector3(-69.8, 0, -66.6), Vector3(-44.2, 0, -65.6), Vector3(-44.4, 0, -66.5)], _how("undercroft"))
 	for c: Vector3 in [Vector3(-61.0, 0, -56.0), Vector3(-53.2, 0, -56.4), Vector3(-61.4, 0, -63.4), Vector3(-52.8, 0, -63.0)]:
 		_chain(c + Vector3(0, 12.6, 0), 8.6 + fmod(absf(c.x + c.z), 1.0) * 1.4)
@@ -1066,7 +1066,7 @@ func _build_flue() -> void:
 	_crystal.position = Vector3(24.6, 0, -94.2)
 	_root.add_child(_crystal)
 	_crystal.struck.connect(_on_crystal)
-	_tablet(Vector3(14.0, 0, -84.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long.")
+	_tablet(Vector3(14.0, 0, -84.5), PI / 2.0, "Read the plaque", "THE FLUE\n\nThe fire under the Broken Span breathes through here.")
 	# the far ledge: a gated alcove behind bars, and a statue to carry her back
 	_wall(36.0, 36.5, -90.0, true, 0.0, tall)
 	_wall(40.5, 41.0, -90.0, true, 0.0, tall)

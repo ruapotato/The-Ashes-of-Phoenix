@@ -277,7 +277,7 @@ func _guardroom() -> void:
 	var r: Room = enter("guard")
 	r.back = Vector3(-20.0, 0.3, -30.0)
 	carving(Vector3(-21.4, 0, -38.1), 0.35, T_ROTA, "Read the watch-rota")
-	carving(Vector3(-40.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut.\n---\nEach thing has left its shape on the wall.", "Read the sergeant's notice")
+	carving(Vector3(-40.0, 0, -25.6), 0.5, "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut.", "Read the sergeant's notice")
 	# five plinths under a wall the fire painted black, except where something was in the way
 	var pale := paint("pale", Color(0.66, 0.60, 0.54), {"outline": 0.0, "rim": 0.0, "grain": 0.3, "grain_scale": 5.0})
 	for i in 5:
@@ -629,9 +629,9 @@ func _red_hall() -> void:
 		# what she has read elsewhere about who sits where, she remembers here
 		var also := ""
 		if done("saw_slate"):
-			also += "\n---\nYou remember the cook's slate. FATHER CORM sits next to the Captain, on the side by the fire. SURGEON PELL sits between him and the Steward."
+			also += "\n---\nYou remember the cook's slate. Father Corm sits next to the Captain, on the side by the fire. Surgeon Pell sits next to Father Corm."
 		if done("saw_portrait"):
-			also += "\n---\nYou remember the portrait. BRAND and HOLT never sit side by side. Whoever is NEWEST sits between them."
+			also += "\n---\nYou remember the portrait of Brand and Holt. Someone always has to sit between them."
 		return T_CARD + also, "Read the seating card")
 	# the fireplace in the west wall: which end is the fire end is not in doubt
 	var fx: float = r.wall_at("w", -64.5)
@@ -724,7 +724,7 @@ func _sit(i: int) -> void:
 	var ember: EmberPlayer = player()
 	if GameState.hearts > 1:
 		ember.hurt(1, ember.global_position + ember.global_basis.z)
-	var who: String = ["the Steward's chair. It smells of brandy", "the Surgeon's chair. Someone has carved a tooth on it", "Father Corm's chair. There are crumbs on it", "the Captain's chair. It is the biggest one", "an old chair, and a sergeant sat in it for years", "", "an old chair, and a sergeant sat in it for years"][i]
+	var who: String = ["the Steward's chair. It smells of brandy", "the Surgeon's chair. Someone has carved a tooth on it", "Father Corm's chair. There are crumbs on it", "the Captain's chair. It is the biggest one", "an old chair, and a sergeant sat in it for years", "", "Master Holt's chair. There is a goose feather on it"][i]
 	tell("That is %s. It is not the right one, and it breaks under you.%s" % [who, "\n---\nFlick: \"One person never came to dinner that night.\"" if once("sat") else ""])
 
 

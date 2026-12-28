@@ -587,7 +587,7 @@ func _back(ember: EmberPlayer) -> void:
 	main.call("respawn")
 	await get_tree().physics_frame
 	ember.frozen = false
-	say("Flick: \"We went off the road! It's too steep there. Let's stay on the path.\"")
+	say("Flick: \"We went right over the edge! My tummy is still falling.\"")
 	await create_tween().tween_property(main.get("hud"), "fade", 0.0, 0.4).finished
 	_lifting = false
 

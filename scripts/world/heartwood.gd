@@ -260,7 +260,7 @@ func _free_door(at_once: bool) -> void:
 
 func _at_the_door() -> void:
 	if not done("tap3"):
-		tell("There is a gold ring on this door, with an egg-shaped hollow in the middle, just like the front door. But something is already in it.\n\nIt is a cold grey egg. It does not really fit. Someone has pushed it in.\n---\nYou cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: %d of three.)" % (int(done("tap1")) + int(done("tap2")) + int(done("tap3"))))
+		tell("There is a gold ring on this door, with an egg-shaped hollow in the middle, just like the front door. But something is already in it.\n\nIt is a cold grey egg. It does not really fit. Someone has pushed it in.\n---\nYou cannot pull it out, and it will not burn, because it is made of ash.")
 		return
 	if done("great_door"):
 		return
@@ -273,7 +273,7 @@ func _at_the_door() -> void:
 	_hollow_egg.scale = Vector3.ONE * 0.2
 	create_tween().tween_property(_hollow_egg, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sfx.play("item", -6.0, 0.8)
-	tell("You put the egg in the hollow, and it fits perfectly.\n\nThe gold ring starts to glow. The egg comes back to your hand, but a light in the same shape stays in the door.\n---\nFlick: \"Let's break the pots first, in case there are hearts in them. Then we can go in.\"")
+	tell("You put the egg in the hollow, and it fits perfectly.\n\nThe gold ring starts to glow. The egg comes back to your hand, but a light in the same shape stays in the door.\n---\nFlick: \"I'm a bit scared to go in there.\"")
 	get_tree().create_timer(0.7, false).timeout.connect(func() -> void: _move_door(great_door, true))
 
 

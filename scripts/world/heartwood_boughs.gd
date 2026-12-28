@@ -14,10 +14,10 @@ const DOOR_TIME := 6.0
 const GUST := 5.6                  # a lull and a gust, together
 
 const T_RING := "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe valve brings out the shelves."
-const T_WIND := "THE WINDGATE\n\nWalk between the gusts."
-const T_NESTS := "This is the last of the hanging nests. Someone used to sit here and look north.\n\nYou can glide from here to the FAR PERCH, below. There is a chest on it, but there is no way to climb back up.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
+const T_WIND := "THE WINDGATE"
+const T_NESTS := "This is the last of the hanging nests. Someone used to sit here and look north.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
 const T_WHISTLE := "THE WHISTLING HOLLOW\n\nThree holes through to the next room: one blows OUT, one sucks IN, one does both."
-const T_TWO := "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens the east door, for a short time."
+const T_TWO := "THE TWO NESTS\n\nThe nest up here minds the gate below.\nThe spring below minds the door up here."
 const T_LOFT := "THE COUNTERWEIGHT\n\nThe heavy pan goes down. The light pan goes up."
 const T_CUCKOO := "Someone has painted a grey bird on this panel. There is a small gold light inside it.\n\nTHE GREY BIRD NEVER HAD AN EGG.\nIT SWALLOWS EVERY ONE LEFT LYING.\nBUT WHAT IS WARM DOES NOT GO COLD,\nAND WHAT IT SWALLOWED STILL CAN HATCH."
 const T_CROWN := "THE CROWN DOOR\n\nI made a hollow in this door in the shape of an egg. Only one egg fits, and only one person will ever carry it.\n\n(Someone wrote underneath later:)  Something has put its own egg in here."

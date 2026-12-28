@@ -1148,12 +1148,12 @@
   "src": "world/earwig_ranch:_build_nook"
  },
  {
-  "id": "655c291bc53f",
-  "text": "Rancher Tansy: \"Careful, stay behind the fence! That's Pinch, my last riding earwig. The cinderlings have been burning her tail all morning, and she's really scared.\n\nYou have a sword. Could you get rid of them for me?\"",
+  "id": "78963d26c3d3",
+  "text": "Rancher Tansy: \"Those cinderlings keep burning Pinch's tail! She's my last riding earwig. Could you get rid of them for me?\"",
   "parts": [
    [
     "tansy",
-    "Careful, stay behind the fence! That's Pinch, my last riding earwig. The cinderlings have been burning her tail all morning, and she's really scared.\n\nYou have a sword. Could you get rid of them for me?"
+    "Those cinderlings keep burning Pinch's tail! She's my last riding earwig. Could you get rid of them for me?"
    ]
   ],
   "speaker": "tansy",
@@ -1161,12 +1161,12 @@
   "src": "world/earwig_ranch:_tansy_says"
  },
  {
-  "id": "b639dbdc0f4e",
-  "text": "Rancher Tansy: \"Go close to her, nice and slowly. Then stand completely still, and let her come to you.\"",
+  "id": "4fcd984de2c6",
+  "text": "Rancher Tansy: \"Nice and slowly, now. Let her come to you.\"",
   "parts": [
    [
     "tansy",
-    "Go close to her, nice and slowly. Then stand completely still, and let her come to you."
+    "Nice and slowly, now. Let her come to you."
    ]
   ],
   "speaker": "tansy",
@@ -1174,12 +1174,12 @@
   "src": "world/earwig_ranch:_tansy_says"
  },
  {
-  "id": "7412bef6fdbe",
-  "text": "Rancher Tansy: \"Thank you, that was great! She's still scared, though, and she runs away if you rush at her. Take a sunpetal from my basket and go close. Then stand STILL and let her come to you.\n\nShe loves sunpetals.\"",
+  "id": "66f5d7786c8e",
+  "text": "Rancher Tansy: \"Thank you! She's still scared, though, so don't rush at her. You can take a sunpetal from my basket. She loves them.\"",
   "parts": [
    [
     "tansy",
-    "Thank you, that was great! She's still scared, though, and she runs away if you rush at her. Take a sunpetal from my basket and go close. Then stand STILL and let her come to you.\n\nShe loves sunpetals."
+    "Thank you! She's still scared, though, so don't rush at her. You can take a sunpetal from my basket. She loves them."
    ]
   ],
   "speaker": "tansy",
@@ -1187,12 +1187,12 @@
   "src": "world/earwig_ranch:_tansy_says"
  },
  {
-  "id": "5d6052fd289a",
-  "text": "Rancher Tansy: \"She let you touch her! She must really like you. Now climb on, ride past my three beacon posts, and come back to me before the time runs out.\n\nIf you can do that, you can keep her. She needs somebody to go places with.\"",
+  "id": "d03613bb4681",
+  "text": "Rancher Tansy: \"She let you touch her! Now ride her past my three beacons and back again before the time runs out. If you can do that, she's yours.\"",
   "parts": [
    [
     "tansy",
-    "She let you touch her! She must really like you. Now climb on, ride past my three beacon posts, and come back to me before the time runs out.\n\nIf you can do that, you can keep her. She needs somebody to go places with."
+    "She let you touch her! Now ride her past my three beacons and back again before the time runs out. If you can do that, she's yours."
    ]
   ],
   "speaker": "tansy",
@@ -1200,12 +1200,12 @@
   "src": "world/earwig_ranch:_tansy_says"
  },
  {
-  "id": "78bdbf86e431",
-  "text": "Rancher Tansy: \"You got off! Quick, get back on, the time is running! Ride past the beacons, and then come back to me.\"",
+  "id": "3e1be58775c6",
+  "text": "Rancher Tansy: \"You got off! Quick, get back on, the time is running!\"",
   "parts": [
    [
     "tansy",
-    "You got off! Quick, get back on, the time is running! Ride past the beacons, and then come back to me."
+    "You got off! Quick, get back on, the time is running!"
    ]
   ],
   "speaker": "tansy",
@@ -1226,12 +1226,12 @@
   "src": "world/earwig_ranch:_tansy_says"
  },
  {
-  "id": "934da7e1310d",
-  "text": "Rancher Tansy: \"Do you see the ironbriar around my money box, behind the paddock? A sword can't cut it, but her pincers can. You can have what's inside. You've earned it.\"",
+  "id": "f12c5890c639",
+  "text": "Rancher Tansy: \"My money box is behind the paddock, under all that ironbriar. If you can get at it, you can have what's inside.\"",
   "parts": [
    [
     "tansy",
-    "Do you see the ironbriar around my money box, behind the paddock? A sword can't cut it, but her pincers can. You can have what's inside. You've earned it."
+    "My money box is behind the paddock, under all that ironbriar. If you can get at it, you can have what's inside."
    ]
   ],
   "speaker": "tansy",
@@ -1317,12 +1317,12 @@
   "src": "world/earwig_ranch:_on_mounted"
  },
  {
-  "id": "9a8b421d943b",
-  "text": "Rancher Tansy: \"You did it, and with time to spare! She's yours now, Ember. Whistle when you want her, give her a sunpetal sometimes, and keep her out of the water.\"",
+  "id": "05f3a59496ec",
+  "text": "Rancher Tansy: \"You did it! She's yours now, Ember. Just keep her out of the water.\"",
   "parts": [
    [
     "tansy",
-    "You did it, and with time to spare! She's yours now, Ember. Whistle when you want her, give her a sunpetal sometimes, and keep her out of the water."
+    "You did it! She's yours now, Ember. Just keep her out of the water."
    ]
   ],
   "speaker": "tansy",
@@ -1486,12 +1486,12 @@
   "src": "world/forge:T_COURT"
  },
  {
-  "id": "af276f03508f",
-  "text": "THE SMITH'S WALL\n\nNo way through.",
+  "id": "1b1479335006",
+  "text": "THE SMITH'S WALL",
   "parts": [
    [
     "narrator",
-    "THE SMITH'S WALL\n\nNo way through."
+    "THE SMITH'S WALL"
    ]
   ],
   "speaker": "narrator",
@@ -1512,12 +1512,12 @@
   "src": "world/forge:T_ANVIL"
  },
  {
-  "id": "aedac0a3a0c5",
-  "text": "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours.",
+  "id": "2efbed703f59",
+  "text": "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools.\nThe last fire would not go out, so I locked it in iron. It breathes out until it is tired, and then its heart lies open.\"",
   "parts": [
    [
     "narrator",
-    "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours."
+    "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools.\nThe last fire would not go out, so I locked it in iron. It breathes out until it is tired, and then its heart lies open.\""
    ]
   ],
   "speaker": "narrator",
@@ -1681,12 +1681,12 @@
   "src": "world/forge:T_PIT"
  },
  {
-  "id": "03a8c5380cb8",
-  "text": "Someone has written on the wall next to the big door:\n\nDo not open this. If you are me, and you have forgotten why: you left something burning in there.",
+  "id": "ded06fcd605f",
+  "text": "Someone has written on the wall next to the big door:\n\nDo not open this. Something is still burning in there.",
   "parts": [
    [
     "narrator",
-    "Someone has written on the wall next to the big door:\n\nDo not open this. If you are me, and you have forgotten why: you left something burning in there."
+    "Someone has written on the wall next to the big door:\n\nDo not open this. Something is still burning in there."
    ]
   ],
   "speaker": "narrator",
@@ -1967,12 +1967,12 @@
   "src": "world/forge:_build_west"
  },
  {
-  "id": "3f0557b9f9f1",
-  "text": "Flick: \"There's an apron on that hook. It looks like it would fit you.\"",
+  "id": "4be6085d3e13",
+  "text": "Flick: \"Someone left an apron on that hook. It smells like smoke.\"",
   "parts": [
    [
     "flick",
-    "There's an apron on that hook. It looks like it would fit you."
+    "Someone left an apron on that hook. It smells like smoke."
    ]
   ],
   "speaker": "flick",
@@ -2162,45 +2162,6 @@
   "src": "world/forge:_pull_lever"
  },
  {
-  "id": "9ccfd7cc739b",
-  "text": "Flick: \"The hammer is still missing from the board.\"",
-  "parts": [
-   [
-    "flick",
-    "The hammer is still missing from the board."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge:_pull_lever"
- },
- {
-  "id": "1ddec6dee97b",
-  "text": "Flick: \"The tongs are still missing from the board.\"",
-  "parts": [
-   [
-    "flick",
-    "The tongs are still missing from the board."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge:_pull_lever"
- },
- {
-  "id": "2f8499c65a3a",
-  "text": "Flick: \"The shoe is still missing from the board.\"",
-  "parts": [
-   [
-    "flick",
-    "The shoe is still missing from the board."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge:_pull_lever"
- },
- {
   "id": "1f4c343c56cb",
   "text": "The fire is burning again, and the Great Furnace starts up.\n\nThe walls get warm. Somewhere to the east, water starts to steam. Far away, big bellows begin to move.",
   "parts": [
@@ -2376,19 +2337,6 @@
    [
     "flick",
     "Whoa, warn me next time! I was in your hair! But I turned into ash too, and then I came back. That was kind of fun."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge:_build_striker"
- },
- {
-  "id": "a4793550f08f",
-  "text": "Flick: \"See those bars over there? That's the big anvil room on the other side!\"",
-  "parts": [
-   [
-    "flick",
-    "See those bars over there? That's the big anvil room on the other side!"
    ]
   ],
   "speaker": "flick",
@@ -2669,311 +2617,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "fb55cd58c80f",
-  "text": "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
+  "id": "3980d4f9824f",
+  "text": "It fits! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "8ebfafcfb6ba",
-  "text": "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "08ca891de24d",
-  "text": "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "148ec1a38672",
-  "text": "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "d021fc5be293",
-  "text": "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "10b3f4fc8239",
-  "text": "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "1a4f01513613",
-  "text": "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "b78af3a89422",
-  "text": "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "ad10d691512d",
-  "text": "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "dde2dc81b4ba",
-  "text": "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "f0a52f054179",
-  "text": "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "76faa38a19ce",
-  "text": "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "02eb6fb35318",
-  "text": "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "2a5d73f1be47",
-  "text": "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "4324856bb397",
-  "text": "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "650757975e7d",
-  "text": "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "8437adb6c21c",
-  "text": "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "a957681db399",
-  "text": "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "b2f7e2b5ddad",
-  "text": "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "aef51f0575fc",
-  "text": "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "8a33074b2c14",
-  "text": "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "a920dcc22c35",
-  "text": "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "94f917233126",
-  "text": "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_fit:hang"
- },
- {
-  "id": "4c69a954c9ef",
-  "text": "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
-  "parts": [
-   [
-    "narrator",
-    "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
+    "It fits! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -3072,12 +2721,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "1fc770b69bd0",
-  "text": "Flick: \"That's not the same shape as the black mark, is it?\"",
+  "id": "df2c9d47789c",
+  "text": "Flick: \"Nope. Not that one.\"",
   "parts": [
    [
     "flick",
-    "That's not the same shape as the black mark, is it?"
+    "Nope. Not that one."
    ]
   ],
   "speaker": "flick",
@@ -3323,6 +2972,19 @@
   "src": "world/heartwood:_at_the_door"
  },
  {
+  "id": "de8e70672533",
+  "text": "You cannot pull it out, and it will not burn, because it is made of ash.",
+  "parts": [
+   [
+    "narrator",
+    "You cannot pull it out, and it will not burn, because it is made of ash."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "world/heartwood:_at_the_door"
+ },
+ {
   "id": "b74ab7b87c45",
   "text": "You put the egg in the hollow, and it fits perfectly.\n\nThe gold ring starts to glow. The egg comes back to your hand, but a light in the same shape stays in the door.",
   "parts": [
@@ -3336,12 +2998,12 @@
   "src": "world/heartwood:_at_the_door"
  },
  {
-  "id": "8be091c93d77",
-  "text": "Flick: \"Let's break the pots first, in case there are hearts in them. Then we can go in.\"",
+  "id": "540ad494f5d7",
+  "text": "Flick: \"I'm a bit scared to go in there.\"",
   "parts": [
    [
     "flick",
-    "Let's break the pots first, in case there are hearts in them. Then we can go in."
+    "I'm a bit scared to go in there."
    ]
   ],
   "speaker": "flick",
@@ -3648,12 +3310,12 @@
   "src": "world/heartwood_boughs:T_RING"
  },
  {
-  "id": "231ee0fd56a5",
-  "text": "THE WINDGATE\n\nWalk between the gusts.",
+  "id": "d8733b11f80a",
+  "text": "THE WINDGATE",
   "parts": [
    [
     "narrator",
-    "THE WINDGATE\n\nWalk between the gusts."
+    "THE WINDGATE"
    ]
   ],
   "speaker": "narrator",
@@ -3661,12 +3323,12 @@
   "src": "world/heartwood_boughs:T_WIND"
  },
  {
-  "id": "500e3501a87c",
-  "text": "This is the last of the hanging nests. Someone used to sit here and look north.\n\nYou can glide from here to the FAR PERCH, below. There is a chest on it, but there is no way to climb back up.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO.",
+  "id": "adba73e7b16a",
+  "text": "This is the last of the hanging nests. Someone used to sit here and look north.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO.",
   "parts": [
    [
     "narrator",
-    "This is the last of the hanging nests. Someone used to sit here and look north.\n\nYou can glide from here to the FAR PERCH, below. There is a chest on it, but there is no way to climb back up.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
+    "This is the last of the hanging nests. Someone used to sit here and look north.\n\nWords are cut into the rim: LEAVE YOURSELF A WAY HOME BEFORE YOU GO."
    ]
   ],
   "speaker": "narrator",
@@ -3687,12 +3349,12 @@
   "src": "world/heartwood_boughs:T_WHISTLE"
  },
  {
-  "id": "7e5c2b2c6463",
-  "text": "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens the east door, for a short time.",
+  "id": "1f0fd299cb4c",
+  "text": "THE TWO NESTS\n\nThe nest up here minds the gate below.\nThe spring below minds the door up here.",
   "parts": [
    [
     "narrator",
-    "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens the east door, for a short time."
+    "THE TWO NESTS\n\nThe nest up here minds the gate below.\nThe spring below minds the door up here."
    ]
   ],
   "speaker": "narrator",
@@ -4721,12 +4383,12 @@
   "src": "world/heartwood_galleries:_wind"
  },
  {
-  "id": "46ee3e26f023",
-  "text": "The wooden bird sings one note and stops. You have to wind up the chick first.",
+  "id": "8053fa264a55",
+  "text": "The wooden bird sings one note and stops. The chick in the middle does not move.",
   "parts": [
    [
     "narrator",
-    "The wooden bird sings one note and stops. You have to wind up the chick first."
+    "The wooden bird sings one note and stops. The chick in the middle does not move."
    ]
   ],
   "speaker": "narrator",
@@ -4734,51 +4396,12 @@
   "src": "world/heartwood_galleries:_on_sang"
  },
  {
-  "id": "f16f4dc7e858",
-  "text": "Wind him up again. Listen to the notes, and watch which lights come on.",
+  "id": "1c2ebbcf8fb2",
+  "text": "That was wrong. All five birds close their beaks, and the chick goes quiet.",
   "parts": [
    [
     "narrator",
-    "Wind him up again. Listen to the notes, and watch which lights come on."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_galleries:_on_sang"
- },
- {
-  "id": "81b27cfd4d69",
-  "text": "That is what the chick sang. His mother sang it upside down.",
-  "parts": [
-   [
-    "narrator",
-    "That is what the chick sang. His mother sang it upside down."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_galleries:_on_sang"
- },
- {
-  "id": "1bbb327cc624",
-  "text": "That was wrong. All five birds close their beaks.\n\nWind him up again. Listen to the notes, and watch which lights come on.",
-  "parts": [
-   [
-    "narrator",
-    "That was wrong. All five birds close their beaks.\n\nWind him up again. Listen to the notes, and watch which lights come on."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_galleries:_on_sang"
- },
- {
-  "id": "2bea7494bd59",
-  "text": "That was wrong. All five birds close their beaks.\n\nThat is what the chick sang. His mother sang it upside down.",
-  "parts": [
-   [
-    "narrator",
-    "That was wrong. All five birds close their beaks.\n\nThat is what the chick sang. His mother sang it upside down."
+    "That was wrong. All five birds close their beaks, and the chick goes quiet."
    ]
   ],
   "speaker": "narrator",
@@ -4851,12 +4474,12 @@
   "src": "world/heartwood_galleries:_feather_walk"
  },
  {
-  "id": "25fc2db1161a",
-  "text": "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound.",
+  "id": "396964883845",
+  "text": "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nWe went past them slowly, behind our shields.",
   "parts": [
    [
     "narrator",
-    "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound."
+    "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nWe went past them slowly, behind our shields."
    ]
   ],
   "speaker": "narrator",
@@ -4877,12 +4500,12 @@
   "src": "world/heartwood_roots:T_CISTERN"
  },
  {
-  "id": "554e8bbb89d6",
-  "text": "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs at you IN A STRAIGHT LINE.\nIt cannot turn. If you stand in front of something hard, it will crash into it.",
+  "id": "69b973e57e8f",
+  "text": "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs.\nIT CANNOT TURN.",
   "parts": [
    [
     "narrator",
-    "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs at you IN A STRAIGHT LINE.\nIt cannot turn. If you stand in front of something hard, it will crash into it."
+    "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs.\nIT CANNOT TURN."
    ]
   ],
   "speaker": "narrator",
@@ -5007,12 +4630,12 @@
   "src": "world/heartwood_roots:_tick_beetle"
  },
  {
-  "id": "10906b116332",
-  "text": "Flick: \"It can't turn when it runs!\"",
+  "id": "09a43ee94f6c",
+  "text": "Flick: \"That is a really, really big beetle!\"",
   "parts": [
    [
     "flick",
-    "It can't turn when it runs!"
+    "That is a really, really big beetle!"
    ]
   ],
   "speaker": "flick",
@@ -5176,12 +4799,12 @@
   "src": "world/heartwood_sapworks:T_STORE"
  },
  {
-  "id": "0d2bbeceb1e5",
-  "text": "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate.",
+  "id": "87a83a422a62",
+  "text": "THE SLUICE ROOM\n\nWEST: to the weigh room. EAST: to the pool and the lift.\n\nThree gates, and three levers: OAK, ASH and ELM.\nTwo of the levers move more than one gate.",
   "parts": [
    [
     "narrator",
-    "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate."
+    "THE SLUICE ROOM\n\nWEST: to the weigh room. EAST: to the pool and the lift.\n\nThree gates, and three levers: OAK, ASH and ELM.\nTwo of the levers move more than one gate."
    ]
   ],
   "speaker": "narrator",
@@ -5202,12 +4825,12 @@
   "src": "world/heartwood_sapworks:T_AMBER"
  },
  {
-  "id": "df3a8274c4d4",
-  "text": "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker.",
+  "id": "4dabefcfc42b",
+  "text": "THE WEIGH ROOM\n\nEight are stone, and one is ash.\nAsh is lighter, and it hides well.\n\nThree swings of the beam.\nThe knocker takes one egg, alone.",
   "parts": [
    [
     "narrator",
-    "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker."
+    "THE WEIGH ROOM\n\nEight are stone, and one is ash.\nAsh is lighter, and it hides well.\n\nThree swings of the beam.\nThe knocker takes one egg, alone."
    ]
   ],
   "speaker": "narrator",
@@ -5215,12 +4838,12 @@
   "src": "world/heartwood_sapworks:T_WEIGH"
  },
  {
-  "id": "7311b214f2f8",
-  "text": "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)",
+  "id": "5381febcda10",
+  "text": "THE YEAR ROOM\n\nOne ring for every year, and the seed is year one.\nBlack for a fire. Gold leaves for the birds.\n\nLEAVE AN EGG IN\n\nI.  The year of the first fire.\nII.  The year the birds went away, though nothing had burned the year before.\nIII.  The year the door was made.",
   "parts": [
    [
     "narrator",
-    "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
+    "THE YEAR ROOM\n\nOne ring for every year, and the seed is year one.\nBlack for a fire. Gold leaves for the birds.\n\nLEAVE AN EGG IN\n\nI.  The year of the first fire.\nII.  The year the birds went away, though nothing had burned the year before.\nIII.  The year the door was made."
    ]
   ],
   "speaker": "narrator",
@@ -7113,12 +6736,12 @@
   "src": "world/sanctum:_build_birds"
  },
  {
-  "id": "c929ae49d1e8",
-  "text": "You reach in and find a SMALL KEY!\n\nThe bird of Dusk was the one telling the truth. A hidden door opens in the east wall.",
+  "id": "28f9858a2cc0",
+  "text": "You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall.",
   "parts": [
    [
     "narrator",
-    "You reach in and find a SMALL KEY!\n\nThe bird of Dusk was the one telling the truth. A hidden door opens in the east wall."
+    "You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall."
    ]
   ],
   "speaker": "narrator",
@@ -7126,12 +6749,12 @@
   "src": "world/sanctum:_reach"
  },
  {
-  "id": "fc496f6bb586",
-  "text": "There is no key in this urn. A cinderling jumps out of it!\n\nTry again. Only ONE of the three birds is telling the truth.",
+  "id": "5033521123b2",
+  "text": "There is no key in this urn. A cinderling jumps out of it!",
   "parts": [
    [
     "narrator",
-    "There is no key in this urn. A cinderling jumps out of it!\n\nTry again. Only ONE of the three birds is telling the truth."
+    "There is no key in this urn. A cinderling jumps out of it!"
    ]
   ],
   "speaker": "narrator",
@@ -7152,12 +6775,12 @@
   "src": "world/sanctum:_build_roost"
  },
  {
-  "id": "530aded54b71",
-  "text": "Flick: \"You have wings! Hold jump when you're falling and you'll glide. I'm so happy, now we can fly together!\"",
+  "id": "bc0fd07076e1",
+  "text": "Flick: \"You have wings! Now we can fly together!\"",
   "parts": [
    [
     "flick",
-    "You have wings! Hold jump when you're falling and you'll glide. I'm so happy, now we can fly together!"
+    "You have wings! Now we can fly together!"
    ]
   ],
   "speaker": "flick",
@@ -7165,12 +6788,12 @@
   "src": "world/sanctum:_build_roost"
  },
  {
-  "id": "0894f9d3aaca",
-  "text": "Flick: \"The west door is open now. Come on, I want to see you fly!\"",
+  "id": "1d1cfe47b4b7",
+  "text": "Flick: \"Come on, I want to see you fly!\"",
   "parts": [
    [
     "flick",
-    "The west door is open now. Come on, I want to see you fly!"
+    "Come on, I want to see you fly!"
    ]
   ],
   "speaker": "flick",
@@ -7243,12 +6866,12 @@
   "src": "world/sanctum:_build_niche"
  },
  {
-  "id": "837eca6ba20d",
-  "text": "THE UNDERCROFT\n\nEach time she burned, some of the ash was left over. It was swept down here and locked in, under the fire.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone.",
+  "id": "eb3a2dab069c",
+  "text": "THE UNDERCROFT\n\nThe ash from the great fire was swept down here and locked in.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone.",
   "parts": [
    [
     "narrator",
-    "THE UNDERCROFT\n\nEach time she burned, some of the ash was left over. It was swept down here and locked in, under the fire.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone."
+    "THE UNDERCROFT\n\nThe ash from the great fire was swept down here and locked in.\n\nThe iron seal in the floor is broken. It was broken from the inside, and all of the ash is gone."
    ]
   ],
   "speaker": "narrator",
@@ -7295,12 +6918,12 @@
   "src": "world/sanctum:_build_gallery"
  },
  {
-  "id": "f3fd84decd31",
-  "text": "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long.",
+  "id": "2937326943f8",
+  "text": "THE FLUE\n\nThe fire under the Broken Span breathes through here.",
   "parts": [
    [
     "narrator",
-    "THE FLUE\n\nThe far chain puts out the fire under the Broken Span.\n\nThe crystal opens the gate, but not for long."
+    "THE FLUE\n\nThe fire under the Broken Span breathes through here."
    ]
   ],
   "speaker": "narrator",
@@ -7702,12 +7325,12 @@
   "src": "world/sanctum_steps:_loose"
  },
  {
-  "id": "efc1243d3c3c",
-  "text": "Flick: \"Oh no. Run! RUN! Is that a hole in the wall, down at the bottom?\"",
+  "id": "2af79df451d4",
+  "text": "Flick: \"Oh no. Run! RUN!\"",
   "parts": [
    [
     "flick",
-    "Oh no. Run! RUN! Is that a hole in the wall, down at the bottom?"
+    "Oh no. Run! RUN!"
    ]
   ],
   "speaker": "flick",
@@ -9620,45 +9243,6 @@
   "speaker": "narrator",
   "tier": 1,
   "src": "world/forge:_dip"
- },
- {
-  "id": "bcd5e7717e08",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 0 of three.)",
-  "parts": [
-   [
-    "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 0 of three.)"
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood:_at_the_door"
- },
- {
-  "id": "a919c3d20b76",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 1 of three.)",
-  "parts": [
-   [
-    "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 1 of three.)"
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood:_at_the_door"
- },
- {
-  "id": "d6aa4461f88b",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 2 of three.)",
-  "parts": [
-   [
-    "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 2 of three.)"
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood:_at_the_door"
  },
  {
   "id": "79842e9fbe44",
@@ -14038,12 +13622,12 @@
   "src": "world/canyon_camp:_people"
  },
  {
-  "id": "5b4ba1860663",
-  "text": "Hettie: \"You opened the door! Have some soup first, and then go up and see what's inside. I'm seventy-one, and I've wanted to know all my life.\"",
+  "id": "f1fdd39ed631",
+  "text": "Hettie: \"You opened the door! I'm seventy-one, and I've wanted to know what's in there all my life.\"",
   "parts": [
    [
     "hettie",
-    "You opened the door! Have some soup first, and then go up and see what's inside. I'm seventy-one, and I've wanted to know all my life."
+    "You opened the door! I'm seventy-one, and I've wanted to know what's in there all my life."
    ]
   ],
   "speaker": "hettie",
@@ -14051,12 +13635,12 @@
   "src": "world/canyon_camp:_people"
  },
  {
-  "id": "db8fcc1cfeb3",
-  "text": "Hettie: \"There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths.\"",
+  "id": "6a4848328fe8",
+  "text": "Hettie: \"My gran always said there's only one wind in this canyon.\"",
   "parts": [
    [
     "hettie",
-    "There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths."
+    "My gran always said there's only one wind in this canyon."
    ]
   ],
   "speaker": "hettie",
@@ -14077,12 +13661,12 @@
   "src": "world/canyon_camp:_people"
  },
  {
-  "id": "f122bb31332e",
-  "text": "Hettie: \"Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore.\"",
+  "id": "8289ca646a04",
+  "text": "Hettie: \"Take my old flask with you. I don't climb much anymore.\"",
   "parts": [
    [
     "hettie",
-    "Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore."
+    "Take my old flask with you. I don't climb much anymore."
    ]
   ],
   "speaker": "hettie",
@@ -14285,12 +13869,12 @@
   "src": "world/canyon_camp:_people"
  },
  {
-  "id": "78319ecf1503",
-  "text": "Hettie: \"You walked in through the mouth of the canyon? Nobody does that! Sit down and rest.\n\nAre you here because of the big door, up on the cliff? That's the Aerie. The wind opens it. But the wind doesn't get that far anymore, because of the Kettle.\"",
+  "id": "c8a887a65c7f",
+  "text": "Hettie: \"You walked in through the mouth of the canyon? Nobody does that! Is it because of the Aerie, up on the cliff? That door hasn't opened since the wind stopped getting that far.\"",
   "parts": [
    [
     "hettie",
-    "You walked in through the mouth of the canyon? Nobody does that! Sit down and rest.\n\nAre you here because of the big door, up on the cliff? That's the Aerie. The wind opens it. But the wind doesn't get that far anymore, because of the Kettle."
+    "You walked in through the mouth of the canyon? Nobody does that! Is it because of the Aerie, up on the cliff? That door hasn't opened since the wind stopped getting that far."
    ]
   ],
   "speaker": "hettie",
@@ -14336,19 +13920,6 @@
   "src": "world/canyon_camp:_barney_says"
  },
  {
-  "id": "604ec5a48860",
-  "text": "Barney: \" so far? Come back when you have all three, please.\"",
-  "parts": [
-   [
-    "barney",
-    " so far? Come back when you have all three, please."
-   ]
-  ],
-  "speaker": "barney",
-  "tier": 2,
-  "src": "world/canyon_camp:_barney_says"
- },
- {
   "id": "1ad4241e5a50",
   "text": "Barney: \"One so far? Come back when you have all three, please.\"",
   "parts": [
@@ -14375,12 +13946,12 @@
   "src": "world/canyon_camp:_barney_says"
  },
  {
-  "id": "59b99fee2f8b",
-  "text": "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\nSukie: \"Would you get her for me?\"",
+  "id": "f2010987e142",
+  "text": "Sukie: \"I lost the Old Lady! She's our oldest kite, and she's stuck up on the edge, by the big stone.\"\n\nSukie: \"Would you get her for me?\"",
   "parts": [
    [
     "sukie",
-    "I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!"
+    "I lost the Old Lady! She's our oldest kite, and she's stuck up on the edge, by the big stone."
    ],
    [
     "sukie",
@@ -14392,12 +13963,12 @@
   "src": "world/canyon_camp:_sukie_says"
  },
  {
-  "id": "3853df1b2728",
-  "text": "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\nSukie: \"I don't think anybody can get up there.\"",
+  "id": "98fb0fe1ae80",
+  "text": "Sukie: \"I lost the Old Lady! She's our oldest kite, and she's stuck up on the edge, by the big stone.\"\n\nSukie: \"I don't think anybody can get up there.\"",
   "parts": [
    [
     "sukie",
-    "I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!"
+    "I lost the Old Lady! She's our oldest kite, and she's stuck up on the edge, by the big stone."
    ],
    [
     "sukie",
@@ -14448,12 +14019,12 @@
   "src": "world/canyon_camp:_sukie_says"
  },
  {
-  "id": "7d0ecb12f2ca",
-  "text": "Sukie: \"There was something in her pocket, behind the hair. You can have it. It's hot, and Nance says I'm not allowed to have hot things.\"",
+  "id": "d5068c1bf2e7",
+  "text": "Sukie: \"This was in her pocket. You can have it. I'm not allowed to have hot things.\"",
   "parts": [
    [
     "sukie",
-    "There was something in her pocket, behind the hair. You can have it. It's hot, and Nance says I'm not allowed to have hot things."
+    "This was in her pocket. You can have it. I'm not allowed to have hot things."
    ]
   ],
   "speaker": "sukie",
@@ -15214,12 +14785,12 @@
   "src": "world/gorge:hint"
  },
  {
-  "id": "50bafe982f85",
-  "text": "Flick: \"I saw a lamp at the back of the Stoneyard. Who would leave a lamp there?\"",
+  "id": "fa08a67dd3f3",
+  "text": "Flick: \"It's still wearing the bridge! I hope its shell feels better now.\"",
   "parts": [
    [
     "flick",
-    "I saw a lamp at the back of the Stoneyard. Who would leave a lamp there?"
+    "It's still wearing the bridge! I hope its shell feels better now."
    ]
   ],
   "speaker": "flick",
@@ -15240,12 +14811,12 @@
   "src": "world/gorge:hint"
  },
  {
-  "id": "73d47a1529eb",
-  "text": "Flick: \"That big board hangs on three chains. I'm sure I heard something behind it.\"",
+  "id": "68cef7b50862",
+  "text": "Flick: \"That board is so big! I'm sure I heard something moving behind it.\"",
   "parts": [
    [
     "flick",
-    "That big board hangs on three chains. I'm sure I heard something behind it."
+    "That board is so big! I'm sure I heard something moving behind it."
    ]
   ],
   "speaker": "flick",
@@ -17837,12 +17408,12 @@
   "src": "world/pyre:_ready"
  },
  {
-  "id": "a2d88d953318",
-  "text": "Flick: \"We went off the road! It's too steep there. Let's stay on the path.\"",
+  "id": "1ff7c0611819",
+  "text": "Flick: \"We went right over the edge! My tummy is still falling.\"",
   "parts": [
    [
     "flick",
-    "We went off the road! It's too steep there. Let's stay on the path."
+    "We went right over the edge! My tummy is still falling."
    ]
   ],
   "speaker": "flick",
@@ -19262,12 +18833,12 @@
   "src": "world/pyre_town:_rim"
  },
  {
-  "id": "b18681a4d024",
-  "text": "Marta Gudge: \"Now I can run the lift with steam or with water! I'm so happy. Do you want to go up or down? It's free for you.\"",
+  "id": "42317378ddda",
+  "text": "Marta Gudge: \"The lift runs on steam again! Hop in, it's free for you.\"",
   "parts": [
    [
     "marta",
-    "Now I can run the lift with steam or with water! I'm so happy. Do you want to go up or down? It's free for you."
+    "The lift runs on steam again! Hop in, it's free for you."
    ]
   ],
   "speaker": "marta",
@@ -19288,12 +18859,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "3a5fc9433c87",
-  "text": "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel.\"",
+  "id": "2e7aee5fd0f0",
+  "text": "Marta Gudge: \"If only there was still water coming down to that wheel.\"",
   "parts": [
    [
     "marta",
-    "The water has to run from the lake, along the shelf, and down to the wheel."
+    "If only there was still water coming down to that wheel."
    ]
   ],
   "speaker": "marta",
@@ -19448,12 +19019,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "02dd18107a1f",
-  "text": "Old Enoch: \"I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it.\"",
+  "id": "37fd8f18d1e4",
+  "text": "Old Enoch: \"I put my hand on the ground this morning, and it was warm! I couldn't believe it.\"",
   "parts": [
    [
     "enoch",
-    "I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it."
+    "I put my hand on the ground this morning, and it was warm! I couldn't believe it."
    ]
   ],
   "speaker": "enoch",
@@ -19461,12 +19032,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "b629e9002e2e",
-  "text": "Old Enoch: \"I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out.\"",
+  "id": "5eb4aa93802a",
+  "text": "Old Enoch: \"I always wondered why she put the fire out. I think there was something in there that she didn't want to let out.\"",
   "parts": [
    [
     "enoch",
-    "I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out."
+    "I always wondered why she put the fire out. I think there was something in there that she didn't want to let out."
    ]
   ],
   "speaker": "enoch",
@@ -19474,12 +19045,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "a7b59279af91",
-  "text": "Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again.\"",
+  "id": "220284bc102b",
+  "text": "Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, and nobody ever saw her again.\"",
   "parts": [
    [
     "enoch",
-    "There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again."
+    "There was a girl with red hair who worked in the Forge. One day she put out the fire, and nobody ever saw her again."
    ]
   ],
   "speaker": "enoch",
@@ -19487,25 +19058,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "8aa9a39d25ca",
-  "text": "Old Enoch: \"At least, not until now. You do look a lot like her.\"",
+  "id": "f1e412c7d7b6",
+  "text": "Old Enoch: \"The fire in the Forge went out before my gran was born. Now the whole mountain has gone cold.\"",
   "parts": [
    [
     "enoch",
-    "At least, not until now. You do look a lot like her."
-   ]
-  ],
-  "speaker": "enoch",
-  "tier": 2,
-  "src": "world/pyre_town:_people"
- },
- {
-  "id": "788299844c63",
-  "text": "Old Enoch: \"The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do.\"",
-  "parts": [
-   [
-    "enoch",
-    "The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do."
+    "The fire in the Forge went out before my gran was born. Now the whole mountain has gone cold."
    ]
   ],
   "speaker": "enoch",
@@ -19643,12 +19201,12 @@
   "src": "world/pyre_town:_people"
  },
  {
-  "id": "e15adf48346a",
-  "text": "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work.\"",
+  "id": "2c82a0dfc1e9",
+  "text": "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It ran on steam, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"My gran used to run it on water.\"",
   "parts": [
    [
     "marta",
-    "Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold."
+    "Do you want to go up to the Forge? I'm sorry, the lift isn't working. It ran on steam, and the mountain has gone cold."
    ],
    [
     "narrator",
@@ -19656,7 +19214,7 @@
    ],
    [
     "marta",
-    "There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work."
+    "My gran used to run it on water."
    ]
   ],
   "speaker": "marta",
@@ -19677,24 +19235,16 @@
   "src": "world/pyre_town:_otho"
  },
  {
-  "id": "0c54bd16ef3e",
-  "text": "Otho Peck: \"Oh, this box? I borrowed it, but that was forty years ago. Do you need it for the wheel?\"\n\nHe looks at his leeks for a moment. Then he tips all the earth out onto the ground.\n\nOtho Peck: \"Here, take it. The town needs it more than I do.\"\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy.",
+  "id": "5dc7d9a24181",
+  "text": "Otho Peck: \"Oh, this box? I only borrowed it, forty years ago. Here, take it back.\"\n\nHe tips all the earth out onto the ground.\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy.",
   "parts": [
    [
     "otho",
-    "Oh, this box? I borrowed it, but that was forty years ago. Do you need it for the wheel?"
+    "Oh, this box? I only borrowed it, forty years ago. Here, take it back."
    ],
    [
     "narrator",
-    "He looks at his leeks for a moment. Then he tips all the earth out onto the ground."
-   ],
-   [
-    "otho",
-    "Here, take it. The town needs it more than I do."
-   ],
-   [
-    "narrator",
-    "You got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy."
+    "He tips all the earth out onto the ground.\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy."
    ]
   ],
   "speaker": "otho",
@@ -19702,12 +19252,12 @@
   "src": "world/pyre_town:_otho"
  },
  {
-  "id": "c3f337e4e93f",
-  "text": "Dilly Farrow: \"The water is warm, but some people like it really hot. Could you bring me a clinker? They're glowing hot stones, and you can find them up by the Forge's yard.\n\nThey only stay hot for about a minute, so you'd have to be quick. I'll give you sixty sunstones.\"",
+  "id": "9812c4abc0d0",
+  "text": "Dilly Farrow: \"The water is warm, but some people like it really hot. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute.\"",
   "parts": [
    [
     "dilly",
-    "The water is warm, but some people like it really hot. Could you bring me a clinker? They're glowing hot stones, and you can find them up by the Forge's yard.\n\nThey only stay hot for about a minute, so you'd have to be quick. I'll give you sixty sunstones."
+    "The water is warm, but some people like it really hot. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute."
    ]
   ],
   "speaker": "dilly",
@@ -19715,12 +19265,12 @@
   "src": "world/pyre_town:_dilly"
  },
  {
-  "id": "a9cfde232b3e",
-  "text": "Dilly Farrow: \"This used to be a hot spring, but now the water is freezing. Could you bring me a clinker? They're glowing hot stones, right at the top, by the Forge's yard.\n\nThey only stay hot for about a minute, and the road takes much longer than that. If you can find a quicker way down, I'll give you sixty sunstones.\"",
+  "id": "b2d3e61aae15",
+  "text": "Dilly Farrow: \"This used to be a hot spring, and now it's freezing. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute.\"",
   "parts": [
    [
     "dilly",
-    "This used to be a hot spring, but now the water is freezing. Could you bring me a clinker? They're glowing hot stones, right at the top, by the Forge's yard.\n\nThey only stay hot for about a minute, and the road takes much longer than that. If you can find a quicker way down, I'll give you sixty sunstones."
+    "This used to be a hot spring, and now it's freezing. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute."
    ]
   ],
   "speaker": "dilly",
@@ -19741,12 +19291,12 @@
   "src": "world/pyre_town:_dilly"
  },
  {
-  "id": "106854033af3",
-  "text": "Dilly Farrow: \"I need a hot clinker from the top, and it has to get here in less than a minute.\"",
+  "id": "1dff74757cee",
+  "text": "Dilly Farrow: \"Did you find me a hot clinker? They go cold so fast.\"",
   "parts": [
    [
     "dilly",
-    "I need a hot clinker from the top, and it has to get here in less than a minute."
+    "Did you find me a hot clinker? They go cold so fast."
    ]
   ],
   "speaker": "dilly",
@@ -19754,12 +19304,12 @@
   "src": "world/pyre_town:_dilly"
  },
  {
-  "id": "e64d317c83d9",
-  "text": "Old Enoch: \"Could you do something for me? Do you see that board by the mine, with the forty hooks? Every miner takes a tag down and hangs it up again when he comes home.\n\nOne tag is missing. It's Number Seventeen, and it belongs to my brother Amos. He was in a hurry, because it was his wedding day, and he left it down there. That was forty-four years ago. I'd like to see it back on its hook.\"",
+  "id": "7a2a2111996c",
+  "text": "Old Enoch: \"My brother Amos left his tag down in the mine, on his wedding day. It's Number Seventeen. I'd love to see it back on its hook.\"",
   "parts": [
    [
     "enoch",
-    "Could you do something for me? Do you see that board by the mine, with the forty hooks? Every miner takes a tag down and hangs it up again when he comes home.\n\nOne tag is missing. It's Number Seventeen, and it belongs to my brother Amos. He was in a hurry, because it was his wedding day, and he left it down there. That was forty-four years ago. I'd like to see it back on its hook."
+    "My brother Amos left his tag down in the mine, on his wedding day. It's Number Seventeen. I'd love to see it back on its hook."
    ]
   ],
   "speaker": "enoch",
@@ -19767,12 +19317,12 @@
   "src": "world/pyre_town:_enoch"
  },
  {
-  "id": "2d6fa5a62c1d",
-  "text": "Old Enoch: \"Number Seventeen should be down in mine Number Two, wherever Amos ate his lunch. Go in through the old tunnel, on the road below the town. And be careful with fire down there.\"",
+  "id": "957130b9d3c7",
+  "text": "Old Enoch: \"Number Seventeen is still down in the old mine somewhere. Be careful with fire down there.\"",
   "parts": [
    [
     "enoch",
-    "Number Seventeen should be down in mine Number Two, wherever Amos ate his lunch. Go in through the old tunnel, on the road below the town. And be careful with fire down there."
+    "Number Seventeen is still down in the old mine somewhere. Be careful with fire down there."
    ]
   ],
   "speaker": "enoch",
@@ -19780,12 +19330,12 @@
   "src": "world/pyre_town:_enoch"
  },
  {
-  "id": "f7faa2e189ad",
-  "text": "Old Enoch: \"Is that really Number Seventeen? Thank you. Would you hang it up for me? I'll watch from here.\"",
+  "id": "5b1b145ad7c0",
+  "text": "Old Enoch: \"Is that really Number Seventeen? Would you hang it up for me?\"",
   "parts": [
    [
     "enoch",
-    "Is that really Number Seventeen? Thank you. Would you hang it up for me? I'll watch from here."
+    "Is that really Number Seventeen? Would you hang it up for me?"
    ]
   ],
   "speaker": "enoch",
@@ -21097,19 +20647,6 @@
   "src": "world/shore_tale:_pull"
  },
  {
-  "id": "2a7228404f87",
-  "text": "An iron gate closes the mouth of the cave. It is held by  that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by  that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
   "id": "89c30333db53",
   "text": "Flick: \"I don't think it's asleep. I think it's holding its breath.\"",
   "parts": [
@@ -21119,45 +20656,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "1c45fce5c32b",
-  "text": "An iron gate closes the mouth of the cave. It is held by  that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by  that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "13d7d359135f",
-  "text": "An iron gate closes the mouth of the cave. It is held by  that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by  that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "13ee9a32da45",
-  "text": "An iron gate closes the mouth of the cave. It is held by a single chain that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by a single chain that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 2,
   "src": "world/shore_tale:_gate"
  },
@@ -21175,77 +20673,12 @@
   "src": "world/shore_tale:_gate"
  },
  {
-  "id": "9ba2826e8f57",
-  "text": "An iron gate closes the mouth of the cave. It is held by a single chain that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by a single chain that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "01d854fa8bbc",
-  "text": "An iron gate closes the mouth of the cave. It is held by two chains that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by two chains that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "c2e91da1dc9d",
-  "text": "An iron gate closes the mouth of the cave. It is held by two chains that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by two chains that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
   "id": "8c0171d5ba93",
   "text": "An iron gate closes the mouth of the cave. It is held by two chains that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
   "parts": [
    [
     "narrator",
     "An iron gate closes the mouth of the cave. It is held by two chains that go off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "b6e2fe3e4457",
-  "text": "An iron gate closes the mouth of the cave. It is held by three chains that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by three chains that  off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/shore_tale:_gate"
- },
- {
-  "id": "05e4d4203311",
-  "text": "An iron gate closes the mouth of the cave. It is held by three chains that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside.",
-  "parts": [
-   [
-    "narrator",
-    "An iron gate closes the mouth of the cave. It is held by three chains that goes off under the water.\n\nIt is very quiet in there. You can feel that something is inside."
    ]
   ],
   "speaker": "narrator",
@@ -21966,12 +21399,12 @@
   "src": "world/shore_tale:_hessie"
  },
  {
-  "id": "bc0d188bb090",
-  "text": "Hessie: \"I thought that he got my letters and just didn't want to answer. So he never got them at all. I actually feel better now.\"",
+  "id": "6db9c463afe9",
+  "text": "Hessie: \"I thought he just didn't want to answer. But he never got them at all!\"",
   "parts": [
    [
     "hessie",
-    "I thought that he got my letters and just didn't want to answer. So he never got them at all. I actually feel better now."
+    "I thought he just didn't want to answer. But he never got them at all!"
    ]
   ],
   "speaker": "hessie",
@@ -21992,12 +21425,12 @@
   "src": "world/shore_tale:_hessie"
  },
  {
-  "id": "d50b52a2c682",
-  "text": "Hessie: \"You have a boat, don't you? Could you find something out for me? I put a letter in a bottle every Sunday, for my brother Eben. I drop it into the water here, and it always floats away in the same direction.\n\nI just threw in a new one. Could you follow it, and see where it goes?\"",
+  "id": "7417de018147",
+  "text": "Hessie: \"Every Sunday I put a letter to my brother Eben in a bottle, and drop it in the water. Could you follow this one, and see where it goes?\"",
   "parts": [
    [
     "hessie",
-    "You have a boat, don't you? Could you find something out for me? I put a letter in a bottle every Sunday, for my brother Eben. I drop it into the water here, and it always floats away in the same direction.\n\nI just threw in a new one. Could you follow it, and see where it goes?"
+    "Every Sunday I put a letter to my brother Eben in a bottle, and drop it in the water. Could you follow this one, and see where it goes?"
    ]
   ],
   "speaker": "hessie",
@@ -22693,12 +22126,12 @@
   "src": "world/world_field:_wayside"
  },
  {
-  "id": "7a0fa8546997",
-  "text": "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.\n\nUnder the hat she has long red hair, down to her belt.",
+  "id": "833b291631bb",
+  "text": "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.",
   "parts": [
    [
     "narrator",
-    "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.\n\nUnder the hat she has long red hair, down to her belt."
+    "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots."
    ]
   ],
   "speaker": "narrator",
@@ -23949,12 +23382,12 @@
   "src": "world/pyre_town:_marta"
  },
  {
-  "id": "5fc7b63923c4",
-  "text": "Marta Gudge: \"There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck.\"",
+  "id": "c6850f5941dc",
+  "text": "Marta Gudge: \"There's a piece of the channel missing? Who would take that?\"",
   "parts": [
    [
     "marta",
-    "There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck."
+    "There's a piece of the channel missing? Who would take that?"
    ]
   ],
   "speaker": "marta",
@@ -24343,12 +23776,12 @@
   "src": "world/aerie_crown:_tick_harp"
  },
  {
-  "id": "02a3e0e0b82c",
-  "text": "Flick: \"It has a thin spot on the back of its neck.\"",
+  "id": "f26bc7ea3d86",
+  "text": "Flick: \"It just lies there! I don't think it even feels you down here.\"",
   "parts": [
    [
     "flick",
-    "It has a thin spot on the back of its neck."
+    "It just lies there! I don't think it even feels you down here."
    ]
   ],
   "speaker": "flick",
@@ -24369,12 +23802,12 @@
   "src": "world/aerie_crown:_tick_harp"
  },
  {
-  "id": "8ecf95f0a5f6",
-  "text": "Flick: \"That big wind pipe up on the wall is still in pieces.\"",
+  "id": "3f548a4846cf",
+  "text": "Flick: \"I can hear the wind out there. It just can't get in.\"",
   "parts": [
    [
     "flick",
-    "That big wind pipe up on the wall is still in pieces."
+    "I can hear the wind out there. It just can't get in."
    ]
   ],
   "speaker": "flick",
@@ -24932,12 +24365,12 @@
   "src": "world/aerie_hush:take_hit"
  },
  {
-  "id": "d1aaf1238450",
-  "text": "Flick: \"Did you see that? There's a thin spot on the back of its neck!\"",
+  "id": "d133310ba257",
+  "text": "Flick: \"It didn't even feel that!\"",
   "parts": [
    [
     "flick",
-    "Did you see that? There's a thin spot on the back of its neck!"
+    "It didn't even feel that!"
    ]
   ],
   "speaker": "flick",
@@ -24945,12 +24378,12 @@
   "src": "world/aerie_hush:take_hit"
  },
  {
-  "id": "5e72e4f7c4a7",
-  "text": "Flick: \"The egg blew up inside it! It's going down! Hit it, hit it, hit it!\"",
+  "id": "984f764c20c4",
+  "text": "Flick: \"The egg blew up inside it! It's going down!\"",
   "parts": [
    [
     "flick",
-    "The egg blew up inside it! It's going down! Hit it, hit it, hit it!"
+    "The egg blew up inside it! It's going down!"
    ]
   ],
   "speaker": "flick",
@@ -25374,12 +24807,12 @@
   "src": "world/aerie_lofts:_build_sailloft"
  },
  {
-  "id": "a711fbdf3cd5",
-  "text": "They made the kites in here. There is a very long table, and someone has drawn a wing on the floor with chalk.",
+  "id": "64c9b40e2205",
+  "text": "They made the kites in here. There is cloth everywhere.",
   "parts": [
    [
     "narrator",
-    "They made the kites in here. There is a very long table, and someone has drawn a wing on the floor with chalk."
+    "They made the kites in here. There is cloth everywhere."
    ]
   ],
   "speaker": "narrator",
@@ -25729,12 +25162,12 @@
   "src": "world/aerie_pipes:_drive"
  },
  {
-  "id": "b2b17c124c6f",
-  "text": "The machine rings a bell three times.",
+  "id": "362e2c9c5e71",
+  "text": "The machine rings a bell.",
   "parts": [
    [
     "narrator",
-    "The machine rings a bell three times."
+    "The machine rings a bell."
    ]
   ],
   "speaker": "narrator",
@@ -25863,6 +25296,19 @@
   "src": "world/aerie_pipes:_build_stack"
  },
  {
+  "id": "e8feabd87ff7",
+  "text": "You fall a long way down into the dark. Then a cold draft lifts you up and puts you back.",
+  "parts": [
+   [
+    "narrator",
+    "You fall a long way down into the dark. Then a cold draft lifts you up and puts you back."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_tick_open"
+ },
+ {
   "id": "7007529dd311",
   "text": "You fall, but the wind from the canyon catches you and carries you back.",
   "parts": [
@@ -25954,12 +25400,12 @@
   "src": "world/aerie_pipes:_build_quiet"
  },
  {
-  "id": "1fcd8b9481a2",
-  "text": "This is the Quiet Room. Someone has stopped the clock, and filled the bell with wool.",
+  "id": "a1ce906061a3",
+  "text": "This is the Quiet Room. Nearly all the color has gone out of it.",
   "parts": [
    [
     "narrator",
-    "This is the Quiet Room. Someone has stopped the clock, and filled the bell with wool."
+    "This is the Quiet Room. Nearly all the color has gone out of it."
    ]
   ],
   "speaker": "narrator",
@@ -26133,19 +25579,6 @@
    [
     "flick",
     "Look, it's all eight medallions! They're the same as yours."
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 3,
-  "src": "world/after_hall:TOLD"
- },
- {
-  "id": "37069b2310a7",
-  "text": "Flick: \"I think they remember! If you touch one, you could do that fight again. It wouldn't be real, so nobody gets hurt. Do you want to?\"",
-  "parts": [
-   [
-    "flick",
-    "I think they remember! If you touch one, you could do that fight again. It wouldn't be real, so nobody gets hurt. Do you want to?"
    ]
   ],
   "speaker": "flick",
@@ -27363,12 +26796,12 @@
   "src": "world/burntkeep_captain:_up_again"
  },
  {
-  "id": "029bd6ffae74",
-  "text": "GAOL\n\nThe plate in the END cell opens the strong cell.",
+  "id": "a8447d35e17b",
+  "text": "THE GAOL",
   "parts": [
    [
     "narrator",
-    "GAOL\n\nThe plate in the END cell opens the strong cell."
+    "THE GAOL"
    ]
   ],
   "speaker": "narrator",
@@ -27870,12 +27303,12 @@
   "src": "world/burntkeep_halls:T_SHAFT"
  },
  {
-  "id": "6d2df62e89e6",
-  "text": "The key does not fit. The tag on this lock says MINSTRELS, and the tag on your key says GALLERY.",
+  "id": "0087e640f03a",
+  "text": "The key does not fit. The tag on this lock says MINSTRELS.",
   "parts": [
    [
     "narrator",
-    "The key does not fit. The tag on this lock says MINSTRELS, and the tag on your key says GALLERY."
+    "The key does not fit. The tag on this lock says MINSTRELS."
    ]
   ],
   "speaker": "narrator",
@@ -27974,12 +27407,12 @@
   "src": "world/burntkeep_halls:_weight_shaft"
  },
  {
-  "id": "61f98652f509",
-  "text": "In chalk: USE THE WEIGHT SHAFT.",
+  "id": "3668722022a7",
+  "text": "The key does not fit. The tag on this lock says CLOCK ROOM.",
   "parts": [
    [
     "narrator",
-    "In chalk: USE THE WEIGHT SHAFT."
+    "The key does not fit. The tag on this lock says CLOCK ROOM."
    ]
   ],
   "speaker": "narrator",
@@ -28182,25 +27615,12 @@
   "src": "world/burntkeep_towers:_belfry"
  },
  {
-  "id": "49ad6335a636",
-  "text": "You remember the gate clock. It stopped at TWENTY MINUTES TO NINE, when the gates were shut.",
+  "id": "570014478474",
+  "text": "You remember the gate clock. It stopped at twenty minutes to nine.",
   "parts": [
    [
     "narrator",
-    "You remember the gate clock. It stopped at TWENTY MINUTES TO NINE, when the gates were shut."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_belfry"
- },
- {
-  "id": "8a0bd43fe75b",
-  "text": "The GATE CLOCK stopped at the moment the gates were shut.",
-  "parts": [
-   [
-    "narrator",
-    "The GATE CLOCK stopped at the moment the gates were shut."
+    "You remember the gate clock. It stopped at twenty minutes to nine."
    ]
   ],
   "speaker": "narrator",
@@ -28240,6 +27660,71 @@
    [
     "narrator",
     "You rang four strokes, for the watch of the MOON. Far below, someone stands to attention."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_towers:_tick_bell"
+ },
+ {
+  "id": "d07a1075be9e",
+  "text": "You rang one stroke, for the watch of the candle. Nobody comes.",
+  "parts": [
+   [
+    "narrator",
+    "You rang one stroke, for the watch of the candle. Nobody comes."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_towers:_tick_bell"
+ },
+ {
+  "id": "7ec4ba0a23d3",
+  "text": "You rang two strokes, for the watch of the hound. Nobody comes.",
+  "parts": [
+   [
+    "narrator",
+    "You rang two strokes, for the watch of the hound. Nobody comes."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_towers:_tick_bell"
+ },
+ {
+  "id": "9f7f05ffa35f",
+  "text": "You rang three strokes, for the watch of the owl. Nobody comes.",
+  "parts": [
+   [
+    "narrator",
+    "You rang three strokes, for the watch of the owl. Nobody comes."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_towers:_tick_bell"
+ },
+ {
+  "id": "75300a78cf88",
+  "text": "You rang five strokes, for the watch of the cat. Nobody comes.",
+  "parts": [
+   [
+    "narrator",
+    "You rang five strokes, for the watch of the cat. Nobody comes."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_towers:_tick_bell"
+ },
+ {
+  "id": "1bf0aebaff15",
+  "text": "You rang six strokes, for the watch of the cock. Nobody comes.",
+  "parts": [
+   [
+    "narrator",
+    "You rang six strokes, for the watch of the cock. Nobody comes."
    ]
   ],
   "speaker": "narrator",
@@ -28533,12 +28018,12 @@
   "src": "world/burntkeep_upper:_frame_of_arms"
  },
  {
-  "id": "7abcade560a3",
-  "text": "You remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right.",
+  "id": "d20a021c9580",
+  "text": "You remember the window in the chapel. The bird was at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right.",
   "parts": [
    [
     "narrator",
-    "You remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right."
+    "You remember the window in the chapel. The bird was at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right."
    ]
   ],
   "speaker": "narrator",
@@ -28546,12 +28031,12 @@
   "src": "world/burntkeep_upper:_frame_of_arms"
  },
  {
-  "id": "c1512b987b4a",
-  "text": "Written under it in pencil: The window in the chapel shows how it should look.",
+  "id": "1e3ef56cffe1",
+  "text": "Written under it in pencil: Copied from the chapel window.",
   "parts": [
    [
     "narrator",
-    "Written under it in pencil: The window in the chapel shows how it should look."
+    "Written under it in pencil: Copied from the chapel window."
    ]
   ],
   "speaker": "narrator",
@@ -28572,12 +28057,12 @@
   "src": "world/burntkeep_upper:_change"
  },
  {
-  "id": "fb775619bc0b",
-  "text": "That is exactly how the window looks from in here. But from here you see the back of it, like in a looking-glass. Left and right have to change places.",
+  "id": "1c7ca75a2b47",
+  "text": "The frame clicks, but nothing opens. Now it looks just like the window did from inside the chapel.",
   "parts": [
    [
     "narrator",
-    "That is exactly how the window looks from in here. But from here you see the back of it, like in a looking-glass. Left and right have to change places."
+    "The frame clicks, but nothing opens. Now it looks just like the window did from inside the chapel."
    ]
   ],
   "speaker": "narrator",
@@ -28780,12 +28265,12 @@
   "src": "world/burntkeep_upper:_gallery"
  },
  {
-  "id": "650e08e87bd4",
-  "text": "ALL OF US, IN SUMMER. There are forty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair.",
+  "id": "10b80f33eeed",
+  "text": "THE DAY GUARD, IN SUMMER. There are twenty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair.",
   "parts": [
    [
     "narrator",
-    "ALL OF US, IN SUMMER. There are forty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair."
+    "THE DAY GUARD, IN SUMMER. There are twenty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair."
    ]
   ],
   "speaker": "narrator",
@@ -29014,19 +28499,6 @@
   "src": "world/burntkeep_ward:_at_the_door"
  },
  {
-  "id": "859798c7326a",
-  "text": "(A lamp lights up over the great door. )",
-  "parts": [
-   [
-    "narrator",
-    "(A lamp lights up over the great door. )"
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_token"
- },
- {
   "id": "bdf28aa3a5a9",
   "text": "(A lamp lights up over the great door. Two are still dark.)",
   "parts": [
@@ -29072,19 +28544,6 @@
    [
     "narrator",
     "KIT INSPECTION\n\nEVERYTHING IN ITS PLACE, or the key locker stays shut."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_guardroom"
- },
- {
-  "id": "ac3acad0027f",
-  "text": "Each thing has left its shape on the wall.",
-  "parts": [
-   [
-    "narrator",
-    "Each thing has left its shape on the wall."
    ]
   ],
   "speaker": "narrator",
@@ -29326,12 +28785,12 @@
   "src": "world/burntkeep_ward:_bakehouse"
  },
  {
-  "id": "cb3d621b765b",
-  "text": "You remember the cook's slate. FATHER CORM sits next to the Captain, on the side by the fire. SURGEON PELL sits between him and the Steward.",
+  "id": "c5e1fe2b6f31",
+  "text": "You remember the cook's slate. Father Corm sits next to the Captain, on the side by the fire. Surgeon Pell sits next to Father Corm.",
   "parts": [
    [
     "narrator",
-    "You remember the cook's slate. FATHER CORM sits next to the Captain, on the side by the fire. SURGEON PELL sits between him and the Steward."
+    "You remember the cook's slate. Father Corm sits next to the Captain, on the side by the fire. Surgeon Pell sits next to Father Corm."
    ]
   ],
   "speaker": "narrator",
@@ -29339,12 +28798,12 @@
   "src": "world/burntkeep_ward:_red_hall"
  },
  {
-  "id": "934c901c78e4",
-  "text": "You remember the portrait. BRAND and HOLT never sit side by side. Whoever is NEWEST sits between them.",
+  "id": "23565e417080",
+  "text": "You remember the portrait of Brand and Holt. Someone always has to sit between them.",
   "parts": [
    [
     "narrator",
-    "You remember the portrait. BRAND and HOLT never sit side by side. Whoever is NEWEST sits between them."
+    "You remember the portrait of Brand and Holt. Someone always has to sit between them."
    ]
   ],
   "speaker": "narrator",
@@ -29482,12 +28941,12 @@
   "src": "world/burntkeep_ward:_sit"
  },
  {
-  "id": "3ab24d56d986",
-  "text": "That is . It is not the right one, and it breaks under you.",
+  "id": "1f2af79db45e",
+  "text": "That is Master Holt's chair. There is a goose feather on it. It is not the right one, and it breaks under you.",
   "parts": [
    [
     "narrator",
-    "That is . It is not the right one, and it breaks under you."
+    "That is Master Holt's chair. There is a goose feather on it. It is not the right one, and it breaks under you."
    ]
   ],
   "speaker": "narrator",
@@ -30710,12 +30169,12 @@
   "src": "world/hollow_lower:_tick_loop"
  },
  {
-  "id": "28d47d9b1632",
-  "text": "Flick: \"Your copy is still standing up there, waiting for you. So now the stairs have an end!\"",
+  "id": "873a68a6fc60",
+  "text": "Flick: \"Look, I can see the bottom!\"",
   "parts": [
    [
     "flick",
-    "Your copy is still standing up there, waiting for you. So now the stairs have an end!"
+    "Look, I can see the bottom!"
    ]
   ],
   "speaker": "flick",
@@ -31325,12 +30784,12 @@
   "src": "world/hollow_middle:_ledge3"
  },
  {
-  "id": "4bdddb29114e",
-  "text": "Someone has swept the floor. There are neat little piles of ash, with a ring and a number around each one.\n\nThe last pile has no ring yet. It is about as much ash as you would leave behind.",
+  "id": "c15a526f50a9",
+  "text": "Someone has swept the floor. There are neat little piles of ash, with a ring around each one.\n\nEach pile is about as much ash as you would leave behind.",
   "parts": [
    [
     "narrator",
-    "Someone has swept the floor. There are neat little piles of ash, with a ring and a number around each one.\n\nThe last pile has no ring yet. It is about as much ash as you would leave behind."
+    "Someone has swept the floor. There are neat little piles of ash, with a ring around each one.\n\nEach pile is about as much ash as you would leave behind."
    ]
   ],
   "speaker": "narrator",
@@ -31338,12 +30797,12 @@
   "src": "world/hollow_middle:_swept"
  },
  {
-  "id": "1d9893ad4d0e",
-  "text": "Flick: \"Please walk around them, Ember. I think those are all you.\"",
+  "id": "78ff2f1092ff",
+  "text": "Flick: \"Please walk around them, Ember.\"",
   "parts": [
    [
     "flick",
-    "Please walk around them, Ember. I think those are all you."
+    "Please walk around them, Ember."
    ]
   ],
   "speaker": "flick",
@@ -31836,12 +31295,12 @@
   "src": "world/hollow_upper:T_FONT"
  },
  {
-  "id": "4a07528ec162",
-  "text": "IT TAKES THREE TO KEEP IT BURNING.\n\nTwo stand on the bellows, and one goes up the middle.",
+  "id": "5b7ad4964775",
+  "text": "IT TAKES THREE TO KEEP IT BURNING.\n\nI only ever had myself.",
   "parts": [
    [
     "narrator",
-    "IT TAKES THREE TO KEEP IT BURNING.\n\nTwo stand on the bellows, and one goes up the middle."
+    "IT TAKES THREE TO KEEP IT BURNING.\n\nI only ever had myself."
    ]
   ],
   "speaker": "narrator",
@@ -32091,12 +31550,12 @@
   "src": "world/hollow_upper:_on_peg"
  },
  {
-  "id": "6a56f8ac7185",
-  "text": "Flick: \"Somebody has to stay here to keep it open. But we both want to go through!\"",
+  "id": "9355684fc677",
+  "text": "Flick: \"But we both want to go through!\"",
   "parts": [
    [
     "flick",
-    "Somebody has to stay here to keep it open. But we both want to go through!"
+    "But we both want to go through!"
    ]
   ],
   "speaker": "flick",
@@ -32143,12 +31602,12 @@
   "src": "world/hollow_upper:_bars_"
  },
  {
-  "id": "892b5ac86c92",
-  "text": "Flick: \"There's another plate like this one, on the OTHER side of the bars.\"",
+  "id": "01d1880dad17",
+  "text": "Flick: \"It moved! It nearly opened!\"",
   "parts": [
    [
     "flick",
-    "There's another plate like this one, on the OTHER side of the bars."
+    "It moved! It nearly opened!"
    ]
   ],
   "speaker": "flick",
@@ -32156,12 +31615,12 @@
   "src": "world/hollow_upper:_bars_"
  },
  {
-  "id": "a3c801bf0eae",
-  "text": "Flick: \"The plate is on this side, and the door is way over there. How can we do both?\"",
+  "id": "7862de7c195d",
+  "text": "Flick: \"I don't like these bars. It feels like being in a cage.\"",
   "parts": [
    [
     "flick",
-    "The plate is on this side, and the door is way over there. How can we do both?"
+    "I don't like these bars. It feels like being in a cage."
    ]
   ],
   "speaker": "flick",
@@ -32351,12 +31810,12 @@
   "src": "world/hollow_upper:_forge"
  },
  {
-  "id": "a0f06f2d3606",
-  "text": "The fire goes out again. It only burns while someone stands on the bellows.",
+  "id": "c1736e6aba87",
+  "text": "The bellows stop, and the fire goes out again.",
   "parts": [
    [
     "narrator",
-    "The fire goes out again. It only burns while someone stands on the bellows."
+    "The bellows stop, and the fire goes out again."
    ]
   ],
   "speaker": "narrator",
@@ -32364,12 +31823,12 @@
   "src": "world/hollow_upper:_forge_heat"
  },
  {
-  "id": "12abd3a90d6b",
-  "text": "Flick: \"We need THREE people! I'm too light, so I don't count.\"",
+  "id": "dbb387ea235b",
+  "text": "Flick: \"Oh no! It was just getting warm.\"",
   "parts": [
    [
     "flick",
-    "We need THREE people! I'm too light, so I don't count."
+    "Oh no! It was just getting warm."
    ]
   ],
   "speaker": "flick",
@@ -33865,12 +33324,12 @@
   "src": "world/medal:SAYS"
  },
  {
-  "id": "77b56bff21a4",
-  "text": "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nWake them, one at a time, and walk each to its vigil. The needle in the floor points north.",
+  "id": "c5697d5d863c",
+  "text": "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nEach one longs for its own vigil. The needle in the floor points north.",
   "parts": [
    [
     "narrator",
-    "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nWake them, one at a time, and walk each to its vigil. The needle in the floor points north."
+    "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nEach one longs for its own vigil. The needle in the floor points north."
    ]
   ],
   "speaker": "narrator",
@@ -33930,12 +33389,12 @@
   "src": "world/shrine:LAMP_EAST"
  },
  {
-  "id": "1605af7602ed",
-  "text": "THE HALL OF THE REFLECTION\n\nThis hall is a mirror of the other one. What burns there must burn here.\n\nThe needle in the floor of each hall points north.\n\nIf you light a wrong lamp, all of them go out.",
+  "id": "c394f648fa10",
+  "text": "THE HALL OF THE REFLECTION\n\nWhat burns in the other hall burns here,\nthe way still water would show it.",
   "parts": [
    [
     "narrator",
-    "THE HALL OF THE REFLECTION\n\nThis hall is a mirror of the other one. What burns there must burn here.\n\nThe needle in the floor of each hall points north.\n\nIf you light a wrong lamp, all of them go out."
+    "THE HALL OF THE REFLECTION\n\nWhat burns in the other hall burns here,\nthe way still water would show it."
    ]
   ],
   "speaker": "narrator",
@@ -34125,12 +33584,12 @@
   "src": "world/shrine:hint"
  },
  {
-  "id": "44091a736243",
-  "text": "Flick: \"Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom.\"",
+  "id": "b1f00ac84cce",
+  "text": "Flick: \"This water isn't like the lake. It's so still, and so dark. Please don't fall in, okay?\"",
   "parts": [
    [
     "flick",
-    "Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom."
+    "This water isn't like the lake. It's so still, and so dark. Please don't fall in, okay?"
    ]
   ],
   "speaker": "flick",
@@ -34177,12 +33636,12 @@
   "src": "world/shrine:watchers_done"
  },
  {
-  "id": "6dda5094d4af",
-  "text": "You lift the bar, and the door opens. The hall of the watchers is on the other side. Now you have a short way back.",
+  "id": "153fe98d6876",
+  "text": "You lift the bar, and the door opens. The hall of the watchers is on the other side.",
   "parts": [
    [
     "narrator",
-    "You lift the bar, and the door opens. The hall of the watchers is on the other side. Now you have a short way back."
+    "You lift the bar, and the door opens. The hall of the watchers is on the other side."
    ]
   ],
   "speaker": "narrator",
@@ -34229,25 +33688,12 @@
   "src": "world/shrine:_on_lamp"
  },
  {
-  "id": "151d9e06d27a",
-  "text": "Flick: \"That's not how it looked in the other room, is it?\"",
+  "id": "085bec29852d",
+  "text": "Flick: \"Oh no, all of them? They were so pretty.\"",
   "parts": [
    [
     "flick",
-    "That's not how it looked in the other room, is it?"
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 3,
-  "src": "world/shrine:_on_lamp"
- },
- {
-  "id": "024c44773b34",
-  "text": "Flick: \"When I look in a mirror, my left wing is on the wrong side.\"",
-  "parts": [
-   [
-    "flick",
-    "When I look in a mirror, my left wing is on the wrong side."
+    "Oh no, all of them? They were so pretty."
    ]
   ],
   "speaker": "flick",
@@ -34840,12 +34286,12 @@
   "src": "world/shrine_deeps:build_mill"
  },
  {
-  "id": "5a24d8c3eabd",
-  "text": "You lift the bar, and the door opens. The Tide Cistern is on the other side. Now you have a short way back.",
+  "id": "9f2f1c8a3c0c",
+  "text": "You lift the bar, and the door opens. The Tide Cistern is on the other side.",
   "parts": [
    [
     "narrator",
-    "You lift the bar, and the door opens. The Tide Cistern is on the other side. Now you have a short way back."
+    "You lift the bar, and the door opens. The Tide Cistern is on the other side."
    ]
   ],
   "speaker": "narrator",
@@ -34944,12 +34390,12 @@
   "src": "world/shrine_watchers:WAKE"
  },
  {
-  "id": "fddcbe8038e6",
-  "text": "This is not the right place for the heron. It wants to go where the sun rises.",
+  "id": "dcb7b8cc2256",
+  "text": "The heron looks around and shakes its head. It does not want to stay here.",
   "parts": [
    [
     "narrator",
-    "This is not the right place for the heron. It wants to go where the sun rises."
+    "The heron looks around and shakes its head. It does not want to stay here."
    ]
   ],
   "speaker": "narrator",
@@ -34957,12 +34403,12 @@
   "src": "world/shrine_watchers:WRONG"
  },
  {
-  "id": "634004d2dde8",
-  "text": "This is not the right place for the frog. It sings at the END of the day, when the sun goes down.",
+  "id": "e06a1cfa0f94",
+  "text": "The frog looks around and puffs itself up. It does not want to stay here.",
   "parts": [
    [
     "narrator",
-    "This is not the right place for the frog. It sings at the END of the day, when the sun goes down."
+    "The frog looks around and puffs itself up. It does not want to stay here."
    ]
   ],
   "speaker": "narrator",
@@ -34970,12 +34416,12 @@
   "src": "world/shrine_watchers:WRONG"
  },
  {
-  "id": "c9945c8af22b",
-  "text": "This is not the right place for the fish. It wants to go where the river goes, to the sea.",
+  "id": "0659d9d04742",
+  "text": "The fish swims in a circle and comes back to you. It does not want to stay here.",
   "parts": [
    [
     "narrator",
-    "This is not the right place for the fish. It wants to go where the river goes, to the sea."
+    "The fish swims in a circle and comes back to you. It does not want to stay here."
    ]
   ],
   "speaker": "narrator",
@@ -34983,12 +34429,12 @@
   "src": "world/shrine_watchers:WRONG"
  },
  {
-  "id": "b067e20218f8",
-  "text": "This is not the right place for the owl. It wants to watch the star that never moves.",
+  "id": "dec52ac34e0a",
+  "text": "The owl looks up and closes its eye again. It does not want to stay here.",
   "parts": [
    [
     "narrator",
-    "This is not the right place for the owl. It wants to watch the star that never moves."
+    "The owl looks up and closes its eye again. It does not want to stay here."
    ]
   ],
   "speaker": "narrator",
@@ -37265,12 +36711,12 @@
   "src": "world/understair:_build_root"
  },
  {
-  "id": "da9917650e42",
-  "text": "THE FERRY\n\nPlease wake the ferryman. The water gate opens only for him.",
+  "id": "ff82fa6c9d5a",
+  "text": "THE FERRY",
   "parts": [
    [
     "narrator",
-    "THE FERRY\n\nPlease wake the ferryman. The water gate opens only for him."
+    "THE FERRY"
    ]
   ],
   "speaker": "narrator",
@@ -37972,12 +37418,12 @@
   "src": "world/understair_niches:T_SHELL"
  },
  {
-  "id": "dab0fab43a37",
-  "text": "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first.",
+  "id": "d23834a7c0ea",
+  "text": "THE BIG LAMP\n\nOne goes down, and one comes up.",
   "parts": [
    [
     "narrator",
-    "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first."
+    "THE BIG LAMP\n\nOne goes down, and one comes up."
    ]
   ],
   "speaker": "narrator",
@@ -38753,12 +38199,12 @@
   "src": "world/understair_streets:_well"
  },
  {
-  "id": "e00a9354bb40",
-  "text": "WEST: the family graves. Please knock first.\nEAST: the garden. The door will not open while its lamp is on.",
+  "id": "44c77e9cdfa9",
+  "text": "WEST: the family graves.\nEAST: the garden.",
   "parts": [
    [
     "narrator",
-    "WEST: the family graves. Please knock first.\nEAST: the garden. The door will not open while its lamp is on."
+    "WEST: the family graves.\nEAST: the garden."
    ]
   ],
   "speaker": "narrator",
@@ -38766,12 +38212,12 @@
   "src": "world/understair_streets:_well"
  },
  {
-  "id": "678686eef775",
-  "text": "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.",
+  "id": "36fbde296326",
+  "text": "WEST: the chapel. Ring first.\nEAST: the bell workshop.\nSOUTH: the bearers.",
   "parts": [
    [
     "narrator",
-    "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them."
+    "WEST: the chapel. Ring first.\nEAST: the bell workshop.\nSOUTH: the bearers."
    ]
   ],
   "speaker": "narrator",
@@ -38792,12 +38238,12 @@
   "src": "world/understair_streets:_well"
  },
  {
-  "id": "ee7a9eb7beef",
-  "text": "THIS DOOR ONLY OPENS WHEN ALL FOUR BIG LAMPS ARE OUT.",
+  "id": "17751ffd507f",
+  "text": "THE LONG SLEEP\n\nNobody can sleep with the lights on.",
   "parts": [
    [
     "narrator",
-    "THIS DOOR ONLY OPENS WHEN ALL FOUR BIG LAMPS ARE OUT."
+    "THE LONG SLEEP\n\nNobody can sleep with the lights on."
    ]
   ],
   "speaker": "narrator",
@@ -38974,12 +38420,12 @@
   "src": "world/understair_streets:_tallows"
  },
  {
-  "id": "379aa8c9d049",
-  "text": "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE.",
+  "id": "67b66e5df23a",
+  "text": "THE SOUNDING FLOOR\n\nThere is water under all of it, except one place.\nThe three bells agree on where that is.\n\nThe iron is thin. PLEASE DO NOT JUMP.",
   "parts": [
    [
     "narrator",
-    "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE."
+    "THE SOUNDING FLOOR\n\nThere is water under all of it, except one place.\nThe three bells agree on where that is.\n\nThe iron is thin. PLEASE DO NOT JUMP."
    ]
   ],
   "speaker": "narrator",
@@ -39104,12 +38550,12 @@
   "src": "world/understair_works:T_VESTRY"
  },
  {
-  "id": "688c11e62243",
-  "text": "THE SCALE HOUSE\n\nHook the lamp to lift it.",
+  "id": "550ca97a2e88",
+  "text": "THE SCALE HOUSE",
   "parts": [
    [
     "narrator",
-    "THE SCALE HOUSE\n\nHook the lamp to lift it."
+    "THE SCALE HOUSE"
    ]
   ],
   "speaker": "narrator",
@@ -39169,12 +38615,12 @@
   "src": "world/understair_works:_tick_wet"
  },
  {
-  "id": "afdaf58264ef",
-  "text": "Flick: \"Two circles cross in two places. That's not fair!\"",
+  "id": "1cab08222524",
+  "text": "Flick: \"I'm all wet AGAIN! That's not fair!\"",
   "parts": [
    [
     "flick",
-    "Two circles cross in two places. That's not fair!"
+    "I'm all wet AGAIN! That's not fair!"
    ]
   ],
   "speaker": "flick",
@@ -39584,12 +39030,12 @@
   "src": "world/understair_works:_tick_three"
  },
  {
-  "id": "d7ab6c2c2a98",
-  "text": "The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate.",
+  "id": "582933fe35f7",
+  "text": "The chain is already hooked on.",
   "parts": [
    [
     "narrator",
-    "The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate."
+    "The chain is already hooked on."
    ]
   ],
   "speaker": "narrator",
@@ -39863,71 +39309,6 @@
    [
     "narrator",
     "You rang 9 strokes, but there are only six watches. Nobody comes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_tick_bell"
- },
- {
-  "id": "408bb112121b",
-  "text": "You rang one stroke, for the watch of the candle. Nobody comes. The orders say TWO watches after the gates were shut.",
-  "parts": [
-   [
-    "narrator",
-    "You rang one stroke, for the watch of the candle. Nobody comes. The orders say TWO watches after the gates were shut."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_tick_bell"
- },
- {
-  "id": "308b9445a61c",
-  "text": "You rang two strokes, for the watch of the hound. Nobody comes. That was the watch that SHUT the gates.",
-  "parts": [
-   [
-    "narrator",
-    "You rang two strokes, for the watch of the hound. Nobody comes. That was the watch that SHUT the gates."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_tick_bell"
- },
- {
-  "id": "394703951a60",
-  "text": "You rang three strokes, for the watch of the owl. Nobody comes. That is only ONE watch after the gates were shut. The orders say TWO.",
-  "parts": [
-   [
-    "narrator",
-    "You rang three strokes, for the watch of the owl. Nobody comes. That is only ONE watch after the gates were shut. The orders say TWO."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_tick_bell"
- },
- {
-  "id": "9b762b65b5dd",
-  "text": "You rang five strokes, for the watch of the cat. Nobody comes. The orders say TWO watches after the gates were shut.",
-  "parts": [
-   [
-    "narrator",
-    "You rang five strokes, for the watch of the cat. Nobody comes. The orders say TWO watches after the gates were shut."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_tick_bell"
- },
- {
-  "id": "40d2326b83fe",
-  "text": "You rang six strokes, for the watch of the cock. Nobody comes. The orders say TWO watches after the gates were shut.",
-  "parts": [
-   [
-    "narrator",
-    "You rang six strokes, for the watch of the cock. Nobody comes. The orders say TWO watches after the gates were shut."
    ]
   ],
   "speaker": "narrator",
@@ -41368,337 +40749,12 @@
   "src": "world/keep_yards:_home"
  },
  {
-  "id": "1c75386f265c",
-  "text": "You found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
+  "id": "4ae7b8a86bfb",
+  "text": "MEDALLION OF THE OPEN HAND\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
   "parts": [
    [
     "narrator",
-    "You found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "72bd2c2edbd6",
-  "text": "A silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "A silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "9994cadae28c",
-  "text": "A heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "A heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "fd0a7816aa4b",
-  "text": "A green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "A green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "68e71f15609d",
-  "text": "A steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "A steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "cedfe396f4e3",
-  "text": "A pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "A pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "c48ba4c432cb",
-  "text": "A violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "A violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "83e9c372dff1",
-  "text": "The last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "The last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:SAYS"
- },
- {
-  "id": "500422a2dbad",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "85546625fe73",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "ce925dc9a3cb",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "b3375a1aa3b2",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "522f43f82b12",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "7a3d55936608",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "cd7ec496c56a",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "be999eb65301",
-  "text": "MEDALLION OF THE FIRST FIRE\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE FIRST FIRE\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "e965e2938712",
-  "text": "MEDALLION OF STILL WATER\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "ca8d091f3467",
-  "text": "MEDALLION OF STILL WATER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "5b03d5854f70",
-  "text": "MEDALLION OF STILL WATER\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "76c487094e26",
-  "text": "MEDALLION OF STILL WATER\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "0841bc21fe76",
-  "text": "MEDALLION OF STILL WATER\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "2f5f02384f8b",
-  "text": "MEDALLION OF STILL WATER\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "75d59517a8cd",
-  "text": "MEDALLION OF STILL WATER\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "721288bd6dc5",
-  "text": "MEDALLION OF STILL WATER\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF STILL WATER\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "2b0e78bea855",
-  "text": "MEDALLION OF THE HAMMER\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "b9857d0c53dc",
-  "text": "MEDALLION OF THE HAMMER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
+    "MEDALLION OF THE OPEN HAND\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
    ]
   ],
   "speaker": "narrator",
@@ -41719,220 +40775,12 @@
   "src": "world/medal:give"
  },
  {
-  "id": "4dcb774e153b",
-  "text": "MEDALLION OF THE HAMMER\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "1616181cd53d",
-  "text": "MEDALLION OF THE HAMMER\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "13a038df6820",
-  "text": "MEDALLION OF THE HAMMER\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "62baaaa0e500",
-  "text": "MEDALLION OF THE HAMMER\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "9252c50c9171",
-  "text": "MEDALLION OF THE HAMMER\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HAMMER\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "d7acf76f030c",
-  "text": "MEDALLION OF THE NEST\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "dcc644c82f2a",
-  "text": "MEDALLION OF THE NEST\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "d4a7434ba87c",
-  "text": "MEDALLION OF THE NEST\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
   "id": "a1beb288ff53",
   "text": "MEDALLION OF THE NEST\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
   "parts": [
    [
     "narrator",
     "MEDALLION OF THE NEST\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "c38235328ab2",
-  "text": "MEDALLION OF THE NEST\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "da17899c6af9",
-  "text": "MEDALLION OF THE NEST\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "5c170e6e03a0",
-  "text": "MEDALLION OF THE NEST\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "81dce0c39bd0",
-  "text": "MEDALLION OF THE NEST\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE NEST\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "5207bc55fbff",
-  "text": "MEDALLION OF THE HELD GATE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HELD GATE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "50aaca59abea",
-  "text": "MEDALLION OF THE HELD GATE\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HELD GATE\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "a91e23974b96",
-  "text": "MEDALLION OF THE HELD GATE\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HELD GATE\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "c51d866fc325",
-  "text": "MEDALLION OF THE HELD GATE\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HELD GATE\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
    ]
   ],
   "speaker": "narrator",
@@ -41953,12 +40801,12 @@
   "src": "world/medal:give"
  },
  {
-  "id": "92f0baef0a30",
-  "text": "MEDALLION OF THE HELD GATE\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
+  "id": "500422a2dbad",
+  "text": "MEDALLION OF THE FIRST FIRE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
   "parts": [
    [
     "narrator",
-    "MEDALLION OF THE HELD GATE\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
+    "MEDALLION OF THE FIRST FIRE\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
    ]
   ],
   "speaker": "narrator",
@@ -41966,324 +40814,12 @@
   "src": "world/medal:give"
  },
  {
-  "id": "82b87fa047be",
-  "text": "MEDALLION OF THE HELD GATE\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
+  "id": "ca8d091f3467",
+  "text": "MEDALLION OF STILL WATER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
   "parts": [
    [
     "narrator",
-    "MEDALLION OF THE HELD GATE\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "2c35ee83ba2f",
-  "text": "MEDALLION OF THE HELD GATE\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE HELD GATE\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "1130225c49f8",
-  "text": "MEDALLION OF THE OPEN HAND\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "8b1d92405e6b",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "fd6e3c885d53",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "99d088f1d96d",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "e29af7aa6cc1",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "4ae7b8a86bfb",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "e55708c1a733",
-  "text": "MEDALLION OF THE OPEN HAND\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "b7b479fff602",
-  "text": "MEDALLION OF THE OPEN HAND\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE OPEN HAND\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "c96d64609976",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "3d9fbf7862e3",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "f51cb7b6902a",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "1634c055863d",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "731d4894bd72",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "3eb7f676ab7c",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "28f13300a6b1",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "c4911a2c6f0b",
-  "text": "MEDALLION OF THE LONG NIGHT\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE LONG NIGHT\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "6db5abddf674",
-  "text": "MEDALLION OF THE TWO HALVES\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nYou found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "fa6e97f6cc77",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "a5b88fb2ed21",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "fff24feb3155",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "6effa24b9d17",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA steel medallion in the shape of a shield. It shows two hands holding a gate shut.\n\nThe hands are worn smooth. The soldiers must have touched them for luck before they went home."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "a9d5a8d81b8c",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA pale gold medallion in the shape of a kite. It is so thin that it weighs almost nothing.\n\nIt shows an open hand, and a small bird flying away from it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/medal:give"
- },
- {
-  "id": "599d89fcaf87",
-  "text": "MEDALLION OF THE TWO HALVES\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
-  "parts": [
-   [
-    "narrator",
-    "MEDALLION OF THE TWO HALVES\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
+    "MEDALLION OF STILL WATER\n\nA silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it."
    ]
   ],
   "speaker": "narrator",
@@ -42297,6 +40833,19 @@
    [
     "narrator",
     "MEDALLION OF THE TWO HALVES\n\nThe last of the eight medallions. One half is grey, and the other half is bright red.\n\nIt was broken once, and somebody mended it with gold."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 4,
+  "src": "world/medal:give"
+ },
+ {
+  "id": "28f13300a6b1",
+  "text": "MEDALLION OF THE LONG NIGHT\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes.",
+  "parts": [
+   [
+    "narrator",
+    "MEDALLION OF THE LONG NIGHT\n\nA violet medallion in the shape of a bell. It shows a lamp under the moon and the stars.\n\nIf you hold it to your ear, it hums. You know the tune. You hum it yourself sometimes."
    ]
   ],
   "speaker": "narrator",

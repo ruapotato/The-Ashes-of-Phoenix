@@ -31,7 +31,7 @@ const LIDS: Array = [
 const RIGHT_LID := 4
 const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING, PLEASE USE THE STAIRS."
 const T_SHELL := "THIN FLOOR\n\nPlease walk around by the rail."
-const T_PANS := "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first."
+const T_PANS := "THE BIG LAMP\n\nOne goes down, and one comes up."
 const T_GARDEN := "THE NIGHT GARDEN\n\nPale vines open in the DARK. Gold vines open in the LIGHT."
 const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl, a lantern. The baker, a bread shovel. The gravekeeper, a spade.\n---\nTheir hands are empty in the painting."
 

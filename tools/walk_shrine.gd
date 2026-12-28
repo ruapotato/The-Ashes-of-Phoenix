@@ -2263,11 +2263,12 @@ func _extras() -> void:
 	await _clear()
 	sh._lamps_west[4].on_flare(sh._lamps_west[4].global_position + Vector3(0, 1.15, 0))
 	await _wait(130)
+	var told := false
 	var hinted := false
 	for m in messages:
-		if m.contains("When I look in a mirror"):
-			hinted = true
-	_x("lamps: Flick gives the mirror hint after the second wrong flame", hinted)
+		told = told or m.contains("That was the wrong lamp")
+		hinted = hinted or m.contains("mirror")
+	_x("lamps: a second wrong flame says so, and nobody explains the mirror", told and not hinted)
 	await _clear()
 	for k: int in [3, 1, 0]:
 		sh._lamps_west[k].on_flare(sh._lamps_west[k].global_position + Vector3(0, 1.15, 0))
