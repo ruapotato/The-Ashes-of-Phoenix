@@ -27,8 +27,10 @@ static var holding := false:
 		holding = v
 		_lock.lock()
 		_held.clear()
+		_same.clear()
 		_lock.unlock()
 static var _held: Dictionary = {}          # [the mesh's instance id, surface] -> its arrays
+static var _same: Dictionary = {}          # what was asked for (var_to_bytes) -> the mesh that was made of it: a place is full of twins
 static var _lock := Mutex.new()            # (some places make their meshes on several cores)
 
 
@@ -66,6 +68,22 @@ static func made(arr: Array) -> ArrayMesh:
 	if holding:
 		_lock.lock()
 		_held[[m.get_instance_id(), 0]] = arr
+		_lock.unlock()
+	return m
+
+
+## The mesh made of just these numbers since the making of this place began, or null.
+static func _twin(key: PackedByteArray) -> ArrayMesh:
+	_lock.lock()
+	var m: ArrayMesh = _same.get(key)
+	_lock.unlock()
+	return m
+
+
+static func _first(key: PackedByteArray, m: ArrayMesh) -> ArrayMesh:
+	if holding:
+		_lock.lock()
+		_same[key] = m
 		_lock.unlock()
 	return m
 
@@ -207,11 +225,26 @@ static func build(verts: PackedVector3Array, uvs: PackedVector2Array, idx: Packe
 ## radii: one entry per point, float or Vector2(width, depth). Width lies along `hint`.
 ## UV.y runs 0 -> 1 from the first point to the last.
 static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint: Vector3 = Vector3.RIGHT, cap_start: bool = true, cap_end: bool = true) -> ArrayMesh:
+	if not holding:
+		return _tube(points, radii, segs, hint, cap_start, cap_end)
+	var key: PackedByteArray = var_to_bytes(["tube", points, radii, segs, hint, cap_start, cap_end])
+	var twin: ArrayMesh = _twin(key)
+	return twin if twin != null else _first(key, _tube(points, radii, segs, hint, cap_start, cap_end))
+
+
+static func _tube(points: PackedVector3Array, radii: Array, segs: int, hint: Vector3, cap_start: bool, cap_end: bool) -> ArrayMesh:
 	var n: int = points.size()
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
 	var nrm := Vector3.ZERO
+	var ct := PackedFloat64Array()          # (once round, the same for every ring)
+	var sn := PackedFloat64Array()
+	var part := PackedFloat32Array()
+	for j in segs:
+		ct.append(cos(TAU * j / segs))
+		sn.append(sin(TAU * j / segs))
+		part.append(float(j) / segs)
 	for i in n:
 		var t: Vector3
 		if i == 0:
@@ -231,10 +264,11 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 		var bin: Vector3 = t.cross(nrm)
 		var rv: Variant = radii[i]
 		var r: Vector2 = rv if rv is Vector2 else Vector2(rv, rv)
+		var mid_: Vector3 = points[i]
+		var down: float = float(i) / (n - 1)
 		for j in segs:
-			var a: float = TAU * j / segs
-			verts.append(points[i] + nrm * cos(a) * r.x + bin * sin(a) * r.y)
-			uvs.append(Vector2(float(j) / segs, float(i) / (n - 1)))
+			verts.append(mid_ + nrm * ct[j] * r.x + bin * sn[j] * r.y)
+			uvs.append(Vector2(part[j], down))
 	# what it is like to walk round it, for the surface (see the top of this file)
 	var far := PackedFloat32Array([0.0])
 	var girth := 0.0
@@ -308,7 +342,9 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 			tan.append_array(axf)
 		for j in segs:
 			var k: int = (j + 1) % segs
-			idx.append_array(PackedInt32Array([from + segs, from + j, from + k] if e == 0 else [from + segs, from + k, from + j]))
+			idx.append(from + segs)
+			idx.append(from + (j if e == 0 else k))
+			idx.append(from + (k if e == 0 else j))
 	return _tube_mesh(verts, uvs, idx, uv2, tan, twin, seam)
 
 
@@ -501,6 +537,14 @@ static func shaped_plank(length: float, w0: float, w1: float, thick: float) -> A
 
 
 static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, seed_: int = 1) -> ArrayMesh:
+	if not holding:
+		return _round_box(size, round, rough, seed_)
+	var key: PackedByteArray = var_to_bytes(["box", size, round, rough, seed_])
+	var twin: ArrayMesh = _twin(key)
+	return twin if twin != null else _first(key, _round_box(size, round, rough, seed_))
+
+
+static func _round_box(size: Vector3, round: float, rough: float, seed_: int) -> ArrayMesh:
 	var h: Vector3 = size * 0.5
 	var r: float = minf(round, minf(h.x, minf(h.y, h.z)) * 0.9)
 	var noise := FastNoiseLite.new()
@@ -510,8 +554,12 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var idx := PackedInt32Array()
+	idx.resize(6 * 5 * 5 * 6)
+	var at := 0
 	var uv2 := PackedVector2Array()
 	var tan := PackedFloat32Array()
+	var low := Vector3(-(h.x - r), -(h.y - r), -(h.z - r))
+	var high := Vector3(h.x - r, h.y - r, h.z - r)
 	var own: int = int(absf(size.x * 31.0 + size.y * 17.0 + size.z * 47.0)) + seed_ * 5
 	var axes: Array = [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
 		[Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
@@ -547,7 +595,7 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 		for j in 6:
 			for i in 6:
 				var q: Vector3 = n * hn + u * us[i] + v * vs[j]
-				var c := Vector3(clampf(q.x, -(h.x - r), h.x - r), clampf(q.y, -(h.y - r), h.y - r), clampf(q.z, -(h.z - r), h.z - r))
+				var c: Vector3 = q.clamp(low, high)
 				var d: Vector3 = (q - c).normalized()
 				var pnt: Vector3 = c + d * r
 				if rough > 0.0:
@@ -562,12 +610,18 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 				var b0: int = a0 + 1
 				var c0: int = a0 + 6
 				var d0: int = c0 + 1
-				for t: Array in [[a0, b0, c0], [b0, d0, c0]]:
-					var fn: Vector3 = (verts[t[2]] - verts[t[0]]).cross(verts[t[1]] - verts[t[0]])
-					if fn.dot(n) < 0.0:
-						idx.append_array(PackedInt32Array([t[0], t[2], t[1]]))
-					else:
-						idx.append_array(PackedInt32Array(t))
+				var pa: Vector3 = verts[a0]
+				var pb: Vector3 = verts[b0]
+				var pc: Vector3 = verts[c0]
+				var back: bool = (pc - pa).cross(pb - pa).dot(n) < 0.0
+				idx[at] = a0
+				idx[at + 1] = c0 if back else b0
+				idx[at + 2] = b0 if back else c0
+				back = (pc - pb).cross(verts[d0] - pb).dot(n) < 0.0
+				idx[at + 3] = b0
+				idx[at + 4] = c0 if back else d0
+				idx[at + 5] = d0 if back else c0
+				at += 6
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
@@ -581,6 +635,14 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 
 ## Lumpy organic sphere (radius ~1): tree canopies, bushes, smooth boulders.
 static func blob(seed_: int = 1, lump: float = 0.28, freq: float = 1.3, flat_bottom: float = 0.0) -> ArrayMesh:
+	if not holding:
+		return _blob(seed_, lump, freq, flat_bottom)
+	var key: PackedByteArray = var_to_bytes(["blob", seed_, lump, freq, flat_bottom])
+	var twin: ArrayMesh = _twin(key)
+	return twin if twin != null else _first(key, _blob(seed_, lump, freq, flat_bottom))
+
+
+static func _blob(seed_: int, lump: float, freq: float, flat_bottom: float) -> ArrayMesh:
 	var noise := FastNoiseLite.new()
 	noise.seed = seed_
 	noise.frequency = freq

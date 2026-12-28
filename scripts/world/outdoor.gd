@@ -203,7 +203,7 @@ func build_terrain() -> void:
 	var body := StaticBody3D.new()
 	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = MeshKit.trimesh(mesh)
 	body.add_child(cs)
 	body.add_child(mi)
 	add_child(body)

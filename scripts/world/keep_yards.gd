@@ -295,7 +295,7 @@ static func _horse() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var add := func(pts: Array, r: Array, n: int = 10) -> void:
-		st.append_from(MeshKit.tube(PackedVector3Array(pts), r, n), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array(pts), r, n))
 	add.call([Vector3(0, 1.12, -0.85), Vector3(0, 1.18, -0.55), Vector3(0, 1.10, 0.0), Vector3(0, 1.14, 0.5), Vector3(0, 1.22, 0.78)], [Vector2(0.14, 0.16), Vector2(0.31, 0.33), Vector2(0.30, 0.31), Vector2(0.28, 0.32), Vector2(0.16, 0.2)], 12)
 	add.call([Vector3(0, 1.18, 0.62), Vector3(0, 1.52, 0.92), Vector3(0, 1.82, 1.08), Vector3(0, 1.92, 1.16)], [Vector2(0.17, 0.25), Vector2(0.12, 0.19), Vector2(0.10, 0.15), Vector2(0.08, 0.10)])
 	add.call([Vector3(0, 1.93, 1.06), Vector3(0, 1.84, 1.28), Vector3(0, 1.68, 1.50), Vector3(0, 1.60, 1.60)], [Vector2(0.09, 0.11), Vector2(0.10, 0.12), Vector2(0.07, 0.08), Vector2(0.06, 0.06)])
@@ -318,12 +318,12 @@ static func _hound() -> ArrayMesh:
 		var a: float = k * 0.46 - 0.4
 		pts.append(Vector3(cos(a) * 0.42, 0.20 + sin(k * 0.35) * 0.03, sin(a) * 0.42))
 		r.append([0.05, 0.14, 0.20, 0.21, 0.19, 0.19, 0.18, 0.13, 0.11, 0.05][k])
-	st.append_from(MeshKit.tube(pts, r, 10, Vector3.UP), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, MeshKit.tube(pts, r, 10, Vector3.UP))
 	var h: Vector3 = pts[8]
-	st.append_from(WorldProps.ball(), 0, Transform3D(Basis.from_scale(Vector3(0.13, 0.11, 0.14)), h + Vector3(0.10, 0.06, 0)))
-	st.append_from(MeshKit.tube(PackedVector3Array([h + Vector3(0.12, 0.04, 0.04), h + Vector3(0.24, 0.0, 0.14)]), [0.07, 0.045], 7), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, WorldProps.ball(), Transform3D(Basis.from_scale(Vector3(0.13, 0.11, 0.14)), h + Vector3(0.10, 0.06, 0)))
+	MeshKit.add(st, MeshKit.tube(PackedVector3Array([h + Vector3(0.12, 0.04, 0.04), h + Vector3(0.24, 0.0, 0.14)]), [0.07, 0.045], 7))
 	for s: float in [-1.0, 1.0]:
-		st.append_from(MeshKit.tube(PackedVector3Array([h + Vector3(0.05, 0.13, s * 0.08), h + Vector3(0.06, 0.08, s * 0.17), h + Vector3(0.09, -0.01, s * 0.18)]), [Vector2(0.03, 0.02), Vector2(0.05, 0.02), Vector2(0.02, 0.01)], 5), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([h + Vector3(0.05, 0.13, s * 0.08), h + Vector3(0.06, 0.08, s * 0.17), h + Vector3(0.09, -0.01, s * 0.18)]), [Vector2(0.03, 0.02), Vector2(0.05, 0.02), Vector2(0.02, 0.01)], 5))
 	return st.commit()
 
 
@@ -521,10 +521,10 @@ func _on_floor(b: Node3D, at: Vector3) -> Vector3:
 static func _hen() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0.34, -0.26), Vector3(0, 0.24, -0.12), Vector3(0, 0.21, 0.04), Vector3(0, 0.27, 0.14), Vector3(0, 0.38, 0.19), Vector3(0, 0.43, 0.20)]), [Vector2(0.03, 0.09), Vector2(0.10, 0.11), Vector2(0.13, 0.13), Vector2(0.09, 0.09), Vector2(0.05, 0.05), Vector2(0.03, 0.03)], 9), 0, Transform3D.IDENTITY)
-	st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0.40, 0.22), Vector3(0, 0.38, 0.30)]), [0.025, 0.004], 5), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0.34, -0.26), Vector3(0, 0.24, -0.12), Vector3(0, 0.21, 0.04), Vector3(0, 0.27, 0.14), Vector3(0, 0.38, 0.19), Vector3(0, 0.43, 0.20)]), [Vector2(0.03, 0.09), Vector2(0.10, 0.11), Vector2(0.13, 0.13), Vector2(0.09, 0.09), Vector2(0.05, 0.05), Vector2(0.03, 0.03)], 9))
+	MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0.40, 0.22), Vector3(0, 0.38, 0.30)]), [0.025, 0.004], 5))
 	for sx: float in [-1.0, 1.0]:
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(sx * 0.05, 0.14, 0.02), Vector3(sx * 0.05, 0.0, 0.03)]), [0.012, 0.012], 4), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.05, 0.14, 0.02), Vector3(sx * 0.05, 0.0, 0.03)]), [0.012, 0.012], 4))
 	return st.commit()
 
 
@@ -560,8 +560,8 @@ func _slab(k: int) -> Mesh:
 				# a ring-headed stone
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				st.append_from(MeshKit.column([[-0.1, 0.22, 0.12], [0.85, 0.13, 0.09]], 8), 0, Transform3D.IDENTITY)
-				st.append_from(MeshKit.ring(0.27, 0.27, Vector2(0.075, 0.07), 20, 6), 0, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.10, 0)))
+				MeshKit.add(st, MeshKit.column([[-0.1, 0.22, 0.12], [0.85, 0.13, 0.09]], 8))
+				MeshKit.add(st, MeshKit.ring(0.27, 0.27, Vector2(0.075, 0.07), 20, 6), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 1.10, 0)))
 				return st.commit()
 		return MeshKit.round_box(Vector3(0.72, 0.30, 1.7), 0.10, 0.05, 9))
 
@@ -1010,16 +1010,16 @@ func _dead_trees() -> void:
 		var tall: float = 5.0 + v * 1.1
 		var lean := Vector3(0.5 - v * 0.4, 0, 0.3 * v)
 		var trunk := MeshKit.bezier(Vector3(0, -0.4, 0), Vector3(0.15, tall * 0.35, 0), lean * 0.7 + Vector3(-0.2, tall * 0.7, 0), lean + Vector3(0, tall, 0), 7)
-		st.append_from(MeshKit.tube(trunk, [0.46, 0.33, 0.28, 0.24, 0.20, 0.15, 0.10, 0.03], 8), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(trunk, [0.46, 0.33, 0.28, 0.24, 0.20, 0.15, 0.10, 0.03], 8))
 		lines.append(trunk)
 		for k in 7:
 			var from: Vector3 = trunk[2 + k % 5]
 			var o: Vector3 = KeepWards.dir(k * 2.4 + v)
 			var ln: float = 1.9 - (k % 5) * 0.18
 			var bough := MeshKit.bezier(from, from + o * ln * 0.4 + Vector3(0, 0.2, 0), from + o * ln * 0.8 + Vector3(0, 0.6, 0), from + o * ln + Vector3(0, 1.3, 0), 5)
-			st.append_from(MeshKit.tube(bough, [0.13, 0.11, 0.085, 0.06, 0.04, 0.01], 5), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(bough, [0.13, 0.11, 0.085, 0.06, 0.04, 0.01], 5))
 			for t in 2:
-				st.append_from(MeshKit.tube(PackedVector3Array([bough[3], bough[3] + (o.rotated(Vector3.UP, 1.0 - t * 2.0) + Vector3(0, 0.6, 0)) * 0.8]), [0.05, 0.008], 4), 0, Transform3D.IDENTITY)
+				MeshKit.add(st, MeshKit.tube(PackedVector3Array([bough[3], bough[3] + (o.rotated(Vector3.UP, 1.0 - t * 2.0) + Vector3(0, 0.6, 0)) * 0.8]), [0.05, 0.008], 4))
 		kinds.append(st.commit())
 	var xf: Array = [[], [], []]
 	var body := Grove.new()                # long dead: the blade goes through them in a few blows

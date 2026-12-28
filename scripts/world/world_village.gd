@@ -136,7 +136,7 @@ func _high_span() -> void:
 	for k in 3:
 		ti.append_array(PackedInt32Array([k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2]))
 	var walk := CollisionShape3D.new()
-	walk.shape = MeshKit.build(tv, tu, ti).create_trimesh_shape()
+	walk.shape = MeshKit.trimesh(MeshKit.build(tv, tu, ti))
 	(walk.shape as ConcavePolygonShape3D).backface_collision = true
 	body.add_child(walk)
 	var steps: int = 14

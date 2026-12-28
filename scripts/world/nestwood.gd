@@ -244,7 +244,7 @@ func _banks() -> void:
 			var fresh := SurfaceTool.new()
 			fresh.begin(Mesh.PRIMITIVE_TRIANGLES)
 			cells[key] = fresh
-		(cells[key] as SurfaceTool).append_from(MeshKit.tube(pts, radii, 6), 0, Transform3D.IDENTITY)
+		MeshKit.add((cells[key] as SurfaceTool), MeshKit.tube(pts, radii, 6))
 	for key2: Vector2i in cells:
 		part(self, (cells[key2] as SurfaceTool).commit(), bark)
 	var stones := 0
@@ -283,11 +283,11 @@ func _trees() -> void:
 	# a trunk with roots that grip the bank and a few bare boughs under the crown
 	var ts := SurfaceTool.new()
 	ts.begin(Mesh.PRIMITIVE_TRIANGLES)
-	ts.append_from(MeshKit.tube(MeshKit.bezier(Vector3(0, -0.06, 0), Vector3(0.3, 0.35, 0), Vector3(-0.3, 0.7, 0.2), Vector3(0, 1.0, 0), 6), [1.35, 0.95, 0.82, 0.74, 0.66, 0.56, 0.42], 8), 0, Transform3D.IDENTITY)
+	MeshKit.add(ts, MeshKit.tube(MeshKit.bezier(Vector3(0, -0.06, 0), Vector3(0.3, 0.35, 0), Vector3(-0.3, 0.7, 0.2), Vector3(0, 1.0, 0), 6), [1.35, 0.95, 0.82, 0.74, 0.66, 0.56, 0.42], 8))
 	for k in 5:
 		var a2: float = TAU * k / 5.0 + 0.3
 		var o := Vector3(cos(a2), 0, sin(a2))
-		ts.append_from(MeshKit.tube(PackedVector3Array([o * 0.6 + Vector3(0, 0.11, 0), o * 1.5 + Vector3(0, 0.045, 0), o * 2.7 + Vector3(0, -0.04, 0)]), [Vector2(0.45, 0.03), Vector2(0.34, 0.025), Vector2(0.1, 0.01)], 6), 0, Transform3D.IDENTITY)
+		MeshKit.add(ts, MeshKit.tube(PackedVector3Array([o * 0.6 + Vector3(0, 0.11, 0), o * 1.5 + Vector3(0, 0.045, 0), o * 2.7 + Vector3(0, -0.04, 0)]), [Vector2(0.45, 0.03), Vector2(0.34, 0.025), Vector2(0.1, 0.01)], 6))
 	var trunk: ArrayMesh = ts.commit()
 	var bark := Mats.toon(Color(0.27, 0.20, 0.15), {"kind": "bark", "color2": Color(0.36, 0.28, 0.20), "gradient": 1.0, "outline": 0.03, "grain": 0.55, "grain_scale": 1.6, "moss_amount": 0.9, "shade_soft": 0.08})
 	var leaf := Foliage.mat(Color.WHITE)

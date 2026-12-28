@@ -953,7 +953,7 @@ static func _nest_mesh() -> ArrayMesh:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var g := RandomNumberGenerator.new()
 		g.seed = 41
-		st.append_from(MeshKit.column([[0.0, 0.55, 0.55], [0.10, 0.80, 0.80], [0.16, 0.72, 0.72], [0.10, 0.4, 0.4]], 18), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.column([[0.0, 0.55, 0.55], [0.10, 0.80, 0.80], [0.16, 0.72, 0.72], [0.10, 0.4, 0.4]], 18))
 		for i in 46:
 			var a: float = i * 2.399
 			var y: float = 0.06 + 0.34 * fposmod(i * 0.37, 1.0)
@@ -964,7 +964,7 @@ static func _nest_mesh() -> ArrayMesh:
 			for k in 5:
 				var u: float = (k / 4.0 - 0.5) * ln
 				pts.append(Vector3(cos(a + u) * rr * (1.0 + absf(u) * 0.16), y + tilt * u * 2.0, sin(a + u) * rr * (1.0 + absf(u) * 0.16)))
-			st.append_from(MeshKit.tube(pts, [0.014, 0.034, 0.036, 0.030, 0.010], 5, Vector3.UP), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(pts, [0.014, 0.034, 0.036, 0.030, 0.010], 5, Vector3.UP))
 		_nest_m = st.commit()
 	return _nest_m
 

@@ -32,7 +32,7 @@ func rebuild() -> void:
 		if p["down"]:
 			continue
 		for e: Array in p["pieces"]:
-			st.append_from(e[0], 0, e[1])
+			MeshKit.add(st, e[0], e[1])
 			any = true
 	_look.mesh = st.commit() if any else null
 

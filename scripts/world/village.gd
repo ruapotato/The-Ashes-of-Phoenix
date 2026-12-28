@@ -134,7 +134,7 @@ func build_terrain() -> void:
 			cols.append_array(row[2])
 			idx.append_array(row[3])
 		var mesh := MeshKit.build(verts, uvs, idx, cols)
-		_drawn = [mesh, mesh.create_trimesh_shape()]
+		_drawn = [mesh, MeshKit.trimesh(mesh)]
 	var mi := MeshInstance3D.new()
 	mi.mesh = _drawn[0]
 	mi.material_override = ground_mat()

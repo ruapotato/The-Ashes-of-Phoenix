@@ -314,7 +314,7 @@ func _dig() -> void:
 		var mesh: ArrayMesh = MeshKit.build(e2[0], uv, e2[1], col)
 		WorldProps.part(body, mesh, e2[2])
 		var cs := CollisionShape3D.new()
-		var sh: ConcavePolygonShape3D = mesh.create_trimesh_shape()
+		var sh: ConcavePolygonShape3D = MeshKit.trimesh(mesh)
 		sh.backface_collision = true
 		cs.shape = sh
 		body.add_child(cs)

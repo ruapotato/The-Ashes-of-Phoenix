@@ -500,11 +500,11 @@ func _square() -> void:
 	var leek: Mesh = WorldProps.mesh("py_leek", func() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 0.05, 0), Vector3(0, 0.12, 0)]), [0.032, 0.032, 0.034], 6), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 0.05, 0), Vector3(0, 0.12, 0)]), [0.032, 0.032, 0.034], 6))
 		for k in 6:
 			var s: float = 1.0 if k % 2 == 0 else -1.0
 			var tip := Vector3(s * (0.10 + 0.035 * k), 0.50 - 0.045 * k, 0.03 * sin(k * 2.0))
-			st.append_from(MeshKit.tube(MeshKit.bezier(Vector3(0, 0.08, 0), Vector3(s * 0.02, 0.24, 0), tip * 0.8 + Vector3(0, 0.05, 0), tip, 5), [Vector2(0.012, 0.030), Vector2(0.010, 0.034), Vector2(0.008, 0.032), Vector2(0.006, 0.026), Vector2(0.005, 0.016), Vector2(0.002, 0.003)], 5), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(MeshKit.bezier(Vector3(0, 0.08, 0), Vector3(s * 0.02, 0.24, 0), tip * 0.8 + Vector3(0, 0.05, 0), tip, 5), [Vector2(0.012, 0.030), Vector2(0.010, 0.034), Vector2(0.008, 0.032), Vector2(0.006, 0.026), Vector2(0.005, 0.016), Vector2(0.002, 0.003)], 5))
 		return st.commit())
 	for k4 in 14:
 		_part(bed, leek, "leek", Vector3(-1.3 + (k4 % 7) * 0.43, 0.62, -0.2 + 0.4 * (k4 / 7)), Vector3.ONE * (0.9 + 0.35 * K.rnd(k4)), Vector3(0, k4 * 1.1, 0.06 * sin(k4)))

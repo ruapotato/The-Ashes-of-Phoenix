@@ -189,7 +189,7 @@ func build_terrain() -> void:
 	body.name = "Land"
 	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = MeshKit.trimesh(mesh)
 	body.add_child(cs)
 	body.add_child(mi)
 	body.set_meta("nobake", true)

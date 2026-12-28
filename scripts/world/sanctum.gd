@@ -713,7 +713,7 @@ func _build_roost() -> void:
 		var far: float = 4.75 + 0.42 * (k % 5) * 0.75
 		var long: float = 0.8 + 0.7 * absf(sin(k * 1.7))
 		var up: float = 0.08 + 0.05 * (k % 4)
-		sticks.append_from(MeshKit.tube(PackedVector3Array([o * (far - 0.25) - side * long + Vector3(0, up * 0.6, 0), o * far + Vector3(0, up + 0.05, 0), o * (far + 0.3 * sin(k * 2.9)) + side * long + Vector3(0, up + 0.10 * (k % 3), 0)]), [0.035, 0.055, 0.02], 5), 0, Transform3D.IDENTITY)
+		MeshKit.add(sticks, MeshKit.tube(PackedVector3Array([o * (far - 0.25) - side * long + Vector3(0, up * 0.6, 0), o * far + Vector3(0, up + 0.05, 0), o * (far + 0.3 * sin(k * 2.9)) + side * long + Vector3(0, up + 0.10 * (k % 3), 0)]), [0.035, 0.055, 0.02], 5))
 	_part(_root, sticks.commit(), twig, nest)
 	for k in 16:
 		var a: float = TAU * k / 16.0 + 0.2

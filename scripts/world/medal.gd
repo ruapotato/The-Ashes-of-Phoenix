@@ -471,7 +471,7 @@ static func _parts(id_: String) -> Array:
 static func _turned(m: ArrayMesh) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(m, 0, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+	MeshKit.add(st, m, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
 	return st.commit()
 
 

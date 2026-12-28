@@ -9,6 +9,8 @@ const RATE := 22050
 static var _inst: EarwigSfx
 
 var _streams: Dictionary = {}
+var _fresh: Dictionary = {}          # being made, on another core
+var _job := -1
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _skitter: AudioStreamPlayer
@@ -34,8 +36,23 @@ func _init() -> void:
 	_skitter = AudioStreamPlayer.new()
 	_skitter.bus = Sfx.channel("skitter", &"Sfx")      # (its own: it fades while it plays)
 	add_child(_skitter)
-	_build()
+	# (two and a half seconds of arithmetic: not while she waits to get into the field. Until it is done there is nothing to hear.)
+	_job = WorkerThreadPool.add_task(func() -> void:
+		_build()
+		_made.call_deferred(), true, "earwig sounds")
+
+
+func _made() -> void:
+	if _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
+		_job = -1
+	_streams = _fresh
 	_skitter.stream = _streams["skitter"]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _job >= 0:
+		WorkerThreadPool.wait_for_task_completion(_job)
 
 
 func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
@@ -53,7 +70,7 @@ func play(sound: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
 
 ## Feet on the ground: `cadence` in strides a second (0 = standing), `loud` 0..1.
 func skitter(cadence: float, loud: float) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or _skitter.stream == null:
 		return
 	if cadence < 0.3 or loud <= 0.01:
 		if _skitter.playing:
@@ -82,7 +99,7 @@ func _make(sound: String, seconds: float, fn: Callable) -> void:
 	s.mix_rate = RATE
 	s.stereo = false
 	s.data = data
-	_streams[sound] = s
+	_fresh[sound] = s
 
 
 ## One dry tick of a clawed foot: a click with a tiny woody body.
@@ -101,7 +118,7 @@ func _build() -> void:
 			var f: float = 1250.0 if k % 2 == 0 else 1050.0
 			v += _tick(t - t0, f) + _tick(t - t0 - 0.012, f * 1.18) * 0.8 + _tick(t - t0 - 0.026, f * 0.86) * 0.7
 		return v * 0.7)
-	var loop: AudioStreamWAV = _streams["skitter"]
+	var loop: AudioStreamWAV = _fresh["skitter"]
 	loop.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	loop.loop_begin = 0
 	loop.loop_end = RATE

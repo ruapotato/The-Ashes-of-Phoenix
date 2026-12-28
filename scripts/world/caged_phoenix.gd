@@ -132,7 +132,7 @@ static func _merge(parts: Array) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for e: Array in parts:
-		st.append_from(e[0], 0, e[1] if e.size() > 1 else Transform3D.IDENTITY)
+		MeshKit.add(st, e[0], e[1] if e.size() > 1 else Transform3D.IDENTITY)
 	return st.commit()
 
 

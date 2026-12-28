@@ -120,7 +120,7 @@ func _mound() -> void:
 	add_child(body)
 	WorldProps.part(body, mesh, Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55, "double_sided": true}))
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = MeshKit.trimesh(mesh)
 	body.add_child(cs)
 	# grass and a few flowers on it, the same as on the hill
 	var rng := RandomNumberGenerator.new()

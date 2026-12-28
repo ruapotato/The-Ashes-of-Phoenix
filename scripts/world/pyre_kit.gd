@@ -332,13 +332,13 @@ static func snag_mesh(v: int) -> ArrayMesh:
 	r.seed = 40 + v
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0.02, 0.4, 0.01), Vector3(-0.02, 0.75, 0.02), Vector3(0.05, 1.0, 0)]), [0.055, 0.040, 0.026, 0.004], 6), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0.02, 0.4, 0.01), Vector3(-0.02, 0.75, 0.02), Vector3(0.05, 1.0, 0)]), [0.055, 0.040, 0.026, 0.004], 6))
 	for k in 8:
 		var y: float = r.randf_range(0.25, 0.88)
 		var a: float = k * 2.4 + v
 		var ln: float = (1.05 - y) * r.randf_range(0.22, 0.42)
 		var o := Vector3(cos(a), 0, sin(a))
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, y, 0), o * ln * 0.6 + Vector3(0, y + 0.02, 0), o * ln + Vector3(0, y + r.randf_range(-0.05, 0.10), 0)]), [0.017, 0.011, 0.002], 4), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, y, 0), o * ln * 0.6 + Vector3(0, y + 0.02, 0), o * ln + Vector3(0, y + r.randf_range(-0.05, 0.10), 0)]), [0.017, 0.011, 0.002], 4))
 	return st.commit()
 
 

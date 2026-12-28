@@ -269,7 +269,7 @@ func _shelves(p: Vector3, yaw: float, wide: float, seed_: float) -> void:
 				any = true
 				var h: float = 0.24 + 0.20 * AshKit.hash1(r * 99.0)
 				var w: float = 0.055 + 0.05 * AshKit.hash1(r * 55.0)
-				st.append_from(CanyonKit.lathe([[0.0, 0.0], [0.0, w], [h * 0.55, w], [h * 0.74, w * 0.38], [h * 0.97, w * 0.34], [h, w * 0.48], [h, 0.0]], 10), 0, Transform3D(Basis.IDENTITY, Vector3(-wide * 0.5 + 0.18 + j * 0.27, 0.285 + k2 * 0.58, 0.02 * sin(j * 3.0))))
+				MeshKit.add(st, CanyonKit.lathe([[0.0, 0.0], [0.0, w], [h * 0.55, w], [h * 0.74, w * 0.38], [h * 0.97, w * 0.34], [h, w * 0.48], [h, 0.0]], 10), Transform3D(Basis.IDENTITY, Vector3(-wide * 0.5 + 0.18 + j * 0.27, 0.285 + k2 * 0.58, 0.02 * sin(j * 3.0))))
 		if any:
 			st.index()
 			var mi := WorldProps.part(b, st.commit(), AshKit.glass(0.55, tints[c]))
@@ -444,7 +444,7 @@ func _shutter(id: String, at: Vector3, side: float) -> void:
 	var disc: Mesh = MeshKit.column([[-0.10, 0.50, 0.50], [0.10, 0.50, 0.50]], 26)
 	var spun := SurfaceTool.new()
 	spun.begin(Mesh.PRIMITIVE_TRIANGLES)
-	spun.append_from(disc, 0, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3.ZERO))
+	MeshKit.add(spun, disc, Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5), Vector3.ZERO))
 	WorldProps.part(b, MeshKit.ring(0.56, 0.56, Vector2(0.09, 0.15), 30, 8), _mat("brass"), Vector3.ZERO, Vector3.ONE, Vector3(0, 0, PI * 0.5))
 	for sz: float in [-1.0, 1.0]:
 		WorldProps.part(b, AshKit.tube(Vector3(0, 0, sz * 0.58), Vector3(0, -1.62, sz * 0.95), 0.06, 0.08, 7), _mat("iron"))
@@ -689,7 +689,7 @@ func _eyes_room() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var paint := func(m: Mesh, xf: Transform3D, col: Color) -> void:
-		var arr: Array = m.surface_get_arrays(0)
+		var arr: Array = MeshKit.arrays(m)
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 		for i2: int in arr[Mesh.ARRAY_INDEX]:

@@ -171,7 +171,7 @@ static func loop(rx: float, rz: float, thick: Vector2, n: int = 28, segs: int = 
 	for i in n + 2:
 		pts.append(Vector3(cos(TAU * i / n) * rx, y, sin(TAU * i / n) * rz))
 		radii.append(thick)
-	var arr: Array = MeshKit.tube(pts, radii, segs, Vector3.UP, false, false).surface_get_arrays(0)
+	var arr: Array = MeshKit.arrays(MeshKit.tube(pts, radii, segs, Vector3.UP, false, false))
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]          # (one colour all the way round: no place where it can be seen to begin)
 	for i in uv.size():
 		uv[i].y = 0.55
@@ -252,7 +252,7 @@ func _hollow(d: float, y: float) -> Color:
 
 ## Where a wall closes on itself, its first and last columns are given the same normals, so that the light runs on over.
 static func _close_seam(mesh: ArrayMesh, last: int, n: int) -> ArrayMesh:
-	var arr: Array = mesh.surface_get_arrays(0)
+	var arr: Array = MeshKit.arrays(mesh)
 	var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	for j in n:
 		var v: Vector3 = (nr[j] + nr[last + j]).normalized()
@@ -1052,7 +1052,7 @@ static var _strips: Dictionary = {}
 static func _wide_strip(w: float) -> ArrayMesh:
 	var key: int = int(w * 100.0)
 	if not _strips.has(key):
-		var arr: Array = strip_mesh().surface_get_arrays(0)
+		var arr: Array = MeshKit.arrays(strip_mesh())
 		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		for i in v.size():
 			v[i].x *= w

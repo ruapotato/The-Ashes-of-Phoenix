@@ -107,12 +107,12 @@ func _shared() -> void:
 	_m["far_pine"] = MeshKit.column([[0.24, 0.95, 0.95], [1.1, 0.02, 0.02]], 6, true, true)
 	var dead := SurfaceTool.new()
 	dead.begin(Mesh.PRIMITIVE_TRIANGLES)
-	dead.append_from(MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.05, 0.4, 0), Vector3(-0.08, 0.7, 0.05), Vector3(0.06, 1.0, -0.04), 5), [0.13, 0.10, 0.085, 0.07, 0.05, 0.02], 6), 0, Transform3D.IDENTITY)
+	MeshKit.add(dead, MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.05, 0.4, 0), Vector3(-0.08, 0.7, 0.05), Vector3(0.06, 1.0, -0.04), 5), [0.13, 0.10, 0.085, 0.07, 0.05, 0.02], 6))
 	for k in 3:
 		var a: float = k * 2.2 + 0.4
 		var from := Vector3(0, 0.45 + k * 0.16, 0)
 		var out := Vector3(cos(a), 0.0, sin(a))
-		dead.append_from(MeshKit.tube(MeshKit.bezier(from, from + out * 0.12 + Vector3(0, 0.06, 0), from + out * 0.24 + Vector3(0, 0.16, 0), from + out * 0.3 + Vector3(0, 0.34, 0), 4), [0.05, 0.04, 0.03, 0.02, 0.008], 5), 0, Transform3D.IDENTITY)
+		MeshKit.add(dead, MeshKit.tube(MeshKit.bezier(from, from + out * 0.12 + Vector3(0, 0.06, 0), from + out * 0.24 + Vector3(0, 0.16, 0), from + out * 0.3 + Vector3(0, 0.34, 0), 4), [0.05, 0.04, 0.03, 0.02, 0.008], 5))
 	_m["dead"] = dead.commit()
 	_m["leaf_mat"] = Foliage.mat(Color.WHITE)
 	_m["far_mat"] = _m["leaf_mat"]

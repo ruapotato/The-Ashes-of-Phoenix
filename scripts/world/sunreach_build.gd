@@ -279,7 +279,7 @@ static func hump_bridge(c: Node3D, a: Vector2, b: Vector2, y: float, rise: float
 	var mesh: ArrayMesh = faces.plain()
 	WorldProps.part(s, mesh, mat(m))
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = MeshKit.trimesh(mesh)
 	(cs.shape as ConcavePolygonShape3D).backface_collision = true
 	s.add_child(cs)
 	for sx3: float in [-1.0, 1.0]:                  # the ring of the arch, picked out

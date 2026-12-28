@@ -97,7 +97,7 @@ func build_terrain() -> void:
 			cols.append_array(rows[j][2])
 			idx.append_array(rows[j][3])
 		var mesh := MeshKit.build(verts, uvs, idx, cols)
-		_ground = [mesh, mesh.create_trimesh_shape()]
+		_ground = [mesh, MeshKit.trimesh(mesh)]
 	var mi := MeshInstance3D.new()
 	mi.mesh = _ground[0]
 	_gridded = true
@@ -365,7 +365,7 @@ func _belltower() -> void:
 	var ramp: ArrayMesh = MeshKit.build(verts, uvs, idx)
 	part(t, ramp, Mats.toon(Color(0.64, 0.58, 0.52), {"outline": 0.0, "double_sided": true, "tile_size": 0.9, "grain": 0.2}))
 	var rc := CollisionShape3D.new()
-	rc.shape = ramp.create_trimesh_shape()
+	rc.shape = MeshKit.trimesh(ramp)
 	(rc.shape as ConcavePolygonShape3D).backface_collision = true
 	t.add_child(rc)
 	var wood := WorldProps.mat("wood")

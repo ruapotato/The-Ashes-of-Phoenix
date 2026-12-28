@@ -218,7 +218,7 @@ static func body(parent: Node3D, meshes: Array[ArrayMesh], material: Material) -
 		var cs := CollisionShape3D.new()
 		# (one-sided on purpose: a feeler that starts inside the rock must not find the far side of a hollow and call
 		# it a bank to climb out on)
-		var sh: ConcavePolygonShape3D = m.create_trimesh_shape()
+		var sh: ConcavePolygonShape3D = MeshKit.trimesh(m)
 		cs.shape = sh
 		b.add_child(cs)
 	parent.add_child(b)

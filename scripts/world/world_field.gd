@@ -203,7 +203,7 @@ func _millbrook() -> void:
 	var deck: ArrayMesh = MeshKit.build(bv, bu, bi)
 	WorldProps.part(body, deck, Mats.toon(Color(0.60, 0.56, 0.52), {"outline": 0.0, "double_sided": true, "tile_size": 0.8, "grain": 0.25}))
 	var dc := CollisionShape3D.new()
-	dc.shape = deck.create_trimesh_shape()
+	dc.shape = MeshKit.trimesh(deck)
 	(dc.shape as ConcavePolygonShape3D).backface_collision = true
 	body.add_child(dc)
 	for sz3: float in [-2.5, 2.5]:

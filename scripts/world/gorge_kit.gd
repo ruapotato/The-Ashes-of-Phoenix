@@ -244,7 +244,7 @@ static func ledge(area: Node3D, side: int, line: Array, material: String = "ledg
 			idx.append_array(PackedInt32Array([o, o + k2, o + k2 + 1] if cap[1] else [o, o + k2 + 1, o + k2]))
 	var b := WorldProps.body(area, Vector3.ZERO)
 	var mesh: ArrayMesh = MeshKit.build(v, uv, idx, col)
-	if (mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[rows * 2 + 2].y < 0.0:
+	if (MeshKit.arrays(mesh)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[rows * 2 + 2].y < 0.0:
 		for t in range(0, idx.size(), 3):
 			var q: int = idx[t + 1]
 			idx[t + 1] = idx[t + 2]

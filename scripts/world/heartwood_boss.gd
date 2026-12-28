@@ -186,7 +186,7 @@ func _init() -> void:
 
 ## One long feather from a to b, fused into st.
 func _quill(st: SurfaceTool, a: Vector3, b: Vector3, w: float, lift: Vector3, hint: Vector3) -> void:
-	st.append_from(MeshKit.tube(MeshKit.bezier(a, a.lerp(b, 0.3) + lift, a.lerp(b, 0.7) + lift, b, 5), MeshKit.taper(6, Vector2(w * 0.4, 0.03), Vector2(w, 0.035), 0.55), 6, hint), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, MeshKit.tube(MeshKit.bezier(a, a.lerp(b, 0.3) + lift, a.lerp(b, 0.7) + lift, b, 5), MeshKit.taper(6, Vector2(w * 0.4, 0.03), Vector2(w, 0.035), 0.55), 6, hint))
 
 
 func _coat() -> ArrayMesh:
@@ -219,7 +219,7 @@ func _bib() -> ArrayMesh:
 func _wing(sx: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(sx * 1.1, 0.25, 0.15), Vector3(sx * 2.4, 0.1, -0.1), Vector3(sx * 3.6, -0.1, -0.6)]), [Vector2(0.45, 0.35), Vector2(0.38, 0.26), Vector2(0.28, 0.18), Vector2(0.10, 0.06)], 9), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(sx * 1.1, 0.25, 0.15), Vector3(sx * 2.4, 0.1, -0.1), Vector3(sx * 3.6, -0.1, -0.6)]), [Vector2(0.45, 0.35), Vector2(0.38, 0.26), Vector2(0.28, 0.18), Vector2(0.10, 0.06)], 9))
 	for k in 13:
 		var u: float = k / 12.0
 		var root_ := Vector3(sx * (0.2 + 3.3 * u), 0.12 - 0.2 * u, 0.05 - 0.55 * u * u)

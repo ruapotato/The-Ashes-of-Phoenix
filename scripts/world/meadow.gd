@@ -320,7 +320,7 @@ func _build_terrain() -> void:
 				idx[at + 5] = a + n
 				at += 6
 		var mesh := MeshKit.build(verts, uvs, idx, cols)
-		_land = [mesh, mesh.create_trimesh_shape(), grid]
+		_land = [mesh, MeshKit.trimesh(mesh), grid]
 	_grid = _land[2]
 	var mi := MeshInstance3D.new()
 	mi.mesh = _land[0]

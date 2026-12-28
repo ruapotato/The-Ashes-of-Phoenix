@@ -351,7 +351,7 @@ func _well() -> void:
 	var paving: ArrayMesh = MeshKit.build(verts, uvs, idx)
 	v.part(well, paving, stone_m)
 	var pcs := CollisionShape3D.new()
-	pcs.shape = paving.create_trimesh_shape()
+	pcs.shape = MeshKit.trimesh(paving)
 	(pcs.shape as ConcavePolygonShape3D).backface_collision = true
 	well.add_child(pcs)
 	# the wall: its outside, the flat rim on top, and the shaft going down into the dark

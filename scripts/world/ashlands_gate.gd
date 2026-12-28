@@ -127,7 +127,7 @@ func _drape(line: Array, wide: Array, tall: float) -> void:
 			var a: int = i2 * (m + 1) + j2
 			idx.append_array(PackedInt32Array([a, a + m + 1, a + 1, a + 1, a + m + 1, a + m + 2]))
 	var mesh: ArrayMesh = MeshKit.build(v, uv, idx)
-	var up: Vector3 = (mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[(m + 1) * (n / 2) + m / 2]
+	var up: Vector3 = (MeshKit.arrays(mesh)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[(m + 1) * (n / 2) + m / 2]
 	if up.y < 0.0:
 		var flip := PackedInt32Array()
 		for t in range(0, idx.size(), 3):

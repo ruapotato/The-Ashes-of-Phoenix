@@ -152,12 +152,12 @@ static func pot_mesh() -> Mesh:
 			for j in 9:
 				var a: float = PI * j / 8.0
 				pts.append(Vector3(-cos(a) * 0.32, 0.05 + sin(a) * 0.42, z))
-			st.append_from(MeshKit.tube(pts, ShoreKit.even(9, 0.022), 5), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(pts, ShoreKit.even(9, 0.022), 5))
 		for j2 in 7:
 			var a2: float = PI * (j2 + 0.5) / 7.0
-			st.append_from(MeshKit.tube(PackedVector3Array([Vector3(-cos(a2) * 0.33, 0.05 + sin(a2) * 0.43, -0.45), Vector3(-cos(a2) * 0.33, 0.05 + sin(a2) * 0.43, 0.45)]), ShoreKit.even(2, 0.014), 4), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(-cos(a2) * 0.33, 0.05 + sin(a2) * 0.43, -0.45), Vector3(-cos(a2) * 0.33, 0.05 + sin(a2) * 0.43, 0.45)]), ShoreKit.even(2, 0.014), 4))
 		for j3 in 4:
-			st.append_from(MeshKit.round_box(Vector3(0.12, 0.05, 0.95), 0.015), 0, Transform3D(Basis.IDENTITY, Vector3(-0.27 + j3 * 0.18, 0.03, 0)))
+			MeshKit.add(st, MeshKit.round_box(Vector3(0.12, 0.05, 0.95), 0.015), Transform3D(Basis.IDENTITY, Vector3(-0.27 + j3 * 0.18, 0.03, 0)))
 		return st.commit())
 
 

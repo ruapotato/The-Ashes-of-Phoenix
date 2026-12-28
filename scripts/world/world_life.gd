@@ -224,9 +224,9 @@ func _build_flock(home: Vector2) -> void:
 	var body: Mesh = WorldProps.mesh("sparrow_body", func() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.append_from(WorldProps.ball(), 0, Transform3D(Basis.from_scale(Vector3(0.065, 0.07, 0.10)), Vector3(0, 0.09, 0)))
-		st.append_from(WorldProps.ball(), 0, Transform3D(Basis.from_scale(Vector3(0.045, 0.045, 0.05)), Vector3(0, 0.16, 0.08)))
-		st.append_from(WorldProps.ball(), 0, Transform3D(Basis.from_scale(Vector3(0.012, 0.012, 0.03)), Vector3(0, 0.155, 0.13)))
+		MeshKit.add(st, WorldProps.ball(), Transform3D(Basis.from_scale(Vector3(0.065, 0.07, 0.10)), Vector3(0, 0.09, 0)))
+		MeshKit.add(st, WorldProps.ball(), Transform3D(Basis.from_scale(Vector3(0.045, 0.045, 0.05)), Vector3(0, 0.16, 0.08)))
+		MeshKit.add(st, WorldProps.ball(), Transform3D(Basis.from_scale(Vector3(0.012, 0.012, 0.03)), Vector3(0, 0.155, 0.13)))
 		return st.commit())
 	var wing_mat: ShaderMaterial = WorldProps.mat("sparrow_wing")
 	var wing: Mesh = WorldProps.mesh("sparrow_wing", func() -> Mesh:
