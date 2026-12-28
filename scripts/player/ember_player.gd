@@ -1381,7 +1381,8 @@ func _try_grab(dir: Vector3) -> bool:
 	var afoot: bool = is_on_floor()
 	if afoot and not is_on_wall():
 		return false
-	if (_coyote > 0.0 and not afoot) or _grab_wait > 0.0 or _reel > 0.0 or dir.length() < 0.4 or velocity.y > 1.2 or hop != "" or jump_attack != 0 or _attack >= 0.0 or _ignore_input > 0.0:
+	# (a kerb is walked up at a stroll too; an edge overhead is only caught by somebody who means it)
+	if (_coyote > 0.0 and not afoot) or _grab_wait > 0.0 or _reel > 0.0 or dir.length() < (0.12 if afoot else 0.4) or velocity.y > 1.2 or hop != "" or jump_attack != 0 or _attack >= 0.0 or _ignore_input > 0.0:
 		return false
 	var way: Vector3 = dir.normalized()
 	var edge: Vector3 = _edge_ahead(way, STEP_LOW, WALK_UP if afoot else STEP_HIGH)
@@ -1707,7 +1708,7 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 	var keen_edge: bool = GameState.has_item("brightblade")
 	for hit: Dictionary in get_world_3d().direct_space_state.intersect_shape(q, 24):
 		var b: Object = hit["collider"]
-		if b == null or b == self or _struck.has(b) or not b.has_method("take_hit"):
+		if b == null or b == self or _struck.has(b) or not b.has_method("take_hit") or _walled_off(b):
 			continue
 		_struck.append(b)
 		if keen_edge and (b.has_method("armour") or b is AshBake):
@@ -1719,6 +1720,43 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 		Sfx.play("hit", -5.0, randf_range(0.9, 1.1) * (0.8 if dmg > 1 else 1.0))
 		n += 1
 	return n
+
+
+## Whether a wall stands between her and something the blade's reach takes in: it is not to be cut through stone,
+## or through a shut door. Two lines are tried, one to it and one level with her chest (over a low wall she can reach,
+## and down off a ledge); only a still, solid thing that is no part of a foe counts, and only well short of the mark
+## (a switch may be set into its wall).
+func _walled_off(b: Object) -> bool:
+	var it := b as Node3D
+	if it == null:
+		return false
+	var chest: Vector3 = global_position + Vector3(0, 1.05, 0)
+	var at: Vector3 = it.global_position
+	var flat: float = Vector2(at.x - chest.x, at.z - chest.z).length()
+	if flat < 0.6 or flat > SWORD_REACH + SWORD_RADIUS + 0.6:
+		return false                  # (on top of her; or a long thing whose middle is somewhere else)
+	var space := get_world_3d().direct_space_state
+	for aim: Vector3 in [at + Vector3(0, 0.35, 0), Vector3(at.x, chest.y, at.z)]:
+		var skip: Array[RID] = [get_rid()]
+		var shut := false
+		for tries in 6:
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, aim, 1, skip))
+			if hit.is_empty():
+				break
+			var c: Object = hit["collider"]
+			var solid: bool = c is StaticBody3D and not c is AnimatableBody3D and c != b and (hit["position"] as Vector3).distance_to(aim) > 0.5
+			var up: Node = c as Node
+			while solid and up != null:
+				if up == it or up.has_method("take_hit") or up.is_in_group("enemy"):
+					solid = false
+				up = up.get_parent()
+			if solid:
+				shut = true
+				break
+			skip.append(hit["rid"])
+		if not shut:
+			return false
+	return true
 
 
 ## The blade has met nothing that gives. If it is about to go into a wall or a rock, it rings, throws sparks and springs back.
@@ -2018,8 +2056,20 @@ func _physics_process(delta: float) -> void:
 	elif _on_wing and not is_on_floor():
 		_glide_steer(target, delta)
 	elif _reel <= 0.0:
-		velocity.x = move_toward(velocity.x, target.x, accel * delta)
-		velocity.z = move_toward(velocity.z, target.z, accel * delta)
+		var wall: Vector3 = get_wall_normal() if is_on_wall() else Vector3.ZERO
+		wall.y = 0.0
+		if wall.length() > 0.5 and absf(wall.x) > 0.05 and absf(wall.z) > 0.05:
+			# against a wall that does not run north or east: along it and into it, not along the compass. (Taken by
+			# the compass, what she gained along it each frame she lost again, and at anything like head on she crept.)
+			wall = wall.normalized()
+			var along := Vector3(-wall.z, 0.0, wall.x)
+			var flat := Vector3(velocity.x, 0.0, velocity.z)
+			flat = along * move_toward(flat.dot(along), target.dot(along), accel * delta) + wall * move_toward(flat.dot(wall), target.dot(wall), accel * delta)
+			velocity.x = flat.x
+			velocity.z = flat.z
+		else:
+			velocity.x = move_toward(velocity.x, target.x, accel * delta)
+			velocity.z = move_toward(velocity.z, target.z, accel * delta)
 
 	if not _on_wing:
 		_bank = lerpf(_bank, 0.0, 1.0 - exp(-8.0 * delta))
@@ -2108,7 +2158,24 @@ func _physics_process(delta: float) -> void:
 	_grab_wait = maxf(0.0, _grab_wait - delta)
 	var before: Vector3 = global_position
 	var due: float = velocity.length() * delta
+	var meant: Vector3 = velocity
 	move_and_slide()
+	if is_on_floor() and is_on_wall() and velocity.x == 0.0 and velocity.z == 0.0 and Vector2(meant.x, meant.z).length() > 0.5:
+		# (sliding along a wall the engine now and then counts the same wall twice in one step, takes it for a corner and
+		# stops her dead for a frame. If every wall she touched faces the same way it is no corner, and she keeps her pace.)
+		var shut: Vector3 = get_wall_normal()
+		shut.y = 0.0
+		var one_wall: bool = shut.length() > 0.5
+		for i in get_slide_collision_count():
+			var c: KinematicCollision3D = get_slide_collision(i)
+			for k in c.get_collision_count():
+				if absf(c.get_normal(k).y) < 0.6 and c.get_normal(k).dot(shut.normalized()) < 0.98:
+					one_wall = false
+		if one_wall:
+			var kept: Vector3 = Vector3(meant.x, 0.0, meant.z).slide(shut.normalized())
+			velocity.x = kept.x
+			velocity.z = kept.z
+			move_and_collide(kept * delta)       # (and the step she was done out of)
 	_wedge_tick(global_position.distance_to(before), due, delta)
 	if (carried == null or is_on_floor()) and _try_grab(dir):
 		return
