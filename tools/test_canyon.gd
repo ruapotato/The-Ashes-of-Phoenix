@@ -541,8 +541,8 @@ func _part_road() -> void:
 	await _use("Talk")
 	check("Hettie knows about the door", (await _read()).contains("Aerie") and GameState.flag("cn_met"))
 	await _use("Talk")
-	check("...and about the one breath", (await _read()).contains("first door it finds open"))
-	check("the goal points at the Kettle", GameState.objective.contains("Kettle"), GameState.objective)
+	check("...and about the one breath", (await _read()).contains("one wind in this canyon"))
+	check("the goal is about the wind", GameState.objective.contains("wind"), GameState.objective)
 	# from the river, the Kettle lifts her to the camp
 	await _put(g.breath.mouths[0] + Vector3(3.0, 0.4, 1.0))
 	check("the Kettle has the wind", g.breath.now == 0 and g.breath.columns[0].blowing())
