@@ -1319,10 +1319,10 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var beat: float = sin(time * 4.2)
 		for i in 2:
 			var sg: float = 1.0 if i == 0 else -1.0
-			# arms swept back and out like a diving swallow (the shield arm closer in, so it trails edge-on)
-			var spread: float = 0.50 if (i == 0 and shield) else 0.82
-			ar[i] = ar[i].lerp(Vector3(0.62 + beat * 0.05, 0.0, sg * (spread - beat * 0.05)), gp)
-			el[i] = el[i].lerp(Vector3(-0.22 - beat * 0.05, 0, 0), gp)
+			# arms out and trailing; the shield is held before her, clear of the wing behind it (swept back, the feathers came through it)
+			var held: bool = i == 0 and shield
+			ar[i] = ar[i].lerp(Vector3((-0.42 if held else 0.22) + beat * 0.04, 0.0, sg * ((0.42 if held else 0.86) - beat * 0.05)), gp)
+			el[i] = el[i].lerp(Vector3((-0.60 if held else -0.22) - beat * 0.05, 0, 0), gp)
 			lg[i] = lerpf(lg[i], 0.40 + sg * 0.11 + sin(time * 2.6 + i * 2.2) * 0.05, gp)
 			kn[i] = lerpf(kn[i], 0.30 + sg * 0.08 + sin(time * 2.6 + i * 2.2 + 1.0) * 0.07, gp)
 			# flare: arms sweep forward, legs swing down under her
@@ -1683,7 +1683,12 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	m.head.rotation = hd
 	for i in 2:
 		var sg: float = 1.0 if i == 0 else -1.0
-		m.arms[i].position = Vector3(sg * EmberModel.SHOULDER.x, EmberModel.SHOULDER.y + breath * 0.0035 + maxf(sq, 0.0) * 0.01, 0.0)
+		# (an arm put up over her head takes the shoulder up with it, and draws her side out under it; without that the
+		# shoulder stood out below the sleeve like a second elbow)
+		var shrug: float = _ss(0.0, 0.85, (Basis.from_euler(ar[i]) * Vector3.DOWN).y)
+		m.arms[i].position = Vector3(sg * EmberModel.SHOULDER.x, EmberModel.SHOULDER.y + breath * 0.0035 + maxf(sq, 0.0) * 0.01 + shrug * 0.012, 0.0)
+		m.flanks[i].visible = shrug > 0.02
+		m.flanks[i].position = Vector3(sg * -0.055, -0.02, 0.0) * (1.0 - shrug)
 		m.arms[i].rotation = ar[i]
 		# all three axes every frame: the guard IK writes a full orientation here and must not linger
 		m.elbows[i].rotation = el[i]
@@ -1950,16 +1955,17 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var anchor: Vector3 = m.head.global_transform * Vector3(0, 0.05, -0.05)
 		for k in 3:
 			swing[k] = (head_inv * m._hair_springs[k].step(anchor, delta)).limit_length(0.22) * m.hair_swing()
+	var thrown: float = clampf(-hd.x, 0.0, 0.7)       # her head thrown back: it goes on hanging down (it used to swing in through her back and out in front)
 	for i in m.hair_back.size():
 		var ph: float = float(i) * 1.7
 		var sp: Vector3 = swing[i % 3]
 		var out: Vector3 = m._hair_back_out[i]
-		var d := Vector2(sp.x + stir * sin(time * 1.3 + ph * 0.7) + ride_turn * 0.10 * rw, sp.z - 0.30 * maxf(g, stream) - lift - stir * sin(time * 1.6 + ph) - stream * 0.05 * sin(time * 9.0 + ph * 2.3))
+		var d := Vector2(sp.x + stir * sin(time * 1.3 + ph * 0.7) + ride_turn * 0.10 * rw, sp.z - 0.30 * maxf(g, stream) - lift - thrown * 0.95 - stir * sin(time * 1.6 + ph) - stream * 0.05 * sin(time * 9.0 + ph * 2.3))
 		d += Vector2(out.x, out.z) * maxf(0.0, sp.y) * 0.7
 		m._swing_lock(m.hair_back[i], out, d)
 	for i in m.hair_front.size():
 		var sp: Vector3 = swing[i % 3] * 0.6
-		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * maxf(g, stream) - lift * 0.5 - stir * sin(time * 1.7 + i)))
+		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * maxf(g, stream) - lift * 0.5 - thrown * 0.18 - stir * sin(time * 1.7 + i)))
 
 	m._jiggle(m._m_torso, m.torso, EmberModel.BUST_CENTER, m._bust_springs, EmberModel.BUST_LIMIT, delta)
 

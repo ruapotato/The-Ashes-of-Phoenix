@@ -77,6 +77,8 @@ signal egg_moved(what: String)      # "set", "taken" or "hatched"
 var model: EmberModel
 var frozen := false          # set during area transitions
 var _coyote := 0.0
+const JUMP_EARLY := 0.1      # a press of jump this long before she lands still counts
+var _jump_t := 0.0           # what is left of that, after a press
 var _attack := -1.0          # seconds into the current swing, or < 0
 var _jarred := 0.0            # the blade is still ringing: no new cut yet
 var _attack_next := false    # the button was pressed again before the swing was over: the next cut follows straight on
@@ -124,6 +126,7 @@ var _flare_light: OmniLight3D
 var _flare_cd := 0.0
 var _ash := 0.0        # seconds of ash form left
 var _ash_cd := 0.0
+var _ash_free := Vector3.ZERO      # the last spot, as ash, where she was not in among bars
 var _ash_fx: CPUParticles3D
 var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
@@ -804,6 +807,7 @@ func ash_form() -> void:
 	if _ash > 0.0 or _ash_cd > 0.0 or not GameState.has_item("ashform"):
 		return
 	_ash = ASH_TIME
+	_ash_free = global_position
 	_whole()
 	_end_moves()
 	model.play("ash_out")
@@ -1024,9 +1028,17 @@ func _burn_to(egg: PhoenixEgg) -> void:
 		hatching = false
 		return
 	var at: Vector3 = egg.global_position
+	var up: Vector3 = _room_to_stand(at)
+	if up == Vector3.INF:
+		# it is somewhere she could not so much as stand up: the fire goes back the way it came, and the egg stays where it is
+		Sfx.play("pop", -12.0, 0.6)
+		_be_reborn(false)
+		frozen = false
+		hatching = false
+		return
 	egg.remove_from_group("egg")
 	egg.queue_free()
-	global_position = _room_to_stand(at)
+	global_position = up
 	_flare_fx.global_position = at + Vector3(0, 0.6, 0)
 	_flare_fx.restart()
 	_light_up(4.0, 0.7)
@@ -1043,23 +1055,33 @@ func _burn_to(egg: PhoenixEgg) -> void:
 	egg_moved.emit("hatched")
 
 
-## Where she can stand up out of an egg lying at `at`: right there, or a step to the side if a wall is close.
+## Where she can stand up out of an egg lying at `at`: right there, or else the nearest floor with room for her that is to
+## be had from there without going through a wall, a gate or bars. (An egg gets into places she does not fit in.)
+## Vector3.INF if there is none.
 func _room_to_stand(at: Vector3) -> Vector3:
-	var q := PhysicsShapeQueryParameters3D.new()
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.28
-	cap.height = 1.5
-	q.shape = cap
-	q.collision_mask = 5
-	q.exclude = [get_rid()]
+	if _fits(at):
+		return at + Vector3(0, 0.05, 0)
 	var space := get_world_3d().direct_space_state
-	for r: float in [0.0, 0.3, 0.6]:
-		for k in (1 if r == 0.0 else 8):
-			var p: Vector3 = at + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * r
-			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
-			if space.intersect_shape(q, 1).is_empty():
-				return p + Vector3(0, 0.05, 0)
-	return at + Vector3(0, 0.05, 0)
+	var roll := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.12
+	roll.shape = ball
+	roll.collision_mask = 5
+	roll.exclude = [get_rid()]
+	roll.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.30, 0))
+	var wet: float = water_here(at)
+	for r: float in [0.3, 0.6, 0.9, 1.3, 1.7, 2.2, 2.7, 3.3, 4.0]:
+		for k in 16:
+			var p: Vector3 = at + Vector3(cos(k * TAU / 16.0), 0, sin(k * TAU / 16.0)) * r
+			roll.motion = p - at
+			if space.cast_motion(roll)[0] < 1.0:
+				continue
+			var on: Vector3 = _stand_at(p, 1.2)
+			if on != Vector3.INF:
+				return on
+			if wet > at.y - 0.2 and is_equal_approx(water_here(p), wet) and _fits(p):
+				return p + Vector3(0, 0.05, 0)       # afloat: she comes up in the water beside it
+	return Vector3.INF
 
 
 ## Flick, asked the way: what comes next and then, now and again, what else she is carrying about.
@@ -1566,14 +1588,56 @@ func _glide_steer(want: Vector3, delta: float) -> void:
 	_bank = lerpf(_bank, -turn / GLIDE_TURN * 0.42, 1.0 - exp(-6.0 * delta))
 
 
+## Whether any part of her is in among iron bars, or would be if she were whole here.
 func _in_bars() -> bool:
+	return not _fits(global_position, 4, 0.25)
+
+
+## Whether her body has room at `p` (its feet), as far as what is on these layers goes.
+func _fits(p: Vector3, layers: int = 5, wide: float = 0.28) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
-	var probe := SphereShape3D.new()
-	probe.radius = 0.3
-	q.shape = probe
-	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
-	q.collision_mask = 4
-	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+	var cap := CapsuleShape3D.new()
+	cap.radius = wide
+	cap.height = 1.5
+	q.shape = cap
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
+	q.collision_mask = layers
+	q.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## The floor she could stand on at `p`, from a step above it to `down` below, if there is room for her there; else Vector3.INF.
+func _stand_at(p: Vector3, down: float) -> Vector3:
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, down, 0), 5, [get_rid()]))
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		return Vector3.INF
+	var on: Vector3 = (hit["position"] as Vector3) + Vector3(0, 0.05, 0)
+	return on if _fits(on) else Vector3.INF
+
+
+## Her time as ash is up and she is in among bars: she comes out on the nearer side of them, if there is floor there and
+## no wall or door between; failing that, or if there is nothing in it, on the side she went in by.
+func _out_of_bars() -> void:
+	var space := get_world_3d().direct_space_state
+	var back: float = global_position.distance_to(_ash_free)
+	var far := 0.1
+	while far < minf(back - 0.15, 2.5):
+		for k in 16:
+			var p: Vector3 = global_position + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * far
+			var on: Vector3 = _stand_at(p, 1.2)
+			if on == Vector3.INF:
+				continue
+			var shut := false
+			for y: float in [0.4, 0.9, 1.4]:
+				if not space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, y, 0), on + Vector3(0, y, 0), 1, [get_rid()])).is_empty():
+					shut = true
+			if not shut:
+				global_position = on
+				velocity = Vector3.ZERO
+				return
+		far += 0.1
+	global_position = _ash_free
+	velocity = Vector3.ZERO
 
 
 ## True while she is on the earwig (or vaulting on or off it).
@@ -1851,6 +1915,7 @@ func _physics_process(delta: float) -> void:
 		model.animate(delta, 0.0)
 		return
 	_guard_t = maxf(0.0, _guard_t - delta)
+	_jump_t = maxf(0.0, _jump_t - delta)
 	_reel = maxf(0.0, _reel - delta)
 	_fire_tick(delta)
 	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
@@ -1869,8 +1934,10 @@ func _physics_process(delta: float) -> void:
 		_ash_fx.visible = true
 	if _ash > 0.0 and not frozen:
 		_ash -= delta
-		if _ash <= 0.0 and _in_bars():
-			_ash = 0.08                     # never re-form inside a grate
+		if _fits(global_position, 4):
+			_ash_free = global_position
+		elif _ash <= 0.0:
+			_out_of_bars()                  # never whole again inside a grate
 		if _ash <= 0.0:
 			collision_mask = 5
 			_ash_cd = 0.9
@@ -2119,6 +2186,7 @@ func _physics_process(delta: float) -> void:
 				_wings_t = 0.0
 		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and were_open and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
 			beats -= 1
+			_jump_t = -1.0
 			_beat_t = 0.0
 			_wings_t = 0.0
 			velocity.y = BEAT_UP
@@ -2126,7 +2194,10 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("swing", -6.0, 0.6)
 			_flare_fx.global_position = global_position + Vector3(0, 0.5, 0)
 			_flare_fx.restart()
-	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+	if Input.is_action_just_pressed("jump") and _ignore_input <= 0.0 and _jump_t >= 0.0:
+		_jump_t = JUMP_EARLY
+	if _jump_t > 0.0 and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+		_jump_t = 0.0
 		_coyote = 0.0
 		_lift = 0.1
 		# shield up, a jump goes the way she is walking: a hop to either side, a flip back, a leap
