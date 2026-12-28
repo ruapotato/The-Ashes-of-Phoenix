@@ -200,6 +200,8 @@ func _enter(a: Node3D, id: String) -> void:
 
 func _show_chart() -> void:
 	while chart != null and chart.picture() == null:
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
 	if chart != null:
 		_mat.set_shader_parameter("chart", chart.picture())
