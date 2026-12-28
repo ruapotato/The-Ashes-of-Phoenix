@@ -242,6 +242,15 @@ static func stairs(c: Node3D, a: Vector2, b: Vector2, y0: float, y1: float, wide
 			bx(s, Vector3(0.26, 0.14, rest + 0.1), Vector3(x, rise + 0.95, far + rest * 0.5), mat("trim"))
 			bx(s, Vector3(0.2, 0.95, 0.2), Vector3(x, rise + 0.45, far + rest - 0.1), mat("trim"))
 			WorldProps.collider(s, Vector3(0.22, 1.0, rest), Vector3(x, rise + 0.5, far + rest * 0.5))
+		# round at either end: a flat end stopped dead whoever ran into it
+		for e: Vector3 in [Vector3(x, 0.5, 0.0), Vector3(x, rise + 0.5, far + maxf(rest, 0.0))]:
+			var post := CylinderShape3D.new()
+			post.radius = 0.16
+			post.height = 1.0
+			var nose := CollisionShape3D.new()
+			nose.shape = post
+			nose.position = e
+			s.add_child(nose)
 
 
 ## A stone bridge from bank to bank, humped in the middle.
