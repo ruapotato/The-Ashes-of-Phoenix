@@ -165,6 +165,14 @@ func passage(x0: float, x1: float, zs: float, zn: float, along_z: bool) -> void:
 		rib.append(Vector3(1.95, 0, 0))
 		radii.append(0.24)
 		f._part(hold, MeshKit.tube(rib, radii, 7, Vector3.BACK), f._trim, Vector3.ZERO)
+		# a torch in every other bay, now on one wall and now on the other: it is a long way, and was a black one
+		if k % 2 == 1:
+			var u: float = float(k) / n
+			var side: float = 1.0 if k % 4 == 1 else -1.0
+			if along_z:
+				f._torch(Vector3((x0 + x1) * 0.5 + side * ((x1 - x0) * 0.5 - 0.2), 3.0, lerpf(zn, zs, u)))
+			else:
+				f._torch(Vector3(lerpf(x0, x1, u), 3.0, (zs + zn) * 0.5 + side * ((zs - zn) * 0.5 - 0.2)))
 
 
 func mover(size: Vector3) -> AnimatableBody3D:
