@@ -205,6 +205,10 @@ const PAD_STYLES := {
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		drop_shield()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# the window is shut by its own button: as good as "Quit game" in the pause menu, which saves first
+		# (behind the title and in a memory of an old fight there is nowhere to save to, and nothing is written)
+		save_game()
 
 
 func drop_shield() -> void:

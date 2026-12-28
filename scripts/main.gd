@@ -242,10 +242,14 @@ func _show_title() -> void:
 	_orbit_title(0.0)
 	_title_cam.make_current()
 	_update_audio()
-	hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
-	hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
+	# (only one of the three is ever chosen: the other two are still joined if the title comes up again)
+	if not hud.menu.continue_chosen.is_connected(_on_continue):
+		hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
+	if not hud.menu.new_game_chosen.is_connected(_on_new_game):
+		hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
 	hud.menu.unbuilt = UNBUILT
-	hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
+	if not hud.menu.chapter_chosen.is_connected(_on_chapter):
+		hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
 	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
 
 

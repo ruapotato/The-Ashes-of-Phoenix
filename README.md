@@ -109,7 +109,16 @@ shows the set of eight.
 
 Progress saves automatically when you arrive outdoors; Continue and New Game are on the title screen.
 Options (fullscreen, volumes, camera) are kept in `user://settings.cfg`, apart from the save. The save before
-the last is kept beside it (`save.json.bak`) and used if the newest is broken. With `-- debug`, F9 starts a fresh game; `-- windowed` and `-- nograb` leave the window and the pointer alone for one run.
+the last is kept beside it (`save.json.bak`) and used if the newest is broken. A save holds no spot, only the name of the
+place (she comes back at its way in), and a number (`GameState.SAVE_VERSION`); whatever its age it is checked and put right as
+it is read (`_mend_save`), so rooms can be moved without stranding anybody.
+Graphics (`scripts/ui/settings.gd`, `GRAPHICS`): Low is for a laptop without a graphics card - one slice of sun shadow, no
+shadows from leaves, far things drawn less far, thin grass, a smaller picture; about half the triangles of High. The first
+start guesses from the kind of chip and then watches the frame time on the title screen, stepping down while it is under
+40 a second; once the player has picked a step it is never touched. Tools and tests take `g=0` / `g=1` to look at Low / Medium.
+`tools/fps.tscn` measures, `tools/tri_census.tscn -- play <area>` says who owns the triangles, `tools/shots_ui.tscn` takes
+every menu and screen at the window's size, `tools/test_systems.tscn` loads into every place, changes place at bad moments
+and counts what is left behind. With `-- debug`, F9 starts a fresh game; `-- windowed` and `-- nograb` leave the window and the pointer alone for one run.
 
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.
 

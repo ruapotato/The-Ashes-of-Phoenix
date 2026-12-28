@@ -70,6 +70,9 @@ static func load_settings() -> void:
 	invert_y = false
 	minimap = true
 	graphics = 2 if testing() else guess_graphics()
+	for arg: String in OS.get_cmdline_user_args():
+		if testing() and arg.begins_with("g="):          # (tools and tests: `g=0` looks at Low, `g=1` at Medium)
+			graphics = clampi(int(arg.get_slice("=", 1)), 0, 2)
 	probing = false
 	if _sealed():
 		return
@@ -187,13 +190,11 @@ static func apply_graphics() -> void:
 	if win == null:
 		return
 	var g: Dictionary = look()
-	# (the sharpening upscaler is a pass over the whole screen: Low does without it)
-	win.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if float(g["scale"]) < 1.0 and graphics > 0 else Viewport.SCALING_3D_MODE_BILINEAR
+	win.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if float(g["scale"]) >= 1.0 else Viewport.SCALING_3D_MODE_FSR
 	win.scaling_3d_scale = float(g["scale"])
 	win.msaa_3d = g["msaa"]
 	win.mesh_lod_threshold = float(g["lod"])
 	RenderingServer.directional_shadow_atlas_set_size(int(g["atlas"]), true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW if graphics == 0 else RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	win.get_tree().call_group("main", "apply_graphics")
 	BossBody.retune()
 	for n in win.get_tree().get_nodes_in_group("grass"):
