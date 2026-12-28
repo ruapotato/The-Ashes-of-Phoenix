@@ -7,7 +7,8 @@ extends UnderStairNiches
 const GRID := Vector2(20.8, -54.0)          # the corner of the ringing floor, six slabs by five
 const CELL := 2.4
 const HOLLOW := Vector2i(4, 1)              # the slab with nothing under it but a key
-const BELLS: Array[Vector3] = [Vector3(18.7, 0, -48.0), Vector3(37.4, 0, -48.0), Vector3(28.0, 0, -39.9)]
+# (the first stands clear of the door from the stair; where it stands, the first two circles still cross on two slabs)
+const BELLS: Array[Vector3] = [Vector3(18.7, 0, -43.0), Vector3(37.4, 0, -48.0), Vector3(28.0, 0, -39.9)]
 const RING_LIFE := 26.0
 const BIER := Vector3(0, 0, -16.8)
 const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-pull: a leap from the stair
@@ -140,7 +141,7 @@ func _bellworks() -> void:
 	carving(Vector3(31.0, 0, -39.4), PI - 0.3, T_CRACKED, "Read the tag")
 	_light(Vector3(28, 5.4, -48), Color(1.0, 0.70, 0.42), 2.2, 15.0)
 	_light(Vector3(28, -3.0, -48), Color(0.40, 0.80, 0.86), 1.6, 12.0)
-	dress_room("works", 9, [Vector3(28, 0, -38), Vector3(17, 0, -48), Vector3(39, 0, -48)])
+	dress_room("works", 9, [Vector3(28, 0, -38), Vector3(17, 0, -43), Vector3(17, 0, -48), Vector3(39, 0, -48)])
 	_say("works", "This floor is made of black iron squares, and you can hear water under it.")
 	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["c", Vector3(33, 0.3, -56.0)]])
 
@@ -584,8 +585,10 @@ func _vestry() -> void:
 	v_dead = plate(Vector3(-23.0, 0, -21.0), "dead", 1.0)
 	v_egg = plate(Vector3(-34.0, 0, -20.6), "egg", 0.9)
 	# the egg's plate is in a cage of its own
-	bars(Vector3(-33.6, 1.5, -22.6), Vector3(3.8, 3.0, 0.12))
-	bars(Vector3(-31.8, 1.5, -19.8), Vector3(0.12, 3.0, 5.7))
+	var west: float = r.wall_at("w", -22.6) - 0.35                      # (both sides of it run into the wall)
+	var south: float = r.wall_at("s", -31.8) + 0.35
+	bars(Vector3((west - 31.7) * 0.5, 1.5, -22.6), Vector3(-31.7 - west, 3.0, 0.12))
+	bars(Vector3(-31.8, 1.5, (south - 22.65) * 0.5), Vector3(0.12, 3.0, south + 22.65))
 	lay_out("verger", UnderStairFolk.new("porter"), Vector3(-23.0, 0.05, -21.0), -0.6)       # (on his own plate: he has only to stand up, and stay)
 	draught(Vector3(-32.4, 0, -28.6))
 	carving(Vector3(-25.4, 0, -28.6), -0.3, T_VESTRY)

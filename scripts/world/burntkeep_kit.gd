@@ -118,7 +118,11 @@ func wood(wing: String = "gate") -> ShaderMaterial:
 
 
 func stone(wing: String) -> ShaderMaterial:
-	return wood(wing)
+	if wing != "guard":
+		return wood(wing)
+	return _mat("stone_guard", func() -> ShaderMaterial:          # (the one wing whose stone has the colour of planks, and was drawn as planks)
+		var w: Dictionary = LOOKS[wing]
+		return Mats.toon((w["light"] as Color).lerp(w["dark"], 0.30), {"color2": (w["light"] as Color).lerp(w["dark"], 0.05), "gradient": 1.0, "outline": 0.012, "grain": 0.34, "grain_scale": 3.4, "shade_soft": 0.12, "kind": "stone"}))
 
 
 func char_wood() -> ShaderMaterial:
@@ -295,6 +299,7 @@ func _grow_wall(room: Room) -> void:
 	rng.frequency = 0.35
 	var run := 0.0
 	var mid := Vector2(r.c.x, r.c.z)
+	var under_: float = _shaft_below(r)
 	var prev: Vector2 = r.edge(cols[0][0])
 	for i in m + 1:
 		var col: Array = cols[i % m]
@@ -314,6 +319,8 @@ func _grow_wall(room: Room) -> void:
 			ragged = (0.9 if posmod(i % m, 5) < 3 else 0.0) - 0.5 + 0.25 * rng.get_noise_2d(e.x * 3.0, e.y * 3.0)
 			if bite < 0.05:
 				ragged = -0.6 + bite * 5.0 + 0.7 * rng.get_noise_2d(e.x * 4.0, e.y * 4.0)
+		var over := 0.0          # metres of vault behind us, along its curve
+		var last := Vector2.ZERO
 		for j in rows + 1:
 			var y: float
 			var f := 1.0
@@ -331,12 +338,18 @@ func _grow_wall(room: Room) -> void:
 				y = hw + (r.h - hw) * sin(phi)
 			# it ran, and settled in a skirt at its own foot
 			var slump: float = maxf(0.0, rng.get_noise_2d(e.x * 2.0 + 40.0, e.y * 2.0) + 0.12)
-			var d: float = 0.05 + calm * (1.35 * slump * exp(-y * 0.9) + 0.22 * (rng.get_noise_3d(e.x * 1.5, y * 1.1, e.y * 1.5) + 0.35))
+			# (a storey that stands on the shaft below it has to go on where that left off)
+			var lies: float = 0.0 if under_ > 0.0 else 1.35 * slump * exp(-y * 0.9)
+			var d: float = 0.05 + calm * (lies + 0.22 * (rng.get_noise_3d(e.x * 1.5, (y + under_) * 1.1, e.y * 1.5) + 0.35))
 			if r.crown and j > low:
 				d = -1.1
 			var q: Vector2 = mid + (e - mid) * f + inward * d * f
 			verts.append(Vector3(q.x, r.c.y + y, q.y))
-			uvs.append(Vector2(run, y if j <= low else hw + (1.0 - f) * minf(r.rx, r.rz)))
+			var here_ := Vector2((1.0 - f) * minf(r.rx, r.rz), y)
+			if j > low:
+				over += here_.distance_to(last)
+			last = here_
+			uvs.append(Vector2(run, y if j <= low else hw + over))
 	for i in m:
 		for j in rows:
 			var p0: int = i * (rows + 1) + j
@@ -359,6 +372,16 @@ func _grow_wall(room: Room) -> void:
 		r.node.add_child(skin_)
 	_wall_feel(r, cols, hw, verts, rows, low)
 	_shafts(r, hw)
+
+
+## How tall the shaft is that this room, having no floor of its own, is the next storey of (0: it is not one).
+func _shaft_below(r: Cell) -> float:
+	if r.floored or r.crown:
+		return 0.0
+	for q: Room in room_list:
+		if q.tube and flat_dist(q.c, r.c) < 0.1 and absf(q.c.y + q.h - r.c.y) < 0.1:
+			return q.h
+	return 0.0
 
 
 ## Turns the faces of an open-topped wall: the upright ones look inward, the broken top looks up.
@@ -742,7 +765,8 @@ static func hull_of(ps: PackedVector3Array) -> CollisionShape3D:
 
 
 ## A winding stair about the body's own axis: steps to look at, a smooth way up to walk on.
-func steps_round(body: Node3D, r0: float, r1: float, a0: float, a1: float, y0: float, y1: float, mat: Material, thick: float = 0.42) -> void:
+## With `into`, the steps go out as far as the wall of that room, whatever way it bends.
+func steps_round(body: Node3D, r0: float, r1: float, a0: float, a1: float, y0: float, y1: float, mat: Material, thick: float = 0.42, into: Room = null) -> void:
 	var n: int = maxi(4, int(absf(y1 - y0) / 0.32))
 	for i in n:
 		var ps := PackedVector3Array()
@@ -752,6 +776,8 @@ func steps_round(body: Node3D, r0: float, r1: float, a0: float, a1: float, y0: f
 			var a: float = lerpf(a0, a1, (float(i) + k * 1.02) / n)
 			var o := Vector3(cos(a), 0, sin(a))
 			var nib: float = 0.10 * sin(i * 2.7)
+			if into != null:
+				r1 = into.edge(a, 0.15).distance_to(Vector2(into.c.x, into.c.z))
 			for q: Vector2 in [Vector2(r0 + nib, 0.0), Vector2(r1, 0.0), Vector2(r1 - 0.05, -thick), Vector2(r0 + nib + 0.25, -thick)]:
 				ps.append(o * q.x + Vector3(0, top + q.y - 0.02, 0))
 			var wy: float = lerpf(y0, y1, float(i + k) / n) + 0.06

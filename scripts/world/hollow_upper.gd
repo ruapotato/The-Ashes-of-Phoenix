@@ -472,18 +472,16 @@ func _attic() -> void:
 	var c := Vector3(31, Y1, -57.5)
 	r.back = c + Vector3(-2.0, 0.3, 8.4)
 	var shard := Chest.new("hollow_shard", "There is a smaller chest inside the chest. He made it himself. Inside that one, you find an EMBER SHARD.")
-	shard.position = c + Vector3(-5.8, 0, -6.4)
-	shard.rotation.y = 0.7
+	_at_wall(shard, r, 226.0, 0.75)
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
 	# a heap of things that fell out of people's pockets, sorted
 	var it := Interactable.new("Look at the shelf", 2.2, func() -> void: tell("These are things that fell through the cracks in Hearthvale: a thimble, eleven buttons, a spoon, and one of Pip's marbles.\n\nSomeone has cleaned all of them.\n---\nFlick: \"Look, that's my other bootlace!\""))
-	it.position = c + Vector3(5.9, 1.0, -5.6)
 	_root.add_child(it)
 	var hold := Node3D.new()
-	hold.position = c + Vector3(6.9, 0, -6.6)
-	hold.rotation.y = -0.8
+	_at_wall(hold, r, 316.0, 0.55)
 	_root.add_child(hold)
+	it.position = hold.transform * Vector3(0, 1.0, 1.2)
 	for y: float in [0.7, 1.35]:
 		_part(hold, MeshKit.round_box(Vector3(2.4, 0.10, 0.5), 0.04, 0.04, int(y * 3.0)), stone("ash"), Vector3(0, y, 0))
 		for k in 9:
@@ -499,6 +497,13 @@ func _attic() -> void:
 	_pack("attic", "attic", [["m", c + Vector3(3, 3.0, -3)], ["m", c + Vector3(-3, 3.0, -1)]])
 
 
+## Stands a thing with its back to the wall of a room, `deg` round from the east and `off` metres out from the stones, facing in.
+func _at_wall(n: Node3D, r: Room, deg: float, off: float) -> void:
+	var t: Transform3D = wall_spot(r, deg_to_rad(deg), off, 0.0)
+	n.position = t.origin
+	n.rotation.y = t.basis.get_euler().y
+
+
 ## A winding stair of ash, down one level.
 func _head_stair() -> void:
 	var c := Vector2(-27, -83)
@@ -509,7 +514,7 @@ func _head_stair() -> void:
 	enter("turn")
 	R("turn").back = Vector3(-22.6, Y2 + 0.3, -83)
 	_root.add_child(body)
-	steps_round(body, 3.0, 6.3, deg_to_rad(52.0), deg_to_rad(-300.0), Y1, Y2 + 0.02, stone("ash"), 0.5)
+	steps_round(body, 3.0, 6.3, deg_to_rad(52.0), deg_to_rad(-300.0), Y1, Y2 + 0.02, stone("ash"), 0.5, R("turn"))
 	_newel(c, Y2, Y1 + 3.0, 3.0, deg_to_rad(52.0), deg_to_rad(-300.0), Y1, Y2)
 	_light(Vector3(c.x, Y1 + 4.4, c.y), Color(0.8, 0.86, 1.0), 2.2, 12.0, R("head1").node)
 	_light(Vector3(c.x, Y2 + 3.4, c.y), Color(0.7, 0.8, 1.0), 2.4, 12.0)
@@ -815,8 +820,7 @@ func _quiet() -> void:
 	var c := Vector3(31, Y2, -33.5)
 	r.back = c + Vector3(0, 0.3, -8.4)
 	var shard := Chest.new("hollow_shard2", "You find an EMBER SHARD on a piece of cloth.\n\nHe has folded the cloth just the way you do.")
-	shard.position = c + Vector3(5.8, 0, 6.2)
-	shard.rotation.y = PI + 0.7
+	_at_wall(shard, r, 20.0, 0.75)
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
 	carving(c + Vector3(-7.2, 0, 7.2), PI - 0.8, T_QUIET, "Read the wall")          # (at the wall it is about)

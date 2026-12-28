@@ -468,6 +468,31 @@ static func _area(p: PackedVector2Array) -> float:
 	return s * 0.5
 
 
+## What a floor laid in `mat` shows to whoever stands under it (null: the same as on top).
+func underside(mat: Material) -> Material:
+	var m := mat as ShaderMaterial
+	if m == null or m.get_shader_parameter("light_") == null:
+		return null
+	var laid: Variant = m.get_shader_parameter("laid")
+	var how := 2                                          # (in the Heartwood the floors are the tree)
+	if laid != null:
+		how = _underneath(int(laid))
+	var low: Color = m.get_shader_parameter("dark")
+	var high: Color = m.get_shader_parameter("light_")
+	return _mat("under_%s_%s_%d" % [low.to_html(false), high.to_html(false), how], func() -> ShaderMaterial:
+		var u := ShaderMaterial.new()
+		u.shader = load("res://shaders/underside.gdshader")
+		u.set_shader_parameter("col_lo", low)
+		u.set_shader_parameter("col_hi", high)
+		u.set_shader_parameter("how", how)
+		return u)
+
+
+## 0 slabs on ribs of stone, 1 boards over joists, 2 grown wood, 3 rock: by the number of the floor's own pattern.
+func _underneath(laid: int) -> int:
+	return 1 if laid == 2 else 0
+
+
 ## Flat pieces of wood with their tops at height y: seen, and solid. Returns the body.
 func slab(pieces: Array, y: float, thick: float, mat: Material, layer: int = 1) -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -476,6 +501,8 @@ func slab(pieces: Array, y: float, thick: float, mat: Material, layer: int = 1) 
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
 	var idx := PackedInt32Array()
+	var below: Material = underside(mat)
+	var under := PackedInt32Array()
 	for piece: PackedVector2Array in pieces:
 		for cv: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(piece):
 			var pts := PackedVector3Array()
@@ -494,10 +521,11 @@ func slab(pieces: Array, y: float, thick: float, mat: Material, layer: int = 1) 
 					verts.append(Vector3(p.x, y if up else y - thick, p.y))
 					norms.append(Vector3.UP if up else Vector3.DOWN)
 				for i in range(1, cv.size() - 1):
-					if ccw == up:
-						idx.append_array(PackedInt32Array([base, base + i, base + i + 1]))
+					var tri := PackedInt32Array([base, base + i, base + i + 1] if ccw == up else [base, base + i + 1, base + i])
+					if up or below == null:
+						idx.append_array(tri)
 					else:
-						idx.append_array(PackedInt32Array([base, base + i + 1, base + i]))
+						under.append_array(tri)
 		var cw: bool = _area(piece) < 0.0
 		for i in piece.size():
 			var a: Vector2 = piece[i]
@@ -514,6 +542,13 @@ func slab(pieces: Array, y: float, thick: float, mat: Material, layer: int = 1) 
 				idx.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
 	if verts.is_empty():
 		return body
+	if not under.is_empty():
+		body.add_child(_flat_mesh(verts, norms, under, below))
+	body.add_child(_flat_mesh(verts, norms, idx, mat))
+	return body
+
+
+static func _flat_mesh(verts: PackedVector3Array, norms: PackedVector3Array, idx: PackedInt32Array, mat: Material) -> MeshInstance3D:
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = verts
@@ -524,8 +559,7 @@ func slab(pieces: Array, y: float, thick: float, mat: Material, layer: int = 1) 
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
-	body.add_child(mi)
-	return body
+	return mi
 
 
 ## Where a way starts and ends, along its own axis.

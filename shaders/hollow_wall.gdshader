@@ -1,5 +1,5 @@
-// Walls remembered in ash: built up in thin smoothed layers, like a wasps' nest, by something that had seen the place
-// once from the wrong side. What was on the wall is half there, and slips. When a room is put right its colour runs out
+// Walls remembered in ash: rough stones of every size, no two rows of them, and grey ash caked over them so that only some
+// of the stones show. What was on the wall in the place it remembers is half there, and slips. When a room is put right its colour runs out
 // across it from `heart_at`, and the pattern slides home.
 // UV is in metres: along the wall, and up it.
 shader_type spatial;
@@ -7,7 +7,7 @@ shader_type spatial;
 
 uniform vec3 ash_dark : source_color = vec3(0.13, 0.135, 0.15);
 uniform vec3 ash_light : source_color = vec3(0.52, 0.52, 0.545);
-uniform vec3 dark : source_color = vec3(0.14, 0.12, 0.13);
+uniform vec3 dark_ : source_color = vec3(0.14, 0.12, 0.13);
 uniform vec3 light_ : source_color = vec3(0.50, 0.45, 0.42);
 uniform vec3 skin_a : source_color = vec3(0.4, 0.1, 0.1);
 uniform vec3 skin_b : source_color = vec3(0.8, 0.6, 0.3);
@@ -17,6 +17,9 @@ uniform float spread = -10.0;
 uniform float out_ = 1.0;
 uniform float glow = 0.0;     // seen from outside: the light within
 uniform float bump = 0.8;
+
+#define KIND 99
+#include "res://shaders/surface.gdshaderinc"
 
 varying vec2 uvm;
 varying vec3 wp;
@@ -37,6 +40,30 @@ float f2(vec2 p) {
 	return n2(p) * 0.55 + n2(p * 2.1 + 5.3) * 0.30 + n2(p * 4.3 + 9.1) * 0.15;
 }
 
+// cells() of the shared drawing, but looking at four neighbours and not nine: the points keep nearer their middles.
+vec4 stones4(vec2 p) {
+	vec2 i = floor(p - 0.5);
+	float a = 9.0;
+	float b = 9.0;
+	vec2 to = vec2(0.0);
+	float id = 0.0;
+	for (int k = 0; k < 4; k++) {
+		vec2 g = i + vec2(float(k & 1), float(k >> 1));
+		vec2 h = h22(g);
+		vec2 q = g + 0.18 + 0.64 * h - p;
+		float d = dot(q, q);
+		if (d < a) {
+			b = a;
+			a = d;
+			to = q;
+			id = h.x;
+		} else if (d < b) {
+			b = d;
+		}
+	}
+	return vec4(sqrt(b) - sqrt(a), -to, id);
+}
+
 // x height, y joint, z tint
 vec3 courses(vec2 p, vec2 size, float joint) {
 	float row = floor(p.y / size.y);
@@ -52,33 +79,60 @@ void vertex() {
 	uvm = UV;
 	NORMAL *= out_;
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	face = vec4(0.0);
+	sp = vec2(0.0);
+	run = vec3(0.0);
+	lp = VERTEX;
+	ln = NORMAL;
 }
 
 void fragment() {
 	float life = smoothstep(0.0, 4.5, spread - distance(wp, heart_at));
 	vec2 p = uvm;
 	// the slip: every so often along the wall the picture steps up or down by a hand or two, and leans
-	float strip = floor(p.x / 1.7 + 0.3 * sin(p.y * 0.6));
-	float wrong = 1.0 - life;
-	p.y += (h2(vec2(strip, 7.0)) - 0.5) * 1.1 * wrong;
-	p.x += (n2(p * vec2(0.5, 0.35) + 3.0) - 0.5) * 0.9 * wrong;
+	if (skin != 0) {
+		float strip = floor(p.x / 1.7 + 0.3 * sin(p.y * 0.6));
+		float wrong = 1.0 - life;
+		p.y += (h2(vec2(strip, 7.0)) - 0.5) * 1.1 * wrong;
+		p.x += (n2(p * vec2(0.5, 0.35) + 3.0) - 0.5) * 0.9 * wrong;
+	}
 	float grit = f2(uvm * 3.1);
-	float broad = f2(uvm * 0.33 + 2.0);
-	// the layers it was built in, each put on over the last with the side of a hand
-	vec2 lay = vec2(uvm.x * 0.55, uvm.y * 2.6 + 1.7 * n2(uvm * vec2(0.45, 0.30)) + 0.55 * n2(uvm * vec2(1.4, 0.7) + 5.0));
-	float lk = fract(lay.y);
-	float leaf = floor(lay.y);
-	float paper = smoothstep(0.0, 0.85, lk) * (1.0 - smoothstep(0.93, 1.0, lk));
-	float ptone = h2(vec2(leaf, floor(uvm.x * 0.35 + h2(vec2(leaf, 2.0)))));
+	float broad = skin == 0 ? 0.5 + 0.7 * (n2(uvm * 0.42 + 2.0) - 0.5) : f2(uvm * 0.33 + 2.0);
+	// where the ash has caked: in lobes that sag, thickest at the foot. What is left between them is the stone
+	vec2 lobe = uvm * vec2(0.62, 0.44);
+	float curd = n2(uvm * vec2(1.7, 1.2) + 4.0);
+	float cake = n2(lobe + 11.0) * 0.62 + curd * 0.26 + (grit - 0.5) * 0.30 + 0.30 * smoothstep(1.3, 0.0, uvm.y);
+	float caked = smoothstep(0.490, 0.525, cake);
+	float paper = 0.45 + 0.45 * cake;
+	float gap = 0.0;
+	float rough = 0.0;         // how far the wall stands out here
+	vec3 stones = vec3(1.0);
+	float pxm = max(length(dFdx(uvm)), length(dFdy(uvm))) * 0.7;
+	if (skin == 0 && caked < 0.999) {          // (nothing to draw under the ash)
+		vec2 at = uvm * vec2(0.80, 1.30) + (vec2(grit, curd) - 0.5) * 0.34;
+		vec4 st = stones4(at);
+		float d = st.x * 0.5 - 0.012 - 0.030 * broad * grit;
+		float dir = st.w * 40.0;
+		vec2 way = vec2(cos(dir), sin(dir));
+		float odd = h11(st.w * 57.0);
+		float cut = dot(st.yz, way);
+		// each its own tone, split a little deeper on one side, light on its upper edge, and now and then a crack
+		stones = mix(vec3(0.93, 0.99, 1.06), vec3(1.06, 0.99, 0.91), odd) * (0.84 + 0.30 * st.w);
+		stones *= 1.0 - 0.10 * smoothstep(0.0, 0.02 + pxm, cut - 0.02 - 0.20 * odd + 0.10 * (grit - 0.5));
+		stones *= 1.0 + (1.0 - smoothstep(0.030, 0.045 + pxm, d)) * clamp(st.z * 1.6, -0.18, 0.14);
+		gap = 0.8 * ink(abs(cut + 0.30 * (grit - 0.5) + 0.12 * (curd - 0.5)), 0.004, pxm) * step(0.84, odd);
+		gap = max(gap, (1.0 - smoothstep(-pxm * 0.5, 0.012 + pxm, d)) * clamp(0.12 / max(pxm, 0.0001), 0.3, 1.0));
+		rough = smoothstep(-0.02, 0.16, d) * (0.62 + 0.38 * h11(st.w * 77.0)) + 0.55 * cut;
+	}
 	// what the wall was
-	vec3 c = mix(dark, light_, clamp(0.35 + (grit - 0.5) * 0.7 + (broad - 0.5) * 0.8, 0.0, 1.0));
+	vec3 c = mix(dark_, light_, clamp(0.35 + (grit - 0.5) * 0.7 + (broad - 0.5) * 0.8, 0.0, 1.0));
 	float hg = 0.5;
 	float joint = 0.0;
 	float mark = 0.0;          // where the pattern shows, in the grey
 	float lampy = 0.0;
 	if (skin == 1) {
 		vec3 s = courses(p, vec2(1.7, 0.85), 0.05);
-		c = mix(dark, light_, 0.25 + 0.6 * s.z + (grit - 0.5) * 0.4);
+		c = mix(dark_, light_, 0.25 + 0.6 * s.z + (grit - 0.5) * 0.4);
 		float band = smoothstep(0.02, 0.0, abs(p.y - 3.1) - 0.42);
 		float tooth = smoothstep(0.02, -0.02, (p.y - 2.72) - 0.72 * (1.0 - abs(fract(p.x / 0.72) - 0.5) * 2.0));
 		vec3 fr = mix(skin_a, skin_b, tooth);
@@ -94,7 +148,7 @@ void fragment() {
 		float r = length(vec2(f.x, (f.y - 1.0) * 0.66));
 		float edge = smoothstep(0.42, 0.50, r);
 		float t = h2(floor(vec2(q.x, row)) + 3.0);
-		c = mix(mix(skin_a, skin_b, t * t), dark, edge * 0.85);
+		c = mix(mix(skin_a, skin_b, t * t), dark_, edge * 0.85);
 		c = mix(c, light_, smoothstep(5.2, 5.6, p.y + broad));
 		mark = edge * 0.8 + t * 0.25;
 		joint = edge;
@@ -102,7 +156,7 @@ void fragment() {
 	} else if (skin == 3) {
 		vec3 s = courses(p, vec2(0.62, 0.24), 0.025);
 		c = mix(skin_a, skin_b, s.z) * (0.75 + 0.5 * grit);
-		c = mix(c, dark, smoothstep(0.55, 0.8, broad));
+		c = mix(c, dark_, smoothstep(0.55, 0.8, broad));
 		mark = s.y * 0.8;
 		joint = s.y;
 		hg = s.x;
@@ -120,7 +174,7 @@ void fragment() {
 		hg = 1.0 - tw * tw;
 	} else if (skin == 5) {
 		vec3 s = courses(p, vec2(1.10, 0.50), 0.05);
-		c = mix(dark, light_, 0.20 + 0.6 * s.z + (grit - 0.5) * 0.5);
+		c = mix(dark_, light_, 0.20 + 0.6 * s.z + (grit - 0.5) * 0.5);
 		float rail = smoothstep(0.03, 0.0, abs(p.y - 1.5) - 0.16) + smoothstep(0.03, 0.0, abs(p.y - 3.6) - 0.12);
 		c = mix(c, mix(skin_a, skin_b, step(0.8, h2(vec2(floor(p.x / 0.45), 1.0)))), clamp(rail, 0.0, 1.0));
 		mark = max(s.y * 0.8, rail * 0.45);
@@ -129,7 +183,7 @@ void fragment() {
 	} else if (skin == 6) {
 		float b = p.y * 0.9 + p.x * 0.16 + 0.35 * n2(p * vec2(0.3, 0.8));
 		float t = h2(vec2(floor(b), 5.0));
-		c = mix(mix(dark, light_, t), skin_a, step(0.62, t) * 0.75);
+		c = mix(mix(dark_, light_, t), skin_a, step(0.62, t) * 0.75);
 		vec2 dq = vec2(fract(p.x / 0.9) - 0.5, (fract(b) - 0.5));
 		float dia = step(abs(dq.x) + abs(dq.y), 0.26) * step(0.8, h2(vec2(floor(b), 8.0)));
 		c = mix(c, skin_b, dia * 0.9);
@@ -143,7 +197,7 @@ void fragment() {
 		vec2 f = (fract(q) - 0.5) * cell;
 		float arch = max(abs(f.x) - 0.24, max(-f.y - 0.36, f.y > 0.10 ? length(vec2(f.x, f.y - 0.10)) - 0.24 : -1.0));
 		float in_ = smoothstep(0.01, -0.01, arch);
-		c = mix(c, dark * 0.35, in_);
+		c = mix(c, dark_ * 0.35, in_);
 		float rim = smoothstep(0.05, 0.02, abs(arch - 0.03));
 		c = mix(c, skin_b, rim * 0.6);
 		float wick = smoothstep(0.17, 0.0, length((f - vec2(0.0, -0.18)) * vec2(1.0, 0.6)));
@@ -167,19 +221,22 @@ void fragment() {
 		mark = (1.0 - fold) * 0.75;
 		hg = fold;
 	}
-	c = mix(c, dark * 0.3, joint * 0.6);
+	c = mix(c, dark_ * 0.3, joint * 0.6);
 	// the grey of it
-	float tone = 0.26 + 0.34 * paper + 0.16 * ptone + (grit - 0.5) * 0.42 + (broad - 0.5) * 0.6;
+	float tone = 0.50 + (grit - 0.5) * 0.34 + (broad - 0.5) * 0.60;
 	vec3 g = mix(ash_dark, ash_light, clamp(tone, 0.0, 1.0));
+	g = mix(g * stones, ash_dark * 0.62, gap * 0.85);
+	vec3 crust = mix(ash_dark, ash_light, clamp(tone + 0.17 + 0.12 * (grit - 0.5), 0.0, 1.0));
+	crust *= 1.0 + 0.16 * (1.0 - smoothstep(0.015, 0.03, cake - 0.51));          // the lip of it catches the light
+	g *= 1.0 - 0.22 * smoothstep(0.44, 0.50, cake) * (skin == 0 ? 1.0 : 0.3);          // and shades what is under it
+	g = mix(g, crust, caked * (skin == 0 ? 1.0 : 0.55));
 	g = mix(g, ash_dark * 0.45, mark * 0.62);
-	float thumb = smoothstep(0.62, 0.78, n2(uvm * vec2(1.1, 2.6) + 70.0)) * smoothstep(0.25, 0.0, abs(fract(length(uvm * vec2(7.0, 11.0) - floor(uvm * 1.3) * 6.0)) - 0.5));
-	g *= 1.0 - 0.22 * thumb;
 	vec3 col = mix(g, c * (0.90 + 0.25 * paper), life);
 	float brim = exp(-pow((spread - distance(wp, heart_at) - 1.4) * 1.3, 2.0));
 	float pall = smoothstep(3.6, 9.0, uvm.y);
 	col *= 1.0 - 0.42 * pall * (1.0 - 0.5 * life);
 	ALBEDO = col * COLOR.rgb;
-	float h = mix(paper * 0.55 + grit * 0.35 + (1.0 - mark) * 0.35, hg * 0.75 + grit * 0.3 + paper * 0.15, life) * 0.15;
+	float h = mix(mix(rough * 0.75, 0.55 + 0.75 * (cake - 0.5), caked) + grit * 0.35 + (1.0 - mark) * 0.35, hg * 0.75 + grit * 0.3 + paper * 0.15, life) * 0.15;
 	vec3 dpx = dFdx(VERTEX);
 	vec3 dpy = dFdy(VERTEX);
 	vec3 r1 = cross(dpy, NORMAL);
@@ -191,8 +248,8 @@ void fragment() {
 	shade_n = grit;
 	EMISSION = vec3(1.0, 0.55, 0.20) * brim * 0.9 + vec3(1.0, 0.66, 0.26) * lampy * life * 2.2;
 	if (out_ < 0.0) {
-		// a lantern of grey paper: the light within comes through where the layers are thin
-		float thin = 0.30 + smoothstep(0.1, 0.95, lk) * 0.28 + 0.62 * smoothstep(0.35, 0.72, broad) * smoothstep(0.0, 2.2, uvm.y);
+		// a lantern: the light within comes through between the stones, and where the ash is thin
+		float thin = 0.30 + 0.45 * gap + 0.14 * (1.0 - caked) + 0.62 * smoothstep(0.35, 0.72, broad) * smoothstep(0.0, 2.2, uvm.y);
 		EMISSION += vec3(1.0, 0.50, 0.17) * glow * thin * 0.42;
 	}
 	ROUGHNESS = 1.0;

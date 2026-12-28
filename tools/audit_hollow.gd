@@ -1,5 +1,5 @@
 extends Node
-## Audit probes for the Hollow (headless):  ./godot --headless --fixed-fps 60 --path . res://tools/audit_hollow.tscn -- play [reach] [kin] [other]
+## Audit probes for the Hollow (headless):  ./godot --headless --fixed-fps 60 --path . res://tools/audit_hollow.tscn -- play [reach] [kin] [other] [king]
 
 var main: Node
 var p: EmberPlayer
@@ -79,6 +79,33 @@ func _ready() -> void:
 		GameState.heal_full()
 		await _frames(90)
 		print("KIN after a defeat: she is at %s in room '%s' (here '%s'); wave %d, door open %s, alive %d" % [p.global_position.snappedf(0.1), f.room_at(p.global_position), f.here, f.kin_wave, f.is_open(f.kin_in), f.alive(f._kin)])
+	if args.has("king"):
+		# as far out as she can get, in eight places, without a finger lifted: does he get to her there, in each part?
+		for part in [1, 3, 4]:
+			for ai in 8:
+				await _enter(["great", "stair"] + (["king%d" % part] if part > 1 else []))
+				GameState.max_hearts = 12
+				GameState.heal_full()
+				p.global_position = f.BOTTOM + Vector3(0, 0.1, 12.0)
+				await _frames(20)
+				var a: float = TAU * (ai + 0.3) / 8.0
+				var o := Vector3(cos(a), 0, sin(a))
+				var r := 13.0
+				while r < 22.0 and _free(f.BOTTOM + o * (r + 0.05)):
+					r += 0.05
+				var at: Vector3 = f.BOTTOM + o * r + Vector3(0, 0.05, 0)
+				var before: float = GameState.hearts
+				var first := -1.0
+				for i in 60 * 30:
+					p.global_position = Vector3(at.x, p.global_position.y, at.z)
+					p.velocity.x = 0.0
+					p.velocity.z = 0.0
+					await _frames(1)
+					if first < 0.0 and GameState.hearts < before:
+						first = i / 60.0
+					if GameState.hearts < 3:
+						break
+				print("KING part %d, she stands %.2f m out at %d degrees: lost %.1f hearts in 30 s, the first after %.1f s; he is %.2f m out, %.2f from her, '%s'" % [part, r, int(rad_to_deg(a)), before - GameState.hearts, first, f.flat_dist(f.king.global_position, f.BOTTOM), f.flat_dist(f.king.global_position, p.global_position), f.king.state])
 	get_tree().quit()
 
 

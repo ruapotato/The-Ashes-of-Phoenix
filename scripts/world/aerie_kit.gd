@@ -114,6 +114,10 @@ func rings(wing: String, heart: Vector2, _width: float = 0.42) -> ShaderMaterial
 	return m
 
 
+func _underneath(laid: int) -> int:
+	return 1 if laid in [1, 4] else 3
+
+
 func wood(wing: String = "shaft") -> ShaderMaterial:
 	return _mat("acut_" + wing, func() -> ShaderMaterial:
 		var w: Dictionary = WING[wing]

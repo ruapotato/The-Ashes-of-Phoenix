@@ -538,6 +538,12 @@ func _lofts() -> void:
 		u.queue_free()
 	await use(f.bag_it, 70)
 	fresh()
+	await tp(Vector3(28, D2 + 0.1, -7.0), N)
+	var padlock: Interactable = null
+	for e: Dictionary in f._locks:
+		if e["id"] == "l_dry":
+			padlock = e["inter"]
+	ok("the lock behind the shut gate is out of her reach", f._gate_up < 0.5 and not padlock.enabled)
 	await tp(f.LOFT + Vector3(-2.0, 0.1, 4.6), N)
 	await mend(f.b_sail)
 	await _frames(200)
@@ -549,6 +555,7 @@ func _lofts() -> void:
 	await _frames(300)
 	ok("let go, it comes down behind her", f._gate_up < 0.2)
 	ok("the wedge is within reach on this side", f.wedge_it.enabled and flat(f.wedge_it.global_position, ember.global_position) < 5.0)
+	ok("and so is the lock", padlock.enabled)
 	await use(f.wedge_it, 220)
 	fresh()
 	ok("and it goes up for good", f._gate_up > 3.5 and f.done("loftgate"))
@@ -758,6 +765,13 @@ func _pipes() -> void:
 		await tp(Vector3(22.0, D3 + 0.1, 0), E, 5)
 		await use(f.wheel_its[k], 2)
 		await use(f.wheel_its[k], 2)
+	# the trapdoor has nobody to drop once she has left the room
+	await use(f.wheel_its[1], 2)
+	await tp(Vector3(0, D3 + 0.1, 36.0), S, 100)
+	ok("the trap wheel does not fetch her back from outside", ember.global_position.z > 30.0, "%s %s" % [f.here, ember.global_position])
+	fresh()
+	while f.turns[1] != 0:
+		await use(f.wheel_its[1], 2)
 	await use(f.wheel_its[0], 90)
 	fresh()
 	ok("the right wheel, turned the way its arrow goes, winds it the wrong way", f.turns[0] == 1 and not f.done("farvents"))

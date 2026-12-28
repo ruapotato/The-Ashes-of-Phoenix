@@ -500,6 +500,8 @@ func _drive(k: int, way: int) -> void:
 			if once("dustbin"):
 				tell("A box opens above your head, and a lot of dust falls on you.\n---\nFlick: \"Yuck! Let's not turn that wheel again.\"")
 		"trap":
+			if here != "works":
+				return                  # (she has already gone: it opens under nobody)
 			Sfx.play("stone", -2.0, 0.7)
 			var e: EmberPlayer = player()
 			put_back(e, Vector3(19.4, D3 + 0.1, 0), false)

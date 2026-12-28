@@ -505,7 +505,7 @@ func _wall_mat(wing: String) -> ShaderMaterial:
 	var w: Dictionary = LOOK[wing]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/hollow_wall.gdshader")
-	for e: Array in [["dark", "dark"], ["light_", "light"], ["skin_a", "a"], ["skin_b", "b"], ["skin", "skin"]]:
+	for e: Array in [["dark_", "dark"], ["light_", "light"], ["skin_a", "a"], ["skin_b", "b"], ["skin", "skin"]]:
 		m.set_shader_parameter(e[0], w[e[1]])
 	return m
 
@@ -535,6 +535,18 @@ func rings(wing: String, heart: Vector2, _width: float = 0.42) -> ShaderMaterial
 	m.set_shader_parameter("heart", heart)
 	_enrol(wing, m)
 	return m
+
+
+## Seen from below, every floor of it is only ash-caked stone.
+func underside(_floor: Material) -> Material:
+	var w: Dictionary = LOOK["ash"]
+	return _mat("under_ash", func() -> ShaderMaterial:
+		var u := ShaderMaterial.new()
+		u.shader = load("res://shaders/underside.gdshader")
+		u.set_shader_parameter("col_lo", w["dark"])
+		u.set_shader_parameter("col_hi", w["light"])
+		u.set_shader_parameter("how", 3)
+		return u)
 
 
 func wood(wing: String = "ash") -> ShaderMaterial:

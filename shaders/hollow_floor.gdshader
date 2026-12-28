@@ -119,8 +119,12 @@ void fragment() {
 	gloss *= 1.0 - drift;
 	col = mix(g, col, life);
 	float up = smoothstep(0.5, 0.85, wn.y);
-	float lk = fract(wp.y * 2.4 + 1.3 * n2(vec2((wp.x + wp.z) * 0.6, wp.y * 0.3)));
-	vec3 side = mix(ash_dark, ash_light, 0.15 + 0.55 * lk + 0.3 * (grit - 0.5));
+	// the broken edge of it: lumps of stone, with ash caked over some of them
+	vec2 rim = vec2(abs(wn.x) > abs(wn.z) ? wp.z : wp.x, wp.y);
+	float lump = f2(rim * vec2(1.5, 2.1) + 13.0);
+	float crust = smoothstep(0.50, 0.55, f2(rim * vec2(0.9, 1.3) + 40.0));
+	vec3 side = mix(ash_dark, ash_light, mix(0.10 + 0.55 * lump, 0.52, crust) + 0.10 * (n2(rim * 9.0) - 0.5));
+	side *= 1.0 - 0.5 * smoothstep(0.035, 0.0, abs(lump - 0.48)) * (1.0 - crust);
 	ALBEDO = mix(side, col, up) * COLOR.rgb;
 	float brim = exp(-pow((spread - distance(wp, heart_at) - 1.4) * 1.3, 2.0));
 	EMISSION = vec3(1.0, 0.55, 0.20) * brim * 0.9;
