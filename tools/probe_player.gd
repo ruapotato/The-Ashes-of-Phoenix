@@ -71,7 +71,7 @@ func _ready() -> void:
 	GameState.items = {"emberblade": true, "wingshield": true, "phoenix_plume": true, "ashform": true}
 	GameState.max_hearts = 10
 	GameState.hearts = 10
-	for a: String in (args if not args.is_empty() else ["steps", "slopes", "corners", "fall", "roof", "bars", "wall", "cam"]):
+	for a: String in (args if not args.is_empty() else ["steps", "slopes", "corners", "fall", "roof", "bars", "wall", "cam", "wallrun", "drops"]):
 		await fresh()
 		await call(a)
 	print("probe_player: %d failures" % fails)
@@ -386,5 +386,24 @@ func wallrun() -> void:
 					when += " %d" % i
 		Input.action_release("move_forward")
 		Input.action_release("move_right")
-		check("along a wall turned %d degrees she keeps going" % int(d), stops <= 2 and sum / n > 2.0, "y %.4f, %d frames all but stopped (%s), mean speed %.2f, should be %.2f" % [ember.global_position.y - Y, stops, when, sum / n, 5.5 * sin(deg_to_rad(d)) if d >= 30.0 else 0.0])
+		check("along a wall turned %d degrees she keeps going" % int(d), stops <= 2 and sum / n > 2.0, "y %.4f, %d frames all but stopped (%s), mean speed %.2f, should be %.2f" % [ember.global_position.y - Y, stops, when.left(60), sum / n, 5.5 * sin(deg_to_rad(d)) if d >= 30.0 else 0.0])
 		k += 1
+
+
+## A cinder struck at the top of its hop leaves what it leaves on the floor.
+func drops() -> void:
+	await put(Vector3(0, Y + 0.05, 0))
+	var highest := -INF
+	for k in 6:
+		var c := Cinderling.new()
+		arena.add_child(c)
+		c.global_position = Vector3(3.0 + k, Y + 1.1, -3.0)
+		await frames(1)
+		c.take_hit(ember, 9)
+	await frames(3)
+	var n := 0
+	for s in arena.get_children():
+		if s is Sunstone or s is HeartPickup:
+			n += 1
+			highest = maxf(highest, (s as Node3D).global_position.y - Y)
+	check("what a cinder drops lies on the floor", n > 0 and highest < 0.1, "%d things, the highest %.2f m up" % [n, highest])
