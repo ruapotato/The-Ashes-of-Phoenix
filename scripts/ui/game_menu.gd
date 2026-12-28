@@ -624,8 +624,8 @@ func _draw_controls(sheet: Rect2) -> void:
 	var font: Font = ThemeDB.fallback_font
 	_heading(sheet, "CONTROLS")
 	var x0: float = sheet.position.x + 54.0
-	var x1: float = sheet.position.x + sheet.size.x * 0.41
-	var x2: float = sheet.position.x + sheet.size.x * 0.71
+	var x1: float = sheet.position.x + sheet.size.x * 0.44
+	var x2: float = sheet.position.x + sheet.size.x * 0.725
 	var y: float = sheet.position.y + 116.0
 	var pad: bool = GameState.pad_active
 	var style: String = GameState.pad_style()
@@ -645,7 +645,7 @@ func _draw_controls(sheet: Rect2) -> void:
 		elif need != "" and not GameState.has_item(need):
 			continue
 		rows.append(row)
-	var rh: float = clampf((sheet.end.y - 84.0 - y - 30.0) / maxf(1.0, rows.size()), 22.0, 34.0)
+	var rh: float = clampf((sheet.end.y - 96.0 - y - 32.0) / maxf(1.0, rows.size()), 20.0, 34.0)      # (the box ends above the line under it)
 	hi.size.y = 46.0 + rows.size() * rh
 	draw_rect(hi, Color(1.0, 0.72, 0.2, 0.20))
 	draw_rect(hi, Color(EMBER, 0.6), false, 1.5)
@@ -665,7 +665,7 @@ func _draw_controls(sheet: Rect2) -> void:
 		draw_string(font, Vector2(x1, y), str(GameState.KEY_LABELS[row[0]]), HORIZONTAL_ALIGNMENT_LEFT, x2 - x1 - 10.0, 17, kcol)
 		draw_string(font, Vector2(x2, y), pl, HORIZONTAL_ALIGNMENT_LEFT, sheet.end.x - 50.0 - x2, 17, pcol)
 		y += rh
-	_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 76.0), "The game follows whichever you touched last. New moves are added here as Ember learns them.", 14, Color(INK, 0.75))
+	_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 74.0), "The game follows whichever you touched last. New moves are added here as Ember learns them.", 14, Color(INK, 0.75))
 	_row(0)
 
 
