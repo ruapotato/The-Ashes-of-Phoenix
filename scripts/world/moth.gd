@@ -62,12 +62,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		if randf() < 0.35:
 			var h := HeartPickup.new()
 			get_parent().add_child(h)
-			# drop it onto real floor; over a pit or water it goes back to where the moth nested
-			var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3(0, -5.0, 0), 1)
-			q.exclude = [get_rid()]
-			var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
-			var at: Vector3 = hit["position"] if not hit.is_empty() else Vector3(_home.x, _home.y - 2.2, _home.z)
-			h.global_position = at
+			h.global_position = FoeDeath.floor_under(self, from)
 		died.emit()
 		FoeDeath.fall(self, from, "flutter")
 

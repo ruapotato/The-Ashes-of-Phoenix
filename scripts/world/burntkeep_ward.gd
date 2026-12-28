@@ -723,7 +723,7 @@ func _sit(i: int) -> void:
 	b_chairs[i].crumble()
 	var ember: EmberPlayer = player()
 	if GameState.hearts > 1:
-		ember.hurt(1, ember.global_position + ember.global_basis.z)
+		ember.hurt(1, ember.global_position + ember.global_basis.z, true)
 	var who: String = ["the Steward's chair. It smells of brandy", "the Surgeon's chair. Someone has carved a tooth on it", "Father Corm's chair. There are crumbs on it", "the Captain's chair. It is the biggest one", "an old chair, and a sergeant sat in it for years", "", "Master Holt's chair. There is a goose feather on it"][i]
 	tell("That is %s. It is not the right one, and it breaks under you.%s" % [who, "\n---\nFlick: \"One person never came to dinner that night.\"" if once("sat") else ""])
 

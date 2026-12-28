@@ -6,6 +6,7 @@ extends Node
 
 const L := preload("res://scripts/world/sunreach_land.gd")
 const PARTS: Array[String] = ["build", "ways", "doors", "letters", "cloth", "finds", "roofs", "canal", "night", "edges", "keep"]
+## "mouths" (by name only): every stair taken from thirteen lines side by side; prints how many get up, and what stopped the rest.
 
 var fails := 0
 var main: Node
@@ -40,7 +41,7 @@ func _ready() -> void:
 	if args.has("shots"):
 		await _shots(args)
 	else:
-		var asked: Array = Array(args).filter(func(x: String) -> bool: return PARTS.has(x) or x == "fps")
+		var asked: Array = Array(args).filter(func(x: String) -> bool: return PARTS.has(x) or x in ["fps", "mouths"])
 		for part: String in (PARTS if asked.is_empty() else asked):
 			print("--- ", part)
 			_fresh()
@@ -715,3 +716,26 @@ func _shots(args: PackedStringArray) -> void:
 	await _play(pre + "foundry", at(357.0, 84.0), SunreachBuild.inward(L.polar(357.0, 84.0)) + PI)
 	await _still(pre + "pigeons", at(296.0, 94.6, 2.2), at(302.0, 100.0, 3.6))
 	await _still(pre + "starhouse", at(265.6, 93.6, 2.4), at(271.0, 100.0, 5.0))
+
+
+func _part_mouths() -> void:
+	await _enter()
+	var stairs: Array = [
+		[[270.0, 69.0], [274.6, 69.6], [274.8, 75.5], [281.6, 75.4], [282.7, 75.6], [282.7, 80.2]],
+		[[266.0, 83.0], [265.4, 88.7], [259.0, 88.8], [257.9, 88.8], [257.9, 93.0]],
+		[[298.1, 94.2], [298.1, 88.4], [297.0, 88.3], [291.2, 88.3], [290.5, 82.6]],
+		[[241.4, 80.6], [241.4, 75.4], [248.6, 75.4], [249.0, 69.4]]]
+	var up := 0
+	for s: int in stairs.size():
+		for leg in range(0, (stairs[s] as Array).size() - 1):
+			var a: Vector3 = at(stairs[s][leg][0], stairs[s][leg][1], 0.0)
+			var b: Vector3 = at(stairs[s][leg + 1][0], stairs[s][leg + 1][1], 0.0)
+			var side: Vector3 = Vector3(b.z - a.z, 0, a.x - b.x).normalized()
+			for k in 13:
+				var p: Vector3 = a + side * (k - 6) * 0.08
+				await _put(Vector3(p.x, town.height_at(p.x, p.z) + 0.3, p.z))
+				if await _toward(b, 300) < 1.1:
+					up += 1
+				else:
+					print("     stair %d leg %d from %+.2f: stopped at %s%s" % [s, leg, (k - 6) * 0.08, ember.global_position, _touched])
+	print("MOUTHS %d got there" % up)

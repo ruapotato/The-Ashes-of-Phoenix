@@ -961,7 +961,7 @@ func _barrier() -> void:
 	var cs := CollisionShape3D.new()
 	cs.shape = s
 	var body := StaticBody3D.new()
-	body.collision_layer = 4
+	body.collision_layer = 4 | EmberPlayer.WORLD_END
 	body.collision_mask = 0
 	body.set_meta("nobake", true)
 	body.add_child(cs)

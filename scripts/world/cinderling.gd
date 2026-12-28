@@ -91,20 +91,13 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	velocity = away.normalized() * 6.5 / size + Vector3(0, 4.0 / size, 0)
 	_drive = Vector3.ZERO
 	if hp <= 0:
-		# (it is mostly struck in the middle of a hop: what it leaves lies on the floor under it, not in the air where it was;
-		# and over deep water or a pit, by her)
-		var at: Vector3 = global_position
-		var under: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.4, 0), at - Vector3(0, 8.0, 0), 1, [get_rid(), from.get_rid()] if from is CollisionObject3D else [get_rid()]))
-		var wet: float = float(from.call("water_here", at)) if from.has_method("water_here") else -INF
-		if under.is_empty() or wet > (under["position"] as Vector3).y + 0.6:
-			at = from.global_position
-		else:
-			at.y = (under["position"] as Vector3).y
+		# (it is mostly struck in the middle of a hop: what it leaves lies on the floor under it, not in the air where it was)
+		var at: Vector3 = FoeDeath.floor_under(self, from)
 		for i in _rng.randi_range(1, 3):
 			var s := Sunstone.new()
 			s.value = 1
 			get_parent().add_child(s)
-			s.global_position = at + Vector3(_rng.randf_range(-0.6, 0.6), 0.0, _rng.randf_range(-0.6, 0.6))
+			s.global_position = FoeDeath.beside(self, at, 0.6)
 		if _rng.randf() < 0.25 * size:
 			var h := HeartPickup.new()
 			get_parent().add_child(h)

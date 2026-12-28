@@ -45,16 +45,19 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if hp > 0:
 		return
 	Sfx.play("wisp", -8.0, 1.3)
+	var at: Vector3 = FoeDeath.floor_under(self, from)
 	for i in randi_range(1, 2):
 		var s := Sunstone.new()
 		s.value = 5 if randf() < 0.25 else 1
 		get_parent().add_child(s)
-		s.global_position = Vector3(global_position.x + randf_range(-0.5, 0.5), global_position.y - 1.2, global_position.z + randf_range(-0.5, 0.5))
+		s.global_position = FoeDeath.beside(self, at, 0.5)
 	died.emit()
 	FoeDeath.fall(self, from, "gutter")
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return      # the world holds its breath while she reads
 	_t += delta
 	_sting = maxf(0.0, _sting - delta)
 	_core.scale = Vector3.ONE * (0.2 + sin(_t * 5.0) * 0.02)

@@ -207,7 +207,7 @@ func _outer_wall() -> void:
 			_run_of_wall(L.polar(a, r), L.polar(a, r + 17.0), maxf(y, 7.0), stone, trim)
 	# nobody flies out over it: what looks like sky above the wall is shut (layer 3: she minds it, the camera does not)
 	var lid := StaticBody3D.new()
-	lid.collision_layer = 4
+	lid.collision_layer = 4 | EmberPlayer.WORLD_END
 	lid.collision_mask = 0
 	lid.set_meta("no_grab", true)
 	add_child(lid)

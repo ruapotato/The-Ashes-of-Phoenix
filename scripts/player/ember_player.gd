@@ -2,6 +2,7 @@ class_name EmberPlayer
 extends CharacterBody3D
 ## Player controller for Ember: camera-relative movement, sword, interaction, damage, gliding.
 
+const WORLD_END := 1 << 11          # the collision layer of what shuts the sky at the edge of a place: ash does not pass that
 const SPEED := 5.5
 const ACCEL := 32.0
 const JUMP := 7.2
@@ -42,10 +43,12 @@ const BEAT_UP := 10.6        # about 2.7 m of climb
 const BEAT_AGAIN := 0.28
 const ASH_TIME := 1.7
 const ASH_SPEED := 1.4       # how much faster she drifts than she runs
-# the sword strikes everything in a tall drum in front of her, from below her feet to over her head,
-# so pots, small foes and low switches are cut as surely as tall ones, uphill and down
-const SWORD_REACH := 0.95    # how far in front of her the drum is centred
-const SWORD_RADIUS := 1.1
+# the sword strikes everything in a tall half round before her, as far as its point is seen to go (1.4 to 1.6 m ahead, 1.2 to
+# either side: tools/probe_player.tscn -- play reach), from below her feet to over her head, so pots, small foes and low
+# switches are cut as surely as tall ones, uphill and down
+const SWORD_TIP := 1.62
+const SWORD_SIDE := 1.18
+const SWORD_BACK := 0.12
 const SWORD_LOW := -0.7
 const SWORD_HIGH := 2.3
 # jump strike
@@ -77,7 +80,10 @@ signal egg_moved(what: String)      # "set", "taken" or "hatched"
 var model: EmberModel
 var frozen := false          # set during area transitions
 var _coyote := 0.0
+const JUMP_EARLY := 0.1      # a press of jump this long before she lands still counts
+var _jump_t := 0.0           # what is left of that, after a press
 var _attack := -1.0          # seconds into the current swing, or < 0
+var _wall_was := Vector3.ZERO  # the wall she slid along a frame ago (see _slid_wall)
 var _jarred := 0.0            # the blade is still ringing: no new cut yet
 var _attack_next := false    # the button was pressed again before the swing was over: the next cut follows straight on
 var _struck: Array = []      # bodies already hit by this swing
@@ -124,6 +130,7 @@ var _flare_light: OmniLight3D
 var _flare_cd := 0.0
 var _ash := 0.0        # seconds of ash form left
 var _ash_cd := 0.0
+var _ash_free := Vector3.ZERO      # the last spot, as ash, where she was not in among bars
 var _ash_fx: CPUParticles3D
 var hatching := false        # burning up on the way to the egg
 var _egg_hold := 0.0
@@ -165,7 +172,7 @@ var _hop_t := 0.0
 var _yaw_was: Array[float] = []      # her facing over the last FACE_MEMORY seconds, oldest first
 var _hop_yaw := 0.0
 var _lift := 0.0             # just after take-off: the floor does not get to claim her back for a moment
-var _hit_shape: CylinderShape3D
+var _arcs: Dictionary = {}    # what a blow takes in, for each depth below her feet
 var swimming := false
 var diving := false          # she went down on purpose, and stays down until she comes up
 var under := false           # her head is below the surface
@@ -197,15 +204,9 @@ func _init() -> void:
 	GameState.flick_spoke.connect(model.flick_pop)
 	_sword_area = Area3D.new()
 	var ss := CollisionShape3D.new()
-	var drum := CylinderShape3D.new()
-	drum.radius = SWORD_RADIUS
-	drum.height = SWORD_HIGH - SWORD_LOW
-	ss.shape = drum
+	ss.shape = _arc(0.0)
 	_sword_area.add_child(ss)
-	_sword_area.position = Vector3(0, (SWORD_HIGH + SWORD_LOW) * 0.5, SWORD_REACH)
 	add_child(_sword_area)
-	_hit_shape = CylinderShape3D.new()
-	_hit_shape.radius = SWORD_RADIUS
 	# a burst of sparks where a blow meets the shield
 	_block_fx = CPUParticles3D.new()
 	_block_fx.top_level = true
@@ -327,8 +328,9 @@ func caught_in_time() -> bool:
 	return _caught == Engine.get_physics_frames()
 
 
-## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
-func hurt(amount: int, from: Vector3) -> void:
+## Called by enemies. Knocks Ember back and grants a moment of invulnerability. A raised shield stops it if it comes from in
+## front of her; not if there is no shutting it out (`plain`: a floor of fire, icy water, a hammer from above).
+func hurt(amount: int, from: Vector3, plain: bool = false) -> void:
 	if dying or _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0:
 		return
 	_fire_wait = 2.0
@@ -343,7 +345,7 @@ func hurt(amount: int, from: Vector3) -> void:
 			mount.call("eject")
 		_check_alive()
 		return
-	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
+	if guarding and not plain and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
 		# caught on the shield: no harm done, just a shove
 		_caught = Engine.get_physics_frames() if _guard_up <= MirrorPlate.IN_TIME and GameState.has_item("mirror") else -1
 		_guard_t = 0.35
@@ -443,7 +445,7 @@ func _die(words: String) -> void:
 	_be_reborn(true)
 	Sfx.play("chirp", -8.0, 0.7)
 	await get_tree().create_timer(0.75, false).timeout
-	_invuln = 1.5
+	_guard_t = 1.5            # (a moment's grace; she does not blink through it: she has only just come out of the fire)
 	frozen = false
 	dying = false
 	# said the first time only
@@ -651,7 +653,7 @@ func fall_hurt() -> void:
 
 ## Something sharp that she walked into: quarters of a heart, and a small push along `away`.
 func prick(quarters: int, away: Vector3) -> void:
-	if _invuln > 0.0 or frozen or _ash > 0.0 or is_mounted() or GameState.message_text != "":
+	if _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0 or is_mounted() or GameState.message_text != "":
 		return
 	_end_moves()
 	_invuln = 0.7
@@ -804,10 +806,11 @@ func ash_form() -> void:
 	if _ash > 0.0 or _ash_cd > 0.0 or not GameState.has_item("ashform"):
 		return
 	_ash = ASH_TIME
+	_ash_free = global_position
 	_whole()
 	_end_moves()
 	model.play("ash_out")
-	collision_mask = 1
+	collision_mask = 1 | WORLD_END
 	Sfx.play("flame", -8.0, 0.6)
 
 
@@ -1024,9 +1027,17 @@ func _burn_to(egg: PhoenixEgg) -> void:
 		hatching = false
 		return
 	var at: Vector3 = egg.global_position
+	var up: Vector3 = _room_to_stand(at)
+	if up == Vector3.INF:
+		# it is somewhere she could not so much as stand up: the fire goes back the way it came, and the egg stays where it is
+		Sfx.play("pop", -12.0, 0.6)
+		_be_reborn(false)
+		frozen = false
+		hatching = false
+		return
 	egg.remove_from_group("egg")
 	egg.queue_free()
-	global_position = _room_to_stand(at)
+	global_position = up
 	_flare_fx.global_position = at + Vector3(0, 0.6, 0)
 	_flare_fx.restart()
 	_light_up(4.0, 0.7)
@@ -1043,23 +1054,40 @@ func _burn_to(egg: PhoenixEgg) -> void:
 	egg_moved.emit("hatched")
 
 
-## Where she can stand up out of an egg lying at `at`: right there, or a step to the side if a wall is close.
+## Where she can stand up out of an egg lying at `at`: right there, or else the nearest floor with room for her that is to
+## be had from there without going through a wall, a gate or bars. (An egg gets into places she does not fit in.)
+## Vector3.INF if there is none.
 func _room_to_stand(at: Vector3) -> Vector3:
-	var q := PhysicsShapeQueryParameters3D.new()
-	var cap := CapsuleShape3D.new()
-	cap.radius = 0.28
-	cap.height = 1.5
-	q.shape = cap
-	q.collision_mask = 5
-	q.exclude = [get_rid()]
+	# (a creature is no wall: some of them swallow eggs, and she comes out of them, on the ground or in the air)
+	var skip: Array[RID] = [get_rid()]
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node3D and (e as Node3D).global_position.distance_to(at) < 12.0:
+			for b: Node in [e] + e.find_children("*", "CollisionObject3D", true, false):
+				if b is CollisionObject3D:
+					skip.append((b as CollisionObject3D).get_rid())
+	if _fits(at, 5, 0.28, skip):
+		return at + Vector3(0, 0.05, 0)
 	var space := get_world_3d().direct_space_state
-	for r: float in [0.0, 0.3, 0.6]:
-		for k in (1 if r == 0.0 else 8):
-			var p: Vector3 = at + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * r
-			q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
-			if space.intersect_shape(q, 1).is_empty():
-				return p + Vector3(0, 0.05, 0)
-	return at + Vector3(0, 0.05, 0)
+	var roll := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.12
+	roll.shape = ball
+	roll.collision_mask = 5
+	roll.exclude = skip
+	roll.transform = Transform3D(Basis.IDENTITY, at + Vector3(0, 0.30, 0))
+	var wet: float = water_here(at)
+	for r: float in [0.3, 0.6, 0.9, 1.3, 1.7, 2.2, 2.7, 3.3, 4.0]:
+		for k in 16:
+			var p: Vector3 = at + Vector3(cos(k * TAU / 16.0), 0, sin(k * TAU / 16.0)) * r
+			roll.motion = p - at
+			if space.cast_motion(roll)[0] < 1.0:
+				continue
+			var on: Vector3 = _stand_at(p, 1.2)
+			if on != Vector3.INF:
+				return on
+			if wet > at.y - 0.2 and is_equal_approx(water_here(p), wet) and _fits(p):
+				return p + Vector3(0, 0.05, 0)       # afloat: she comes up in the water beside it
+	return Vector3.INF
 
 
 ## Flick, asked the way: what comes next and then, now and again, what else she is carrying about.
@@ -1413,6 +1441,29 @@ func _try_grab(dir: Vector3) -> bool:
 	return true
 
 
+## Which way the one long wall faces that she is sliding along on level ground, or zero. Only that: at a corner, square or round,
+## between two walls, or with a stair or a slope under her or before her, her speed along what she touches would throw her off
+## her line, and she goes on as if there were nothing to it.
+func _slid_wall() -> Vector3:
+	var was: Vector3 = _wall_was
+	_wall_was = Vector3.ZERO
+	if not is_on_wall() or not is_on_floor() or get_floor_normal().y < 0.995:
+		return Vector3.ZERO
+	var wall: Vector3 = get_wall_normal()
+	if absf(wall.y) > 0.1:
+		return Vector3.ZERO
+	wall.y = 0.0
+	wall = wall.normalized()
+	for i in get_slide_collision_count():
+		var c: KinematicCollision3D = get_slide_collision(i)
+		for k in c.get_collision_count():
+			var n: Vector3 = c.get_normal(k)
+			if n.y < 0.995 and n.dot(wall) < 0.995:
+				return Vector3.ZERO
+	_wall_was = wall
+	return wall if was.dot(wall) > 0.99999 else Vector3.ZERO
+
+
 ## Caught between two steep faces, or in something, she neither stands nor falls. There she has footing enough to
 ## jump, and if that does not get her out she is set down on the nearest free floor, or failing that on the last good
 ## ground, at no cost: it was not her doing.
@@ -1566,14 +1617,56 @@ func _glide_steer(want: Vector3, delta: float) -> void:
 	_bank = lerpf(_bank, -turn / GLIDE_TURN * 0.42, 1.0 - exp(-6.0 * delta))
 
 
+## Whether any part of her is in among iron bars, or would be if she were whole here.
 func _in_bars() -> bool:
+	return not _fits(global_position, 4, 0.25)
+
+
+## Whether her body has room at `p` (its feet), as far as what is on these layers goes.
+func _fits(p: Vector3, layers: int = 5, wide: float = 0.28, skip: Array[RID] = []) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
-	var probe := SphereShape3D.new()
-	probe.radius = 0.3
-	q.shape = probe
-	q.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0, 0.9, 0))
-	q.collision_mask = 4
-	return not get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+	var cap := CapsuleShape3D.new()
+	cap.radius = wide
+	cap.height = 1.5
+	q.shape = cap
+	q.transform = Transform3D(Basis.IDENTITY, p + Vector3(0, 0.88, 0))
+	q.collision_mask = layers
+	q.exclude = skip if not skip.is_empty() else ([get_rid()] as Array[RID])
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
+## The floor she could stand on at `p`, from a step above it to `down` below, if there is room for her there; else Vector3.INF.
+func _stand_at(p: Vector3, down: float) -> Vector3:
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.5, 0), p - Vector3(0, down, 0), 5, [get_rid()]))
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.7:
+		return Vector3.INF
+	var on: Vector3 = (hit["position"] as Vector3) + Vector3(0, 0.05, 0)
+	return on if _fits(on) else Vector3.INF
+
+
+## Her time as ash is up and she is in among bars: she comes out on the nearer side of them, if there is floor there and
+## no wall or door between; failing that, or if there is nothing in it, on the side she went in by.
+func _out_of_bars() -> void:
+	var space := get_world_3d().direct_space_state
+	var back: float = global_position.distance_to(_ash_free)
+	var far := 0.1
+	while far < minf(back - 0.15, 2.5):
+		for k in 16:
+			var p: Vector3 = global_position + Vector3(sin(TAU * k / 16.0), 0, cos(TAU * k / 16.0)) * far
+			var on: Vector3 = _stand_at(p, 1.2)
+			if on == Vector3.INF:
+				continue
+			var shut := false
+			for y: float in [0.4, 0.9, 1.4]:
+				if not space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3(0, y, 0), on + Vector3(0, y, 0), 1, [get_rid()])).is_empty():
+					shut = true
+			if not shut:
+				global_position = on
+				velocity = Vector3.ZERO
+				return
+		far += 0.1
+	global_position = _ash_free
+	velocity = Vector3.ZERO
 
 
 ## True while she is on the earwig (or vaulting on or off it).
@@ -1693,6 +1786,22 @@ func start_jump_attack() -> void:
 	Sfx.play("swing", -7.0, 0.8)
 
 
+## The half round the blade sweeps, standing on her feet and facing +Z, and `drop` further down.
+func _arc(drop: float) -> ConvexPolygonShape3D:
+	if not _arcs.has(drop):
+		var pts := PackedVector3Array()
+		for y: float in [SWORD_LOW - drop, SWORD_HIGH]:
+			for k in 11:
+				var a: float = PI * k / 10.0
+				pts.append(Vector3(cos(a) * SWORD_SIDE, y, sin(a) * SWORD_TIP))
+			pts.append(Vector3(SWORD_SIDE * 0.9, y, -SWORD_BACK))
+			pts.append(Vector3(-SWORD_SIDE * 0.9, y, -SWORD_BACK))
+		var s := ConvexPolygonShape3D.new()
+		s.points = pts
+		_arcs[drop] = s
+	return _arcs[drop]
+
+
 ## Everything the blade can reach right now takes a blow (once per swing). drop stretches the reach
 ## further below her feet, for a strike made while she is still coming down. Returns how many were hit.
 func strike(dmg: int, drop: float = 0.0) -> int:
@@ -1701,10 +1810,9 @@ func strike(dmg: int, drop: float = 0.0) -> int:
 	var f: Vector3 = global_basis.z
 	f.y = 0.0
 	f = f.normalized()
-	_hit_shape.height = SWORD_HIGH - SWORD_LOW + drop
 	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = _hit_shape
-	q.transform = Transform3D(Basis.IDENTITY, global_position + f * SWORD_REACH + Vector3(0, (SWORD_HIGH + SWORD_LOW - drop) * 0.5, 0))
+	q.shape = _arc(drop)
+	q.transform = Transform3D(Basis(Vector3.UP.cross(f), Vector3.UP, f), global_position)
 	q.collision_mask = _sword_area.collision_mask
 	q.exclude = [get_rid()]
 	var n := 0
@@ -1736,7 +1844,7 @@ func _walled_off(b: Object) -> bool:
 	var chest: Vector3 = global_position + Vector3(0, 1.05, 0)
 	var at: Vector3 = it.global_position
 	var flat: float = Vector2(at.x - chest.x, at.z - chest.z).length()
-	if flat < 0.6 or flat > SWORD_REACH + SWORD_RADIUS + 0.6:
+	if flat < 0.6 or flat > SWORD_TIP + 1.0:
 		return false                  # (on top of her; or a long thing whose middle is somewhere else)
 	var space := get_world_3d().direct_space_state
 	for aim: Vector3 in [at + Vector3(0, 0.35, 0), Vector3(at.x, chest.y, at.z)]:
@@ -1851,6 +1959,7 @@ func _physics_process(delta: float) -> void:
 		model.animate(delta, 0.0)
 		return
 	_guard_t = maxf(0.0, _guard_t - delta)
+	_jump_t = maxf(0.0, _jump_t - delta)
 	_reel = maxf(0.0, _reel - delta)
 	_fire_tick(delta)
 	Earwig.watch(self)            # her earwig turns up in every outdoor area she enters, once it is hers
@@ -1869,8 +1978,10 @@ func _physics_process(delta: float) -> void:
 		_ash_fx.visible = true
 	if _ash > 0.0 and not frozen:
 		_ash -= delta
-		if _ash <= 0.0 and _in_bars():
-			_ash = 0.08                     # never re-form inside a grate
+		if _fits(global_position, 4):
+			_ash_free = global_position
+		elif _ash <= 0.0:
+			_out_of_bars()                  # never whole again inside a grate
 		if _ash <= 0.0:
 			collision_mask = 5
 			_ash_cd = 0.9
@@ -2059,13 +2170,11 @@ func _physics_process(delta: float) -> void:
 	elif _on_wing and not is_on_floor():
 		_glide_steer(target, delta)
 	elif _reel <= 0.0:
-		var wall: Vector3 = get_wall_normal() if is_on_wall() else Vector3.ZERO
-		wall.y = 0.0
+		var wall: Vector3 = _slid_wall()
 		# (met all but head on she stops at it, as she always has)
-		if wall.length() > 0.5 and absf(wall.x) > 0.05 and absf(wall.z) > 0.05 and target.length() > 0.1 and target.normalized().dot(wall.normalized()) > -0.9:
+		if wall != Vector3.ZERO and absf(wall.x) > 0.05 and absf(wall.z) > 0.05 and target.length() > 0.1 and target.normalized().dot(wall.normalized()) > -0.9:
 			# against a wall that does not run north or east: along it and into it, not along the compass. (Taken by
 			# the compass, what she gained along it each frame she lost again, and at anything like head on she crept.)
-			wall = wall.normalized()
 			var along := Vector3(-wall.z, 0.0, wall.x)
 			var flat := Vector3(velocity.x, 0.0, velocity.z)
 			flat = along * move_toward(flat.dot(along), target.dot(along), accel * delta) + wall * move_toward(flat.dot(wall), target.dot(wall), accel * delta)
@@ -2119,6 +2228,7 @@ func _physics_process(delta: float) -> void:
 				_wings_t = 0.0
 		if Input.is_action_just_pressed("jump") and GameState.has_item("updraft") and beats > 0 and were_open and _beat_t > BEAT_AGAIN and _coyote <= 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
 			beats -= 1
+			_jump_t = -1.0
 			_beat_t = 0.0
 			_wings_t = 0.0
 			velocity.y = BEAT_UP
@@ -2126,7 +2236,10 @@ func _physics_process(delta: float) -> void:
 			Sfx.play("swing", -6.0, 0.6)
 			_flare_fx.global_position = global_position + Vector3(0, 0.5, 0)
 			_flare_fx.restart()
-	if Input.is_action_just_pressed("jump") and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+	if Input.is_action_just_pressed("jump") and _ignore_input <= 0.0 and _jump_t >= 0.0:
+		_jump_t = JUMP_EARLY
+	if _jump_t > 0.0 and _coyote > 0.0 and _ignore_input <= 0.0 and jump_attack == 0 and hop == "":
+		_jump_t = 0.0
 		_coyote = 0.0
 		_lift = 0.1
 		# shield up, a jump goes the way she is walking: a hop to either side, a flip back, a leap

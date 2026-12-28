@@ -73,6 +73,48 @@ static func fall(foe: Node3D, from: Node3D, p_style: String, p_col: Color = Colo
 	return d
 
 
+## Where the things a foe leaves behind go: on the floor under it, for it is often struck in the air. Over deep water, a pit
+## or nothing at all, by whoever struck it.
+static func floor_under(foe: CollisionObject3D, from: Node3D) -> Vector3:
+	var at: Vector3 = foe.global_position
+	var hit: Dictionary = _ground(foe, at + Vector3(0, 0.4, 0), 8.4)
+	var wet: float = float(from.call("water_here", at)) if from != null and from.has_method("water_here") else -INF
+	if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.4 and wet < (hit["position"] as Vector3).y + 0.6:
+		return hit["position"]
+	if from == null or not is_instance_valid(from):
+		return at
+	hit = _ground(foe, from.global_position + Vector3(0, 0.4, 0), 8.4)
+	return hit["position"] if not hit.is_empty() else from.global_position
+
+
+## A place within `reach` of `at` (itself from floor_under) for one of them: not through a wall, nor over an edge.
+static func beside(foe: CollisionObject3D, at: Vector3, reach: float) -> Vector3:
+	var mid: Vector3 = at + Vector3(0, 0.45, 0)
+	for i in 6:
+		var p: Vector3 = mid + Vector3(randf_range(-reach, reach), 0.0, randf_range(-reach, reach))
+		if not _ray(foe, mid, p + (p - mid).normalized() * 0.2).is_empty():
+			continue
+		var hit: Dictionary = _ground(foe, p, 0.95)
+		if not hit.is_empty() and (hit["normal"] as Vector3).y > 0.4:
+			return hit["position"]
+	return at
+
+
+static func _ground(foe: CollisionObject3D, from: Vector3, deep: float) -> Dictionary:
+	return _ray(foe, from, from - Vector3(0, deep, 0))
+
+
+## (creatures are neither floor nor wall)
+static func _ray(foe: CollisionObject3D, a: Vector3, b: Vector3) -> Dictionary:
+	var skip: Array[RID] = [foe.get_rid()]
+	for i in 6:
+		var hit: Dictionary = foe.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 5, skip))
+		if hit.is_empty() or not hit["collider"] is CharacterBody3D:
+			return hit
+		skip.append(hit["rid"])
+	return {}
+
+
 func _init() -> void:
 	add_to_group("falling")
 	_rng.randomize()

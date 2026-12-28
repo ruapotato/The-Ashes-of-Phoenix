@@ -1,6 +1,6 @@
 extends Node
 ## Scripted runs at small steps, slopes, corners, thin floors, low roofs and bars: what the suites do not try.
-##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_player.tscn -- play [steps slopes corners fall roof bars wall cam]
+##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_player.tscn -- play [steps slopes corners fall roof bars wall cam wallrun drops thicket nook early reach]
 ## Prints what happened; lines beginning FAIL are faults.
 
 var fails := 0
@@ -71,7 +71,7 @@ func _ready() -> void:
 	GameState.items = {"emberblade": true, "wingshield": true, "phoenix_plume": true, "ashform": true}
 	GameState.max_hearts = 10
 	GameState.hearts = 10
-	for a: String in (args if not args.is_empty() else ["steps", "slopes", "corners", "fall", "roof", "bars", "wall", "cam", "wallrun", "drops"]):
+	for a: String in (args if not args.is_empty() else ["steps", "slopes", "corners", "fall", "roof", "bars", "wall", "cam", "wallrun", "drops", "thicket", "nook", "early"]):
 		await fresh()
 		await call(a)
 	print("probe_player: %d failures" % fails)
@@ -407,3 +407,174 @@ func drops() -> void:
 			n += 1
 			highest = maxf(highest, (s as Node3D).global_position.y - Y)
 	check("what a cinder drops lies on the floor", n > 0 and highest < 0.1, "%d things, the highest %.2f m up" % [n, highest])
+
+
+## Ash in among bars: her time is up all the same, and she comes out on the nearer side; never through a wall.
+func thicket() -> void:
+	for far: float in [-5.9, -7.0]:          # (she drifts on for the best part of a metre)
+		await fresh()
+		box(Vector3(0, Y + 1.5, -7), Vector3(6, 3, 2.0), Vector3.ZERO, 4)          # 2 m deep: z -6 to -8
+		await put(Vector3(0, Y + 0.05, -4.0))
+		ember.ash_form()
+		Input.action_press("move_forward")
+		while ember.global_position.z > far:
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		var n := 0
+		while ember._ash > 0.0 and n < 300:
+			n += 1
+			await get_tree().physics_frame
+		await frames(20)
+		var z: float = ember.global_position.z
+		check("in the bars at %.1f her time is up in time" % far, n < 110 and not ember._in_bars(), "%d frames, z %.2f" % [n, z])
+		check("...and she is out on the nearer side", (z > -5.8 if far > -6.5 else z < -8.2) and ember.is_on_floor(), "z %.2f" % z)
+	# the same, with a shut door just beyond the bars: back the way she came
+	await fresh()
+	box(Vector3(0, Y + 1.5, -7), Vector3(6, 3, 2.0), Vector3.ZERO, 4)
+	box(Vector3(0, Y + 1.5, -8.05), Vector3(6, 3, 0.1))
+	await put(Vector3(0, Y + 0.05, -4.0))
+	ember.ash_form()
+	Input.action_press("move_forward")
+	await frames(130)
+	Input.action_release("move_forward")
+	await frames(10)
+	check("a door behind the bars is not passed", ember.global_position.z > -5.8 and ember._ash <= 0.0, "z %.2f" % ember.global_position.z)
+	# and with nothing but air beyond them
+	await fresh()
+	box(Vector3(0, Y + 99.5, 0), Vector3(20, 1, 14))
+	box(Vector3(0, Y + 101.5, -7), Vector3(6, 3, 2.0), Vector3.ZERO, 4)
+	await put(Vector3(0, Y + 100.05, -4.0))
+	ember.ash_form()
+	Input.action_press("move_forward")
+	while ember.global_position.z > -5.9 and ember._ash > 0.0:
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	await frames(110)
+	check("nor is she put out over a drop", ember.global_position.z > -5.8 and ember.is_on_floor(), str(ember.global_position - Vector3(0, Y, 0)))
+
+
+## Eggs in places she does not fit in.
+func nook() -> void:
+	GameState.items["egg"] = true
+	# a low passage 0.8 m high between two walls, 6 m long: open at both ends
+	for z: float in [-5.5, -7.0, -8.5]:
+		await fresh()
+		box(Vector3(0, Y + 2.3, -7), Vector3(12, 3, 4.0))
+		await put(Vector3(0, Y + 0.05, 0.0))
+		var e: PhoenixEgg = _lay(Vector3(0, Y + 0.05, z))
+		await frames(5)
+		ember.use_egg()
+		await frames(50)
+		var p: Vector3 = ember.global_position - Vector3(0, Y, 0)
+		check("an egg under a wall at %.1f: she comes up clear of it, on the floor" % z, ember._fits(ember.global_position) and ember.is_on_floor() and (p.z > -4.8 or p.z < -9.1) and absf(p.z - z) < 3.0 and not ember.frozen, "%s" % p)
+		if is_instance_valid(e):
+			e.take_back()
+	# a hole just big enough for it, with a wall all round but for one side: never through the wall
+	await fresh()
+	box(Vector3(0, Y + 2.3, -7), Vector3(3, 3, 3.0))
+	box(Vector3(-1.5, Y + 0.4, -7), Vector3(0.1, 0.8, 3.0))
+	box(Vector3(1.5, Y + 0.4, -7), Vector3(0.1, 0.8, 3.0))
+	box(Vector3(0, Y + 0.4, -8.5), Vector3(3, 0.8, 0.1))
+	await put(Vector3(5, Y + 0.05, 0.0))
+	_lay(Vector3(0, Y + 0.05, -8.0))
+	await frames(5)
+	ember.use_egg()
+	await frames(50)
+	check("an egg at the back of a hole: out by the mouth of it", ember.global_position.z > -5.4 and ember._fits(ember.global_position), str(ember.global_position - Vector3(0, Y, 0)))
+	# shut in altogether
+	box(Vector3(0, Y + 0.4, -5.5), Vector3(3, 0.8, 0.1))
+	await put(Vector3(5, Y + 0.05, 0.0))
+	var last: PhoenixEgg = _lay(Vector3(0, Y + 0.05, -7.0))
+	await frames(5)
+	ember.use_egg()
+	await frames(50)
+	check("an egg with no way to it: she is where she was, and so is the egg", ember.global_position.distance_to(Vector3(5, Y, 0)) < 0.3 and is_instance_valid(last) and last.is_in_group("egg") and ember.model.visible and not ember.frozen, str(ember.global_position - Vector3(0, Y, 0)))
+	last.take_back()
+	GameState.items.erase("egg")
+
+
+func _lay(at: Vector3) -> PhoenixEgg:
+	var e := PhoenixEgg.new()
+	arena.add_child(e)
+	e.global_position = at
+	return e
+
+
+## A press of jump a little too early, or a little too late, is still a jump.
+func early() -> void:
+	GameState.items.erase("phoenix_plume")
+	for ahead: int in [1, 3, 5, 14]:
+		await put(Vector3(0, Y + 0.05, 0))
+		Input.action_press("jump")
+		await frames(2)
+		Input.action_release("jump")
+		var t := 2
+		while not (ember.is_on_floor() and t > 10):          # how long a jump lasts
+			await get_tree().physics_frame
+			t += 1
+		await frames(20)
+		Input.action_press("jump")
+		await frames(2)
+		Input.action_release("jump")
+		await frames(t - 2 - ahead)
+		Input.action_press("jump")
+		await frames(1)
+		Input.action_release("jump")
+		var again := false
+		for i in 25:
+			await get_tree().physics_frame
+			again = again or (i > ahead + 2 and ember.velocity.y > 2.0)
+		check("jump pressed %d frames before she lands %s" % [ahead, "is kept" if ahead < 6 else "is not"], again == (ahead < 6))
+		await frames(60)
+	box(Vector3(30, Y + 2.0, 0), Vector3(4, 0.4, 4))
+	for late: int in [3, 12]:
+		await put(Vector3(30, Y + 2.25, 0.0))
+		Input.action_press("move_forward")
+		while ember.is_on_floor():
+			await get_tree().physics_frame
+		await frames(late)
+		Input.action_press("jump")
+		await frames(2)
+		Input.action_release("jump")
+		check("jump pressed %d frames after she runs off an edge %s" % [late, "is a jump" if late < 7 else "is not"], (ember.velocity.y > 2.0) == (late < 7), "%.1f" % ember.velocity.y)
+		Input.action_release("move_forward")
+		await frames(60)
+	GameState.items["phoenix_plume"] = true
+
+
+## Where the point of the sword really goes while a blow is live, by the picture, next to what the blow takes in.
+func reach() -> void:
+	for what: String in ["cut 1", "cut 2", "cut 3", "stab", "leap"]:
+		if what == "cut 1" or what == "stab":
+			await put(Vector3(0, Y + 0.05, 0))
+			await frames(80)
+		if what == "stab":
+			Input.action_press("block")
+			await frames(30)
+		if what == "leap":
+			Input.action_release("block")
+			await put(Vector3(0, Y + 0.05, 0))
+			Input.action_press("jump")
+			await frames(2)
+			Input.action_release("jump")
+			await frames(14)
+		Input.action_press("attack")
+		await frames(2)
+		Input.action_release("attack")
+		var most := -9.0
+		var left := 0.0
+		var right := 0.0
+		var path := ""
+		for i in 60:
+			await get_tree().physics_frame
+			var live: bool = (ember._stab > 0.09 and ember._stab < 0.22) or (ember.jump_attack == 1 and ember.velocity.y < 0.0) or (ember.jump_attack == 2 and ember._jump_atk_t < 0.12) or (ember.jump_attack == 0 and ember._attack / EmberPlayer.ATTACK_TIME > 0.22 and ember._attack / EmberPlayer.ATTACK_TIME < 0.70)
+			if live:
+				var tip: Vector3 = ember.global_transform.affine_inverse() * (ember.model.sword.global_transform * Vector3(0, 0, 0.80))
+				path += " (%.2f %.2f %.2f)" % [tip.x, tip.y, tip.z]
+				most = maxf(most, tip.z)
+				left = maxf(left, tip.x)
+				right = minf(right, tip.x)
+			elif path != "" and ember._attack < 0.0 and ember._stab < 0.0:
+				break
+		print("%s: point at most %.2f m ahead, %.2f left, %.2f right:%s" % [what, most, left, -right, path])
+		Input.action_release("block")

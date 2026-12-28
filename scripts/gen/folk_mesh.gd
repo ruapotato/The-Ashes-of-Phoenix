@@ -930,7 +930,8 @@ static func trunk(kind: String, slot: int) -> Array:
 			var k: float = 1.0 - 0.20 * smoothstep(0.10, 0.15, absf(p.x)) * (1.0 - smoothstep(0.30, 0.39, p.y)) * smoothstep(0.10, 0.2, p.y)
 			return grey(k - 0.12 * exp(-pow((p.y - 0.10) / 0.030, 2.0)))
 		var bust: Callable = _bust(kind)
-		s.loft(_round(kind, -0.08, 0.474, 15, 0.0), 28, func(p: Vector3, t: float, a: float) -> Vector3:
+		# (a shirt stops inside the breeches: longer, it showed white between the legs)
+		s.loft(_round(kind, 0.0 if slot == SHIRT else -0.08, 0.474, 15, 0.0), 28, func(p: Vector3, t: float, a: float) -> Vector3:
 			# creases drawn toward the belt
 			var fold: float = 0.0035 * sin(a * 9.0 + 0.7) * exp(-pow((p.y - 0.13) / 0.06, 2.0))
 			var tuck: float = 1.0 - 0.16 * smoothstep(0.075, 0.01, p.y)      # (it goes in under whatever is worn below)
@@ -1243,7 +1244,7 @@ static func vest(kind: String, slot: int, open: float, long: float) -> Array:
 			for i in 5:
 				var y: float = lerpf(long, 0.01, i / 4.0)
 				var r: Array = low[clampi(int(round((0.105 - y) / 0.230 * 12.0)), 0, 12)]
-				var o3: float = 0.013 + 0.07 * maxf(0.0, -y)
+				var o3: float = 0.013 + 0.20 * maxf(0.0, -y)          # (clear of the thighs)
 				rows.insert(i, [y, float(r[1]) + o3, float(r[2]) + o3, float(r[3]) + o3, 0.0])
 		var bust: Callable = _bust(kind)
 		s.loft(rows, 34, func(p: Vector3, t: float, a: float) -> Vector3:

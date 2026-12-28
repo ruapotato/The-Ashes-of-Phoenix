@@ -93,6 +93,7 @@ var _hands_loose: Array[bool] = [false, false]      # nothing in it: open when s
 var _hands_fist: Array[MeshInstance3D] = []
 var shield: Node3D
 var wings: Array[Node3D] = []
+var flanks: Array[MeshInstance3D] = []
 var in_fire := false
 var _hair_pace := HAIR_PACE
 var blaze := 0.0                 # 0 = her hair is calm, 1 = she stands in a fire
@@ -239,6 +240,12 @@ func _build_body() -> void:
 		arm.rotation.z = sx * 0.09
 		arms.append(arm)
 		_mesh(arm, _sdf("ember_upper_arm", _upper_arm_field, AABB(Vector3(-0.07, -0.30, -0.07), Vector3(0.14, 0.36, 0.14)), 0.005), _m_skin)
+		# her side under a raised arm, from the ribs up into the shoulder: inside her until the arm goes up (EmberAnim)
+		var side := MeshKit.tube(PackedVector3Array([Vector3(sx * 0.066, 0.235, 0.0), Vector3(sx * 0.084, 0.275, 0.0), Vector3(sx * 0.112, 0.335, 0.0), Vector3(sx * (SHOULDER.x + 0.002), SHOULDER.y - 0.012, 0.0), Vector3(sx * (SHOULDER.x + 0.004), SHOULDER.y + 0.018, 0.0)]),
+			[Vector2(0.030, 0.040), Vector2(0.038, 0.050), Vector2(0.044, 0.052), Vector2(0.047, 0.049), Vector2(0.040, 0.042)], 20, Vector3.BACK)
+		var flank := _mesh(torso, side, _m_tunic)
+		flank.visible = false
+		flanks.append(flank)
 		# a short sleeve that runs on out of the shoulder (which is part of the torso: see _torso_field), with a gold edge
 		_mesh(arm, MeshKit.column([[-0.092, 0.040, 0.041], [-0.092, 0.0490, 0.0500], [-0.060, 0.0490, 0.0498], [-0.025, 0.0475, 0.0482], [0.010, 0.0430, 0.0435], [0.032, 0.026, 0.026]], 24), _m_tunic)
 		_mesh(arm, MeshKit.ring(0.0480, 0.0490, Vector2(0.0050, 0.0055), 22), _m_gold, Vector3(0, -0.090, 0))

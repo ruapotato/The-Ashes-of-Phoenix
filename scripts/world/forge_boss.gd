@@ -227,7 +227,7 @@ func _physics_process(delta: float) -> void:
 			_floor_mat.set_shader_parameter("emission", Color(0.8, 0.2, 0.02) * (0.85 + 0.15 * sin(_t * 30.0)))
 			var l: Vector3 = ember.global_position - global_position
 			if not inside and absf(l.x) < half.x + 1.0 and absf(l.z) < half.y + 1.0 and ember.has_method("hurt"):
-				ember.hurt(1, global_position)      # hurt() itself spares her if she is ash
+				ember.hurt(1, global_position, true)      # (the floor itself burns: no shield keeps that off; hurt() spares her if she is ash)
 			if _timer <= 0.0:
 				state = "spent"
 				_timer = 5.0
