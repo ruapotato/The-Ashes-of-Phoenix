@@ -799,7 +799,9 @@ func _build_coffer() -> void:
 			rib.append(Vector3(50.2 - cos(a) * 5.3, high - 1.4 + sin(a) * 2.9, z))
 		_part(_root, MeshKit.tube(rib, [0.28, 0.26, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.26, 0.28], 8, Vector3.BACK), _trim, Vector3.ZERO)
 		for x: float in [44.92, 55.48]:
-			_part(_root, MeshKit.column([[tall + 0.4 if x < 50.0 or k == 1 else 0.0, 0.20, 0.20], [tall + 0.9 if x < 50.0 or k == 1 else 0.5, 0.30, 0.30], [high - 1.7, 0.27, 0.27], [high - 1.3, 0.42, 0.42]], 9), _trim, Vector3(x, 0, z))
+			# (those that cannot come down to the floor spring from a corbel on the wall)
+			var foot: Array = [[tall - 0.25, 0.04, 0.04], [tall + 0.05, 0.16, 0.16], [tall + 0.45, 0.34, 0.34], [tall + 0.62, 0.36, 0.36], [tall + 0.72, 0.27, 0.27]] if x < 50.0 or k == 1 else [[0.0, 0.20, 0.20], [0.5, 0.30, 0.30]]
+			_part(_root, MeshKit.column(foot + [[high - 1.7, 0.27, 0.27], [high - 1.3, 0.42, 0.42]], 9), _trim, Vector3(x, 0, z))
 	for z: float in [-23.0, -28.0]:
 		_banner(Vector3(55.42, high - 2.6, z), Vector3(-1, 0, 0), Mats.toon(banner_color, {"color2": banner_color.darkened(0.45), "gradient": 1.0, "outline": 0.01, "grain": 0.25, "grain_scale": 6.0}), 1.4)
 	_block(Vector3(5.0, tall, 6.0), Vector3(35.0, tall * 0.5, -18.0), _stone_dark)

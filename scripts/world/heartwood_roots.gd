@@ -326,6 +326,10 @@ func _lamp_cell() -> void:
 	hanging(r, 5, 1.6, 2)
 	for a: float in [0.9, 2.4, 3.6, 5.6]:
 		shelves(r, a, 1.4, 3, 0.45, Color(0.40, 0.38, 0.44))
+	# (the north half is far from the lamps: something pale and cold grows there, enough to see the walls by)
+	for a: float in [4.3, 5.1]:
+		shelves(r, a, 1.7, 4, 0.42, Color(0.30, 0.78, 0.72), 0.8)
+	_light(Vector3(-30.0, LOW + 4.6, -61.4), Color(0.45, 0.80, 0.85), 1.5, 13.0)
 	_pack("cell", "lampcell", [["m", Vector3(-33, LOW + 3.0, -60)], ["m", Vector3(-27, LOW + 3.0, -61)]], func() -> bool: return done("lamps"))
 
 

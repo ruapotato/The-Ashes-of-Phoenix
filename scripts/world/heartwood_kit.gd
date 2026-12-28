@@ -293,6 +293,13 @@ func _grow_wall(r: Room) -> void:
 	var rng := FastNoiseLite.new()
 	rng.seed = int(r.sd * 100.0)
 	rng.frequency = 0.35
+	# a room with no floor stands on the wall of the one below: its bark goes straight on from there, and a hand's
+	# breadth down behind it - or the sky shows all round the seam
+	var under := 0.0
+	if not r.floored:
+		for q in room_list:
+			if q.tube and absf(q.c.y + q.h - r.c.y) < 0.1 and Vector2(q.c.x - r.c.x, q.c.z - r.c.z).length() < 0.1:
+				under = q.h
 	var run := 0.0
 	var prev: Vector2 = r.edge(cols[0][0])
 	for i in m + 1:
@@ -320,7 +327,12 @@ func _grow_wall(r: Room) -> void:
 				var phi: float = PI * 0.5 * (j - low) / top
 				f = maxf(cos(phi), 0.015)
 				y = hw + (r.h - hw) * sin(phi)
-			var d: float = 0.06 + calm * (0.75 * ridge * exp(-y * 0.75) + 0.22 * ridge + 0.16 * (rng.get_noise_3d(e.x, y * 0.6, e.y) + 0.4))
+			var up: float = y + under
+			if under > 0.0 and j == 0 and float(col[1]) == 0.0:
+				y = -0.3
+			var d: float = 0.06 + calm * (0.75 * ridge * exp(-up * 0.75) + 0.22 * ridge + 0.16 * (rng.get_noise_3d(e.x, up * 0.6, e.y) + 0.4))
+			if y < 0.0:
+				d = maxf(0.0, d - 0.12)
 			var q: Vector2 = Vector2(r.c.x, r.c.z) + (e - Vector2(r.c.x, r.c.z)) * f + inward * d * f
 			verts.append(Vector3(q.x, r.c.y + y, q.y))
 			uvs.append(Vector2(run, y if j <= low else hw + (1.0 - f) * minf(r.rx, r.rz)))
@@ -930,13 +942,16 @@ func hanging(r: Room, n: int, long: float, seed_: int) -> void:
 		root(MeshKit.bezier(Vector3(p.x, top, p.y), Vector3(p.x, top - ln * 0.3, p.y) + sway, Vector3(p.x, top - ln * 0.7, p.y) - sway, Vector3(p.x, top - ln, p.y) + sway * 0.6, 7), g.randf_range(0.07, 0.17), 0.015, r.wing)
 
 
+func nest_straw() -> ShaderMaterial:
+	return _mat("straw", func() -> ShaderMaterial: return Mats.toon(Color(0.60, 0.43, 0.23), {"color2": Color(0.40, 0.27, 0.15), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 8.0, "kind": "straw"}))
+
+
 ## A nest of real sticks. `eggs` colours lie in it.
 func nest(pos: Vector3, rad: float, eggs: Array = [], parent: Node3D = null) -> Node3D:
 	var n := Node3D.new()
 	n.position = pos
 	(parent if parent else _root).add_child(n)
-	var straw := _mat("straw", func() -> ShaderMaterial: return Mats.toon(Color(0.60, 0.43, 0.23), {"color2": Color(0.40, 0.27, 0.15), "gradient": 1.0, "outline": 0.012, "grain": 0.5, "grain_scale": 8.0}))
-	_part(n, _nest_mesh(), straw, Vector3.ZERO, Vector3.ONE * rad)
+	_part(n, _nest_mesh(), nest_straw(), Vector3.ZERO, Vector3.ONE * rad)
 	for i in eggs.size():
 		var a: float = TAU * i / maxf(eggs.size(), 1.0) + 0.6
 		var off: float = 0.0 if eggs.size() == 1 else rad * 0.34

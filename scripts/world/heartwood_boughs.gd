@@ -320,9 +320,37 @@ func _whistling() -> void:
 	hanging(r, 8, 2.2, 111)
 	for e: Array in [[-37.4, -34.0, 1.2], [-36.0, -36.6, 0.8], [-34.4, -21.8, 1.0]]:
 		nest(Vector3(e[0], HIGH, e[1]), e[2], [Color(0.80, 0.78, 0.74)] if float(e[2]) > 1.1 else [])
+	# in the middle: the oldest nest of all, trodden flat, and over it a hoop of hollow twigs that somebody hung in the draught
+	for q: Vector3 in [Vector3(2.7, 0.36, 0.0), Vector3(1.9, 0.40, 1.1), Vector3(1.1, 0.44, 2.3)]:
+		var flat_: Node3D = nest(r.c, 1.0)
+		flat_.scale = Vector3(q.x, q.y, q.x)
+		flat_.rotation.y = q.z
+	_chimes(Vector3(-28.5, HIGH + 6.0, -30.0), HIGH + r.h + 0.1)
 	pots([Vector3(-38.6, HIGH, -27.4), Vector3(-38.2, HIGH, -26.4), Vector3(-19.8, HIGH, -24.6)])
 	_say("whistle", "Flick: \"I'd never want to sleep in one of those nests. It's such a long way down.\"")
 	_pack("whistle", "whistle", [["u", Vector3(-32.0, HIGH + 0.1, -26.4)], ["c", Vector3(-31, HIGH + 0.3, -34)], ["c", Vector3(-26, HIGH + 0.3, -24.6)]])
+
+
+func _chimes(at: Vector3, top: float) -> void:
+	var n := Node3D.new()
+	n.position = at
+	_root.add_child(n)
+	var straw: ShaderMaterial = nest_straw()
+	var bone := paint("chime", Color(0.44, 0.38, 0.33), {"outline": 0.012, "grain": 0.3, "grain_scale": 6.0, "kind": "wood"})
+	for k in 2:
+		_part(n, MeshKit.ring(1.35 + 0.05 * k, 1.25, Vector2(0.05, 0.05), 26, 6), straw, Vector3(0, 0.07 * k, 0)).rotation = Vector3(0.05 * k, 0, 0.06 - 0.09 * k)
+	for k in 3:
+		var a: float = k * TAU / 3.0 + 0.4
+		_part(n, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 1.3, 0, sin(a) * 1.3), Vector3(cos(a) * 0.5, (top - at.y) * 0.62, sin(a) * 0.5), Vector3(0, top - at.y, 0)]), [0.025, 0.025, 0.03], 5), straw, Vector3.ZERO)
+	for k in 9:
+		var a: float = k * TAU / 9.0
+		var foot := Vector3(cos(a) * 1.3, 0, sin(a) * 1.25)
+		var ln: float = 0.75 + 0.5 * absf(sin(k * 2.3))
+		_part(n, MeshKit.tube(PackedVector3Array([foot, foot + Vector3(0, -0.34, 0)]), [0.012, 0.012], 4), straw, Vector3.ZERO)
+		# hollow: open at the foot, dark inside
+		var lean := Vector3(sin(k * 1.9) * 0.07, -ln, cos(k * 2.7) * 0.07)
+		_part(n, MeshKit.tube(PackedVector3Array([foot + Vector3(0, -0.34, 0), foot + Vector3(0, -0.34, 0) + lean]), [0.075, 0.085], 8), bone, Vector3.ZERO)
+		_part(n, MeshKit.column([[-0.012, 0.055, 0.055], [0.0, 0.055, 0.055]], 8), paint("bore", Color(0.07, 0.05, 0.05), {"outline": 0.0}), foot + Vector3(0, -0.345, 0) + lean)
 
 
 ## Which way pipe i is breathing: 1 in (north), -1 out (south).
