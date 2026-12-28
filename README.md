@@ -112,6 +112,7 @@ the last is kept beside it (`save.json.bak`) and used if the newest is broken. W
 The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is not tracked.
 
 ## The living world
+- Heads (`scripts/gen/face_mesh.gd`, Ember's as well): one skin from crown to neck, shaped by numbers; `KINDS` holds the faces there are (man, youth, broad, lean, rugged, woman, round, long, strong, fine, the old, children). Run the bake below after changing it.
 - Day and night (12-minute day), weather, villagers with routines, wildlife, phoenix flocks (three blows and they all come).
 - The townspeople (`scripts/gen/villager.gd`): `folk_looks.gd` says what each one looks like (a list of the named ones, chance for the rest), `folk_mesh.gd` makes the pieces (heads, hair, coats, skirts, hats, hands), one small skeleton moves them. A person is one mesh and one draw. The pieces come ready made in `assets/folk_parts.res`: after changing either file run `./godot --headless --path . res://tools/bake_folk.tscn`, or they are made anew at every start.
 - Sunreach (open by day; with the post badge, always): inside the old wall the market, shops, notice board, the Dawnbell and a shooting gallery (`town.gd`).
@@ -153,6 +154,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`). `walk_sanctum -- play extras` does what players really do there: die in every room, fall into every pit, give every wrong answer, leave and come back.
 - `tools/test_hearthvale.tscn -- play` - the opening hour: house doors, the shop, the sunstone budget, the three courses, the well and barrow, the pond, the north gate (`tools/shots_hearthvale.tscn -- play` renders `screens/hv_*.png`).
 - `tools/test_after.tscn -- play [sanctum ... thehollow row quit door birds words]` - after the ending: every rematch won, lost, given up and quit, with the whole of GameState compared; the birds; what people say.
+- `./godot --resolution 400x440 --disable-vsync --path . res://tools/face_board.tscn -- play board <name> ember Maren 5 ... [dim] [blink=1] [jaw=1]` - faces from three sides on one sheet; `close` for one large, `crowd 30` for the cost of thirty people.
 - `tools/shots_folk.tscn -- play [row 0 6 | face 1 2 3 | turn 4 | in village 0 1]` - the townspeople beside Ember, in a row, close to, from all sides, or where they live. `./godot --headless --path . res://tools/scale_table.tscn -- play` prints how tall doors, eaves, tables, fences and people are beside what is right for her height.
 - `tools/test_world.tscn -- world`, `tools/test_earwig.tscn -- play game`, `tools/test_anim.tscn -- all`, `tools/shots.tscn -- play` (the overall route).
 - `tools/test_field.tscn -- world [reach|finds|times|life|map|fps|shots]` - the big field: everything can be walked to, every discovery can be made (with real inputs), crossing times, frame rates, review pictures (`-- laps` times the build).

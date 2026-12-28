@@ -388,7 +388,7 @@ static func tint(k: Dictionary, a: float, y: float) -> Color:
 		var lip: float = red(k, x, y)
 		c.a = smoothstep(by + 0.004, by - 0.006, y) * smoothstep(-0.128, -0.106, y) * (1.0 - lip) * smoothstep(1.62, 1.45, absf(a))
 	# the neck lies in the shade of the jaw
-	c = _mix(c, SHADE, 0.40 * smoothstep(curve(JAWLINE, absf(a)) - 0.002, curve(JAWLINE, absf(a)) - 0.028, y) * smoothstep(-0.185, -0.110, y) * smoothstep(1.15, 0.45, absf(a)))
+	c = _mix(c, SHADE, 0.40 * smoothstep(curve(JAWLINE, absf(a)) - 0.002, curve(JAWLINE, absf(a)) - 0.028, y) * smoothstep(maxf(-0.185, float(k["foot"]) + 0.008), -0.110, y) * smoothstep(1.15, 0.45, absf(a)))
 	return c
 
 

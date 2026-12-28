@@ -4,7 +4,7 @@
 float colourful(vec3 c) {
 	float hi = max(c.r, max(c.g, c.b));
 	float lo = min(c.r, min(c.g, c.b));
-	return smoothstep(0.15, 0.45, (hi - lo) / max(hi, 0.001));
+	return smoothstep(0.30, 0.55, (hi - lo) / max(hi, 0.001));
 }
 
 vec3 skin_light(vec3 n, vec3 l, vec3 v, vec3 colour, float atten, vec3 rim) {

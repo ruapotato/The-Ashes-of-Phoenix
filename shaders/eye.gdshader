@@ -66,6 +66,6 @@ void light() {
 	if (UV2.x < 16.5) {
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * ATTENUATION * smoothstep(-0.8, 0.8, dot(NORMAL, LIGHT));
 	} else {
-		DIFFUSE_LIGHT += skin_light(NORMAL, LIGHT, VIEW, LIGHT_COLOR / PI, ATTENUATION, vec3(1.0, 0.75, 0.6));
+		DIFFUSE_LIGHT += skin_light(NORMAL, LIGHT, VIEW, LIGHT_COLOR / PI, ATTENUATION, mix(vec3(0.66, 0.76, 1.0), vec3(1.0, 0.75, 0.6), colourful(iris_a)));
 	}
 }
