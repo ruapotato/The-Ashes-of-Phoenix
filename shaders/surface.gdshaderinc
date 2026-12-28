@@ -543,7 +543,7 @@ vec3 thatch(vec3 base, vec2 q, vec2 px) {
 vec3 straw(vec3 base, vec2 q, vec2 px) {
 	float t = unit > 0.0 ? unit : 0.30;          // how long they are
 	float p = max(px.x, px.y);
-	vec3 col = base * 0.62;
+	vec3 col = base * 0.60;
 	float vis = seen(t * 0.22, p);
 	for (int k = 0; k < 4; k++) {
 		float a = 0.5 + float(k) * 0.83;
@@ -554,8 +554,8 @@ vec3 straw(vec3 base, vec2 q, vec2 px) {
 		float id = h21(vec2(floor(u), row + float(k) * 57.0));
 		float d = abs(fract(g.y / wide) - 0.5) * wide;
 		float half_ = wide * 0.40 * smoothstep(0.0, 0.10, min(fract(u), 1.0 - fract(u)));
-		float on = (1.0 - smoothstep(half_, half_ + p, d)) * step(0.30, id);
-		vec3 stalk = base * (0.74 + 0.52 * id) * (1.0 + 0.10 * step(0.0, fract(g.y / wide) - 0.5));
+		float on = (1.0 - smoothstep(half_, half_ + p, d)) * step(0.52, id);
+		vec3 stalk = base * (0.60 + 0.52 * id) * (1.0 + 0.10 * step(0.0, fract(g.y / wide) - 0.5));
 		col = mix(col, stalk, on);
 		col *= 1.0 - 0.30 * ink(abs(d - half_), wide * 0.10, p) * on;
 	}

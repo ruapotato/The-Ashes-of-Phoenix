@@ -62,17 +62,46 @@ void fragment() {
 	vec2 gq = vec2(wp.x - wp.z * 0.83 + wp.y * 0.13, wp.y * 1.07 + (wp.x + wp.z) * 0.31);
 	float grit = f2(gq * 3.1) * 0.7 + f2(gq * 10.0 + 3.0) * 0.3;
 	float broad = f2(wq * 0.23 + 2.0);
-	// the bands: thick and thin, leaning a little, swept into scallops
-	float y = wp.y + (n2(wq * 0.12) - 0.5) * 3.4 + (n2(wq * 0.45 + 8.0) - 0.5) * 0.7;
-	float b1 = n2(vec2(y * 0.42, 3.0));
-	float b2 = n2(vec2(y * 1.7, 11.0));
+	// the canyon's own beds (canyon_rock): no two equally thick, dipping, dropped where the rock has cracked across
+	float strike = wp.x * 0.8 + wp.z * 0.6 + wp.y * 0.35 + (n2(gq * 0.5) - 0.5) * 1.6;
+	float fk = floor(strike / 11.0);
+	float fault = min(fract(strike / 11.0), 1.0 - fract(strike / 11.0)) * 11.0;
+	float y = wp.y + (h2(vec2(fk, 5.0)) - 0.5) * 2.6 + wp.x * 0.05 * (h2(vec2(fk, 9.0)) - 0.3) + (n2(wq * 0.12) - 0.5) * 2.6 + (n2(wq * 0.45 + 8.0) - 0.5) * 0.6 + (grit - 0.5) * 0.22;
+	float u = y * 0.62 + 1.5 * n2(vec2(y * 0.55, 3.0));          // (runs fast through some beds, slowly through others)
+	float k = floor(u);
+	float f0 = u - k;
+	float hard = step(0.42, h2(vec2(k, 17.0)));
+	float px = max(length(dFdx(wp)), length(dFdy(wp)));
+	float up_ = step(0.42, h2(vec2(k + 1.0, 17.0)));
+	float tone = 0.26 + 0.44 * h2(vec2(k, 3.0)) + (grit - 0.5) * 0.10 + (broad - 0.5) * 0.35;
+	vec3 col = mix(dark, mid_, smoothstep(0.05, 0.45, tone));
+	col = mix(col, light_, smoothstep(0.50, 0.98, tone) * 0.75);
+	float lip = smoothstep(0.86, 0.88 + px, f0 + (grit - 0.5) * 0.14);
+	float b2 = 0.30 + 0.45 * hard;
 	float b3 = n2(vec2(y * 6.5, 23.0));
-	float line = smoothstep(0.74, 0.80, n2(vec2(y * 3.3, 41.0)));
-	float tone = b1 * 0.62 + b2 * 0.30 + b3 * 0.16 + (grit - 0.5) * 0.30 + (broad - 0.5) * 0.4;
-	vec3 col = mix(dark, mid_, smoothstep(0.18, 0.52, tone));
-	col = mix(col, light_, smoothstep(0.50, 0.86, tone));
-	col = mix(col, dark * 0.75, line * 0.5);
-	float hgt = b2 * 0.45 + b3 * 0.40 + grit * 0.25 - line * 0.25;
+	float line = 0.0;
+	if (hard > 0.5) {
+		// hard: upright joints, and blocks that do not quite match
+		vec2 j = vec2(wp.x * 0.86 + wp.z * 0.5, wp.z * 0.86 - wp.x * 0.5) / (1.3 + 1.6 * h2(vec2(k, 31.0))) + k * 3.7 + (n2(gq * 1.3) - 0.5) * 0.25;
+		vec2 jf = min(fract(j), 1.0 - fract(j));
+		vec2 look = abs(vec2(wn.x * 0.86 + wn.z * 0.5, wn.z * 0.86 - wn.x * 0.5));
+		float w = 0.010 + 0.022 * n2(gq * 0.9);
+		line = max((1.0 - smoothstep(w, w + px, jf.x)) * smoothstep(0.88, 0.6, look.x), (1.0 - smoothstep(w, w + px, jf.y)) * smoothstep(0.88, 0.6, look.y));
+		col *= 0.90 + 0.20 * h2(floor(j) + k * 7.0);
+		col *= 1.0 + 0.16 * lip * (1.0 - up_);
+	} else {
+		// soft: thin leaves, in the shadow of what stands out over them
+		float leaf = y / 0.17 + (n2(gq * 0.8) - 0.5) * 1.4;
+		float lf = abs(fract(leaf) - 0.5);
+		line = 0.45 * (1.0 - smoothstep(0.05, 0.08 + px * 5.0, lf)) * step(0.45, n2(vec2((wp.x + wp.z) * 0.5, floor(leaf + 0.5) * 3.1))) * smoothstep(0.10, 0.03, px);
+		col *= 0.88 - 0.26 * lip * up_;
+	}
+	line = max(line, 1.0 - smoothstep(0.03 + 0.05 * n2(gq * 1.7), 0.04 + 0.05 * n2(gq * 1.7) + px, fault));
+	col = mix(col, dark * 0.55, line * 0.72);
+	// and what has run down over all of it
+	float run = n2(vec2((wp.x + wp.z * 1.1) * 0.9, wp.y * 0.06 + 40.0)) * 0.6 + n2(vec2((wp.x - wp.z * 0.9) * 4.0, wp.y * 0.12)) * 0.4;
+	col = mix(col, col * vec3(0.50, 0.44, 0.48), smoothstep(0.66, 0.69 + px, run) * 0.7);
+	float hgt = b2 * 0.45 + b3 * 0.12 + grit * 0.25 - line * 0.35 * hard;
 	gloss = 0.0;
 	if (skin > 0) {
 		float edge = skin_top + (f2(uvm * vec2(0.8, 0.3) + 13.0) - 0.5) * (skin == 2 ? 0.5 : 1.5);
@@ -94,9 +123,9 @@ void fragment() {
 			c = mix(c, mix(skin_a * 0.72, skin_c * 0.9, smoothstep(0.44, 0.47, abs(fract(z.y) - 0.5))), low_);
 		} else if (skin == 2) {
 			// sailcloth: broad seamed panels, reef-points, a patch here and there
-			float px = uvm.x / 1.55;
-			float id = floor(px);
-			float f = fract(px);
+			float px_ = uvm.x / 1.55;
+			float id = floor(px_);
+			float f = fract(px_);
 			float seam = smoothstep(0.045, 0.02, min(f, 1.0 - f));
 			float weave = 0.5 + 0.25 * sin(uvm.x * 90.0) * sin(uvm.y * 90.0);
 			c = mix(skin_b, skin_a, step(0.62, h2(vec2(id, 4.0))));
@@ -104,7 +133,7 @@ void fragment() {
 			c *= 0.80 + 0.22 * grit + 0.10 * weave + 0.10 * sin(f * 3.1416);
 			float st = step(0.5, fract(uvm.y * 6.0)) * smoothstep(0.014, 0.008, abs(min(f, 1.0 - f) - 0.055));
 			c = mix(c, vec3(0.30, 0.20, 0.14), st * 0.8);
-			vec2 pc = floor(vec2(px * 1.0, uvm.y / 1.3));
+			vec2 pc = floor(vec2(px_ * 1.0, uvm.y / 1.3));
 			vec2 pq = vec2(f, fract(uvm.y / 1.3)) - vec2(0.34, 0.30) - 0.36 * vec2(h2(pc + 3.0), h2(pc + 5.0));
 			float pa = (h2(pc + 11.0) - 0.5) * 1.2;
 			pq = vec2(pq.x * cos(pa) - pq.y * sin(pa), pq.x * sin(pa) + pq.y * cos(pa));
@@ -143,9 +172,9 @@ void fragment() {
 			float star = smoothstep(0.02, 0.0, length(q) - 0.05 - 0.07 * pow(abs(cos(a * 2.5)), 6.0) * h2(floor(g) + 3.0));
 			c = mix(c, skin_b, star * step(0.45, h2(floor(g) + 1.0)));
 		} else {
-			float px = uvm.x / 0.36;
-			float id = floor(px);
-			float f = fract(px);
+			float px_ = uvm.x / 0.36;
+			float id = floor(px_);
+			float f = fract(px_);
 			float grain = n2(vec2(uvm.x * 22.0, uvm.y * 1.3 + id * 9.0));
 			c = mix(skin_a, skin_b, clamp(0.30 + 0.5 * h2(vec2(id, 2.0)) + (grain - 0.5) * 0.6, 0.0, 1.0));
 			c *= 1.0 - 0.7 * smoothstep(0.05, 0.01, min(f, 1.0 - f));

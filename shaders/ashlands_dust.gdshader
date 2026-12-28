@@ -69,15 +69,15 @@ void fragment() {
 		col = stone(base, wide, groove);
 	}
 	float line = 1.0 - groove;
-	col *= mix(0.90, 1.08, smoothstep(0.45, 0.55, fine * 0.6 + big * 0.5)) * 1.22;
+	col *= mix(0.95, 1.04, smoothstep(0.47, 0.53, fine * 0.6 + big * 0.5)) * 1.22;
 	// soot running down
-	col *= mix(1.0, 0.78, smoothstep(0.55, 0.74, fbm(vec3(wp.x * 1.4, wp.y * 0.10, wp.z * 1.4) + 40.0)));
+	col *= mix(1.0, 0.84, smoothstep(0.62, 0.66, fbm(vec3(wp.x * 1.4, wp.y * 0.10, wp.z * 1.4) + 40.0)));
 	col *= mix(0.90, 1.08, grit);
 	// ash on top of everything, and in the joints
 	vec3 ash = mix(vec3(0.46, 0.45, 0.46), vec3(0.62, 0.60, 0.585), big) * mix(0.90, 1.06, grit) * mix(0.88, 1.08, fine);
 	float lay = smoothstep(0.62, 0.80, n.y + (fine - 0.5) * 0.9);
 	lay = max(lay, (1.0 - line) * 0.40 * step(-0.2, n.y));
-	lay = max(lay, smoothstep(0.60, 0.66, big * 0.6 + fine * 0.5) * 0.24);
+	lay = max(lay, smoothstep(0.60, 0.66, big * 0.6 + fine * 0.5) * 0.24 * smoothstep(-0.1, 0.5, n.y));
 	col = mix(col, ash, clamp(lay * dust, 0.0, 1.0));
 	ALBEDO = pow(col, vec3(1.8));
 	EMISSION = glow;
