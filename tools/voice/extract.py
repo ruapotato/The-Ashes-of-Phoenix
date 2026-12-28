@@ -368,10 +368,11 @@ def main():
             for v in vals: walk(v)
             src = '%s:%s' % (rel[:-3], fn)
             for v in flat:
-                if not prose(v, tail in ('show_message', 'say', '_say', 'tell') and arg == 0 and not re.fullmatch(r'[a-z0-9_]*', v)): continue
+                tablet = bool(re.fullmatch(r'T_[A-Z0-9_]+', fn)) and t.depth == 0       # (const T_MILL := "THE WATER WHEEL": a carving, however short)
+                if not prose(v, tablet or tail in ('show_message', 'say', '_say', 'tell') and arg == 0 and not re.fullmatch(r'[a-z0-9_]*', v)): continue
                 if src in OV['skip_in'] or any(src.startswith(x) for x in OV['skip_in']): continue
                 ui = call in UI_CALLS or tail in UI_CALLS or '%s#%d' % (tail, arg) in UI_CALLS or any(re.search(p, v) for p in OV['skip'])
-                if not ui and not re.search(r'[.!?"\')\n]', v): ui = True         # (no stop, no quote, one line: a goal or a name)
+                if not ui and not tablet and not re.search(r'[.!?"\')\n]', v): ui = True         # (no stop, no quote, one line: a goal or a name)
                 if ui: left.append((src, call, arg, v)); continue
                 for pg in pages(v):
                     pg = pg.strip()

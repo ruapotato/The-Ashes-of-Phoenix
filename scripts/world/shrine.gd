@@ -787,7 +787,7 @@ func _on_lamp(i: int) -> void:
 	_lamps_done = true
 	_show_chest(_boss_chest)
 	mark("lamps")
-	GameState.show_message("Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest rises out of the floor.")
+	GameState.show_message("Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears.")
 
 
 # ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
@@ -1157,7 +1157,7 @@ func _read_crypt() -> void:
 	if done("round_read"):
 		GameState.show_message("THE BELL ROOM\n\nYou remember the tablet upstairs:\n\nThe one drop, high and thin. Then the brook, the river, and the mere, with the deepest voice. Then the one drop again.\n\nThat makes five strokes. The smaller the bell, the higher its voice.")
 	else:
-		GameState.show_message("THE BELL ROOM\n\nThese four bells bring the water back, but you have to ring them in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry.")
+		GameState.show_message("THE BELL ROOM\n\nThese four bells have to be rung in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry.")
 
 
 func _build_loft() -> void:
@@ -1377,7 +1377,7 @@ func _on_pike_down() -> void:
 	_move_door(_pike_door, true)
 	_show_chest(_wand_chest)
 	mark("pike")
-	GameState.show_message("The Old Pike rolls over and sinks to the bottom.\n\nA chest rises out of the stone on the north walkway.")
+	GameState.show_message("The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway.")
 
 
 # ------------------------------------------------------------------ 15. the hall of three doors
@@ -1698,7 +1698,7 @@ func _process(delta: float) -> void:
 			_reed_shut = true
 			_show_chest(_reed_chest)
 			mark("f_reeds")
-			GameState.show_message("The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed.")
+			GameState.show_message("The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed.")
 			GameState.show_message("Flick: \"We can't go back that way.\"")
 	elif _reed_shut and _in(p, 14.0, 22.0, -13.0, -35.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again

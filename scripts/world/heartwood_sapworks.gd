@@ -19,7 +19,7 @@ const T_STORE := "STOREROOM.\n\nBarred from the inside."
 const T_SLUICE := "THE SLUICE ROOM\n\nThere are three gates. The HEART gate sends the sap west or east.\nThe WEST gate sends it on to the weigh room, or down the drain.\nThe EAST gate sends it on to the pool and the lift, or down the drain.\n\nThere are three levers, and two of them move more than one gate:\nOAK turns the heart gate AND the west gate.\nASH turns the west gate AND the east gate.\nELM turns only the east gate."
 const T_AMBER := "THE AMBER HALL\n\nThe nest by the north wall opens the grating while you stand on it."
 const T_WEIGH := "THE WEIGH ROOM\n\nNine eggs. Eight are stone, one is ash. ASH IS LIGHTER.\n\nThree weighings.\nPut the ash egg ALONE in the west pan, under the knocker."
-const T_YEARS := "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, even though there was no fire before it.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
+const T_YEARS := "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
 const T_PAGE := "This is a page from the forester's diary.\n---\n\"Year eight. We had the second fire. We lost almost everything.\"\n---\n\"Year nine. The birds came BACK, right in the next summer!\"\n---\n\"And the summer after THAT I grew the tree a door.\""
 const T_LIFT := "THE LIFT\n\nRuns when there is sap under it. Eggs only."
 const T_TAP2 := "THE SECOND TAP"
@@ -499,7 +499,7 @@ func _swing() -> void:
 		return
 	if swings >= 3:
 		_shuffle()
-		tell("You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ninth egg again.")
+		tell("You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ash egg again.")
 		return
 	swings += 1
 	var d: float = _weight(2) - _weight(1)

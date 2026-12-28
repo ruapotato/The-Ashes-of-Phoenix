@@ -746,7 +746,7 @@ func _part_wrong() -> void:
 	check("wrong: the Reed blows", b.now == 1)
 	await _put(L.bench(L.EAST, 0, -32.5, 0.55) + Vector3(0, 0.2, 0))
 	check("wrong: Wilf's bridge can be mended", await _mend(g.places_.span))
-	check("wrong: ...and the Kettle lets go", not b.kettle.on and b.now == 0 and (await _read()).contains("one thing at a time"))
+	check("wrong: ...and the Kettle lets go", not b.kettle.on and b.now == 0 and (await _read()).contains("you fixed that one"))
 	await _frames(60)
 	check("wrong: the Reed is dead again", not b.columns[1].blowing())
 	# shut the Reed's stick while the Kettle has the wind

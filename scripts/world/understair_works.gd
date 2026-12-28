@@ -465,7 +465,7 @@ func _chapel() -> void:
 	# the rest of them, lying where they were left: two to a wall
 	for e: Array in [["child", 1.92, 0.3], ["baker", 1.18, 0.2], ["dog", 4.36, 0.0], ["widow", 5.12, -0.2]]:
 		lay_out(e[0], UnderStairFolk.new(e[0]), bed_niche(r, e[1]), e[2])
-		var it := Interactable.new("Look at the niche", 1.7, func() -> void: tell({"child": "The child is lying here. There is a hoop on the shelf, and a sugar mouse.", "baker": "The baker is lying here, with flour on his clothes and a long bread shovel next to him.", "dog": "The dog is lying here, on a very nice cushion. The name on the collar is BISCUIT.\n---\nFlick: \"Can we wake him up first? Please?\"", "widow": "The widow is lying here, in a black dress. Half of a recipe for pie is pinned to the shelf."}[e[0]]))
+		var it := Interactable.new("Look at the niche", 1.7, func() -> void: tell({"child": "The child is lying here. There is a hoop on the shelf, and a sugar mouse.", "baker": "The baker is lying here, with flour on his clothes and a long bread shovel next to him. There is a dog's lead around his wrist.", "dog": "The dog is lying here, on a very nice cushion. The name on the collar is BISCUIT.\n---\nFlick: \"Can we wake him up first? Please?\"", "widow": "The widow is lying here, in a black dress. Half of a recipe for pie is pinned to the shelf."}[e[0]]))
 		it.position = bed_niche_front(r, e[1]) + Vector3(0, 0.9, 0)
 		_root.add_child(it)
 	draught(Vector3(-36.0, 0, -42.4))
@@ -494,7 +494,7 @@ func _pull_chapel() -> void:
 		return
 	mark("chapel")
 	_move_door(chapel_gate, true)
-	tell("You hear a small bell behind the wall. The chapel door, west at the bottom of the stairs, opens and stays open.")
+	tell("You hear a small bell behind the wall. The chapel door opens and stays open.")
 
 
 ## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
@@ -626,7 +626,7 @@ func _scales() -> void:
 			return
 		hooked = true
 		mark("hook")
-		tell("You hook the chain onto the big lamp. It goes up through the hole in the ceiling.\n---\nFlick: \"That lamp must weigh as much as you do!\""))[0]
+		tell("You hook the chain onto the big lamp. The chain goes up through the hole in the ceiling.\n---\nFlick: \"That lamp must weigh as much as you do!\""))[0]
 	scale_door = way_door("chapel", "scales", true, 0.5)
 	scale_it = lever(Vector3(-25.0, 0, -66.9), 0.0, "Let down the chapel door", func() -> void:
 		if done("scales"):

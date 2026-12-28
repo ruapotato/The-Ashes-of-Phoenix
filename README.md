@@ -34,6 +34,9 @@ Keyboard and mouse or a controller; the on-screen button names follow whichever 
 | Swim: dive / rise | hold the shield button / hold Jump (walk in, no button needed to swim) | same |
 | Wand (tap = bolt, hold = burst) | Q | B |
 | Ash form | C / middle click | RB |
+| Phoenix egg: put it down, burn up and hatch there (hold: call it back) | X | D-pad right |
+| Rekindle: mend one broken thing | R | D-pad left |
+| Second Breath: heal (hold: raise a fallen foe) | V | click the left stick |
 | Use / talk | E / Enter | Y |
 | Ask Flick | T | D-pad up |
 | Whistle for Pinch | H | D-pad down |
@@ -170,6 +173,7 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 -s tools/test_menu.gd -- menutest` - title screen, opening, pause menu, options, pointer rules
   (not `play`: it tests the real start-up, with the save and settings pointed at scratch files). Add `shots windowed nograb`
   without `--headless` to render `screens/menu_*.png`.
+- `./godot --headless --fixed-fps 60 -s tools/test_text.gd -- play [list]` - the words fit: every page of the text box (with keyboard, Xbox, PlayStation and Nintendo button names), every tip and every toast, measured against what `hud.gd` draws.
 - `./godot --headless --fixed-fps 60 -s tools/test_voice.gd -- play` - the voices: every recording loads and matches a page, the player stops when it should.
 - `./godot --headless --fixed-fps 60 -s tools/test_combat.gd -- play` - jump strike, shield hops, the sword on low things and slopes.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.

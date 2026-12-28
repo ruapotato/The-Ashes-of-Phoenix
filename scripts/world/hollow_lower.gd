@@ -297,7 +297,7 @@ func _ledge4() -> void:
 	var r: Room = enter("ledge4")
 	r.back = Vector3(8.0, Y4 + 0.3, -31)
 	lip("ledge4", "n", 0.0, 4.6, 4.2)
-	var it := Interactable.new("Look down", 2.4, func() -> void: tell("The bottom is close now.\n\nSomeone tall and grey is sitting there, with his back to you. He is holding his hands over a small coal to warm them.\n---\nFlick: \"Is he cold?\""))
+	var it := Interactable.new("Look down", 2.4, func() -> void: tell("The bottom is close now.\n\nSomeone tall and grey is sitting there. He is holding his hands over a small coal to warm them.\n---\nFlick: \"Is he cold?\""))
 	it.position = Vector3(0, Y4 + 1.0, -43.2)
 	_root.add_child(it)
 	lock_stair = way_lock("ledge4", "loop", "l4", 0.45)

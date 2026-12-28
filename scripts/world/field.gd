@@ -410,7 +410,7 @@ func _mountain() -> void:
 	var onward := Interactable.new("Enter the Pyre Pass", 4.0, func() -> void: get_tree().call_group("main", "goto", "pyre"))
 	onward.position = Vector3(0, 1.5, 1.5)
 	cave.add_child(onward)
-	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall.")
+	signpost(11.0, PASS_Z + 11.0, 0.3, "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall. Waiting for the fire-setters.")
 
 
 ## The Flare burns the rockslide away and opens the road to Mount Pyre.

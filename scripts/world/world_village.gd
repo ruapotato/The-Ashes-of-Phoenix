@@ -259,7 +259,7 @@ func tolle_lead() -> String:
 			if n > 0:
 				GameState.flags["fish"] = n - 1
 				GameState.set_quest("fish", 2)
-				GameState.show_message("Old Tolle holds the silverfin up to the light. He looks at it for a long time.\n\n\"It's beautiful. I almost caught one just like it forty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond.\"")
+				GameState.show_message("Old Tolle holds the silverfin up to the light. He looks at it for a long time.\n\n\"It's beautiful. I almost caught one just like it sixty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond.\"")
 				GameState.show_message("Old Tolle: \"Here, this is for you. The ferryman gave it to me on his last day. He told me to keep it for a red-haired girl who would ask about fishing. I didn't understand him then, but I think he meant you.\"")
 				GameState.add_shard()
 				GameState.save_game()

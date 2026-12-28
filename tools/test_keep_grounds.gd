@@ -699,7 +699,7 @@ func _secrets() -> void:
 	check("...about the graves", (await _read()).contains("look after the graves"))
 	await _frames(20)
 	await _use("Talk")
-	check("...and then about the watch", (await _read()).contains("one boot"))
+	check("...and then about the watch", (await _read()).contains("other boot"))
 	for v: Node in [g.yards.agnes]:
 		check("she stands on the ground", absf((v as Node3D).global_position.y - g.height_at((v as Node3D).global_position.x, (v as Node3D).global_position.z)) < 0.05)
 	for who: String in g.watch.folk:

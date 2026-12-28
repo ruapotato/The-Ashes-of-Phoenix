@@ -386,7 +386,7 @@ func _touch_thing(i: int) -> void:
 	if hand == "" and things == THINGS:
 		mark("shadows")
 		_open_locker(false)
-		tell("The locker in the corner clicks open.\n---\nFlick: \"You did it! Everything is back in its place.\"")
+		tell("The key locker clicks open.\n---\nFlick: \"You did it! Everything is back in its place.\"")
 	elif hand == "" and not things.has(""):
 		# five things on five shelves, and not the right five: how many are where the fire knew them
 		var fit := 0
@@ -518,7 +518,7 @@ func _on_hearth() -> void:
 		hearth._flames.visible = false
 		hearth._light.light_energy = 0.0
 		Sfx.play("pop", -4.0, 0.5)
-		tell("The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up. There is a chain that opens it, and it goes up through the ceiling."))
+		tell("The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up."))
 
 
 func _wind_dumb() -> void:

@@ -651,12 +651,12 @@ func _people() -> void:
 	])
 	# townsfolk about their day
 	var a := villager(-20.0, 2.0, 0.0, {"robe": Color(0.40, 0.56, 0.40), "hair": Color(0.50, 0.28, 0.14), "basket": true}, [
-		Villager.by_story([["flag:pyre_open", "Marketgoer Anwen: \"Are you from Hearthvale? I heard your bridge broke on the same night our bell stopped ringing. That's strange, isn't it?\""], ["wand", "Marketgoer Anwen: \"Is that a real wand? My gran used to tell me a story about a girl with a wand. She walked into the lake, and the water moved out of her way.\""], ["", "Marketgoer Anwen: \"I need bread and fruit, and then I'm going home. The bread here is really good, you should try it.\""]]),
+		Villager.by_story([["flag:pyre_open", "Marketgoer Anwen: \"Are you from Hearthvale? We don't see many people from over the gorge. I've always wanted to go.\""], ["wand", "Marketgoer Anwen: \"Is that a real wand? My gran used to tell me a story about a girl with a wand. She walked into the lake, and the water moved out of her way.\""], ["", "Marketgoer Anwen: \"I need bread and fruit, and then I'm going home. The bread here is really good, you should try it.\""]]),
 	])
 	a.routine = [[0.0, _ring(210.0, 20.0)], [7.0, _ring(335.0, 8.2)], [10.0, _ring(65.0, 8.2)], [13.0, Vector2(-8.5, -6.6)], [15.5, _ring(120.0, 8.2)], [18.5, _ring(210.0, 20.0)]]
 	a.indoors_at_night = true
 	var b := villager(10.0, 20.0, 0.0, {"robe": Color(0.50, 0.38, 0.26), "hair": Color(0.20, 0.14, 0.10), "hat": "straw", "scale": 1.05}, [
-		Villager.by_story([["night", "Carter Bram: \"I'm going home to bed. You should too.\""], ["", "Carter Bram: \"I carry flour for the mill. I used to drive to Hearthvale too, before the bridge broke. I liked the people there.\""]]),
+		Villager.by_story([["night", "Carter Bram: \"I'm going home to bed. You should too.\""], ["", "Carter Bram: \"I carry flour for the mill. My grandfather drove to Hearthvale too, before the bridge broke. He liked the people there.\""]]),
 	])
 	b.routine = [[0.0, _ring(62.0, 20.5)], [6.0, Vector2(-30.0, 1.5)], [9.0, Vector2(1.6, 12.2)], [12.0, Vector2(26.0, -2.0)], [16.0, Vector2(-30.0, 1.5)], [19.0, _ring(62.0, 20.5)]]
 	b.indoors_at_night = true

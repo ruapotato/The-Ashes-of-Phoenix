@@ -31,7 +31,7 @@ const LIDS: Array = [
 const RIGHT_LID := 4
 const T_NARROW := "THE NARROW DOOR\n\nTHE LIVING, PLEASE USE THE STAIRS."
 const T_SHELL := "THIN FLOOR\n\nPlease walk around by the rail."
-const T_PANS := "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first."
+const T_PANS := "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first."
 const T_GARDEN := "THE NIGHT GARDEN\n\nPale vines open in the DARK. Gold vines open in the LIGHT."
 const T_LANTERN := "WHAT THEY CARRIED\n\nThe girl, a lantern. The baker, a bread shovel. The gravekeeper, a spade.\n---\nTheir hands are empty in the painting."
 
@@ -392,7 +392,7 @@ func _garden() -> void:
 			eye_lamp.locked = true
 			_move_door(door_garden, true)
 			tell("The lamp goes out, and the door opens.\n---\nFlick: \"You just blew it out, like a birthday candle!\""))
-	carving(Vector3(9.4, MID, -44.6), -1.9, "THE QUIET HALL\n\nPlease put out the LAMP.", "Read the door-stone")
+	carving(Vector3(9.4, MID, -44.6), -1.9, "THE NIGHT GARDEN\n\nPlease put out the LAMP.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
 	enter("garden")
@@ -756,7 +756,7 @@ func _great_out(id: String, name_: String) -> void:
 	_dim()
 	GameState.heal_full()
 	var n: int = lamps_out()
-	tell("The big lamp of %s goes out.%s\n---\n%s" % [name_, "\n\nAll around you, people turn over and go to sleep." if n == 1 else "", ["", "Far below, on the big door, the first of four small lights goes dark.", "Two of the four lights on the big door are dark now. There are two more.\n---\nFlick, very quietly: \"I think they're saying thank you.\"", "Three of the lights on the big door are dark now. There is only one left.", "Far below, the last light goes dark, and something heavy sinks into the floor.\n---\nFlick: \"That was the big door, all the way at the bottom. It's open now.\""][n]])
+	tell("The big lamp of %s goes out.%s\n---\n%s" % [name_, "\n\nAll around you, people turn over and go to sleep." if n == 1 else "", ["", "Far away, on the big door, the first of four small lights goes dark.", "Two of the four lights on the big door are dark now. There are two more.\n---\nFlick, very quietly: \"I think they're saying thank you.\"", "Three of the lights on the big door are dark now. There is only one left.", "Far away, the last light goes dark, and something heavy sinks into the floor.\n---\nFlick: \"That was the big door, all the way at the bottom. It's open now.\""][n]])
 	if n == 4:
 		_move_door(great_door, true)
 		GameState.set_objective("Go down to the Long Sleep, and see to the last light")

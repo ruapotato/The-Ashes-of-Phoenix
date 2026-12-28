@@ -142,7 +142,7 @@ func _build_shutters() -> void:
 	_when(_rect(-35, -14.5, -77.5, -98.5), func() -> void:
 		_foe("cinderling", Vector3(-30.5, 0.3, -86.0))
 		_foe("cinderling", Vector3(-24.0, 0.3, -95.0))
-		GameState.show_message("Flick: \"Look at that beam of fire! It hits the mirror and stops.\""))
+		GameState.show_message("Flick: \"Look at that beam of fire! It goes straight into the wall.\""))
 	_own_stone()
 
 

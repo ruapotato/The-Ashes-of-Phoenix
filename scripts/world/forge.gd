@@ -31,14 +31,14 @@ const FLUES: Array[float] = [-85.5, -79.0, -72.5]
 
 const T_HEARTH := "There are words stamped into the iron:\n\nNOBODY LIGHTS THIS FORGE BY HAND. THE SMITH LIT IT FROM WHERE SHE STOOD."
 const T_COURT := "THE ANVIL COURT\n\nWEST: private.\nEAST: the slag race, the great furnace, the baths.\nNORTH: keep out."
-const T_WALL := "THE SMITH'S WALL\n\nNo way through. Go round by the hammers."
+const T_WALL := "THE SMITH'S WALL\n\nNo way through."
 const T_ANVIL := "There is a riddle cut over the door:\n\nI am struck ten thousand times and never once strike back.\nI have a horn that makes no sound, a face without an eye, a heel that never took a step.\nEvery blade this forge has made was born upon my back.\n\nLAY YOUR HAND ON WHAT I AM."
 const T_SLATE := "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours."
 const T_RACE := "THE SLAG RACE\n\nThe bell stone raises the second step."
 const T_FURNACE := "THE GREAT FURNACE\n\nHAMMER, TONGS, HORSESHOE. Each to its own mark."
 const T_PILOT := "There is a bowl behind the bars, full of grey ash. It is still glowing underneath.\n\nThe plate says: BATHS, CHAIN, BELLOWS. FEED WITH AIR."
 const T_BATHS := "THE TEMPERING ROOM\n\nOnce in each bath.\n\nNEVER WATER FIRST.\nNEVER BRINE FIRST.\nNEVER BRINE STRAIGHT AFTER WATER."
-const T_COAL := "COAL\n\nOpens when the pilot fire is lit."
+const T_COAL := "COAL\n\nOpens when this fire is lit."
 const T_BELLOWS := "THE BELLOWS HALL\n\nThere are no stairs here. The smith went up with the smoke."
 const T_FLUES := "THREE CHIMNEYS\n\nONLY ONE OF THE THREE SIGNS TELLS THE TRUTH."
 const T_FLUE: Array[String] = [
@@ -1235,7 +1235,7 @@ func _tick_striker(p: Vector3) -> void:
 				mini_state = 1
 				_mini_pending = true
 				_move_door(_mini_in, false)
-				GameState.show_message("That iron figure by the wall is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.")
+				GameState.show_message("That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.")
 				GameState.show_message("Flick: \"Every time it hits the floor, a ring of fire comes at us!\"")
 		1:
 			if _mini_pending and GameState.message_text == "":

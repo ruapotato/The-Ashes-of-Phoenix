@@ -1486,12 +1486,12 @@
   "src": "world/forge:T_COURT"
  },
  {
-  "id": "d5da797984ab",
-  "text": "THE SMITH'S WALL\n\nNo way through. Go round by the hammers.",
+  "id": "af276f03508f",
+  "text": "THE SMITH'S WALL\n\nNo way through.",
   "parts": [
    [
     "narrator",
-    "THE SMITH'S WALL\n\nNo way through. Go round by the hammers."
+    "THE SMITH'S WALL\n\nNo way through."
    ]
   ],
   "speaker": "narrator",
@@ -1577,12 +1577,12 @@
   "src": "world/forge:T_BATHS"
  },
  {
-  "id": "66462b9c1a17",
-  "text": "COAL\n\nOpens when the pilot fire is lit.",
+  "id": "9ae2eafa00ec",
+  "text": "COAL\n\nOpens when this fire is lit.",
   "parts": [
    [
     "narrator",
-    "COAL\n\nOpens when the pilot fire is lit."
+    "COAL\n\nOpens when this fire is lit."
    ]
   ],
   "speaker": "narrator",
@@ -2396,12 +2396,12 @@
   "src": "world/forge:_build_striker"
  },
  {
-  "id": "7b505757d086",
-  "text": "That iron figure by the wall is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.",
+  "id": "d3f171e13bfc",
+  "text": "That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.",
   "parts": [
    [
     "narrator",
-    "That iron figure by the wall is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop."
+    "That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop."
    ]
   ],
   "speaker": "narrator",
@@ -3635,12 +3635,12 @@
   "src": "world/heartwood_boss:_swallow"
  },
  {
-  "id": "1f4c0ce04f16",
-  "text": "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe tap brings out the shelves.",
+  "id": "4a5e9f736ca0",
+  "text": "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe valve brings out the shelves.",
   "parts": [
    [
     "narrator",
-    "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe tap brings out the shelves."
+    "THE HIGH RING\n\nEAST: the open branches.\nWEST: the whistling hollow.\n\nThe valve brings out the shelves."
    ]
   ],
   "speaker": "narrator",
@@ -3687,12 +3687,12 @@
   "src": "world/heartwood_boughs:T_WHISTLE"
  },
  {
-  "id": "a48d3c66891d",
-  "text": "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens this door, for a short time.",
+  "id": "7e5c2b2c6463",
+  "text": "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens the east door, for a short time.",
   "parts": [
    [
     "narrator",
-    "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens this door, for a short time."
+    "THE TWO NESTS\n\nAn egg in the nest holds the gate below open.\nThe spring below opens the east door, for a short time."
    ]
   ],
   "speaker": "narrator",
@@ -5215,12 +5215,12 @@
   "src": "world/heartwood_sapworks:T_WEIGH"
  },
  {
-  "id": "dfb5db169ad2",
-  "text": "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, even though there was no fire before it.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)",
+  "id": "7311b214f2f8",
+  "text": "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)",
   "parts": [
    [
     "narrator",
-    "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, even though there was no fire before it.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
+    "THE YEAR ROOM\n\nEach ring in the floor is one year. Count from the middle. The seed in the middle is year one.\nA black ring means there was a fire. Gold leaves mean the birds nested here that year.\n\nPUT THE EGG ON THE RIGHT RING, AND STEP AWAY FROM IT.\n\nI.  The year of the first fire.\nII.  The year the birds did not come, though nothing had burned since they came back.\nIII.  The year the door was made.\n\n(A page from a diary is pinned up next to this.)"
    ]
   ],
   "speaker": "narrator",
@@ -5278,6 +5278,19 @@
   "speaker": "narrator",
   "tier": 1,
   "src": "world/heartwood_sapworks:T_LIFT"
+ },
+ {
+  "id": "46f5453d3ecf",
+  "text": "THE SECOND TAP",
+  "parts": [
+   [
+    "narrator",
+    "THE SECOND TAP"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "world/heartwood_sapworks:T_TAP2"
  },
  {
   "id": "992252e89481",
@@ -5540,12 +5553,12 @@
   "src": "world/heartwood_sapworks:_swing"
  },
  {
-  "id": "465dab1fe0dd",
-  "text": "You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ninth egg again.",
+  "id": "4083037a801a",
+  "text": "You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ash egg again.",
   "parts": [
    [
     "narrator",
-    "You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ninth egg again."
+    "You have used all three swings. The pans tip over, and all the eggs roll back into the nests, but not into the same ones.\n\nYou have three new swings. You have to find the ash egg again."
    ]
   ],
   "speaker": "narrator",
@@ -7442,12 +7455,12 @@
   "src": "world/sanctum_returns:TALLY_TEXT"
  },
  {
-  "id": "1673e07b479b",
-  "text": "Flick: \"Look at that beam of fire! It hits the mirror and stops.\"",
+  "id": "4fd9efd0f4db",
+  "text": "Flick: \"Look at that beam of fire! It goes straight into the wall.\"",
   "parts": [
    [
     "flick",
-    "Look at that beam of fire! It hits the mirror and stops."
+    "Look at that beam of fire! It goes straight into the wall."
    ]
   ],
   "speaker": "flick",
@@ -8528,12 +8541,12 @@
   "src": "world/town:_people"
  },
  {
-  "id": "ce2e0ce85aab",
-  "text": "Marketgoer Anwen: \"Are you from Hearthvale? I heard your bridge broke on the same night our bell stopped ringing. That's strange, isn't it?\"",
+  "id": "8af99d191e13",
+  "text": "Marketgoer Anwen: \"Are you from Hearthvale? We don't see many people from over the gorge. I've always wanted to go.\"",
   "parts": [
    [
     "anwen",
-    "Are you from Hearthvale? I heard your bridge broke on the same night our bell stopped ringing. That's strange, isn't it?"
+    "Are you from Hearthvale? We don't see many people from over the gorge. I've always wanted to go."
    ]
   ],
   "speaker": "anwen",
@@ -8580,12 +8593,12 @@
   "src": "world/town:_people"
  },
  {
-  "id": "5852b56cd481",
-  "text": "Carter Bram: \"I carry flour for the mill. I used to drive to Hearthvale too, before the bridge broke. I liked the people there.\"",
+  "id": "8f5b2d73806e",
+  "text": "Carter Bram: \"I carry flour for the mill. My grandfather drove to Hearthvale too, before the bridge broke. He liked the people there.\"",
   "parts": [
    [
     "carter",
-    "I carry flour for the mill. I used to drive to Hearthvale too, before the bridge broke. I liked the people there."
+    "I carry flour for the mill. My grandfather drove to Hearthvale too, before the bridge broke. He liked the people there."
    ]
   ],
   "speaker": "carter",
@@ -9298,8 +9311,8 @@
   "src": "world/world_village:tolle_lead"
  },
  {
-  "id": "c30df33c10d5",
-  "text": "Old Tolle holds the silverfin up to the light. He looks at it for a long time.\n\n\"It's beautiful. I almost caught one just like it forty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond.\"",
+  "id": "f824b23e1f99",
+  "text": "Old Tolle holds the silverfin up to the light. He looks at it for a long time.\n\n\"It's beautiful. I almost caught one just like it sixty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond.\"",
   "parts": [
    [
     "narrator",
@@ -9307,7 +9320,7 @@
    ],
    [
     "tolle",
-    "It's beautiful. I almost caught one just like it forty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond."
+    "It's beautiful. I almost caught one just like it sixty years ago. Thank you, Ember. You can keep the rod. I'm happy with my little pond."
    ]
   ],
   "speaker": "tolle",
@@ -10702,12 +10715,12 @@
   "src": "world/ash_folk:_dorcas_says"
  },
  {
-  "id": "1b770022c933",
-  "text": "Dorcas: \"If only there was something warmer somewhere else! There used to be fires all along the road. The ash would go to those instead.\"",
+  "id": "d2b1f38b852c",
+  "text": "Dorcas: \"If only there was something warmer somewhere else! There used to be fires all along the road.\"",
   "parts": [
    [
     "dorcas",
-    "If only there was something warmer somewhere else! There used to be fires all along the road. The ash would go to those instead."
+    "If only there was something warmer somewhere else! There used to be fires all along the road."
    ]
   ],
   "speaker": "dorcas",
@@ -10784,12 +10797,12 @@
   "src": "world/ash_folk:_dorcas_says"
  },
  {
-  "id": "1ef72a41ba75",
-  "text": "Dorcas: \"The nearest road fire is just up there, by the gate. The wood is all ready. Could you light it for me?\"",
+  "id": "344b3cc9bbcf",
+  "text": "Dorcas: \"There used to be fires all along this road. I do miss them.\"",
   "parts": [
    [
     "dorcas",
-    "The nearest road fire is just up there, by the gate. The wood is all ready. Could you light it for me?"
+    "There used to be fires all along this road. I do miss them."
    ]
   ],
   "speaker": "dorcas",
@@ -15084,12 +15097,12 @@
   "src": "world/field:_town"
  },
  {
-  "id": "520aef5557a9",
-  "text": "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall.",
+  "id": "366ae3b355d8",
+  "text": "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall. Waiting for the fire-setters.",
   "parts": [
    [
     "narrator",
-    "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall."
+    "NORTH: the Pyre Pass.\n\nRoad closed by a rockfall. Waiting for the fire-setters."
    ]
   ],
   "speaker": "narrator",
@@ -29105,12 +29118,12 @@
   "src": "world/burntkeep_ward:_guardroom"
  },
  {
-  "id": "c3f0bae1475e",
-  "text": "The locker in the corner clicks open.",
+  "id": "1946746d93c4",
+  "text": "The key locker clicks open.",
   "parts": [
    [
     "narrator",
-    "The locker in the corner clicks open."
+    "The key locker clicks open."
    ]
   ],
   "speaker": "narrator",
@@ -29248,12 +29261,12 @@
   "src": "world/burntkeep_ward:_on_hearth"
  },
  {
-  "id": "d7ebcee22761",
-  "text": "The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up. There is a chain that opens it, and it goes up through the ceiling.",
+  "id": "c55f7127b4a5",
+  "text": "The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up.",
   "parts": [
    [
     "narrator",
-    "The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up. There is a chain that opens it, and it goes up through the ceiling."
+    "The fire burns for a moment, fills the room with smoke, and goes out. The chimney is closed somewhere higher up."
    ]
   ],
   "speaker": "narrator",
@@ -30606,12 +30619,12 @@
   "src": "world/hollow_lower:_tick_air"
  },
  {
-  "id": "f59d91e901a0",
-  "text": "The bottom is close now.\n\nSomeone tall and grey is sitting there, with his back to you. He is holding his hands over a small coal to warm them.",
+  "id": "5bca21b7acfa",
+  "text": "The bottom is close now.\n\nSomeone tall and grey is sitting there. He is holding his hands over a small coal to warm them.",
   "parts": [
    [
     "narrator",
-    "The bottom is close now.\n\nSomeone tall and grey is sitting there, with his back to you. He is holding his hands over a small coal to warm them."
+    "The bottom is close now.\n\nSomeone tall and grey is sitting there. He is holding his hands over a small coal to warm them."
    ]
   ],
   "speaker": "narrator",
@@ -34242,12 +34255,12 @@
   "src": "world/shrine:_on_lamp"
  },
  {
-  "id": "c2795c1d0a35",
-  "text": "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest rises out of the floor.",
+  "id": "547e5a7828d1",
+  "text": "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears.",
   "parts": [
    [
     "narrator",
-    "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest rises out of the floor."
+    "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears."
    ]
   ],
   "speaker": "narrator",
@@ -34411,12 +34424,12 @@
   "src": "world/shrine:_read_crypt"
  },
  {
-  "id": "1aa76a34b500",
-  "text": "THE BELL ROOM\n\nThese four bells bring the water back, but you have to ring them in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry.",
+  "id": "f741e1518d28",
+  "text": "THE BELL ROOM\n\nThese four bells have to be rung in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry.",
   "parts": [
    [
     "narrator",
-    "THE BELL ROOM\n\nThese four bells bring the water back, but you have to ring them in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry."
+    "THE BELL ROOM\n\nThese four bells have to be rung in the right order.\n\nThe keeper wrote the song on a tablet. It is upstairs, where it is dry."
    ]
   ],
   "speaker": "narrator",
@@ -34528,12 +34541,12 @@
   "src": "world/shrine:_build_pike"
  },
  {
-  "id": "f3ba15aa4e41",
-  "text": "The Old Pike rolls over and sinks to the bottom.\n\nA chest rises out of the stone on the north walkway.",
+  "id": "ec3b0b9a3684",
+  "text": "The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway.",
   "parts": [
    [
     "narrator",
-    "The Old Pike rolls over and sinks to the bottom.\n\nA chest rises out of the stone on the north walkway."
+    "The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway."
    ]
   ],
   "speaker": "narrator",
@@ -34632,12 +34645,12 @@
   "src": "world/shrine:_on_warden_down"
  },
  {
-  "id": "cfccc64760b4",
-  "text": "The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed.",
+  "id": "3c240b12223f",
+  "text": "The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed.",
   "parts": [
    [
     "narrator",
-    "The reeds are quiet now. A chest comes up through the floor.\n\nThe door behind you is still closed."
+    "The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed."
    ]
   ],
   "speaker": "narrator",
@@ -34734,6 +34747,32 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/shrine_deeps:T_LILY"
+ },
+ {
+  "id": "7247ee286a23",
+  "text": "THE BEDROOMS",
+  "parts": [
+   [
+    "narrator",
+    "THE BEDROOMS"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/shrine_deeps:T_CELLS"
+ },
+ {
+  "id": "9a38f07b58a1",
+  "text": "THE WATER WHEEL",
+  "parts": [
+   [
+    "narrator",
+    "THE WATER WHEEL"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/shrine_deeps:T_MILL"
  },
  {
   "id": "b1cd62bb1235",
@@ -36771,12 +36810,12 @@
   "src": "world/understair:T_MAP"
  },
  {
-  "id": "6d70c534249b",
-  "text": "There are long grey footprints here, and they are icy cold.\n\nThey go straight across the map to the west, along the biggest root. They do not come back.",
+  "id": "5ea4baf240ea",
+  "text": "There are long grey footprints here, and they are icy cold.\n\nThey go west, along the biggest root. They do not come back.",
   "parts": [
    [
     "narrator",
-    "There are long grey footprints here, and they are icy cold.\n\nThey go straight across the map to the west, along the biggest root. They do not come back."
+    "There are long grey footprints here, and they are icy cold.\n\nThey go west, along the biggest root. They do not come back."
    ]
   ],
   "speaker": "narrator",
@@ -37503,12 +37542,12 @@
   "src": "world/understair_lofts:T_WORKS_IN"
  },
  {
-  "id": "0a4f571088e5",
-  "text": "Down in the shop, the front door slams shut. Then another door closes behind the counter.",
+  "id": "cea5f4004c38",
+  "text": "Down in the shop, the front door slams shut. Then another door opens at the back.",
   "parts": [
    [
     "narrator",
-    "Down in the shop, the front door slams shut. Then another door closes behind the counter."
+    "Down in the shop, the front door slams shut. Then another door opens at the back."
    ]
   ],
   "speaker": "narrator",
@@ -37933,12 +37972,12 @@
   "src": "world/understair_niches:T_SHELL"
  },
  {
-  "id": "623c99bab951",
-  "text": "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first.",
+  "id": "dab0fab43a37",
+  "text": "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first.",
   "parts": [
    [
     "narrator",
-    "THE BIG LAMP\n\nIt hangs on the floor below, and goes up when something heavy comes down. Hook the chain on first."
+    "THE BIG LAMP\n\nIt stands on the floor below, and goes up when something heavy comes down. Hook the chain on first."
    ]
   ],
   "speaker": "narrator",
@@ -38264,12 +38303,12 @@
   "src": "world/understair_niches:_garden"
  },
  {
-  "id": "7266303e80e6",
-  "text": "THE QUIET HALL\n\nPlease put out the LAMP.",
+  "id": "bd10a5c08740",
+  "text": "THE NIGHT GARDEN\n\nPlease put out the LAMP.",
   "parts": [
    [
     "narrator",
-    "THE QUIET HALL\n\nPlease put out the LAMP."
+    "THE NIGHT GARDEN\n\nPlease put out the LAMP."
    ]
   ],
   "speaker": "narrator",
@@ -38420,12 +38459,12 @@
   "src": "world/understair_niches:_great_look"
  },
  {
-  "id": "a1a2b19b285b",
-  "text": "Far below, on the big door, the first of four small lights goes dark.",
+  "id": "027b4e32a771",
+  "text": "Far away, on the big door, the first of four small lights goes dark.",
   "parts": [
    [
     "narrator",
-    "Far below, on the big door, the first of four small lights goes dark."
+    "Far away, on the big door, the first of four small lights goes dark."
    ]
   ],
   "speaker": "narrator",
@@ -38472,12 +38511,12 @@
   "src": "world/understair_niches:_great_out"
  },
  {
-  "id": "0a3836e4df46",
-  "text": "Far below, the last light goes dark, and something heavy sinks into the floor.",
+  "id": "baff19cd9af1",
+  "text": "Far away, the last light goes dark, and something heavy sinks into the floor.",
   "parts": [
    [
     "narrator",
-    "Far below, the last light goes dark, and something heavy sinks into the floor."
+    "Far away, the last light goes dark, and something heavy sinks into the floor."
    ]
   ],
   "speaker": "narrator",
@@ -39385,12 +39424,12 @@
   "src": "world/understair_works:_chapel"
  },
  {
-  "id": "b03e9879d658",
-  "text": "The baker is lying here, with flour on his clothes and a long bread shovel next to him.",
+  "id": "eacbc5a8b1f7",
+  "text": "The baker is lying here, with flour on his clothes and a long bread shovel next to him. There is a dog's lead around his wrist.",
   "parts": [
    [
     "narrator",
-    "The baker is lying here, with flour on his clothes and a long bread shovel next to him."
+    "The baker is lying here, with flour on his clothes and a long bread shovel next to him. There is a dog's lead around his wrist."
    ]
   ],
   "speaker": "narrator",
@@ -39476,12 +39515,12 @@
   "src": "world/understair_works:_pull_chapel"
  },
  {
-  "id": "1246ed8074d5",
-  "text": "You hear a small bell behind the wall. The chapel door, west at the bottom of the stairs, opens and stays open.",
+  "id": "b4077c24c782",
+  "text": "You hear a small bell behind the wall. The chapel door opens and stays open.",
   "parts": [
    [
     "narrator",
-    "You hear a small bell behind the wall. The chapel door, west at the bottom of the stairs, opens and stays open."
+    "You hear a small bell behind the wall. The chapel door opens and stays open."
    ]
   ],
   "speaker": "narrator",
@@ -39558,12 +39597,12 @@
   "src": "world/understair_works:_scales"
  },
  {
-  "id": "f1beecea21f5",
-  "text": "You hook the chain onto the big lamp. It goes up through the hole in the ceiling.",
+  "id": "312fdbd02d48",
+  "text": "You hook the chain onto the big lamp. The chain goes up through the hole in the ceiling.",
   "parts": [
    [
     "narrator",
-    "You hook the chain onto the big lamp. It goes up through the hole in the ceiling."
+    "You hook the chain onto the big lamp. The chain goes up through the hole in the ceiling."
    ]
   ],
   "speaker": "narrator",

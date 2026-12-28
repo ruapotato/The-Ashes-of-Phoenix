@@ -254,7 +254,7 @@ func _dorcas_says() -> String:
 		0:
 			GameState.flags["al_tea"] = 1
 			a.errand("hottea", 1, "One Hot Cup")
-			a.say("Dorcas: \"Visitors! How nice! Mind the step, I only swept it this morning.\"\n\nThere is a huge pile of ash where the step should be.\n---\nDorcas: \"I've lived here for thirty-one years. I like the quiet.\"\n---\nDorcas: \"I only wish I could have a hot cup of tea. My stove is under all that ash. When I light a fire, the ash comes, because it always goes to the WARMEST thing it can find. It doesn't mean any harm.\"\n---\nDorcas: \"If only there was something warmer somewhere else! There used to be fires all along the road. The ash would go to those instead.\"")
+			a.say("Dorcas: \"Visitors! How nice! Mind the step, I only swept it this morning.\"\n\nThere is a huge pile of ash where the step should be.\n---\nDorcas: \"I've lived here for thirty-one years. I like the quiet.\"\n---\nDorcas: \"I only wish I could have a hot cup of tea. My stove is under all that ash. When I light a fire, the ash comes, because it always goes to the WARMEST thing it can find. It doesn't mean any harm.\"\n---\nDorcas: \"If only there was something warmer somewhere else! There used to be fires all along the road.\"")
 			return " "
 		1:
 			if GameState.flag("al_stove"):
@@ -267,7 +267,7 @@ func _dorcas_says() -> String:
 				return " "
 			if a.ash_at(stove.position.x, stove.position.z) <= 0.45:
 				return "Dorcas: \"There's my step! And my stove! Quick, before the ash comes back. Have you got a light?\""
-			return "Dorcas: \"The nearest road fire is just up there, by the gate. The wood is all ready. Could you light it for me?\""
+			return "Dorcas: \"There used to be fires all along this road. I do miss them.\""
 	if not GameState.flag("al_n1") and _letter() == 0:
 		GameState.flags["al_n1"] = true
 		return "Dorcas: \"There's a boy down in Lamp Row with a letter. He can't find the right house, the poor thing. Maybe you can help him.\""

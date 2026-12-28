@@ -38,7 +38,7 @@ extends UnderStairLofts
 const SLEEP := Vector3(0, LOW, -82.1)
 const MURAL := "This painting shows Sunreach at night. All the windows are dark, and everyone is asleep.\n\nA red-haired girl in a long coat is walking up a flight of stairs with a lamp. She is looking back, with a finger on her lips.\n---\nA tall figure is standing in the corner. He is the only one who is not asleep."
 const T_MAP := "There is a map on the floor. It shows the city, the lake, the mountain, the wood, the moor and the canyon.\n---\nBut it does not show any roads, only roots. They all grow toward the same place.\n\nIn the middle of the map, there is a big tree.\n---\nFlick looks at it for a long time.\n\nFlick: \"That's our tree, Ember,\" he says. \"That's the Roost.\""
-const T_PRINTS := "There are long grey footprints here, and they are icy cold.\n\nThey go straight across the map to the west, along the biggest root. They do not come back."
+const T_PRINTS := "There are long grey footprints here, and they are icy cold.\n\nThey go west, along the biggest root. They do not come back."
 
 var chandler: UnderStairChandler
 var boss_state := 0                   # 0 waiting, 1 fighting, 2 asleep
