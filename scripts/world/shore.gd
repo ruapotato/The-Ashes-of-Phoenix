@@ -155,6 +155,7 @@ func _colour(x: float, z: float, h: float) -> Color:
 
 
 func build_terrain() -> void:
+	_gridded = true
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()

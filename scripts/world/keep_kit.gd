@@ -389,6 +389,14 @@ static func heap(area: Node3D, x: float, z: float, r: float, h: float, material:
 		var s: float = lerpf(0.95, 0.42, f) * (0.8 + 0.4 * absf(rnd(k * 9.0, x)))
 		WorldProps.part(b, _pebble(k), mat(material), Vector3(cos(a) * r * f, h * (1.0 - f * f) * 0.86 - 0.05, sin(a) * r * f), Vector3(s, s, s) * minf(1.3, 0.6 + r * 0.2), Vector3(rnd(k * 5.0, z) * 2.0, a, rnd(k * 7.0, x) * 2.0))
 	Outdoor.dome_collider(b, r * 0.95, h)
+	# the whole heap lies along the slope, and its rim is let into it
+	var at: Vector3 = b.position
+	b.basis = Stones.turned(area, x, z, r * 0.8, x + z)
+	var down := 0.0
+	for j in 12:
+		var w: Vector3 = b.basis * Vector3(cos(j * TAU / 12.0) * r, 0, sin(j * TAU / 12.0) * r) + at
+		down = maxf(down, w.y - Stones.ground(area, w.x, w.z))
+	b.position.y = at.y - down
 
 
 ## Ash that has drifted against something. Soft; she walks through it.

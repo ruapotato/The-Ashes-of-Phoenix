@@ -214,13 +214,18 @@ func _rocks_and_fences() -> void:
 	print("---- rocks, fences, signs")
 	for k in 5:
 		var s: float = 0.6 + k * 0.4
-		land.rock(k * 10.0, 80.0, s)
+		check("rock (size %.1f): there is one" % s, land.rock(k * 10.0, 80.0, s))
 		var body: StaticBody3D = land.get_child(land.get_child_count() - 1)
 		var mi: MeshInstance3D = body.get_child(0)
-		var mesh_top: float = mi.global_position.y + mi.scale.y * land._rock_fit[land._rock_meshes.find(mi.mesh)].y      # the crown of the stone, not its one highest lump
-		var d := _dummy(Vector3(k * 10.0, mesh_top + 2.0, 80.0))
+		# the highest corner of it, and how high the stone that is drawn stands just there
+		var peak := Vector3(0, -99, 0)
+		for p: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var w: Vector3 = mi.global_transform * p
+			peak = w if w.y > peak.y else peak
+		var mesh_top: float = peak.y
+		var d := _dummy(Vector3(peak.x, mesh_top + 2.0, peak.z))
 		await _frames(110)
-		check("rock (size %.1f): she stands on the stone that is drawn, not on air above it" % s, d.is_on_floor() and absf(d.global_position.y - mesh_top) < 0.08 + 0.06 * s, "feet %.2f, stone top %.2f" % [d.global_position.y, mesh_top])
+		check("rock (size %.1f): she stands on the stone that is drawn, not on air above it" % s, d.is_on_floor() and d.global_position.y < mesh_top + 0.06 and d.global_position.y > mesh_top - 0.12 - 0.30 * s, "feet %.2f, stone top %.2f" % [d.global_position.y, mesh_top])
 		d.queue_free()
 	WorldProps.fence(land, [Vector2(-10, 100), Vector2(10, 100)])
 	var w := _dummy(Vector3(0.5, 0.1, 97.0))

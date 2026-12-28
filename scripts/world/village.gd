@@ -228,7 +228,7 @@ func _shrine() -> void:
 		var r: float = 4.65 + 0.35 * absf(sin(k2 * 1.7))
 		var p2 := Vector2(SHRINE.x + sin(a2) * r, SHRINE.y + cos(a2) * r)
 		var big: float = 0.32 + 0.34 * absf(sin(k2 * 2.9))
-		part(fallen, _rock_meshes[k2 % 4], _rock_mat, Vector3(p2.x, surface_y(p2.x, p2.y) - big * 0.12, p2.y), Vector3(big * 1.35, big, big * 1.1), Vector3(0, k2 * 1.3, 0))
+		part(fallen, _rock_meshes[[0, 7, 1, 10, 0, 4, 7][k2 % 7]], _rock_mat, Vector3(p2.x, surface_y(p2.x, p2.y) - big * 0.10, p2.y), Vector3(big * 1.35, big, big * 1.1), Vector3(0, k2 * 1.3, 0))
 	# the Emberblade is not up here: an empty stone says where it went (VillageBuild._shrine, Barrow)
 	# worn steps climbing the hill from the village side, each a deep block let into the slope
 	var way: Array[Vector3] = shrine_steps()
@@ -344,26 +344,6 @@ func scatter(extent: float, trees: int, rocks: int, bushes: int) -> void:
 	_scattering = true
 	super.scatter(extent, trees, rocks, bushes)
 	_scattering = false
-
-
-## The height of the ground as it is drawn and walked on: the terrain mesh is flat between its grid points,
-## so on a slope it lies a little under (or over) what height_at says.
-func surface_y(x: float, z: float) -> float:
-	var fx: float = clampf((x / size + 0.5) * res, 0.0, res - 0.001)
-	var fz: float = clampf((z / size + 0.5) * res, 0.0, res - 0.001)
-	var i: int = int(floor(fx))
-	var j: int = int(floor(fz))
-	var u: float = fx - i
-	var w: float = fz - j
-	var x0: float = (float(i) / res - 0.5) * size
-	var x1: float = (float(i + 1) / res - 0.5) * size
-	var z0: float = (float(j) / res - 0.5) * size
-	var z1: float = (float(j + 1) / res - 0.5) * size
-	if u + w <= 1.0:
-		var h00: float = height_at(x0, z0)
-		return h00 + u * (height_at(x1, z0) - h00) + w * (height_at(x0, z1) - h00)
-	var h11: float = height_at(x1, z1)
-	return h11 + (1.0 - u) * (height_at(x0, z1) - h11) + (1.0 - w) * (height_at(x1, z0) - h11)
 
 
 ## Hearthvale's flowers stand on stems that reach the ground (a bare rosette at grass height reads as a leaf

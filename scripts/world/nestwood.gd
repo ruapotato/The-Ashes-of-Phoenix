@@ -387,7 +387,7 @@ func _arch(p: Vector2, dir: Vector2, text: String, inside: int) -> void:
 func _seat(p: Vector2, text: String, used: bool) -> void:
 	var b := WorldProps.body(self, ground(p.x, p.y), p.x)
 	var stone := Mats.toon(Color(0.60, 0.56, 0.50) if used else Color(0.44, 0.48, 0.42), {"outline": 0.02, "grain": 0.35, "grain_scale": 2.0, "moss_amount": 0.0 if used else 1.0})
-	part(b, _rock_meshes[1], stone, Vector3(0, 0.3, 0), Vector3(1.0, 0.62, 0.85))
+	part(b, WorldProps.mesh("step_stone", func() -> Mesh: return MeshKit.blob(71, 0.22, 1.1, 0.5)), stone, Vector3(0, 0.3, 0), Vector3(1.0, 0.62, 0.85))
 	WorldProps.cyl(b, 0.8, 0.8)
 	if used:
 		part(b, MeshKit.column([[0.0, 0.06, 0.06], [0.13, 0.055, 0.055]], 8), Mats.toon(Color(0.95, 0.90, 0.76), {"outline": 0.006}), Vector3(0.95, 0.05, 0.5))

@@ -339,7 +339,7 @@ func _growth() -> void:
 				heather.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(s, s * rng.randf_range(0.7, 1.1), s)), g - Vector3(0, 0.03, 0)))
 		elif st < 1.6:
 			var s2: float = pow(rng.randf(), 3.0) * 0.55 + 0.10
-			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3(s2, s2 * 0.8, s2)), g + Vector3(0, s2 * 0.2, 0)))
+			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3(s2, s2 * 0.8, s2)), g - Vector3(0, s2 * 0.10, 0)))
 	var went: Array = []
 	for v in 3:
 		went.append(batch(K.pine_mesh(v), K.mat("needles"), pines[v]))

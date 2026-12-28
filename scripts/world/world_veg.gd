@@ -15,6 +15,7 @@ const TREE_CELL := 65.0
 const LEAFY := 95.0                  # every leaf inside this (to the cell's middle); fewer and bigger ones out to NEAR
 const NEAR := 170.0                  # whole trees inside this; a single ragged lump beyond
 const GRASS_CELL := 16.0
+const ROCK_CELL := 145.0
 const GRASS_R := 74.0
 const PER_M2 := 4.2
 const KIND_LEAF := 0
@@ -98,7 +99,9 @@ func _shared() -> void:
 	var hang: Array[Transform3D] = [Transform3D(Basis.from_scale(Vector3(1.7, 1.25, 1.7)), Vector3(0, 0.6, 0)), Transform3D(Basis.from_scale(Vector3(1.2, 1.0, 1.2)), Vector3(0.6, 1.1, 0.3))]
 	_m["willow"] = Foliage.crown(hang, 90, Foliage.WILLOW, 0.24, 330)
 	_m["far_crown"] = Foliage.clump(47, Foliage.KITE, 0.55, 40, 0.14)
-	_m["trunk"] = MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0, 0.4, 0), Vector3(0.05, 0.7, 0.03), Vector3(0.1, 1.0, 0.06), 5), [1.25, 0.92, 0.8, 0.68, 0.55, 0.42], 6)
+	var bole := MeshKit.bezier(Vector3.ZERO, Vector3(0, 0.4, 0), Vector3(0.05, 0.7, 0.03), Vector3(0.1, 1.0, 0.06), 5)
+	bole.insert(0, Vector3(0, -0.22, 0))          # on down into the ground: no slope shows its foot
+	_m["trunk"] = MeshKit.tube(bole, [1.35, 1.25, 0.92, 0.8, 0.68, 0.55, 0.42], 6)
 	_m["pine"] = Foliage.pine(3, 0.21, 0.24, 8, 0.21)
 	_m["mid_pine"] = Foliage.pine(3, 0.21, 0.24, 7, 0.21, true)
 	_m["far_pine"] = MeshKit.column([[0.24, 0.95, 0.95], [1.1, 0.02, 0.02]], 6, true, true)
@@ -118,22 +121,13 @@ func _shared() -> void:
 
 # ---------------------------------------------------------------- boulders
 
-## Boulders: thickest on the burnt slopes, under the Windscar and on the moor. The same shapes and the same
-## domed colliders as Outdoor.rock(), but drawn as a few MultiMeshes and held by four static bodies.
+## Boulders: thickest on the burnt slopes, under the Windscar and on the moor. The rocks of Stones, each lying in the slope it is
+## on, drawn as a few MultiMeshes a square of country and held by one body there. No square has more than four kinds, and its
+## neighbours have others.
 func _build_rocks() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5757
-	var bodies: Array[StaticBody3D] = []
-	var lists: Array = []
-	for q in 4:
-		var body := StaticBody3D.new()
-		body.set_meta("nobake", true)
-		add_child(body)
-		bodies.append(body)
-		var per_mesh: Array = []
-		for k in f._rock_meshes.size():
-			per_mesh.append([])
-		lists.append(per_mesh)
+	var squares: Dictionary = {}        # Vector2i -> [body, {kind: [Transform3D]}]
 	var placed := 0
 	var tries := 0
 	while placed < 620 and tries < 30000:
@@ -146,16 +140,30 @@ func _build_rocks() -> void:
 		var stony: float = 0.14 + scorch * 0.8 + smoothstep(-110.0, -200.0, z) * 0.3 + (0.6 if x - z > 500.0 and x > 150.0 else 0.0)
 		if rng.randf() > stony:
 			continue
-		placed += 1
 		var s: float = rng.randf_range(0.4, 1.8) * (1.0 + scorch * 0.7)
-		var scl := Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2))
-		var at := Vector3(x, FieldLand.height(x, z) + s * 0.2, z)
-		var q2: int = (1 if x > 0.0 else 0) + (2 if z > 0.0 else 0)
-		(lists[q2][rng.randi() % f._rock_meshes.size()] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(scl), at))
-		Outdoor.dome_collider(bodies[q2], (scl.x + scl.z) * 0.5 * 0.84, 0.2 * s + scl.y * 0.92, -0.2 * s).position += at
-	for q3 in 4:
-		for k2 in f._rock_meshes.size():
-			_batch(f._rock_meshes[k2], f._rock_mat, lists[q3][k2], Vector3.ZERO, 0.0, 0.0, false)
+		var got: Array = Stones.choose(f, x, z, s, rng)
+		if got.is_empty():
+			continue
+		placed += 1
+		var key := Vector2i(int(floor(x / ROCK_CELL)), int(floor(z / ROCK_CELL)))
+		if not squares.has(key):
+			var body := StaticBody3D.new()
+			body.set_meta("nobake", true)
+			add_child(body)
+			squares[key] = [body, {}]
+		var kinds: Dictionary = squares[key][1]
+		if not kinds.has(got[0]):
+			kinds[got[0]] = []
+		(kinds[got[0]] as Array).append(got[1])
+		Stones.colliders(squares[key][0], got[0], got[1])
+	for key2: Vector2i in squares:
+		var mid := Vector3((key2.x + 0.5) * ROCK_CELL, 0.0, (key2.y + 0.5) * ROCK_CELL)
+		mid.y = FieldLand.height(mid.x, mid.z)
+		for k: int in squares[key2][1]:
+			var list: Array = []
+			for xf: Transform3D in squares[key2][1][k]:
+				list.append(Transform3D(xf.basis, xf.origin - mid))
+			_batch(Stones.mesh(k), f._rock_mat, list, mid, 0.0, 420.0, false)
 
 
 # ---------------------------------------------------------------- trees

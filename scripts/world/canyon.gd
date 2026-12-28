@@ -34,6 +34,7 @@ func _init() -> void:
 	_lap_at = Time.get_ticks_msec()
 	L.ensure()
 	size = 300.0
+	set_meta("rough_ground", true)
 	kill_y = -14.0
 	after = GameState.flag("aerie_done")
 	setup(6060)

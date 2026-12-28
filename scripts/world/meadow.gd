@@ -432,34 +432,22 @@ func _build_trees() -> void:
 
 
 func _build_rocks() -> void:
-	var m_rock := Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
-	var meshes: Array[ArrayMesh] = []
-	for i in 5:
-		meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
 	var placed := 0
-	while placed < 45:
+	var tries := 0
+	while placed < 45 and tries < 900:
+		tries += 1
 		var x: float = _rng.randf_range(-75.0, 75.0)
 		var z: float = _rng.randf_range(-75.0, 75.0)
 		if not _clear_of_landmarks(x, z):
 			continue
-		placed += 1
-		var rock := StaticBody3D.new()
 		var s: float = _rng.randf_range(0.4, 1.8)
-		rock.position = Vector3(x, height_at(x, z) + s * 0.25 - _falls(x, z, s * 0.8) * 0.8, z)
-		rock.rotation = Vector3(_rng.randf(), _rng.randf() * TAU, _rng.randf())
-		var mi := MeshInstance3D.new()
-		mi.mesh = meshes[_rng.randi() % meshes.size()]
-		mi.material_override = m_rock
-		mi.scale = Vector3(s, s * _rng.randf_range(0.6, 1.0), s)
-		rock.add_child(mi)
-		# these boulders are tipped every which way, so the collider is a ball sized to the flattened stone
-		var cs := CollisionShape3D.new()
-		var sh := SphereShape3D.new()
-		sh.radius = s * (0.36 + 0.46 * mi.scale.y / s)
-		cs.shape = sh
-		cs.position.y = mi.scale.y * 0.12
-		rock.add_child(cs)
-		_plant(rock)
+		if SanctumFront.covers(x, z):
+			placed += 1
+			continue
+		var b: StaticBody3D = Stones.lay(self, x, z, s, Stones.mat())
+		if b != null:
+			placed += 1
+			add_child(b)
 
 
 func _block(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:

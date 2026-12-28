@@ -365,7 +365,7 @@ func _remnants() -> void:
 		if v.path_at(x, z) > 0.3:
 			continue
 		var s: float = rng.randf_range(0.14, 0.34)
-		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(x, _land(x, z) + 0.09 + s * 0.12, z), Vector3(s, s * rng.randf_range(0.6, 0.9), s * rng.randf_range(0.8, 1.2)), Vector3(0, rng.randf() * TAU, 0))
+		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(x, _land(x, z) + 0.02, z), Vector3(s, s * rng.randf_range(0.6, 0.9), s * rng.randf_range(0.8, 1.2)), Vector3(0, rng.randf() * TAU, 0))
 
 
 ## Tree roots that have found the edge and gone over it.
@@ -447,7 +447,7 @@ func _waterfall() -> void:
 		var pz: float = z + sin(a) * 0.75
 		if cos(a) * side < -0.75:
 			continue          # the gap the water leaves by
-		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(px, _land(px, pz) + 0.14, pz), Vector3(s, s * 0.8, s), Vector3(0, k * 1.1, 0))
+		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(px, _land(px, pz) + 0.04, pz), Vector3(s, s * 0.8, s), Vector3(0, k * 1.1, 0))
 
 
 ## Two stacks of rock the river left standing in the middle of the gorge.

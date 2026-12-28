@@ -168,7 +168,9 @@ func _millbrook() -> void:
 	for k in 70:
 		var t2: float = rng.randf_range(0.03, 0.97)
 		var p2: Vector2 = FieldLand.stream_point(t2) + Vector2(rng.randf_range(-3.6, 3.6), rng.randf_range(-3.6, 3.6))
-		WorldProps.part(self, f._rock_meshes[k % f._rock_meshes.size()], f._rock_mat, Vector3(p2.x, f.height_at(p2.x, p2.y) + 0.05, p2.y), Vector3(rng.randf_range(0.3, 0.8), rng.randf_range(0.25, 0.5), rng.randf_range(0.3, 0.8)), Vector3(0, rng.randf() * TAU, 0))
+		var laid: Array = Stones.seat(f, k, p2.x, p2.y, Vector3(rng.randf_range(0.3, 0.8), rng.randf_range(0.3, 0.6), rng.randf_range(0.3, 0.8)), rng.randf() * TAU)
+		if float(laid[1]) < 0.4:
+			WorldProps.part(self, Stones.mesh(k), f._rock_mat).transform = laid[0]
 	# the old bridge where the east road crosses: a humped stone span
 	var stone := WorldProps.mat("stone")
 	var body := StaticBody3D.new()
@@ -213,7 +215,7 @@ func _millbrook() -> void:
 		var q: Vector2 = Vector2(232.0, -352.0).lerp(Vector2(262.0, -352.0), k / 6.0)
 		var y: float = maxf(f.height_at(q.x, q.y), stream_bed(0.03) + 0.3)
 		var stone_b := WorldProps.body(f, Vector3(q.x, y - 0.25, q.y + sin(k * 2.0) * 0.6), k * 1.3)
-		WorldProps.part(stone_b, f._rock_meshes[k % f._rock_meshes.size()], f._rock_mat, Vector3.ZERO, Vector3(1.1, 0.45, 1.0))
+		WorldProps.part(stone_b, WorldProps.mesh("step_stone", func() -> Mesh: return MeshKit.blob(71, 0.22, 1.1, 0.5)), f._rock_mat, Vector3.ZERO, Vector3(1.1, 0.45, 1.0))
 		WorldProps.cyl(stone_b, 0.9, 0.45)
 
 

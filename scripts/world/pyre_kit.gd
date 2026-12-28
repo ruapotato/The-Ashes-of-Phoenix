@@ -116,11 +116,12 @@ static func _stone_mesh(k: int) -> Mesh:
 
 ## A boulder, sat a little into the ground.
 static func boulder(area: Node3D, p: Vector3, s: float, material: String = "rock", solid: bool = true) -> void:
-	var b := WorldProps.body(area, p, p.x * 3.0 + p.z)
-	var tilt := Vector3(rnd(p.x) * 0.5 - 0.25, 0, rnd(p.z) * 0.5 - 0.25)
-	WorldProps.part(b, _stone_mesh(int(absf(p.x * 7.0 + p.z * 3.0))), mat(material), Vector3(0, s * 0.42, 0), Vector3(s, s * 0.9, s), tilt)
+	var m: Mesh = _stone_mesh(int(absf(p.x * 7.0 + p.z * 3.0)))
+	var xf: Transform3D = Stones.bed(area, m, p, Vector3(s, s * 0.9, s), p.x * 3.0 + p.z, Vector2(rnd(p.x) - 0.5, rnd(p.z) - 0.5) * 0.4, 0.30)
+	var b := WorldProps.body(area, xf.origin)
+	WorldProps.part(b, m, mat(material)).basis = xf.basis
 	if solid:
-		WorldProps.collider(b, Vector3(1.75, 1.3, 1.5) * s, Vector3(0, s * 0.40, 0), tilt)
+		WorldProps.collider(b, Vector3(1.75, 1.3, 1.5) * s, Vector3.ZERO).basis = xf.basis.orthonormalized()
 
 
 ## A spike or a stump of old lava: columns leaning together, broken off at different heights.

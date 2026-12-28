@@ -431,7 +431,13 @@ static func standing_stone(area: Node3D, x: float, z: float, hgt: float, lean: f
 	var b := body(area, gnd(area, x, z) - Vector3(0, 0.4, 0), x * 0.7 + z)
 	b.rotation.x = lean * sin(x)
 	b.rotation.z = lean * cos(z * 1.3)
-	box(b, Vector3(hgt * 0.30 + 0.4, hgt, hgt * 0.16 + 0.35), Vector3(0, hgt * 0.5, 0), mat(material), Vector3.ZERO, true, 0.09)
+	# it goes down further than the ground falls away round it
+	var foot: float = hgt * 0.15 + 0.35
+	var deep := 0.0
+	for k in 8:
+		deep = maxf(deep, gnd(area, x, z).y - gnd(area, x + cos(k * PI / 4.0) * foot, z + sin(k * PI / 4.0) * foot).y)
+	deep += lean * foot
+	box(b, Vector3(hgt * 0.30 + 0.4, hgt + deep, hgt * 0.16 + 0.35), Vector3(0, (hgt - deep) * 0.5, 0), mat(material), Vector3.ZERO, true, 0.09)
 	return b
 
 

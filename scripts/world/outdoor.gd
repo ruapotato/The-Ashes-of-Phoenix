@@ -17,7 +17,7 @@ var _leaf_mats: Array[ShaderMaterial] = []
 var _trunk_mat: ShaderMaterial
 var _rock_meshes: Array[ArrayMesh] = []
 var _rock_mat: ShaderMaterial
-var _rock_fit: Array[Vector2] = []   # per rock mesh: how wide it really is, and how high its crown stands
+var _gridded := false                # the ground is one square mesh of `res` cells a side (surface_y can work out its triangles)
 var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
@@ -55,10 +55,9 @@ func setup(seed_: int) -> void:
 		_canopy_lobed.append(Foliage.clump(40 + i, Foliage.LOBED))
 	for c: Color in leaf_palette():
 		_leaf_mats.append(Foliage.mat(c))
-	for i in 4:
-		_rock_meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
-		_rock_fit.append(blob_fit(_rock_meshes[i]))
-	_rock_mat = Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
+	for i in Stones.count():
+		_rock_meshes.append(Stones.mesh(i))
+	_rock_mat = Stones.mat()
 	for i in 3:
 		_bush_meshes.append(Foliage.clump(90 + i, Foliage.BROAD, 0.27, 190, 0.30, 1.8, 0.55))
 	for c: Color in [Color(0.24, 0.48, 0.18), Color(0.34, 0.56, 0.20), Color(0.62, 0.50, 0.16)]:
@@ -148,7 +147,30 @@ func ground(x: float, z: float) -> Vector3:
 	return Vector3(x, height_at(x, z), z)
 
 
+## The height of the ground as it is drawn and walked on: the terrain mesh is flat between its grid points,
+## so on a slope it lies a little under (or over) what height_at says.
+func surface_y(x: float, z: float) -> float:
+	if not _gridded:
+		return height_at(x, z)
+	var fx: float = clampf((x / size + 0.5) * res, 0.0, res - 0.001)
+	var fz: float = clampf((z / size + 0.5) * res, 0.0, res - 0.001)
+	var i: int = int(floor(fx))
+	var j: int = int(floor(fz))
+	var u: float = fx - i
+	var w: float = fz - j
+	var x0: float = (float(i) / res - 0.5) * size
+	var x1: float = (float(i + 1) / res - 0.5) * size
+	var z0: float = (float(j) / res - 0.5) * size
+	var z1: float = (float(j + 1) / res - 0.5) * size
+	if u + w <= 1.0:
+		var h00: float = height_at(x0, z0)
+		return h00 + u * (height_at(x1, z0) - h00) + w * (height_at(x0, z1) - h00)
+	var h11: float = height_at(x1, z1)
+	return h11 + (1.0 - u) * (height_at(x0, z1) - h11) + (1.0 - w) * (height_at(x1, z0) - h11)
+
+
 func build_terrain() -> void:
+	_gridded = true
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -311,25 +333,6 @@ static func limb_collider(body: Node3D, a: Vector3, b: Vector3, radius: float) -
 	body.add_child(cs)
 
 
-## Measures a lumpy blob mesh for a dome collider: x = the half-width most of it reaches, y = the height of
-## its crown (the top near the middle, where she would stand).
-static func blob_fit(mesh: ArrayMesh) -> Vector2:
-	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var crown := 0.0
-	var crown_n := 0
-	var girth := 0.0
-	var girth_n := 0
-	for p: Vector3 in verts:
-		var out: float = Vector2(p.x, p.z).length()
-		if out < 0.45 and p.y > 0.0:
-			crown += p.y
-			crown_n += 1
-		if absf(p.y) < 0.2:
-			girth += out
-			girth_n += 1
-	return Vector2(girth / maxi(1, girth_n) * 0.9, crown / maxi(1, crown_n))
-
-
 ## A low dome of collision (one sphere sunk in the ground) for something `half_width` across that stands
 ## `top` high above the body's origin plane at `base_y`: bushes, flat boulders.
 static func dome_collider(body: Node3D, half_width: float, top: float, base_y: float = 0.0) -> CollisionShape3D:
@@ -351,20 +354,15 @@ func falls(x: float, z: float, r: float) -> float:
 	return clampf(h - low, 0.0, r * 0.6)
 
 
-func rock(x: float, z: float, s: float) -> void:
-	var r := StaticBody3D.new()
-	r.position = Vector3(x, height_at(x, z) + s * 0.2 - falls(x, z, s * 0.85) * 0.8, z)
-	r.rotation.y = rng.randf() * TAU
-	var mi := MeshInstance3D.new()
-	mi.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
-	mi.material_override = _rock_mat
-	mi.scale = Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2))
-	r.add_child(mi)
-	# the boulder sits 0.2 s proud of the ground and half its lower side is flattened away: the collider is
-	# a dome fitted to what shows, so a flat rock is not wrapped in a ball of nothing
-	var fit: Vector2 = _rock_fit[_rock_meshes.find(mi.mesh)]
-	dome_collider(r, (mi.scale.x + mi.scale.z) * 0.5 * fit.x, 0.2 * s + mi.scale.y * fit.y, -0.2 * s)
-	add_child(r)
+## A rock of whatever kind falls to it, lying in the ground (Stones). False where none would lie right.
+func rock(x: float, z: float, s: float) -> bool:
+	for i in 4:
+		rng.randi()          # (what it always threw: what grows after it stays where it is)
+	var b: StaticBody3D = Stones.lay(self, x, z, s, _rock_mat)
+	if b == null:
+		return false
+	add_child(b)
+	return true
 
 
 ## Bushes, Zelda-style: all of them can be cut down with the sword (or burnt), the big ones in two or three blows, and

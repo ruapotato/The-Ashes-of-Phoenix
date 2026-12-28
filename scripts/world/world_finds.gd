@@ -488,7 +488,7 @@ func _lone_tree() -> void:
 func _gorge_nest() -> void:
 	var c: Vector3 = _g("gorge_nest")
 	var shelf := WorldProps.body(f, c - Vector3(0, 0.4, 0), 0.6)
-	WorldProps.part(shelf, f._rock_meshes[1], f._rock_mat, Vector3(0, 0.1, 0), Vector3(3.4, 0.9, 2.8))
+	WorldProps.part(shelf, WorldProps.mesh("step_stone", func() -> Mesh: return MeshKit.blob(71, 0.22, 1.1, 0.5)), f._rock_mat, Vector3(0, 0.1, 0), Vector3(3.4, 0.9, 2.8))
 	WorldProps.collider(shelf, Vector3(5.0, 1.0, 4.2), Vector3(0, 0.3, 0))
 	var nest := WorldProps.part(shelf, WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), WorldProps.mat("nest"), Vector3(0, 0.95, 0), Vector3.ONE * 1.1)
 	nest.set_meta("nobake", true)

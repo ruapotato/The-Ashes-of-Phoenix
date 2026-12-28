@@ -168,12 +168,13 @@ static func stack(area: Node3D, foot: Vector3, h: float, r: float, prof: Array, 
 
 ## A boulder with a flat side down, sat in the ground.
 static func boulder(area: Node3D, p: Vector3, s: float, material: String = "loose", solid: bool = true) -> void:
-	var b := WorldProps.body(area, p - Vector3(0, s * 0.22, 0), p.x * 3.0 + p.z)
 	var k: int = int(absf(p.x * 7.0 + p.z * 3.0)) % 5
 	var m: Mesh = WorldProps.mesh("cn_boulder%d" % k, func() -> Mesh: return weathered(MeshKit.round_box(Vector3(2.0, 1.3, 1.6), 0.34, 0.3, 30 + k), 0.30, Vector3(k * 9.0, 0, 0), 2.0))
-	WorldProps.part(b, m, mat(material), Vector3(0, s * 0.5, 0), Vector3.ONE * s, Vector3(rnd(p.x, 4.0) * 0.4, 0, rnd(p.z, 8.0) * 0.4))
+	var xf: Transform3D = Stones.bed(area, m, p, Vector3.ONE * s, p.x * 3.0 + p.z, Vector2(rnd(p.x, 4.0), rnd(p.z, 8.0)) * 0.3, 0.28)
+	var b := WorldProps.body(area, xf.origin)
+	WorldProps.part(b, m, mat(material)).basis = xf.basis
 	if solid:
-		WorldProps.collider(b, Vector3(1.75, 1.15, 1.4) * s, Vector3(0, s * 0.5, 0), Vector3(rnd(p.x, 4.0) * 0.4, 0, rnd(p.z, 8.0) * 0.4))
+		WorldProps.collider(b, Vector3(1.75, 1.15, 1.4) * s, Vector3.ZERO).basis = xf.basis.orthonormalized()
 
 
 ## A shelf of rock standing out of a cliff, just big enough to land on.
