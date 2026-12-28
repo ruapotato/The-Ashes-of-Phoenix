@@ -289,12 +289,18 @@ vec3 stone_face(vec3 base, vec2 p, vec2 h, float d, float id, vec2 q, float px, 
 	float b = h11(id * 131.0 + 7.0);
 	vec3 col = base * (0.86 + 0.26 * id);
 	col *= mix(vec3(1.0), a < 0.5 ? vec3(1.06, 0.99, 0.91) : vec3(0.93, 0.99, 1.06), 0.75 * step(0.55, b));
+	if (px > 0.05 * s) {
+		return col;                    // too far off for the rest
+	}
 	// it was split, not sawn: one corner lies a little deeper
 	vec2 dir = vec2(cos(id * 40.0), sin(id * 40.0));
 	col *= 1.0 - 0.085 * relief * smoothstep(0.0, px + 0.004, dot(p, dir) - (0.05 + 0.5 * a) * min(h.x, h.y) + 0.03 * s * (vn2(q * 7.0 / s) - 0.5));
 	// light on its upper edge, shade under its lower one
 	float lip = 1.0 - smoothstep(0.030 * s, 0.030 * s + px, d);
 	col *= 1.0 + lip * relief * (p.y > 0.0 ? 0.13 : -0.17) * smoothstep(0.0, 0.02 * s, abs(p.y) - h.y + 0.10 * s) * seen(0.05 * s, px);
+	if (px > 0.03 * s) {
+		return col;
+	}
 	// the marks of the chisel on some, a crack in a few, and pits
 	float ch = (p.x * dir.y + p.y * abs(dir.x) + p.x * 0.6) * 24.0 / s;
 	col *= 1.0 - 0.13 * relief * ink(abs(fract(ch) - 0.5), 0.10, px * 26.0 / s) * step(0.62, b) * step(0.42, vn2(q * 9.0 / s + id * 9.0)) * seen(1.0, px * 26.0 / s);
@@ -311,8 +317,11 @@ vec3 stone_face(vec3 base, vec2 p, vec2 h, float d, float id, vec2 q, float px, 
 vec3 masonry(vec3 base, vec2 q, vec2 px, float t, inout float groove) {
 	// two courses to a `unit`, never quite equal, each stone as long as its neighbour lets it be
 	float s = clamp(t / 0.8, 0.45, 2.0);
-	q += (vec2(vn2(q * 1.3 / t), vn2(q * 1.3 / t + 31.7)) - 0.5) * 0.07 * t;
 	float p = max(px.x, px.y);
+	bool near_ = p < 0.05 * s;
+	if (near_) {
+		q += (vec2(vn2(q * 1.3 / t), vn2(q * 1.3 / t + 31.7)) - 0.5) * 0.07 * t * (1.0 - p / (0.05 * s));
+	}
 	float v = q.y / t;
 	float pr = floor(v);
 	float cut = 0.5 + (h11(pr * 3.1 + 0.7) - 0.5) * 0.24;
@@ -334,7 +343,9 @@ vec3 masonry(vec3 base, vec2 q, vec2 px, float t, inout float groove) {
 	float r = 0.045 * s;
 	vec2 e = abs(vec2(x, y)) - h + joint + r;
 	float d = r - length(max(e, 0.0)) - min(max(e.x, e.y), 0.0);
-	d += (vn2(q * 14.0 / s) - 0.5) * 0.012 * s;
+	if (near_) {
+		d += (vn2(q * 14.0 / s) - 0.5) * 0.012 * s * (1.0 - p / (0.05 * s));
+	}
 	vec3 col = stone_face(base, vec2(x, y), h, d, id, q, p, s, groove);
 	float mortar = (1.0 - smoothstep(-p * 0.5, p * 0.5, d)) * clamp(joint * 5.0 / max(p, 0.0001), 0.35, 1.0);
 	groove = max(groove, mortar);
@@ -369,6 +380,9 @@ vec3 stone(vec3 base, vec2 px, inout float groove) {
 	groove = line * open;
 	col *= 1.0 + 0.06 * relief * (1.0 - smoothstep(0.05, 0.05 + p, c.x)) * seen(0.12, p);
 	col = mix(col, base * 0.45, line * open * 0.8 * relief);
+	if (p * s > 0.05) {
+		return col;
+	}
 	vec2 f = face.x > 0.5 ? sp : bare_frame();
 	vec2 pg = f * 11.0;
 	vec2 ph = h22(floor(pg) + 3.0);
@@ -416,40 +430,42 @@ vec3 plaster(vec3 base, vec2 px, vec3 wp, vec3 n) {
 	}
 	float p = max(px.x, px.y);
 	vec3 col = base;
-	// the sweep of the trowel: fans of three or four strokes, each wall a different hand
-	for (int k = 0; k < 2; k++) {
-		vec2 g = q / 0.62 + float(k) * vec2(0.47, 0.53);
-		vec2 id = floor(g);
-		vec2 h = h22(id + float(k) * 19.0);
-		vec2 c = (g - id - 0.5) * 0.62;
-		float a = h.x * 6.2832;
-		vec2 d = vec2(c.x * cos(a) - c.y * sin(a), c.x * sin(a) + c.y * cos(a));
-		float r = length(d + vec2(0.0, 0.34)) - 0.34;
-		float mask = step(abs(r), 0.085) * smoothstep(0.26, 0.20, abs(d.x) + 0.6 * abs(r) + 0.05 * h.y) * step(0.25, h.y);
-		float s = r * 34.0 + h.y * 3.0;
-		float l = abs(fract(s) - 0.5);
-		col *= 1.0 - 0.11 * relief * mask * ink(l, 0.07 + 0.05 * h11(floor(s) + h.x * 9.0), p * 34.0) * seen(1.0, p * 34.0);
-		col *= 1.0 + 0.04 * relief * mask * step(0.0, r) * seen(0.1, p);
-	}
-	// hairlines where it has dried or the house has settled
-	float w = vn2(q * 1.5 + 3.0) + 0.22 * vn2(q * 7.0) + 0.08 * vn2(q * 23.0);
-	float where_ = smoothstep(0.66, 0.74, vn2(q * 0.55 + 21.0));
-	float crack = ink(abs(w - 0.62), 0.0045, p * 2.6) * where_;
-	col = mix(col, base * vec3(0.52, 0.46, 0.42), crack * 0.75);
-	// here and there a piece has come away from the laths (unit -1: there are none, it is mud or stone underneath)
-	vec2 hg = q / 1.55;
-	vec2 hi = floor(hg);
-	vec2 hh = h22(hi + 5.0);
-	vec2 hc = (hg - hi - 0.3 - 0.4 * hh) * 1.55;
-	float ha = atan(hc.y, hc.x);
-	float hr = length(hc * vec2(0.8, 1.15)) - (0.085 + 0.075 * hh.y) * (1.0 + 0.42 * (vn2(vec2(ha * 1.9 + 9.0, hh.x * 40.0)) - 0.5) * 2.0);
-	if (h11(hh.x * 77.0) > 0.90 && unit >= 0.0 && up > 0.25 && face.x > 0.5) {
-		float lath = q.y * 24.0;
-		vec3 under = vec3(0.40, 0.28, 0.18) * (0.85 + 0.3 * h11(floor(lath)));
-		under = mix(under, vec3(0.13, 0.09, 0.07), ink(abs(fract(lath) - 0.5), 0.13, p * 24.0) * seen(1.0, p * 24.0));
-		under = mix(under, base * 0.62, (1.0 - smoothstep(0.020, 0.020 + p, -hr)));
-		col = mix(col, under, 1.0 - smoothstep(0.0, p, hr));
-		col *= 1.0 + 0.07 * (1.0 - smoothstep(0.014, 0.014 + p, abs(hr - 0.014)));
+	if (p < 0.03) {
+		// the sweep of the trowel: fans of three or four strokes, each wall a different hand
+		for (int k = 0; k < 2; k++) {
+			vec2 g = q / 0.62 + float(k) * vec2(0.47, 0.53);
+			vec2 id = floor(g);
+			vec2 h = h22(id + float(k) * 19.0);
+			vec2 c = (g - id - 0.5) * 0.62;
+			float a = h.x * 6.2832;
+			vec2 d = vec2(c.x * cos(a) - c.y * sin(a), c.x * sin(a) + c.y * cos(a));
+			float r = length(d + vec2(0.0, 0.34)) - 0.34;
+			float mask = step(abs(r), 0.085) * smoothstep(0.26, 0.20, abs(d.x) + 0.6 * abs(r) + 0.05 * h.y) * step(0.25, h.y);
+			float s = r * 34.0 + h.y * 3.0;
+			float l = abs(fract(s) - 0.5);
+			col *= 1.0 - 0.11 * relief * mask * ink(l, 0.07 + 0.05 * h11(floor(s) + h.x * 9.0), p * 34.0) * seen(1.0, p * 34.0);
+			col *= 1.0 + 0.04 * relief * mask * step(0.0, r) * seen(0.1, p);
+		}
+		// hairlines where it has dried or the house has settled
+		float w = vn2(q * 1.5 + 3.0) + 0.22 * vn2(q * 7.0) + 0.08 * vn2(q * 23.0);
+		float where_ = smoothstep(0.66, 0.74, vn2(q * 0.55 + 21.0));
+		float crack = ink(abs(w - 0.62), 0.0045, p * 2.6) * where_;
+		col = mix(col, base * vec3(0.52, 0.46, 0.42), crack * 0.75);
+		// here and there a piece has come away from the laths (unit -1: there are none, it is mud or stone underneath)
+		vec2 hg = q / 1.55;
+		vec2 hi = floor(hg);
+		vec2 hh = h22(hi + 5.0);
+		vec2 hc = (hg - hi - 0.3 - 0.4 * hh) * 1.55;
+		float ha = atan(hc.y, hc.x);
+		float hr = length(hc * vec2(0.8, 1.15)) - (0.085 + 0.075 * hh.y) * (1.0 + 0.42 * (vn2(vec2(ha * 1.9 + 9.0, hh.x * 40.0)) - 0.5) * 2.0);
+		if (h11(hh.x * 77.0) > 0.90 && unit >= 0.0 && up > 0.25 && face.x > 0.5) {
+			float lath = q.y * 24.0;
+			vec3 under = vec3(0.40, 0.28, 0.18) * (0.85 + 0.3 * h11(floor(lath)));
+			under = mix(under, vec3(0.13, 0.09, 0.07), ink(abs(fract(lath) - 0.5), 0.13, p * 24.0) * seen(1.0, p * 24.0));
+			under = mix(under, base * 0.62, (1.0 - smoothstep(0.020, 0.020 + p, -hr)));
+			col = mix(col, under, 1.0 - smoothstep(0.0, p, hr));
+			col *= 1.0 + 0.07 * (1.0 - smoothstep(0.014, 0.014 + p, abs(hr - 0.014)));
+		}
 	}
 	// boots, brooms and rain have been at the foot of it
 	float foot = up + 0.10 * (vn2(vec2(q.x * 4.0, 2.0)) - 0.5) + 0.05 * (vn2(vec2(q.x * 15.0, 7.0)) - 0.5);
@@ -776,7 +792,7 @@ vec3 ground(vec3 base, vec2 q, vec2 px, float slope) {
 	if (turf_ > 0.01) {
 		vec3 g = base;
 		float near_ = seen(0.10, p);
-		for (int k = 0; k < 2; k++) {                // tufts, leaning every way
+		for (int k = 0; k < (near_ > 0.0 ? 2 : 0); k++) {                // tufts, leaning every way
 			vec2 w = q * vec2(9.0, 4.2) + float(k) * vec2(0.37, 0.41);
 			w.x += (h11(floor(w.y) + float(k) * 9.0) - 0.5) * 2.0;
 			vec2 id = floor(w);
@@ -794,6 +810,9 @@ vec3 ground(vec3 base, vec2 q, vec2 px, float slope) {
 		// stones trodden into it, big ones few and small ones many
 		for (int k = 0; k < 2; k++) {
 			float t = k == 0 ? 1.7 : 6.0;
+			if (seen(0.4, p * t) <= 0.0) {
+				break;
+			}
 			vec4 c = cells(q * t + float(k) * 31.0);
 			float r = 0.12 + 0.14 * h11(c.w * 91.0);
 			float a = c.w * 40.0;

@@ -47,6 +47,12 @@ vec3 bed_colour(float k) {
 	return vec3(0.64, 0.375, 0.205);                  // buff
 }
 
+float noise1(float x) {
+	float i = floor(x);
+	float f = x - i;
+	return mix(hash1(i), hash1(i + 1.0), f * f * (3.0 - 2.0 * f));
+}
+
 float line_(float d, float w, float px) {
 	return (1.0 - smoothstep(w, w + px, d)) * clamp(w * 2.0 / px, 0.0, 1.0);
 }
@@ -82,7 +88,7 @@ void fragment() {
 	float sum = 0.0;
 	for (int i = 0; i < 6; i++) {
 		float h = hash1(form * 17.0 + float(i) * 3.1);
-		float thin_out = i == 0 ? 1.0 : smoothstep(0.24, 0.52, vnoise(vec3(q.x * 0.045, form * 5.0 + float(i) * 9.0, q.z * 0.045)));
+		float thin_out = i == 0 ? 1.0 : smoothstep(0.24, 0.52, noise1((q.z + q.x * 0.6) * 0.05 + form * 5.3 + float(i) * 9.7));
 		w[i] = (0.05 + pow(h, 2.2)) * (0.02 + 0.98 * thin_out) * (hash1((form * 6.0 + float(i)) * 5.3 + 1.0) > 0.40 ? 2.0 : 0.75);
 		sum += w[i];
 	}
@@ -150,12 +156,14 @@ void fragment() {
 		col *= 1.0 + (hash1(lk + k * 11.0) - 0.5) * 0.18 * here * near_;
 		col *= 1.0 - 0.42 * line_((leaf - lk) * 0.3, 0.018, pz) * here;
 		// and the wind has eaten holes in it, in swarms
-		vec3 hp = q * vec3(1.9, 2.7, 1.9) + (vnoise(q * 1.1 + 8.0) - 0.5) * 1.2;
-		float hole = vnoise(hp) * 0.75 + vnoise(hp * 2.3 + 4.0) * 0.25 + 0.16 * smoothstep(0.45, 0.75, vnoise(q * 0.23 + 15.0));
-		float rim_ = vnoise(hp + vec3(0.0, 0.16, 0.0)) * 0.75 + vnoise(hp * 2.3 + vec3(4.0, 4.37, 4.0)) * 0.25 + 0.16 * smoothstep(0.45, 0.75, vnoise(q * 0.23 + 15.0));
-		float eaten = smoothstep(0.795, 0.815 + pz * 0.4, hole) * (1.0 - small);
-		col *= 1.0 + 0.16 * smoothstep(0.795, 0.815 + pz * 0.4, rim_) * (1.0 - small) * (1.0 - eaten) * near_;
-		col *= 1.0 - 0.46 * eaten * mix(0.4, 1.0, near_);
+		if (small < 0.5 && steep > 0.0) {
+			vec3 hp = q * vec3(1.9, 2.7, 1.9) + (vnoise(q * 1.1 + 8.0) - 0.5) * 1.2;
+			float hole = vnoise(hp) * 0.75 + vnoise(hp * 2.3 + 4.0) * 0.25 + 0.16 * smoothstep(0.45, 0.75, vnoise(q * 0.23 + 15.0));
+			float rim_ = vnoise(hp + vec3(0.0, 0.16, 0.0)) * 0.75 + vnoise(hp * 2.3 + vec3(4.0, 4.37, 4.0)) * 0.25 + 0.16 * smoothstep(0.45, 0.75, vnoise(q * 0.23 + 15.0));
+			float eaten = smoothstep(0.795, 0.815 + pz * 0.4, hole) * (1.0 - small);
+			col *= 1.0 + 0.16 * smoothstep(0.795, 0.815 + pz * 0.4, rim_) * (1.0 - small) * (1.0 - eaten) * near_;
+			col *= 1.0 - 0.46 * eaten * mix(0.4, 1.0, near_);
+		}
 		// in the shadow of the ledge above
 		float reach = clamp(tall * 0.30, 0.12, 0.75) * (0.7 + 0.7 * vnoise(q * 0.9 + 3.0));
 		float shade = 1.0 - smoothstep(reach, reach + 0.05 + pz, top_);
@@ -163,8 +171,10 @@ void fragment() {
 		bump = -0.12 * under * shade;
 	}
 	// the crack itself, with broken stuff in it
-	float gouge = line_(fault, 0.10 + 0.22 * vnoise(q * 0.7), pz) * steep;
-	col = mix(col, col * vec3(0.36, 0.34, 0.38), gouge * 0.85);
+	if (fault < 0.6 && steep > 0.0) {
+		float gouge = line_(fault, 0.10 + 0.22 * vnoise(q * 0.7), pz) * steep;
+		col = mix(col, col * vec3(0.36, 0.34, 0.38), gouge * 0.85);
+	}
 	float tk = k;
 	// the seam everybody in the canyon steers by: a bed that will not hold still either
 	float ys = q.y + (big - 0.5) * 5.0 + q.z * 0.02 + (vnoise(q * 0.5 + 7.0) - 0.5) * 0.9;
@@ -195,14 +205,16 @@ void fragment() {
 		bump = mix(bump, clamp(to.y, -0.4, 0.4), on);
 	}
 	// desert varnish: near black, let down from the ledges in long ragged tongues; and pale lime beside it
-	float side = vnoise(vec3(wp.x * 0.62, wp.y * 0.035, wp.z * 0.62) + 40.0);
-	float hair = vnoise(vec3(wp.x * 3.3, wp.y * 0.075, wp.z * 3.3) + 11.0);
-	float reach2 = vnoise(vec3(wp.x * 0.16, wp.y * 0.085, wp.z * 0.16) + 70.0);
-	float streak = side * 0.62 + hair * 0.38 + (reach2 - 0.5) * 0.55;
-	float dark = smoothstep(0.585, 0.61 + px * 0.5, streak) * 0.55 + smoothstep(0.665, 0.69 + px * 0.5, streak) * 0.45;
-	col = mix(col, col * vec3(0.40, 0.34, 0.38) + vec3(0.012, 0.010, 0.018), dark * steep * 0.86 * (1.0 - small));
-	float lime = smoothstep(0.665, 0.69 + px * 0.5, hair * 0.55 + (1.0 - side) * 0.45 + (reach2 - 0.5) * 0.35);
-	col = mix(col, vec3(0.66, 0.47, 0.33), lime * steep * 0.30 * (1.0 - dark) * (1.0 - small));
+	if (steep * (1.0 - small) > 0.004) {
+		float side = vnoise(vec3(wp.x * 0.62, wp.y * 0.035, wp.z * 0.62) + 40.0);
+		float hair = vnoise(vec3(wp.x * 3.3, wp.y * 0.075, wp.z * 3.3) + 11.0);
+		float reach2 = vnoise(vec3(wp.x * 0.16, wp.y * 0.085, wp.z * 0.16) + 70.0);
+		float streak = side * 0.62 + hair * 0.38 + (reach2 - 0.5) * 0.55;
+		float dark = smoothstep(0.585, 0.61 + px * 0.5, streak) * 0.55 + smoothstep(0.665, 0.69 + px * 0.5, streak) * 0.45;
+		col = mix(col, col * vec3(0.40, 0.34, 0.38) + vec3(0.012, 0.010, 0.018), dark * steep * 0.86 * (1.0 - small));
+		float lime = smoothstep(0.665, 0.69 + px * 0.5, hair * 0.55 + (1.0 - side) * 0.45 + (reach2 - 0.5) * 0.35);
+		col = mix(col, vec3(0.66, 0.47, 0.33), lime * steep * 0.30 * (1.0 - dark) * (1.0 - small));
+	}
 	col *= mix(0.92, 1.06, smoothstep(0.3, 0.68, fine)) * mix(0.95, 1.04, grit);
 	// the top has had the sun on it for longer than there have been people to look at it
 	float high = max(bleach, smoothstep(50.0, 61.0, wp.y + (big - 0.5) * 7.0));
@@ -210,25 +222,29 @@ void fragment() {
 	col = mix(col, mix(vec3(0.76, 0.63, 0.44), vec3(0.86, 0.78, 0.62), hash1(tk + 3.0)) * (0.42 + lum * 1.75), high * 0.80);
 	// sand on the flat
 	float flat_ = smoothstep(0.62, 0.86, n.y + (fine - 0.5) * 0.22);
-	float ripple = sin(wp.z * 7.0 + wp.x * 2.2 + fbm(wp * 0.7) * 9.0) * 0.5 + 0.5;
-	vec3 sand = mix(vec3(0.66, 0.37, 0.17), vec3(0.76, 0.52, 0.28), smoothstep(0.35, 0.7, big + (fine - 0.5) * 0.3));
-	sand = mix(sand, vec3(0.80, 0.71, 0.55), high);
-	sand *= mix(0.86, 1.05, ripple * smoothstep(0.45, 0.7, fbm(wp * 0.25 + 9.0))) * mix(0.84, 1.10, fine) * mix(0.90, 1.06, grit);
-	sand = mix(sand, sand * vec3(0.52, 0.47, 0.46), smoothstep(0.9, 0.1, wp.y) * step(-6.0, wp.y));    // wet by the river
-	// pebbles, in drifts, no two the same shape
-	vec2 pq = wp.xz * 5.2 + (vec2(vnoise(wp * 6.0), vnoise(wp * 6.0 + 19.0)) - 0.5) * 0.7;
-	vec2 cell = floor(pq);
-	float ph = hash1(cell.x * 7.0 + cell.y * 131.0);
-	vec2 po = fract(pq) - 0.5 - (vec2(hash1(ph * 91.0), hash1(ph * 37.0)) - 0.5) * 0.4;
-	float turn = ph * 40.0;
-	po = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * po;
-	float peb = step(0.93 - 0.16 * smoothstep(0.5, 0.75, fbm(wp * 0.35 + 77.0)), ph) * smoothstep(0.24, 0.17, length(po * vec2(1.0, 1.55)) / (0.45 + 0.75 * hash1(ph * 53.0)));
-	sand = mix(sand, mix(bed_colour(ph * 40.0), sand * 0.62, 0.45 + 0.35 * high) * (0.85 + 0.7 * po.y), peb * 0.75);
-	col = mix(col, sand, flat_ * (1.0 - small));
+	if (flat_ * (1.0 - small) > 0.004) {
+		float ripple = sin(wp.z * 7.0 + wp.x * 2.2 + fbm(wp * 0.7) * 9.0) * 0.5 + 0.5;
+		vec3 sand = mix(vec3(0.66, 0.37, 0.17), vec3(0.76, 0.52, 0.28), smoothstep(0.35, 0.7, big + (fine - 0.5) * 0.3));
+		sand = mix(sand, vec3(0.80, 0.71, 0.55), high);
+		sand *= mix(0.86, 1.05, ripple * smoothstep(0.45, 0.7, fbm(wp * 0.25 + 9.0))) * mix(0.84, 1.10, fine) * mix(0.90, 1.06, grit);
+		sand = mix(sand, sand * vec3(0.52, 0.47, 0.46), smoothstep(0.9, 0.1, wp.y) * step(-6.0, wp.y));    // wet by the river
+		// pebbles, in drifts, no two the same shape
+		vec2 pq = wp.xz * 5.2 + (vec2(vnoise(wp * 6.0), vnoise(wp * 6.0 + 19.0)) - 0.5) * 0.7;
+		vec2 cell = floor(pq);
+		float ph = hash1(cell.x * 7.0 + cell.y * 131.0);
+		vec2 po = fract(pq) - 0.5 - (vec2(hash1(ph * 91.0), hash1(ph * 37.0)) - 0.5) * 0.4;
+		float turn = ph * 40.0;
+		po = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * po;
+		float peb = step(0.93 - 0.16 * smoothstep(0.5, 0.75, fbm(wp * 0.35 + 77.0)), ph) * smoothstep(0.24, 0.17, length(po * vec2(1.0, 1.55)) / (0.45 + 0.75 * hash1(ph * 53.0)));
+		sand = mix(sand, mix(bed_colour(ph * 40.0), sand * 0.62, 0.45 + 0.35 * high) * (0.85 + 0.7 * po.y), peb * 0.75);
+		col = mix(col, sand, flat_ * (1.0 - small));
+	}
 	// what grows
 	float grow = clamp((1.0 - COLOR.r) + moss * (0.35 + 0.65 * smoothstep(0.1, 0.7, n.y)), 0.0, 1.0);
-	float patchy = smoothstep(0.62 - grow * 0.42, 0.72 - grow * 0.30, fbm(wp * 0.9 + 60.0) * 0.7 + fine * 0.3);
-	col = mix(col, mix(vec3(0.10, 0.20, 0.055), vec3(0.24, 0.34, 0.09), fine) * (0.75 + 0.5 * grit), patchy * step(0.01, grow) * 0.92);
+	if (grow > 0.004) {
+		float patchy = smoothstep(0.62 - grow * 0.42, 0.72 - grow * 0.30, fbm(wp * 0.9 + 60.0) * 0.7 + fine * 0.3);
+		col = mix(col, mix(vec3(0.10, 0.20, 0.055), vec3(0.24, 0.34, 0.09), fine) * (0.75 + 0.5 * grit), patchy * step(0.01, grow) * 0.92);
+	}
 	// trodden
 	col = mix(col, vec3(0.62, 0.42, 0.24) * mix(0.86, 1.08, fine), (1.0 - COLOR.b) * 0.7);
 	if (violet > 0.0) {
@@ -238,7 +254,9 @@ void fragment() {
 		v = mix(v, vec3(0.80, 0.42, 0.30) * (0.4 + l2 * 1.4), 0.55 * smoothstep(0.35, 0.8, vnoise(vec3(wp.x * 0.2, y * 0.42, wp.z * 0.2) + 5.0)));
 		col = mix(col, v * 0.46, violet * 0.92);
 	}
-	col = mix(col, vec3(0.055, 0.04, 0.045), smoke * smoothstep(0.45, 0.8, fbm(wp * 0.6 + 14.0) + n.y * -0.25));
+	if (smoke > 0.0) {
+		col = mix(col, vec3(0.055, 0.04, 0.045), smoke * smoothstep(0.45, 0.8, fbm(wp * 0.6 + 14.0) + n.y * -0.25));
+	}
 	col *= 1.0 - (1.0 - COLOR.g) * 0.75;
 	col *= 1.0 - smoothstep(0.1, -0.8, n.y) * 0.32;
 	ALBEDO = col * 0.84;

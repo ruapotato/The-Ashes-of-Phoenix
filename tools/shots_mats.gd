@@ -158,7 +158,7 @@ func _cost(id: String) -> void:
 	var vp: RID = get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(vp, true)
 	var ms: Array[float] = []
-	for i in 400:
+	for i in 260:
 		await get_tree().process_frame
 		if i > 40:
 			ms.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))

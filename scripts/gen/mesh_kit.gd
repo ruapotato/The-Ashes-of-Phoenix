@@ -166,9 +166,11 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 	var tan := PackedFloat32Array()
 	for i in n:
 		var run: Vector3 = (points[mini(i + 1, n - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var one := PackedFloat32Array([run.x, run.y, run.z, 1.0])
+		var from: Vector2 = body_code + _in(far[i] / whole, 0.0)
 		for j in segs:
-			uv2.append(body_code + _in(far[i] / whole, float(j) / segs))
-			tan.append_array([run.x, run.y, run.z, 1.0])
+			uv2.append(Vector2(from.x, from.y + 0.998 * j / segs))
+			tan.append_array(one)
 	# the seam: the first line of points once more, so that what is drawn round it does not run backwards over the last strip
 	var twin := PackedInt32Array()
 	var seam: int = verts.size()
@@ -186,7 +188,12 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 			var b0: int = seam + i if last else a0 + 1
 			var c0: int = (i + 1) * segs + j
 			var d0: int = seam + i + 1 if last else c0 + 1
-			idx.append_array(PackedInt32Array([a0, c0, d0, a0, d0, b0]))
+			idx.append(a0)
+			idx.append(c0)
+			idx.append(d0)
+			idx.append(a0)
+			idx.append(d0)
+			idx.append(b0)
 	# the ends, each a round piece of its own: a log's rings, or if it is wide the boards of a table top
 	for e in 2:
 		if not (cap_start if e == 0 else cap_end):
@@ -204,6 +211,7 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 			ax = ay
 			ay = was
 			er = Vector2(er.y, er.x)
+		var axf := PackedFloat32Array([ax.x, ax.y, ax.z, 1.0])
 		var cap_code: Vector2 = _code(END if er.y * 2.0 < 0.5 else FLAT, own + 7 + e, er.y * 2.0, er.x * 2.0)
 		var from: int = verts.size()
 		for j in segs + 1:
@@ -212,7 +220,7 @@ static func tube(points: PackedVector3Array, radii: Array, segs: int = 14, hint:
 			uvs.append(Vector2(0.5, float(e)) if j == segs else uvs[at * segs + j])
 			twin.append(-1 if j == segs else at * segs + j)
 			uv2.append(cap_code + _in((p - mid).dot(ax) / maxf(er.x * 2.0, 0.0001) + 0.5, (p - mid).dot(ay) / maxf(er.y * 2.0, 0.0001) + 0.5))
-			tan.append_array([ax.x, ax.y, ax.z, 1.0])
+			tan.append_array(axf)
 		for j in segs:
 			var k: int = (j + 1) % segs
 			idx.append_array(PackedInt32Array([from + segs, from + j, from + k] if e == 0 else [from + segs, from + k, from + j]))
@@ -229,9 +237,15 @@ static func _tube_mesh(verts: PackedVector3Array, uvs: PackedVector2Array, idx: 
 		var ic: int = idx[i + 2]
 		var a: Vector3 = verts[ia]
 		var fn: Vector3 = (verts[ic] - a).cross(verts[ib] - a)
-		for v: int in [ia, ib, ic]:
-			var t: int = twin[v - seam] if v >= seam else v
-			normals[t if t >= 0 else v] += fn
+		if ia >= seam and twin[ia - seam] >= 0:
+			ia = twin[ia - seam]
+		if ib >= seam and twin[ib - seam] >= 0:
+			ib = twin[ib - seam]
+		if ic >= seam and twin[ic - seam] >= 0:
+			ic = twin[ic - seam]
+		normals[ia] += fn
+		normals[ib] += fn
+		normals[ic] += fn
 	for i in normals.size():
 		var t: int = twin[i - seam] if i >= seam else -1
 		if t >= 0:
@@ -436,6 +450,18 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 		var face_code: Vector2 = _code(lay[2], own + base, size[lb], size[la])
 		var run := Vector3.ZERO
 		run[la] = 1.0
+		var row := PackedFloat32Array([run.x, run.y, run.z, 1.0])          # (six and thirty the same)
+		row.append_array(row)
+		row.append_array(row)
+		tan.append_array(row)
+		row.append_array(row)
+		tan.append_array(row)
+		tan.append_array(row)
+		tan.append_array(row)
+		tan.append_array(row)
+		var off := face_code + Vector2(0.5, 0.5)
+		var ka: float = 0.998 / size[la]
+		var kb: float = 0.998 / size[lb]
 		for j in 6:
 			for i in 6:
 				var q: Vector3 = n * hn + u * us[i] + v * vs[j]
@@ -447,8 +473,7 @@ static func round_box(size: Vector3, round: float = 0.08, rough: float = 0.0, se
 				verts.append(pnt)
 				normals.append(d)
 				uvs.append(Vector2(i / 5.0, j / 5.0))
-				uv2.append(face_code + _in(pnt[la] / size[la] + 0.5, pnt[lb] / size[lb] + 0.5))
-				tan.append_array([run.x, run.y, run.z, 1.0])
+				uv2.append(off + Vector2(clampf(pnt[la] * ka, -0.499, 0.499), clampf(pnt[lb] * kb, -0.499, 0.499)))
 		for j in 5:
 			for i in 5:
 				var a0: int = base + j * 6 + i
