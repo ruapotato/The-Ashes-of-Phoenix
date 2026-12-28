@@ -357,6 +357,17 @@ func _amber_hall() -> void:
 	_pack("amber2", "amber", [["mantis", Vector3(-30.5, WORKS + 0.1, -60.6)]], once_down("amber", 1))
 
 
+## The hollow log is one more place with no room to stand: she comes out where it was taking the egg, in the weigh room.
+func _out_from_under(ember: EmberPlayer) -> void:
+	var p: Vector3 = ember.global_position
+	if not ember.hatching and ember._ash <= 0.0 and p.x > -42.3 and p.x < -30.3 and absf(p.z + 54.5) < 0.95 and p.y < WORKS + 0.4 and p.y > WORKS - 1.6:
+		for hl: Dictionary in _halls:
+			if hl["kind"] == "sap" and hl["a"] == "amber" and hl["b"] == "weigh":
+				_set_out(ember, hl, true)
+				return
+	super(ember)
+
+
 # ====================================================================== the weigh room
 
 func _weigh_room() -> void:
