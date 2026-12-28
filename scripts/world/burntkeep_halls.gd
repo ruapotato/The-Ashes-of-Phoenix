@@ -102,7 +102,7 @@ func _barrel_run() -> void:
 	r.back = Vector3(49.0, LOW + 0.3, -32.2)
 	# one gangway, as wide as a hogshead is long, and what was in the vats still burning on both sides of it
 	var mid: float = (VATS.x + VATS.y) * 0.5
-	var pool := _part(_root, MeshKit.round_box(Vector3(VATS.y - VATS.x + 0.4, 0.2, 22.4), 0.02), Mats.molten(Vector2(0.10, 0.05), 0.8), Vector3(mid, LOW - 1.7, RUN.z))
+	var pool := _part(_root, MeshKit.round_box(Vector3(VATS.y - VATS.x + 0.4, 0.2, 22.4), 0.02), _spirit_mat("brandy"), Vector3(mid, LOW - 1.7, RUN.z))
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for x: float in [VATS.x - 0.22, VATS.y + 0.22]:
 		var face := StaticBody3D.new()
@@ -116,18 +116,20 @@ func _barrel_run() -> void:
 			_part(_root, MeshKit.tube(PackedVector3Array([Vector3(x, LOW - 0.5, LANE_Z + sz * 0.9), Vector3(x + 0.1 * sz, LOW - 2.4, LANE_Z + sz * 1.35)]), [0.17, 0.20], 7), char_wood(), Vector3.ZERO)
 	for sz: float in [-1.0, 1.0]:
 		_part(_root, MeshKit.round_box(Vector3(RUN_X.y - VATS.x + 0.2, 0.62, 0.20), 0.04, 0.03, 7), oak(), Vector3((RUN_X.y + VATS.x) * 0.5, LOW - 0.27, LANE_Z + sz * (LANE_W + 0.02)))
-	for k in 15:         # and it burns: two sheets of flame through one another, wherever one stands
+	for z: float in [-36.2, -26.6]:
+		_light(Vector3(mid, LOW - 0.5, z), Color(0.42, 0.55, 1.0), 2.0, 8.0)
+	for k in 22:         # and it burns: two sheets of flame through one another, wherever one stands
 		var at := Vector3(VATS.x + 0.9 + fmod(k * 4.7, VATS.y - VATS.x - 1.8), LOW - 1.62, (-35.6 - fmod(k * 0.9, 1.9) if k % 3 == 0 else -29.2 + fmod(k * 1.9, 6.4)))
-		var tall: float = 1.25 + 0.6 * fmod(k * 0.37, 1.0)
+		var tall: float = 1.5 + 0.9 * fmod(k * 0.37, 1.0)
 		for turn: float in [0.4 * k, 0.4 * k + PI * 0.5]:
 			var sheet := PlaneMesh.new()
 			sheet.orientation = PlaneMesh.FACE_Z
-			sheet.size = Vector2(tall, 1.3)
+			sheet.size = Vector2(tall, 1.7)
 			var stand := Node3D.new()
 			stand.position = at + Vector3(0, tall * 0.5, 0)
 			stand.rotation.y = turn
 			_root.add_child(stand)
-			var fire: MeshInstance3D = _part(stand, sheet, _blaze_mat(), Vector3.ZERO)
+			var fire: MeshInstance3D = _part(stand, sheet, _spirit_mat("lick"), Vector3.ZERO)
 			fire.rotation.z = PI * 0.5              # (the fire runs along the sheet: stand it on end)
 			fire.set_instance_shader_parameter("seed_", float(k) + turn)
 			fire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -164,6 +166,14 @@ func _barrel_run() -> void:
 	dress_room("run", 6, clear)
 	pots([Vector3(69.6, LOW, -36.2), Vector3(68.8, LOW, -36.5)])
 	_say("run", "Barrels are rolling down the gangway toward you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way!\"")
+
+
+## The brandy itself, and the flames that stand on it.
+func _spirit_mat(what: String) -> ShaderMaterial:
+	return _mat("spirit_" + what, func() -> ShaderMaterial:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/burntkeep_%s.gdshader" % what)
+		return m)
 
 
 func _tick_run(ember: EmberPlayer, delta: float) -> void:

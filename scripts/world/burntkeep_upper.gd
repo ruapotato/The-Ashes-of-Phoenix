@@ -160,7 +160,14 @@ func _armoury() -> void:
 		var a: float = PI * 0.5 + PI * (k + 0.5) / 7.0
 		_part(kerb, MeshKit.round_box(Vector3(0.45, 0.44 + 0.12 * (k % 2), 0.80), 0.06, 0.06, k), stone("armoury"), Vector3(cos(a) * 1.4, 0.24, sin(a) * 1.55)).rotation.y = -a
 	WorldProps.collider(kerb, Vector3(0.4, 0.5, 3.2), Vector3(-1.35, 0.25, 0))
-	_part(_root, MeshKit.column([[6.4, 1.2, 1.5], [8.5, 1.1, 1.3]], 12), stone("armoury"), f)
+	# (where the chimney goes on up through the vault: its broken mouth, a ring of stones with some gone, and the dark in it)
+	for y in 4:
+		for k in 11:
+			var a: float = TAU * (k + 0.5 * (y % 2)) / 11.0
+			if y == 0 and not k in [2, 3, 4, 5, 8] or y == 1 and k in [0, 10]:
+				continue
+			_part(_root, MeshKit.round_box(Vector3(0.46, 0.58, 0.98), 0.07, 0.06, y * 11 + k), stone("armoury"), f + Vector3(cos(a) * 1.62, 6.15 + y * 0.56, sin(a) * 1.78)).rotation = Vector3(0.05 * sin(k * 2.1), -a, 0.05 * cos(k * 1.7))
+	_part(_root, MeshKit.column([[6.85, 0.01, 0.01], [6.85, 1.48, 1.62], [7.9, 1.5, 1.65]], 14), soot_mat(), f)
 	_light(f + Vector3(-1.8, 1.4, 0), Color(1.0, 0.50, 0.22), 1.6, 6.0)
 	b_flue.mended.connect(func(on: bool) -> void:
 		if on and once("flue"):
@@ -670,10 +677,12 @@ func _minstrels() -> void:
 	# what is left of the roof: rafters, against the sky
 	for k in 5:
 		var x: float = -47.5 + k * 5.75
-		timber(Vector3(x, UP + 6.4, -72.4), Vector3(x + 0.4, UP + 8.8, -61.0 if k % 2 == 0 else -64.5), 0.5)
+		# their feet are in the walls. The first and the last still reach the ridge and hold it up; the rest have burned off short
+		var whole: bool = k == 0 or k == 4
+		timber(Vector3(x, UP + 4.7, -72.7), Vector3(x + 0.4, UP + 8.9, -58.2) if whole else Vector3(x + 0.4, UP + 7.9, -61.6 if k == 2 else -64.5), 0.5)
 		if k != 2:
-			timber(Vector3(x + 0.3, UP + 6.2, -44.8), Vector3(x + 0.1, UP + 8.9, -55.0), 0.5)
-	timber(Vector3(-51.5, UP + 8.6, -59.1), Vector3(-21.5, UP + 9.0, -58.5), 0.6)
+			timber(Vector3(x + 0.3, UP + 4.7, -44.3), Vector3(x + 0.1, UP + 8.9, -59.4) if whole else Vector3(x + 0.1, UP + 7.4, -52.6), 0.5)
+	timber(Vector3(-49.6, UP + 8.8, -58.9), Vector3(-22.2, UP + 9.0, -58.7), 0.6)
 	# the chandelier: a cartwheel of iron and candles, that would bear a regiment
 	b_chand = broken("chandelier", Vector3(HALL_C.x, 0, HALL_C.y))
 	b_chand.centre = Vector3(0, UP - 0.2, 0)
