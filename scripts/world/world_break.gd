@@ -15,6 +15,7 @@ var _bits: Array[MeshInstance3D] = []
 var _vel: Array[Vector3] = []
 var _axis: Array[Vector3] = []
 var _spin: Array[float] = []
+var _size: Array[Vector3] = []
 var _low: Array[float] = []   # how far above the floor each piece comes to rest
 var _t := 0.0
 var _puffs: Array[MeshInstance3D] = []
@@ -49,6 +50,7 @@ static func burst(parent: Node, at: Vector3, basis_: Basis, pieces: Array, mat: 
 		var out := Vector3(off.x, 0, off.z)
 		out = out.normalized() if out.length() > 0.02 else Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
 		b._bits.append(mi)
+		b._size.append(mi.scale)
 		b._vel.append(out * speed * randf_range(0.55, 1.25) + push * speed * randf_range(0.3, 0.9) + Vector3(0, up * randf_range(0.55, 1.2), 0))
 		b._axis.append(Vector3(randf_range(-1, 1), randf_range(-0.4, 0.4), randf_range(-1, 1)).normalized())
 		b._spin.append(randf_range(5.0, 13.0))
@@ -107,7 +109,7 @@ func _process(delta: float) -> void:
 					_spin[i] *= 0.5
 			_vel[i] = v
 		if _t > hold:
-			mi.scale = Vector3.ONE * maxf(0.0, 1.0 - (_t - hold) / 0.45)
+			mi.scale = _size[i] * maxf(0.0001, 1.0 - (_t - hold) / 0.45)
 	if _puff_mat:
 		var u: float = _t / _puff_life
 		if u >= 1.0:

@@ -225,26 +225,31 @@ func build_terrain() -> void:
 			faces.append_array(mesh.get_faces())
 	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(faces)
+	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
 
 
-## Many of one thing, drawn at once, in pieces of country.
-func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> void:
+## Many of one thing, drawn at once, in pieces of country. Returns where each went: [MultiMesh, index].
+func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> Array:
 	var cells: Dictionary = {}
+	var went: Array = []
 	for t: Transform3D in xf:
 		var key := Vector2i(int(floor(t.origin.x / 48.0)), int(floor(t.origin.z / 48.0)))
 		if not cells.has(key):
 			cells[key] = []
+		went.append([key, (cells[key] as Array).size()])
 		(cells[key] as Array).append(t)
+	var drawn: Dictionary = {}
 	for key2: Vector2i in cells:
 		var list: Array = cells[key2]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
 		mm.instance_count = list.size()
+		drawn[key2] = mm
 		var mid: Vector3 = (list[0] as Transform3D).origin
 		for i in list.size():
 			var t2: Transform3D = list[i]
@@ -257,6 +262,9 @@ func batch(mesh: Mesh, mat: Material, xf: Array, reach: float = 0.0) -> void:
 			mmi.visibility_range_end = reach
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi)
+	for e: Array in went:
+		e[0] = drawn[e[0]]
+	return went
 
 
 ## Where nothing may be scattered: everything that is built or has to be stood on.
@@ -276,10 +284,10 @@ func _growth() -> void:
 	var pines: Array = [[], [], []]
 	var trunks: Array = []
 	var snags: Array = [[], []]
+	var felled: Array = []         # [tree, which pine, its place among them, its place among the trunks]
 	var heather: Array = []
 	var stones: Array = []
-	var trees := StaticBody3D.new()
-	trees.set_meta("nobake", true)
+	var trees := Grove.new()
 	add_child(trees)
 	var made: Array[Vector2] = []
 	for i in 5200:
@@ -307,9 +315,14 @@ func _growth() -> void:
 				made.append(p)
 				var tall: float = rng.randf_range(6.0, 12.5) * (1.0 - clampf(g.y / 60.0, 0.0, 0.4))
 				var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_euler(Vector3(rng.randf_range(-0.04, 0.04), 0, rng.randf_range(-0.04, 0.04))) * Basis.from_scale(Vector3(tall, tall, tall)), g - Vector3(0, 0.2, 0))
-				(pines[rng.randi() % 3] as Array).append(xf)
+				var sort: int = rng.randi() % 3
+				(pines[sort] as Array).append(xf)
+				var t: Grove.Stem = trees.add(Transform3D(xf.basis.orthonormalized(), g), PackedVector3Array([Vector3(0, -0.2, 0), Vector3.ZERO, Vector3(0, tall * 0.3, 0), Vector3(0, tall * 0.9, 0)]), [tall * 0.034, tall * 0.032, tall * 0.022, tall * 0.006], K.mat("needles"), 6 + made.size() % 3)
+				t.top = [[K.pine_mesh(sort), xf, null]]
+				t.shapes.append(CollisionShape3D.new())
+				felled.append([t, sort, pines[sort].size() - 1, trunks.size()])
 				trunks.append(xf)
-				var cs := CollisionShape3D.new()
+				var cs: CollisionShape3D = t.shapes[0]
 				var cy := CylinderShape3D.new()
 				cy.radius = tall * 0.026
 				cy.height = tall * 0.8
@@ -326,10 +339,13 @@ func _growth() -> void:
 				heather.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(s, s * rng.randf_range(0.7, 1.1), s)), g - Vector3(0, 0.03, 0)))
 		elif st < 1.6:
 			var s2: float = pow(rng.randf(), 3.0) * 0.55 + 0.10
-			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3(s2, s2 * 0.8, s2)), g + Vector3(0, s2 * 0.2, 0)))
+			stones.append(Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf() * TAU, rng.randf())) * Basis.from_scale(Vector3(s2, s2 * 0.8, s2)), g - Vector3(0, s2 * 0.10, 0)))
+	var went: Array = []
 	for v in 3:
-		batch(K.pine_mesh(v), K.mat("pine"), pines[v])
-	batch(MeshKit.tube(PackedVector3Array([Vector3(0, -0.02, 0), Vector3(0.004, 0.3, 0), Vector3(0, 0.9, 0)]), [0.032, 0.022, 0.006], 7), K.mat("bark"), trunks)
+		went.append(batch(K.pine_mesh(v), K.mat("needles"), pines[v]))
+	var boles: Array = batch(MeshKit.tube(PackedVector3Array([Vector3(0, -0.02, 0), Vector3(0.004, 0.3, 0), Vector3(0, 0.9, 0)]), [0.032, 0.022, 0.006], 7), K.mat("bark"), trunks)
+	for e: Array in felled:
+		(e[0] as Grove.Stem).drawn = [went[int(e[1])][int(e[2])], boles[int(e[3])]]
 	for v2 in 2:
 		batch(K.snag_mesh(v2), K.mat("dead"), snags[v2])
 	batch(CanyonKit.plant("py_heather", 26, 0.36, 0.013, 0.55), K.mat("heather"), heather, 80.0)

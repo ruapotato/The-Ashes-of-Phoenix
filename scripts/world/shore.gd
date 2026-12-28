@@ -155,6 +155,7 @@ func _colour(x: float, z: float, h: float) -> Color:
 
 
 func build_terrain() -> void:
+	_gridded = true
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -186,6 +187,7 @@ func build_terrain() -> void:
 	mi.material_override = m
 	var body := StaticBody3D.new()
 	body.name = "Land"
+	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
 	cs.shape = mesh.create_trimesh_shape()
 	body.add_child(cs)

@@ -149,7 +149,7 @@ func _ready() -> void:
 func _clear_ground() -> void:
 	var bushes: Variant = area.get("_bush_meshes")
 	for n in area.get_children():
-		if n == self or not (n is Node3D) or n.get_script() != null:
+		if n == self or not (n is Node3D) or (n.get_script() != null and not (n is Bush or n is WoodTree)):
 			continue
 		var p: Vector3 = (n as Node3D).position
 		var d: float = Vector2(p.x - centre.x, p.z - centre.y).length()

@@ -48,6 +48,8 @@ and `play` - a scripted playthrough of the first dungeon that drives the real ga
 
 ## The world (each area is a script in `scripts/world/`, built on `outdoor.gd`)
 - **Hearthvale** (`village.gd`) - home. Huts you can walk into (`interior.gd`) around the Roost, villagers, the smithy, the well and the barrow under the hill shrine (`barrow.gd`) where the Emberblade lies, three sunstone courses (`village_build.gd`). Each of the six is dressed as whoever lives in it (`village_homes.gd`: roofs are drawn and made solid from one shape). The barrow's mouth in the shrine hill (`barrow_mouth.gd`) is a way out only.
+  The valley floor, its river and the mountains round it are one grid (`village_land.gd`); the water, fall, footbridge and stepping
+  stones are `village_river.gd`, the range behind, its pines and crags `village_peaks.gd`.
   Once the game is finished: garlands, flowers and candles, new things to say everywhere (`after_words.gd`), and a small door in
   the back of the Roost (`after_village.gd`) down to the Ring (`after_hall.gd`), where the eight bosses can be fought again
   (`after_rematch.gd`: the journey is put away first and put back after). With every cage open the birds come home to the Roost.
@@ -120,6 +122,10 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   houses whose roofs can be walked, with the star house on top; the **Yards**, an old quarry full of workshops; the **Wash**, with a canal, an inn and a dye yard.
   Four houses to go into (`sunreach_rooms.gd`), two errands (`sunreach_folk.gd`), a dare over the roofs (`sunreach_run.gd`), and a telescope that by night
   shows where something is still hidden (`sunreach_sky.gd`: a new cage or cache anywhere needs a line there). `tools/test_sunreach.tscn` plays it.
+- Leaves (`scripts/gen/foliage.gd`, `shaders/leaves.gdshader`): every crown, bush and pine is a few hundred small blades on a dark mass, each with its own
+  ink edge. Loose rocks (`scripts/gen/stones.gd`): thirteen kinds; `Stones.lay`, `seat` and `bed` turn them to the slope and sink them in it.
+- Every bush can be cut (`bush.gd`), big ones in two or three blows. Ordinary trees can be felled in six to eight (`wood_tree.gd`; `grove.gd` for the ones
+  drawn as instances; `axe.gd` is the fall). `Outdoor.tree(..., false)` makes one that only takes the bite; `timber.gd` is for wood that never gives.
 - Errands, hidden caches, caged phoenixes (all counted on the map screen), night enemies (wisps, thornbacks).
 - Pinch, a giant earwig, is Ember's mount: earn her at Tansy's ranch north of the west road in Sunreach Field.
 - Riding: shield button spurs, attack = pincers, use or jump dismounts.
@@ -173,8 +179,8 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
   bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_rest.tscn -- play [area ...]` - feels under every pot, chest, cage, person and foe in all seventeen places: nothing may float, sink or stand in a wall.
-- `./godot --headless --path . res://tools/check_ground.tscn -- play bare [village hollow town field]` - looks for daylight under things that stand on slopes. `tools/shots_round.tscn -- play sanctum shrine ...` walks a camera round a dungeon's entrance.
-- `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`).
+- `./godot --headless --path . res://tools/check_ground.tscn -- play bare [village hollow town field]` - looks for daylight under things that stand on slopes, and under every laid rock in ten areas (`rocks` for only those). `tools/shots_round.tscn -- play sanctum shrine ...` walks a camera round a dungeon's entrance.
+- `./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep eye=x,y,z,tx,ty,tz` - a free camera, for close looks (`screens/peek_*.png`); `see=x,z,distance,bearing` looks at a spot from eye height. `tools/fps.tscn -- play [area ...]` times the frames.
 - `./godot --fixed-fps 60 --disable-vsync --path . res://tools/shots_mats.tscn -- play board|rooms|cost [name ...] [night] [out=word]` - what things are made of: every shared material on a cube, a plank, a wall and a post; the rooms and places; what they cost to draw.
   A material says what it is with `"kind"` in `Mats.toon` (`Mats.KINDS`, drawn in `shaders/surface.gdshaderinc`); boxes and tubes carry the way they run in their UV2 (`mesh_kit.gd`).
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_breath.tscn -- play` - the Second Breath: healing, and raising the fallen (`scripts/player/remains.gd`, `raised.gd`).

@@ -62,6 +62,10 @@ static func mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.72, 0.86, 0.95), {"color2": Color(0.90, 0.97, 1.0), "gradient": 1.0, "outline": 0.008, "outline_color": Color(0.30, 0.46, 0.60), "spec": 0.9, "rim": 0.8, "rim_color": Color(0.8, 0.95, 1.0), "emission": Color(0.05, 0.09, 0.12), "grain": 0.2, "grain_scale": 3.0})
 		"pine":
 			m = Mats.toon(Color(0.125, 0.215, 0.165), {"color2": Color(0.26, 0.36, 0.21), "gradient": 1.0, "outline": 0.03, "outline_color": Color(0.03, 0.06, 0.05), "rim": 0.2, "shade_soft": 0.15, "grain": 0.5, "grain_scale": 1.6, "double_sided": true})
+		"cabbage":
+			m = Foliage.mat(Color(0.42, 0.62, 0.36), {"flutter": 0.0})
+		"needles":
+			m = Foliage.mat(Color(0.17, 0.29, 0.21), {"flutter": 0.02})
 		"bark":
 			m = Mats.toon(Color(0.29, 0.205, 0.165), {"kind": "bark", "outline": 0.02, "grain": 0.5, "grain_scale": 3.0})
 		"dead":
@@ -112,11 +116,12 @@ static func _stone_mesh(k: int) -> Mesh:
 
 ## A boulder, sat a little into the ground.
 static func boulder(area: Node3D, p: Vector3, s: float, material: String = "rock", solid: bool = true) -> void:
-	var b := WorldProps.body(area, p, p.x * 3.0 + p.z)
-	var tilt := Vector3(rnd(p.x) * 0.5 - 0.25, 0, rnd(p.z) * 0.5 - 0.25)
-	WorldProps.part(b, _stone_mesh(int(absf(p.x * 7.0 + p.z * 3.0))), mat(material), Vector3(0, s * 0.42, 0), Vector3(s, s * 0.9, s), tilt)
+	var m: Mesh = _stone_mesh(int(absf(p.x * 7.0 + p.z * 3.0)))
+	var xf: Transform3D = Stones.bed(area, m, p, Vector3(s, s * 0.9, s), p.x * 3.0 + p.z, Vector2(rnd(p.x) - 0.5, rnd(p.z) - 0.5) * 0.4, 0.30)
+	var b := WorldProps.body(area, xf.origin)
+	WorldProps.part(b, m, mat(material)).basis = xf.basis
 	if solid:
-		WorldProps.collider(b, Vector3(1.75, 1.3, 1.5) * s, Vector3(0, s * 0.40, 0), tilt)
+		WorldProps.collider(b, Vector3(1.75, 1.3, 1.5) * s, Vector3.ZERO).basis = xf.basis.orthonormalized()
 
 
 ## A spike or a stump of old lava: columns leaning together, broken off at different heights.
@@ -319,31 +324,7 @@ static func smoke(parent: Node3D, at: Vector3, size: float, col: Color, rise: fl
 # ---------------------------------------------------------------- what grows
 
 static func pine_mesh(v: int) -> ArrayMesh:
-	var r := RandomNumberGenerator.new()
-	r.seed = 90 + v
-	var verts := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var idx := PackedInt32Array()
-	var tiers: int = 6 + v % 2
-	for t in tiers:
-		var f: float = float(t) / (tiers - 1)
-		var y: float = lerpf(0.20, 0.86, f)
-		var wide: float = lerpf(0.235, 0.05, pow(f, 0.85)) * r.randf_range(0.88, 1.1)
-		var n := 16
-		var base: int = verts.size()
-		var lean := Vector3(r.randf_range(-0.02, 0.02), 0, r.randf_range(-0.02, 0.02))
-		verts.append(lean + Vector3(0, y + lerpf(0.17, 0.14, f), 0))
-		uvs.append(Vector2(0.5, 0.15))
-		for k in n:
-			var a: float = TAU * (k + r.randf_range(-0.25, 0.25)) / n + t
-			var o: float = wide * (1.0 if k % 2 == 0 else 0.58) * r.randf_range(0.85, 1.12)
-			verts.append(lean + Vector3(cos(a) * o, y - (0.035 if k % 2 == 0 else -0.012) * (1.3 - f), sin(a) * o))
-			uvs.append(Vector2(0.5, 1.0 if k % 2 == 0 else 0.45))
-		verts.append(lean + Vector3(0, y + 0.05, 0))
-		uvs.append(Vector2(0.5, 0.0))
-		for k2 in n:
-			idx.append_array(PackedInt32Array([base, base + 1 + k2, base + 1 + (k2 + 1) % n, base + n + 1, base + 1 + (k2 + 1) % n, base + 1 + k2]))
-	return MeshKit.build(verts, uvs, idx)
+	return Foliage.pine(90 + v, 0.225, 0.16, 7 + v % 2)
 
 
 static func snag_mesh(v: int) -> ArrayMesh:

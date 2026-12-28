@@ -169,18 +169,18 @@ static func hewn(seed_: int, size: Vector3) -> ArrayMesh:
 ## A boulder sat in the ground, one of six shapes: slabs and wedges, not balls.
 static func boulder(area: Node3D, p: Vector3, s: float, material: String = "loose", solid: bool = true) -> void:
 	var k: int = int(absf(p.x * 7.0 + p.z * 3.0)) % 6
-	var b := WorldProps.body(area, p - Vector3(0, s * 0.30, 0), p.x * 3.0 + p.z)
 	var m: Mesh = WorldProps.mesh("gg_boulder%d" % k, func() -> Mesh:
 		var size: Vector3 = [Vector3(2.1, 1.3, 1.5), Vector3(1.6, 1.8, 1.4), Vector3(2.5, 0.9, 1.8), Vector3(1.4, 1.5, 1.7), Vector3(2.2, 1.1, 1.2), Vector3(1.8, 1.4, 2.0)][k]
 		return hewn(130 + k, size))
-	var tilt := Vector3(rnd(p.x, 4.0) * 0.7, 0, 0.22 + rnd(p.z, 8.0) * 0.4)
-	WorldProps.part(b, m, mat(material), Vector3(0, s * 0.55, 0), Vector3.ONE * s, tilt)
+	var xf: Transform3D = Stones.bed(area, m, p, Vector3.ONE * s, p.x * 3.0 + p.z, Vector2(rnd(p.x, 4.0) * 0.5, 0.15 + rnd(p.z, 8.0) * 0.3), 0.30)
+	var b := WorldProps.body(area, xf.origin)
+	WorldProps.part(b, m, mat(material)).basis = xf.basis
 	if solid:
 		var cs := CollisionShape3D.new()
 		if not _hulls.has(k):
 			_hulls[k] = m.create_convex_shape(true, false)
 		cs.shape = _hulls[k]
-		cs.transform = Transform3D(Basis.from_euler(tilt).scaled(Vector3.ONE * s), Vector3(0, s * 0.55, 0))
+		cs.transform = Transform3D(xf.basis, Vector3.ZERO)
 		b.add_child(cs)
 
 

@@ -11,12 +11,13 @@ var rng := RandomNumberGenerator.new()
 var noise := FastNoiseLite.new()
 var ball: SphereMesh
 var _grass_mat: ShaderMaterial
-var _canopy: Array[ArrayMesh] = []
+var _canopy: Array[ArrayMesh] = []          # lumps of leaves for an ordinary tree (Foliage): oval blades
+var _canopy_lobed: Array[ArrayMesh] = []    # ...and the three-pointed ones of the red and orange trees
 var _leaf_mats: Array[ShaderMaterial] = []
 var _trunk_mat: ShaderMaterial
 var _rock_meshes: Array[ArrayMesh] = []
 var _rock_mat: ShaderMaterial
-var _rock_fit: Array[Vector2] = []   # per rock mesh: how wide it really is, and how high its crown stands
+var _gridded := false                # the ground is one square mesh of `res` cells a side (surface_y can work out its triangles)
 var _bush_meshes: Array[ArrayMesh] = []
 var _bush_mats: Array[ShaderMaterial] = []
 var _exits: Array = []     # [position, radius, target area, required item, refusal text]
@@ -50,17 +51,17 @@ func setup(seed_: int) -> void:
 	ball.rings = 7
 	_trunk_mat = Mats.toon(Color(0.40, 0.25, 0.17), {"outline": 0.02, "grain": 0.35, "grain_scale": 4.0})
 	for i in 5:
-		_canopy.append(MeshKit.blob(40 + i, 0.17, 1.0, 0.35))
+		_canopy.append(Foliage.clump(40 + i, Foliage.BROAD))
+		_canopy_lobed.append(Foliage.clump(40 + i, Foliage.LOBED))
 	for c: Color in leaf_palette():
-		_leaf_mats.append(Mats.toon(c, {"color2": c.darkened(0.35), "gradient": 1.0, "outline": 0.03, "outline_color": c.darkened(0.7), "rim": 0.35, "shade_soft": 0.10, "grain": 0.42, "grain_scale": 1.8}))
-	for i in 4:
-		_rock_meshes.append(MeshKit.blob(70 + i, 0.22, 1.1, 0.5))
-		_rock_fit.append(blob_fit(_rock_meshes[i]))
-	_rock_mat = Mats.toon(Color(0.56, 0.52, 0.50), {"outline": 0.02, "rim": 0.2, "shade_soft": 0.06, "grain": 0.35, "grain_scale": 2.2, "moss_amount": 0.8})
+		_leaf_mats.append(Foliage.mat(c))
+	for i in Stones.count():
+		_rock_meshes.append(Stones.mesh(i))
+	_rock_mat = Stones.mat()
 	for i in 3:
-		_bush_meshes.append(MeshKit.blob(90 + i, 0.30, 1.8, 0.55))
+		_bush_meshes.append(Foliage.clump(90 + i, Foliage.BROAD, 0.27, 190, 0.30, 1.8, 0.55))
 	for c: Color in [Color(0.24, 0.48, 0.18), Color(0.34, 0.56, 0.20), Color(0.62, 0.50, 0.16)]:
-		_bush_mats.append(Mats.toon(c, {"color2": c.darkened(0.4), "gradient": 1.0, "outline": 0.02, "outline_color": c.darkened(0.7), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10}))
+		_bush_mats.append(Foliage.mat(c, {"flutter": 0.02}))
 
 
 # ---------------------------------------------------------------- hooks for each area
@@ -146,7 +147,30 @@ func ground(x: float, z: float) -> Vector3:
 	return Vector3(x, height_at(x, z), z)
 
 
+## The height of the ground as it is drawn and walked on: the terrain mesh is flat between its grid points,
+## so on a slope it lies a little under (or over) what height_at says.
+func surface_y(x: float, z: float) -> float:
+	if not _gridded:
+		return height_at(x, z)
+	var fx: float = clampf((x / size + 0.5) * res, 0.0, res - 0.001)
+	var fz: float = clampf((z / size + 0.5) * res, 0.0, res - 0.001)
+	var i: int = int(floor(fx))
+	var j: int = int(floor(fz))
+	var u: float = fx - i
+	var w: float = fz - j
+	var x0: float = (float(i) / res - 0.5) * size
+	var x1: float = (float(i + 1) / res - 0.5) * size
+	var z0: float = (float(j) / res - 0.5) * size
+	var z1: float = (float(j + 1) / res - 0.5) * size
+	if u + w <= 1.0:
+		var h00: float = height_at(x0, z0)
+		return h00 + u * (height_at(x1, z0) - h00) + w * (height_at(x0, z1) - h00)
+	var h11: float = height_at(x1, z1)
+	return h11 + (1.0 - u) * (height_at(x0, z1) - h11) + (1.0 - w) * (height_at(x1, z0) - h11)
+
+
 func build_terrain() -> void:
+	_gridded = true
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var cols := PackedColorArray()
@@ -177,6 +201,7 @@ func build_terrain() -> void:
 	mi.mesh = mesh
 	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
 	var body := StaticBody3D.new()
+	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
 	cs.shape = mesh.create_trimesh_shape()
 	body.add_child(cs)
@@ -185,7 +210,7 @@ func build_terrain() -> void:
 
 
 func build_grass(extent: float, per_m2: float = 9.0) -> void:
-	var clump: ArrayMesh = MeshKit.grass_clump()
+	var clump: ArrayMesh = MeshKit.grass_clump(11, 2, 0.42, 0.20, 1234, 1.8)
 	_grass_mat = ShaderMaterial.new()
 	_grass_mat.shader = load("res://shaders/grass.gdshader")
 	var cell: float = 14.0
@@ -222,8 +247,16 @@ func build_grass(extent: float, per_m2: float = 9.0) -> void:
 			add_child(mmi)
 
 
-func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
-	var t := StaticBody3D.new()
+## The leaves that go with a colour: red and orange trees have three-pointed ones, the rest oval.
+func canopy_for(m: ShaderMaterial) -> Array[ArrayMesh]:
+	var c: Color = m.get_shader_parameter("albedo")
+	return _canopy_lobed if c.r > c.g * 1.7 else _canopy
+
+
+## `fellable`: false for a tree something hangs on, stands in or remembers (it is merged with what stands still, and takes no more
+## than a bite).
+func tree(x: float, z: float, s: float = 1.0, leaf: int = -1, fellable: bool = true) -> StaticBody3D:
+	var t: Timber = WoodTree.new() if fellable else Timber.new()
 	t.position = Vector3(x, height_at(x, z) - 0.15, z)
 	var h: float = rng.randf_range(2.6, 4.2) * s
 	var bend := Vector3(rng.randf_range(-0.5, 0.5), 0, rng.randf_range(-0.5, 0.5))
@@ -238,6 +271,7 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 	trunk.material_override = _trunk_mat
 	t.add_child(trunk)
 	var mat: ShaderMaterial = _leaf_mats[leaf if leaf >= 0 else rng.randi() % _leaf_mats.size()]
+	var lumps: Array[ArrayMesh] = canopy_for(mat)
 	var top: Vector3 = bend + Vector3(0, h, 0)
 	# the crown hangs from a pivot at the top of the trunk so the wind can rock it
 	var crown := Node3D.new()
@@ -246,7 +280,7 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 	_crowns.append(crown)
 	for k in 5:
 		var lf := MeshInstance3D.new()
-		lf.mesh = _canopy[rng.randi() % _canopy.size()]
+		lf.mesh = lumps[rng.randi() % lumps.size()]
 		lf.material_override = mat
 		var r: float = rng.randf_range(0.9, 1.5) * s
 		lf.position = Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * s * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4 * s, 0)
@@ -255,7 +289,16 @@ func tree(x: float, z: float, s: float = 1.0, leaf: int = -1) -> void:
 		crown.add_child(lf)
 		leaf_collider(t, top + lf.position, r)
 	trunk_collider(t, top, 0.28 * s)
+	if t is WoodTree:
+		var w := t as WoodTree
+		w.line = pts
+		w.thick = radii
+		w.leaf = mat
+		w.crown = crown
+		w.hp = 6 + int(absf(x * 3.1 + z * 1.7)) % 3
+		WorldProps.bake(t)
 	add_child(t)
+	return t
 
 
 ## A ball of collision the size of one clump of leaves (a canopy blob scaled r wide, 0.8 r tall): the crown
@@ -290,25 +333,6 @@ static func limb_collider(body: Node3D, a: Vector3, b: Vector3, radius: float) -
 	body.add_child(cs)
 
 
-## Measures a lumpy blob mesh for a dome collider: x = the half-width most of it reaches, y = the height of
-## its crown (the top near the middle, where she would stand).
-static func blob_fit(mesh: ArrayMesh) -> Vector2:
-	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var crown := 0.0
-	var crown_n := 0
-	var girth := 0.0
-	var girth_n := 0
-	for p: Vector3 in verts:
-		var out: float = Vector2(p.x, p.z).length()
-		if out < 0.45 and p.y > 0.0:
-			crown += p.y
-			crown_n += 1
-		if absf(p.y) < 0.2:
-			girth += out
-			girth_n += 1
-	return Vector2(girth / maxi(1, girth_n) * 0.9, crown / maxi(1, crown_n))
-
-
 ## A low dome of collision (one sphere sunk in the ground) for something `half_width` across that stands
 ## `top` high above the body's origin plane at `base_y`: bushes, flat boulders.
 static func dome_collider(body: Node3D, half_width: float, top: float, base_y: float = 0.0) -> CollisionShape3D:
@@ -330,32 +354,27 @@ func falls(x: float, z: float, r: float) -> float:
 	return clampf(h - low, 0.0, r * 0.6)
 
 
-func rock(x: float, z: float, s: float) -> void:
-	var r := StaticBody3D.new()
-	r.position = Vector3(x, height_at(x, z) + s * 0.2 - falls(x, z, s * 0.85) * 0.8, z)
-	r.rotation.y = rng.randf() * TAU
-	var mi := MeshInstance3D.new()
-	mi.mesh = _rock_meshes[rng.randi() % _rock_meshes.size()]
-	mi.material_override = _rock_mat
-	mi.scale = Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.2))
-	r.add_child(mi)
-	# the boulder sits 0.2 s proud of the ground and half its lower side is flattened away: the collider is
-	# a dome fitted to what shows, so a flat rock is not wrapped in a ball of nothing
-	var fit: Vector2 = _rock_fit[_rock_meshes.find(mi.mesh)]
-	dome_collider(r, (mi.scale.x + mi.scale.z) * 0.5 * fit.x, 0.2 * s + mi.scale.y * fit.y, -0.2 * s)
-	add_child(r)
+## A rock of whatever kind falls to it, lying in the ground (Stones). False where none would lie right.
+func rock(x: float, z: float, s: float) -> bool:
+	for i in 4:
+		rng.randi()          # (what it always threw: what grows after it stays where it is)
+	var b: StaticBody3D = Stones.lay(self, x, z, s, _rock_mat)
+	if b == null:
+		return false
+	add_child(b)
+	return true
 
 
-## Bushes, Zelda-style: the small ones can be cut down with the sword (or burnt) and sometimes hide a
-## sunstone or a heart; the big ones are solid. Either way they have a collider the shape of the bush.
+## Bushes, Zelda-style: all of them can be cut down with the sword (or burnt), the big ones in two or three blows, and
+## sometimes hide a sunstone or a heart. They have a collider the shape of the bush.
 func bush(x: float, z: float) -> void:
 	var mesh: ArrayMesh = _bush_meshes[rng.randi() % 3]
 	var mat: ShaderMaterial = _bush_mats[rng.randi() % 3]
 	var sc: float = rng.randf_range(0.5, 1.2)
 	var scl := Vector3(sc * rng.randf_range(1.0, 1.5), sc * 0.75, sc * rng.randf_range(1.0, 1.5))
-	var b: StaticBody3D = Bush.new(mat) if sc < Bush.CUT_BELOW else StaticBody3D.new()
-	b.position = Vector3(x, height_at(x, z) - falls(x, z, sc) * 0.7, z)
-	b.rotation.y = rng.randf() * TAU
+	var b := Bush.new(mat, sc)
+	b.position = Vector3(x, height_at(x, z) - falls(x, z, sc) * 0.25, z)
+	b.basis = Stones.turned(self, x, z, sc * 1.1, rng.randf() * TAU, 0.8)          # it grows out of the slope it is on
 	part(b, mesh, mat, Vector3(0, sc * 0.25, 0), scl)
 	dome_collider(b, (scl.x + scl.z) * 0.5 * 0.8, sc * 0.95)
 	add_child(b)

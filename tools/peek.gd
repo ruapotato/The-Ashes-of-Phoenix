@@ -1,6 +1,7 @@
 extends Node
 ## A free camera for looking closely at things. Needs a window.
 ##   ./godot --fixed-fps 60 --disable-vsync --path . res://tools/peek.tscn -- play area=keep [flags=a,b] [items=all] [hour=10] eye=x,y,z,tx,ty,tz ...
+## see=x,z,distance,bearing[,height] looks at a spot on the ground from someone's height instead.
 ## Each eye= is a place to look from and a point to look at; pictures go to screens/peek_<area>_<n>.png.
 
 func _nums(t: String) -> PackedFloat64Array:
@@ -21,6 +22,8 @@ func _ready() -> void:
 			area = a.substr(5)
 		elif a.begins_with("eye="):
 			eyes.append(_nums(a.substr(4)))
+		elif a.begins_with("see="):
+			eyes.append(_nums(a.substr(4)))
 		elif a.begins_with("hour="):
 			GameState.set_time(float(a.substr(5)))
 		elif a.begins_with("flags="):
@@ -34,6 +37,12 @@ func _ready() -> void:
 	add_child(cam)
 	for n in eyes.size():
 		var e: PackedFloat64Array = eyes[n]
+		if e.size() < 6:
+			# see=x,z,how far off,from which bearing[,how high]: a place on the ground, from the height of her eyes
+			var g := Vector3(e[0], main.area.call("height_at", e[0], e[1]), e[1])
+			var o := Vector3(e[0] + sin(e[3]) * e[2], 0, e[1] + cos(e[3]) * e[2])
+			o.y = maxf(float(main.area.call("height_at", o.x, o.z)) + (e[4] if e.size() > 4 else 1.4), g.y + 0.2)
+			e = PackedFloat64Array([o.x, o.y, o.z, g.x, g.y + 0.4, g.z])
 		var at := Vector3(e[0], e[1], e[2])
 		# she is put where the camera is, out of sight, so that rooms, grass and creatures near it wake up
 		main.player.global_position = at

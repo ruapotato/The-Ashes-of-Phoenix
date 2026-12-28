@@ -107,7 +107,7 @@ func _init(village: Village) -> void:
 	v = village
 	name = "WorldChasm"
 	_strata()
-	var rock := Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.08, "grain": 0.22, "grain_scale": 2.6, "moss_amount": 0.2})
+	var rock: ShaderMaterial = Village.ground_mat(1.0)        # the same broken stone as the mountains it is cut into
 	for side: float in [-1.0, 1.0]:
 		var mesh: ArrayMesh = _wall(side)
 		var body := StaticBody3D.new()
@@ -202,6 +202,7 @@ func _wall(side: float) -> ArrayMesh:
 			elif i == 4:
 				col = cap_rock
 			cols[base + i] = col.srgb_to_linear()
+			cols[base + i].a = 1.0 if i < 3 else 0.0
 		var shift: float = _dip(z)
 		for k in bands:
 			var top: float = _bands[k] + shift
@@ -229,8 +230,8 @@ func _wall(side: float) -> ArrayMesh:
 				tone = tone.lerp(cap_rock, 0.6 * (1.0 - minf(1.0, d / 0.5)))
 				tone = tone * lerpf(1.0, 0.7, smoothstep(2.0, 18.0, d))
 				tone = tone.lerp(haze, smoothstep(MIST_TOP + 7.0, MIST_TOP - 6.0, y) * 0.8)
-				tone.a = 1.0
 				cols[at] = tone.srgb_to_linear()
+				cols[at].a = 0.0
 	for j in n_cols - 1:
 		for i in n_rows - 1:
 			var a: int = j * n_rows + i
@@ -365,7 +366,7 @@ func _remnants() -> void:
 		if v.path_at(x, z) > 0.3:
 			continue
 		var s: float = rng.randf_range(0.14, 0.34)
-		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(x, _land(x, z) + 0.09 + s * 0.12, z), Vector3(s, s * rng.randf_range(0.6, 0.9), s * rng.randf_range(0.8, 1.2)), Vector3(0, rng.randf() * TAU, 0))
+		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(x, _land(x, z) + 0.02, z), Vector3(s, s * rng.randf_range(0.6, 0.9), s * rng.randf_range(0.8, 1.2)), Vector3(0, rng.randf() * TAU, 0))
 
 
 ## Tree roots that have found the edge and gone over it.
@@ -447,7 +448,7 @@ func _waterfall() -> void:
 		var pz: float = z + sin(a) * 0.75
 		if cos(a) * side < -0.75:
 			continue          # the gap the water leaves by
-		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(px, _land(px, pz) + 0.14, pz), Vector3(s, s * 0.8, s), Vector3(0, k * 1.1, 0))
+		WorldProps.part(hold, v._rock_meshes[k % v._rock_meshes.size()], v._rock_mat, Vector3(px, _land(px, pz) + 0.04, pz), Vector3(s, s * 0.8, s), Vector3(0, k * 1.1, 0))
 
 
 ## Two stacks of rock the river left standing in the middle of the gorge.

@@ -140,21 +140,32 @@ func _bushes() -> void:
 	for k in 60:
 		land.bush(k * 6.0, 40.0)
 	var small: Array[Bush] = []
-	var big: Array[StaticBody3D] = []
+	var big: Array[Bush] = []
 	for i in range(before, land.get_child_count()):
 		var b: Node = land.get_child(i)
 		if b is Bush:
-			small.append(b as Bush)
-		elif b is StaticBody3D:
-			big.append(b as StaticBody3D)
-	check("bushes come in both kinds: small ones to cut, big solid ones", small.size() > 10 and big.size() > 10, "%d small, %d big" % [small.size(), big.size()])
+			(small if (b as Bush).hp == 1 else big).append(b as Bush)
+	check("bushes come in both kinds: small ones that go at a blow, big ones that take more", small.size() > 10 and big.size() > 10, "%d small, %d big" % [small.size(), big.size()])
 	# a big bush blocks
-	var bb: StaticBody3D = big[0]
+	var bb: Bush = big[0]
 	var d := _dummy(bb.global_position + Vector3(-4.0, 0.1, 0))
 	d.walk = Vector3(4.0, 0, 0)
 	await _frames(120)
 	check("a big bush is solid: walking into it she is stopped or pushed up over it, never through its middle", d.global_position.x < bb.global_position.x - 0.3 or d.global_position.y > 0.3, "at %s, bush at x %.1f" % [d.global_position.snappedf(0.1), bb.global_position.x])
 	d.queue_free()
+	# and it goes too, but not at once: each blow leaves less of it
+	var need: int = bb.hp
+	var wide: float = (bb.get_child(0) as MeshInstance3D).scale.x
+	var blows := 0
+	while not bb.cut and blows < 9:
+		bb.take_hit(null, 1)
+		blows += 1
+		await _frames(20)
+		if not bb.cut:
+			var now: float = (bb.get_child(0) as MeshInstance3D).scale.x
+			check("a big bush is thinner after blow %d" % blows, now < wide * 0.85, "%.2f from %.2f" % [now, wide])
+			wide = now
+	check("a big bush is down after two or three blows", blows == need and blows in [2, 3], "%d blows" % blows)
 	# a small bush blocks until it is cut
 	var sb: Bush = small[0]
 	var d2 := _dummy(sb.global_position + Vector3(-3.0, 0.1, 0))
@@ -203,13 +214,18 @@ func _rocks_and_fences() -> void:
 	print("---- rocks, fences, signs")
 	for k in 5:
 		var s: float = 0.6 + k * 0.4
-		land.rock(k * 10.0, 80.0, s)
+		check("rock (size %.1f): there is one" % s, land.rock(k * 10.0, 80.0, s))
 		var body: StaticBody3D = land.get_child(land.get_child_count() - 1)
 		var mi: MeshInstance3D = body.get_child(0)
-		var mesh_top: float = mi.global_position.y + mi.scale.y * land._rock_fit[land._rock_meshes.find(mi.mesh)].y      # the crown of the stone, not its one highest lump
-		var d := _dummy(Vector3(k * 10.0, mesh_top + 2.0, 80.0))
+		# the highest corner of it, and how high the stone that is drawn stands just there
+		var peak := Vector3(0, -99, 0)
+		for p: Vector3 in mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var w: Vector3 = mi.global_transform * p
+			peak = w if w.y > peak.y else peak
+		var mesh_top: float = peak.y
+		var d := _dummy(Vector3(peak.x, mesh_top + 2.0, peak.z))
 		await _frames(110)
-		check("rock (size %.1f): she stands on the stone that is drawn, not on air above it" % s, d.is_on_floor() and absf(d.global_position.y - mesh_top) < 0.08 + 0.06 * s, "feet %.2f, stone top %.2f" % [d.global_position.y, mesh_top])
+		check("rock (size %.1f): she stands on the stone that is drawn, not on air above it" % s, d.is_on_floor() and d.global_position.y < mesh_top + 0.06 and d.global_position.y > mesh_top - 0.12 - 0.30 * s, "feet %.2f, stone top %.2f" % [d.global_position.y, mesh_top])
 		d.queue_free()
 	WorldProps.fence(land, [Vector2(-10, 100), Vector2(10, 100)])
 	var w := _dummy(Vector3(0.5, 0.1, 97.0))

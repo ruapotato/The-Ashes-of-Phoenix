@@ -477,7 +477,7 @@ func _pell() -> String:
 
 func _lone_tree() -> void:
 	var p: Vector2 = where("lone_tree")
-	f.tree(p.x, p.y, 3.2, 3)
+	f.tree(p.x, p.y, 3.2, 3, false)
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.4
 		WorldProps.part(WorldProps.body(f, f.ground(p.x + sin(a) * 2.2, p.y + cos(a) * 2.2)), MeshKit.tube(MeshKit.bezier(Vector3.ZERO + Vector3(-sin(a), 0.1, -cos(a)) * 1.4, Vector3(0, 0.5, 0), Vector3(sin(a), 0.3, cos(a)) * 1.2, Vector3(sin(a), -0.2, cos(a)) * 2.6, 6), [0.32, 0.28, 0.22, 0.17, 0.12, 0.08, 0.04], 6), f._trunk_mat)
@@ -488,7 +488,7 @@ func _lone_tree() -> void:
 func _gorge_nest() -> void:
 	var c: Vector3 = _g("gorge_nest")
 	var shelf := WorldProps.body(f, c - Vector3(0, 0.4, 0), 0.6)
-	WorldProps.part(shelf, f._rock_meshes[1], f._rock_mat, Vector3(0, 0.1, 0), Vector3(3.4, 0.9, 2.8))
+	WorldProps.part(shelf, WorldProps.mesh("step_stone", func() -> Mesh: return MeshKit.blob(71, 0.22, 1.1, 0.5)), f._rock_mat, Vector3(0, 0.1, 0), Vector3(3.4, 0.9, 2.8))
 	WorldProps.collider(shelf, Vector3(5.0, 1.0, 4.2), Vector3(0, 0.3, 0))
 	var nest := WorldProps.part(shelf, WorldProps.mesh("big_nest", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.34, 0.26), 16, 6)), WorldProps.mat("nest"), Vector3(0, 0.95, 0), Vector3.ONE * 1.1)
 	nest.set_meta("nobake", true)
@@ -530,7 +530,7 @@ func _barrow() -> void:
 
 func _kite_wreck() -> void:
 	var p: Vector2 = where("kite_wreck")
-	f.tree(p.x, p.y, 1.5, 2)
+	f.tree(p.x, p.y, 1.5, 2, false)
 	var c: Vector3 = f.ground(p.x, p.y)
 	var k := WorldProps.body(f, c + Vector3(0.8, 3.6, 0.6), 0.7)
 	k.set_meta("nobake", true)

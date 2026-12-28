@@ -199,6 +199,8 @@ func _gather(until: int) -> void:
 func _solid(cs: CollisionShape3D) -> void:
 	if cs.shape == null or cs.disabled or not cs.get_parent() is StaticBody3D:
 		return
+	if ((cs.get_parent() as StaticBody3D).collision_layer & 5) == 0:
+		return                       # (a floor only birds can feel is not a thing on the map)
 	var t: Transform3D = cs.global_transform
 	var pts := PackedVector3Array()
 	var s: Shape3D = cs.shape

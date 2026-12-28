@@ -18,7 +18,7 @@ func _ready() -> void:
 		if a != "play":
 			parts.append(a)
 	if parts.is_empty():
-		parts = ["doors", "shop", "budget", "courses", "gate", "people", "well", "roofs", "pond", "leaves", "barrow", "northvale"]
+		parts = ["doors", "shop", "budget", "courses", "gate", "people", "well", "roofs", "pond", "river", "ring", "leaves", "barrow", "northvale"]
 	main = load("res://main.tscn").instantiate()
 	add_child(main)
 	await _frames(50)
@@ -964,6 +964,147 @@ func _part_pond() -> void:
 		if Vector2(p.x - c.x, p.z - c.y).length() < 7.0 and p.y < wy - 0.3:
 			low += 1
 	check("no true phoenix is walking about on the bottom", low == 0, "%d under water" % low)
+
+
+# ---------------------------------------------------------------- the river, and the mountains
+
+## Runs toward a point for up to `n` frames.
+func _run_to(to: Vector3, n: int) -> void:
+	Input.action_press("move_forward")
+	for i in n:
+		_aim_at(Vector3(to.x, ember.global_position.y, to.z))
+		await get_tree().physics_frame
+		if _xz(ember.global_position, to) < 0.5:
+			break
+	Input.action_release("move_forward")
+	await _frames(6)
+
+
+func _part_river() -> void:
+	var v: Village = main.area
+	# it runs downhill all the way, in a bed, between banks
+	var up := 0
+	var dry := 0
+	var spill := 0
+	for line: Array in VillageLand.courses:
+		var was := 1e9
+		for e: Array in line:
+			var at: Vector3 = e[0]
+			if WorldChasm.cut(at.x, at.z) > 0.0:
+				break
+			up += 1 if at.y > was + 0.001 else 0
+			was = at.y
+			dry += 1 if v.height_at(at.x, at.z) > at.y - 0.15 else 0
+			if at.y < 3.0 and at.distance_to(Vector3(Village.POND.x, at.y, Village.POND.y)) > 10.0:
+				for a in 12:
+					var q := Vector2(at.x + sin(a * TAU / 12.0) * (float(e[1]) + 1.6), at.z + cos(a * TAU / 12.0) * (float(e[1]) + 1.6))
+					if VillageLand.bank(q.x, q.y) > 1.2 and v.height_at(q.x, q.y) < at.y + 0.02 and not WorldChasm.near(q.x, q.y, 1.5):
+						spill += 1
+	check("the river never runs uphill, never runs dry, and stays between its banks", up == 0 and dry == 0 and spill == 0, "%d up, %d dry, %d spills" % [up, dry, spill])
+	# over the footbridge, dry-shod
+	var b: Vector2 = VillageRiver.BRIDGE
+	_put(v.ground(b.x, b.y - 6.0) + Vector3(0, 0.2, 0))
+	await _frames(10)
+	await _run_to(Vector3(b.x, 0, b.y), 90)
+	var mid: float = ember.global_position.y - v.water_level(Vector3(b.x, 0, b.y))
+	await _run_to(v.ground(b.x, b.y + 6.0), 90)
+	check("the footbridge carries her over", mid > 0.4 and ember.global_position.z > b.y + 5.0 and not ember.swimming, "%.2f m over the water in the middle, then at z %.1f" % [mid, ember.global_position.z])
+	# the stepping stones: walked and hopped
+	var stops: Array = []
+	for k in 8:
+		var p: Vector2 = VillageRiver.FORD_A.lerp(VillageRiver.FORD_B, k / 7.0) + Vector2(0.10 * sin(k * 2.7), 0.18 * sin(k * 1.9))
+		var hit: Dictionary = _ray(Vector3(p.x, 6, p.y), Vector3(p.x, -3, p.y))
+		stops.append([hit["position"], 0.48])
+	var got: int = await _chain(stops)
+	check("the stepping stones go all the way across", got == stops.size() or got == stops.size() - 1, "%d of %d" % [got, stops.size()])
+	# wading, and out of her depth
+	_put(v.ground(-19.0, 33.6) + Vector3(0, 0.3, 0))
+	await _frames(40)
+	var wade: float = _works().wading_depth(ember.global_position)
+	check("in most places she wades", wade > 0.25 and wade < 1.2 and not ember.swimming, "%.2f m" % wade)
+	for spot: Vector2 in [VillageLand.PLUNGE, Vector2(-36.5, 35.8), Vector2(10.5, 35.6)]:
+		_put(v.ground(spot.x, spot.y) + Vector3(0, 1.0, 0))
+		await _frames(100)
+		check("at (%d, %d) she swims" % [int(spot.x), int(spot.y)], ember.swimming, "%.2f m deep" % (v.water_level(Vector3(spot.x, 0, spot.y)) - v.height_at(spot.x, spot.y)))
+	# and out again on the village side
+	await _run_to(v.ground(9.0, 29.5), 260)
+	check("...and climbs out on the bank by herself", not ember.swimming and ember.is_on_floor() and VillageLand.bank(ember.global_position.x, ember.global_position.z) > 0.3, "at %s" % ember.global_position.snappedf(0.1))
+	check("water is not safe ground", not v.safe_ground(Vector3(-19.0, 0.0, 33.6)) and v.safe_ground(v.ground(-10.0, 28.0)))
+	var chart_wet: bool = v.water_level(Vector3(-28.0, 0.0, 36.4)) > -90.0 and v.water_level(Vector3(-28.0, 0.0, 26.0)) < -90.0
+	check("the map is told where the water is", chart_wet)
+
+
+## Every place she could get to on foot: from grid point to grid point, up anything she can walk or jump, on to rocks as well.
+## If any of them is up in the mountains, there is a hole in the ring.
+func _part_ring() -> void:
+	var v: Village = main.area
+	var n: int = VillageLand.N
+	var cell: float = VillageLand.CELL
+	var h := PackedFloat32Array()
+	h.resize(n * n)
+	var stand := PackedByteArray()
+	stand.resize(n * n)
+	for j in n:
+		for i in n:
+			h[j * n + i] = v.height_at(i * cell - 95.0, j * cell - 95.0)
+	for j in range(1, n - 1):
+		for i in range(1, n - 1):
+			var k: int = j * n + i
+			var g := Vector2(h[k + 1] - h[k - 1], h[k + n] - h[k - n]) / (2.0 * cell)
+			stand[k] = 1 if g.length() < tan(deg_to_rad(53.0)) else 0
+	# whatever stands about is something to step up on
+	for e: Array in v.get_meta("laid", []):
+		var xf: Transform3D = e[1]
+		var s: Vector3 = xf.basis.get_scale()
+		for j in range(int((xf.origin.z - s.z + 95.0) / cell), int((xf.origin.z + s.z + 95.0) / cell) + 1):
+			for i in range(int((xf.origin.x - s.x + 95.0) / cell), int((xf.origin.x + s.x + 95.0) / cell) + 1):
+				if i > 0 and j > 0 and i < n - 1 and j < n - 1:
+					h[j * n + i] = maxf(h[j * n + i], xf.origin.y + s.y * 0.95)
+					stand[j * n + i] = 1
+	var seen := PackedByteArray()
+	seen.resize(n * n)
+	var at0: int = int(97.0 / cell) * n + int(95.0 / cell)
+	var todo := PackedInt32Array([at0])
+	seen[at0] = 1
+	var best := 0.0
+	var best_at := Vector2.ZERO
+	var leaks := 0
+	var count := 0
+	while not todo.is_empty():
+		var k: int = todo[todo.size() - 1]
+		todo.remove_at(todo.size() - 1)
+		count += 1
+		var i: int = k % n
+		var j: int = k / n
+		var p := Vector2(i * cell - 95.0, j * cell - 95.0)
+		if p.x < 44.0 and h[k] > best and VillageLand.ways(p.x, p.y) < 0.5 and p.distance_to(Village.SHRINE) > 14.0:
+			best = h[k]
+			best_at = p
+		if (absf(p.x) > 93.0 or absf(p.y) > 93.0) and VillageLand.ways(p.x, p.y) < 0.2:
+			leaks += 1
+		if i < 3 or j < 3 or i > n - 4 or j > n - 4:
+			continue
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				var q: int = k + dj * n + di
+				if seen[q] == 0 and stand[q] == 1 and WorldChasm.cut(p.x + di * cell, p.y + dj * cell) <= 0.0:
+					var run: float = Vector2(di, dj).length() * cell
+					if h[q] - h[k] < maxf(1.45, run * 1.25):
+						seen[q] = 1
+						todo.append(q)
+	check("nobody walks, jumps or clambers out over the mountains", leaks == 0 and best < 9.5, "%d of %d spots reached; the highest of them %.1f m up, at %s" % [count, n * n, best, best_at.snappedf(0.1)])
+	# the crests are not a rim: seen from the plaza the skyline goes up and down
+	var line: Array[float] = []
+	for a in 72:
+		var t: float = a * TAU / 72.0
+		var most := 0.0
+		for d in range(40, 94, 2):
+			var x: float = sin(t) * d
+			var z: float = -cos(t) * d
+			if absf(x) < 94.0 and absf(z) < 94.0:
+				most = maxf(most, atan2(VillageLand.ground(x, z) - 1.5, d))
+		line.append(rad_to_deg(most))
+	check("the skyline is a mountain's, not a bowl's", line.max() - line.min() > 14.0, "from %.0f to %.0f degrees above the plaza" % [line.min(), line.max()])
 
 
 # ---------------------------------------------------------------- the barrow and the blade

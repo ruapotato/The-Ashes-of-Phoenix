@@ -879,7 +879,7 @@ func _home() -> void:
 	WorldProps.box(b, Vector3(1.4, 0.12, 0.34), Vector3(1.32, 1.42, 0.55), WorldProps.mat("wood"), Vector3(0, -0.1, 0), false)
 	for k in 3:
 		WorldProps.part(b, MeshKit.column([[0.0, 0.08, 0.08], [0.16, 0.11, 0.11]], 9), WorldProps.mat("paint_red"), Vector3(0.95 + k * 0.36, 1.48, 0.60))
-		WorldProps.part(b, g._bush_meshes[k], K.mat("green"), Vector3(0.95 + k * 0.36, 1.72, 0.60), Vector3(0.13, 0.12, 0.13))
+		WorldProps.part(b, g._bush_meshes[k], K.mat("leaves"), Vector3(0.95 + k * 0.36, 1.72, 0.60), Vector3(0.13, 0.12, 0.13))
 	# a chimney with smoke in it
 	WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(2.3, 2.6, -2.6), Vector3(2.35, 4.6, -2.6), Vector3(2.3, 5.6, -2.55), Vector3(2.3, 5.8, -2.55)]), [0.5, 0.42, 0.38, 0.46], 9), WorldProps.mat("stone"))
 	var smoke := CPUParticles3D.new()
@@ -931,7 +931,7 @@ func _home() -> void:
 	WorldProps.collider(bed, Vector3(2.0, 0.34, 4.4), Vector3(0, 0.05, 0))
 	for k2 in 8:
 		var at2 := Vector3((k2 % 2 - 0.5) * 0.95, 0.30, -1.6 + (k2 / 2) * 1.05)
-		WorldProps.part(bed, g._bush_meshes[k2 % 3], K.mat("green"), at2, Vector3(0.26, 0.20, 0.26), Vector3(0, k2, 0))
+		WorldProps.part(bed, g._bush_meshes[k2 % 3], K.mat("leaves"), at2, Vector3(0.26, 0.20, 0.26), Vector3(0, k2, 0))
 		for m in 5:
 			WorldProps.part(bed, WorldProps.mesh("keep_cabbage", func() -> Mesh: return MeshKit.tube(PackedVector3Array([Vector3(0, -0.05, 0.08), Vector3(0, 0.10, 0.27), Vector3(0, 0.24, 0.32)]), [Vector2(0.09, 0.012), Vector2(0.19, 0.014), Vector2(0.09, 0.01)], 7)), K.mat("green"), at2, Vector3.ONE * (0.9 + (k2 % 3) * 0.12), Vector3(0, m * TAU / 5.0 + k2, 0))
 	WorldProps.plaque(bed, Vector3(0, 0.7, 0), "Look at the cabbages", "Eight huge cabbages are growing here. There is a small sign: \"Not ready yet.\"", 1.9)

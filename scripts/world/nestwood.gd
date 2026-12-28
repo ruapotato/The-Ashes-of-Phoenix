@@ -122,7 +122,7 @@ func spawn_for(prev: String) -> Array:
 
 # ---------------------------------------------------------------- what grows
 
-func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = PackedColorArray(), reach: float = 0.0, shadow: bool = true) -> void:
+func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = PackedColorArray(), reach: float = 0.0, shadow: bool = true, beyond: float = 0.0) -> void:
 	if xf.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -144,6 +144,8 @@ func _batch(mesh: Mesh, mat: Material, xf: Array, cols: PackedColorArray = Packe
 	mmi.position = mid
 	if reach > 0.0:
 		mmi.visibility_range_end = reach
+	if beyond > 0.0:
+		mmi.visibility_range_begin = beyond
 	if not shadow:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
@@ -267,19 +269,17 @@ func _open_sky(p: Vector2) -> bool:
 
 
 func _trees() -> void:
-	var lumps: Array[ArrayMesh] = []
-	for i in 4:
-		lumps.append(WorldVeg._blob(140 + i, 12, 6, 0.20, 0.45))
 	var crowns: Array[ArrayMesh] = []
+	var far: Array[ArrayMesh] = []          # the same with fewer, bigger leaves, for what is out in the mist
 	for v in 3:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var at: Array[Transform3D] = []
 		for k in 7:
 			var r: float = rng.randf_range(0.42, 0.68)
 			var a: float = k * 2.4 + v
-			var at := Vector3(cos(a), 0, sin(a)) * (0.0 if k == 0 else rng.randf_range(0.45, 0.75)) + Vector3(0, 0.34 if k == 0 else rng.randf_range(-0.16, 0.2), 0)
-			st.append_from(lumps[rng.randi() % 4], 0, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.66, r)), at))
-		crowns.append(st.commit())
+			var p := Vector3(cos(a), 0, sin(a)) * (0.0 if k == 0 else rng.randf_range(0.45, 0.75)) + Vector3(0, 0.34 if k == 0 else rng.randf_range(-0.16, 0.2), 0)
+			at.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.66, r)), p))
+		crowns.append(Foliage.crown(at, 140 + v * 10, Foliage.BROAD, 0.21, 200, 0.20, 0.45))
+		far.append(Foliage.crown(at, 140 + v * 10, Foliage.KITE, 0.40, 60, 0.20, 0.45))
 	# a trunk with roots that grip the bank and a few bare boughs under the crown
 	var ts := SurfaceTool.new()
 	ts.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -290,7 +290,7 @@ func _trees() -> void:
 		ts.append_from(MeshKit.tube(PackedVector3Array([o * 0.6 + Vector3(0, 0.11, 0), o * 1.5 + Vector3(0, 0.045, 0), o * 2.7 + Vector3(0, -0.04, 0)]), [Vector2(0.45, 0.03), Vector2(0.34, 0.025), Vector2(0.1, 0.01)], 6), 0, Transform3D.IDENTITY)
 	var trunk: ArrayMesh = ts.commit()
 	var bark := Mats.toon(Color(0.27, 0.20, 0.15), {"kind": "bark", "color2": Color(0.36, 0.28, 0.20), "gradient": 1.0, "outline": 0.03, "grain": 0.55, "grain_scale": 1.6, "moss_amount": 0.9, "shade_soft": 0.08})
-	var leaf := Mats.toon(Color.WHITE, {"color2": Color(0.50, 0.54, 0.50), "gradient": 1.0, "outline": 0.05, "outline_color": Color(0.03, 0.08, 0.04), "rim": 0.25, "shade_soft": 0.12, "grain": 0.5, "grain_scale": 1.1})
+	var leaf := Foliage.mat(Color.WHITE)
 	var step := 9.6
 	var per := 5
 	var cells: int = int(ceil(L.SIZE / (step * per)))
@@ -299,7 +299,7 @@ func _trees() -> void:
 			var trunks: Array = []
 			var tops: Array = [[], [], []]
 			var tints: Array = [[], [], []]
-			var body := StaticBody3D.new()
+			var body := Timber.new()          # (they are what the lanes are made of, and twenty metres tall)
 			body.set_meta("nobake", true)
 			add_child(body)
 			for b in per:
@@ -327,7 +327,8 @@ func _trees() -> void:
 					body.add_child(cs)
 			_batch(trunk, bark, trunks)
 			for v3 in 3:
-				_batch(crowns[v3], leaf, tops[v3], PackedColorArray(tints[v3]))
+				_batch(crowns[v3], leaf, tops[v3], PackedColorArray(tints[v3]), 80.0)
+				_batch(far[v3], leaf, tops[v3], PackedColorArray(tints[v3]), 0.0, true, 80.0)
 
 
 # ---------------------------------------------------------------- the glades that turn strangers round
@@ -391,7 +392,7 @@ func _arch(p: Vector2, dir: Vector2, text: String, inside: int) -> void:
 func _seat(p: Vector2, text: String, used: bool) -> void:
 	var b := WorldProps.body(self, ground(p.x, p.y), p.x)
 	var stone := Mats.toon(Color(0.60, 0.56, 0.50) if used else Color(0.44, 0.48, 0.42), {"outline": 0.02, "grain": 0.35, "grain_scale": 2.0, "moss_amount": 0.0 if used else 1.0})
-	part(b, _rock_meshes[1], stone, Vector3(0, 0.3, 0), Vector3(1.0, 0.62, 0.85))
+	part(b, WorldProps.mesh("step_stone", func() -> Mesh: return MeshKit.blob(71, 0.22, 1.1, 0.5)), stone, Vector3(0, 0.3, 0), Vector3(1.0, 0.62, 0.85))
 	WorldProps.cyl(b, 0.8, 0.8)
 	if used:
 		part(b, MeshKit.column([[0.0, 0.06, 0.06], [0.13, 0.055, 0.055]], 8), Mats.toon(Color(0.95, 0.90, 0.76), {"outline": 0.006}), Vector3(0.95, 0.05, 0.5))

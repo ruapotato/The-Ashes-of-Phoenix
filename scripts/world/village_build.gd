@@ -438,11 +438,9 @@ func _on_child(n: Node) -> void:
 		n.ready.connect(func() -> void: (n as TruePhoenix).collision_mask |= BIRD_LAYER, CONNECT_ONE_SHOT)
 
 
-## How deep the pond is over her feet (0 on dry land).
+## How deep the pond, or the river, is over her feet (0 on dry land).
 func wading_depth(p: Vector3) -> float:
-	if Vector2(p.x - Village.POND.x, p.z - Village.POND.y).length() > 7.3:
-		return 0.0
-	return maxf(0.0, WATER_Y - p.y)
+	return maxf(0.0, v.water_level(p) - p.y)
 
 
 # ---------------------------------------------------------------- the Roost climb and the perch run
@@ -680,7 +678,7 @@ func _physics_process(delta: float) -> void:
 		var k: int = ripples % _rings.size()
 		ripples += 1
 		_ring_age[k] = 0.0
-		_rings[k].global_position = Vector3(p.x, WATER_Y + 0.02, p.z)
+		_rings[k].global_position = Vector3(p.x, v.water_level(p) + 0.03, p.z)
 		if speed > 0.5 and ripples % 3 == 0:
 			Sfx.play("splash", -20.0, randf_range(1.3, 1.6))
 	# the gate opens for a blade and a shield, and for nothing less

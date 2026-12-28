@@ -479,7 +479,13 @@ static func standing_stone(area: Node3D, x: float, z: float, hgt: float, lean: f
 	var b := body(area, gnd(area, x, z) - Vector3(0, 0.4, 0), x * 0.7 + z)
 	b.rotation.x = lean * sin(x)
 	b.rotation.z = lean * cos(z * 1.3)
-	box(b, Vector3(hgt * 0.30 + 0.4, hgt, hgt * 0.16 + 0.35), Vector3(0, hgt * 0.5, 0), mat(material), Vector3.ZERO, true, 0.09)
+	# it goes down further than the ground falls away round it
+	var foot: float = hgt * 0.15 + 0.35
+	var deep := 0.0
+	for k in 8:
+		deep = maxf(deep, gnd(area, x, z).y - gnd(area, x + cos(k * PI / 4.0) * foot, z + sin(k * PI / 4.0) * foot).y)
+	deep += lean * foot
+	box(b, Vector3(hgt * 0.30 + 0.4, hgt + deep, hgt * 0.16 + 0.35), Vector3(0, (hgt - deep) * 0.5, 0), mat(material), Vector3.ZERO, true, 0.09)
 	return b
 
 
@@ -582,9 +588,20 @@ static func pennant(area: Node3D, x: float, z: float, col: Color, hgt: float = 6
 
 ## Adds a surface to a mesh being merged. SurfaceTool forgets any mesh without an index once another has one,
 ## so those are given one first. Always merge through this.
-static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D) -> void:
+## With `tinted`, one that has no vertex colours is given white ones: SurfaceTool would fill them in as black.
+static func append(st: SurfaceTool, m: Mesh, surface: int, xf: Transform3D, tinted: bool = false) -> void:
 	if m is ArrayMesh and not xf.basis.get_scale().is_equal_approx(Vector3.ONE):
 		m = _rescaled(m as ArrayMesh, surface, xf.basis)
+		surface = 0
+	if tinted and not _has_colours(m, surface):
+		var a: Array = m.surface_get_arrays(surface)
+		var white := PackedColorArray()
+		white.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+		white.fill(Color.WHITE)
+		a[Mesh.ARRAY_COLOR] = white
+		var w := ArrayMesh.new()
+		w.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		m = w
 		surface = 0
 	if m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_INDEX) == 0:
 		var t := SurfaceTool.new()
@@ -633,6 +650,18 @@ static func _only(m: ArrayMesh, surface: int) -> ArrayMesh:
 	return out
 
 
+static func _tinted(meshes: Array) -> bool:
+	for m: Mesh in meshes:
+		for s in m.get_surface_count():
+			if _has_colours(m, s):
+				return true
+	return false
+
+
+static func _has_colours(m: Mesh, surface: int) -> bool:
+	return m is ArrayMesh and ((m as ArrayMesh).surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR) != 0
+
+
 ## Merges the plain mesh children of `root` into one mesh per material, so a prop built from fifty parts
 ## costs a handful of draws (and a handful of the renderer's per-instance slots) instead of fifty.
 ## Plain Node3D pivots underneath are baked each on their own, so anything that turns or sways still can.
@@ -657,9 +686,10 @@ static func bake(root: Node3D) -> void:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var shadows: int = (list[0] as MeshInstance3D).cast_shadow
+		var tinted: bool = _tinted(list.map(func(m: MeshInstance3D) -> Mesh: return m.mesh))
 		for mi2: MeshInstance3D in list:
 			for s in mi2.mesh.get_surface_count():
-				append(st, mi2.mesh, s, mi2.transform)
+				append(st, mi2.mesh, s, mi2.transform, tinted)
 			root.remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()
@@ -669,10 +699,15 @@ static func bake(root: Node3D) -> void:
 		root.add_child(merged)
 
 
+## A body with nothing of its own to do: no script, or only that of wood that takes a blow and stands (Timber).
+static func _plain(b: Node) -> bool:
+	return b.get_script() == null or (b is Timber and not (b is WoodTree))
+
+
 ## Bakes every plain StaticBody3D standing directly in an area (huts, trees, walls, carts...).
 static func bake_area(area: Node3D) -> void:
 	for c in area.get_children():
-		if c is StaticBody3D and c.get_script() == null and not c.has_meta("nobake"):
+		if c is StaticBody3D and _plain(c) and not c.has_meta("nobake"):
 			bake(c as Node3D)
 
 
@@ -695,7 +730,7 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 	var kids: Array = area.get_children()
 	for i in range(from, kids.size() if to < 0 else to):
 		var b: Node = kids[i]
-		if not (b is StaticBody3D) or b.get_script() != null or b.has_meta("nobake"):
+		if not (b is StaticBody3D) or not _plain(b) or b.has_meta("nobake"):
 			continue
 		var sways := false
 		for c in b.get_children():
@@ -724,10 +759,11 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 			continue
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tinted: bool = _tinted(list.map(func(e3: Array) -> Mesh: return (e3[0] as MeshInstance3D).mesh))
 		for e2: Array in list:
 			var mi2: MeshInstance3D = e2[0]
 			for s in mi2.mesh.get_surface_count():
-				append(st, mi2.mesh, s, e2[1])
+				append(st, mi2.mesh, s, e2[1], tinted)
 			mi2.get_parent().remove_child(mi2)
 			mi2.free()
 		var merged := MeshInstance3D.new()

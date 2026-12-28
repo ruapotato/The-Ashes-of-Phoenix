@@ -13,6 +13,7 @@ var _plaster: ShaderMaterial
 var _timber: ShaderMaterial
 var _gold: ShaderMaterial
 var _scattering := false
+var river: VillageRiver
 var leaves: MultiMesh          # the Roost's fallen leaves, each seated on the ground under it
 var works: VillageBuild        # doors, roofs, the well, the pond, the courses, the north gate (village_build.gd)
 
@@ -21,8 +22,9 @@ static var arrival := ""
 
 
 func _init() -> void:
-	size = 190.0
-	res = 120
+	size = VillageLand.SIZE
+	res = VillageLand.RES
+	VillageLand.ready()
 	kill_y = -14.0
 	setup(31)
 	_plaster = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
@@ -35,6 +37,8 @@ func _init() -> void:
 	add_to_group("swim_area")
 	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
 	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
+	river = VillageRiver.new(self)
+	add_child(river)
 	for i in HUTS.size():
 		_hut(i)
 	_roost()
@@ -42,6 +46,7 @@ func _init() -> void:
 	_bridge()
 	_people()
 	_details()
+	add_child(VillagePeaks.new(self))
 	# the north road ends at a gate, not at a line in the grass: see VillageBuild._gate
 	works = VillageBuild.new(self)
 	add_child(works)
@@ -84,24 +89,87 @@ func height_at(x: float, z: float) -> float:
 
 ## The lie of the land with the gorge not yet cut into it (WorldChasm builds its rim on this).
 func land_at(x: float, z: float) -> float:
-	return BarrowMouth.cut(x, z, land_base(x, z))
+	return VillageLand.ground(x, z)
 
 
 ## ...and with the barrow's passage not yet dug into the hill either (BarrowMouth lays its turf by this).
 func land_base(x: float, z: float) -> float:
-	var d: float = Vector2(x, z).length()
-	var pond: float = Vector2(x - POND.x, z - POND.y).length()
-	var h: float = noise.get_noise_2d(x, z) * 3.0 * smoothstep(22.0, 48.0, d) * smoothstep(7.6, 12.0, pond)      # level banks round the pond
-	var north: float = (1.0 - smoothstep(5.0, 11.0, absf(x))) * smoothstep(0.0, -30.0, z)
-	var east: float = (1.0 - smoothstep(7.0, 13.0, absf(z))) * smoothstep(0.0, 30.0, x)
-	h += pow(smoothstep(52.0, 78.0, d), 1.5) * 26.0 * (1.0 - maxf(north, east))
-	h *= 1.0 - maxf(north, east) * 0.8
-	# the shrine hill, the pond bed, the rise to the bridge and the gorge beyond it
-	h += 6.5 * exp(-maxf(0.0, Vector2(x - SHRINE.x, z - SHRINE.y).length_squared() - 15.0) / 84.0)      # level on top, for the shrine to stand on
-	# the pond is a proper basin: a shelving bank, then deep enough in the middle to swim and dive
-	h = lerpf(h, VillageBuild.POND_BED, 1.0 - smoothstep(2.2, 6.9, pond))
-	h += 1.6 * smoothstep(28.0, 42.0, x) * (1.0 - smoothstep(44.0, 45.0, x)) * east
-	return h
+	return VillageLand.base(x, z)
+
+
+## The ground is drawn from the very grid that height_at reads.
+func surface_y(x: float, z: float) -> float:
+	return height_at(x, z)
+
+
+static var _drawn: Array = []         # [mesh, shape]: worked out once a run
+
+
+## The ground, from VillageLand's grid. What is drawn on it (turf, rock, scree, snow) is shaders/vale_ground.gdshader.
+func build_terrain() -> void:
+	_gridded = true
+	if _drawn.is_empty():
+		var rows: Array = []
+		rows.resize(res + 1)
+		var id: int = WorkerThreadPool.add_group_task(_measure_row.bind(rows), res + 1, -1, true, "hearthvale ground")
+		WorkerThreadPool.wait_for_group_task_completion(id)
+		var verts := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var cols := PackedColorArray()
+		var idx := PackedInt32Array()
+		for row: Array in rows:
+			verts.append_array(row[0])
+			uvs.append_array(row[1])
+			cols.append_array(row[2])
+			idx.append_array(row[3])
+		var mesh := MeshKit.build(verts, uvs, idx, cols)
+		_drawn = [mesh, mesh.create_trimesh_shape()]
+	var mi := MeshInstance3D.new()
+	mi.mesh = _drawn[0]
+	mi.material_override = ground_mat()
+	var body := StaticBody3D.new()
+	body.set_meta("terrain", true)
+	var cs := CollisionShape3D.new()
+	cs.shape = _drawn[1]
+	body.add_child(cs)
+	body.add_child(mi)
+	add_child(body)
+
+
+static func ground_mat(detail: float = 1.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/vale_ground.gdshader")
+	m.set_shader_parameter("detail", detail)
+	return m
+
+
+func _measure_row(j: int, rows: Array) -> void:
+	var n: int = res + 1
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var tones: Array[Color] = grass_tones()
+	var cell: float = size / res
+	var z: float = j * cell - size * 0.5
+	for i in n:
+		var x: float = i * cell - size * 0.5
+		verts.append(Vector3(x, VillageLand.A[j * n + i], z))
+		uvs.append(Vector2(i, j))
+		var c: Color = tones[0].lerp(tones[1], noise.get_noise_2d(x * 2.5 + 200.0, z * 2.5) * 0.5 + 0.5)
+		var road: float = path_at(x, z) * 0.9
+		c = c.lerp(path_color(), road)
+		# the river's bed, and the strip of gravel beside it
+		var off: float = VillageLand.wet[j * n + i]
+		var shingle: float = 1.0 - smoothstep(0.2, 1.3 + 0.7 * sin(x * 0.8 + z * 0.5), off)
+		c = c.lerp(Color(0.60, 0.55, 0.45).lerp(Color(0.32, 0.36, 0.30), smoothstep(0.0, -1.8, off)), shingle)
+		var lin: Color = c.srgb_to_linear()
+		lin.a = maxf(road, shingle)
+		cols.append(lin)
+		if j < res and i < res and not (terrain_hole(x, z) or terrain_hole(x + cell, z) or terrain_hole(x, z + cell) or terrain_hole(x + cell, z + cell)):
+			var a: int = j * n + i
+			idx.append_array(PackedInt32Array([a, a + 1, a + n, a + 1, a + n + 1, a + n]))
+	rows[j] = [verts, uvs, cols, idx]
 
 
 func path_at(x: float, z: float) -> float:
@@ -117,23 +185,32 @@ func path_at(x: float, z: float) -> float:
 		var b := Vector2(0, 2)
 		var t: float = clampf((Vector2(x, z) - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
 		p = maxf(p, 1.0 - smoothstep(0.7, 1.6, (Vector2(x, z) - (a + (b - a) * t)).length()))
-	return p
+	return maxf(p, VillageRiver.path(x, z))
 
 
 ## The ground is left open round the well shaft (VillageBuild paves over the gap).
 func terrain_hole(x: float, z: float) -> bool:
 	if WorldChasm.cut(x, z) > 0.0:
 		return true          # the gorge has walls of its own (WorldChasm)
-	return absf(x - VillageBuild.WELL.x) < 0.3 and absf(z - VillageBuild.WELL.y) < 0.3
+	return absf(x - VillageBuild.WELL.x) < 1.0 and absf(z - VillageBuild.WELL.y) < 1.0
 
 
 ## A ledge down the gorge is not somewhere to be put back on.
 func safe_ground(p: Vector3) -> bool:
-	return WorldChasm.cut(p.x, p.z) < 0.5 or p.y > land_at(p.x, p.z) - 1.5
+	return (WorldChasm.cut(p.x, p.z) < 0.5 or p.y > land_at(p.x, p.z) - 1.5) and p.y > water_level(p) - 0.05
+
+
+## The pond, and the river that runs through it.
+func water_level(p: Vector3) -> float:
+	return maxf(super.water_level(p), VillageLand.level(p.x, p.z) if WorldChasm.cut(p.x, p.z) < 0.5 else -INF)
 
 
 func growable(x: float, z: float) -> bool:
 	if Vector2(x - POND.x, z - POND.y).length() < 8.2 or Vector2(x - ROOST.x, z - ROOST.y).length() < 4.0:
+		return false
+	if VillageLand.bank(x, z) < 0.7 or not VillageRiver.clear(x, z):
+		return false
+	if _scattering and VillageLand.bank(x, z) < 2.6:
 		return false
 	if WorldChasm.near(x, z, 1.0) or not BarrowMouth.clear(x, z) or Vector2(x - SHRINE.x, z - SHRINE.y).length() < 4.4:
 		return false
@@ -162,7 +239,9 @@ func _hut(i: int) -> void:
 ## The Roost: an ancient ember tree where the true phoenixes nest, and where the elder keeps watch.
 func _roost() -> void:
 	var base: Vector3 = ground(ROOST.x, ROOST.y)
-	var tree_body := solid(base - Vector3(0, 0.3, 0))
+	var tree_body := Timber.new()          # (nobody fells the Roost)
+	tree_body.position = base - Vector3(0, 0.3, 0)
+	add_child(tree_body)
 	var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0.6, 5, 0), Vector3(-1.0, 9, 0.6), Vector3(0.4, 14, 0), 10)
 	var radii: Array = []
 	for k in pts.size():
@@ -177,7 +256,7 @@ func _roost() -> void:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(0.0, 7.5)
 		var sc: float = rng.randf_range(3.0, 5.2)
-		part(tree_body, _canopy[k % _canopy.size()], ember_leaves[k % 3], Vector3(sin(a) * r, 13.5 + rng.randf_range(-2.0, 3.5), cos(a) * r), Vector3(sc, sc * 0.75, sc), Vector3(0, rng.randf() * TAU, 0))
+		part(tree_body, Foliage.clump(40 + k % 5, Foliage.LOBED, 0.12, 1050), ember_leaves[k % 3], Vector3(sin(a) * r, 13.5 + rng.randf_range(-2.0, 3.5), cos(a) * r), Vector3(sc, sc * 0.75, sc), Vector3(0, rng.randf() * TAU, 0))
 		leaf_collider(tree_body, (tree_body.get_child(tree_body.get_child_count() - 1) as Node3D).position, sc)
 	cylinder_collider(tree_body, 2.6, 10.0)
 	# the nest: a woven ring with a glowing egg
@@ -226,7 +305,7 @@ func _shrine() -> void:
 		var r: float = 4.65 + 0.35 * absf(sin(k2 * 1.7))
 		var p2 := Vector2(SHRINE.x + sin(a2) * r, SHRINE.y + cos(a2) * r)
 		var big: float = 0.32 + 0.34 * absf(sin(k2 * 2.9))
-		part(fallen, _rock_meshes[k2 % 4], _rock_mat, Vector3(p2.x, surface_y(p2.x, p2.y) - big * 0.12, p2.y), Vector3(big * 1.35, big, big * 1.1), Vector3(0, k2 * 1.3, 0))
+		part(fallen, _rock_meshes[[0, 7, 1, 10, 0, 4, 7][k2 % 7]], _rock_mat, Vector3(p2.x, surface_y(p2.x, p2.y) - big * 0.10, p2.y), Vector3(big * 1.35, big, big * 1.1), Vector3(0, k2 * 1.3, 0))
 	# the Emberblade is not up here: an empty stone says where it went (VillageBuild._shrine, Barrow)
 	# worn steps climbing the hill from the village side, each a deep block let into the slope
 	var way: Array[Vector3] = shrine_steps()
@@ -270,7 +349,9 @@ func _bridge() -> void:
 	for sz: float in [-1.6, 1.6]:
 		part(west, MeshKit.tube(PackedVector3Array([Vector3(37.0, 1.2, sz), Vector3(39.0, 1.0, sz), Vector3(41.0, 1.2, sz), Vector3(43.1, 1.0, sz), Vector3(45.2, 1.2, sz), Vector3(46.8, 0.2, sz)]), [0.035, 0.035, 0.035, 0.035, 0.035, 0.03], 6), Mats.toon(Color(0.75, 0.62, 0.40), {"kind": "rope", "outline": 0.008}))
 	# the gorge itself: rim, strata, mist, the waterfall, what hangs from the stubs (world_chasm.gd)
-	add_child(WorldChasm.new(self))
+	var chasm := WorldChasm.new(self)
+	add_child(chasm)
+	river.into_gorge(chasm)
 	signpost(34.5, 3.4, -0.9, "EAST: Sunreach Field.\n\nBridge down. Awaiting repairs.")
 
 
@@ -342,26 +423,6 @@ func scatter(extent: float, trees: int, rocks: int, bushes: int) -> void:
 	_scattering = true
 	super.scatter(extent, trees, rocks, bushes)
 	_scattering = false
-
-
-## The height of the ground as it is drawn and walked on: the terrain mesh is flat between its grid points,
-## so on a slope it lies a little under (or over) what height_at says.
-func surface_y(x: float, z: float) -> float:
-	var fx: float = clampf((x / size + 0.5) * res, 0.0, res - 0.001)
-	var fz: float = clampf((z / size + 0.5) * res, 0.0, res - 0.001)
-	var i: int = int(floor(fx))
-	var j: int = int(floor(fz))
-	var u: float = fx - i
-	var w: float = fz - j
-	var x0: float = (float(i) / res - 0.5) * size
-	var x1: float = (float(i + 1) / res - 0.5) * size
-	var z0: float = (float(j) / res - 0.5) * size
-	var z1: float = (float(j + 1) / res - 0.5) * size
-	if u + w <= 1.0:
-		var h00: float = height_at(x0, z0)
-		return h00 + u * (height_at(x1, z0) - h00) + w * (height_at(x0, z1) - h00)
-	var h11: float = height_at(x1, z1)
-	return h11 + (1.0 - u) * (height_at(x0, z1) - h11) + (1.0 - w) * (height_at(x1, z0) - h11)
 
 
 ## Hearthvale's flowers stand on stems that reach the ground (a bare rosette at grass height reads as a leaf

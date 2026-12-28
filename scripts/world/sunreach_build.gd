@@ -46,7 +46,7 @@ static func mat(id: String) -> ShaderMaterial:
 		"lamp":
 			m = Mats.toon(Color(1.0, 0.6, 0.15), {"emission": Color(0.7, 0.3, 0.05), "outline": 0.006})
 		"leaf":
-			m = Mats.toon(Color(0.36, 0.56, 0.22), {"color2": Color(0.20, 0.36, 0.14), "gradient": 1.0, "outline": 0.02, "outline_color": Color(0.10, 0.17, 0.07), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10})
+			m = Foliage.mat(Color(0.34, 0.54, 0.21), {"flutter": 0.02})
 		"pot":
 			m = Mats.toon(Color(0.76, 0.42, 0.25), {"kind": "pottery", "outline": 0.012, "grain": 0.3, "grain_scale": 5.0})
 		"soil":
@@ -349,7 +349,7 @@ static func window(n: Node3D, pos: Vector3, w: float, h: float, frame: Material,
 
 
 static func _tuft() -> Mesh:
-	return WorldProps.mesh("sr_tuft", func() -> Mesh: return MeshKit.blob(17, 0.34, 2.2, 0.4))
+	return Foliage.clump(17, Foliage.BROAD, 0.62, 34, 0.34, 2.2, 0.4)
 
 
 static func _bloom() -> Mesh:
