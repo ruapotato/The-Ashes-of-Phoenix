@@ -118,7 +118,11 @@ func wood(wing: String = "gate") -> ShaderMaterial:
 
 
 func stone(wing: String) -> ShaderMaterial:
-	return wood(wing)
+	if wing != "guard":
+		return wood(wing)
+	return _mat("stone_guard", func() -> ShaderMaterial:          # (the one wing whose stone has the colour of planks, and was drawn as planks)
+		var w: Dictionary = LOOKS[wing]
+		return Mats.toon((w["light"] as Color).lerp(w["dark"], 0.30), {"color2": (w["light"] as Color).lerp(w["dark"], 0.05), "gradient": 1.0, "outline": 0.012, "grain": 0.34, "grain_scale": 3.4, "shade_soft": 0.12, "kind": "stone"}))
 
 
 func char_wood() -> ShaderMaterial:

@@ -486,11 +486,26 @@ func rings(wing: String, heart: Vector2, _width: float = 0.42) -> ShaderMaterial
 	return m
 
 
+func _underneath(laid: int) -> int:
+	return 1 if laid == 6 else (3 if laid == 4 else 0)
+
+
 func wood(wing: String = "well") -> ShaderMaterial:
 	return _mat("ucut_" + wing, func() -> ShaderMaterial:
 		var w: Dictionary = LOOK[wing]
 		var a: Color = (w["f_light"] as Color).lerp(w["f_dark"], 0.35)
 		return Mats.toon(a, {"color2": (w["f_light"] as Color).lerp(w["trim"], 0.25), "gradient": 1.0, "outline": 0.012, "grain": 0.32, "grain_scale": 3.4, "shade_soft": 0.12}))
+
+
+## Dressed stone and brickwork. Said outright, because brick is the colour of planks, and by its colour alone it was drawn as planks.
+func stone(wing: String) -> ShaderMaterial:
+	return _mat("ustone_" + wing, func() -> ShaderMaterial:
+		var w: Dictionary = LOOK[wing]
+		var a: Color = (w["f_light"] as Color).lerp(w["f_dark"], 0.35)
+		var o := {"color2": (w["f_light"] as Color).lerp(w["trim"], 0.25), "gradient": 1.0, "outline": 0.012, "grain": 0.32, "grain_scale": 3.4, "shade_soft": 0.12, "kind": "stone"}
+		if wing == "brick":
+			o.merge({"kind": "masonry", "unit": 0.30, "color2": (w["f_light"] as Color).lerp(w["trim"], 0.12)}, true)
+		return Mats.toon(a, o))
 
 
 func wax() -> ShaderMaterial:

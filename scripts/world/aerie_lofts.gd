@@ -39,6 +39,7 @@ var b_sail: Broken
 var bag_it: Interactable
 var wedge_it: Interactable
 var loft_gate: StaticBody3D
+var dry_lock: StaticBody3D
 var _bags: Array = []
 var _rig: Node3D
 var _gate_up := 0.0
@@ -486,7 +487,13 @@ func _tick_sails(delta: float) -> void:
 		return
 	# the wedge is kicked in under a gate that is up, or from beyond it: not through the bars from the loft
 	var who: EmberPlayer = player()
-	wedge_it.enabled = not done("loftgate") and (_gate_up > 3.5 or (who != null and who.global_position.z < loft_gate.position.z - 0.3))
+	var beyond: bool = who != null and who.global_position.z < loft_gate.position.z - 0.3
+	wedge_it.enabled = not done("loftgate") and (_gate_up > 3.5 or beyond)
+	# and nobody turns a key in a lock two metres behind a shut gate
+	if dry_lock != null and not done("l_dry"):
+		for c in dry_lock.get_children():
+			if c is Interactable:
+				(c as Interactable).enabled = _gate_up > 2.0 or beyond
 	var full: bool = loft_vent.open and seen(b_sail)
 	var want := 0.0
 	if done("loftgate"):
@@ -509,7 +516,7 @@ func _tick_sails(delta: float) -> void:
 func _build_drying() -> void:
 	var r: Room = enter("dry")
 	r.back = Vector3(28, D2 + 0.3, -6.0)             # (a fight lost begins again outside the doors)
-	way_lock("sails", "dry", "l_dry", 0.62)
+	dry_lock = way_lock("sails", "dry", "l_dry", 0.62)
 	dry_in = way_door("sails", "dry", false, 0.92)
 	dry_out = way_door("dry", "ropes", not done("patches"), 0.3)
 	for k in 4:

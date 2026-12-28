@@ -1053,7 +1053,7 @@ func _s_bells() -> bool:
 	# round the three of them, quickly
 	for i: int in [2, 1, 0]:
 		var b: Vector3 = f.BELLS[i]
-		var from: Vector3 = b + [Vector3(1.3, 0, 0), Vector3(-1.4, 0, 0), Vector3(0, 0, -1.8)][i]
+		var from: Vector3 = b + [Vector3(1.3, 0, 0), Vector3(-1.4, 0, 0), Vector3(1.6, 0, 0)][i]
 		if not await go(from, 0.35):
 			return false
 		await aim(b)

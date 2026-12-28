@@ -77,7 +77,12 @@ func _well() -> void:
 			for i in 33:
 				var a: float = OFF + 0.34 + (TAU - 0.68) * i / 32.0
 				pts.append(WELL + Vector3(cos(a) * (RIM + 0.15), y, sin(a) * (RIM + 0.15)))
-			rail(pts, "well")
+			if k == 3:           # (open where the plank goes out to the bell-rope)
+				var post := func(deg: float) -> Vector3: return WELL + Vector3(cos(deg_to_rad(deg)) * (RIM + 0.15), y, sin(deg_to_rad(deg)) * (RIM + 0.15))
+				rail(PackedVector3Array([pts[0], pts[1], post.call(81.5)]), "well")
+				rail(PackedVector3Array([post.call(98.5)]) + pts.slice(4), "well")
+			else:
+				rail(pts, "well")
 		# the stair, winding once from floor to floor
 		if k > 0 and k < 3:
 			_flight(y)

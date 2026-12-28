@@ -537,6 +537,18 @@ func rings(wing: String, heart: Vector2, _width: float = 0.42) -> ShaderMaterial
 	return m
 
 
+## Seen from below, every floor of it is only ash-caked stone.
+func underside(_floor: Material) -> Material:
+	var w: Dictionary = LOOK["ash"]
+	return _mat("under_ash", func() -> ShaderMaterial:
+		var u := ShaderMaterial.new()
+		u.shader = load("res://shaders/underside.gdshader")
+		u.set_shader_parameter("col_lo", w["dark"])
+		u.set_shader_parameter("col_hi", w["light"])
+		u.set_shader_parameter("how", 3)
+		return u)
+
+
 func wood(wing: String = "ash") -> ShaderMaterial:
 	var w: Dictionary = LOOK[wing]
 	return _tint_for(wing, "cut", (w["light"] as Color).lerp(w["dark"], 0.35), {"color2": (w["light"] as Color).lerp(w["dark"], 0.08), "grain_scale": 3.2, "pale": 0.55})
