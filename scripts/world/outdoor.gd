@@ -289,9 +289,20 @@ var patient := false
 
 ## Waits for work done on other cores: there and then, or, if somebody is watching, with the picture going on.
 func finished(group: int) -> void:
+	_at_work = group
 	while patient and not WorkerThreadPool.is_group_task_completed(group):
 		await Engine.get_main_loop().process_frame
 	WorkerThreadPool.wait_for_group_task_completion(group)
+	_at_work = -1
+
+
+var _at_work := -1
+
+
+## Not taken away while others are still working on it (the window shut, or Continue chosen, before the village behind the title stood).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _at_work >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_at_work)
 
 
 ## The leaves that go with a colour: red and orange trees have three-pointed ones, the rest oval.

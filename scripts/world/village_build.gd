@@ -51,14 +51,11 @@ func _init(village: Village) -> void:
 	v = village
 	name = "Works"
 	v.child_entered_tree.connect(_on_child)
-	_huts()
-	_well()
-	_pond()
-	_roost_climb()
-	_perch_run()
-	_shrine()
-	_gate()
-	_sunstones()
+
+
+## All there is to do, in order (see Village.steps).
+func steps() -> Array[Callable]:
+	return [_huts, _well, _pond, _roost_climb, _perch_run, _shrine, _gate, _sunstones]
 
 
 # ---------------------------------------------------------------- shared helpers

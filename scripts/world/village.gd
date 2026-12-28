@@ -15,6 +15,7 @@ var _gold: ShaderMaterial
 var _scattering := false
 var river: VillageRiver
 var leaves: MultiMesh          # the Roost's fallen leaves, each seated on the ground under it
+var _days: WorldVillage
 var works: VillageBuild        # doors, roofs, the well, the pond, the courses, the north gate (village_build.gd)
 
 ## Set by whoever sends Ember back here, when the place she left has more than one way out.
@@ -35,7 +36,7 @@ func steps() -> Array[Callable]:
 		func() -> void:
 			size = VillageLand.SIZE
 			res = VillageLand.RES
-			VillageLand.ready()
+			await VillageLand.ready(self if patient else null)
 			kill_y = -14.0,
 		func() -> void:
 			setup(31)
@@ -57,15 +58,20 @@ func steps() -> Array[Callable]:
 	out.append_array([_roost, _shrine, _bridge, _people, _details,
 		func() -> void: add_child(VillagePeaks.new(self)),
 		# the north road ends at a gate, not at a line in the grass: see VillageBuild._gate
-		func() -> void:
-			works = VillageBuild.new(self)
-			add_child(works)
-			exit_to("field", 72.0, 0.0, 6.0)
-			# daily life, errands, the old high span back over the gorge (scripts/world/world_village.gd)
-			set_meta("world_from", get_child_count())] as Array[Callable])
+		func() -> void: works = VillageBuild.new(self)] as Array[Callable])
+	for k in 8:
+		out.append(func() -> void: works.steps()[k].call())
+	out.append(func() -> void:
+		add_child(works)
+		exit_to("field", 72.0, 0.0, 6.0)
+		# daily life, errands, the old high span back over the gorge (scripts/world/world_village.gd)
+		set_meta("world_from", get_child_count()))
 	if not GameState.bare:
+		out.append(func() -> void: _days = WorldVillage.new(self))
+		for k in 5:
+			out.append(func() -> void: _days.steps()[k].call())
 		out.append_array([
-			func() -> void: add_child(WorldVillage.new(self)),
+			func() -> void: add_child(_days),
 			func() -> void: add_child(HollowDoor.new(self)),
 			func() -> void: add_child(GorgeStair.new(self)),
 			func() -> void: add_child(AfterVillage.new(self))] as Array[Callable])
@@ -123,7 +129,7 @@ func build_terrain() -> void:
 		var rows: Array = []
 		rows.resize(res + 1)
 		var id: int = WorkerThreadPool.add_group_task(_measure_row.bind(rows), res + 1, -1, true, "hearthvale ground")
-		WorkerThreadPool.wait_for_group_task_completion(id)
+		await finished(id)
 		var verts := PackedVector3Array()
 		var uvs := PackedVector2Array()
 		var cols := PackedColorArray()

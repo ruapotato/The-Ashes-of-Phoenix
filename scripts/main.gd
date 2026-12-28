@@ -62,6 +62,7 @@ func _ready() -> void:
 	add_to_group("main")
 	Settings.boot()
 	_build_sky()
+	_unpack()
 	player = EmberPlayer.new()
 	player.name = "Ember"
 	add_child(player)
@@ -107,7 +108,18 @@ const STEP_US := 12000                    # how long the making may hold up a fr
 func _exit_tree() -> void:
 	MeshKit.holding = false
 	if _making != null:
-		_making.free()
+		_making.queue_free()
+
+
+## The smooth parts of Ember (SdfMesher) take twelve seconds to work out, and used to be worked out at the first start of all. They
+## lie ready in assets/smooth_parts, each named by the source it was made from, and are put where SdfMesher looks. If that source has
+## been changed since, they are not the ones it asks for, and it makes its own as before: then run tools/bake_smooth.tscn.
+static func _unpack() -> void:
+	var from := "res://assets/smooth_parts/"
+	DirAccess.make_dir_recursive_absolute("user://sdf_cache")
+	for f: String in DirAccess.get_files_at(from):
+		if f.ends_with(".res") and not FileAccess.file_exists("user://sdf_cache/" + f):
+			DirAccess.copy_absolute(from + f, "user://sdf_cache/" + f)
 
 
 ## A script, compiled on another core while the picture goes on. (If it is already on its way, waits for that.)
