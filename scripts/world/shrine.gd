@@ -1697,7 +1697,8 @@ func _process(delta: float) -> void:
 				_said[key] = true
 				GameState.show_message(str(o[2]))
 	# the reed gallery seals until it is cleared
-	if _reed_state == 0 and _in(p, 19.0, 45.0, -41.5, -66.0):
+	# (the drowned cells lie right under it)
+	if _reed_state == 0 and _in(p, 19.0, 45.0, -41.5, -66.0) and p.y > -0.5:
 		_start_reeds()
 	elif _reed_state == 1:
 		var left: int = 0
