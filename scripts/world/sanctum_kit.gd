@@ -80,7 +80,7 @@ func _chain(top: Vector3, length: float) -> void:
 	var n: int = int(length / 0.17)
 	var st := SurfaceTool.new()        # (one mesh for the lot: there are a great many links in this house)
 	for i in n:
-		st.append_from(link, 0, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, -i * 0.17, 0)))
+		MeshKit.add(st, link, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, -i * 0.17, 0)))
 	_part(_root, st.commit(), iron, top)
 	_part(_root, MeshKit.ring(0.2, 0.2, Vector2(0.04, 0.05), 14), iron, top - Vector3(0, n * 0.17 + 0.16, 0)).rotation.x = PI / 2.0
 
@@ -624,7 +624,7 @@ func _crown_light(top: Vector3, y: float, r: float = 1.5, reach: float = 17.0, e
 	var link: ArrayMesh = MeshKit.ring(0.09, 0.14, Vector2(0.03, 0.03), 8, 5)
 	var st := SurfaceTool.new()
 	for i in n:
-		st.append_from(link, 0, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, 1.6 + i * 0.20, 0)))
+		MeshKit.add(st, link, Transform3D(Basis.from_euler(Vector3(PI / 2.0, (PI / 2.0) * (i % 2), 0)), Vector3(0, 1.6 + i * 0.20, 0)))
 	_part(hold, st.commit(), iron, Vector3.ZERO)
 	_part(hold, MeshKit.ring(r, r, Vector2(0.09, 0.11), 30, 6), iron, Vector3.ZERO)
 	_part(hold, MeshKit.ring(r, r, Vector2(0.11, 0.03), 30, 6), _gold, Vector3(0, 0.12, 0))

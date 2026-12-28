@@ -51,14 +51,11 @@ func _init(village: Village) -> void:
 	v = village
 	name = "Works"
 	v.child_entered_tree.connect(_on_child)
-	_huts()
-	_well()
-	_pond()
-	_roost_climb()
-	_perch_run()
-	_shrine()
-	_gate()
-	_sunstones()
+
+
+## All there is to do, in order (see Village.steps).
+func steps() -> Array[Callable]:
+	return [_huts, _well, _pond, _roost_climb, _perch_run, _shrine, _gate, _sunstones]
 
 
 # ---------------------------------------------------------------- shared helpers
@@ -351,7 +348,7 @@ func _well() -> void:
 	var paving: ArrayMesh = MeshKit.build(verts, uvs, idx)
 	v.part(well, paving, stone_m)
 	var pcs := CollisionShape3D.new()
-	pcs.shape = paving.create_trimesh_shape()
+	pcs.shape = MeshKit.trimesh(paving)
 	(pcs.shape as ConcavePolygonShape3D).backface_collision = true
 	well.add_child(pcs)
 	# the wall: its outside, the flat rim on top, and the shaft going down into the dark

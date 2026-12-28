@@ -177,7 +177,7 @@ func build_terrain() -> void:
 			var mesh := ArrayMesh.new()
 			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _land_arrays[k])
 			_land_meshes.append(mesh)
-			_land_shapes.append(mesh.create_trimesh_shape())
+			_land_shapes.append(MeshKit.trimesh(mesh))
 		_land_arrays.clear()
 	var body := StaticBody3D.new()
 	body.name = "Land"
@@ -462,7 +462,7 @@ func _watchtower() -> void:
 	var ramp_mat := Mats.toon(Color(0.62, 0.58, 0.52), {"outline": 0.0, "double_sided": true, "tile_size": 0.9, "grain": 0.2})
 	part(t, ramp, ramp_mat)
 	var rc := CollisionShape3D.new()
-	rc.shape = ramp.create_trimesh_shape()
+	rc.shape = MeshKit.trimesh(ramp)
 	(rc.shape as ConcavePolygonShape3D).backface_collision = true
 	t.add_child(rc)
 	var wood := Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})

@@ -42,6 +42,19 @@ const AREA_THEME := {"village": "village", "hollow": "northvale", "field": "fiel
 	"ashlands": "grounds", "glasshouse": "sanctum", "gorge": "nestwood"}
 ## Doors that already exist, to places that do not yet.
 const UNBUILT: Array[String] = []
+## The script that makes each place (scripts/world/<name>.gd). Main names none of them itself: naming one means compiling it, and
+## all it names in turn, before the title can be shown. They are read behind the title and in play instead (_read_ahead).
+const AREA_FILE := {"village": "village", "hollow": "meadow", "field": "field", "town": "town", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "pyre", "shore": "shore",
+	"ashlands": "ashlands", "gorge": "gorge",
+	"sanctum": "sanctum", "shrine": "shrine", "forge": "forge", "heartwood": "heartwood", "keep": "burntkeep", "aerie": "aerie", "understair": "understair", "thehollow": "hollow",
+	"seacave": "shore_cave", "mine": "pyre_mine", "glasshouse": "ash_glasshouse",
+	"home": "interior", "smithy": "interior", "house_maren": "interior", "house_pip": "interior", "house_tolle": "interior",      # Hearthvale's huts: the door leads back to the village
+	"sr_star": "sunreach_rooms", "sr_inn": "sunreach_rooms", "sr_foundry": "sunreach_rooms", "sr_dyer": "sunreach_rooms",      # houses in Sunreach
+	"afterhall": "after_hall",         # the Ring under the Roost, once it is all over
+	"barrow": "barrow"}                # under the hill shrine: down the well, out by the stone door
+const STEPPED: Array[String] = ["village"]          # (those that can be made a step at a time: Village.steps)
+## The ones that are one room, and are told which.
+const ROOM_FILES: Array[String] = ["interior", "sunreach_rooms"]
 const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "field", "town": "sunreach", "nestwood": "nestwood", "grounds": "keep_grounds", "canyon": "canyon", "pyre": "mount_pyre", "shore": "far_shore", "ashlands": "ashlands", "gorge": "gorge_floor"}
 
 
@@ -49,6 +62,7 @@ func _ready() -> void:
 	add_to_group("main")
 	Settings.boot()
 	_build_sky()
+	_unpack()
 	player = EmberPlayer.new()
 	player.name = "Ember"
 	add_child(player)
@@ -80,79 +94,136 @@ func _ready() -> void:
 	GameState.show_message("Hearthvale. Home.\n\nMove: {move}     Camera: {cam}\nJump: {jump}     Use / talk: {interact}     Talk to Flick: {hint}\nMap and errands: {map}     Music on / off: {mute_music}\n\n(Keyboard and mouse or a controller - the game follows whichever you touch.)")
 
 
+static var _read_in: Dictionary = {}      # path -> GDScript: read so far (and kept, or it would be read again)
+static var _took: Dictionary = {}         # place -> seconds it took to make, the last time
+var in_steps: bool = not Settings.testing()      # places are read and made bit by bit, with the mark turning (the tests want them there and then)
+var _reading := false                     # something is being read behind the play
+var _making: Node3D                       # a place that is not finished yet
+var _give_up := false                     # ...and is not wanted any more
+var _title_busy := false                  # the title's village is still being made
+const MARK_AFTER := 0.4                   # a change of place that takes longer than this many seconds shows the mark
+const STEP_US := 12000                    # how long the making may hold up a frame, if its steps are small enough
+
+
+func _exit_tree() -> void:
+	MeshKit.holding = false
+	if _making != null:
+		_making.queue_free()
+
+
+## The smooth parts of Ember (SdfMesher) take twelve seconds to work out, and used to be worked out at the first start of all. They
+## lie ready in assets/smooth_parts, each named by the source it was made from, and are put where SdfMesher looks. If that source has
+## been changed since, they are not the ones it asks for, and it makes its own as before: then run tools/bake_smooth.tscn.
+static func _unpack() -> void:
+	var from := "res://assets/smooth_parts/"
+	DirAccess.make_dir_recursive_absolute("user://sdf_cache")
+	for f: String in DirAccess.get_files_at(from):
+		if f.ends_with(".res") and not FileAccess.file_exists("user://sdf_cache/" + f):
+			DirAccess.copy_absolute(from + f, "user://sdf_cache/" + f)
+
+
+## A script, compiled on another core while the picture goes on. (If it is already on its way, waits for that.)
+func _read_script(file: String) -> GDScript:
+	var path: String = "res://scripts/%s.gd" % file
+	if not in_steps and not _read_in.has(path):
+		_read_in[path] = load(path)
+	if not _read_in.has(path):
+		ResourceLoader.load_threaded_request(path)
+	while not _read_in.has(path):
+		var st: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
+		if st != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			_read_in[path] = ResourceLoader.load_threaded_get(path) if st == ResourceLoader.THREAD_LOAD_LOADED else load(path)
+			break
+		await get_tree().process_frame
+	return _read_in[path]
+
+
+## Reads the rest of the game while the title is up, so that no place has to be waited for longer than it takes to make.
+func _read_ahead() -> void:
+	if _reading:
+		return
+	_reading = true
+	for file: String in ["ui/minimap", "ui/map_screen"]:
+		await _read_script(file)
+	for id: String in AREA_FILE:
+		await _read_script("world/" + str(AREA_FILE[id]))
+	_reading = false
+
+
+## Makes a place: all at once, or a step at a time if it can be made so (Village.steps) and there is somebody watching.
+func _make(target: String) -> Node3D:
+	var file: String = AREA_FILE[target]
+	var script: GDScript = await _read_script("world/" + file)
+	if file in ROOM_FILES:
+		return script.new(target)
+	if not in_steps or not file in STEPPED:
+		return script.new()
+	_making = script.new(false)
+	_making.set("patient", true)
+	var since: int = Time.get_ticks_usec()
+	for step: Callable in _making.call("steps"):
+		var t0: int = Time.get_ticks_usec()
+		await step.call()
+		if OS.get_cmdline_user_args().has("laps"):
+			print("       %-34s %d ms" % [step.get_method(), (Time.get_ticks_usec() - t0) / 1000])
+		if Time.get_ticks_usec() - since > STEP_US:
+			await get_tree().process_frame
+			since = Time.get_ticks_usec()
+		if _give_up:
+			_making.free()
+			_making = null
+			return null
+	var made: Node3D = _making
+	made.set("patient", false)
+	_making = null
+	return made
+
+
 ## Swap to another area ("village", "hollow", "sanctum" or "field") with a fade.
 func goto(target: String, instant: bool = false) -> void:
 	if _busy:
 		return
 	if not Rematch.allows(target):
 		return
+	if target == "meadow":
+		target = "hollow"
+	elif not AREA_FILE.has(target):
+		target = "village"
 	_busy = true
 	player.frozen = true
 	if not instant:
 		await create_tween().tween_property(hud, "fade", 1.0, 0.35).finished
+	GameState.clear_all_messages()          # (a page she had not finished with stays behind)
 	var prev: String = area_name
 	if area:
 		area.queue_free()
 		area = null               # (nobody may reach for it in the frame between: a freed area can close the game)
 		await get_tree().process_frame
-	match target:
-		"sanctum":
-			area = Sanctum.new()
-		"shrine":
-			area = Shrine.new()
-		"forge":
-			area = Forge.new()
-		"heartwood":
-			area = Heartwood.new()      # inside the Mother Tree
-		"keep":
-			area = BurntKeep.new()      # dungeon five, behind the great door of the grounds
-		"gorge":
-			area = Gorge.new()
-		"ashlands":
-			area = Ashlands.new()
-		"glasshouse":
-			area = AshGlasshouse.new()     # under the kiln in Lamp Row
-		"thehollow":
-			area = TheHollow.new()      # dungeon eight, under the Roost
-		"understair":
-			area = UnderStair.new()     # dungeon seven, under Sunreach: down the barred mouth by the Dawnbell
-		"hollow", "meadow":
-			target = "hollow"
-			area = Meadow.new()
-		"field":
-			area = Field.new()
-		"town":
-			area = Town.new()
-		"nestwood":
-			area = Nestwood.new()
-		"canyon":
-			area = Canyon.new()
-		"aerie":
-			area = Aerie.new()
-		"shore":
-			area = FarShore.new()
-		"seacave":
-			area = SeaCave.new()
-		"pyre":
-			area = MountPyre.new()
-		"mine":
-			area = PyreMine.new()       # Number Two, under Cinderford
-		"grounds":
-			area = KeepGrounds.new()    # inside the Burnt Keep's walls
-		"home", "smithy", "house_maren", "house_pip", "house_tolle":
-			area = Interior.new(target)      # inside a Hearthvale hut; its door leads back to the village
-		"sr_star", "sr_inn", "sr_foundry", "sr_dyer":
-			area = SunreachRoom.new(target)  # inside a house in Sunreach; its door leads back to the city
-		"afterhall":
-			area = AfterHall.new()           # the Ring under the Roost, once it is all over
-		"barrow":
-			area = Barrow.new()              # under the hill shrine: down the well, out by the stone door
-		_:
-			target = "village"
-			area = Village.new()
+	if in_steps and float(_took.get(target, 9.0)) > MARK_AFTER:
+		hud.loading = true
+		for i in 2:
+			await get_tree().process_frame          # (it has to be on the screen before the work begins)
+	var began: int = Time.get_ticks_msec()
+	MeshKit.holding = true
+	var made: Node3D = await _make(target)
+	if made == null:
+		MeshKit.holding = false
+		_busy = false
+		hud.loading = false
+		return
+	area = made
 	area.name = "Area"
 	area_name = target
 	add_child(area)
+	MeshKit.holding = false
+	_took[target] = (Time.get_ticks_msec() - began) / 1000.0
+	hud.loading = false
+	await _arrive(prev, instant)
+
+
+## She is set down in the place that has just been made (or, from the title, in the one that was behind it).
+func _arrive(prev: String, instant: bool) -> void:
+	var target: String = area_name
 	var spawn: Array = Rematch.place(area.spawn_for(prev))
 	player.global_position = spawn[0]
 	player.rotation.y = spawn[1]
@@ -174,7 +245,7 @@ func goto(target: String, instant: bool = false) -> void:
 		GameState.flags["seen_" + str(AREA_PLACE[target])] = true
 	# progress is saved whenever she arrives somewhere under the open sky, or steps into a dungeon
 	# (a dungeon then saves again by itself at every milestone: see Dungeon.mark)
-	if area is Outdoor or area is Meadow:
+	if area is Outdoor or target == "hollow":
 		GameState.area = target
 		GameState.dungeon = ""
 		if GameState.late_goal() != "":
@@ -226,10 +297,26 @@ func _show_title() -> void:
 	GameState.new_game()
 	GameState.set_time(TITLE_HOUR)
 	hud.show_title(has_save)
-	hud.menu.fade = 1.0
-	await goto("village", true)
 	player.frozen = true
 	player.visible = false
+	# (only one of the three is ever chosen: the other two are still joined if the title comes up again)
+	if not hud.menu.continue_chosen.is_connected(_on_continue):
+		hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
+	if not hud.menu.new_game_chosen.is_connected(_on_new_game):
+		hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
+	hud.menu.unbuilt = UNBUILT
+	if not hud.menu.chapter_chosen.is_connected(_on_chapter):
+		hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
+	_update_audio()
+	# the name and the choices are there at once; Hearthvale is built behind them, and comes up out of the dark when it stands
+	hud.menu.veil = 1.0
+	hud.menu.mark = 1.0
+	_title_busy = true
+	await goto("village", true)
+	_title_busy = false
+	if area == null:
+		return                       # (she has already chosen, and it is not wanted)
+	player.frozen = true
 	GameState.clear_all_messages()
 	_title_cam = Camera3D.new()
 	_title_cam.fov = 52.0
@@ -239,15 +326,10 @@ func _show_title() -> void:
 	_orbit_title(0.0)
 	_title_cam.make_current()
 	_update_audio()
-	# (only one of the three is ever chosen: the other two are still joined if the title comes up again)
-	if not hud.menu.continue_chosen.is_connected(_on_continue):
-		hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
-	if not hud.menu.new_game_chosen.is_connected(_on_new_game):
-		hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
-	hud.menu.unbuilt = UNBUILT
-	if not hud.menu.chapter_chosen.is_connected(_on_chapter):
-		hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
-	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
+	var up := create_tween().set_parallel()
+	up.tween_property(hud.menu, "veil", 0.0, 1.2)
+	up.tween_property(hud.menu, "mark", 0.0, 0.4)
+	_read_ahead()
 
 
 func _orbit_title(delta: float) -> void:
@@ -258,10 +340,23 @@ func _orbit_title(delta: float) -> void:
 
 
 ## Fades the title to black and hands the screen back to the game (still black: the caller fades in).
-func _leave_title() -> void:
+## `keep`: the village behind it is wanted, also if it is not finished yet.
+func _leave_title(keep: bool) -> void:
+	_give_up = not keep
 	await create_tween().tween_property(hud.menu, "fade", 1.0, 0.5).finished
 	hud.fade = 1.0
 	hud.end_title()
+	hud.loading = _title_busy or _reading
+	while _title_busy:
+		await get_tree().process_frame
+	_give_up = false
+	hud.menu.veil = 0.0
+	hud.menu.mark = 0.0
+	if in_steps:
+		for file: String in ["ui/minimap", "ui/map_screen"]:
+			await _read_script(file)
+	hud.loading = false
+	_read_ahead()
 	if _title_cam:
 		_title_cam.queue_free()
 		_title_cam = null
@@ -272,7 +367,7 @@ func _leave_title() -> void:
 
 
 func _on_continue() -> void:
-	await _leave_title()
+	await _leave_title(false)
 	if not GameState.load_game():
 		await _begin_new_game()
 		return
@@ -285,7 +380,7 @@ func _on_continue() -> void:
 
 ## Begins at a chapter, in a save of its own (n = -1: goes on from where the last one was left).
 func _on_chapter(n: int) -> void:
-	await _leave_title()
+	await _leave_title(false)
 	Chapters.real_save = GameState.save_path
 	GameState.save_path = Chapters.SAVE
 	if n < 0 and GameState.load_game():
@@ -302,7 +397,7 @@ func _on_chapter(n: int) -> void:
 
 
 func _on_new_game() -> void:
-	await _leave_title()
+	await _leave_title(true)
 	await _begin_new_game()
 
 
@@ -311,7 +406,11 @@ func _begin_new_game() -> void:
 	GameState.new_game()
 	GameState.set_time(6.7)
 	GameState.set_objective(FIRST_GOAL)
-	await goto("village", true)
+	if area != null and area_name == "village":
+		_busy = true                 # the village behind the title was made for a journey just begun: it is this one's
+		await _arrive("", true)
+	else:
+		await goto("village", true)
 	player.frozen = true
 	await hud.play_cards(OPENING)
 	await _wake_up()
@@ -415,7 +514,7 @@ func _watch_fights(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	if Settings.probing:
-		Settings.probe(_busy or area == null or hud.cards_on or hud.fade > 0.5 or hud.menu.fade > 0.5)
+		Settings.probe(_busy or _reading or area == null or hud.cards_on or hud.fade > 0.5 or hud.menu.fade > 0.5)
 	if _title_cam:
 		_orbit_title(delta)
 	if area != null and is_instance_valid(area) and area.mood == "dungeon":
@@ -448,6 +547,9 @@ func _theme() -> String:
 
 ## Music and the steady ambient beds for where she is and the hour (weather and water are layered on by WorldLife).
 func _update_audio() -> void:
+	if hud.title_mode:
+		GameState.sfx("set_scene", ["title", {"wind": -30.0, "birds": -24.0}])
+		return
 	if area == null:
 		GameState.sfx("set_scene", ["", {}])
 		return

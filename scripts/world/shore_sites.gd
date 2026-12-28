@@ -94,7 +94,7 @@ func _lighthouse() -> void:
 	var ramp: ArrayMesh = MeshKit.build(verts, uvs, idx)
 	s.part(t, ramp, Mats.toon(Color(0.80, 0.76, 0.68), {"outline": 0.0, "double_sided": true, "tile_size": 0.8, "grain": 0.2}))
 	var rc := CollisionShape3D.new()
-	var rs: ConcavePolygonShape3D = ramp.create_trimesh_shape()
+	var rs: ConcavePolygonShape3D = MeshKit.trimesh(ramp)
 	rs.backface_collision = true
 	rc.shape = rs
 	t.add_child(rc)
@@ -552,8 +552,8 @@ func _shallows() -> void:
 	var body: Mesh = WorldProps.mesh("shore_fish", func() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0.16), Vector3(0, 0, 0.08), Vector3(0, 0, -0.04), Vector3(0, 0, -0.14)]), [Vector2(0.008, 0.012), Vector2(0.028, 0.055), Vector2(0.024, 0.050), Vector2(0.006, 0.012)], 7), 0, Transform3D.IDENTITY)
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.13), Vector3(0, 0, -0.22)]), [Vector2(0.004, 0.010), Vector2(0.004, 0.065)], 6), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0.16), Vector3(0, 0, 0.08), Vector3(0, 0, -0.04), Vector3(0, 0, -0.14)]), [Vector2(0.008, 0.012), Vector2(0.028, 0.055), Vector2(0.024, 0.050), Vector2(0.006, 0.012)], 7))
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0, -0.13), Vector3(0, 0, -0.22)]), [Vector2(0.004, 0.010), Vector2(0.004, 0.065)], 6))
 		return st.commit())
 	for e: Array in [[-10.0, -34.0], [14.0, -88.0], [-20.0, -58.0], [-62.0, 34.0], [-14.0, 30.0], [-30.0, 4.0], [66.0, 14.0], [24.0, 4.0], [70.0, -30.0], [6.0, 40.0], [-40.0, 60.0], [24.0, 84.0], [96.0, 20.0], [-6.0, 60.0]]:
 		var h3: float = s.height_at(e[0], e[1])

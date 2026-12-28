@@ -227,7 +227,7 @@ static func stone_body(area: Node3D, at: Vector3, mesh: ArrayMesh, material: Mat
 	mi.material_override = material
 	b.add_child(mi)
 	var cs := CollisionShape3D.new()
-	var sh: ConcavePolygonShape3D = mesh.create_trimesh_shape()
+	var sh: ConcavePolygonShape3D = MeshKit.trimesh(mesh)
 	sh.backface_collision = true
 	cs.shape = sh
 	b.add_child(cs)
@@ -255,7 +255,7 @@ static func shelf(body: StaticBody3D, line: PackedVector3Array, inward: Callable
 			idx.append_array(PackedInt32Array([a, a + 1, a + 6, a + 1, a + 7, a + 6]))
 	var mesh: ArrayMesh = MeshKit.build(verts, uvs, idx)
 	# (wound whichever way the line runs: the top has to face up)
-	var nrm: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var nrm: PackedVector3Array = MeshKit.arrays(mesh)[Mesh.ARRAY_NORMAL]
 	if nrm[7].y < 0.0:
 		for t in range(0, idx.size(), 3):
 			var s: int = idx[t]
@@ -267,7 +267,7 @@ static func shelf(body: StaticBody3D, line: PackedVector3Array, inward: Callable
 	mi.material_override = material
 	body.add_child(mi)
 	var cs := CollisionShape3D.new()
-	var sh: ConcavePolygonShape3D = mesh.create_trimesh_shape()
+	var sh: ConcavePolygonShape3D = MeshKit.trimesh(mesh)
 	sh.backface_collision = true
 	cs.shape = sh
 	body.add_child(cs)
@@ -422,7 +422,7 @@ static func hut(area: Node3D, at: Vector3, yaw: float, long: float, wide: float,
 		keel.append(Vector3(t * long * 1.01, up + wide * 0.92 * (1.0 - 0.30 * pow(absf(t), 3.0)) + 0.42 * (t * t if t > 0.0 else t * t * 0.7) * -0.15 + 0.05, 0))
 	WorldProps.part(b, MeshKit.tube(keel, even(13, Vector2(0.10, 0.07)), 6), mat("tar"))
 	var rv := PackedVector3Array()
-	for v: Vector3 in roof.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+	for v: Vector3 in MeshKit.arrays(roof)[Mesh.ARRAY_VERTEX]:
 		rv.append(Vector3(v.z, up - v.y, v.x))
 	var rc := CollisionShape3D.new()
 	var rs := ConvexPolygonShape3D.new()
@@ -457,9 +457,9 @@ static func _door_mesh() -> Mesh:
 		for i in 5:
 			var x: float = -0.40 + i * 0.20
 			var h: float = 1.52 + sqrt(maxf(0.0, 0.27 - x * x))
-			st.append_from(MeshKit.round_box(Vector3(0.19, h, 0.09), 0.025, 0.012, 60 + i), 0, Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5 + 0.02, 0)))
+			MeshKit.add(st, MeshKit.round_box(Vector3(0.19, h, 0.09), 0.025, 0.012, 60 + i), Transform3D(Basis.IDENTITY, Vector3(x, h * 0.5 + 0.02, 0)))
 		for y: float in [0.45, 1.45]:
-			st.append_from(MeshKit.round_box(Vector3(0.92, 0.12, 0.05), 0.02, 0.01, 70), 0, Transform3D(Basis.IDENTITY, Vector3(0, y, 0.06)))
+			MeshKit.add(st, MeshKit.round_box(Vector3(0.92, 0.12, 0.05), 0.02, 0.01, 70), Transform3D(Basis.IDENTITY, Vector3(0, y, 0.06)))
 		return st.commit())
 
 
@@ -485,12 +485,12 @@ static func nets(area: Node3D, a: Vector3, b: Vector3, tall: float = 2.0) -> voi
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i2 in n + 1:
-		st.append_from(MeshKit.tube(grid[i2], even(m + 1, 0.011), 3), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(grid[i2], even(m + 1, 0.011), 3))
 	for j2 in m + 1:
 		var row := PackedVector3Array()
 		for i3 in n + 1:
 			row.append(grid[i3][j2])
-		st.append_from(MeshKit.tube(row, even(n + 1, 0.026 if j2 == 0 else 0.011), 3), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(row, even(n + 1, 0.026 if j2 == 0 else 0.011), 3))
 	WorldProps.part(body, st.commit(), mat("net"))
 	for i4 in range(1, n, 2):
 		WorldProps.part(body, WorldProps.ball(), mat("cork"), (grid[i4] as PackedVector3Array)[0], Vector3(0.07, 0.05, 0.05))
@@ -518,12 +518,12 @@ static func lantern_cage() -> Mesh:
 	return WorldProps.mesh("shore_lantern_cage", func() -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		st.append_from(MeshKit.column([[0.15, 0.13, 0.13], [0.20, 0.10, 0.10], [0.28, 0.03, 0.03], [0.38, 0.015, 0.015]], 10), 0, Transform3D.IDENTITY)
-		st.append_from(MeshKit.column([[-0.22, 0.10, 0.10], [-0.17, 0.12, 0.12]], 10), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.column([[0.15, 0.13, 0.13], [0.20, 0.10, 0.10], [0.28, 0.03, 0.03], [0.38, 0.015, 0.015]], 10))
+		MeshKit.add(st, MeshKit.column([[-0.22, 0.10, 0.10], [-0.17, 0.12, 0.12]], 10))
 		for k in 5:
 			var a: float = TAU * k / 5.0
 			var o := Vector3(sin(a), 0, cos(a))
-			st.append_from(MeshKit.tube(PackedVector3Array([o * 0.12 - Vector3(0, 0.18, 0), o * 0.17, o * 0.12 + Vector3(0, 0.17, 0)]), even(3, 0.012), 4), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([o * 0.12 - Vector3(0, 0.18, 0), o * 0.17, o * 0.12 + Vector3(0, 0.17, 0)]), even(3, 0.012), 4))
 		return st.commit())
 
 

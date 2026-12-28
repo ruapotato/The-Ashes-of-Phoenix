@@ -639,7 +639,7 @@ static func bunch(list: Array) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for e: Array in list:
-		st.append_from(e[0], 0, e[1])
+		MeshKit.add(st, e[0], e[1])
 	return st.commit()
 
 

@@ -117,7 +117,7 @@ func _init(village: Village) -> void:
 		mi.material_override = rock
 		body.add_child(mi)
 		var cs := CollisionShape3D.new()
-		cs.shape = mesh.create_trimesh_shape()
+		cs.shape = MeshKit.trimesh(mesh)
 		body.add_child(cs)
 		add_child(body)
 	_build_mist()

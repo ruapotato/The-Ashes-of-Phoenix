@@ -83,10 +83,15 @@ func pick(id: String) -> bool:
 
 
 func wait_for(cond: Callable, max_frames: int = 900) -> bool:
-	for i in max_frames:
+	# (places are now read and made on other cores while frames go by, and without a window those go by by the thousand: so it is
+	# given some seconds of the clock as well)
+	var since: int = Time.get_ticks_msec()
+	var i := 0
+	while i < max_frames or Time.get_ticks_msec() - since < 20000:
 		if cond.call():
 			return true
 		await process_frame
+		i += 1
 	return cond.call()
 
 

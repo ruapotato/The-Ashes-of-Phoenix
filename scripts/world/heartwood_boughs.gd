@@ -91,7 +91,7 @@ func _make_sky() -> void:
 	add_child(_sky)
 	# the outside of the tree itself: only ever seen from out on the boughs (from within it has no back)
 	var trunk := MeshKit.column([[-70.0, 44, 42], [-40.0, 35, 34], [-10.0, 31, 31], [8.0, 29.5, 30], [16.4, 30, 31], [17.0, 27, 28], [16.8, 1, 1]], 60)
-	var arr: Array = trunk.surface_get_arrays(0)
+	var arr: Array = MeshKit.arrays(trunk)
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for i in uv.size():

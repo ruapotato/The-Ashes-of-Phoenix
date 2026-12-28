@@ -321,9 +321,9 @@ static func chair(kind: int) -> Mesh:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var add := func(m: Mesh, at: Vector3, rot: Vector3 = Vector3.ZERO) -> void:
-			st.append_from(m, 0, Transform3D(Basis.from_euler(rot), at))
+			MeshKit.add(st, m, Transform3D(Basis.from_euler(rot), at))
 		var bar := func(a: Vector3, b: Vector3, r: float) -> void:
-			st.append_from(MeshKit.tube(PackedVector3Array([a, (a + b) * 0.5, b]), [r, r * 1.15, r], 6), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([a, (a + b) * 0.5, b]), [r, r * 1.15, r], 6))
 		var w: float = [0.21, 0.20, 0.31, 0.17, 0.30][kind]
 		var h: float = [0.45, 0.46, 0.38, 0.52, 0.50][kind]
 		add.call(MeshKit.round_box(Vector3(w * 2.0 + 0.06, 0.055 if kind != 2 else 0.20, w * 2.0 + 0.04), 0.03, 0.012, kind), Vector3(0, h - (0.0 if kind != 2 else 0.06), 0))
@@ -352,7 +352,7 @@ static func chair(kind: int) -> Mesh:
 			4:
 				add.call(MeshKit.round_box(Vector3(w * 1.8, 1.05, 0.06), 0.03, 0.01, 4), Vector3(0, h + 0.66, -w - 0.05), Vector3(-0.09, 0, 0))
 				for k3 in 3:
-					st.append_from(MeshKit.gem(6, 0.5, 1.2, 0.8, 0.1), 0, Transform3D(Basis.from_scale(Vector3.ONE * (0.11 if k3 == 1 else 0.075)), Vector3((k3 - 1) * 0.22, top + 0.04 + (0.05 if k3 == 1 else 0.0), -w - 0.12)))
+					MeshKit.add(st, MeshKit.gem(6, 0.5, 1.2, 0.8, 0.1), Transform3D(Basis.from_scale(Vector3.ONE * (0.11 if k3 == 1 else 0.075)), Vector3((k3 - 1) * 0.22, top + 0.04 + (0.05 if k3 == 1 else 0.0), -w - 0.12)))
 				for sx4: float in [-1.0, 1.0]:
 					bar.call(Vector3(sx4 * w, h + 0.27, -w), Vector3(sx4 * (w + 0.03), h + 0.27, w), 0.035)
 					bar.call(Vector3(sx4 * w * 0.98, h, w * 0.9), Vector3(sx4 * (w + 0.03), h + 0.27, w * 0.92), 0.028)
@@ -370,11 +370,11 @@ static func dead_tree(v: int) -> Mesh:
 		var lean := Vector3(0.07 * sin(v * 2.0), 0, 0.06 * cos(v * 3.0))
 		var pts := MeshKit.bezier(Vector3(0, -0.05, 0), Vector3(0, 0.3, 0) - lean * 0.6, Vector3(0, 0.65, 0) + lean, Vector3(0, 1.0, 0) + lean * 1.3, 9)
 		var fat: Array = [0.062, 0.043, 0.038, 0.034, 0.031, 0.027, 0.023, 0.018, 0.012, 0.004]
-		st.append_from(CanyonKit.weathered(MeshKit.tube(pts, fat, 9), 0.006, Vector3(v * 7.0, 0, 0), 9.0), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, CanyonKit.weathered(MeshKit.tube(pts, fat, 9), 0.006, Vector3(v * 7.0, 0, 0), 9.0))
 		for k in 5:                                          # roots, let go of by the ground
 			var a: float = TAU * k / 5.0 + v
 			var o := Vector3(cos(a), 0, sin(a))
-			st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0.07, 0) + o * 0.02, o * 0.075 + Vector3(0, 0.022, 0), o * 0.16 - Vector3(0, 0.03, 0)]), [0.024, 0.017, 0.006], 6), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0.07, 0) + o * 0.02, o * 0.075 + Vector3(0, 0.022, 0), o * 0.16 - Vector3(0, 0.03, 0)]), [0.024, 0.017, 0.006], 6))
 		for k2 in 6 + v % 3:
 			var f: float = 0.36 + 0.085 * k2
 			var i: int = clampi(int(f * 9.0), 0, 8)
@@ -383,10 +383,10 @@ static func dead_tree(v: int) -> Mesh:
 			var o2 := Vector3(cos(a2), 0, sin(a2))
 			var long_: float = (0.26 - 0.14 * f) * (0.55 + 0.9 * hash1(k2 * 3.0 + v))
 			var tip: Vector3 = at + o2 * long_ + Vector3(0, long_ * 0.55, 0)
-			st.append_from(MeshKit.tube(PackedVector3Array([at, at + o2 * long_ * 0.45 + Vector3(0, long_ * 0.10, 0), tip]), [0.015, 0.010, 0.002], 5), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([at, at + o2 * long_ * 0.45 + Vector3(0, long_ * 0.10, 0), tip]), [0.015, 0.010, 0.002], 5))
 			if k2 % 2 == 0:
 				var mid: Vector3 = at + o2 * long_ * 0.5 + Vector3(0, long_ * 0.13, 0)
-				st.append_from(MeshKit.tube(PackedVector3Array([mid, mid + o2.rotated(Vector3.UP, 0.8) * long_ * 0.3 + Vector3(0, long_ * 0.3, 0), mid + o2.rotated(Vector3.UP, 1.0) * long_ * 0.5 + Vector3(0, long_ * 0.35, 0)]), [0.008, 0.005, 0.001], 4), 0, Transform3D.IDENTITY)
+				MeshKit.add(st, MeshKit.tube(PackedVector3Array([mid, mid + o2.rotated(Vector3.UP, 0.8) * long_ * 0.3 + Vector3(0, long_ * 0.3, 0), mid + o2.rotated(Vector3.UP, 1.0) * long_ * 0.5 + Vector3(0, long_ * 0.35, 0)]), [0.008, 0.005, 0.001], 4))
 		st.index()
 		return st.commit())
 
@@ -407,7 +407,7 @@ static func fulgurite(v: int) -> Mesh:
 				fat.append(r * (1.0 - 0.196 * (k + 1)) * (0.85 + 0.3 * hash1(seed_ + k)))
 				if deep_ > 0 and k > 0 and k < 4:
 					self_.call(self_, p, (way * 0.5 + Vector3(hash1(seed_ + k * 7.0) - 0.5, 0.25, hash1(seed_ + k * 11.0) - 0.5) * 1.8).normalized(), len_ * (0.55 - k * 0.07), r * 0.55, deep_ - 1, seed_ + k * 17.0 + 3.0)
-			st.append_from(MeshKit.tube(pts, fat, 6), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(pts, fat, 6))
 		grow.call(grow, Vector3(0, -0.06, 0), Vector3.UP, 1.0, 0.045, 2, v * 31.0 + 2.0)
 		st.index()
 		return st.commit())
@@ -717,14 +717,14 @@ static func column(parent: Node3D, foot: Vector3, r0: float, r1: float, tall: fl
 static func grey_one() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.append_from(CanyonKit.weathered(MeshKit.column([[-0.3, 0.62, 0.50], [0.2, 0.55, 0.45], [1.1, 0.40, 0.33], [1.9, 0.34, 0.26], [2.25, 0.36, 0.22], [2.42, 0.20, 0.15], [2.50, 0.09, 0.09]], 18), 0.04, Vector3.ZERO, 3.0), 0, Transform3D.IDENTITY)
-	st.append_from(MeshKit.column([[2.46, 0.07, 0.07], [2.56, 0.12, 0.13], [2.72, 0.145, 0.16], [2.86, 0.11, 0.12], [2.92, 0.03, 0.03]], 12), 0, Transform3D.IDENTITY)
+	MeshKit.add(st, CanyonKit.weathered(MeshKit.column([[-0.3, 0.62, 0.50], [0.2, 0.55, 0.45], [1.1, 0.40, 0.33], [1.9, 0.34, 0.26], [2.25, 0.36, 0.22], [2.42, 0.20, 0.15], [2.50, 0.09, 0.09]], 18), 0.04, Vector3.ZERO, 3.0))
+	MeshKit.add(st, MeshKit.column([[2.46, 0.07, 0.07], [2.56, 0.12, 0.13], [2.72, 0.145, 0.16], [2.86, 0.11, 0.12], [2.92, 0.03, 0.03]], 12))
 	for sx: float in [-1.0, 1.0]:
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(sx * 0.33, 2.24, 0), Vector3(sx * 0.42, 1.7, 0.04), Vector3(sx * 0.38, 1.05, 0.12), Vector3(sx * 0.36, 0.78, 0.15)]), [0.12, 0.09, 0.065, 0.03], 7), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.33, 2.24, 0), Vector3(sx * 0.42, 1.7, 0.04), Vector3(sx * 0.38, 1.05, 0.12), Vector3(sx * 0.36, 0.78, 0.15)]), [0.12, 0.09, 0.065, 0.03], 7))
 	for k in 6:
 		var a: float = TAU * k / 6.0 + 0.3
 		var o := Vector3(cos(a), 0, sin(a))
-		st.append_from(MeshKit.tube(PackedVector3Array([o * 0.11 + Vector3(0, 2.82, 0), o * 0.16 + Vector3(0, 3.0, 0), o * 0.19 + Vector3(0, 3.12 + 0.12 * (k % 2), 0)]), [0.032, 0.022, 0.004], 5), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([o * 0.11 + Vector3(0, 2.82, 0), o * 0.16 + Vector3(0, 3.0, 0), o * 0.19 + Vector3(0, 3.12 + 0.12 * (k % 2), 0)]), [0.032, 0.022, 0.004], 5))
 	st.index()
 	return st.commit()
 
@@ -754,17 +754,17 @@ static func litter(kind: int) -> Mesh:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		match kind:
 			3:                                          # half a cartwheel
-				st.append_from(MeshKit.ring(0.62, 0.62, Vector2(0.05, 0.06), 20, 6), 0, Transform3D.IDENTITY)
+				MeshKit.add(st, MeshKit.ring(0.62, 0.62, Vector2(0.05, 0.06), 20, 6))
 				for k in 6:
 					var a: float = TAU * k / 6.0
-					st.append_from(MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(cos(a), 0, sin(a)) * 0.6]), [0.035, 0.028], 5), 0, Transform3D.IDENTITY)
-				st.append_from(MeshKit.column([[-0.10, 0.10, 0.10], [0.10, 0.10, 0.10]], 10), 0, Transform3D.IDENTITY)
+					MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3.ZERO, Vector3(cos(a), 0, sin(a)) * 0.6]), [0.035, 0.028], 5))
+				MeshKit.add(st, MeshKit.column([[-0.10, 0.10, 0.10], [0.10, 0.10, 0.10]], 10))
 			4:                                          # fence, what is left of it
 				for k2 in 3:
-					st.append_from(MeshKit.tube(PackedVector3Array([Vector3(k2 * 0.8 - 0.8, -0.3, 0), Vector3(k2 * 0.8 - 0.8 + 0.06 * sin(k2 * 3.0), 0.75 - 0.15 * k2, 0.05)]), [0.05, 0.035], 6), 0, Transform3D.IDENTITY)
-				st.append_from(MeshKit.tube(PackedVector3Array([Vector3(-0.95, 0.42, 0.05), Vector3(0.85, 0.24, 0.05)]), [0.035, 0.03], 5), 0, Transform3D.IDENTITY)
+					MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(k2 * 0.8 - 0.8, -0.3, 0), Vector3(k2 * 0.8 - 0.8 + 0.06 * sin(k2 * 3.0), 0.75 - 0.15 * k2, 0.05)]), [0.05, 0.035], 6))
+				MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(-0.95, 0.42, 0.05), Vector3(0.85, 0.24, 0.05)]), [0.035, 0.03], 5))
 			5:                                          # a jar
-				st.append_from(CanyonKit.lathe([[-0.02, 0.0], [0.0, 0.20], [0.25, 0.36], [0.50, 0.33], [0.68, 0.17], [0.76, 0.21], [0.76, 0.16], [0.60, 0.12]], 14), 0, Transform3D.IDENTITY)
+				MeshKit.add(st, CanyonKit.lathe([[-0.02, 0.0], [0.0, 0.20], [0.25, 0.36], [0.50, 0.33], [0.68, 0.17], [0.76, 0.21], [0.76, 0.16], [0.60, 0.12]], 14))
 		st.index()
 		return st.commit())
 

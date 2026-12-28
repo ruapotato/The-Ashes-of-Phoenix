@@ -47,6 +47,9 @@ var fade := 0.0:
 		fade = v
 		queue_redraw()
 
+var veil := 0.0              # the title: how much of the village behind it is still hidden, 0..1
+var mark := 0.0              # ...and whether the mark turns that says it is still being built
+
 var _items: Array[Dictionary] = []
 var _rects: Array[Rect2] = []
 var _t := 0.0
@@ -469,15 +472,7 @@ func _pad(label: String) -> String:
 
 ## A teardrop flame, point up, standing s high on either side of c.
 func _flame(c: Vector2, s: float, outer: Color, inner: Color) -> void:
-	var fl := PackedVector2Array()
-	var fi := PackedVector2Array()
-	for i in 24:
-		var a: float = TAU * (i + 0.5) / 24.0
-		var v := Vector2(sin(a) * pow(sin(a * 0.5), 1.5) * s * 0.85, -cos(a) * s)
-		fl.append(c + v)
-		fi.append(c + Vector2(0, s * 0.30) + v * 0.58)
-	draw_colored_polygon(fl, outer)
-	draw_colored_polygon(fi, inner)
+	TitleArt.flame(self, c, s, outer, inner)
 
 
 func _centered(font: Font, c: Vector2, text: String, fs: int, col: Color, outline: int = 0, ocol: Color = DARK) -> void:
@@ -490,20 +485,7 @@ func _centered(font: Font, c: Vector2, text: String, fs: int, col: Color, outlin
 
 ## Capitals set wide apart, centred on c.
 func _spaced(font: Font, c: Vector2, text: String, fs: int, gap: float, col: Color, outline: int, ocol: Color) -> void:
-	var total := 0.0
-	var widths: Array[float] = []
-	for i in text.length():
-		var cw: float = font.get_string_size(text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		widths.append(cw)
-		total += cw + (gap if i < text.length() - 1 else 0.0)
-	for pass_ in 2:
-		var x: float = c.x - total * 0.5
-		for i in text.length():
-			if pass_ == 0 and outline > 0:
-				draw_string_outline(font, Vector2(x, c.y), text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, outline, ocol)
-			elif pass_ == 1:
-				draw_string(font, Vector2(x, c.y), text[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
-			x += widths[i] + gap
+	TitleArt.spaced(self, font, c, text, fs, gap, col, outline, ocol)
 
 
 ## A torn-edged, blotched sheet of parchment (the same paper as the map).
@@ -619,44 +601,7 @@ func _footer(back: String = "back") -> void:
 
 func _draw_title_root() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var w: float = size.x
-	var h: float = size.y
-	# the picture behind is dimmed at the top and the foot, so the words read
-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h * 0.5), Vector2(0, h * 0.5)]), PackedColorArray([Color(0.08, 0.02, 0.03, 0.78), Color(0.08, 0.02, 0.03, 0.78), Color(0.08, 0.02, 0.03, 0.0), Color(0.08, 0.02, 0.03, 0.0)]))
-	draw_polygon(PackedVector2Array([Vector2(0, h * 0.42), Vector2(w, h * 0.42), Vector2(w, h), Vector2(0, h)]), PackedColorArray([Color(0.06, 0.02, 0.03, 0.0), Color(0.06, 0.02, 0.03, 0.0), Color(0.06, 0.02, 0.03, 0.86), Color(0.06, 0.02, 0.03, 0.86)]))
-	# sparks drifting up
-	for i in 34:
-		var ph: float = fposmod(_t * (0.035 + fposmod(i * 0.37, 0.05)) + i * 0.173, 1.0)
-		var sx: float = fposmod(i * 0.618, 1.0) * w + sin(_t * 0.7 + i * 1.9) * 26.0
-		var sy: float = h * (1.05 - ph * 1.1)
-		var a: float = sin(ph * PI) * 0.75
-		draw_circle(Vector2(sx, sy), 1.6 + fposmod(i * 1.3, 2.0), Color(1.0, 0.55 + fposmod(i * 0.11, 0.3), 0.15, a))
-	var cx: float = w * 0.5
-	var ty: float = h * 0.30
-	# the emblem: a small fire with wings
-	var ec := Vector2(cx, ty - 138.0)
-	var flick: float = sin(_t * 5.0) * 1.5
-	for side: float in [-1.0, 1.0]:
-		for k in 5:
-			var a: float = deg_to_rad(8.0 + k * 17.0)
-			var ln: float = 78.0 - k * 9.0
-			var root := ec + Vector2(side * 8.0, 12.0 - k * 3.0)
-			var tip := root + Vector2(cos(a) * side, -sin(a)) * ln
-			var belly := root + Vector2(cos(a - 0.5) * side, -sin(a - 0.5)) * ln * 0.55
-			var back := root + Vector2(cos(a + 0.28) * side, -sin(a + 0.28)) * ln * 0.5
-			draw_colored_polygon(PackedVector2Array([root, belly, tip, back]), Color(0.45, 0.07, 0.02))
-			draw_colored_polygon(PackedVector2Array([root.lerp(tip, 0.12), belly.lerp(tip, 0.18), tip.lerp(root, 0.10), back.lerp(tip, 0.18)]), Color(1.0, 0.50 + k * 0.07, 0.12))
-	_flame(ec + Vector2(0, -6), 34.0 + flick, Color(0.45, 0.07, 0.02), Color(1.0, 0.62, 0.14))
-	_flame(ec + Vector2(0, 2), 17.0 + flick * 0.5, Color(1.0, 0.80, 0.30), Color(1.0, 0.95, 0.70))
-	# the name
-	_spaced(font, Vector2(cx, ty - 62.0), "THE ASHES OF", 30, 14.0, CREAM, 8, Color(0.16, 0.05, 0.03))
-	_spaced(font, Vector2(cx, ty + 44.0), "PHOENIX", 112, 10.0, Color(0.50, 0.10, 0.02, 0.55), 26, Color(0.50, 0.10, 0.02, 0.30))
-	_spaced(font, Vector2(cx, ty + 44.0), "PHOENIX", 112, 10.0, GOLD, 12, Color(0.20, 0.05, 0.02))
-	_spaced(font, Vector2(cx, ty + 41.0), "PHOENIX", 112, 10.0, Color(1.0, 0.86, 0.42, 0.55), 0, DARK)
-	var ry: float = ty + 72.0
-	draw_line(Vector2(cx - 250.0, ry), Vector2(cx - 16.0, ry), Color(GOLD, 0.8), 2.0, true)
-	draw_line(Vector2(cx + 16.0, ry), Vector2(cx + 250.0, ry), Color(GOLD, 0.8), 2.0, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(cx, ry - 7.0), Vector2(cx + 7.0, ry), Vector2(cx, ry + 7.0), Vector2(cx - 7.0, ry)]), GOLD)
+	TitleArt.draw(self, size, veil)
 	# the list
 	for i in _items.size():
 		var r: Rect2 = _rects[i]
@@ -679,8 +624,8 @@ func _draw_controls(sheet: Rect2) -> void:
 	var font: Font = ThemeDB.fallback_font
 	_heading(sheet, "CONTROLS")
 	var x0: float = sheet.position.x + 54.0
-	var x1: float = sheet.position.x + sheet.size.x * 0.41
-	var x2: float = sheet.position.x + sheet.size.x * 0.71
+	var x1: float = sheet.position.x + sheet.size.x * 0.44
+	var x2: float = sheet.position.x + sheet.size.x * 0.725
 	var y: float = sheet.position.y + 116.0
 	var pad: bool = GameState.pad_active
 	var style: String = GameState.pad_style()
@@ -700,7 +645,7 @@ func _draw_controls(sheet: Rect2) -> void:
 		elif need != "" and not GameState.has_item(need):
 			continue
 		rows.append(row)
-	var rh: float = clampf((sheet.end.y - 84.0 - y - 30.0) / maxf(1.0, rows.size()), 22.0, 34.0)
+	var rh: float = clampf((sheet.end.y - 96.0 - y - 32.0) / maxf(1.0, rows.size()), 20.0, 34.0)      # (the box ends above the line under it)
 	hi.size.y = 46.0 + rows.size() * rh
 	draw_rect(hi, Color(1.0, 0.72, 0.2, 0.20))
 	draw_rect(hi, Color(EMBER, 0.6), false, 1.5)
@@ -720,7 +665,7 @@ func _draw_controls(sheet: Rect2) -> void:
 		draw_string(font, Vector2(x1, y), str(GameState.KEY_LABELS[row[0]]), HORIZONTAL_ALIGNMENT_LEFT, x2 - x1 - 10.0, 17, kcol)
 		draw_string(font, Vector2(x2, y), pl, HORIZONTAL_ALIGNMENT_LEFT, sheet.end.x - 50.0 - x2, 17, pcol)
 		y += rh
-	_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 76.0), "The game follows whichever you touched last. New moves are added here as Ember learns them.", 14, Color(INK, 0.75))
+	_centered(font, Vector2(sheet.position.x + sheet.size.x * 0.5, sheet.end.y - 74.0), "The game follows whichever you touched last. New moves are added here as Ember learns them.", 14, Color(INK, 0.75))
 	_row(0)
 
 
@@ -732,6 +677,8 @@ func _draw() -> void:
 	if page == "root" and mode == Mode.TITLE:
 		_draw_title_root()
 	else:
+		if veil > 0.0:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(TitleArt.NIGHT, veil))
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.02, 0.03, 0.72 if mode == Mode.PAUSE else 0.80))
 		var sheet: Rect2 = _sheet()
 		_parchment(sheet)
@@ -764,5 +711,6 @@ func _draw() -> void:
 				for i in _items.size():
 					_row(i)
 				_footer()
+	TitleArt.mark(self, size, mark)
 	if fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))

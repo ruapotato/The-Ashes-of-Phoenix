@@ -106,7 +106,7 @@ func _water() -> void:
 		floats.collision_mask = 0
 		floats.position.y = -0.24
 		var cs := CollisionShape3D.new()
-		cs.shape = mi.mesh.create_trimesh_shape()
+		cs.shape = MeshKit.trimesh(mi.mesh)
 		(cs.shape as ConcavePolygonShape3D).backface_collision = true
 		floats.add_child(cs)
 		v.add_child(floats)
@@ -139,7 +139,7 @@ func pond(c: Vector2, r: float, y: float) -> void:
 
 ## The surface looks up, whichever way its triangles were wound.
 static func _up(mesh: ArrayMesh) -> ArrayMesh:
-	var a: Array = mesh.surface_get_arrays(0)
+	var a: Array = MeshKit.arrays(mesh)
 	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
 	var turned: bool = n[n.size() / 2].y < 0.0
 	for i in n.size():
@@ -397,7 +397,7 @@ func _bridge() -> void:
 	for k in n:
 		ti.append_array(PackedInt32Array([k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2]))
 	var walk := CollisionShape3D.new()
-	walk.shape = MeshKit.build(tv, tu, ti).create_trimesh_shape()
+	walk.shape = MeshKit.trimesh(MeshKit.build(tv, tu, ti))
 	(walk.shape as ConcavePolygonShape3D).backface_collision = true
 	b.add_child(walk)
 	for k in 22:

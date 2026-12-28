@@ -211,7 +211,7 @@ static func sink(area: Node, m: Mesh, b: Basis, at: Vector3) -> Vector3:
 	if not _made.has(key):
 		var box: AABB = m.get_aabb()
 		var low := PackedVector3Array()
-		for p: Vector3 in m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		for p: Vector3 in MeshKit.arrays(m)[Mesh.ARRAY_VERTEX]:
 			if p.y < box.position.y + box.size.y * 0.30:
 				low.append(p)
 		_made[key] = low

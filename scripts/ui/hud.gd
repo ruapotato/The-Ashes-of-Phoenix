@@ -9,17 +9,41 @@ signal quit_to_title
 var fade: float = 0.0:
 	set(v):
 		fade = v
-		if minimap != null:
-			minimap.modulate.a = 1.0 - clampf(v, 0.0, 1.0)
+		if _small != null:
+			_small.modulate.a = 1.0 - clampf(v, 0.0, 1.0)
 		queue_redraw()
 var _pulse := 0.0
 var map_open := false
 var pause_open := false
 ## True while the title screen is up: the play HUD is not drawn and nothing can be paused.
 var title_mode := false
-var map_screen: MapScreen
 var menu: GameMenu
-var minimap: Minimap           # the small round chart, bottom right
+## The map (a MapScreen) and the small round chart, bottom right (a Minimap). They know every place in the land by name, which would
+## bring all of it into the start of the game: so they are read and made when they are first wanted.
+var map_screen: Variant:
+	get:
+		if _map == null:
+			_map = (load(MAP_FILE) as GDScript).new()
+			_map.visible = false
+			add_child(_map)
+			move_child(_map, 1 if _small != null else 0)
+		return _map
+var minimap: Variant:
+	get:
+		if _small == null:
+			_small = (load(MINIMAP_FILE) as GDScript).new()
+			_small.set("hud", self)
+			_small.modulate.a = 1.0 - clampf(fade, 0.0, 1.0)
+			add_child(_small)
+			move_child(_small, 0)
+		return _small
+var _map: Control
+var _small: Control
+## True while a place is being made and the screen is dark: the mark turns (TitleArt).
+var loading := false:
+	set(v):
+		loading = v
+		queue_redraw()
 var _toast_seen := 0
 var _toast_t := 0.0
 var _toast_shown := ""
@@ -51,6 +75,8 @@ var _tip_gap := 1.5
 var _tip_from := Vector3.ZERO
 var _tip_walked := 0.0
 
+const MAP_FILE := "res://scripts/ui/map_screen.gd"
+const MINIMAP_FILE := "res://scripts/ui/minimap.gd"
 const HEARTS_ACROSS := 10
 const HEART_ROW := 38.0
 const TOAST_TIME := 3.5
@@ -90,14 +116,10 @@ func _ready() -> void:
 	add_to_group("hud")
 	_toast_seen = GameState.toast_serial
 	tips_on = not Settings.testing()
-	minimap = Minimap.new()
-	minimap.hud = self
-	add_child(minimap)
-	map_screen = MapScreen.new()
-	map_screen.visible = false
-	add_child(map_screen)
 	menu = GameMenu.new()
 	add_child(menu)
+	if Settings.testing():
+		minimap.queue_redraw()
 	menu.resumed.connect(close_pause)
 	menu.map_requested.connect(_map_from_pause)
 	menu.title_requested.connect(func() -> void:
@@ -132,7 +154,8 @@ func _process(delta: float) -> void:
 	if goal != _goal_shown:
 		_goal_shown = goal
 		_goal_t = GOAL_FLASH if goal != "" else 0.0
-		minimap.notice()
+		if _small != null:
+			_small.call("notice")
 		queue_redraw()
 	if _goal_t > 0.0 and not get_tree().paused and not title_mode:
 		_goal_t = maxf(0.0, _goal_t - delta)
@@ -147,6 +170,10 @@ func _process(delta: float) -> void:
 			if not map_open and not pause_open:
 				get_tree().paused = false
 	_tips(delta)
+	if loading:
+		queue_redraw()
+	if _small == null and not title_mode and not cards_on and fade < 0.99:
+		minimap.queue_redraw()             # (play has begun: here it is)
 
 
 func _input(event: InputEvent) -> void:
@@ -604,6 +631,7 @@ func _draw() -> void:
 		if fade > 0.0:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))
 		_draw_card()
+		_draw_mark()
 		return
 	# more than ten hearts go in two rows (one long row runs under the goal), and all below them moves down
 	var down: float = HEART_ROW if GameState.max_hearts > HEARTS_ACROSS else 0.0
@@ -765,3 +793,9 @@ func _draw() -> void:
 	if fade > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))
 	_draw_card()
+	_draw_mark()
+
+
+func _draw_mark() -> void:
+	if loading and not cards_on:
+		TitleArt.mark(self, size, clampf(fade * 4.0 - 3.0, 0.0, 1.0))

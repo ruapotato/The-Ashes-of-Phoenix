@@ -15,52 +15,69 @@ var _gold: ShaderMaterial
 var _scattering := false
 var river: VillageRiver
 var leaves: MultiMesh          # the Roost's fallen leaves, each seated on the ground under it
+var _days: WorldVillage
 var works: VillageBuild        # doors, roofs, the well, the pond, the courses, the north gate (village_build.gd)
 
 ## Set by whoever sends Ember back here, when the place she left has more than one way out.
 static var arrival := ""
 
 
-func _init() -> void:
-	size = VillageLand.SIZE
-	res = VillageLand.RES
-	VillageLand.ready()
-	kill_y = -14.0
-	setup(31)
-	_plaster = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
-	_timber = Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
-	_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
-	build_terrain()
-	build_grass(62.0, 8.0)
-	scatter(74.0, 70, 26, 60)
-	flowers(48.0, 600)
-	add_to_group("swim_area")
-	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
-	river = VillageRiver.new(self)
-	add_child(river)
-	river.pond(POND, 7.3, VillageBuild.WATER_Y)
+## `whole`: made there and then. Otherwise whoever asked for it goes through steps() itself, a few at a time (Main._make),
+## so that the picture need not stand still meanwhile.
+func _init(whole: bool = true) -> void:
+	if whole:
+		for step: Callable in steps():
+			step.call()
+
+
+## Everything there is to do, in the order it has to be done in: each step throws the dice where the one before it left off.
+func steps() -> Array[Callable]:
+	var out: Array[Callable] = [
+		func() -> void:
+			size = VillageLand.SIZE
+			res = VillageLand.RES
+			await VillageLand.ready(self if patient else null)
+			kill_y = -14.0,
+		func() -> void:
+			setup(31)
+			_plaster = Mats.toon(Color(0.93, 0.86, 0.72), {"kind": "plaster", "outline": 0.02, "grain": 0.16, "grain_scale": 3.0, "shade_soft": 0.08})
+			_timber = Mats.toon(Color(0.42, 0.27, 0.16), {"outline": 0.015, "grain": 0.35, "grain_scale": 6.0})
+			_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012}),
+		build_terrain,
+		build_grass.bind(62.0, 8.0),
+		scatter.bind(74.0, 70, 26, 60),
+		flowers.bind(48.0, 600),
+		func() -> void:
+			add_to_group("swim_area")
+			water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
+			river = VillageRiver.new(self)
+			add_child(river)
+			river.pond(POND, 7.3, VillageBuild.WATER_Y)]
 	for i in HUTS.size():
-		_hut(i)
-	_roost()
-	_shrine()
-	_bridge()
-	_people()
-	_details()
-	add_child(VillagePeaks.new(self))
-	# the north road ends at a gate, not at a line in the grass: see VillageBuild._gate
-	works = VillageBuild.new(self)
-	add_child(works)
-	exit_to("field", 72.0, 0.0, 6.0)
-	# daily life, errands, the old high span back over the gorge (scripts/world/world_village.gd)
-	set_meta("world_from", get_child_count())
+		out.append(_hut.bind(i))
+	out.append_array([_roost, _shrine, _bridge, _people, _details,
+		func() -> void: add_child(VillagePeaks.new(self)),
+		# the north road ends at a gate, not at a line in the grass: see VillageBuild._gate
+		func() -> void: works = VillageBuild.new(self)] as Array[Callable])
+	for k in 8:
+		out.append(func() -> void: works.steps()[k].call())
+	out.append(func() -> void:
+		add_child(works)
+		exit_to("field", 72.0, 0.0, 6.0)
+		# daily life, errands, the old high span back over the gorge (scripts/world/world_village.gd)
+		set_meta("world_from", get_child_count()))
 	if not GameState.bare:
-		add_child(WorldVillage.new(self))
-		add_child(HollowDoor.new(self))
-		add_child(GorgeStair.new(self))
-		add_child(AfterVillage.new(self))
-	# MOUNT begin
-	EarwigRanch.place_notice(self, 30.0, 4.2, PI)      # a notice on the bridge road, pointing riders at the ranch
-	# MOUNT end
+		out.append(func() -> void: _days = WorldVillage.new(self))
+		for k in 5:
+			out.append(func() -> void: _days.steps()[k].call())
+		out.append_array([
+			func() -> void: add_child(_days),
+			func() -> void: add_child(HollowDoor.new(self)),
+			func() -> void: add_child(GorgeStair.new(self)),
+			func() -> void: add_child(AfterVillage.new(self))] as Array[Callable])
+	# a notice on the bridge road, pointing riders at the ranch
+	out.append(func() -> void: EarwigRanch.place_notice(self, 30.0, 4.2, PI))
+	return out
 
 
 func spawn_for(prev: String) -> Array:
@@ -112,7 +129,7 @@ func build_terrain() -> void:
 		var rows: Array = []
 		rows.resize(res + 1)
 		var id: int = WorkerThreadPool.add_group_task(_measure_row.bind(rows), res + 1, -1, true, "hearthvale ground")
-		WorkerThreadPool.wait_for_group_task_completion(id)
+		await finished(id)
 		var verts := PackedVector3Array()
 		var uvs := PackedVector2Array()
 		var cols := PackedColorArray()
@@ -123,7 +140,7 @@ func build_terrain() -> void:
 			cols.append_array(row[2])
 			idx.append_array(row[3])
 		var mesh := MeshKit.build(verts, uvs, idx, cols)
-		_drawn = [mesh, mesh.create_trimesh_shape()]
+		_drawn = [mesh, MeshKit.trimesh(mesh)]
 	var mi := MeshInstance3D.new()
 	mi.mesh = _drawn[0]
 	mi.material_override = ground_mat()

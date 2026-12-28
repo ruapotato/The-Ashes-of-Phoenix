@@ -420,22 +420,28 @@ func add_shard() -> void:
 	changed.emit()
 
 
+## This file, Sfx, Voice and Settings are read before anything can be drawn. A place named here by its class would bring the
+## whole game in with it (ten seconds of black): so places are asked by their file, and only once she is in them.
+func _hint_of(file: String) -> String:
+	return str((load("res://scripts/world/%s.gd" % file) as GDScript).call("hint"))
+
+
 ## What Flick says when Ember asks him. He notices, wonders and is afraid; he never says how a thing works, what to use or
 ## where to go, and asking twice gives no more than asking once (tools/writing_guide.md, "Let her find it out").
 func hint() -> String:
 	# inside a dungeon, the dungeon comes first
 	if dungeon == "sanctum":
-		return Sanctum.hint()
+		return _hint_of("sanctum")
 	if dungeon == "shrine":
-		return Shrine.hint()
+		return _hint_of("shrine")
 	if dungeon == "forge":
-		return Forge.hint()
+		return _hint_of("forge")
 	if dungeon == "thehollow":
 		if flag("game_done"):
 			return "Flick: \"It feels warmer down here now. Do you feel it too?\""
 		return "Flick: \"It's so dark down here. And those cold coals look so lonely.\""
 	if dungeon == "understair":
-		return UnderStair.hint()
+		return _hint_of("understair")
 	if dungeon == "aerie":
 		if flag("aerie_done"):
 			return "Flick: \"Listen, the wind blows all the way up and out of the top!\""
@@ -443,15 +449,15 @@ func hint() -> String:
 			return "Flick: \"There's wind in there now! It nearly blew me right out of your hair.\""
 		return "Flick: \"Did you see those ribbons? They keep moving.\""
 	if dungeon == "glasshouse":
-		return AshGlasshouse.hint()
+		return _hint_of("ash_glasshouse")
 	if area == "gorge":
-		return Gorge.hint()
+		return _hint_of("gorge")
 	if area == "ashlands":
-		return Ashlands.hint()
+		return _hint_of("ashlands")
 	if dungeon == "seacave":
-		return SeaCave.hint()
+		return _hint_of("shore_cave")
 	if area == "shore":
-		return FarShore.hint()
+		return _hint_of("shore")
 	if dungeon == "mine":
 		return "Flick: \"I don't like that blue air. It smells funny, and it makes my feathers tingle.\""
 	if dungeon == "heartwood":
@@ -459,7 +465,7 @@ func hint() -> String:
 			return "Flick: \"That big hole in the middle goes down and down. I can't see the bottom!\""
 		return "Flick: \"Did you see the stripes on the wall of the shaft? I wonder what they're for.\""
 	if dungeon == "keep":
-		return BurntKeep.hint()
+		return _hint_of("burntkeep")
 	if not has_item("phoenix_plume"):
 		if has_item("emberblade") and has_item("wingshield"):
 			return "Flick: \"Look at that light! It's a door, and it's enormous.\"" if area == "hollow" else "Flick: \"I've never been outside the gate before. I'm a bit scared.\""

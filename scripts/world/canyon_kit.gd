@@ -105,7 +105,7 @@ static func rnd(x: float, y: float = 0.0, z: float = 0.0) -> float:
 
 ## Takes any smooth mesh and lets the weather at it: every point moved in or out by where it is, in beds.
 static func weathered(mesh: ArrayMesh, amp: float, at: Vector3 = Vector3.ZERO, fine: float = 1.0) -> ArrayMesh:
-	var arr: Array = mesh.surface_get_arrays(0)
+	var arr: Array = MeshKit.arrays(mesh)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	for i in v.size():
@@ -139,7 +139,7 @@ static func stand(parent: Node3D, mesh: ArrayMesh, material: Material, pos: Vect
 	var mi := WorldProps.part(parent, mesh, material, pos)
 	if solid:
 		var cs := CollisionShape3D.new()
-		var sh: ConcavePolygonShape3D = mesh.create_trimesh_shape()
+		var sh: ConcavePolygonShape3D = MeshKit.trimesh(mesh)
 		sh.backface_collision = true
 		cs.shape = sh
 		cs.position = pos
@@ -500,7 +500,7 @@ static func bridge(area: Node3D, a: Vector3, b: Vector3, sag: float, cloth: Clot
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
 				var home: Vector3 = (group[0][1] as Transform3D).origin
 				for e: Array in group:
-					st.append_from(e[0], 0, Transform3D((e[1] as Transform3D).basis, (e[1] as Transform3D).origin - home))
+					MeshKit.add(st, e[0], Transform3D((e[1] as Transform3D).basis, (e[1] as Transform3D).origin - home))
 				WorldProps.part(body, st.commit(), WorldProps.mat("pale_wood" if (k / 4) % 3 == 0 else "wood"), home)
 				group.clear()
 		if k % 4 == 0 or k == steps:

@@ -60,6 +60,7 @@ static func open_shop(from: Node, p_shop: Dictionary) -> ShopMenu:
 	m.shop = p_shop
 	m.wares = Flask.offer(p_shop["wares"])
 	current = m
+	Voice.shop_menu = m
 	layer.add_child(m)
 	(host if host != null else tree.root).add_child(layer)
 	return m
@@ -96,6 +97,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if current == self:
 		current = null
+		Voice.shop_menu = null
 		get_tree().paused = false
 	_do_then()          # (paid for is paid for, even if the whole scene goes away in that half second)
 
@@ -168,6 +170,7 @@ func leave() -> void:
 
 func _finish() -> void:
 	current = null
+	Voice.shop_menu = null
 	get_tree().paused = false
 	var ember := get_tree().get_first_node_in_group("player") as EmberPlayer
 	if ember != null:

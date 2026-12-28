@@ -556,7 +556,7 @@ static func shape(id: String, make: Callable, grime: float = 0.32, freq: float =
 		var c1: Color = (b[2] as Color).srgb_to_linear()
 		var c2: Color = (b[3] as Color).srgb_to_linear()
 		for s in m.get_surface_count():
-			var arr: Array = m.surface_get_arrays(s)
+			var arr: Array = MeshKit.arrays(m, s)
 			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 			var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 			var uv := PackedVector2Array()

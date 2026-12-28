@@ -65,7 +65,7 @@ func _figure(small: bool) -> Node3D:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var h: float = 0.70 if small else 1.0
 	var add := func(m: Mesh, at: Vector3 = Vector3.ZERO) -> void:
-		st.append_from(m, 0, Transform3D(Basis.IDENTITY, at))
+		MeshKit.add(st, m, Transform3D(Basis.IDENTITY, at))
 	if small:
 		add.call(CanyonKit.weathered(MeshKit.column([[0.0, 0.34, 0.32], [0.10, 0.36, 0.34], [0.55, 0.22, 0.19], [0.80, 0.145, 0.115], [0.98, 0.155, 0.12], [1.16, 0.185, 0.125], [1.27, 0.15, 0.10], [1.32, 0.055, 0.055], [1.42, 0.05, 0.05]], 18), 0.02, Vector3(5, 0, 0), 3.0))
 		add.call(MeshKit.column([[1.38, 0.05, 0.06], [1.45, 0.105, 0.115], [1.56, 0.120, 0.130], [1.66, 0.09, 0.10], [1.70, 0.02, 0.02]], 14))

@@ -153,7 +153,26 @@ func _moments() -> void:
 	main.goto("village")
 	await _frames(100)
 	check("a page open as she leaves does not hold the way shut", main.area_name == "village" and not bool(main.get("_busy")), "%s %s" % [main.area_name, main.get("_busy")])
+	check("...and does not follow her there", not GameState.message_text.contains("Look!") and not "Flick: \"Look!\"" in GameState._queue, GameState.message_text)
 	await _arrived("...and she arrives", "village")
+	# made a step at a time, with the mark turning, as it is in play
+	main.in_steps = true
+	main.goto("hollow")
+	var turned := false
+	for i in 400:
+		await get_tree().process_frame
+		turned = turned or main.hud.loading
+	await _arrived("a place she has not been to lately: the mark turns until it stands (%s)" % turned, "hollow")
+	check("...and is gone again", turned and not main.hud.loading)
+	main.goto("village")
+	await _arrived("the village, made in steps", "village")
+	var steps_made: int = main.area.find_children("*", "", true, false).size()
+	main.in_steps = false
+	main.goto("hollow")
+	await _arrived("(and off again)", "hollow")
+	main.goto("village")
+	await _arrived("...is the village made at once", "village")
+	check("...to the last thing in it", absi(main.area.find_children("*", "", true, false).size() - steps_made) <= 12, "%d, %d" % [steps_made, main.area.find_children("*", "", true, false).size()])
 	# as ash
 	ember.ash_form()
 	await _frames(10)

@@ -40,16 +40,26 @@ static func clear(x: float, z: float) -> bool:
 func _init(village: Village) -> void:
 	v = village
 	name = "WorldVillage"
-	_find_people()
-	_routines()
-	_high_span()
-	_pen()
-	_story()
-	_dressing()
-	WorldProps.cull_small_things(v)
-	var split: int = v.get_meta("world_from", 0)
-	WorldProps.merge_static(v, v._crowns, split)
-	WorldProps.merge_static(v, v._crowns, 0, split).set_meta("base", true)
+
+
+## All there is to do, in order (see Village.steps).
+func steps() -> Array[Callable]:
+	return [
+		func() -> void:
+			_find_people()
+			_routines()
+			_high_span()
+			_pen()
+			_story(),
+		_dressing,
+		func() -> void:
+			WorldProps.cull_small_things(v)
+			WorldProps.merge_static(v, v._crowns, v.get_meta("world_from", 0)),
+		func() -> void: WorldProps.merge_static(v, v._crowns, 0, v.get_meta("world_from", 0)).set_meta("base", true),
+		_alive]
+
+
+func _alive() -> void:
 	v.places = [[Village.ROOST, 9.0, "roost"], [Village.SHRINE, 8.0, "hill_shrine"], [Vector2(42, 0), 6.0, "gorge"], [Vector2(60, 3), 7.0, "gorge"]]
 	v.surface_zones.append([Vector2(41.0, 0.0), 5.5, "wood"])
 	v.surface_zones.append([Vector2(55.0, 0.0), 2.6, "wood"])
@@ -136,7 +146,7 @@ func _high_span() -> void:
 	for k in 3:
 		ti.append_array(PackedInt32Array([k * 2, k * 2 + 1, k * 2 + 2, k * 2 + 1, k * 2 + 3, k * 2 + 2]))
 	var walk := CollisionShape3D.new()
-	walk.shape = MeshKit.build(tv, tu, ti).create_trimesh_shape()
+	walk.shape = MeshKit.trimesh(MeshKit.build(tv, tu, ti))
 	(walk.shape as ConcavePolygonShape3D).backface_collision = true
 	body.add_child(walk)
 	var steps: int = 14

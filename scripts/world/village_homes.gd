@@ -376,7 +376,7 @@ static func _bloom() -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 7:
 		var a: float = TAU * k / 7.0
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3.ZERO, dir(a) * 0.55 + Vector3(0, 0.12, 0), dir(a) * 1.0]), [Vector2(0.10, 0.05), Vector2(0.27, 0.07), Vector2(0.05, 0.03)], 6, dir(a + PI * 0.5)), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3.ZERO, dir(a) * 0.55 + Vector3(0, 0.12, 0), dir(a) * 1.0]), [Vector2(0.10, 0.05), Vector2(0.27, 0.07), Vector2(0.05, 0.03)], 6, dir(a + PI * 0.5)))
 	return st.commit()
 
 
@@ -593,7 +593,7 @@ static func _herb() -> ArrayMesh:
 		var a: float = k * 2.4
 		var o: Vector3 = dir(a) * (0.02 + 0.012 * k)
 		var far: float = 0.40 + 0.09 * sin(k * 2.7)
-		st.append_from(MeshKit.tube(PackedVector3Array([Vector3(0, 0.05, 0) + o * 0.5, Vector3(0, -0.10, 0) + o * 0.3, o * 0.8 - Vector3(0, far * 0.55, 0), o * 1.2 - Vector3(0, far * 0.82, 0), o * 1.1 - Vector3(0, far, 0)]), [0.010, 0.008, 0.012, 0.030, 0.006], 5), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(0, 0.05, 0) + o * 0.5, Vector3(0, -0.10, 0) + o * 0.3, o * 0.8 - Vector3(0, far * 0.55, 0), o * 1.2 - Vector3(0, far * 0.82, 0), o * 1.1 - Vector3(0, far, 0)]), [0.010, 0.008, 0.012, 0.030, 0.006], 5))
 	return st.commit()
 
 
@@ -1233,7 +1233,7 @@ static func _net_over(hut: Node3D) -> void:
 			fat.append(0.014)
 		pts.insert(0, pts[0] + Vector3(0.02, -0.75 - 0.12 * sin(k * 1.9), -0.05))
 		fat.append(0.014)
-		st.append_from(MeshKit.tube(pts, fat, 4), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(pts, fat, 4))
 	for j2 in 13:           # and along
 		var pts2 := PackedVector3Array()
 		var fat2: Array = []
@@ -1245,7 +1245,7 @@ static func _net_over(hut: Node3D) -> void:
 				p += Vector3(0.02, -0.75 - 0.12 * sin(k2 * 1.9), -0.05) * (1.0 - j2 / 3.0)
 			pts2.append(p)
 			fat2.append(0.014)
-		st.append_from(MeshKit.tube(pts2, fat2, 4), 0, Transform3D.IDENTITY)
+		MeshKit.add(st, MeshKit.tube(pts2, fat2, 4))
 	WorldProps.part(hut, st.commit(), net)
 
 
@@ -1316,11 +1316,11 @@ static func _shore_things(v: Village) -> void:
 	for k in 13:
 		var x: float = -1.02 + k * 0.17
 		for lean: float in [-1.0, 1.0]:
-			st.append_from(MeshKit.tube(PackedVector3Array([Vector3(x, 1.78, 0), Vector3(x + lean * 0.10, 1.2, 0.12 * lean), Vector3(x + lean * 0.22, 0.62 + 0.10 * sin(k * 1.7), 0.18 * lean)]), [0.011, 0.011, 0.011], 4), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(x, 1.78, 0), Vector3(x + lean * 0.10, 1.2, 0.12 * lean), Vector3(x + lean * 0.22, 0.62 + 0.10 * sin(k * 1.7), 0.18 * lean)]), [0.011, 0.011, 0.011], 4))
 	for k2 in 5:
 		for lean2: float in [-1.0, 1.0]:
 			var y: float = 1.55 - k2 * 0.22
-			st.append_from(MeshKit.tube(PackedVector3Array([Vector3(-1.05, y, (0.03 + 0.035 * k2) * lean2), Vector3(0, y - 0.07, (0.05 + 0.035 * k2) * lean2), Vector3(1.10, y, (0.03 + 0.035 * k2) * lean2)]), [0.011, 0.011, 0.011], 4), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(PackedVector3Array([Vector3(-1.05, y, (0.03 + 0.035 * k2) * lean2), Vector3(0, y - 0.07, (0.05 + 0.035 * k2) * lean2), Vector3(1.10, y, (0.03 + 0.035 * k2) * lean2)]), [0.011, 0.011, 0.011], 4))
 	WorldProps.part(r, st.commit(), mat("net"))
 	for k3 in 6:
 		WorldProps.part(r, WorldProps.ball(), mat(["d8482e", "f1ece0"][k3 % 2]), Vector3(-1.0 + k3 * 0.4, 1.70, 0.07), Vector3(0.07, 0.085, 0.07))

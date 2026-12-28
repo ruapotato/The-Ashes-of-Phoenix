@@ -256,6 +256,7 @@ func play() -> void:
 	_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(_screen)
+	TitleArt.mark_over(_layer, main.hud)
 	if _seen:
 		_screen.skip = "%s: skip" % GameState.key_label("pause")
 	_cam = Camera3D.new()

@@ -203,7 +203,7 @@ func build_terrain() -> void:
 	var body := StaticBody3D.new()
 	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
-	cs.shape = mesh.create_trimesh_shape()
+	cs.shape = MeshKit.trimesh(mesh)
 	body.add_child(cs)
 	body.add_child(mi)
 	add_child(body)
@@ -215,36 +215,94 @@ func build_grass(extent: float, per_m2: float = 9.0) -> void:
 	_grass_mat.shader = load("res://shaders/grass.gdshader")
 	var cell: float = 14.0
 	var half: int = int(ceil(extent / cell))
-	for cz in range(-half, half):
-		for cx in range(-half, half):
-			var origin := Vector3((cx + 0.5) * cell, 0, (cz + 0.5) * cell)
-			origin.y = height_at(origin.x, origin.z)
-			var xforms: Array[Transform3D] = []
-			for i in int(cell * cell * per_m2):
-				var x: float = origin.x + rng.randf_range(-0.5, 0.5) * cell
-				var z: float = origin.z + rng.randf_range(-0.5, 0.5) * cell
-				if not growable(x, z) or path_at(x, z) > 0.35 + rng.randf() * 0.3 or slope_at(x, z) > 0.85:
-					continue
-				var sc: float = rng.randf_range(0.7, 1.45)
-				xforms.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc, sc)), Vector3(x, height_at(x, z), z) - origin))
-			if xforms.is_empty():
-				continue
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = clump
-			mm.instance_count = xforms.size()
-			for i in xforms.size():
-				mm.set_instance_transform(i, xforms[i])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = mm
-			mmi.material_override = _grass_mat
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.position = origin
-			mmi.visibility_range_end = 80.0
-			mmi.extra_cull_margin = 2.0
-			mmi.add_to_group("grass")
-			Settings.thin(mmi)
-			add_child(mmi)
+	var n: int = 4 * half * half
+	# A hundred thousand tufts and more, each thrown with the dice where the one before left them. So that they can be thrown on
+	# every core all the same, it is written down (GrassLots) how the dice lie at the start of each patch: a patch is right if the one
+	# before it ends just there, and is thrown again if not. However the ground is changed, what grows on it is what would have grown.
+	var key: String = "%s %d %.2f" % [(get_script() as Script).resource_path.get_file().get_basename(), int(extent), per_m2]
+	var starts: PackedInt64Array = GrassLots.starts(key)
+	var patches: Array = []
+	patches.resize(n)
+	var tries: int = int(cell * cell * per_m2)
+	growable(0.0, 0.0)          # (whatever is worked out the first time it is asked for: before several ask at once)
+	path_at(0.0, 0.0)
+	slope_at(0.0, 0.0)
+	if starts.size() == n and starts[0] == rng.state:
+		var id: int = WorkerThreadPool.add_group_task(func(i: int) -> void: patches[i] = _grass_patch(i, half, cell, tries, starts[i]), n, -1, true, "grass")
+		await finished(id)
+	var fixed := false
+	for i in n:
+		if patches[i] == null or int(patches[i][0]) != rng.state:
+			fixed = true
+			patches[i] = _grass_patch(i, half, cell, tries, rng.state)
+			if patient:
+				await Engine.get_main_loop().process_frame
+		rng.state = patches[i][1]
+	if fixed:
+		var now := PackedInt64Array()
+		for p: Array in patches:
+			now.append(p[0])
+		GrassLots.keep(key, now)
+	for i in n:
+		var buffer: PackedFloat32Array = patches[i][2]
+		if buffer.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = clump
+		mm.instance_count = buffer.size() / 12
+		mm.buffer = buffer
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = _grass_mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.position = patches[i][3]
+		mmi.visibility_range_end = 80.0
+		mmi.extra_cull_margin = 2.0
+		mmi.add_to_group("grass")
+		Settings.thin(mmi)
+		add_child(mmi)
+
+
+## One patch of grass, thrown with dice that lie as `from`: [from, how they lie afterwards, the tufts for a MultiMesh, the patch's middle].
+func _grass_patch(i: int, half: int, cell: float, tries: int, from: int) -> Array:
+	var dice := RandomNumberGenerator.new()
+	dice.state = from
+	var origin := Vector3((i % (2 * half) - half + 0.5) * cell, 0, (i / (2 * half) - half + 0.5) * cell)
+	origin.y = height_at(origin.x, origin.z)
+	var out := PackedFloat32Array()
+	for k in tries:
+		var x: float = origin.x + dice.randf_range(-0.5, 0.5) * cell
+		var z: float = origin.z + dice.randf_range(-0.5, 0.5) * cell
+		if not growable(x, z) or path_at(x, z) > 0.35 + dice.randf() * 0.3 or slope_at(x, z) > 0.85:
+			continue
+		var sc: float = dice.randf_range(0.7, 1.45)
+		var b: Basis = Basis(Vector3.UP, dice.randf() * TAU).scaled(Vector3(sc, sc, sc))
+		var at: Vector3 = Vector3(x, height_at(x, z), z) - origin
+		out.append_array([b.x.x, b.y.x, b.z.x, at.x, b.x.y, b.y.y, b.z.y, at.y, b.x.z, b.y.z, b.z.z, at.z])
+	return [from, dice.state, out, origin]
+
+
+## Whether there is somebody watching, while this is made a step at a time (Main._make).
+var patient := false
+
+
+## Waits for work done on other cores: there and then, or, if somebody is watching, with the picture going on.
+func finished(group: int) -> void:
+	_at_work = group
+	while patient and not WorkerThreadPool.is_group_task_completed(group):
+		await Engine.get_main_loop().process_frame
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	_at_work = -1
+
+
+var _at_work := -1
+
+
+## Not taken away while others are still working on it (the window shut, or Continue chosen, before the village behind the title stood).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _at_work >= 0:
+		WorkerThreadPool.wait_for_group_task_completion(_at_work)
 
 
 ## The leaves that go with a colour: red and orange trees have three-pointed ones, the rest oval.

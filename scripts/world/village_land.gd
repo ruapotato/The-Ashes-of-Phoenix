@@ -42,7 +42,8 @@ static var _nz: FastNoiseLite
 static var _rough: FastNoiseLite
 
 
-static func ready() -> void:
+## `asker`: who waits for it with the picture going on (Outdoor.finished), if anybody does.
+static func ready(asker: Outdoor = null) -> void:
 	if not B.is_empty():
 		return
 	_nz = FastNoiseLite.new()                 # the same rolling ground Hearthvale has always had (Outdoor.setup(31))
@@ -67,7 +68,10 @@ static func ready() -> void:
 		for i in N:
 			row[i] = natural(i * CELL - HALF, j * CELL - HALF)
 		hold["rows"][j] = row, N, -1, true, "hearthvale")
-	WorkerThreadPool.wait_for_group_task_completion(id)
+	if asker != null:
+		await asker.finished(id)
+	else:
+		WorkerThreadPool.wait_for_group_task_completion(id)
 	for j in N:
 		var row: PackedFloat32Array = hold["rows"][j]
 		for i in N:

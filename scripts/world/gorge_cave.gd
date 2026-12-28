@@ -419,7 +419,7 @@ func _shelf(c: Vector2, bearing: float, half: float, r0: float, r1: float, y: fl
 		for k2 in range(1, rows.size() - 1):
 			idx.append_array(PackedInt32Array([o, o + k2, o + k2 + 1] if cap[1] else [o, o + k2 + 1, o + k2]))
 	var mesh: ArrayMesh = MeshKit.build(v, uv, idx)
-	if (mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[rows.size() * 6 + 1].y < 0.0:
+	if (MeshKit.arrays(mesh)[Mesh.ARRAY_NORMAL] as PackedVector3Array)[rows.size() * 6 + 1].y < 0.0:
 		for t2 in range(0, idx.size(), 3):
 			var s: int = idx[t2 + 1]
 			idx[t2 + 1] = idx[t2 + 2]

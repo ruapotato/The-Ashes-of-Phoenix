@@ -737,7 +737,6 @@ func _grow_wall(room: Room) -> void:
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_void.add_child(out)
 	# it is closed underneath in a drawn-out point, the way a hornet does it
-	var under := MeshInstance3D.new()
 	var prof: Array = [[0.78, room.rx * 1.045, room.rz * 1.045], [0.0, room.rx * 1.05, room.rz * 1.05], [-0.8, room.rx * 0.98, room.rz * 0.98], [-1.7, room.rx * 0.72, room.rz * 0.72], [-2.3, room.rx * 0.40, room.rz * 0.40], [-3.0, room.rx * 0.16, room.rz * 0.16], [-4.2, 0.10, 0.10]]
 	if not room.floored:
 		return                   # (another storey of the same shaft hangs under it)
@@ -753,6 +752,7 @@ func _grow_wall(room: Room) -> void:
 		if float(e[0]) < 0.0:
 			e[0] = float(e[0]) * clampf(room_for / 4.2, 0.03, 1.0)
 	prof.reverse()
+	var under := MeshInstance3D.new()
 	under.mesh = _wrap_uv(MeshKit.column(prof, 26))
 	var um: ShaderMaterial = _wall_mat("ash")
 	if not _shell_mats.has(room.wing):
@@ -797,7 +797,7 @@ func _wall_feel(r: Cell, cols: Array, hw: float, verts: PackedVector3Array, rows
 
 ## Gives a turned shape the wall's kind of UV: metres round, and metres up.
 static func _wrap_uv(m: ArrayMesh) -> ArrayMesh:
-	var arr: Array = m.surface_get_arrays(0)
+	var arr: Array = MeshKit.arrays(m)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
 	for i in v.size():
@@ -1001,7 +1001,7 @@ class Curtain extends StaticBody3D:
 				var v: float = j / 8.0
 				pts.append(Vector3(u * w * (1.0 - 0.10 * sin(v * PI)) + 0.12 * sin(j * 1.7 + k * 2.0), top * v, 0.22 * sin(v * 3.0 + k * 1.3)))
 				rad.append(Vector2(0.08 + w * 0.085 * (0.5 + 0.5 * absf(sin(j * 1.1 + k))), 0.035))
-			st.append_from(MeshKit.tube(pts, rad, 7), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(pts, rad, 7))
 		for j in 6:
 			var pts2 := PackedVector3Array()
 			for k in 13:
@@ -1011,7 +1011,7 @@ class Curtain extends StaticBody3D:
 			var r2: Array = []
 			r2.resize(13)
 			r2.fill(Vector2(0.05, 0.12))
-			st.append_from(MeshKit.tube(pts2, r2, 6), 0, Transform3D.IDENTITY)
+			MeshKit.add(st, MeshKit.tube(pts2, r2, 6))
 		_mi = MeshInstance3D.new()
 		_mi.mesh = st.commit()
 		_mi.material_override = HollowKit.ash_mat("web", 3.0, 0.0, Color(0.46, 0.465, 0.49), Color(0.12, 0.125, 0.145))

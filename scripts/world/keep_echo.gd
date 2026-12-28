@@ -53,7 +53,7 @@ static func shape(look: Dictionary) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ball: SphereMesh = WorldProps.ball()
 	var add := func(m: Mesh, at: Vector3 = Vector3.ZERO, scl: Vector3 = Vector3.ONE, rot: Vector3 = Vector3.ZERO) -> void:
-		st.append_from(m, 0, Transform3D(Basis.from_euler(rot) * Basis.from_scale(scl), at))
+		MeshKit.add(st, m, Transform3D(Basis.from_euler(rot) * Basis.from_scale(scl), at))
 	var sit: bool = look.get("sit", false)
 	var hip: float = 0.52 if sit else 0.88
 	var lean: float = look.get("lean", 0.0)

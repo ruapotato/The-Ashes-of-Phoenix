@@ -68,7 +68,7 @@ class Sheaf:
 
 	## The dark inside: any mesh, shrunk and marked as what the leaves stand on.
 	func mass(m: Mesh, xf: Transform3D, shade: float = 0.6) -> void:
-		var a: Array = m.surface_get_arrays(0)
+		var a: Array = MeshKit.arrays(m)
 		var at: int = v.size()
 		var vv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		var nn: PackedVector3Array = a[Mesh.ARRAY_NORMAL]

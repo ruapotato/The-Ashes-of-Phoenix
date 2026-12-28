@@ -152,6 +152,7 @@ func _ready() -> void:
 	_curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(_curtain)
+	TitleArt.mark_over(layer, main.hud)
 
 
 func _veil(a: float, s: float) -> void:
