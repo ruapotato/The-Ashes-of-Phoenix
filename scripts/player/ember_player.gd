@@ -793,7 +793,10 @@ func bolt() -> void:
 	b.dir = global_basis.z.normalized()
 	b.caster = self
 	get_parent().add_child(b)
-	b.global_position = global_position + Vector3(0, 1.15, 0) + b.dir * 0.7
+	# (it leaves her hand a step in front of her: with her nose to a wall or a shut door that was the far side of it)
+	var hand: Vector3 = global_position + Vector3(0, 1.15, 0)
+	var shut: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(hand, hand + b.dir * 0.75, 1, [get_rid()]))
+	b.global_position = hand + b.dir * (0.7 if shut.is_empty() else maxf(0.0, hand.distance_to(shut["position"]) - 0.12))
 
 
 ## Ash form: for a breath she is a cloud of ash. Untouchable, unbarred, and light enough to ride hot air.
@@ -2058,7 +2061,8 @@ func _physics_process(delta: float) -> void:
 	elif _reel <= 0.0:
 		var wall: Vector3 = get_wall_normal() if is_on_wall() else Vector3.ZERO
 		wall.y = 0.0
-		if wall.length() > 0.5 and absf(wall.x) > 0.05 and absf(wall.z) > 0.05:
+		# (met all but head on she stops at it, as she always has)
+		if wall.length() > 0.5 and absf(wall.x) > 0.05 and absf(wall.z) > 0.05 and target.length() > 0.1 and target.normalized().dot(wall.normalized()) > -0.9:
 			# against a wall that does not run north or east: along it and into it, not along the compass. (Taken by
 			# the compass, what she gained along it each frame she lost again, and at anything like head on she crept.)
 			wall = wall.normalized()
@@ -2160,7 +2164,7 @@ func _physics_process(delta: float) -> void:
 	var due: float = velocity.length() * delta
 	var meant: Vector3 = velocity
 	move_and_slide()
-	if is_on_floor() and is_on_wall() and velocity.x == 0.0 and velocity.z == 0.0 and Vector2(meant.x, meant.z).length() > 0.5:
+	if is_on_floor() and is_on_wall() and velocity.x == 0.0 and velocity.z == 0.0 and Vector2(meant.x, meant.z).length() > 0.5 and Vector3(meant.x, 0.0, meant.z).normalized().dot(get_wall_normal()) > -0.9:
 		# (sliding along a wall the engine now and then counts the same wall twice in one step, takes it for a corner and
 		# stops her dead for a frame. If every wall she touched faces the same way it is no corner, and she keeps her pace.)
 		var shut: Vector3 = get_wall_normal()
