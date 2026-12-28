@@ -23,7 +23,7 @@ const FIGHTS := {
 		"chord", "k4", "l_works", "farvents", "line", "kite", "kiteup", "hooked", "lid", "k5", "l_harp"]],
 	"understair": ["understair_boss", Vector3(0, -8.85, -64.6), PI, ["sampler", "k1", "roofs", "l_well", "k2", "l_works", "k3", "l_bier", "bearers", "cradle", "quench", "flight", "narrow", "hook",
 		"scales", "lamp_a", "shell", "k4", "garden_door", "lantern", "lamp_c", "chapel", "procession", "three", "lamp_b", "l_stage", "watergate", "lamp_d"]],
-	"thehollow": ["hollow_king", Vector3(0, -11.8, -44.0), PI, ["ledge1", "hall_fire", "k1", "l1", "cloak", "bars", "font", "k2", "l2", "ledge2", "ledge3", "gate", "k3", "l3", "other", "glass",
+	"thehollow": ["hollow_king", Vector3(0, -11.8, -41.6), PI, ["ledge1", "hall_fire", "k1", "l1", "cloak", "bars", "font", "k2", "l2", "ledge2", "ledge3", "gate", "k3", "l3", "other", "glass",
 		"k4", "ledge4", "l4", "stair", "kin", "m_hall", "m_shrine", "m_forge", "m_nest", "m_gate", "m_aerie", "m_stair", "great"]],
 }
 ## What a fight won marks in the dungeon's own record: not there yet, as she comes in.

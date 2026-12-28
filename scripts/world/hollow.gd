@@ -150,7 +150,7 @@ func _build_void() -> void:
 		_void.add_child(l)
 	# (what holds the warm water hangs down between two rooms: it is wrapped, like everything else)
 	var pod := MeshInstance3D.new()
-	var pp: Array = [[-6.4, 0.15, 0.15], [-5.6, 3.4, 1.3], [-4.6, 6.6, 2.7], [-2.6, 8.8, 3.3], [-0.92, 9.2, 3.5]]
+	var pp: Array = [[-7.6, 0.15, 0.15], [-6.8, 3.4, 1.4], [-5.6, 8.0, 3.2], [-4.7, 9.5, 3.9], [-2.6, 9.8, 4.0], [-0.92, 9.8, 4.0]]
 	pod.mesh = _wrap_uv(MeshKit.column(pp, 26, true, false))
 	pod.material_override = _wall_mat("ash")
 	pod.position = Vector3(-18.0, Y5, -88.0)
@@ -423,7 +423,7 @@ func _tick_king(ember: EmberPlayer, delta: float) -> void:
 		return
 	var p: Vector3 = ember.global_position
 	var inside: bool = p.y < Y6 + 26.0 and flat_dist(p, BOTTOM) < NEST_R + 1.0 and not (ember.is_on_floor() and p.y > Y6 + 9.0 and flat_dist(p, BOTTOM) > NEST_R - 2.9)
-	if king_state == 0 and p.y < Y6 + 1.5 and flat_dist(p, BOTTOM) < 16.8 and ember.is_on_floor() and GameState.message_text == "":
+	if king_state == 0 and p.y < Y6 + 1.5 and flat_dist(p, BOTTOM) < 15.4 and ember.is_on_floor() and GameState.message_text == "":
 		king_state = 1
 		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
 		if egg != null:

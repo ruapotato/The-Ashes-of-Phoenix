@@ -1399,9 +1399,10 @@ func _part_king() -> void:
 		await get_tree().physics_frame
 	ok("by a light she gets her breath back in five seconds", ember.breath_left > 0.95, "%.2f" % ember.breath_left)
 	k._goal_lamp = lamp
+	await tp(BOTTOM_ + Vector3(0, 0.1, 0.0), N, 2)          # (first she goes: set down on top of her, he is carried along)
 	k.global_position = lamp.global_position + (BOTTOM_ - lamp.global_position).normalized() * 1.5
 	k._go("snuff", 0.3)
-	await tp(BOTTOM_ + Vector3(0, 0.1, 0.0), N, 30)
+	await _frames(30)
 	ok("he puts out a light", not lamp.lit and k.snuffed == 1, "%s %.1f from it, %s" % [k.state, f.flat_dist(k.global_position, lamp.global_position), GameState.message_text])
 	await shoot(lamp.global_position + (BOTTOM_ - lamp.global_position).normalized() * 4.0 + Vector3(0, 0.1, 0), lamp.global_position)
 	ok("and a bolt puts it back", lamp.lit)

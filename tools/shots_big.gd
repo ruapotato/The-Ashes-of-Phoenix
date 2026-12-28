@@ -15,6 +15,7 @@ func _ready() -> void:
 	GameState.time_scale = 0.0
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	var id: String = args[1]
+	GameState.flags["dng_" + id] = {"quarter": true, "kin": true}          # (nobody shuts a door on the camera)
 	await main.goto(id, true)
 	var d: Node3D = main.area
 	var ember: EmberPlayer = main.player
@@ -36,8 +37,14 @@ func _ready() -> void:
 		var at: Vector3 = r.back if r.back != Vector3.ZERO else r.c + Vector3(0, 0.3, r.rz * 0.75)
 		var to: Vector3 = r.c - at
 		var yaw: float = atan2(-to.x, -to.z)
-		if d.get("boss_state") != null:
-			d.set("boss_state", 3)
+		for f: Dictionary in d.get("_fight_pots"):          # a sealed fight: from inside, not from outside its door
+			var p: Vector3 = f["spots"][0]
+			if absf(p.y - r.c.y) < 2.0 and absf(p.x - r.c.x) < r.rx and absf(p.z - r.c.z) < r.rz:
+				at = r.c + Vector3(0.6, 0.3, r.rz * 0.6)
+				yaw = 0.06
+		for s: Array in [["boss_state", 3], ["quarter_state", 2], ["other_state", 2]]:
+			if d.get(s[0]) != null:
+				d.set(s[0], s[1])
 		ember._invuln = 99.0
 		rig.pitch = -0.12
 		ember.global_position = at

@@ -56,6 +56,8 @@ var _ring: MeshInstance3D
 var _ash: CPUParticles3D
 var _dust: CPUParticles3D
 var _mark: MeshInstance3D
+var _round := 0.0                   # a while yet of walking round something that stands between them
+var _round_side := 1.0
 var _knee := 0.0                  # 0 standing, 1 down on one knee
 var _cloak: MeshInstance3D
 
@@ -320,7 +322,15 @@ func _physics_process(delta: float) -> void:
 			_turn(to, 9.0, delta)
 			pace = 2.8
 			if to.length() > 2.6:
-				velocity += to.normalized() * pace
+				var way: Vector3 = to.normalized()
+				# (the stones of the arch, or a stump: he goes round it, and does not march on the spot)
+				if _round > 0.0:
+					_round -= delta
+					way = way.rotated(Vector3.UP, _round_side * 1.25)
+				elif is_on_wall() and get_wall_normal().dot(way) < -0.4:
+					_round = 0.9
+					_round_side = signf(get_wall_normal().cross(way).y + 0.001)
+				velocity += way * pace
 			_keep_in()
 			if _timer <= 0.0:
 				_next += 1

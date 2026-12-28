@@ -428,7 +428,7 @@ func _open_clock() -> void:
 
 func _tick_weights(delta: float) -> void:
 	for w in weights:              # (they belong to no room, so nothing else would put them out of sight)
-		w.visible = R(here).near.has("shaft0") or R(here).near.has("shaft2") if here != "" else false
+		w.visible = here in ["shaft0", "shaft1", "shaft2", "guard", "clock"]
 	if GameState.message_text != "" or not here in ["shaft0", "shaft1", "shaft2", "guard", "clock"]:
 		return
 	_weight_t += delta

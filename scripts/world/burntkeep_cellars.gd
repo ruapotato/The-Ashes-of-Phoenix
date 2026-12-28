@@ -165,6 +165,7 @@ func _gaol() -> void:
 	for e: Array in [[Vector3(33.9, 0, -72.1), Vector3(0.7, 5.4, 7.6)], [Vector3(34.7, 0, -68.6), Vector3(1.6, 5.4, 0.7)], [Vector3(40.9, 0, -68.6), Vector3(5.6, 5.4, 0.7)], [Vector3(36.8, 3.0, -68.6), Vector3(2.8, 2.4, 0.7)]]:
 		var at: Vector3 = e[0]
 		_block(e[1], Vector3(at.x, LOW + at.y + (e[1] as Vector3).y * 0.5, at.z), stone("cellar"))
+	_strong_cell_front()
 	gaol_door = StaticBody3D.new()
 	gaol_door.position = Vector3(36.8, LOW + 1.5, -68.6)
 	gaol_door.set_meta("base_y", LOW - 0.3)
@@ -196,6 +197,41 @@ func _gaol() -> void:
 	dress_room("gaol", 11, [Vector3(37, 0, -75.5), Vector3(28, 0, -75.5), Vector3(24, 0, -75.5), Vector3(19, 0, -72.5), Vector3(43.5, 0, -68.5), Vector3(40, 0, -75.5), Vector3(42, 0, -75.5), Vector3(35, 0, -75.5), Vector3(43, 0, -72.5), Vector3(31, 0, -75.5), Vector3(21, 0, -74.5), Vector3(18.5, 0, -68.5)])
 	_say("gaol", "Flick: \"All of these cells are unlocked. Somebody let the prisoners out before the fire. That was kind.\"")
 	_pack("gaol", "gaol", [["g", Vector3(27, LOW + 0.1, -57.0)], ["c", Vector3(34.5, LOW + 0.3, -58.0)], ["c", Vector3(21.5, LOW + 0.3, -59.0)]])
+
+
+## The strong cell is a small house inside the gaol, and was built like one: stones at its corners and round its door,
+## a ledge half way up, a row of heavy ones along the top, and chains on it for whoever had to wait outside.
+func _strong_cell_front() -> void:
+	var list: Array = []
+	var x0 := 33.55
+	var z := -68.25
+	for k in 13:                 # along the top, in front and down the side
+		var tall: float = 0.62 + 0.16 * sin(k * 2.3)
+		if k != 9:
+			list.append([MeshKit.round_box(Vector3(0.80, tall, 0.96), 0.10, 0.09, k), Transform3D(Basis(Vector3.UP, 0.05 * sin(k * 3.1)), Vector3(x0 + 0.35 + k * 0.80, LOW + 5.3 + tall * 0.4, z - 0.35))])
+		if k > 0 and k < 9:
+			list.append([MeshKit.round_box(Vector3(0.96, tall, 0.80), 0.10, 0.09, k + 3), Transform3D(Basis(Vector3.UP, 0.05 * sin(k * 2.1)), Vector3(x0 + 0.35, LOW + 5.3 + tall * 0.4, z - 0.35 - k * 0.80))])
+	for y in 8:                  # the corner, long and short
+		var long: bool = y % 2 == 0
+		list.append([MeshKit.round_box(Vector3(1.10 if long else 0.66, 0.62, 0.66 if long else 1.10), 0.08, 0.06, y), Transform3D(Basis.IDENTITY, Vector3(x0 + (0.42 if long else 0.20), LOW + 0.34 + y * 0.64, z - (0.14 if long else 0.36)))])
+	for k in 11:                 # a ledge, broken by the door
+		var x: float = x0 + 0.9 + k * 0.88
+		if absf(x - 36.8) > 1.95:
+			list.append([MeshKit.round_box(Vector3(0.86, 0.24, 0.50), 0.06, 0.05, k), Transform3D(Basis(Vector3.BACK, 0.03 * sin(k * 2.0)), Vector3(x, LOW + 3.30, z - 0.02))])
+	for sx: float in [-1.0, 1.0]:
+		for y in 5:
+			list.append([MeshKit.round_box(Vector3(0.62 if y % 2 == 0 else 0.44, 0.60, 0.40), 0.07, 0.05, y + 2), Transform3D(Basis.IDENTITY, Vector3(36.8 + sx * (1.66 if y % 2 == 0 else 1.58), LOW + 0.32 + y * 0.62, z))])
+	for k in 7:                  # over the door, wedged
+		var u: float = (k - 3) / 3.0
+		list.append([MeshKit.round_box(Vector3(0.50, 0.74, 0.46), 0.07, 0.05, k), Transform3D(Basis(Vector3.BACK, -u * 0.34), Vector3(36.8 + u * 1.62, LOW + 3.62 - 0.20 * u * u, z + 0.02))])
+	_part(_root, bunch(list), stone("ward"), Vector3.ZERO)
+	var fe: Array = []
+	for x: float in [39.4, 40.9, 42.2]:
+		fe.append([MeshKit.ring(0.16, 0.16, Vector2(0.035, 0.035), 14, 5), Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, LOW + 2.2, z + 0.06))])
+		for i in 7:
+			fe.append([MeshKit.ring(0.07, 0.10, Vector2(0.022, 0.022), 8, 4), Transform3D(Basis(Vector3.UP, (i % 2) * PI * 0.5) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, LOW + 1.96 - i * 0.155, z + 0.10))])
+		fe.append([MeshKit.ring(0.15, 0.13, Vector2(0.03, 0.05), 14, 5), Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(x, LOW + 0.80, z + 0.14))])
+	_part(_root, bunch(fe), iron(), Vector3.ZERO)
 
 
 ## What stands in the open part of the gaol: a drain, the warders' bench, and a cage for one, hung up out of the way.
