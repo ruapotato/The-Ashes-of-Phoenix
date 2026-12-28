@@ -505,7 +505,7 @@ func _wall_mat(wing: String) -> ShaderMaterial:
 	var w: Dictionary = LOOK[wing]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/hollow_wall.gdshader")
-	for e: Array in [["dark", "dark"], ["light_", "light"], ["skin_a", "a"], ["skin_b", "b"], ["skin", "skin"]]:
+	for e: Array in [["dark_", "dark"], ["light_", "light"], ["skin_a", "a"], ["skin_b", "b"], ["skin", "skin"]]:
 		m.set_shader_parameter(e[0], w[e[1]])
 	return m
 
