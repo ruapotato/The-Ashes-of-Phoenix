@@ -105,12 +105,12 @@ func _landing() -> void:
 	var body := StaticBody3D.new()
 	body.position = Vector3(c.x, 0, c.y)
 	_root.add_child(body)
-	steps_round(body, 3.0, 6.3, deg_to_rad(323.0), deg_to_rad(323.0 + 285.0), Y3, Y4 + 0.02, stone("ash"), 0.5)
+	steps_round(body, 3.0, 6.3, deg_to_rad(323.0), deg_to_rad(323.0 + 285.0), Y3, Y4 + 0.02, stone("ash"), 0.5, R("landing"))
 	_newel(c, Y4, Y3, 3.0, deg_to_rad(323.0), deg_to_rad(608.0), Y3, Y4)
 	_light(Vector3(c.x, Y4 + 3.4, c.y), Color(0.7, 0.8, 1.0), 2.4, 12.0)
 	for a: float in [0.2, 2.6, 3.6]:
-		pods(R("landing"), a, 2.4 + 1.6 * fmod(a, 1.3), int(a * 10.0))
-	sconce(R("landing"), PI, 3.0)
+		pods(R("landing"), a, 1.7 if a == 2.6 else 2.4 + 1.6 * fmod(a, 1.3), int(a * 10.0))          # (that one is under the steps)
+	sconce(R("landing"), PI, 4.6)
 	sconce(R("landing"), 0.7, 5.2)
 	pots([Vector3(33.4, Y4, -61.4), Vector3(33.8, Y4, -60.4)])
 	_say("landing", "Flick: \"It's so cold down here. My feet are freezing.\"")
@@ -331,6 +331,21 @@ func _loop() -> void:
 	_root.add_child(body)
 	steps_round(body, 2.4, 5.42, 0.0, TAU * 2.0, Y4, Y5 + 0.02, stone("stair"), 0.5)
 	_newel(SPIN, Y5, Y4, 2.4, 0.0, TAU * 2.0, Y4, Y5)
+	# it stands free in the shaft, three metres from the wall: a rail on that side too, that can be felt
+	var a_in := 0.6
+	var a_out: float = TAU * 2.0 - 1.0
+	var ya: float = lerpf(Y4, Y5, a_in / (TAU * 2.0))
+	var yb: float = lerpf(Y4, Y5, a_out / (TAU * 2.0))
+	_newel(SPIN, Y5, Y4, 5.22, a_in, a_out, ya, yb)
+	var guard := StaticBody3D.new()
+	guard.collision_layer = 4          # (bodies are stopped by it: not ash, and not the camera)
+	guard.collision_mask = 0
+	_root.add_child(guard)
+	var n: int = int((a_out - a_in) / 0.2)
+	for k in n:
+		var u: float = (k + 0.5) / n
+		var g: float = lerpf(a_in, a_out, u)
+		WorldProps.collider(guard, Vector3(0.14, 1.3, 1.16), Vector3(SPIN.x + cos(g) * 5.33, lerpf(ya, yb, u) + 0.45, SPIN.y + sin(g) * 5.33), Vector3(0, -g, 0))
 	# the wall of the shaft is the same at every turn
 	for k in 8:
 		for t in 2:
