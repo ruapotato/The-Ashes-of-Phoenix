@@ -14,6 +14,8 @@ func _ready() -> void:
 	while main.area == null or bool(main.get("_busy")):
 		await get_tree().process_frame
 	GameState.time_scale = 0.0
+	if main.has_method("_read_ahead"):
+		await main.call("_read_ahead")          # (in play the scripts of every place are read behind the title)
 	var laps := 2
 	var want: Array[String] = []
 	for a: String in OS.get_cmdline_user_args():
