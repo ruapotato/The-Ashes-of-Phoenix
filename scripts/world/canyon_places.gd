@@ -447,7 +447,7 @@ func _bridges() -> void:
 	WorldProps.plaque(g, c - way2 * 0.9 + Vector3(0, 1.0, 0), "Look at the posts", func() -> String:
 		if span.on:
 			return "The sign says WILF'S BRIDGE. The bridge is whole, for as long as you hold it together."
-		return "The sign says WILF'S BRIDGE. Someone added: \"It's broken!\"\n---\nThe pieces of the bridge are hanging down the cliff on both sides.", 1.7)
+		return "The sign says WILF'S BRIDGE.\n---\nThe pieces of the bridge are hanging down the cliff on both sides.", 1.7)
 
 
 # ---------------------------------------------------------------- the Candle, and the arch

@@ -242,6 +242,14 @@
    "Kale"
   ],
   [
+   "\\bGaol",
+   "Jail"
+  ],
+  [
+   "\\bgaol",
+   "jail"
+  ],
+  [
    "\\bYsolde\\b",
    "Izzold"
   ],

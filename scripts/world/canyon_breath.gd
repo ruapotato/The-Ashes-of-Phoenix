@@ -190,7 +190,7 @@ func _mouth(i: int) -> void:
 			GameState.save_game()
 			_apply()
 			if now != 3:
-				g.say("The old sticks burn away in a few seconds. Behind them is a big round hole in the rock.\n---\nNo wind comes out of it.\n---\nFlick: \"It's open now, but there's no wind. It must be getting out somewhere lower down.\""))
+				g.say("The old sticks burn away in a few seconds. Behind them is a big round hole in the rock.\n---\nNo wind comes out of it.\n---\nFlick: \"It's open now, but there's no wind!\""))
 	# what is cut in the collar
 	var words: Array[String] = [
 		"THE KETTLE. The first mouth.\n\n" + RULE + "\n---\nIts lid is broken, and the wind is blowing out with a loud roar.",
@@ -446,7 +446,7 @@ func _tell(was: int) -> void:
 		# she has let the Kettle go: it takes everything, from under whatever she was riding
 		if not GameState.flag("cn_said_lost"):
 			GameState.flags["cn_said_lost"] = true
-			g.say("Down in the canyon, the Kettle's lid breaks again, and the wind goes back there.\n---\nFlick: \"You can only fix one thing at a time, remember? When you fixed this one, the lid broke again.\"")
+			g.say("Down in the canyon, the Kettle's lid breaks again, and the wind goes back there.\n---\nFlick: \"But you fixed that one!\"")
 		else:
 			GameState.toast("The Kettle has the wind again")
 		return

@@ -359,7 +359,7 @@ func _people() -> void:
 	villager(0.0, -4.0, 0.0, {"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, [
 		func() -> String:
 			if GameState.flags.get("pyre_open", false):
-				return "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I think I know who she is, but you need to remember that for yourself.\""
+				return "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I've wondered about her all my life.\""
 			if GameState.has_item("wand"):
 				return "Elder Cael: \"You found the Sunstone Wand. I hoped you would. The village feels warmer already.\""
 			if GameState.has_item("phoenix_plume"):

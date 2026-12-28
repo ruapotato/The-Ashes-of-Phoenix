@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if GameState.message_text == "":
 		time_left -= delta
-	GameState.set_banner("Kite Hill run   ring %d of %d   %.1f s" % [next + 1, points.size(), maxf(0.0, time_left)])
+	GameState.set_banner("Kite Hill run   hoop %d of %d   %.1f s" % [next + 1, points.size(), maxf(0.0, time_left)])
 	if (ember.global_position + Vector3(0, 0.9, 0)).distance_to(points[next]) < 2.1:
 		_hoops[next].material_override = _done
 		Sfx.play("ring", -8.0, 1.0 + next * 0.06)

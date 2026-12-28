@@ -348,7 +348,7 @@ func build_lilies() -> void:
 	sh._low_safe(-22.4, -18, -95, -102.6, Vector3(-19.6, LOW + 0.3, -98.6))
 	sh._low_safe(-17, -13, -81.5, -99.5, Vector3(-15.0, LOW + 0.3, -88.0))
 	sh._safe(-26.6, -18, -95, -97.9, Vector3(-21.0, 0.3, -96.2))
-	sh._say_once("lily", -22.4, -18, -95, -102.6, "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"", true)
+	sh._say_once("lily", -22.4, -18, -95, -102.6, "Flick: \"Look, big stone flowers! Wait, that one just moved.\"", true)
 	sh._link(Vector3(-20.5, 0, -95), Vector3(-20.5, 0, -93))
 
 
@@ -390,7 +390,7 @@ func _on_wick(id: String, gate: Node3D) -> void:
 	if list.any(func(w: Wick) -> bool: return w.left <= 0.0):
 		if not sh._said.has("wick_" + id):
 			sh._said["wick_" + id] = true
-			GameState.show_message("The wick burns for a moment, and then goes out.\n\nThe other two are still dark. They have to be lit together.")
+			GameState.show_message("The wick burns for a moment, and then goes out.\n\nThe other two are still dark.")
 		return
 	if sh.done(id + "_gate"):
 		return

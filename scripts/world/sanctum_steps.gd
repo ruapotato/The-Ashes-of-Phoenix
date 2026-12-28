@@ -171,7 +171,7 @@ func _build_stones() -> void:
 	_rise(_rect(27, 45, -25.5, -38), Vector3(30.4, 0.3, -29.6))
 	_rise(_rect(23, 45, 6, -16), Vector3(28.0, 0.3, -12.0))
 	_when(_rect(13, 17, -20, -38), func() -> void:
-		GameState.show_message("Flick: \"Those stones look wobbly. I don't think we should stand on any of them for long.\""))
+		GameState.show_message("Flick: \"Those stones look wobbly.\""))
 	_when(_rect(27, 45, -26, -38), func() -> void:
 		_foe("cinderling", Vector3(38.0, 0.3, -32.6)))
 	_when(_rect(23, 45, 6, -16), func() -> void:

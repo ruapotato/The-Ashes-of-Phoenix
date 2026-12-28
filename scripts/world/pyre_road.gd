@@ -82,9 +82,9 @@ func _milestone(s: float, side: float, text: String, line: int = 0) -> void:
 
 func _foot() -> void:
 	_sign(12.4, 108.0, -0.5, "Read the board", "MOUNT PYRE\n\nCINDERFORD: up this road. Beds, baths and food.\nTHE PYRE FORGE: past the town, at the top.\nWatch out for holes in the road.")
-	_milestone(38.0, 4.3, "CINDERFORD, 3/4 of a mile.\n\nSomeone has scratched an arrow under it, pointing up.")
-	_milestone(118.0, -4.3, "CINDERFORD, 1/2 a mile.\n\nSomeone wrote under it: \"Halfway there!\"")
-	_milestone(228.0, -4.3, "CINDERFORD, 1/4 of a mile.\n\nSomeone wrote under it: \"It's further than you think.\"")
+	_milestone(38.0, 4.3, "CINDERFORD, 3/4 of a mile.")
+	_milestone(118.0, -4.3, "CINDERFORD, 1/2 a mile.")
+	_milestone(228.0, -4.3, "CINDERFORD, 1/4 of a mile.")
 	for s: float in [22.0, 62.0, 100.0, 150.0, 190.0, 252.0, 292.0, 326.0]:
 		var side: float = 4.1 if int(s) % 4 == 0 else -4.1
 		var e: Array = L.on_line(0, s, side)
@@ -198,7 +198,7 @@ func _workings() -> void:
 func _high_road() -> void:
 	var top := L.ground(-1.0, -27.6)
 	_sign(top.x - 6.4, top.z + 0.6, 0.35, "Read the board", "THE HIGH ROAD\n\nTo the Forge.\n\nDANGER: steam and falling rocks. Cross when it is quiet.")
-	_milestone(20.0, -4.2, "THE FORGE, 1/4 of a mile.\n\nSomeone wrote under it: \"Keep going!\"", 2)
+	_milestone(20.0, -4.2, "THE FORGE, 1/4 of a mile.", 2)
 	# vents, one after another, each a little out of step with the last, now on this side of the road and now on that
 	var k := 0
 	for e: Array in [[29.0, 1.5], [43.0, -1.6], [55.0, 1.4], [67.0, -1.5], [80.0, 0.0]]:

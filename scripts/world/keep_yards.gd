@@ -580,7 +580,7 @@ func _graveyard() -> void:
 		K.beam(ly, Vector3(sx * 1.85, 2.65, -1.7), Vector3(sx * 1.85, 2.7, 1.7), 0.13, false)
 	WorldProps.part(ly, WorldProps.mesh("keep_lych", func() -> Mesh: return WorldProps.roof_mesh(5.2, 1.9, 1.5)), WorldProps.mat("tile_blue"), Vector3(0, 2.7, 0), Vector3.ONE, Vector3(0.02, 0, 0.05))
 	WorldProps.collider(ly, Vector3(5.0, 0.3, 3.6), Vector3(0, 3.2, 0))
-	WorldProps.plaque(ly, Vector3(1.9, 1.5, 1.4), "Read the lychgate", "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.\n\nUnder that, there is a note: \"Please wipe your feet. - Agnes Dole\"", 1.9)
+	WorldProps.plaque(ly, Vector3(1.9, 1.5, 1.4), "Read the lychgate", "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.", 1.9)
 	g.spots["Dunstan"] = [WorldProps.gnd(g, L.LYCH.x - 4.6, L.LYCH.y + 4.6), 0.9]
 	g.spots["brazier"] = [WorldProps.gnd(g, L.LYCH.x - 3.75, L.LYCH.y + 5.35), 0.0]
 	# the stones, in rows that follow the ground
@@ -976,8 +976,8 @@ func _agnes() -> String:
 		match s:
 			0:
 				if GameState.flag("kg_boot"):
-					return "Agnes Dole: \"Is that Cobb's boot? You should take it to him. He's in the barracks, sitting on his bed.\""
-				return "Agnes Dole: \"The great door won't open until all the guards have been relieved. Young Cobb has to go first, but he's only got one boot.\""
+					return "Agnes Dole: \"Is that Cobb's boot? Oh, he'll be so glad to see it.\""
+				return "Agnes Dole: \"Poor young Cobb. He's been looking for his other boot since that evening.\""
 			1:
 				return "Agnes Dole: \"You found Cobb's boot for him! That's wonderful. The one with the birds is Bess Hollis.\""
 			2:

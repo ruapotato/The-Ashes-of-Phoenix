@@ -150,7 +150,7 @@ func hang(i: int) -> void:
 		(t["node"] as Node3D).global_transform = _spots[i].global_transform
 		Sfx.play("block", -4.0, 0.7)
 		_prompts()
-		GameState.show_message("The %s fits the black shape perfectly. A bolt opens behind the furnace door." % MAKES[kind][make] + (" That was the third one. Now pull the lever." if right() == 3 else ""))
+		GameState.show_message("You hang up the %s, right over the black shape. A perfect fit! A bolt opens behind the furnace door." % MAKES[kind][make] + (" That was the third one." if right() == 3 else ""))
 		return
 	_wrong += 1
 	Sfx.play("block", -8.0, 0.5)

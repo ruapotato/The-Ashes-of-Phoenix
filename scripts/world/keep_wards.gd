@@ -524,7 +524,7 @@ func _inner_gate() -> void:
 		var f: float = k3 / 71.0
 		WorldProps.part(post, WorldProps.mesh("keep_link", func() -> Mesh: return MeshKit.ring(0.10, 0.2, Vector2(0.032, 0.032), 10, 5)), K.mat("rust"), post.basis.inverse() * (from.lerp(to, f) - Vector3(0, sin(f * PI) * 1.1, 0) - post.position), Vector3(1, 1, 1.25), Vector3(0.2, atan2(to.x - from.x, to.z - from.z) - 0.6, (k3 % 2) * PI * 0.5))
 	WorldProps.plaque(post, Vector3(0.5, 1.4, 0.6), "Read the post", func() -> String:
-		var t := "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN. AND THAT DOES NOT MEAN YOU, PERRIN."
+		var t := "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN."
 		return t if GameState.flag("kg_inner") else t + "\n---\nFlick: \"I tried standing on the plate. I'm too light.\"", 2.0)
 	# inside: the pawl that holds it up for good
 	var w := WorldProps.body(g, Vector3(-4.6, g.height_at(-4.6, p.y - 4.2), p.y - 4.2), 0.5)

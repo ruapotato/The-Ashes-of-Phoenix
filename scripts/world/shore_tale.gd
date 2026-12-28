@@ -84,11 +84,11 @@ static func hint() -> String:
 	if not flag("book"):
 		return "Flick: \"Nobody here likes to talk about that Eben. Did you notice?\""
 	if not flag("pin1") and (flag("pin2") or not flag("pin3")):
-		return "Flick: \"Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!\""
+		return "Flick: \"That was a strange book. I wonder what Eben saw from his boat.\""
 	if not flag("pin2"):
 		return "Flick: \"Eben wrote about the gannets. Those are the big white birds. I don't think they like us.\""
 	if not flag("pin1"):
-		return "Flick: \"Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!\""
+		return "Flick: \"That was a strange book. I wonder what Eben saw from his boat.\""
 	return "Flick: \"Eben's old house is under the water. Do you think his table is still standing in there?\""
 
 
@@ -388,7 +388,7 @@ func _corm() -> String:
 		return ""
 	if flag("book") and not flag("pin1") and not flag("marks"):
 		keep("marks")
-		return "Corm: \"It's easy to find a place on the water. Pick something near and something far away, and sail until one is right BEHIND the other. Now you're on a line. Do it again with two other things. Where the two lines cross, that's your place.\""
+		return "Corm: \"I find my pots by lining things up. Something near, something far, one right BEHIND the other. I do that twice, and there I am.\""
 	if int(GameState.flags.get("sh_pots", 0)) == 0:
 		keep("pots", 1)
 		GameState.toast("New errand: Corm's pots")

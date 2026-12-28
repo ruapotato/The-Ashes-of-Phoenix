@@ -123,7 +123,7 @@ func _well() -> void:
 	enter("well2")
 	carving(Vector3(-9.6, MID, -44.4), 1.2, "WEST: the family graves. Please knock first.\nEAST: the garden. The door will not open while its lamp is on.", "Read the stair-board")
 	enter("well1")
-	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. Pull the bell rope to open the door. (The rope is by the stairs, halfway up.)\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.", "Read the stair-board")
+	carving(Vector3(-9.4, 0, -52.4), 1.9, "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.", "Read the stair-board")
 	# the great door, and what it is waiting for
 	enter("well0")
 	great_door = way_door("well0", "sleep", true, 0.3)

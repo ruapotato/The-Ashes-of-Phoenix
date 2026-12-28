@@ -715,7 +715,7 @@ func _part_folk() -> void:
 		await _by(e[0])
 		check("folk: somebody to talk to", await _use("Talk"))
 		check("folk: ...with a line of the song", (await _read()).contains(e[1]))
-	check("folk: Flick has the three lines", Gorge.hint().contains("DRINKING"))
+	check("folk: Flick has the three lines", Gorge.hint().contains("stuck in my head"))
 	await _by(g.folk.ambrose)
 	await _use("Talk")
 	check("folk: Ambrose keeps what is dropped", (await _read()).contains("TROMBONE"))

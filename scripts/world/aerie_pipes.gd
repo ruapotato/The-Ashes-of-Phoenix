@@ -615,7 +615,7 @@ func _build_stack() -> void:
 
 func _what_next() -> void:
 	if done("line") and done("kite"):
-		GameState.set_objective("Fly the weather kite in the Windpipe")
+		GameState.set_objective("You have the weather kite and its string")
 	elif done("line"):
 		GameState.set_objective("The string is found. Now for the weather kite")
 	elif done("kite"):
@@ -800,12 +800,12 @@ func _at_post() -> void:
 	if done("hooked"):
 		tell("The weather kite is hanging on its hook.")
 	elif done("kiteup"):
-		tell("The kite is %d marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one." % bled())
+		tell("The kite is %d marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one." % bled())
 	elif done("line") and done("kite"):
 		mark("kiteup")
 		_show_weather()
-		GameState.set_objective("Bring the weather kite level with the gold hook")
-		tell("You tie the golden string to the kite, hold it out over the edge, and let go.\n\nIt falls, and then the wind in the Windpipe catches it. But it stays a long way down.\n---\nFlick: \"There are open shutters all the way down the shaft. The wind is getting out!\"")
+		GameState.set_objective("The weather kite is flying, a long way down")
+		tell("You tie the golden string to the kite, hold it out over the edge, and let go.\n\nIt falls, and then the wind in the Windpipe catches it. But it stays a long way down.\n---\nFlick: \"It's flying! But it's so far down.\"")
 	else:
 		tell("You can fly a kite from this post, inside the Windpipe. Next to it is a pole with colored marks, and one of them is gold.\n\nThe hook for the kite is empty. The one for the string: %s." % ("it is empty too" if not done("line") else "you have the string"))
 

@@ -433,7 +433,7 @@ func _vault() -> void:
 			GameState.show_message("Someone walks up behind you with a ring of keys.\n\nBellwarden Harrow: \"The knocking has been louder since you went up the canyon. I think they know you're here.\"")
 			GameState.show_message("Bellwarden Harrow: \"My family has kept this key for a very long time. We were told to wait for a girl who would come back for it. I think that's you.\"\n\nHe turns the key, and the bars go down into the floor.")
 			GameState.show_message("Flick: \"Aren't you coming with us?\"\n\nBellwarden Harrow: \"No. I'm sorry. I've been afraid of those stairs all my life.\"")
-			GameState.set_objective("Go down the Under-Stair")
+			GameState.set_objective("See what's down the stairs in Sunreach")
 			GameState.save_game()
 			Sfx.play("stone", -5.0, 0.8)
 			create_tween().tween_property(bars, "position:y", -2.9, 1.4).set_trans(Tween.TRANS_SINE)

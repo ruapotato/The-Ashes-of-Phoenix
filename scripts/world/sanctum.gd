@@ -686,7 +686,7 @@ func _build_roost() -> void:
 	_rise(_rect(13, 41.4, -40, -68), Vector3(49.0, 3.2, -48.2))
 	var nest := Vector3(27, 0, -61.0)
 	_plinth(nest, 5.0)
-	_plume_chest = Chest.new("phoenix_plume", "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold JUMP while you are falling to open wings of fire and glide.")
+	_plume_chest = Chest.new("phoenix_plume", "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold {jump} while you are falling to open wings of fire and glide.")
 	_plume_chest.position = nest + Vector3(0, 0.1, 0)
 	_root.add_child(_plume_chest)
 	_chest = _plume_chest._inter
@@ -934,7 +934,7 @@ func _build_undercroft() -> void:
 	_revives.append([_rect(-43, -13, -53, -58), Vector3(-9.5, -4.2, -55.5), -99.0, -2.0])
 	var floor_: Rect2 = _rect(-71, -45.5, -46, -73)
 	_add_fight("undercroft", floor_, [_door_bed], func() -> Array:
-		GameState.show_message("Flick: \"I don't like it down here. It smells like you, but cold. And I don't think we're alone. Get your shield up.\"")
+		GameState.show_message("Flick: \"I don't like it down here. It's so cold. And I don't think we're alone.\"")
 		# one of them comes at once, with company; the other sees how that goes
 		# (and the moth keeps out of it until the first has fallen: with three hearts, one thing at a time. See _process)
 		_under_first = _kiln(_spot(floor_, -0.05, 0.1, -4.4), _ring_in(floor_))

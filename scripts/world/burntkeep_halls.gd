@@ -157,7 +157,7 @@ func _barrel_run() -> void:
 			clear.append(Vector3(x, 0, r.wall_at(side, x)))
 	dress_room("run", 6, clear)
 	pots([Vector3(69.6, LOW, -36.2), Vector3(68.8, LOW, -36.5)])
-	_say("run", "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way!\"")
+	_say("run", "Barrels are rolling down the gangway toward you, one after another. The brandy on both sides of it is on fire.\n---\nFlick: \"There's no room to get out of the way!\"")
 
 
 func _tick_run(ember: EmberPlayer, delta: float) -> void:

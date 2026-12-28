@@ -86,7 +86,7 @@ func _lap(what: String) -> void:
 
 func _ready() -> void:
 	if GameState.has_item("phoenix_plume") and not GameState.has_item("wand"):
-		GameState.set_objective("Find a way to the island in the lake" if GameState.flag("seen_mirrormere") else "See what's out in Sunreach Field")
+		GameState.set_objective("See what's on the island in the lake" if GameState.flag("seen_mirrormere") else "See what's out in Sunreach Field")
 
 
 func spawn_for(prev: String) -> Array:

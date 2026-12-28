@@ -304,7 +304,7 @@ func _bearers_court() -> void:
 	var r: Room = enter("bearers")
 	r.back = Vector3(4.6, 0.3, -38.0)
 	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
-	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east.")
+	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here.")
 	bier_in = way_door("well1", "bearers", false, 0.85)
 	for k in 8:
 		var a: float = TAU * k / 8.0 + 0.39

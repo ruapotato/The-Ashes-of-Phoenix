@@ -2669,12 +2669,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "46e1b8e70796",
-  "text": "The plain hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "fb55cd58c80f",
+  "text": "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The plain hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2682,12 +2682,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "96f0d829b018",
-  "text": "The plain hammer fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "8ebfafcfb6ba",
+  "text": "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The plain hammer fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the plain hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2695,12 +2695,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "7225ee92dbd0",
-  "text": "The long hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "08ca891de24d",
+  "text": "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The long hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2708,12 +2708,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "6b377e159c34",
-  "text": "The long hammer fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "148ec1a38672",
+  "text": "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The long hammer fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the long hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2721,12 +2721,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "f3dab287c6cd",
-  "text": "The broad hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "d021fc5be293",
+  "text": "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The broad hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2734,12 +2734,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "81cbd5e43244",
-  "text": "The broad hammer fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "10b3f4fc8239",
+  "text": "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The broad hammer fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the broad hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2747,12 +2747,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "2ef1ab30f959",
-  "text": "The small hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "1a4f01513613",
+  "text": "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The small hammer fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2760,12 +2760,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "f32bd7f8b9ce",
-  "text": "The small hammer fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "b78af3a89422",
+  "text": "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The small hammer fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the small hammer, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2773,12 +2773,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "cce461465d46",
-  "text": "The plain tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "ad10d691512d",
+  "text": "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The plain tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2786,12 +2786,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "fc28e53b1ead",
-  "text": "The plain tongs fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "dde2dc81b4ba",
+  "text": "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The plain tongs fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the plain tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2799,12 +2799,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "8a08d9e2fe7b",
-  "text": "The long tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "f0a52f054179",
+  "text": "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The long tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2812,12 +2812,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "6705d08a6e7b",
-  "text": "The long tongs fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "76faa38a19ce",
+  "text": "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The long tongs fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the long tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2825,12 +2825,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "862313df3949",
-  "text": "The broad tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "02eb6fb35318",
+  "text": "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The broad tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2838,12 +2838,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "d5b35ff6d59e",
-  "text": "The broad tongs fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "2a5d73f1be47",
+  "text": "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The broad tongs fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the broad tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2851,12 +2851,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "00a7bf0c931a",
-  "text": "The small tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "4324856bb397",
+  "text": "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The small tongs fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2864,12 +2864,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "bf501f71d02c",
-  "text": "The small tongs fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "650757975e7d",
+  "text": "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The small tongs fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the small tongs, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2877,12 +2877,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "3cd8c0470cca",
-  "text": "The plain shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "8437adb6c21c",
+  "text": "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The plain shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2890,12 +2890,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "932d2c28f983",
-  "text": "The plain shoe fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "a957681db399",
+  "text": "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The plain shoe fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the plain shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2903,12 +2903,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "bd7242b71ded",
-  "text": "The long shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "b2f7e2b5ddad",
+  "text": "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The long shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2916,12 +2916,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "19572349a22e",
-  "text": "The long shoe fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "aef51f0575fc",
+  "text": "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The long shoe fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the long shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2929,12 +2929,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "8d3a9ef397a7",
-  "text": "The broad shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "8a33074b2c14",
+  "text": "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The broad shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2942,12 +2942,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "6d096057fe85",
-  "text": "The broad shoe fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "a920dcc22c35",
+  "text": "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The broad shoe fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the broad shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -2955,12 +2955,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "9fc00139392b",
-  "text": "The pony's shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever.",
+  "id": "94f917233126",
+  "text": "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one.",
   "parts": [
    [
     "narrator",
-    "The pony's shoe fits the black shape perfectly. A bolt opens behind the furnace door. That was the third one. Now pull the lever."
+    "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door. That was the third one."
    ]
   ],
   "speaker": "narrator",
@@ -2968,12 +2968,12 @@
   "src": "world/forge_fit:hang"
  },
  {
-  "id": "bb56739ce70e",
-  "text": "The pony's shoe fits the black shape perfectly. A bolt opens behind the furnace door.",
+  "id": "4c69a954c9ef",
+  "text": "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door.",
   "parts": [
    [
     "narrator",
-    "The pony's shoe fits the black shape perfectly. A bolt opens behind the furnace door."
+    "You hang up the pony's shoe, right over the black shape. A perfect fit! A bolt opens behind the furnace door."
    ]
   ],
   "speaker": "narrator",
@@ -7126,12 +7126,12 @@
   "src": "world/sanctum:_reach"
  },
  {
-  "id": "cd85b4477a09",
-  "text": "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold JUMP while you are falling to open wings of fire and glide.",
+  "id": "4610918ecb60",
+  "text": "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold {jump} while you are falling to open wings of fire and glide.",
   "parts": [
    [
     "narrator",
-    "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold JUMP while you are falling to open wings of fire and glide."
+    "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold the jump button while you are falling to open wings of fire and glide."
    ]
   ],
   "speaker": "narrator",
@@ -7243,12 +7243,12 @@
   "src": "world/sanctum:_build_undercroft"
  },
  {
-  "id": "bec9a1c41738",
-  "text": "Flick: \"I don't like it down here. It smells like you, but cold. And I don't think we're alone. Get your shield up.\"",
+  "id": "64a9946cce7a",
+  "text": "Flick: \"I don't like it down here. It's so cold. And I don't think we're alone.\"",
   "parts": [
    [
     "flick",
-    "I don't like it down here. It smells like you, but cold. And I don't think we're alone. Get your shield up."
+    "I don't like it down here. It's so cold. And I don't think we're alone."
    ]
   ],
   "speaker": "flick",
@@ -7624,12 +7624,12 @@
   "src": "world/sanctum_steps:_build_stones"
  },
  {
-  "id": "a21d8e1e4ad3",
-  "text": "Flick: \"Those stones look wobbly. I don't think we should stand on any of them for long.\"",
+  "id": "8301de6a73d1",
+  "text": "Flick: \"Those stones look wobbly.\"",
   "parts": [
    [
     "flick",
-    "Those stones look wobbly. I don't think we should stand on any of them for long."
+    "Those stones look wobbly."
    ]
   ],
   "speaker": "flick",
@@ -8684,12 +8684,12 @@
   "src": "world/village:_bridge"
  },
  {
-  "id": "e52e5d6de3ea",
-  "text": "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I think I know who she is, but you need to remember that for yourself.\"",
+  "id": "817fe9d79641",
+  "text": "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I've wondered about her all my life.\"",
   "parts": [
    [
     "cael",
-    "So now you've seen two paintings, and the same girl is in both of them. I think I know who she is, but you need to remember that for yourself."
+    "So now you've seen two paintings, and the same girl is in both of them. I've wondered about her all my life."
    ]
   ],
   "speaker": "cael",
@@ -9354,19 +9354,6 @@
   "src": "world/world_village:_story"
  },
  {
-  "id": "1550618e77eb",
-  "text": "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\"",
-  "parts": [
-   [
-    "iseult",
-    "You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else."
-   ]
-  ],
-  "speaker": "iseult",
-  "tier": 1,
-  "src": "world/world_village:_story"
- },
- {
   "id": "86078a86f680",
   "text": "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\"",
   "parts": [
@@ -9381,6 +9368,32 @@
    [
     "iseult",
     "I'm sorry, dear. What was I saying? I think I was talking about the kettle."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 1,
+  "src": "world/world_village:_story"
+ },
+ {
+  "id": "1550618e77eb",
+  "text": "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\"",
+  "parts": [
+   [
+    "iseult",
+    "You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else."
+   ]
+  ],
+  "speaker": "iseult",
+  "tier": 1,
+  "src": "world/world_village:_story"
+ },
+ {
+  "id": "3754675e9d13",
+  "text": "Granny Iseult: \"Come and sit with me, Ember. My eyes are tired, and the pond is nice to look at.\"",
+  "parts": [
+   [
+    "iseult",
+    "Come and sit with me, Ember. My eyes are tired, and the pond is nice to look at."
    ]
   ],
   "speaker": "iseult",
@@ -9596,12 +9609,12 @@
   "src": "world/forge:_dip"
  },
  {
-  "id": "995eed0b9164",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(0 of the three taps are open.)",
+  "id": "bcd5e7717e08",
+  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 0 of three.)",
   "parts": [
    [
     "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(0 of the three taps are open.)"
+    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 0 of three.)"
    ]
   ],
   "speaker": "narrator",
@@ -9609,12 +9622,12 @@
   "src": "world/heartwood:_at_the_door"
  },
  {
-  "id": "668e322778cb",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(1 of the three taps are open.)",
+  "id": "a919c3d20b76",
+  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 1 of three.)",
   "parts": [
    [
     "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(1 of the three taps are open.)"
+    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 1 of three.)"
    ]
   ],
   "speaker": "narrator",
@@ -9622,12 +9635,12 @@
   "src": "world/heartwood:_at_the_door"
  },
  {
-  "id": "57b8a7147016",
-  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(2 of the three taps are open.)",
+  "id": "d6aa4461f88b",
+  "text": "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 2 of three.)",
   "parts": [
    [
     "narrator",
-    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(2 of the three taps are open.)"
+    "You cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: 2 of three.)"
    ]
   ],
   "speaker": "narrator",
@@ -13141,12 +13154,12 @@
   "src": "world/canyon_breath:_mouth"
  },
  {
-  "id": "98a846f5a3d2",
-  "text": "Flick: \"It's open now, but there's no wind. It must be getting out somewhere lower down.\"",
+  "id": "7c2dd522d482",
+  "text": "Flick: \"It's open now, but there's no wind!\"",
   "parts": [
    [
     "flick",
-    "It's open now, but there's no wind. It must be getting out somewhere lower down."
+    "It's open now, but there's no wind!"
    ]
   ],
   "speaker": "flick",
@@ -13427,12 +13440,12 @@
   "src": "world/canyon_breath:_tell"
  },
  {
-  "id": "54b444c470c5",
-  "text": "Flick: \"You can only fix one thing at a time, remember? When you fixed this one, the lid broke again.\"",
+  "id": "b0959f11024a",
+  "text": "Flick: \"But you fixed that one!\"",
   "parts": [
    [
     "flick",
-    "You can only fix one thing at a time, remember? When you fixed this one, the lid broke again."
+    "But you fixed that one!"
    ]
   ],
   "speaker": "flick",
@@ -14902,12 +14915,12 @@
   "src": "world/canyon_places:_bridges"
  },
  {
-  "id": "743ceb8c187f",
-  "text": "The sign says WILF'S BRIDGE. Someone added: \"It's broken!\"",
+  "id": "f9d0a1d2ff0a",
+  "text": "The sign says WILF'S BRIDGE.",
   "parts": [
    [
     "narrator",
-    "The sign says WILF'S BRIDGE. Someone added: \"It's broken!\""
+    "The sign says WILF'S BRIDGE."
    ]
   ],
   "speaker": "narrator",
@@ -15253,12 +15266,12 @@
   "src": "world/gorge:hint"
  },
  {
-  "id": "c7a34a443bf0",
-  "text": "Flick: \"That song is stuck in my head! The water that shouts LOUDEST, and the OLD MAN who's DRINKING, and then the LIGHT.\"",
+  "id": "0f84af0289e5",
+  "text": "Flick: \"That song is stuck in my head! I keep humming it.\"",
   "parts": [
    [
     "flick",
-    "That song is stuck in my head! The water that shouts LOUDEST, and the OLD MAN who's DRINKING, and then the LIGHT."
+    "That song is stuck in my head! I keep humming it."
    ]
   ],
   "speaker": "flick",
@@ -15279,12 +15292,12 @@
   "src": "world/gorge:_back"
  },
  {
-  "id": "b6f2e141e830",
-  "text": "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.\n\nSomeone added in chalk: Nobody ever did.",
+  "id": "a742c4cc705d",
+  "text": "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.",
   "parts": [
    [
     "narrator",
-    "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.\n\nSomeone added in chalk: Nobody ever did."
+    "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM."
    ]
   ],
   "speaker": "narrator",
@@ -16534,12 +16547,12 @@
   "src": "world/gorge_places:_old_man"
  },
  {
-  "id": "69090ec4c056",
-  "text": "Flick: \"So this is the old man who's drinking! Let's not get swallowed.\"",
+  "id": "7062d9203af2",
+  "text": "Flick: \"He's drinking the whole river! Let's not get swallowed.\"",
   "parts": [
    [
     "flick",
-    "So this is the old man who's drinking! Let's not get swallowed."
+    "He's drinking the whole river! Let's not get swallowed."
    ]
   ],
   "speaker": "flick",
@@ -17902,12 +17915,12 @@
   "src": "world/pyre_mine:_breathing"
  },
  {
-  "id": "38412596f25d",
-  "text": "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos.",
+  "id": "69837b384368",
+  "text": "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES.",
   "parts": [
    [
     "narrator",
-    "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos."
+    "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES."
    ]
   ],
   "speaker": "narrator",
@@ -18188,12 +18201,12 @@
   "src": "world/pyre_road:_foot"
  },
  {
-  "id": "3ccee7a490ac",
-  "text": "CINDERFORD, 3/4 of a mile.\n\nSomeone has scratched an arrow under it, pointing up.",
+  "id": "c191726c5345",
+  "text": "CINDERFORD, 3/4 of a mile.",
   "parts": [
    [
     "narrator",
-    "CINDERFORD, 3/4 of a mile.\n\nSomeone has scratched an arrow under it, pointing up."
+    "CINDERFORD, 3/4 of a mile."
    ]
   ],
   "speaker": "narrator",
@@ -18201,12 +18214,12 @@
   "src": "world/pyre_road:_foot"
  },
  {
-  "id": "2c5e1c3b3582",
-  "text": "CINDERFORD, 1/2 a mile.\n\nSomeone wrote under it: \"Halfway there!\"",
+  "id": "c4dd6577d4e3",
+  "text": "CINDERFORD, 1/2 a mile.",
   "parts": [
    [
     "narrator",
-    "CINDERFORD, 1/2 a mile.\n\nSomeone wrote under it: \"Halfway there!\""
+    "CINDERFORD, 1/2 a mile."
    ]
   ],
   "speaker": "narrator",
@@ -18214,12 +18227,12 @@
   "src": "world/pyre_road:_foot"
  },
  {
-  "id": "b1b4fd4f43ab",
-  "text": "CINDERFORD, 1/4 of a mile.\n\nSomeone wrote under it: \"It's further than you think.\"",
+  "id": "c2a6147243e3",
+  "text": "CINDERFORD, 1/4 of a mile.",
   "parts": [
    [
     "narrator",
-    "CINDERFORD, 1/4 of a mile.\n\nSomeone wrote under it: \"It's further than you think.\""
+    "CINDERFORD, 1/4 of a mile."
    ]
   ],
   "speaker": "narrator",
@@ -18279,12 +18292,12 @@
   "src": "world/pyre_road:_high_road"
  },
  {
-  "id": "1afaacae97a6",
-  "text": "THE FORGE, 1/4 of a mile.\n\nSomeone wrote under it: \"Keep going!\"",
+  "id": "1a06c407fe8b",
+  "text": "THE FORGE, 1/4 of a mile.",
   "parts": [
    [
     "narrator",
-    "THE FORGE, 1/4 of a mile.\n\nSomeone wrote under it: \"Keep going!\""
+    "THE FORGE, 1/4 of a mile."
    ]
   ],
   "speaker": "narrator",
@@ -20980,12 +20993,12 @@
   "src": "world/shore_tale:hint"
  },
  {
-  "id": "c46f20a1e3de",
-  "text": "Flick: \"Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!\"",
+  "id": "ce409d2ef494",
+  "text": "Flick: \"That was a strange book. I wonder what Eben saw from his boat.\"",
   "parts": [
    [
     "flick",
-    "Eben wrote about the church fish, and the smoke, and the pine tree, and the lighthouse. You can see all of them from the water!"
+    "That was a strange book. I wonder what Eben saw from his boat."
    ]
   ],
   "speaker": "flick",
@@ -21668,12 +21681,12 @@
   "src": "world/shore_tale:_corm"
  },
  {
-  "id": "38754b2c1d8b",
-  "text": "Corm: \"It's easy to find a place on the water. Pick something near and something far away, and sail until one is right BEHIND the other. Now you're on a line. Do it again with two other things. Where the two lines cross, that's your place.\"",
+  "id": "bda97cf62868",
+  "text": "Corm: \"I find my pots by lining things up. Something near, something far, one right BEHIND the other. I do that twice, and there I am.\"",
   "parts": [
    [
     "corm",
-    "It's easy to find a place on the water. Pick something near and something far away, and sail until one is right BEHIND the other. Now you're on a line. Do it again with two other things. Where the two lines cross, that's your place."
+    "I find my pots by lining things up. Something near, something far, one right BEHIND the other. I do that twice, and there I am."
    ]
   ],
   "speaker": "corm",
@@ -25508,12 +25521,12 @@
   "src": "world/aerie_patches:take_hit"
  },
  {
-  "id": "77bcfa548ef5",
-  "text": "Flick: \"The cloth just flaps away! The only hard part is its head, way up there.\"",
+  "id": "e77fe63bf7d4",
+  "text": "Flick: \"The cloth just flaps away!\"",
   "parts": [
    [
     "flick",
-    "The cloth just flaps away! The only hard part is its head, way up there."
+    "The cloth just flaps away!"
    ]
   ],
   "speaker": "flick",
@@ -25967,12 +25980,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "1b4719c09efa",
-  "text": "Flick: \"There are open shutters all the way down the shaft. The wind is getting out!\"",
+  "id": "e48608040083",
+  "text": "Flick: \"It's flying! But it's so far down.\"",
   "parts": [
    [
     "flick",
-    "There are open shutters all the way down the shaft. The wind is getting out!"
+    "It's flying! But it's so far down."
    ]
   ],
   "speaker": "flick",
@@ -27797,7 +27810,7 @@
   "parts": [
    [
     "narrator",
-    "TURNIPS\n\nFor the kitchen."
+    "Turnips, for the kitchen."
    ]
   ],
   "speaker": "narrator",
@@ -27857,12 +27870,12 @@
   "src": "world/burntkeep_halls:_bell_lock"
  },
  {
-  "id": "db9bb4a20b83",
-  "text": "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire.",
+  "id": "955db3bea83e",
+  "text": "Barrels are rolling down the gangway toward you, one after another. The brandy on both sides of it is on fire.",
   "parts": [
    [
     "narrator",
-    "Barrels are rolling down the gangway towards you, one after another. The brandy on both sides of it is on fire."
+    "Barrels are rolling down the gangway toward you, one after another. The brandy on both sides of it is on fire."
    ]
   ],
   "speaker": "narrator",
@@ -28260,12 +28273,12 @@
   "src": "world/burntkeep_towers:_beacon"
  },
  {
-  "id": "cfa86dc087c2",
-  "text": "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.\n\nIt belongs on the hook next to the big bell.",
+  "id": "52036a52db68",
+  "text": "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.",
   "parts": [
    [
     "narrator",
-    "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.\n\nIt belongs on the hook next to the big bell."
+    "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese."
    ]
   ],
   "speaker": "narrator",
@@ -28273,12 +28286,12 @@
   "src": "world/burntkeep_towers:_beacon"
  },
  {
-  "id": "c9f496cd7673",
-  "text": "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?",
+  "id": "ce7fffda9338",
+  "text": "BEACON\n\nLight this if the keep is in trouble.",
   "parts": [
    [
     "narrator",
-    "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?"
+    "BEACON\n\nLight this if the keep is in trouble."
    ]
   ],
   "speaker": "narrator",
@@ -33618,12 +33631,12 @@
   "src": "world/keep_yards:_agnes"
  },
  {
-  "id": "04c45e45b724",
-  "text": "Agnes Dole: \"Is that Cobb's boot? You should take it to him. He's in the barracks, sitting on his bed.\"",
+  "id": "3bdcb7aa3dcc",
+  "text": "Agnes Dole: \"Is that Cobb's boot? Oh, he'll be so glad to see it.\"",
   "parts": [
    [
     "agnes",
-    "Is that Cobb's boot? You should take it to him. He's in the barracks, sitting on his bed."
+    "Is that Cobb's boot? Oh, he'll be so glad to see it."
    ]
   ],
   "speaker": "agnes",
@@ -33631,12 +33644,12 @@
   "src": "world/keep_yards:_agnes"
  },
  {
-  "id": "bd9e24b31609",
-  "text": "Agnes Dole: \"The great door won't open until all the guards have been relieved. Young Cobb has to go first, but he's only got one boot.\"",
+  "id": "3363d44b9316",
+  "text": "Agnes Dole: \"Poor young Cobb. He's been looking for his other boot since that evening.\"",
   "parts": [
    [
     "agnes",
-    "The great door won't open until all the guards have been relieved. Young Cobb has to go first, but he's only got one boot."
+    "Poor young Cobb. He's been looking for his other boot since that evening."
    ]
   ],
   "speaker": "agnes",
@@ -34736,12 +34749,12 @@
   "src": "world/shrine_deeps:build_weir"
  },
  {
-  "id": "a7902817238b",
-  "text": "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"",
+  "id": "3ad110e34d40",
+  "text": "Flick: \"Look, big stone flowers! Wait, that one just moved.\"",
   "parts": [
    [
     "flick",
-    "Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long."
+    "Look, big stone flowers! Wait, that one just moved."
    ]
   ],
   "speaker": "flick",
@@ -34749,12 +34762,12 @@
   "src": "world/shrine_deeps:build_lilies"
  },
  {
-  "id": "40eb1f871a08",
-  "text": "The wick burns for a moment, and then goes out.\n\nThe other two are still dark. They have to be lit together.",
+  "id": "1203b0f66586",
+  "text": "The wick burns for a moment, and then goes out.\n\nThe other two are still dark.",
   "parts": [
    [
     "narrator",
-    "The wick burns for a moment, and then goes out.\n\nThe other two are still dark. They have to be lit together."
+    "The wick burns for a moment, and then goes out.\n\nThe other two are still dark."
    ]
   ],
   "speaker": "narrator",
@@ -34996,12 +35009,12 @@
   "src": "world/shrine_watchers:HOME"
  },
  {
-  "id": "dc692bf51744",
-  "text": "Flick: \"It's coming with us! What does the poem say? Where does this one have to go?\"",
+  "id": "ed2177dd978d",
+  "text": "Flick: \"It's coming with us!\"",
   "parts": [
    [
     "flick",
-    "It's coming with us! What does the poem say? Where does this one have to go?"
+    "It's coming with us!"
    ]
   ],
   "speaker": "flick",
@@ -35715,12 +35728,12 @@
   "src": "world/sunreach_folk:_steps_people"
  },
  {
-  "id": "599f5075975e",
-  "text": "Mrs Amble: \"Have you seen a gray cat? He comes home when he feels like it.\"",
+  "id": "7adb6bee7a40",
+  "text": "Mrs Amble: \"Have you seen a grey cat? He comes home when he feels like it.\"",
   "parts": [
    [
     "amble",
-    "Have you seen a gray cat? He comes home when he feels like it."
+    "Have you seen a grey cat? He comes home when he feels like it."
    ]
   ],
   "speaker": "amble",
@@ -38714,12 +38727,12 @@
   "src": "world/understair_streets:_well"
  },
  {
-  "id": "ad819f0b3eb6",
-  "text": "WEST: the chapel. Pull the bell rope to open the door. (The rope is by the stairs, halfway up.)\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.",
+  "id": "678686eef775",
+  "text": "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them.",
   "parts": [
    [
     "narrator",
-    "WEST: the chapel. Pull the bell rope to open the door. (The rope is by the stairs, halfway up.)\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them."
+    "WEST: the chapel. The bell rope by the stairs opens the door.\nEAST: the bell workshop.\nSOUTH: the bearers. Ring a bell for them."
    ]
   ],
   "speaker": "narrator",
@@ -39169,12 +39182,12 @@
   "src": "world/understair_works:_moulding"
  },
  {
-  "id": "96db6149dfa5",
-  "text": "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east.",
+  "id": "ca45639d9f8a",
+  "text": "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here.",
   "parts": [
    [
     "narrator",
-    "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east."
+    "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here."
    ]
   ],
   "speaker": "narrator",
@@ -39597,12 +39610,12 @@
   "src": "world/understair_works:_scales"
  },
  {
-  "id": "dcdba591d3a1",
-  "text": "The kite is 1 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "c7b2c16578a0",
+  "text": "The kite is 0 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 1 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 0 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39610,12 +39623,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "f9d41e5b86f2",
-  "text": "The kite is 2 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "308d939a64c9",
+  "text": "The kite is 2 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 2 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 2 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39623,12 +39636,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "a0f07b408378",
-  "text": "The kite is 3 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "db14b54bfc4e",
+  "text": "The kite is 3 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 3 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 3 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39636,12 +39649,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "1f20748c7b18",
-  "text": "The kite is 4 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "b9ed5ec26ad2",
+  "text": "The kite is 4 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 4 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 4 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39649,12 +39662,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "881e1ad5e0b8",
-  "text": "The kite is 5 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "de695782ccbe",
+  "text": "The kite is 5 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 5 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 5 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39662,12 +39675,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "2c1c5b95a7e0",
-  "text": "The kite is 6 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "1c19c04a410a",
+  "text": "The kite is 6 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 6 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 6 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39675,12 +39688,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "96bef108d13a",
-  "text": "The kite is 7 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "10dfde8988c0",
+  "text": "The kite is 7 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 7 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 7 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39688,12 +39701,12 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "883042d2699f",
-  "text": "The kite is 8 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "8ff2401ce2b1",
+  "text": "The kite is 9 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 8 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 9 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -39701,12 +39714,77 @@
   "src": "world/aerie_pipes:_at_post"
  },
  {
-  "id": "a0ab27ca5f8b",
-  "text": "The kite is 9 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one.",
+  "id": "2bd44b8f041c",
+  "text": "The kite is 10 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
   "parts": [
    [
     "narrator",
-    "The kite is 9 marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one."
+    "The kite is 10 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_at_post"
+ },
+ {
+  "id": "cad96ba483de",
+  "text": "The kite is 11 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
+  "parts": [
+   [
+    "narrator",
+    "The kite is 11 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_at_post"
+ },
+ {
+  "id": "303fc07b2d42",
+  "text": "The kite is 12 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
+  "parts": [
+   [
+    "narrator",
+    "The kite is 12 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_at_post"
+ },
+ {
+  "id": "d17eac203ad7",
+  "text": "The kite is 13 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
+  "parts": [
+   [
+    "narrator",
+    "The kite is 13 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_at_post"
+ },
+ {
+  "id": "13203759aaf8",
+  "text": "The kite is 14 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
+  "parts": [
+   [
+    "narrator",
+    "The kite is 14 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/aerie_pipes:_at_post"
+ },
+ {
+  "id": "34db06bc59df",
+  "text": "The kite is 16 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one.",
+  "parts": [
+   [
+    "narrator",
+    "The kite is 16 marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft lets it sink by one."
    ]
   ],
   "speaker": "narrator",
@@ -40471,12 +40549,12 @@
   "src": "world/keep_wards:_postern"
  },
  {
-  "id": "2b139d5eff77",
-  "text": "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN. AND THAT DOES NOT MEAN YOU, PERRIN.",
+  "id": "b6414248dadd",
+  "text": "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN.",
   "parts": [
    [
     "narrator",
-    "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN. AND THAT DOES NOT MEAN YOU, PERRIN."
+    "Someone has written on the post in chalk:\n\nSOMEONE HAS TO STAND ON THE PLATE, OR THE GATE COMES DOWN."
    ]
   ],
   "speaker": "narrator",
@@ -40991,12 +41069,12 @@
   "src": "world/keep_yards:_lane"
  },
  {
-  "id": "d493a6808e65",
-  "text": "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.\n\nUnder that, there is a note: \"Please wipe your feet. - Agnes Dole\"",
+  "id": "4b8b076b9dbf",
+  "text": "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.",
   "parts": [
    [
     "narrator",
-    "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE.\n\nUnder that, there is a note: \"Please wipe your feet. - Agnes Dole\""
+    "There are brass letters over the gate, and someone keeps them clean:\n\nEVERYONE IS HERE."
    ]
   ],
   "speaker": "narrator",

@@ -183,7 +183,7 @@ func _passages() -> void:
 	_sheet(YARD.x - YR + 0.1, HALL.x + HR - 0.1, Z - 3.4, Z + 1.0)
 	K.lamp(g, Vector3(f.origin.x - 6.0, 4.2, Z + 1.6), 1.1, true, 9.0)
 	K.lamp(g, Vector3(YARD.x - YR - 5.0, 4.6, Z + 1.7), 1.2, true, 9.0)
-	WorldProps.plaque(g, Vector3(f.origin.x - 8.5, 1.3, Z + 2.4), "Read the wall", "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.\n\nSomeone added in chalk: Nobody ever did.", 2.2)
+	WorldProps.plaque(g, Vector3(f.origin.x - 8.5, 1.3, Z + 2.4), "Read the wall", "There are tall letters on the wall:\n\nTHE STONEYARD. HARRIET TRESTLE, BUILDER.\nWE KEEP THINGS HERE UNTIL SOMEBODY NEEDS THEM.", 2.2)
 
 
 ## Where on the ring the bed runs straight on into a lane: 1 there, 0 elsewhere.

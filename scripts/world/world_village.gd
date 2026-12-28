@@ -276,8 +276,9 @@ func _story() -> void:
 	granny = v.villager(29.0 + sin(-2.2) * 0.85, 20.0 + cos(-2.2) * 0.85, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
 		Villager.by_story([
 			["night", "Granny Iseult: \"I don't sleep much, so I sit here and look at the Roost. Some nights a tall man stands under the tree. He never moves. I don't go near him, and you shouldn't either.\""],
+			["breath", "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\""],
 			["ashform", "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\""],
-			["", "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\""]]),
+			["", "Granny Iseult: \"Come and sit with me, Ember. My eyes are tired, and the pond is nice to look at.\""]]),
 	])
 	granny.trader = "iseult"
 	# Pip's slate

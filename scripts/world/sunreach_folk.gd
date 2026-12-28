@@ -262,7 +262,7 @@ func _steps_people() -> void:
 	], [[0.0, 277.0, 81.8], [6.0, 279.6, 81.4], [11.5, 271.2, 83.0], [15.0, 279.6, 81.4], [20.5, 277.0, 81.8]], func() -> String:
 		return deliver("lorcan", "Lorcan: \"'To the man whose garden is on a roof.' Ha, that's me! Abel is turning ninety? I'll cut him some roses.\"")).indoors_at_night = true
 	_one("amble", 257.4, 69.2, {"robe": Color(0.66, 0.54, 0.70), "hair": Color(0.86, 0.84, 0.80), "scale": 0.92}, [
-		Villager.by_story([["night", "Mrs Amble: \"Have you seen a gray cat? He comes home when he feels like it.\""], ["q:redcloth=1", "Mrs Amble: \"Somebody has dripped red all over the stairs, and they went right up to the top. I just washed those!\""], ["", "Mrs Amble: \"I have four cats, or maybe five. They sleep on the roofs all day, so it's hard to count them.\""]]),
+		Villager.by_story([["night", "Mrs Amble: \"Have you seen a grey cat? He comes home when he feels like it.\""], ["q:redcloth=1", "Mrs Amble: \"Somebody has dripped red all over the stairs, and they went right up to the top. I just washed those!\""], ["", "Mrs Amble: \"I have four cats, or maybe five. They sleep on the roofs all day, so it's hard to count them.\""]]),
 	], [[0.0, 252.8, 69.0], [6.5, 257.4, 69.2], [21.0, 252.8, 69.0]], _pointer("amble", "lorcan", "Mrs Amble: \"'The man whose garden is on a roof'? That's Lorcan. He's on the second terrace, just up those stairs. He gives me tomatoes.\"")).indoors_at_night = true
 	var net := _one("nettie", 265.6, 94.2, {"robe": Color(0.22, 0.20, 0.24), "hair": Color(0.80, 0.34, 0.12), "hat": "cap", "scale": 0.96}, [
 		func() -> String: return _nettie(),

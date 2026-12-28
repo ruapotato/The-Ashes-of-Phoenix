@@ -102,7 +102,7 @@ func wake(id: String) -> void:
 	GameState.show_message(WAKE[id])
 	if not sh.done("watchers_woke"):
 		sh.mark("watchers_woke")
-		GameState.show_message("Flick: \"It's coming with us! What does the poem say? Where does this one have to go?\"")
+		GameState.show_message("Flick: \"It's coming with us!\"")
 
 
 func _go_home(id: String) -> void:

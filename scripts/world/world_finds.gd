@@ -12,10 +12,10 @@ extends Node3D
 const SITES: Array = [
 	["sisters", "crossways", "The Four Sisters", Vector2(84, 92), 9.0, ""],
 	["camp", "crossways", "The Wayfarer's Fire", Vector2(-48, 148), 7.0, ""],
-	["pedlar", "crossways", "Pell the Pedlar", Vector2(60, -14), 0.0, ""],
+	["pedlar", "crossways", "Pell the Peddler", Vector2(60, -14), 0.0, ""],
 	["grotto_ring", "crossways", "The Toadstool Ring", Vector2(-84, -62), 6.0, ""],
 	["lone_tree", "westmarch", "Lone Tree Hill", Vector2(-150, -120), 14.0, ""],
-	["wayshrine", "westmarch", "The Traveller's Shrine", Vector2(-312, -14), 0.0, ""],
+	["wayshrine", "westmarch", "The Traveler's Shrine", Vector2(-312, -14), 0.0, ""],
 	["gorge_nest", "westmarch", "The Rim Nest", Vector2(-469, -150), 6.0, ""],
 	["barrow", "kitedowns", "The Empty Barrow", Vector2(-345, 120), 10.0, "ashform"],
 	["needle", "kitedowns", "The Needle", Vector2(-264, 210), 0.0, "phoenix_plume"],
@@ -342,7 +342,7 @@ func _grotto_moor() -> void:
 		h.kindled.connect(func() -> void:
 			if hearths[0].lit and hearths[1].lit:
 				Sfx.play("stone", -4.0, 0.8)
-				GameState.toast("The grate remembers which way is up.")
+				GameState.toast("The grate goes up.")
 				var tw := grate.create_tween()
 				tw.tween_property(grate, "position:y", 4.6, 1.2)
 				tw.tween_callback(grate.queue_free))

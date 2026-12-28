@@ -260,7 +260,7 @@ func _free_door(at_once: bool) -> void:
 
 func _at_the_door() -> void:
 	if not done("tap3"):
-		tell("There is a gold ring on this door, with an egg-shaped hollow in the middle, just like the front door. But something is already in it.\n\nIt is a cold grey egg. It does not really fit. Someone has pushed it in.\n---\nYou cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(%d of the three taps are open.)" % (int(done("tap1")) + int(done("tap2")) + int(done("tap3"))))
+		tell("There is a gold ring on this door, with an egg-shaped hollow in the middle, just like the front door. But something is already in it.\n\nIt is a cold grey egg. It does not really fit. Someone has pushed it in.\n---\nYou cannot pull it out, and it will not burn, because it is made of ash. It has to be washed out from behind.\n\n(Taps open: %d of three.)" % (int(done("tap1")) + int(done("tap2")) + int(done("tap3"))))
 		return
 	if done("great_door"):
 		return

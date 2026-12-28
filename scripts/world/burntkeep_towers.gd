@@ -557,11 +557,11 @@ func _beacon() -> void:
 			mark("beacon")
 			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5)
 			tell("The beacon is burning. Far across the moor, lights go on in the windows, one after another."))
-	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.\n\nIt belongs on the hook next to the big bell.")
+	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.")
 	chest_hand.position = Vector3(33.6, TOP, -23.0)
 	chest_hand.rotation.y = 0.15
 	_root.add_child(chest_hand)
-	carving(Vector3(29.8, TOP, -26.6), 0.6, "BEACON\n\nLight this if the keep is in trouble.\n\n(Someone has added:)  What if the trouble is a fire?")
+	carving(Vector3(29.8, TOP, -26.6), 0.6, "BEACON\n\nLight this if the keep is in trouble.")
 	for e: Array in [[40.0, -24.4], [40.8, -25.5], [39.3, -23.4]]:
 		barrel(Vector3(e[0], TOP, e[1]), 0.9)
 	for k in 5:

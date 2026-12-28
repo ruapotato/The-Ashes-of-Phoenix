@@ -525,7 +525,7 @@ func _breathing() -> void:
 	_candle_it = Interactable.new("Snuff the candle", 1.8, _snuff)
 	_candle_it.position = Vector3(0, 1.0, 0)
 	_candle.add_child(_candle_it)
-	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES. This means you, Amos.")
+	_notice(Vector3(18.6, 0, -24.6), 1.9, "Read the slate", "THE LONG ROOM\n\nBlue air from the south wall, every ten seconds. It drifts NORTH.\n\nNO CANDLES.")
 	pots([Vector3(28.4, 0, -15.4), Vector3(28.9, 0, -16.6), Vector3(19.6, 0, -29.4)])
 
 

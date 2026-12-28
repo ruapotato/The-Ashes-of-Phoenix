@@ -126,7 +126,7 @@ static func hint() -> String:
 		return "Flick: \"Somebody was singing under the bridge. Did you hear it? It was something about the river.\""
 	if n < 3:
 		return "Flick: \"I like that song. But it just stops! There has to be more of it.\""
-	return "Flick: \"That song is stuck in my head! The water that shouts LOUDEST, and the OLD MAN who's DRINKING, and then the LIGHT.\""
+	return "Flick: \"That song is stuck in my head! I keep humming it.\""
 
 
 # ---------------------------------------------------------------- rock
