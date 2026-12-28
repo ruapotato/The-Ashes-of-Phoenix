@@ -36,9 +36,9 @@ func _init() -> void:
 	flowers(48.0, 600)
 	add_to_group("swim_area")
 	water_zones.append([POND, 7.3, VillageBuild.WATER_Y])
-	water(Vector3(POND.x, VillageBuild.WATER_Y, POND.y), 7.3)
 	river = VillageRiver.new(self)
 	add_child(river)
+	river.pond(POND, 7.3, VillageBuild.WATER_Y)
 	for i in HUTS.size():
 		_hut(i)
 	_roost()

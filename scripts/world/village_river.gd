@@ -112,6 +112,31 @@ func _water() -> void:
 		v.add_child(floats)
 
 
+## The pond is the same water as the river that runs out of it, lying still: one look by day and by night.
+func pond(c: Vector2, r: float, y: float) -> void:
+	var v3 := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var col := PackedColorArray()
+	var idx := PackedInt32Array()
+	var segs := 48
+	var rings: Array[float] = [0.0, 0.3, 0.55, 0.75, 0.9, 1.0]
+	for j in rings.size():
+		for k in segs:
+			var a: float = TAU * k / segs
+			var x: float = c.x + sin(a) * r * rings[j]
+			var z: float = c.y + cos(a) * r * rings[j]
+			v3.append(Vector3(x, y, z))
+			uv.append(Vector2(x, z))
+			col.append(Color(clampf((y - VillageLand.ground(x, z)) / 1.8, 0.0, 1.0), 0.07, 0.0, 0.5))
+	for j in rings.size() - 1:
+		for k in segs:
+			var q: int = j * segs + k
+			var q1: int = j * segs + (k + 1) % segs
+			idx.append_array(PackedInt32Array([q, q1, q + segs, q1, q1 + segs, q + segs]))
+	var mi := WorldProps.part(self, _up(MeshKit.build(v3, uv, idx, col)), _mat(false))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 ## The surface looks up, whichever way its triangles were wound.
 static func _up(mesh: ArrayMesh) -> ArrayMesh:
 	var a: Array = mesh.surface_get_arrays(0)
