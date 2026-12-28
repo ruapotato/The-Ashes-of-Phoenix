@@ -587,6 +587,17 @@ static func farmland_at(x: float, z: float) -> Vector2:
 
 # ---------------------------------------------------------------- the colour of the ground
 
+## (how much of the ground here is bare rock, how much is trodden, ploughed, burnt or washed bare), each 0..1.
+static func kind_of_ground(p: Vector3, up: float, path_: float) -> Vector2:
+	var rock: float = maxf(smoothstep(0.09, 0.26, 1.0 - up), smoothstep(34.0, 52.0, p.y) * 0.9)
+	var bare: float = maxf(path_, scorch_at(p.x, p.z))
+	var farm: Vector2 = farmland_at(p.x, p.z)
+	if farm.x > 0.0 and int(farm.y) == 0:
+		bare = maxf(bare, farm.x)
+	bare = maxf(bare, smoothstep(0.45, -0.05, p.y))
+	return Vector2(rock * (1.0 - path_), bare)
+
+
 static func _colour_row(j: int) -> void:
 	var z: float = j * CELL - HALF
 	var out := PackedColorArray()

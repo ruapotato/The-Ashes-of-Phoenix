@@ -146,7 +146,7 @@ static func shaped_column(profile: Array, segs: int = 28) -> ArrayMesh:
 
 ## Grass clump: thin curved blades fanned around a root.
 ## UV.y = root(0) -> tip(1); UV2.x = per-blade random; UV2.y = height above root (m).
-static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, radius: float = 0.10, seed_: int = 1234) -> ArrayMesh:
+static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, radius: float = 0.10, seed_: int = 1234, wide: float = 1.0) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var verts := PackedVector3Array()
@@ -167,7 +167,7 @@ static func grass_clump(blades: int = 9, segs: int = 2, height: float = 0.36, ra
 		var lean_dir: Vector3 = (out * 0.7 + face_n * rng.randf_range(-0.6, 0.6)).normalized()
 		var h: float = height * rng.randf_range(0.55, 1.0)
 		var lean: float = h * rng.randf_range(0.15, 0.55)
-		var w: float = rng.randf_range(0.009, 0.014)
+		var w: float = rng.randf_range(0.009, 0.014) * wide
 		var twist: float = rng.randf_range(-0.6, 0.6)
 		var brand: float = rng.randf()
 		var rows: int = segs + 1

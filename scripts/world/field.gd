@@ -167,7 +167,8 @@ func current_at(p: Vector3) -> Vector3:
 ## per run and kept (walking back into the field costs nothing).
 func build_terrain() -> void:
 	if _land_meshes.is_empty():
-		_land_mat = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
+		_land_mat = ShaderMaterial.new()
+		_land_mat.shader = load("res://shaders/field_ground.gdshader")
 		var count: int = (res / CHUNK) * (res / CHUNK)
 		_land_arrays.resize(count)
 		var id: int = WorkerThreadPool.add_group_task(_chunk_arrays, count, -1, true, "field chunks")
@@ -209,6 +210,8 @@ static func _chunk_arrays(k: int) -> void:
 	norms.resize(per * per)
 	uvs.resize(per * per)
 	cols.resize(per * per)
+	var kinds := PackedVector2Array()          # how much of it is rock, and how much bare earth
+	kinds.resize(per * per)
 	idx.resize(CHUNK * CHUNK * 6)
 	for j in per:
 		var gj: int = cj * CHUNK + j
@@ -219,6 +222,7 @@ static func _chunk_arrays(k: int) -> void:
 			norms[v] = FieldLand.normal_at(gi, gj)
 			uvs[v] = Vector2(gi, gj) * 1.1
 			cols[v] = FieldLand.COL[gj * n + gi]
+			kinds[v] = FieldLand.kind_of_ground(verts[v], norms[v].y, FieldLand.PTH[gj * n + gi])
 	var w := 0
 	for j in CHUNK:
 		for i in CHUNK:
@@ -236,6 +240,7 @@ static func _chunk_arrays(k: int) -> void:
 	arr[Mesh.ARRAY_NORMAL] = norms
 	arr[Mesh.ARRAY_TEX_UV] = uvs
 	arr[Mesh.ARRAY_COLOR] = cols
+	arr[Mesh.ARRAY_TEX_UV2] = kinds
 	arr[Mesh.ARRAY_INDEX] = idx
 	_land_arrays[k] = arr
 

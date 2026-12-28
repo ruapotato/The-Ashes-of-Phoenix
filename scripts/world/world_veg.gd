@@ -15,7 +15,7 @@ const TREE_CELL := 65.0
 const NEAR := 170.0                  # full trees inside this (to the cell's middle); a single blob beyond
 const GRASS_CELL := 16.0
 const GRASS_R := 74.0
-const PER_M2 := 4.2
+const PER_M2 := 5.6
 const KIND_LEAF := 0
 const KIND_PINE := 1
 const KIND_DEAD := 2
@@ -365,7 +365,7 @@ func swaying_now(i: int) -> Transform3D:
 # ---------------------------------------------------------------- grass and flowers
 
 func _grass_setup() -> void:
-	_clump = MeshKit.grass_clump()
+	_clump = MeshKit.grass_clump(12, 2, 0.50, 0.27, 1234, 2.1)       # broad, open tufts: seen from a camera five metres back, thin ones vanish
 	_reed = MeshKit.grass_clump(7, 3, 1.25, 0.16, 99)
 	var sh: Shader = load("res://shaders/grass.gdshader")
 	# 0 meadow, 1 downs, 2 moor, 3 wood, 4 fen (reeds), 5 ash, 6 wheat
@@ -381,6 +381,8 @@ func _grass_setup() -> void:
 	for look: Dictionary in looks:
 		var m := ShaderMaterial.new()
 		m.shader = sh
+		m.set_shader_parameter("fade_start", 50.0)
+		m.set_shader_parameter("fade_end", 74.0)
 		for k: String in look:
 			m.set_shader_parameter(k, look[k])
 		_mats.append(m)
@@ -441,7 +443,7 @@ func _gen(key: Vector2i) -> void:
 		var yaw: float = rng.randf() * TAU
 		var gate: float = 0.35 + rng.randf() * 0.3
 		var h: float = FieldLand.height(x, z)
-		if h < min_h or FieldLand.path(x, z) > gate or FieldLand.slope(x, z) > 0.85:
+		if h < min_h or FieldLand.path(x, z) > gate or FieldLand.slope(x, z) > 0.52 + gate * 0.35:
 			continue
 		if kind == 6 and (FieldLand.farmland_at(x, z).x < 0.5 or int(FieldLand.farmland_at(x, z).y) != 2):
 			continue
