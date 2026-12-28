@@ -1329,6 +1329,33 @@ func _part_northvale() -> void:
 					seen[q] = 1
 					todo.append(q)
 	check("nobody walks, jumps or clambers out over Northvale's mountains", leaks == 0 and best < 11.0, "%d of %d spots reached; the highest of them %.1f m up, at %s" % [reached, n * n, best, best_at])
+	# and with her own legs: straight at the mountains from the middle, eight ways, jumping all the time
+	var out_ := 0.0
+	var up_ := 0.0
+	for a8 in 8:
+		var dir := Vector3(sin(a8 * TAU / 8.0 + 0.3), 0, -cos(a8 * TAU / 8.0 + 0.3))
+		_put(m.ground(dir.x * 26.0, dir.z * 26.0) + Vector3(0, 0.4, 0))          # (clear of the Sanctum's own rock)
+		await _frames(8)
+		Input.action_press("move_forward")
+		for i in 900:
+			_aim_at(ember.global_position + dir * 20.0)
+			if i % 40 == 10:
+				Input.action_press("jump")
+			elif i % 40 == 22:
+				Input.action_release("jump")
+			await get_tree().physics_frame
+			if main.area_name != "hollow":
+				break
+		Input.action_release("move_forward")
+		Input.action_release("jump")
+		if main.area_name != "hollow":
+			await _arrive("village")
+			await _go("hollow")
+			m = main.area
+			continue
+		out_ = maxf(out_, maxf(absf(ember.global_position.x), absf(ember.global_position.z)))
+		up_ = maxf(up_, ember.global_position.y)
+	check("...nor does she get up them on her own legs (real inputs, eight ways)", out_ < 86.0 and up_ < 12.0, "as far out as %.1f m, as high as %.1f m" % [out_, up_])
 	check("...and the valley is as big as it was", reached > 9500, "%d square metres to walk on" % reached)
 	var line: Array[float] = []
 	for a in 72:
