@@ -13,7 +13,7 @@ const NAMES := {
 
 ## What is written on the back of it, more or less; and what Flick has to say.
 const SAYS := {
-	"sanctum": ["You found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.", "Flick: \"The girl in the painting is wearing one just like that. She looks a lot like you, too.\""],
+	"sanctum": ["You found the first of eight medallions. It is red gold, with a flame between two wings.\n\nIt has a ribbon on it, and the ribbon is already tied to fit you.", "Flick: \"The girl in the painting is wearing one just like that!\""],
 	"shrine": ["A silver medallion, very cold to the touch. It shows a drop falling into still water.\n\nYou can see your own face in it.", "Flick: \"It's freezing! Can you hold it for a bit? I want to look at the drop.\""],
 	"forge": ["A heavy medallion of black iron and copper. It shows a hammer and a spark.\n\nA tiny bird is stamped on the edge. It must be the mark of the smith who made it.", "Flick: \"There's a bird like that on your shield, too. Did you ever notice?\""],
 	"heartwood": ["A green bronze medallion in the shape of a leaf. It shows an egg in a nest.\n\nSomebody has scratched two words on the back: BACK SOON.", "Flick: \"That's what you always say when you go out.\""],
