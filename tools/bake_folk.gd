@@ -1,6 +1,6 @@
 extends Node
 ## Makes every piece the townspeople are put together from and stores them (FolkMesh.PACK), so that nobody waits for it in the
-## game. Run it after changing scripts/gen/folk_mesh.gd or folk_looks.gd:
+## game. Run it after changing scripts/gen/folk_mesh.gd, face_mesh.gd or folk_looks.gd:
 ##   ./godot --headless --path . res://tools/bake_folk.tscn
 ## It walks through everybody known, and through chance people of every kind.
 
@@ -14,6 +14,9 @@ func _ready() -> void:
 			look.merge(extra)
 			Villager.new(look, []).free()
 	Villager.new({"robe": Color(0.62, 0.12, 0.10), "hair": Color(0.9, 0.9, 0.86), "beard": true, "staff": true, "hat": "crest", "scale": 1.15}, []).free()
+	FolkMesh.ember_head()
+	for sx: float in [1.0, -1.0]:
+		FolkMesh.ember_eye(sx)
 	var keep: Dictionary = {}
 	for id: String in FolkMesh._parts:
 		if id != "none":

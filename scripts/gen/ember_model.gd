@@ -4,6 +4,8 @@ extends Node3D
 ## Tweak the palette and proportions below - nothing here comes from an asset file.
 
 const SKIN := Color(0.98, 0.72, 0.58)
+const LIPS := Color(0.85, 0.48, 0.42)
+const BROW := Color(0.42, 0.12, 0.05)
 const HAIR_ROOT := Color(0.78, 0.05, 0.03)
 const HAIR_TIP := Color(0.98, 0.27, 0.035)
 const TUNIC := Color(0.74, 0.11, 0.10)
@@ -14,8 +16,8 @@ const BOOT := Color(0.36, 0.19, 0.11)
 const LEATHER := Color(0.45, 0.25, 0.14)
 
 const HIP_Y := 1.01
-const EYE_W := 0.0225
-const EYE_H := 0.0205
+const EYE_W := 1.0                # (an eye's scale; its height, 0..1 of this, is how far it is open: shaders/eye.gdshader)
+const EYE_H := 1.0
 
 var hips: Node3D
 var torso: Node3D
@@ -189,7 +191,8 @@ func _build_body() -> void:
 		_hair_springs.append(Spring3.new(HAIR_SPRING[0] * (1.0 + i * 0.35), HAIR_SPRING[1] * (1.0 + i * 0.2)))
 	_mesh(torso, _sdf("ember_torso", _torso_field, AABB(Vector3(-0.22, 0.04, -0.13), Vector3(0.44, 0.50, 0.28)), 0.006), _m_torso)
 	# Bare neck, widening into the shoulders above the tunic's neckline.
-	_mesh(torso, MeshKit.column([[0.40, 0.085, 0.060], [0.445, 0.066, 0.052], [0.475, 0.046, 0.043], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 16), _m_skin)
+	_mesh(torso, MeshKit.column([[0.40, 0.085, 0.060], [0.445, 0.066, 0.052], [0.475, 0.046, 0.043], [0.52, 0.036, 0.036], [0.60, 0.036, 0.037]], 16),
+		Mats.toon(SKIN, {"rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "outline_color": Color(0.35, 0.12, 0.08), "shade_soft": 0.45, "emission": Color(SKIN.r * 0.22, SKIN.g * 0.22, SKIN.b * 0.22)}))      # (lit as the face is)
 	_mesh(torso, MeshKit.ring(0.074, 0.058, Vector2(0.007, 0.006), 24), _m_gold, Vector3(0, 0.452, 0.002), Vector3(0.16, 0, 0))
 	# Chest emblem: a little sunstone clasp.
 	_mesh(torso, MeshKit.gem(6, 0.5, 0.7, 0.9, 0.05), Mats.toon(Color(1.0, 0.55, 0.1), {"emission": Color(1.6, 0.6, 0.05), "spec": 1.0, "outline": 0.004}),
@@ -476,63 +479,28 @@ func _build_head() -> void:
 	head.scale = Vector3.ONE * 0.93
 	var c := Vector3(0, 0.115, 0.004)  # centre of the skull relative to the neck joint
 	var face := _joint(head, c, "Face")
-	# Anime-style head: round cranium, soft cheeks, face plane kept upright down to a small pointed chin.
-	var m_face := Mats.toon(SKIN, {"rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "outline_color": Color(0.35, 0.12, 0.08), "shade_soft": 0.55, "outline": 0.005})
-	_mesh(face, MeshKit.shaped_column([
-		[-0.128, 0.010, 0.008, 0.009, 0.066], [-0.122, 0.024, 0.018, 0.021, 0.060], [-0.110, 0.042, 0.035, 0.039, 0.049],
-		[-0.092, 0.060, 0.054, 0.058, 0.035], [-0.062, 0.076, 0.073, 0.078, 0.019], [-0.026, 0.091, 0.089, 0.096, 0.008],
-		[0.015, 0.099, 0.098, 0.108], [0.060, 0.100, 0.098, 0.112], [0.095, 0.090, 0.088, 0.102], [0.120, 0.068, 0.066, 0.078],
-		[0.138, 0.036, 0.036, 0.042], [0.146, 0.010, 0.010, 0.010],
-	], 32), m_face)
+	# One skin from the crown to the neck (FaceMesh, kind "ember"), brows and all; the eyes, with their lids, are apart
+	# because they move.
+	var m_face := ShaderMaterial.new()
+	m_face.shader = load("res://shaders/face.gdshader")
+	for e: Array in [["albedo", SKIN], ["albedo2", LIPS], ["rim_color", Color(1.0, 0.75, 0.6)], ["brow", BROW]]:
+		m_face.set_shader_parameter(e[0], e[1])
+	var line := ShaderMaterial.new()
+	line.shader = load("res://shaders/folk_outline.gdshader")
+	line.set_shader_parameter("color", Color(0.35, 0.12, 0.08))
+	m_face.next_pass = line
+	_mesh(face, FolkMesh.alone(FolkMesh.ember_head()), m_face)
 	for sx: float in [1.0, -1.0]:
-		_ball(face, _m_skin, Vector3(sx * 0.097, -0.020, -0.004), Vector3(0.011, 0.024, 0.016), Vector3(0, 0, sx * -0.15))
-	var m_lash := Mats.toon(Color(0.16, 0.03, 0.03), {"outline": 0.0, "rim": 0.0})
-	var m_brow := Mats.toon(Color(0.55, 0.06, 0.03), {"outline": 0.0})
-	for sx: float in [1.0, -1.0]:
-		# large expressive eyes set at the middle of the head
-		var eye_pos := Vector3(sx * 0.0425, -0.024, 0.0885)
-		var eye_rot := Vector3(0.0, sx * 0.42, sx * 0.07)
-		var e := _ball(face, Mats.eye(sx), eye_pos, Vector3(EYE_W, EYE_H, 0.0075), eye_rot)
-		eyes.append(e)
-		var holder := _joint(face, eye_pos)
-		holder.rotation = eye_rot
-		var lp := PackedVector3Array()
-		var lr: Array = []
-		for k in 9:
-			var u: float = lerpf(-1.0, 1.0, k / 8.0)
-			lp.append(Vector3(sx * u * EYE_W * 1.02, EYE_H * 0.90 * sqrt(1.0 - u * u * 0.92) - 0.001, 0.0065 - u * u * 0.004))
-			lr.append(lerpf(0.0014, 0.0036, smoothstep(-1.0, 0.6, u)))
-		lp.append(Vector3(sx * EYE_W * 1.26, EYE_H * 0.50, 0.0005))
-		lr.append(0.0006)
-		_mesh(holder, MeshKit.tube(lp, lr, 6, Vector3.BACK), m_lash)
-		var brow := MeshKit.tube(PackedVector3Array([
-			Vector3(sx * 0.018, 0.020, 0.1000), Vector3(sx * 0.040, 0.029, 0.0935),
-			Vector3(sx * 0.060, 0.030, 0.0825), Vector3(sx * 0.074, 0.023, 0.0705)]),
-			[Vector2(0.0018, 0.003), Vector2(0.0018, 0.0034), Vector2(0.0016, 0.0026), 0.0008], 6, Vector3.BACK)
-		_mesh(face, brow, m_brow)
-	# button nose
-	var m_nose := Mats.toon(SKIN, {"outline": 0.0, "rim": 0.25, "rim_color": Color(1.0, 0.75, 0.6), "shade_soft": 0.55, "under_shade": 0.32})
-	# bridge sloping out to a small rounded, slightly upturned tip, with soft wings
-	_mesh(face, MeshKit.tube(PackedVector3Array([Vector3(0, -0.012, 0.0935), Vector3(0, -0.034, 0.0970), Vector3(0, -0.052, 0.1015)]),
-		[Vector2(0.0042, 0.0035), Vector2(0.0052, 0.0050), Vector2(0.0064, 0.0062)], 10), m_nose)
-	_ball(face, m_nose, Vector3(0, -0.0545, 0.1010), Vector3(0.0076, 0.0070, 0.0078))
-	for sx: float in [1.0, -1.0]:
-		_ball(face, m_nose, Vector3(sx * 0.0066, -0.0585, 0.0950), Vector3(0.0048, 0.0044, 0.0056))
-	# small soft smile
-	var m_lip := Mats.toon(Color(0.86, 0.38, 0.38), {"outline": 0.0, "rim": 0.2})
-	var mouth := MeshKit.tube(PackedVector3Array([
-		Vector3(-0.020, -0.0815, 0.0880), Vector3(-0.010, -0.0848, 0.0902), Vector3(0, -0.0855, 0.0912),
-		Vector3(0.010, -0.0848, 0.0902), Vector3(0.020, -0.0815, 0.0880)]),
-		[0.0010, Vector2(0.0022, 0.0030), Vector2(0.0022, 0.0034), Vector2(0.0022, 0.0030), 0.0010], 6, Vector3.BACK)
-	_mesh(face, mouth, m_lip)
-	_ball(face, m_lip, Vector3(0, -0.0898, 0.0893), Vector3(0.0080, 0.0030, 0.0035))
+		var m_eye: ShaderMaterial = Mats.eye(sx)
+		m_eye.set_shader_parameter("albedo", SKIN)
+		eyes.append(_mesh(face, FolkMesh.alone(FolkMesh.ember_eye(sx)), m_eye, FolkMesh.ember_eye_at(sx)))
 
 
 # ---------------------------------------------------------------- hair
 
 ## Point on the scalp. theta: azimuth from the face (+Z) toward +X. phi: elevation.
 func _scalp(theta: float, phi: float, push: float = 0.0) -> Vector3:
-	var r := Vector3(0.104 + push, 0.134 + push, 0.114 + push)
+	var r := Vector3(0.091 + push, 0.134 + push, 0.109 + push)
 	return Vector3(0, 0.125, -0.004) + Vector3(r.x * cos(phi) * sin(theta), r.y * sin(phi), r.z * cos(phi) * cos(theta))
 
 
@@ -545,7 +513,7 @@ func _lock(parent: Node3D, pts: PackedVector3Array, root: Vector2, mid: Vector2,
 func _build_hair() -> void:
 	var m_cap := Mats.toon(HAIR_ROOT, {"rim": 0.4, "rim_color": Color(1.0, 0.5, 0.2), "outline_color": Color(0.30, 0.03, 0.02)})
 	# skull cap
-	_ball(head, m_cap, Vector3(0, 0.150, -0.024), Vector3(0.114, 0.126, 0.124))
+	_ball(head, m_cap, Vector3(0, 0.165, -0.020), Vector3(0.094, 0.111, 0.107))
 
 	# Fringe: wisps swept outward from an off-centre part, longer toward the temples.
 	var part: float = -0.28
@@ -567,7 +535,7 @@ func _build_hair() -> void:
 			hair_front.append(piv)
 			_hair_front_out.append(out)
 			var length: float = 0.40 + k * 0.07
-			_wave(piv, PackedVector3Array([Vector3.ZERO, _scalp(th, 0.10, 0.012) - root, Vector3(sx * 0.108, -0.06, 0.030) - root, Vector3(sx * (0.098 - k * 0.012), 0.20 - length, 0.088 - k * 0.030) - root]),
+			_wave(piv, PackedVector3Array([Vector3.ZERO, _scalp(th, 0.10, 0.012) - root, Vector3(sx * 0.098, -0.06, 0.026) - root, Vector3(sx * (0.094 - k * 0.012), 0.20 - length, 0.088 - k * 0.030) - root]),
 				out, 0.015, length / 0.17, sx * 0.8 + k * 0.7, 0.021, 0.009)
 
 	# The rest of it lies close over her head and falls long and wavy down her back, in flat locks laid one over another.
@@ -583,7 +551,7 @@ func _build_hair() -> void:
 		var layer: float = over * 0.020 + _rng.randf_range(0.0, 0.006)
 		var root := _scalp(th, phi, -0.004)
 		var length: float = lerpf(0.44, 0.66, back) - 0.05 * (1.0 - over) + _rng.randf_range(-0.05, 0.05)
-		var nape := Vector3(out.x * lerpf(0.104, 0.092, back), -0.035, minf(-0.050, out.z * 0.112) - layer)
+		var nape := Vector3(out.x * lerpf(0.095, 0.088, back), -0.035, minf(-0.050, out.z * 0.112) - layer)
 		var tip := Vector3(out.x * lerpf(0.125, 0.105, back) + _rng.randf_range(-0.012, 0.012), 0.16 - length, -0.128 - layer - back * 0.028)
 		var piv := _joint(head, root)
 		hair_back.append(piv)

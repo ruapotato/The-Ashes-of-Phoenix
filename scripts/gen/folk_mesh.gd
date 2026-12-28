@@ -53,7 +53,7 @@ static func part(id: String, make: Callable) -> Array:
 ## What the pieces depend on.
 static func mark() -> String:
 	var me: String = FileAccess.get_file_as_string("res://scripts/gen/folk_mesh.gd")
-	return "exported" if me == "" and OS.has_feature("template") else str(hash(me + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
+	return "exported" if me == "" and OS.has_feature("template") else str(hash(me + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd") + FileAccess.get_file_as_string("res://scripts/gen/face_mesh.gd")))
 
 
 # ================================================================ the sheet everything is drawn on
@@ -293,7 +293,7 @@ class Sheet extends RefCounted:
 			uv[i2] = uv[i2].snappedf(1.0 / 8192.0)
 			uv2[i2] = uv2[i2].snappedf(1.0 / 16384.0)
 			var c: Color = col[i2]
-			col[i2] = Color(snappedf(c.r, 1.0 / 256.0), snappedf(c.g, 1.0 / 256.0), snappedf(c.b, 1.0 / 256.0))
+			col[i2] = Color(snappedf(c.r, 1.0 / 256.0), snappedf(c.g, 1.0 / 256.0), snappedf(c.b, 1.0 / 256.0), snappedf(c.a, 1.0 / 256.0))
 		for i3 in weights.size():
 			weights[i3] = snappedf(weights[i3], 1.0 / 256.0)
 		return [v, n, uv, uv2, col, bones, weights, tri]
@@ -305,64 +305,18 @@ static func grey(k: float) -> Color:
 
 # ================================================================ heads
 
-## What makes one face another. jaw, cheek, chin, brow, ear: 1 is ordinary; nose: [length, width, how far out, tip up].
-const HEADS: Dictionary = {
-	"man": {"jaw": 1.10, "cheek": 0.96, "chin": 1.10, "brow": 1.0, "ear": 1.0, "nose": [1.05, 1.12, 1.10, 0.0]},
-	"broad": {"jaw": 1.22, "cheek": 1.12, "chin": 1.02, "brow": 0.8, "ear": 1.1, "nose": [0.95, 1.50, 1.12, 0.1]},
-	"lean": {"jaw": 0.98, "cheek": 0.86, "chin": 1.22, "brow": 0.9, "ear": 1.05, "nose": [1.25, 1.00, 1.45, -0.2]},
-	"woman": {"jaw": 0.92, "cheek": 1.0, "chin": 0.95, "brow": 0.0, "ear": 0.85, "nose": [0.92, 0.82, 0.86, 0.35]},
-	"round": {"jaw": 1.02, "cheek": 1.14, "chin": 0.86, "brow": 0.0, "ear": 0.85, "nose": [0.85, 1.02, 0.86, 0.45]},
-	"long": {"jaw": 0.90, "cheek": 0.90, "chin": 1.12, "brow": 0.2, "ear": 0.9, "nose": [1.12, 0.86, 1.15, 0.0]},
-	"old_man": {"jaw": 1.04, "cheek": 0.88, "chin": 1.18, "brow": 1.2, "ear": 1.3, "nose": [1.22, 1.35, 1.35, -0.25]},
-	"old_woman": {"jaw": 0.96, "cheek": 0.96, "chin": 1.02, "brow": 0.3, "ear": 1.12, "nose": [1.08, 1.05, 1.12, -0.05]},
-	"child": {"jaw": 0.88, "cheek": 1.16, "chin": 0.76, "brow": 0.0, "ear": 1.0, "nose": [0.68, 0.80, 0.66, 0.6]},
-}
-
-
-## Signed distance to a head, in face space (origin in the middle of the skull, looking along +Z).
+## (How heads are shaped, and the kinds there are: FaceMesh.)
 static func _head_field(p: Vector3, k: Dictionary) -> float:
-	var q := Vector3(absf(p.x), p.y, p.z)
-	var jaw: float = k["jaw"]
-	var cheek: float = k["cheek"]
-	var chin: float = k["chin"]
-	var nose: Array = k["nose"]
-	var chin_y: float = -0.072 - 0.034 * chin
-	var d: float = SdfMesher.ellipsoid(p, Vector3(0, 0.043, -0.007), Vector3(0.0985, 0.101, 0.110))
-	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, -0.026, 0.010), Vector3(0.080 * lerpf(1.0, cheek, 0.6), 0.084, 0.083)), 0.03)
-	# the jaw, from under the ear to the point of the chin, and the cheeks over it
-	d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.058 * jaw, -0.058, 0.002), Vector3(0.012 * jaw, chin_y, 0.054), 0.026, 0.019), 0.032)
-	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(0.046, -0.050, 0.052), Vector3(0.030 * cheek, 0.028, 0.030 * cheek)), 0.026)
-	# hollows for the eyes, under a brow
-	d = -SdfMesher.smin(-d, SdfMesher.ellipsoid(q, Vector3(0.043, -0.023, 0.110), Vector3(0.030, 0.019, 0.022)), 0.014)
-	if float(k["brow"]) > 0.0:
-		d = SdfMesher.smin(d, SdfMesher.cone(q, Vector3(0.012, 0.006, 0.094), Vector3(0.056, 0.008, 0.078), 0.0062 * float(k["brow"]), 0.004), 0.014)
-	# the nose: bridge, tip, wings
-	var ny: float = -0.030 - 0.026 * float(nose[0])
-	var nz: float = 0.0915 + 0.013 * float(nose[2])
-	d = SdfMesher.smin(d, SdfMesher.cone(p, Vector3(0, -0.012, 0.0905), Vector3(0, ny + 0.004, nz), 0.0045, 0.0068 * float(nose[1])), 0.010)
-	d = SdfMesher.smin(d, SdfMesher.ellipsoid(p, Vector3(0, ny + 0.003 * float(nose[3]), nz + 0.001), Vector3(0.0086 * float(nose[1]), 0.0076, 0.0086)), 0.006)
-	d = SdfMesher.smin(d, SdfMesher.ellipsoid(q, Vector3(0.0082 * float(nose[1]), ny - 0.003, nz - 0.0075), Vector3(0.0058 * float(nose[1]), 0.0052, 0.0072)), 0.005)
-	# the ears, cupped
-	var e: float = k["ear"]
-	var ear: float = SdfMesher.ellipsoid(q, Vector3(0.0985, -0.018, -0.010), Vector3(0.0105, 0.0285 * e, 0.0185 * e))
-	ear = maxf(ear, -SdfMesher.ellipsoid(q, Vector3(0.1095, -0.014, -0.006), Vector3(0.0085, 0.018 * e, 0.011 * e)))
-	return SdfMesher.smin(d, ear, 0.008)
+	var y: float = FaceMesh.master(k, p.y)
+	return Vector2(p.x, p.z).length() - (FaceMesh.out(k, FaceMesh.ring(k, y), atan2(p.x, p.z)) if y < 0.1459 else 0.0)
 
 
 ## How far out the face is at (x, y).
 static func face_z(k: Dictionary, x: float, y: float) -> float:
-	var lo := 0.0
-	var hi := 0.16
-	for i in 16:
-		var m: float = (lo + hi) * 0.5
-		if _head_field(Vector3(x, y, m), k) < 0.0:
-			lo = m
-		else:
-			hi = m
-	return lo
+	return FaceMesh.at(k, absf(x), FaceMesh.master(k, y)).z
 
 
-## ...and how far out the skull is along a direction from its middle, without the ears.
+## ...and how far out the head is along a direction from a point on its middle line, without the ears.
 static func _reach(k: Dictionary, from: Vector3, dir: Vector3) -> float:
 	var lo := 0.0
 	var hi := 0.20
@@ -385,10 +339,6 @@ static func _key() -> String:
 		var me: String = FileAccess.get_file_as_string("res://scripts/gen/folk_mesh.gd")
 		_hash = str(hash(me.get_slice("# ==== solids" + " end", 0).get_slice("# ====" + "============================================================ heads", 1) + FileAccess.get_file_as_string("res://scripts/gen/sdf_mesher.gd")))
 	return _hash
-
-
-static func skull(kind: String) -> ArrayMesh:
-	return _solid("head_" + kind, _head_field.bind(HEADS[kind]), AABB(Vector3(-0.122, -0.132, -0.128), Vector3(0.244, 0.288, 0.252)), 0.0094)
 
 
 ## A hand, relaxed or closed, in the arm's own space with the wrist at the origin, hanging down -Y; the thumb is forward.
@@ -440,42 +390,8 @@ static func _head_sheet(slot: int, ink: float = OUT) -> Sheet:
 
 static func head(kind: String) -> Array:
 	return part("head_" + kind, func() -> Array:
-		var k: Dictionary = HEADS[kind]
 		var s := _head_sheet(SKIN)
-		var old: bool = kind.begins_with("old")
-		# warmth in the cheeks, the nose and the ears
-		s.tint = func(p: Vector3) -> Color:
-			var q := Vector3(absf(p.x), p.y, p.z)
-			var warm: float = 0.75 * (1.0 - smoothstep(0.012, 0.036, q.distance_to(Vector3(0.056, -0.048, 0.072))))
-			warm = maxf(warm, 0.45 * (1.0 - smoothstep(0.006, 0.020, q.distance_to(Vector3(0, -0.055, 0.108)))))
-			warm = maxf(warm, 0.5 * smoothstep(0.099, 0.106, q.x))
-			var hollow: float = 0.10 * (1.0 - smoothstep(0.010, 0.032, Vector2(q.x - 0.043, q.y + 0.016).length())) if q.z > 0.05 else 0.0
-			return Color(1.0, 1.0 - 0.20 * warm, 1.0 - 0.22 * warm) * (1.0 - hollow)
-		s.take(skull(kind))
-		for i in s.v.size():            # (a fine line round the nose, not a heavy one)
-			var at: float = Vector2(s.v[i].x, (s.v[i].y + 0.050) * 0.8).length()
-			if s.v[i].z > 0.08 and at < 0.030:
-				s.uv2[i].y = lerpf(0.0012, OUT, smoothstep(0.014, 0.030, at))
-		if old:         # lines: across the forehead, beside the eyes, from the nose down past the mouth
-			s.use(SKIN, 0.0, Color(0.76, 0.62, 0.58))
-			for y: float in [0.034, 0.050]:
-				var l := PackedVector3Array()
-				for i in 7:
-					var x: float = lerpf(-0.040, 0.040, i / 6.0)
-					var yy: float = y + 0.003 * cos(x * 60.0)
-					l.append(Vector3(x, yy, face_z(k, x, yy) - 0.0002))
-				s.tube(l, MeshKit.taper(7, Vector2(0.0006, 0.0006), Vector2(0.0015, 0.0011), 0.5, 0.0003), 4)
-			for sx: float in [-1.0, 1.0]:
-				var fold := PackedVector3Array()
-				for i2 in 6:
-					var t: float = i2 / 5.0
-					var p := Vector2(sx * lerpf(0.0165, 0.034, sin(t * 1.5)), lerpf(-0.055, -0.091, t))
-					fold.append(Vector3(p.x, p.y, face_z(k, p.x, p.y) - 0.0002))
-				s.tube(fold, MeshKit.taper(6, Vector2(0.0006, 0.0006), Vector2(0.0018, 0.0013), 0.4, 0.0003), 4)
-				for j in 2:
-					var a := Vector2(sx * 0.0655, -0.020 - j * 0.010)
-					var b := Vector2(sx * 0.0755, -0.016 - j * 0.017)
-					s.tube(PackedVector3Array([Vector3(a.x, a.y, face_z(k, a.x, a.y)), Vector3((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, face_z(k, (a.x + b.x) * 0.5, (a.y + b.y) * 0.5)), Vector3(b.x, b.y, face_z(k, b.x, b.y))]), [0.0004, 0.0011, 0.0003], 4)
+		FaceMesh.head(s, FaceMesh.kind(kind), FINE + 0.0012)
 		return s.mesh())
 
 
@@ -483,89 +399,14 @@ static func head(kind: String) -> Array:
 ## brow: "thin", "thick", "bushy", "raised"; mouth: "smile", "firm", "wry", "small".
 static func features(kind: String, eye: String, brow: String, mouth: String) -> Array:
 	return part("face_%s_%s_%s_%s" % [kind, eye, brow, mouth], func() -> Array:
-		var k: Dictionary = HEADS[kind]
-		var s := _head_sheet(EYE, 0.0)
-		var size: Vector2 = {"wide": Vector2(0.0215, 0.0195), "narrow": Vector2(0.0195, 0.0158), "big": Vector2(0.0232, 0.0222), "old": Vector2(0.0182, 0.0142)}[eye]
-		var ex: float = 0.0445 if eye == "big" else 0.0425
-		var ey: float = -0.028 if eye == "big" else -0.023
+		var k: Dictionary = FaceMesh.kind(kind, mouth)
+		var s := _head_sheet(SKIN)
+		s.set_bone(FaceMesh._bones)
+		FaceMesh._net(s, k, FINE + 0.0012, true)
+		var lash: float = {"wide": 0.9, "narrow": 0.22, "big": 0.72, "old": 0.18}[eye]
 		for sx: float in [1.0, -1.0]:
-			var turn := Basis.from_euler(Vector3(-0.04, sx * 0.40, sx * (0.05 if eye != "old" else -0.06)))
-			# (the ball is set so that it just stands out of its hollow all the way round)
-			var c := Vector3(sx * ex, ey, face_z(k, sx * ex, ey) - 0.0012)
-			s.use(EYE, 0.0, Color(1.0 if sx > 0.0 else 0.0, 0, 0))
-			s.ball(c, Vector3(size.x, size.y, 0.0075), turn, 16, 10, true)
-			# the lashes along the upper lid, and the lid's own edge
-			var strong: float = {"wide": 1.0, "narrow": 0.62, "big": 0.95, "old": 0.55}[eye]
-			var l := PackedVector3Array()
-			var lr: Array = []
-			for i in 9:
-				var u: float = lerpf(-1.0, 1.0, i / 8.0)
-				l.append(c + turn * Vector3(sx * u * size.x * 1.02, size.y * 0.90 * sqrt(1.0 - u * u * 0.92) - 0.0008, 0.0068 - u * u * 0.0042))
-				lr.append(lerpf(0.0010, 0.0032, smoothstep(-1.0, 0.6, u)) * strong)
-			if eye == "wide" or eye == "big":
-				l.append(c + turn * Vector3(sx * size.x * 1.22, size.y * 0.52, 0.0008))
-				lr.append(0.0005)
-			s.use(INK, 0.0, Color(1, 1, 1))
-			s.tube(l, lr, 5, Vector3.BACK)
-			# the lower lid: a soft line
-			var ll := PackedVector3Array()
-			for i2 in 7:
-				var u2: float = lerpf(-0.85, 0.9, i2 / 6.0)
-				ll.append(c + turn * Vector3(sx * u2 * size.x, -size.y * 0.95 * sqrt(1.0 - u2 * u2 * 0.9), 0.0050 - u2 * u2 * 0.0036))
-			s.use(SKIN, 0.0, Color(0.72, 0.55, 0.50))
-			s.tube(ll, MeshKit.taper(7, Vector2(0.0005, 0.0005), Vector2(0.0013, 0.0012), 0.55, 0.0003), 4)
-			if eye == "old":          # and what has gathered under it
-				var bag := PackedVector3Array()
-				for i3 in 6:
-					var u3: float = lerpf(-0.8, 0.8, i3 / 5.0)
-					var bp := Vector2(sx * (ex + u3 * 0.017), ey - 0.0225 + u3 * u3 * 0.005)
-					bag.append(Vector3(bp.x, bp.y, face_z(k, bp.x, bp.y) - 0.0002))
-				s.use(SKIN, 0.0, Color(0.80, 0.66, 0.62))
-				s.tube(bag, MeshKit.taper(6, Vector2(0.0005, 0.0005), Vector2(0.0014, 0.0010), 0.5, 0.0003), 4)
-			# brows
-			var by: float = ey + {"wide": 0.041, "narrow": 0.034, "big": 0.047, "old": 0.034}[eye] + (0.005 if brow == "raised" else 0.0)
-			var bp2 := PackedVector3Array()
-			for e: Array in [[0.016, -0.002], [0.030, 0.0025], [0.046, 0.0055], [0.060, 0.0035], [0.071, -0.0045]]:
-				var q := Vector2(sx * float(e[0]), by + float(e[1]) * (1.4 if brow == "raised" else 1.0))
-				bp2.append(Vector3(q.x, q.y, face_z(k, q.x, q.y) + 0.0002))
-			var thick: float = {"thin": 0.70, "raised": 0.80, "thick": 1.30, "bushy": 1.75}[brow]
-			s.use(HAIR, 0.0, grey(0.86 if brow == "bushy" else 0.66))
-			s.tube(bp2, [Vector2(0.0018, 0.0030 * thick), Vector2(0.0021, 0.0035 * thick), Vector2(0.0020, 0.0032 * thick), Vector2(0.0016, 0.0024 * thick), 0.0006], 6, Vector3.BACK)
-			if brow == "bushy":
-				for h in 4:
-					var hp: Vector3 = bp2[h] + Vector3(0, 0.002, 0.001)
-					s.tube(PackedVector3Array([hp, hp + Vector3(sx * 0.005, 0.004, 0.003), hp + Vector3(sx * 0.013, 0.002 + 0.002 * (h % 2), 0.002)]), [0.0022, 0.0019, 0.0004], 5)
-		# the mouth: a dark line between two lips, and room for it to open (UV.y > 0 goes down with the jaw)
-		var my: float = -0.0865 if kind != "child" else -0.0805
-		var half: float = {"smile": 0.021, "firm": 0.020, "wry": 0.020, "small": 0.0155}[mouth]
-		var curve: float = {"smile": 0.0048, "firm": 0.0002, "wry": 0.0020, "small": 0.0022}[mouth]
-		var full: float = {"wide": 1.0, "narrow": 0.72, "big": 0.8, "old": 0.62}[eye]
-		var upper := PackedVector3Array()
-		var lower := PackedVector3Array()
-		var ur: Array = []
-		var lo_r: Array = []
-		for i4 in 9:
-			var u4: float = lerpf(-1.0, 1.0, i4 / 8.0)
-			var x4: float = u4 * half
-			var y4: float = my + curve * u4 * u4 + (0.0030 * u4 if mouth == "wry" else 0.0)
-			var z4: float = face_z(k, x4, y4)
-			upper.append(Vector3(x4, y4 + 0.0008, z4 + 0.0002))
-			ur.append(Vector2(0.0011, lerpf(0.0021 * full, 0.0008, u4 * u4)))
-			lower.append(Vector3(x4 * 0.82, y4 - 0.0040 * full * (1.0 - u4 * u4) - 0.0006, face_z(k, x4 * 0.82, y4 - 0.004) + 0.0001))
-			lo_r.append(Vector2(0.0014, lerpf(0.0025 * full, 0.0006, u4 * u4)))
-		var mark: int = s.v.size()
-		s.use(LIP, 0.0, Color(0.30, 0.16, 0.16))
-		s.tube(upper, ur, 6, Vector3.BACK)
-		_flat(s, mark, 0.0)
-		mark = s.v.size()
-		s.tube(upper, ur, 6, Vector3.BACK)           # the dark of the mouth: its lower half comes down
-		for i5 in range(mark, s.v.size()):
-			s.uv[i5] = Vector2(0, 0.95 if s.v[i5].y < upper[clampi((i5 - mark) / 7, 0, 8)].y else 0.0)
-			s.v[i5].z -= 0.0006
-		mark = s.v.size()
-		s.use(LIP, 0.0)
-		s.tube(lower, lo_r, 6, Vector3.BACK)
-		_flat(s, mark, 1.0)
+			FaceMesh.eye(s, k, sx, lash)
+		FaceMesh.brow(s, k, {"thin": 0.85, "raised": 0.95, "thick": 1.45, "bushy": 1.75}[brow] * (0.8 if eye == "big" else 1.0), 1.0 if brow == "raised" else 0.0, 1.0 if mouth == "firm" else 0.0, 1.0 if brow == "bushy" else 0.0, HAIR, 0.90 if brow == "bushy" else 0.72)
 		return s.mesh())
 
 
@@ -574,11 +415,54 @@ static func _flat(s: Sheet, from: int, y: float) -> void:
 		s.uv[i] = Vector2(0, y)
 
 
+## Ember's own: the head without its eyes, and one eye (its middle at the origin).
+static func ember_head() -> Array:
+	return part("ember_head", func() -> Array:
+		var s := _head_sheet(SKIN)
+		var k: Dictionary = FaceMesh.kind("ember", "ember")
+		FaceMesh.head(s, k, 0.0042)
+		s.set_bone(HEAD)
+		FaceMesh._net(s, k, 0.0042, true)
+		FaceMesh.closed(s, k)
+		FaceMesh.brow(s, k, 0.95, 0.0, 0.7, 0.0, HAIR, 1.0)
+		return s.mesh())
+
+
+static func ember_eye(sx: float) -> Array:
+	return part("ember_eye_%d" % int(sx), func() -> Array:
+		var s := _head_sheet(EYE)
+		FaceMesh.eye(s, FaceMesh.kind("ember", "ember"), sx, 1.0)
+		var c: Vector3 = ember_eye_at(sx)
+		for i in s.v.size():
+			s.v[i] -= c
+		return s.mesh())
+
+
+static func ember_eye_at(sx: float) -> Vector3:
+	var k: Dictionary = FaceMesh.kind("ember", "ember")
+	return Vector3(sx * float(k["ex"]), FaceMesh.high(k, FaceMesh.EYE_Y), 0.080)
+
+
+## One piece by itself, for one that does not hang on the townspeople's skeleton.
+static func alone(p: Array) -> ArrayMesh:
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = p[0]
+	arr[Mesh.ARRAY_NORMAL] = p[1]
+	arr[Mesh.ARRAY_TEX_UV] = p[2]
+	arr[Mesh.ARRAY_TEX_UV2] = p[3]
+	arr[Mesh.ARRAY_COLOR] = p[4]
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array(Array((p[7] as PackedVector3Array).to_byte_array().to_float32_array()))
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return m
+
+
 # ================================================================ hair
 
 ## Skulls differ less than faces: hair is cut for one of three.
 static func _like(face: String) -> String:
-	return "child" if face == "child" else "man" if face in ["man", "broad", "lean", "old_man"] else "woman"
+	return "child" if face in ["child", "tot"] else "man" if face in ["man", "youth", "broad", "lean", "rugged", "old_man", "old_broad"] else "woman"
 
 
 const SKULL_C := Vector3(0, 0.030, -0.008)
@@ -586,13 +470,8 @@ const SKULL_C := Vector3(0, 0.030, -0.008)
 ## A point over the scalp. th: bearing from the face toward +X; ph: up from level. push: out from the skin.
 static func _scalp(k: Dictionary, th: float, ph: float, push: float = 0.0) -> Vector3:
 	var dir := Vector3(cos(ph) * sin(th), sin(ph), cos(ph) * cos(th))
-	var from: Vector3 = SKULL_C
 	# (the ears do not count: hair lies over the head as if they were not there)
-	var r := Vector3(0.0985, 0.112, 0.112)
-	var smooth: float = 1.0 / sqrt(pow(dir.x / r.x, 2.0) + pow(dir.y / r.y, 2.0) + pow(dir.z / r.z, 2.0))
-	if ph > -0.10 or cos(th) < 0.35:
-		return from + dir * (smooth + push)
-	return from + dir * (_reach(k, from, dir) + push)
+	return SKULL_C + dir * (_reach(k, SKULL_C, dir) + push)
 
 
 static func _key_at(th: float, keys: Array) -> float:
@@ -604,8 +483,8 @@ static func _key_at(th: float, keys: Array) -> float:
 
 
 # where hair ends, by bearing: over the forehead, in front of the ear, round it, down to the nape
-const LINE_M := [[0.0, 0.52], [0.55, 0.48], [0.85, 0.40], [1.12, 0.05], [1.32, -0.12], [1.48, 0.16], [1.85, 0.10], [2.15, -0.46], [PI, -0.68]]
-const LINE_F := [[0.0, 0.46], [0.5, 0.42], [0.90, 0.28], [1.15, 0.02], [1.34, -0.10], [1.48, 0.06], [1.72, -0.06], [2.00, -0.56], [2.40, -0.82], [PI, -0.88]]
+const LINE_M := [[0.0, 0.52], [0.55, 0.48], [0.85, 0.40], [1.12, 0.05], [1.32, -0.12], [1.48, 0.17], [1.92, 0.10], [2.20, -0.46], [PI, -0.68]]
+const LINE_F := [[0.0, 0.46], [0.5, 0.42], [0.90, 0.28], [1.15, 0.02], [1.34, -0.10], [1.48, 0.12], [1.78, 0.02], [2.00, -0.56], [2.40, -0.82], [PI, -0.88]]
 const LINE_TOP := [[0.0, 0.80], [0.9, 0.62], [1.25, 0.20], [1.6, 0.12], [2.0, -0.20], [PI, -0.52]]
 
 
@@ -639,7 +518,7 @@ static func _hang(p: Vector3) -> Array:         # long hair: the head carries th
 static func hair(style: String, face: String, hat: bool) -> Array:
 	var kind: String = _like(face)
 	return part("hair_%s_%s_%s" % [style, kind, hat], func() -> Array:
-		var k: Dictionary = HEADS[kind]
+		var k: Dictionary = FaceMesh.kind(kind)
 		var s := Sheet.new(HAIR, _hang, FINE + 0.001)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(style)
@@ -656,13 +535,13 @@ static func hair(style: String, face: String, hat: bool) -> Array:
 						var th: float = lerpf(1.10, TAU - 1.10, j / 32.0)
 						var edge: float = smoothstep(0.0, 0.10, minf(j / 32.0, 1.0 - j / 32.0))
 						var lo: float = _key_at(th, LINE_M)
-						row.append(_scalp(k, th, lerpf(lo, lerpf(0.42, 0.50, sin(th * 9.0) * 0.5 + 0.5), float(e[0])), 0.016 * float(e[1]) * lerpf(0.3, 1.0, edge) * (1.0 + 0.30 * sin(th * 22.0))))
+						row.append(_scalp(k, th, lerpf(lo, lerpf(0.42, 0.50, sin(th * 9.0) * 0.5 + 0.5), float(e[0])), 0.011 * float(e[1]) * lerpf(0.3, 1.0, edge) * (1.0 + 0.30 * sin(th * 22.0))))
 					g.append(row)
 				s.grid(g, false)
 				for i in 13:
 					var th2: float = lerpf(1.35, TAU - 1.35, i / 12.0)
 					var dir := Vector3(sin(th2), 0, cos(th2))
-					_lock(s, MeshKit.bezier(_scalp(k, th2, 0.34, 0.004), _scalp(k, th2, 0.18, 0.024), _scalp(k, th2, -0.10, 0.028), _scalp(k, th2, -0.36, 0.022 + 0.008 * rng.randf()) + dir * 0.006, 5), Vector2(0.007, 0.006), Vector2(0.013, 0.009), Vector3(cos(th2), 0, -sin(th2)), 0.45, rng.randf_range(0.86, 1.10))
+					_lock(s, MeshKit.bezier(_scalp(k, th2, 0.34, 0.004), _scalp(k, th2, 0.18, 0.015), _scalp(k, th2, -0.10, 0.016), _scalp(k, th2, -0.36, 0.010 + 0.006 * rng.randf()) + dir * 0.002, 5), Vector2(0.007, 0.006), Vector2(0.013, 0.009), Vector3(cos(th2), 0, -sin(th2)), 0.45, rng.randf_range(0.86, 1.10))
 			"short", "crop", "swept":
 				_cap(s, k, LINE_M, 0.010 if style == "crop" else 0.017 * flat + 0.004, 0.10 if style == "crop" else 0.22, func(th: float, ph: float) -> float: return th * 13.0 + ph * 5.0)
 				if style != "crop":
@@ -857,13 +736,13 @@ static func _plait(s: Sheet, line: PackedVector3Array, r: float) -> void:
 ## style: "full", "long", "short", "goatee", "moustache", "walrus", "stubble"
 static func beard(style: String, kind: String) -> Array:
 	return part("beard_%s_%s" % [style, kind], func() -> Array:
-		var k: Dictionary = HEADS[kind]
+		var k: Dictionary = FaceMesh.kind(kind)
 		var s := Sheet.new(HAIR, func(p: Vector3) -> Array:
 			var w: float = smoothstep(-0.17, -0.34, p.y) * 0.7
 			return [HEAD, 1.0 - w, CHEST, w], FINE + 0.0008)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(style)
-		var from := Vector3(0, -0.045, 0.004)
+		var from := Vector3(0, FaceMesh.high(k, -0.012), 0.004)
 		var over := func(th: float, ph: float, push: float) -> Vector3:
 			var dir := Vector3(cos(ph) * sin(th), sin(ph), cos(ph) * cos(th))
 			return from + dir * (_reach(k, from, dir) + push)
@@ -877,10 +756,11 @@ static func beard(style: String, kind: String) -> Array:
 					var th: float = lerpf(-1.62, 1.62, j / 32.0)
 					var a: float = absf(th)
 					# below the lip in front, up over the cheek to the ear
-					var top: float = lerpf(-0.62, -0.42, smoothstep(0.18, 0.42, a)) if a < 0.42 else lerpf(-0.42, 0.32, smoothstep(0.42, 1.45, a))
-					var low: float = lerpf(-1.22, -0.55, smoothstep(0.5, 1.6, a))
+					var top: float = lerpf(-0.62, -0.42, smoothstep(0.18, 0.42, a)) if a < 0.42 else lerpf(-0.42, 0.32, pow(smoothstep(0.42, 1.50, a), 1.5))
+					var low: float = lerpf(-1.03, -0.62, smoothstep(0.3, 1.6, a))
 					var side: float = smoothstep(1.62, 1.40, a)
-					var puff: float = deep * sin(clampf(t * 1.12, 0.0, 1.0) * PI * 0.62 + 0.10) * lerpf(0.35, 1.0, side) * (1.0 + 0.24 * sin(th * 15.0 + t * 2.0))
+					top += 0.035 * sin(th * 61.0) * sin(th * 23.0) * smoothstep(0.35, 0.6, a)
+					var puff: float = deep * sin(clampf(t * 1.12, 0.0, 1.0) * PI * 0.62 + 0.10) * lerpf(0.35, 1.0, side) * lerpf(1.0, 0.55, smoothstep(0.5, 1.4, a)) * (1.0 + 0.24 * sin(th * 15.0 + t * 2.0))
 					if t < 0.01:
 						puff = -0.002
 					row.append(over.call(th, lerpf(top, low, t), puff))
@@ -902,7 +782,7 @@ static func beard(style: String, kind: String) -> Array:
 				var a3: Vector3 = over.call(u2 * 0.30, -0.74, 0.004)
 				_lock(s, MeshKit.bezier(a3, a3 + Vector3(0, -0.014, 0.014), a3 + Vector3(-u2 * 0.006, -0.030, 0.012), a3 + Vector3(-u2 * 0.014, -0.052 + 0.014 * u2 * u2, 0.004), 6), Vector2(0.007, 0.006), Vector2(0.0095, 0.008), Vector3.RIGHT, 0.4, rng.randf_range(0.9, 1.1))
 		if style != "stubble":
-			var y: float = -0.0735
+			var y: float = FaceMesh.high(k, -0.0455)
 			var big: float = {"full": 1.0, "long": 1.1, "short": 0.75, "goatee": 0.75, "moustache": 0.95, "walrus": 1.45}[style]
 			for sx: float in [-1.0, 1.0]:
 				for i4 in 4:
@@ -924,22 +804,23 @@ static func beard(style: String, kind: String) -> Array:
 static func hat(style: String) -> Array:
 	var kind := "woman"
 	return part("hat_%s_%s" % [style, kind], func() -> Array:
-		var k: Dictionary = HEADS[kind]
+		var k: Dictionary = FaceMesh.kind(kind)
 		var s := _head_sheet(STRAW, FINE + 0.001)
 		match style:
 			"straw":
 				var droop := func(p: Vector3, _t: float, a: float) -> Vector3:
 					var r: float = Vector2(p.x, p.z).length()
 					var o: float = smoothstep(0.125, 0.27, r)
+					p.x *= 0.95
 					return p + Vector3(0, -0.030 * o * absf(sin(a)) + 0.010 * o * sin(a * 3.0 + 0.6), 0)
-				s.loft([[0.052, 0.112, 0.120, 0.128], [0.060, 0.200, 0.210, 0.205], [0.050, 0.272, 0.290, 0.270], [0.058, 0.274, 0.292, 0.272], [0.074, 0.200, 0.212, 0.206], [0.078, 0.128, 0.138, 0.142], [0.120, 0.122, 0.132, 0.137], [0.165, 0.108, 0.118, 0.124], [0.188, 0.078, 0.086, 0.092], [0.194, 0.030, 0.032, 0.036]], 28, droop)
+				s.loft([[0.064, 0.112, 0.120, 0.128], [0.072, 0.200, 0.210, 0.205], [0.062, 0.272, 0.290, 0.270], [0.070, 0.274, 0.292, 0.272], [0.086, 0.200, 0.212, 0.206], [0.090, 0.128, 0.138, 0.142], [0.132, 0.122, 0.132, 0.137], [0.177, 0.108, 0.118, 0.124], [0.200, 0.078, 0.086, 0.092], [0.206, 0.030, 0.032, 0.036]], 28, droop)
 				s.use(TRIM, FINE)
-				s.loft([[0.076, 0.1295, 0.1395, 0.1435], [0.082, 0.1325, 0.1425, 0.1465], [0.104, 0.1300, 0.1400, 0.1440], [0.108, 0.1240, 0.1340, 0.1390]], 24, Callable(), Vector2.ZERO, 0.0, false)
+				s.loft([[0.088, 0.1295, 0.1395, 0.1435], [0.094, 0.1325, 0.1425, 0.1465], [0.116, 0.1300, 0.1400, 0.1440], [0.120, 0.1240, 0.1340, 0.1390]], 24, Callable(), Vector2.ZERO, 0.0, false)
 			"cap":                          # soft, with a peak
 				s.use(TRIM, OUT)
-				s.loft([[0.048, 0.103, 0.114, 0.124], [0.056, 0.112, 0.123, 0.132], [0.078, 0.114, 0.125, 0.134], [0.100, 0.132, 0.140, 0.150], [0.128, 0.128, 0.132, 0.146], [0.150, 0.094, 0.094, 0.108], [0.158, 0.030, 0.030, 0.034]], 24, func(p: Vector3, t: float, a: float) -> Vector3:
+				s.loft([[0.057, 0.103, 0.114, 0.124], [0.065, 0.112, 0.123, 0.132], [0.087, 0.114, 0.125, 0.134], [0.109, 0.132, 0.140, 0.150], [0.137, 0.128, 0.132, 0.146], [0.159, 0.094, 0.094, 0.108], [0.167, 0.030, 0.030, 0.034]], 24, func(p: Vector3, t: float, a: float) -> Vector3:
 					return p + Vector3(0.012 * smoothstep(0.4, 1.0, t), 0.006 * sin(a * 2.0 + 1.0) * smoothstep(0.35, 0.7, t), 0))
-				s.ball(Vector3(0.012, 0.160, -0.006), Vector3(0.010, 0.006, 0.010), Basis.IDENTITY, 8, 5)
+				s.ball(Vector3(0.012, 0.169, -0.006), Vector3(0.010, 0.006, 0.010), Basis.IDENTITY, 8, 5)
 				var g: Array = []
 				for i in 4:
 					var row: Array = []
@@ -947,7 +828,7 @@ static func hat(style: String) -> Array:
 						var th: float = lerpf(-0.95, 0.95, j / 12.0)
 						var out: float = [0.0, 0.5, 1.0, 0.94][i]
 						var r: float = 0.108 + 0.082 * out * cos(th * 1.40)
-						row.append(Vector3(sin(th) * lerpf(0.112, 0.116, out), 0.068 - 0.028 * out - 0.012 * absf(sin(th)) - (0.007 if i == 3 else 0.0), cos(th) * r + 0.004))
+						row.append(Vector3(sin(th) * lerpf(0.112, 0.116, out), 0.077 - 0.026 * out - 0.012 * absf(sin(th)) - (0.007 if i == 3 else 0.0), cos(th) * r + 0.004))
 					g.append(row)
 				var under: Array = []
 				for q: Vector3 in g[0]:
@@ -1054,17 +935,6 @@ static func trunk(kind: String, slot: int) -> Array:
 			var fold: float = 0.0035 * sin(a * 9.0 + 0.7) * exp(-pow((p.y - 0.13) / 0.06, 2.0))
 			var tuck: float = 1.0 - 0.16 * smoothstep(0.075, 0.01, p.y)      # (it goes in under whatever is worn below)
 			return bust.call(Vector3(p.x * tuck, p.y, p.z * tuck) + Vector3(sin(a), 0, cos(a)) * fold, t, a))
-		return s.mesh())
-
-
-static func neck(thick: float) -> Array:
-	return part("neck_%d" % int(thick * 100.0), func() -> Array:
-		var s := Sheet.new(SKIN, func(p: Vector3) -> Array:
-			var w: float = smoothstep(0.485, 0.565, p.y)
-			return [CHEST, 1.0 - w, HEAD, w], FINE)
-		s.tint = func(p: Vector3) -> Color: return grey(1.0 - 0.18 * smoothstep(0.51, 0.56, p.y) * smoothstep(0.0, 0.03, p.z))
-		var k: float = thick
-		s.loft([[0.425, 0.080, 0.064, 0.060, -0.004], [0.458, 0.064, 0.056, 0.054, -0.004], [0.482, 0.050 * k, 0.048 * k, 0.050 * k, -0.004], [0.515, 0.046 * k, 0.044 * k, 0.048 * k, -0.003], [0.55, 0.045 * k, 0.043 * k, 0.050 * k, -0.002], [0.60, 0.046 * k, 0.046 * k, 0.056 * k, 0.0]], 16)
 		return s.mesh())
 
 
