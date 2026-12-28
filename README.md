@@ -155,6 +155,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_monkey.tscn -- play area=field secs=240 seed=1 [early] [hop] [rush]` - a player who does anything at all,
   at random: watches for script errors, falling out of the world, dead controls and places she cannot leave. `hop` drops her into rooms all over a dungeon,
   `rush` tears her from place to place in the middle of everything. Run many seeds side by side.
+- `tools/test_deadwood.tscn -- play` - the dead trees of Mount Pyre, the Ashlands and the Keep's grounds stand in her way and come down in three to five blows.
+- `tools/drop_grid.tscn -- play area=pyre box=-126,-126,126,126 step=6` sets her down on a grid and prints a map of where she falls out, hangs or cannot move;
+  `tools/eye_sheet.tscn -- play out=/dir grid=area:x0,z0,x1,z1,step | at=area:x,z,yaw | exit=area<prev` (window) photographs a place from five metres behind her, or an arrival through the game's own camera.
 - `tools/test_save.tscn`, `test_wedge.tscn`, `test_sound.tscn` (all `-- play`) - damaged save files; being caught between steep walls; sounds that fade.
 - `tools/dungeon_plans.md` - every dungeon as it is now (path, ideas, what was left), and the survey made before the rebuilding.
 - `tools/walk_sanctum|walk_shrine|walk_forge.tscn` - a bot plays the whole dungeon with real inputs, no teleporting (`--fixed-fps 60`). `walk_sanctum -- play extras` does what players really do there: die in every room, fall into every pit, give every wrong answer, leave and come back.
