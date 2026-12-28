@@ -15,6 +15,7 @@ const RING: Array = [
 	[322.0, 66.0, 16.0, 46.0], [341.0, 62.0, 15.0, 54.0], [360.0, 66.0, 15.0, 44.0]]
 
 static var _rough: FastNoiseLite
+static var _back: FastNoiseLite
 
 
 static func _ready() -> void:
@@ -23,6 +24,12 @@ static func _ready() -> void:
 		n.seed = 1907
 		n.frequency = 0.02
 		n.fractal_octaves = 3
+		var b := FastNoiseLite.new()
+		b.seed = 1911
+		b.frequency = 0.02
+		b.fractal_octaves = 2
+		b.fractal_gain = 0.34
+		_back = b
 		_rough = n
 
 
@@ -38,6 +45,12 @@ static func ring(deg: float) -> Vector3:
 static func _ridge(x: float, z: float, f: float) -> float:
 	var r: float = 1.0 - absf(_rough.get_noise_2d(x * f, z * f)) * 2.2
 	return r * r if r > 0.0 else 0.0
+
+
+## A mountain's back: a crest with a rounded top and long even flanks, where _ridge has a knife's edge.
+static func _broad(x: float, z: float, f: float) -> float:
+	var v: float = _back.get_noise_2d(x * f, z * f)
+	return maxf(0.0, 1.0 - (sqrt(v * v + 0.004) - 0.063) * 1.9)
 
 
 ## The road home goes out between two crags in the south: 1 on the road, 0 clear of it.
@@ -71,7 +84,7 @@ static func _stand(x: float, z: float) -> float:
 	h += r.y * (1.06 + 0.75 * _rough.get_noise_2d(x * 1.3 + 700.0, z * 1.3)) * smoothstep(0.0, 7.6, s)
 	var back: float = maxf(0.0, s - 6.0)
 	if back > 0.0:
-		var crests: float = 0.30 + 0.62 * _ridge(x, z, 0.95) + 0.22 * _ridge(x + 500.0, z, 2.6)
+		var crests: float = 0.18 + 0.72 * _broad(x, z, 0.55) + 0.10 * _ridge(x + 500.0, z, 1.7)
 		h += (r.z - r.y) * 1.25 * crests * smoothstep(0.0, 34.0, back)
 		h += 1.4 * _rough.get_noise_2d(x * 6.0, z * 6.0) * smoothstep(0.0, 8.0, back)
 	return h
@@ -85,6 +98,6 @@ static func beyond(x: float, z: float) -> float:
 	var far: float = smoothstep(105.0, 260.0, d)
 	var w: float = way(x, z)
 	var h: float = _stand(x, z) * (1.0 - 0.35 * far)
-	var high: float = 0.22 + 0.72 * _ridge(x, z + 700.0, 0.24) + 0.12 * _ridge(x + 900.0, z, 0.45)          # broad backs, not needles
+	var high: float = 0.10 + 0.82 * _broad(x, z + 700.0, 0.26) + 0.14 * _broad(x + 900.0, z, 0.8)          # broad backs, not needles
 	h += 108.0 * high * far
 	return h * (1.0 - w * (1.0 - smoothstep(96.0, 150.0, z))) - 0.4 * smoothstep(HALF, HALF + 5.0, maxf(absf(x), absf(z)))
