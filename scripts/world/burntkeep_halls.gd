@@ -66,16 +66,22 @@ func _plan_halls() -> void:
 ## The lock between the belfry and the leads knows whose key it wants, and says so.
 func _bell_lock() -> void:
 	lock_bell = way_lock("belfry", "leads", "l_bell", 0.5)
-	for c in lock_bell.get_children():
+	_only_key(lock_bell, "k4", "The key does not fit. The tag on this lock says MINSTRELS, and the tag on your key says GALLERY.")
+
+
+## A lock that takes no key until the one meant for it has been found. The weight shaft can be climbed from the first
+## hour, with the guardroom's key in hand: spent up there, it would leave the cellar door shut on every other key.
+func _only_key(door: StaticBody3D, key: String, says: String) -> void:
+	for c in door.get_children():
 		if c is Interactable:
 			var it := c as Interactable
 			var turn: Callable = it.action
 			it.action = func() -> void:
-				if it.enabled and GameState.keys > 0 and not done("k4"):
-					var ch: DoorLock = chains_on(lock_bell)
+				if it.enabled and GameState.keys > 0 and not done(key):
+					var ch: DoorLock = chains_on(door)
 					if ch != null:
 						ch.rattle()
-					tell("The key does not fit. The tag on this lock says MINSTRELS, and the tag on your key says GALLERY.")
+					tell(says)
 				else:
 					turn.call()
 
@@ -277,6 +283,10 @@ func _dig() -> void:
 	# the way out of the bottom: rubble, all the way up the south side
 	for k in 3:
 		crate(Vector3(41.0 - k * 0.2, PITCH, -84.0 - 1.9 * k + 1.0), Vector3(2.0, 1.25 + 1.2 * k, 1.8), 0.1 * k, stone("cold"))
+	# the roof has come down on the ledges either side of the hole: the planks are the way over, and the rubble in the
+	# bottom leads back up to the side she came in by
+	_cave_in(Vector3(30.75, LOW, -83.3), 0.25, 71)
+	_cave_in(Vector3(43.3, LOW, -89.0), PI + 0.2, 72)
 	timber(Vector3(32.6, LOW, -81.0), Vector3(32.9, LOW + 4.8, -81.4), 0.3, true)
 	timber(Vector3(41.6, LOW, -81.2), Vector3(41.2, LOW + 4.8, -81.6), 0.3, true)
 	timber(Vector3(32.6, LOW + 4.7, -81.2), Vector3(41.6, LOW + 4.8, -81.4), 0.3)
@@ -288,6 +298,26 @@ func _dig() -> void:
 	_light(Vector3(37, PITCH + 1.4, -86), Color(0.44, 0.58, 1.0), 1.5, 7.0)
 	drips(r, 7, 1.5, 78)
 	_say("dig", "Flick: \"The prisoners dug this whole tunnel. Those planks look like the only way across.\"")
+
+
+## A fall of rock from wall to pit, too high and too steep to get over.
+func _cave_in(at: Vector3, yaw: float, seed_: int) -> void:
+	var b := StaticBody3D.new()
+	b.position = at
+	b.rotation.y = yaw
+	_root.add_child(b)
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var list: Array = []
+	# a slope of it, not a pile: big at the foot, leaning back against the wall as it goes up
+	for e: Array in [[Vector3(0.5, 0.35, 0.5), 0.95], [Vector3(-0.6, 0.45, 0.45), 1.05], [Vector3(0.1, 0.5, -0.35), 1.15], [Vector3(0.75, 0.9, -0.3), 0.8], [Vector3(-0.5, 1.3, -0.1), 0.95], [Vector3(0.25, 1.7, -0.25), 0.85], [Vector3(-0.75, 2.2, -0.35), 0.8], [Vector3(-0.2, 2.7, -0.45), 0.8], [Vector3(-0.85, 3.3, -0.5), 0.75], [Vector3(-0.45, 3.9, -0.6), 0.7]]:
+		var s: float = e[1]
+		var turn := Basis.from_euler(Vector3(g.randf_range(-0.5, 0.5), g.randf() * TAU, g.randf_range(-0.5, 0.5)))
+		list.append([MeshKit.blob(seed_ + list.size(), 0.30, 1.3), Transform3D(turn.scaled(Vector3(s, s * g.randf_range(0.62, 0.8), s * g.randf_range(0.8, 1.0))), e[0])])
+	_part(b, bunch(list), stone("cold"), Vector3.ZERO)
+	WorldProps.collider(b, Vector3(2.4, 4.6, 1.9), Vector3(0, 2.3, 0))
+	heap(at + Vector3(0.2, 0, 0.0).rotated(Vector3.UP, yaw), 1.2, 9, seed_, "cold")
+	timber(at + Vector3(0.5, 0.2, 0.7).rotated(Vector3.UP, yaw), at + Vector3(-0.6, 2.6, 1.0).rotated(Vector3.UP, yaw), 0.26)
 
 
 # ====================================================================== the cinder pit
@@ -403,6 +433,7 @@ func _weight_shaft() -> void:
 		_part(_root, MeshKit.ring(0.26, 0.26, Vector2(0.07, 0.08), 20, 6), brass(), SHAFT_C + Vector3(float(e[0]) + 1.25, BEAM_Y - 0.05, e[1])).rotation.x = PI * 0.5
 	# the lock is at the top, on the clock's own back door; and the clock's front door is bolted on the inside
 	lock_clock = way_lock("shaft2", "clock", "l_clock", 0.5)
+	_only_key(lock_clock, "k5", "The key does not fit. The tag on this lock says CLOCK ROOM.")
 	enter("clock")
 	clock_front = way_door("batt", "clock", true, 0.5)
 	clock_bolt = Interactable.new("Draw the bolt", 2.4, func() -> void: _open_clock())
@@ -411,7 +442,7 @@ func _weight_shaft() -> void:
 	enter("batt")
 	var it := Interactable.new("Try the door", 2.0, func() -> void:
 		if not done("clock_front"):
-			tell("It won't open.\n---\nIn chalk: USE THE WEIGHT SHAFT."))
+			tell("It won't open."))
 	it.position = way_point("batt", "clock", 0.1) + Vector3(0, 1.0, 0)
 	_root.add_child(it)
 	clock_front.set_meta("try", it)
