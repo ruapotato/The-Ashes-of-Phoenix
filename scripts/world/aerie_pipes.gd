@@ -672,6 +672,13 @@ func _build_quiet() -> void:
 	var c: Vector3 = r.c
 	still_air(c + Vector3(0, 3.6, 0), Vector3(9, 4.6, 8), 130, 5)
 	# the middle of the floor has gone. A mast used to stand in it, with a crow's nest.
+	# (The hole is lined, and dark at the bottom: without that it showed the rooms and the cliff outside, hanging in nothing.)
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.albedo_color = Color(0.085, 0.07, 0.08)
+	dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+	dark.disable_fog = true
+	_part(_root, MeshKit.tube(PackedVector3Array([c + Vector3(0, -12.0, 0), c + Vector3(0, -8.0, 0), c + Vector3(0, -0.5, 0)]), [2.4, 5.4, 5.74], 36, Vector3.RIGHT, true, false), dark, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	b_mast = broken("quiet_mast", c + Vector3(0, -3.0, 0))
 	b_mast.centre = Vector3(0, 4.6, 0)
 	b_mast.reach = 13.0
@@ -800,7 +807,7 @@ func _at_post() -> void:
 	if done("hooked"):
 		tell("The weather kite is hanging on its hook.")
 	elif done("kiteup"):
-		tell("The kite is %d marks below the lid. The gold hook is at mark ten.\n\nEvery open shutter in the shaft makes it sink by one." % bled())
+		tell("The kite is %d marks below the lid. The gold hook is at mark ten.\n\nEvery open slat in the shaft makes it sink by one." % bled())
 	elif done("line") and done("kite"):
 		mark("kiteup")
 		_show_weather()

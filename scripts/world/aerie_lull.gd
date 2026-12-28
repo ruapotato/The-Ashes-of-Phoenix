@@ -39,6 +39,7 @@ func _init(p_big: float = 1.0) -> void:
 			return [stick(Vector3.ZERO, Vector3(sx * 0.22, -0.16, 0.34), 0.16, 0.13, c, Vector3(sx * 0.10, 0.08, 0), 9, c.lightened(0.2)), lump(Vector3(sx * 0.24, -0.19, 0.40), Vector3(0.19, 0.13, 0.22), c.lightened(0.15), c.lightened(0.3), 0.05, 8), lump(Vector3(sx * 0.10, -0.15, 0.42), Vector3(0.08, 0.07, 0.11), c.lightened(0.1), c.lightened(0.3), 0.05, 9)], 0.2), skin, Vector3.ZERO, Vector3.ONE * big)
 		_mitts.append(m)
 	_shade = shade_under(0.75)
+	_shade.visible = false          # (it is laid where the world begins until pose() has put it under the heap)
 	add_child(_shade)
 	collider(capsule_shape(0.58 * big, 1.25 * big), Vector3(0, 0.62 * big, 0))
 
@@ -162,6 +163,7 @@ func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 
 
 func pose(delta: float) -> void:
+	_shade.visible = true
 	_shade.global_position = Vector3(global_position.x, minf(global_position.y, _footing.y) + 0.04, global_position.z)
 	_shade.scale = Vector3.ONE * 1.45 * big * _heap.scale.x
 	var want := Vector3.ONE

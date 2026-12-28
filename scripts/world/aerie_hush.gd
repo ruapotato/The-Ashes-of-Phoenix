@@ -256,6 +256,7 @@ func _init() -> void:
 	_ring.visible = false
 	add_child(_ring)
 	_shade = AerieLull.shade_under(0.78)          # (its shadow: it is a heavy thing, and has to look it)
+	_shade.visible = false          # (until _pose() has laid it under the heap)
 	add_child(_shade)
 	_mark = AerieLull.shade_under(0.93)
 	_mark.visible = false
