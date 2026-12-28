@@ -98,7 +98,7 @@ func _swept() -> void:
 		var p := c + Vector3(cos(a) * 8.2, 0, sin(a) * 7.4)
 		_part(_root, MeshKit.blob(k, 0.22, 1.5, 0.55), stone("ash"), p + Vector3(0, 0.02, 0), Vector3(0.75, 0.42, 0.70))
 		_part(_root, MeshKit.ring(1.05, 1.0, Vector2(0.07, 0.03), 28, 5), char_wood(), p + Vector3(0, 0.02, 0))
-	var it := Interactable.new("Look at the heaps", 2.2, func() -> void: tell("Someone has swept the floor. There are neat little piles of ash, with a ring and a number around each one.\n\nThe last pile has no ring yet. It is about as much ash as you would leave behind.\n---\nFlick: \"Please walk around them, Ember. I think those are all you.\""))
+	var it := Interactable.new("Look at the heaps", 2.2, func() -> void: tell("Someone has swept the floor. There are neat little piles of ash, with a ring around each one.\n\nEach pile is about as much ash as you would leave behind.\n---\nFlick: \"Please walk around them, Ember.\""))
 	it.position = c + Vector3(1.0, 1.0, 5.4)
 	_root.add_child(it)
 	_part(_root, MeshKit.tube(PackedVector3Array([c + Vector3(1.4, 0.05, 7.4), c + Vector3(1.2, 0.09, 6.2), c + Vector3(1.0, 0.07, 5.4)]), [0.035, 0.035, 0.03], 7), oak(), Vector3.ZERO)

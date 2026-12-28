@@ -66,7 +66,7 @@ func _plan_halls() -> void:
 ## The lock between the belfry and the leads knows whose key it wants, and says so.
 func _bell_lock() -> void:
 	lock_bell = way_lock("belfry", "leads", "l_bell", 0.5)
-	_only_key(lock_bell, "k4", "The key does not fit. The tag on this lock says MINSTRELS, and the tag on your key says GALLERY.")
+	_only_key(lock_bell, "k4", "The key does not fit. The tag on this lock says MINSTRELS.")
 
 
 ## A lock that takes no key until the one meant for it has been found. The weight shaft can be climbed from the first

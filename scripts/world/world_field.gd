@@ -582,7 +582,7 @@ func _wayside() -> void:
 		WorldProps.part(sh, WorldProps.ball(), Mats.toon([Color(1.0, 0.85, 0.25), Color(0.98, 0.96, 0.92), Color(1.0, 0.45, 0.2)][k], {"outline": 0.004}), Vector3(-0.4 + k * 0.4, 0.12, 0.6), Vector3(0.09, 0.06, 0.09))
 	WorldProps.plaque(sh, Vector3(0, 1.3, 0.8), "Look at the painting", func() -> String:
 		WorldFinds.mark.call_deferred("wayshrine")
-		return "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.\n\nUnder the hat she has long red hair, down to her belt.\n---\nThere are fresh flowers in front of it. Somebody always brings new ones, but nobody knows who.", 2.4)
+		return "This is an old painting of a traveler on the road, with a wide straw hat, a staff and old-fashioned boots.\n---\nThere are fresh flowers in front of it. Somebody always brings new ones, but nobody knows who.", 2.4)
 	# carts, a caravan camp outside the gate for those who missed the day
 	var cq: Vector2 = f.on_road("east", 262.0, 6.2)
 	WorldProps.cart(f, cq.x, cq.y, 1.7)

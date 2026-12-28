@@ -27,12 +27,12 @@ extends Dungeon
 ## three doors (a word riddle). One-way: over the weir's opening, off the span's bar, out of the mill's.
 ## The tide-stones raise and lower the water of the whole undercroft, and every raft with it.
 
-const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nWake them, one at a time, and walk each to its vigil. The needle in the floor points north."
+const RIDDLE := "The heron wades to meet the rising sun.\nThe frog sings the sun down to its bed.\nThe fish goes where the river goes: south, to the sea.\nThe owl alone keeps watch on the star that never moves.\n\nEach one longs for its own vigil. The needle in the floor points north."
 const LORE := "This mural shows the same girl, in old-fashioned clothes. She is kneeling by the water.\n\nA tall grey figure with no face stands behind her, where her shadow should be."
 const ROUND := "THE KEEPER'S SONG\nHow to ring the bells below:\n\nIt starts with one drop, high and thin.\nThe drop becomes a brook, and the brook hums.\nThe brook becomes a river, and the river sings low.\nThe river becomes the mere, and the mere has the deepest voice of all.\nThen the one drop falls again.\n\nThat makes five strokes. The smaller the bell, the higher its voice."
 const DOORS := "THREE DOORS, AND ONE OF THEM IS ME\n\nI wear your face, but never your name.\nI kneel wherever water lies tame.\nLift your left hand: I lift my right.\nI do not follow you through the night,\nI do not answer when you call -\nand break the stillness: I'm not there at all.\n\nName me, and walk through me."
 const LAMP_EAST := "THE HALL OF THE LAMPS\n\nThe first keeper lit three of these five lamps, and they have burned ever since. You cannot change them."
-const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nThis hall is a mirror of the other one. What burns there must burn here.\n\nThe needle in the floor of each hall points north.\n\nIf you light a wrong lamp, all of them go out."
+const LAMP_WEST := "THE HALL OF THE REFLECTION\n\nWhat burns in the other hall burns here,\nthe way still water would show it."
 const TIDE := "THE TIDE CISTERN\n\nHit a tide-stone, and the water rises or falls, here and in every room below.\n\nLow water shows what was hidden.\nHigh water lifts what can float."
 # facing index: 0 south (+Z), 1 east (+X), 2 north (-Z), 3 west (-X)
 const VIGIL := {"heron": 1, "frog": 3, "fish": 0, "owl": 2}
@@ -202,7 +202,7 @@ func _ready() -> void:
 	ShrineDress.out_of_sight(self)
 	if not GameState.has_item("wand"):
 		GameState.set_objective("Find what is waiting under Mirrormere")
-		GameState.show_message("Flick: \"Let's go down. But don't try to swim, okay? This water isn't like the lake. It's so still that nothing floats in it, and you'd sink right to the bottom.\"")
+		GameState.show_message("Flick: \"This water isn't like the lake. It's so still, and so dark. Please don't fall in, okay?\"")
 	_hearts_seen = GameState.hearts
 	if GameState.flags.get("warden_down", false):
 		_fight = 2
@@ -716,7 +716,7 @@ func _lift_bar() -> void:
 	_bar_lever.enabled = false
 	_move_door(_door_west, true)
 	mark("bar")
-	GameState.show_message("You lift the bar, and the door opens. The hall of the watchers is on the other side. Now you have a short way back.")
+	GameState.show_message("You lift the bar, and the door opens. The hall of the watchers is on the other side.")
 
 
 # ------------------------------------------------------------------ 4, 10. the hall of the lamp, and its reflection
@@ -791,9 +791,7 @@ func _on_lamp(i: int) -> void:
 				l.set_lit(false))
 		GameState.show_message("That was the wrong lamp. All the lamps in this hall go out.")
 		if _lamp_fails == 1:
-			GameState.show_message("Flick: \"That's not how it looked in the other room, is it?\"")
-		if _lamp_fails == 2:
-			GameState.show_message("Flick: \"When I look in a mirror, my left wing is on the wrong side.\"")
+			GameState.show_message("Flick: \"Oh no, all of them? They were so pretty.\"")
 		return
 	for k in LAMPS_LIT:
 		if not _lamps_west[k].lit:

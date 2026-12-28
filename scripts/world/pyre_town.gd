@@ -695,9 +695,9 @@ func _people() -> void:
 	var W := "ashform"
 	var marta := _person("marta", 0.6, -6.6, 0.1, {"robe": Color(0.56, 0.24, 0.16), "hair": Color(0.30, 0.22, 0.18), "hat": "cap", "scale": 1.08}, [
 		Villager.by_story([
-			[W, "Marta Gudge: \"Now I can run the lift with steam or with water! I'm so happy. Do you want to go up or down? It's free for you.\""],
+			[W, "Marta Gudge: \"The lift runs on steam again! Hop in, it's free for you.\""],
 			["flag:py_wheel", "Marta Gudge: \"It works! You can ride up now, and it's free for you.\""],
-			["", "Marta Gudge: \"The water has to run from the lake, along the shelf, and down to the wheel.\""]])])
+			["", "Marta Gudge: \"If only there was still water coming down to that wheel.\""]])])
 	marta.lead = _marta
 	marta.trader = "marta"
 	_person("otho", -22.4, 6.6, 2.4, {"robe": Color(0.34, 0.44, 0.26), "hair": Color(0.72, 0.70, 0.66), "beard": true, "hat": "straw"}, [
@@ -730,10 +730,10 @@ func _people() -> void:
 		return "Mrs Winnow: \"Is that flask empty, love? Give it here. Nobody leaves my house without something hot.\"\n\nShe fills it with tea and gives it back to you."
 	var enoch := _person("enoch", 3.3, 8.2, -2.4, {"robe": Color(0.36, 0.34, 0.40), "hair": Color(0.90, 0.88, 0.85), "beard": true, "staff": false, "scale": 0.94}, [
 		Villager.by_story([
-			[W, "Old Enoch: \"I put my hand on the ground every morning. For nine years it was as cold as a fish. This morning it was warm! I couldn't believe it.\""],
-			["flag:py_door", "Old Enoch: \"I always wondered why she put the fire out. I don't think she was tired of it. I think there was something in there that she didn't want to let out.\""],
-			["flag:py_wheel", "Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, walked down through the town, and said good evening to everyone. Nobody ever saw her again.\"\n---\nOld Enoch: \"At least, not until now. You do look a lot like her.\""],
-			["", "Old Enoch: \"The fire in the Forge went out before my gran was born. The mountain stayed warm for a long time after that. But now all the heat is gone, and we don't know what to do.\""]])], [[0.0, Vector2(3.3, 8.2)]])
+			[W, "Old Enoch: \"I put my hand on the ground this morning, and it was warm! I couldn't believe it.\""],
+			["flag:py_door", "Old Enoch: \"I always wondered why she put the fire out. I think there was something in there that she didn't want to let out.\""],
+			["flag:py_wheel", "Old Enoch: \"There was a girl with red hair who worked in the Forge. One day she put out the fire, and nobody ever saw her again.\""],
+			["", "Old Enoch: \"The fire in the Forge went out before my gran was born. Now the whole mountain has gone cold.\""]])], [[0.0, Vector2(3.3, 8.2)]])
 	enoch.lead = _enoch
 	_person("rhoda", -36.6, -5.6, 2.9, {"robe": Color(0.70, 0.62, 0.52), "hair": Color(0.44, 0.26, 0.16), "basket": true}, [
 		Villager.by_story([
@@ -763,7 +763,7 @@ func _marta() -> String:
 		return "" if PyreWater.running() or not GameState.flag("py_gate") else "Marta Gudge: \"%s\"" % _marta_knows()
 	GameState.flags["py_met"] = true
 	g.goal.call_deferred()
-	return "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It runs on steam from the mountain, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"There is another way. Water used to run from the tarn, along the Water Shelf, and over that wheel. If you can get the water running again, the lift will work.\""
+	return "Marta Gudge: \"Do you want to go up to the Forge? I'm sorry, the lift isn't working. It ran on steam, and the mountain has gone cold.\"\n\nShe looks up at the big water wheel.\n\nMarta Gudge: \"My gran used to run it on water.\""
 
 
 func _marta_knows() -> String:
@@ -772,7 +772,7 @@ func _marta_knows() -> String:
 	if not PyreWater.board(2):
 		return "Now it's running into Rhoda's yard."
 	if not PyreWater.fitted():
-		return "There's a piece of the channel missing? And the note says O.P.? That must be Otho Peck." if int(GameState.flags.get("py_trough", 0)) == 0 else "You got it back from him? He's had that for forty years!"
+		return "There's a piece of the channel missing? Who would take that?" if int(GameState.flags.get("py_trough", 0)) == 0 else "You got it back from him? He's had that for forty years!"
 	return "The water is almost here, but the end is frozen, and so is the wheel."
 
 
@@ -784,7 +784,7 @@ func _otho() -> String:
 	_trough_show.visible = false
 	g.water_.has_trough()
 	Sfx.play("pickup", -5.0, 0.7)
-	return "Otho Peck: \"Oh, this box? I borrowed it, but that was forty years ago. Do you need it for the wheel?\"\n\nHe looks at his leeks for a moment. Then he tips all the earth out onto the ground.\n\nOtho Peck: \"Here, take it. The town needs it more than I do.\"\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy."
+	return "Otho Peck: \"Oh, this box? I only borrowed it, forty years ago. Here, take it back.\"\n\nHe tips all the earth out onto the ground.\n\nYou got the MISSING PIECE OF THE LAUNDER, the channel that carries the water. It is very heavy."
 
 
 func _dilly() -> String:
@@ -793,12 +793,12 @@ func _dilly() -> String:
 		GameState.flags["py_bath"] = 1
 		g.errand("bath", 1, "Something Hot")
 		if warm:
-			return "Dilly Farrow: \"The water is warm, but some people like it really hot. Could you bring me a clinker? They're glowing hot stones, and you can find them up by the Forge's yard.\n\nThey only stay hot for about a minute, so you'd have to be quick. I'll give you sixty sunstones.\""
-		return "Dilly Farrow: \"This used to be a hot spring, but now the water is freezing. Could you bring me a clinker? They're glowing hot stones, right at the top, by the Forge's yard.\n\nThey only stay hot for about a minute, and the road takes much longer than that. If you can find a quicker way down, I'll give you sixty sunstones.\""
+			return "Dilly Farrow: \"The water is warm, but some people like it really hot. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute.\""
+		return "Dilly Farrow: \"This used to be a hot spring, and now it's freezing. Could you bring me a hot clinker from the Forge's yard? They go cold in about a minute.\""
 	if s == 1 and hot > 0.0:
 		return "Dilly Farrow: \"You did it! Quick, put it in the bath before it gets cold!\""
 	if s == 1:
-		return "Dilly Farrow: \"I need a hot clinker from the top, and it has to get here in less than a minute.\""
+		return "Dilly Farrow: \"Did you find me a hot clinker? They go cold so fast.\""
 	return ""
 
 
@@ -809,11 +809,11 @@ func _enoch() -> String:
 				return ""
 			GameState.flags["py_tally"] = 1
 			g.errand("tally", 1, "Number Seventeen")
-			return "Old Enoch: \"Could you do something for me? Do you see that board by the mine, with the forty hooks? Every miner takes a tag down and hangs it up again when he comes home.\n\nOne tag is missing. It's Number Seventeen, and it belongs to my brother Amos. He was in a hurry, because it was his wedding day, and he left it down there. That was forty-four years ago. I'd like to see it back on its hook.\""
+			return "Old Enoch: \"My brother Amos left his tag down in the mine, on his wedding day. It's Number Seventeen. I'd love to see it back on its hook.\""
 		1:
-			return "Old Enoch: \"Number Seventeen should be down in mine Number Two, wherever Amos ate his lunch. Go in through the old tunnel, on the road below the town. And be careful with fire down there.\""
+			return "Old Enoch: \"Number Seventeen is still down in the old mine somewhere. Be careful with fire down there.\""
 		2:
-			return "Old Enoch: \"Is that really Number Seventeen? Thank you. Would you hang it up for me? I'll watch from here.\""
+			return "Old Enoch: \"Is that really Number Seventeen? Would you hang it up for me?\""
 	if GameState.flag("game_done"):
 		return str(AfterWords.lines_for("Old Enoch", "pyre")[0])
 	return "Old Enoch: \"I wrote Amos a letter, to tell him that his tag is home. He'll laugh so much.\""

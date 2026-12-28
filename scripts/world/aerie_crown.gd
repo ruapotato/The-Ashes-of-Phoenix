@@ -197,7 +197,7 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 	elif boss_state == 1:
 		if inside:
 			_out_t = 0.0
-			nudge(ember, delta, boss.stage, boss.hp, ["Flick: \"It has a thin spot on the back of its neck.\"", "Flick: \"All the dust over the vents flies up and sticks to it.\"", "Flick: \"That big wind pipe up on the wall is still in pieces.\""][clampi(boss.stage, 1, 3) - 1])
+			nudge(ember, delta, boss.stage, boss.hp, ["Flick: \"It just lies there! I don't think it even feels you down here.\"", "Flick: \"All the dust over the vents flies up and sticks to it.\"", "Flick: \"I can hear the wind out there. It just can't get in.\""][clampi(boss.stage, 1, 3) - 1])
 		elif not ember.hatching:
 			if p.z > -14.4 and p.z < -4.0 or here == "shaft4":
 				boss_state = 0

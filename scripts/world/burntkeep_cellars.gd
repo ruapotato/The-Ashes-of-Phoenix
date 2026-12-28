@@ -15,7 +15,7 @@ const VAULT_B := Vector3(3.5, 0.0, -25.5)
 const LANE := -31.0                         # the middle of the burning lane in the powder store
 const SCREEN_Z := -65.5
 
-const T_GAOL := "GAOL\n\nThe plate in the END cell opens the strong cell."
+const T_GAOL := "THE GAOL"
 const T_VAULT := "THIS IS NOT OURS. WE WERE ASKED TO LOOK AFTER IT.\nIT MENDS THINGS, BUT ONLY WHILE SHE HOLDS THEM, AND SHE CAN ONLY HOLD ONE AT A TIME.\nTHINGS WITH GOLD IN THE CRACKS STAY MENDED."
 const T_COLD := "The bars are as thick as your arm, and something has bent them OUTWARD.\n\nThe ash on the floor is grey and icy cold. Nothing else in the keep is cold.\n---\nThere is a tall shadow on the wall. Every other shadow in this keep belongs to something, but this one does not.\n---\nFlick: \"Can we go now? Please?\""
 

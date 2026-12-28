@@ -411,7 +411,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if _bump >= 2 and not _hints.has("soft"):
 		_hints["soft"] = true
 		GameState.show_message("Your sword goes into the ash and does nothing.")
-		GameState.show_message("Flick: \"Did you see that? There's a thin spot on the back of its neck!\"")
+		GameState.show_message("Flick: \"It didn't even feel that!\"")
 
 
 func _puff(at: Vector3, n: int) -> void:
@@ -446,7 +446,7 @@ func _on_egg(what: String) -> void:
 	ember.velocity = global_basis.z * 3.0 + Vector3(0, 5.0, 0)
 	if not _hints.has("burst"):
 		_hints["burst"] = true
-		GameState.show_message("Flick: \"The egg blew up inside it! It's going down! Hit it, hit it, hit it!\"")
+		GameState.show_message("Flick: \"The egg blew up inside it! It's going down!\"")
 
 
 # ---------------------------------------------------------------- the fight

@@ -13,6 +13,10 @@ of its text, spaces and line ends counting as one space, as written in the sourc
 A page is said in PARTS, each by one voice:  Name: "..."  is that person, without the name; everything else is the
 narrator, quotes inside narration included. The parts are joined into one file per page.
 
+Two lists looked up with the same index ([..][n] and [..][n]; SAYS[id][0] and NAMES[id]) go together: the first of one
+is never shown with the second of the other. A page that the text allows but the game never comes to (the "" that is
+there only so that counting starts at one) is named under "never" in overrides.json.
+
 What is not prose for the text box (toasts, prompts, objectives, menu words, control tips) is left out: see UI_CALLS, and
 "skip" in overrides.json. A line voiced although nothing shows it costs a little disk; a page shown without a file is
 written to user://voice_missing.txt by the game when it is run with "-- voicelog".
@@ -210,7 +214,14 @@ class Eval:
                 args = s.group(')')
                 a = args[0] if len(args) == 1 and a and a[0] == ('name', 'str') else [UNK]
             else:
-                ix = s.group(']'); k = ix[0] if ix else [UNK]; b = []
+                at = s.i; ix = s.group(']'); k = ix[0] if ix else [UNK]; b = []
+                name = ' '.join(str(t.v) for t in s.t[at:s.i - 1])
+                if len(k) == 1 and not isinstance(k[0], (int, str)) and name:       # (the same unknown index means the same choice)
+                    if name in s.scope.pins: k = [s.scope.pins[name]]
+                    else:
+                        for x in a:
+                            if isinstance(x, list): s.scope.asked.setdefault(name, []).append(range(len(x)))
+                            elif isinstance(x, tuple) and x[0] == 'dict': s.scope.asked.setdefault(name, []).append(list(x[1]))
                 for x in a:
                     for y in k:
                         if isinstance(x, list): b += [x[y]] if isinstance(y, int) and -len(x) <= y < len(x) else x
@@ -242,7 +253,17 @@ def fmt(f, a):
     return Gap(r) if hole[0] else r
 
 class Scope:
-    def __init__(s, file): s.file, s.locals, s.deep = file, {}, 0
+    def __init__(s, file): s.file, s.locals, s.deep, s.pins, s.asked = file, {}, 0, {}, {}
+
+def values(ts, a, b, file):
+    """All an expression may be; an index that is used more than once is given one value at a time."""
+    sc = Scope(file); vals = Eval(ts, a, b, sc).full()
+    twice = [n for n, ks in sc.asked.items() if len(ks) > 1]
+    if vals is None or not twice: return vals
+    out = []
+    for combo in itertools.product(*[sorted({k for ks in sc.asked[n] for k in ks}, key=str) for n in twice]):
+        one = Scope(file); one.pins = dict(zip(twice, combo)); out += Eval(ts, a, b, one).full() or []
+    return cap(out)
 
 # ---------------------------------------------------------------- where a string stands
 UI_CALLS = set(OV['ui_calls'])
@@ -345,7 +366,8 @@ def main():
                     if v and len(v) == 1 and v[0] is not UNK and not (isinstance(v[0], tuple) and v[0][0] == 'name'):
                         CONSTS[(f, ts[i + 1].v)] = v[0]
                         if cls: CONSTS[cls + '.' + ts[i + 1].v] = v[0]
-    found, left, holes = {}, [], {}
+    found, left, holes, never = {}, [], {}, set()
+    squash = lambda t: re.sub(r'[^a-z]', '', t.lower())
     for f, ts in toks.items():
         rel = os.path.relpath(f, os.path.join(ROOT, 'scripts')); done = set(); fn = ''
         if rel in OV['skip_files']: continue
@@ -358,7 +380,7 @@ def main():
             done.add((a, b))
             if a > 1 and ts[a - 1].v == ':' and ts[a - 2].k == 'str' and ts[a - 2].v in ('what', 'name', 'title'): continue       # (labels in a shop)
             call, arg = given_to(ts, a); tail = call.split('.')[-1]
-            vals = Eval(ts, a, b, Scope(f)).full()
+            vals = values(ts, a, b, f)
             if vals is None: vals = [t.v]
             flat = []
             def walk(v):
@@ -379,6 +401,7 @@ def main():
                     pg = re.sub(r'%\d*\.?\d*[sdf]', '\x00', pg)
                     if '\x00' in pg: holes.setdefault(pg, (src, t.line)); continue
                     if len(re.findall(r'\w+', pg)) < 1: continue
+                    if any(src == w and re.search(r, pg) for w, r in OV['never']): never.add(squash(pg)); continue
                     found.setdefault(page_id(pg), {'text': pg, 'src': src, 'line': t.line, 'call': call})
     filled = set(); gone = set()
     for h, (src, line) in list(holes.items()):
@@ -416,8 +439,7 @@ def main():
         if tier > 3 and set(who) != {'narrator'}: tier = 3
         lines.append({'id': k, 'text': e['text'], 'parts': ps, 'speaker': next((w for w in who if w != 'narrator'), 'narrator'), 'tier': tier, 'src': e['src']})
     # nothing may slip through unseen: every piece of prose in the source must have turned up somewhere
-    squash = lambda t: re.sub(r'[^a-z]', '', t.lower())
-    known = squash(' '.join([e['text'] for e in found.values()] + list(holes) + [x[3] for x in left])) + squash(' '.join(OV['skip_text']))
+    known = squash(' '.join([e['text'] for e in found.values()] + list(holes) + [x[3] for x in left])) + ''.join(never) + squash(' '.join(OV['skip_text']))
     for f, ts in toks.items():
         rel = os.path.relpath(f, os.path.join(ROOT, 'scripts'))
         if rel in OV['skip_files']: continue

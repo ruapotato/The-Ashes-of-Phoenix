@@ -116,11 +116,11 @@ static func hint() -> String:
 	if GameState.flag("gg_truth"):
 		return "Flick: \"Poor Dorrit. She thinks it just fell down, all this time.\""
 	if GameState.flag("gg_middle"):
-		return "Flick: \"I saw a lamp at the back of the Stoneyard. Who would leave a lamp there?\""
+		return "Flick: \"It's still wearing the bridge! I hope its shell feels better now.\""
 	if GameState.flag("gg_board"):
 		return "Flick: \"It's really huge, and there are nails in its shell! That must hurt so much.\""
 	if GameState.flag("gg_wicket"):
-		return "Flick: \"That big board hangs on three chains. I'm sure I heard something behind it.\""
+		return "Flick: \"That board is so big! I'm sure I heard something moving behind it.\""
 	var n: int = int(GameState.flag("gg_verse_dorrit")) + int(GameState.flag("gg_verse_clem")) + int(GameState.flag("gg_verse_bea"))
 	if n == 0:
 		return "Flick: \"Somebody was singing under the bridge. Did you hear it? It was something about the river.\""

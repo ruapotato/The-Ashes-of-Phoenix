@@ -19,10 +19,10 @@ const WAKE := {
 	"owl": "The stone owl opens one eye. It will follow you, but only when you are not looking at it.",
 }
 const WRONG := {
-	"heron": "This is not the right place for the heron. It wants to go where the sun rises.",
-	"frog": "This is not the right place for the frog. It sings at the END of the day, when the sun goes down.",
-	"fish": "This is not the right place for the fish. It wants to go where the river goes, to the sea.",
-	"owl": "This is not the right place for the owl. It wants to watch the star that never moves.",
+	"heron": "The heron looks around and shakes its head. It does not want to stay here.",
+	"frog": "The frog looks around and puffs itself up. It does not want to stay here.",
+	"fish": "The fish swims in a circle and comes back to you. It does not want to stay here.",
+	"owl": "The owl looks up and closes its eye again. It does not want to stay here.",
 }
 const HOME := {
 	"heron": "The heron looks toward the sunrise and turns back to stone. That was the right place.",

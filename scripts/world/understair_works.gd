@@ -14,14 +14,14 @@ const PULL := Vector3(-8.7, 3.35, -44.0)     # the ledge with the chapel's bell-
 const PLACES: Array[float] = [-33.0, -30.4, -27.8, -25.2]
 const ORDER: Array[String] = ["child", "baker", "dog", "widow"]
 
-const T_BELLS := "THE SOUNDING FLOOR\n\nWater under all of it, except one place.\nEach bell draws a circle. The place is on all THREE.\n\nBREAK THROUGH FROM ABOVE."
+const T_BELLS := "THE SOUNDING FLOOR\n\nThere is water under all of it, except one place.\nThe three bells agree on where that is.\n\nThe iron is thin. PLEASE DO NOT JUMP."
 const T_CRACKED := "The south bell fell down one cold winter, and nobody has ever repaired it."
 const T_MOULD := "The bell makers wrote this in their book:\n\n\"We made the big bell for the tower today. She came to watch. She said it was the best sound anyone had ever made, and that she would always come back when she heard it.\"\n---\n\"So we ring it every morning.\""
 const T_BIER := "THE BEARERS\n\nFor Alderman Pym."
 const T_CRADLE := "THIS BELONGS TO HER. She left it here before she climbed the stairs.\n\nTAP to use the breath on yourself.\nHOLD to give it to someone else.\nThere is only one breath, but it comes back.\n---\nSomeone has added:\n\nIt also blows out candles."
 const T_ORDER := "THE ORDER OF THE LINE\n\nThe child goes first.\nThe dog goes behind the one who feeds it.\nThe baker does not stand next to the widow.\nThe ringer goes last.\n---\nThe front of the line is at the altar."
 const T_VESTRY := "THREE MUST STAND HERE TO OPEN THE CAGE\n\nONE WHO IS ALIVE.\nONE WHO IS DEAD.\nAND ONE WHO IS NOT BORN YET."
-const T_SCALES := "THE SCALE HOUSE\n\nHook the lamp to lift it."
+const T_SCALES := "THE SCALE HOUSE"
 
 # bell-works
 var lock_works: StaticBody3D
@@ -249,7 +249,7 @@ var _after_quench := false
 func _tick_wet(ember: EmberPlayer) -> void:
 	if _after_quench and here == "quench" and ember.is_on_floor() and GameState.message_text == "":
 		_after_quench = false
-		tell("Flick: \"I don't want to guess anymore. I hate getting wet.\"" if b_bell.on or done("k3") else "Flick: \"Two circles cross in two places. That's not fair!\"")
+		tell("Flick: \"I don't want to guess anymore. I hate getting wet.\"" if b_bell.on or done("k3") else "Flick: \"I'm all wet AGAIN! That's not fair!\"")
 
 
 func _hollow_open(s: Dictionary) -> void:

@@ -9,7 +9,7 @@ const R := 9.2
 const HIGH := 6.4
 const MIDDLE := Vector3(0, 0, -0.6)
 
-const TOLD := "Flick: \"Look, it's all eight medallions! They're the same as yours.\"\n---\nThe wall is warm. When you put your hand near one of the medallions, you can hear the fight it came from, very quietly.\n---\nFlick: \"I think they remember! If you touch one, you could do that fight again. It wouldn't be real, so nobody gets hurt. Do you want to?\""
+const TOLD := "Flick: \"Look, it's all eight medallions! They're the same as yours.\"\n---\nThe wall is warm. When you put your hand near one of the medallions, you can hear the fight it came from, very quietly."
 const BOARD := "THE RING\n\nTouch a medallion to fight that battle again.\nLight the bowl to fight all eight."
 const WON: Array[String] = [
 	"Flick: \"You did it again! And I wasn't scared at all this time. Well, maybe a little.\"",

@@ -47,6 +47,32 @@
   "game_state:arms_goal",
   "world/hollow_ending:CREDITS"
  ],
+ "never": [
+  [
+   "world/shore_tale:_gate",
+   "It is held by  that"
+  ],
+  [
+   "world/burntkeep_ward:_sit",
+   "^That is \\. "
+  ],
+  [
+   "world/burntkeep_ward:_token",
+   "great door\\. \\)$"
+  ],
+  [
+   "world/burntkeep_towers:_tick_bell",
+   "^You rang ,"
+  ],
+  [
+   "world/canyon_camp:_barney_says",
+   "^Barney: \" so far"
+  ],
+  [
+   "world/medal:SAYS",
+   "(?s)^(?!Flick)"
+  ]
+ ],
  "keys": {
   "jump": "the jump button",
   "interact": "the use button",
@@ -280,10 +306,6 @@
    "1..3"
   ],
   [
-   "Taps open: ",
-   "0..2"
-  ],
-  [
    " was the wrong ring.",
    "1..12"
   ],
@@ -365,7 +387,20 @@
   [
    "The kite is ",
    [
-    "0", "2", "3", "4", "5", "6", "7", "9", "10", "11", "12", "13", "14", "16"
+    "0",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "16"
    ]
   ],
   [
@@ -461,36 +496,6 @@
     "second",
     "fourth",
     "fifth"
-   ]
-  ],
-  [
-   "You rang \u0000, for the watch",
-   [
-    [
-     "one stroke",
-     "candle",
-     "The orders say TWO watches after the gates were shut."
-    ],
-    [
-     "two strokes",
-     "hound",
-     "That was the watch that SHUT the gates."
-    ],
-    [
-     "three strokes",
-     "owl",
-     "That is only ONE watch after the gates were shut. The orders say TWO."
-    ],
-    [
-     "five strokes",
-     "cat",
-     "The orders say TWO watches after the gates were shut."
-    ],
-    [
-     "six strokes",
-     "cock",
-     "The orders say TWO watches after the gates were shut."
-    ]
    ]
   ],
   [

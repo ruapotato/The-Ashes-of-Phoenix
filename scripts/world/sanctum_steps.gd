@@ -602,7 +602,7 @@ func _loose() -> void:
 	_set_door(_door_run, false)            # (no going back to stand in the doorway while it passes)
 	Sfx.play("stone", 0.0, 0.42)
 	GameState.show_message("Behind you, at the top of the passage, something very heavy starts to roll.")
-	GameState.show_message("Flick: \"Oh no. Run! RUN! Is that a hole in the wall, down at the bottom?\"")
+	GameState.show_message("Flick: \"Oh no. Run! RUN!\"")
 	slag.start()
 
 

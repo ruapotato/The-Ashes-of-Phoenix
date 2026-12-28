@@ -146,7 +146,7 @@ func _well() -> void:
 
 func _great_text() -> String:
 	var n: int = lamps_out()
-	return "THIS DOOR ONLY OPENS WHEN ALL FOUR BIG LAMPS ARE OUT.\n---\nThere are four small lights around the door, with a name under each one: THE GARDEN. THE CHAPEL. THE GRAVES. THE FAR BANK.\n\n%s" % ["All four are still burning.", "One is dark, and three are still burning.", "Two are dark, and two are still burning.", "Three are dark, and one is still burning.", "All four are dark. The door is open."][n]
+	return "THE LONG SLEEP\n\nNobody can sleep with the lights on.\n---\nThere are four small lights around the door, with a name under each one: THE GARDEN. THE CHAPEL. THE GRAVES. THE FAR BANK.\n\n%s" % ["All four are still burning.", "One is dark, and three are still burning.", "Two are dark, and two are still burning.", "Three are dark, and one is still burning.", "All four are dark. The door is open."][n]
 
 
 func lamps_out() -> int:

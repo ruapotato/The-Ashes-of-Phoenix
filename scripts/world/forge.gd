@@ -31,9 +31,9 @@ const FLUES: Array[float] = [-85.5, -79.0, -72.5]
 
 const T_HEARTH := "There are words stamped into the iron:\n\nNOBODY LIGHTS THIS FORGE BY HAND. THE SMITH LIT IT FROM WHERE SHE STOOD."
 const T_COURT := "THE ANVIL COURT\n\nWEST: private.\nEAST: the slag race, the great furnace, the baths.\nNORTH: keep out."
-const T_WALL := "THE SMITH'S WALL\n\nNo way through."
+const T_WALL := "THE SMITH'S WALL"
 const T_ANVIL := "There is a riddle cut over the door:\n\nI am struck ten thousand times and never once strike back.\nI have a horn that makes no sound, a face without an eye, a heel that never took a step.\nEvery blade this forge has made was born upon my back.\n\nLAY YOUR HAND ON WHAT I AM."
-const T_SLATE := "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools, because I will need them again.\nThe last fire would not go out, so I locked it in iron.\nIf it wakes up and I am not here: turn to ash when it breathes out. When it is tired, its heart opens. Go through the bars and hit it then.\"\n\nThe handwriting looks just like yours."
+const T_SLATE := "This is the smith's notebook:\n\n\"I put out the hearth, the race and the great furnace. I hung up all the tools.\nThe last fire would not go out, so I locked it in iron. It breathes out until it is tired, and then its heart lies open.\""
 const T_RACE := "THE SLAG RACE\n\nThe bell stone raises the second step."
 const T_FURNACE := "THE GREAT FURNACE\n\nHAMMER, TONGS, HORSESHOE. Each to its own mark."
 const T_PILOT := "There is a bowl behind the bars, full of grey ash. It is still glowing underneath.\n\nThe plate says: BATHS, CHAIN, BELLOWS. FEED WITH AIR."
@@ -47,7 +47,7 @@ const T_FLUE: Array[String] = [
 	"The sign over the RIGHT chimney says:\n\n\"The way out is not the left chimney.\""]
 const T_WINCH := "THE RACE GATE\n\nShuts off the slag race."
 const T_PIT := "Something with claws has scratched words into the wall, low down:\n\nTHE SMITH SWEPT US DOWN HERE. IT IS WARM."
-const T_DOOR := "Someone has written on the wall next to the big door:\n\nDo not open this. If you are me, and you have forgotten why: you left something burning in there."
+const T_DOOR := "Someone has written on the wall next to the big door:\n\nDo not open this. Something is still burning in there."
 
 const WING_HEART := Color(0.62, 0.10, 0.08)   # hearth, court, the smith's door, the crucible: red
 const WING_WEST := Color(0.16, 0.30, 0.50)    # the smith's own rooms and the bellows: steel blue
@@ -848,7 +848,7 @@ func _build_west() -> void:
 	_block(Vector3(7.0, 0.04, 4.6), Vector3(-35.0, 0.01, -54.4), Mats.toon(Color(0.36, 0.12, 0.10), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0}), false)
 	_block(Vector3(6.4, 0.045, 4.0), Vector3(-35.0, 0.012, -54.4), Mats.toon(Color(0.16, 0.22, 0.32), {"outline": 0.0, "grain": 0.5, "grain_scale": 6.0}), false)
 	zone(-44, -26, -46, -62, Vector3(-34.0, 0.3, -48.0))
-	_say(-44, -26, -47, -54, "Flick: \"There's an apron on that hook. It looks like it would fit you.\"")
+	_say(-44, -26, -47, -54, "Flick: \"Someone left an apron on that hook. It smells like smoke.\"")
 
 	# the slack tub: through a hatch in the wall, a metre and a half up - an edge to be caught
 	_hall(-48, -44, -51, -55, false)
@@ -1127,14 +1127,9 @@ func _pull_lever() -> void:
 	_wrong_tries += 1
 	Sfx.play("block", -4.0, 0.5)
 	var right: int = fit.right()
-	var off: int = 0
-	while fit.hung[off] >= 0:
-		off += 1
 	GameState.show_message(["You pull the lever, but all three bolts are still closed.", "You pull the lever. ONE bolt opens, but the other two are still closed.", "You pull the lever. TWO bolts open, but one is still closed."][right] + " Something moves inside the furnace.")
 	if _wrong_tries == 1:
 		GameState.show_message("Flick: \"There are so many tools in here!\"")
-	elif _wrong_tries >= 2:
-		GameState.show_message("Flick: \"The %s still missing from the board.\"" % ["hammer is", "tongs are", "shoe is"][off])
 	var list: Array = foes.get("cough", [])
 	if _alive(list) < 3:
 		list.append(_spawn("c", Vector3(61.5, 0.3, -74.5)))
@@ -1234,8 +1229,7 @@ func _build_striker() -> void:
 	chest_ash.position = Vector3(12.5, 0.3, -55.5)
 	add_child(chest_ash)
 	chest_ash.opened.connect(func() -> void:
-		GameState.show_message("Flick: \"Whoa, warn me next time! I was in your hair! But I turned into ash too, and then I came back. That was kind of fun.\"")
-		GameState.show_message("Flick: \"See those bars over there? That's the big anvil room on the other side!\""))
+		GameState.show_message("Flick: \"Whoa, warn me next time! I was in your hair! But I turned into ash too, and then I came back. That was kind of fun.\""))
 	_sigil(Vector3(12.5, 3.6, -59.9))
 	zone(8, 17, -48, -60, Vector3(13.0, 0.3, -52.0))
 

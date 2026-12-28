@@ -286,7 +286,7 @@ func _frame_of_arms(r: Room) -> void:
 		if on and once("frame"):
 			tell("All four pictures are on the shield, but none of them is in the right place. Each lever swaps two of them."))
 	carving(Vector3(27.8, UP, -19.9), PI + 0.35, func() -> String:
-		return T_ARMS + ("\n---\nYou remember the chapel window. From INSIDE you saw the bird at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right." if done("saw_window") else "\n---\nWritten under it in pencil: The window in the chapel shows how it should look."), "Read the herald's note")
+		return T_ARMS + ("\n---\nYou remember the window in the chapel. The bird was at the upper left, the tower at the upper right, the flame at the lower left and the key at the lower right." if done("saw_window") else "\n---\nWritten under it in pencil: Copied from the chapel window."), "Read the herald's note")
 	_paint_quarters()
 
 
@@ -332,7 +332,7 @@ func _change(k: int) -> void:
 		_show_quarters(true)
 		_token("arms", "That is right! A drawer opens in the frame. Inside is a soldier's coat with the coat of arms on it.\n\nIt is just your size.")
 	elif now[0] == RIGHT_ARMS[1] and now[1] == RIGHT_ARMS[0] and now[2] == RIGHT_ARMS[3] and now[3] == RIGHT_ARMS[2]:
-		tell("That is exactly how the window looks from in here. But from here you see the back of it, like in a looking-glass. Left and right have to change places.")
+		tell("The frame clicks, but nothing opens. Now it looks just like the window did from inside the chapel.")
 	else:
 		# every fourth change the frame says how it is getting on
 		_cranked += 1
@@ -537,7 +537,7 @@ func _gallery() -> void:
 	const TEXTS := [
 		"SERGEANT BRAND and MASTER HOLT. They had a fight about a goose, and they do not talk to each other anymore.\n\nAt the high table, someone always has to sit between them. It is always the person who is NEWEST.",
 		"CAPTAIN ALDOUS VANE. He asked the painter to show him at the gate.",
-		"ALL OF US, IN SUMMER. There are forty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair."]
+		"THE DAY GUARD, IN SUMMER. There are twenty-one soldiers in this painting.\n\nThe small one at the end of the back row did not stand still. You can only see a lot of red hair."]
 	for i in 3:
 		var x: float = [-24.1, -31.5, -38.9][i]
 		var zw: float = r.wall_at("s", x) - 0.42

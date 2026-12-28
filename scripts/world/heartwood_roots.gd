@@ -8,9 +8,9 @@ extends HeartwoodKit
 
 const LOW := -21.0
 
-const T_BLIND := "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nHold up your shield and walk slowly. Then your feet make no sound."
+const T_BLIND := "Someone has scratched a warning into the root:\n\nTHEY ARE BLIND, BUT THEY HEAR EVERYTHING.\n\nWe went past them slowly, behind our shields."
 const T_CISTERN := "THE CISTERN\n\nOverflow runs north, under the wall, to the lamp room."
-const T_COURT := "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs at you IN A STRAIGHT LINE.\nIt cannot turn. If you stand in front of something hard, it will crash into it."
+const T_COURT := "Someone has painted a warning on the arch:\n\nIt knocks three times, and then it runs.\nIT CANNOT TURN."
 const T_NEST := "THE FIRST NEST\n\nRoom for one egg. It holds the east door open."
 const T_TAP1 := "THE FIRST TAP\n\nThree taps: the roots, the year room, the branches."
 const T_CELL := "THE LAMP ROOM\n\nLit by hatching."
@@ -198,7 +198,7 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 				beetle_state = 1
 				_beetle_pending = true
 				_move_door(_court_in, false)
-				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nThis beetle has been eating the tree for three hundred years.\n---\nFlick: \"It can't turn when it runs!\"")
+				tell("Knock.\n\nKnock.\n\nKnock.\n---\nTHE DEATHWATCH\nThis beetle has been eating the tree for three hundred years.\n---\nFlick: \"That is a really, really big beetle!\"")
 		1:
 			if _beetle_pending and GameState.message_text == "":
 				_beetle_pending = false

@@ -8,7 +8,7 @@ const FAR := Vector3(-30.4, LOW, -85.0)
 const WATER_Y := LOW - 0.45
 const GATE_Z := -77.0
 
-const T_STAGE := "THE FERRY\n\nPlease wake the ferryman. The water gate opens only for him."
+const T_STAGE := "THE FERRY"
 const T_FAR := "There is a crack in the west wall, and a huge root is growing through it. Very cold air comes in with it.\n---\nIt smells of grass and hay, and of somebody's dinner.\n---\nFlick: \"That's funny. It smells just like home,\" he says, and then he is quiet."
 
 var quench_door: StaticBody3D

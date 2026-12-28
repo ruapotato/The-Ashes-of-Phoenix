@@ -492,7 +492,7 @@ func _drive(k: int, way: int) -> void:
 		"bell":
 			Sfx.play("bell", -2.0, 1.0)
 			if once("bell"):
-				tell("The machine rings a bell three times.\n---\nFlick: \"I think that's the dinner bell. I wish there was some dinner.\"")
+				tell("The machine rings a bell.\n---\nFlick: \"I think that's the dinner bell. I wish there was some dinner.\"")
 		"dust":
 			var e: EmberPlayer = player()
 			FoeKit.puff_in(self, e.global_position + Vector3(0, 2.2, 0), Color(0.72, 0.71, 0.75), 60, 3.0, 0.34)
@@ -629,7 +629,8 @@ func _tick_open(ember: EmberPlayer) -> void:
 	var p: Vector3 = ember.global_position
 	var floor_: float = {"doorstep": -7.0, "ledge": 6.0, "stack": 6.0, "cloud": 24.0, "spur": 24.0, "quiet": D3 - 5.0, "kites": -40.0}[here]
 	if p.y < floor_ and room_at(p) == "" and not ember.hatching:
-		whisk(ember, "You fall, but the wind from the canyon catches you and carries you back.\n---\nFlick: \"The wind caught us! That was lucky. Let's not do that again.\"")
+		# (the Quiet Room has no wind in it: there it is a well inside the house that she has gone down)
+		whisk(ember, "You fall a long way down into the dark. Then a cold draft lifts you up and puts you back." if here == "quiet" else "You fall, but the wind from the canyon catches you and carries you back.\n---\nFlick: \"The wind caught us! That was lucky. Let's not do that again.\"")
 
 
 # ====================================================================== the becalmed rooms
@@ -727,7 +728,7 @@ func _build_quiet() -> void:
 	fluff(spot("quiet", 200, 1.6), 1.3, 91)
 	fluff(spot("quiet", 340, 1.6), 1.2, 92)
 	dress_room("quiet", 6, [])
-	_say("quiet", "This is the Quiet Room. Someone has stopped the clock, and filled the bell with wool.")
+	_say("quiet", "This is the Quiet Room. Nearly all the color has gone out of it.")
 	_pack("quiet", "quiet", [["L", c + Vector3(-7.4, 0.1, 1.0)], ["L", c + Vector3(7.4, 0.1, 1.0)]])
 
 

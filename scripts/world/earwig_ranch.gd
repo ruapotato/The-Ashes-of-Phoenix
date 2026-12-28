@@ -335,20 +335,20 @@ func _tansy_says() -> String:
 			if _old_goal == "":
 				_old_goal = GameState.objective
 			GameState.set_objective("Drive the cinderlings out of Tansy's paddock")
-			return "Rancher Tansy: \"Careful, stay behind the fence! That's %s, my last riding earwig. The cinderlings have been burning her tail all morning, and she's really scared.\n\nYou have a sword. Could you get rid of them for me?\"" % Earwig.NAME
+			return "Rancher Tansy: \"Those cinderlings keep burning %s's tail! She's my last riding earwig. Could you get rid of them for me?\"" % Earwig.NAME
 		1:
 			GameState.set_objective("Make friends with %s" % Earwig.NAME)
 			if has_petal:
-				return "Rancher Tansy: \"Go close to her, nice and slowly. Then stand completely still, and let her come to you.\""
-			return "Rancher Tansy: \"Thank you, that was great! She's still scared, though, and she runs away if you rush at her. Take a sunpetal from my basket and go close. Then stand STILL and let her come to you.\n\nShe loves sunpetals.\""
+				return "Rancher Tansy: \"Nice and slowly, now. Let her come to you.\""
+			return "Rancher Tansy: \"Thank you! She's still scared, though, so don't rush at her. You can take a sunpetal from my basket. She loves them.\""
 		2:
 			GameState.set_objective("Ride past Tansy's three beacons")
-			return "Rancher Tansy: \"She let you touch her! She must really like you. Now climb on, ride past my three beacon posts, and come back to me before the time runs out.\n\nIf you can do that, you can keep her. She needs somebody to go places with.\""
+			return "Rancher Tansy: \"She let you touch her! Now ride her past my three beacons and back again before the time runs out. If you can do that, she's yours.\""
 		3:
-			return "Rancher Tansy: \"You got off! Quick, get back on, the time is running! Ride past the beacons, and then come back to me.\""
+			return "Rancher Tansy: \"You got off! Quick, get back on, the time is running!\""
 	return str(Villager.by_story([
 		["flag:briar_ranch", "Rancher Tansy: \"Did you know that mother earwigs look after their babies? Most bugs don't. She'll look after you too.\""],
-		["", "Rancher Tansy: \"Do you see the ironbriar around my money box, behind the paddock? A sword can't cut it, but her pincers can. You can have what's inside. You've earned it.\""]]).call())
+		["", "Rancher Tansy: \"My money box is behind the paddock, under all that ironbriar. If you can get at it, you can have what's inside.\""]]).call())
 
 
 func _take_petal() -> void:
@@ -393,7 +393,7 @@ func _earn() -> void:
 	GameState.set_objective(_old_goal)
 	GameState.save_game()
 	Sfx.play("item", -4.0)
-	GameState.show_message("Rancher Tansy: \"You did it, and with time to spare! She's yours now, Ember. Whistle when you want her, give her a sunpetal sometimes, and keep her out of the water.\"")
+	GameState.show_message("Rancher Tansy: \"You did it! She's yours now, Ember. Just keep her out of the water.\"")
 	GameState.show_message("%s the earwig is yours to ride!\n\nCall her: {whistle}          Run: {block} (honeydrops come back)\nPincers: {attack} - they can cut ironbriar." % Earwig.NAME.to_upper())
 	GameState.show_message("Flick: \"Okay, she can come with us. But I'm sitting in front, and I'm still your best friend, right?\"")
 

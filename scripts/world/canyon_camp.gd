@@ -506,8 +506,8 @@ func _people() -> void:
 	var hettie := _person("hettie", 37.6, 0.44, 2.6, {"robe": Color(0.62, 0.26, 0.18), "hair": Color(0.82, 0.80, 0.76), "apron": true, "scale": 1.0}, [
 		Villager.by_story([
 			["flag:aerie_done", "Hettie: \"Can you hear that? That's the tune my gran used to hum when she did the dishes! I always thought she made it up.\""],
-			["flag:cn_door", "Hettie: \"You opened the door! Have some soup first, and then go up and see what's inside. I'm seventy-one, and I've wanted to know all my life.\""],
-			["", "Hettie: \"There's only one wind in this canyon, and it goes out by the first door it finds open. That's written on all of the stone mouths.\""]]),
+			["flag:cn_door", "Hettie: \"You opened the door! I'm seventy-one, and I've wanted to know what's in there all my life.\""],
+			["", "Hettie: \"My gran always said there's only one wind in this canyon.\""]]),
 	])
 	hettie.name = "Hettie"
 	hettie.lead = func() -> String:
@@ -521,7 +521,7 @@ func _people() -> void:
 		elif GameState.flag("cn_door") and not Flask.has("hettie"):
 			Flask.gain("hettie")
 			HeldUp.show_it(self, ShopPics.flask, "You got a FLASK!")
-			g.say("Hettie: \"Take my old flask with you. I carried it up and down this canyon for fifty years, but I don't climb much anymore.\"\n---\nYou got a FLASK!\n\nIt is full of hot soup. Press {drink} to drink it when you are hurt. It gives you back four hearts.\n---\nHettie: \"It's good for tea as well. Anybody who sells tea can fill it for you.\"")
+			g.say("Hettie: \"Take my old flask with you. I don't climb much anymore.\"\n---\nYou got a FLASK!\n\nIt is full of hot soup. Press {drink} to drink it when you are hurt. It gives you back four hearts.\n---\nHettie: \"It's good for tea as well. Anybody who sells tea can fill it for you.\"")
 			GameState.save_game()
 			return " "
 		return ""
@@ -557,7 +557,7 @@ func _people() -> void:
 
 
 func _hettie_first() -> String:
-	return "Hettie: \"You walked in through the mouth of the canyon? Nobody does that! Sit down and rest.\n\nAre you here because of the big door, up on the cliff? That's the Aerie. The wind opens it. But the wind doesn't get that far anymore, because of the Kettle.\""
+	return "Hettie: \"You walked in through the mouth of the canyon? Nobody does that! Is it because of the Aerie, up on the cliff? That door hasn't opened since the wind stopped getting that far.\""
 
 
 func _barney_says() -> String:
@@ -583,13 +583,13 @@ func _sukie_says() -> String:
 		0:
 			GameState.flags["cn_kite"] = 1
 			_errand("oldkite", 1, "The Old Lady")
-			return "Sukie: \"I lost our oldest kite. She's called the Old Lady, and I wasn't even allowed to fly her. She's got a girl sewn on her.\n\nShe's stuck on a thorn bush, up on the edge, by the big stone. Everybody can see her from here, and I'm so embarrassed!\"\n\n" + ("Sukie: \"Would you get her for me?\"" if GameState.has_item("updraft") else "Sukie: \"I don't think anybody can get up there.\"")
+			return "Sukie: \"I lost the Old Lady! She's our oldest kite, and she's stuck up on the edge, by the big stone.\"\n\n" + ("Sukie: \"Would you get her for me?\"" if GameState.has_item("updraft") else "Sukie: \"I don't think anybody can get up there.\"")
 		1:
 			return "Sukie: \"The Old Lady is still stuck up there. I hope the wind doesn't tear her.\""
 		2:
 			GameState.flags["cn_kite"] = 3
 			_errand("oldkite", 2, "The Old Lady")
-			g.say("Sukie hugs the old kite.\n---\nSukie: \"Thank you! Thank you so much!\"\n---\nSukie: \"There was something in her pocket, behind the hair. You can have it. It's hot, and Nance says I'm not allowed to have hot things.\"")
+			g.say("Sukie hugs the old kite.\n---\nSukie: \"Thank you! Thank you so much!\"\n---\nSukie: \"This was in her pocket. You can have it. I'm not allowed to have hot things.\"")
 			GameState.add_shard()
 			GameState.save_game()
 			return " "
