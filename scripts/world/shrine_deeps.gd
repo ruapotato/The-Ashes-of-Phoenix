@@ -348,7 +348,7 @@ func build_lilies() -> void:
 	sh._low_safe(-22.4, -18, -95, -102.6, Vector3(-19.6, LOW + 0.3, -98.6))
 	sh._low_safe(-17, -13, -81.5, -99.5, Vector3(-15.0, LOW + 0.3, -88.0))
 	sh._safe(-26.6, -18, -95, -97.9, Vector3(-21.0, 0.3, -96.2))
-	sh._say_once("lily", -22.4, -18, -95, -102.6, "Flick: \"Look, big stone flowers! Wait, that one just moved. I think they sink, so don't stand on them for long.\"", true)
+	sh._say_once("lily", -22.4, -18, -95, -102.6, "Flick: \"Look, big stone flowers! Wait, that one just moved.\"", true)
 	sh._link(Vector3(-20.5, 0, -95), Vector3(-20.5, 0, -93))
 
 
@@ -390,7 +390,7 @@ func _on_wick(id: String, gate: Node3D) -> void:
 	if list.any(func(w: Wick) -> bool: return w.left <= 0.0):
 		if not sh._said.has("wick_" + id):
 			sh._said["wick_" + id] = true
-			GameState.show_message("The wick burns for a moment, and then goes out.\n\nThe other two are still dark. They have to be lit together.")
+			GameState.show_message("The wick burns for a moment, and then goes out.\n\nThe other two are still dark.")
 		return
 	if sh.done(id + "_gate"):
 		return
@@ -534,7 +534,7 @@ func build_mill() -> void:
 	for z: float in [-84.5, -79.5]:
 		sh._block(Vector3(4.0, 3.6, 1.0), Vector3(45.0, 4.4, z), sh._stone_dark)
 	sh._block(Vector3(4.0, 0.4, 5.0), Vector3(45.0, 6.1, -82.0), sh._roof, false)
-	sh._plaque(Vector3(51.4, LOW, -70.6), PI * 0.75, T_MILL)
+	sh._plaque(Vector3(51.4, LOW, -70.6), -PI * 0.24, T_MILL)         # (its face to the door she comes in by)
 	for at: Vector3 in [Vector3(48.3, LOW + 3.2, -72.0), Vector3(56.0, LOW + 3.2, -64.3), Vector3(64.0, LOW + 3.2, -64.3), Vector3(71.7, LOW + 3.4, -71.0), Vector3(48.3, 5.6, -76.0), Vector3(56.0, 5.8, -87.7), Vector3(64.0, 5.8, -87.7)]:
 		sh._torch(at)
 	sh._fill(Vector3(60, 2.6, -74), 22.0, 1.7)
