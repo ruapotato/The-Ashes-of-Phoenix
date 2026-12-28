@@ -559,10 +559,13 @@ func _pip() -> void:
 	_shelf(-1.0, 1.5, ["book", "book", "jar", "pot", "book"])
 	# drawings pinned to the wall
 	for k in 4:
-		var a: float = 0.85 + k * 0.17
-		WorldProps.part(self, MeshKit.round_box(Vector3(0.32, 0.4, 0.01), 0.004), Mats.toon(Color(0.93, 0.90, 0.80), {"outline": 0.004}), at(a, R - 0.03, 1.35 + (k % 2) * 0.12), Vector3.ONE, Vector3(0, a + PI, (k - 1.5) * 0.05)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		WorldProps.part(self, WorldProps.ball(), Mats.toon(Color(0.9, 0.4, 0.2), {"outline": 0.0}), at(a, R - 0.045, 1.42 + (k % 2) * 0.12), Vector3(0.09, 0.07, 0.005), Vector3(0, a + PI, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	WorldProps.plaque(self, at(1.1, R - 0.7, 1.2), "Look at the drawings", "There are four drawings of the Roost on the wall. In each one, a small red figure is standing at the top of the tree with its arms out.\n\nIn the newest one there is also a tall grey figure at the bottom. Someone has tried to rub it out.", 1.8)
+		var a: float = 0.68 + (k % 2) * 0.16
+		var up: float = 1.24 + (k / 2) * 0.46
+		WorldProps.part(self, MeshKit.round_box(Vector3(0.32, 0.4, 0.01), 0.004), Mats.toon(Color(0.93, 0.90, 0.80), {"outline": 0.004}), at(a, R - 0.03, up), Vector3.ONE, Vector3(0, a + PI, (k - 1.5) * 0.05)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var leaf := WorldProps.story(self, at(a, R - 0.042, up), Vector2(0.29, 0.37), 6, 3, Color(0.95, 0.92, 0.82), 0.0, k == 3)
+		leaf.rotation = Vector3(0, a + PI, (k - 1.5) * 0.05)
+		(leaf.material_override as ShaderMaterial).set_shader_parameter("seed_", k * 7.0)
+	WorldProps.plaque(self, at(0.76, R - 0.7, 1.2), "Look at the drawings", "There are four drawings of the Roost on the wall. In each one, a small red figure is standing at the top of the tree with its arms out.\n\nIn the newest one there is also a tall grey figure at the bottom. Someone has tried to rub it out.", 1.8)
 	_pots([at(-0.62, 3.8), at(0.62, 3.8)])
 	_person(Vector3(-0.9, 0, -1.9), 0.4, {"robe": Color(0.55, 0.35, 0.50), "hair": Color(0.20, 0.13, 0.12), "apron": true}, [
 		Villager.by_story([["night", "Hesta: \"Both of the children are finally asleep. Please be very quiet, Ember.\""], ["", "Hesta: \"If you see Pip on a roof, please tell him to come down. He says the birds leave sunstones up there.\""]]),

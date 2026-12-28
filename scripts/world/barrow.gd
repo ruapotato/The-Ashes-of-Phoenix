@@ -305,11 +305,7 @@ func _rest() -> void:
 	add_child(glow)
 	# the carving behind the chest
 	_part(self, MeshKit.round_box(Vector3(2.6, 1.6, 0.12), 0.05, 0.02, 6), _trim, Vector3(0, 1.5, -54.42))
-	_part(self, MeshKit.column([[-0.6, 0.26, 0.26], [0.05, 0.14, 0.14], [0.3, 0.1, 0.1]], 8), _stone_dark, Vector3(-0.3, 1.5, -54.34), Vector3(1, 1, 0.08))
-	_part(self, _ball, _stone_dark, Vector3(-0.3, 1.95, -54.34), Vector3(0.13, 0.14, 0.02))
-	_part(self, MeshKit.blob(8, 0.25, 1.6), Mats.toon(Color(0.86, 0.22, 0.05), {"outline": 0.0, "emission": Color(0.5, 0.1, 0.0)}), Vector3(-0.33, 1.97, -54.345), Vector3(0.2, 0.26, 0.015))
-	_part(self, MeshKit.round_box(Vector3(0.9, 0.06, 0.03), 0.01), _gold, Vector3(0.45, 1.25, -54.34))
-	_part(self, MeshKit.round_box(Vector3(0.9, 0.4, 0.03), 0.02), _stone_dark, Vector3(0.5, 1.0, -54.35))
+	WorldProps.story(self, Vector3(0, 1.5, -54.35), Vector2(2.4, 1.42), 4, 2, Color(0.72, 0.62, 0.48), 0.5)
 	var look := Interactable.new("Look at the carving", 2.4, func() -> void:
 		GameState.show_message("There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away. Her hair has been painted again and again.\n\nIt is red.")
 		GameState.show_message("Flick: \"She has red hair, just like you. That's a bit strange. Go on, open the box!\""))
@@ -323,7 +319,7 @@ func _rest() -> void:
 	_part(self, MeshKit.round_box(Vector3(0.06, 0.5, 0.06), 0.01), Mats.toon(Color(0.05, 0.04, 0.05), {"outline": 0.0}), Vector3(4.73, 1.1, -50.0))
 	slab = Interactable.new("Push the stone door", 2.4, func() -> void:
 		if not GameState.has_item("emberblade"):
-			GameState.show_message("This stone door has no handle, only a thin slot the width of a blade.\n\nYou have nothing to put in it.")
+			GameState.show_message("It won't open.")
 			return
 		GameState.flags["barrow_open"] = true
 		Village.arrival = "barrow_door"

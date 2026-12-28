@@ -417,7 +417,7 @@ func _vault() -> void:
 	cache.position = Vector3(-0.8, 0.15, -0.9)
 	cache.rotation.y = 0.6
 	v.add_child(cache)
-	block(v, Vector3(1.5, 1.7, 0.06), Vector3(1.55, 1.6, 0.0), Mats.toon(Color(0.62, 0.50, 0.38), {"color2": Color(0.80, 0.32, 0.16), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 5.0}), Vector3(0, PI / 2.0, 0), false)
+	WorldProps.story(v, Vector3(1.50, 1.6, 0.0), Vector2(1.9, 1.7), 5, 0, Color(0.60, 0.58, 0.60), 0.6).rotation.y = -PI / 2.0
 	WorldProps.plaque(v, Vector3(1.0, 1.3, 0.0), "Look at the painting", "This is an old painting of people carrying lamps down some stairs. A red-haired girl in a long coat walks in front, looking back at you.\n\nShe is the only one without a lamp.\n---\nFlick: \"She looks like you. She even has the same nose!\"", 2.0)
 	var open_: bool = GameState.flag("aerie_done") and GameState.flag("understair_open")
 	if open_:

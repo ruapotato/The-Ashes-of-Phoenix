@@ -194,43 +194,19 @@ const PAD_STYLES := {
 }
 
 
-## The shield went up by a real button and that button is up again, but nobody was told (the window lost the keyboard, the
-## controller dropped out for a moment): it comes down by itself. What tests and tools press by name is left alone.
-var _shield_by_hand := false
-var _shield_loose := 0
+## If the window loses the keyboard, or a controller drops out, while the shield is up, nobody will ever say that its button
+## has been let go: so it comes down there and then. (Nothing polls the devices: some pads do not answer truly.)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		drop_shield()
 
-func _process(_delta: float) -> void:
-	if not _shield_by_hand:
-		return
-	if not Input.is_action_pressed("block"):
-		_shield_by_hand = false
-		_shield_loose = 0
-		return
-	_shield_loose = 0 if button_down("block") else _shield_loose + 1
-	if _shield_loose > 4:
+
+func drop_shield() -> void:
+	if Input.is_action_pressed("block"):
 		Input.action_release("block")
-		_shield_by_hand = false
-		_shield_loose = 0
-
-
-## Whether any key, mouse button or controller button that does this is really down, asked of the devices themselves.
-func button_down(action: String) -> bool:
-	for e: InputEvent in InputMap.action_get_events(action):
-		if e is InputEventKey and (Input.is_physical_key_pressed((e as InputEventKey).physical_keycode)):
-			return true
-		if e is InputEventMouseButton and Input.is_mouse_button_pressed((e as InputEventMouseButton).button_index):
-			return true
-		for pad: int in Input.get_connected_joypads():
-			if e is InputEventJoypadButton and Input.is_joy_button_pressed(pad, (e as InputEventJoypadButton).button_index):
-				return true
-			if e is InputEventJoypadMotion and Input.get_joy_axis(pad, (e as InputEventJoypadMotion).axis) * (e as InputEventJoypadMotion).axis_value > 0.25:
-				return true
-	return false
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("block"):
-		_shield_by_hand = true
 	var pad: bool = pad_active
 	if event is InputEventJoypadButton:
 		pad = true
@@ -255,6 +231,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_joy_connection(device: int, connected: bool) -> void:
+	if not connected:
+		drop_shield()
 	if connected:
 		toast("Controller connected")
 	elif device == pad_device and pad_active:

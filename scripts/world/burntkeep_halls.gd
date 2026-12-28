@@ -411,7 +411,7 @@ func _weight_shaft() -> void:
 	enter("batt")
 	var it := Interactable.new("Try the door", 2.0, func() -> void:
 		if not done("clock_front"):
-			tell("The door to the CLOCK ROOM is bolted on the inside. Someone has written on it in chalk:\n\nUse the back door. Go up the WEIGHT SHAFT, west of the guardroom."))
+			tell("It won't open.\n---\nIn chalk: USE THE WEIGHT SHAFT."))
 	it.position = way_point("batt", "clock", 0.1) + Vector3(0, 1.0, 0)
 	_root.add_child(it)
 	clock_front.set_meta("try", it)

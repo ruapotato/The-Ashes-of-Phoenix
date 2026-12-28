@@ -477,7 +477,7 @@ func _postern(a: float) -> void:
 		g.say("You open the two bolts, and the door swings open. The garden is on the other side, down some steps.")
 		GameState.save_game()
 	var outer := WorldProps.plaque(g, b.position + b.basis * Vector3(0, 2.4, 1.6), "Try the little door", func() -> String:
-		return "The door is open. The inner yard is on the other side." if GameState.flag("kg_garden_door") else "The door is bolted on the other side.", 1.9)
+		return "The door is open." if GameState.flag("kg_garden_door") else "It won't open.", 1.9)
 	if GameState.flag("kg_garden_door"):
 		door.rotation.y = a - 1.55
 		it.enabled = false

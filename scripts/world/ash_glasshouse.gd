@@ -828,7 +828,7 @@ func _try_north() -> void:
 	if GameState.keys <= 0:
 		tell("There are two locks on this door, and they are both on the inside of the shop.\n---\nFlick: \"So they wanted to keep somebody in, not out.\"")
 	elif GameState.keys == 1:
-		tell("Your key opens one of the locks. The other one needs a key of its own.")
+		tell("Your key opens one of the two locks.")
 	else:
 		GameState.keys -= 2
 		GameState.changed.emit()

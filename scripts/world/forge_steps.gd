@@ -349,7 +349,7 @@ func build_hammers() -> void:
 	f._root.add_child(loop_bar)
 	var it := Interactable.new("Try the door", 1.8, func() -> void:
 		if not f.done("loop"):
-			GameState.show_message("Barred from the other side. You can hear something very heavy going up and down in there."))
+			GameState.show_message("It won't open."))
 	it.position = Vector3(-16.0, 1.0, -42.9)
 	f._root.add_child(it)
 	loop_door.set_meta("try", it)

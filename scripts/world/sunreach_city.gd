@@ -1066,7 +1066,7 @@ func _boathouse() -> void:
 		if GameState.flag("sr_boat_open"):
 			_through(b.to_global(Vector3(1.9, 0.3, -3.7)), b.global_rotation.y)
 		else:
-			GameState.show_message("The door is barred on the inside. You can hear water splashing in there."))
+			GameState.show_message("It won't open."))
 	outside.position = Vector3(1.9, 1.0, -5.9)
 	b.add_child(outside)
 	var cache := WorldCache.new("sr_boat", true, 40, "Behind the ropes you find a box with a boatman's savings in it. It has been here for a very long time.")

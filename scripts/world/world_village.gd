@@ -279,16 +279,10 @@ func _story() -> void:
 	])
 	granny.trader = "iseult"
 	# Pip's slate
-	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.6, -2.4), 1.9)
+	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.9, -1.2), 1.9)
 	WorldProps.box(slate, Vector3(0.9, 0.7, 0.05), Vector3(0, 0.42, 0), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.012}), Vector3(-0.3, 0, 0), false, 0.0)
 	WorldProps.box(slate, Vector3(0.05, 0.75, 0.05), Vector3(0, 0.38, -0.2), WorldProps.mat("wood"), Vector3(0.3, 0, 0), false)
-	var chalk := Mats.toon(Color(0.9, 0.9, 0.86), {"outline": 0.0})
-	WorldProps.box(slate, Vector3(0.05, 0.3, 0.012), Vector3(-0.2, 0.42, 0.045), Mats.toon(Color(0.85, 0.45, 0.25), {"outline": 0.0}), Vector3(-0.3, 0, 0), false, 0.0)
-	WorldProps.part(slate, WorldProps.ball(), Mats.toon(Color(0.9, 0.4, 0.2), {"outline": 0.0}), Vector3(-0.2, 0.6, 0.0), Vector3(0.12, 0.09, 0.01), Vector3(-0.3, 0, 0))
-	WorldProps.box(slate, Vector3(0.07, 0.36, 0.012), Vector3(0.14, 0.42, 0.045), Mats.toon(Color(0.55, 0.55, 0.58), {"outline": 0.0}), Vector3(-0.3, 0, 0), false, 0.0)
-	WorldProps.part(slate, WorldProps.ball(), Mats.toon(Color(0.55, 0.55, 0.58), {"outline": 0.0}), Vector3(0.14, 0.66, -0.03), Vector3(0.05, 0.05, 0.01), Vector3(-0.3, 0, 0))
-	for k in 3:
-		WorldProps.part(slate, WorldProps.ball(), chalk, Vector3(-0.32 + k * 0.1, 0.7 + (k % 2) * 0.04, -0.04), Vector3(0.02, 0.012, 0.005))
+	WorldProps.story(slate, Vector3(0, 0.43, 0.034), Vector2(0.84, 0.64), 7, 4, Color(0.20, 0.22, 0.26), 0.0, GameState.flag("game_done")).rotation.x = -0.3
 	WorldProps.plaque(slate, Vector3(0, 0.5, 0.5), "Look at the drawing", "There is a new drawing on the slate. It shows the Roost again, with lots of orange birds.\n\nThe grey man is still there, but now he is small, and he has a smile. A girl with red hair is holding his hand." if GameState.flag("game_done") else "This is a chalk drawing of the Roost, on a piece of slate. There are lots of orange birds in the sky.\n\nNext to the tree is a grey man, as tall as the first branch. He has a hat and buttons, but no face.\n\nUnderneath, it says: THE QUIET MAN.\n---\nFlick: \"That's a bit creepy. Pip probably made him up. Can we go now?\"", 2.0)
 	if pip:
 		pip.lines = [Villager.by_story([["night", "Pip: \"Please don't tell Mum I'm outside. I'm supposed to be in bed.\""], ["emberblade", "Pip: \"That's the quiet man. He stands by the Roost at night, when everyone is asleep. Mum says it was a dream, but I really saw him. He doesn't have a face.\""], ["", pip.lines[0]]])]

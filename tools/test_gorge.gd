@@ -1482,7 +1482,7 @@ func _part_link() -> void:
 		print("     at the door: %s%s" % [st.to_local(ember.global_position), _against()])
 		check("link: %s: barred, before she has wings" % id, went.is_empty() and st._shut and GameState.prompt_text == "Try the door", GameState.prompt_text)
 		await _press("interact")
-		check("link: %s: and it does not open from this side" % id, (await _read()).contains("from this side"))
+		check("link: %s: and it will not open" % id, (await _read()).contains("won't open"))
 		GameState.items["phoenix_plume"] = true
 		await _put(out[0], out[1])
 		await _toward(st.global_position, 260, 0.3)

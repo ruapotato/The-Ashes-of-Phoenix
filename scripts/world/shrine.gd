@@ -610,7 +610,7 @@ func _build_hub() -> void:
 	var knock := Interactable.new("Try the door", 2.6, Callable())
 	knock.position = Vector3(-9.0, 1.0, -24)
 	add_child(knock)
-	knock.action = func() -> void: GameState.show_message("The door does not open. Something heavy is blocking it on the other side.")
+	knock.action = func() -> void: GameState.show_message("It won't open.")
 	_bar = knock
 	_plaque(Vector3(0, 0, -18.0), 0.0, RIDDLE, "Read the tablet", true).get_parent().name = "Tablet"
 	_compass(Vector3(0, 0.02, -24.0))

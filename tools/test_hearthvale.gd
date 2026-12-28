@@ -997,7 +997,7 @@ func _part_barrow() -> void:
 	await _frames(3)
 	check("somebody indoors lets slip where the sunstones are", hints >= 1, "%d lines" % hints)
 	_use("Try the stone door")
-	check("the barrow door in the hillside does not open from outside, and says so", main.area_name == "village" and GameState.message_text.contains("It only opens from the inside"), GameState.message_text.left(40))
+	check("the barrow door in the hillside does not open from outside, and says so", main.area_name == "village" and GameState.message_text.contains("won't open"), GameState.message_text.left(40))
 	GameState.clear_all_messages()
 	Barrow.arrival = "well"
 	await _go("barrow")
@@ -1045,7 +1045,7 @@ func _part_barrow() -> void:
 	_put(Vector3(0, 0.6, -49.4))
 	await _frames(20)
 	_use("Push the stone door")
-	check("the stone door out does not open without the blade", main.area_name == "barrow" and GameState.message_text.contains("nothing to put in it"))
+	check("the stone door out does not open without the blade", main.area_name == "barrow" and GameState.message_text.contains("won't open"))
 	GameState.clear_all_messages()
 	check("the chest is in reach on its dais", ember._nearest_interactable() != null and ember._nearest_interactable().prompt == "Open the chest")
 	_use("Open the chest")
@@ -1086,7 +1086,7 @@ func _part_barrow() -> void:
 	check("there she may try it", by != null and by.prompt == "Try the stone door", by.prompt if by else "nothing")
 	_use("Try the stone door")
 	await _frames(30)
-	check("it does not let her back in", main.area_name == "village" and not main._busy and GameState.message_text.contains("It only opens from the inside") and GameState.message_text != "")
+	check("it does not let her back in", main.area_name == "village" and not main._busy and GameState.message_text.contains("won't open") and GameState.message_text != "")
 	GameState.clear_all_messages()
 	Barrow.arrival = "well"
 	await _go("barrow")

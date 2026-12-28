@@ -584,7 +584,7 @@ func wake_mill() -> void:
 
 func build_span_bar() -> void:
 	span_door = sh.door_at(Vector3(-9.5, 0, -60), false, true)
-	span_knock = Interactable.new("Try the door", 2.4, func() -> void: GameState.show_message("The door does not open. There is a bar across it on the other side."))
+	span_knock = Interactable.new("Try the door", 2.4, func() -> void: GameState.show_message("It won't open."))
 	span_knock.position = Vector3(-8.0, 1.0, -60)
 	sh.add_child(span_knock)
 	span_bar = Interactable.new("Lift the bar from the door", 2.6, open_span)

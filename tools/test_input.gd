@@ -123,17 +123,22 @@ func _run() -> void:
 	check("raising the shield brings the camera round to where she looks", absf(angle_difference(float(cam.get("yaw")), her.rotation.y + PI)) < 0.1, "%.2f rad off" % angle_difference(float(cam.get("yaw")), her.rotation.y + PI))
 	await process_frame
 	await process_frame
-	# a shield button that went down and was never heard of again does not hold the shield up for good
+	# held, the shield stays up, whatever the devices say when they are asked; and it comes down if the window is left
 	jb = InputEventJoypadButton.new()
 	jb.button_index = JOY_BUTTON_LEFT_SHOULDER
 	jb.pressed = true
 	Input.parse_input_event(jb)
-	await process_frame
-	await process_frame
-	var went_up: bool = Input.is_action_pressed("block")
-	for i in 12:
+	var stays := true
+	for i in 90:
 		await process_frame
-	check("a shield button whose letting go got lost lets go by itself", went_up and not Input.is_action_pressed("block"))
+		stays = stays and (i < 2 or Input.is_action_pressed("block"))
+	check("the shield stays up as long as the bumper is held", stays)
+	gs.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	check("and comes down if the window is left meanwhile", not Input.is_action_pressed("block"))
+	jb = InputEventJoypadButton.new()
+	jb.button_index = JOY_BUTTON_LEFT_SHOULDER
+	Input.parse_input_event(jb)
+	await process_frame
 	# her back to a wall of any kind, the camera keeps its distance
 	var least := 9.0
 	for i: int in [0, 1, 3]:

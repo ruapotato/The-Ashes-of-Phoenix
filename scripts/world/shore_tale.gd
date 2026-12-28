@@ -762,7 +762,7 @@ func _kettle() -> void:
 		return
 	var inside: Interactable = look_at_thing(c + Vector3(6.2, 1.4, 0.3), "Lift the bar", Callable(), 1.9)
 	var outside: Interactable = look_at_thing(c + Vector3(8.4, 1.4, 0.3), "Try the hatch", Callable(), 1.6)
-	outside.action = func() -> void: s.say("The hatch is barred on the inside. You can hear cheeping through the gap.\n---\nFlick: \"One of my friends is in there!\"")
+	outside.action = func() -> void: s.say("It won't open.\n---\nFlick: \"I can hear one of my friends in there!\"")
 	inside.action = func() -> void:
 		keep("hatch")
 		inside.enabled = false

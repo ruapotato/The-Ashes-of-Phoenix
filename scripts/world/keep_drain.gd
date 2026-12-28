@@ -213,7 +213,7 @@ func _door(_b: StaticBody3D) -> void:
 	bar.position = Vector3(DOOR_X, 1.2, -0.78)
 	add_child(bar)
 	WorldProps.box(bar, Vector3(DOOR_W * 2.0 + 0.9, 0.2, 0.16), Vector3.ZERO, KeepKit.mat("char"), Vector3.ZERO, false)
-	var look := WorldProps.plaque(self, Vector3(DOOR_X, 1.2, 0.9), "Try the door", "The door is made of thick oak, and it is barred on the other side.", 1.7)
+	var look := WorldProps.plaque(self, Vector3(DOOR_X, 1.2, 0.9), "Try the door", "It won't open.", 1.7)
 	_inter = Interactable.new("Lift the bar", 2.2, open)
 	_inter.position = Vector3(DOOR_X, 1.2, -1.3)
 	add_child(_inter)

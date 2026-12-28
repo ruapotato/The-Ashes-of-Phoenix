@@ -2567,7 +2567,7 @@ func _locked(label: String, at: Vector3) -> void:
 	await tp(at)
 	GameState.keys = 0
 	var ok: bool = await use("Unlock the door", at, 0.6)
-	check("%s without a key: refused" % label, ok and msgs[-1].contains("Locked. You need a small key"))
+	check("%s without a key: refused" % label, ok and msgs[-1].contains("It won't open"))
 
 
 func _stand_and_die(limit_s: float) -> bool:

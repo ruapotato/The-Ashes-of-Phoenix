@@ -153,6 +153,25 @@ static func plaque(parent: Node3D, pos: Vector3, prompt: String, text: Variant, 
 	return it
 
 
+## A picture that shows what its words say: `scene` and `hand` as shaders/story_picture.gdshader lists them. Faces +Z.
+static func story(parent: Node3D, pos: Vector3, size: Vector2, scene: int, hand: int, ground: Color, age: float = 0.6, extra: bool = false) -> MeshInstance3D:
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://shaders/story_picture.gdshader")
+	paint.set_shader_parameter("scene", scene)
+	paint.set_shader_parameter("hand", hand)
+	paint.set_shader_parameter("size", size)
+	paint.set_shader_parameter("ground", ground)
+	paint.set_shader_parameter("age", age)
+	paint.set_shader_parameter("seed_", fposmod(pos.x * 3.1 + size.x * 7.7 + scene * 5.0, 40.0))
+	paint.set_shader_parameter("extra", extra)
+	var q := QuadMesh.new()
+	q.size = size
+	var mi := part(parent, q, paint, pos)
+	mi.set_meta("nobake", true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 ## The red-haired girl, painted on something flat (shaders/mural.gdshader says what each `thing` is). Faces +Z.
 static func painting(parent: Node3D, pos: Vector3, size: Vector2, robe: Color, thing: int, grey: bool = false, age: float = 0.7) -> MeshInstance3D:
 	var paint := ShaderMaterial.new()

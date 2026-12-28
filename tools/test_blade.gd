@@ -57,6 +57,21 @@ func _ready() -> void:
 	await steps(22)
 	check("a wall two steps off is out of the blade's way", not ember.model.anim._bounced)
 	await steps(60)
+	# the shield, by the real left bumper
+	await put(at + Vector3(-8, 0.6, -8), 0.0)
+	_bumper(true)
+	await steps(30)
+	check("the left bumper raises the shield, and it stays up", ember.guarding and ember.model.anim.guard_w > 0.8)
+	var hearts: int = GameState.hearts
+	var stopped := [0]
+	ember.blocked.connect(func() -> void: stopped[0] += 1)
+	ember.hurt(1, ember.global_position + ember.global_basis.z * 2.0)
+	await steps(4)
+	check("...and a blow from in front stops on it", stopped[0] == 1 and GameState.hearts == hearts, "%d stopped, hearts %d -> %d" % [stopped[0], hearts, GameState.hearts])
+	_bumper(false)
+	await steps(20)
+	check("let go, it comes down", not ember.guarding)
+	await steps(60)
 	# a fence
 	var run: FenceRun = null
 	for n in main.area.get_children():
@@ -77,6 +92,13 @@ func _ready() -> void:
 		check("...and only that length", run._parts.filter(func(q: Dictionary) -> bool: return q["down"]).size() == 1)
 	print("RESULT: %s" % ("ALL PASS" if fails == 0 else "%d FAILED" % fails))
 	get_tree().quit()
+
+
+func _bumper(down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = JOY_BUTTON_LEFT_SHOULDER
+	e.pressed = down
+	Input.parse_input_event(e)
 
 
 func _box(at: Vector3, size: Vector3) -> StaticBody3D:

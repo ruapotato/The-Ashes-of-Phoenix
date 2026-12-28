@@ -553,9 +553,8 @@ func _chapel() -> void:
 	var c: Vector3 = f.ground(p.x - 2.0, p.y - 3.0)
 	var wall := WorldProps.body(f, c, 0.0)
 	wall.set_meta("nobake", true)
-	WorldProps.box(wall, Vector3(3.6, 3.0, 0.08), Vector3(0, 2.1, 0.56), Mats.toon(Color(0.78, 0.68, 0.52), {"color2": Color(0.62, 0.26, 0.14), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 5.0}), Vector3.ZERO, false)
-	WorldProps.part(wall, WorldProps.ball(), Mats.toon(Color(0.86, 0.24, 0.10), {"outline": 0.0}), Vector3(0.2, 2.9, 0.6), Vector3(0.22, 0.42, 0.03))
-	WorldProps.part(wall, WorldProps.ball(), Mats.toon(Color(0.60, 0.62, 0.66), {"outline": 0.0, "spec": 0.4}), Vector3(0.2, 2.3, 0.6), Vector3(0.20, 0.42, 0.03))
+	WorldProps.box(wall, Vector3(3.7, 3.0, 0.08), Vector3(0, 2.1, 0.56), WorldProps.mat("old_stone"), Vector3.ZERO, false)
+	WorldProps.story(wall, Vector3(0, 2.1, 0.74), Vector2(3.5, 2.8), 1, 0, Color(0.84, 0.74, 0.56), 0.75)
 	_mural("chapel", wall, Vector3(0, 1.3, 1.3), "Look at the painting", "The chapel is in ruins, but one wall still has a painting on it. Soldiers are kneeling in a courtyard. A red-haired girl in armor that is too big for her stands in the gateway, with one hand on the gate.\n\nThe words below say:\nSHE KEPT THE GATE. WE NEVER LEARNED WHO KEEPS HER.\n---\nThe fire burned all of this wall except the painting.\n---\nFlick: \"She looks like you again. That's a lot of paintings now, Ember.\"", 15)
 
 
@@ -646,15 +645,12 @@ func _scar_cave() -> void:
 		WorldProps.box(cave, Vector3(1.6, 3.4, 6.0), Vector3(sx * 2.6, 1.6, -1.0), tawny, Vector3(0, 0, sx * 0.14), true, 0.2)
 	WorldProps.box(cave, Vector3(6.6, 3.6, 1.6), Vector3(0, 1.7, -4.2), tawny, Vector3(0.1, 0, 0), true, 0.2)
 	WorldProps.box(cave, Vector3(7.6, 1.2, 7.4), Vector3(0, 3.7, -1.2), tawny, Vector3(0.10, 0.1, 0.03), true, 0.22)
-	var ochre := Mats.toon(Color(0.72, 0.30, 0.12), {"outline": 0.0})
-	for k in 3:
-		WorldProps.part(cave, WorldProps.ball(), ochre, Vector3(-1.4 + k * 1.4, 1.9, -3.36), Vector3(0.5, 0.36, 0.02))
-		WorldProps.part(cave, WorldProps.ball(), Mats.toon(Color(0.84, 0.18, 0.08), {"outline": 0.0}), Vector3(-1.4 + k * 1.4, 2.05 - k * 0.12, -3.34), Vector3(0.07, 0.12 - k * 0.02, 0.02))
+	WorldProps.story(cave, Vector3(0, 1.95, -3.30), Vector2(3.5, 1.75), 2, 1, Color(0.80, 0.62, 0.44), 0.6).rotation.x = 0.1
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.7, 0.4)
-	lamp.light_energy = 0.8
-	lamp.omni_range = 5.0
-	lamp.position = Vector3(0, 2.0, -1.6)
+	lamp.light_energy = 1.3
+	lamp.omni_range = 6.0
+	lamp.position = Vector3(0, 2.4, -1.0)
 	cave.add_child(lamp)
 	_mural("scar_cave", cave, Vector3(0, 1.3, -2.5), "Look at the back wall", "These pictures are very old. Someone painted them with their fingers.\n\nFirst: people stand in a ring around a small figure with red hair.\nSecond: the ring is empty, and something with wings flies above it.\nThird: the small figure is back, and it is even smaller.\n\nThe third picture has been painted again and again.", 25)
 	for k in 3:
@@ -741,7 +737,8 @@ func _sleepers() -> void:
 		st.position.y += 0.7
 	var tall := WorldProps.standing_stone(f, p.x, p.y - 1.0, 3.4, 0.03)
 	tall.rotation.y = 0.0
-	WorldProps.part(tall, WorldProps.ball(), Mats.toon(Color(0.74, 0.30, 0.12), {"outline": 0.0, "grain": 0.6, "grain_scale": 12.0}), Vector3(0, 2.1, 0.5), Vector3(0.34, 0.22, 0.03))
+	WorldProps.box(tall, Vector3(1.5, 1.35, 0.12), Vector3(0, 1.75, 0.46), WorldProps.mat("old_stone"), Vector3.ZERO, false)
+	WorldProps.story(tall, Vector3(0, 1.75, 0.62), Vector2(1.36, 1.2), 3, 2, Color(0.66, 0.64, 0.62), 0.6)
 	_mural("sleepers", tall, Vector3(0, 1.4, 1.4), "Look at the carving", "A picture is cut into the only stone that is still standing. It shows a girl asleep in a huge nest, curled up around an egg. Her hair is red.\n\nThe old letters under it say:\nWAKE HER GENTLY. SHE WILL NOT KNOW YOU.\n---\nFlick looks at it for a long time and does not say anything.", 20)
 
 

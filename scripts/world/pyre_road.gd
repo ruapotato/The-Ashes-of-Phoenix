@@ -501,7 +501,7 @@ func _tank_house() -> void:
 		tank_door.rotation.y = -1.9
 		_tank_bar.enabled = false
 	WorldProps.plaque(self, Vector3(c.x - 0.6, floor_y + 1.0, fz + 0.7), "Read the door", func() -> String:
-		return "TANK HOUSE. PRIVATE.\n\nThe door is barred on the inside. The water channel goes in through a small hole at one end and out at the other. The holes are as big as a loaf of bread.", 1.5)
+		return "TANK HOUSE. PRIVATE.\n\nIt won't open. The water runs in through a small hole at one end, and out at the other.", 1.5)
 	g.spots["tank"] = [Vector3(c.x - 0.4, floor_y + 0.2, c.z + 1.1), 0.0]
 	g.spots["tank_door"] = [Vector3(c.x + 1.2, floor_y + 0.2, fz + 1.2), PI]
 

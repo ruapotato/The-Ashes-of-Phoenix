@@ -50,10 +50,17 @@ static func stream_bed(t: float) -> float:
 	return FieldLand.stream_bed(t)
 
 
+static var _niche := Vector2.INF
+
 ## False where scattered trees, rocks and grass should keep clear of something built.
 static func clear(x: float, z: float) -> bool:
 	if GameState.bare:
 		return true
+	if _niche == Vector2.INF:
+		var at: Vector3 = FieldLand.along("west", 166.0, -5.0)
+		_niche = Vector2(at.x, at.y)
+	if Vector2(x, z).distance_to(_niche) < 6.0:
+		return false                  # nothing grows up in front of the wayshrine
 	if Vector2(x - KEEP.x, z - KEEP.y).length() < 19.0 or Vector2(x - FARM.x, z - FARM.y).length() < 22.0:
 		return false
 	if Vector2(x - KITE.x, z - KITE.y).length() < 5.0 or Vector2(x - NEEDLE.x, z - NEEDLE.y).length() < 5.0 or Vector2(x - KNOLL.x, z - KNOLL.y).length() < 7.0:
@@ -568,7 +575,7 @@ func _wayside() -> void:
 	var sh := WorldProps.body(f, f.ground(sp.x, sp.y), sp.z - PI / 2.0 + 0.1)
 	WorldProps.box(sh, Vector3(2.2, 2.6, 0.7), Vector3(0, 1.3, 0), WorldProps.mat("old_stone"), Vector3.ZERO, true, 0.08)
 	WorldProps.part(sh, WorldProps.roof_mesh(2.8, 0.75, 0.6), WorldProps.mat("tile_red"), Vector3(0, 2.6, 0))
-	WorldProps.box(sh, Vector3(1.3, 1.5, 0.06), Vector3(0, 1.5, 0.36), Mats.toon(Color(0.70, 0.58, 0.42), {"color2": Color(0.82, 0.30, 0.14), "gradient": 1.0, "outline": 0.01, "grain": 0.5, "grain_scale": 6.0}), Vector3.ZERO, false)
+	WorldProps.story(sh, Vector3(0, 1.48, 0.47), Vector2(1.5, 1.7), 0, 0, Color(0.86, 0.80, 0.62), 0.45)
 	for k in 3:
 		WorldProps.part(sh, WorldProps.ball(), Mats.toon([Color(1.0, 0.85, 0.25), Color(0.98, 0.96, 0.92), Color(1.0, 0.45, 0.2)][k], {"outline": 0.004}), Vector3(-0.4 + k * 0.4, 0.12, 0.6), Vector3(0.09, 0.06, 0.09))
 	WorldProps.plaque(sh, Vector3(0, 1.3, 0.8), "Look at the painting", func() -> String:

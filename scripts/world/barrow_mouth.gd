@@ -11,8 +11,7 @@ extends Node3D
 const FLOOR := 2.40            # the passage floor, above the village's zero
 const HIGH := 2.15             # the doorway
 const HALF := 0.98
-const SHUT_TEXT := "A stone door is set into the hill. It has no handle and no keyhole.\n\nYou push, but it doesn't move. It only opens from the inside."
-const AFTER_TEXT := "\n---\nFlick: \"This door won't open from out here.\""
+const SHUT_TEXT := "It won't open."
 const PACE := 2.7
 
 var v: Village
@@ -84,7 +83,7 @@ func _init(village: Village) -> void:
 	for n: String in ["Face", "Passage", "Slab"]:
 		Masonry.settle(get_node(n) as Node3D)
 	WorldProps.plaque(self, Vector3(0, 1.1, 0.75), "Try the stone door", func() -> String:
-		return SHUT_TEXT + (AFTER_TEXT if GameState.has_item("emberblade") else ""), 2.2)
+		return SHUT_TEXT, 2.2)
 
 
 # ---------------------------------------------------------------- what it is built of

@@ -122,7 +122,7 @@ func _door(shut: bool) -> void:
 	WorldProps.collider(leaf, Vector3(2.16, 2.6, 0.16), Vector3(1.08, 1.0, 0.0))
 	var it := Interactable.new("Try the door", 2.0, func() -> void:
 		Sfx.play("block", -14.0, 0.6)
-		GameState.show_message("It doesn't open from this side."))
+		GameState.show_message("It won't open."))
 	it.position = Vector3(1.08, 0.9, 0.5)
 	leaf.add_child(it)
 
