@@ -3971,12 +3971,12 @@
   "src": "world/heartwood_galleries:T_WALK"
  },
  {
-  "id": "c137a8ff2760",
-  "text": "This is the forester's diary. The handwriting looks a lot like yours.",
+  "id": "6a4f7af3ac56",
+  "text": "This is the forester's diary.",
   "parts": [
    [
     "narrator",
-    "This is the forester's diary. The handwriting looks a lot like yours."
+    "This is the forester's diary."
    ]
   ],
   "speaker": "narrator",
@@ -4804,7 +4804,7 @@
   "parts": [
    [
     "narrator",
-    "THE SLUICE ROOM\n\nWEST: to the weigh room. EAST: to the pool and the lift.\n\nThree gates, and three levers: OAK, ASH and ELM.\nTwo of the levers move more than one gate."
+    "West, to the weigh room. East, to the pool and the lift.\n\nThree gates, and three levers: oak, ash and elm.\nTwo of the levers move more than one gate."
    ]
   ],
   "speaker": "narrator",
@@ -4843,7 +4843,7 @@
   "parts": [
    [
     "narrator",
-    "THE YEAR ROOM\n\nOne ring for every year, and the seed is year one.\nBlack for a fire. Gold leaves for the birds.\n\nLEAVE AN EGG IN\n\nI.  The year of the first fire.\nII.  The year the birds went away, though nothing had burned the year before.\nIII.  The year the door was made."
+    "The year room.\n\nOne ring for every year, and the seed is year one.\nBlack for a fire. Gold leaves for the birds.\n\nLeave an egg in...\n\nFirst: the year of the first fire.\nSecond: the year the birds went away, though nothing had burned the year before.\nThird: the year the door was made."
    ]
   ],
   "speaker": "narrator",
@@ -33233,12 +33233,12 @@
   "src": "world/keep_yards:_small_talk"
  },
  {
-  "id": "6925915b3ae1",
-  "text": "Flick: \"The girl in the painting is wearing one just like that. She looks a lot like you, too.\"",
+  "id": "e974acef30e0",
+  "text": "Flick: \"The girl in the painting is wearing one just like that!\"",
   "parts": [
    [
     "flick",
-    "The girl in the painting is wearing one just like that. She looks a lot like you, too."
+    "The girl in the painting is wearing one just like that!"
    ]
   ],
   "speaker": "flick",

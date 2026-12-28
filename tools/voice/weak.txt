@@ -1,11 +1,1 @@
 Pages that stay text only: something in them failed the clarity check every time.
-
-029bd6ffae74  world/burntkeep_cellars:T_GAOL
-  narrator: Gaol
-     heard: Jail.
-     why: clean 0.50; last word missing
-
-42c24da90ccb  world/burntkeep_halls:T_ROOTS
-  narrator: For the kitchen.
-     heard: For the kids.
-     why: words lost: kitchen; clean 0.70; last word missing
