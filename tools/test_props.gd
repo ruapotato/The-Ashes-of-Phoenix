@@ -140,21 +140,32 @@ func _bushes() -> void:
 	for k in 60:
 		land.bush(k * 6.0, 40.0)
 	var small: Array[Bush] = []
-	var big: Array[StaticBody3D] = []
+	var big: Array[Bush] = []
 	for i in range(before, land.get_child_count()):
 		var b: Node = land.get_child(i)
 		if b is Bush:
-			small.append(b as Bush)
-		elif b is StaticBody3D:
-			big.append(b as StaticBody3D)
-	check("bushes come in both kinds: small ones to cut, big solid ones", small.size() > 10 and big.size() > 10, "%d small, %d big" % [small.size(), big.size()])
+			(small if (b as Bush).hp == 1 else big).append(b as Bush)
+	check("bushes come in both kinds: small ones that go at a blow, big ones that take more", small.size() > 10 and big.size() > 10, "%d small, %d big" % [small.size(), big.size()])
 	# a big bush blocks
-	var bb: StaticBody3D = big[0]
+	var bb: Bush = big[0]
 	var d := _dummy(bb.global_position + Vector3(-4.0, 0.1, 0))
 	d.walk = Vector3(4.0, 0, 0)
 	await _frames(120)
 	check("a big bush is solid: walking into it she is stopped or pushed up over it, never through its middle", d.global_position.x < bb.global_position.x - 0.3 or d.global_position.y > 0.3, "at %s, bush at x %.1f" % [d.global_position.snappedf(0.1), bb.global_position.x])
 	d.queue_free()
+	# and it goes too, but not at once: each blow leaves less of it
+	var need: int = bb.hp
+	var wide: float = (bb.get_child(0) as MeshInstance3D).scale.x
+	var blows := 0
+	while not bb.cut and blows < 9:
+		bb.take_hit(null, 1)
+		blows += 1
+		await _frames(20)
+		if not bb.cut:
+			var now: float = (bb.get_child(0) as MeshInstance3D).scale.x
+			check("a big bush is thinner after blow %d" % blows, now < wide * 0.85, "%.2f from %.2f" % [now, wide])
+			wide = now
+	check("a big bush is down after two or three blows", blows == need and blows in [2, 3], "%d blows" % blows)
 	# a small bush blocks until it is cut
 	var sb: Bush = small[0]
 	var d2 := _dummy(sb.global_position + Vector3(-3.0, 0.1, 0))

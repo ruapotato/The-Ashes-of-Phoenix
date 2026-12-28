@@ -182,6 +182,7 @@ func _walls() -> void:
 			var cs := CollisionShape3D.new()
 			cs.shape = shape
 			body.add_child(cs)
+			body.set_meta("terrain", true)
 			add_child(body)
 			i = j
 
@@ -324,15 +325,25 @@ func _growth() -> void:
 
 
 func _juniper(p: Vector3, s: float) -> void:
-	var b := WorldProps.body(self, p - Vector3(0, 0.2, 0))
+	var b := WoodTree.new()
+	b.position = p - Vector3(0, 0.2, 0)
+	add_child(b)
+	var crown := Node3D.new()
+	b.add_child(crown)
+	b.crown = crown
+	b.leaf = _bush_mats[0]
+	b.hp = 6
 	var way := Vector3(0.25, 0, 1.0).normalized()             # downwind
 	var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0.2, 0.9, -0.3) * s, way * 0.5 * s + Vector3(0, 1.5, 0) * s, way * 1.7 * s + Vector3(0, 2.0, 0) * s, 8)
 	WorldProps.part(b, K.weathered(MeshKit.tube(pts, [0.30 * s, 0.24 * s, 0.20 * s, 0.18 * s, 0.17 * s, 0.14 * s, 0.11 * s, 0.09 * s, 0.05 * s], 8), 0.05, p, 3.0), WorldProps.mat("dark_wood"))
 	Outdoor.limb_collider(b, pts[0], pts[4], 0.2 * s)
-	var leaf: Mesh = WorldProps.mesh("cn_leaf", func() -> Mesh: return MeshKit.blob(47, 0.34, 2.6, 0.5))
+	b.line = pts
+	b.line.insert(0, Vector3(0, -0.2, 0))
+	b.thick = [0.30 * s, 0.30 * s, 0.24 * s, 0.20 * s, 0.18 * s, 0.17 * s, 0.14 * s, 0.11 * s, 0.09 * s, 0.05 * s]
+	var leaf: Mesh = Foliage.clump(47, Foliage.NEEDLE, 0.36, 200, 0.34, 2.6, 0.5)
 	for e: Array in [[4, Vector3(-0.3, 0.2, -0.1), 0.62], [5, Vector3(0.3, 0.32, 0.1), 0.75], [6, Vector3(-0.15, 0.35, 0.2), 0.85], [7, Vector3(0.2, 0.24, 0.45), 0.7], [8, Vector3(0, 0.12, 0.6), 0.5]]:
 		var r: float = float(e[2]) * s
-		WorldProps.part(b, leaf, _bush_mats[0] if int(e[0]) % 2 == 0 else _bush_mats[1], pts[e[0]] + (e[1] as Vector3) * s, Vector3(r, r * 0.62, r * 1.25), Vector3(0.1, float(e[0]) * 1.3, 0))
+		WorldProps.part(crown, leaf, _bush_mats[0] if int(e[0]) % 2 == 0 else _bush_mats[1], pts[e[0]] + (e[1] as Vector3) * s, Vector3(r, r * 0.62, r * 1.25), Vector3(0.1, float(e[0]) * 1.3, 0))
 
 
 # ---------------------------------------------------------------- coming and going

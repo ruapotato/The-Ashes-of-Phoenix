@@ -162,7 +162,9 @@ func _hut(i: int) -> void:
 ## The Roost: an ancient ember tree where the true phoenixes nest, and where the elder keeps watch.
 func _roost() -> void:
 	var base: Vector3 = ground(ROOST.x, ROOST.y)
-	var tree_body := solid(base - Vector3(0, 0.3, 0))
+	var tree_body := Timber.new()          # (nobody fells the Roost)
+	tree_body.position = base - Vector3(0, 0.3, 0)
+	add_child(tree_body)
 	var pts := MeshKit.bezier(Vector3.ZERO, Vector3(0.6, 5, 0), Vector3(-1.0, 9, 0.6), Vector3(0.4, 14, 0), 10)
 	var radii: Array = []
 	for k in pts.size():
@@ -177,7 +179,7 @@ func _roost() -> void:
 		var a: float = rng.randf() * TAU
 		var r: float = rng.randf_range(0.0, 7.5)
 		var sc: float = rng.randf_range(3.0, 5.2)
-		part(tree_body, _canopy[k % _canopy.size()], ember_leaves[k % 3], Vector3(sin(a) * r, 13.5 + rng.randf_range(-2.0, 3.5), cos(a) * r), Vector3(sc, sc * 0.75, sc), Vector3(0, rng.randf() * TAU, 0))
+		part(tree_body, Foliage.clump(40 + k % 5, Foliage.LOBED, 0.12, 1050), ember_leaves[k % 3], Vector3(sin(a) * r, 13.5 + rng.randf_range(-2.0, 3.5), cos(a) * r), Vector3(sc, sc * 0.75, sc), Vector3(0, rng.randf() * TAU, 0))
 		leaf_collider(tree_body, (tree_body.get_child(tree_body.get_child_count() - 1) as Node3D).position, sc)
 	cylinder_collider(tree_body, 2.6, 10.0)
 	# the nest: a woven ring with a glowing egg

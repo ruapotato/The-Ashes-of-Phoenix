@@ -23,8 +23,8 @@ func _init() -> void:
 	collision_mask = 5
 	_shell = Node3D.new()
 	add_child(_shell)
-	var leaf := Mats.toon(Color(0.26, 0.44, 0.18), {"color2": Color(0.14, 0.26, 0.12), "gradient": 1.0, "outline": 0.02, "outline_color": Color(0.05, 0.1, 0.03), "grain": 0.42, "grain_scale": 2.6, "shade_soft": 0.10})
-	WorldProps.part(_shell, WorldProps.mesh("thorn_body", func() -> Mesh: return MeshKit.blob(91, 0.30, 1.8, 0.55)), leaf, Vector3(0, 0.38, 0), Vector3(0.85, 0.62, 0.95))
+	var leaf := Foliage.mat(Color(0.25, 0.47, 0.18), {"flutter": 0.02})
+	WorldProps.part(_shell, Foliage.clump(91, Foliage.BROAD, 0.27, 190, 0.30, 1.8, 0.55), leaf, Vector3(0, 0.38, 0), Vector3(0.85, 0.62, 0.95))
 	var thorn := WorldProps.mat("bramble")
 	for k in 9:
 		var a: float = TAU * k / 9.0

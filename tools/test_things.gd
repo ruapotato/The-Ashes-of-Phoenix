@@ -1,7 +1,7 @@
 extends Node
-## The things she touches: cages that break under blows, plants that can be cut, birds that can be picked up, foes that go to
+## The things she touches: cages that break under blows, plants that can be cut, bushes that all can, trees that can be felled, birds that can be picked up, foes that go to
 ## ash in one go, and clouds that keep out of the sun's shadow map. Real inputs throughout.
-##   ./godot --headless --fixed-fps 60 --path . res://tools/test_things.tscn -- play [cage] [plants] [birds] [ash] [clouds]
+##   ./godot --headless --fixed-fps 60 --path . res://tools/test_things.tscn -- play [cage] [plants] [bushes] [fell] [birds] [ash] [clouds]
 
 var main: Node
 var ember: EmberPlayer
@@ -62,7 +62,7 @@ func _ready() -> void:
 	await frames(40)
 	ember = main.player
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	var parts: Array = ["cage", "plants", "birds", "ash", "clouds"]
+	var parts: Array = ["cage", "plants", "bushes", "fell", "birds", "ash", "clouds"]
 	var asked: Array = parts.filter(func(p: String) -> bool: return args.has(p))
 	for p: String in (parts if asked.is_empty() else asked):
 		print("--- ", p)
@@ -335,3 +335,202 @@ func _part_clouds() -> void:
 	GameState.set_time(23.0)
 	await frames(240)
 	check("not at night", life._shades.all(func(d: Decal) -> bool: return not d.visible))
+
+
+# ---------------------------------------------------------------- bushes and trees
+
+## Swings with real inputs until `done` says so; returns the number of swings (or -1 when it never came).
+func _swing(done: Callable, most: int, at: Vector3, face: Vector3) -> int:
+	for n in most:
+		ember.velocity = Vector3.ZERO
+		ember.global_position = at
+		ember.rotation.y = atan2(face.x - at.x, face.z - at.z)
+		await frames(10)          # (she has to have her feet on the ground, or it is a leap)
+		Input.action_press("attack")
+		await frames(2)
+		Input.action_release("attack")
+		await frames(38)
+		if done.call():
+			return n + 1
+	return -1
+
+
+func _part_bushes() -> void:
+	for place: String in ["village", "hollow", "field", "town"]:
+		await fresh(place)
+		var tally := {1: 0, 2: 0, 3: 0}
+		var big: Bush = null
+		var plain := 0
+		for b in main.area.find_children("*", "StaticBody3D", true, false):
+			if b is Bush:
+				tally[(b as Bush).hp] += 1
+				if (b as Bush).hp == 3 and (big == null) and (b as Bush).get_child_count() > 1:
+					big = b
+		for c in main.area.get_children():
+			if c is StaticBody3D and c.get_script() == null and c.get_child_count() == 2 and c.get_child(0) is MeshInstance3D and (main.area.get("_bush_meshes") is Array) and (main.area.get("_bush_meshes") as Array).has((c.get_child(0) as MeshInstance3D).mesh):
+				plain += 1
+		check("%s: every bush can be cut" % place, plain == 0 and tally[1] + tally[2] + tally[3] > 4, "%d go at a blow, %d at two, %d at three, %d never" % [tally[1], tally[2], tally[3], plain])
+		if big == null or place == "field":
+			continue
+		var p: Vector3 = big.global_position
+		var stand: Vector3 = _beside(p, 1.55)
+		var got: int = await _swing(func() -> bool: return big.cut, 6, stand, p)
+		check("%s: a big one falls to her sword in three swings" % place, got == 3, "%d swings" % got)
+		await frames(20)
+		ember.global_position = stand
+		await _walk_over(p, 40)
+		check("%s: and she walks where it stood" % place, Vector2(ember.global_position.x - p.x, ember.global_position.z - p.z).length() < 1.2 or (ember.global_position - stand).length() > 1.4, "%s" % ember.global_position.snappedf(0.1))
+
+
+## Open, level ground `d` from p with nothing on it.
+func _beside(p: Vector3, d: float) -> Vector3:
+	var best := p + Vector3(d, 0.2, 0)
+	var best_c := 1e9
+	for k in 16:
+		var a: float = TAU * k / 16.0
+		var q := p + Vector3(sin(a) * d, 0, cos(a) * d)
+		q.y = float(main.area.call("height_at", q.x, q.z)) + 0.15
+		var sh := PhysicsShapeQueryParameters3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.4
+		cap.height = 1.3
+		sh.shape = cap
+		sh.transform = Transform3D(Basis.IDENTITY, q + Vector3(0, 0.95, 0))
+		sh.collision_mask = 1
+		var c: float = absf(q.y - p.y) + 5.0 * ember.get_world_3d().direct_space_state.intersect_shape(sh, 4).filter(func(h: Dictionary) -> bool: return h["collider"] != ember).size()
+		if c < best_c:
+			best_c = c
+			best = q
+	return best
+
+
+func _walk_over(to: Vector3, n: int) -> void:
+	var d: Vector3 = to - ember.global_position
+	main.rig.yaw = atan2(d.x, d.z) + PI
+	main.rig.settle()
+	main.rig.yaw = atan2(d.x, d.z) + PI
+	Input.action_press("move_forward")
+	await frames(n)
+	Input.action_release("move_forward")
+	await frames(5)
+
+
+func _axes() -> int:
+	return main.area.find_children("*", "Axe", true, false).size() + main.area.get_children().filter(func(n: Node) -> bool: return n is Axe).size()
+
+
+func _part_fell() -> void:
+	for place: String in ["village", "hollow"]:
+		await fresh(place)
+		var t: WoodTree = null
+		var count := 0
+		for n in main.area.get_children():
+			if n is WoodTree:
+				count += 1
+				var o: Vector3 = (n as WoodTree).global_position
+				if Vector2(o.x, o.z).length() < 48.0 and absf(main.area.call("slope_at", o.x, o.z) if main.area.has_method("slope_at") else 0.0) < 0.3 and (t == null or (n as WoodTree).girth() > t.girth()):
+					t = n
+		check("%s: there are trees to fell" % place, count > 20 and t != null, str(count))
+		var p: Vector3 = t.global_position
+		var need: int = t.hp
+		var stand: Vector3 = _beside(p, 1.0 + t.girth())
+		var before: int = _solid_at(p + Vector3(0, 1.5, 0), 0.2)
+		var got: int = await _swing(func() -> bool: return t.down, 12, stand, p)
+		check("%s: a tree comes down after six to eight swings" % place, got == need and got >= 6 and got <= 8, "%d swings, it had %d in it" % [got, need])
+		var fall: Axe = null
+		for n2 in main.area.get_children():
+			if n2 is Axe:
+				fall = n2
+		check("%s: it goes over, away from her" % place, fall != null and fall.way.dot((p - stand).normalized()) > 0.1, str(fall.way.snappedf(0.01)) if fall else "nothing fell")
+		await frames(6)
+		check("%s: its trunk and crown no longer hold anything" % place, before > 0 and _solid_at(p + Vector3(0, 1.5, 0), 0.2) == 0, "%d before" % before)
+		await frames(330)
+		check("%s: a little later it is gone" % place, not is_instance_valid(fall))
+		check("%s: and a stump is left, no higher than her shin" % place, _solid_at(p + Vector3(0, 0.25, 0), 0.05) > 0 and _solid_at(p + Vector3(0, 0.62, 0), 0.05) == 0)
+		ember.global_position = stand
+		await frames(10)
+		await _walk_over(p, 60)
+		check("%s: which she steps over" % place, (ember.global_position - stand).length() > 1.8, "went %.1f m" % (ember.global_position - stand).length())
+		if place == "village":
+			await main.goto("home", true)
+			await frames(20)
+			await main.goto("village", true)
+			await frames(20)
+			var back := false
+			for n3 in main.area.get_children():
+				if n3 is WoodTree and (n3 as WoodTree).global_position.distance_to(p) < 0.2:
+					back = not (n3 as WoodTree).down
+			check("village: when she comes back so has it", back)
+			# the Roost only takes the bite
+			var roost := Vector3(Village.ROOST.x, 0, Village.ROOST.y)
+			var kids: int = main.area.get_child_count()
+			await _swing(func() -> bool: return false, 10, _beside(roost, 3.6), roost)
+			check("village: ten blows at the Roost, and it stands", _solid_at(roost + Vector3(0, 3.0, 0), 0.5) > 0 and main.area.get_child_count() < kids + 6)
+	await _quick_ways()
+	# the drawn woods of the field: one instance hidden, the others left alone
+	await fresh("field")
+	var veg: WorldVeg = null
+	for v in main.area.find_children("Veg", "", true, false):
+		veg = v as WorldVeg
+	for want: String in ["leaf", "pine"]:
+		var g: Grove = null
+		var s: Grove.Stem = null
+		for c in veg.get_children():
+			if c is Grove and s == null:
+				for st in (c as Grove).trees:
+					var is_pine: bool = st.leaf != null and st.sway.size() > 2 and is_equal_approx(float(st.sway[4]), 0.35)
+					if st.leaf != null and is_pine == (want == "pine") and FieldLand.slope(st.foot.origin.x, st.foot.origin.z) < 0.25:
+						g = c
+						s = st
+						break
+		var at: Vector3 = s.foot.origin
+		await put(_beside(at, 1.0 + s.girth()), at)
+		var shown: int = _shown(g)
+		var swings: int = await _swing(func() -> bool: return s.down, 12, _beside(at, 1.0 + s.girth()), at)
+		check("field, a %s: down in six to nine swings" % want, swings >= 6 and swings <= 9, str(swings))
+		await frames(20)
+		var hidden := true
+		for e: Array in s.drawn:
+			if DisplayServer.get_name() != "headless" and e[0] != null and (e[0] as MultiMesh).get_instance_transform(int(e[1])).basis.x.length() > 0.001:
+				hidden = false
+		check("field, a %s: every picture of it is put away, and no other tree's" % want, hidden and _shown(g) == shown - 1, "%d standing of %d" % [_shown(g), shown])
+		await frames(300)
+		check("field, a %s: nothing is left lying" % want, veg.get_children().filter(func(n: Node) -> bool: return n is Axe).is_empty())
+
+
+func _quick_ways() -> void:
+	# the mended blade is quicker, and so is fire
+	await fresh("village")
+	GameState.items["brightblade"] = true
+	var quick: Array[WoodTree] = []
+	for n4 in main.area.get_children():
+		if n4 is WoodTree and Vector2((n4 as Node3D).position.x, (n4 as Node3D).position.z).length() < 46.0 and (main.area as Outdoor).slope_at((n4 as Node3D).position.x, (n4 as Node3D).position.z) < 0.25:
+			quick.append(n4)
+	var q: WoodTree = quick[0]
+	var n5: int = await _swing(func() -> bool: return q.down, 12, _beside(q.global_position, 1.0 + q.girth()), q.global_position)
+	check("the mended blade does it in three or four", n5 in [3, 4], "%d swings; tree at %s, she at %s, %d left in it, box: %s" % [n5, q.global_position.snappedf(0.1), ember.global_position.snappedf(0.1), q.hp, GameState.message_text.left(60)])
+	var q2: WoodTree = quick[quick.size() - 1]
+	var fires := 0
+	while not q2.down and fires < 9:
+		get_tree().call_group("flare_target", "on_flare", q2.global_position + Vector3(1.0, 0.8, 0))
+		fires += 1
+		await frames(3)
+	check("fire does it in three or four bursts", fires in [3, 4], str(fires))
+
+
+func _shown(g: Grove) -> int:
+	var n := 0
+	for s in g.trees:
+		if not s.down:
+			n += 1
+	return n
+
+
+func _solid_at(p: Vector3, r: float) -> int:
+	var sh := PhysicsShapeQueryParameters3D.new()
+	var b := SphereShape3D.new()
+	b.radius = r
+	sh.shape = b
+	sh.transform = Transform3D(Basis.IDENTITY, p)
+	sh.collision_mask = 1
+	return ember.get_world_3d().direct_space_state.intersect_shape(sh, 8).filter(func(h: Dictionary) -> bool: return h["collider"] != ember and not (h["collider"] as Node).has_meta("terrain")).size()

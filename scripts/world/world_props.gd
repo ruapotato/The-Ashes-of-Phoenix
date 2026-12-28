@@ -580,10 +580,15 @@ static func bake(root: Node3D) -> void:
 		root.add_child(merged)
 
 
+## A body with nothing of its own to do: no script, or only that of wood that takes a blow and stands (Timber).
+static func _plain(b: Node) -> bool:
+	return b.get_script() == null or (b is Timber and not (b is WoodTree))
+
+
 ## Bakes every plain StaticBody3D standing directly in an area (huts, trees, walls, carts...).
 static func bake_area(area: Node3D) -> void:
 	for c in area.get_children():
-		if c is StaticBody3D and c.get_script() == null and not c.has_meta("nobake"):
+		if c is StaticBody3D and _plain(c) and not c.has_meta("nobake"):
 			bake(c as Node3D)
 
 
@@ -606,7 +611,7 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 	var kids: Array = area.get_children()
 	for i in range(from, kids.size() if to < 0 else to):
 		var b: Node = kids[i]
-		if not (b is StaticBody3D) or b.get_script() != null or b.has_meta("nobake"):
+		if not (b is StaticBody3D) or not _plain(b) or b.has_meta("nobake"):
 			continue
 		var sways := false
 		for c in b.get_children():

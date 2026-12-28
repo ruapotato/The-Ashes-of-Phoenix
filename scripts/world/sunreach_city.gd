@@ -414,7 +414,7 @@ func _fig(a: float, r: float, s: float) -> void:
 		leaves.append(top + out)
 	for k2 in leaves.size():
 		var rr: float = (1.15 + 0.2 * sin(k2 * 1.9)) * s
-		WorldProps.part(t, WorldProps.mesh("sr_crown%d" % (k2 % 3), func() -> Mesh: return MeshKit.blob(140 + k2 % 3, 0.22, 1.5, 0.3)), B.mat("leaf"), leaves[k2] + Vector3(0, 0.25 * s, 0), Vector3(rr, rr * 0.72, rr), Vector3(0, k2 * 1.1, 0))
+		WorldProps.part(t, Foliage.clump(140 + k2 % 3, Foliage.LOBED, 0.27, 190, 0.22, 1.5, 0.3), B.mat("leaf"), leaves[k2] + Vector3(0, 0.25 * s, 0), Vector3(rr, rr * 0.72, rr), Vector3(0, k2 * 1.1, 0))
 		Outdoor.leaf_collider(t, leaves[k2], rr * 0.9)
 
 
@@ -650,10 +650,13 @@ func _shrubs() -> void:
 
 
 func _shrub(a: float, r: float, s: float, n: int) -> void:
-	var b := set_down(a, r, float(n % 7))
-	WorldProps.part(b, WorldProps.mesh("sr_shrub%d" % (n % 3), func() -> Mesh: return MeshKit.blob(160 + n % 3, 0.32, 2.0, 0.5)), B.mat("leaf"), Vector3(0, s * 0.3, 0), Vector3(s * 1.25, s * 0.95, s))
+	var b: StaticBody3D = Bush.new(B.mat("leaf"), 0.5 if s < 0.75 else 0.9)
+	b.position = ground(a, r)
+	b.rotation.y = B.inward(L.polar(a, r)) + float(n % 7)
+	add_child(b)
+	WorldProps.part(b, Foliage.clump(160 + n % 3, Foliage.BROAD, 0.30, 130, 0.32, 2.0, 0.5), B.mat("leaf"), Vector3(0, s * 0.3, 0), Vector3(s * 1.25, s * 0.95, s))
 	if n % 2 == 0:
-		WorldProps.part(b, WorldProps.mesh("sr_shrub%d" % ((n + 1) % 3), func() -> Mesh: return MeshKit.blob(160 + (n + 1) % 3, 0.32, 2.0, 0.5)), B.mat("leaf"), Vector3(s * 1.0, s * 0.15, s * 0.3), Vector3(s * 0.7, s * 0.6, s * 0.65))
+		WorldProps.part(b, Foliage.clump(160 + (n + 1) % 3, Foliage.BROAD, 0.30, 130, 0.32, 2.0, 0.5), B.mat("leaf"), Vector3(s * 1.0, s * 0.15, s * 0.3), Vector3(s * 0.7, s * 0.6, s * 0.65))
 	for k in n % 4:
 		WorldProps.part(b, B._bloom(), B.mat(["f2c23a", "f4efe2", "d8402c", "8a5cc0"][n % 4]), Vector3(sin(k * 2.0 + n) * s * 0.7, s * 1.0, cos(k * 2.0 + n) * s * 0.6), Vector3.ONE * 0.08)
 	Outdoor.dome_collider(b, s * 1.0, s * 0.95)

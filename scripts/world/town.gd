@@ -102,6 +102,7 @@ func build_terrain() -> void:
 	mi.mesh = _ground[0]
 	mi.material_override = Mats.toon(Color.WHITE, {"outline": 0.0, "rim": 0.0, "shade_soft": 0.35, "grain": 0.22, "grain_scale": 0.55})
 	var body := StaticBody3D.new()
+	body.set_meta("terrain", true)
 	var cs := CollisionShape3D.new()
 	cs.shape = _ground[1]
 	body.add_child(cs)

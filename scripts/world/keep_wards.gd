@@ -827,7 +827,7 @@ func _oak() -> void:
 			var a6: float = k6 * 2.4 + 0.5
 			var far6: float = 10.0 - k6 * 0.35
 			for m6 in 3:
-				WorldProps.part(b, g._canopy[(k6 + m6) % 5], K.mat("green"), Vector3(cos(a6), 0, sin(a6)) * (far6 - m6 * 1.7) + Vector3(0, 25.6 + k6 * 0.85 - m6 * 0.9, 0), Vector3(1.0, 0.7, 1.0) * (0.95 - m6 * 0.2))
+				WorldProps.part(b, g._canopy[(k6 + m6) % 5], K.mat("leaves"), Vector3(cos(a6), 0, sin(a6)) * (far6 - m6 * 1.7) + Vector3(0, 25.6 + k6 * 0.85 - m6 * 0.9, 0), Vector3(1.0, 0.7, 1.0) * (0.95 - m6 * 0.2))
 	# the look-out's stair, wound round it: planks on pegs, with two places where there are only pegs
 	var y0: float = c.y
 	var a0 := 1.2

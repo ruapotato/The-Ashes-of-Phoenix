@@ -462,7 +462,7 @@ func _square() -> void:
 			for k0 in 6:
 				if (k0 + r) % 4 == 3 and not warm:
 					continue
-				_part(patch, WorldProps.mesh("py_cabbage", func() -> Mesh: return MeshKit.blob(33, 0.30, 2.6, 0.5)), "tile_green" if not warm else "pine", Vector3(-1.1 + k0 * 0.44, 0.20, (r - 1) * 0.72), Vector3(0.15, 0.11, 0.15) * (1.0 if not warm else 1.35), Vector3(0, k0, 0))
+				_part(patch, Foliage.clump(33, Foliage.BROAD, 0.95, 16, 0.30, 2.6, 0.5), "cabbage", Vector3(-1.1 + k0 * 0.44, 0.20, (r - 1) * 0.72), Vector3(0.15, 0.11, 0.15) * (1.0 if not warm else 1.35), Vector3(0, k0, 0))
 	# pit-props, stacked; coal, what there is of it; a pump
 	for st0: Array in [[13.5, 2.6, 0.5], [30.0, 2.8, 1.4], [-20.5, 9.8, 1.7]]:
 		var sb := WorldProps.body(self, _at(st0[0], st0[1]), st0[2])

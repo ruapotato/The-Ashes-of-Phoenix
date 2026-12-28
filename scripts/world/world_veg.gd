@@ -2,17 +2,18 @@ class_name WorldVeg
 extends Node3D
 ## What grows on Sunreach Field, at the scale of a country rather than a garden.
 ##
-## TREES are not nodes: every tree in a 65 m cell is one instance in a handful of MultiMeshes (trunks, three
-## shapes of crown, pines, dead trees), with a single low blob standing in for the crown beyond NEAR metres.
-## Each cell has one static body holding a trunk (and crown) collider per tree, so they are as solid as the
-## hand-placed ones. Where they grow comes from FieldLand.wood_at: thick in the Eaves of Nestwood, copses in
+## TREES are not nodes: every tree in a 65 m cell is one instance in a handful of MultiMeshes (trunks, crowns of
+## leaves (Foliage), pines, dead trees), with fewer and bigger leaves beyond LEAFY metres and a single lump beyond NEAR.
+## Each cell has one body (Grove) holding a trunk (and crown) collider per tree, so they are as solid as the
+## hand-placed ones, and can be felled like them. Where they grow comes from FieldLand.wood_at: thick in the Eaves of Nestwood, copses in
 ## the open country, charred trunks on the Cinder Slopes.
 ##
 ## GRASS and FLOWERS exist only near Ember: 16 m cells are worked out on worker threads as she comes within
 ## reach and dropped behind her, so the field can be a kilometre wide and still carry the same sward.
 
 const TREE_CELL := 65.0
-const NEAR := 170.0                  # full trees inside this (to the cell's middle); a single blob beyond
+const LEAFY := 95.0                  # every leaf inside this (to the cell's middle); fewer and bigger ones out to NEAR
+const NEAR := 170.0                  # whole trees inside this; a single ragged lump beyond
 const GRASS_CELL := 16.0
 const GRASS_R := 74.0
 const PER_M2 := 4.2
@@ -83,21 +84,23 @@ func _shared() -> void:
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
-	# three crowns, each five lumps like Outdoor.tree() builds, at a third of the triangles
-	var lumps: Array[ArrayMesh] = []
-	for i in 4:
-		lumps.append(_blob(40 + i, 12, 6))
+	# three crowns, each five lumps of leaves like Outdoor.tree() builds; a crown of the fen that hangs like a willow;
+	# and the same shapes again with fewer, bigger leaves for what stands further off
 	for v in 3:
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var at: Array[Transform3D] = []
 		for k in 5:
 			var r: float = rng.randf_range(0.9, 1.5)
-			var at := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4, 0)
-			st.append_from(lumps[rng.randi() % lumps.size()], 0, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.8, r)), at))
-		_m["crown%d" % v] = st.commit()
-	_m["far_crown"] = _blob(47, 8, 4, 0.14)
+			var p := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.8), rng.randf_range(-1, 1)) * (0.0 if k == 0 else 1.0) + Vector3(0, 0.4, 0)
+			at.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(r, r * 0.8, r)), p))
+		_m["crown%d" % v] = Foliage.crown(at, 40 + v * 10, Foliage.BROAD, 0.26, 230)
+		_m["lobed%d" % v] = Foliage.crown(at, 40 + v * 10, Foliage.LOBED, 0.26, 230)
+		_m["mid%d" % v] = Foliage.crown(at, 40 + v * 10, Foliage.KITE, 0.50, 46)
+	var hang: Array[Transform3D] = [Transform3D(Basis.from_scale(Vector3(1.7, 1.25, 1.7)), Vector3(0, 0.6, 0)), Transform3D(Basis.from_scale(Vector3(1.2, 1.0, 1.2)), Vector3(0.6, 1.1, 0.3))]
+	_m["willow"] = Foliage.crown(hang, 90, Foliage.WILLOW, 0.24, 330)
+	_m["far_crown"] = Foliage.clump(47, Foliage.KITE, 0.55, 40, 0.14)
 	_m["trunk"] = MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0, 0.4, 0), Vector3(0.05, 0.7, 0.03), Vector3(0.1, 1.0, 0.06), 5), [1.25, 0.92, 0.8, 0.68, 0.55, 0.42], 6)
-	_m["pine"] = MeshKit.column([[0.24, 1.0, 1.0], [0.52, 0.52, 0.52], [0.50, 0.84, 0.84], [0.78, 0.36, 0.36], [0.76, 0.62, 0.62], [1.1, 0.02, 0.02]], 8, true, true)
+	_m["pine"] = Foliage.pine(3, 0.21, 0.24, 8, 0.21)
+	_m["mid_pine"] = Foliage.pine(3, 0.21, 0.24, 7, 0.21, true)
 	_m["far_pine"] = MeshKit.column([[0.24, 0.95, 0.95], [1.1, 0.02, 0.02]], 6, true, true)
 	var dead := SurfaceTool.new()
 	dead.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -108,10 +111,8 @@ func _shared() -> void:
 		var out := Vector3(cos(a), 0.0, sin(a))
 		dead.append_from(MeshKit.tube(MeshKit.bezier(from, from + out * 0.12 + Vector3(0, 0.06, 0), from + out * 0.24 + Vector3(0, 0.16, 0), from + out * 0.3 + Vector3(0, 0.34, 0), 4), [0.05, 0.04, 0.03, 0.02, 0.008], 5), 0, Transform3D.IDENTITY)
 	_m["dead"] = dead.commit()
-	var leaf_opts := {"color2": Color(0.62, 0.62, 0.62), "gradient": 1.0, "outline": 0.03, "outline_color": Color(0.07, 0.13, 0.05), "rim": 0.35, "shade_soft": 0.10, "grain": 0.42, "grain_scale": 1.8}
-	_m["leaf_mat"] = Mats.toon(Color.WHITE, leaf_opts)
-	leaf_opts["outline"] = 0.0
-	_m["far_mat"] = Mats.toon(Color.WHITE, leaf_opts)
+	_m["leaf_mat"] = Foliage.mat(Color.WHITE)
+	_m["far_mat"] = _m["leaf_mat"]
 	_m["dead_mat"] = Mats.toon(Color(0.19, 0.15, 0.14), {"color2": Color(0.30, 0.24, 0.22), "gradient": 1.0, "outline": 0.02, "grain": 0.4, "grain_scale": 3.0})
 
 
@@ -154,7 +155,7 @@ func _build_rocks() -> void:
 		Outdoor.dome_collider(bodies[q2], (scl.x + scl.z) * 0.5 * 0.84, 0.2 * s + scl.y * 0.92, -0.2 * s).position += at
 	for q3 in 4:
 		for k2 in f._rock_meshes.size():
-			_batch(f._rock_meshes[k2], f._rock_mat, lists[q3][k2], Vector3.ZERO, true, false, false)
+			_batch(f._rock_meshes[k2], f._rock_mat, lists[q3][k2], Vector3.ZERO, 0.0, 0.0, false)
 
 
 # ---------------------------------------------------------------- trees
@@ -174,11 +175,20 @@ static func tree_chance(x: float, z: float) -> Vector2:
 	return Vector2(p, KIND_LEAF)
 
 
+## What the ground is like there (Axe asks where a felled tree comes to rest).
+func height_at(x: float, z: float) -> float:
+	return FieldLand.height(x, z)
+
+
 func _build_trees() -> void:
 	var cells: int = int(FieldLand.SIZE / TREE_CELL)
 	var leaf_cols: Array[Color] = f.leaf_palette()
 	var per: int = 12
 	var step: float = TREE_CELL / per
+	# the crowns: three shapes with oval leaves, the same three with pointed ones, and the willow of the fen
+	var near_mesh: Array = [_m["crown0"], _m["crown1"], _m["crown2"], _m["lobed0"], _m["lobed1"], _m["lobed2"], _m["willow"]]
+	var mid_mesh: Array = [_m["mid0"], _m["mid1"], _m["mid2"], _m["mid0"], _m["mid1"], _m["mid2"], _m["willow"]]
+	var bole := MeshKit.bezier(Vector3.ZERO, Vector3(0, 0.4, 0), Vector3(0.05, 0.7, 0.03), Vector3(0.1, 1.0, 0.06), 5)
 	for cj in cells:
 		for ci in cells:
 			var rng := RandomNumberGenerator.new()
@@ -188,13 +198,13 @@ func _build_trees() -> void:
 			var origin := Vector3(x0 + TREE_CELL * 0.5, 0.0, z0 + TREE_CELL * 0.5)
 			origin.y = FieldLand.height(origin.x, origin.z)
 			var trunks: Array = []                  # Transform3D
-			var crowns: Array = [[], [], []]        # per variant: [Transform3D, Color]
+			var crowns: Array = [[], [], [], [], [], [], []]        # per shape: [Transform3D, Color]
 			var far: Array = []
 			var pines: Array = []
-			var far_pines: Array = []
 			var deads: Array = []
-			var sway: Array = []                    # [which batch (0..2 crown, 3 pine), index in it, transform, phase, amount]
-			var body: StaticBody3D = null
+			var sway: Array = []                    # [which batch (0..6 crown, 7 pine), index in it, transform, phase, amount]
+			var body: Grove = null
+			var drawn: Array = []                   # per tree: [[which list, index], ...], matched to the MultiMeshes at the end
 			for b in per:
 				for a in per:
 					var x: float = x0 + (a + rng.randf()) * step
@@ -216,70 +226,117 @@ func _build_trees() -> void:
 						s = rng.randf_range(1.3, 2.5)
 					var at := Vector3(x, h0 - 0.15, z) - origin
 					var yaw: float = rng.randf() * TAU
+					var turned := Basis(Vector3.UP, yaw)
 					tree_xz.append(Vector2(x, z))
 					tree_kind.append(kind)
 					if body == null:
-						body = StaticBody3D.new()
+						body = Grove.new()
 						body.position = origin
-						body.set_meta("nobake", true)
 						add_child(body)
+					var foot := Transform3D(turned, at + origin)
+					var blows: int = 6 + int(yaw * 7.0) % 3
 					if kind == KIND_DEAD:
 						var hd: float = rng.randf_range(3.0, 6.5)
-						deads.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(hd * 0.55, hd, hd * 0.55)), at))
-						_cyl(body, at, 0.09 * hd, hd * 0.8)
+						var dx := Transform3D(turned.scaled(Vector3(hd * 0.55, hd, hd * 0.55)), at)
+						var td: Grove.Stem = body.add(foot, PackedVector3Array([Vector3(0, -0.3, 0), Vector3.ZERO, Vector3(0.01, 0.4, 0) * hd, Vector3(0, hd, 0)]), [0.08 * hd, 0.072 * hd, 0.055 * hd, 0.01 * hd], null, blows)
+						td.top = [[_m["dead"], Transform3D(dx.basis, dx.origin + origin), _m["dead_mat"]]]
+						drawn.append([["dead", deads.size()]])
+						deads.append(dx)
+						td.shapes.append(_cyl(body, at, 0.09 * hd, hd * 0.8))
 						continue
 					var hgt: float = rng.randf_range(2.6, 4.2) * s
 					var rad: float = 0.27 * s
+					var tall: float = hgt
+					var col := Color.WHITE
 					if kind == KIND_PINE:
-						var tall: float = rng.randf_range(5.0, 7.4) * s
-						trunks.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(rad, tall * 0.5, rad)), at))
-						var pc: Color = Color(0.13, 0.33, 0.22).lerp(Color(0.22, 0.42, 0.20), rng.randf()).srgb_to_linear()
-						var px := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(tall * 0.21, tall, tall * 0.21)), at)
-						sway.append([3, pines.size(), px, x * 0.13 + z * 0.09, 0.35])
-						pines.append([px, pc])
-						far_pines.append([px, pc])
-						_cyl(body, at, rad * 1.1, tall * 0.6)
+						tall = rng.randf_range(5.0, 7.4) * s
+						col = Color(0.13, 0.33, 0.22).lerp(Color(0.22, 0.42, 0.20), rng.randf())
+						hgt = tall * 0.5
+					# (the leaf colour by country is chosen below, after the trunk)
+					var line := PackedVector3Array([Vector3(0, -0.4, 0)])
+					var thick: Array = [1.25 * rad]
+					for k in bole.size():
+						line.append(Vector3(bole[k].x * rad, bole[k].y * hgt, bole[k].z * rad))
+						thick.append(float([1.25, 0.92, 0.8, 0.68, 0.55, 0.42][k]) * rad)
+					if kind == KIND_PINE:
+						line.append(Vector3(0, tall, 0))
+						thick.append(0.03)
+					var t: Grove.Stem = body.add(foot, line, thick, null, blows + (1 if s > 1.8 else 0))
+					var mine: Array = [["trunk", trunks.size()]]
+					trunks.append(Transform3D(turned.scaled(Vector3(rad, hgt, rad)), at))
+					if kind == KIND_PINE:
+						var px := Transform3D(turned.scaled(Vector3(tall * 0.21, tall, tall * 0.21)), at)
+						t.sway = [7, pines.size(), px, x * 0.13 + z * 0.09, 0.35]
+						sway.append(t.sway)
+						mine.append_array([["pine", pines.size()], ["mid_pine", pines.size()], ["far_pine", pines.size()]])
+						pines.append([px, col.srgb_to_linear()])
+						t.leaf = _own_leaf(col)
+						t.top = [[_m["pine"], Transform3D(px.basis, px.origin + origin), null]]
+						t.shapes.append(_cyl(body, at, rad * 1.1, tall * 0.6))
+						drawn.append(mine)
 						continue
-					trunks.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(rad, hgt, rad)), at))
 					# leaf colour by country: ember-orange through the Eaves, gold on the downs, willow-pale in the fen
-					var col: Color = leaf_cols[rng.randi() % leaf_cols.size()]
+					var shape: int = -1
+					col = leaf_cols[rng.randi() % leaf_cols.size()]
 					if deep:
 						col = [Color(0.20, 0.44, 0.18), Color(0.26, 0.50, 0.20), Color(0.16, 0.38, 0.20), Color(0.86, 0.42, 0.10), Color(0.30, 0.52, 0.16)][rng.randi() % 5]
 					elif FieldLand.fen_at(x, z) > 0.4:
 						col = Color(0.50, 0.62, 0.34)
+						shape = 6
 					elif x < -130.0 and z > 60.0:
 						col = [Color(0.62, 0.64, 0.22), Color(0.80, 0.62, 0.16), Color(0.44, 0.58, 0.20)][rng.randi() % 3]
 					elif x < -150.0 and z < -120.0:
 						col = [Color(0.36, 0.42, 0.20), Color(0.44, 0.40, 0.18)][rng.randi() % 2]
-					col = col.srgb_to_linear()
-					var top: Vector3 = at + Basis(Vector3.UP, yaw) * Vector3(0.1 * rad, hgt, 0.06 * rad)
+					var top: Vector3 = at + turned * Vector3(0.1 * rad, hgt, 0.06 * rad)
 					var which: int = rng.randi() % 3
-					sway.append([which, crowns[which].size(), Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), top), x * 0.13 + z * 0.09, 1.0])
-					crowns[which].append([Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s, s, s)), top), col])
-					far.append([Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(s * 2.1, s * 1.5, s * 2.1)), top + Vector3(0, 0.55 * s, 0)), col])
-					_cyl(body, at, rad * 1.05, hgt)
+					if shape < 0:
+						shape = which + (3 if col.r > col.g * 1.7 else 0)
+					var cx := Transform3D(turned.scaled(Vector3(s, s, s)), top)
+					t.sway = [shape, crowns[shape].size(), cx, x * 0.13 + z * 0.09, 1.0]
+					sway.append(t.sway)
+					mine.append_array([["c%d" % shape, crowns[shape].size()], ["m%d" % shape, crowns[shape].size()], ["far", far.size()]])
+					crowns[shape].append([cx, col.srgb_to_linear()])
+					far.append([Transform3D(turned.scaled(Vector3(s * 2.1, s * 1.5, s * 2.1)), top + Vector3(0, 0.55 * s, 0)), col.srgb_to_linear()])
+					t.leaf = _own_leaf(col)
+					t.top = [[near_mesh[shape], Transform3D(cx.basis, cx.origin + origin), null]]
+					t.shapes.append(_cyl(body, at, rad * 1.05, hgt))
 					var cs := CollisionShape3D.new()
 					var sph := SphereShape3D.new()
 					sph.radius = 1.45 * s
 					cs.shape = sph
 					cs.position = top + Vector3(0, 0.6 * s, 0)
 					body.add_child(cs)
-			if trunks.is_empty() and deads.is_empty():
+					t.shapes.append(cs)
+					drawn.append(mine)
+			if body == null:
 				continue
-			_batch(_m["trunk"], f._trunk_mat, trunks, origin, true, false)
-			var mms: Array = []
-			for v in 3:
-				mms.append(_batch(_m["crown%d" % v], _m["leaf_mat"], crowns[v], origin, true, true))
-			mms.append(_batch(_m["pine"], _m["leaf_mat"], pines, origin, true, true))
+			var mms: Dictionary = {}
+			mms["trunk"] = _batch(_m["trunk"], f._trunk_mat, trunks, origin, 0.0, NEAR, false)
+			for v in 7:
+				mms["c%d" % v] = _batch(near_mesh[v], _m["leaf_mat"], crowns[v], origin, 0.0, LEAFY, true)
+				mms["m%d" % v] = _batch(mid_mesh[v], _m["leaf_mat"], crowns[v], origin, LEAFY, NEAR, true)
+			mms["pine"] = _batch(_m["pine"], _m["leaf_mat"], pines, origin, 0.0, LEAFY, true)
+			mms["mid_pine"] = _batch(_m["mid_pine"], _m["leaf_mat"], pines, origin, LEAFY, NEAR, true)
+			mms["far"] = _batch(_m["far_crown"], _m["far_mat"], far, origin, NEAR, 0.0, true)
+			mms["far_pine"] = _batch(_m["far_pine"], _m["far_mat"], pines, origin, NEAR, 0.0, true)
+			mms["dead"] = _batch(_m["dead"], _m["dead_mat"], deads, origin, 0.0, 0.0, false)
 			for e: Array in sway:
-				e[0] = mms[int(e[0])]
+				e[0] = mms["pine"] if int(e[0]) == 7 else mms["c%d" % int(e[0])]
 			_crowns[Vector2i(ci, cj)] = [origin, sway]
-			_batch(_m["far_crown"], _m["far_mat"], far, origin, false, true)
-			_batch(_m["far_pine"], _m["far_mat"], far_pines, origin, false, true)
-			_batch(_m["dead"], _m["dead_mat"], deads, origin, true, false, false)
+			for k in drawn.size():
+				for e2: Array in drawn[k]:
+					body.trees[k].drawn.append([mms[e2[0]], e2[1]])
 
 
-func _cyl(body: StaticBody3D, at: Vector3, radius: float, height: float) -> void:
+## The leaves of one colour as a material of their own: a felled tree is no longer an instance.
+func _own_leaf(c: Color) -> ShaderMaterial:
+	var key := "leaf_%s" % c.to_html(false)
+	if not _m.has(key):
+		_m[key] = Foliage.mat(c)
+	return _m[key]
+
+
+func _cyl(body: StaticBody3D, at: Vector3, radius: float, height: float) -> CollisionShape3D:
 	var cs := CollisionShape3D.new()
 	var sh := CylinderShape3D.new()
 	sh.radius = radius
@@ -287,10 +344,12 @@ func _cyl(body: StaticBody3D, at: Vector3, radius: float, height: float) -> void
 	cs.shape = sh
 	cs.position = at + Vector3(0, height * 0.5, 0)
 	body.add_child(cs)
+	return cs
 
 
-## One MultiMesh for a cell. `near`: drawn inside NEAR and casts shadows; otherwise only beyond it.
-func _batch(mesh: Mesh, mat: Material, items: Array, origin: Vector3, near: bool, coloured: bool, ranged: bool = true) -> MultiMesh:
+## One MultiMesh for a cell, drawn between `lo` and `hi` metres from its middle (hi 0: however far). What is never seen close to
+## casts no shadow.
+func _batch(mesh: Mesh, mat: Material, items: Array, origin: Vector3, lo: float, hi: float, coloured: bool) -> MultiMesh:
 	if items.is_empty():
 		return null
 	var mm := MultiMesh.new()
@@ -308,14 +367,14 @@ func _batch(mesh: Mesh, mat: Material, items: Array, origin: Vector3, near: bool
 	mmi.multimesh = mm
 	mmi.material_override = mat
 	mmi.position = origin
-	if ranged:
-		if near:
-			mmi.visibility_range_end = NEAR
-			mmi.visibility_range_end_margin = 8.0
-		else:
-			mmi.visibility_range_begin = NEAR
-			mmi.visibility_range_begin_margin = 8.0
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if hi > 0.0:
+		mmi.visibility_range_end = hi
+		mmi.visibility_range_end_margin = 8.0
+	if lo > 0.0:
+		mmi.visibility_range_begin = lo
+		mmi.visibility_range_begin_margin = 8.0
+	if lo >= NEAR:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 	return mm
 

@@ -477,7 +477,7 @@ func _pell() -> String:
 
 func _lone_tree() -> void:
 	var p: Vector2 = where("lone_tree")
-	f.tree(p.x, p.y, 3.2, 3)
+	f.tree(p.x, p.y, 3.2, 3, false)
 	for k in 5:
 		var a: float = TAU * k / 5.0 + 0.4
 		WorldProps.part(WorldProps.body(f, f.ground(p.x + sin(a) * 2.2, p.y + cos(a) * 2.2)), MeshKit.tube(MeshKit.bezier(Vector3.ZERO + Vector3(-sin(a), 0.1, -cos(a)) * 1.4, Vector3(0, 0.5, 0), Vector3(sin(a), 0.3, cos(a)) * 1.2, Vector3(sin(a), -0.2, cos(a)) * 2.6, 6), [0.32, 0.28, 0.22, 0.17, 0.12, 0.08, 0.04], 6), f._trunk_mat)
@@ -530,7 +530,7 @@ func _barrow() -> void:
 
 func _kite_wreck() -> void:
 	var p: Vector2 = where("kite_wreck")
-	f.tree(p.x, p.y, 1.5, 2)
+	f.tree(p.x, p.y, 1.5, 2, false)
 	var c: Vector3 = f.ground(p.x, p.y)
 	var k := WorldProps.body(f, c + Vector3(0.8, 3.6, 0.6), 0.7)
 	k.set_meta("nobake", true)

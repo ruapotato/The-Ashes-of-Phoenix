@@ -44,6 +44,8 @@ static func mat(id: String) -> ShaderMaterial:
 			m = Mats.toon(Color(0.36, 0.22, 0.16), {"outline": 0.010, "grain": 0.45, "grain_scale": 5.0})
 		"green":
 			m = Mats.toon(Color(0.36, 0.62, 0.24), {"color2": Color(0.62, 0.80, 0.34), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 4.0, "emission": Color(0.03, 0.06, 0.01)})
+		"leaves":
+			m = Foliage.mat(Color(0.42, 0.66, 0.26), {"emission": Color(0.03, 0.06, 0.01)})
 		"clean":
 			m = Mats.toon(Color(0.84, 0.78, 0.68), {"outline": 0.0, "grain": 0.18, "grain_scale": 3.0, "rim": 0.0, "emission": Color(0.14, 0.125, 0.11)})
 		"soot":

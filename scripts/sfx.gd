@@ -384,6 +384,22 @@ func _build_more() -> void:
 			if t > t0:
 				v += sin(TAU * (1900.0 + k * 430.0 + sin(k * 3.1) * 300.0) * (t - t0)) * 0.22 * exp(-(t - t0) * 60.0)
 		return v * minf(t * 600.0, 1.0))
+	# a blade into wood: a knock with a bark to it
+	_make("chop", 0.20, func(t: float) -> float:
+		return (sin(TAU * (240.0 - 260.0 * t) * t) * 0.75 * exp(-t * 30.0) + sin(TAU * 610.0 * t) * 0.30 * exp(-t * 55.0) + _noise() * 0.55 * exp(-t * 90.0)) * minf(t * 900.0, 1.0))
+	# a trunk giving way: fibres going one after another, faster and faster
+	var lc := [0.0]
+	_make("creak", 1.25, func(t: float) -> float:
+		var u: float = t / 1.25
+		var ph: float = 16.0 * t + 26.0 * t * t
+		var tick: float = exp(-fposmod(ph, 1.0) * 9.0)
+		lc[0] = lerpf(lc[0], _noise(), 0.35)
+		return (lc[0] * 0.8 + sin(TAU * (190.0 + 130.0 * u) * t) * 0.5) * tick * lerpf(0.35, 0.9, u) * smoothstep(1.0, 0.9, u))
+	# and the ground taking the weight of it
+	var lth := [0.0]
+	_make("thump", 0.7, func(t: float) -> float:
+		lth[0] = lerpf(lth[0], _noise(), 0.10)
+		return (sin(TAU * (78.0 - 40.0 * t) * t) * 1.0 * exp(-t * 9.0) + lth[0] * 1.6 * exp(-t * 7.0)) * minf(t * 300.0, 1.0))
 	# leaves: a soft dry rustle
 	var lr := [0.0]
 	_make("rustle", 0.26, func(t: float) -> float:

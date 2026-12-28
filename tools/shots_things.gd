@@ -1,7 +1,7 @@
 extends Node
 ## Pictures of the things she touches: a cage being broken, foes going to ash, hearts, plants to cut, a bird in her arms,
 ## the shade of a cloud. Needs a window.
-##   ./godot --fixed-fps 60 --resolution 1280x720 --disable-vsync --path . res://tools/shots_things.tscn -- play [cage] [deaths] [hearts] [plants] [bird] [fps]
+##   ./godot --fixed-fps 60 --resolution 1280x720 --disable-vsync --path . res://tools/shots_things.tscn -- play [cage] [deaths] [hearts] [plants] [bird] [fps] [fell] [bush]
 ## They go to screens/things_*.png
 
 var main: Node
@@ -53,7 +53,7 @@ func _ready() -> void:
 	cam.far = 600.0
 	add_child(cam)
 	await main.goto("village", true)
-	for part: String in ["cage", "deaths", "hearts", "plants", "bird", "fps"]:
+	for part: String in ["cage", "deaths", "hearts", "plants", "bird", "fps", "fell", "bush"]:
 		if args.has(part):
 			await call("_" + part)
 	get_tree().quit()
@@ -237,3 +237,53 @@ func _fps() -> void:
 				await get_tree().process_frame
 			spent[turn % 2] += (Time.get_ticks_usec() - t0) / 1000.0 / 720.0
 		print("%s from %s: %.2f ms a frame (%.0f fps); without them %.2f ms (%.0f fps)" % [e[0], e[1], spent[0], 1000.0 / spent[0], spent[1], 1000.0 / spent[1]])
+
+
+## A tree on its way down, and a big bush in three blows.
+func _fell() -> void:
+	var t: WoodTree = null
+	for n in main.area.get_children():
+		if n is WoodTree and Vector2((n as Node3D).position.x, (n as Node3D).position.z).length() < 42.0 and (t == null or (n as WoodTree).girth() > t.girth()):
+			t = n
+	var p: Vector3 = t.global_position
+	var out := Vector3(-p.x, 0, -p.z).normalized()
+	var side := Vector3(out.z, 0, -out.x)
+	put(main.area.ground(p.x + out.x * 1.6, p.z + out.z * 1.6) + Vector3(0, 0.1, 0), p)
+	look(p + out * 4.5 + side * 8.0 + Vector3(0, 2.6, 0), p + Vector3(0, 2.2, 0) - out * 1.0, 55.0)
+	await frames(20)
+	await snap("fell_0")
+	while t.hp > 1:
+		put(main.area.ground(p.x + out.x * 1.6, p.z + out.z * 1.6) + Vector3(0, 0.1, 0), p)
+		await press("attack")
+		await frames(12)
+		if t.hp == 3:
+			await snap("fell_1")
+			look(p + out * 2.2 + side * 1.9 + Vector3(0, 1.2, 0), p + Vector3(0, 0.75, 0), 45.0)
+			await frames(2)
+			await snap("fell_notch")
+			look(p + out * 4.5 + side * 8.0 + Vector3(0, 2.6, 0), p + Vector3(0, 2.2, 0) - out * 1.0, 55.0)
+		await frames(24)
+	await press("attack")
+	for k in 9:
+		await frames(18)
+		await snap("fell_%d" % (k + 2))
+	look(p + out * 2.6 + side * 2.0 + Vector3(0, 1.4, 0), p + Vector3(0, 0.2, 0), 45.0)
+	await frames(120)
+	await snap("fell_stump")
+
+
+func _bush() -> void:
+	var b: Bush = null
+	for n in main.area.get_children():
+		if n is Bush and (n as Bush).hp == 3 and Vector2((n as Node3D).position.x, (n as Node3D).position.z).length() < 45.0:
+			b = n
+	var p: Vector3 = b.global_position
+	put(main.area.ground(p.x + 1.7, p.z) + Vector3(0, 0.1, 0), p)
+	look(p + Vector3(2.4, 1.9, 3.6), p + Vector3(0.4, 0.5, 0), 50.0)
+	await frames(20)
+	await snap("bush_0")
+	for k in 3:
+		await press("attack")
+		await frames(13)
+		await snap("bush_%d" % (k + 1))
+		await frames(30)

@@ -180,6 +180,7 @@ func build_terrain() -> void:
 		_land_arrays.clear()
 	var body := StaticBody3D.new()
 	body.name = "Land"
+	body.set_meta("terrain", true)
 	body.set_meta("nobake", true)
 	for k in _land_shapes.size():
 		var cs := CollisionShape3D.new()

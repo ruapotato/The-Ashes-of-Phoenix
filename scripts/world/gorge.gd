@@ -173,6 +173,7 @@ func _floor_and_walls() -> void:
 	for e: Array in L.walls[0]:
 		var body := StaticBody3D.new()
 		body.set_meta("nobake", true)
+		body.set_meta("terrain", true)
 		var mi := WorldProps.part(body, e[0], K.mat(e[2]))
 		if e[2] == "wall":
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED

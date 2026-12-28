@@ -98,20 +98,25 @@ func _giant(at: Vector2, tall: float, seed_: int) -> void:
 		var c: Color = tints[2 if (k2 + seed_) % 6 == 0 else k2 % 2]
 		var leaf: ShaderMaterial = _leaf(c)
 		var r: float = 4.2 + sin(k2 * 3.1 + seed_) * 0.8
-		WorldProps.part(b, n._canopy[k2 % 5], leaf, pts2[6] + Vector3(0, 1.4, 0), Vector3(r, r * 0.66, r), Vector3(0, a2, 0))
-		WorldProps.part(b, n._canopy[(k2 + 2) % 5], leaf, pts2[4] + Vector3(0, 2.4, 0), Vector3(r, r * 0.6, r) * 0.72, Vector3(0, a2 * 2.0, 0))
-	WorldProps.part(b, n._canopy[seed_ % 5], _leaf(tints[1]), Vector3(0, tall + 0.6, 0), Vector3(6.0, 4.0, 6.0))
+		WorldProps.part(b, _lump(k2), leaf, pts2[6] + Vector3(0, 1.4, 0), Vector3(r, r * 0.66, r), Vector3(0, a2, 0))
+		WorldProps.part(b, _lump(k2 + 2), leaf, pts2[4] + Vector3(0, 2.4, 0), Vector3(r, r * 0.6, r) * 0.72, Vector3(0, a2 * 2.0, 0))
+	WorldProps.part(b, _lump(seed_), _leaf(tints[1]), Vector3(0, tall + 0.6, 0), Vector3(6.0, 4.0, 6.0))
 	# shelf fungus up the trunk
 	for k3 in 6:
 		var a3: float = k3 * 1.9 + seed_ * 0.8
 		WorldProps.part(b, MeshKit.column([[0.0, 0.18, 0.18], [0.08, 0.48, 0.48], [0.14, 0.44, 0.44]], 12), n._bush_mats[2], Vector3(cos(a3) * 2.35, 1.8 + k3 * 0.55, sin(a3) * 2.35))
 
 
+## A lump of leaves for crowns four or five metres across: the leaves stay the size of leaves.
+func _lump(k: int) -> ArrayMesh:
+	return Foliage.clump(40 + k % 5, Foliage.BROAD, 0.14, 560)
+
+
 var _leaves: Dictionary = {}
 
 func _leaf(c: Color) -> ShaderMaterial:
 	if not _leaves.has(c):
-		_leaves[c] = Mats.toon(c, {"color2": c.darkened(0.5), "gradient": 1.0, "outline": 0.05, "outline_color": c.darkened(0.8), "rim": 0.3, "shade_soft": 0.12, "grain": 0.5, "grain_scale": 1.1})
+		_leaves[c] = Foliage.mat(c)
 	return _leaves[c]
 
 
@@ -333,7 +338,7 @@ func _giant_far(at: Vector2, y: float) -> void:
 		var top: float = y - foot.y + 7.0 + k * 1.3
 		var pts := MeshKit.bezier(o * 0.5 + Vector3(0, top, 0), o * 2.0 + Vector3(0, top + 0.4, 0), o * 3.6 + Vector3(0, top + 1.4, 0), o * 5.0 + Vector3(0, top + 2.6, 0), 5)
 		WorldProps.part(b, MeshKit.tube(pts, [0.42, 0.38, 0.32, 0.26, 0.18, 0.06], 6), _bark)
-		WorldProps.part(b, n._canopy[k], _leaf(Color(0.22, 0.45, 0.17)), pts[5] + Vector3(0, 0.8, 0), Vector3(3.2, 2.0, 3.2))
+		WorldProps.part(b, _lump(k), _leaf(Color(0.22, 0.45, 0.17)), pts[5] + Vector3(0, 0.8, 0), Vector3(3.2, 2.0, 3.2))
 
 
 # ---------------------------------------------------------------- huts, lamps, people

@@ -190,7 +190,7 @@ func _colliders() -> void:
 			cut += 1
 	_look(Vector3(1.5, 3.0, 12.5), Vector3(1.5, 0.5, 4.0))
 	tiles.append(await _snap(8))
-	print("colliders: ", cut, " of 6 bushes were small enough to cut")
+	print("colliders: ", cut, " bushes struck once")
 	_sheet(tiles, 2, "props_colliders.png")
 
 

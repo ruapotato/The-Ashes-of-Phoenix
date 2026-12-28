@@ -494,7 +494,7 @@ func _nestwood() -> void:
 			continue
 		placed += 1
 		var s: float = rng.randf_range(2.4, 3.4)
-		f.tree(x, z, s, placed % 3)
+		f.tree(x, z, s, placed % 3, false)
 		# an old nest in the crook of every crown, empty
 		var crown: Node3D = f._crowns[f._crowns.size() - 1]
 		_nest_crowns.append(crown)
