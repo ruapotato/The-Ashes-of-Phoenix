@@ -454,6 +454,12 @@ func _plan() -> void:
 		var free: bool = f.get_world_3d().direct_space_state.intersect_shape(sq, 1).is_empty()
 		var q := PhysicsRayQueryParameters3D.create(r.back + Vector3(0, 0.3, 0), r.back - Vector3(0, 1.0, 0), 1)
 		ok("the place %s puts her back to is clear, and a floor" % r.id, free and not f.get_world_3d().direct_space_state.intersect_ray(q).is_empty())
+	# nothing to be picked up lies out in the dark behind a wall
+	var lost: Array[String] = []
+	for s: Node in f.find_children("*", "Sunstone", true, false):
+		if not f.in_keep((s as Node3D).global_position):
+			lost.append(str((s as Node3D).global_position.snappedf(0.1)))
+	ok("every sunstone lies inside a room", lost.is_empty(), str(lost))
 
 
 # ---------------------------------------------------------------- y 18

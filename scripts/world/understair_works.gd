@@ -304,7 +304,7 @@ func _bearers_court() -> void:
 	var r: Room = enter("bearers")
 	r.back = Vector3(4.6, 0.3, -38.0)
 	lock_bier = way_lock("well1", "bearers", "l_bier", 0.35)
-	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here. But there are three bells in the bell workshop, to the east.")
+	not_before(lock_bier, func() -> bool: return done("k3") or GameState.has_item("breath"), "THE BEARERS ARE NOT HERE.\n\nPLEASE RING.\n\nThere is no bell here.")
 	bier_in = way_door("well1", "bearers", false, 0.85)
 	for k in 8:
 		var a: float = TAU * k / 8.0 + 0.39
@@ -378,7 +378,7 @@ func _cradle() -> void:
 	_part(_root, MeshKit.column([[0.0, 1.9, 1.9], [0.10, 1.8, 1.8], [0.11, 0.01, 0.01]], 28), stone("bier"), Vector3(27.8, -0.09, -16.8))
 	for k in 10:
 		var a: float = -1.2 + 2.4 * k / 9.0
-		candles(Vector3(25.0 + cos(a) * 3.2, 0, -19 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
+		candles(Vector3(27.4 + cos(a) * 3.2, 0, -16.8 + sin(a) * 4.4), 4, k + 80, "bier", k == 4)
 	lay_out("bearer", UnderStairFolk.new("bearer"), Vector3(22.8, 0.05, -21.0), 0.6)
 	_part(_root, MeshKit.round_box(Vector3(2.4, 0.12, 1.4), 0.04, 0.03), stone("bier"), Vector3(22.8, 0.0, -21.0)).rotation.y = 0.2
 	cradle_plate = plate(Vector3(20.4, 0, -16.8), "dead", 1.05)
@@ -622,7 +622,7 @@ func _scales() -> void:
 		_part(_root, MeshKit.ring(1.95, 1.95, Vector2(0.14, 0.05), 40, 6), brass(), Vector3(at.x, 0.01, at.z))
 	hook_it = lever(Vector3(-22.0, 0, -82.0), -PI * 0.5 - 0.5, "Hook the chain on", func() -> void:
 		if hooked:
-			tell("The chain is already hooked on. The lamp will go up when someone heavy stands on the other plate.")
+			tell("The chain is already hooked on.")
 			return
 		hooked = true
 		mark("hook")
