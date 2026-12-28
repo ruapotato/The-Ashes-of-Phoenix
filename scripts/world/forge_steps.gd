@@ -425,7 +425,7 @@ func _tick_hammers(delta: float, ember: EmberPlayer) -> void:
 			var from: Vector3 = at
 			if absf(p.x if size.x < size.z else p.z) < 0.1:
 				from += Vector3(0.5, 0, 0) if size.x < size.z else Vector3(0, 0, 0.5)
-			ember.hurt(1, Vector3(from.x if size.x < size.z else ember.global_position.x, 0, from.z if size.x > size.z else ember.global_position.z))
+			ember.hurt(1, Vector3(from.x if size.x < size.z else ember.global_position.x, 0, from.z if size.x > size.z else ember.global_position.z), true)
 		var down: bool = t >= RISE + HOLD + SHIVER + FALL
 		if down and not bool(h["down"]) and near:
 			Sfx.play("stone", -7.0, 0.62)
@@ -665,7 +665,7 @@ func _tick_casting(delta: float, ember: EmberPlayer) -> void:
 	_hot_mat.set_shader_parameter("emission", col)
 	_hot_light.light_energy = 0.6 + k * 1.6
 	if k > 1.5 and ember.is_on_floor() and on_channel(ember.global_position):
-		ember.hurt(1, ember.global_position + Vector3(ember.velocity.x, 0, ember.velocity.z).normalized() * 0.4 + Vector3(0.05, 0, 0))
+		ember.hurt(1, ember.global_position + Vector3(ember.velocity.x, 0, ember.velocity.z).normalized() * 0.4 + Vector3(0.05, 0, 0), true)
 
 
 func on_channel(p: Vector3) -> bool:

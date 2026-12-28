@@ -326,8 +326,9 @@ func caught_in_time() -> bool:
 	return _caught == Engine.get_physics_frames()
 
 
-## Called by enemies. Knocks Ember back and grants a moment of invulnerability.
-func hurt(amount: int, from: Vector3) -> void:
+## Called by enemies. Knocks Ember back and grants a moment of invulnerability. A raised shield stops it if it comes from in
+## front of her; not if there is no shutting it out (`plain`: a floor of fire, icy water, a hammer from above).
+func hurt(amount: int, from: Vector3, plain: bool = false) -> void:
 	if dying or _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0:
 		return
 	_fire_wait = 2.0
@@ -342,7 +343,7 @@ func hurt(amount: int, from: Vector3) -> void:
 			mount.call("eject")
 		_check_alive()
 		return
-	if guarding and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
+	if guarding and not plain and toward.length() > 0.01 and global_basis.z.dot(toward.normalized()) > 0.15:
 		# caught on the shield: no harm done, just a shove
 		_caught = Engine.get_physics_frames() if _guard_up <= MirrorPlate.IN_TIME and GameState.has_item("mirror") else -1
 		_guard_t = 0.35
@@ -650,7 +651,7 @@ func fall_hurt() -> void:
 
 ## Something sharp that she walked into: quarters of a heart, and a small push along `away`.
 func prick(quarters: int, away: Vector3) -> void:
-	if _invuln > 0.0 or frozen or _ash > 0.0 or is_mounted() or GameState.message_text != "":
+	if _invuln > 0.0 or _guard_t > 0.0 or frozen or _ash > 0.0 or is_mounted() or GameState.message_text != "":
 		return
 	_end_moves()
 	_invuln = 0.7

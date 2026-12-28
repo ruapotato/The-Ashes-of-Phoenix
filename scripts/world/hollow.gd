@@ -517,7 +517,7 @@ func _tick_flood(ember: EmberPlayer, delta: float) -> void:
 		ember.velocity.z = v.y
 		if _bite > 2.2:
 			_bite = 0.6
-			ember.hurt(1, ember.global_position + ember.global_basis.z)
+			ember.hurt(1, ember.global_position + ember.global_basis.z, true)
 	else:
 		_bite = maxf(0.0, _bite - delta * 2.0)
 

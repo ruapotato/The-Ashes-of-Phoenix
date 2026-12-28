@@ -242,7 +242,7 @@ func _build_court() -> void:
 			return
 		var ember: EmberPlayer = player()
 		if ember != null and absf(ember.global_position.x) < 2.3 and absf(ember.global_position.z - COURT.z) < 0.9 and here == "court":
-			ember.hurt(1, ember.global_position + Vector3(0, 0, 1))
+			ember.hurt(1, ember.global_position + Vector3(0, 0, 1), true)
 		if boss != null and is_instance_valid(boss) and boss_state == 1:
 			boss.stones())
 	# what is left round the edge of a garrison: braziers still lit, colours on their poles

@@ -88,6 +88,8 @@ func _wake() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return      # the world holds its breath while she reads
 	_t += delta
 	_hurt = maxf(0.0, _hurt - delta)
 	_bite = maxf(0.0, _bite - delta)

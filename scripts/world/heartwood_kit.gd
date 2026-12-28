@@ -1280,7 +1280,7 @@ func put_back(ember: EmberPlayer, at: Vector3, hurts: bool) -> void:
 	ember.velocity = Vector3.ZERO
 	if hurts and GameState.hearts > 1:
 		ember._invuln = 0.0
-		ember.hurt(1, at + ember.global_basis.z)
+		ember.hurt(1, at + ember.global_basis.z, true)
 		ember.velocity = Vector3.ZERO
 
 

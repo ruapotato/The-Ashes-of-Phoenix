@@ -49,6 +49,8 @@ class Glob extends Node3D:
 		add_child(mi)
 
 	func _physics_process(delta: float) -> void:
+		if GameState.message_text != "":
+			return
 		_life -= delta
 		var step: Vector3 = vel * delta
 		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + step, 1)

@@ -56,6 +56,8 @@ func take_hit(from: Node3D, dmg: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.message_text != "":
+		return      # the world holds its breath while she reads
 	_t += delta
 	_sting = maxf(0.0, _sting - delta)
 	_core.scale = Vector3.ONE * (0.2 + sin(_t * 5.0) * 0.02)
