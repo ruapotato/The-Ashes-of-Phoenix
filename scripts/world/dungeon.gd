@@ -539,6 +539,22 @@ func _block(size: Vector3, pos: Vector3, mat: Material, collide: bool = true) ->
 	return body
 
 
+## Something for the camera alone to feel: for posts and shelves on a wall that are only looks. Backed up into one, it would
+## show nothing but the inside of its dark edge.
+func eye_box(size: Vector3, at: Vector3, yaw: float = 0.0) -> void:
+	var eye := StaticBody3D.new()
+	eye.collision_layer = FollowCamera.ONLY_CAMERA
+	eye.collision_mask = 0
+	eye.position = at
+	eye.rotation.y = yaw
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	eye.add_child(cs)
+	_root.add_child(eye)
+
+
 ## The stone for a wall set across a corner. `way`: the product of the corner's two sides (+1 where the wall runs along x = -z):
 ## there the moss pattern, which is laid along x + z, would be drawn out into long streaks.
 func across(mat: ShaderMaterial, way: float) -> ShaderMaterial:

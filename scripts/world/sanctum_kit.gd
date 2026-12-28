@@ -503,6 +503,7 @@ func _cut_corners(x0: float, x1: float, z_south: float, z_north: float, cut: flo
 			_corner_dress(mid + Vector3(0, low, 0), atan2(-out.x, -out.z), long, cornice)
 		for e: Vector3 in [a, b]:
 			_part(_root, MeshKit.column([[0.0, 0.40, 0.40], [0.4, 0.30, 0.30], [high - low - 0.5, 0.26, 0.26], [high - low, 0.40, 0.40]], 10), _trim, e + Vector3(0, low, 0))
+			eye_box(Vector3(0.62, high - low, 0.62), e + Vector3(0, (low + high) * 0.5, 0), yaw)
 
 
 ## The slanting wall of a cut corner, when it is a long one: an arch on two half-pillars, a cloth in it, and a fire each side.

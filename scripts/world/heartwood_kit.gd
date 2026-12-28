@@ -647,6 +647,11 @@ func _grow_way(hl: Dictionary) -> void:
 
 func _mouth(at: Callable, s: float, into: float, w: float, h: float, foot: float, wing: String, big: bool) -> void:
 	var fat: float = 0.30 if big else 0.10
+	if big:
+		for side: float in [-1.0, 1.0]:
+			eye_box(Vector3(1.0, h + 0.5, 1.0), at.call(side * (w + 0.46), foot + (h + 0.5) * 0.5, s + into * 0.2))
+			# (over her head the two sides lean in towards each other)
+			eye_box(Vector3(1.0, h - foot - 1.3, 1.0), at.call(side * (w * 0.74 + 0.5), foot + 1.8 + (h - foot - 1.3) * 0.5, s + into * 0.2))
 	for k in (3 if big else 1):
 		var pts := PackedVector3Array()
 		var rad: Array = []

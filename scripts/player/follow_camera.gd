@@ -177,7 +177,20 @@ func _reach(y: float, p: float, far: float) -> float:
 		# she is so close to something that it already touches the ball: then every way looks shut. A smaller one gets out.
 		q.shape = _pea
 		free = get_world_3d().direct_space_state.cast_motion(q)[0] * far
-	return maxf(0.0, free - 0.05)
+	# (a ball that touches something from the start does not feel it at all, and would go straight on through: a ray does)
+	var ray := PhysicsRayQueryParameters3D.create(global_position, global_position + q.motion, q.collision_mask, _skip)
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		free = minf(free, global_position.distance_to(hit["position"]) - 0.09)
+	free = maxf(0.0, free - 0.05)
+	# (she may be standing half in a post that only the camera feels; it must not come to rest in there)
+	if free > 0.0:
+		var spot := PhysicsPointQueryParameters3D.new()
+		spot.position = global_position + q.motion.normalized() * free
+		spot.collision_mask = ONLY_CAMERA
+		if not get_world_3d().direct_space_state.intersect_point(spot, 1).is_empty():
+			return 0.0
+	return free
 
 
 ## The least it has to turn (x) and climb (y) for a view from at least `need` away; failing that, the furthest there is.
@@ -199,6 +212,15 @@ func _best_view(need: float, may_turn: bool = true) -> Vector2:
 				best_cost = cost
 				best = Vector2(side, up)
 	return best
+
+
+## Is what has come between them only a post, with a clear view past it on one side or the other? (Behind a wall there is
+## nothing to wait for: held out there, the camera would show the inside of the stone for a quarter of a second.)
+func _slim() -> bool:
+	for side: float in [0.45, -0.45]:
+		if _reach(yaw + side, maxf(pitch + _lift, -1.35), distance * _zoom) > _out - 0.8:
+			return true
+	return false
 
 
 func _place() -> void:
@@ -271,7 +293,7 @@ func _process(delta: float) -> void:
 			_swing -= turn
 		var far: float = _reach(yaw, maxf(pitch + _lift, -1.35), distance * _zoom)
 		# (a post going by between them is let go by: it is no reason to rush up to her and back again)
-		_cut_t = _cut_t + delta if far < 1.8 and far < _out - 0.8 else 0.0
+		_cut_t = _cut_t + delta if far < 1.8 and far > 0.0 and far < _out - 0.8 and _align == INF and _slim() else 0.0
 		if far >= _out:
 			_out = lerpf(_out, far, 1.0 - exp(-6.0 * delta))
 		elif _cut_t == 0.0 or _cut_t > 0.28:

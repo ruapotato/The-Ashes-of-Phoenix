@@ -142,6 +142,7 @@ func walls(x0: float, x1: float, zs: float, zn: float, y0: float, h: float, door
 			if cuts.any(func(q: Array) -> bool: return absf(float(q[0]) - at) < 2.8):
 				continue
 			sh._part(sh._root, MeshKit.column([[minf(y0, foot), 0.36, 0.36], [minf(y0, foot) + 0.4, 0.27, 0.27], [h - 0.9, 0.24, 0.24], [h - 0.5, 0.36, 0.36]], 10), sh._trim, Vector3(at, 0, face) if along_x else Vector3(face, 0, at))
+			sh.eye_box(Vector3(0.66, h - 0.5 - minf(y0, foot), 0.66), (Vector3(at, 0, face) if along_x else Vector3(face, 0, at)) + Vector3(0, (h - 0.5 + minf(y0, foot)) * 0.5, 0))
 		sh._block(Vector3(to - from, 0.4, 0.44) if along_x else Vector3(0.44, 0.4, to - from), Vector3((from + to) * 0.5, h - 0.4, face) if along_x else Vector3(face, h - 0.4, (from + to) * 0.5), sh._trim, false)
 
 

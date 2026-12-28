@@ -615,6 +615,7 @@ func build_casting() -> void:
 		var c: float = a + PI / 12.0
 		var foot: Vector3 = CAST + Vector3(cos(c), 0, sin(c)) * (CAST_R / cos(PI / 12.0) - 0.15)
 		f._part(f._root, MeshKit.tube(PackedVector3Array([foot, foot + Vector3(0, h - 1.6, 0), foot.lerp(CAST, 0.3) + Vector3(0, h + 0.7, 0), foot.lerp(CAST, 0.7) + Vector3(0, h + 2.0, 0), CAST + Vector3(0, h + 2.3, 0)]), [0.42, 0.38, 0.34, 0.3, 0.34], 8, Vector3(-sin(c), 0, cos(c))), f._trim, Vector3.ZERO)
+		f.eye_box(Vector3(0.86, h - 1.6, 0.86), foot + Vector3(0, (h - 1.6) * 0.5, 0), -c)
 	f._block(Vector3(30, 0.4, 30), CAST + Vector3(0, h + 2.6, 0), f._roof_mat, false)
 	# the channels: a cross and a ring, let into the floor
 	_hot_mat = Mats.toon(Color(0.24, 0.12, 0.09), {"emission": Color(0.1, 0.02, 0.0), "outline": 0.0, "grain": 0.5, "grain_scale": 1.2, "kind": "char"})

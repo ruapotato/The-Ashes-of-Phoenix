@@ -335,6 +335,7 @@ func _shell(x0: float, x1: float, zs: float, zn: float, gaps: Dictionary = {}, f
 				var at: float = from + span * i / bays
 				if not _near_cut(cuts, at, 2.9):
 					_part(self, MeshKit.column([[0.0, 0.42, 0.42], [0.4, 0.42, 0.42], [0.55, 0.29, 0.29], [h - 1.1, 0.26, 0.26], [h - 0.75, 0.40, 0.40], [h - 0.5, 0.40, 0.40]], 10), _trim, Vector3(at, 0, face + inward * 0.12) if along_x else Vector3(face + inward * 0.12, 0, at))
+					eye_box(Vector3(0.72, h - 0.5, 0.72), Vector3(at, (h - 0.5) * 0.5, face + inward * 0.12) if along_x else Vector3(face + inward * 0.12, (h - 0.5) * 0.5, at))
 	_fill(Vector3(cx, h * 0.72, cz), maxf(w, l) * 0.85)
 
 
@@ -1197,6 +1198,7 @@ func _build_loft() -> void:
 		_block(Vector3(5.2, 0.9, 0.7), Vector3(sx0, 0.45, z + out * 0.2), wood)
 		for y: float in [0.95, 1.75, 2.55, 3.2]:
 			_block(Vector3(5.4, 0.1, 0.8), Vector3(sx0, y, z + out * 0.2), wood, false)
+		eye_box(Vector3(5.4, 2.4, 0.8), Vector3(sx0, 2.1, z + out * 0.2))
 		# the keeper's scrolls and jars
 		for row in 3:
 			for k in 11:
