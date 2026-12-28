@@ -21,10 +21,11 @@ class DeadNest extends StaticBody3D:
 		add_child(cs)
 		var g := RandomNumberGenerator.new()
 		g.seed = 12
+		var straw: ShaderMaterial = HeartwoodKit._no_near_line(WorldProps.mat("nest").duplicate())      # (they stick out past the box, and the camera gets in among them)
 		for i in 11:
 			var mi := MeshInstance3D.new()
 			mi.mesh = HeartwoodKit._nest_mesh()
-			mi.material_override = WorldProps.mat("nest")
+			mi.material_override = straw
 			mi.position = Vector3(g.randf_range(-0.8, 0.8) * half.x, size.y * (i + 0.3) / 12.0, g.randf_range(-0.5, 0.5) * half.z)
 			mi.scale = Vector3.ONE * g.randf_range(0.8, 1.35)
 			mi.rotation = Vector3(g.randf_range(-1.2, 1.2), g.randf() * TAU, g.randf_range(-1.2, 1.2))

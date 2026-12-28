@@ -150,6 +150,20 @@ func wood(wing: String = "gallery") -> ShaderMaterial:
 		return Mats.toon((w["light"] as Color).lerp(w["dark"], 0.35), {"color2": (w["light"] as Color), "gradient": 0.6, "outline": 0.012, "grain": 0.24, "grain_scale": 5.5, "shade_soft": 0.12}))
 
 
+## The same for the roots round a doorway and under a winding ramp: the camera can be squeezed in among those.
+func mouth_wood(wing: String) -> ShaderMaterial:
+	return _mat("mouth_" + wing, func() -> ShaderMaterial:
+		return _no_near_line(wood(wing).duplicate()))
+
+
+## Its outline is left out where the camera is right against it, or the inside of that would fill the screen.
+static func _no_near_line(m: ShaderMaterial) -> ShaderMaterial:
+	var ink: ShaderMaterial = (m.next_pass as ShaderMaterial).duplicate()
+	ink.shader = load("res://shaders/outline_near.gdshader")
+	m.next_pass = ink
+	return m
+
+
 func door_wood() -> ShaderMaterial:
 	return _mat("door", func() -> ShaderMaterial: return Mats.toon(Color(0.40, 0.23, 0.13), {"color2": Color(0.56, 0.36, 0.20), "gradient": 1.0, "outline": 0.014, "grain": 0.5, "grain_scale": 4.0}))
 
@@ -701,7 +715,7 @@ func _mouth(at: Callable, s: float, into: float, w: float, h: float, foot: float
 			pts.append(at.call(w + 0.6 + 0.4 * k, foot - 0.05, s + into * (0.8 + 0.25 * k)))
 			rad.insert(0, 0.08)
 			rad.append(0.08)
-		_part(_root, MeshKit.tube(pts, rad, 8, Vector3.UP), wood(wing), Vector3.ZERO)
+		_part(_root, MeshKit.tube(pts, rad, 8, Vector3.UP), mouth_wood(wing), Vector3.ZERO)
 
 
 # ====================================================================== sap
@@ -902,7 +916,7 @@ func shelves(r: Room, a: float, y: float, n: int, size: float, c: Color, shine: 
 	var hold := Node3D.new()
 	hold.transform = wall_spot(r, a, 0.12, y)
 	_root.add_child(hold)
-	var m := _mat("fung_%s_%d" % [c.to_html(), int(shine * 10.0)], func() -> ShaderMaterial: return Mats.toon(c, {"color2": c.lightened(0.5), "gradient": 1.0, "emission": Color(c.r, c.g, c.b) * shine, "outline": 0.01, "grain": 0.3, "grain_scale": 7.0}))
+	var m := _mat("fung_%s_%d" % [c.to_html(), int(shine * 10.0)], func() -> ShaderMaterial: return _no_near_line(Mats.toon(c, {"color2": c.lightened(0.5), "gradient": 1.0, "emission": Color(c.r, c.g, c.b) * shine, "outline": 0.01, "grain": 0.3, "grain_scale": 7.0})))
 	for i in n:
 		var s: float = size * (1.0 - 0.13 * i) * (0.85 + 0.3 * absf(sin(i * 2.7 + a)))
 		var mi := _part(hold, _fungus_mesh(), m, Vector3(sin(i * 2.1 + a) * size * 0.75, i * size * 0.52, 0.0), Vector3(s, s, s))
@@ -1501,7 +1515,7 @@ func winding(c: Vector2, r0: float, r1: float, a0: float, a1: float, y0: float, 
 			var u: float = float(i) / n
 			var a: float = lerpf(a0, a1, u)
 			pts.append(Vector3(c.x + cos(a) * (r0 + 0.35), lerpf(y0, y1, minf(u / 0.92, 1.0)) - 0.42 + 0.06 * sin(a * 6.0), c.y + sin(a) * (r0 + 0.35)))
-		var rail := _part(_root, MeshKit.tube(pts, _same(0.24, n + 1), 8, Vector3.UP), wood(wing), Vector3.ZERO)
+		var rail := _part(_root, MeshKit.tube(pts, _same(0.24, n + 1), 8, Vector3.UP), mouth_wood(wing), Vector3.ZERO)
 		parts.append(rail)
 
 
