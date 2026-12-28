@@ -1,8 +1,8 @@
 extends Node
 ## Sets her down on a grid of points all over an area and tries to walk away from each, four ways, jumping. Says where she
 ## falls through the ground, and where nothing moves her.
-##   ./godot --headless --fixed-fps 60 --path . res://tools/test_drop.tscn -- play area=village [step=8] [reach=70] [x0= x1= z0= z1=]
-## `reach`: only points this near the middle. Prints one FOUND line per place and a count at the end.
+##   ./godot --headless --fixed-fps 60 --path . res://tools/test_drop.tscn -- play area=village [step=8] [reach=70] [top=80] [x0= x1= z0= z1=]
+## `reach`: only points this near the middle. `top`: how high the line down to the ground begins (under a roof or a rim). Prints one FOUND line per place and a count at the end.
 
 var main: Node
 var ember: EmberPlayer
@@ -13,11 +13,14 @@ func _ready() -> void:
 	var step := 8.0
 	var reach := 70.0
 	var box := [-1e9, 1e9, -1e9, 1e9]
+	var top := 80.0
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("area="):
 			area = a.substr(5)
 		elif a.begins_with("step="):
 			step = float(a.substr(5))
+		elif a.begins_with("top="):
+			top = float(a.substr(4))
 		elif a.begins_with("reach="):
 			reach = float(a.substr(6))
 		for k in 4:
@@ -43,7 +46,7 @@ func _ready() -> void:
 			var p := Vector2(x, z - step)
 			if p.length() > reach:
 				continue
-			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 80.0, p.y), Vector3(p.x, -40.0, p.y), 1, [ember.get_rid()]))
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.y), Vector3(p.x, -40.0, p.y), 1, [ember.get_rid()]))
 			if hit.is_empty():
 				continue
 			if main.area_name != area or main._busy:
