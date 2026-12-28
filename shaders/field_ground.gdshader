@@ -141,7 +141,7 @@ void fragment() {
 	}
 	// ---- far off, where the small patterns are gone: ribs and gullies down whatever is steep, and a hint of its beds,
 	// so that the hills round the rim are hills and not smooth lumps
-	float steep_far = smoothstep(55.0, 130.0, far) * smoothstep(0.975, 0.86, n.y);
+	float steep_far = smoothstep(80.0, 190.0, far) * smoothstep(0.975, 0.86, n.y);
 	if (steep_far > 0.0) {
 		vec3 an2 = abs(n);
 		vec2 q = an2.x > an2.z ? wp.zy : wp.xy + 31.0;
@@ -150,9 +150,9 @@ void fragment() {
 		float gully = noise(vec2(q.x * 0.21 + 5.0, q.y * 0.035));
 		float by = wp.y * 0.16 + noise(wp.xz * 0.03) * 2.2 + (wp.x + wp.z) * 0.012;
 		float bedline = smoothstep(0.0, 0.2, fract(by)) * smoothstep(0.45, 0.65, noise(vec2(q.x * 0.03, floor(by) * 3.7)));
-		// drawn, not smudged: each rib has a lit side and a side in shade, and the gullies are lines
-		float relief = mix(0.70, 1.08, smoothstep(0.43, 0.53, rib)) * mix(1.0, 0.86 + 0.20 * hash(vec2(floor(by), 5.0)), bedline * 0.6);
-		relief *= 1.0 - 0.42 * smoothstep(0.045, 0.01, abs(gully - 0.5));
+		// each rib has a lit side and a side in shade, and here and there a gully is a line
+		float relief = mix(0.80, 1.06, smoothstep(0.34, 0.62, rib)) * mix(1.0, 0.86 + 0.20 * hash(vec2(floor(by), 5.0)), bedline * 0.6);
+		relief *= 1.0 - 0.24 * smoothstep(0.045, 0.01, abs(gully - 0.5)) * smoothstep(0.35, 0.6, noise(wp.xz * 0.02 + 11.0));
 		col *= mix(1.0, relief, steep_far);
 	}
 	ALBEDO = col;

@@ -130,6 +130,17 @@ func _shot(name_: String, e: PackedFloat64Array, ride: bool) -> void:
 		for en: Node in get_tree().get_nodes_in_group("enemy"):
 			en.process_mode = Node.PROCESS_MODE_DISABLED
 		await get_tree().physics_frame
+	if OS.get_cmdline_user_args().has("smash"):
+		# the nearest barrel or crate gets its two blows, and the picture is taken while the pieces are in the air
+		var best: Breakable = null
+		for n: Node in get_tree().get_nodes_in_group("breakable"):
+			if best == null or (n as Breakable).global_position.distance_to(g) < best.global_position.distance_to(g):
+				best = n
+		if best != null:
+			best.take_hit(p, 1)
+			best.take_hit(p, 1)
+			for i in 14:
+				await get_tree().physics_frame
 	if ride:
 		cam.global_position.y += 1.1
 	await RenderingServer.frame_post_draw
