@@ -102,3 +102,16 @@ static func mark(on: CanvasItem, size: Vector2, a: float = 1.0) -> void:
 		var k: float = 1.0 - i / 9.0
 		var r: float = t * 3.4 - i * 0.30
 		on.draw_circle(c + Vector2(cos(r), sin(r)) * 25.0, 1.0 + 2.6 * k, Color(1.0, 0.45 + 0.35 * k, 0.12 + 0.2 * k, a * k * k))
+
+
+## The mark for those who lay a sheet of their own over the screen while she is taken somewhere (Rematch, the ending): it turns on
+## top of that, whenever the Hud says that a place is being made.
+static func mark_over(layer: CanvasLayer, hud: Control) -> void:
+	var m := Control.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.draw.connect(func() -> void:
+		if bool(hud.get("loading")):
+			mark(m, m.size))
+	layer.add_child(m)
+	layer.get_tree().process_frame.connect(m.queue_redraw)
