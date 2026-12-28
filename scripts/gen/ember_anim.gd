@@ -2000,7 +2000,8 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		m._swing_lock(m.hair_back[i], out, d)
 	for i in m.hair_front.size():
 		var sp: Vector3 = swing[i % 3] * 0.6
-		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, sp.z - 0.10 * maxf(g, stream) - lift * 0.5 - thrown * 0.18 - stir * sin(time * 1.7 + i)))
+# (they lie before her shoulders: the wind of a run may stir them, but not press them back into her chest)
+		m._swing_lock(m.hair_front[i], m._hair_front_out[i], Vector2(sp.x, maxf(sp.z - 0.10 * stream - lift * 0.5 - thrown * 0.18, -0.02 - thrown * 0.18) + 0.09 * g * (1.0 - air) - stir * sin(time * 1.7 + i)))
 
 	m._jiggle(m._m_torso, m.torso, EmberModel.BUST_CENTER, m._bust_springs, EmberModel.BUST_LIMIT, delta)
 
