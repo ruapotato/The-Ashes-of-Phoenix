@@ -242,10 +242,14 @@ func _show_title() -> void:
 	_orbit_title(0.0)
 	_title_cam.make_current()
 	_update_audio()
-	hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
-	hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
+	# (only one of the three is ever chosen: the other two are still joined if the title comes up again)
+	if not hud.menu.continue_chosen.is_connected(_on_continue):
+		hud.menu.continue_chosen.connect(_on_continue, CONNECT_ONE_SHOT)
+	if not hud.menu.new_game_chosen.is_connected(_on_new_game):
+		hud.menu.new_game_chosen.connect(_on_new_game, CONNECT_ONE_SHOT)
 	hud.menu.unbuilt = UNBUILT
-	hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
+	if not hud.menu.chapter_chosen.is_connected(_on_chapter):
+		hud.menu.chapter_chosen.connect(_on_chapter, CONNECT_ONE_SHOT)
 	create_tween().tween_property(hud.menu, "fade", 0.0, 1.2)
 
 
@@ -336,14 +340,14 @@ func _wake_up() -> void:
 	cam.make_current()
 	create_tween().tween_property(cam, "position", cam.position + out * 0.5 + Vector3(0, 0.25, 0), 9.0).set_trans(Tween.TRANS_SINE)
 	await create_tween().tween_property(hud, "fade", 0.0, 1.8).finished
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.0, false).timeout
 	await _read(WAKE_WORDS)
 	player.model.play("wake")
 	var up: Vector3 = at + Vector3(0, 1.2, 0)
 	var tw := create_tween()
 	var from: Vector3 = at + Vector3(0, 0.25, 0)
 	tw.tween_method(func(k: float) -> void: cam.look_at(from.lerp(up, k), Vector3.UP), 0.0, 1.0, 1.6).set_trans(Tween.TRANS_SINE)
-	await get_tree().create_timer(WAKE_TIME).timeout
+	await get_tree().create_timer(WAKE_TIME, false).timeout
 	# the view draws back from her face, and comes round behind her
 	rig.pitch = -0.22
 	rig.yaw = player.rotation.y + PI
@@ -372,7 +376,8 @@ func _read(words: String) -> void:
 	GameState.show_message(words)
 	await get_tree().process_frame
 	while GameState.message_text != "":
-		if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
+		# (not while the pause menu is up: the button that picks from it is not also turning this page)
+		if not get_tree().paused and Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
 			GameState.clear_message()
 		await get_tree().process_frame
 
@@ -412,6 +417,8 @@ func _watch_fights(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if Settings.probing:
+		Settings.probe(_busy or area == null or hud.cards_on or hud.fade > 0.5 or hud.menu.fade > 0.5)
 	if _title_cam:
 		_orbit_title(delta)
 	if area != null and is_instance_valid(area) and area.mood == "dungeon":
@@ -520,6 +527,8 @@ func apply_graphics() -> void:
 	var g: Dictionary = Settings.look()
 	_env.ssao_enabled = bool(g["ssao"])
 	_sun.directional_shadow_max_distance = float(g["shadow"])
+	# every slice of the sun's shadow draws all that casts one again: Low has one slice
+	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if int(g["splits"]) > 1 else DirectionalLight3D.SHADOW_ORTHOGONAL
 
 
 func respawn() -> void:

@@ -250,7 +250,9 @@ func _huts() -> void:
 	emblem.rotation.x = -0.25
 	emblem.scale = Vector3.ONE * 1.5
 	holder.add_child(emblem)
-	EmberModel.new().build_shield(emblem)
+	var em := EmberModel.new()
+	em.build_shield(emblem)
+	em.free()                      # (a whole girl was left lying about, out of the tree, at every arrival)
 	var step: Array = doorstep(3)
 	var sp: Vector2 = (step[0] as Vector2) + Vector2(cos(float(step[1])), -sin(float(step[1]))) * 2.0
 	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields, repairs and hot forge-tea.")

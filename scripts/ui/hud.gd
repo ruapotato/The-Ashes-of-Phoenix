@@ -51,6 +51,8 @@ var _tip_gap := 1.5
 var _tip_from := Vector3.ZERO
 var _tip_walked := 0.0
 
+const HEARTS_ACROSS := 10
+const HEART_ROW := 38.0
 const TOAST_TIME := 3.5
 const GOAL_FLASH := 4.0
 const TIP_MAX := 18.0
@@ -85,6 +87,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS       # the menus pause the game, not the HUD
+	add_to_group("hud")
 	_toast_seen = GameState.toast_serial
 	tips_on = not Settings.testing()
 	minimap = Minimap.new()
@@ -246,6 +249,13 @@ func close_pause() -> void:
 	queue_redraw()
 
 
+## The controller she was being played with has gone (its lead pulled, its battery flat): the game waits in the pause
+## menu. Not over a shop or the map, which have stopped the game already.
+func pad_lost() -> void:
+	if not get_tree().paused:
+		open_pause()
+
+
 ## The title screen: the same menu, in its title dress, over whatever main is showing behind.
 func show_title(has_save: bool) -> void:
 	title_mode = true
@@ -394,8 +404,12 @@ func _tips(delta: float) -> void:
 		_tip_gap = 1.2
 
 
+var _goal_box := Rect2()
+
+
 func _draw_goal(w: float) -> void:
 	var goal: String = _goal_shown
+	_goal_box = Rect2()
 	if goal == "":
 		return
 	var font: Font = ThemeDB.fallback_font
@@ -405,6 +419,7 @@ func _draw_goal(w: float) -> void:
 	var th: float = font.get_multiline_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, maxw, 16).y
 	var flash: float = clampf(_goal_t / 1.2, 0.0, 1.0) * (0.6 + 0.4 * sin(_goal_t * 7.0))
 	var box := Rect2(w - tw - 86.0, 20.0, tw + 62.0, th + 34.0)
+	_goal_box = box
 	if flash > 0.0:
 		draw_rect(box.grow(4.0 + flash * 2.0), Color(1.0, 0.72, 0.2, 0.55 * flash))
 	draw_rect(box, Color(0.10, 0.05, 0.06, 0.74))
@@ -590,12 +605,14 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, fade))
 		_draw_card()
 		return
+	# more than ten hearts go in two rows (one long row runs under the goal), and all below them moves down
+	var down: float = HEART_ROW if GameState.max_hearts > HEARTS_ACROSS else 0.0
 	for i in GameState.max_hearts:
-		var c := Vector2(44 + i * 44, 44)
+		var c := Vector2(44 + (i % HEARTS_ACROSS) * 44, 44 + (i / HEARTS_ACROSS) * HEART_ROW)
 		HeartArt.draw(self, c, 17.5, 0 if i >= GameState.hearts else 4 - GameState.chips if i == GameState.hearts - 1 else 4, 2.4)
 	# ember shards toward the next heart
 	for i in 4:
-		var c := Vector2(48 + GameState.max_hearts * 44 + i * 16, 44)
+		var c := Vector2(48 + mini(GameState.max_hearts, HEARTS_ACROSS) * 44 + i * 16, 44)
 		var lit: bool = i < GameState.shards % 4
 		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(6, 0), c + Vector2(0, 8), c + Vector2(-6, 0)]), Color(1.0, 0.55, 0.12) if lit else Color(0.25, 0.10, 0.08, 0.7))
 	# breath: a ring of air beside the middle of the screen, only while it is not full
@@ -605,6 +622,7 @@ func _draw() -> void:
 		draw_circle(bc, 25.0, Color(0.03, 0.10, 0.14, 0.6))
 		draw_arc(bc, 19.0, -PI / 2.0, -PI / 2.0 + TAU * _air, 40, Color(1.0, 0.45, 0.2) if low else Color(0.65, 0.93, 1.0), 7.0, true)
 		draw_arc(bc, 6.0, 0.0, TAU, 18, Color(0.85, 0.97, 1.0, 0.9), 1.5, true)
+	draw_set_transform(Vector2(0, down))
 	var gs: float = 20.0 + _pulse * 6.0
 	_gem(Vector2(44, 98), gs)
 	var txt: String = "%03d" % GameState.sunstones
@@ -693,6 +711,7 @@ func _draw() -> void:
 		draw_arc(bc, 14.0, 0.0, TAU, 28, Color(1.0, 0.76, 0.3) if full else Color(0.45, 0.42, 0.45), 2.0, true)
 	if Flask.owned() > 0:
 		_flasks(Vector2(slot + 40.0 * (int(GameState.has_item("phoenix_plume")) + int(GameState.has_item("wand")) + int(GameState.has_item("ashform")) + int(GameState.has_item("egg")) + int(GameState.has_item("rekindle")) + int(GameState.has_item("breath"))), 158))
+	draw_set_transform(Vector2.ZERO)
 	if GameState.has_item("updraft") and flyer != null and (flyer.gliding or flyer._wings_t < 0.7):
 		# three small feathers beside her while she flies: the wingbeats she has left
 		for i in EmberPlayer.BEATS:
@@ -702,21 +721,27 @@ func _draw() -> void:
 			quill.append(quill[0])
 			draw_polyline(quill, Color(0.45, 0.10, 0.02), 1.5, true)
 	_draw_goal(w)
+	draw_set_transform(Vector2(0, down))
 	_carried()
+	draw_set_transform(Vector2.ZERO)
 	# the hour is told on the rim of the small map; without that map it keeps a little dial of its own in the same corner
 	if not Settings.minimap:
 		_clock(Vector2(w - 62.0, h - 34.0))
 	else:
 		_clock_drawn = GameState.time_of_day
+	var push := 0.0
 	if GameState.banner != "":
 		var bw: float = font.get_string_size(GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))
-		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 96.0, bw + 36.0, 2.0), Color(1.0, 0.72, 0.2))
-		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0), GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
+		# (a long one, with a long goal beside it, goes under the goal and not through it)
+		if _goal_box.size.x > 0.0 and w * 0.5 + bw * 0.5 + 18.0 > _goal_box.position.x - 8.0:
+			push = maxf(0.0, _goal_box.end.y + 10.0 - 62.0)
+		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 62.0 + push, bw + 36.0, 36.0), Color(0.10, 0.05, 0.06, 0.78))
+		draw_rect(Rect2(w * 0.5 - bw * 0.5 - 18.0, 96.0 + push, bw + 36.0, 2.0), Color(1.0, 0.72, 0.2))
+		draw_string(font, Vector2(w * 0.5 - bw * 0.5, 87.0 + push), GameState.keys_text(GameState.banner), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1.0, 0.95, 0.8))
 	if _toast_t > 0.0 and _toast_shown != "" and not map_open and not pause_open:
 		var ta: float = minf(1.0, _toast_t / 0.8) * minf(1.0, (TOAST_TIME - _toast_t) / 0.35)
 		var tw2: float = font.get_string_size(_toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x
-		var ty: float = 150.0 if GameState.banner != "" else 132.0
+		var ty: float = (150.0 if GameState.banner != "" else 132.0) + push
 		draw_rect(Rect2(w * 0.5 - tw2 * 0.5 - 40.0, ty - 34.0, tw2 + 80.0, 48.0), Color(0.10, 0.05, 0.06, 0.55 * ta))
 		draw_line(Vector2(w * 0.5 - tw2 * 0.5 - 28.0, ty + 10.0), Vector2(w * 0.5 + tw2 * 0.5 + 28.0, ty + 10.0), Color(1.0, 0.72, 0.2, ta), 2.0)
 		draw_string_outline(font, Vector2(w * 0.5 - tw2 * 0.5, ty), _toast_shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 30, 6, Color(0.15, 0.05, 0.0, ta))
