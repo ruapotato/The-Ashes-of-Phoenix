@@ -54,6 +54,10 @@ func fresh(area: String) -> void:
 	await main.goto(area, true)
 	await frames(30)
 	await read()
+	for i in 700:
+		if not ember.frozen:
+			break
+		await frames(1)          # (coming in by the north gate she waits for it to open)
 
 
 func _ready() -> void:
