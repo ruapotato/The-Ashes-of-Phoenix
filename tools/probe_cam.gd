@@ -1,7 +1,7 @@
 extends Node
 ## The camera as somebody with a mouse meets it, in numbers taken every drawn frame.
 ##   ./godot --headless --fixed-fps 144 --path . res://tools/probe_cam.tscn -- play jitter
-##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_cam.tscn -- play jitter orbit shield water
+##   ./godot --headless --fixed-fps 60 --path . res://tools/probe_cam.tscn -- play jitter orbit shield water cost dungeon=sanctum
 ## jitter: she runs sideways past the camera; where she is on the screen should not shake from frame to frame.
 ## orbit:  the mouse is pushed the same way every frame, in the open, in a passage and by village walls; the view must
 ##         turn by the same amount every frame and never be in the stone.
@@ -64,6 +64,8 @@ func _ready() -> void:
 			await main.goto(a.trim_prefix("dungeon="), true)
 			await frames(30)
 			await orbit(a.trim_prefix("dungeon="))
+	if args.has("cost"):
+		await cost()
 	if args.has("water"):
 		await water()
 	print("probe_cam: %d FAILED" % fails if fails > 0 else "probe_cam: ALL PASSED")
@@ -154,7 +156,7 @@ func jitter() -> void:
 		dev = sqrt(dev / steps.size())
 		print("%s: on-screen step per frame (px, physics ticks in that frame): %s" % [way, line])
 		print("%s: %d steady frames" % [way, steps.size()])
-		print("%s: shake %.2f px rms, worst %.2f px, drawn at %.0v" % [way, dev, worst, xs[xs.size() - 1]])
+		print("%s: shake %.2f px rms, worst %.2f px, drawn at %.0v, arm %.2f, turned %.2f by itself" % [way, dev, worst, xs[xs.size() - 1], rig._out, angle_difference(PI, rig.yaw)])
 		check("running %s she does not shake on the screen" % way.trim_prefix("move_"), dev < 0.35 and worst < 1.0, "%.2f px rms, worst %.2f" % [dev, worst])
 		await frames(30)
 
@@ -392,6 +394,28 @@ func shield() -> void:
 		Input.action_release("block")
 		check("shield %.2f rad off with the mouse twitching: still behind her and level" % off, err < 0.02 and absf(rig.pitch + 0.22) < 0.03, "yaw off %.3f, pitch %.2f" % [err, rig.pitch])
 	rig.pretend_held = false
+
+
+## What the camera costs a frame (its own _process, timed) in a dungeon room and in the village, turning and running about.
+func cost() -> void:
+	for place: Array in [["sanctum", Vector3(0, 0.1, -88)], ["village", Vector3(0, 0.1, 8)]]:
+		if main.area_name != place[0]:
+			await main.goto(place[0], true)
+		await put(place[1], 0.0, PI)
+		var own := 0
+		Input.action_press("move_forward")
+		for i in 400:
+			if i % 100 == 50:
+				Input.action_release("move_forward")
+				Input.action_press("move_right")
+			rig.yaw += 0.01
+			var t0: int = Time.get_ticks_usec()
+			rig._process(0.0)
+			own += Time.get_ticks_usec() - t0
+			await get_tree().process_frame
+		Input.action_release("move_forward")
+		Input.action_release("move_right")
+		print("cost in %s: the camera %.3f ms a frame" % [place[0], own / 400.0 / 1000.0])
 
 
 ## Holds the keys that walk her that way (in the world), whichever way the camera looks.
