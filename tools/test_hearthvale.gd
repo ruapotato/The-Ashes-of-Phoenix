@@ -746,7 +746,8 @@ func _part_people() -> void:
 		var who: Villager = c
 		if who.seat_h > 0.0:
 			continue                     # (somebody sitting is meant to be on a bench: see Granny Iseult below)
-		var name_: String = _say(who).get_slice(":", 0).left(24)
+		# (not by talking to the watchman: with a blade and a shield that is what opens the gate, and walks her over to it)
+		var name_: String = "Watchman Brandt" if who.name == "Brandt" else _say(who).get_slice(":", 0).left(24)
 		var points: Array = []
 		if who.routine.is_empty():
 			points.append(Vector2(who.position.x, who.position.z))

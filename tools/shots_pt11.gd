@@ -1,7 +1,7 @@
 extends Node
 ## Pictures for the fights pass (playtest 11): a blow off the shield, a room that has its foes in it before she walks in,
 ## and a riddle answered far from what it opens. Needs a window. Each picture is a strip of moments side by side.
-##   ./godot --fixed-fps 60 --disable-vsync --resolution 960x540 --path . res://tools/shots_pt11.tscn -- play bounce|room|reveal [tag]
+##   ./godot --fixed-fps 60 --disable-vsync --resolution 960x540 --path . res://tools/shots_pt11.tscn -- play bounce|room|reveal|boss [tag]
 ## The pictures are screens/pt11_fights_<what>_<tag>.png (tag: "after" unless given).
 
 var main: Node
@@ -64,6 +64,8 @@ func _ready() -> void:
 		await room()
 	if args.has("reveal"):
 		await reveal()
+	if args.has("boss"):
+		await boss()
 	get_tree().quit()
 
 
@@ -156,3 +158,27 @@ func reveal() -> void:
 			if GameState.message_text != "" and k >= 1:
 				clear_msgs()
 	save("reveal", 4)
+
+
+## Old Patches, hanging among the sails of the drying loft before she has gone in (seen from inside the loft while she
+## stands in the sail room next door).
+func boss() -> void:
+	await main.goto("aerie", true)
+	await frames(30)
+	var a: Node = main.area
+	var at: Vector3 = (a.call("R", "sails") as HeartwoodKit.Room).c
+	for i in 90:
+		clear_msgs()
+		ember.global_position = at + Vector3(0, 0.3, 0)
+		ember.velocity = Vector3.ZERO
+		await get_tree().physics_frame
+	var dry: Vector3 = AerieLofts.DRY
+	look(dry + Vector3(-6.0, 3.0, 4.0), dry + Vector3(0, 2.0, -7.0))
+	await frames(4)
+	await grab()
+	look(dry + Vector3(5.0, 2.0, 2.0), dry + Vector3(0, 2.5, -7.0))
+	await frames(4)
+	await grab()
+	var p: Node = a.get("patches")
+	print("patches: ", p, " held ", p.get_meta("held", false) if p != null else false, "  she is in ", a.get("here"))
+	save("boss", 2)
