@@ -18,6 +18,8 @@ var capture_mouse := true    # false in tests and tools: the pointer is then nev
 var focus_override := -1
 ## What the pointer was last told: true = held by the game.
 var mouse_held := false
+## Test hook: mouse motion turns it as if the pointer were held (a window with no screen cannot hold one).
+var pretend_held := false
 var _clicked_in := false     # she clicked in the window: counts as focus even if the window manager never said so
 
 const ONLY_CAMERA := 256      # a collision layer nothing but the camera feels (ceilings nobody can touch)
@@ -28,12 +30,16 @@ const SQUEEZED := 1.5
 const TOO_NEAR := 1.05       # no room anywhere: this near she is not drawn, or she would be all there is to see
 const EMBER_LAYER := 1 << 19
 const BALL := 0.25
+const WET_LIFT := 0.45       # how far above the water it hangs while she swims at the top
+const JUMPED := 6.0          # further than this from where it was following her, and she did not run there
 const HANDS_OFF := 0.9       # seconds after the player last turned it, before it swings by itself
 
 var _zoom := 1.0
 var _hold: Node3D            # where it hangs: turned by the pitch and what it has climbed
 var camera: Camera3D
 var _out := 5.0              # how far back it is now
+var _out_v := 0.0            # and how fast it is going out
+const OUT_PULL := 6.0        # how briskly it goes out again once the way is clear
 var _lift := 0.0             # how much steeper it looks down than asked
 var _lift_to := 0.0
 var _swing := 0.0            # how far it still means to swing round
@@ -43,6 +49,8 @@ var _side_t := 0.0
 var _cut_t := 0.0            # how long something has stood right in front of it
 var _mine_t := 9.0           # since the player last turned it
 var _align := INF            # the yaw it is turning to on request
+var _align_pitch := -0.22    # and the pitch
+const LEVEL := -0.22         # how it looks down at her when it is put behind her
 var _shape := SphereShape3D.new()
 var _pea := SphereShape3D.new()
 var _skip: Array[RID] = []
@@ -109,15 +117,32 @@ func _sync_mouse() -> void:
 	mouse_held = want
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+## The mouse turns it here, before anything on the screen can take the motion for itself (a panel under the middle of
+## the screen, where the held pointer sits, would otherwise now and then swallow it and the camera would stop dead).
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or pretend_held):
 		var inv: float = -1.0 if Settings.invert_y else 1.0
-		_mine_t = 0.0
-		_align = INF
-		yaw -= event.relative.x * 0.0032 * Settings.cam_sens
-		pitch = clampf(pitch - event.relative.y * 0.0032 * Settings.cam_sens * inv, -1.2, 0.5)
-	elif event is InputEventMouseButton and event.pressed and capture_mouse:
+		# (in pixels of the screen, not of the stretched picture: the same push turns it as far at any window size)
+		var rel: Vector2 = (event as InputEventMouseMotion).screen_relative
+		_turn_by(-rel.x * 0.0032 * Settings.cam_sens, -rel.y * 0.0032 * Settings.cam_sens * inv)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and capture_mouse:
 		_clicked_in = true          # _sync_mouse takes the pointer from here
+
+
+## The player turns it. While it is still swinging round behind her, the turn is added to where it is going, so that a
+## hand resting on the mouse does not stop the swing half way (and a real turn still turns it at once).
+func _turn_by(dyaw: float, dpitch: float) -> void:
+	if dyaw == 0.0 and dpitch == 0.0:
+		return
+	_mine_t = 0.0
+	yaw += dyaw
+	pitch = clampf(pitch + dpitch, -1.2, 0.5)
+	if _align != INF:
+		_align += dyaw
+		_align_pitch = clampf(_align_pitch + dpitch, -1.2, 0.5)
 
 
 ## What "forward" and "right" mean to somebody steering by this camera.
@@ -144,6 +169,7 @@ func face_her_way() -> void:
 	if target:
 		var f: Vector3 = target.global_basis.z
 		_align = atan2(f.x, f.z) + PI
+		_align_pitch = LEVEL
 		_swing = 0.0
 
 
@@ -163,6 +189,7 @@ func settle() -> void:
 	_mine_t = 9.0
 	target.reset_physics_interpolation()
 	_out = _reach(yaw, pitch + _lift, distance)
+	_out_v = 0.0
 	_place()
 
 
@@ -225,6 +252,16 @@ func _slim() -> bool:
 	return false
 
 
+## Is the spot that far back along the arm out of everything?
+func _clear(along: float) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _pea
+	q.collision_mask = 1 | ONLY_CAMERA
+	q.exclude = _skip
+	q.transform = Transform3D(Basis.IDENTITY, global_position + Basis.from_euler(Vector3(maxf(pitch + _lift, -1.35), yaw, 0)) * Vector3(0, 0, along))
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
+
+
 func _place() -> void:
 	rotation = Vector3(0, yaw, 0)
 	_hold.rotation = Vector3(maxf(pitch + _lift, -1.35), 0, 0)
@@ -241,27 +278,34 @@ func _place() -> void:
 func _process(delta: float) -> void:
 	var stick: Vector2 = Input.get_vector("cam_left", "cam_right", "cam_up", "cam_down")
 	var inv_y: float = -1.0 if Settings.invert_y else 1.0
-	if stick.x != 0.0:
+	if stick.x != 0.0 and _align == INF:
 		_turn_alone(-stick.x * 2.6 * Settings.cam_sens * delta)
 		drift = move_toward(drift + stick.x * 2.6 * Settings.cam_sens * delta, 0.0, 3.0 * delta)
+	elif stick.x != 0.0:
+		_turn_by(-stick.x * 2.6 * Settings.cam_sens * delta, 0.0)
 	var held: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if held.length() < 0.3 or (drift != 0.0 and held.normalized().dot(_push) < 0.8):
 		drift = 0.0
 	if drift == 0.0:
 		_push = held.normalized()
-	pitch = clampf(pitch - stick.y * 1.8 * Settings.cam_sens * inv_y * delta, -1.2, 0.5)
 	_mine_t += delta
+	_turn_by(0.0, -stick.y * 1.8 * Settings.cam_sens * inv_y * delta)
 	if stick.length() > 0.1:
 		_mine_t = 0.0
-		_align = INF
 	# raising the shield (or pressing its button before she has one) puts the camera behind her, looking where she looks
 	if not get_tree().paused and Input.is_action_just_pressed("block") and not (target and target.has_method("is_mounted") and target.call("is_mounted")) and not (target and target.get("swimming") == true):
 		face_her_way()          # (in the water the same button takes her down)
 	if _align != INF:
-		yaw = lerp_angle(yaw, _align, 1.0 - exp(-13.0 * delta))
-		pitch = lerpf(pitch, -0.22, 1.0 - exp(-8.0 * delta))
+		# quick and smooth, and all the way: however little it has to turn, it also levels out, and it does not stop short
+		var k: float = 1.0 - exp(-12.0 * delta)
+		var dy: float = angle_difference(yaw, _align)
+		var dp: float = _align_pitch - pitch
+		var ty: float = signf(dy) * minf(absf(dy), maxf(absf(dy) * k, 0.6 * delta))
+		var tp: float = signf(dp) * minf(absf(dp), maxf(absf(dp) * k, 0.4 * delta))
+		yaw += ty
+		pitch += tp
 		_mine_t = 0.0
-		if absf(angle_difference(yaw, _align)) < 0.01:
+		if absf(dy - ty) < 0.0005 and absf(dp - tp) < 0.0005:
 			_align = INF
 	var riding := false
 	if target:
@@ -269,17 +313,36 @@ func _process(delta: float) -> void:
 		# where she is drawn this frame, between two physics steps (EmberPlayer._init): following the step itself, she
 		# would shake on the screen whenever the screen is not drawn exactly once a step
 		var goal: Vector3 = target.get_global_transform_interpolated().origin + Vector3(0, 1.35 + (0.25 if riding else 0.0), 0)
-		global_position = global_position.lerp(goal, 1.0 - exp(-12.0 * delta))
+		# swimming at the top, her head is at the surface and so would the camera's pivot be: it would dip under with
+		# every little thing that brings it nearer her. It hangs a little above the water instead.
+		if target.get("swimming") == true and target.get("under") == false and target.get("diving") == false:
+			goal.y = maxf(goal.y, float(target.get("_surface")) + WET_LIFT)
+		if global_position.distance_squared_to(goal) > JUMPED * JUMPED:
+			# she has been put somewhere else (a fall into a pit, a respawn) without a word to the camera: it is there at
+			# once, rather than flying to her through whatever lies between
+			global_position = goal
+			_out = _reach(yaw, maxf(pitch + _lift, -1.35), distance * _zoom)
+			_out_v = 0.0
+		else:
+			global_position = global_position.lerp(goal, 1.0 - exp(-12.0 * delta))
 	# in the saddle the camera pulls back to take in the whole mount
 	_zoom = lerpf(_zoom, RIDE_ZOOM if riding else 1.0, 1.0 - exp(-3.0 * delta))
 	if camera.current:
 		_look_t -= delta
-		if _look_t <= 0.0:
+		# While the player turns it (mouse, stick, or the shield's swing) it goes where it is turned, at the pace it is
+		# turned, and nothing else: something in the way only brings it nearer along its arm. Climbing over a wall or
+		# swinging round it by itself is for when nobody is turning it.
+		var turned: bool = _mine_t < HANDS_OFF
+		if _look_t <= 0.0 and turned:
+			_look_t = 0.12
+			_lift_to = _lift
+			_swing = 0.0
+		elif _look_t <= 0.0:
 			_look_t = 0.12
 			_lift_to = 0.0
 			_swing = 0.0
-			# (while she stands still, or whoever plays is looking about, it only gives way if it is right on top of her, and never by turning)
-			var need: float = ROOM if held.length() > 0.3 and _mine_t > HANDS_OFF else SQUEEZED
+			# (while she stands still it only gives way if it is right on top of her, and never by turning)
+			var need: float = ROOM if held.length() > 0.3 else SQUEEZED
 			if _reach(yaw, pitch, distance * _zoom) < need:
 				var view: Vector2 = _best_view(need, need == ROOM)
 				_lift_to = view.y
@@ -290,16 +353,24 @@ func _process(delta: float) -> void:
 		_side_t -= delta
 		if _side_t <= 0.0:
 			_side = 0.0
-		_lift = lerpf(_lift, _lift_to, 1.0 - exp(-5.0 * delta))
+		if not turned:
+			_lift = lerpf(_lift, _lift_to, 1.0 - exp(-5.0 * delta))
 		if _mine_t > HANDS_OFF and _swing != 0.0:
 			var turn: float = move_toward(0.0, _swing, 3.0 * delta)
 			_turn_alone(turn)
 			_swing -= turn
 		var far: float = _reach(yaw, maxf(pitch + _lift, -1.35), distance * _zoom)
 		# (a post going by between them is let go by: it is no reason to rush up to her and back again)
-		_cut_t = _cut_t + delta if far < 1.8 and far > 0.0 and far < _out - 0.8 and _align == INF and _slim() else 0.0
+		# (only while where it is now is clear: it never waits inside the post, or a roof's edge taken for one)
+		_cut_t = _cut_t + delta if far < 1.8 and far > 0.0 and far < _out - 0.8 and _align == INF and _slim() and _clear(_out) else 0.0
 		if far >= _out:
-			_out = lerpf(_out, far, 1.0 - exp(-6.0 * delta))
+			# out again on a spring: it gathers speed and slows as it gets there, no jump at the start
+			_out_v += (OUT_PULL * OUT_PULL * (far - _out) - 2.0 * OUT_PULL * _out_v) * delta
+			var to: float = _out + maxf(0.0, _out_v) * delta
+			if to >= far:
+				_out_v = 0.0       # (come up against something on the way: it starts again from rest)
+			_out = minf(far, to)
 		elif _cut_t == 0.0 or _cut_t > 0.28:
 			_out = far
+			_out_v = 0.0
 	_place()
