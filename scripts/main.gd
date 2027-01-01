@@ -574,6 +574,16 @@ func _update_audio() -> void:
 	GameState.sfx("set_scene", [theme, beds])
 
 
+## Which way the sun (or by night the moon) stands at hour t, as the light's rotation in degrees. The light itself is
+## only turned a few times a second (_process); whatever has to follow it smoothly, the clouds' shade, asks here.
+func sun_turn(t: float) -> Vector3:
+	if smoothstep(5.0, 7.0, t) * (1.0 - smoothstep(18.5, 20.5, t)) >= 0.5:
+		var a: float = clampf((t - 5.5) / 14.0, 0.0, 1.0)
+		return Vector3(-(6.0 + sin(a * PI) * 38.0), lerpf(-110.0, -215.0, a), 0)
+	var b: float = fposmod(t - 19.5, 24.0) / 10.0
+	return Vector3(-(18.0 + sin(clampf(b, 0.0, 1.0) * PI) * 30.0), lerpf(70.0, -50.0, b), 0)
+
+
 ## Sun, moon, sky and fog for the hour. The day look at mid-morning is the game's original lighting.
 func _apply_time() -> void:
 	_sky_time = GameState.time_of_day
@@ -582,15 +592,13 @@ func _apply_time() -> void:
 	var day: float = GameState.daylight()
 	var sun_up: bool = day >= 0.5
 	var blend: float = absf(day * 2.0 - 1.0)            # light dips to nothing as sun hands over to moon
+	_sun.rotation_degrees = sun_turn(t)
 	if sun_up:
 		var a: float = clampf((t - 5.5) / 14.0, 0.0, 1.0)
-		_sun.rotation_degrees = Vector3(-(6.0 + sin(a * PI) * 38.0), lerpf(-110.0, -215.0, a), 0)
 		var low: float = 1.0 - smoothstep(0.0, 0.25, sin(a * PI))
 		_sun.light_color = Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.55, 0.30), low)
 		_sun.light_energy = 1.25 * blend * (1.0 - weather_dim * 0.45)
 	else:
-		var b: float = fposmod(t - 19.5, 24.0) / 10.0
-		_sun.rotation_degrees = Vector3(-(18.0 + sin(clampf(b, 0.0, 1.0) * PI) * 30.0), lerpf(70.0, -50.0, b), 0)
 		_sun.light_color = Color(0.62, 0.74, 1.0)
 		_sun.light_energy = 0.55 * blend
 	var dusk: float = 1.0 - blend                          # 1 right at the hand-over

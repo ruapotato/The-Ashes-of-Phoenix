@@ -621,15 +621,23 @@ func _yard_walls() -> void:
 	WorldProps.part(m, MeshKit.blob(34, 0.3, 2.4), B.mat("trim"), Vector3(-0.3, 1.05, -0.45), Vector3(0.58, 0.56, 0.3))
 	B.bx(m, Vector3(0.3, 0.14, 0.16), Vector3(0.95, 0.07, 0.4), WorldProps.mat("iron"))
 	# potter's racks
+	# (the sword breaks every jug by itself, and a rack with what is left on it in two blows)
 	for r: Array in [[38.4, 76.0, 0.2], [34.0, 76.6, -0.1]]:
-		var k2 := set_down(r[0], r[1], r[2])
+		var k2 := Breakable.stand(self, ground(r[0], r[1]), B.inward(L.polar(r[0], r[1])) + float(r[2]), "rack", Vector3(2.8, 1.4, 0.6))
+		k2.finds = false
 		for y2: float in [0.4, 1.05]:
 			B.bx(k2, Vector3(2.8, 0.08, 0.6), Vector3(0, y2, 0), WorldProps.mat("pale_wood"))
 			for i in 6:
-				WorldProps.part(k2, WorldProps.mesh("jug", func() -> Mesh: return MeshKit.column([[0.0, 0.08, 0.08], [0.14, 0.15, 0.15], [0.26, 0.09, 0.09], [0.34, 0.11, 0.11]], 10)), B.mat("pot") if (i + int(y2)) % 3 > 0 else B.mat("3f6fa0"), Vector3(-1.15 + i * 0.46, y2 + 0.04, 0.05 * sin(i * 2.0)), Vector3.ONE * (1.0 + 0.2 * sin(i * 1.7)))
+				var sc: float = 1.0 + 0.2 * sin(i * 1.7)
+				var jug := Breakable.stand(self, k2.transform * Vector3(-1.15 + i * 0.46, y2 + 0.04, 0.05 * sin(i * 2.0)), i * 1.9, "pot", Vector3(0.30, 0.34, 0.30) * sc)
+				WorldProps.part(jug, WorldProps.mesh("jug", func() -> Mesh: return MeshKit.column([[0.0, 0.08, 0.08], [0.14, 0.15, 0.15], [0.26, 0.09, 0.09], [0.34, 0.11, 0.11]], 10)), B.mat("pot") if (i + int(y2)) % 3 > 0 else B.mat("3f6fa0"), Vector3.ZERO, Vector3.ONE * sc)
+				WorldProps.cyl(jug, 0.14 * sc, 0.34 * sc)
 		for sx2: float in [-1.3, 1.3]:
 			B.bx(k2, Vector3(0.1, 1.4, 0.55), Vector3(sx2, 0.7, 0), WorldProps.mat("wood"))
-		WorldProps.collider(k2, Vector3(2.8, 1.4, 0.6), Vector3(0, 0.7, 0))
+		WorldProps.collider(k2, Vector3(2.8, 0.08, 0.6), Vector3(0, 0.4, 0))
+		WorldProps.collider(k2, Vector3(2.8, 0.08, 0.6), Vector3(0, 1.05, 0))
+		for sx3: float in [-1.3, 1.3]:
+			WorldProps.collider(k2, Vector3(0.1, 1.4, 0.55), Vector3(sx3, 0.7, 0))
 
 
 ## Bushes and weeds wherever a wall meets the ground and nobody walks.

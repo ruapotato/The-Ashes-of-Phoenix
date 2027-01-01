@@ -161,11 +161,13 @@ static func pot_mesh() -> Mesh:
 		return st.commit())
 
 
+## Lobster pots, stacked in threes; the sword breaks each (and what was stacked on it comes down).
 func _pots(p: Vector3, n: int) -> void:
-	var b := s.solid(p)
 	for k in n:
-		s.part(b, pot_mesh(), ShoreKit.mat("stilt"), Vector3((k % 3) * 0.74 - 0.7, 0.48 * (k / 3), 0.06 * (k % 2)), Vector3.ONE, Vector3(0, (k * 1.3) - floorf(k * 1.3) - 0.5, 0))
-	WorldProps.collider(b, Vector3(2.2, 0.5 * ceilf(n / 3.0), 0.95), Vector3(0, 0.25 * ceilf(n / 3.0), 0))
+		var yaw: float = (k * 1.3) - floorf(k * 1.3) - 0.5
+		var b := Breakable.stand(s, p + Vector3((k % 3) * 0.74 - 0.7, 0.48 * (k / 3), 0.06 * (k % 2)), yaw, "basket", Vector3(0.68, 0.48, 0.95))
+		s.part(b, pot_mesh(), ShoreKit.mat("stilt"))
+		WorldProps.collider(b, Vector3(0.68, 0.48, 0.92), Vector3(0, 0.24, 0))
 
 
 func _gear() -> void:
@@ -191,7 +193,7 @@ func _gear() -> void:
 		s.part(stall, _hung(), catch_ if k % 3 != 0 else Mats.toon(Color(0.95, 0.48, 0.32), {"outline": 0.006, "spec": 0.6}), Vector3(-0.95 + k * 0.23, 1.0, 0.30), Vector3(1.3, 1.6, 1.3), Vector3(PI * 0.5 + 0.12, 0, 0))
 	WorldProps.collider(stall, Vector3(2.4, 0.95, 1.0), Vector3(0, 0.47, 0))
 	for e2: Array in [["inn", -2.2, 4.6], ["inn", -3.0, 4.2], ["smoke", -5.0, 0.6], ["jetty", 1.9, 1.9], ["shop", 0.4, -4.6]]:
-		var bb := s.solid(at(e2[0], e2[1], e2[2]))
+		var bb := Breakable.stand(s, at(e2[0], e2[1], e2[2]), 0.0, "barrel", Vector3(0.76, 0.9, 0.76))
 		s.part(bb, MeshKit.column([[0.0, 0.30, 0.30], [0.3, 0.38, 0.38], [0.6, 0.38, 0.38], [0.9, 0.31, 0.31], [0.88, 0.27, 0.27]], 14), WorldProps.mat("wood"))
 		s.part(bb, MeshKit.ring(0.37, 0.37, Vector2(0.03, 0.03), 16, 4), WorldProps.mat("iron"), Vector3(0, 0.24, 0))
 		s.part(bb, MeshKit.ring(0.37, 0.37, Vector2(0.03, 0.03), 16, 4), WorldProps.mat("iron"), Vector3(0, 0.66, 0))

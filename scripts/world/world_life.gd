@@ -29,6 +29,7 @@ var _ffly_node: MultiMeshInstance3D
 var _ffly_data: Array = []
 var _clouds: Array[MultiMeshInstance3D] = []
 var _cloud_mat: ShaderMaterial
+var _shade_y := -1e9                 # the height the shade is worked out for: hers, slowly
 var _shades: Array[Decal] = []      # the soft shade each cloud lays on the land (see _build_clouds)
 var _shade_dark := -1.0
 var _rain: CPUParticles3D
@@ -501,6 +502,14 @@ func _shade(delta: float, ep: Vector3, day: float, raining: bool) -> void:
 	_shade_dark = want if _shade_dark < 0.0 else move_toward(_shade_dark, want, delta * 0.12)
 	var sun: DirectionalLight3D = _main.get("_sun") as DirectionalLight3D if _main != null else null
 	var up: Vector3 = sun.global_basis.z if sun != null else Vector3.UP
+	# The light is turned only a few times a second, and a small turn of it moves a shade seventy metres below by half a
+	# metre: so the way the sun stands is worked out afresh every frame (as long as it is the clock that turns it).
+	if sun != null and _main.has_method("sun_turn"):
+		var smooth: Vector3 = Basis.from_euler((_main.call("sun_turn", GameState.time_of_day) as Vector3) * (PI / 180.0)).z
+		if smooth.dot(up) > 0.998:
+			up = smooth
+	# and it is laid at the height she has been at lately, not where she is: it is not to jump when she does
+	_shade_y = ep.y if _shade_y < -1e8 else lerpf(_shade_y, ep.y, 1.0 - exp(-delta * 0.7))
 	for i in _shades.size():
 		var d: Decal = _shades[i]
 		d.visible = _shade_dark > 0.005 and _clouds[i].visible
@@ -508,9 +517,9 @@ func _shade(delta: float, ep: Vector3, day: float, raining: bool) -> void:
 			continue
 		d.modulate.a = _shade_dark
 		var c: Vector3 = _clouds[i].position
-		var slant: Vector3 = up * ((c.y - ep.y) / maxf(up.y, 0.35))
+		var slant: Vector3 = up * ((c.y - _shade_y) / maxf(up.y, 0.35))
 		# (it reaches well above and below her, but never up to the clouds)
-		d.position = Vector3(c.x - slant.x, ep.y - 10.0, c.z - slant.z)
+		d.position = Vector3(c.x - slant.x, _shade_y - 10.0, c.z - slant.z)
 
 
 func _build_weather() -> void:

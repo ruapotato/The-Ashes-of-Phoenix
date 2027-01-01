@@ -1055,15 +1055,9 @@ func soot_shadow(r: Room, a: float, y: float, shapes: Array, size: Vector2 = Vec
 	return hold
 
 
-## A barrel. One standing on its end breaks under two blows of the sword (Breakable); one on its side does not.
+## A barrel, standing on its end or lying on its side: two blows of the sword break it (Breakable).
 func barrel(pos: Vector3, s: float = 1.0, lying: bool = false) -> void:
-	var b: StaticBody3D
-	if lying:
-		b = StaticBody3D.new()
-		b.position = pos
-		_root.add_child(b)
-	else:
-		b = Breakable.stand(_root, pos, 0.0, "barrel", Vector3(0.9, 1.1, 0.9) * s)
+	var b: StaticBody3D = Breakable.stand(_root, pos, 0.0, "barrel", (Vector3(1.1, 0.9, 0.9) if lying else Vector3(0.9, 1.1, 0.9)) * s)
 	var hold := Node3D.new()
 	b.add_child(hold)
 	if lying:

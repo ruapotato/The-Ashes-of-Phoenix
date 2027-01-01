@@ -302,6 +302,25 @@ func _build() -> void:
 	# steel into wood: short, dull, and it stays where it is
 	_make("thock", 0.20, func(t: float) -> float:
 		return sin(TAU * (240.0 - 420.0 * t) * t) * exp(-t * 34.0) * 0.8 + sin(TAU * 610.0 * t) * exp(-t * 60.0) * 0.25 + _noise() * exp(-t * 120.0) * 0.4)
+	# steel on iron: a clear ring, lower and longer than on stone, the partials of a struck bar
+	_make("ting", 0.95, func(t: float) -> float:
+		var tick: float = _noise() * exp(-t * 400.0) * 0.5
+		var ring: float = 0.0
+		var k := 0
+		for f: float in [980.0, 2702.0, 5296.0, 1313.0]:
+			ring += sin(TAU * f * t) * [0.42, 0.26, 0.10, 0.16][k] * exp(-t * [3.6, 6.5, 11.0, 5.0][k])
+			k += 1
+		return tick + ring * 0.85 * smoothstep(0.0, 0.002, t))
+	# steel into earth: a low soft thud and a spill of grit
+	var lpe := [0.0]
+	_make("thud", 0.22, func(t: float) -> float:
+		lpe[0] = lerpf(lpe[0], _noise(), 0.10)
+		return (sin(TAU * (110.0 - 90.0 * t) * t) * 0.75 * exp(-t * 26.0) + lpe[0] * 1.5 * exp(-t * 18.0)) * minf(t * 500.0, 1.0))
+	# steel into cloth: a muffled flump, the air going out of it
+	var lpc := [0.0]
+	_make("flump", 0.20, func(t: float) -> float:
+		lpc[0] = lerpf(lpc[0], _noise(), 0.07)
+		return (lpc[0] * 2.2 * sin(PI * minf(t / 0.20, 1.0)) * exp(-t * 12.0) + sin(TAU * 140.0 * t) * 0.25 * exp(-t * 30.0)) * minf(t * 300.0, 1.0))
 	# sunstone: two bright rising notes
 	_make("pickup", 0.28, func(t: float) -> float:
 		var f: float = 1320.0 if t < 0.08 else 1760.0

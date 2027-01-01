@@ -303,12 +303,20 @@ func _inn() -> void:
 		for a: float in [0.4, 2.5, 4.4]:
 			_stool(t + Vector3(sin(a) * 1.25, 0, cos(a) * 1.25))
 	for y: float in [1.95, 2.4]:
-		SunreachBuild.bx(self, Vector3(3.4, 0.06, 0.3), Vector3(2.6, y, -3.5), _wood)
+		# (a shelf the sword breaks with what is on it; each mug and plate by itself as well)
+		var sh := Breakable.stand(self, Vector3(2.6, y - 0.03, -3.5), 0.0, "shelf", Vector3(3.4, 0.45, 0.3))
+		sh.finds = false
+		SunreachBuild.bx(sh, Vector3(3.4, 0.06, 0.3), Vector3(0, 0.03, 0), _wood)
+		WorldProps.collider(sh, Vector3(3.4, 0.06, 0.3), Vector3(0, 0.03, 0))
 		for k5 in 8:
+			var cup := Breakable.stand(self, Vector3(1.1 + k5 * 0.42, y + 0.03, -3.48 if y < 2.0 else -3.56), 0.0, "pot", Vector3(0.16, 0.16, 0.16) if y < 2.0 else Vector3(0.36, 0.4, 0.1))
+			cup.finds = false
 			if y < 2.0:
-				WorldProps.part(self, MeshKit.column([[0.0, 0.07, 0.07], [0.16, 0.08, 0.08]], 9), SunreachBuild.mat("pot" if k5 % 3 else "3f6fa0"), Vector3(1.1 + k5 * 0.42, y + 0.03, -3.48))
+				WorldProps.part(cup, MeshKit.column([[0.0, 0.07, 0.07], [0.16, 0.08, 0.08]], 9), SunreachBuild.mat("pot" if k5 % 3 else "3f6fa0"))
+				WorldProps.cyl(cup, 0.08, 0.16)
 			else:
-				WorldProps.part(self, MeshKit.column([[0.0, 0.17, 0.17], [0.02, 0.18, 0.18]], 14), SunreachBuild.mat("f4efe2" if k5 % 2 else "7fb0c8"), Vector3(1.1 + k5 * 0.42, y + 0.2, -3.56), Vector3.ONE, Vector3(PI * 0.44, 0, 0))
+				WorldProps.part(cup, MeshKit.column([[0.0, 0.17, 0.17], [0.02, 0.18, 0.18]], 14), SunreachBuild.mat("f4efe2" if k5 % 2 else "7fb0c8"), Vector3(0, 0.17, 0), Vector3.ONE, Vector3(PI * 0.44, 0, 0))
+				WorldProps.collider(cup, Vector3(0.36, 0.36, 0.08), Vector3(0, 0.18, 0))
 	_picture(Vector3(-0.4, 1.9, -3.67), 0.0, Vector2(1.0, 0.7), false, 1)
 	_picture(Vector3(4.77, 1.8, -1.2), -PI * 0.5, Vector2(0.8, 0.6), false, 2)
 	_picture(Vector3(-1.8, 1.7, 3.67), PI, Vector2(1.2, 0.8), false, 3)

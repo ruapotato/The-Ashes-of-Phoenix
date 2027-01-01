@@ -13,6 +13,7 @@ const HIGH := 2.15             # the doorway
 const HALF := 0.98
 const SHUT_TEXT := "It won't open."
 const PACE := 2.7
+const STEPS_FOOT := 5.66       # how far out the front of the last step is (the line of the step tops is FLOOR + 0.7265 - 0.5 * that)
 
 var v: Village
 var slab: StaticBody3D
@@ -50,15 +51,19 @@ static func cut(x: float, z: float, h: float) -> float:
 	var q: Vector2 = into(x, z)
 	if q.x < -6.2 or q.x > 6.0 or absf(q.y) > 5.0:
 		return h
-	var k: float = (1.0 - smoothstep(3.6, 4.7, q.x)) * (1.0 - smoothstep(1.7, 3.1, absf(q.y)))
-	var floor_: float = FLOOR - 0.10 - 0.52 * maxf(0.0, -0.3 - q.x)          # level inside, and falling away under the steps
+	# level inside; under the steps it follows them down a little below their tops, and at the foot of the last one
+	# it is up level with it and then lets go, so the last step runs out onto the grass without a lip or a hole
+	var s: float = -q.x                                   # how far out from the door
+	var k: float = (1.0 - smoothstep(3.6, 4.7, q.x)) * (1.0 - smoothstep(1.7, 3.1, absf(q.y))) * (1.0 - smoothstep(STEPS_FOOT - 0.1, STEPS_FOOT + 0.45, s))
+	var under: float = FLOOR + 0.7265 - 0.5 * s - 0.35 * (1.0 - smoothstep(STEPS_FOOT - 0.75, STEPS_FOOT, s))
+	var floor_: float = minf(FLOOR - 0.10, under)
 	return lerpf(h, minf(h, floor_), k)
 
 
 ## Nothing grows on the doorstep or in the passage.
 static func clear(x: float, z: float) -> bool:
 	var q: Vector2 = into(x, z)
-	return not (q.x > -5.3 and q.x < 4.6 and absf(q.y) < 2.5)
+	return not (q.x > -STEPS_FOOT - 0.1 and q.x < 4.6 and absf(q.y) < 2.5)
 
 
 ## The turf over it: how high it stands at (a, b).

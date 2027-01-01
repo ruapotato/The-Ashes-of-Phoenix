@@ -405,8 +405,10 @@ func _workshop() -> void:
 		WorldProps.part(b, MeshKit.tube(PackedVector3Array([m, m - Vector3(0, 0.62 * s, 0)]), [0.025 * s + 0.01, 0.03 * s + 0.01], 6), K.mat("plank"))
 		WorldProps.part(b, MeshKit.round_box(Vector3(0.34, 0.20, 0.20) * s, 0.03), K.mat("prop"), m - Vector3(0, 0.70 * s, 0))
 	K.pole(b, Vector3(-2.6, 2.40, -1.66), Vector3(1.4, 2.40, -1.66), 0.04)
-	for k3 in 4:
-		WorldProps.part(b, WorldProps.mesh("gg_pot", func() -> Mesh: return C.lathe([[0.0, 0.02], [0.0, 0.15], [0.24, 0.19], [0.26, 0.19], [0.24, 0.17], [0.05, 0.13], [0.05, 0.02]], 12)), K.mat(["red", "red", "cream", "red"][k3]), Vector3(-1.9 + k3 * 0.55, 0.92, -1.05 + 0.1 * sin(k3 * 2.0)))
+	for k3 in 4:               # (the sword breaks each)
+		var pot := Breakable.stand(b, Vector3(-1.9 + k3 * 0.55, 0.92, -1.05 + 0.1 * sin(k3 * 2.0)), k3 * 1.3, "pot", Vector3(0.38, 0.26, 0.38))
+		WorldProps.part(pot, WorldProps.mesh("gg_pot", func() -> Mesh: return C.lathe([[0.0, 0.02], [0.0, 0.15], [0.24, 0.19], [0.26, 0.19], [0.24, 0.17], [0.05, 0.13], [0.05, 0.02]], 12)), K.mat(["red", "red", "cream", "red"][k3]))
+		WorldProps.cyl(pot, 0.18, 0.26)
 	# spare planks, sorted by how sorry they are
 	for k4 in 9:
 		K.plank(b, Vector3(1.7 + (k4 % 3) * 0.36, 0.06 + (k4 / 3) * 0.10, -1.9 + 0.1 * sin(k4)), Vector3(1.75 + (k4 % 3) * 0.36, 0.06 + (k4 / 3) * 0.10, 1.2 + 0.2 * sin(k4 * 2.0)), 0.32, 0.08, "grey_plank" if k4 % 2 else "plank")

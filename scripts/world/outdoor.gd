@@ -563,8 +563,8 @@ func water(center: Vector3, radius: float) -> void:
 
 func signpost(x: float, z: float, yaw: float, text: String) -> void:
 	var wood := Mats.toon(Color(0.50, 0.32, 0.18), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
-	var s := solid(ground(x, z))
-	s.rotation.y = yaw
+	var s := Breakable.stand(self, ground(x, z), yaw, "sign", Vector3(1.0, 1.78, 0.2))          # (cut down, it is back the next time)
+	s.finds = false
 	part(s, MeshKit.column([[0.0, 0.07, 0.07], [1.78, 0.055, 0.055]], 8), wood)
 	block(s, Vector3(1.0, 0.44, 0.07), Vector3(0, 1.50, 0.06), Mats.toon(Color(0.72, 0.55, 0.32), {"outline": 0.012, "grain": 0.3, "grain_scale": 8.0}), Vector3(0, 0, rng.randf_range(-0.06, 0.06)), false)
 	cylinder_collider(s, 0.12, 1.78)
