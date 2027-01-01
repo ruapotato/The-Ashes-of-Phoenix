@@ -394,7 +394,8 @@ func _on_boss_down() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Go out by the empty nest")
-	tell("The big bird sits down, very slowly, and puts its head under its wing.\n\nWhen you reach it, there is only ash, and the wind blows it away.\n---\nThere are seven grey stones where it was sitting. They are still warm.\n\nYou put them back together in the middle of the nest. One of them is a glowing coal. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick: \"It was so mean to us, for years and years. It threw us all out.\"\n---\nFlick: \"But I think it was just lonely. I feel a bit sorry for it.\"")
+	GameState.found("You got a new HEART!")
+	tell("Flick: \"It was so mean to us, for years and years. It threw us all out.\"\n---\nFlick: \"But I think it was just lonely. I feel a bit sorry for it.\"")
 	save_progress()
 
 

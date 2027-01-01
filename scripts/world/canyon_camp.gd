@@ -239,7 +239,7 @@ func _sold_out() -> bool:
 ## Gil's shop: from the front of the plank or from Gil.
 func open_shop() -> void:
 	_greeted += 1
-	ShopMenu.open_shop(self, {"title": "GIL'S KITES", "greet": ["Gil: \"Hello! I sell kites. I don't get many customers up here, so take your time.\"",
+	ShopMenu.open_shop(self, {"title": "GIL'S KITES", "greet": ["Gil: \"Hello! I don't get many customers up here, so take your time.\"",
 			"Gil: \"It's always windy here, so everybody needs a kite.\""][(_greeted - 1) % 2],
 		"wares": [
 			{"id": "tells", "name": "Tell-tale kites", "price": TELL_PRICE, "pic": ShopPics.tell_tales, "closes": true, "what": "A set of little yellow kites. Gil will fly one above every hidden or stuck thing in this canyon.",

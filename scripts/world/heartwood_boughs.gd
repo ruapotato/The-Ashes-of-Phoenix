@@ -407,8 +407,7 @@ func _two_nests() -> void:
 	var bar: Array = lever(Vector3(-28.8, HIGH, -50.4), PI * 0.9, "Lift the bar on the door", func() -> void:
 		if not done("hollow"):
 			mark("hollow")
-			_move_door(door_hollow, true)
-			tell("You lift the bar, and the door back to the hollow opens."))
+			_move_door(door_hollow, true))
 	bar[0].reach = 1.8
 	carving(Vector3(-25.4, HIGH, -55.4), 0.1, T_TWO)
 	two_plate = EggPlate.new(0.8, true)
@@ -459,7 +458,7 @@ func _turn_tap3() -> void:
 	HeartwoodProps.tap_stream(_tap3_node)
 	_light_vein()
 	_free_door(false)
-	tell("You turn the third tap, and it opens easily.\n\nSap rushes up past you, all the way to the top of the tree. Far above, the cold grey egg is washed out of the door.\n---\nFlick: \"That's all three taps! The tree is waking up, Ember! I can feel it moving.\"")
+	tell("Flick: \"That's all three taps! The tree is waking up, Ember! I can feel it moving.\"")
 	GameState.set_objective("The Mother Tree is awake")
 
 
@@ -511,8 +510,7 @@ func _loft() -> void:
 	var bar: Array = lever(Vector3(5.8, HIGH, -59.6), -PI * 0.75, "Lift the bar on the south door", func() -> void:
 		if not done("loft_door"):
 			mark("loft_door")
-			_move_door(door_loft, true)
-			tell("You lift the bar. A long path goes south from here, back to the high ring."))
+			_move_door(door_loft, true))
 	bar[0].reach = 1.9
 	dress_room("loft", 9)
 	pots([Vector3(-6.6, HIGH, -60.4), Vector3(9.2, HIGH, -66.4), Vector3(8.8, HIGH, -67.6), Vector3(-8.6, HIGH, -70.6)])

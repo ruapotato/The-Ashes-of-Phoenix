@@ -540,7 +540,7 @@ func open_vessa() -> void:
 			["q:parcel=2", "Vessa: \"I wear Voss's hat every day now. Nobody else likes it, but I do. So, what can I get you?\""],
 			["ashform", "Vessa: \"You smell like smoke. Have you been up on the mountain? Be careful up there.\""],
 			["wand", "Vessa: \"If you see my brother Voss out on the west road, tell him to come home for dinner. I'm not even mad anymore. Well, a little.\""],
-			["", "Vessa: \"Hello! I have hot tea, and a few unusual things too. Have a look.\""]]).call(),
+			["", "Vessa: \"Hello! What can I get you?\""]]).call(),
 		"wares": [
 			{"id": "tea", "name": "Ember tea", "price": 5, "pic": ShopPics.ember_tea, "what": "A hot, sweet tea. Fills up all your hearts.",
 				"no": func() -> String: return "Vessa: \"You're not hurt, so you don't need any tea. Keep your money.\"" if GameState.whole() else "",
@@ -569,7 +569,7 @@ func open_vessa() -> void:
 func open_oda() -> void:
 	ShopMenu.open_shop(self, {"title": "ODA'S BREAD", "greet": Villager.by_story([
 			["ashform", "Oda: \"My oven stone came from the old city wall. It has been warm for nine hundred years, and nobody knows why. It bakes very good bread.\""],
-			["", "Oda: \"Would you like a sunbun? They're fresh, and they'll make you feel better. They're two sunstones each.\""]]).call(),
+			["", "Oda: \"Hello! What would you like?\""]]).call(),
 		"wares": [{"id": "bun", "name": "Sunbun", "price": 2, "pic": ShopPics.sunbun, "what": "Baked this morning. Fills up one heart.",
 			"no": func() -> String: return "Oda: \"You're not hurt, so save your money. Come back when you're hungry.\"" if GameState.whole() else "",
 			"poor": "Oda: \"They're two sunstones each. You don't have enough yet, sorry.\"",
@@ -688,7 +688,7 @@ func read_board() -> void:
 				GameState.set_quest("cull", 2)
 				GameState.add_sunstones(40)
 				GameState.save_game()
-				GameState.show_message("You hand in your strip with five cinderlings on it.\n\nA clerk opens a little window behind the board and gives you FORTY SUNSTONES.")
+				GameState.found("You got 40 SUNSTONES!")
 			else:
 				GameState.show_message("NOTICE: Cinderling reward. You have %d of 5." % kills)
 		_:

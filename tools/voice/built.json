@@ -34,13 +34,6 @@
 "narrator"
 ]
 },
-"008b55eb4803": {
-"secs": 1.94,
-"sig": "2be00dd8a8f60719",
-"who": [
-"narrator"
-]
-},
 "008beb0133a7": {
 "secs": 9.26,
 "sig": "9a19f6010920ee12",
@@ -193,13 +186,6 @@
 "022aae605338": {
 "secs": 2.18,
 "sig": "e00d717e1ab4ce46",
-"who": [
-"narrator"
-]
-},
-"023ada08355b": {
-"secs": 8.24,
-"sig": "328a5d21cc174429",
 "who": [
 "narrator"
 ]
@@ -422,13 +408,6 @@
 "narrator"
 ]
 },
-"03ccebbfd501": {
-"secs": 3.91,
-"sig": "bd9a25dad0fd1e9d",
-"who": [
-"narrator"
-]
-},
 "03d03c7eadf7": {
 "secs": 4.27,
 "sig": "33a3e77c285bc6f9",
@@ -513,13 +492,6 @@
 "narrator"
 ]
 },
-"04e2d5dafb57": {
-"secs": 3.33,
-"sig": "b35210a077332750",
-"who": [
-"narrator"
-]
-},
 "04ebb396a2bb": {
 "secs": 3.02,
 "sig": "ec6b05ea5d5c010e",
@@ -558,13 +530,6 @@
 "0518e5a16022": {
 "secs": 3.72,
 "sig": "dfdbd7c62356b5c4",
-"who": [
-"narrator"
-]
-},
-"0552e8d42f33": {
-"secs": 3.72,
-"sig": "45f550e0c08ae591",
 "who": [
 "narrator"
 ]
@@ -611,20 +576,6 @@
 "narrator"
 ]
 },
-"0593577b27fb": {
-"secs": 6.31,
-"sig": "d2ebac87b735d355",
-"who": [
-"narrator"
-]
-},
-"05977791eb40": {
-"secs": 6.88,
-"sig": "dde94abda97ac9d7",
-"who": [
-"narrator"
-]
-},
 "05dec607b64d": {
 "secs": 4.16,
 "sig": "60745c5c3711d81a",
@@ -644,13 +595,6 @@
 "sig": "b7e5549ef9cecaad",
 "who": [
 "flick"
-]
-},
-"0601d1baca35": {
-"secs": 3.7,
-"sig": "2d6867e840af909a",
-"who": [
-"narrator"
 ]
 },
 "0601e39ba6b3": {
@@ -878,30 +822,9 @@
 "narrator"
 ]
 },
-"08e3e8dcee5c": {
-"secs": 14.63,
-"sig": "9f0355c2fae4edd3",
-"who": [
-"narrator"
-]
-},
 "08e6469562f5": {
 "secs": 5.05,
 "sig": "bf8e10698bcd0eb0",
-"who": [
-"narrator"
-]
-},
-"08f4dabe7e01": {
-"secs": 3.2,
-"sig": "777d4639cc15c5b6",
-"who": [
-"narrator"
-]
-},
-"0925a88a8f91": {
-"secs": 2.56,
-"sig": "2f6af32deb282f4e",
 "who": [
 "narrator"
 ]
@@ -1006,20 +929,6 @@
 "narrator"
 ]
 },
-"09e6b0a16609": {
-"secs": 5.11,
-"sig": "448dfc4894b7c889",
-"who": [
-"narrator"
-]
-},
-"09f2b4d186c0": {
-"secs": 9.3,
-"sig": "dade9b81e4a0e410",
-"who": [
-"narrator"
-]
-},
 "0a0185382c31": {
 "secs": 3.75,
 "sig": "f8f64f7d3c2b8028",
@@ -1058,13 +967,6 @@
 "0a446128e845": {
 "secs": 5.23,
 "sig": "88e965283075d9bb",
-"who": [
-"narrator"
-]
-},
-"0a4ea4c15abe": {
-"secs": 6.02,
-"sig": "576fa470f51cbce7",
 "who": [
 "narrator"
 ]
@@ -1253,13 +1155,6 @@
 "merrin"
 ]
 },
-"0cb790521aa1": {
-"secs": 4.78,
-"sig": "0328d56dd94fbbd1",
-"who": [
-"narrator"
-]
-},
 "0cc1b59259ab": {
 "secs": 4.17,
 "sig": "67c7a851e27a5fb4",
@@ -1277,13 +1172,6 @@
 "0d024de6d428": {
 "secs": 3.78,
 "sig": "d75713254aa330bf",
-"who": [
-"narrator"
-]
-},
-"0d0da31e17ad": {
-"secs": 3.47,
-"sig": "56a6d0db43e44c23",
 "who": [
 "narrator"
 ]
@@ -1307,13 +1195,6 @@
 "sig": "3fb92ed28a8a6263",
 "who": [
 "lune"
-]
-},
-"0d574db8d30a": {
-"secs": 5.38,
-"sig": "878e27c201032fb9",
-"who": [
-"flick"
 ]
 },
 "0d6d43633919": {
@@ -1413,13 +1294,6 @@
 "sig": "a18796a06e2b385b",
 "who": [
 "agnes"
-]
-},
-"0ec62517759d": {
-"secs": 1.76,
-"sig": "581fdeb8e80c8c33",
-"who": [
-"narrator"
 ]
 },
 "0eeae0d42efd": {
@@ -1532,13 +1406,6 @@
 "0fd04b5129f6": {
 "secs": 5.91,
 "sig": "754528d4afc2ce2f",
-"who": [
-"narrator"
-]
-},
-"0fdb318b0867": {
-"secs": 5.33,
-"sig": "faf15a1b0bd7525d",
 "who": [
 "narrator"
 ]
@@ -1775,13 +1642,6 @@
 "flick"
 ]
 },
-"130064fa6ce9": {
-"secs": 9.0,
-"sig": "bfbeded5ce202bc6",
-"who": [
-"narrator"
-]
-},
 "1304a89b1fc0": {
 "secs": 5.88,
 "sig": "7ac9ead27adf2f57",
@@ -1806,13 +1666,6 @@
 "13203759aaf8": {
 "secs": 7.57,
 "sig": "03d9057baecff81f",
-"who": [
-"narrator"
-]
-},
-"132530c8db2a": {
-"secs": 1.84,
-"sig": "a28ff8f034c3a3ab",
 "who": [
 "narrator"
 ]
@@ -1862,13 +1715,6 @@
 "13972677c0bb": {
 "secs": 2.2,
 "sig": "f2d32e069d363e5d",
-"who": [
-"narrator"
-]
-},
-"13a8e4708743": {
-"secs": 6.28,
-"sig": "fc5a07e04d6b395f",
 "who": [
 "narrator"
 ]
@@ -1964,13 +1810,6 @@
 "flick"
 ]
 },
-"153fe98d6876": {
-"secs": 4.56,
-"sig": "a176bf6423fc9166",
-"who": [
-"narrator"
-]
-},
 "15473ed5edd0": {
 "secs": 2.91,
 "sig": "9f841338cc777969",
@@ -1993,13 +1832,6 @@
 "narrator"
 ]
 },
-"1550618e77eb": {
-"secs": 11.81,
-"sig": "f7bb94dac83ce07b",
-"who": [
-"iseult"
-]
-},
 "1560297bda59": {
 "secs": 4.07,
 "sig": "7a18b336660b6f39",
@@ -2010,13 +1842,6 @@
 "157d235e13e4": {
 "secs": 4.71,
 "sig": "59c20719e4ce7e91",
-"who": [
-"narrator"
-]
-},
-"158b14aa9257": {
-"secs": 13.83,
-"sig": "2b2d675c9bd0a3a7",
 "who": [
 "narrator"
 ]
@@ -2061,13 +1886,6 @@
 "sig": "b78f39be7edd77b4",
 "who": [
 "gil"
-]
-},
-"1614dd24c974": {
-"secs": 2.06,
-"sig": "afa5549fc52301c5",
-"who": [
-"narrator"
 ]
 },
 "161d698b52ab": {
@@ -2238,13 +2056,6 @@
 "narrator"
 ]
 },
-"1856ab241143": {
-"secs": 5.69,
-"sig": "8de7cf1b77da2d77",
-"who": [
-"narrator"
-]
-},
 "185834bc5f33": {
 "secs": 2.5,
 "sig": "7d424939acebf2ac",
@@ -2311,13 +2122,6 @@
 "18f0f06c0a17": {
 "secs": 4.4,
 "sig": "beeaa6a642c69c2c",
-"who": [
-"narrator"
-]
-},
-"18fcc6f756cc": {
-"secs": 2.37,
-"sig": "6c538e80c3b1824a",
 "who": [
 "narrator"
 ]
@@ -2420,23 +2224,9 @@
 "quill"
 ]
 },
-"1a413c455fac": {
-"secs": 11.22,
-"sig": "c1d4732ca22e10ad",
-"who": [
-"narrator"
-]
-},
 "1a5447a8aca9": {
 "secs": 3.73,
 "sig": "9c5e3aac8a5face7",
-"who": [
-"narrator"
-]
-},
-"1a56e55a0922": {
-"secs": 1.62,
-"sig": "3f50ef7caa80b9be",
 "who": [
 "narrator"
 ]
@@ -2483,13 +2273,6 @@
 "flick"
 ]
 },
-"1ab99d35996b": {
-"secs": 6.16,
-"sig": "c9aaf5dc7104fc08",
-"who": [
-"narrator"
-]
-},
 "1abe08772557": {
 "secs": 7.63,
 "sig": "931a814d6ad44db2",
@@ -2528,13 +2311,6 @@
 "1b1479335006": {
 "secs": 1.1,
 "sig": "976ca88f031e0dc1",
-"who": [
-"narrator"
-]
-},
-"1b22940a111b": {
-"secs": 7.73,
-"sig": "a89df91a67423ef2",
 "who": [
 "narrator"
 ]
@@ -2814,13 +2590,6 @@
 "narrator"
 ]
 },
-"1e104a0f8a15": {
-"secs": 8.57,
-"sig": "ae47ae492ee49b92",
-"who": [
-"narrator"
-]
-},
 "1e14095c5880": {
 "secs": 4.99,
 "sig": "92cc1de4f635c4a9",
@@ -2933,13 +2702,6 @@
 "flick"
 ]
 },
-"1f4c343c56cb": {
-"secs": 9.98,
-"sig": "d9e639e66391059b",
-"who": [
-"narrator"
-]
-},
 "1f4cba8e4c5f": {
 "secs": 2.6,
 "sig": "69e619ac63a6481a",
@@ -2973,13 +2735,6 @@
 "sig": "ef8ae52d9246cdfb",
 "who": [
 "flick"
-]
-},
-"1f94b870cff8": {
-"secs": 2.4,
-"sig": "31764a0c8d43a583",
-"who": [
-"narrator"
 ]
 },
 "1fb644108af1": {
@@ -3083,13 +2838,6 @@
 "219c34a89023": {
 "secs": 3.08,
 "sig": "a98b5f44de944c8e",
-"who": [
-"narrator"
-]
-},
-"21b03ad0522f": {
-"secs": 2.48,
-"sig": "a9d39d31ade4d52f",
 "who": [
 "narrator"
 ]
@@ -3199,13 +2947,6 @@
 "harrow"
 ]
 },
-"23da91f68fbc": {
-"secs": 5.01,
-"sig": "537851363b9b31ea",
-"who": [
-"narrator"
-]
-},
 "23f225fd37b7": {
 "secs": 7.69,
 "sig": "2748a7484eaf988b",
@@ -3223,13 +2964,6 @@
 "23fe606bdd30": {
 "secs": 2.93,
 "sig": "ad87f41eaf0d079e",
-"who": [
-"narrator"
-]
-},
-"241739121998": {
-"secs": 4.59,
-"sig": "d817e8b33b23c4c9",
 "who": [
 "narrator"
 ]
@@ -3255,20 +2989,6 @@
 "flick"
 ]
 },
-"247506c06208": {
-"secs": 4.57,
-"sig": "2bcddd7115235526",
-"who": [
-"narrator"
-]
-},
-"247ca7c29893": {
-"secs": 5.47,
-"sig": "e322ba8ccc949286",
-"who": [
-"narrator"
-]
-},
 "247d0a551948": {
 "secs": 3.38,
 "sig": "8297a9dcbb958f22",
@@ -3279,13 +2999,6 @@
 "2481c670186e": {
 "secs": 6.26,
 "sig": "b057b5374a0c8180",
-"who": [
-"narrator"
-]
-},
-"24cb17a2dad6": {
-"secs": 6.71,
-"sig": "f4b7fd8ce970c79f",
 "who": [
 "narrator"
 ]
@@ -3361,13 +3074,6 @@
 "narrator"
 ]
 },
-"255f01729a2f": {
-"secs": 9.18,
-"sig": "d8bee9fcc344657a",
-"who": [
-"narrator"
-]
-},
 "25810fde37c6": {
 "secs": 7.25,
 "sig": "f72f6765652e255d",
@@ -3393,13 +3099,6 @@
 "25f4f50a8d82": {
 "secs": 4.19,
 "sig": "41fcc5bd02042b89",
-"who": [
-"narrator"
-]
-},
-"25f7a8b28fe4": {
-"secs": 3.92,
-"sig": "a4d515ac78df0890",
 "who": [
 "narrator"
 ]
@@ -3451,13 +3150,6 @@
 "sig": "ee0e0c079266c5e5",
 "who": [
 "flick"
-]
-},
-"26764cb2c0ea": {
-"secs": 3.16,
-"sig": "c4c1dfb262416067",
-"who": [
-"narrator"
 ]
 },
 "2698fc4f8131": {
@@ -3671,23 +3363,9 @@
 "narrator"
 ]
 },
-"28f9858a2cc0": {
-"secs": 4.93,
-"sig": "42ac0bba8ce2abb3",
-"who": [
-"narrator"
-]
-},
 "2915bfb74a0d": {
 "secs": 6.9,
 "sig": "8a3d4313e94fd01b",
-"who": [
-"narrator"
-]
-},
-"291f2679948c": {
-"secs": 3.13,
-"sig": "0f1d6c32fe434f26",
 "who": [
 "narrator"
 ]
@@ -3755,23 +3433,9 @@
 "eben"
 ]
 },
-"29f1c1e58e25": {
-"secs": 7.49,
-"sig": "79fcd1eb266b9d77",
-"who": [
-"narrator"
-]
-},
 "2a0e45ec45fb": {
 "secs": 8.86,
 "sig": "42cc55b6806aa09b",
-"who": [
-"narrator"
-]
-},
-"2a160c892374": {
-"secs": 4.45,
-"sig": "2f31b9032ee5f9e3",
 "who": [
 "narrator"
 ]
@@ -4093,13 +3757,6 @@
 "flick"
 ]
 },
-"2e6c5ac60492": {
-"secs": 1.66,
-"sig": "c6d296c66a0acd2e",
-"who": [
-"narrator"
-]
-},
 "2e7aee5fd0f0": {
 "secs": 2.94,
 "sig": "d15fcea60ffa2bdf",
@@ -4175,20 +3832,6 @@
 "sig": "a77803ff50c2b736",
 "who": [
 "flick"
-]
-},
-"2fbf02387a41": {
-"secs": 3.47,
-"sig": "4fc229b226e8c9b1",
-"who": [
-"narrator"
-]
-},
-"2fc17a28ba67": {
-"secs": 2.02,
-"sig": "f518cafd0ab860d2",
-"who": [
-"narrator"
 ]
 },
 "2fd0de699ef3": {
@@ -4303,13 +3946,6 @@
 "flick"
 ]
 },
-"308690b5695b": {
-"secs": 6.6,
-"sig": "d060c9061dcca8c8",
-"who": [
-"narrator"
-]
-},
 "308d939a64c9": {
 "secs": 7.57,
 "sig": "1fd8cfcad2f0b68a",
@@ -4320,13 +3956,6 @@
 "30a9b4925f33": {
 "secs": 5.51,
 "sig": "4e1c35d858a917a1",
-"who": [
-"narrator"
-]
-},
-"30b0f0a5b025": {
-"secs": 1.58,
-"sig": "7847526a53ef22f4",
 "who": [
 "narrator"
 ]
@@ -4437,13 +4066,6 @@
 "ambrose"
 ]
 },
-"31d5dd66ccc4": {
-"secs": 2.75,
-"sig": "76254e9f57f17d4d",
-"who": [
-"narrator"
-]
-},
 "31ef51f47ed9": {
 "secs": 4.22,
 "sig": "4625ec04746c56ba",
@@ -4528,13 +4150,6 @@
 "hettie"
 ]
 },
-"3317c09d282f": {
-"secs": 5.02,
-"sig": "173513feb7f33881",
-"who": [
-"narrator"
-]
-},
 "331ee55387b1": {
 "secs": 4.49,
 "sig": "ccca755ae09537d5",
@@ -4547,20 +4162,6 @@
 "sig": "47db41eaf7cd3193",
 "who": [
 "flick"
-]
-},
-"334a3c8d4d4c": {
-"secs": 5.63,
-"sig": "b27ad5e85d8e5516",
-"who": [
-"narrator"
-]
-},
-"336387b4cb56": {
-"secs": 3.39,
-"sig": "7ce90602790c6c3f",
-"who": [
-"narrator"
 ]
 },
 "3363d44b9316": {
@@ -4636,13 +4237,6 @@
 "33fb0648d833": {
 "secs": 4.59,
 "sig": "c33c49b41742c491",
-"who": [
-"narrator"
-]
-},
-"34111cdc46ff": {
-"secs": 7.29,
-"sig": "408028f98c5cf21b",
 "who": [
 "narrator"
 ]
@@ -4738,13 +4332,6 @@
 "cael"
 ]
 },
-"353f81eb3878": {
-"secs": 5.57,
-"sig": "6d62cae8387a91f0",
-"who": [
-"narrator"
-]
-},
 "35489d0f1a79": {
 "secs": 8.98,
 "sig": "28ce3b185b975678",
@@ -4787,13 +4374,6 @@
 "narrator"
 ]
 },
-"35d9bc3b9350": {
-"secs": 13.89,
-"sig": "8274bba74f55761d",
-"who": [
-"narrator"
-]
-},
 "35f539e2bbba": {
 "secs": 5.89,
 "sig": "6b182c2e9fb90316",
@@ -4832,13 +4412,6 @@
 "362e2c9c5e71": {
 "secs": 1.43,
 "sig": "8efc340b0154d35f",
-"who": [
-"narrator"
-]
-},
-"363cb01bc4cc": {
-"secs": 7.13,
-"sig": "5cd0fce23867e927",
 "who": [
 "narrator"
 ]
@@ -4971,8 +4544,8 @@
 ]
 },
 "3754675e9d13": {
-"secs": 6.16,
-"sig": "185d3307b975e294",
+"secs": 5.06,
+"sig": "822bd2806be565f5",
 "who": [
 "iseult"
 ]
@@ -4987,20 +4560,6 @@
 "378d545fc7bf": {
 "secs": 5.97,
 "sig": "5a5a0a1f41e47f20",
-"who": [
-"narrator"
-]
-},
-"3796b2b67dde": {
-"secs": 6.05,
-"sig": "0b2127d8e3466f84",
-"who": [
-"narrator"
-]
-},
-"37b2dedad8b2": {
-"secs": 7.93,
-"sig": "4dcd17c62e798697",
 "who": [
 "narrator"
 ]
@@ -5104,13 +4663,6 @@
 "ned"
 ]
 },
-"388b729ed222": {
-"secs": 4.64,
-"sig": "bd7bad26bd6a0fb0",
-"who": [
-"narrator"
-]
-},
 "388c3218a587": {
 "secs": 3.86,
 "sig": "539d0e5e38539429",
@@ -5180,13 +4732,6 @@
 "who": [
 "brill",
 "narrator"
-]
-},
-"392ec5887cc5": {
-"secs": 4.83,
-"sig": "1dc1c5513b333608",
-"who": [
-"flick"
 ]
 },
 "39362d41be93": {
@@ -5351,13 +4896,6 @@
 "narrator"
 ]
 },
-"3b4d33e874ef": {
-"secs": 4.29,
-"sig": "0d130a1216254b5a",
-"who": [
-"flick"
-]
-},
 "3b647b7d873d": {
 "secs": 4.69,
 "sig": "021aad712ed59163",
@@ -5391,13 +4929,6 @@
 "sig": "35afa42efa071005",
 "who": [
 "narrator"
-]
-},
-"3bc16576adeb": {
-"secs": 2.61,
-"sig": "e0fa52d5322640cb",
-"who": [
-"flick"
 ]
 },
 "3bd4b1c21986": {
@@ -5452,13 +4983,6 @@
 "narrator"
 ]
 },
-"3c240b12223f": {
-"secs": 5.02,
-"sig": "1f021799b900642d",
-"who": [
-"narrator"
-]
-},
 "3c36545f10ce": {
 "secs": 8.01,
 "sig": "a5cacdc0367dd770",
@@ -5485,13 +5009,6 @@
 "sig": "667288eedd947df6",
 "who": [
 "jory"
-]
-},
-"3cdffad223bb": {
-"secs": 4.47,
-"sig": "27ab0da75e172cfc",
-"who": [
-"flick"
 ]
 },
 "3ceaec64d098": {
@@ -5534,13 +5051,6 @@
 "sig": "f01ad8aeaeb8abb2",
 "who": [
 "flick"
-]
-},
-"3dfb7129d5df": {
-"secs": 5.58,
-"sig": "0e0d0dadaf20eaae",
-"who": [
-"narrator"
 ]
 },
 "3e1bd50b6564": {
@@ -5586,8 +5096,8 @@
 ]
 },
 "3e89158f5a3a": {
-"secs": 13.16,
-"sig": "2826b9fe6c7da594",
+"secs": 9.64,
+"sig": "c2616a15bb2909a4",
 "who": [
 "iseult"
 ]
@@ -5871,13 +5381,6 @@
 "sig": "cc5c9d43f76d8782",
 "who": [
 "flick"
-]
-},
-"4183072e389b": {
-"secs": 2.2,
-"sig": "b807e7ac314e9bee",
-"who": [
-"narrator"
 ]
 },
 "41871530540a": {
@@ -6176,13 +5679,6 @@
 "narrator"
 ]
 },
-"4610918ecb60": {
-"secs": 8.18,
-"sig": "c4f0e3ef60bbc60e",
-"who": [
-"narrator"
-]
-},
 "4625d79b6d47": {
 "secs": 2.04,
 "sig": "efb69cfe0156a425",
@@ -6392,13 +5888,6 @@
 "sig": "713f0ce967316e75",
 "who": [
 "narrator"
-]
-},
-"495fe45d5188": {
-"secs": 8.16,
-"sig": "ceebce6148f22e19",
-"who": [
-"orra"
 ]
 },
 "497b410646c2": {
@@ -6681,13 +6170,6 @@
 "narrator"
 ]
 },
-"4c24118bb625": {
-"secs": 9.34,
-"sig": "8017e89856ab4dbc",
-"who": [
-"narrator"
-]
-},
 "4c241cacbda0": {
 "secs": 3.52,
 "sig": "4f342e89bc1b6565",
@@ -6765,13 +6247,6 @@
 "narrator"
 ]
 },
-"4cf71a31c388": {
-"secs": 3.95,
-"sig": "779acfdaf202cf2a",
-"who": [
-"flick"
-]
-},
 "4d463beebbf9": {
 "secs": 8.15,
 "sig": "60621ad042e9f5cc",
@@ -6842,23 +6317,9 @@
 "bettina"
 ]
 },
-"4e565261e3b0": {
-"secs": 8.2,
-"sig": "feff000ba7ea2546",
-"who": [
-"narrator"
-]
-},
 "4e77a9eac576": {
 "secs": 3.48,
 "sig": "475a1f70e62b9db9",
-"who": [
-"narrator"
-]
-},
-"4eb7a7275462": {
-"secs": 11.75,
-"sig": "a07cf5182cec4a33",
 "who": [
 "narrator"
 ]
@@ -6905,30 +6366,9 @@
 "cael"
 ]
 },
-"4fa865243a6c": {
-"secs": 3.57,
-"sig": "633cc6ffe79f09cb",
-"who": [
-"narrator"
-]
-},
 "4fbcabe8a2bf": {
 "secs": 5.21,
 "sig": "1c172231f3099a7a",
-"who": [
-"narrator"
-]
-},
-"4fc20b323e19": {
-"secs": 3.2,
-"sig": "fad4b888753bf976",
-"who": [
-"narrator"
-]
-},
-"4fc53eed3a9f": {
-"secs": 6.31,
-"sig": "ad3b6f6cea026765",
 "who": [
 "narrator"
 ]
@@ -6971,13 +6411,6 @@
 "501e72fe70a2": {
 "secs": 4.04,
 "sig": "77fff00be8bad0ce",
-"who": [
-"narrator"
-]
-},
-"5033521123b2": {
-"secs": 3.49,
-"sig": "5c5aff12447dc224",
 "who": [
 "narrator"
 ]
@@ -7108,13 +6541,6 @@
 "flick"
 ]
 },
-"52036a52db68": {
-"secs": 5.04,
-"sig": "7d9c068d0f553a86",
-"who": [
-"narrator"
-]
-},
 "5203b5e02c95": {
 "secs": 3.63,
 "sig": "ecfd18f5e2fc8bb3",
@@ -7128,13 +6554,6 @@
 "who": [
 "flick",
 "narrator"
-]
-},
-"521017bd4107": {
-"secs": 4.58,
-"sig": "de98d5f398ed5b21",
-"who": [
-"vessa"
 ]
 },
 "52149bd3a5b1": {
@@ -7156,13 +6575,6 @@
 "sig": "0771c68751a2ed0c",
 "who": [
 "flick"
-]
-},
-"52938ca7ac4e": {
-"secs": 3.01,
-"sig": "069a81b5e279fcbd",
-"who": [
-"narrator"
 ]
 },
 "52a2ddeae6c7": {
@@ -7222,23 +6634,9 @@
 "flick"
 ]
 },
-"530704cca048": {
-"secs": 2.67,
-"sig": "5bc6bc4b1807a40b",
-"who": [
-"narrator"
-]
-},
 "5309b1e779e1": {
 "secs": 5.78,
 "sig": "679690d7010ff059",
-"who": [
-"narrator"
-]
-},
-"531bb1af66e8": {
-"secs": 5.19,
-"sig": "88da49a0dea6edc8",
 "who": [
 "narrator"
 ]
@@ -7335,13 +6733,6 @@
 "narrator"
 ]
 },
-"54358bf769dc": {
-"secs": 3.96,
-"sig": "8040d3bc844b1b97",
-"who": [
-"flick"
-]
-},
 "54671f5cbcf2": {
 "secs": 4.63,
 "sig": "94eb70634b15fed9",
@@ -7361,13 +6752,6 @@
 "sig": "ad4147e364a5ba09",
 "who": [
 "flick"
-]
-},
-"547e5a7828d1": {
-"secs": 5.65,
-"sig": "e327ac1b02e52e57",
-"who": [
-"narrator"
 ]
 },
 "549ee4b0ec40": {
@@ -7532,25 +6916,11 @@
 "flick"
 ]
 },
-"56456ef3c5ef": {
-"secs": 2.12,
-"sig": "aff91149a96437f7",
-"who": [
-"narrator"
-]
-},
 "564c505bc567": {
 "secs": 4.08,
 "sig": "40cc38617f2b23e5",
 "who": [
 "flick"
-]
-},
-"565d8537a19d": {
-"secs": 5.83,
-"sig": "dc47794477107804",
-"who": [
-"narrator"
 ]
 },
 "567da10d02fd": {
@@ -7637,13 +7007,6 @@
 "perkin"
 ]
 },
-"57940e19aea7": {
-"secs": 9.55,
-"sig": "284831f36c3712ad",
-"who": [
-"merrin"
-]
-},
 "579bebb16a9c": {
 "secs": 5.94,
 "sig": "cce91563fc93f85d",
@@ -7658,13 +7021,6 @@
 "narrator"
 ]
 },
-"57dc728520b9": {
-"secs": 6.3,
-"sig": "1844f30528fc48a1",
-"who": [
-"narrator"
-]
-},
 "580f73c6c382": {
 "secs": 6.38,
 "sig": "2b41a5f324cc1ae1",
@@ -7675,13 +7031,6 @@
 "582277853d40": {
 "secs": 9.04,
 "sig": "8c9fefa37954aa5e",
-"who": [
-"narrator"
-]
-},
-"5822dd7800e7": {
-"secs": 6.69,
-"sig": "2d5424984364336d",
 "who": [
 "narrator"
 ]
@@ -7728,25 +7077,11 @@
 "vessa"
 ]
 },
-"58519970a220": {
-"secs": 6.89,
-"sig": "7739b46238326f35",
-"who": [
-"narrator"
-]
-},
 "5863985261eb": {
 "secs": 1.37,
 "sig": "5efcec611520159a",
 "who": [
 "flick"
-]
-},
-"5877ca86ff2f": {
-"secs": 3.69,
-"sig": "1d71b815524c39ef",
-"who": [
-"narrator"
 ]
 },
 "588a2d91b688": {
@@ -7777,13 +7112,6 @@
 "flick"
 ]
 },
-"58d1e85dcb4a": {
-"secs": 2.78,
-"sig": "303e0cc66a99138c",
-"who": [
-"narrator"
-]
-},
 "58d6b1d9fc08": {
 "secs": 7.06,
 "sig": "96a44a7af595844b",
@@ -7805,25 +7133,11 @@
 "petra"
 ]
 },
-"592ff2d5740a": {
-"secs": 6.73,
-"sig": "a8a3257f1ebdd6fe",
-"who": [
-"narrator"
-]
-},
 "593340fb8487": {
 "secs": 1.95,
 "sig": "04862651d00fed1f",
 "who": [
 "flick"
-]
-},
-"59343db68060": {
-"secs": 8.26,
-"sig": "2bc4e3d37a6f721a",
-"who": [
-"narrator"
 ]
 },
 "59581e867b18": {
@@ -7902,6 +7216,13 @@
 "sig": "0f635fa797b58add",
 "who": [
 "narrator"
+]
+},
+"5a2b50d1d855": {
+"secs": 4.97,
+"sig": "2c1ac22531a9de01",
+"who": [
+"iseult"
 ]
 },
 "5a44d5b47f6f": {
@@ -8030,13 +7351,6 @@
 "dalla"
 ]
 },
-"5b9e7ff54906": {
-"secs": 3.6,
-"sig": "4afa3ebc9a7894a9",
-"who": [
-"narrator"
-]
-},
 "5bb6592a6aaa": {
 "secs": 3.82,
 "sig": "ce721825989eaf5e",
@@ -8065,23 +7379,9 @@
 "narrator"
 ]
 },
-"5bd988ef6478": {
-"secs": 6.26,
-"sig": "443527b9919dff1f",
-"who": [
-"flick"
-]
-},
 "5bf8ac84a533": {
 "secs": 5.45,
 "sig": "6aefe49d60df509d",
-"who": [
-"narrator"
-]
-},
-"5c0fdcac4e97": {
-"secs": 3.62,
-"sig": "40e2668eb30e04da",
 "who": [
 "narrator"
 ]
@@ -8214,13 +7514,6 @@
 "otho"
 ]
 },
-"5ddb6e1d8502": {
-"secs": 3.24,
-"sig": "353e358dbdf92dde",
-"who": [
-"narrator"
-]
-},
 "5df0628225fa": {
 "secs": 4.87,
 "sig": "e44d15ac3e098bd8",
@@ -8280,13 +7573,6 @@
 "5e561003b2c6": {
 "secs": 6.14,
 "sig": "91fcf3fd265e5b05",
-"who": [
-"narrator"
-]
-},
-"5e75239762f0": {
-"secs": 7.21,
-"sig": "14e9f5429731e1b9",
 "who": [
 "narrator"
 ]
@@ -8375,13 +7661,6 @@
 "sig": "9ca923162e96d1ea",
 "who": [
 "mother",
-"narrator"
-]
-},
-"5f20d257f5e6": {
-"secs": 3.49,
-"sig": "bc32f589b9fb533c",
-"who": [
 "narrator"
 ]
 },
@@ -8511,13 +7790,6 @@
 "hesta"
 ]
 },
-"60753fc1f4c4": {
-"secs": 7.12,
-"sig": "317a9cfd107d53b8",
-"who": [
-"pell"
-]
-},
 "607ba00aa7fd": {
 "secs": 3.89,
 "sig": "7e57a12bb74306e1",
@@ -8535,13 +7807,6 @@
 "60bc7f92b2f4": {
 "secs": 4.71,
 "sig": "a04ec6eb9701fa24",
-"who": [
-"narrator"
-]
-},
-"60c13eea65df": {
-"secs": 5.9,
-"sig": "6de69e14abcb3f94",
 "who": [
 "narrator"
 ]
@@ -8799,20 +8064,6 @@
 "plum"
 ]
 },
-"6427be0e41f0": {
-"secs": 7.45,
-"sig": "059283b6a1216edd",
-"who": [
-"narrator"
-]
-},
-"644d72f8e122": {
-"secs": 5.58,
-"sig": "cde88ec8300cb74c",
-"who": [
-"narrator"
-]
-},
 "6453e9807cbe": {
 "secs": 4.94,
 "sig": "716fbe37606f73f5",
@@ -8968,13 +8219,6 @@
 "narrator"
 ]
 },
-"65e4b99bfb01": {
-"secs": 4.73,
-"sig": "1f7cc0e27abeb150",
-"who": [
-"narrator"
-]
-},
 "65f679cb0398": {
 "secs": 15.46,
 "sig": "cb16568ba3bf3cc4",
@@ -9011,46 +8255,11 @@
 "clem"
 ]
 },
-"66609ff0a0a7": {
-"secs": 5.89,
-"sig": "6af15efae0606fd8",
-"who": [
-"narrator"
-]
-},
-"666a49c7ca3b": {
-"secs": 6.58,
-"sig": "52908a3d06187d9f",
-"who": [
-"narrator"
-]
-},
-"666a8c9610ff": {
-"secs": 1.52,
-"sig": "826212b05d2faad2",
-"who": [
-"narrator"
-]
-},
-"667676467e00": {
-"secs": 4.19,
-"sig": "07e67e67ed552374",
-"who": [
-"narrator"
-]
-},
 "66961b0b9320": {
 "secs": 7.38,
 "sig": "7ea1eb1c3bf14bd2",
 "who": [
 "flick"
-]
-},
-"66b765db7a14": {
-"secs": 4.72,
-"sig": "f1b23efea06fd0ec",
-"who": [
-"narrator"
 ]
 },
 "66c3a500ea04": {
@@ -9108,13 +8317,6 @@
 "sig": "91dbe337e6ebc2f4",
 "who": [
 "narrator"
-]
-},
-"671620d87516": {
-"secs": 6.18,
-"sig": "a6b50d38b338a03b",
-"who": [
-"oda"
 ]
 },
 "671cf5fb64d4": {
@@ -9270,13 +8472,6 @@
 "sig": "a4cb363294fbe6ff",
 "who": [
 "ansel"
-]
-},
-"689ec8fe945c": {
-"secs": 6.0,
-"sig": "7d24bdbc9e463a80",
-"who": [
-"narrator"
 ]
 },
 "68b8edfcb2d6": {
@@ -9490,13 +8685,6 @@
 "flick"
 ]
 },
-"6abcfe1bc964": {
-"secs": 4.08,
-"sig": "d1ff7467b17f8f26",
-"who": [
-"narrator"
-]
-},
 "6abd3234c247": {
 "secs": 6.17,
 "sig": "747fe9e3c67f1146",
@@ -9511,25 +8699,11 @@
 "otho"
 ]
 },
-"6ae25e76911a": {
-"secs": 13.01,
-"sig": "174315f7b76883cc",
-"who": [
-"narrator"
-]
-},
 "6b1c6f1352f6": {
 "secs": 3.56,
 "sig": "b70c01718bf1e5c8",
 "who": [
 "vessa"
-]
-},
-"6b1cf441a808": {
-"secs": 3.09,
-"sig": "565ee0f73698d5b8",
-"who": [
-"narrator"
 ]
 },
 "6b21d2b40925": {
@@ -9614,13 +8788,6 @@
 "sig": "1d035a34dfaf332b",
 "who": [
 "vessa"
-]
-},
-"6c472618b09c": {
-"secs": 3.7,
-"sig": "6ca4b211120a4053",
-"who": [
-"narrator"
 ]
 },
 "6c825256249d": {
@@ -9742,13 +8909,6 @@
 "dunstan"
 ]
 },
-"6df43c43213a": {
-"secs": 3.69,
-"sig": "79cac5a11e13e3c9",
-"who": [
-"narrator"
-]
-},
 "6e0641b35ef4": {
 "secs": 19.98,
 "sig": "163a45ddc9255932",
@@ -9775,20 +8935,6 @@
 "sig": "27ed3853e3d3833c",
 "who": [
 "flick"
-]
-},
-"6e3914c57c6e": {
-"secs": 3.48,
-"sig": "7b3153fdf4d916d8",
-"who": [
-"narrator"
-]
-},
-"6e3f91ff4e07": {
-"secs": 3.38,
-"sig": "0ec9119174d3fbad",
-"who": [
-"narrator"
 ]
 },
 "6e4b6b898298": {
@@ -9841,13 +8987,6 @@
 "flick"
 ]
 },
-"6eda8afab4bf": {
-"secs": 1.93,
-"sig": "61b9d48af7b1b3ea",
-"who": [
-"narrator"
-]
-},
 "6ee86d68af4b": {
 "secs": 15.96,
 "sig": "7ebae88ccf2f9b4a",
@@ -9882,13 +9021,6 @@
 "who": [
 "narrator",
 "ned"
-]
-},
-"6f42ac6ee557": {
-"secs": 5.28,
-"sig": "b833737d5cf922ac",
-"who": [
-"narrator"
 ]
 },
 "6f5a659ff6ef": {
@@ -9966,13 +9098,6 @@
 "sig": "3c574c41ae751e6c",
 "who": [
 "flick"
-]
-},
-"704ba18c7d6c": {
-"secs": 4.44,
-"sig": "f54a0e705a04716d",
-"who": [
-"narrator"
 ]
 },
 "7062d9203af2": {
@@ -10116,13 +9241,6 @@
 "narrator"
 ]
 },
-"721ad08f67c8": {
-"secs": 4.65,
-"sig": "b6bf31d37d6c81bd",
-"who": [
-"narrator"
-]
-},
 "72251eeceff6": {
 "secs": 8.26,
 "sig": "8aa0c437af75ea08",
@@ -10208,8 +9326,8 @@
 ]
 },
 "72addc04ac41": {
-"secs": 8.97,
-"sig": "e0a44b6d50d09e1c",
+"secs": 7.55,
+"sig": "422cd8baec1868d6",
 "who": [
 "iseult"
 ]
@@ -10245,13 +9363,6 @@
 "7306a4ab751b": {
 "secs": 3.04,
 "sig": "0b55888384513547",
-"who": [
-"narrator"
-]
-},
-"730b5b24adb4": {
-"secs": 7.87,
-"sig": "5e50adef83cf11d1",
 "who": [
 "narrator"
 ]
@@ -10333,13 +9444,6 @@
 "sig": "b87a3ccb1311850c",
 "who": [
 "narrator"
-]
-},
-"738300e83587": {
-"secs": 7.24,
-"sig": "0ecdd5b037f29c2b",
-"who": [
-"orra"
 ]
 },
 "73b1dd2e0fb8": {
@@ -10439,13 +9543,6 @@
 "sig": "867db9ca31a40fe9",
 "who": [
 "flick"
-]
-},
-"74c932c7f6fd": {
-"secs": 3.31,
-"sig": "8c0504704fe2e875",
-"who": [
-"narrator"
 ]
 },
 "74e65c117c9f": {
@@ -10574,25 +9671,11 @@
 "narrator"
 ]
 },
-"7640259b9b36": {
-"secs": 2.29,
-"sig": "7be95086aaf329b3",
-"who": [
-"narrator"
-]
-},
 "765bf3a7469f": {
 "secs": 5.33,
 "sig": "0d33f337bdba6ab7",
 "who": [
 "lid",
-"narrator"
-]
-},
-"772b4c33c71c": {
-"secs": 2.97,
-"sig": "d9366ce326c16b23",
-"who": [
 "narrator"
 ]
 },
@@ -10636,13 +9719,6 @@
 "sig": "3917cb67e69818e5",
 "who": [
 "narrator"
-]
-},
-"7776fe4f9458": {
-"secs": 3.09,
-"sig": "ed7a30ae4f3ae292",
-"who": [
-"flick"
 ]
 },
 "777d68c503f6": {
@@ -10778,13 +9854,6 @@
 "narrator"
 ]
 },
-"78d98154804e": {
-"secs": 4.36,
-"sig": "6fafb44bfe964eb7",
-"who": [
-"narrator"
-]
-},
 "78dc6318ef0f": {
 "secs": 3.73,
 "sig": "16727bac54207a65",
@@ -10874,13 +9943,6 @@
 "sig": "4797c5aba559c586",
 "who": [
 "orra"
-]
-},
-"7a0f9de0ff94": {
-"secs": 3.77,
-"sig": "159d005ff6aee5ee",
-"who": [
-"narrator"
 ]
 },
 "7a1a346bec9b": {
@@ -11138,13 +10200,6 @@
 "otho"
 ]
 },
-"7ce4becfe4a2": {
-"secs": 2.78,
-"sig": "6f363c9e9e79ee37",
-"who": [
-"narrator"
-]
-},
 "7d10961fd8e3": {
 "secs": 6.71,
 "sig": "fb694eef71f49965",
@@ -11249,13 +10304,6 @@
 "sig": "1e8c60a1589089ca",
 "who": [
 "dunstan"
-]
-},
-"7e81f7e79e47": {
-"secs": 5.21,
-"sig": "1af37343b3ac11c0",
-"who": [
-"narrator"
 ]
 },
 "7e9e3015a3c0": {
@@ -11456,13 +10504,6 @@
 "narrator"
 ]
 },
-"817fe9d79641": {
-"secs": 6.86,
-"sig": "70b699a752e81755",
-"who": [
-"cael"
-]
-},
 "81899dfd060e": {
 "secs": 3.86,
 "sig": "b7438223f1826185",
@@ -11617,13 +10658,6 @@
 "tobias"
 ]
 },
-"83275abba940": {
-"secs": 1.93,
-"sig": "17cb139d0feb5dd1",
-"who": [
-"narrator"
-]
-},
 "832a635ab313": {
 "secs": 3.21,
 "sig": "5bd106a0e21821e8",
@@ -11758,8 +10792,8 @@
 ]
 },
 "849e2da70081": {
-"secs": 9.31,
-"sig": "e9a84b003e64b2b2",
+"secs": 7.66,
+"sig": "228d5b2c0e0d40a3",
 "who": [
 "iseult"
 ]
@@ -11842,13 +10876,6 @@
 "narrator"
 ]
 },
-"85c02c3a6933": {
-"secs": 4.82,
-"sig": "88047f5c6a23af3b",
-"who": [
-"narrator"
-]
-},
 "85c324fa3ad7": {
 "secs": 4.38,
 "sig": "c257e7d2569f041f",
@@ -11881,14 +10908,6 @@
 "secs": 6.32,
 "sig": "44d41276df6766f9",
 "who": [
-"narrator"
-]
-},
-"86078a86f680": {
-"secs": 19.93,
-"sig": "b6e01fc8f401a87f",
-"who": [
-"iseult",
 "narrator"
 ]
 },
@@ -11925,13 +10944,6 @@
 "sig": "8cd7c54719e2755b",
 "who": [
 "bess"
-]
-},
-"867eab89ade1": {
-"secs": 7.57,
-"sig": "c2f6577acea6bd03",
-"who": [
-"narrator"
 ]
 },
 "869a35ba23e4": {
@@ -11997,30 +11009,9 @@
 "flick"
 ]
 },
-"877c430dedc8": {
-"secs": 8.93,
-"sig": "afdd110cc06253ee",
-"who": [
-"narrator"
-]
-},
-"878c5b907724": {
-"secs": 7.18,
-"sig": "2b07d5ff94b4f99e",
-"who": [
-"narrator"
-]
-},
 "87a83a422a62": {
 "secs": 9.0,
 "sig": "667fb3770fd78d5d",
-"who": [
-"narrator"
-]
-},
-"87ae68a75b85": {
-"secs": 5.68,
-"sig": "7b2f6998e67e35e6",
 "who": [
 "narrator"
 ]
@@ -12081,13 +11072,6 @@
 "narrator"
 ]
 },
-"887b06b763d2": {
-"secs": 6.16,
-"sig": "cd372f15166b162a",
-"who": [
-"narrator"
-]
-},
 "8884b5581922": {
 "secs": 4.0,
 "sig": "d3a0223fde80380e",
@@ -12105,13 +11089,6 @@
 "88fcac8c7e81": {
 "secs": 4.34,
 "sig": "9aeada75f012ee53",
-"who": [
-"narrator"
-]
-},
-"8900194658a1": {
-"secs": 7.66,
-"sig": "1e904bfc78cd9688",
 "who": [
 "narrator"
 ]
@@ -12248,13 +11225,6 @@
 "sig": "fb982ae0fc211e70",
 "who": [
 "tam"
-]
-},
-"8a6b34b8af95": {
-"secs": 4.49,
-"sig": "6d3a9aaa027d3cfa",
-"who": [
-"narrator"
 ]
 },
 "8a6c1577fea7": {
@@ -12397,13 +11367,6 @@
 "narrator"
 ]
 },
-"8c4152fe9f71": {
-"secs": 9.77,
-"sig": "99816759ecf6073f",
-"who": [
-"narrator"
-]
-},
 "8c5b81c2fa07": {
 "secs": 3.76,
 "sig": "d4434909a27722b0",
@@ -12423,13 +11386,6 @@
 "sig": "6cb275e758cd5afb",
 "who": [
 "jory"
-]
-},
-"8c7e5b472ceb": {
-"secs": 4.59,
-"sig": "e99db9e4cc9df8c5",
-"who": [
-"gil"
 ]
 },
 "8c88fd63bfe9": {
@@ -12535,13 +11491,6 @@
 "sig": "0b721b512f5a4e5f",
 "who": [
 "flick",
-"narrator"
-]
-},
-"8dda89c2d337": {
-"secs": 5.69,
-"sig": "f00d3f9930166166",
-"who": [
 "narrator"
 ]
 },
@@ -12699,20 +11648,6 @@
 "flick"
 ]
 },
-"9060dd6c3f21": {
-"secs": 3.41,
-"sig": "570d5aed257a1133",
-"who": [
-"narrator"
-]
-},
-"906df8020bd6": {
-"secs": 8.88,
-"sig": "2ed3dffd0ee737e3",
-"who": [
-"narrator"
-]
-},
 "9076674c6136": {
 "secs": 6.26,
 "sig": "5e88b13276548f04",
@@ -12842,32 +11777,11 @@
 "wim"
 ]
 },
-"9236591a9530": {
-"secs": 4.12,
-"sig": "b4e32a512e672ced",
-"who": [
-"narrator"
-]
-},
 "9245427df5c1": {
 "secs": 7.63,
 "sig": "41e579a30f0db8ab",
 "who": [
 "wim"
-]
-},
-"924cd90ed36d": {
-"secs": 3.74,
-"sig": "780f7e618de6dcbb",
-"who": [
-"narrator"
-]
-},
-"92631c5ef570": {
-"secs": 5.03,
-"sig": "047e9a73f07cd227",
-"who": [
-"narrator"
 ]
 },
 "929b773b2970": {
@@ -12877,32 +11791,11 @@
 "narrator"
 ]
 },
-"92de5bfcc042": {
-"secs": 3.56,
-"sig": "c92619f1165bda90",
-"who": [
-"narrator"
-]
-},
-"92e6c47119ee": {
-"secs": 9.73,
-"sig": "9408318cf81832ca",
-"who": [
-"narrator"
-]
-},
 "92f2e94f92fa": {
 "secs": 1.92,
 "sig": "7cb41a3d49f40b6a",
 "who": [
 "flick"
-]
-},
-"932067fc5c03": {
-"secs": 4.3,
-"sig": "675c0ed6f1b7d02b",
-"who": [
-"narrator"
 ]
 },
 "93507783a1e9": {
@@ -12924,13 +11817,6 @@
 "sig": "0b773da897188826",
 "who": [
 "flick"
-]
-},
-"93bdcf50e4b0": {
-"secs": 5.14,
-"sig": "e8eb7acbe38a3382",
-"who": [
-"cuthbert"
 ]
 },
 "93c07268b7ed": {
@@ -13006,13 +11892,6 @@
 "942d84bc685f": {
 "secs": 3.3,
 "sig": "2e160e59a1ab5887",
-"who": [
-"narrator"
-]
-},
-"94523fb98d06": {
-"secs": 8.83,
-"sig": "9d09241700dadebc",
 "who": [
 "narrator"
 ]
@@ -13143,13 +12022,6 @@
 "enoch"
 ]
 },
-"957d4f5fe34a": {
-"secs": 3.9,
-"sig": "714c18a15fb0b65b",
-"who": [
-"narrator"
-]
-},
 "95a0c0408cc1": {
 "secs": 8.71,
 "sig": "fd293ce660f7358a",
@@ -13227,20 +12099,6 @@
 "flick"
 ]
 },
-"9696a7cb03ef": {
-"secs": 3.22,
-"sig": "a0c7d23bc97db563",
-"who": [
-"narrator"
-]
-},
-"96a41a350395": {
-"secs": 3.71,
-"sig": "165652eeb67355e0",
-"who": [
-"narrator"
-]
-},
 "96a4479b5de8": {
 "secs": 4.32,
 "sig": "80b943bec86ed9d4",
@@ -13302,13 +12160,6 @@
 "sig": "9928a40ae6be1ee1",
 "who": [
 "magda"
-]
-},
-"9723a4863154": {
-"secs": 6.36,
-"sig": "3cd39319ba83dd8f",
-"who": [
-"narrator"
 ]
 },
 "974fce10519d": {
@@ -13431,13 +12282,6 @@
 "narrator"
 ]
 },
-"98445ec1868c": {
-"secs": 19.61,
-"sig": "bf0b8530f4c41ddd",
-"who": [
-"narrator"
-]
-},
 "984f764c20c4": {
 "secs": 2.57,
 "sig": "d7e106299d81fcef",
@@ -13522,13 +12366,6 @@
 "flick"
 ]
 },
-"99151875c477": {
-"secs": 4.18,
-"sig": "6348e05fa0fe7618",
-"who": [
-"narrator"
-]
-},
 "992252e89481": {
 "secs": 6.19,
 "sig": "3690d1d74fa7e880",
@@ -13577,13 +12414,6 @@
 "sig": "5537eb25ed3ab002",
 "who": [
 "flick"
-]
-},
-"99ae710794be": {
-"secs": 4.64,
-"sig": "d32089fd957bcd3b",
-"who": [
-"narrator"
 ]
 },
 "99ddee88d5ef": {
@@ -13698,13 +12528,6 @@
 "narrator"
 ]
 },
-"9b8715b85537": {
-"secs": 2.26,
-"sig": "bab5810fad141435",
-"who": [
-"narrator"
-]
-},
 "9b8e074dbbe1": {
 "secs": 4.09,
 "sig": "50ace6beb31c12ba",
@@ -13747,27 +12570,6 @@
 "petra"
 ]
 },
-"9be1db13bcea": {
-"secs": 3.08,
-"sig": "c97eedceb730bb84",
-"who": [
-"narrator"
-]
-},
-"9be8a8bc3e55": {
-"secs": 4.71,
-"sig": "6358a5c7a9b2ab10",
-"who": [
-"narrator"
-]
-},
-"9bec6994368f": {
-"secs": 6.12,
-"sig": "5a5237ce580f6fb9",
-"who": [
-"narrator"
-]
-},
 "9bfd20022c6b": {
 "secs": 5.42,
 "sig": "640ffedbfb09eeb9",
@@ -13796,25 +12598,11 @@
 "merrin"
 ]
 },
-"9c31a79f85d0": {
-"secs": 3.22,
-"sig": "afbbe6b7026da0e2",
-"who": [
-"narrator"
-]
-},
 "9c6ce6b67357": {
 "secs": 7.5,
 "sig": "15408a8e2a0a229e",
 "who": [
 "perrin"
-]
-},
-"9c7b4cfd1bc5": {
-"secs": 2.95,
-"sig": "ad446d7e1413f996",
-"who": [
-"narrator"
 ]
 },
 "9c7c866e1908": {
@@ -13836,13 +12624,6 @@
 "sig": "63c09bada570afeb",
 "who": [
 "flick"
-]
-},
-"9cad3cae51f9": {
-"secs": 3.1,
-"sig": "0805733d690342f4",
-"who": [
-"narrator"
 ]
 },
 "9cbe14cc15e6": {
@@ -13897,13 +12678,6 @@
 "9d6de611dfcc": {
 "secs": 4.43,
 "sig": "a3c511cfcf93854f",
-"who": [
-"narrator"
-]
-},
-"9d703fbd0f9b": {
-"secs": 5.63,
-"sig": "8e4e75ee42eb98a6",
 "who": [
 "narrator"
 ]
@@ -13985,13 +12759,6 @@
 "flick"
 ]
 },
-"9e9ec0a0a6dc": {
-"secs": 3.6,
-"sig": "dd71958906126183",
-"who": [
-"flick"
-]
-},
 "9eba639bf673": {
 "secs": 2.2,
 "sig": "d57351b137824133",
@@ -14013,23 +12780,9 @@
 "narrator"
 ]
 },
-"9eef0d45d7d5": {
-"secs": 5.7,
-"sig": "0fcd86b097dd55a0",
-"who": [
-"narrator"
-]
-},
 "9eff3edc2ef3": {
 "secs": 6.58,
 "sig": "b4e30e045a593e83",
-"who": [
-"narrator"
-]
-},
-"9f2f1c8a3c0c": {
-"secs": 4.57,
-"sig": "5504c92dae0065e1",
 "who": [
 "narrator"
 ]
@@ -14117,13 +12870,6 @@
 "a054d58466eb": {
 "secs": 2.51,
 "sig": "15125f54ac0d52ac",
-"who": [
-"narrator"
-]
-},
-"a05a0addf324": {
-"secs": 10.68,
-"sig": "917591c8215f4cf3",
 "who": [
 "narrator"
 ]
@@ -14297,23 +13043,9 @@
 "flick"
 ]
 },
-"a273b4e92ec4": {
-"secs": 5.03,
-"sig": "38e9a0f29581ef82",
-"who": [
-"narrator"
-]
-},
 "a27d738a4bde": {
 "secs": 2.6,
 "sig": "999e1e3cf36feeb2",
-"who": [
-"flick"
-]
-},
-"a27dd651434f": {
-"secs": 3.79,
-"sig": "1f297d553ffdd800",
 "who": [
 "flick"
 ]
@@ -14350,13 +13082,6 @@
 "a3494333ed37": {
 "secs": 3.95,
 "sig": "1e9d458d8c6d4cc4",
-"who": [
-"narrator"
-]
-},
-"a3498147e574": {
-"secs": 3.77,
-"sig": "e7f6a7060a7c1748",
 "who": [
 "narrator"
 ]
@@ -14431,13 +13156,6 @@
 "narrator"
 ]
 },
-"a43ed1dd53e4": {
-"secs": 7.9,
-"sig": "1d0248827b80c593",
-"who": [
-"narrator"
-]
-},
 "a4667187690e": {
 "secs": 8.38,
 "sig": "ba3ea966b0ce2d10",
@@ -14448,13 +13166,6 @@
 "a49b6bf88c1f": {
 "secs": 4.04,
 "sig": "6e041a3c883d93ed",
-"who": [
-"narrator"
-]
-},
-"a4a1ceda1bc0": {
-"secs": 4.02,
-"sig": "79472ab1f75d2f6e",
 "who": [
 "narrator"
 ]
@@ -14505,13 +13216,6 @@
 "a53f02e2842b": {
 "secs": 5.15,
 "sig": "eba1aff59276d1e8",
-"who": [
-"narrator"
-]
-},
-"a54459b79a56": {
-"secs": 7.13,
-"sig": "274236171cbd85a6",
 "who": [
 "narrator"
 ]
@@ -14579,13 +13283,6 @@
 "flick"
 ]
 },
-"a5fd8adf4747": {
-"secs": 4.54,
-"sig": "b2c9f5d963128b36",
-"who": [
-"narrator"
-]
-},
 "a6864368f8e4": {
 "secs": 4.77,
 "sig": "1042ae28fa9bd256",
@@ -14631,13 +13328,6 @@
 "a6e41f3a93ef": {
 "secs": 5.4,
 "sig": "bcfacf75363146ff",
-"who": [
-"narrator"
-]
-},
-"a6f860bff9c9": {
-"secs": 5.37,
-"sig": "3598d8af838d6496",
 "who": [
 "narrator"
 ]
@@ -14745,13 +13435,6 @@
 "sig": "78920091540baac6",
 "who": [
 "flick"
-]
-},
-"a86e6398d75a": {
-"secs": 5.82,
-"sig": "2c3c437fc1b328aa",
-"who": [
-"narrator"
 ]
 },
 "a89c0c6aa5e4": {
@@ -15023,20 +13706,6 @@
 "flick"
 ]
 },
-"ac9b0a9d5efb": {
-"secs": 7.9,
-"sig": "bfc8ecfe02691cfc",
-"who": [
-"narrator"
-]
-},
-"aca299561fe2": {
-"secs": 4.93,
-"sig": "81c00fdc84a69009",
-"who": [
-"flick"
-]
-},
 "acaad4b4e2b5": {
 "secs": 9.35,
 "sig": "085b00157acc61cb",
@@ -15192,13 +13861,6 @@
 "flick"
 ]
 },
-"ae997d46eefa": {
-"secs": 7.14,
-"sig": "7cea0294037fe61f",
-"who": [
-"narrator"
-]
-},
 "ae9c96a946ba": {
 "secs": 3.91,
 "sig": "408792abe1de4088",
@@ -15247,13 +13909,6 @@
 "sig": "08bb6364df5866ab",
 "who": [
 "eben"
-]
-},
-"af17bfa0ce69": {
-"secs": 3.97,
-"sig": "bec1768296c71be6",
-"who": [
-"flick"
 ]
 },
 "af36e94cb8d5": {
@@ -15313,13 +13968,6 @@
 "narrator"
 ]
 },
-"afd087c9fc9b": {
-"secs": 6.06,
-"sig": "ffb0d8e26b3d95b7",
-"who": [
-"narrator"
-]
-},
 "afd81b4ca6ff": {
 "secs": 4.21,
 "sig": "b8e9c9e67bf47361",
@@ -15348,13 +13996,6 @@
 "flick"
 ]
 },
-"b003c925e50d": {
-"secs": 4.4,
-"sig": "57ede784d6dc603f",
-"who": [
-"narrator"
-]
-},
 "b01f2ce87a61": {
 "secs": 2.92,
 "sig": "b124417c31f80070",
@@ -15365,13 +14006,6 @@
 "b024d3b78329": {
 "secs": 8.65,
 "sig": "8c518ee82d7bc1d7",
-"who": [
-"narrator"
-]
-},
-"b0438416c718": {
-"secs": 12.4,
-"sig": "d1354cd17686bf1d",
 "who": [
 "narrator"
 ]
@@ -15475,13 +14109,6 @@
 "narrator"
 ]
 },
-"b17413292022": {
-"secs": 5.81,
-"sig": "eda1178070430759",
-"who": [
-"narrator"
-]
-},
 "b18158f28801": {
 "secs": 5.25,
 "sig": "10b190a8f566c7fb",
@@ -15515,13 +14142,6 @@
 "sig": "40feac21f43e14d1",
 "who": [
 "flick"
-]
-},
-"b1d4b8d5c54d": {
-"secs": 7.92,
-"sig": "917e0fa92d149f23",
-"who": [
-"narrator"
 ]
 },
 "b1d4c78e51f3": {
@@ -15562,13 +14182,6 @@
 "b249b1fcc552": {
 "secs": 5.72,
 "sig": "d115ea4cd3fab032",
-"who": [
-"narrator"
-]
-},
-"b28d18d983aa": {
-"secs": 1.54,
-"sig": "d0b98fd0192f51ad",
 "who": [
 "narrator"
 ]
@@ -15685,13 +14298,6 @@
 "narrator"
 ]
 },
-"b4077c24c782": {
-"secs": 4.74,
-"sig": "5971cebeec77f86a",
-"who": [
-"narrator"
-]
-},
 "b420e090d6c6": {
 "secs": 1.77,
 "sig": "7c40ad9419dcf6d3",
@@ -15720,13 +14326,6 @@
 "flick"
 ]
 },
-"b45f4cca89d2": {
-"secs": 8.45,
-"sig": "7370afea453bf952",
-"who": [
-"narrator"
-]
-},
 "b46fb7f0ed0c": {
 "secs": 1.69,
 "sig": "a4f29ebc7081cf61",
@@ -15749,13 +14348,6 @@
 "flick"
 ]
 },
-"b4c753f8883c": {
-"secs": 11.94,
-"sig": "0f196c335d364dc3",
-"who": [
-"narrator"
-]
-},
 "b4e314f81f9d": {
 "secs": 3.77,
 "sig": "184eb6f7af8a3b3f",
@@ -15768,13 +14360,6 @@
 "sig": "e42f1e3ba3a75166",
 "who": [
 "flick"
-]
-},
-"b5785b2821ac": {
-"secs": 3.6,
-"sig": "e43f04b985746cc1",
-"who": [
-"narrator"
 ]
 },
 "b586176602d9": {
@@ -15843,20 +14428,6 @@
 "b65efbd097a5": {
 "secs": 6.99,
 "sig": "ea0aa31a6eabe795",
-"who": [
-"narrator"
-]
-},
-"b67bd580393e": {
-"secs": 6.67,
-"sig": "116c8c09c0a830af",
-"who": [
-"narrator"
-]
-},
-"b680bb88410f": {
-"secs": 3.61,
-"sig": "dfdb85a2458591a6",
 "who": [
 "narrator"
 ]
@@ -16008,13 +14579,6 @@
 "narrator"
 ]
 },
-"b7df27a0bfa3": {
-"secs": 3.02,
-"sig": "f8e46d73472f44a8",
-"who": [
-"narrator"
-]
-},
 "b7e16269b4a3": {
 "secs": 4.28,
 "sig": "f11d2cf34dce774a",
@@ -16057,20 +14621,6 @@
 "flick"
 ]
 },
-"b8444e295bc7": {
-"secs": 4.4,
-"sig": "ea259f21eadb3902",
-"who": [
-"narrator"
-]
-},
-"b84acc374858": {
-"secs": 5.55,
-"sig": "c3df9d5fc692358f",
-"who": [
-"narrator"
-]
-},
 "b85e4509a230": {
 "secs": 3.81,
 "sig": "9f22ba9e2126c748",
@@ -16090,13 +14640,6 @@
 "sig": "3c9e4eb9253d396f",
 "who": [
 "flick"
-]
-},
-"b8b0b5275d3c": {
-"secs": 5.33,
-"sig": "ff94d7aa49603d86",
-"who": [
-"narrator"
 ]
 },
 "b8e146b5ffde": {
@@ -16119,13 +14662,6 @@
 "sig": "597e207695439896",
 "who": [
 "flick"
-]
-},
-"b96b275ec558": {
-"secs": 5.56,
-"sig": "aae96054ca3321c7",
-"who": [
-"narrator"
 ]
 },
 "b97c1c05a7c7": {
@@ -16219,13 +14755,6 @@
 "miller"
 ]
 },
-"ba56d73cee20": {
-"secs": 3.3,
-"sig": "ff2447019b7644ef",
-"who": [
-"narrator"
-]
-},
 "ba67b06e5247": {
 "secs": 12.22,
 "sig": "15354931702809b3",
@@ -16287,13 +14816,6 @@
 "sig": "cbedaac47eb3c1b2",
 "who": [
 "flick"
-]
-},
-"bb647f8fb172": {
-"secs": 6.1,
-"sig": "ede8272d0de6ae19",
-"who": [
-"narrator"
 ]
 },
 "bb719fb077d2": {
@@ -16549,20 +15071,6 @@
 "narrator"
 ]
 },
-"be6edcd93f08": {
-"secs": 3.28,
-"sig": "4d2bff9e3b992940",
-"who": [
-"narrator"
-]
-},
-"be98469fe5e8": {
-"secs": 3.15,
-"sig": "763452e435887f4d",
-"who": [
-"narrator"
-]
-},
 "beb3a0a28f3b": {
 "secs": 5.58,
 "sig": "08b135ae088a81fe",
@@ -16573,13 +15081,6 @@
 "bec4168ed5cf": {
 "secs": 8.46,
 "sig": "31af1c30e2332a04",
-"who": [
-"narrator"
-]
-},
-"bedadd569e91": {
-"secs": 3.68,
-"sig": "87b8282cd466eeeb",
 "who": [
 "narrator"
 ]
@@ -16652,13 +15153,6 @@
 "sig": "d164428ae6af8684",
 "who": [
 "narrator"
-]
-},
-"bff3f3627930": {
-"secs": 3.5,
-"sig": "74cf9c40855a86ef",
-"who": [
-"flick"
 ]
 },
 "c00797ffc01d": {
@@ -16736,20 +15230,6 @@
 "sig": "4c0f46b539f16d12",
 "who": [
 "flick"
-]
-},
-"c1122f79f181": {
-"secs": 4.56,
-"sig": "da0900fe431b4116",
-"who": [
-"flick"
-]
-},
-"c11396a486c9": {
-"secs": 5.58,
-"sig": "4a9c190702613d85",
-"who": [
-"narrator"
 ]
 },
 "c1198bff925e": {
@@ -16843,13 +15323,6 @@
 "flick"
 ]
 },
-"c1e3c5f2a1a3": {
-"secs": 1.98,
-"sig": "37c0f32b8836c70f",
-"who": [
-"narrator"
-]
-},
 "c1f712979436": {
 "secs": 2.67,
 "sig": "9ada08111572826b",
@@ -16889,13 +15362,6 @@
 "c267980b78d6": {
 "secs": 2.56,
 "sig": "12e7b94497da39b2",
-"who": [
-"narrator"
-]
-},
-"c27da5fa9011": {
-"secs": 5.69,
-"sig": "a93351728d3cff3d",
 "who": [
 "narrator"
 ]
@@ -17092,13 +15558,6 @@
 "flick"
 ]
 },
-"c4153a2c3465": {
-"secs": 3.55,
-"sig": "5df32e4af0a30655",
-"who": [
-"narrator"
-]
-},
 "c4310e13206f": {
 "secs": 4.38,
 "sig": "d79f54dacb77adbc",
@@ -17165,13 +15624,6 @@
 "c5321a0cb767": {
 "secs": 3.78,
 "sig": "a746eeaa7819d3ee",
-"who": [
-"narrator"
-]
-},
-"c54d0a29dcaf": {
-"secs": 1.6,
-"sig": "235f806d618f30f9",
 "who": [
 "narrator"
 ]
@@ -17479,20 +15931,6 @@
 "flick"
 ]
 },
-"c850eeafe9df": {
-"secs": 6.41,
-"sig": "3da26eb3190fcb97",
-"who": [
-"cuthbert"
-]
-},
-"c85a8940e505": {
-"secs": 7.89,
-"sig": "ba1687217becb88d",
-"who": [
-"narrator"
-]
-},
 "c85da3fbebee": {
 "secs": 2.91,
 "sig": "2f3f22f53d36a47d",
@@ -17535,27 +15973,6 @@
 "narrator"
 ]
 },
-"c8dbf69e9c13": {
-"secs": 1.74,
-"sig": "18e2c6a50f62df63",
-"who": [
-"narrator"
-]
-},
-"c8e61170cf8d": {
-"secs": 3.78,
-"sig": "ecb3d2dbfda7706e",
-"who": [
-"narrator"
-]
-},
-"c8f5a463996e": {
-"secs": 4.33,
-"sig": "cdb085f5b3c5b993",
-"who": [
-"narrator"
-]
-},
 "c93a2f3239ee": {
 "secs": 4.02,
 "sig": "f85aa0e0c6ec9416",
@@ -17582,13 +15999,6 @@
 "sig": "d9d74500f51f6506",
 "who": [
 "vessa"
-]
-},
-"c95d91ca228b": {
-"secs": 5.27,
-"sig": "32d0a15694cbd2cc",
-"who": [
-"orra"
 ]
 },
 "c981ac2aacce": {
@@ -17756,13 +16166,6 @@
 "caa2cce47d7e": {
 "secs": 2.04,
 "sig": "b961361fa218909d",
-"who": [
-"narrator"
-]
-},
-"cac0000c5287": {
-"secs": 6.33,
-"sig": "7e73215fe2989350",
 "who": [
 "narrator"
 ]
@@ -17950,8 +16353,8 @@
 ]
 },
 "cd9790ff744d": {
-"secs": 10.06,
-"sig": "51e547b14f4ee86c",
+"secs": 8.59,
+"sig": "c340401ab09c6009",
 "who": [
 "iseult"
 ]
@@ -18094,13 +16497,6 @@
 "cea5f4004c38": {
 "secs": 4.15,
 "sig": "c9425fc72be038ba",
-"who": [
-"narrator"
-]
-},
-"ceaada0107de": {
-"secs": 2.22,
-"sig": "0dead3426fad01e6",
 "who": [
 "narrator"
 ]
@@ -18291,13 +16687,6 @@
 "d0f230a1331d": {
 "secs": 3.82,
 "sig": "9c4e005a23466db8",
-"who": [
-"narrator"
-]
-},
-"d1058c8678d7": {
-"secs": 8.05,
-"sig": "36a2498ca678d774",
 "who": [
 "narrator"
 ]
@@ -18540,13 +16929,6 @@
 "vessa"
 ]
 },
-"d3f171e13bfc": {
-"secs": 6.73,
-"sig": "43ba3ca2346dc36a",
-"who": [
-"narrator"
-]
-},
 "d40c67c8eb7c": {
 "secs": 17.45,
 "sig": "29e56409a403e82e",
@@ -18660,13 +17042,6 @@
 "sukie"
 ]
 },
-"d52029f73c1c": {
-"secs": 10.11,
-"sig": "30e2b356e6765094",
-"who": [
-"narrator"
-]
-},
 "d54c4f5f8911": {
 "secs": 8.6,
 "sig": "5ffdc5051bcf6b01",
@@ -18723,13 +17098,6 @@
 "sig": "c424e885df52bb66",
 "who": [
 "king"
-]
-},
-"d5faa7c3f678": {
-"secs": 2.84,
-"sig": "2e54777641e78f20",
-"who": [
-"narrator"
 ]
 },
 "d6184cb25aa8": {
@@ -19049,13 +17417,6 @@
 "flick"
 ]
 },
-"d944cee895dc": {
-"secs": 5.96,
-"sig": "07536f0a21e47e97",
-"who": [
-"narrator"
-]
-},
 "d949b60cf3f9": {
 "secs": 8.24,
 "sig": "557a81274304d707",
@@ -19098,13 +17459,6 @@
 "flick"
 ]
 },
-"d9c436f423bc": {
-"secs": 11.18,
-"sig": "f440d658b33f0555",
-"who": [
-"narrator"
-]
-},
 "d9d321909865": {
 "secs": 2.77,
 "sig": "53e6954b380b8d98",
@@ -19138,13 +17492,6 @@
 "sig": "4a213fbdf00a2f01",
 "who": [
 "greta"
-]
-},
-"da579b20532a": {
-"secs": 2.9,
-"sig": "223dadb4c1269305",
-"who": [
-"narrator"
 ]
 },
 "da5a7571f128": {
@@ -19288,13 +17635,6 @@
 "flick"
 ]
 },
-"db7be286a6a1": {
-"secs": 2.07,
-"sig": "739f5ec4871fd8a9",
-"who": [
-"narrator"
-]
-},
 "db8689f3f730": {
 "secs": 8.13,
 "sig": "468ae293ecbb0030",
@@ -19408,20 +17748,6 @@
 "narrator"
 ]
 },
-"dc4c9a5f5f87": {
-"secs": 1.87,
-"sig": "b59d04f134d9b804",
-"who": [
-"narrator"
-]
-},
-"dc5a76766269": {
-"secs": 2.88,
-"sig": "c6fabc942ed07fa5",
-"who": [
-"narrator"
-]
-},
 "dc7789f7f9a3": {
 "secs": 6.42,
 "sig": "5636caa6e3cf2547",
@@ -19505,13 +17831,6 @@
 "sig": "5576c829cae7a816",
 "who": [
 "flick"
-]
-},
-"dce1ca937e45": {
-"secs": 3.9,
-"sig": "5648ec0394f5eb71",
-"who": [
-"narrator"
 ]
 },
 "dcf71b109bf3": {
@@ -19609,21 +17928,6 @@
 "dde193779233": {
 "secs": 7.25,
 "sig": "5e9882b87dd8c486",
-"who": [
-"narrator"
-]
-},
-"de3c20fcc324": {
-"secs": 9.06,
-"sig": "4676417a80ef5537",
-"who": [
-"flick",
-"narrator"
-]
-},
-"de55e0842786": {
-"secs": 8.06,
-"sig": "a7b51898568f5d54",
 "who": [
 "narrator"
 ]
@@ -19769,13 +18073,6 @@
 "narrator"
 ]
 },
-"e01563a22efd": {
-"secs": 3.23,
-"sig": "125aeaad6f22291b",
-"who": [
-"narrator"
-]
-},
 "e02968c5dcad": {
 "secs": 2.67,
 "sig": "04bd416f19cbcea3",
@@ -19802,13 +18099,6 @@
 "sig": "8ee12184d7a53411",
 "who": [
 "tansy"
-]
-},
-"e0660cc17d51": {
-"secs": 1.78,
-"sig": "568c6c766bf524e7",
-"who": [
-"narrator"
 ]
 },
 "e06a1cfa0f94": {
@@ -19931,13 +18221,6 @@
 "flick"
 ]
 },
-"e1ee73a92a0e": {
-"secs": 6.16,
-"sig": "4699f5ac6734750e",
-"who": [
-"narrator"
-]
-},
 "e223756f2b34": {
 "secs": 3.68,
 "sig": "629648ea0ecbcb20",
@@ -19964,13 +18247,6 @@
 "sig": "f02769b5b5f7b498",
 "who": [
 "flick"
-]
-},
-"e27487c38d2c": {
-"secs": 10.8,
-"sig": "c7d4b95803167751",
-"who": [
-"narrator"
 ]
 },
 "e288535a6f25": {
@@ -20093,13 +18369,6 @@
 "narrator"
 ]
 },
-"e3ed0c6ef1c7": {
-"secs": 9.75,
-"sig": "fbec57a31a0bc805",
-"who": [
-"narrator"
-]
-},
 "e4175dc747a4": {
 "secs": 2.65,
 "sig": "3efe128eb74f5e03",
@@ -20174,13 +18443,6 @@
 "e4b6f9ed113d": {
 "secs": 6.62,
 "sig": "2c6f1afd9aff0b87",
-"who": [
-"narrator"
-]
-},
-"e4fa4e76a34c": {
-"secs": 4.91,
-"sig": "b1e12f41f2458c19",
 "who": [
 "narrator"
 ]
@@ -20269,13 +18531,6 @@
 "sella"
 ]
 },
-"e6536a2ba920": {
-"secs": 11.96,
-"sig": "9bebed2ce9444859",
-"who": [
-"narrator"
-]
-},
 "e65602b57a09": {
 "secs": 2.24,
 "sig": "766ca7b334c7980f",
@@ -20334,13 +18589,6 @@
 "flick"
 ]
 },
-"e78a28d74a6f": {
-"secs": 4.26,
-"sig": "5524213b9978d93b",
-"who": [
-"narrator"
-]
-},
 "e78c90d0a28b": {
 "secs": 6.79,
 "sig": "453853f8e03b2e7f",
@@ -20390,13 +18638,6 @@
 "tuck"
 ]
 },
-"e811e04e0d70": {
-"secs": 5.97,
-"sig": "6af6841dfb310532",
-"who": [
-"narrator"
-]
-},
 "e8241730a16d": {
 "secs": 6.62,
 "sig": "8cb4bf8730038f52",
@@ -20404,23 +18645,9 @@
 "hob"
 ]
 },
-"e861067c8cdc": {
-"secs": 4.81,
-"sig": "d87c00a165197694",
-"who": [
-"narrator"
-]
-},
 "e88bea682da9": {
 "secs": 3.88,
 "sig": "45371ee8395f3aff",
-"who": [
-"narrator"
-]
-},
-"e8a2e1a9b916": {
-"secs": 13.58,
-"sig": "e433a3792624b635",
 "who": [
 "narrator"
 ]
@@ -20449,13 +18676,6 @@
 "e8feabd87ff7": {
 "secs": 4.78,
 "sig": "046b7fbe9c06d229",
-"who": [
-"narrator"
-]
-},
-"e92100354692": {
-"secs": 3.85,
-"sig": "3df9dc3dff0fac3a",
 "who": [
 "narrator"
 ]
@@ -20682,13 +18902,6 @@
 "narrator"
 ]
 },
-"ec3b0b9a3684": {
-"secs": 5.38,
-"sig": "2d4b89ff3d46903b",
-"who": [
-"narrator"
-]
-},
 "ec68adec9602": {
 "secs": 11.02,
 "sig": "8a7b929107749fd1",
@@ -20866,27 +19079,6 @@
 "flick"
 ]
 },
-"ee6de7802ee8": {
-"secs": 3.82,
-"sig": "1405aae6297cd906",
-"who": [
-"narrator"
-]
-},
-"eea2fad0b995": {
-"secs": 4.15,
-"sig": "7e3d3315109b7ae6",
-"who": [
-"narrator"
-]
-},
-"eecc94e8d660": {
-"secs": 1.37,
-"sig": "394dd8260935a0e6",
-"who": [
-"narrator"
-]
-},
 "eed05fdf20ec": {
 "secs": 3.89,
 "sig": "21d227dc9c1311ee",
@@ -21014,13 +19206,6 @@
 "narrator"
 ]
 },
-"eff1b95573b9": {
-"secs": 6.49,
-"sig": "c0cbcf117e835998",
-"who": [
-"narrator"
-]
-},
 "f007238835dd": {
 "secs": 4.62,
 "sig": "2b2814914d6f23c3",
@@ -21088,13 +19273,6 @@
 "f0b403347a8b": {
 "secs": 4.48,
 "sig": "d6058242377ff5fe",
-"who": [
-"narrator"
-]
-},
-"f0bc96c6e39a": {
-"secs": 4.82,
-"sig": "baaa8cefa73438de",
 "who": [
 "narrator"
 ]
@@ -21204,20 +19382,6 @@
 "narrator"
 ]
 },
-"f192087b66eb": {
-"secs": 6.14,
-"sig": "301190cf2c75407a",
-"who": [
-"narrator"
-]
-},
-"f1bd2dc33da1": {
-"secs": 4.51,
-"sig": "c87485cbc743e000",
-"who": [
-"narrator"
-]
-},
 "f1c513f4c8c8": {
 "secs": 5.28,
 "sig": "600f055c1b4cfe5c",
@@ -21230,13 +19394,6 @@
 "sig": "532b2cb8d40c571d",
 "who": [
 "flick"
-]
-},
-"f1ddc9ff1dbc": {
-"secs": 3.63,
-"sig": "a46b36e8a0500332",
-"who": [
-"narrator"
 ]
 },
 "f1e412c7d7b6": {
@@ -21270,13 +19427,6 @@
 "f22e0a1a08d3": {
 "secs": 5.11,
 "sig": "06462d37a990e550",
-"who": [
-"narrator"
-]
-},
-"f2338e655070": {
-"secs": 3.62,
-"sig": "1ab6824ea932ef54",
 "who": [
 "narrator"
 ]
@@ -21331,13 +19481,6 @@
 "narrator"
 ]
 },
-"f31d22ae8adc": {
-"secs": 2.94,
-"sig": "aaabef2472ade4e4",
-"who": [
-"narrator"
-]
-},
 "f3360ce98123": {
 "secs": 5.57,
 "sig": "764a3574bdf3962b",
@@ -21348,20 +19491,6 @@
 "f36cafb923a2": {
 "secs": 5.68,
 "sig": "204f046e9f47e67c",
-"who": [
-"narrator"
-]
-},
-"f39852ba61b8": {
-"secs": 8.34,
-"sig": "66325c37ed6e877b",
-"who": [
-"narrator"
-]
-},
-"f3c9693807a6": {
-"secs": 2.51,
-"sig": "33536bbaacb655cd",
 "who": [
 "narrator"
 ]
@@ -21390,13 +19519,6 @@
 "f433d694cce0": {
 "secs": 2.17,
 "sig": "da0e31d599c2fbfe",
-"who": [
-"narrator"
-]
-},
-"f43f8cf72956": {
-"secs": 11.01,
-"sig": "eaa19284e997d6a3",
 "who": [
 "narrator"
 ]
@@ -21441,6 +19563,13 @@
 "sig": "a52641f8b6e4323d",
 "who": [
 "narrator"
+]
+},
+"f4d99c36a353": {
+"secs": 8.42,
+"sig": "cf2f02d683db1496",
+"who": [
+"iseult"
 ]
 },
 "f4fa952ff157": {
@@ -21607,13 +19736,6 @@
 "f70cedd1ade7": {
 "secs": 3.86,
 "sig": "cd32aa117d33c1f9",
-"who": [
-"narrator"
-]
-},
-"f7189ebbb00e": {
-"secs": 1.13,
-"sig": "6fa36fc0f924bbe4",
 "who": [
 "narrator"
 ]
@@ -22269,13 +20391,6 @@
 "quill"
 ]
 },
-"ffade199564a": {
-"secs": 2.26,
-"sig": "945cdcf3ba2619e9",
-"who": [
-"narrator"
-]
-},
 "ffb9fc35191a": {
 "secs": 7.49,
 "sig": "2372a01dacb2c347",
@@ -22288,13 +20403,6 @@
 "sig": "ac36cc2344a28d69",
 "who": [
 "flick"
-]
-},
-"ffe4a5f6950e": {
-"secs": 3.78,
-"sig": "af6fef77074b9392",
-"who": [
-"narrator"
 ]
 }
 }

@@ -170,7 +170,7 @@ def ogg_path(l): return os.path.join(args.out, l['id'] + '.ogg')
 
 
 CAST = json.load(open(args.cast))
-ALL = json.load(open(args.lines))
+ALL = [l for l in json.load(open(args.lines)) if not l.get('silent')]      # (a popup for what is picked up is never said)
 for l in ALL: l['who'] = {w for w, _ in l['parts']}
 lost = sorted({w for l in ALL for w in l['who'] if w not in CAST['speakers']})
 if lost: sys.exit('no voice in cast.json for: ' + ', '.join(lost))

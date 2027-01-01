@@ -278,7 +278,6 @@ func open() -> void:
 	tw.parallel().tween_property(bar, "rotation", Vector3(0, 0.1, 1.35), 0.3)
 	tw.tween_callback(func() -> void: Sfx.play("block", -8.0, 0.6))
 	tw.tween_property(door, "rotation:y", -1.62, 0.9).set_trans(Tween.TRANS_SINE)
-	GameState.show_message("You lift the bar, and the door swings open. The field is on the other side.\n\nIt will stay open now.")
 	GameState.save_game()
 
 

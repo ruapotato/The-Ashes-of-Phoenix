@@ -18,6 +18,7 @@ var shards: int = 0
 var keys: int = 0          # small keys held in the current dungeon
 var boss_key: bool = false
 var _queue: Array[String] = []
+var _silent: Dictionary = {}     # text -> true: pages put up by found(), which nobody reads out (Voice looks here)
 var area: String = "village"
 var dungeon: String = ""   # the dungeon she is inside ("" under the open sky): a save made there loads at its entrance
 
@@ -385,6 +386,26 @@ func show_message(t: String) -> void:
 	_present(t)
 
 
+## A short popup for something picked up ("You found a SMALL KEY!"): the text box, but never read out loud.
+## tools/voice/extract.py knows this call (and Chest.new / WorldCache.new texts) and gives such pages no recording.
+func found(t: String) -> void:
+	if t.strip_edges() == "":
+		return
+	_silent[t] = true
+	show_message(t)
+
+
+## (Any page that opens with "You found", "You got", "You bought" or "You gained" is such a popup too, however it is shown.)
+const POPUP_STARTS: Array[String] = ["You found ", "You got ", "You bought ", "You gained "]
+func is_silent(t: String) -> bool:
+	if _silent.has(t):
+		return true
+	for s: String in POPUP_STARTS:
+		if t.begins_with(s):
+			return true
+	return false
+
+
 func _present(t: String) -> void:
 	message_text = t
 	if t.begins_with("Flick"):
@@ -407,16 +428,17 @@ func clear_all_messages() -> void:
 	text_changed.emit()
 
 
-## Four ember shards make a new heart.
+## Four ember shards make a new heart. The popup says only how many more the next heart wants, never how many there are.
+const SHARD_MORE := ["", "One more will make a new heart.", "Two more will make a new heart.", "Three more will make a new heart."]
 func add_shard() -> void:
 	shards += 1
 	if shards % 4 == 0:
 		max_hearts += 1
 		hearts = max_hearts
 		chips = 0
-		show_message("You have four EMBER SHARDS. They melt together into one and sink into your chest.\n\nYou gained a HEART.")
+		found("You found an EMBER SHARD!\n\nThe shards join together. You have a new HEART!")
 	else:
-		show_message("You found an EMBER SHARD (%d of 4). It feels warm in your hand." % (shards % 4))
+		found("You found an EMBER SHARD!\n\n" + str(SHARD_MORE[4 - shards % 4]))
 	changed.emit()
 
 
@@ -480,7 +502,7 @@ func hint() -> String:
 		return "Flick: \"It looks like we might need a blade and a shield.\""
 	if not has_item("wand"):
 		if area != "field":
-			return "Flick: \"You have WINGS, Ember! I keep thinking about that broken bridge.\""
+			return "Flick: \"You have WINGS, Ember! Where should we fly first?\""
 		if flag("seen_mirrormere"):
 			return "Flick: \"There's an island out in that lake. I wonder how the ferryman got up there.\""
 		return "Flick: \"It's so big out here! I can't even see where it stops.\""

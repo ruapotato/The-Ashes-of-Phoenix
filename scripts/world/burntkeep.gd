@@ -347,7 +347,8 @@ func _on_relieved() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Go out by the gate")
-	tell("He stands up straight and salutes. Then the armor is empty.\n\nIn his glove there is a glowing coal. He kept it safe for a hundred years. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick: \"He said that YOU would send somebody. Why did he say that?\"")
+	GameState.found("You got a new HEART!")
+	tell("Flick: \"He said that YOU would send somebody. Why did he say that?\"")
 	save_progress()
 
 

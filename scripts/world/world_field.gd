@@ -518,7 +518,7 @@ func _nestwood() -> void:
 	nest_gate.rotation.y = atan2(dir.x, dir.y)
 	f.add_child(nest_gate)
 	nest_gate.burned.connect(func() -> void:
-		GameState.show_message("The briar burns, but it grows back at once, even thicker than before.\n---\nFlick: \"It's like a door that won't open. I don't think anything solid can get through there.\""))
+		GameState.show_message("Flick: \"It grew right back! Even thicker than before.\""))
 	var inside: Vector2 = NEST_GATE + dir * 13.0
 	f.exit_to("nestwood", inside.x, inside.y, 6.0)
 	for sx: float in [-1.0, 1.0]:

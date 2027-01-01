@@ -286,8 +286,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_puff(global_position + Vector3(0, 1.4, 0) if from == null else from.global_position.lerp(global_position, 0.5) + Vector3(0, 1.0, 0), 0.5)
 		if not _hints.has("hide"):
 			_hints["hide"] = true
-			GameState.show_message("Your sword goes right through the ash and does nothing.")
-			GameState.show_message("Flick: \"It's made of ash all the way through! And Ember, it keeps staring at your bag.\"")
+			GameState.show_message("Flick: \"It's made of ash all the way through!\"")
 		return
 	var floor_: int = (3 - stage) * EACH          # it is only ever opened for one stage at a time
 	hp = maxi(hp - dmg, floor_)
@@ -532,14 +531,10 @@ func _close(ember: EmberPlayer) -> void:
 		_puff(global_position + Vector3(0, 1.8, 0), 1.6)
 		Sfx.play("wisp", 0.0, 0.3)
 		if stage == 2:
-			GameState.show_message("The big bird stands up.\n\nIt looks down at the stones it was sitting on, and then it looks at you.")
-			GameState.show_message("Flick: \"It's being careful now! It keeps looking at the egg, and then at you.\"")
+			GameState.show_message("Flick: \"It's being careful now!\"")
 		else:
 			_fly_a = PI * 0.5
-			GameState.show_message("It opens its huge grey wings and flies up. The wind smells like cold ashes.")
-			GameState.show_message("Flick: \"Now it can fly! It's still looking at your bag, though.\"")
-	elif not done_:
-		GameState.show_message("The hole in its side closes again. But it looks thinner than before.")
+			GameState.show_message("Flick: \"Now it can fly!\"")
 	var push: Vector3 = ember.global_position - global_position
 	push.y = 0.0
 	if push.length() < 5.0:
@@ -601,9 +596,6 @@ func _covet(egg: PhoenixEgg, ember: EmberPlayer, delta: float) -> void:
 	if egg.global_position.y < home.y - 2.0 or Vector2(egg.global_position.x - home.x, egg.global_position.z - home.z).length() > 18.8:
 		return
 	if _wary > 0.0:
-		if not _hints.has("wary") and state == "idle" and hp < MAX_HP:
-			_hints["wary"] = true
-			GameState.show_message("It looks at the egg and does not touch it.\n\nThe last one hurt it. Give it some time to forget.")
 		return
 	if stage == 3 or not state in ["idle", "peck_up", "beat_up"]:
 		return                       # in the air it takes the egg on the wing (see stoop)
@@ -637,7 +629,6 @@ func _swallow(egg: PhoenixEgg) -> void:
 		ember.egg_moved.connect(_on_egg)
 	if not _hints.has("ate"):
 		_hints["ate"] = true
-		GameState.show_message("It swallows the egg. Then it sits down and looks happy for the first time.\n\nYou can see a small light glowing inside it.")
 		GameState.show_message("Flick: \"It ate the egg! Ember, that's YOUR egg in there!\"")
 
 

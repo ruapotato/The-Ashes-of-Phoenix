@@ -412,7 +412,7 @@ func _merrin() -> String:
 
 ## Merrin's shop: from her, or from the sail on its rail.
 func open_shop() -> void:
-	ShopMenu.open_shop(self, {"title": "MERRIN - CHANDLER", "greet": "Merrin: \"Rope, tar, hooks, hats. I have everything you need for a boat. And look at this red sail. I made it for Eben's boat, and he never came to get it.\"",
+	ShopMenu.open_shop(self, {"title": "MERRIN - CHANDLER", "greet": "Merrin: \"Hello there. What can I get you?\"",
 		"wares": [{"id": "sail", "name": "The red sail", "price": SAIL_PRICE, "pic": ShopPics.red_sail, "closes": true,
 			"what": "A strong red sail. The Dabchick goes a third faster with it.",
 			"sold": func() -> bool: return flag("sail"),

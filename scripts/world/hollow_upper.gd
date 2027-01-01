@@ -685,7 +685,6 @@ func _open_font(at_once: bool) -> void:
 		_set_door(font_door, true)
 	else:
 		_move_door(font_door, true)
-		tell("The wall behind you folds up, and a door opens in front of you.")
 	# one leaf of the wall comes out, for good
 	for n in R("shrine").node.get_children():
 		if n is StaticBody3D and n.has_meta("leaf"):

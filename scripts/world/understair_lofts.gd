@@ -206,7 +206,6 @@ func _open_alley() -> void:
 	(court_door.get_meta("bolt") as Interactable).enabled = false
 	_move_door(court_door, true)
 	_set_door(shop_door, true)
-	tell("The door opens. You are back at the top of the stairs, by Old Street.")
 
 
 # ====================================================================== the candle walk

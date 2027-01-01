@@ -380,7 +380,7 @@ func _folk() -> void:
 		if who == "Merrin":
 			await _use("Merrin sells")
 			await _frames(3)
-			check("Merrin sells one red sail", ShopMenu.is_open() and ShopMenu.current.item_ids() == ["sail", "flask", "leave"] and ShopMenu.current.said.contains("Rope, tar, hooks, hats"))
+			check("Merrin sells one red sail", ShopMenu.is_open() and ShopMenu.current.item_ids() == ["sail", "flask", "leave"] and ShopMenu.current.said.contains("What can I get you"))
 			if ShopMenu.is_open():
 				ShopMenu.current.leave()
 			await _frames(60)

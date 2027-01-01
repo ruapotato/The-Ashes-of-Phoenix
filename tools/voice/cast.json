@@ -462,15 +462,14 @@
    "range": 0.5
   },
   "iseult": {
-   "who": "Granny Iseult: the oldest woman in the village",
-   "ref": "ASH034_F195.flac",
+   "who": "Granny Iseult: the oldest woman in the village, soft and kind",
+   "ref": "ASH023_F222.flac",
    "style": [
     "warm",
-    11.5,
-    32
+    12.0,
+    40
    ],
-   "range": 0.4,
-   "fx": "rubberband=pitch=0.96"
+   "range": 0.4
   },
   "bram": {
    "who": "Bram, a father who has not slept",

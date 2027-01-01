@@ -588,7 +588,6 @@ func _cold_cell() -> void:
 		if not done("deep"):
 			mark("deep")
 			_move_door(door_deep, true)
-			tell("You lift the bar, and the door opens. The strongroom is behind it, and the stairs with gold in the cracks.")
 		else:
 			tell("The door is already open."))[0]
 	_light(Vector3(-32, LOW + 4.2, -31.5), Color(0.60, 0.76, 1.0), 3.0, 15.0)

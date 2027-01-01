@@ -259,7 +259,7 @@ func _run() -> void:
 	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text == "It won't open.")
 	GameState.clear_all_messages()
 	by_prompt("Lay a hand on the great anvil").action.call()
-	ok("the great anvil says it is not the one", GameState.message_text.contains("must mean another one"))
+	ok("the great anvil does nothing", GameState.message_text == "Nothing happens.")
 	GameState.clear_all_messages()
 	inter(f.lock1).action.call()
 	ok("lock 1 refuses without a key", inter(f.lock1).enabled and GameState.message_text == "It won't open.")
@@ -498,7 +498,7 @@ func _run() -> void:
 	kill_small()
 	await unlock(f.lock2, "LOCK 2 (casting floor, south) opens with key 2")
 	await go(S, 260, func() -> bool: return f.mini_state == 1)
-	ok("walking in seals the Striker's Floor and names the mini-boss", f.mini_state == 1 and GameState.message_text.contains("THE STRIKER"))
+	ok("walking in seals the Striker's Floor, and nobody names the mini-boss", f.mini_state == 1 and not GameState.message_text.contains("STRIKER"))
 	GameState.clear_all_messages()
 	await _frames(100)
 	ok("the Striker stands up; the way back is shut", is_instance_valid(f.striker) and f._mini_in.position.y > 1.0)
@@ -728,7 +728,7 @@ func _run() -> void:
 	await tp(Vector3(44.0, -3.9, -26.5), S, 10)
 	await unlock(f.lock4, "LOCK 4 (tunnel under the race) opens with key 4")
 	await go(S, 300, func() -> bool: return f.pit_state == 1)
-	ok("walking in seals the Cinder Pit", f.pit_state == 1 and GameState.message_text.begins_with("The door closes behind you"), "state %d" % f.pit_state)
+	ok("walking in seals the Cinder Pit", f.pit_state == 1, "state %d" % f.pit_state)
 	GameState.clear_all_messages()
 	var waves_seen := 0
 	guard = 0
@@ -815,7 +815,7 @@ func _run() -> void:
 	await _shot("forge_24_smithsdoor.png")
 	await tp(Vector3(0, 0.1, -61.0), N, 5)
 	await go(N, 200, func() -> bool: return f.boss_state == 1)
-	ok("the Crucible seals; the boss is named", f.boss_state == 1 and GameState.message_text.contains("THE LAST FIRE") and f.boss.state == "idle")
+	ok("the Crucible seals; nobody names the boss", f.boss_state == 1 and not GameState.message_text.contains("THE LAST FIRE") and f.boss.state == "idle")
 	GameState.clear_all_messages()
 	await _frames(100)
 	ok("the door behind her is shut", f._boss_in.position.y > 1.0)
@@ -909,7 +909,7 @@ func _run() -> void:
 			ok("boss: three real sword blows from inside land; then it throws her out of the cage", hp_before - b.hp == 3 and not b.caged(ember.global_position), "hp %d->%d pos %s" % [hp_before, b.hp, ember.global_position])
 	await _frames(120)
 	ok("THE LAST FIRE beaten in %d visits to the cage" % visits, f.boss_state == 2 and visits == 3)
-	ok("boss death: heart container, full heal, both doors open, message", GameState.max_hearts == 6 and GameState.hearts == 6 and f._boss_out.position.y < -1.0 and f._boss_in.position.y < -1.0 and GameState.message_text.contains("You gained a HEART"), "max hearts %d" % GameState.max_hearts)
+	ok("boss death: heart container, full heal, both doors open, message", GameState.max_hearts == 6 and GameState.hearts == 6 and f._boss_out.position.y < -1.0 and f._boss_in.position.y < -1.0 and GameState.message_text.contains("new HEART"), "max hearts %d" % GameState.max_hearts)
 	GameState.clear_all_messages()
 
 	# ---------------------------------------------------------------- the last room

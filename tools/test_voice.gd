@@ -4,7 +4,8 @@ extends SceneTree
 ##
 ##   ./godot --headless --fixed-fps 60 -s tools/test_voice.gd -- play
 ##
-## Pages with no recording are counted, not failed: the game shows those as text only.
+## Pages with no recording are counted, not failed: the game shows those as text only. A popup for something picked up
+## (GameState.found, "You found ...", a chest's words; "silent" in lines.json) is never said, and must have no recording.
 
 var fails := 0
 var gs: Node
@@ -65,7 +66,7 @@ func _files(cast: Dictionary, lines: Array, built: Dictionary) -> Array:
 		seconds += s.get_length()
 		if FileAccess.file_exists("res://voice/" + f):
 			bytes += FileAccess.open("res://voice/" + f, FileAccess.READ).get_length()
-		if not by_id.has(id):
+		if not by_id.has(id) or bool(by_id[id].get("silent", false)):
 			astray.append(id)
 			continue
 		var who: Dictionary = {}
@@ -84,10 +85,11 @@ func _files(cast: Dictionary, lines: Array, built: Dictionary) -> Array:
 			wrong.append(id)
 		have.append(by_id[id])
 	check("every recording loads", silent.is_empty(), str(silent.slice(0, 6)))
-	check("every recording is of a page that is in the game now", astray.is_empty(), "%d astray %s" % [astray.size(), astray.slice(0, 4)])
+	check("every recording is of a page that is in the game now, and is not a popup", astray.is_empty(), "%d astray %s" % [astray.size(), astray.slice(0, 4)])
 	check("every recording is whole, and in the voices its page asks for", wrong.is_empty(), str(wrong.slice(0, 6)))
 	check("all together they are under 200 MB", bytes < 200_000_000, "%.1f MB, %.1f hours" % [bytes / 1e6, seconds / 3600.0])
-	print("      %d of %d pages have a voice" % [have.size(), lines.size()])
+	var quiet: int = lines.filter(func(l: Dictionary) -> bool: return bool(l.get("silent", false))).size()
+	print("      %d of %d spoken pages have a voice (and %d popups are silent)" % [have.size(), lines.size() - quiet, quiet])
 	return have
 
 
@@ -161,15 +163,30 @@ func _run() -> void:
 	await frames(2)
 	check("leaving for the title stops it", not voice.speaking() and voice.saying == "")
 
+	# popups for what is picked up are shown, and never said
+	var c: String = have[-1]["text"]          # (from the far end: once shown as a popup, a page stays one)
+	gs.found(c)
+	await frames(60)
+	check("a popup (GameState.found) is shown but never said, though it has a recording", gs.message_text == c and not voice.speaking())
+	gs.clear_all_messages()
+	check("...and so is any page that opens with \"You found\", \"You got\" or \"You bought\"", gs.is_silent("You found a SMALL KEY!") and gs.is_silent("You got 40 SUNSTONES!") and gs.is_silent("You bought the WINGSHIELD!") and not gs.is_silent(a))
+
 	# a shop: the game is paused, and the shopkeeper talks
 	var shops: Variant = load("res://scripts/ui/shop_menu.gd")
 	var host := Node.new()
 	root.add_child(host)
-	var shop: Node = shops.open_shop(host, {"title": "A SHOP", "greet": a, "wares": []})
-	check("a shopkeeper is heard, though the game stands still", await heard() and paused and voice.saying == voice.page_id(a))
-	shop.said = shop._flat_text(b)
+	var talk: Array = have.filter(func(l: Dictionary) -> bool: return str(l["text"]).contains("\"") and not str(l["text"]).contains("\n"))
+	var sa: String = talk[0]["text"]
+	var sb: String = talk[1]["text"]
+	var shop: Node = shops.open_shop(host, {"title": "A SHOP", "greet": sa, "wares": []})
+	check("a shopkeeper is heard, though the game stands still", await heard() and paused and voice.saying == voice.page_id(sa))
+	shop.said = shop._flat_text(sb)
 	await frames(2)
-	check("...and answers in new words at once", voice.saying == voice.page_id(b) and not voice.speaking())
+	check("...and answers in new words at once", voice.saying == voice.page_id(sb) and not voice.speaking())
+	await heard()
+	shop.said = "You drink the tea. All your hearts are full again."
+	await frames(40)
+	check("...but what is bought is not read out in a shop (only the shopkeeper talks)", not voice.speaking())
 	await heard()
 	shop.get_parent().queue_free()
 	await frames(4)

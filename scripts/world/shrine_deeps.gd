@@ -600,7 +600,6 @@ func open_span() -> void:
 	span_knock.enabled = false
 	sh._move_door(span_door, true)
 	sh.mark("span_bar")
-	GameState.show_message("You lift the bar, and the door opens. The Tide Cistern is on the other side.")
 
 
 # ====================================================================== the barge of the long water

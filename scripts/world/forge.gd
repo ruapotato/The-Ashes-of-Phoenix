@@ -747,7 +747,6 @@ func _on_kindled() -> void:
 	mark("hearth")
 	_move_door(_door_hearth, true)
 	create_tween().tween_property(_bridge, "position:y", -0.25, 1.4).set_trans(Tween.TRANS_SINE)
-	GameState.show_message("All three fires are burning. A walkway of black iron rises out of the slag.")
 
 
 # ====================================================================== 2. the anvil court (hub)
@@ -757,7 +756,7 @@ func _build_court() -> void:
 	_block(Vector3(5.0, 0.3, 4.0), Vector3(0, 0.15, -33.0), _stone_dark)
 	_prop(ForgeProps.anvil(2.4), Vector3(0, 0.3, -33.0), 0.0, Vector3(3.0, 2.3, 1.6))
 	var great := Interactable.new("Lay a hand on the great anvil", 2.4, func() -> void:
-		GameState.show_message("You put your hand on the big anvil, but nothing happens.\n\nThe riddle must mean another one."))
+		GameState.show_message("Nothing happens."))
 	great.position = Vector3(0, 1.0, -31.6)
 	add_child(great)
 	for p: Vector3 in [Vector3(-9, 0, -27), Vector3(9, 0, -27), Vector3(-9, 0, -39), Vector3(9, 0, -39)]:
@@ -871,7 +870,7 @@ func _build_west() -> void:
 	dress_.bench(Vector3(-55.4, 0, -65.9), 0.0)
 	dress_.wheel(Vector3(-65.9, 4.2, -60.7), PI * 0.5, 1.3)
 	dress_.chains(Vector3(-60.6, 0, -61.6), 10.0, 3.2)
-	var shard := Chest.new("forge_shard", "Inside, wrapped in a work glove, you find an EMBER SHARD.")
+	var shard := Chest.new("forge_shard", "")
 	shard.position = Vector3(-63.5, 0, -48.8)
 	shard.rotation.y = PI / 2.0
 	add_child(shard)
@@ -891,9 +890,7 @@ func _lay_hand(id: String) -> void:
 		chest_key1 = key_chest(Vector3(-34.0, 0, -55.0), 0.0, false, "k1")
 		_watch_chests(self)
 		mark("anvil")
-		GameState.show_message("The anvil rings under your hand. That was the right answer!\n\nA chest drops down behind the riddle.")
 	else:
-		GameState.show_message("Nothing happens. Then something moves in the corners of the room.\n\nThat was the wrong answer.")
 		if _alive(foes.get("rest", [])) < 3:
 			var list: Array = foes.get("rest", [])
 			list.append(_spawn("c", Vector3(-40, 0.3, -48.6)))
@@ -977,7 +974,6 @@ func _on_bell() -> void:
 	step_up = true
 	mark("step")
 	create_tween().tween_property(_step, "position:y", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
-	GameState.show_message("The bell stone rings, and another stepping stone comes up out of the slag.")
 
 
 func _drain() -> void:
@@ -997,7 +993,6 @@ func _drain() -> void:
 			for lamp in _bed_lamps:
 				tw.tween_property(lamp, "light_energy", 3.0, 3.0)
 	Sfx.play("stone", -2.0, 0.6)
-	GameState.show_message("You turn the winch, and far below you a gate closes with a loud scream of metal.\n\nThe SLAG RACE is running dry.")
 	GameState.show_message("Flick: \"It's so quiet without the slag. I wonder what's at the bottom of it.\"")
 
 
@@ -1035,8 +1030,7 @@ func _build_furnace() -> void:
 	_door_coal = door_at(Vector3(74.0, 0, -49.5), true, true)
 	coal_pilot.kindled.connect(func() -> void:
 		mark("coal")
-		_move_door(_door_coal, true)
-		GameState.show_message("The fire is burning behind the bars. A door opens in the south wall."))
+		_move_door(_door_coal, true))
 	_plate(Vector3(51.4, 0, -53.0), PI / 2.0, T_COAL)
 	pots([Vector3(76.7, 0, -76.7), Vector3(75.8, 0, -76.9), Vector3(51.3, 0, -76.8), Vector3(76.6, 0, -70.4)])
 	# the hall of the great furnace: its floor is iron round a ring of rails, its corners are full of its work
@@ -1127,12 +1121,11 @@ func _pull_lever() -> void:
 		fit.finish()
 		_move_door(_door_furnace, true)
 		mark("furnace_open")
-		GameState.show_message("You pull the lever, and the furnace door sinks into the floor.")
 		return
 	_wrong_tries += 1
 	Sfx.play("block", -4.0, 0.5)
 	var right: int = fit.right()
-	GameState.show_message(["You pull the lever, but all three bolts are still closed.", "You pull the lever. ONE bolt opens, but the other two are still closed.", "You pull the lever. TWO bolts open, but one is still closed."][right] + " Something moves inside the furnace.")
+	GameState.show_message(["You pull the lever, but all three bolts are still closed.", "You pull the lever. ONE bolt opens, but the other two are still closed.", "You pull the lever. TWO bolts open, but one is still closed."][right])
 	if _wrong_tries == 1:
 		GameState.show_message("Flick: \"There are so many tools in here!\"")
 	var list: Array = foes.get("cough", [])
@@ -1145,8 +1138,7 @@ func _pull_lever() -> void:
 func _on_furnace_lit() -> void:
 	_fire_up()
 	mark("furnace_lit")
-	GameState.show_message("The fire is burning again, and the Great Furnace starts up.\n\nThe walls get warm. Somewhere to the east, water starts to steam. Far away, big bellows begin to move.")
-	GameState.show_message("Flick: \"Can you hear that? Those are the bellows! They're blowing hot air.\"")
+	GameState.show_message("Flick: \"Can you hear that?\"")
 
 
 ## The Great Furnace is burning: the baths will take a temper, and every bellows in the mountain works.
@@ -1189,7 +1181,7 @@ func _dip(id: String) -> void:
 		tempered = true
 		give_key("k2")
 		Sfx.play("item", -4.0)
-		GameState.show_message("First oil, then brine, then water. That was the right order!\n\nYou take the metal out of the last bath. It is a SMALL KEY, and it is still warm.")
+		GameState.found("You found a SMALL KEY!")
 	else:
 		var why := "You used WATER first, and the hot metal cracked."
 		if _dips[0] == "BRINE":
@@ -1247,8 +1239,6 @@ func _tick_striker(p: Vector3) -> void:
 				mini_state = 1
 				_mini_pending = true
 				_move_door(_mini_in, false)
-				GameState.show_message("That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.")
-				GameState.show_message("Flick: \"Every time it hits the floor, a ring of fire comes at us!\"")
 		1:
 			if _mini_pending and GameState.message_text == "":
 				_mini_pending = false
@@ -1269,7 +1259,6 @@ func _on_striker_died() -> void:
 	mark("striker")
 	_move_door(_mini_in, true)
 	_move_door(_mini_out, true)
-	GameState.show_message("The Striker slowly goes down on its knees and stops. A door opens to the west.")
 
 
 # ====================================================================== 13. the barred cell
@@ -1410,7 +1399,6 @@ func _tick_boss(p: Vector3, delta: float) -> void:
 		boss_state = 1
 		_move_door(_boss_in, false)
 		boss.wake()
-		GameState.show_message("There is a big cage of black iron in the middle of the floor. The embers inside it start to burn.\n\nTHE LAST FIRE\nThe fire that the smith could not put out.")
 		GameState.show_message("Flick: \"Oh no. That's why she put out all the fires! And we lit them again. This is our fault, Ember!\"")
 	elif boss_state == 1 and not inside:
 		boss_state = 0
@@ -1434,7 +1422,7 @@ func _on_boss_died() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Follow the smoke out of the mountain")
-	GameState.show_message("The Last Fire goes out, and the bars fall down.\n\nOne warm coal is left. It sinks into your chest.\n\nYou gained a HEART. The way north is open.")
+	GameState.found("You got a new HEART!")
 	GameState.show_message("Flick: \"You did it! You put it out! And the mountain is still warm. The people in Cinderford will be so happy!\"")
 	save_progress()
 
@@ -1539,7 +1527,6 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 		pit_wave = 0
 		_pit_paused = false
 		_move_door(_pit_in, false)
-		GameState.show_message("The door closes behind you. All around the pit, things with glowing eyes wake up.")
 	elif pit_state == 1:
 		if not inside:
 			pit_state = 0
@@ -1571,8 +1558,7 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 					mark("pit")
 					_move_door(_pit_in, true)
 					_move_door(_pit_out, true)
-					GameState.show_message("That was the last one. An old door opens in the east wall.")
-	# the fire walk burns anyone who leans on it in the flesh
+					# the fire walk burns anyone who leans on it in the flesh
 	if low and p.z < -9.0 and p.z > -17.0 and float(ember.get("_ash")) <= 0.0:
 		for x: float in _curtains:
 			if absf(p.x - x) < 0.95 and ember.has_method("hurt"):
@@ -1637,7 +1623,7 @@ func _tick_flues(ember: Node3D, p: Vector3) -> void:
 			if GameState.hearts > 1:
 				GameState.damage(1)
 			Sfx.play("stone", -2.0, 0.5)
-			GameState.show_message("The chimney is blocked. A pile of soot falls on you and pushes you back down.\n\nThat was the wrong one.")
+			GameState.show_message("The chimney is blocked.")
 
 
 # ====================================================================== the chimney tops (built at y = TOP)

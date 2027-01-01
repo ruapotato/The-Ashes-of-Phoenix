@@ -17,6 +17,7 @@ var frames := 0
 var abort := ""                 # "", "death", "dunk", "stuck"
 var stage_name := ""
 var deaths: Array[String] = []
+var _falls_seen := EmberPlayer.falls
 var dunks: Array[String] = []
 var problems: Array[String] = []
 var messages: Array[String] = []
@@ -111,6 +112,11 @@ func _tick() -> void:
 		Input.action_release(a)
 	_taps.clear()
 	var p: Vector3 = ember.global_position
+	if EmberPlayer.falls > _falls_seen:          # (her hearts ran out: nothing is written when they do)
+		_falls_seen = EmberPlayer.falls
+		deaths.append("%s at %s" % [stage_name, _where()])
+		abort = "death"
+		print("   !! DIED in %s at %s" % [stage_name, _where()])
 	# messages: note each one, read it for a moment, dismiss it with the button a player would use
 	var msg: String = GameState.message_text
 	if msg != _msg_cur:
@@ -119,10 +125,6 @@ func _tick() -> void:
 		if msg != "":
 			messages.append("[%s] %s" % [stage_name, msg.replace("\n", " ")])
 			read_time += 1.0 + msg.length() / 17.0
-			if msg.contains("collapse"):
-				deaths.append("%s at %s" % [stage_name, _where()])
-				abort = "death"
-				print("   !! DIED in %s at %s" % [stage_name, _where()])
 	if msg != "":
 		_msg_wait += 1
 		if _msg_wait > 24:
@@ -2263,12 +2265,14 @@ func _extras() -> void:
 	await _clear()
 	sh._lamps_west[4].on_flare(sh._lamps_west[4].global_position + Vector3(0, 1.15, 0))
 	await _wait(130)
-	var told := false
 	var hinted := false
 	for m in messages:
-		told = told or m.contains("That was the wrong lamp")
 		hinted = hinted or m.contains("mirror")
-	_x("lamps: a second wrong flame says so, and nobody explains the mirror", told and not hinted)
+	lit = 0
+	for l in sh._lamps_west:
+		if l.lit:
+			lit += 1
+	_x("lamps: a second wrong flame puts them out (no words), and nobody explains the mirror", lit == 0 and not hinted)
 	await _clear()
 	for k: int in [3, 1, 0]:
 		sh._lamps_west[k].on_flare(sh._lamps_west[k].global_position + Vector3(0, 1.15, 0))

@@ -225,7 +225,6 @@ func _cast_ray() -> bool:
 		mark("shutters")
 		Sfx.play("item", -8.0, 0.8)
 		_move_door(_door_eye, true)
-		GameState.show_message("The fire hits the stone eye, and it starts to glow.\n\nThe door next to it opens.")
 	return seen
 
 
@@ -591,7 +590,6 @@ func _arrival() -> void:
 	eye.queue_free()
 	if ember != null and is_instance_valid(ember):
 		ember.frozen = false
-	GameState.show_message("Four fires, two birds with open wings, and three eggs. That is right!\n\nA chest rises out of the floor on the other side of the gap.")
 	GameState.show_message("Flick: \"There's a chest over there now!\"")
 
 

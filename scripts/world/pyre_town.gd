@@ -226,12 +226,10 @@ static func hat_mesh(parent: Node3D) -> void:
 ## The shop: from the front of the counter, or from Cuthbert.
 func open_shop() -> void:
 	_greeted += 1
-	var greet: String = "Cuthbert Rowe: \"Rocks keep falling on the top road, because of the frost. A tin hat will keep you safe. It's sixty sunstones.\""
-	if _greeted % 2 == 1 or GameState.flag("py_hat"):
-		greet = str(Villager.by_story([
+	var greet: String = str(Villager.by_story([
 			["ashform", "Cuthbert Rowe: \"I sold all my blankets, and the very next day it got warm! I was really lucky.\""],
 			["flag:py_hat", "Cuthbert Rowe: \"Is your bird wearing my hat?\"\n---\nFlick: \"It's my hat now.\""],
-			["", "Cuthbert Rowe: \"I sell tin hats and pasties. The hats are for the falling rocks. The pasties are for eating.\""]]).call())
+			["", "Cuthbert Rowe: \"Good day. What can I get you?\""]]).call())
 	ShopMenu.open_shop(self, {"title": "CUTHBERT ROWE", "greet": greet, "wares": [
 		{"id": "hat", "name": "Tin hat", "price": HAT, "pic": ShopPics.tin_hat, "closes": true, "what": "It has one small dent. Falling rocks cannot hurt you when you wear it.",
 			"sold": func() -> bool: return GameState.flag("py_hat"),
@@ -381,7 +379,7 @@ func _drop_clinker() -> void:
 	g.errand("bath", 2, "Something Hot")
 	g.say("You drop the clinker into the bath, and the whole room fills with steam.\n---\nDilly Farrow, calling through the steam: \"Oh, that's wonderful! That will keep it hot for a week! Enoch, get your towel!\"%s" % ("" if asked > 0 else "\n---\nDilly Farrow: \"Thank you so much, dear! Here, you've earned this.\""))
 	GameState.add_sunstones(60)
-	GameState.show_message("Dilly gave you 60 SUNSTONES. They are a bit wet.")
+	GameState.found("You got 60 SUNSTONES!")
 	GameState.save_game()
 
 

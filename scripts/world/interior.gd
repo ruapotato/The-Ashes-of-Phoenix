@@ -311,7 +311,7 @@ func _home() -> void:
 	WorldProps.plaque(self, at(0.62, 3.2, 1.0), "Look at the hook by the door", func() -> String:
 		if GameState.has_item("emberblade") and GameState.has_item("wingshield"):
 			return "There are two hooks here, one for a sword and one for a shield.\n\nNow you have both."
-		return "There are two iron hooks on the post, just as high as your shoulder. One looks right for a sword, and the other for a shield.\n\nYou have never owned either of them, and you don't know who put the hooks here.", 1.6)
+		return "There are two iron hooks on the post, just as high as your shoulder.\n\nYou don't know who put them here.", 1.6)
 	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.62, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.62, 0))
 	WorldProps.part(self, MeshKit.round_box(Vector3(0.06, 0.06, 0.2), 0.01), _iron, at(0.72, R - 0.12, 1.6), Vector3.ONE, Vector3(0, 0.72, 0))
 
@@ -397,7 +397,7 @@ func _smithy() -> void:
 		WorldProps.part(rack, MeshKit.round_box(Vector3(0.08, 1.35, 0.02), 0.008), Mats.toon(Color(0.66, 0.68, 0.72), {"kind": "metal", "outline": 0.008, "spec": 0.7}), Vector3(-0.5 + k * 0.33, 0.75, 0.0), Vector3.ONE, Vector3(-0.08, 0, 0))
 		WorldProps.part(rack, MeshKit.round_box(Vector3(0.12, 0.2, 0.05), 0.01), _wood, Vector3(-0.5 + k * 0.33, 0.14, 0.02))
 	WorldProps.collider(rack, Vector3(1.5, 1.4, 0.45), Vector3(0, 0.7, 0))
-	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. There is only one sword in Hearthvale, and it is older than this smithy. - Orra\"", 1.7)
+	WorldProps.plaque(rack, Vector3(0, 1.0, 0.7), "Look at the rack", "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. - Orra\"", 1.7)
 	_rug(Vector3(0, 0, 1.9), 1.7, 1.2, Color(0.30, 0.26, 0.30))
 	_pots([at(0.75, 3.9), at(-0.72, 3.9)])
 	keeper = _person(Vector3(0.2, 0, -1.6), 0.0, {"robe": Color(0.30, 0.22, 0.20), "hair": Color(0.85, 0.35, 0.10), "scale": 1.05, "apron": true}, [func() -> String:
@@ -419,13 +419,9 @@ const FLASK_GOT := "You got a FLASK!\n\nIt is full of Orra's forge-tea. Press {d
 
 ## What she says as the shop opens.
 func orra_greets() -> String:
-	if not GameState.has_item("wingshield"):
-		return "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs %d sunstones.\"" % VillageBuild.SHIELD_PRICE
-	if not GameState.whole():
-		return "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free.\""
 	if GameState.flag("game_done"):
 		return str(AfterWords.lines_for("Smith Orra", "smithy")[0])
-	return "Smith Orra: \"That shield looks good on you! If you get hurt out there, come back and have some forge-tea.\""
+	return "Smith Orra: \"Hello, Ember! How can I help you today?\""
 
 
 ## Talking to Orra, or using her counter from either end.

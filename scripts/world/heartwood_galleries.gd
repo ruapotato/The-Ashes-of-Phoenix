@@ -291,7 +291,7 @@ func _forester() -> void:
 	var sm := Interactable.new("Look at the smock", 1.7, func() -> void: tell("This is an old green work coat. Someone has repaired the elbows with red thread.\n---\nFlick: \"That isn't thread, Ember. It's hair. It's red, like yours.\""))
 	sm.position = peg * Vector3(0, -0.8, 1.0)
 	_root.add_child(sm)
-	_coins("hw_forester", "You look under the bed and find a sock with 20 SUNSTONES in it.", Vector3(-2.0, 0, -53.4), -0.5, 20)
+	_coins("hw_forester", "You found 20 SUNSTONES!", Vector3(-2.0, 0, -53.4), -0.5, 20)
 	# the bed itself (it was spoken of and never made): a low cot along the wall, the box at its side
 	var cot: Transform3D = wall_spot(r, -1.32, 0.80, 0.0)
 	var bed := StaticBody3D.new()
@@ -416,7 +416,7 @@ func _on_sang(which: int) -> void:
 			mark("choir")
 			_move_door(door_choir, true)
 			_unclench(false)
-			tell("You sing high when he sings low, and low when he sings high. The two songs fit together, and the whole tree rings.\n\nA door opens in the north wall. Far below, on the south side of the shaft, something else opens too.\n---\nFlick: \"I know that song! My mother sang it to me when I was still in my egg!\"")
+			tell("Flick: \"I know that song! My mother sang it to me when I was still in my egg!\"")
 
 
 # ====================================================================== the feather walk
@@ -451,8 +451,7 @@ func _feather_walk() -> void:
 	var bar: Array = lever(Vector3(10.6, 0, -47.6), PI * 0.85, "Lift the bar on the door", func() -> void:
 		if not done("walk_door"):
 			mark("walk_door")
-			_move_door(door_walk, true)
-			tell("You lift the bar, and the door to the shaft opens."))
+			_move_door(door_walk, true))
 	bar[0].reach = 1.7
 	for i in 9:
 		var x: float = 9.0 + i * 2.3

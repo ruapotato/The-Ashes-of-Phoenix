@@ -601,7 +601,6 @@ func _loose() -> void:
 	_run_state = 1
 	_set_door(_door_run, false)            # (no going back to stand in the doorway while it passes)
 	Sfx.play("stone", 0.0, 0.42)
-	GameState.show_message("Behind you, at the top of the passage, something very heavy starts to roll.")
 	GameState.show_message("Flick: \"Oh no. Run! RUN!\"")
 	slag.start()
 
@@ -638,8 +637,7 @@ func _on_slag() -> void:
 	WorldBreak.burst(self, slag.global_position, Basis.IDENTITY, _rubble(16, 1.2), Mats.toon(Color(0.24, 0.17, 0.16), {"outline": 0.01}), slag.global_position - Vector3(0, 0, 2), Color(0.6, 0.45, 0.36), {"speed": 4.6, "up": 5.0, "dust": 2.6})
 	_open_run_wall(false)
 	mark("run")
-	GameState.show_message("The boulder smashes into the end wall and breaks. The whole passage shakes, and part of the west wall falls down.")
-	GameState.show_message("Flick: \"That was so close! But look, it made a new way through for us.\"")
+	GameState.show_message("Flick: \"That was so close!\"")
 
 
 func _open_run_wall(at_once: bool) -> void:
@@ -844,8 +842,7 @@ func _build_coffer() -> void:
 			for j in 3:
 				_part(face, MeshKit.tube(MeshKit.bezier(Vector3(w * 0.36, 0.70, 0.84), Vector3(w * 0.48, 0.74 + j * 0.04, 0.85), Vector3(w * 0.60, 0.88 - j * 0.10, 0.85), Vector3(w * (0.74 - j * 0.05), 0.98 - j * 0.20, 0.84), 6), MeshKit.taper(7, Vector2(0.014, 0.014), Vector2(0.02, 0.05), 0.5), 6, Vector3.BACK), _gold, Vector3.ZERO)
 	coffer.home.connect(func() -> void:
-		mark("coffer")
-		GameState.show_message("The block slides into place under the shelf. Now you can climb up."))
+		mark("coffer"))
 	_tablet(Vector3(54.4, 0, -25.6), -PI * 0.5, "Read the plaque", COFFER_TEXT)
 	for q: Vector3 in [Vector3(55.2, 3.0, -21.2), Vector3(55.2, 3.0, -32.2), Vector3(50.2, 3.0, -15.3), Vector3(38.2, 3.0, -15.3), Vector3(33.0, 3.0, -23.6), Vector3(33.0, 3.0, -32.6), Vector3(41.0, 3.0, -40.7)]:
 		_torch(q)
@@ -864,7 +861,7 @@ func _build_coffer() -> void:
 	_when(_rect(51, 74, -25, -51), func() -> void:
 		_foe("cinderling", Vector3(57.5, 0.3, -35.0))
 		_foe("cinderling", Vector3(65.0, 0.3, -39.0))
-		GameState.show_message("Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though.\""), -1.0, 2.0)
+		GameState.show_message("Flick: \"That shelf is so high!\""), -1.0, 2.0)
 	_own_stone()
 
 

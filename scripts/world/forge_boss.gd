@@ -209,9 +209,7 @@ func _physics_process(delta: float) -> void:
 				Sfx.play("flare", -2.0, 0.45)
 				if hp <= 6:
 					_summon()
-				if not _told:
-					_told = true
-					GameState.show_message("The Last Fire takes a deep breath. The floor starts to glow.")
+				_told = true
 		"inhale":
 			var k: float = 1.0 - _timer / 2.0
 			_floor_mat.set_shader_parameter("emission", Color(0.55, 0.12, 0.01) * k * k)

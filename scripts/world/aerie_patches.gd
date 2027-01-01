@@ -170,7 +170,6 @@ func take_hit(from: Node3D, dmg: int) -> void:
 			Sfx.play("rustle", -6.0, 0.7)
 			if not _hinted:
 				_hinted = true
-				GameState.show_message("You hit the cloth, but it only moves out of the way.")
 				GameState.show_message("Flick: \"The cloth just flaps away!\"")
 		return
 	if open_():

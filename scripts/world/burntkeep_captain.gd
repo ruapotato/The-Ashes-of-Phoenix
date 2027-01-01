@@ -168,7 +168,6 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		_bump += 1
 		if _bump >= 2 and not _hints.has("steel"):
 			_hints["steel"] = true
-			GameState.show_message("Your sword just bounces off his armor.")
 			GameState.show_message("Flick: \"Your sword can't get through that armor!\"")
 		return
 	var least: int = maxi(_floor_hp(), hp - maxi(0, EACH - _dealt))
@@ -226,9 +225,7 @@ func _on_egg(what: String) -> void:
 	if what != "hatched" or stage < 2 or not state in ["hunt", "thrust_up", "thrust", "rush_up", "rush", "sweep_up", "sweep"]:
 		return
 	if _wise > 0.0:
-		if not _hints.has("wise"):
-			_hints["wise"] = true
-			GameState.show_message("He knows that trick now. Wait a little, until he forgets it.")
+		_hints["wise"] = true
 		return
 	losts += 1
 	state = "lost"

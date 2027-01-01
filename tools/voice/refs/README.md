@@ -34,7 +34,7 @@ name it in `cast.json`, and run `tools/voice/run.sh`: only what that person says
 | `brandt` | Watchman Brandt: steady, official, fond of her | `ASH000_M133.flac` | neutral, 13, 38 | - |
 | `dalla` | Henkeeper Dalla: quick and cheerful | `INV28_F233.flac` | happy, 14, 60 | - |
 | `ysolde` | Ysolde of Hearthvale: a calm neighbour | `ASH033_F195.flac` | warm, 13.5, 40 | - |
-| `iseult` | Granny Iseult: the oldest woman in the village | `ASH034_F195.flac` | warm, 11.5, 32 | `rubberband=pitch=0.96` |
+| `iseult` | Granny Iseult: the oldest woman in the village, soft and kind | `ASH023_F222.flac` | warm, 12, 40 | - |
 | `bram` | Bram, a father who has not slept | `ASH066_M148.flac` | warm, 13, 35 | - |
 | `hesta` | Hesta, who has just got them all to sleep | `ASH011_F200.flac` | neutral, 13.5, 42 | - |
 | `tansy` | Rancher Tansy: broad, warm, sure of herself | `ASH048_F210.flac` | warm, 13.5, 55 | - |

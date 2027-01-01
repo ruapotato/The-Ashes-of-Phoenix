@@ -14,7 +14,6 @@ static var FLYING: int = maxi(1, GameState.CAGES - SWINGS.size())      # the res
 const THANKS: Array[String] = [
 	"Flick: \"That's everybody! Every single one of them! And somebody hung up swings for them!\"",
 	"Flick: \"You looked in every corner of the world for my friends, Ember. I don't know how to say thank you for that. So we all thought of something together.\"",
-	"One after another, the phoenixes fly down and touch your hair. Each of them leaves one small spark behind.\n\nYou gained a HEART.",
 ]
 
 var v: Village
@@ -464,6 +463,7 @@ func _let_go(said: bool) -> void:
 		GameState.flags["birds_home"] = true
 		for t in THANKS:
 			GameState.show_message(t)
+		GameState.found("You got a new HEART!")
 		GameState.max_hearts += 1
 		GameState.heal_full()
 		Sfx.play("item", -4.0)

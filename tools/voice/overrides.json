@@ -1,5 +1,5 @@
 {
- "_": "What tools/voice/extract.py cannot work out by itself. See its header.",
+ "_": "What tools/voice/extract.py cannot work out by itself. See its header. silent_calls / silent_in: pages that are popups for what is picked up (GameState.found): measured, never voiced.",
  "ui_calls": [
   "toast",
   "set_objective",
@@ -18,6 +18,19 @@
   "set_shader_parameter",
   "play",
   "errand#2"
+ ],
+ "silent_calls": [
+  "found",
+  "Chest.new#1",
+  "WorldCache.new#3",
+  "_chest#0",
+  "_chest#3",
+  "_coin_chest#1",
+  "_coins#1"
+ ],
+ "silent_in": [
+  "world/pyre_mine:PAY_FINDS",
+  "world/barrow:BLADE_TEXT"
  ],
  "skip_files": [
   "ui/settings.gd",
@@ -302,10 +315,6 @@
  ],
  "fills": [
   [
-   "of 4). It feels warm",
-   "1..3"
-  ],
-  [
    " was the wrong ring.",
    "1..12"
   ],
@@ -356,7 +365,7 @@
    ]
   ],
   [
-   "Inside you find ",
+   "You found \u0000 SUNSTONES!",
    [
     "10",
     "20",
@@ -582,5 +591,18 @@
   "It's dangerous out there. We might still need a shield.",
   "It's dangerous out there. We might still need a blade.",
   "It's dangerous out there. We might need a blade and a shield."
+ ],
+ "silent_narration_in": [
+  "world/interior:orra_shop",
+  "world/interior:_sell_shield",
+  "world/town:open_vessa",
+  "world/town:open_oda",
+  "world/pyre_town:open_shop",
+  "world/canyon_camp:open_shop",
+  "world/canyon_camp:_sell_nine",
+  "world/canyon_camp:_sell_tells",
+  "world/shore_tale:open_shop",
+  "world/world_finds:_pell",
+  "world/interior:FLASK_GOT"
  ]
 }

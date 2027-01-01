@@ -37,11 +37,10 @@ func open() -> void:
 	var tw := create_tween().set_parallel()
 	tw.tween_property(_lid, "position", Vector3(0.1, 0.3, -0.62), 0.5)
 	tw.tween_property(_lid, "rotation", Vector3(1.1, 0.2, 0), 0.5)
-	if note != "":
-		GameState.show_message(note)
+	GameState.found(note)          # (popups: nothing in a cache is read out)
 	if stones > 0:
 		GameState.add_sunstones(stones)
-		GameState.show_message("Inside you find %d SUNSTONES." % stones)
+		GameState.found("You found %d SUNSTONES!" % stones)
 	if shard:
 		GameState.add_shard()
 	GameState.save_game()

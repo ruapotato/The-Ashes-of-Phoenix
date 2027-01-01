@@ -565,7 +565,7 @@ func _build_fledge() -> void:
 	names_it = carving(Vector3(3.9, 0, -23.6), -0.5, T_NAMES + "\n---\nFlick is quiet for a moment.\n---\nFlick: \"The people here were really nice to us birds.\"", "Read the names")
 	# the top shelf, for later: only wings will get her there
 	balcony("fledge", 236, 304, 3.0, 7.3)
-	var shard := Chest.new("aerie_shard", "Under a lot of small feathers, you find an EMBER SHARD. It is still warm.")
+	var shard := Chest.new("aerie_shard", "")
 	shard.position = spot("fledge", 270, 1.5, 7.3)
 	_root.add_child(shard)
 	shard.opened.connect(func() -> void: GameState.add_shard())
@@ -606,8 +606,7 @@ func _build_vents() -> void:
 		if done("ventgate"):
 			return
 		mark("ventgate")
-		_lift_bars(slat_gate)
-		tell("Below you, the bars go up."))[0]
+		_lift_bars(slat_gate))[0]
 	slat_gate = bars(way_point("vents", "slats", 0.3) + Vector3(0, 1.8, 0), Vector3(4.1, 3.6, 0.12))
 	carving(c + Vector3(-7.0, 0, -4.2), 0.5, "THE AIR VENTS\n\nOne wind, many vents.\nKeep the vents clear.", "Read the caution")
 	_light(c + Vector3(0, 5.4, 0), Color(1.0, 0.74, 0.54), 3.0, 14.0)
@@ -782,8 +781,7 @@ func _build_flue() -> void:
 		if done("footgate"):
 			return
 		mark("footgate")
-		_lift_bars(foot_gate)
-		tell("The bars in the south door go up. Now you can get back to the bottom of the Windpipe."))[0]
+		_lift_bars(foot_gate))[0]
 	carving(Vector3(-3.6, y, -28.0), 0.4, "THE LAUNDRY PIPE\n\nIn at the bottom, out at the top.\nKEEP THE EAST SHUTTER CLOSED.\n\nNo riding in the pipe.", "Read the board")
 	_light(Vector3(0, y + 4.6, -26), Color(1.0, 0.76, 0.54), 3.0, 13.0)
 	dress_room("flue", 6, [Vector3(0, 0, -35), Vector3(5, 0, -35), Vector3(-5, 0, -33)])

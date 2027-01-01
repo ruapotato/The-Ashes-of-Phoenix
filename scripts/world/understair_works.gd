@@ -231,7 +231,7 @@ func _break_slab(s: Dictionary) -> void:
 	if right:
 		_hollow_open(s)
 		give_key("k3")
-		tell("The square breaks, and there is no water under it. There is a stone box with a key in it.\n\nYou found a SMALL KEY.")
+		GameState.found("You found a SMALL KEY!")
 	else:
 		for c in (s["body"] as Node).get_children():
 			if c is CollisionShape3D:
@@ -281,7 +281,7 @@ func _moulding() -> void:
 	WorldProps.cyl(kiln, 2.05, 4.6)
 	_part(kiln, _plate_mesh(arch_poly(1.0, 0.5, 1.0), 0.1), glow_mat("kiln", Color(1.0, 0.42, 0.12), 1.6), Vector3(-1.62, 0.35, 1.36), Vector3.ONE, Vector3(0, -0.87, 0))
 	_light(Vector3(32.0, 1.6, -75.8), Color(1.0, 0.50, 0.20), 2.4, 7.0)
-	var shard := Chest.new("understair_shard", "In a box of sand, you find an EMBER SHARD.")
+	var shard := Chest.new("understair_shard", "")
 	shard.position = Vector3(35.2, 4.62, -78.8)
 	shard.rotation.y = -0.6
 	_root.add_child(shard)
@@ -495,7 +495,6 @@ func _pull_chapel() -> void:
 		return
 	mark("chapel")
 	_move_door(chapel_gate, true)
-	tell("You hear a small bell behind the wall. The chapel door opens and stays open.")
 
 
 ## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
@@ -636,8 +635,7 @@ func _scales() -> void:
 			tell("The door is down.")
 			return
 		mark("scales")
-		_move_door(scale_door, true)
-		tell("A door opens in the south, and you can see green light behind it."))[0]
+		_move_door(scale_door, true))[0]
 	draught(Vector3(-32.0, 0, -86.98))
 	carving(Vector3(-31.0, 0, -72.4), 0.1, T_SCALES)
 	for k in 5:

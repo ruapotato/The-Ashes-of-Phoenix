@@ -219,7 +219,7 @@ func open() -> void:
 		GameState.give_item(item)
 	else:
 		Sfx.play("pickup", -6.0, 0.8)
-	GameState.show_message(text)
+	GameState.found(text)          # (a short popup, not read out; "" shows nothing, for a chest whose gift has its own)
 	opened.emit()
 
 

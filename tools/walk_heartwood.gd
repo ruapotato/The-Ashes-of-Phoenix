@@ -18,6 +18,7 @@ var read_s := 0.0
 var msgs := 0
 var stage := ""
 var died := false
+var _falls_seen := EmberPlayer.falls
 var deaths: Array[String] = []
 var problems: Array[String] = []
 var lost := 0
@@ -61,6 +62,11 @@ func problem(t: String) -> void:
 
 ## One physics frame. Messages are read (at a reader's pace, on paper) and dismissed with "interact".
 func tick() -> void:
+	if EmberPlayer.falls > _falls_seen:          # (her hearts ran out: nothing is written when they do)
+		_falls_seen = EmberPlayer.falls
+		died = true
+		deaths.append("%s, in %s" % [stage, f.here])
+		print("   ## DEATH")
 	while GameState.message_text != "":
 		var t: String = GameState.message_text
 		if t != _last_msg:
@@ -69,10 +75,6 @@ func tick() -> void:
 			msgs += 1
 			read_s += t.length() / 17.0
 			print("   msg: ", t.replace("\n", " ").left(100))
-			if t.contains("collapse"):
-				died = true
-				deaths.append("%s, in %s" % [stage, f.here])
-				print("   ## DEATH")
 			release_all()
 		_msg_hold += 1
 		if _msg_hold == READ_FRAMES:

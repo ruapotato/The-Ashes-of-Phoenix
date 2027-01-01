@@ -403,14 +403,12 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		return
 	if from_above and stage == 2 and not _hints.has("drum"):
 		_hints["drum"] = true
-		GameState.show_message("It sounds like a drum. It is full of air, and your sword cannot hurt it.")
 		GameState.show_message("Flick: \"It's all puffed up, like a big pillow!\"")
 	Sfx.play("rustle", -4.0, 0.5)
 	_puff(from.global_position + from.global_basis.z * 1.0 + Vector3(0, 1.0, 0), 14)
 	_bump += 1
 	if _bump >= 2 and not _hints.has("soft"):
 		_hints["soft"] = true
-		GameState.show_message("Your sword goes into the ash and does nothing.")
 		GameState.show_message("Flick: \"It didn't even feel that!\"")
 
 
@@ -633,7 +631,6 @@ func _physics_process(delta: float) -> void:
 				_timer = 2.0
 				if not _hints.has("spat"):
 					_hints["spat"] = true
-					GameState.show_message("It spits out the egg, and the egg comes back to you.")
 					GameState.show_message("Flick: \"The egg was inside it! I could see it glowing in there!\"")
 		"burst":
 			_want = Vector3(1.5, 0.48, 1.5)
@@ -655,7 +652,6 @@ func _physics_process(delta: float) -> void:
 				state = "pall"
 				_timer = 3.0
 				cowl.enabled = true
-				GameState.show_message("The wind has stopped completely.")
 				GameState.show_message("Flick: \"It's blocked all the wind!\"")
 		"pall":
 			_turn(flat, 1.0, delta)
@@ -674,7 +670,6 @@ func _physics_process(delta: float) -> void:
 				_bare(false)
 				if cowl.on:
 					cowl.crumble()
-					GameState.show_message("Grey dust closes over it again, and the big wind pipe breaks." if not _hints.has("again") else "The grey dust closes over it again.")
 					_hints["again"] = true
 				_windy = 0.0
 				gale.on = false
@@ -718,9 +713,7 @@ func _catch_egg(ember: EmberPlayer) -> bool:
 	_mark.visible = false
 	Sfx.play("pop", 0.0, 0.5)
 	_puff(egg.global_position, 20)
-	if not _hints.has("full"):
-		_hints["full"] = true
-		GameState.show_message("The egg flies up into the grey dust and gets stuck there. You can see it glowing inside.")
+	_hints["full"] = true
 	return true
 
 
@@ -776,7 +769,6 @@ func _grow_up() -> void:
 				if is_instance_valid(p) and not bool((p as Node).get("dying")):
 					(p as Node).call("_go")
 		Sfx.play("flare", 0.0, 0.5)
-		GameState.show_message("There is so much air under it now that it floats up off the harp, and it does not come down.")
 		GameState.show_message("Flick: \"It can fly now? That's not fair! We're the ones who can fly!\"")
 	else:
 		state = "wrap"
@@ -784,7 +776,6 @@ func _grow_up() -> void:
 		stop_all()
 		_mark.visible = false
 		_drop_egg()
-		GameState.show_message("It lets go of the air and falls down hard.")
 
 
 ## The gale: it takes a little time to lift the dust off what is under it.
@@ -808,7 +799,6 @@ func _blow_through(ember: EmberPlayer, delta: float) -> void:
 		_puff(global_position + Vector3(0, 2.0, 0), 90)
 		if not _hints.has("bare"):
 			_hints["bare"] = true
-			GameState.show_message("The wind from the canyon blows the dust away. Something small is still holding on to a string of the harp.")
 			GameState.show_message("Flick: \"Ember, it's only a hand. It was just a little hand, all this time.\"")
 	if ember.global_position.y > home.y + 13.0:
 		ember.velocity.y = minf(ember.velocity.y, 0.0)

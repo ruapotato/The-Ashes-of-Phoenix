@@ -276,9 +276,8 @@ func _physics_process(delta: float) -> void:
 				_dealt = 0
 				stuck_n += 1
 				_go("stuck", 1.7)
-				if not _hints.has("stuck") and not _hit:
+				if not _hit:
 					_hints["stuck"] = true
-					GameState.show_message("Her sword is stuck in the floor, and she is trying to pull it out.")
 		"air":
 			# up on a pair of grey wings, and then straight down
 			_glide = 1.0

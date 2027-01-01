@@ -374,7 +374,8 @@ func _on_slept() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Follow the cold air north")
-	tell("Everyone in the hall is asleep at last.\n---\nThe candle maker has fallen asleep in his chair. Someone has put a blanket over him.\n\nThe end of the red candle is still warm. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick, very quietly: \"Did she forget about him? Or did it just take her this long to come back?\"")
+	GameState.found("You got a new HEART!")
+	tell("Flick, very quietly: \"Did she forget about him? Or did it just take her this long to come back?\"")
 	save_progress()
 
 

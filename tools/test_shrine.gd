@@ -490,7 +490,7 @@ func _run() -> void:
 	# ---- 9. the old pike
 	await _go(Vector3(-41.0, 0.1, -63.0))
 	await _frames(60)
-	_ok("pike's pool seals, mini-boss wakes", sh._pike_state == 1 and sh._pike_door.position.y > 0.5 and GameState.message_text.contains("OLD PIKE"))
+	_ok("pike's pool seals, mini-boss wakes (and nobody names it)", sh._pike_state == 1 and sh._pike_door.position.y > 0.5 and not GameState.message_text.contains("OLD PIKE"))
 	GameState.clear_all_messages()
 	_ok("wand chest hidden until the pike is dead", not sh._wand_chest.visible and not GameState.has_item("wand"))
 	sh._pike.take_hit(ember, 1)
@@ -774,7 +774,7 @@ func _run() -> void:
 	await _frames(125)
 	await _go(Vector3(32.0, 0.1, -167.2))
 	await _frames(60)
-	_ok("warden's pool seals; the Stillwater Warden wakes with its intro", sh._fight == 1 and sh._warden != null and sh._door_pool_in.position.y > 0.5 and GameState.message_text.contains("STILLWATER WARDEN"))
+	_ok("warden's pool seals; the Stillwater Warden wakes, and nobody names it", sh._fight == 1 and sh._warden != null and sh._door_pool_in.position.y > 0.5 and not GameState.message_text.contains("STILLWATER WARDEN"))
 	await _frames(60)
 	_ok("the warden waits while she reads", sh._warden.global_position.distance_to(Vector3(32.0, 0.1, -184.0)) < 0.5)
 	GameState.clear_all_messages()
