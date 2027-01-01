@@ -93,8 +93,7 @@ func _undercroft() -> void:
 		if done("under"):
 			return
 		mark("under")
-		_move_door(door_under, true)
-		tell("The door in the east wall sinks into the floor. There is a locked door behind it."), 2.0)[0]
+		Reveal.show(self, door_under.global_position, func() -> void: _move_door(door_under, true)), 2.0)[0]
 	for e: Array in [[20.0, -29.0, 1.0], [20.6, -27.6, 0.8], [41.9, -22.6, 1.0], [43.0, -29.0, 1.1], [42.6, -27.6, 0.9]]:
 		barrel(Vector3(e[0], LOW, e[1]), e[2])
 	barrel(Vector3(22.4, LOW, -34.4), 1.0, true)
@@ -107,10 +106,9 @@ func _undercroft() -> void:
 		_part(_root, MeshKit.column([[LOW, 0.62, 0.8], [y - 0.4, 0.5, 0.75]], 8), stone("cellar"), Vector3(x, 0, TRAP_A.z))
 	trap_it = lever(Vector3(21.0, LOW, -22.6), PI * 0.5, "Draw the bolts of the trap", func() -> void:
 		if done("trap"):
-			tell("The trapdoor is open now.")
 			return
 		mark("trap")
-		_open_trap(false)
+		Reveal.show(self, trap.global_position, func() -> void: _open_trap(false))
 		tell("Flick: \"So this is how other people get down here!\""), 2.0)[0]
 	carving(Vector3(27.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 of wine.\n---\nIn chalk: THEY ARE BLIND. THEY CAN HEAR.", "Read the cellarer's board")
 	hang_lamp(Vector3(31, LOW + 9.6, -31.0), 4.2, 1.25, Color(1.0, 0.60, 0.32), 3.0, 17.0)
@@ -183,8 +181,7 @@ func _gaol() -> void:
 	gaol_plate.changed.connect(func(down: bool) -> void:
 		if down and not done("gaol"):
 			mark("gaol")
-			_move_door(gaol_door, true)
-			tell("The door of the strong cell drops down and stays open."))
+			Reveal.show(self, gaol_door.global_position, func() -> void: _move_door(gaol_door, true)))
 	carving(Vector3(27.6, LOW, -66.1), 0.0, T_GAOL)
 	# what the cells had in them
 	for x: float in [29.8, 21.4]:
@@ -310,9 +307,14 @@ func _drill() -> void:
 	WorldProps.collider(b_weight.whole, Vector3(1.3, 1.9, 0.95), Vector3(0, 1.4, 0))
 	heap(Vector3(0, 0, 0), 0.9, 10, 4, "gate", false, b_weight.ruin)
 	b_weight.mended.connect(func(on: bool) -> void:
-		_move_door(drill_w, on)
 		if on and once("weight"):
-			tell("The west gate sinks into the floor. It stays open while the weight is mended.\n---\nFlick: \"It's only holding together because of you, right? I'm holding my breath.\""))
+			# the first time: shown as it goes down (if the weight still holds by then)
+			Reveal.show(self, drill_w.global_position, func() -> void:
+				if b_weight.on:
+					_move_door(drill_w, true))
+			tell("Flick: \"It's only holding together because of you, right? I'm holding my breath.\"")
+		else:
+			_move_door(drill_w, on))
 	_light(Vector3(0, LOW + 6.4, -57), Color(1.0, 0.60, 0.32), 3.4, 20.0)
 	_drill_yard(r)
 	_light(Vector3(-11.5, LOW + 3.0, -52), Color(1.0, 0.66, 0.40), 2.0, 8.0)
@@ -332,14 +334,18 @@ func _tick_drill(ember: EmberPlayer) -> void:
 	if done("quarter"):
 		return
 	var inside: bool = here == "drill" and ember.global_position.z > -68.8
-	if quarter_state == 0 and inside and GameState.message_text == "":
-		quarter_state = 1
-		_move_door(drill_in, false)
+	if quarter_state == 0 and not is_instance_valid(quarter) and here != "" and R(here).near.has("drill"):
+		# a heap of armour in the middle of the floor, and nothing more, until she walks in
 		quarter = BurntKeepQuartermaster.new()
 		quarter.arena = Vector3(0, LOW, -57)
 		quarter.position = Vector3(-3.0, LOW + 0.05, -58.5)
 		add_child(quarter)
 		quarter.died.connect(_on_quarter_down)
+		FoeKit.hold(quarter, true)
+	if quarter_state == 0 and inside and GameState.message_text == "" and is_instance_valid(quarter):
+		quarter_state = 1
+		_move_door(drill_in, false)
+		FoeKit.hold(quarter, false)
 		tell("There is a pile of clean, shiny armor in the middle of the floor.\n\nIt looks up at you.\n---\nTHE QUARTERMASTER\nHe wants every piece of armor back.\n---\nFlick: \"He's throwing his armor at us!\"")
 	elif quarter_state == 1 and (here != "drill" or ember.global_position.z < -74.3) and not ember.hatching:
 		quarter_state = 0
@@ -385,8 +391,8 @@ func _strong() -> void:
 	b_vault.mended.connect(func(on: bool) -> void:
 		if on and not done("vault"):
 			mark("vault")
-			_lift_hatch(vault_trap, false)
-			tell("All the stones go back into place, and gold runs into the cracks. These stairs will stay mended. A trapdoor opens at the top.\n---\nFlick: \"That was amazing! Do it again! Do it to everything!\""))
+			Reveal.show(self, vault_trap.global_position, func() -> void: _lift_hatch(vault_trap, false))
+			tell("Flick: \"That was amazing! Do it again! Do it to everything!\""))
 	# shelves cut in the walls, and what the fire left of what was on them
 	for a: float in [0.5, 2.7, 3.6, 5.7]:
 		var t: Transform3D = wall_spot(r, a, 0.5, 0.0)

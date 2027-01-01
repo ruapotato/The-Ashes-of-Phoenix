@@ -63,7 +63,8 @@ var _plate_mat: ShaderMaterial
 var _roof_mat: ShaderMaterial
 var _slag_at := -1000           # the physics frame of her last burn in it
 var _pools: Array = []          # [{rect, on, mesh, light}] - slag that sends her back to the last ledge
-var _packs: Array = []          # enemies that appear when she first walks into a room
+var _packs: Array = []          # enemies that stir when she first walks into a room
+const PACK_NEAR := 40.0         # how far off (beyond the room) they are already there, waiting
 var _says: Array = []           # Flick's remarks, by place
 var _hushed := false
 var steps: ForgeSteps           # the rooms between (forge_steps.gd)
@@ -123,6 +124,8 @@ var winch: Interactable
 var pit_state := 0              # 0 waiting, 1 fighting, 2 cleared
 var pit_wave := 0
 var pit_foes: Array = []
+var pit_waiting: Array = []       # the first of them, there and still before she comes down
+const PIT_FIRST: Array[Vector3] = [Vector3(42, 0.3, 1.5), Vector3(58, 0.3, 1.5), Vector3(40.5, 0.3, -11), Vector3(58.5, 0.3, -13)]
 var _pit_paused := false
 var _pit_rest := 0.0
 var _pit_in: StaticBody3D
@@ -520,7 +523,7 @@ func _pit(x0: float, x1: float, zs: float, zn: float) -> void:
 
 
 func _pack(name_: String, x0: float, x1: float, zs: float, zn: float, list: Array) -> void:
-	_packs.append({"name": name_, "rect": Rect2(x0, zn, x1 - x0, zs - zn), "list": list, "done": false})
+	_packs.append({"name": name_, "rect": Rect2(x0, zn, x1 - x0, zs - zn), "list": list, "done": false, "ready": []})
 
 
 func _say(x0: float, x1: float, zs: float, zn: float, text: String, need: String = "") -> void:
@@ -549,6 +552,14 @@ func _spawn(kind: String, at: Vector3) -> Node3D:
 			e = ForgeSpitter.new()
 	e.position = at
 	add_child(e)
+	return e
+
+
+## One that comes in answer to something done (a wrong answer, the next wave): up out of the floor in a burst of ash.
+func _rise(kind: String, at: Vector3) -> Node3D:
+	var e: Node3D = _spawn(kind, at)
+	FoeKit.puff_in(self, at + Vector3(0, 0.4, 0), Color(0.5, 0.45, 0.42), 20, 2.4, 0.26)
+	Sfx.play("flame", -10.0, 0.6)
 	return e
 
 
@@ -746,8 +757,9 @@ func _on_kindled() -> void:
 		if not t.lit:
 			return
 	mark("hearth")
-	_move_door(_door_hearth, true)
-	create_tween().tween_property(_bridge, "position:y", -0.25, 1.4).set_trans(Tween.TRANS_SINE)
+	Reveal.show(self, Vector3(_bridge.global_position.x, 0.0, _bridge.global_position.z), func() -> void:
+		_move_door(_door_hearth, true)
+		create_tween().tween_property(_bridge, "position:y", -0.25, 1.4).set_trans(Tween.TRANS_SINE))
 
 
 # ====================================================================== 2. the anvil court (hub)
@@ -891,11 +903,26 @@ func _lay_hand(id: String) -> void:
 		chest_key1 = key_chest(Vector3(-34.0, 0, -55.0), 0.0, false, "k1")
 		_watch_chests(self)
 		mark("anvil")
+		# (it drops down when the camera is there to see it)
+		var c: Chest = chest_key1
+		var y: float = c.position.y
+		c.visible = false
+		c.collision_layer = 0          # (solid only once it has landed: nobody is to end up inside it)
+		c.position.y = y + 4.0
+		Reveal.show(self, Vector3(-34.0, 0.6, -55.0), func() -> void:
+			c.visible = true
+			var tw := create_tween()
+			tw.tween_property(c, "position:y", y, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			tw.tween_callback(func() -> void:
+				c.collision_layer = 1
+				var e: EmberPlayer = get_tree().get_first_node_in_group("player") as EmberPlayer
+				if e != null and Vector2(e.global_position.x - c.global_position.x, e.global_position.z - c.global_position.z).length() < 1.1:
+					e.global_position = c.global_position + c.global_basis.z * 1.3 + Vector3(0, 0.1, 0)))
 	else:
 		if _alive(foes.get("rest", [])) < 3:
 			var list: Array = foes.get("rest", [])
-			list.append(_spawn("c", Vector3(-40, 0.3, -48.6)))
-			list.append(_spawn("c", Vector3(-30.8, 0.3, -48.6)))
+			list.append(_rise("c", Vector3(-40, 0.3, -48.6)))
+			list.append(_rise("c", Vector3(-30.8, 0.3, -48.6)))
 			foes["rest"] = list
 
 
@@ -974,7 +1001,8 @@ func _on_bell() -> void:
 		return
 	step_up = true
 	mark("step")
-	create_tween().tween_property(_step, "position:y", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
+	Reveal.show(self, Vector3(_step.global_position.x, 0.2, _step.global_position.z), func() -> void:
+		create_tween().tween_property(_step, "position:y", 0.0, 1.2).set_trans(Tween.TRANS_SINE))
 
 
 func _drain() -> void:
@@ -984,16 +1012,26 @@ func _drain() -> void:
 	race_dry = true
 	mark("race_dry")
 	winch.prompt = "The winch is wound"
+	var look := Vector3.INF
 	for pool: Dictionary in _pools:
 		if pool.get("name", "") == "race":
 			pool["on"] = false
-			var tw := create_tween().set_parallel()
-			tw.tween_property(pool["mesh"], "position:y", -4.6, 3.0)
-			tw.tween_property(pool["light"], "light_energy", 2.2, 3.0)
-			tw.tween_property(pool["light"], "position:y", -1.5, 3.0)
-			for lamp in _bed_lamps:
-				tw.tween_property(lamp, "light_energy", 3.0, 3.0)
-	Sfx.play("stone", -2.0, 0.6)
+			var r: Rect2 = pool["rect"]
+			look = Vector3(r.get_center().x, -1.5, r.get_center().y)
+	var dry := func() -> void:
+		for pool: Dictionary in _pools:
+			if pool.get("name", "") == "race":
+				var tw := create_tween().set_parallel()
+				tw.tween_property(pool["mesh"], "position:y", -4.6, 3.0)
+				tw.tween_property(pool["light"], "light_energy", 2.2, 3.0)
+				tw.tween_property(pool["light"], "position:y", -1.5, 3.0)
+				for lamp in _bed_lamps:
+					tw.tween_property(lamp, "light_energy", 3.0, 3.0)
+		Sfx.play("stone", -2.0, 0.6)
+	if look != Vector3.INF:
+		Reveal.show(self, look, dry, 2.6)
+	else:
+		dry.call()
 	GameState.show_message("Flick: \"It's so quiet without the slag. I wonder what's at the bottom of it.\"")
 
 
@@ -1031,7 +1069,7 @@ func _build_furnace() -> void:
 	_door_coal = door_at(Vector3(74.0, 0, -49.5), true, true)
 	coal_pilot.kindled.connect(func() -> void:
 		mark("coal")
-		_move_door(_door_coal, true))
+		Reveal.show(self, _door_coal.global_position, func() -> void: _move_door(_door_coal, true)))
 	_plate(Vector3(51.4, 0, -53.0), PI / 2.0, T_COAL)
 	pots([Vector3(76.7, 0, -76.7), Vector3(75.8, 0, -76.9), Vector3(51.3, 0, -76.8), Vector3(76.6, 0, -70.4)])
 	# the hall of the great furnace: its floor is iron round a ring of rails, its corners are full of its work
@@ -1120,8 +1158,8 @@ func _pull_lever() -> void:
 		furnace_open = true
 		lever.enabled = false
 		fit.finish()
-		_move_door(_door_furnace, true)
 		mark("furnace_open")
+		Reveal.show(self, _door_furnace.global_position, func() -> void: _move_door(_door_furnace, true))
 		return
 	_wrong_tries += 1
 	Sfx.play("block", -4.0, 0.5)
@@ -1131,8 +1169,8 @@ func _pull_lever() -> void:
 		GameState.show_message("Flick: \"There are so many tools in here!\"")
 	var list: Array = foes.get("cough", [])
 	if _alive(list) < 3:
-		list.append(_spawn("c", Vector3(61.5, 0.3, -74.5)))
-		list.append(_spawn("c", Vector3(66.5, 0.3, -74.5)))
+		list.append(_rise("c", Vector3(61.5, 0.3, -74.5)))
+		list.append(_rise("c", Vector3(66.5, 0.3, -74.5)))
 		foes["cough"] = list
 
 
@@ -1193,7 +1231,7 @@ func _dip(id: String) -> void:
 		GameState.show_message("The metal breaks in two.\n\n" + why + "\n\nThere is more metal on the rack, so you can try again.")
 		var list: Array = foes.get("baths", [])
 		if _alive(list) < 2:
-			list.append(_spawn("c", Vector3(85, 0.3, -70.5)))
+			list.append(_rise("c", Vector3(85, 0.3, -70.5)))
 			foes["baths"] = list
 
 
@@ -1259,7 +1297,7 @@ func _on_striker_died() -> void:
 	mini_state = 2
 	mark("striker")
 	_move_door(_mini_in, true)
-	_move_door(_mini_out, true)
+	Reveal.show(self, _mini_out.global_position, func() -> void: _move_door(_mini_out, true))
 
 
 # ====================================================================== 13. the barred cell
@@ -1283,7 +1321,7 @@ func _build_cell() -> void:
 	dress_.light(Vector3(30.4, 4.4, -10.0), 2.2, 11.0)
 	chest_key3 = key_chest(Vector3(30.5, 0, -10.0), -PI / 2.0, false, "k3")
 	chest_key3.opened.connect(func() -> void:
-		var list: Array = [_spawn("b", Vector3(19.0, 0.4, -5.0)), _spawn("c", Vector3(18.0, 0.3, -17.0)), _spawn("c", Vector3(23.0, 0.3, -10.0))]
+		var list: Array = [_rise("b", Vector3(19.0, 0.4, -5.0)), _rise("c", Vector3(18.0, 0.3, -17.0)), _rise("c", Vector3(23.0, 0.3, -10.0))]
 		foes["cell"] = list
 		GameState.show_message("Flick: \"Um, Ember? There are a lot of monsters on the other side of those bars now.\""))
 	pots([Vector3(32.8, 0, 0.8), Vector3(31.9, 0, 1.0), Vector3(32.8, 0, -18.8), Vector3(13.3, 0, 0.8), Vector3(14.2, 0, 1.0)])
@@ -1523,9 +1561,21 @@ func _curtain(x: float) -> void:
 func _tick_pit(ember: Node3D, p: Vector3) -> void:
 	var low: bool = p.y < -1.5
 	var inside: bool = low and p.x > 36.0 and p.x < 64.4 and p.z < 8.0 and p.z > -20.9
+	if pit_state == 0 and pit_waiting.is_empty() and low and absf(p.x - 50.0) < 55.0 and absf(p.z + 6.0) < 50.0:
+		# the first of them are down there already, still, long before she looks over the edge
+		for q: Vector3 in PIT_FIRST:
+			var f: Node3D = _spawn("c", q + Vector3(0, LOW, 0))
+			FoeKit.hold(f, true)
+			pit_waiting.append(f)
 	if pit_state == 0 and inside and p.z > -17.4 and GameState.message_text == "":
 		pit_state = 1
 		pit_wave = 0
+		pit_foes = pit_waiting.filter(func(f: Variant) -> bool: return FoeKit.on_its_feet(f))
+		pit_waiting = []
+		if not pit_foes.is_empty():
+			pit_wave = 1
+			for f: Variant in pit_foes:
+				FoeKit.hold(f, false)
 		_pit_paused = false
 		_move_door(_pit_in, false)
 	elif pit_state == 1:
@@ -1542,24 +1592,24 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 			var y: float = LOW
 			match pit_wave:
 				1:
-					for q: Vector3 in [Vector3(42, 0.3, 1.5), Vector3(58, 0.3, 1.5), Vector3(40.5, 0.3, -11), Vector3(58.5, 0.3, -13)]:
-						pit_foes.append(_spawn("c", q + Vector3(0, y, 0)))
+					for q: Vector3 in PIT_FIRST:
+						pit_foes.append(_rise("c", q + Vector3(0, y, 0)))
 				2:
 					for q: Vector3 in [Vector3(40.0, 0.1, -9), Vector3(60.0, 0.1, -2)]:
-						pit_foes.append(_spawn("s", q + Vector3(0, y, 0)))
+						pit_foes.append(_rise("s", q + Vector3(0, y, 0)))
 					for q: Vector3 in [Vector3(50, 3.0, 1.5), Vector3(50, 3.0, -13.5)]:
-						pit_foes.append(_spawn("m", q + Vector3(0, y, 0)))
+						pit_foes.append(_rise("m", q + Vector3(0, y, 0)))
 				3:
 					# the one who has been keeping them warm, and what is left of them
-					pit_foes.append(_spawn("temper", Vector3(50, 0.1 + y, -5.5)))
+					pit_foes.append(_rise("temper", Vector3(50, 0.1 + y, -5.5)))
 					for q: Vector3 in [Vector3(42.5, 0.3, -6), Vector3(57.5, 0.3, -6)]:
-						pit_foes.append(_spawn("c", q + Vector3(0, y, 0)))
+						pit_foes.append(_rise("c", q + Vector3(0, y, 0)))
 				_:
 					pit_state = 2
 					mark("pit")
 					_move_door(_pit_in, true)
-					_move_door(_pit_out, true)
-					# the fire walk burns anyone who leans on it in the flesh
+					Reveal.show(self, _pit_out.global_position, func() -> void: _move_door(_pit_out, true))
+	# the fire walk burns anyone who leans on it in the flesh
 	if low and p.z < -9.0 and p.z > -17.0 and float(ember.get("_ash")) <= 0.0:
 		for x: float in _curtains:
 			if absf(p.x - x) < 0.95 and ember.has_method("hurt"):
@@ -1730,14 +1780,24 @@ func _process(delta: float) -> void:
 				s["done"] = true
 				GameState.show_message(s["text"])
 				break
+	# those in a room are there, still, long before she could see into it; they stir when she walks in
+	for pk: Dictionary in _packs:
+		if not pk["done"] and (pk["ready"] as Array).is_empty() and (pk["rect"] as Rect2).grow(PACK_NEAR).has_point(xz) and absf(((pk["list"][0] as Array)[1] as Vector3).y - p.y) < 10.0:
+			for e: Array in pk["list"]:
+				var f: Node3D = _spawn(e[0], e[1])
+				FoeKit.hold(f, true)
+				(pk["ready"] as Array).append(f)
 	if GameState.message_text == "":
 		for pk: Dictionary in _packs:
 			if not pk["done"] and (pk["rect"] as Rect2).has_point(xz):
 				pk["done"] = true
-				var list: Array = []
-				for e: Array in pk["list"]:
-					list.append(_spawn(e[0], e[1]))
-				foes[pk["name"]] = list
+				var list: Array = pk["ready"]
+				if list.is_empty():
+					for e: Array in pk["list"]:
+						list.append(_spawn(e[0], e[1]))
+				for f: Variant in list:
+					FoeKit.hold(f, false)
+				foes[pk["name"]] = list.filter(func(f: Variant) -> bool: return is_instance_valid(f))
 	_tick_striker(p)
 	_tick_pit(ember, p)
 	_tick_flues(ember, p)

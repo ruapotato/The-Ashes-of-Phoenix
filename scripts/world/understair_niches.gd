@@ -235,10 +235,10 @@ func _eggshell() -> void:
 	shell_plate.changed.connect(func(down: bool) -> void:
 		if down and not done("shell"):
 			mark("shell")
-			_lift_cage(shell_cage, false)
+			Reveal.show(self, shell_cage.global_position + Vector3(0, 1.2, 0), func() -> void: _lift_cage(shell_cage, false))
 			chest_k4._inter.enabled = true
 			thank()
-			tell("At the far end of the room, a cage goes up into the ceiling and stays there.\n---\nFlick: \"It worked! Thank you, skeleton!\""))
+			tell("Flick: \"It worked! Thank you, skeleton!\""))
 	carving(Vector3(-31.6, MID, -29.6), 0.5, T_SHELL)
 	draught(Vector3(-24.2, MID, -29.6))
 	_light(Vector3(-28.0, MID + 4.6, -21.2), Color(0.80, 0.90, 1.0), 2.6, 12.0)
@@ -391,7 +391,7 @@ func _garden() -> void:
 		if not done("garden_door"):
 			mark("garden_door")
 			eye_lamp.locked = true
-			_move_door(door_garden, true)
+			Reveal.show(self, door_garden.global_position, func() -> void: _move_door(door_garden, true))
 			tell("Flick: \"You just blew it out, like a birthday candle!\""))
 	carving(Vector3(9.4, MID, -44.6), -1.9, "THE NIGHT GARDEN\n\nPlease put out the LAMP.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
@@ -708,8 +708,7 @@ func _tick_lantern(delta: float) -> void:
 			mark("lantern")
 			girl_light.visible = true
 			wash_lamp.locked = true
-			_move_door(door_arbour, true)
-			Sfx.play("item", -8.0, 1.0)
+			Reveal.show(self, door_arbour.global_position, func() -> void: _move_door(door_arbour, true))
 
 
 # ====================================================================== the arbour: the garden lamp

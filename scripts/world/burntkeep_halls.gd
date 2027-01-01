@@ -481,7 +481,7 @@ func _tick_weights(delta: float) -> void:
 
 
 func _open_gaol_back() -> void:
-	_move_door(gaol_back, true)
+	Reveal.show(self, gaol_back.global_position, func() -> void: _move_door(gaol_back, true))
 
 
 func _restore_halls() -> void:

@@ -280,6 +280,14 @@ func _flow() -> void:
 	_set_boards(quiet)
 
 
+func _unclench_shown(which: String) -> void:
+	var k: Node3D = _knot if which == "tap1" else _knot_south
+	if not is_instance_valid(k):
+		_unclench(false)
+		return
+	Reveal.show(self, k.global_position + Vector3(0, 1.2, 0), func() -> void: _unclench(false))
+
+
 func _unclench(at_once: bool) -> void:
 	for k: Array in [[_knot, "tap1"], [_knot_south, "choir"]]:
 		if not is_instance_valid(k[0]) or not done(k[1]):
@@ -558,8 +566,8 @@ func _knock() -> void:
 		_shuffle()
 		var list: Array = foes.get("weigh", [])
 		if alive(list) < 2:
-			list.append_array(_spawn("c", Vector3(-58.5, WORKS + 0.3, -52)))
-			list.append_array(_spawn("c", Vector3(-53.5, WORKS + 0.3, -61)))
+			list.append_array(_rise("c", Vector3(-58.5, WORKS + 0.3, -52)))
+			list.append_array(_rise("c", Vector3(-53.5, WORKS + 0.3, -61)))
 			foes["weigh"] = list
 
 
@@ -667,8 +675,8 @@ func _tick_years(ember: EmberPlayer, delta: float) -> void:
 		year_step = 0
 		var list: Array = foes.get("years", [])
 		if alive(list) < 2:
-			list.append_array(_spawn("m", Vector3(-30, WORKS + 3.4, -27)))
-			list.append_array(_spawn("m", Vector3(-22, WORKS + 3.4, -34)))
+			list.append_array(_rise("m", Vector3(-30, WORKS + 3.4, -27)))
+			list.append_array(_rise("m", Vector3(-22, WORKS + 3.4, -34)))
 			foes["years"] = list
 
 
@@ -683,8 +691,9 @@ func _dim_years() -> void:
 func _years_done() -> void:
 	mark("years")
 	tap2_it.enabled = true
-	Sfx.play("stone", -2.0, 0.6)
-	create_tween().tween_property(_tap2_node, "position:y", WORKS, 2.0).set_trans(Tween.TRANS_SINE)
+	Reveal.show(self, Vector3(_tap2_node.global_position.x, WORKS + 0.8, _tap2_node.global_position.z), func() -> void:
+		Sfx.play("stone", -2.0, 0.6)
+		create_tween().tween_property(_tap2_node, "position:y", WORKS, 2.0).set_trans(Tween.TRANS_SINE))
 	tell("Year ten is right!\n---\nFlick: \"She made the door the year after the birds came back, so there would always be a way in. I wonder what she was afraid of.\"")
 
 
@@ -695,7 +704,7 @@ func _turn_tap2() -> void:
 	mark("tap2")
 	_spin(_tap2_node)
 	HeartwoodProps.tap_stream(_tap2_node)
-	_move_door(door_years_foot, true)
+	Reveal.show(self, door_years_foot.global_position, func() -> void: _move_door(door_years_foot, true))
 	_light_vein()
 	tell("Flick: \"The whole pool is filling up! Can you hear it?\"")
 

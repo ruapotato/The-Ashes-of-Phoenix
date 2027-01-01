@@ -63,6 +63,11 @@ func problem(t: String) -> void:
 
 ## One physics frame. Messages are read (at a reader's pace, on paper) and dismissed with "interact".
 func tick() -> void:
+	# the camera has gone to look at something a riddle has opened: she stands still until it is back (the bot's clocks
+	# do not run meanwhile: nobody is stuck while watching)
+	while Reveal.busy > 0 and GameState.message_text == "":
+		release_all()
+		await get_tree().physics_frame
 	if EmberPlayer.falls > _falls_seen:          # (her hearts ran out: nothing is written when they do)
 		_falls_seen = EmberPlayer.falls
 		died = true
@@ -144,7 +149,7 @@ func tap(a: String, n: int = 3) -> void:
 func foes() -> Array:
 	var out: Array = []
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(e) and not (e as Node).is_queued_for_deletion() and not e is HollowKing and not e is HollowOther and not _left.has(e.get_instance_id()):
+		if is_instance_valid(e) and not (e as Node).is_queued_for_deletion() and not (e as Node).get_meta("held", false) and not e is HollowKing and not e is HollowOther and not _left.has(e.get_instance_id()):
 			out.append(e)
 	return out
 
@@ -297,6 +302,13 @@ func go(to: Vector3, tol: float = 0.4, limit: float = 22.0, quiet: bool = false,
 	var best_f := frames
 	var t0 := frames
 	while not died:
+		if Reveal.busy > 0:
+			# the camera has gone to look at something that has just opened: she stands and waits, as a player must
+			release_all()
+			await tick()
+			best_f = frames
+			t0 += 1
+			continue
 		var d: Vector3 = flat(to)
 		if d.length() < tol:
 			break

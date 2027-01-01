@@ -45,6 +45,13 @@ func _ready() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+	# something a riddle opened is being shown (Reveal): it is read, then watched to the end, as a player would
+	var w := 0
+	while Reveal.busy > 0 and w < 900:
+		if GameState.message_text != "":
+			GameState.clear_all_messages()
+		await get_tree().physics_frame
+		w += 1
 
 
 func ok(label: String, cond: bool, note: String = "") -> void:

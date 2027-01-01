@@ -92,6 +92,7 @@ var _tide_off := 0.0
 var _rafts: Array[AnimatableBody3D] = []
 var _tide_stones: Dictionary = {}
 var _low_foes: Array = []
+var _low_packs: Array = []       # {key, rect, list, ready} - see _low_pack()
 var _vestry_chest: Chest
 # 12. the bells
 var _bells: Array[ShrineBell] = []
@@ -171,6 +172,10 @@ func _init() -> void:
 	deeps.build_lilies()
 	deeps.build_cells()
 	deeps.build_mill()
+	# those on the floor the tide uncovers
+	_well_foes()
+	deeps.wake_cells()
+	deeps.wake_mill()
 	deeps.build_span_bar()
 
 
@@ -706,9 +711,8 @@ func _watcher(id: String, pos: Vector3, facing: int) -> void:
 
 ## All four are where the verse has them.
 func watchers_done() -> void:
-	_move_door(_door_watch, true)
 	mark("watchers")
-	GameState.show_message("All four animals are in the right place. You can hear water moving somewhere below.")
+	Reveal.show(self, _door_watch.global_position, func() -> void: _move_door(_door_watch, true))
 
 
 func _lift_bar() -> void:
@@ -797,8 +801,8 @@ func _on_lamp(i: int) -> void:
 		if not _lamps_west[k].lit:
 			return
 	_lamps_done = true
-	_show_chest(_boss_chest)
 	mark("lamps")
+	Reveal.show(self, _boss_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _show_chest(_boss_chest))
 
 
 # ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
@@ -861,15 +865,51 @@ func _build_reeds() -> void:
 	_spawn("moth", Vector3(58, 3.0, -48))
 
 
-func _start_reeds() -> void:
-	_reed_state = 1
-	_move_door(_reed_door, false)
+## The reed gallery's company: there among the reeds, still, from before she could see in.
+func _ready_reeds() -> void:
 	for q: Array in [["cinderling", Vector3(24.5, 0.3, -52)], ["cinderling", Vector3(31, 0.3, -44.5)], ["moth", Vector3(28, 3.2, -47)], ["moth", Vector3(28, 3.2, -53)], ["stilt", Vector3(32.5, 0.1, -53)]]:
 		var kind: String = q[0]
 		var at: Vector3 = q[1]
-		_reed_foes.append(_spawn(kind, at))
+		var f: Node3D = _spawn(kind, at)
+		FoeKit.hold(f, true)
+		_reed_foes.append(f)
 	# it stands among the reeds like something made to stand there, till the small ones are nearly done
 	(_reed_foes.back() as EliteStilt).hold_back(_reed_foes.slice(0, 4))
+
+
+func _start_reeds() -> void:
+	_reed_state = 1
+	_move_door(_reed_door, false)
+	if _reed_foes.is_empty():
+		_ready_reeds()
+	for f: Variant in _reed_foes:
+		FoeKit.hold(f, false)
+
+
+## Company on the floor the tide uncovers: put down (held still) as the water starts to go out, so that it is there
+## as the floor comes up out of it, and let go when she walks in. Washed away when the tide comes back, unless met.
+func _low_pack(key: String, x0: float, x1: float, zs: float, zn: float, list: Array) -> void:
+	_low_packs.append({"key": key, "rect": Rect2(x0, zn, x1 - x0, zs - zn), "list": list, "ready": []})
+
+
+func _tick_low_packs(p: Vector3) -> void:
+	if _tide_high:
+		return
+	for pk: Dictionary in _low_packs:
+		if _said.has(pk["key"]):
+			continue
+		var ready: Array = pk["ready"]
+		if ready.filter(func(f: Variant) -> bool: return is_instance_valid(f)).is_empty():
+			ready.clear()
+			for q: Array in pk["list"]:
+				var f: Node3D = _spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0))
+				FoeKit.hold(f, true)
+				ready.append(f)
+				_low_foes.append(f)
+		if p.y < -2.0 and (pk["rect"] as Rect2).has_point(Vector2(p.x, p.z)):
+			_said[pk["key"]] = true
+			for f: Variant in ready:
+				FoeKit.hold(f, false)
 
 
 # ------------------------------------------------------------------ 7. the tide cistern, the vestry, and the tide itself
@@ -1150,8 +1190,8 @@ func _on_bell(which: int) -> void:
 		_bell_progress += 1
 		if _bell_progress == BELL_ORDER.size():
 			_bells_done = true
-			_show_chest(_bell_chest)
 			mark("bells")
+			Reveal.show(self, _bell_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _show_chest(_bell_chest))
 		return
 	var got: int = _bell_progress
 	_bell_progress = 1 if which == BELL_ORDER[0] else 0
@@ -1289,8 +1329,7 @@ func _build_well() -> void:
 
 
 func _well_foes() -> void:
-	_low_foes.append(_spawn("brute", Vector3(-3, LOW + 0.9, -109)))
-	_low_foes.append(_spawn("cinderling", Vector3(-6, LOW + 0.3, -98)))
+	_low_pack("well_foes", -12, 14, -92.0, -116.0, [["brute", Vector3(-3, 0.9, -109)], ["cinderling", Vector3(-6, 0.3, -98)]])
 
 
 # ------------------------------------------------------------------ 8. the sunken span
@@ -1344,9 +1383,9 @@ func _build_pike() -> void:
 	_pike_gate = _gate(Vector3(-20, 0, -38.5), true)
 	_pike_switch = _switch(Vector3(-20, 0, -30.0))
 	_pike_switch.struck.connect(func() -> void:
-		if _pike_gate.position.y > 0.0:
-			_drop_gate(_pike_gate)
-			mark("pike_gate"))
+		if _pike_gate.position.y > 0.0 and not done("pike_gate"):
+			mark("pike_gate")
+			Reveal.show(self, _pike_gate.global_position, func() -> void: _drop_gate(_pike_gate)))
 	_wand_chest = _chest("You found the SUNSTONE WAND!\n\nTap {flare} to shoot a bolt of fire. Hold {flare} and let go to send out a ring of fire all around you.", Vector3(-32, 0, -64.6), 0.0, "wand")
 	_wand_chest.opened.connect(func() -> void:
 		GameState.show_message("Flick: \"A wand! That's so cool! Try it on something. But not on me, please.\"")
@@ -1390,8 +1429,8 @@ func _build_pike() -> void:
 func _on_pike_down() -> void:
 	_pike_state = 2
 	_move_door(_pike_door, true)
-	_show_chest(_wand_chest)
 	mark("pike")
+	Reveal.show(self, _wand_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _show_chest(_wand_chest))
 
 
 # ------------------------------------------------------------------ 15. the hall of three doors
@@ -1454,9 +1493,10 @@ func _choose_door(id: String) -> void:
 		_three_done = true
 		for k: String in _three:
 			(_three[k]["inter"] as Interactable).enabled = false
-		_move_door(_three[id]["door"], true)
+		var door: StaticBody3D = _three[id]["door"]
 		mark("three")
-		GameState.show_message("You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.\n\nThat was the right answer. The door opens.")
+		GameState.show_message("You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.")
+		Reveal.show(self, door.global_position, func() -> void: _move_door(door, true))
 		return
 	var ember: Node3D = get_tree().get_first_node_in_group("player")
 	if ember:
@@ -1698,6 +1738,8 @@ func _process(delta: float) -> void:
 				GameState.show_message(str(o[2]))
 	# the reed gallery seals until it is cleared
 	# (the drowned cells lie right under it)
+	if _reed_state == 0 and _reed_foes.is_empty() and _in(p, -10.0, 75.0, -10.0, -95.0) and p.y > -0.5:
+		_ready_reeds()
 	if _reed_state == 0 and _in(p, 19.0, 45.0, -41.5, -66.0) and p.y > -0.5:
 		_start_reeds()
 	elif _reed_state == 1:
@@ -1711,8 +1753,8 @@ func _process(delta: float) -> void:
 		if left == 0:
 			_reed_state = 2
 			_reed_shut = true
-			_show_chest(_reed_chest)
 			mark("f_reeds")
+			Reveal.show(self, _reed_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _show_chest(_reed_chest))
 			GameState.show_message("Flick: \"We can't go back that way.\"")
 	elif _reed_shut and _in(p, 14.0, 22.0, -13.0, -35.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again
@@ -1730,9 +1772,7 @@ func _process(delta: float) -> void:
 		_move_door(_pike_door, false)
 		_pike.active = true
 	# the well has company the first time the water is down
-	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -12, 14, -92.0, -116.0):
-		_said["well_foes"] = true
-		_well_foes()
+	_tick_low_packs(p)
 	# the far statue wakes its twin in the hub
 	if not _hub_statue.enabled and _in(p, 21, 43, -153, -159):
 		_hub_statue.enabled = true
@@ -1740,14 +1780,18 @@ func _process(delta: float) -> void:
 	# the warden
 	if _fight == 1 and _warden != null and is_instance_valid(_warden) and _warden.hp > 0 and ember is EmberPlayer:
 		nudge(ember as EmberPlayer, delta, 0, _warden.hp, "Flick: \"There's a light in its chest! But it only opens for a moment.\"")
-	if _fight == 0 and _in(p, 14, 50, -165.5, -199) :
-		_fight = 1
-		_move_door(_door_pool_in, false)
+	if _fight == 0 and _warden == null and _in(p, -20, 85, -125.0, -230.0):
+		# it stands in its pool from the first, a statue with its eyes shut
 		_warden = ShrineWarden.new()
 		_warden.position = Vector3(32, 0.1, -184.0)
 		_warden.rotation.y = 0.0
 		add_child(_warden)
 		_warden.died.connect(_on_warden_down)
+		FoeKit.hold(_warden, true)
+	if _fight == 0 and _in(p, 14, 50, -165.5, -199) :
+		_fight = 1
+		_move_door(_door_pool_in, false)
+		FoeKit.hold(_warden, false)
 
 
 func _near_cut(cuts: Array, at: float, room: float) -> bool:

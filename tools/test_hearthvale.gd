@@ -653,8 +653,20 @@ func _part_gate() -> void:
 	await _frames(40)
 	check("a shield alone: still shut", not w.gate.is_open and _say(w.brandt).contains("blade"))
 	_give(["emberblade"])
-	await _frames(40)
-	check("blade and shield: Brandt has something to say about it", GameState.message_text.begins_with("Watchman Brandt") and not w.gate.is_open)
+	_put(v.ground(0.6, gz + 4.6) + Vector3(0, 0.3, 0))
+	await _frames(60)
+	check("blade and shield: nothing happens until she talks to him", GameState.message_text == "" and not w.gate.is_open and not ember.frozen, GameState.message_text.left(40))
+	_works()._refused = 0.0
+	_put(v.ground(0.0, gz - 4.0) + Vector3(0, 0.3, 0))
+	await _frames(20)
+	check("blade and shield, not yet told: the gate won't open", main.area_name == "village" and GameState.message_text == "It won't open." and not w.gate.is_open, GameState.message_text.left(40))
+	GameState.clear_all_messages()
+	_put(v.ground(1.6, gz + 4.2) + Vector3(0, 0.3, 0))
+	await _frames(10)
+	w.brandt.talk()
+	check("blade and shield: talked to, Brandt has something to say about it", GameState.message_text.begins_with("Watchman Brandt") and GameState.message_text.contains("open the gate") and not w.gate.is_open, GameState.message_text.left(60))
+	await _frames(30)
+	check("...and waits while she reads it", not ember.frozen and not w.gate.is_open)
 	GameState.clear_all_messages()
 	await _frames(20)
 	check("she stands and watches while he opens it", ember.frozen and not main.rig.camera.current)
@@ -707,6 +719,16 @@ func _part_gate() -> void:
 		if (n as Interactable).prompt == "Read the sign" and absf((n as Node3D).global_position.z - gz) < 9.0:
 			signs += 1
 	check("a signpost by Hearthvale's gate too", signs >= 1)
+	# saved and read back, the gate he opened stays open
+	var real_path: String = GameState.save_path
+	GameState.save_path = "user://test_hearthvale_gate_%d.json" % OS.get_process_id()
+	GameState.save_game()
+	GameState.flags.erase("gate_opened")
+	var read_back: bool = GameState.load_game()
+	for ext: String in ["", ".bak", ".new"]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path + ext))
+	GameState.save_path = real_path
+	check("the gate he opened stays open in the save", read_back and GameState.flag("gate_opened") and _works().gate_open() and _works().gate.is_open)
 
 
 # ---------------------------------------------------------------- nobody stands inside anything

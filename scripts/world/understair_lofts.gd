@@ -64,7 +64,7 @@ func _shop_doors() -> void:
 		if done("roofs"):
 			return
 		_move_door(shop_door, false)
-		_move_door(back_door, true)
+		Reveal.show(self, back_door.global_position, func() -> void: _move_door(back_door, true))
 		tell("Flick: \"He locked us in!\""))
 
 

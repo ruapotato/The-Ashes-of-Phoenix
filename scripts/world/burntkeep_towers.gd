@@ -133,8 +133,9 @@ func _battlements() -> void:
 			tell("The drawbridge is already down.")
 			return
 		mark("draw")
-		_draw_down(false)
-		tell("The drawbridge comes down with a loud crash. You can walk over to the beacon tower now."))
+		var flat := Basis.from_euler(Vector3(0, _draw_body.rotation.y, 0))
+		var across: Vector3 = (_draw_body.get_parent_node_3d().global_basis * flat).x
+		Reveal.show(self, _draw_body.global_position + across * 7.0, func() -> void: _draw_down(false), 2.2))
 	draw_it = lv[0]
 	draw_it.reach = 1.9
 	for e: Array in [[-5.0, 15.4], [108.0, 15.2], [172.0, 15.6]]:
@@ -563,8 +564,7 @@ func _beacon() -> void:
 	beacon.kindled.connect(func() -> void:
 		if not done("beacon"):
 			mark("beacon")
-			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5)
-			tell("The beacon is burning. Far across the moor, lights go on in the windows, one after another."))
+			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5))
 	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.")
 	chest_hand.position = Vector3(33.6, TOP, -23.0)
 	chest_hand.rotation.y = 0.15

@@ -331,17 +331,21 @@ func _tick_bearers(ember: EmberPlayer) -> void:
 	if done("bearers"):
 		return
 	var inside: bool = here == "bearers" and flat_dist(ember.global_position, BIER) < 13.0
-	if bier_state == 0 and inside and GameState.message_text == "":
-		bier_state = 1
-		_move_door(bier_in, false)
-		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
-		if egg != null:
-			egg.take_back()
+	if bier_state == 0 and not is_instance_valid(bearers) and here != "" and R(here).near.has("bearers"):
+		# four men with a coffin, there in their room from before she can see in
 		bearers = UnderStairBearers.new()
 		bearers.arena = BIER
 		bearers.position = BIER + Vector3(0, 0.05, 8.0)
 		add_child(bearers)
 		bearers.done_.connect(_on_bier_down)
+		FoeKit.hold(bearers, true)
+	if bier_state == 0 and inside and GameState.message_text == "" and is_instance_valid(bearers):
+		bier_state = 1
+		_move_door(bier_in, false)
+		var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+		if egg != null:
+			egg.take_back()
+		FoeKit.hold(bearers, false)
 		tell("Four men in black are carrying a stone coffin around the room. They have walked in circles for so long that there is a path in the floor.\n\nThey see you, and they turn toward you.\n---\nTHE BEARERS\nThey were hired for one day.\n---\nFlick: \"They can't stop, Ember! They don't know where to put it down!\"")
 	elif bier_state == 1 and not inside and flat_dist(ember.global_position, BIER) > 15.6 and not ember.hatching:
 		bier_state = 0
@@ -494,7 +498,7 @@ func _pull_chapel() -> void:
 		tell("You hear a small bell. The door is already open.")
 		return
 	mark("chapel")
-	_move_door(chapel_gate, true)
+	Reveal.show(self, chapel_gate.global_position, func() -> void: _move_door(chapel_gate, true))
 
 
 ## Somebody on a brass-ringed place, and told to stay, has taken their place in the line.
@@ -608,7 +612,7 @@ func _tick_three(delta: float) -> void:
 		if _three_t > 0.7:
 			mark("three")
 			lamp_b.near = 4.6
-			_lift_cage(v_cage, false)
+			Reveal.show(self, v_cage.global_position + Vector3(0, 1.2, 0), func() -> void: _lift_cage(v_cage, false))
 			thank()
 	else:
 		_three_t = 0.0
@@ -634,7 +638,7 @@ func _scales() -> void:
 			tell("The door is down.")
 			return
 		mark("scales")
-		_move_door(scale_door, true))[0]
+		Reveal.show(self, scale_door.global_position, func() -> void: _move_door(scale_door, true)))[0]
 	draught(Vector3(-32.0, 0, -86.98))
 	carving(Vector3(-31.0, 0, -72.4), 0.1, T_SCALES)
 	for k in 5:

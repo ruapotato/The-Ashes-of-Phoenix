@@ -244,8 +244,8 @@ func _mother(i: int) -> void:
 		_heard.clear()
 		var list: Array = foes.get("nursery", [])
 		if alive(list) < 2:
-			list.append_array(_spawn("m", Vector3(-32, 3.2, -32)))
-			list.append_array(_spawn("m", Vector3(-25, 3.2, -34)))
+			list.append_array(_rise("m", Vector3(-32, 3.2, -32)))
+			list.append_array(_rise("m", Vector3(-25, 3.2, -34)))
 			foes["nursery"] = list
 
 
@@ -397,7 +397,7 @@ func _on_sang(which: int) -> void:
 		tell("That was wrong. All five birds close their beaks, and the chick goes quiet.")
 		var list: Array = foes.get("choir", [])
 		if alive(list) < 1:
-			list.append_array(_spawn("m", Vector3(24, 3.6, -35)))
+			list.append_array(_rise("m", Vector3(24, 3.6, -35)))
 			foes["choir"] = list
 		return
 	_sung.append(which)
@@ -414,8 +414,8 @@ func _on_sang(which: int) -> void:
 			tell("That was right again! The chick looks up at an empty perch, high above him.\n\nThe last song is for his mother.")
 		3:
 			mark("choir")
-			_move_door(door_choir, true)
-			_unclench(false)
+			Reveal.show(self, door_choir.global_position, func() -> void: _move_door(door_choir, true))
+			_unclench_shown("choir")
 			tell("Flick: \"I know that song! My mother sang it to me when I was still in my egg!\"")
 
 

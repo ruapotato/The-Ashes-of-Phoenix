@@ -143,10 +143,8 @@ func _build_shutters() -> void:
 	_great_pillar(Vector3(-32.6, 0, -92.4), tall)
 	_great_pillar(Vector3(-20.6, 0, -92.4), tall)
 	pots([Vector3(-14.2, 0, -84.0), Vector3(-22.4, 0, -77.9), Vector3(-21.6, 0, -78.0), Vector3(-36.2, 0, -94.6)])
-	_when(_rect(-35, -14.5, -77.5, -98.5), func() -> void:
-		_foe("cinderling", Vector3(-30.5, 0.3, -86.0))
-		_foe("cinderling", Vector3(-24.0, 0.3, -95.0))
-		GameState.show_message("Flick: \"Look at that beam of fire! It goes straight into the wall.\""))
+	_lurk(_rect(-35, -14.5, -77.5, -98.5), [["cinderling", Vector3(-30.5, 0.3, -86.0)], ["cinderling", Vector3(-24.0, 0.3, -95.0)]], func() -> void:
+		GameState.show_message("Flick: \"Look at that beam of fire! It goes straight into the wall.\""), -3.0)
 	_own_stone()
 
 
@@ -223,8 +221,7 @@ func _cast_ray() -> bool:
 		for m: Dictionary in mirrors:
 			(m["inter"] as Interactable).enabled = false
 		mark("shutters")
-		Sfx.play("item", -8.0, 0.8)
-		_move_door(_door_eye, true)
+		Reveal.show(self, _door_eye.global_position, func() -> void: _move_door(_door_eye, true))
 	return seen
 
 
@@ -569,6 +566,7 @@ func _arrival() -> void:
 	add_child(eye)
 	eye.look_at_from_position(Vector3(-14.0 + VAULT_X, 2.0, -89.8), Vector3(-14.0 + VAULT_X, 2.7, -96.0))
 	eye.make_current()
+	Sfx.play("unlock", -5.0)
 	for k in 3:
 		await get_tree().create_timer(0.28, false).timeout
 		Sfx.play("ring", -6.0, 0.8 + 0.2 * k)

@@ -173,10 +173,8 @@ func _build_stones() -> void:
 	_rise(_rect(23, 45, 6, -16), Vector3(28.0, 0.3, -12.0))
 	_when(_rect(13, 17, -20, -38), func() -> void:
 		GameState.show_message("Flick: \"Those stones look wobbly.\""))
-	_when(_rect(27, 45, -26, -38), func() -> void:
-		_foe("cinderling", Vector3(38.0, 0.3, -32.6)))
-	_when(_rect(23, 45, 6, -16), func() -> void:
-		_foe("moth", Vector3(33.0, 3.4, -5.0)))
+	_lurk(_rect(27, 45, -26, -38), [["cinderling", Vector3(38.0, 0.3, -32.6)]], Callable(), -3.0)
+	_lurk(_rect(23, 45, 6, -16), [["moth", Vector3(33.0, 3.4, -5.0)]], Callable(), -3.0)
 	_own_stone()
 
 
@@ -223,7 +221,7 @@ func _build_throat() -> void:
 	_when(_rect(47, 69, -0.5, -21), func() -> void:
 		GameState.show_message("Flick: \"That's high! Can you reach that edge?\""), -2.0, 1.0)
 	# (the moth in here is met on the floor: nothing pecks at her while she hangs by her hands)
-	_when(_rect(50, 69, -0.5, -21), func() -> void: _foe("moth", THROAT + Vector3(-1.0, 3.6, 3.0)), -1.0, 1.0)
+	_lurk(_rect(50, 69, -0.5, -21), [["moth", THROAT + Vector3(-1.0, 3.6, 3.0)]], Callable(), -1.0, 1.0)
 	_own_stone()
 
 
@@ -858,9 +856,7 @@ func _build_coffer() -> void:
 	_passage(22.4, 32.6, -36.0, -40.0, 2.9, true, 2.9)
 	_root = house
 	_rise(_rect(51, 76, -24, -51.5), Vector3(74.4, 0.3, -27.0), -1.0, 5.6)
-	_when(_rect(51, 74, -25, -51), func() -> void:
-		_foe("cinderling", Vector3(57.5, 0.3, -35.0))
-		_foe("cinderling", Vector3(65.0, 0.3, -39.0))
+	_lurk(_rect(51, 74, -25, -51), [["cinderling", Vector3(57.5, 0.3, -35.0)], ["cinderling", Vector3(65.0, 0.3, -39.0)]], func() -> void:
 		GameState.show_message("Flick: \"That shelf is so high!\""), -1.0, 2.0)
 	_own_stone()
 

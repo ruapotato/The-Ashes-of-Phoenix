@@ -180,7 +180,10 @@ func _tick_dark(ember: EmberPlayer, delta: float) -> void:
 			if e[0] == "ledge2":
 				web2.part(false)
 				if web3 != null and not web3.gone:
-					web3.part(false)
+					var far: Node3D = web3
+					Reveal.show(self, far.global_position, func() -> void:
+						if is_instance_valid(far) and not web3.gone:
+							web3.part(false))
 			_blow_columns()
 			if e[0] == "ledge3":
 				tell("A strong wind blows up through the dark behind you.\n---\nFlick: \"That wind goes all the way up! So we can get home that way.\"")

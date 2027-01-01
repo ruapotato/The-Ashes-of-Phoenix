@@ -8,7 +8,7 @@ const ACCEL := 32.0
 const JUMP := 7.2
 const GRAVITY := 21.0
 const KNOCK := Vector2(7.2, 3.8)      # a blow that lands: speed away from it, speed up
-const SHOVE := 2.4                    # a blow on the shield
+const SHOVE := 3.2                    # a blow on the shield
 # edges. One she all but cleared (shin height) she simply steps up onto; one at the height of her hands she hangs from,
 # until jump (up she goes) or anything else (she lets go). Never an edge more than GRAB_RISE above the ground she left.
 const WALK_UP := 0.40           # a kerb this high she takes in her stride, on foot
@@ -356,8 +356,15 @@ func hurt(amount: int, from: Vector3, plain: bool = false) -> void:
 		# caught on the shield: no harm done, just a shove
 		_caught = Engine.get_physics_frames() if _guard_up <= MirrorPlate.IN_TIME and GameState.has_item("mirror") else -1
 		_guard_t = 0.35
-		_reel = 0.08
+		_reel = 0.12
 		velocity = -toward.normalized() * SHOVE
+		# and whatever struck it is thrown back off it (a boss stands its ground: she gives way further instead)
+		var foe: CharacterBody3D = ShieldBounce.striker(self, from)
+		if foe != null and not ShieldBounce.stays(foe):
+			ShieldBounce.throw(foe, foe.global_position - global_position, 1.6 if foe is FoeElite or (foe is Cinderling and (foe as Cinderling).size > 1.5) else 1.0)
+		elif foe != null and ShieldBounce.big(foe):
+			velocity = -toward.normalized() * SHOVE * 1.6
+			_reel = 0.18
 		blocked.emit()
 		model.play("block")
 		Sfx.play("block", -4.0, randf_range(0.92, 1.08))

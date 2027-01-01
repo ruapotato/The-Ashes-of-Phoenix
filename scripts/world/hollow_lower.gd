@@ -465,10 +465,18 @@ func _tick_kin(ember: EmberPlayer) -> void:
 		return
 	var c := KIN
 	var inside: bool = here == "kin" and flat_dist(ember.global_position, c) < 12.6 and absf(ember.global_position.y) < 6.0
+	if kin_wave == 0 and _kin.is_empty() and here != "" and R(here).near.has("kin"):
+		# they sit along the wall, as still as the stone, from before she can see in
+		_wave_of(1, true)
+		kin_wave = 0
 	if kin_wave == 0 and inside and GameState.message_text == "":
 		_move_door(kin_in, false)
+		if alive(_kin) == 0:
+			_wave_of(1, true)
+		kin_wave = 1
+		for e: Variant in _kin:
+			FoeKit.hold(e, false)
 		tell("Grey figures have been sitting along the wall. Now they stand up.\n---\nFlick: \"One of them over there doesn't look angry. I think he might help us.\"")
-		_wave_of(1)
 	elif kin_wave > 0 and kin_wave < 3:
 		# (not `here`: beaten, she is put down in the way outside, which is no room at all, and the door stayed shut on her)
 		if room_at(ember.global_position) != "kin" and not ember.hatching and flat_dist(ember.global_position, c) > 18.0:
@@ -489,14 +497,22 @@ func _tick_kin(ember: EmberPlayer) -> void:
 				spill([c + Vector3(-1, 0.1, 0), c + Vector3(1, 0.1, 0.4), c + Vector3(0, 0.1, -1)], 5)
 
 
-func _wave_of(n: int) -> void:
+## `waiting`: put down still (FoeKit.hold), before she comes in; otherwise they come up out of the floor.
+func _wave_of(n: int, waiting: bool = false) -> void:
 	kin_wave = n
 	_kin.clear()
 	var c := KIN
 	var list: Array = [["c", Vector3(-8.4, 0.2, -5)], ["c", Vector3(8.4, 0.2, -5)], ["c", Vector3(0, 0.2, -10)], ["h", Vector3(5.6, 0.1, -8.4)]] if n == 1 else [["mourner", Vector3(0, 0.1, -5.4)], ["c", Vector3(-8.4, 0.2, -4)], ["m", Vector3(3, 3.0, -6)]]
 	for e: Array in list:
-		_kin.append_array(_spawn(e[0], c + (e[1] as Vector3)))
-	Sfx.play("wisp", -4.0, 0.6)
+		var got: Array = _spawn(e[0], c + (e[1] as Vector3))
+		for f: Variant in got:
+			if waiting:
+				FoeKit.hold(f, true)
+			else:
+				FoeKit.puff_in(self, c + (e[1] as Vector3) + Vector3(0, 0.5, 0), Color(0.55, 0.52, 0.52), 18, 2.2)
+		_kin.append_array(got)
+	if not waiting:
+		Sfx.play("wisp", -4.0, 0.6)
 
 
 ## A pool, as warm as a bath; and the only way on is under the wall.

@@ -495,7 +495,7 @@ func _watch_fights(delta: float) -> void:
 	var cue := ""
 	for e: Node in get_tree().get_nodes_in_group("enemy"):
 		var c: Variant = e.get("music_cue")
-		if typeof(c) != TYPE_STRING or str(c) == "" or not (e is Node3D) or not (e as Node3D).is_visible_in_tree():
+		if typeof(c) != TYPE_STRING or str(c) == "" or not (e is Node3D) or not (e as Node3D).is_visible_in_tree() or e.get_meta("held", false):
 			continue
 		var hp: Variant = e.get("hp")
 		if typeof(hp) == TYPE_INT and int(hp) <= 0:

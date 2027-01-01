@@ -106,6 +106,11 @@ func _where() -> String:
 
 ## One physics frame of play, and everything the bot notices in it.
 func _tick() -> void:
+	# the camera has gone to look at something a riddle has opened: she stands still until it is back (the bot's clocks
+	# do not run meanwhile: nobody is stuck while watching)
+	while Reveal.busy > 0 and GameState.message_text == "":
+		_release_all()
+		await get_tree().physics_frame
 	await get_tree().physics_frame
 	frames += 1
 	for a in _taps:
@@ -189,7 +194,7 @@ func _foe(radius: float, moths: bool = true, among: Array = []) -> Node3D:
 	var best: Node3D = null
 	var best_d: float = radius
 	for n: Variant in (among if not among.is_empty() else get_tree().get_nodes_in_group("enemy")):
-		if not _alive(n) or _ignored.has(n.get_instance_id()):
+		if not _alive(n) or _ignored.has(n.get_instance_id()) or (n as Node).get_meta("held", false):       # (still, waiting in their room: not yet a fight)
 			continue
 		if not (n is Cinderling or n is Moth or n is FoeElite) or (n is Moth and not moths):
 			continue
@@ -223,7 +228,7 @@ func _walk(to: Vector3, tol: float = 0.35, soft: bool = false, fight: bool = tru
 		if abort != "":
 			_release_all()
 			return false
-		if GameState.message_text != "":
+		if GameState.message_text != "" or Reveal.busy > 0:       # (reading, or watching something open)
 			_let("move_forward")
 			continue
 		if fight and (_foe(4.2) != null or _moth_incoming(0.8) != null):
@@ -459,7 +464,7 @@ func _moth_incoming(eta: float) -> Moth:
 	var best: Moth = null
 	var best_t: float = eta
 	for n: Variant in get_tree().get_nodes_in_group("enemy"):
-		if not _alive(n) or not n is Moth or _ignored.has(n.get_instance_id()):
+		if not _alive(n) or not n is Moth or _ignored.has(n.get_instance_id()) or (n as Node).get_meta("held", false):
 			continue
 		var m := n as Moth
 		var c: float = _closing(m)

@@ -214,7 +214,7 @@ var _out_t := 0.0
 func _on_hush_down() -> void:
 	boss_state = 3
 	turn_door(harp_door, true)
-	_move_door(out_door, true)
+	Reveal.show(self, out_door.global_position, func() -> void: _move_door(out_door, true))
 	_harp_plays()
 	if b_great.on:
 		keep_it(b_great)

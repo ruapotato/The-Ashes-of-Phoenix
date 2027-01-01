@@ -238,7 +238,7 @@ func _blow_flutes() -> void:
 		mark("chord")
 		for i in 3:
 			Sfx.play("bell", -6.0, 0.6 + 0.2 * CHORD[i])
-		_move_door(chord_door, true)
+		Reveal.show(self, chord_door.global_position, func() -> void: _move_door(chord_door, true))
 		tell("Flick: \"That was so loud! I could feel it in my feet!\"")
 
 
@@ -666,7 +666,7 @@ func _build_bunks() -> void:
 	dress_room("bunks", 5, [Vector3(-9, 0, -24), Vector3(9, 0, -24), Vector3(-9, 0, -30), Vector3(9, 0, -30), Vector3(7, 0, -18), Vector3(-7, 0, -18), Vector3(7, 0, -37), Vector3(-7, 0, -37)])
 	_say("bunks", "There is no wind in here at all.\n\nThe dust hangs in the air and does not move. Even your footsteps sound strange.\n---\nFlick, whispering: \"It's too quiet. Even my feathers won't move.\"")
 	_pack("bunks", "bunks", [["L", Vector3(-3.0, D3 + 0.1, -18.2)]])
-	_pack("bunks2", "bunks", [["L", Vector3(-3.4, D3 + 0.1, -38.6)]], func() -> bool: return player().global_position.z < -34.0)
+	_pack("bunks2", "bunks", [["L", Vector3(-3.4, D3 + 0.1, -38.6)]], func() -> bool: return player().global_position.z < -34.0, true)
 
 
 func _build_quiet() -> void:

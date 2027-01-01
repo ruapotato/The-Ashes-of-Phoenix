@@ -54,6 +54,13 @@ func _ready() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+	# something a riddle opened is being shown (Reveal): it is read, then watched to the end, as a player would
+	var w := 0
+	while Reveal.busy > 0 and w < 900:
+		if GameState.message_text != "":
+			GameState.clear_all_messages()
+		await get_tree().physics_frame
+		w += 1
 
 
 func ok(label: String, cond: bool, note: String = "") -> void:
@@ -1165,7 +1172,11 @@ func _boss() -> void:
 				await _fight_frame()
 			b._wise = 2.0
 			b.state = "hunt"
+			# (he used to say so, and the world held still while it was read; it no longer says anything, so he is held
+			# here for as long as that took, and the fight goes on from where it did)
+			b.set_physics_process(false)
 			await hatch()
+			b.set_physics_process(true)
 			ok("too soon after, he has seen that one", b.losts == 1 and b.hp == 9)
 			b._wise = 0.0
 			await lay(Vector3(-7.0, 0, -71.0), N)

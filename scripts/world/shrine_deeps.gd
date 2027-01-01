@@ -396,8 +396,8 @@ func _on_wick(id: String, gate: Node3D) -> void:
 	if sh.done(id + "_gate"):
 		return
 	keep_wicks(id)
-	sh._drop_gate(gate)
 	sh.mark(id + "_gate")
+	Reveal.show(sh, gate.global_position, func() -> void: sh._drop_gate(gate))
 
 
 func keep_wicks(id: String) -> void:
@@ -477,8 +477,7 @@ func build_cells() -> void:
 
 ## The cells' company comes when the water is out, like that of the well.
 func wake_cells() -> void:
-	for q: Array in [["cinderling", Vector3(37.6, 0.3, -48)], ["cinderling", Vector3(31, 0.3, -58.5)], ["cinderling", Vector3(42.4, 0.3, -56)], ["cinderling", Vector3(27.4, 0.3, -42.4)]]:
-		sh._low_foes.append(sh._spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0)))
+	sh._low_pack("cells_foes", 22.0, 46.0, -39.0, -63.0, [["cinderling", Vector3(37.6, 0.3, -48)], ["cinderling", Vector3(31, 0.3, -58.5)], ["cinderling", Vector3(42.4, 0.3, -56)], ["cinderling", Vector3(27.4, 0.3, -42.4)]])
 
 
 # ====================================================================== the mill
@@ -577,8 +576,7 @@ func _place_buckets() -> void:
 
 
 func wake_mill() -> void:
-	for q: Array in [["cinderling", Vector3(57, 0.3, -69.5)], ["cinderling", Vector3(65, 0.3, -69)], ["moth", Vector3(64, 4.6, -72)]]:
-		sh._low_foes.append(sh._spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0)))
+	sh._low_pack("mill_foes", 48.0, 72.0, -64.0, -88.0, [["cinderling", Vector3(57, 0.3, -69.5)], ["cinderling", Vector3(65, 0.3, -69)], ["moth", Vector3(64, 4.6, -72)]])
 
 
 # ====================================================================== the way out of the span
@@ -707,10 +705,4 @@ func _physics_process(delta: float) -> void:
 		var k: float = 1.0 + 0.035 * sin(sh._clock * 7.0 + float(f[1]))
 		mi.scale = Vector3(k, 1.0, k)
 	var p: Vector3 = ember.global_position
-	if not sh._tide_high and p.y < -2.0:
-		if not sh._said.has("cells_foes") and sh._in(p, 22.0, 46.0, -39.0, -63.0):
-			sh._said["cells_foes"] = true
-			wake_cells()
-		if not sh._said.has("mill_foes") and sh._in(p, 48.0, 72.0, -64.0, -88.0):
-			sh._said["mill_foes"] = true
-			wake_mill()
+	# (the cells' and the mill's company: see Shrine._low_pack)

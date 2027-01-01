@@ -135,8 +135,58 @@ func _emblem(on: Node3D, id: String, top: Vector3) -> void:
 			_flames(on, 0.42).position = top
 
 
-func _add_fight(id: String, rect: Rect2, seal: Array, spawn: Callable, win: Callable) -> void:
-	_fights.append({"id": id, "rect": rect, "seal": seal, "spawn": spawn, "win": win, "state": 0, "foes": []})
+## A room that shuts when she walks in, until what is in it is beaten. `ready` makes those who are in it: it is called
+## (and they are held still, FoeKit.hold) while she is still a room or two away, so that they are there before she
+## can see in; `spawn` is called as the doors shut, and returns them, let go (see wake()), with any others.
+func _add_fight(id: String, rect: Rect2, seal: Array, spawn: Callable, win: Callable, ready: Callable = Callable()) -> void:
+	_fights.append({"id": id, "rect": rect, "seal": seal, "spawn": spawn, "win": win, "state": 0, "foes": [], "ready": ready, "waiting": []})
+
+
+## How far off (past the walls of its room) a fight's foes are already there.
+const FIGHT_NEAR := 32.0
+
+
+## Makes ready, still, the foes of every fight not yet begun that she is now near (called each frame).
+func _ready_fights(p: Vector3) -> void:
+	for f: Dictionary in _fights:
+		if int(f["state"]) != 0 or not (f["waiting"] as Array).is_empty() or not (f["ready"] as Callable).is_valid():
+			continue
+		if (f["rect"] as Rect2).grow(FIGHT_NEAR).has_point(Vector2(p.x, p.z)):
+			var was: Node3D = _root
+			_root = self
+			var list: Array = (f["ready"] as Callable).call()
+			_root = was
+			for e: Variant in list:
+				FoeKit.hold(e, true)
+			f["waiting"] = list
+
+
+## The foes that were waiting in a fight's room, let go.
+func wake(id: String) -> Array:
+	var f: Dictionary = fight(id)
+	var list: Array = (f["waiting"] as Array).filter(func(e: Variant) -> bool: return is_instance_valid(e))
+	for e: Variant in list:
+		FoeKit.hold(e, false)
+	f["waiting"] = []
+	return list
+
+
+## Those in a room are there before she can see into it: made now and held still (FoeKit.hold), and let go the first
+## time she stands in `rect`, when `then` (if given) happens too.
+func _lurk(rect: Rect2, list: Array, then: Callable = Callable(), low: float = -99.0, high: float = 99.0) -> void:
+	var was: Node3D = _root
+	_root = self
+	var foes: Array = []
+	for e: Array in list:
+		var f: Node3D = _foe(e[0], e[1])
+		FoeKit.hold(f, true)
+		foes.append(f)
+	_root = was
+	_when(rect, func() -> void:
+		for f: Variant in foes:
+			FoeKit.hold(f, false)
+		if then.is_valid():
+			then.call(), low, high)
 
 
 ## How a fight stands, for its pots (0 not begun, 1 fighting, 2 won). A room with no fight left in it counts as won.

@@ -31,6 +31,7 @@ var body: Node3D              # everything that is posed hangs from this
 var skin: ShaderMaterial
 var rng := RandomNumberGenerator.new()
 var glow := Color(0, 0, 0)    # the skin's own light, when not flashing from a blow
+var dormant := false          # there, in its room, idle, before she comes in: nothing in it stirs but its breath (hold())
 
 var _hurt := 0.0
 var _flash := 0.0
@@ -103,6 +104,19 @@ static func on_its_feet(e: Variant) -> bool:
 	return typeof(left) != TYPE_INT or int(left) > 0
 
 
+## Holds a foe (of any kind) as it is, there in its room before she comes in, or lets it go. Those that know how
+## (`dormant`) stay posed and breathing; anything else simply stands still.
+static func hold(e: Variant, on: bool) -> void:
+	if not is_instance_valid(e) or (e as Node).is_queued_for_deletion():
+		return
+	var n := e as Node
+	n.set_meta("held", on)        # (no fight music for one that has not stirred)
+	if "dormant" in n:
+		n.set("dormant", on)
+	else:
+		n.set_physics_process(not on)
+
+
 func who() -> EmberPlayer:
 	return get_tree().get_first_node_in_group("player") as EmberPlayer
 
@@ -123,7 +137,17 @@ func _physics_process(delta: float) -> void:
 		home = global_position
 		_footing = home
 		settle()
+		if dormant:
+			# put down a hand's breadth above its floor: it stands on it (those that hang or hover are left be)
+			var under: Dictionary = floor_at(global_position, 0.2, 0.6)
+			if not under.is_empty() and global_position.y - (under["position"] as Vector3).y < 0.55:
+				global_position.y = (under["position"] as Vector3).y + 0.02
+				reset_physics_interpolation()
 	t += delta
+	if dormant and not dying:
+		pose(delta)
+		_shine()
+		return
 	if dying:
 		_dead_t += delta
 		die_pose(minf(_dead_t / fall_time, 1.0))
@@ -358,6 +382,9 @@ func in_front(to: Vector3, cos_limit: float) -> bool:
 func take_hit(from: Node3D, dmg: int) -> void:
 	if dying or _hurt > 0.0:
 		return
+	if dormant and from != null and absf(from.global_position.y - global_position.y) > 3.0:
+		return          # a stray bolt from another floor: it sleeps on, unharmed, until she comes into its room
+	dormant = false
 	var d: int = armour(from, dmg)
 	if d <= 0:
 		_hurt = 0.2
