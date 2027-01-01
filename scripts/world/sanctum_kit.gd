@@ -442,9 +442,9 @@ func _own_stone(floor_: Color = Color.BLACK, walls: Color = Color.BLACK, trim: C
 		_stone_dark = _house[1]
 		_trim = _house[2]
 		return
-	_stone = Mats.toon(floor_, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 1.5, "rim": 0.0, "grain": 0.18, "grain_scale": 1.8, "moss_amount": 0.2})
-	_stone_dark = Mats.toon(walls, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 1.2, "rim": 0.0, "grain": 0.22, "grain_scale": 1.7, "moss_amount": 0.3})
-	_trim = Mats.toon(trim, {"outline": 0.012, "shade_soft": 0.06, "grain": 0.2, "grain_scale": 2.4, "moss_amount": 0.2})
+	_stone = stone_mat(floor_, 0, Color(0.24, 0.36, 0.16), 0.2)
+	_stone_dark = stone_mat(walls, 1, Color(0.24, 0.36, 0.16), 0.3)
+	_trim = stone_mat(trim, 2, Color(0.24, 0.36, 0.16), 0.2)
 
 
 ## A wall that belongs to the room next door, faced with this room's own stone: a skin a hand thick on the wall that runs

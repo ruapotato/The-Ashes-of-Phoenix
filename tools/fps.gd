@@ -5,6 +5,7 @@ extends Node
 
 const SPOTS: Array = [["village", Vector3(0, 0, 8), PI], ["village", Vector3(-16, 0, 2), 0.8], ["hollow", Vector3(0, 0, 40), 0.0], ["town", Vector3(-30, 0, 0), -PI / 2.0], ["field", Vector3(-300, 0, 0), -PI / 2.0], ["field", Vector3(250, 0, 250), 0.0], ["nestwood", Vector3(0, 0, 20), 0.0], ["gorge", Vector3(0, 0, 0), 0.0],
 	["sanctum", Vector3(0, 0, -88), 0.0, true], ["shrine", Vector3(32, 0, -114), 0.0, true], ["forge", Vector3(64, 0, -64), 0.0, true], ["heartwood", Vector3(-28, 9, -30), 0.0, true],
+	["keep", Vector3(0, 0.1, -2.2), 0.0, true], ["aerie", Vector3(0, 0.1, 34.2), 0.0, true], ["understair", Vector3(0, 18.1, 2.0), 0.0, true],
 	["thehollow", Vector3(4, 40, -24), 0.0, true], ["thehollow", Vector3(-31, 0, -52), 0.0, true]]          # (true: the height is given too, for a place with floors above floors)
 
 

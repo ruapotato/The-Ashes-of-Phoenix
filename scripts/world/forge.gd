@@ -141,6 +141,7 @@ var exit_it: Interactable
 func _init() -> void:
 	dungeon_id = "forge"
 	boss_flag = "forge_boss"
+	surfaces = 3
 	setup(733, Color(0.40, 0.33, 0.33), Color(0.24, 0.20, 0.22), Color(0.33, 0.26, 0.26), Color(0.30, 0.14, 0.08))
 	kill_y = -30.0          # slag is handled pool by pool (one of them can be drained)
 	checkpoint = Vector3(0, 0.3, -2.0)
