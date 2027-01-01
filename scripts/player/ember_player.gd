@@ -184,10 +184,15 @@ var _climb_t := -1.0
 var _climb_from := Vector3.ZERO
 var _climb_to := Vector3.ZERO
 var _swim_fx: SwimFx
+var _tick_at := Vector3.INF  # where she was when the last physics step began (see _physics_process)
 
 
 func _init() -> void:
 	add_to_group("player")
+	# She moves sixty times a second but is drawn as often as the screen is: she is drawn where she is between two steps,
+	# not where the last step left her (else, running across the camera, she shakes on any screen faster or slower
+	# than sixty). The camera follows where she is drawn (FollowCamera._process). main.gd turns this off for the rest.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	model = EmberModel.new()
 	add_child(model)
 	var cs := CollisionShape3D.new()
@@ -1682,6 +1687,9 @@ func input_ready() -> bool:
 ## The mount calls these as she gets on and off: her own collider is off while she rides.
 func set_mount(m: Node3D) -> void:
 	mount = m
+	if m != null:
+		# the mount carries her from its own physics step: drawn between steps as she is, or she would shake in the saddle
+		m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	_body_shape.disabled = m != null
 	_end_moves()
 	_charge = 0.0
@@ -1950,6 +1958,10 @@ func _nearest_interactable() -> Interactable:
 
 
 func _physics_process(delta: float) -> void:
+	# put somewhere else since the last step (a door, a respawn, a test): drawn there at once, not slid there
+	if _tick_at != Vector3.INF and global_position.distance_to(_tick_at) > 1.5:
+		reset_physics_interpolation()
+	_tick_at = global_position
 	if dying:
 		if model.visible and not swimming:
 			velocity.x = move_toward(velocity.x, 0.0, 9.0 * delta)

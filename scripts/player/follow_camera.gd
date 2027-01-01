@@ -49,6 +49,7 @@ var _skip: Array[RID] = []
 
 
 func _init() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF     # it moves every drawn frame by itself
 	_shape.radius = BALL
 	_pea.radius = 0.09
 	_hold = Node3D.new()
@@ -160,6 +161,7 @@ func settle() -> void:
 	_lift = best.y
 	_lift_to = best.y
 	_mine_t = 9.0
+	target.reset_physics_interpolation()
 	_out = _reach(yaw, pitch + _lift, distance)
 	_place()
 
@@ -264,7 +266,9 @@ func _process(delta: float) -> void:
 	var riding := false
 	if target:
 		riding = target.has_method("is_mounted") and target.call("is_mounted")
-		var goal: Vector3 = target.global_position + Vector3(0, 1.35 + (0.25 if riding else 0.0), 0)
+		# where she is drawn this frame, between two physics steps (EmberPlayer._init): following the step itself, she
+		# would shake on the screen whenever the screen is not drawn exactly once a step
+		var goal: Vector3 = target.get_global_transform_interpolated().origin + Vector3(0, 1.35 + (0.25 if riding else 0.0), 0)
 		global_position = global_position.lerp(goal, 1.0 - exp(-12.0 * delta))
 	# in the saddle the camera pulls back to take in the whole mount
 	_zoom = lerpf(_zoom, RIDE_ZOOM if riding else 1.0, 1.0 - exp(-3.0 * delta))

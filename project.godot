@@ -22,6 +22,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[physics]
+
+common/physics_interpolation=true
+
 [rendering]
 
 limits/global_shader_variables/buffer_size=262144

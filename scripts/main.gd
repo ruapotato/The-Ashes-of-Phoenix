@@ -60,6 +60,8 @@ const AREA_PLACE := {"village": "hearthvale", "hollow": "northvale", "field": "f
 
 func _ready() -> void:
 	add_to_group("main")
+	# physics interpolation is on for Ember and whatever carries her (EmberPlayer._init), off for everything else
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	Settings.boot()
 	_build_sky()
 	_unpack()
