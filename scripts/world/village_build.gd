@@ -527,9 +527,9 @@ func _gate() -> void:
 		TrailGate.palisade(v, Vector3(sx * 4.0, 0, GATE_Z), Vector3(sx * 9.5, 0, GATE_Z - 1.5), Callable(v, "height_at"))
 	v.signpost(4.3, GATE_Z + 6.5, 0.3, "NORTH, through the gate: Northvale and the Sanctum.\nSOUTH: Hearthvale.")
 	v.lantern(-4.3, GATE_Z + 7.5)
-	brandt = v.villager(2.2, GATE_Z + 2.6, 0.0, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [brandt_says])
+	brandt = v.villager(2.2, GATE_Z + 2.6, 0.0, {"robe": Color(0.30, 0.36, 0.52), "hair": Color(0.25, 0.16, 0.10), "hat": "straw"}, [_brandt_talk])
 	brandt.name = "Brandt"
-	_gate_try = Interactable.new("Try the gate", 2.2, func() -> void: GameState.show_message(brandt_says()))
+	_gate_try = Interactable.new("Try the gate", 2.2, func() -> void: GameState.show_message(_gate_says()))
 	_gate_try.position = Vector3(-0.9, 1.3, 0.7)
 	_gate_try.enabled = not gate_open()
 	gate.add_child(_gate_try)
@@ -540,12 +540,29 @@ func gate_open() -> bool:
 	return GameState.flag("gate_opened") or (armed() and (GameState.flag("seen_northvale") or GameState.has_item("phoenix_plume")))
 
 
-## She has come back with a blade and a shield. Brandt says so, lifts the bar off, and the leaves swing back.
+## Talking to him. Once she has a blade and a shield he says so, and when she has heard him out he opens the gate.
+func _brandt_talk() -> String:
+	var said: String = brandt_says()
+	if armed() and not gate.is_open and not _opening:
+		var e: EmberPlayer = get_tree().get_first_node_in_group("player") as EmberPlayer
+		if e != null:
+			_opening = true
+			_open_the_gate.call_deferred(e)
+	return said
+
+
+## The gate itself, tried by hand (or pushed against): shut is shut. What he says about it, until she has what he asked
+## for; after that he is the one to talk to.
+func _gate_says() -> String:
+	return "It won't open." if armed() and not gate.is_open else brandt_says()
+
+
+## She has come back with a blade and a shield, and told him so. He lifts the bar off, and the leaves swing back.
 func _open_the_gate(e: EmberPlayer) -> void:
 	if e.is_mounted() or e.dying:
+		_opening = false
 		return
 	_opening = true
-	GameState.show_message(brandt_says())
 	while GameState.message_text != "":
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -680,14 +697,11 @@ func _physics_process(delta: float) -> void:
 		_rings[k].global_position = Vector3(p.x, v.water_level(p) + 0.03, p.z)
 		if speed > 0.5 and ripples % 3 == 0:
 			Sfx.play("splash", -20.0, randf_range(1.3, 1.6))
-	# the gate opens for a blade and a shield, and for nothing less
+	# the gate opens for a blade and a shield, and for nothing less (and only when she has told him: _brandt_talk)
 	_check -= delta
 	if _check <= 0.0:
 		_check = 0.25
 		_gate_try.enabled = not gate.is_open
-		if armed() and not gate.is_open and not _opening and p.z < GATE_Z + 13.0 and absf(p.x) < 8.0 and GameState.message_text == "":
-			_open_the_gate(e as EmberPlayer)
-			return
 	_refused = maxf(0.0, _refused - delta)
 	if p.z < GATE_Z - 2.4 and absf(p.x) < 9.0:
 		if gate.is_open:
@@ -695,6 +709,6 @@ func _physics_process(delta: float) -> void:
 		else:
 			if _refused <= 0.0:
 				_refused = 3.0
-				GameState.show_message(brandt_says())
+				GameState.show_message(_gate_says())
 			e.global_position = v.ground(0.0, GATE_Z + 3.0) + Vector3(0, 0.3, 0)
 			e.velocity = Vector3.ZERO
