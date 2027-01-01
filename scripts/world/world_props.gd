@@ -739,6 +739,7 @@ static func merge_static(area: Node3D, keep_crowns: Array = [], from: int = 0, t
 			continue
 		var found: Array = []
 		_gather(b as Node3D, (b as Node3D).transform, found)
+		HitSurface.note(b as Node3D, found)          # (what a blade meets where, once the meshes have gone)
 		for e: Array in found:
 			var mi: MeshInstance3D = e[0]
 			var xf: Transform3D = e[1]

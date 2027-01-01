@@ -1886,33 +1886,18 @@ func _against_stone() -> bool:
 		_attack = -1.0
 		_attack_next = false
 		_jarred = 0.24
-		if _wooden(hit["collider"]):
-			Sfx.play("thock", -7.0, randf_range(0.85, 1.0))
-		else:
-			Sfx.play("clang", -9.0, randf_range(0.94, 1.08))
+		var made: String = HitSurface.at(hit["collider"], at, hit["normal"])
+		HitSurface.sound(made)
+		if HitSurface.rings(made):
 			_block_fx.global_position = at + (hit["normal"] as Vector3) * 0.05
 			_block_fx.restart()
-		GameState.rumble(0.35, 0.10, 0.10)
-		model.play("clang")
+		if HitSurface.rings(made) or made == "wood":
+			GameState.rumble(0.35, 0.10, 0.10)
+			model.play("clang")
+		else:                    # (earth, leaves and cloth take the blade softly: no bounce, no sparks)
+			GameState.rumble(0.15, 0.06, 0.08)
 		return true
 	return false
-
-
-## Whether a body is made of wood, as far as anyone can see: it says so, or most of what it is made of has a wood's look.
-func _wooden(b: Node) -> bool:
-	if b.has_meta("wooden"):
-		return bool(b.get_meta("wooden"))
-	var yes := 0
-	var no := 0
-	for c in b.get_children():
-		if c is MeshInstance3D and (c as MeshInstance3D).material_override != null:
-			var m: Material = (c as MeshInstance3D).material_override
-			if m in [WorldProps.mat("wood"), WorldProps.mat("dark_wood"), WorldProps.mat("pale_wood")]:
-				yes += 1
-			else:
-				no += 1
-	b.set_meta("wooden", yes > no)
-	return yes > no
 
 
 func _end_moves() -> void:

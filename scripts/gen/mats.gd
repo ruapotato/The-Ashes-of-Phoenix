@@ -70,6 +70,7 @@ static func toon(color: Color, opts: Dictionary = {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	var made_of: String = opts["kind"] if opts.has("kind") else _guess(color, opts)
 	m.shader = _toon_shader(opts.get("double_sided", false), KINDS[made_of])
+	m.set_meta("made_of", made_of)          # (what a blade hears when it meets it: HitSurface)
 	m.set_shader_parameter("albedo", color)
 	if made_of != "none":
 		m.set_shader_parameter("unit", opts.get("unit", opts.get("tile_size", 0.0)))
