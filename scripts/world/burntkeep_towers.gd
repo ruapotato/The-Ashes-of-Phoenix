@@ -564,8 +564,7 @@ func _beacon() -> void:
 	beacon.kindled.connect(func() -> void:
 		if not done("beacon"):
 			mark("beacon")
-			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5)
-			tell("The beacon is burning. Far across the moor, lights go on in the windows, one after another."))
+			spill([Vector3(32.6, TOP, -35.4), Vector3(33.4, TOP, -34.4), Vector3(32.4, TOP, -36.8), Vector3(36.4, TOP, -35.0)], 5))
 	chest_hand = Chest.new("keep_hand", "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.")
 	chest_hand.position = Vector3(33.6, TOP, -23.0)
 	chest_hand.rotation.y = 0.15

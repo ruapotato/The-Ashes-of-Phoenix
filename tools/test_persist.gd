@@ -47,6 +47,13 @@ func _ready() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+	# something a riddle opened is being shown (Reveal): it is read, then watched to the end, as a player would
+	var w := 0
+	while Reveal.busy > 0 and w < 900:
+		if GameState.message_text != "":
+			GameState.clear_all_messages()
+		await get_tree().physics_frame
+		w += 1
 
 
 func ok(what: String, cond: bool, note: String = "") -> void:
@@ -124,7 +131,8 @@ func kill_all(rounds: int = 12) -> void:
 	for r in rounds:
 		var any := false
 		for e in get_tree().get_nodes_in_group("enemy"):
-			if is_instance_valid(e) and not (e is Warden or e is ForgeBoss or e is ShrineLurker) and not (e as Node).is_queued_for_deletion():
+			# (not those still waiting, held, in a room she has not walked into)
+			if is_instance_valid(e) and not (e is Warden or e is ForgeBoss or e is ShrineLurker) and not (e as Node).is_queued_for_deletion() and not (e as Node).get_meta("held", false):
 				any = true
 				if e is FoeElite:
 					(e as FoeElite).put_down(ember)
@@ -277,7 +285,7 @@ func _sanctum() -> void:
 	await tp(Vector3(-30.9, Sanctum.PERCH + 0.1, -17.6), 10)
 	s._perch_chest._inter.action.call()
 	GameState.clear_all_messages()
-	ok("(a) sanctum: the NEXT STEP proceeds - undercroft fought and cleared, up the stair, key 3 at its head, the balcony, the purse off its perch", sealed and int(f["state"]) == 2 and is_open(s._door_under) and s._balcony_warp.enabled and GameState.keys == 1)
+	ok("(a) sanctum: the NEXT STEP proceeds - undercroft fought and cleared, up the stair, key 3 at its head, the balcony, the purse off its perch", sealed and int(f["state"]) == 2 and is_open(s._door_under) and s._balcony_warp.enabled and GameState.keys == 1, "sealed %s, state %d, door %s, warp %s, keys %d" % [sealed, int(f["state"]), is_open(s._door_under), s._balcony_warp.enabled, GameState.keys])
 
 	await quit_and_load("sanctum", Vector3(-30.9, Sanctum.PERCH + 0.1, -17.6), ["r1", "urn", "f_cinders", "f_roost", "f_undercroft", "k1", "k3", "perch", "l1", "l2", "damper", "balcony"])
 	s = main.area

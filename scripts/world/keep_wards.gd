@@ -676,6 +676,7 @@ func open_doors() -> void:
 	if GameState.flag("kg_door"):
 		return
 	GameState.flags["kg_door"] = true
+	Sfx.play("unlock", -5.0)
 	var ember := g.get_tree().get_first_node_in_group("player") as EmberPlayer
 	var main: Node = g._main()
 	if ember != null:

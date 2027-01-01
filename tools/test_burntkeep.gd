@@ -1172,7 +1172,11 @@ func _boss() -> void:
 				await _fight_frame()
 			b._wise = 2.0
 			b.state = "hunt"
+			# (he used to say so, and the world held still while it was read; it no longer says anything, so he is held
+			# here for as long as that took, and the fight goes on from where it did)
+			b.set_physics_process(false)
 			await hatch()
+			b.set_physics_process(true)
 			ok("too soon after, he has seen that one", b.losts == 1 and b.hp == 9)
 			b._wise = 0.0
 			await lay(Vector3(-7.0, 0, -71.0), N)

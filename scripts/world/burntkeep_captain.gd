@@ -226,9 +226,6 @@ func _on_egg(what: String) -> void:
 	if what != "hatched" or stage < 2 or not state in ["hunt", "thrust_up", "thrust", "rush_up", "rush", "sweep_up", "sweep"]:
 		return
 	if _wise > 0.0:
-		if not _hints.has("wise"):
-			_hints["wise"] = true
-			GameState.show_message("He knows that trick now. Wait a little, until he forgets it.")
 		return
 	losts += 1
 	state = "lost"
@@ -436,7 +433,6 @@ func _up_again(ember: EmberPlayer, to: Vector3) -> void:
 		stage += 1
 		_next = 0
 		if stage == 2:
-			GameState.show_message("He gets up and puts his helmet back on.\n\nFor the first time in a hundred years, he walks away from the gate and comes toward you.")
 			GameState.show_message("Flick: \"He's watching you all the time now! He won't look away!\"")
 		else:
 			GameState.show_message("He walks backward, step by step, until he is standing right in front of the gate.\n\n\"Nobody,\" says the armor, \"gets through here.\"")

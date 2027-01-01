@@ -106,10 +106,9 @@ func _undercroft() -> void:
 		_part(_root, MeshKit.column([[LOW, 0.62, 0.8], [y - 0.4, 0.5, 0.75]], 8), stone("cellar"), Vector3(x, 0, TRAP_A.z))
 	trap_it = lever(Vector3(21.0, LOW, -22.6), PI * 0.5, "Draw the bolts of the trap", func() -> void:
 		if done("trap"):
-			tell("The trapdoor is open now.")
 			return
 		mark("trap")
-		_open_trap(false)
+		Reveal.show(self, trap.global_position, func() -> void: _open_trap(false))
 		tell("Flick: \"So this is how other people get down here!\""), 2.0)[0]
 	carving(Vector3(27.0, LOW, -33.8), 0.2, "THE CELLAR\n\n40 barrels of ale, 11 of wine.\n---\nIn chalk: THEY ARE BLIND. THEY CAN HEAR.", "Read the cellarer's board")
 	hang_lamp(Vector3(31, LOW + 9.6, -31.0), 4.2, 1.25, Color(1.0, 0.60, 0.32), 3.0, 17.0)

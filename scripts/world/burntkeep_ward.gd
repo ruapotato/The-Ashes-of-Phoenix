@@ -95,8 +95,7 @@ func _inner_ward() -> void:
 		if done("wicket"):
 			return
 		mark("wicket")
-		_wicket_up(false)
-		tell("The iron bars go up."))[0]
+		Reveal.show(self, wicket.global_position + Vector3(0, 1.5, 0), func() -> void: _wicket_up(false)))[0]
 	# an oak that was here before the walls, and is still here, in a manner of speaking
 	var tree := StaticBody3D.new()
 	tree.position = Vector3(-2.6, 0, -33.6)
@@ -231,8 +230,8 @@ func _at_the_door() -> void:
 		return
 	mark("great_door")
 	great_it.enabled = false
-	tell("You have the arms, the hour and the word. You tell the door your name.\n\nBehind the door, someone very heavy stands up.\n---\nFlick: \"Let's break the pots first, in case there are hearts in them.\"")
-	get_tree().create_timer(0.6, false).timeout.connect(func() -> void: _move_door(great_door, true))
+	tell("You have the arms, the hour and the word. You tell the door your name.\n---\nFlick: \"Let's break the pots first, in case there are hearts in them.\"")
+	Reveal.show(self, great_door.global_position, func() -> void: _move_door(great_door, true))
 
 
 ## One of the three things the relief must have is hers.
@@ -350,7 +349,7 @@ func _guardroom() -> void:
 	WorldProps.collider(b_lintel.ruin, Vector3(4.0, 3.4, 1.2), Vector3(0, 1.7, 0))
 	b_lintel.mended.connect(func(on: bool) -> void:
 		if on and once("lintel"):
-			tell("The stones go back together, and now there is a door."))
+			Sfx.play("unlock", -5.0))
 	_light(Vector3(-30.5, 4.6, -30), Color(1.0, 0.74, 0.44), 2.6, 15.0)
 	hang_lamp(Vector3(-24.4, 7.4, -27.0), 2.6, 0.95, Color(1.0, 0.72, 0.42), 2.0, 11.0)
 	hang_lamp(Vector3(-36.4, 7.4, -33.6), 2.6, 0.95, Color(1.0, 0.72, 0.42), 2.0, 11.0)
