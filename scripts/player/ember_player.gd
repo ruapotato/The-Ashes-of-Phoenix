@@ -71,7 +71,8 @@ const FLOAT_DEPTH := 1.42    # how far her feet hang below the surface when she 
 const SWIM_IN := 1.36        # out of her depth: she swims
 const SWIM_OUT := 1.20       # her feet find the bottom: she wades
 const CLIMB_MAX := 0.5       # the highest edge above the water she can pull herself up onto
-const CLIMB_TIME := 0.5
+const CLIMB_CATCH := 0.26    # out of the water: her hands go up onto the edge, still floating...
+const CLIMB_TIME := 0.5      # ...and she hauls herself up and over it
 const BREATH := 22.0         # seconds under water
 
 signal blocked
@@ -1250,7 +1251,7 @@ func _watch_water(delta: float) -> void:
 		tilt = lerpf(0.10, 1.22, smoothstep(0.3, 2.2, sp))
 		if under:
 			tilt = clampf(atan2(maxf(sp, 0.35), velocity.y), 0.15, 2.5) if velocity.length() > 0.6 else 0.5
-	_swim_tilt = lerpf(_swim_tilt, tilt, 1.0 - exp(-(6.0 if swimming else 14.0) * delta))
+	_swim_tilt = lerpf(_swim_tilt, tilt, 1.0 - exp(-(6.0 if swimming and _climb_t < 0.0 else 14.0) * delta))
 	if absf(_swim_tilt) < 0.002:
 		_swim_tilt = 0.0
 	if swimming or is_on_floor():
@@ -1295,15 +1296,31 @@ func _bank_ahead(dir: Vector3) -> Vector3:
 func _swim_tick(delta: float) -> void:
 	var reading: bool = GameState.message_text != ""
 	if _climb_t >= 0.0:
+		# Out over an edge as she gets up onto a ledge (the "ledge" pose, EmberAnim): hands up onto it while she still
+		# floats and drifts in against it, then a haul, a knee over, and up. (Lifted straight up out of the water
+		# standing, as she was, she looked like something on a string.)
+		var was: float = _climb_t
 		_climb_t += delta
-		var u: float = clampf(_climb_t / CLIMB_TIME, 0.0, 1.0)
-		var flat: Vector3 = _climb_from.lerp(_climb_to, smoothstep(0.35, 1.0, u))
-		global_position = Vector3(flat.x, lerpf(_climb_from.y, _climb_to.y, smoothstep(0.0, 0.75, u)), flat.z)
+		var near: Vector3 = _climb_from.lerp(Vector3(_climb_to.x, _climb_from.y, _climb_to.z), 0.3)
+		var into := Vector3(_climb_to.x - _climb_from.x, 0.0, _climb_to.z - _climb_from.z)
+		if into.length() > 0.05:
+			rotation.y = lerp_angle(rotation.y, atan2(into.x, into.z), 1.0 - exp(-14.0 * delta))      # square on to the edge
+		if _climb_t < CLIMB_CATCH:
+			var c: float = smoothstep(0.0, 1.0, _climb_t / CLIMB_CATCH)
+			global_position = _climb_from.lerp(near, c) + Vector3(0, 0.08 * c, 0)
+		else:
+			if was < CLIMB_CATCH:
+				model.release()
+				Sfx.play("swing", -18.0, 0.7)
+			var u: float = clampf((_climb_t - CLIMB_CATCH) / CLIMB_TIME, 0.0, 1.0)
+			var low: Vector3 = near + Vector3(0, 0.08, 0)
+			var flat: Vector3 = low.lerp(_climb_to, smoothstep(0.45, 1.0, u))
+			global_position = Vector3(flat.x, lerpf(low.y, _climb_to.y, smoothstep(0.0, 0.78, u)), flat.z)
+			if u >= 1.0:
+				_stop_swimming()
+				_coyote = 0.1
 		velocity = Vector3.ZERO
-		model.animate(delta, 0.0)
-		if u >= 1.0:
-			_stop_swimming()
-			_coyote = 0.1
+		model.animate(delta, 0.0, true, 0.0)
 		return
 	var dir := Vector3.ZERO
 	var rise := 0.0
@@ -1357,12 +1374,17 @@ func _swim_tick(delta: float) -> void:
 	if dir.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(dir.x, dir.z), 1.0 - exp(-7.0 * delta))
 	model.animate(delta, 0.0)
-	if not under and not diving and dir.length() > 0.4 and _surface - global_position.y < FLOAT_DEPTH + 0.15:
-		var bank: Vector3 = _bank_ahead(dir.normalized())
+	# out over an edge she swims at; or, facing one, at a press of Jump (which is what somebody presses to get out)
+	var out_way: Vector3 = dir.normalized() if dir.length() > 0.4 else Vector3.ZERO
+	if out_way == Vector3.ZERO and not reading and _ignore_input <= 0.0 and Input.is_action_just_pressed("jump"):
+		out_way = Vector3(global_basis.z.x, 0.0, global_basis.z.z).normalized()
+	if not under and not diving and out_way != Vector3.ZERO and _surface - global_position.y < FLOAT_DEPTH + 0.15:
+		var bank: Vector3 = _bank_ahead(out_way)
 		if bank != Vector3.INF:
 			_climb_t = 0.0
 			_climb_from = global_position
 			_climb_to = bank
+			model.play("ledge")
 			_swim_fx.splash(Vector3(global_position.x, _surface, global_position.z), 0.1)
 
 
