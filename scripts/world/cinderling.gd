@@ -27,34 +27,58 @@ var _hang := 0.0               # seconds stuck in mid-air
 var dormant := false           # sitting in its room before she comes in: a coal that only glows (FoeKit.hold)
 
 
+## Made once and shared: a few lumps, the flames for each, the eyes. (A room's worth of them is put down while the
+## place is built, or as she comes near: each its own sculpted rock would cost a frame.)
+const LOOKS := 6
+static var _rocks: Array[Mesh] = []
+static var _tongues: Array = []       # per look: three flame meshes
+static var _ball: SphereMesh
+static var _m_eye: Material
+static var _m_flame: Material
+
+
+static func _make_looks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7311
+	for i in LOOKS:
+		_rocks.append(MeshKit.rock(rng, 0.18))
+		var three: Array[Mesh] = []
+		for k in 3:
+			var tip := Vector3((k - 1) * 0.35, 1.1 + rng.randf() * 0.5, -0.2)
+			three.append(MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.4, 0), Vector3(-0.1, 0.8, -0.1), tip, 6), MeshKit.taper(7, Vector2(0.22, 0.22), Vector2(0.26, 0.26), 0.3), 6))
+		_tongues.append(three)
+	_ball = SphereMesh.new()
+	_ball.radius = 1.0
+	_ball.height = 2.0
+	_m_eye = Mats.toon(Color(1.0, 0.8, 0.2), {"emission": Color(3.0, 1.4, 0.2), "outline": 0.0})
+	_m_flame = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
+
+
 func _init() -> void:
 	add_to_group("enemy")
 	collision_mask = 5
 	_rng.randomize()
 	_mat = Mats.toon(Color(0.20, 0.13, 0.12), {"emission": Color(0.5, 0.12, 0.0), "rim": 0.9, "rim_color": Color(1.0, 0.45, 0.1), "outline": 0.012, "shade_soft": 0.02})
 	_body = MeshInstance3D.new()
-	_body.mesh = MeshKit.rock(_rng, 0.18)
+	if _rocks.is_empty():
+		_make_looks()
+	var look: int = _rng.randi() % LOOKS
+	_body.mesh = _rocks[look]
 	_body.material_override = _mat
 	_body.scale = Vector3(0.42, 0.36, 0.42)
 	_body.position.y = 0.36
 	add_child(_body)
-	var ball := SphereMesh.new()
-	ball.radius = 1.0
-	ball.height = 2.0
-	var m_eye := Mats.toon(Color(1.0, 0.8, 0.2), {"emission": Color(3.0, 1.4, 0.2), "outline": 0.0})
 	for sx: float in [1.0, -1.0]:
 		var e := MeshInstance3D.new()
-		e.mesh = ball
-		e.material_override = m_eye
+		e.mesh = _ball
+		e.material_override = _m_eye
 		e.position = Vector3(sx * 0.36, 0.25, 0.80)
 		e.scale = Vector3(0.20, 0.26, 0.12)
 		_body.add_child(e)
-	var m_flame := Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
 	for k in 3:
-		var tip := Vector3((k - 1) * 0.35, 1.1 + _rng.randf() * 0.5, -0.2)
 		var f := MeshInstance3D.new()
-		f.mesh = MeshKit.tube(MeshKit.bezier(Vector3.ZERO, Vector3(0.1, 0.4, 0), Vector3(-0.1, 0.8, -0.1), tip, 6), MeshKit.taper(7, Vector2(0.22, 0.22), Vector2(0.26, 0.26), 0.3), 6)
-		f.material_override = m_flame
+		f.mesh = (_tongues[look] as Array)[k]
+		f.material_override = _m_flame
 		f.position = Vector3((k - 1) * 0.3, 0.7, 0)
 		_body.add_child(f)
 	var cs := CollisionShape3D.new()

@@ -126,6 +126,15 @@ func _physics_process(delta: float) -> void:
 	if _grounded and not _floor_ahead(flat.normalized() * (0.35 + _radius()) if flat.length() > 0.01 else Vector3.ZERO):
 		flat = Vector3.ZERO            # the brink: no further
 		_speed = 0.0
+	var ring: Variant = host.get("roam")
+	var home: Variant = host.get("home")
+	if ring is float and home is Vector3 and home != Vector3.INF and flat.length() > 0.01:
+		# one of the great ones, that keeps to its own ring of floor: not thrown out of it
+		var off: Vector3 = host.global_position + flat * get_physics_process_delta_time() - (home as Vector3)
+		off.y = 0.0
+		if off.length() > float(ring) - 0.2 and off.dot(flat) > 0.0:
+			flat = Vector3.ZERO
+			_speed = 0.0
 	var vy: float = host.velocity.y
 	if _grounded:
 		vy = -0.5 if host.is_on_floor() else vy - 20.0 * delta
