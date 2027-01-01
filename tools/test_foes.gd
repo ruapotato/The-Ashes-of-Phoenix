@@ -1,7 +1,7 @@
 extends Node
 ## The wandering foes (scripts/world/foe_*.gd), each against the real Ember with real inputs.
 ##   ./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play
-## Name parts to run only those: dropnest twigling sitter doorman gloam huffer hark sinker skimmer ledge field placed
+## Name parts to run only those: dropnest twigling sitter doorman gloam huffer hark sinker skimmer ledge field placed bounce
 ## (they are independent, so they can run side by side). Most happen on a bare floor far above the village.
 ## The signature elites (scripts/world/elite_*.gd) are parts too: kiln stilt temper mantis firedog vane sexton mourner,
 ## or "elites" for all eight; "deaths" puts down one of everything ("dshots" photographs three moments of each); "eshots" photographs them (screens/elite_*.png).
@@ -203,7 +203,7 @@ func _ready() -> void:
 	else:
 		_cost()
 		await sweep()
-		var parts: Dictionary = {"dropnest": _dropnest, "twigling": _twigling, "sitter": _sitter, "doorman": _doorman, "gloam": _gloam, "huffer": _huffer, "hark": _hark, "sinker": _sinker, "skimmer": _skimmer, "ledge": _ledge, "field": _field, "placed": _placed}
+		var parts: Dictionary = {"dropnest": _dropnest, "twigling": _twigling, "sitter": _sitter, "doorman": _doorman, "gloam": _gloam, "huffer": _huffer, "hark": _hark, "sinker": _sinker, "skimmer": _skimmer, "ledge": _ledge, "field": _field, "placed": _placed, "bounce": _bounce}
 		for id: String in ELITES:
 			parts[id] = _elite.bind(id)
 		parts["deaths"] = _deaths
@@ -228,6 +228,112 @@ func _cost() -> void:
 		var f: FoeKit = make(id, Vector3(0, Y, 0), 0.0)
 		var t2: int = Time.get_ticks_usec()
 		print("     %-9s first %5.1f ms, then %4.1f ms, %d meshes" % [id, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, f.find_children("*", "MeshInstance3D", true, false).size()])
+
+
+# ---------------------------------------------------------------- off the shield
+
+## A blow on the shield throws whoever struck it back: clear of her, about a metre, for a moment on its heels; never into
+## a wall, and never over a brink.
+func _bounce() -> void:
+	var kinds: Array[String] = ["cinder", "brute", "thornback", "doorman", "lull", "lodger", "kiln", "firedog", "temper", "mantis", "moth"]
+	for kind: String in kinds:
+		await _bounce_one(kind, "open")
+	await _bounce_one("cinder", "wall")
+	await _bounce_one("thornback", "wall")
+	await _bounce_one("cinder", "brink")
+	await _bounce_one("thornback", "brink")
+
+
+func _bounce_foe(kind: String) -> CharacterBody3D:
+	match kind:
+		"cinder", "brute":
+			var c := Cinderling.new()
+			if kind == "brute":
+				c.make_brute()
+			return c
+		"thornback": return WorldThornback.new()
+		"doorman": return FoeDoorman.new()
+		"hark": return FoeHark.new()
+		"lull": return AerieLull.new()
+		"lodger": return ShoreFoeLodger.new()
+		"moth": return Moth.new()
+	return elite(kind)
+
+
+func _bounce_one(kind: String, where: String) -> void:
+	await sweep()
+	GameState.max_hearts = 40
+	var foe_at := Vector3(0, Y, 0)
+	var her_at := Vector3(0, Y + 0.1, 2.4)
+	var wall: StaticBody3D = null
+	if where == "wall":
+		wall = box(Vector3(0, Y + 1.5, -0.6), Vector3(6, 3, 0.4))
+		wall.remove_meta("keep")
+		foe_at = Vector3(0, Y, 0.1)
+		her_at = Vector3(0, Y + 0.1, 1.7)
+	elif where == "brink":
+		foe_at = Vector3(0, Y, -29.2)         # the floor ends at z = -30
+		her_at = Vector3(0, Y + 0.1, -26.9)
+	var f: CharacterBody3D = _bounce_foe(kind)
+	arena.add_child(f)
+	f.global_position = foe_at
+	if f is Moth:
+		f.global_position = foe_at + Vector3(0, 1.0, 0)
+	f.look_at(Vector3(her_at.x, f.global_position.y, her_at.z), Vector3.UP, true)
+	await put(her_at, foe_at)
+	if f is FoeKit:
+		(f as FoeKit).notice = 30.0
+	var blocks := [0]
+	var count := func() -> void: blocks[0] += 1
+	ember.blocked.connect(count)
+	Input.action_press("block")
+	var at_block := -1.0
+	var struck_at := Vector3.ZERO
+	var away := Vector2.ZERO
+	var least := 99.0
+	var after := -1.0
+	var reeled := false
+	var n := 0
+	for i in 1500:
+		if is_instance_valid(f):
+			face(f.global_position)
+		if OS.get_cmdline_user_args().has("why") and i % 20 == 0:
+			print("   ", i, " her ", ember.global_position - her_at, " it ", f.global_position - foe_at)
+		GameState.heal_full()
+		ember.global_position.x = her_at.x
+		if blocks[0] > 0 and at_block < 0.0:
+			at_block = flat(f)
+			struck_at = f.global_position
+			away = Vector2(struck_at.x - ember.global_position.x, struck_at.z - ember.global_position.z).normalized()
+			reeled = f.get_node_or_null("ShieldBounce") != null
+		if at_block >= 0.0 and is_instance_valid(f):
+			n += 1
+			least = minf(least, flat(f))
+			var went: Vector3 = f.global_position - struck_at
+			after = maxf(after, Vector2(went.x, went.z).dot(away))
+			if n == 24:
+				break
+		await get_tree().physics_frame
+	ember.blocked.disconnect(count)
+	release()
+	var r := 0.36 * (2.4 if kind == "brute" else 1.0)
+	var name_ := "bounce: %s %s" % [kind, where]
+	if at_block < 0.0:
+		check(name_ + ": it struck the shield", false, "it is at %s, she at %s" % [f.global_position - foe_at, ember.global_position - her_at])
+	elif where == "open":
+		check(name_ + ": thrown clear of her, back about a metre, reeling", reeled and least > 0.26 + r * 0.8 and after > (0.35 if kind in ["brute", "kiln", "firedog", "temper", "mantis"] else 0.7), "%.2f m apart at the blow, thrown %.2f m, nearest %.2f" % [at_block, after, least])
+	elif where == "wall":
+		var z: float = f.global_position.z
+		check(name_ + ": stopped by the wall, not in it", reeled and z > -0.4 + r * 0.6 and least > 0.26 + r * 0.8, "at z %.2f (the wall's face -0.4), nearest %.2f" % [z, least])
+	else:
+		await frames(40)
+		var y: float = f.global_position.y if is_instance_valid(f) else -999.0
+		check(name_ + ": not over the brink", reeled and y > Y - 0.5, "%.2f up, z %.2f" % [y - Y, f.global_position.z if is_instance_valid(f) else 0.0])
+	if is_instance_valid(f):
+		f.queue_free()
+	if wall != null:
+		wall.queue_free()
+	await frames(2)
 
 
 # ---------------------------------------------------------------- one by one
