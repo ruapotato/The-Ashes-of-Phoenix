@@ -3127,19 +3127,6 @@
   "src": "world/heartwood_boughs:_high_ring"
  },
  {
-  "id": "54671f5cbcf2",
-  "text": "Big shelves of fungus push out of the wall, all the way down to the gallery.",
-  "parts": [
-   [
-    "narrator",
-    "Big shelves of fungus push out of the wall, all the way down to the gallery."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boughs:_high_ring"
- },
- {
   "id": "27b7a7922c92",
   "text": "Flick: \"Stairs! Now we can get back up here any time we want!\"",
   "parts": [
@@ -25479,19 +25466,6 @@
   "src": "world/burntkeep_captain:stones"
  },
  {
-  "id": "e92100354692",
-  "text": "He knows that trick now. Wait a little, until he forgets it.",
-  "parts": [
-   [
-    "narrator",
-    "He knows that trick now. Wait a little, until he forgets it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_captain:_on_egg"
- },
- {
   "id": "16d22e60a343",
   "text": "Flick: \"He can't find you! He's still looking at the place where you were! Hit him now!\"",
   "parts": [
@@ -25503,19 +25477,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/burntkeep_captain:_on_egg"
- },
- {
-  "id": "e3599f609d92",
-  "text": "He gets up and puts his helmet back on.\n\nFor the first time in a hundred years, he walks away from the gate and comes toward you.",
-  "parts": [
-   [
-    "narrator",
-    "He gets up and puts his helmet back on.\n\nFor the first time in a hundred years, he walks away from the gate and comes toward you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_captain:_up_again"
  },
  {
   "id": "b616157bdab4",
@@ -25634,32 +25595,6 @@
   "src": "world/burntkeep_cellars:T_COLD"
  },
  {
-  "id": "03d03c7eadf7",
-  "text": "The door in the east wall sinks into the floor. There is a locked door behind it.",
-  "parts": [
-   [
-    "narrator",
-    "The door in the east wall sinks into the floor. There is a locked door behind it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_undercroft"
- },
- {
-  "id": "6f06ccec03bd",
-  "text": "The trapdoor is open now.",
-  "parts": [
-   [
-    "narrator",
-    "The trapdoor is open now."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_undercroft"
- },
- {
   "id": "9783db013435",
   "text": "Flick: \"So this is how other people get down here!\"",
   "parts": [
@@ -25712,19 +25647,6 @@
   "src": "world/burntkeep_cellars:_undercroft"
  },
  {
-  "id": "c348a175169e",
-  "text": "The door of the strong cell drops down and stays open.",
-  "parts": [
-   [
-    "narrator",
-    "The door of the strong cell drops down and stays open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_gaol"
- },
- {
   "id": "fc70e303f236",
   "text": "Flick: \"All of these cells are unlocked. Somebody let the prisoners out before the fire. That was kind.\"",
   "parts": [
@@ -25736,19 +25658,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/burntkeep_cellars:_gaol"
- },
- {
-  "id": "538fd12014a7",
-  "text": "The west gate sinks into the floor. It stays open while the weight is mended.",
-  "parts": [
-   [
-    "narrator",
-    "The west gate sinks into the floor. It stays open while the weight is mended."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_drill"
  },
  {
   "id": "0cc1b59259ab",
@@ -25854,19 +25763,6 @@
   "tier": 3,
   "src": "world/burntkeep_cellars:_strong",
   "silent": true
- },
- {
-  "id": "c7212130b023",
-  "text": "All the stones go back into place, and gold runs into the cracks. These stairs will stay mended. A trapdoor opens at the top.",
-  "parts": [
-   [
-    "narrator",
-    "All the stones go back into place, and gold runs into the cracks. These stairs will stay mended. A trapdoor opens at the top."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_strong"
  },
  {
   "id": "e113476dba22",
@@ -26259,19 +26155,6 @@
   "src": "world/burntkeep_towers:_battlements"
  },
  {
-  "id": "0b51c2c190ee",
-  "text": "The drawbridge comes down with a loud crash. You can walk over to the beacon tower now.",
-  "parts": [
-   [
-    "narrator",
-    "The drawbridge comes down with a loud crash. You can walk over to the beacon tower now."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_battlements"
- },
- {
   "id": "ac3eeb7dd422",
   "text": "It just keeps on walking, and it falls all the way down.\n\nYou hear a loud crash in the yard below, and then the sound of a KEY.",
   "parts": [
@@ -26520,19 +26403,6 @@
   "src": "world/burntkeep_towers:_clock_room"
  },
  {
-  "id": "11125438520e",
-  "text": "The beacon is burning. Far across the moor, lights go on in the windows, one after another.",
-  "parts": [
-   [
-    "narrator",
-    "The beacon is burning. Far across the moor, lights go on in the windows, one after another."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_towers:_beacon"
- },
- {
   "id": "52036a52db68",
   "text": "You found the WATCH-HAND, a heavy iron hand on a rod. It smells of cheese.",
   "parts": [
@@ -26753,19 +26623,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/burntkeep_upper:_armoury"
- },
- {
-  "id": "fd334a79f3db",
-  "text": "There are two guards on the plates now, and the door opens.",
-  "parts": [
-   [
-    "narrator",
-    "There are two guards on the plates now, and the door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_upper:_tick_armoury"
  },
  {
   "id": "b249b1fcc552",
@@ -27172,19 +27029,6 @@
   "src": "world/burntkeep_ward:T_SLATE"
  },
  {
-  "id": "d5860c37fe05",
-  "text": "The iron bars go up.",
-  "parts": [
-   [
-    "narrator",
-    "The iron bars go up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_inner_ward"
- },
- {
   "id": "a7892d1a35b5",
   "text": "Flick: \"That's only half of the stairs!\"",
   "parts": [
@@ -27237,12 +27081,12 @@
   "src": "world/burntkeep_ward:_at_the_door"
  },
  {
-  "id": "d0425f058870",
-  "text": "You have the arms, the hour and the word. You tell the door your name.\n\nBehind the door, someone very heavy stands up.",
+  "id": "268d60c01e27",
+  "text": "You have the arms, the hour and the word. You tell the door your name.",
   "parts": [
    [
     "narrator",
-    "You have the arms, the hour and the word. You tell the door your name.\n\nBehind the door, someone very heavy stands up."
+    "You have the arms, the hour and the word. You tell the door your name."
    ]
   ],
   "speaker": "narrator",
@@ -27315,19 +27159,6 @@
   "src": "world/burntkeep_ward:_guardroom"
  },
  {
-  "id": "e0f3db9a896a",
-  "text": "The stones go back together, and now there is a door.",
-  "parts": [
-   [
-    "narrator",
-    "The stones go back together, and now there is a door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_guardroom"
- },
- {
   "id": "39b6ce38e481",
   "text": "Flick: \"Look at the wall! The fire left a shadow of everything that was standing there!\"",
   "parts": [
@@ -27339,19 +27170,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/burntkeep_ward:_guardroom"
- },
- {
-  "id": "1946746d93c4",
-  "text": "The key locker clicks open.",
-  "parts": [
-   [
-    "narrator",
-    "The key locker clicks open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_touch_thing"
  },
  {
   "id": "ae65ba959dea",
@@ -30262,19 +30080,6 @@
   "src": "world/hollow_upper:_on_peg"
  },
  {
-  "id": "85a3cbf5680e",
-  "text": "One of you is standing on each side of the bars. The far door opens and stays open.",
-  "parts": [
-   [
-    "narrator",
-    "One of you is standing on each side of the bars. The far door opens and stays open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_upper:_bars_"
- },
- {
   "id": "f8a7d8f42b3a",
   "text": "Flick: \"I waved at the other you, and she waved back!\"",
   "parts": [
@@ -32312,19 +32117,6 @@
   "silent": true
  },
  {
-  "id": "0e57f28d251f",
-  "text": "All four animals are in the right place. You can hear water moving somewhere below.",
-  "parts": [
-   [
-    "narrator",
-    "All four animals are in the right place. You can hear water moving somewhere below."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:watchers_done"
- },
- {
   "id": "eb19301339ac",
   "text": "Flick: \"Three lamps are lit, and two are dark. I wonder why.\"",
   "parts": [
@@ -32613,12 +32405,12 @@
   "src": "world/shrine:_build_pike"
  },
  {
-  "id": "562f368fd43c",
-  "text": "You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.\n\nThat was the right answer. The door opens.",
+  "id": "f379b7a42bb2",
+  "text": "You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.",
   "parts": [
    [
     "narrator",
-    "You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection.\n\nThat was the right answer. The door opens."
+    "You reach out, and another hand reaches out of the dark stone to meet yours. It is your reflection."
    ]
   ],
   "speaker": "narrator",
@@ -36102,19 +35894,6 @@
   "tier": 3,
   "src": "world/understair_niches:_knock",
   "silent": true
- },
- {
-  "id": "3e1bd50b6564",
-  "text": "At the far end of the room, a cage goes up into the ceiling and stays there.",
-  "parts": [
-   [
-    "narrator",
-    "At the far end of the room, a cage goes up into the ceiling and stays there."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_niches:_eggshell"
  },
  {
   "id": "d1d1b6eeba0e",

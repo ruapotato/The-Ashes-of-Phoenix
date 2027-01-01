@@ -1,1 +1,6 @@
 Pages that stay text only: something in them failed the clarity check every time.
+
+2955cc828c82  world/village_build:_huts
+  narrator: Repairs and hot forge-tea.
+     heard: Repairs and Hot Forge T.
+     why: last word missing
