@@ -355,7 +355,7 @@ func hurt(amount: int, from: Vector3, plain: bool = false) -> void:
 		var foe: CharacterBody3D = ShieldBounce.striker(self, from)
 		if foe != null and not ShieldBounce.stays(foe):
 			ShieldBounce.throw(foe, foe.global_position - global_position, 1.6 if foe is FoeElite or (foe is Cinderling and (foe as Cinderling).size > 1.5) else 1.0)
-		elif foe != null:
+		elif foe != null and ShieldBounce.big(foe):
 			velocity = -toward.normalized() * SHOVE * 1.6
 			_reel = 0.18
 		blocked.emit()

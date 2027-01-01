@@ -15,6 +15,13 @@ const STAYS := {
 	"UnderStairChandler": true, "UnderStairBearers": true, "BurntKeepCaptain": true, "BurntKeepQuartermaster": true,
 	"HollowKing": true, "HollowOther": true,
 }
+## Of those, the bosses: too big to be thrown, so Ember gives way further instead (the rest - a spitter, a bellows
+## in the air - move her no more than any other blow on the shield would).
+const BIG := {
+	"Warden": true, "HeartwoodBeetle": true, "HeartwoodBroodless": true, "AeriePatches": true, "AerieHush": true,
+	"UnderStairChandler": true, "UnderStairBearers": true, "BurntKeepCaptain": true, "BurntKeepQuartermaster": true,
+	"HollowKing": true, "HollowOther": true,
+}
 ## Those that fly: no weight pulls them down while they reel, and no brink matters.
 const FLIES := {"Moth": true, "WorldWisp": true}
 const TIME := 0.34           # seconds it reels
@@ -53,9 +60,17 @@ static func striker(ember: Node3D, from: Vector3) -> CharacterBody3D:
 
 
 static func stays(b: Node) -> bool:
+	return _is(b, STAYS)
+
+
+static func big(b: Node) -> bool:
+	return _is(b, BIG)
+
+
+static func _is(b: Node, names: Dictionary) -> bool:
 	var s: Script = b.get_script() as Script
 	while s != null:
-		if STAYS.has(String(s.get_global_name())):
+		if names.has(String(s.get_global_name())):
 			return true
 		s = s.get_base_script()
 	return false
