@@ -281,9 +281,10 @@ func tolle_lead() -> String:
 # ---------------------------------------------------------------- things nobody mentions
 
 func _story() -> void:
-	# Granny Iseult by her bench at the pond (standing in front of it, not in it)
-	WorldProps.bench(v, 29.0, 20.0, -2.2)
-	granny = v.villager(29.0 + sin(-2.2) * 0.85, 20.0 + cos(-2.2) * 0.85, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
+	# Granny Iseult on her bench at the pond, with room beside her
+	var seat: Seat = WorldProps.bench(v, 29.0, 20.0, -2.2).get_node("Seat")
+	var her: Vector2 = Vector2(29.0, 20.0) + Vector2(cos(-2.2), -sin(-2.2)) * 0.42 + Vector2(sin(-2.2), cos(-2.2)) * 0.27
+	granny = v.villager(her.x, her.y, -2.2, {"robe": Color(0.45, 0.42, 0.52), "hair": Color(0.90, 0.90, 0.88), "hat": "hood", "scale": 0.92}, [
 		Villager.by_story([
 			["night", "Granny Iseult: \"I don't sleep much, so I sit here and look at the Roost. Some nights a tall man stands under the tree. He never moves. I don't go near him, and you shouldn't either.\""],
 			["breath", "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\""],
@@ -291,6 +292,8 @@ func _story() -> void:
 			["", "Granny Iseult: \"Come and sit with me, Ember. My eyes are tired, and the pond is nice to look at.\""]]),
 	])
 	granny.trader = "iseult"
+	granny.seat_on(Seat.HIGH)
+	seat.taken = [0.42]
 	# Pip's slate
 	var slate := WorldProps.body(v, WorldProps.gnd(v, -17.9, -1.2), 1.9)
 	WorldProps.box(slate, Vector3(0.9, 0.7, 0.05), Vector3(0, 0.42, 0), Mats.toon(Color(0.20, 0.22, 0.26), {"outline": 0.012}), Vector3(-0.3, 0, 0), false, 0.0)

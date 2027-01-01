@@ -262,11 +262,16 @@ static func crates(area: Node3D, x: float, z: float, n: int = 2) -> void:
 	bake(b)          # (a stack is one or two draws, not four)
 
 
-static func bench(area: Node3D, x: float, z: float, yaw: float) -> void:
+## A plank bench to sit on (Seat: its front is local +z).
+static func bench(area: Node3D, x: float, z: float, yaw: float) -> StaticBody3D:
 	var b := body(area, gnd(area, x, z), yaw)
 	box(b, Vector3(1.6, 0.09, 0.42), Vector3(0, 0.42, 0), mat("pale_wood"))
 	for sx: float in [-0.65, 0.65]:
 		box(b, Vector3(0.1, 0.42, 0.36), Vector3(sx, 0.20, 0), mat("wood"), Vector3.ZERO, false)
+	var s := Seat.new()
+	s.name = "Seat"
+	b.add_child(s)
+	return b
 
 
 ## A two-wheeled hand cart, optionally loaded with sacks and crates.

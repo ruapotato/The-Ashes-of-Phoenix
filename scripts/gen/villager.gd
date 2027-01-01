@@ -33,6 +33,7 @@ var _wander_t := 0.0
 var _stride := 0.0
 var _idle := 0.0
 var minds := true             # turns to Ember when she is near (not while busy with something)
+var seat_h := 0.0             # > 0: sitting on something this high (metres), its front edge at their feet (see seat_on)
 var style: Dictionary = {}    # their whole look, nothing left out (FolkLooks.full)
 var tall := 1.75              # metres to the crown
 var _skel: Skeleton3D
@@ -412,7 +413,79 @@ const SAYS: Array = [
 ]
 
 
+## Sits them down on a bench (or anything `h` metres high) that is behind where they stand now: they stay put, facing
+## the way they face, and only their head turns to whoever comes.
+func seat_on(h: float) -> void:
+	seat_h = h
+	minds = false
+	routine = []
+	_rest_yaw = rotation.y
+	_pose()
+
+
+## Sitting: hips down and back over the seat, thighs level, shins down to the ground, hands in the lap.
+func _pose_seated() -> void:
+	var m: Dictionary = _m
+	var sc: float = m["scale"]
+	var leg: float = m["leg"]
+	var body: float = m["body"]
+	var t: float = _t + _seed
+	var breath: float = sin(t * 1.7)
+	var stoop: float = style["stoop"]
+	var thigh: float = FolkMesh.THIGH * leg
+	var hips := Vector3(0.0, (seat_h + 0.075) / sc, -0.27 / sc)
+	var hb := Basis.from_euler(Vector3(-0.10, 0.0, 0.0))             # (the seat tips the pelvis back a little)
+	var cb: Basis = hb * Basis.from_euler(Vector3(0.18 + stoop * 0.6 + 0.010 * breath + 0.02 * _gest * sin(t * 1.3), 0.05 * _look_yaw, 0.0))
+	var chest: Vector3 = hips + hb * Vector3(0, FolkMesh.CHEST_Y * body, 0)
+	_skel.set_bone_pose_position(FolkMesh.HIPS, hips)
+	_skel.set_bone_pose_rotation(FolkMesh.HIPS, hb.get_rotation_quaternion())
+	_skel.set_bone_pose_rotation(FolkMesh.CHEST, (hb.inverse() * cb).get_rotation_quaternion())
+	var nod: float = _gest * (0.05 * sin(t * 2.9) + 0.03 * sin(t * 4.7))
+	var hd := Basis.from_euler(Vector3(_look_pitch + nod + 0.012 * sin(t * 0.7) - 0.10, _look_yaw + 0.05 * sin(t * 0.31) * (1.0 - _gest), 0.035 * sin(t * 0.53)))
+	if _head.rotation != Vector3.ZERO:
+		hd = Basis.from_euler(_head.rotation)
+	_skel.set_bone_pose_rotation(FolkMesh.HEAD, (cb.inverse() * hd).get_rotation_quaternion())
+	for i in 2:
+		var sx: float = 1.0 if i == 0 else -1.0
+		var b: int = FolkMesh.LEG_L + i * 3
+		var at: Vector3 = _j[b + 2]
+		var top: Vector3 = hips + hb * (_j[b] - _j[FolkMesh.HIPS])
+		var foot := Vector3(at.x * 1.25, at.y, hips.z + thigh * (0.93 if i == 0 else 0.86))
+		var knee: Vector3 = _bend(top, foot, thigh, FolkMesh.SHIN * leg, Vector3(sx * 0.12, 0.6, 1))
+		var side := Vector3(cos(sx * 0.10), 0, -sin(sx * 0.10))
+		var tb: Basis = _aim(knee - top, side)
+		var sb: Basis = _aim(foot - knee, side)
+		_skel.set_bone_pose_rotation(b, (hb.inverse() * tb).get_rotation_quaternion())
+		_skel.set_bone_pose_rotation(b + 1, (tb.inverse() * sb).get_rotation_quaternion())
+		_skel.set_bone_pose_rotation(b + 2, (sb.inverse() * Basis.from_euler(Vector3(0, sx * 0.10, 0))).get_rotation_quaternion())
+	if style["staff"] or style["stick"]:         # it leans on her knee, its foot out to the side
+		var tip: float = 0.22
+		var grip := Vector3(-float(m["arm_x"]) - 0.10, _j[FolkMesh.PROP].y * cos(tip), hips.z + thigh * 0.80)
+		_skel.set_bone_pose_position(FolkMesh.PROP, grip)
+		_skel.set_bone_pose_rotation(FolkMesh.PROP, Quaternion(Vector3.BACK, tip))
+	var ua: float = FolkMesh.UPPER * float(m["arm"])
+	var fa: float = FolkMesh.FORE * float(m["arm"])
+	for i2 in 2:
+		var sx2: float = 1.0 if i2 == 0 else -1.0
+		var b2: int = FolkMesh.ARM_L + i2 * 2
+		var sh: Vector3 = chest + cb * (_j[b2] - _j[FolkMesh.CHEST])
+		# one hand over the other in her lap, on her thighs
+		var wrist := Vector3(sx2 * 0.045 + 0.02, hips.y + 0.13 + (0.012 if i2 == 0 else 0.0), hips.z + thigh * (0.52 if i2 == 0 else 0.46))
+		var pole := Vector3(sx2 * 0.8, -0.3, -0.6)
+		if _gest > 0.0:                  # a hand lifts a little off her lap as she talks
+			var k: float = _gest * smoothstep(0.0, 0.3, sin(t / 2.3 * PI) * 0.5 + 0.5) * (1.0 if i2 == int(_seed) % 2 else 0.0)
+			wrist += Vector3(sx2 * 0.05, 0.10, 0.06) * k
+		var elbow: Vector3 = _bend(sh, wrist, ua, fa, pole)
+		var ab: Basis = _aim(elbow - sh, Vector3.RIGHT)
+		var fb: Basis = _aim(wrist - elbow, Vector3.RIGHT)
+		_skel.set_bone_pose_rotation(b2, (cb.inverse() * ab).get_rotation_quaternion())
+		_skel.set_bone_pose_rotation(b2 + 1, (ab.inverse() * fb).get_rotation_quaternion())
+
+
 func _pose() -> void:
+	if seat_h > 0.0:
+		_pose_seated()
+		return
 	var m: Dictionary = _m
 	var hip: float = m["hip"]
 	var body: float = m["body"]

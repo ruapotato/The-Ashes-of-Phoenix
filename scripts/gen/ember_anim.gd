@@ -41,6 +41,7 @@ const HOLD_W := 0.06
 const FLIP_FROM := 0.12                    # the backflip's turn: when it starts and ends (s)
 const FLIP_TO := 0.46
 const ARM_KEYS: Array[String] = ["a0", "e0", "a1", "e1", "sw"]
+const SIT_HOLD := 0.55                     # "sit": how long she takes to sit down (and the moment it is held at)
 const FIDGET_GAP := Vector2(6.0, 8.5)      # seconds of standing still before she fidgets
 
 
@@ -356,7 +357,7 @@ func _cancel_act() -> void:
 
 
 func _start_act(action: String) -> void:
-	if (_act == "sleep" or _act == "wake") and not _act_cancel and action in ["talk", "read", "flicktalk", "look", "flick", "stretch", "blade", "hip", "item", "use"]:
+	if (_act == "sleep" or _act == "wake" or _act == "sit") and not _act_cancel and action in ["talk", "read", "flicktalk", "look", "flick", "stretch", "blade", "hip", "item", "use"]:
 		return                    # people can talk to her as much as they like
 	if _act == "chest" and not _act_cancel and action in ["item", "talk", "read", "flicktalk"]:
 		_queued = action
@@ -408,6 +409,10 @@ func _start_act(action: String) -> void:
 			_act_w = 1.0
 			_act_out = 0.30
 			_act_blend = 0.10
+		"sit":
+			_act_hold = SIT_HOLD      # she sits until release(), and then gets up
+			_act_fade = 0.12
+			_act_out = 0.22
 		"ledge":
 			_act_hold = 0.30          # she hangs there until release() (or drop_act())
 			_act_fade = 0.05
@@ -674,6 +679,18 @@ func _build(action: String) -> Array:
 				[2.25, {"hp": V(0.0, -0.12, -0.01), "hr": V(0.05, 0.0, 0.0), "tr": V(0.14, 0.0, 0.0), "hd": V(-0.06, 0.0, 0.0), "lg": V(-0.3, -0.3), "kn": V(0.5, 0.5), "to": V(0.0, 0.0)}.merged(limp2), "out"],
 				[2.55, {"lg": V(0.0, 0.0), "kn": V(0.0, 0.0), "to": V(0.0, 0.0)}],
 			])
+		"sit":            # down onto a bench behind her, hands on her knees; held until release(), then up again (Seat)
+			var seated: Dictionary = _seated()
+			return _fill([
+				[0.0, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+				[0.24, {"hp": V(0.0, -0.26, -0.14), "tr": V(0.34, 0.0, 0.0), "hd": V(-0.14, 0.0, 0.0), "fk": V(1.0), "lg": V(-0.95, -0.90), "kn": V(1.25, 1.20), "to": V(0.0, 0.0),
+					"a0": V(-0.45, 0.0, 0.30), "e0": V(-0.55), "a1": V(-0.45, 0.0, -0.30), "e1": V(-0.55)}, "out"],
+				[SIT_HOLD, seated, "in"],
+				[SIT_HOLD + 0.05, seated],
+				[SIT_HOLD + 0.33, {"hp": V(0.0, -0.24, -0.08), "tr": V(0.42, 0.0, 0.0), "hd": V(-0.18, 0.0, 0.0), "fk": V(1.0), "lg": V(-0.90, -0.95), "kn": V(1.25, 1.30), "to": V(0.0, 0.0),
+					"a0": V(-0.50, 0.0, 0.24), "e0": V(-0.70), "a1": V(-0.50, 0.0, -0.24), "e1": V(-0.70)}, "out"],
+				[SIT_HOLD + 0.62, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
+			])
 		"step_up":        # an edge no higher than her shins: one knee up, and over
 			return _fill([
 				[0.0, {"lg": V(-0.3, 0.1), "kn": V(0.5, 0.4)}],
@@ -739,6 +756,13 @@ func _build(action: String) -> Array:
 				[0.55, {"lg": V(0.0, 0.0), "kn": V(0.1, 0.1)}],
 			])
 	return []
+
+
+## Sitting on a seat SIT_SEAT high whose front edge is at her toes' line less a little: hips down and back over it, thighs
+## level, shins straight down to the ground, hands resting on her knees.
+func _seated() -> Dictionary:
+	return {"hp": V(0.0, -0.44, -0.33), "tr": V(0.08, 0.0, 0.0), "hd": V(0.02, 0.0, 0.0), "fk": V(1.0), "lg": V(-1.50, -1.44), "kn": V(1.50, 1.40), "to": V(0.0, 0.0),
+		"a0": V(-0.36, 0.0, 0.12), "e0": V(-0.62), "a1": V(-0.36, 0.0, -0.12), "e1": V(-0.62), "sw": V(0.9)}
 
 
 func _abed() -> Dictionary:
