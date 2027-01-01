@@ -452,8 +452,8 @@ func _bars_() -> void:
 				return
 			if bar_plate.down and bar_plate2.down:
 				mark("bars")
-				_move_door(bar_door, true)
-				tell("One of you is standing on each side of the bars. The far door opens and stays open.\n---\nFlick: \"I waved at the other you, and she waved back!\"")
+				Reveal.show(self, bar_door.global_position, func() -> void: _move_door(bar_door, true))
+				tell("Flick: \"I waved at the other you, and she waved back!\"")
 			elif once("one_plate"):
 				Sfx.play("stone", -9.0, 1.3)
 				tell("The far door shakes, but it does not open.\n---\nFlick: \"It moved! It nearly opened!\""))
@@ -622,7 +622,7 @@ func _font() -> void:
 	dress_room("shrine", 11, [Vector3(7.4, 0, -76.6), Vector3(7.4, 0, -101.6), Vector3(12.6, 0, -95)])
 	pots([Vector3(-11.4, Y2, -94.6), Vector3(10.4, Y2, -80.0)])
 	_say("shrine", "This looks like the shrine under the lake, but there is no water in it.")
-	_pack("shrine", "shrine", [["m", Vector3(-3, Y2 + 3, -84)], ["stilt", Vector3(2.0, Y2 + 0.1, -86.0)]], func() -> bool: return player().global_position.x < ALCOVE_X)
+	_pack("shrine", "shrine", [["m", Vector3(-3, Y2 + 3, -84)], ["stilt", Vector3(2.0, Y2 + 0.1, -86.0)]], func() -> bool: return player().global_position.x < ALCOVE_X, true)
 
 
 ## At its top the pillar leans over into the stream; and the stream keeps to its own middle.
@@ -684,8 +684,7 @@ func _open_font(at_once: bool) -> void:
 	if at_once:
 		_set_door(font_door, true)
 	else:
-		_move_door(font_door, true)
-		tell("The wall behind you folds up, and a door opens in front of you.")
+		Reveal.show(self, font_door.global_position, func() -> void: _move_door(font_door, true))
 	# one leaf of the wall comes out, for good
 	for n in R("shrine").node.get_children():
 		if n is StaticBody3D and n.has_meta("leaf"):

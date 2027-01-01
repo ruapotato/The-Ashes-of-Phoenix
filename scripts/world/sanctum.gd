@@ -73,6 +73,7 @@ var _sentinel: Warden
 var _sentinel_shed := false
 var _door_bed: StaticBody3D
 var _door_under: StaticBody3D
+var _under_moth_foe: Variant = null      # the undercroft's moth, hanging still until that one is down
 var _under_first: Variant = null         # the undercroft's first kiln guard; when it is down the moth comes
 var _under_moth := false
 var _span_hot := true
@@ -348,8 +349,7 @@ func _kindle(id: String) -> void:
 		_progress += 1
 		if _progress == ORDER.size():
 			mark("r1")
-			_move_door(_door_riddle, true)
-			GameState.show_message("All four fires are burning. In the west wall, a stone door sinks into the floor.")
+			Reveal.show(self, _door_riddle.global_position, func() -> void: _move_door(_door_riddle, true))
 			GameState.set_objective("Look around the Sanctum")
 	else:
 		for k: String in _braziers:
@@ -421,15 +421,15 @@ func _build_cinders() -> void:
 	var floor_: Rect2 = _rect(-41, -15.5, -13, -41)
 	_add_fight("cinders", floor_, [_door_riddle, _door_cellar], func() -> Array:
 		_trial_state = 1
+		return wake("cinders"),
+	func() -> void:
+		_trial_state = 2
+		Reveal.show(self, _key1.global_position + Vector3(0, 0.5, 0), func() -> void: _reveal(_key1, true))
+		GameState.show_message("Flick: \"Look, there's another chest up on that block. There's a doorway up there too, but no stairs.\""), func() -> Array:
 		var small: Array = [_foe("cinderling", _spot(floor_, 0.10, 0.62, 0.3)), _foe("cinderling", _spot(floor_, 0.12, -0.62, 0.3)), _foe("moth", _spot(floor_, 0.12, 0.0, 3.4))]
 		var urn: EliteKiln = _kiln(_spot(floor_, -0.12, 0.10, 0.1), _ring_in(floor_), true)
 		urn.hold_back(small)
-		return small + [urn],
-	func() -> void:
-		_trial_state = 2
-		_reveal(_key1)
-		GameState.show_message("That was the last cinder. The doors open again, and a chest has appeared in the middle of the hall.")
-		GameState.show_message("Flick: \"Look, there's another chest up on that block. There's a doorway up there too, but no stairs.\""))
+		return small + [urn])
 
 
 # ------------------------------------------------------------------ 4. potter's cellar (optional)
@@ -461,7 +461,7 @@ func _build_cellar() -> void:
 		s.value = 5
 		s.position = p
 		_root.add_child(s)
-	_triggers.append([_rect(-33, -12, 4, -11), func() -> void: _foe("moth", Vector3(-22, 3.2, 0.0)), false])
+	_lurk(_rect(-33, -12, 4, -11), [["moth", Vector3(-22, 3.2, 0.0)]])
 	# shelves of jars along both sides, and the potter's own things: a wheel, a trough of clay, a kiln long out
 	for z: float in [-9.7, -5.3, -1.4]:
 		_shelf(Vector3(-32.6, 0, z))
@@ -663,9 +663,9 @@ func _reach(id: String) -> void:
 		for k: String in _urns:
 			(_urns[k] as Interactable).enabled = false
 		give_key("urn")
-		_move_door(_door_run, true)
 		Sfx.play("pickup", -6.0, 0.8)
-		GameState.show_message("You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall.")
+		GameState.show_message("You reach in and find a SMALL KEY!")
+		Reveal.show(self, _door_run.global_position, func() -> void: _move_door(_door_run, true))
 	else:
 		GameState.show_message("There is no key in this urn. A cinderling jumps out of it!")
 		_foe("cinderling", it.global_position + (AVIARY - it.global_position).normalized() * 1.4 * Vector3(1, 0, 1) - Vector3(0, 0.8, 0))
@@ -735,15 +735,17 @@ func _build_roost() -> void:
 		GameState.set_objective("See what's across the Broken Span"))
 	fight_pots("roost", [Vector3(14.0, 0, -49.6), Vector3(14.0, 0, -56.0), Vector3(24.6, 0, -41.0), Vector3(33.4, 0, -41.0), Vector3(40.0, 0, -54.0)], _how("roost"))
 	_add_fight("roost", _rect(13.5, 41, -42.5, -68), [_lock2], func() -> Array:
-		_brute = _foe("brute", Vector3(27, 0.6, -59.0)) as Cinderling
-		_brute.sight = 40.0
+		wake("roost")
 		_brute_shed = false
 		GameState.show_message("The door slams shut. In the middle of the room, a pile of hot rock stands up.\n\nIt is a CINDER BRUTE. It is slow, but it is very strong.")
 		return [_brute],
 	func() -> void:
-		_reveal(_plume_chest)
-		_move_door(_door_roost_exit, true)
-		GameState.show_message("The Cinder Brute falls apart. Both doors open, and something is burning on the platform."))
+		Reveal.show(self, _plume_chest.global_position + Vector3(0, 0.5, 0), func() -> void:
+			_reveal(_plume_chest, true)
+			_move_door(_door_roost_exit, true)), func() -> Array:
+		_brute = _foe("brute", Vector3(27, 0.6, -59.0)) as Cinderling
+		_brute.sight = 40.0
+		return [_brute])
 
 
 # ------------------------------------------------------------------ 7. the broken span (glide both ways)
@@ -810,7 +812,7 @@ func _build_span() -> void:
 	_triggers.append([_rect(-12, 12, -43, -52), func() -> void:
 		if not GameState.has_item("phoenix_plume"):
 			GameState.show_message("Flick: \"That's a really long way across, and a really long way down. You can't jump that far.\""), false])
-	_triggers.append([_rect(-12, 12, -59, -75), func() -> void: _foe("moth", Vector3(-4, 3.4, -68)), false])
+	_lurk(_rect(-12, 12, -59, -75), [["moth", Vector3(-4, 3.4, -68)]])
 
 
 ## A raised ledge at a pit's edge with a ramp up to it, and a gold feather pointing the way to leap.
@@ -870,9 +872,11 @@ func _build_niche() -> void:
 		_stash(_shard_chest)
 		var floor_: Rect2 = _rect(-41, -15.5, -43, -71)
 		_add_fight("niche", floor_, [_door_niche], func() -> Array:
-			return [_kiln(_spot(floor_, -0.05, 0.05, 0.1), _ring_in(floor_)), _foe("cinderling", _spot(floor_, 0.0, -0.55, 0.3)), _foe("moth", _spot(floor_, 0.20, -0.30, 3.2))],
+			return wake("niche"),
 		func() -> void:
-			_reveal(_shard_chest))
+			Reveal.show(self, _shard_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _reveal(_shard_chest, true)),
+		func() -> Array:
+			return [_kiln(_spot(floor_, -0.05, 0.05, 0.1), _ring_in(floor_)), _foe("cinderling", _spot(floor_, 0.0, -0.55, 0.3)), _foe("moth", _spot(floor_, 0.20, -0.30, 3.2))])
 
 
 # ------------------------------------------------------------------ 10. the undercroft (lower level)
@@ -950,17 +954,25 @@ func _build_undercroft() -> void:
 	var floor_: Rect2 = _rect(-71, -45.5, -46, -73)
 	_add_fight("undercroft", floor_, [_door_bed], func() -> Array:
 		GameState.show_message("Flick: \"I don't like it down here. It's so cold. And I don't think we're alone.\"")
-		# one of them comes at once, with company; the other sees how that goes
-		# (and the moth keeps out of it until the first has fallen: with three hearts, one thing at a time. See _process)
-		_under_first = _kiln(_spot(floor_, -0.05, 0.1, -4.4), _ring_in(floor_))
 		_under_moth = false
+		var all: Array = wake("undercroft")
+		# (the moth is there, hanging still under the vault, and keeps out of it until the first has fallen: see _process)
+		if is_instance_valid(_under_moth_foe):
+			all.erase(_under_moth_foe)
+			FoeKit.hold(_under_moth_foe, true)
+		return all,
+	func() -> void:
+		Reveal.show(self, _door_under.global_position, func() -> void: _move_door(_door_under, true))
+		GameState.set_objective("See where the stairs go"),
+	func() -> Array:
+		# one of them comes at once, with company; the other sees how that goes
+		# (with three hearts, one thing at a time)
+		_under_first = _kiln(_spot(floor_, -0.05, 0.1, -4.4), _ring_in(floor_))
 		var first: Array = [_under_first, _foe("cinderling", _spot(floor_, -0.2, -0.45, -4.2))]
 		var second: EliteKiln = _kiln(_spot(floor_, -0.45, 0.45, -4.4), _ring_in(floor_))
 		second.hold_back([_under_first, _under_first])        # (it gets up when one or none of these is left: so, when that one falls)
-		return first + [second],
-	func() -> void:
-		_move_door(_door_under, true)
-		GameState.set_objective("See where the stairs go"))
+		_under_moth_foe = _foe("moth", _spot(floor_, 0.1, 0.0, -1.1))
+		return first + [second, _under_moth_foe])
 
 
 # ------------------------------------------------------------------ 11. the stair of ash (lower level up to the balcony)
@@ -1034,11 +1046,8 @@ func _build_gallery() -> void:
 	_stone_bird(Vector3(-3.6, 0, -98.6), 0.0, 3.6)
 	_stone_bird(Vector3(3.6, 0, -98.6), 0.0, 3.6)
 	pots([Vector3(-10.6, 0, -77.4), Vector3(10.6, 0, -77.4), Vector3(-10.6, 0, -98.6), Vector3(-9.8, 0, -98.9), Vector3(11.0, 0, -94.6)])
-	_triggers.append([_rect(-12, 12, -77.5, -100), func() -> void:
-		_foe("cinderling", Vector3(-8.6, 0.3, -96))
-		_foe("cinderling", Vector3(8.6, 0.3, -94))
-		_foe("moth", Vector3(0, 3.6, -92))
-		GameState.show_message("Flick: \"That big door has a lock shaped like a feather! I've never seen a key like that.\""), false])
+	_lurk(_rect(-12, 12, -77.5, -100), [["cinderling", Vector3(-8.6, 0.3, -96)], ["cinderling", Vector3(8.6, 0.3, -94)], ["moth", Vector3(0, 3.6, -92)]], func() -> void:
+		GameState.show_message("Flick: \"That big door has a lock shaped like a feather! I've never seen a key like that.\""))
 
 
 # ------------------------------------------------------------------ 9. the flue (timed gate, key 3)
@@ -1101,7 +1110,7 @@ func _build_flue() -> void:
 				_part(_root, MeshKit.ring(0.34, 0.34, Vector2(0.06, 0.08), 12), _gold, Vector3(px, py, pz))
 	pots([Vector3(14.4, 0, -81.2), Vector3(37.0, 0, -81.2), Vector3(40.2, 0, -95.2), Vector3(36.9, 0, -95.2)])
 	# the moth nests on the near side: it is met on solid ground, not in the middle of the timed glide
-	_triggers.append([_rect(13, 29, -80, -96), func() -> void: _foe("moth", Vector3(21.0, 3.4, -88.6)), false])
+	_lurk(_rect(13, 29, -80, -96), [["moth", Vector3(21.0, 3.4, -88.6)]])
 
 
 ## A windlass on two posts, its chain gone up into the wall. (Solid.)
@@ -1228,6 +1237,7 @@ func _haul() -> void:
 	# the Span
 	eye.look_at_from_position(Vector3(5.2, 1.3, -55.9), Vector3(-12.5, -3.3, -55.5))
 	await get_tree().create_timer(0.35).timeout
+	Sfx.play("unlock", -5.0)
 	Sfx.play("flame", -2.0, 0.5)
 	var out := create_tween().set_parallel()
 	out.tween_property(_span_lava, "position:y", -4.75, 1.3).set_trans(Tween.TRANS_SINE)
@@ -1323,14 +1333,17 @@ func _build_crown() -> void:
 			_bird_recess(Vector3(sx * 18.98, 0, z), -sx * PI * 0.5)
 	fight_pots("crown", [Vector3(-17.9, 0, -112.4), Vector3(17.9, 0, -112.4), Vector3(-17.9, 0, -127.6), Vector3(17.9, 0, -127.6), Vector3(-17.9, 0, -120.0), Vector3(17.9, 0, -120.0)], _how("crown"))
 	_add_fight("crown", _rect(-19, 19, -104.5, -139), [_boss_door], func() -> Array:
-		_sentinel = SanctumSentinel.new()
+		wake("crown")
 		_sentinel_shed = false
-		_sentinel.position = Vector3(0, 0.1, -124.0)
-		_root.add_child(_sentinel)
 		GameState.show_message("The big door slams shut. At the other end of the hall, a stone pillar turns to look at you.\n\n%s. It has guarded this room for as long as anyone can remember." % BOSS)
 		GameState.show_message("Flick: \"It's so big! And there's fire coming out of the floor! Look out, Ember!\"")
 		return [_sentinel],
-	_on_boss_down)
+	_on_boss_down, func() -> Array:
+		# it stands at the far end of its hall, a pillar among pillars, until she walks in
+		_sentinel = SanctumSentinel.new()
+		_sentinel.position = Vector3(0, 0.1, -124.0)
+		_root.add_child(_sentinel)
+		return [_sentinel])
 
 
 func _on_boss_down() -> void:
@@ -1403,6 +1416,7 @@ func _process(delta: float) -> void:
 		if not t[2] and p.y > -3.0 and in_zone(t, 3, p):
 			t[2] = true
 			(t[1] as Callable).call()
+	_ready_fights(p)
 	for f: Dictionary in _fights:
 		var state: int = f["state"]
 		# (the way to the undercroft runs under the niche: a room is only entered on its own floor)
@@ -1438,12 +1452,18 @@ func _process(delta: float) -> void:
 					alive.append(_foe("cinderling", spot))
 			if f["id"] == "undercroft" and not _under_moth and not alive.is_empty() and not FoeKit.on_its_feet(_under_first):
 				_under_moth = true
-				alive.append(_foe("moth", _spot(f["rect"], 0.1, 0.0, -1.1)))
+				if FoeKit.on_its_feet(_under_moth_foe):
+					FoeKit.hold(_under_moth_foe, false)
+					alive.append(_under_moth_foe)
+				else:
+					alive.append(_foe("moth", _spot(f["rect"], 0.1, 0.0, -1.1)))
 			if f["id"] == "crown" and not _sentinel_shed and is_instance_valid(_sentinel) and _sentinel.hp > 0 and _sentinel.hp * 2 <= SanctumSentinel.HP:
 				# hurt past half, it calls two cinders out of the pyre bowls behind it
 				_sentinel_shed = true
 				for sx: float in [-9.8, 9.8]:
-					alive.append(_foe("cinderling", Vector3(sx, 0.4, -130.0 if p.z > -120.0 else -110.0)))
+					var out_of: Vector3 = Vector3(sx, 0.4, -130.0 if p.z > -120.0 else -110.0)
+					alive.append(_foe("cinderling", out_of))
+					FoeKit.puff_in(self, out_of + Vector3(0, 0.6, 0), Color(1.0, 0.5, 0.15), 22, 2.6, 0.24)
 			if alive.is_empty():
 				f["state"] = 2
 				var seal2: Array = f["seal"]

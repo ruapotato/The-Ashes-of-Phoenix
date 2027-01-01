@@ -12,6 +12,7 @@ var _wait := 0.0
 var _home := Vector3.ZERO
 var _wings: Array[Node3D] = []
 var _bite := 0.0
+var dormant := false      # hanging in its room before she comes in, wings slowly going (FoeKit.hold)
 
 
 func _init() -> void:
@@ -58,6 +59,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if hp <= 0:
 		return
 	hp -= dmg
+	dormant = false
 	if hp <= 0:
 		if randf() < 0.35:
 			var h := HeartPickup.new()
@@ -77,6 +79,11 @@ func _physics_process(delta: float) -> void:
 	_wings[1].rotation.z = -0.3 - flap * 0.7
 	var nix: Node3D = get_tree().get_first_node_in_group("player")
 	if nix == null:
+		return
+	if dormant:
+		# it hangs where it was put, turning a little
+		global_position = _home + Vector3(0, sin(_t * 1.3) * 0.12, 0)
+		rotation.y += delta * 0.4
 		return
 	var target: Vector3 = nix.global_position + Vector3(0, 1.0, 0)
 	var to: Vector3 = target - global_position

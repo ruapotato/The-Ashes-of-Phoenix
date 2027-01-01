@@ -205,6 +205,11 @@ func _fmt(p: Vector3) -> String:
 ## One physics frame. Reads and dismisses any message first (a tap of "interact" after a moment's
 ## reading), keeps the books, and spots deaths, lost hearts and being thrown back to a checkpoint.
 func tick() -> void:
+	# the camera has gone to look at something a riddle has opened: she stands still until it is back (the bot's clocks
+	# do not run meanwhile: nobody is stuck while watching)
+	while Reveal.busy > 0 and GameState.message_text == "":
+		release_all()
+		await get_tree().physics_frame
 	while GameState.message_text != "":
 		var t: String = GameState.message_text
 		if t != _last_msg:
@@ -335,7 +340,7 @@ func end_flare() -> void:
 func _foes() -> Array:
 	var out: Array = []
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if not is_instance_valid(e) or (e as Node).is_queued_for_deletion():
+		if not is_instance_valid(e) or (e as Node).is_queued_for_deletion() or (e as Node).get_meta("held", false):
 			continue
 		if e is Cinderling or e is Moth or e is ForgeSpitter or e is FoeElite:
 			out.append(e)
@@ -639,6 +644,13 @@ func walk_to(target: Vector3, tol: float = 0.35, fight_ok: bool = true, timeout:
 		if died:
 			release_all()
 			return false
+		if Reveal.busy > 0:
+			# the camera has gone to look at something that has just opened: she waits, as a player must
+			release_all()
+			await tick()
+			best_f = live
+			start += 1
+			continue
 		var d: Vector3 = _flat(target)
 		var dist: float = d.length()
 		if dist < tol:

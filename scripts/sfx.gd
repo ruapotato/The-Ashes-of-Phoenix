@@ -322,6 +322,25 @@ func _build() -> void:
 		var local: float = t - i * 0.14
 		var f: float = notes[i]
 		return (sin(TAU * f * t) * 0.6 + sin(TAU * f * 2.0 * t) * 0.25 + sin(TAU * f * 3.0 * t) * 0.1) * exp(-local * (3.0 if i == 3 else 9.0)) * 0.7)
+	# a riddle answered, somewhere a way opens: a quick glassy run upward that settles on a ringing chord
+	_make("unlock", 1.7, func(t: float) -> float:
+		var notes: Array[float] = [587.33, 739.99, 880.0, 1174.66, 1318.51, 1479.98]
+		var step := 0.085
+		var v: float = 0.0
+		for i in notes.size():
+			var local: float = t - i * step
+			if local < 0.0:
+				break
+			var f: float = notes[i]
+			var last: bool = i == notes.size() - 1
+			var tone: float = sin(TAU * f * local) * 0.55 + sin(TAU * f * 2.0 * local) * 0.18 + sin(TAU * f * 3.01 * local) * 0.07
+			v += tone * exp(-local * (2.6 if last else 11.0)) * minf(local * 250.0, 1.0)
+		# under the last note, the chord it belongs to, swelling softly and dying away
+		var held: float = t - (notes.size() - 1) * step
+		if held > 0.0:
+			for f2: float in [587.33, 880.0, 1174.66]:
+				v += sin(TAU * f2 * held) * 0.12 * minf(held * 8.0, 1.0) * exp(-held * 2.2)
+		return v * 0.55 * smoothstep(1.7, 1.45, t))
 	# door / stone grinding
 	var lp2 := [0.0]
 	_make("stone", 0.9, func(t: float) -> float:

@@ -192,6 +192,15 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 			h.position = Vector3(-20.4, LOW, -32.0 + sz)
 			add_child(h)
 	var inside: bool = R("court").has(ember.global_position, 0.2)
+	if beetle_state == 0 and not is_instance_valid(beetle) and here != "" and R(here).near.has("court"):
+		# it is there on its floor, head down, from before she can see in
+		beetle = HeartwoodBeetle.new()
+		beetle.arena = Vector3(0, LOW, -32)
+		beetle.arena_r = 11.6
+		beetle.position = Vector3(3.0, LOW + 0.1, -32)
+		add_child(beetle)
+		beetle.died.connect(_on_beetle_down)
+		FoeKit.hold(beetle, true)
 	match beetle_state:
 		0:
 			if inside and R("court").has(ember.global_position, -2.0) and GameState.message_text == "":
@@ -202,12 +211,14 @@ func _tick_beetle(ember: EmberPlayer) -> void:
 		1:
 			if _beetle_pending and GameState.message_text == "":
 				_beetle_pending = false
-				beetle = HeartwoodBeetle.new()
-				beetle.arena = Vector3(0, LOW, -32)
-				beetle.arena_r = 11.6
-				beetle.position = Vector3(3.0, LOW + 0.1, -32)
-				add_child(beetle)
-				beetle.died.connect(_on_beetle_down)
+				if not is_instance_valid(beetle):
+					beetle = HeartwoodBeetle.new()
+					beetle.arena = Vector3(0, LOW, -32)
+					beetle.arena_r = 11.6
+					beetle.position = Vector3(3.0, LOW + 0.1, -32)
+					add_child(beetle)
+					beetle.died.connect(_on_beetle_down)
+				FoeKit.hold(beetle, false)
 			elif not _beetle_pending and not inside:
 				beetle_state = 0             # she fell, and rose again outside: it starts over
 				if is_instance_valid(beetle):
@@ -222,9 +233,11 @@ func _on_beetle_down() -> void:
 		var h := HeartPickup.new()
 		add_child(h)
 		h.global_position = Vector3(cos(k * 2.1) * 1.6, LOW, -32 + sin(k * 2.1) * 1.6)
-	for d: StaticBody3D in [_court_in, _court_out, _court_south]:
-		_move_door(d, true)
-	tell("The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south.\n---\nFlick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
+	_move_door(_court_in, true)
+	Reveal.show(self, _court_out.global_position, func() -> void:
+		_move_door(_court_out, true)
+		_move_door(_court_south, true))
+	tell("The beetle folds its legs and lies still.\n---\nFlick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
 
 
 func _first_nest() -> void:
@@ -295,9 +308,9 @@ func _turn_tap1() -> void:
 	mark("tap1")
 	_spin(_tap1_node)
 	HeartwoodProps.tap_stream(_tap1_node)
-	_move_door(door_nest, true)
+	Reveal.show(self, door_nest.global_position, func() -> void: _move_door(door_nest, true))
 	_flow()
-	_unclench(false)
+	_unclench_shown("tap1")
 	tell("The tap is stuck, but you pull hard, and it turns.\n\nThe whole root shakes. Then golden sap starts to climb up the wall behind you.\n\nThe SAP IS RUNNING.\n---\nFlick: \"I can hear it filling the cistern! And some of it is going all the way up the tree!\"")
 	GameState.set_objective("Find out how to wake the tree")
 
@@ -342,8 +355,8 @@ func _on_cell_lamp() -> void:
 	mark("lamps")
 	_cell_chest()
 	_watch_chests(self)
-	_move_door(door_cell, true)
-	tell("You hatch in a burst of fire, and all four lamps light up.\n\nA door opens in the east wall.\n---\nFlick: \"You went under a wall! Inside an egg! That was amazing. Nobody at home is going to believe me.\"")
+	Reveal.show(self, door_cell.global_position, func() -> void: _move_door(door_cell, true))
+	tell("You hatch in a burst of fire, and all four lamps light up.\n---\nFlick: \"You went under a wall! Inside an egg! That was amazing. Nobody at home is going to believe me.\"")
 
 
 func _cell_chest() -> void:
@@ -360,6 +373,11 @@ func _flow() -> void:
 
 func _unclench(_at_once: bool) -> void:
 	pass
+
+
+## The knot a riddle has just loosened, far off: shown as it goes (HeartwoodSapworks knows where the knots are).
+func _unclench_shown(_which: String) -> void:
+	_unclench(false)
 
 
 func _restore_roots() -> void:

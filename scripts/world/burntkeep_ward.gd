@@ -385,8 +385,8 @@ func _touch_thing(i: int) -> void:
 	_show_things()
 	if hand == "" and things == THINGS:
 		mark("shadows")
-		_open_locker(false)
-		tell("The key locker clicks open.\n---\nFlick: \"You did it! Everything is back in its place.\"")
+		Reveal.show(self, _locker.global_position + Vector3(0, 0.8, 0), func() -> void: _open_locker(false))
+		tell("Flick: \"You did it! Everything is back in its place.\"")
 	elif hand == "" and not things.has(""):
 		# five things on five shelves, and not the right five: how many are where the fire knew them
 		var fit := 0

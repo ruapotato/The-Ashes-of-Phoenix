@@ -323,14 +323,14 @@ func _kites_done(at_once: bool) -> void:
 		_net.visible = false
 		_show_chest(chest_k3, true)
 		return
-	Sfx.play("quest", -4.0)
-	var tw := create_tween()
-	tw.tween_property(_net, "position:y", D2 + 0.1, 1.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	tw.tween_callback(func() -> void:
-		_net.visible = false
-		_show_chest(chest_k3, true)
-		FoeKit.puff_in(self, _net.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 20, 2.5, 0.2))
-	tell("All five strings hum the same note. Something opens above you.\n---\nFlick: \"Now all five kites are in the right place!\"")
+	Reveal.show(self, _net.global_position, func() -> void:
+		var tw := create_tween()
+		tw.tween_property(_net, "position:y", D2 + 0.1, 1.4).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func() -> void:
+			_net.visible = false
+			_show_chest(chest_k3, true)
+			FoeKit.puff_in(self, _net.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 20, 2.5, 0.2)), 2.4)
+	tell("Flick: \"Now all five kites are in the right place!\"")
 
 
 # ====================================================================== the sail loft: weight against sail
@@ -547,15 +547,19 @@ func _tick_dry(ember: EmberPlayer) -> void:
 	if done("patches"):
 		return
 	var inside: bool = here == "dry" and ember.global_position.z < -18.9
-	if dry_state == 0 and inside and GameState.message_text == "":
-		dry_state = 1
-		_move_door(dry_in, false)
+	if dry_state == 0 and not is_instance_valid(patches) and here != "" and R(here).near.has("dry"):
+		# it hangs among the others to dry, as still as they are, from before she can see in
 		patches = AeriePatches.new()
 		patches.home = DRY
 		patches.vents = dry_vents
 		patches.position = DRY + Vector3(0, 0, -7.0)
 		add_child(patches)
 		patches.died.connect(_on_patches_down)
+		FoeKit.hold(patches, true)
+	if dry_state == 0 and inside and GameState.message_text == "" and is_instance_valid(patches):
+		dry_state = 1
+		_move_door(dry_in, false)
+		FoeKit.hold(patches, false)
 		tell("One of the sails that are hanging here to dry has eyes painted on it.\n\nIts string goes tight.\n---\nOLD PATCHES\nAn old practice kite that nobody ever brought home.\n---\nFlick: \"It goes up wherever the wind goes up!\"")
 	elif dry_state == 1 and (here != "dry" or ember.global_position.z > -16.9) and not ember.hatching:
 		dry_state = 0

@@ -118,11 +118,16 @@ func release_all() -> void:
 
 
 func busy() -> bool:
-	return GameState.message_text != ""
+	return GameState.message_text != "" or Reveal.busy > 0      # (reading, or watching something open far off)
 
 
 ## One physics frame. Everything the bot sees, it sees here.
 func step() -> void:
+	# the camera has gone to look at something a riddle has opened: she stands still until it is back (the bot's clocks
+	# do not run meanwhile: nobody is stuck while watching)
+	while Reveal.busy > 0 and GameState.message_text == "":
+		release_all()
+		await get_tree().physics_frame
 	for a: String in _taps.keys():
 		_taps[a] = int(_taps[a]) - 1
 		if int(_taps[a]) <= 0:
@@ -514,7 +519,7 @@ func forage(all: bool = false) -> void:
 func foes(radius: float) -> Array:
 	var out: Array = []
 	for e: Node in get_tree().get_nodes_in_group("enemy"):
-		if not is_instance_valid(e) or e.is_queued_for_deletion():
+		if not is_instance_valid(e) or e.is_queued_for_deletion() or e.get_meta("held", false):       # (still, waiting in their room: not yet a fight)
 			continue
 		var n := e as Node3D
 		if n is Warden and (n as Warden).hp <= 0:
@@ -816,7 +821,7 @@ func _walk() -> void:
 		mark = messages.size()
 		await use(s._braziers["flame"]["inter"], "brazier of flame")
 		await settle(60)
-		ok(s._progress == 4 and door_open(s._door_riddle) and told(mark), "riddle 1 solved: the west door opens")
+		ok(s._progress == 4 and door_open(s._door_riddle) and not told(mark), "riddle 1 solved: the west door opens, shown and not told")
 		await snap("riddle 1 solved", PI / 2.0, -0.2)
 
 		# ---------------------------------------------------------------- the span, before she has wings
@@ -1516,10 +1521,11 @@ func slay() -> void:
 		await steps(22)
 
 
+## Those up and about (not those still waiting in a room she has not walked into).
 func enemies_alive() -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(e) and not e.is_queued_for_deletion():
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and not e.get_meta("held", false):
 			n += 1
 	return n
 

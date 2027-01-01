@@ -133,8 +133,9 @@ func _battlements() -> void:
 			tell("The drawbridge is already down.")
 			return
 		mark("draw")
-		_draw_down(false)
-		tell("The drawbridge comes down with a loud crash. You can walk over to the beacon tower now."))
+		var flat := Basis.from_euler(Vector3(0, _draw_body.rotation.y, 0))
+		var across: Vector3 = (_draw_body.get_parent_node_3d().global_basis * flat).x
+		Reveal.show(self, _draw_body.global_position + across * 7.0, func() -> void: _draw_down(false), 2.2))
 	draw_it = lv[0]
 	draw_it.reach = 1.9
 	for e: Array in [[-5.0, 15.4], [108.0, 15.2], [172.0, 15.6]]:

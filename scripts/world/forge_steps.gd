@@ -37,6 +37,7 @@ var f: Forge
 var loop_door: StaticBody3D
 var loop_bar: Interactable
 var _crane_said := false
+var _crane_wait: Array = []      # the gantry's foes, there and still until she is up on it
 var hammers: Array = []         # {body, shape, at, t, hurt}
 var _cams: Node3D
 var ladles: Array[AnimatableBody3D] = []
@@ -836,6 +837,10 @@ func _tick_crane(p: Vector3) -> void:
 				if is_instance_valid(m) and m is Moth:
 					(m as Moth)._dive = 0.0
 					(m as Moth)._wait = maxf((m as Moth)._wait, 0.7)
+	if _crane_wait.is_empty() and not f.foes.has("crane") and absf(p.x - 42.0) < 50.0 and absf(p.z + 33.0) < 45.0 and p.y > -1.0:
+		_crane_wait = [f._spawn("c", Vector3(29.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(43.0, CRANE_Y + 3.0, -31.0))]
+		for e: Variant in _crane_wait:
+			FoeKit.hold(e, true)
 	if p.y < CRANE_Y - 0.6 or p.x < 27.0 or p.x > 57.0 or p.z > -24.0 or p.z < -42.0 or GameState.message_text != "":
 		return
 	if not _crane_said:
@@ -844,7 +849,10 @@ func _tick_crane(p: Vector3) -> void:
 			GameState.show_message("Flick: \"That's the slag race down there! We went over it, and we went under it too.\"")
 			return
 	if not f.foes.has("crane") and p.x < 50.3 and ember and ember.is_on_floor():
-		f.foes["crane"] = [f._spawn("c", Vector3(29.0, CRANE_Y + 0.3, -30.4)), f._spawn("m", Vector3(43.0, CRANE_Y + 3.0, -31.0))]
+		for e: Variant in _crane_wait:
+			FoeKit.hold(e, false)
+		f.foes["crane"] = _crane_wait.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+		_crane_wait = []
 
 
 # ====================================================================== every step

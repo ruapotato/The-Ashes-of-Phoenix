@@ -24,6 +24,7 @@ var _from := Vector3.ZERO      # where its last hop started
 var _balk := 0                 # hops in a row that got it nowhere
 var _side := 1.0
 var _hang := 0.0               # seconds stuck in mid-air
+var dormant := false           # sitting in its room before she comes in: a coal that only glows (FoeKit.hold)
 
 
 func _init() -> void:
@@ -86,6 +87,7 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		return
 	hp -= dmg
 	_hurt = 0.3
+	dormant = false
 	var away: Vector3 = global_position - from.global_position
 	away.y = 0.0
 	velocity = away.normalized() * 6.5 / size + Vector3(0, 4.0 / size, 0)
@@ -124,6 +126,16 @@ func _physics_process(delta: float) -> void:
 		_drive = Vector3.ZERO
 		_balk = 0
 		reset_physics_interpolation()
+	if dormant:
+		# it settles where it was put and smoulders, breathing slowly, until she is in its room
+		if not is_on_floor():          # (once it has come to rest it need not be moved at all)
+			velocity = Vector3(0, velocity.y - 18.0 * delta, 0)
+			move_and_slide()
+		var breath: float = sin(Time.get_ticks_msec() * 0.0021 + _hop * 9.0) * 0.025
+		_body.scale = Vector3(0.43 + breath, 0.34 - breath, 0.43 + breath) * size
+		_body.position.y = 0.36 * size - 0.02
+		_mat.set_shader_parameter("emission", Color(0.38 + breath * 3.0, 0.09, 0.0))
+		return
 	var perch: Node3D = _perch()
 	if perch != null:
 		# never rest on her head (or a fellow's back): up there nothing can reach it. Slide off.

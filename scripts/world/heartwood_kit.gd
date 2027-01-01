@@ -1226,8 +1226,38 @@ func mark_over(room: String, side: String, g: float, make: Callable) -> void:
 
 # ====================================================================== who is about, and what is said
 
-func _pack(name_: String, room: String, list: Array, when: Callable = Callable()) -> void:
-	_packs.append({"name": name_, "room": room, "list": list, "when": when, "done": false})
+## Who is in a room. They are there before she can see them: put down, still, as soon as the room can be seen (from
+## the next one), and let go when she comes in. `when` (if given) must hold as well before they stir; unless `early`,
+## it must hold before they are there at all (a room that fills after something has happened elsewhere).
+func _pack(name_: String, room: String, list: Array, when: Callable = Callable(), early: bool = false) -> void:
+	_packs.append({"name": name_, "room": room, "list": list, "when": when, "early": early or not when.is_valid(), "done": false, "ready": []})
+
+
+## One that comes in answer to something done (a wrong answer): up out of the floor in a burst of ash.
+func _rise(kind: String, at: Vector3) -> Array:
+	var got: Array = _spawn(kind, at)
+	FoeKit.puff_in(self, at + Vector3(0, 0.4, 0), Color(0.5, 0.47, 0.46), 18, 2.2, 0.24)
+	return got
+
+
+## Puts down, still, those of every room that can now be seen; and hides again those still waiting in a room that
+## cannot (they are not in its node: once let go they follow her anywhere).
+func _ready_packs() -> void:
+	if here == "":
+		return
+	var near: Dictionary = R(here).near
+	for pk: Dictionary in _packs:
+		if pk["done"]:
+			continue
+		var waiting: Array = pk["ready"]
+		if waiting.is_empty() and near.has(pk["room"]) and (pk["early"] or (pk["when"] as Callable).call()):
+			for e: Array in pk["list"]:
+				waiting.append_array(_spawn(e[0], e[1]))
+			for f: Variant in waiting:
+				FoeKit.hold(f, true)
+		for f: Variant in waiting:
+			if is_instance_valid(f):
+				(f as Node3D).visible = near.has(pk["room"])
 
 
 func _say(room: String, text: String, when: Callable = Callable()) -> void:
@@ -1414,6 +1444,9 @@ func _tick_kit(ember: EmberPlayer) -> void:
 	if now != "" and now != here:
 		here = now
 		_show_rooms()
+		_ready_packs()
+	elif Engine.get_process_frames() % 30 == 0:
+		_ready_packs()           # (a room that fills once something is done elsewhere, while she stands next door)
 	if now != "" and ember.is_on_floor() and R(now).back != Vector3.INF:
 		checkpoint = R(now).back
 	var delta: float = get_process_delta_time()
@@ -1440,9 +1473,19 @@ func _tick_kit(ember: EmberPlayer) -> void:
 	for pk: Dictionary in _packs:
 		if not pk["done"] and pk["room"] == now and R(now).has(p, -1.4) and (not (pk["when"] as Callable).is_valid() or (pk["when"] as Callable).call()):
 			pk["done"] = true
-			var list: Array = []
-			for e: Array in pk["list"]:
-				list.append_array(_spawn(e[0], e[1]))
+			var list: Array = pk["ready"]
+			if list.is_empty():
+				# it filled while she stood in it: they come up out of the floor in a burst of ash
+				for e: Array in pk["list"]:
+					list.append_array(_spawn(e[0], e[1]))
+				for f: Variant in list:
+					if f is Node3D:
+						FoeKit.puff_in(self, (f as Node3D).global_position + Vector3(0, 0.5, 0), Color(0.5, 0.47, 0.46), 18, 2.2)
+			for f: Variant in list:
+				if is_instance_valid(f):
+					(f as Node3D).visible = true
+					FoeKit.hold(f, false)
+			list = list.filter(func(f: Variant) -> bool: return is_instance_valid(f))
 			foes[pk["name"]] = list
 
 

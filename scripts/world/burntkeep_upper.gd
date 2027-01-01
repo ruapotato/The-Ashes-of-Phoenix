@@ -251,9 +251,12 @@ func _tick_armoury(_ember: EmberPlayer) -> void:
 	var is_: bool = door_solar.get_meta("want", false)
 	if want != is_:
 		door_solar.set_meta("want", want)
-		_move_door(door_solar, want)
 		if want and once("solar_open"):
-			tell("There are two guards on the plates now, and the door opens.")
+			Reveal.show(self, door_solar.global_position, func() -> void:
+				if door_solar.get_meta("want", false):
+					_move_door(door_solar, true))
+		else:
+			_move_door(door_solar, want)
 
 
 ## The great shield on the south wall: smashed, it is a hook and a mess. Whole, it has all four charges on it, in the

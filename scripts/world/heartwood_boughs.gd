@@ -125,8 +125,8 @@ func _high_ring() -> void:
 			return
 		mark("shelves")
 		throw_arm(_cock_arm, true)
-		_set_shelves(true, false)
-		tell("Big shelves of fungus push out of the wall, all the way down to the gallery.\n---\nFlick: \"Stairs! Now we can get back up here any time we want!\""), 2.0)
+		Reveal.show(self, Vector3(0, 4.0, -30.0), func() -> void: _set_shelves(true, false), 2.4)
+		tell("Flick: \"Stairs! Now we can get back up here any time we want!\""), 2.0)
 	cock_it = lv[0]
 	_cock_arm = lv[1]
 	dress_room("upper", 6)
