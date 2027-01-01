@@ -181,7 +181,6 @@ func _tick_dark(ember: EmberPlayer, delta: float) -> void:
 				web2.part(false)
 				if web3 != null and not web3.gone:
 					web3.part(false)
-				tell("The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same.")
 			_blow_columns()
 			if e[0] == "ledge3":
 				tell("A strong wind blows up through the dark behind you.\n---\nFlick: \"That wind goes all the way up! So we can get home that way.\"")

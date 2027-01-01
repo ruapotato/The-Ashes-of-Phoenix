@@ -1380,8 +1380,7 @@
     11,
     32
    ],
-   "range": 0.4,
-   "fx": "rubberband=pitch=0.93"
+   "range": 0.4
   }
  }
 }

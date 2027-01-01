@@ -50,9 +50,7 @@ func _build_cloud() -> void:
 	w_out.on = false
 	w_out.strength = 0.0
 	b_out.mended.connect(func(on: bool) -> void:
-		w_out.on = on
-		if on and once("out"):
-			tell("The pipe goes back together, and a strong wind blows out over the edge."))
+		w_out.on = on)
 	carving(CLOUD + Vector3(1.4, 0, 4.6), -0.5, T_COWLS, "Read the board")
 	for e: Array in [[CLOUD + Vector3(7.6, 0, 5.0), 4.6, RUST], [CLOUD + Vector3(8.0, 0, -5.4), 4.2, GOLDEN]]:
 		mast_pole(e[0], e[1])

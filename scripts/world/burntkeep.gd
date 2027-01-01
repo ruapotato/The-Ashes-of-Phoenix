@@ -314,7 +314,7 @@ func _tick_boss(ember: EmberPlayer, delta: float) -> void:
 		if egg != null:
 			egg.take_back()
 		boss.wake()
-		tell("\"Stop. Who goes there?\"\n\nYou say that you are the relief.\n\n\"Then show me,\" says the armor. \"Make me believe it.\"\n---\nTHE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting.")
+		tell("\"Stop. Who goes there?\"\n\nYou say that you are the relief.\n\n\"Then show me,\" says the armor. \"Make me believe it.\"")
 	elif boss_state == 1 and not inside and not ember.hatching:
 		boss_state = 0
 		boss.reset()

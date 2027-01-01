@@ -174,7 +174,7 @@ func _trio() -> void:
 			return
 	mark("glass")
 	_raise_k4(false)
-	tell("You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall.\n---\nFlick: \"Now there are three of you! That's so strange, and so useful!\"")
+	tell("Flick: \"Now there are three of you! That's so strange, and so useful!\"")
 
 
 func _raise_k4(at_once: bool) -> void:

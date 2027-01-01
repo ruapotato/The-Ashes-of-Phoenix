@@ -254,7 +254,7 @@ func _gate_free() -> void:
 	GameState.flags["py_gate"] = true
 	create_tween().tween_property(_gate_plate, "position:y", 0.92, 1.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sfx.play("stone", -6.0, 1.2)
-	g.say("The ice breaks, the gate opens, and the water rushes out.\n---\nFlick: \"It's running! Come on, let's follow it!\"")
+	g.say("Flick: \"It's running!\"")
 	g.goal()
 	GameState.save_game()
 

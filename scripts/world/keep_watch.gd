@@ -385,7 +385,7 @@ func _stand_down(ember: EmberPlayer) -> void:
 	folk.erase("Dunstan")
 	await get_tree().create_timer(1.6).timeout
 	Sfx.play("bell", -4.0, 0.55)
-	g.call("say", "There is no bell here anymore, but you can hear it ring. The evening watch is over. High up on the wall, someone whistles the last note of the song.\n---\nBehind you, something very heavy opens.\n---\nFlick: \"That was the great door! Are you all right, Ember? You're so quiet.\"")
+	g.call("say", "There is no bell here anymore, but you can hear it ring. The evening watch is over. High up on the wall, someone whistles the last note of the song.\n---\nFlick: \"Are you all right, Ember? You're so quiet.\"")
 	g.call("watch_is_off")
 
 

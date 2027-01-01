@@ -1416,19 +1416,6 @@
   "src": "world/earwig_ranch:_earn"
  },
  {
-  "id": "58d6b1d9fc08",
-  "text": "That was the last cinderling.\n\nThe big earwig is still scared. She turns around in the middle of the paddock with her pincers up.",
-  "parts": [
-   [
-    "narrator",
-    "That was the last cinderling.\n\nThe big earwig is still scared. She turns around in the middle of the paddock with her pincers up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/earwig_ranch:_process"
- },
- {
   "id": "2ca898610bc2",
   "text": "Flick: \"She's looking at us. Those pincers are really big. Are you sure about this?\"",
   "parts": [
@@ -12424,45 +12411,6 @@
   "src": "world/canyon_breath:_door"
  },
  {
-  "id": "daddc7c7e030",
-  "text": "All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "a06df615fbcf",
-  "text": "Behind it is a tall, dark room.",
-  "parts": [
-   [
-    "narrator",
-    "Behind it is a tall, dark room."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "f0b403347a8b",
-  "text": "All four mouths are open now. You do not need to keep anything closed anymore.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths are open now. You do not need to keep anything closed anymore."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
   "id": "6f818cd229ef",
   "text": "Flick: \"It wanted to hear the whole tune! Oh, and your egg is still down in that dish. Hold {egg}, and it'll come back to you.\"",
   "parts": [
@@ -12472,19 +12420,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "5c3af6a02018",
-  "text": "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 2,
   "src": "world/canyon_breath:_open_door"
  },
@@ -15677,19 +15612,6 @@
   "src": "world/gorge_river:_arrive"
  },
  {
-  "id": "ade2deb12118",
-  "text": "First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years.",
-  "parts": [
-   [
-    "narrator",
-    "First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/gorge_river:open_wicket"
- },
- {
   "id": "8805fdd04e57",
   "text": "Flick: \"The song was the KEY! And they didn't even know it! They just sang it for fun.\"",
   "parts": [
@@ -16119,32 +16041,6 @@
   "src": "world/nestwood:_enter_tree_door"
  },
  {
-  "id": "66208b37bec0",
-  "text": "Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move.",
-  "parts": [
-   [
-    "narrator",
-    "Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/nestwood:_enter_tree_door"
- },
- {
-  "id": "77e9a6a220b2",
-  "text": "The Mother Tree opens its door.",
-  "parts": [
-   [
-    "narrator",
-    "The Mother Tree opens its door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/nestwood:_enter_tree_door"
- },
- {
   "id": "1614dd24c974",
   "text": "This was hidden behind the painted stone.",
   "parts": [
@@ -16259,19 +16155,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 2,
-  "src": "world/nestwood_village:_kindled"
- },
- {
-  "id": "b3bdc82517eb",
-  "text": "All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.",
-  "parts": [
-   [
-    "narrator",
-    "All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 2,
   "src": "world/nestwood_village:_kindled"
  },
@@ -18673,25 +18556,12 @@
   "src": "world/pyre_water:_tarn"
  },
  {
-  "id": "c59ba093b659",
-  "text": "The ice breaks, the gate opens, and the water rushes out.",
-  "parts": [
-   [
-    "narrator",
-    "The ice breaks, the gate opens, and the water rushes out."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_water:_gate_free"
- },
- {
-  "id": "e76079196003",
-  "text": "Flick: \"It's running! Come on, let's follow it!\"",
+  "id": "c9e1d1d7a3aa",
+  "text": "Flick: \"It's running!\"",
   "parts": [
    [
     "flick",
-    "It's running! Come on, let's follow it!"
+    "It's running!"
    ]
   ],
   "speaker": "flick",
@@ -22920,19 +22790,6 @@
   "src": "world/aerie_crown:_build_mast"
  },
  {
-  "id": "c5321a0cb767",
-  "text": "The pipe goes back together, and a strong wind blows out over the edge.",
-  "parts": [
-   [
-    "narrator",
-    "The pipe goes back together, and a strong wind blows out over the edge."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_crown:_build_cloud"
- },
- {
   "id": "c00797ffc01d",
   "text": "You are so high up that the birds are flying below you.",
   "parts": [
@@ -23164,19 +23021,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/aerie_depths:_knot_gone"
- },
- {
-  "id": "2481c670186e",
-  "text": "The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it.",
-  "parts": [
-   [
-    "narrator",
-    "The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/aerie_depths:_knot_gone"
  },
@@ -23758,19 +23602,6 @@
   "src": "world/aerie_lofts:_turn_reel"
  },
  {
-  "id": "5b19e377216a",
-  "text": "All five strings hum the same note. Something opens above you.",
-  "parts": [
-   [
-    "narrator",
-    "All five strings hum the same note. Something opens above you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_lofts:_kites_done"
- },
- {
   "id": "2afebdfd74e9",
   "text": "Flick: \"Now all five kites are in the right place!\"",
   "parts": [
@@ -24046,19 +23877,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_pipes:_build_organ"
- },
- {
-  "id": "eca8d3b4262e",
-  "text": "The three notes fit together, and the north door opens.",
-  "parts": [
-   [
-    "narrator",
-    "The three notes fit together, and the north door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_pipes:_blow_flutes"
  },
  {
   "id": "db7570aa28b2",
@@ -25486,19 +25304,6 @@
    ]
   ],
   "speaker": "captain",
-  "tier": 3,
-  "src": "world/burntkeep:_tick_boss"
- },
- {
-  "id": "e2b1088b746c",
-  "text": "THE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting.",
-  "parts": [
-   [
-    "narrator",
-    "THE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/burntkeep:_tick_boss"
  },
@@ -27901,19 +27706,6 @@
   "src": "world/earwig_bramble:take_hit"
  },
  {
-  "id": "f15fd93487cc",
-  "text": "The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same.",
-  "parts": [
-   [
-    "narrator",
-    "The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow:_tick_dark"
- },
- {
   "id": "9ee410035d4b",
   "text": "A strong wind blows up through the dark behind you.",
   "parts": [
@@ -28889,19 +28681,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/hollow_lower:_tick_glass"
- },
- {
-  "id": "e39026cf58b4",
-  "text": "You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall.",
-  "parts": [
-   [
-    "narrator",
-    "You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_lower:_trio"
  },
  {
   "id": "e9c06cdac126",
@@ -30376,19 +30155,6 @@
   "src": "world/hollow_upper:_hall"
  },
  {
-  "id": "f15a31057c5f",
-  "text": "Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you.",
-  "parts": [
-   [
-    "narrator",
-    "Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_upper:_hall_warm"
- },
- {
   "id": "9012f1625581",
   "text": "Flick: \"The floor is coming down!\"",
   "parts": [
@@ -31802,12 +31568,12 @@
   "src": "world/keep_watch:_stand_down"
  },
  {
-  "id": "03ac3c15a95b",
-  "text": "Flick: \"That was the great door! Are you all right, Ember? You're so quiet.\"",
+  "id": "a6c42e2c153a",
+  "text": "Flick: \"Are you all right, Ember? You're so quiet.\"",
   "parts": [
    [
     "flick",
-    "That was the great door! Are you all right, Ember? You're so quiet."
+    "Are you all right, Ember? You're so quiet."
    ]
   ],
   "speaker": "flick",
@@ -35703,25 +35469,12 @@
   "src": "world/understair_lofts:T_WORKS_IN"
  },
  {
-  "id": "cea5f4004c38",
-  "text": "Down in the shop, the front door slams shut. Then another door opens at the back.",
-  "parts": [
-   [
-    "narrator",
-    "Down in the shop, the front door slams shut. Then another door opens at the back."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_lofts:_shop_doors"
- },
- {
-  "id": "5c6083635704",
-  "text": "Flick: \"He locked us in! We have to find another way out.\"",
+  "id": "70c80331d7ec",
+  "text": "Flick: \"He locked us in!\"",
   "parts": [
    [
     "flick",
-    "He locked us in! We have to find another way out."
+    "He locked us in!"
    ]
   ],
   "speaker": "flick",
@@ -36424,19 +36177,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_niches:_tick_pans"
- },
- {
-  "id": "ad9f4cecf97a",
-  "text": "The lamp goes out, and the door opens.",
-  "parts": [
-   [
-    "narrator",
-    "The lamp goes out, and the door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_niches:_garden"
  },
  {
   "id": "289cea078683",
@@ -37613,8 +37353,8 @@
   "src": "world/understair_works:_pull_chapel"
  },
  {
-  "id": "acd8ebf8bc29",
-  "text": "\"Five,\" says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall.",
+  "id": "f029d560e315",
+  "text": "\"Five,\" says the ringer, and he closes his eyes.",
   "parts": [
    [
     "lid",
@@ -37622,7 +37362,7 @@
    ],
    [
     "narrator",
-    "says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall."
+    "says the ringer, and he closes his eyes."
    ]
   ],
   "speaker": "lid",
@@ -37654,19 +37394,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_works:_vestry"
- },
- {
-  "id": "90f0a7ace40c",
-  "text": "One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there.",
-  "parts": [
-   [
-    "narrator",
-    "One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:_tick_three"
  },
  {
   "id": "582933fe35f7",
@@ -38850,19 +38577,6 @@
    [
     "narrator",
     "There is no bell here anymore, but you can hear it ring. The evening watch is over. High up on the wall, someone whistles the last note of the song."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_watch:_stand_down"
- },
- {
-  "id": "b0d8c7cc50ca",
-  "text": "Behind you, something very heavy opens.",
-  "parts": [
-   [
-    "narrator",
-    "Behind you, something very heavy opens."
    ]
   ],
   "speaker": "narrator",

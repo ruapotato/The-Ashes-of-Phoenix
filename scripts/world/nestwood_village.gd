@@ -428,7 +428,7 @@ func _kindled(i: int) -> void:
 		n._say("The old lamp lights up, and a beetle runs out of it.\n---\nFlick: \"They used to light these for the birds, so we could find our way home at night. There must be more of them.\"")
 	elif c == LAMPS.size():
 		Sfx.play("quest", -6.0)
-		n._say("All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.\n---\nFlick: \"They're putting the bridge down!\"")
+		n._say("Flick: \"They're putting the bridge down!\"")
 		GameState.flags["nw_road_down"] = true
 		GameState.set_objective("The High Road is open")
 		_set_road(true)

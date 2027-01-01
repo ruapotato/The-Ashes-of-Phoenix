@@ -428,7 +428,6 @@ func _process(delta: float) -> void:
 				_wander = 0.0
 				bug.has_goal = false
 				GameState.set_objective("Speak to Rancher Tansy")
-				GameState.show_message("That was the last cinderling.\n\nThe big earwig is still scared. She turns around in the middle of the paddock with her pincers up.")
 				GameState.show_message("Flick: \"She's looking at us. Those pincers are really big. Are you sure about this?\"")
 		1:
 			bug.model.alarm = move_toward(bug.model.alarm, 0.45 * (1.0 - trust), delta * 0.6)

@@ -612,7 +612,6 @@ func _enter_tree_door() -> void:
 		return
 	if not GameState.flag("nw_door_open"):
 		GameState.flags["nw_door_open"] = true
-		_say("Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move.\n---\nThe Mother Tree opens its door.")
 	Threshold.enter(self, "heartwood", {"at": _tree.to_global(Vector3(0, 0.8, 8.0)), "way": -_tree.global_basis.z, "leaves": _tree_leaves, "warm": [[_tree_dark, Color(0.95, 0.52, 0.14)]], "glow": Color(1.0, 0.76, 0.38), "deep": 0.5, "stand": 2.2,
 		"sounds": [[0.0, "step_wood", -4.0, 0.35], [0.1, "stone", -9.0, 0.55], [0.35, "step_wood", -7.0, 0.42], [0.6, "rustle", -8.0, 0.5], [0.7, "wisp", -14.0, 0.6]]})
 

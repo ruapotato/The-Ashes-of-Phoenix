@@ -65,7 +65,7 @@ func _shop_doors() -> void:
 			return
 		_move_door(shop_door, false)
 		_move_door(back_door, true)
-		tell("Down in the shop, the front door slams shut. Then another door opens at the back.\n---\nFlick: \"He locked us in! We have to find another way out.\""))
+		tell("Flick: \"He locked us in!\""))
 
 
 # ====================================================================== the dipping house

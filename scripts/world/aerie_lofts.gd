@@ -330,7 +330,7 @@ func _kites_done(at_once: bool) -> void:
 		_net.visible = false
 		_show_chest(chest_k3, true)
 		FoeKit.puff_in(self, _net.global_position + Vector3(0, 0.6, 0), Color(0.95, 0.90, 0.82), 20, 2.5, 0.2))
-	tell("All five strings hum the same note. Something opens above you.\n---\nFlick: \"Now all five kites are in the right place!\"")
+	tell("Flick: \"Now all five kites are in the right place!\"")
 
 
 # ====================================================================== the sail loft: weight against sail

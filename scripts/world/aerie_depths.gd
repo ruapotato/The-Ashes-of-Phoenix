@@ -457,7 +457,7 @@ func _knot_gone(i: int) -> void:
 	tw.tween_callback(func() -> void: _canvas.visible = false)
 	get_tree().create_timer(1.3, false).timeout.connect(func() -> void:
 		_open_cock(false)
-		tell("The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it.\n---\nFlick: \"It worked! Come on, let's go in.\""))
+		tell("Flick: \"It worked! Come on, let's go in.\""))
 
 
 func _burnt_cord() -> void:

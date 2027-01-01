@@ -539,7 +539,7 @@ func _judge() -> void:
 	if placed == ORDER:
 		mark("procession")
 		_move_door(vestry_door, true)
-		tell("\"Five,\" says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall.\n---\nFlick: \"Look at the dog! Look how nicely he's sitting!\"")
+		tell("\"Five,\" says the ringer, and he closes his eyes.\n---\nFlick: \"Look at the dog! Look how nicely he's sitting!\"")
 		return
 	var out_: Array[String] = []
 	for k in 4:
@@ -610,7 +610,6 @@ func _tick_three(delta: float) -> void:
 			lamp_b.near = 4.6
 			_lift_cage(v_cage, false)
 			thank()
-			tell("One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there.")
 	else:
 		_three_t = 0.0
 

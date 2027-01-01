@@ -392,7 +392,7 @@ func _garden() -> void:
 			mark("garden_door")
 			eye_lamp.locked = true
 			_move_door(door_garden, true)
-			tell("The lamp goes out, and the door opens.\n---\nFlick: \"You just blew it out, like a birthday candle!\""))
+			tell("Flick: \"You just blew it out, like a birthday candle!\""))
 	carving(Vector3(9.4, MID, -44.6), -1.9, "THE NIGHT GARDEN\n\nPlease put out the LAMP.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
