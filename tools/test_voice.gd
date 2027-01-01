@@ -2,7 +2,8 @@ extends SceneTree
 ## The voices: every recording loads and belongs to a page that is still in the game, in the right voices; the player
 ## (scripts/voice.gd) says a page when it is shown, and stops when it is turned, closed, paused or left.
 ##
-##   ./godot --headless --fixed-fps 60 -s tools/test_voice.gd -- play
+##   ./godot --headless --fixed-fps 60 -s tools/test_voice.gd -- play [strict]
+##   (strict: also fail if any page that is spoken has no recording yet, as after tools/voice/run.sh it should not)
 ##
 ## Pages with no recording are counted, not failed: the game shows those as text only. A popup for something picked up
 ## (GameState.found, "You found ...", a chest's words; "silent" in lines.json) is never said, and must have no recording.
@@ -90,6 +91,9 @@ func _files(cast: Dictionary, lines: Array, built: Dictionary) -> Array:
 	check("all together they are under 200 MB", bytes < 200_000_000, "%.1f MB, %.1f hours" % [bytes / 1e6, seconds / 3600.0])
 	var quiet: int = lines.filter(func(l: Dictionary) -> bool: return bool(l.get("silent", false))).size()
 	print("      %d of %d spoken pages have a voice (and %d popups are silent)" % [have.size(), lines.size() - quiet, quiet])
+	if OS.get_cmdline_user_args().has("strict"):
+		var mute: Array = lines.filter(func(l: Dictionary) -> bool: return not bool(l.get("silent", false)) and not FileAccess.file_exists("res://voice/%s.ogg" % l["id"]))
+		check("strict: every page that is spoken has a recording", mute.is_empty(), "%d without: %s" % [mute.size(), str(mute.map(func(l: Dictionary) -> String: return str(l["text"]).left(30)).slice(0, 3))])
 	return have
 
 

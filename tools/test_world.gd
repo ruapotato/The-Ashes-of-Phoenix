@@ -835,7 +835,7 @@ func _part_secrets() -> void:
 	ember._flare_cd = 0.0
 	ember.bolt()
 	await _frames(30)
-	check("nestwood: the briar burns...", wf.nest_gate.burnt and GameState.message_text.contains("door"))
+	check("nestwood: the briar burns...", wf.nest_gate.burnt and GameState.message_text.contains("grew right back"))
 	GameState.clear_all_messages()
 	await _frames(240)
 	check("nestwood: ...and grows back (the way is not open yet)", not wf.nest_gate.burnt and not wf.nest_gate._shape.disabled)

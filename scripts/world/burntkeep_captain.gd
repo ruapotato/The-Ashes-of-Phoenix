@@ -225,7 +225,9 @@ func _on_egg(what: String) -> void:
 	if what != "hatched" or stage < 2 or not state in ["hunt", "thrust_up", "thrust", "rush_up", "rush", "sweep_up", "sweep"]:
 		return
 	if _wise > 0.0:
-		_hints["wise"] = true
+		if not _hints.has("wise"):
+			_hints["wise"] = true
+			GameState.show_message("He knows that trick now. Wait a little, until he forgets it.")
 		return
 	losts += 1
 	state = "lost"

@@ -25476,6 +25476,19 @@
   "src": "world/burntkeep_captain:stones"
  },
  {
+  "id": "e92100354692",
+  "text": "He knows that trick now. Wait a little, until he forgets it.",
+  "parts": [
+   [
+    "narrator",
+    "He knows that trick now. Wait a little, until he forgets it."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 3,
+  "src": "world/burntkeep_captain:_on_egg"
+ },
+ {
   "id": "16d22e60a343",
   "text": "Flick: \"He can't find you! He's still looking at the place where you were! Hit him now!\"",
   "parts": [
