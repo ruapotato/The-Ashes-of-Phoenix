@@ -85,6 +85,8 @@ func make_brute() -> void:
 func take_hit(from: Node3D, dmg: int) -> void:
 	if _hurt > 0.0 or hp <= 0:
 		return
+	if dormant and from != null and absf(from.global_position.y - global_position.y) > 3.0:
+		return          # (from another floor: see FoeKit.take_hit)
 	hp -= dmg
 	_hurt = 0.3
 	dormant = false

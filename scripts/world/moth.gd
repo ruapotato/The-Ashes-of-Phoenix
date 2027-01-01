@@ -58,6 +58,8 @@ func _ready() -> void:
 func take_hit(from: Node3D, dmg: int) -> void:
 	if hp <= 0:
 		return
+	if dormant and from != null and absf(from.global_position.y - global_position.y) > 4.0:
+		return          # (from another floor: see FoeKit.take_hit)
 	hp -= dmg
 	dormant = false
 	if hp <= 0:

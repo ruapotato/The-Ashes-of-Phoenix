@@ -382,6 +382,8 @@ func in_front(to: Vector3, cos_limit: float) -> bool:
 func take_hit(from: Node3D, dmg: int) -> void:
 	if dying or _hurt > 0.0:
 		return
+	if dormant and from != null and absf(from.global_position.y - global_position.y) > 3.0:
+		return          # a stray bolt from another floor: it sleeps on, unharmed, until she comes into its room
 	dormant = false
 	var d: int = armour(from, dmg)
 	if d <= 0:
