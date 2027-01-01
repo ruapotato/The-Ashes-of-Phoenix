@@ -1617,44 +1617,39 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		sw = sw.lerp(Vector3(1.0, 0.0, 0.0), rw)
 		ride_knee = 0.50 - gal * 0.06
 
-	# ---- swimming: a breaststroke under way, sculling hands and pedalling feet when she stays put
+	# ---- swimming: under way a head-up crawl, one arm after the other, with the legs kicking; when she stays put
+	# she treads water, hands sculling and legs pedalling round one after the other
 	var wet: float = _ss(0.0, 1.0, swim_w)
 	var frog: float = 0.0
 	if wet > 0.001:
-		_swim_ph = fposmod(_swim_ph + delta * lerpf(0.55, 0.85, swim_go), 1.0)
-		var u: float = _swim_ph
+		_swim_ph = fposmod(_swim_ph + delta * lerpf(0.50, 0.72, swim_go), 1.0)
 		var go: float = _ss(0.15, 0.7, swim_go)
-		# [phase, arm pitch, arm spread, elbow, thigh, knee, frog spread]
-		var keys: Array = [
-			[0.00, -2.95, 0.06, -0.08, 0.10, 0.10, 0.00],
-			[0.18, -2.90, 0.12, -0.10, 0.10, 0.10, 0.00],
-			[0.40, -2.30, 1.05, -0.45, 0.12, 0.25, 0.05],
-			[0.56, -1.25, 0.55, -1.75, -0.35, 1.25, 0.35],
-			[0.68, -1.55, 0.12, -1.95, -0.62, 1.70, 0.55],
-			[0.82, -2.60, 0.05, -0.75, -0.15, 0.70, 0.60],
-			[0.92, -2.95, 0.05, -0.12, 0.12, 0.08, 0.15],
-			[1.00, -2.95, 0.06, -0.08, 0.10, 0.10, 0.00]]
-		var k := 0
-		while k < keys.size() - 2 and u > float(keys[k + 1][0]):
-			k += 1
-		var ku: float = _ss(float(keys[k][0]), float(keys[k + 1][0]), u)
-		var pose: Array[float] = []
-		for c2 in range(1, 7):
-			pose.append(lerpf(float(keys[k][c2]), float(keys[k + 1][c2]), ku))
-		var pull: float = _ss(0.25, 0.55, u) * (1.0 - _ss(0.62, 0.85, u))      # her chest lifts as she pulls
-		var scull: float = sin(time * 3.4)
+		# her body rolls toward the arm that pulls, so the other shoulder comes up out of the water with its arm
+		var roll: float = sin(TAU * (_swim_ph - 0.22)) * 0.30
+		var scull: float = sin(time * 3.6)
 		for i in 2:
 			var sg: float = 1.0 if i == 0 else -1.0
-			var pedal: float = sin(time * 3.0 + (0.0 if i == 0 else PI))
-			ar[i] = ar[i].lerp(Vector3(-0.55 + scull * 0.14, sg * scull * 0.30, sg * 0.85).lerp(Vector3(pose[0], 0.0, sg * pose[1]), go), wet)
-			el[i] = el[i].lerp(Vector3(lerpf(-0.70 - scull * 0.15, pose[2], go), 0.0, 0.0), wet)
-			lg[i] = lerpf(lg[i], lerpf(-0.45 + pedal * 0.32, pose[3], go), wet)
-			kn[i] = lerpf(kn[i], lerpf(0.75 - pedal * 0.35, pose[4], go), wet)
-		frog = lerpf(0.18, pose[5], go)
+			var stroke: Vector4 = _crawl_arm(fposmod(_swim_ph + (0.0 if i == 0 else 0.5), 1.0))
+			# (the pull and the recovery are one turn of the shoulder: arm.x goes on round past the hip and over)
+			var crawl_a := Vector3(stroke.x, 0.0, sg * stroke.y)
+			var tread_a := Vector3(-0.50 + scull * sg * 0.10, sg * scull * 0.45, sg * 0.80)
+			ar[i] = ar[i].lerp(_wrap_near(tread_a.lerp(crawl_a, go) if go < 0.999 else crawl_a, ar[i]), wet)
+			el[i] = el[i].lerp(Vector3(lerpf(-0.75 - scull * sg * 0.20, stroke.z, go), stroke.w * sg * go, 0.0), wet)
+			# legs: a quick flutter from the hip under way (six beats to a stroke), a slow pedalling round when she stays put
+			var kick: float = TAU * 3.0 * _swim_ph + (0.0 if i == 0 else PI)
+			var pedal: float = time * 3.4 + (0.0 if i == 0 else PI)
+			var f_thigh: float = 0.10 + sin(kick) * 0.30
+			var f_knee: float = 0.22 + (0.5 + 0.5 * sin(kick + 1.3)) * 0.42
+			var t_thigh: float = -0.62 + sin(pedal) * 0.42
+			var t_knee: float = 1.05 - cos(pedal) * 0.55
+			lg[i] = lerpf(lg[i], lerpf(t_thigh, f_thigh, go), wet)
+			kn[i] = lerpf(kn[i], lerpf(t_knee, f_knee, go), wet)
+		frog = lerpf(0.30, 0.04, go)
 		hp = hp.lerp(Vector3(0.0, sin(time * 1.7) * 0.025 * (1.0 - go), 0.0), wet)
-		hr = hr.lerp(Vector3.ZERO, wet)
-		tr = tr.lerp(Vector3(lerpf(0.05, -0.12 - pull * 0.22, go), 0.0, 0.0), wet)
-		hd = hd.lerp(Vector3(lerpf(-0.06, -0.62 - pull * 0.18, go), _look_x.x * 0.6 * (1.0 - go), 0.0), wet)
+		hr = hr.lerp(Vector3(0.0, roll * 0.55 * go, 0.0), wet)
+		tr = tr.lerp(Vector3(lerpf(0.05, -0.32, go), roll * 0.45 * go, 0.0), wet)
+		# the head stays up and looks ahead, whatever her shoulders do
+		hd = hd.lerp(Vector3(lerpf(-0.06, -0.62, go), _look_x.x * 0.6 * (1.0 - go) - roll * go, 0.0), wet)
 
 	# ---- struck: the body is thrown away from the blow, arms flung wide
 	var fx: float = _flinch_x.x
@@ -2027,6 +2022,51 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 		var mat := e.material_override as ShaderMaterial
 		if mat:
 			mat.set_shader_parameter("look", Vector2(-0.06 + clampf(eye.x, -0.16, 0.16) * side, 0.04 + clampf(eye.y, -0.12, 0.16)))
+
+
+## One arm's crawl stroke at u (0..1): (arm pitch, how far out from her side, elbow, the turn of the forearm's fold:
+## PI while she pulls, so the forearm hangs down in the water under an arm held out in front). At 0 the arm has just gone in,
+## straight out in front of her head; it pulls down under her chest with the elbow high, pushes past the hip, comes out
+## and swings forward again out to the side and above the water, elbow first. The pitch goes on round a whole turn.
+const CRAWL: Array = [
+	[0.00, -2.80, 0.24, -0.15, PI],
+	[0.14, -2.45, 0.16, -0.75, PI],
+	[0.30, -1.85, 0.04, -1.20, PI],
+	[0.45, -0.75, 0.06, -0.60, PI],
+	[0.55, 0.20, 0.30, -0.22, 1.2],
+	[0.62, 0.75, 0.70, -0.90, 0.0],
+	[0.70, 1.35, 1.00, -1.45, 0.0],
+	[0.82, 2.25, 1.10, -0.70, 0.0],
+	[0.92, 2.90, 0.62, -0.22, 1.6],
+]
+
+
+func _crawl_arm(u: float) -> Vector4:
+	var n: int = CRAWL.size()
+	var k := 0
+	while k < n - 1 and u >= float(CRAWL[k + 1][0]):
+		k += 1
+	var key := func(j: int) -> Array:
+		# the keys go round: one past the last is the first again, a turn further on
+		var turns: int = floori(float(j) / n)
+		var c: Array = CRAWL[posmod(j, n)]
+		return [float(c[0]) + turns, float(c[1]) + TAU * turns, float(c[2]), float(c[3]), float(c[4])]
+	var a: Array = key.call(k - 1)
+	var b: Array = key.call(k)
+	var c2: Array = key.call(k + 1)
+	var d: Array = key.call(k + 2)
+	var w: float = (u - float(b[0])) / (float(c2[0]) - float(b[0]))
+	var out := Vector4.ZERO
+	for j in 4:
+		out[j] = cubic_interpolate_in_time(float(b[j + 1]), float(c2[j + 1]), float(a[j + 1]), float(d[j + 1]), w,
+			float(c2[0]) - float(b[0]), float(a[0]) - float(b[0]), float(d[0]) - float(b[0]))
+	out.x = wrapf(out.x, -PI, PI)
+	return out
+
+
+## The same turn of a joint, taken the short way round from `ref`.
+static func _wrap_near(v: Vector3, ref: Vector3) -> Vector3:
+	return Vector3(ref.x + wrapf(v.x - ref.x, -PI, PI), v.y, v.z)
 
 
 ## Curled up small: knees to chest, arms crossed, head down.
