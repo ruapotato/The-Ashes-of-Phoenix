@@ -21,6 +21,7 @@ var mouse_held := false
 ## Test hook: mouse motion turns it as if the pointer were held (a window with no screen cannot hold one).
 var pretend_held := false
 var _clicked_in := false     # she clicked in the window: counts as focus even if the window manager never said so
+var _grab_t := 0             # frames since the pointer was taken, while that is still too fresh to trust
 
 const ONLY_CAMERA := 256      # a collision layer nothing but the camera feels (ceilings nobody can touch)
 const RIDE_ZOOM := 1.5       # how much further back the camera sits while she rides
@@ -110,8 +111,10 @@ func _sync_mouse() -> void:
 	if not capture_mouse:
 		return
 	var want: bool = mouse_wanted()
+	_grab_t = maxi(0, _grab_t - 1)
 	if want and (not mouse_held or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		_grab_t = 2           # (the pointer jumping to the middle as it is taken is no turn of the camera)
 	elif not want and (mouse_held or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	mouse_held = want
@@ -120,7 +123,7 @@ func _sync_mouse() -> void:
 ## The mouse turns it here, before anything on the screen can take the motion for itself (a panel under the middle of
 ## the screen, where the held pointer sits, would otherwise now and then swallow it and the camera would stop dead).
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or pretend_held):
+	if event is InputEventMouseMotion and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or pretend_held) and _grab_t == 0:
 		var inv: float = -1.0 if Settings.invert_y else 1.0
 		# (in pixels of the screen, not of the stretched picture: the same push turns it as far at any window size)
 		var rel: Vector2 = (event as InputEventMouseMotion).screen_relative
