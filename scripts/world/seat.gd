@@ -12,6 +12,10 @@ var halves: Array[float] = [-0.42, 0.42]      # where along the bench one sits
 var taken: Array[float] = []:     # (the button is at the free half, so that it is not hers: she is asked first when she is nearer)
 	set(v):
 		taken = v
+		if taken.is_empty():                 # (beside somebody, it is asked for by being nearer; else anything else in reach comes first)
+			set_meta("least", true)
+		elif has_meta("least"):
+			remove_meta("least")
 		var free: Array[float] = halves.filter(func(h: float) -> bool: return not taken.has(h))
 		position.x = 0.0 if free.is_empty() else free.reduce(func(a: float, h: float) -> float: return a + h, 0.0) / free.size()
 
@@ -26,6 +30,7 @@ var _wait := 0.0
 
 func _init() -> void:
 	super("Sit", 1.6, _sit)
+	set_meta("least", true)           # (a villager standing by a bench is talked to first: EmberPlayer._nearest_interactable)
 	position = Vector3(0, 0.5, 0)
 	set_physics_process(false)
 

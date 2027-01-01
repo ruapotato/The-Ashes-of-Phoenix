@@ -69,6 +69,8 @@ func _look(t: Node3D) -> String:
 		return ""                      # under the ash, for the moment
 	if t is Villager and t.get_parent() is Node3D and not t.find_parent("ShoreFerry") == null:
 		return ""                      # sitting in a boat
+	if t is Villager and (t as Villager).seat_h > 0.0:
+		return ""                      # sitting on a bench, her knees over its edge (Villager.seat_on)
 	var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 0.45, 0), at - Vector3(0, 6.0, 0), 5)
 	q.exclude = skip
 	var hit: Dictionary = space.intersect_ray(q)

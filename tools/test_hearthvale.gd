@@ -722,6 +722,8 @@ func _part_people() -> void:
 		if not c is Villager:
 			continue
 		var who: Villager = c
+		if who.seat_h > 0.0:
+			continue                     # (somebody sitting is meant to be on a bench: see Granny Iseult below)
 		var name_: String = _say(who).get_slice(":", 0).left(24)
 		var points: Array = []
 		if who.routine.is_empty():
@@ -742,7 +744,41 @@ func _part_people() -> void:
 		print("      ", b)
 	check("no villager's place to stand, walk to or play in is inside a prop (%d places)" % spots, bad.is_empty() and spots > 40, "%d bad" % bad.size())
 	var wv: WorldVillage = v.get_node("WorldVillage")
-	check("Granny Iseult stands by her bench, not in it", wv.granny != null and _xz(wv.granny.position, v.ground(29.0, 20.0)) > 0.7 and _inside(wv.granny.position, [wv.granny]).is_empty(), "%.2f m from the bench" % _xz(wv.granny.position, v.ground(29.0, 20.0)))
+	# (the owner, 2027-01-01: she says "come and sit with me", so she sits on it, and there is room beside her)
+	var seat: Seat = null
+	for n: Node in v.find_children("Seat", "Seat", true, false):
+		if seat == null or _xz((n as Node3D).global_position, v.ground(29.0, 20.0)) < _xz(seat.global_position, v.ground(29.0, 20.0)):
+			seat = n
+	var hips: Vector3 = wv.granny.global_transform * Vector3(0, 0, -0.27) if wv.granny != null else Vector3.ZERO
+	check("Granny Iseult sits on her bench, over its seat, with room beside her for Ember", wv.granny != null and wv.granny.seat_h > 0.0 and seat != null and _xz(hips, v.ground(29.0, 20.0)) < 0.55 and seat.taken.size() == 1 and seat.enabled, "%.2f m from the bench's middle" % _xz(hips, v.ground(29.0, 20.0)))
+	if seat != null and wv.granny != null:
+		# with real inputs: the use button at the free half sits her down beside Granny, it talks to Granny from there, and a step gets her up
+		var bench: Node3D = seat.get_parent()
+		GameState.clear_all_messages()
+		ember.global_position = bench.to_global(Vector3(-0.42, 0.05, 0.8))
+		ember.velocity = Vector3.ZERO
+		await _frames(12)
+		var asked: String = GameState.prompt_text
+		Input.action_press("interact")
+		await _frames(2)
+		Input.action_release("interact")
+		await _frames(50)
+		var sat: bool = seat.sitting() and ember.frozen
+		var beside: float = _xz(ember.global_position, wv.granny.global_position)
+		Input.action_press("interact")
+		await _frames(2)
+		Input.action_release("interact")
+		await _frames(8)
+		var said: String = GameState.message_text
+		check("the use button at the bench (\"%s\") sits her down beside Granny, and from there she can talk to her" % asked, asked == "Sit" and sat and beside > 0.6 and beside < 1.1 and said.begins_with("Granny Iseult") and seat.sitting(), "sitting %s, %.2f m from her, said '%s'" % [sat, beside, said.left(30)])
+		GameState.clear_all_messages()
+		await _frames(15)
+		_aim_at(bench.to_global(Vector3(-0.42, 0.0, 4.0)))
+		Input.action_press("move_forward")
+		await _frames(70)
+		Input.action_release("move_forward")
+		await _frames(5)
+		check("a step gets her up and she walks off", not seat.sitting() and not ember.frozen and _xz(ember.global_position, bench.global_position) > 0.9, "sitting %s, frozen %s" % [seat.sitting(), ember.frozen])
 
 
 # ---------------------------------------------------------------- the well

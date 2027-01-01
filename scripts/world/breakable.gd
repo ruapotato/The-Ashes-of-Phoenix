@@ -9,7 +9,7 @@ extends StaticBody3D
 ## Not for anything she needs as a step, pushes, or that is part of a riddle: those stay plain bodies.
 
 const BLOWS := 2
-## kind -> [blows, what the pieces are like]
+## kind -> how many blows it takes
 const KINDS: Dictionary = {
 	"barrel": 2, "crate": 2, "shelf": 2, "sign": 2, "rack": 2,
 	"pot": 1, "basket": 1, "sack": 1, "bucket": 1, "stool": 1,
@@ -36,19 +36,15 @@ static func stand(parent: Node3D, pos: Vector3, yaw: float, p_kind: String, p_ex
 	return b
 
 
-## The same, with its look made by `make` (which hangs meshes on the body it is given) and a box for a collider
-## the size of the whole; the meshes are merged so that it costs a draw or two.
-static func made(parent: Node3D, pos: Vector3, yaw: float, p_kind: String, p_extent: Vector3, make: Callable) -> Breakable:
-	var b := stand(parent, pos, yaw, p_kind, p_extent)
-	make.call(b)
-	WorldProps.collider(b, p_extent, Vector3(0, p_extent.y * 0.5, 0))
-	WorldProps.bake(b)
-	return b
-
-
 func _ready() -> void:
-	if get_child_count() > 2:
-		WorldProps.bake.call_deferred(self)       # (what hangs on it, in a draw or two: it is never merged with the rest)
+	_settle.call_deferred()
+
+
+## What hangs on it, in a draw or two a material: being scripted, it is never merged with the rest of the place.
+## (Called once whoever built it has hung everything on it.)
+func _settle() -> void:
+	if is_inside_tree() and get_child_count() > 2:
+		WorldProps.bake(self)
 
 
 ## What it is mostly made of, for the pieces: the material of its biggest part that is of one of `words`, else of its biggest.
