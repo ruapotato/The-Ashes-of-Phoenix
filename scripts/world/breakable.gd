@@ -36,17 +36,6 @@ static func stand(parent: Node3D, pos: Vector3, yaw: float, p_kind: String, p_ex
 	return b
 
 
-func _ready() -> void:
-	_settle.call_deferred()
-
-
-## What hangs on it, in a draw or two a material: being scripted, it is never merged with the rest of the place.
-## (Called once whoever built it has hung everything on it.)
-func _settle() -> void:
-	if is_inside_tree() and get_child_count() > 2:
-		WorldProps.bake(self)
-
-
 ## What it is mostly made of, for the pieces: the material of its biggest part that is of one of `words`, else of its biggest.
 func _stuff(words: Array = []) -> Material:
 	var best: Material = null
