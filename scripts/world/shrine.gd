@@ -1207,8 +1207,10 @@ func _build_loft() -> void:
 				var col: Color = scroll_cols[_rng.randi() % 4]
 				if _rng.randf() < 0.7:
 					_part(self, MeshKit.column([[0.0, 0.07, 0.07], [0.55, 0.07, 0.07]], 8), Mats.toon(col, {"outline": 0.008}), Vector3(sx, sy + 0.08, z + out * 0.0)).rotation.x = out * PI / 2.0
-				else:
-					_part(self, MeshKit.column([[0.0, 0.09, 0.09], [0.16, 0.14, 0.14], [0.30, 0.08, 0.08], [0.34, 0.10, 0.10]], 8), Mats.toon(col.darkened(0.2), {"outline": 0.008}), Vector3(sx, sy, z + out * 0.3))
+				else:               # (a jar: the sword breaks it)
+					var jar := Breakable.stand(self, Vector3(sx, sy, z + out * 0.3), k * 1.7, "pot", Vector3(0.28, 0.34, 0.28))
+					_part(jar, WorldProps.mesh("keeper_jar", func() -> Mesh: return MeshKit.column([[0.0, 0.09, 0.09], [0.16, 0.14, 0.14], [0.30, 0.08, 0.08], [0.34, 0.10, 0.10]], 8)), Mats.toon(col.darkened(0.2), {"kind": "pottery", "outline": 0.008}), Vector3.ZERO)
+					WorldProps.cyl(jar, 0.13, 0.34)
 	_loft_table(Vector3(38.4, 0, -92.4), 0.0)
 	_part(self, MeshKit.round_box(Vector3(0.9, 0.03, 0.6), 0.01), Mats.toon(Color(0.86, 0.80, 0.62), {"outline": 0.006}), Vector3(38.2, 0.92, -92.4))
 	_part(self, MeshKit.column([[0.0, 0.05, 0.05], [0.18, 0.04, 0.04], [0.2, 0.07, 0.07]], 8), _gold, Vector3(39.1, 0.9, -92.1))
@@ -1218,7 +1220,9 @@ func _build_loft() -> void:
 	_block(Vector3(1.46, 0.14, 1.9), Vector3(19.0, 0.58, -87.6), Mats.toon(banner_color, {"outline": 0.01, "grain": 0.3, "grain_scale": 6.0}), false)
 	_block(Vector3(0.9, 0.2, 0.5), Vector3(19.0, 0.68, -89.1), Mats.toon(Color(0.88, 0.85, 0.76), {"outline": 0.01}), false)
 	_block(Vector3(1.6, 1.0, 0.16), Vector3(19.0, 0.5, -89.55), wood, false)
-	_part(self, MeshKit.column([[0.0, 0.20, 0.20], [0.44, 0.22, 0.22], [0.5, 0.26, 0.26]], 10), wood, Vector3(20.6, 0, -89.2))
+	var stool := Breakable.stand(self, Vector3(20.6, 0, -89.2), 0.0, "stool", Vector3(0.52, 0.5, 0.52))
+	_part(stool, MeshKit.column([[0.0, 0.20, 0.20], [0.44, 0.22, 0.22], [0.5, 0.26, 0.26]], 10), wood, Vector3.ZERO)
+	WorldProps.cyl(stool, 0.22, 0.5)
 	var rug := Mats.toon(Color(0.42, 0.14, 0.14), {"color2": Color(0.24, 0.08, 0.12), "gradient": 1.0, "outline": 0.0, "grain": 0.4, "grain_scale": 8.0})
 	_part(self, MeshKit.column([[0.0, 3.2, 3.2], [0.014, 3.2, 3.2]], 40), rug, Vector3(30.0, 0, -83.0))
 	_part(self, MeshKit.ring(3.05, 3.05, Vector2(0.012, 0.09), 44), _gold, Vector3(30.0, 0.014, -83.0))

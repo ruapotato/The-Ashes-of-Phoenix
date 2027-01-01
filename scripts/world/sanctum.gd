@@ -494,11 +494,19 @@ func _work_table(pos: Vector3, yaw: float) -> void:
 		_part(b, MeshKit.tube(PackedVector3Array([Vector3(sx * 1.02, 0.36, -0.34), Vector3(sx * 1.02, 0.36, 0.34)]), [0.035, 0.035], 6), wood, Vector3.ZERO)
 	var bowl: ArrayMesh = MeshKit.column([[0.0, 0.10, 0.10], [0.04, 0.12, 0.12], [0.16, 0.24, 0.24], [0.18, 0.24, 0.24], [0.08, 0.10, 0.10]], 14)
 	var jug: ArrayMesh = MeshKit.column([[0.0, 0.10, 0.10], [0.05, 0.15, 0.15], [0.22, 0.20, 0.20], [0.36, 0.11, 0.11], [0.46, 0.14, 0.14], [0.45, 0.10, 0.10]], 14)
+	# (the sword breaks the stack of bowls and each jug)
+	var bowls := Breakable.stand(b, Vector3(-0.95, 0.92, 0.12), 0.0, "pot", Vector3(0.48, 0.32, 0.48))
 	for k in 3:
-		_part(b, bowl, clay, Vector3(-0.95, 0.92 + 0.07 * k, 0.12))
-	_part(b, jug, clay, Vector3(-0.35, 0.92, -0.2))
-	_part(b, jug, clay, Vector3(0.10, 0.92, 0.16), Vector3.ONE * 0.8)
-	_part(b, jug, clay, Vector3(0.62, 1.07, -0.10), Vector3.ONE * 0.9).rotation = Vector3(0.3, 0.6, PI * 0.5)
+		_part(bowls, bowl, clay, Vector3(0, 0.07 * k, 0))
+	WorldProps.cyl(bowls, 0.24, 0.32)
+	for e: Array in [[Vector3(-0.35, 0.92, -0.2), 1.0, false], [Vector3(0.10, 0.92, 0.16), 0.8, false], [Vector3(0.62, 0.92, -0.10), 0.9, true]]:
+		var sc: float = e[1]
+		var j := Breakable.stand(b, e[0], 0.6 if e[2] else 0.0, "pot", Vector3(0.40, 0.46, 0.40) * sc if not e[2] else Vector3(0.46, 0.40, 0.40) * sc)
+		var mi: MeshInstance3D = _part(j, jug, clay, Vector3(0, 0.15 if e[2] else 0.0, 0), Vector3.ONE * sc)
+		if e[2]:
+			mi.rotation = Vector3(0.3, 0.0, PI * 0.5)
+			mi.position.x = 0.2
+		WorldProps.collider(j, Vector3(0.36, 0.40, 0.36) * sc, Vector3(0, 0.20 * sc, 0))
 	_part(b, MeshKit.blob(6, 0.25, 1.6, 0.3), clay, Vector3(1.0, 0.94, 0.2), Vector3(0.22, 0.16, 0.18))
 
 
@@ -630,27 +638,25 @@ func _bird(id: String, deg: float, sun: Color, sun_y: float) -> void:
 	_root = keep
 
 
-## A shelf of jars against a side wall, 2 m long (solid as one box; the jars are not worth breaking).
+## A shelf of jars against a side wall, 2 m long. The sword breaks every jar by itself, and the shelf with all that is
+## still on it in two blows.
 func _shelf(pos: Vector3) -> void:
 	var wood := Mats.toon(Color(0.40, 0.24, 0.13), {"outline": 0.012, "grain": 0.35, "grain_scale": 7.0})
-	var clay := Mats.toon(Color(0.70, 0.40, 0.24), {"color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012})
-	var jar: ArrayMesh = MeshKit.column([[0.0, 0.10, 0.10], [0.05, 0.16, 0.16], [0.22, 0.20, 0.20], [0.36, 0.13, 0.13], [0.42, 0.15, 0.15]], 10)
-	var body := StaticBody3D.new()
-	body.position = pos + Vector3(0, 1.2, 0)
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = Vector3(0.7, 2.4, 2.1)
-	cs.shape = sh
-	body.add_child(cs)
-	_root.add_child(body)
+	var clay := Mats.toon(Color(0.70, 0.40, 0.24), {"kind": "pottery", "color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.012})
+	var jar: ArrayMesh = WorldProps.mesh("sanctum_jar", func() -> Mesh: return MeshKit.column([[0.0, 0.10, 0.10], [0.05, 0.16, 0.16], [0.22, 0.20, 0.20], [0.36, 0.13, 0.13], [0.42, 0.15, 0.15]], 10))
+	var body := Breakable.stand(_root, pos, 0.0, "shelf", Vector3(0.7, 2.4, 2.1))
+	body.finds = false
+	WorldProps.collider(body, Vector3(0.7, 2.4, 2.1), Vector3(0, 1.2, 0))
 	for sz: float in [-1.0, 1.0]:
-		_block(Vector3(0.66, 2.4, 0.1), pos + Vector3(0, 1.2, sz * 1.0), wood, false)
+		WorldProps.part(body, MeshKit.round_box(Vector3(0.66, 2.4, 0.1), 0.03, 0.02, int(sz + 3.0)), wood, Vector3(0, 1.2, sz * 1.0))
 	for y: float in [0.7, 1.4, 2.1]:
-		_block(Vector3(0.7, 0.08, 2.1), pos + Vector3(0, y, 0), wood, false)
+		WorldProps.part(body, MeshKit.round_box(Vector3(0.7, 0.08, 2.1), 0.03, 0.02, int(y * 10.0)), wood, Vector3(0, y, 0))
 		for k in 5:
 			var sc: float = 0.8 + 0.35 * fmod(absf(pos.x) + k * 0.37 + y, 1.0)
 			if (k + int(y * 4.0)) % 4 != 3:
-				_part(_root, jar, clay, pos + Vector3(0, y + 0.04, -0.8 + k * 0.4), Vector3.ONE * sc)
+				var j := Breakable.stand(_root, pos + Vector3(0, y + 0.04, -0.8 + k * 0.4), k * 1.3 + y, "pot", Vector3(0.40, 0.42, 0.40) * sc)
+				WorldProps.part(j, jar, clay, Vector3.ZERO, Vector3.ONE * sc)
+				WorldProps.cyl(j, 0.19 * sc, 0.42 * sc)
 
 
 func _reach(id: String) -> void:

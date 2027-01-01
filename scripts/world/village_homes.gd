@@ -438,6 +438,13 @@ static func yard(v: Village, i: int, lx: float, lz: float, yaw: float = 0.0) -> 
 	return WorldProps.body(v, WorldProps.gnd(v, p.x, p.z), float(h[2]) + yaw)
 
 
+## The same, for something the sword breaks (Breakable).
+static func yard_breakable(v: Village, i: int, lx: float, lz: float, yaw: float, kind: String, extent: Vector3) -> Breakable:
+	var h: Array = Village.HUTS[i]
+	var p: Vector3 = Vector3(h[0], 0, h[1]) + Vector3(lx, 0, lz).rotated(Vector3.UP, h[2])
+	return Breakable.stand(v, WorldProps.gnd(v, p.x, p.z), float(h[2]) + yaw, kind, extent)
+
+
 # ---- 0: Ember
 
 static func _ember(v: Village, hut: StaticBody3D) -> void:
@@ -574,15 +581,16 @@ static func _maren(v: Village, hut: StaticBody3D) -> void:
 			WorldProps.part(hut, WorldProps.mesh("home_herb", _herb), mat(["5f8f3a", "8a6aa0"][k2 % 2]), p, Vector3.ONE, Vector3(0, k2, 0))
 	_oven(v)
 	# by the door: a churn, sacks, a crock
-	var by := yard(v, 1, -1.55, 4.05)
+	var by := yard_breakable(v, 1, -1.55, 4.05, 0.0, "bucket", Vector3(0.48, 0.75, 0.48))
 	WorldProps.part(by, MeshKit.column([[0.0, 0.20, 0.20], [0.06, 0.23, 0.23], [0.55, 0.17, 0.17], [0.68, 0.19, 0.19], [0.72, 0.12, 0.12]], 14), WorldProps.mat("pale_wood"))
 	for y: float in [0.14, 0.44]:
 		WorldProps.part(by, MeshKit.ring(0.215 - y * 0.04, 0.215 - y * 0.04, Vector2(0.018, 0.028), 16), WorldProps.mat("iron"), Vector3(0, y, 0))
 	_rod(by, Vector3(0, 0.6, 0), Vector3(0.03, 1.15, 0), 0.025, WorldProps.mat("wood"))
 	WorldProps.cyl(by, 0.24, 0.75)
 	for k3 in 2:
-		WorldProps.part(by, MeshKit.column([[0.0, 0.20, 0.17], [0.08, 0.27, 0.22], [0.36, 0.24, 0.20], [0.50, 0.09, 0.08], [0.58, 0.14, 0.10]], 12), mat("e2d2a8"), Vector3(-0.55 - k3 * 0.42, 0, -0.30 + k3 * 0.02), Vector3.ONE, Vector3(0, k3 * 1.1, 0.05 - k3 * 0.12))
-	WorldProps.collider(by, Vector3(0.95, 0.5, 0.5), Vector3(-0.75, 0.25, -0.30))
+		var sack := yard_breakable(v, 1, -1.55 - 0.55 - k3 * 0.42, 4.05 - 0.30 + k3 * 0.02, k3 * 1.1, "sack", Vector3(0.5, 0.58, 0.45))
+		WorldProps.part(sack, MeshKit.column([[0.0, 0.20, 0.17], [0.08, 0.27, 0.22], [0.36, 0.24, 0.20], [0.50, 0.09, 0.08], [0.58, 0.14, 0.10]], 12), mat("e2d2a8"), Vector3.ZERO, Vector3.ONE, Vector3(0, 0, 0.05 - k3 * 0.12))
+		WorldProps.collider(sack, Vector3(0.45, 0.5, 0.45), Vector3(0, 0.25, 0))
 
 
 ## A bunch of stalks hung by its feet.
@@ -1293,10 +1301,12 @@ static func _shore_things(v: Village) -> void:
 		_box(b, Vector3(0.14, 0.025, 0.46), Vector3(sx * 2.4, 0.745, 1.18), WorldProps.mat("pale_wood"))
 	WorldProps.collider(b, Vector3(1.05, 0.8, 2.7), Vector3(0, 0.42, 0))
 	# pots, stacked
-	var pots := yard(v, 5, 2.35, 3.75, 0.2)
 	for e2: Array in [[Vector3(0, 0.24, 0), 0.0], [Vector3(0.70, 0.24, 0.05), 0.2], [Vector3(0.36, 0.70, 0.02), -0.15]]:
-		_pot(pots, e2[0], e2[1])
-	WorldProps.collider(pots, Vector3(1.3, 0.9, 0.55), Vector3(0.35, 0.45, 0.02))
+		var at: Vector3 = e2[0]
+		var pots := yard_breakable(v, 5, 2.35 + at.x * cos(0.2), 3.75 - at.x * sin(0.2), 0.2, "basket", Vector3(0.64, 0.46, 0.46))
+		pots.position.y += at.y - 0.24
+		_pot(pots, Vector3(0, 0.24, at.z), e2[1])
+		WorldProps.collider(pots, Vector3(0.62, 0.44, 0.44), Vector3(0, 0.22, at.z))
 	# the anchor, against the wall by the door, and his oars
 	var an := yard(v, 5, -1.45, 3.35)
 	var hook := Node3D.new()

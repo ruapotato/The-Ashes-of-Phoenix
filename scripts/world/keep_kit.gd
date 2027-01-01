@@ -427,16 +427,22 @@ static func steps(parent: Node3D, pts: PackedVector3Array, wide: float, low: flo
 
 
 ## A cooking pot, a stool, a bucket: what people had about them.
+## A three-legged stool; the sword breaks it (Breakable).
 static func stool(parent: Node3D, at: Vector3, material: Material = null) -> void:
 	var m: Material = material if material != null else mat("char")
-	WorldProps.part(parent, WorldProps.mesh("keep_stool", func() -> Mesh: return MeshKit.column([[0.0, 0.2, 0.2], [0.06, 0.2, 0.2]], 12)), m, at + Vector3(0, 0.42, 0))
+	var b := Breakable.stand(parent, at, at.x * 2.3, "stool", Vector3(0.42, 0.48, 0.42))
+	WorldProps.part(b, WorldProps.mesh("keep_stool", func() -> Mesh: return MeshKit.column([[0.0, 0.2, 0.2], [0.06, 0.2, 0.2]], 12)), m, Vector3(0, 0.42, 0))
 	for k in 3:
 		var a: float = TAU * k / 3.0
-		WorldProps.part(parent, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.12, 0.44, sin(a) * 0.12), Vector3(cos(a) * 0.2, 0, sin(a) * 0.2)]), [0.03, 0.025], 5), m, at)
+		WorldProps.part(b, MeshKit.tube(PackedVector3Array([Vector3(cos(a) * 0.12, 0.44, sin(a) * 0.12), Vector3(cos(a) * 0.2, 0, sin(a) * 0.2)]), [0.03, 0.025], 5), m)
+	WorldProps.cyl(b, 0.2, 0.48)
 
 
+## A pail, standing or knocked over; the sword breaks it (Breakable).
 static func bucket(parent: Node3D, at: Vector3, tilt: float = 0.0) -> void:
-	WorldProps.part(parent, WorldProps.mesh("keep_bucket", func() -> Mesh: return MeshKit.column([[0.0, 0.13, 0.13], [0.3, 0.18, 0.18], [0.29, 0.15, 0.15], [0.06, 0.11, 0.11]], 12)), mat("rust"), at, Vector3.ONE, Vector3(tilt, at.x, 0))
+	var b := Breakable.stand(parent, at, 0.0, "bucket", Vector3(0.36, 0.32, 0.36))
+	WorldProps.part(b, WorldProps.mesh("keep_bucket", func() -> Mesh: return MeshKit.column([[0.0, 0.13, 0.13], [0.3, 0.18, 0.18], [0.29, 0.15, 0.15], [0.06, 0.11, 0.11]], 12)), mat("rust"), Vector3.ZERO, Vector3.ONE, Vector3(tilt, at.x, 0))
+	WorldProps.collider(b, Vector3(0.34, 0.3, 0.34), Vector3(0, 0.15, 0))
 
 
 ## A lettered stone or board to read.

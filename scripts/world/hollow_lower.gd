@@ -677,9 +677,7 @@ func _home() -> void:
 	WorldProps.cyl(tb, 0.8, 0.8)
 	for sx: float in [-0.45, 0.45]:
 		_part(tb, MeshKit.column([[0.0, 0.08, 0.08], [0.02, 0.19, 0.19], [0.05, 0.21, 0.21], [0.03, 0.12, 0.12]], 16), stone("home"), Vector3(sx, 0.80, 0))
-		var stool := StaticBody3D.new()
-		stool.position = tb.position + Vector3(sx * 2.6, 0, 0)
-		_root.add_child(stool)
+		var stool := Breakable.stand(_root, tb.position + Vector3(sx * 2.6, 0, 0), sx, "stool", Vector3(0.56, 0.46, 0.56))
 		_part(stool, MeshKit.column([[0.38, 0.26, 0.26], [0.46, 0.28, 0.28]], 14), oak(), Vector3.ZERO)
 		for k in 3:
 			var a: float = k * 2.09

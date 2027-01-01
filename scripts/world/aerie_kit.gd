@@ -1405,9 +1405,7 @@ func coil(pos: Vector3, rad: float = 0.42, turns: int = 5) -> void:
 
 ## A basket, round and woven, with rolled cloth standing in it.
 func basket(pos: Vector3, s: float = 1.0, seed_: int = 1) -> void:
-	var b := StaticBody3D.new()
-	b.position = pos
-	_root.add_child(b)
+	var b := Breakable.stand(_root, pos, 0.0, "basket", Vector3(0.96, 0.75, 0.96) * s)
 	_part(b, WorldProps.mesh("aerie_basket", func() -> Mesh:
 		var l: Array = [[MeshKit.column([[0.0, 0.34, 0.34], [0.1, 0.40, 0.40], [0.62, 0.48, 0.48], [0.60, 0.42, 0.42], [0.12, 0.34, 0.34]], 18), Transform3D.IDENTITY]]
 		for k in 8:
@@ -1676,9 +1674,7 @@ func _spars(t: Transform3D, g: RandomNumberGenerator, gray: bool) -> void:
 func _jars(t: Transform3D, g: RandomNumberGenerator) -> void:
 	for k in 3:
 		var s: float = g.randf_range(0.55, 1.0)
-		var b := StaticBody3D.new()
-		b.position = t * Vector3(-0.8 + k * 0.8, 0, 0.35 + 0.2 * (k % 2))
-		_root.add_child(b)
+		var b := Breakable.stand(_root, t * Vector3(-0.8 + k * 0.8, 0, 0.35 + 0.2 * (k % 2)), g.randf() * TAU, "pot", Vector3(0.92, 1.2, 0.92) * s)
 		_part(b, MeshKit.column([[0.0, 0.22, 0.22], [0.08, 0.32, 0.32], [0.45, 0.46, 0.46], [0.85, 0.34, 0.34], [1.05, 0.17, 0.17], [1.20, 0.24, 0.24], [1.18, 0.15, 0.15], [0.95, 0.12, 0.12]], 16), clay() if k != 1 else clay(Color(0.52, 0.30, 0.34)), Vector3.ZERO, Vector3.ONE * s)
 		WorldProps.cyl(b, 0.42 * s, 1.1 * s)
 

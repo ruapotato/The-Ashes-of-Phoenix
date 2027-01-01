@@ -146,10 +146,8 @@ static func palisade(area: Node3D, a: Vector3, b: Vector3, height_at: Callable) 
 ## A signpost for areas that are not built on Outdoor.
 static func signpost(area: Node3D, pos: Vector3, yaw: float, text: String) -> void:
 	var wood := Mats.toon(Color(0.50, 0.32, 0.18), {"outline": 0.012, "grain": 0.35, "grain_scale": 6.0})
-	var s := StaticBody3D.new()
-	s.position = pos
-	s.rotation.y = yaw
-	area.add_child(s)
+	var s := Breakable.stand(area, pos, yaw, "sign", Vector3(0.95, 1.5, 0.2))          # (cut down, it is back the next time)
+	s.finds = false
 	var post := MeshInstance3D.new()
 	post.mesh = MeshKit.column([[0.0, 0.07, 0.07], [1.5, 0.055, 0.055]], 8)
 	post.material_override = wood

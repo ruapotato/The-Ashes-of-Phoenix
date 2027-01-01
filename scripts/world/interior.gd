@@ -216,40 +216,46 @@ func _table(pos: Vector3, r: float = 0.75) -> StaticBody3D:
 
 
 func _stool(pos: Vector3) -> void:
-	var s := body(pos)
+	var s := Breakable.stand(self, pos, randf() * TAU, "stool", Vector3(0.44, 0.44, 0.44))
 	WorldProps.part(s, MeshKit.column([[0.0, 0.2, 0.2], [0.38, 0.17, 0.17], [0.44, 0.22, 0.22]], 8), _wood)
 	WorldProps.cyl(s, 0.2, 0.44)
 
 
-## A shelf on the wall at angle a with a row of things on it. things: "book", "jar", "pot".
+## A shelf on the wall at angle a with a row of things on it. things: "book", "jar", "pot". The sword breaks each jar and
+## pot by itself, and the shelf and all that is on it in two blows.
 func _shelf(a: float, y: float, things: Array) -> void:
-	var s := Node3D.new()
-	s.position = at(a, R - 0.24, y)
-	s.rotation.y = a + PI
-	add_child(s)
-	WorldProps.part(s, MeshKit.round_box(Vector3(1.7, 0.06, 0.34), 0.02), _wood)
+	var pos: Vector3 = at(a, R - 0.24, y)
+	var s := Breakable.stand(self, pos, a + PI, "shelf", Vector3(1.7, 0.36, 0.34))
+	s.position.y -= 0.03                                     # (its foot is the underside of the board)
+	WorldProps.part(s, MeshKit.round_box(Vector3(1.7, 0.06, 0.34), 0.02), _wood, Vector3(0, 0.03, 0))
 	for sx: float in [-0.7, 0.7]:
-		WorldProps.part(s, MeshKit.round_box(Vector3(0.06, 0.3, 0.3), 0.02), _dark, Vector3(sx, -0.16, 0))
+		WorldProps.part(s, MeshKit.round_box(Vector3(0.06, 0.3, 0.3), 0.02), _dark, Vector3(sx, -0.13, 0))
+	WorldProps.collider(s, Vector3(1.7, 0.06, 0.34), Vector3(0, 0.03, 0))
+	var jar_m: ShaderMaterial = Mats.toon(Color(0.55, 0.70, 0.72), {"kind": "pottery", "outline": 0.006, "spec": 0.5})
+	var pot_m: ShaderMaterial = Mats.toon(Color(0.70, 0.40, 0.24), {"kind": "pottery", "color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.008})
 	var x: float = -0.7
 	var k := 0
+	var turn := Basis(Vector3.UP, a + PI)
 	for thing: String in things:
 		k += 1
 		match thing:
 			"book":
 				var col: Color = [Color(0.62, 0.16, 0.14), Color(0.20, 0.36, 0.52), Color(0.30, 0.48, 0.26), Color(0.70, 0.55, 0.22)][k % 4]
-				WorldProps.part(s, MeshKit.round_box(Vector3(0.09, 0.3 + (k % 3) * 0.04, 0.22), 0.01), Mats.toon(col, {"kind": "leather", "outline": 0.006}), Vector3(x, 0.19, 0), Vector3.ONE, Vector3(0, 0, 0.1 if k % 4 == 0 else 0.0))
+				WorldProps.part(s, MeshKit.round_box(Vector3(0.09, 0.3 + (k % 3) * 0.04, 0.22), 0.01), Mats.toon(col, {"kind": "leather", "outline": 0.006}), Vector3(x, 0.22, 0), Vector3.ONE, Vector3(0, 0, 0.1 if k % 4 == 0 else 0.0))
 				x += 0.11
-			"jar":
-				WorldProps.part(s, MeshKit.column([[0.0, 0.07, 0.07], [0.14, 0.09, 0.09], [0.2, 0.05, 0.05], [0.23, 0.06, 0.06]], 8), Mats.toon(Color(0.55, 0.70, 0.72), {"outline": 0.006, "spec": 0.5}), Vector3(x + 0.07, 0.03, 0))
-				x += 0.24
-			"pot":
-				WorldProps.part(s, MeshKit.column([[0.0, 0.06, 0.06], [0.1, 0.12, 0.12], [0.2, 0.08, 0.08], [0.24, 0.1, 0.1]], 8), Mats.toon(Color(0.70, 0.40, 0.24), {"kind": "pottery", "color2": Color(0.45, 0.22, 0.14), "gradient": 1.0, "outline": 0.008}), Vector3(x + 0.1, 0.03, 0))
-				x += 0.3
+			"jar", "pot":
+				var jar: bool = thing == "jar"
+				var w: float = 0.09 if jar else 0.12
+				var p := Breakable.stand(self, pos + turn * Vector3(x + (0.07 if jar else 0.1), 0.03, 0), a + PI + k, "pot", Vector3(w * 2.0, 0.23 if jar else 0.24, w * 2.0))
+				var prof: Array = [[0.0, 0.07, 0.07], [0.14, 0.09, 0.09], [0.2, 0.05, 0.05], [0.23, 0.06, 0.06]] if jar else [[0.0, 0.06, 0.06], [0.1, 0.12, 0.12], [0.2, 0.08, 0.08], [0.24, 0.1, 0.1]]
+				WorldProps.part(p, WorldProps.mesh("shelf_" + thing, func() -> Mesh: return MeshKit.column(prof, 8)), jar_m if jar else pot_m)
+				WorldProps.cyl(p, w, 0.24)
+				x += 0.24 if jar else 0.3
 
 
-## A barrel, which the sword breaks; a `firm` one stands whatever she does (the ones that close off a counter).
-func _barrel(pos: Vector3, firm: bool = false) -> void:
-	var b: StaticBody3D = body(pos) if firm else Breakable.stand(self, pos, 0.0, "barrel", Vector3(0.8, 0.92, 0.8))
+## A barrel, which the sword breaks (the ones that close off a counter as well: behind it is only Orra).
+func _barrel(pos: Vector3, _firm: bool = false) -> void:
+	var b: StaticBody3D = Breakable.stand(self, pos, 0.0, "barrel", Vector3(0.8, 0.92, 0.8))
 	WorldProps.part(b, WorldProps.mesh("tall_barrel", func() -> Mesh: return MeshKit.column([[0.0, 0.33, 0.33], [0.46, 0.41, 0.41], [0.92, 0.33, 0.33]], 12)), _wood)
 	WorldProps.part(b, WorldProps.mesh("tall_barrel_hoop", func() -> Mesh: return MeshKit.ring(0.40, 0.40, Vector2(0.025, 0.02), 16)), _iron, Vector3(0, 0.46, 0))
 	WorldProps.cyl(b, 0.39, 0.92)

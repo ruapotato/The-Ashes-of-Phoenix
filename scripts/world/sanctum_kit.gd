@@ -676,21 +676,16 @@ func _bird_recess(pos: Vector3, yaw: float) -> void:
 	_stone_bird(pos + Vector3(sin(yaw), 0, cos(yaw)) * 0.85, yaw, 3.4)
 
 
-## A row of old jars in a recess, one of them on its side: not to be broken, too big to lift.
+## A pair of big old jars in a recess. The sword breaks them (Breakable).
 func _jar_recess(pos: Vector3, yaw: float) -> void:
 	var hold: Node3D = _recess(pos, yaw)
-	var clay := Mats.toon(Color(0.52, 0.31, 0.21), {"color2": Color(0.30, 0.17, 0.12), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 4.0})
-	var jar: ArrayMesh = MeshKit.column([[0.0, 0.18, 0.18], [0.08, 0.26, 0.26], [0.55, 0.42, 0.42], [0.95, 0.30, 0.30], [1.12, 0.17, 0.17], [1.24, 0.24, 0.24], [1.27, 0.19, 0.19]], 14)
-	_part(hold, jar, clay, Vector3(-0.52, 0, 0.62))
-	_part(hold, jar, clay, Vector3(0.46, 0, 0.58), Vector3.ONE * 1.18)
-	var b := StaticBody3D.new()
-	b.position = Vector3(0, 0.75, 0.55)
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = Vector3(2.0, 1.5, 0.95)
-	cs.shape = sh
-	b.add_child(cs)
-	hold.add_child(b)
+	var clay := Mats.toon(Color(0.52, 0.31, 0.21), {"kind": "pottery", "color2": Color(0.30, 0.17, 0.12), "gradient": 1.0, "outline": 0.012, "grain": 0.3, "grain_scale": 4.0})
+	var jar: ArrayMesh = WorldProps.mesh("recess_jar", func() -> Mesh: return MeshKit.column([[0.0, 0.18, 0.18], [0.08, 0.26, 0.26], [0.55, 0.42, 0.42], [0.95, 0.30, 0.30], [1.12, 0.17, 0.17], [1.24, 0.24, 0.24], [1.27, 0.19, 0.19]], 14))
+	for e: Array in [[Vector3(-0.52, 0, 0.62), 1.0], [Vector3(0.46, 0, 0.58), 1.18]]:
+		var sc: float = e[1]
+		var j := Breakable.stand(hold, e[0], float(e[1]) * 2.0, "pot", Vector3(0.84, 1.27, 0.84) * sc)
+		_part(j, jar, clay, Vector3.ZERO, Vector3.ONE * sc)
+		WorldProps.cyl(j, 0.40 * sc, 1.27 * sc)
 
 
 ## What is left of a pillar: a stump `h` high with a jagged top, and a drum or two of it lying by. Solid.
