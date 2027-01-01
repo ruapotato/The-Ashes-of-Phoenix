@@ -30,7 +30,8 @@
  ],
  "silent_in": [
   "world/pyre_mine:PAY_FINDS",
-  "world/barrow:BLADE_TEXT"
+  "world/barrow:BLADE_TEXT",
+  "game_state:SHARD_MORE"
  ],
  "skip_files": [
   "ui/settings.gd",

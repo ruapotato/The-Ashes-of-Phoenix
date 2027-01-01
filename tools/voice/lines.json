@@ -10,7 +10,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "game_state:SHARD_MORE"
+  "src": "game_state:SHARD_MORE",
+  "silent": true
  },
  {
   "id": "02e7bbd54ad6",
@@ -23,7 +24,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "game_state:SHARD_MORE"
+  "src": "game_state:SHARD_MORE",
+  "silent": true
  },
  {
   "id": "c97234e518a6",
@@ -36,7 +38,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "game_state:SHARD_MORE"
+  "src": "game_state:SHARD_MORE",
+  "silent": true
  },
  {
   "id": "6869562ef5e1",
@@ -32858,12 +32861,12 @@
   "src": "world/shrine_deeps:build_barge"
  },
  {
-  "id": "b832a309b6a8",
-  "text": "Flick: \"Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!\"",
+  "id": "a8ee4c0bd305",
+  "text": "Flick: \"Your sword doesn't do anything! It's all wet stone.\"",
   "parts": [
    [
     "flick",
-    "Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!"
+    "Your sword doesn't do anything! It's all wet stone."
    ]
   ],
   "speaker": "flick",

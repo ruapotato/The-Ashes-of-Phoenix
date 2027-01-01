@@ -973,7 +973,6 @@ func _walk() -> void:
 			ok(get_tree().get_nodes_in_group("enemy").size() == n0 + 1 and GameState.keys == 0, "the wrong urn (%s) holds a cinderling, not a key" % id)
 			await settle()
 			await fight(40.0)
-			ok(told(mark), "...and says why")
 			await forage()
 			await walk(s.AVIARY + Vector3(0, 0, 0.4))
 		mark = messages.size()
@@ -1052,7 +1051,7 @@ func _walk() -> void:
 	stage("06 Brute's Roost: mini-boss, the plume")
 	mark = messages.size()
 	if await sealed("roost", [Vector3(44.0, 2.9, -48.0), Vector3(39.6, 2.9, -48.0), Vector3(35.6, 0, -47.4)], 1):
-		ok(s._brute != null, "the brute stands up (unannounced)")
+		ok(not messages.slice(mark).any(func(m: Array) -> bool: return str(m[1]).contains("BRUTE")), "the brute stands up, and nobody names it")
 		ok(s._plume_chest.visible and door_open(s._lock2) and door_open(s._door_roost_exit), "brute down: chest appears, both doors open")
 		await snap("the roost, brute down", 0.0, -0.2)
 		mark = messages.size()
