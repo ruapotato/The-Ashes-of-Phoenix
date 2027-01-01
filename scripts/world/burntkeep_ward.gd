@@ -594,7 +594,7 @@ func _bakehouse() -> void:
 	crate(Vector3(35.0, 0, -53.4), Vector3(2.8, 0.92, 1.1), PI * 0.5)
 	for k in 6:
 		_part(_root, MeshKit.blob(k, 0.12, 1.2, 0.5), paint("loaf", Color(0.10, 0.07, 0.06), {"outline": 0.01, "grain": 0.5, "grain_scale": 9.0}), Vector3(34.8 + 0.4 * (k % 2), 0.92, -54.4 + k * 0.4), Vector3(0.22, 0.17, 0.17))
-	var shard := Chest.new("keep_shard", "At the bottom of the flour bin you find a clean cloth with a label: FOR EMERGENCIES. An EMBER SHARD is wrapped in it.")
+	var shard := Chest.new("keep_shard", "")
 	shard.position = Vector3(24.4, 0, -55.6)
 	shard.rotation.y = PI * 0.4
 	_root.add_child(shard)

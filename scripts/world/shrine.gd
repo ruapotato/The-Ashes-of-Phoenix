@@ -717,7 +717,6 @@ func _lift_bar() -> void:
 	_bar_lever.enabled = false
 	_move_door(_door_west, true)
 	mark("bar")
-	GameState.show_message("You lift the bar, and the door opens. The hall of the watchers is on the other side.")
 
 
 # ------------------------------------------------------------------ 4, 10. the hall of the lamp, and its reflection
@@ -790,7 +789,6 @@ func _on_lamp(i: int) -> void:
 			Sfx.play("stone", -6.0, 2.0)
 			for l in _lamps_west:
 				l.set_lit(false))
-		GameState.show_message("That was the wrong lamp. All the lamps in this hall go out.")
 		if _lamp_fails == 1:
 			GameState.show_message("Flick: \"Oh no, all of them? They were so pretty.\"")
 		return
@@ -800,7 +798,6 @@ func _on_lamp(i: int) -> void:
 	_lamps_done = true
 	_show_chest(_boss_chest)
 	mark("lamps")
-	GameState.show_message("Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears.")
 
 
 # ------------------------------------------------------------------ 5, 6. the reed gallery and the heron's nook
@@ -851,7 +848,7 @@ func _build_reeds() -> void:
 	_pile(Vector3(58.3, 0, -46.0), 1.5)
 	_safe(50, 54, -39, -61, Vector3(52, 0.3, -47))
 	_safe(58.5, 72, -49.5, -61, Vector3(61, 0.3, -52.5))
-	_nook_chest = _chest("Inside, wrapped in an old grey feather, you find an EMBER SHARD.", Vector3(70.2, 0, -55.0), -PI / 2.0, "shrine_shard")
+	_nook_chest = _chest("", Vector3(70.2, 0, -55.0), -PI / 2.0, "shrine_shard")
 	_nook_chest.opened.connect(func() -> void: GameState.add_shard())
 	pots([Vector3(70.8, 0, -51.0), Vector3(71.0, 0, -59.6), Vector3(51.0, 0, -40.4)])
 	# the heron it is named for, in stone, among its reeds
@@ -1154,7 +1151,6 @@ func _on_bell(which: int) -> void:
 			_bells_done = true
 			_show_chest(_bell_chest)
 			mark("bells")
-			GameState.show_message("That was the right song! The last note rings for a long time.\n\nA chest appears in the middle of the floor.")
 		return
 	var got: int = _bell_progress
 	_bell_progress = 1 if which == BELL_ORDER[0] else 0
@@ -1391,7 +1387,6 @@ func _on_pike_down() -> void:
 	_move_door(_pike_door, true)
 	_show_chest(_wand_chest)
 	mark("pike")
-	GameState.show_message("The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway.")
 
 
 # ------------------------------------------------------------------ 15. the hall of three doors
@@ -1599,8 +1594,8 @@ func _on_warden_down() -> void:
 	GameState.heal_full()
 	GameState.flags["warden_down"] = true
 	GameState.set_objective(str(GameState.NEXT_GOAL["wand"]))
-	GameState.show_message("The fire in the Warden's chest goes out. It bows to you, and then it falls apart.\n\nYou gained a HEART.")
-	GameState.show_message("Flick: \"You bowed back. That was nice of you. I think it was just doing its job.\"")
+	GameState.found("You got a new HEART!")
+	GameState.show_message("Flick: \"You did it! I think it was just doing its job.\"")
 	save_progress()
 
 
@@ -1713,7 +1708,6 @@ func _process(delta: float) -> void:
 			_reed_shut = true
 			_show_chest(_reed_chest)
 			mark("f_reeds")
-			GameState.show_message("The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed.")
 			GameState.show_message("Flick: \"We can't go back that way.\"")
 	elif _reed_shut and _in(p, 14.0, 22.0, -13.0, -35.0) and p.y > -0.5:
 		# round by the weir and over the lamps: the way she first came is a way again
@@ -1730,7 +1724,6 @@ func _process(delta: float) -> void:
 		_pike_state = 1
 		_move_door(_pike_door, false)
 		_pike.active = true
-		GameState.show_message("The door closes behind you. Something long and pale moves under the water.\n\nIt is the OLD PIKE.")
 	# the well has company the first time the water is down
 	if not _said.has("well_foes") and not _tide_high and p.y < -2.0 and _in(p, -12, 14, -92.0, -116.0):
 		_said["well_foes"] = true
@@ -1750,7 +1743,6 @@ func _process(delta: float) -> void:
 		_warden.rotation.y = 0.0
 		add_child(_warden)
 		_warden.died.connect(_on_warden_down)
-		GameState.show_message("The water shakes. A huge stone guard opens two cold blue eyes.\n\nIt is the STILLWATER WARDEN. Water runs down over its stone skin.")
 
 
 func _near_cut(cuts: Array, at: float, room: float) -> bool:

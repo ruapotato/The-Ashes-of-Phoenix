@@ -1,16 +1,115 @@
 [
  {
-  "id": "4fc53eed3a9f",
-  "text": "You have four EMBER SHARDS. They melt together into one and sink into your chest.\n\nYou gained a HEART.",
+  "id": "738562a13d68",
+  "text": "One more will make a new heart.",
   "parts": [
    [
     "narrator",
-    "You have four EMBER SHARDS. They melt together into one and sink into your chest.\n\nYou gained a HEART."
+    "One more will make a new heart."
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "game_state:add_shard"
+  "src": "game_state:SHARD_MORE",
+  "silent": true
+ },
+ {
+  "id": "02e7bbd54ad6",
+  "text": "Two more will make a new heart.",
+  "parts": [
+   [
+    "narrator",
+    "Two more will make a new heart."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:SHARD_MORE",
+  "silent": true
+ },
+ {
+  "id": "c97234e518a6",
+  "text": "Three more will make a new heart.",
+  "parts": [
+   [
+    "narrator",
+    "Three more will make a new heart."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:SHARD_MORE",
+  "silent": true
+ },
+ {
+  "id": "6869562ef5e1",
+  "text": "You found an EMBER SHARD!\n\nThe shards join together. You have a new HEART!",
+  "parts": [
+   [
+    "narrator",
+    "You found an EMBER SHARD!\n\nThe shards join together. You have a new HEART!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:add_shard",
+  "silent": true
+ },
+ {
+  "id": "016194053130",
+  "text": "You found an EMBER SHARD!",
+  "parts": [
+   [
+    "narrator",
+    "You found an EMBER SHARD!"
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:add_shard",
+  "silent": true
+ },
+ {
+  "id": "f4a18b5d3c45",
+  "text": "You found an EMBER SHARD!\n\nOne more will make a new heart.",
+  "parts": [
+   [
+    "narrator",
+    "You found an EMBER SHARD!\n\nOne more will make a new heart."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:add_shard",
+  "silent": true
+ },
+ {
+  "id": "b1965aca9c71",
+  "text": "You found an EMBER SHARD!\n\nTwo more will make a new heart.",
+  "parts": [
+   [
+    "narrator",
+    "You found an EMBER SHARD!\n\nTwo more will make a new heart."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:add_shard",
+  "silent": true
+ },
+ {
+  "id": "e9b29dcc6a18",
+  "text": "You found an EMBER SHARD!\n\nThree more will make a new heart.",
+  "parts": [
+   [
+    "narrator",
+    "You found an EMBER SHARD!\n\nThree more will make a new heart."
+   ]
+  ],
+  "speaker": "narrator",
+  "tier": 1,
+  "src": "game_state:add_shard",
+  "silent": true
  },
  {
   "id": "db20f52dedcb",
@@ -208,12 +307,12 @@
   "src": "game_state:hint"
  },
  {
-  "id": "9e9ec0a0a6dc",
-  "text": "Flick: \"You have WINGS, Ember! I keep thinking about that broken bridge.\"",
+  "id": "26f47dc75266",
+  "text": "Flick: \"You have WINGS, Ember! Where should we fly first?\"",
   "parts": [
    [
     "flick",
-    "You have WINGS, Ember! I keep thinking about that broken bridge."
+    "You have WINGS, Ember! Where should we fly first?"
    ]
   ],
   "speaker": "flick",
@@ -689,12 +788,12 @@
   "src": "main:WAKE_WORDS"
  },
  {
-  "id": "1856ab241143",
-  "text": "People say the Phoenix has died in fire and come back many times, more than anyone can count.",
+  "id": "3376e9a06455",
+  "text": "Long ago, a Phoenix watched over this land.",
   "parts": [
    [
     "narrator",
-    "People say the Phoenix has died in fire and come back many times, more than anyone can count."
+    "Long ago, a Phoenix watched over this land."
    ]
   ],
   "speaker": "narrator",
@@ -702,12 +801,12 @@
   "src": "main:OPENING"
  },
  {
-  "id": "247506c06208",
-  "text": "But this time it has been gone for so long that most people have stopped waiting for it.",
+  "id": "2e82f80b3ed3",
+  "text": "Then one day it was gone. People waited for a long time, and then they stopped waiting.",
   "parts": [
    [
     "narrator",
-    "But this time it has been gone for so long that most people have stopped waiting for it."
+    "Then one day it was gone. People waited for a long time, and then they stopped waiting."
    ]
   ],
   "speaker": "narrator",
@@ -726,32 +825,6 @@
   "speaker": "narrator",
   "tier": 1,
   "src": "main:OPENING"
- },
- {
-  "id": "9236591a9530",
-  "text": "You collapse, and your body turns to ash. Then you rise again from the ashes.",
-  "parts": [
-   [
-    "narrator",
-    "You collapse, and your body turns to ash. Then you rise again from the ashes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "player/ember_player:_check_alive"
- },
- {
-  "id": "a273b4e92ec4",
-  "text": "You stay under the dark water for too long, and your fire goes out. Then you wake up on the shore.",
-  "parts": [
-   [
-    "narrator",
-    "You stay under the dark water for too long, and your fire goes out. Then you wake up on the shore."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "player/ember_player:_watch_water"
  },
  {
   "id": "1ed599fd3c7c",
@@ -806,25 +879,26 @@
   "src": "player/phoenix_egg:_physics_process"
  },
  {
-  "id": "09f2b4d186c0",
-  "text": "You found the EMBERBLADE!\n\nThe old sword feels warm in your hand. Swing it with {attack}.\n\nIf you swing it in mid-air, it hits twice as hard.",
+  "id": "fb9349ee5392",
+  "text": "You found the EMBERBLADE!\n\nSwing it with {attack}. A swing in mid-air hits twice as hard.",
   "parts": [
    [
     "narrator",
-    "You found the EMBERBLADE!\n\nThe old sword feels warm in your hand. Swing it with the sword button.\n\nIf you swing it in mid-air, it hits twice as hard."
+    "You found the EMBERBLADE!\n\nSwing it with the sword button. A swing in mid-air hits twice as hard."
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/barrow:BLADE_TEXT"
+  "src": "world/barrow:BLADE_TEXT",
+  "silent": true
  },
  {
-  "id": "94523fb98d06",
-  "text": "THE FIRST WELL\n\nThis was the first well in Hearthvale. When the water went away, the sword was hidden down here, where nobody would look for it.",
+  "id": "91d26199d32d",
+  "text": "THE FIRST WELL\n\nThis was the first well in Hearthvale.",
   "parts": [
    [
     "narrator",
-    "THE FIRST WELL\n\nThis was the first well in Hearthvale. When the water went away, the sword was hidden down here, where nobody would look for it."
+    "THE FIRST WELL\n\nThis was the first well in Hearthvale."
    ]
   ],
   "speaker": "narrator",
@@ -832,12 +906,12 @@
   "src": "world/barrow:_well_bottom"
  },
  {
-  "id": "5bd988ef6478",
-  "text": "Flick: \"So the sword is really down here! Let's keep going. It's a bit dark, but I'm not scared if you're not.\"",
+  "id": "7c50d7cbd249",
+  "text": "Flick: \"It's a bit dark down here. But I'm not scared if you're not.\"",
   "parts": [
    [
     "flick",
-    "So the sword is really down here! Let's keep going. It's a bit dark, but I'm not scared if you're not."
+    "It's a bit dark down here. But I'm not scared if you're not."
    ]
   ],
   "speaker": "flick",
@@ -845,12 +919,12 @@
   "src": "world/barrow:_well_bottom"
  },
  {
-  "id": "d52029f73c1c",
-  "text": "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.\n\nThe pieces that are left will hold you, but only for a moment. Keep moving.",
+  "id": "2f61979f8d1e",
+  "text": "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.",
   "parts": [
    [
     "narrator",
-    "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.\n\nThe pieces that are left will hold you, but only for a moment. Keep moving."
+    "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across."
    ]
   ],
   "speaker": "narrator",
@@ -871,25 +945,12 @@
   "src": "world/barrow:_watchers_hall"
  },
  {
-  "id": "3dfb7129d5df",
-  "text": "All three stone birds are facing the fire now.\n\nYou hear a stone door open somewhere ahead.",
+  "id": "9a49531cc7d3",
+  "text": "There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away.",
   "parts": [
    [
     "narrator",
-    "All three stone birds are facing the fire now.\n\nYou hear a stone door open somewhere ahead."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/barrow:turn_watcher"
- },
- {
-  "id": "e8a2e1a9b916",
-  "text": "There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away. Her hair has been painted again and again.\n\nIt is red.",
-  "parts": [
-   [
-    "narrator",
-    "There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away. Her hair has been painted again and again.\n\nIt is red."
+    "There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away."
    ]
   ],
   "speaker": "narrator",
@@ -897,12 +958,12 @@
   "src": "world/barrow:_rest"
  },
  {
-  "id": "392ec5887cc5",
-  "text": "Flick: \"She has red hair, just like you. That's a bit strange. Go on, open the box!\"",
+  "id": "56dc5dae4101",
+  "text": "Flick: \"I wonder who she was. Go on, open the box!\"",
   "parts": [
    [
     "flick",
-    "She has red hair, just like you. That's a bit strange. Go on, open the box!"
+    "I wonder who she was. Go on, open the box!"
    ]
   ],
   "speaker": "flick",
@@ -1031,30 +1092,32 @@
   "src": "world/caged_phoenix:_init"
  },
  {
-  "id": "c8e61170cf8d",
-  "text": "You found the BOSS KEY! It is warm, and shaped like a feather.",
+  "id": "45da8a54e4a5",
+  "text": "You found the BOSS KEY!",
   "parts": [
    [
     "narrator",
-    "You found the BOSS KEY! It is warm, and shaped like a feather."
+    "You found the BOSS KEY!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/dungeon:key_chest"
+  "src": "world/dungeon:key_chest",
+  "silent": true
  },
  {
-  "id": "30b0f0a5b025",
-  "text": "You found a SMALL KEY.",
+  "id": "56b3d4564253",
+  "text": "You found a SMALL KEY!",
   "parts": [
    [
     "narrator",
-    "You found a SMALL KEY."
+    "You found a SMALL KEY!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/dungeon:key_chest"
+  "src": "world/dungeon:key_chest",
+  "silent": true
  },
  {
   "id": "74b4e32ff727",
@@ -1354,19 +1417,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/earwig_ranch:_earn"
- },
- {
-  "id": "58d6b1d9fc08",
-  "text": "That was the last cinderling.\n\nThe big earwig is still scared. She turns around in the middle of the paddock with her pincers up.",
-  "parts": [
-   [
-    "narrator",
-    "That was the last cinderling.\n\nThe big earwig is still scared. She turns around in the middle of the paddock with her pincers up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/earwig_ranch:_process"
  },
  {
   "id": "2ca898610bc2",
@@ -1915,25 +1965,12 @@
   "src": "world/forge:_ready"
  },
  {
-  "id": "8a6b34b8af95",
-  "text": "All three fires are burning. A walkway of black iron rises out of the slag.",
+  "id": "6a1e65daadf4",
+  "text": "Nothing happens.",
   "parts": [
    [
     "narrator",
-    "All three fires are burning. A walkway of black iron rises out of the slag."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_on_kindled"
- },
- {
-  "id": "9d703fbd0f9b",
-  "text": "You put your hand on the big anvil, but nothing happens.\n\nThe riddle must mean another one.",
-  "parts": [
-   [
-    "narrator",
-    "You put your hand on the big anvil, but nothing happens.\n\nThe riddle must mean another one."
+    "Nothing happens."
    ]
   ],
   "speaker": "narrator",
@@ -1980,19 +2017,6 @@
   "src": "world/forge:_build_west"
  },
  {
-  "id": "336387b4cb56",
-  "text": "Inside, wrapped in a work glove, you find an EMBER SHARD.",
-  "parts": [
-   [
-    "narrator",
-    "Inside, wrapped in a work glove, you find an EMBER SHARD."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_build_west"
- },
- {
   "id": "8c88fd63bfe9",
   "text": "You have already solved this riddle.",
   "parts": [
@@ -2006,64 +2030,12 @@
   "src": "world/forge:_lay_hand"
  },
  {
-  "id": "1ab99d35996b",
-  "text": "The anvil rings under your hand. That was the right answer!\n\nA chest drops down behind the riddle.",
-  "parts": [
-   [
-    "narrator",
-    "The anvil rings under your hand. That was the right answer!\n\nA chest drops down behind the riddle."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_lay_hand"
- },
- {
-  "id": "66609ff0a0a7",
-  "text": "Nothing happens. Then something moves in the corners of the room.\n\nThat was the wrong answer.",
-  "parts": [
-   [
-    "narrator",
-    "Nothing happens. Then something moves in the corners of the room.\n\nThat was the wrong answer."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_lay_hand"
- },
- {
-  "id": "0601d1baca35",
-  "text": "The bell stone rings, and another stepping stone comes up out of the slag.",
-  "parts": [
-   [
-    "narrator",
-    "The bell stone rings, and another stepping stone comes up out of the slag."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_on_bell"
- },
- {
   "id": "6b74f4054651",
   "text": "You have already turned the winch. The race is dry.",
   "parts": [
    [
     "narrator",
     "You have already turned the winch. The race is dry."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_drain"
- },
- {
-  "id": "29f1c1e58e25",
-  "text": "You turn the winch, and far below you a gate closes with a loud scream of metal.\n\nThe SLAG RACE is running dry.",
-  "parts": [
-   [
-    "narrator",
-    "You turn the winch, and far below you a gate closes with a loud scream of metal.\n\nThe SLAG RACE is running dry."
    ]
   ],
   "speaker": "narrator",
@@ -2084,25 +2056,12 @@
   "src": "world/forge:_drain"
  },
  {
-  "id": "ee6de7802ee8",
-  "text": "The fire is burning behind the bars. A door opens in the south wall.",
+  "id": "a192b49d8211",
+  "text": "You pull the lever, but all three bolts are still closed.",
   "parts": [
    [
     "narrator",
-    "The fire is burning behind the bars. A door opens in the south wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_build_furnace"
- },
- {
-  "id": "9be1db13bcea",
-  "text": "You pull the lever, and the furnace door sinks into the floor.",
-  "parts": [
-   [
-    "narrator",
-    "You pull the lever, and the furnace door sinks into the floor."
+    "You pull the lever, but all three bolts are still closed."
    ]
   ],
   "speaker": "narrator",
@@ -2110,12 +2069,12 @@
   "src": "world/forge:_pull_lever"
  },
  {
-  "id": "92631c5ef570",
-  "text": "You pull the lever, but all three bolts are still closed. Something moves inside the furnace.",
+  "id": "4c816d7df98c",
+  "text": "You pull the lever. ONE bolt opens, but the other two are still closed.",
   "parts": [
    [
     "narrator",
-    "You pull the lever, but all three bolts are still closed. Something moves inside the furnace."
+    "You pull the lever. ONE bolt opens, but the other two are still closed."
    ]
   ],
   "speaker": "narrator",
@@ -2123,25 +2082,12 @@
   "src": "world/forge:_pull_lever"
  },
  {
-  "id": "e1ee73a92a0e",
-  "text": "You pull the lever. ONE bolt opens, but the other two are still closed. Something moves inside the furnace.",
+  "id": "0ff48b7d7f25",
+  "text": "You pull the lever. TWO bolts open, but one is still closed.",
   "parts": [
    [
     "narrator",
-    "You pull the lever. ONE bolt opens, but the other two are still closed. Something moves inside the furnace."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_pull_lever"
- },
- {
-  "id": "565d8537a19d",
-  "text": "You pull the lever. TWO bolts open, but one is still closed. Something moves inside the furnace.",
-  "parts": [
-   [
-    "narrator",
-    "You pull the lever. TWO bolts open, but one is still closed. Something moves inside the furnace."
+    "You pull the lever. TWO bolts open, but one is still closed."
    ]
   ],
   "speaker": "narrator",
@@ -2162,25 +2108,12 @@
   "src": "world/forge:_pull_lever"
  },
  {
-  "id": "1f4c343c56cb",
-  "text": "The fire is burning again, and the Great Furnace starts up.\n\nThe walls get warm. Somewhere to the east, water starts to steam. Far away, big bellows begin to move.",
-  "parts": [
-   [
-    "narrator",
-    "The fire is burning again, and the Great Furnace starts up.\n\nThe walls get warm. Somewhere to the east, water starts to steam. Far away, big bellows begin to move."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_on_furnace_lit"
- },
- {
-  "id": "bff3f3627930",
-  "text": "Flick: \"Can you hear that? Those are the bellows! They're blowing hot air.\"",
+  "id": "a40cd510ea62",
+  "text": "Flick: \"Can you hear that?\"",
   "parts": [
    [
     "flick",
-    "Can you hear that? Those are the bellows! They're blowing hot air."
+    "Can you hear that?"
    ]
   ],
   "speaker": "flick",
@@ -2220,19 +2153,6 @@
    [
     "narrator",
     "You have already used that bath. Use each one only once."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_dip"
- },
- {
-  "id": "130064fa6ce9",
-  "text": "First oil, then brine, then water. That was the right order!\n\nYou take the metal out of the last bath. It is a SMALL KEY, and it is still warm.",
-  "parts": [
-   [
-    "narrator",
-    "First oil, then brine, then water. That was the right order!\n\nYou take the metal out of the last bath. It is a SMALL KEY, and it is still warm."
    ]
   ],
   "speaker": "narrator",
@@ -2328,7 +2248,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/forge:_build_striker"
+  "src": "world/forge:_build_striker",
+  "silent": true
  },
  {
   "id": "19ec8d12e8e3",
@@ -2342,45 +2263,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/forge:_build_striker"
- },
- {
-  "id": "d3f171e13bfc",
-  "text": "That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop.",
-  "parts": [
-   [
-    "narrator",
-    "That iron figure is not a statue. It moves!\n\nTHE STRIKER\nThe smith's helper. Nobody ever told it to stop."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_tick_striker"
- },
- {
-  "id": "54358bf769dc",
-  "text": "Flick: \"Every time it hits the floor, a ring of fire comes at us!\"",
-  "parts": [
-   [
-    "flick",
-    "Every time it hits the floor, a ring of fire comes at us!"
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/forge:_tick_striker"
- },
- {
-  "id": "66b765db7a14",
-  "text": "The Striker slowly goes down on its knees and stops. A door opens to the west.",
-  "parts": [
-   [
-    "narrator",
-    "The Striker slowly goes down on its knees and stops. A door opens to the west."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_on_striker_died"
  },
  {
   "id": "b5ff2ba5c008",
@@ -2422,19 +2304,6 @@
   "src": "world/forge:_build_crucible"
  },
  {
-  "id": "255f01729a2f",
-  "text": "There is a big cage of black iron in the middle of the floor. The embers inside it start to burn.\n\nTHE LAST FIRE\nThe fire that the smith could not put out.",
-  "parts": [
-   [
-    "narrator",
-    "There is a big cage of black iron in the middle of the floor. The embers inside it start to burn.\n\nTHE LAST FIRE\nThe fire that the smith could not put out."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_tick_boss"
- },
- {
   "id": "c0e9c23fb2c8",
   "text": "Flick: \"Oh no. That's why she put out all the fires! And we lit them again. This is our fault, Ember!\"",
   "parts": [
@@ -2461,19 +2330,6 @@
   "src": "world/forge:_tick_boss"
  },
  {
-  "id": "877c430dedc8",
-  "text": "The Last Fire goes out, and the bars fall down.\n\nOne warm coal is left. It sinks into your chest.\n\nYou gained a HEART. The way north is open.",
-  "parts": [
-   [
-    "narrator",
-    "The Last Fire goes out, and the bars fall down.\n\nOne warm coal is left. It sinks into your chest.\n\nYou gained a HEART. The way north is open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_on_boss_died"
- },
- {
   "id": "71dd84b40100",
   "text": "Flick: \"You did it! You put it out! And the mountain is still warm. The people in Cinderford will be so happy!\"",
   "parts": [
@@ -2485,32 +2341,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/forge:_on_boss_died"
- },
- {
-  "id": "0cb790521aa1",
-  "text": "The door closes behind you. All around the pit, things with glowing eyes wake up.",
-  "parts": [
-   [
-    "narrator",
-    "The door closes behind you. All around the pit, things with glowing eyes wake up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_tick_pit"
- },
- {
-  "id": "92de5bfcc042",
-  "text": "That was the last one. An old door opens in the east wall.",
-  "parts": [
-   [
-    "narrator",
-    "That was the last one. An old door opens in the east wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge:_tick_pit"
  },
  {
   "id": "1d1c0612b70a",
@@ -2526,12 +2356,12 @@
   "src": "world/forge:_build_galleries"
  },
  {
-  "id": "afd087c9fc9b",
-  "text": "The chimney is blocked. A pile of soot falls on you and pushes you back down.\n\nThat was the wrong one.",
+  "id": "745b796123a7",
+  "text": "The chimney is blocked.",
   "parts": [
    [
     "narrator",
-    "The chimney is blocked. A pile of soot falls on you and pushes you back down.\n\nThat was the wrong one."
+    "The chimney is blocked."
    ]
   ],
   "speaker": "narrator",
@@ -2563,19 +2393,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/forge_boss:take_hit"
- },
- {
-  "id": "9060dd6c3f21",
-  "text": "The Last Fire takes a deep breath. The floor starts to glow.",
-  "parts": [
-   [
-    "narrator",
-    "The Last Fire takes a deep breath. The floor starts to glow."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/forge_boss:_physics_process"
  },
  {
   "id": "efc49fbc4304",
@@ -3076,32 +2893,6 @@
   "src": "world/heartwood:_tick_boss"
  },
  {
-  "id": "d1058c8678d7",
-  "text": "The big bird sits down, very slowly, and puts its head under its wing.\n\nWhen you reach it, there is only ash, and the wind blows it away.",
-  "parts": [
-   [
-    "narrator",
-    "The big bird sits down, very slowly, and puts its head under its wing.\n\nWhen you reach it, there is only ash, and the wind blows it away."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood:_on_boss_down"
- },
- {
-  "id": "e6536a2ba920",
-  "text": "There are seven grey stones where it was sitting. They are still warm.\n\nYou put them back together in the middle of the nest. One of them is a glowing coal. It sinks into your chest.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "There are seven grey stones where it was sitting. They are still warm.\n\nYou put them back together in the middle of the nest. One of them is a glowing coal. It sinks into your chest.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood:_on_boss_down"
- },
- {
   "id": "d2cec9da4511",
   "text": "Flick: \"It was so mean to us, for years and years. It threw us all out.\"",
   "parts": [
@@ -3141,25 +2932,12 @@
   "src": "world/heartwood_beetle:take_hit"
  },
  {
-  "id": "b7df27a0bfa3",
-  "text": "Your sword goes right through the ash and does nothing.",
-  "parts": [
-   [
-    "narrator",
-    "Your sword goes right through the ash and does nothing."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:take_hit"
- },
- {
-  "id": "3cdffad223bb",
-  "text": "Flick: \"It's made of ash all the way through! And Ember, it keeps staring at your bag.\"",
+  "id": "f9af7fb4b2f5",
+  "text": "Flick: \"It's made of ash all the way through!\"",
   "parts": [
    [
     "flick",
-    "It's made of ash all the way through! And Ember, it keeps staring at your bag."
+    "It's made of ash all the way through!"
    ]
   ],
   "speaker": "flick",
@@ -3193,25 +2971,12 @@
   "src": "world/heartwood_boss:_physics_process"
  },
  {
-  "id": "e811e04e0d70",
-  "text": "The big bird stands up.\n\nIt looks down at the stones it was sitting on, and then it looks at you.",
-  "parts": [
-   [
-    "narrator",
-    "The big bird stands up.\n\nIt looks down at the stones it was sitting on, and then it looks at you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:_close"
- },
- {
-  "id": "af17bfa0ce69",
-  "text": "Flick: \"It's being careful now! It keeps looking at the egg, and then at you.\"",
+  "id": "36dd16459a37",
+  "text": "Flick: \"It's being careful now!\"",
   "parts": [
    [
     "flick",
-    "It's being careful now! It keeps looking at the egg, and then at you."
+    "It's being careful now!"
    ]
   ],
   "speaker": "flick",
@@ -3219,69 +2984,17 @@
   "src": "world/heartwood_boss:_close"
  },
  {
-  "id": "b003c925e50d",
-  "text": "It opens its huge grey wings and flies up. The wind smells like cold ashes.",
-  "parts": [
-   [
-    "narrator",
-    "It opens its huge grey wings and flies up. The wind smells like cold ashes."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:_close"
- },
- {
-  "id": "7776fe4f9458",
-  "text": "Flick: \"Now it can fly! It's still looking at your bag, though.\"",
+  "id": "f04fa1a1da5d",
+  "text": "Flick: \"Now it can fly!\"",
   "parts": [
    [
     "flick",
-    "Now it can fly! It's still looking at your bag, though."
+    "Now it can fly!"
    ]
   ],
   "speaker": "flick",
   "tier": 1,
   "src": "world/heartwood_boss:_close"
- },
- {
-  "id": "5877ca86ff2f",
-  "text": "The hole in its side closes again. But it looks thinner than before.",
-  "parts": [
-   [
-    "narrator",
-    "The hole in its side closes again. But it looks thinner than before."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:_close"
- },
- {
-  "id": "644d72f8e122",
-  "text": "It looks at the egg and does not touch it.\n\nThe last one hurt it. Give it some time to forget.",
-  "parts": [
-   [
-    "narrator",
-    "It looks at the egg and does not touch it.\n\nThe last one hurt it. Give it some time to forget."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:_covet"
- },
- {
-  "id": "b67bd580393e",
-  "text": "It swallows the egg. Then it sits down and looks happy for the first time.\n\nYou can see a small light glowing inside it.",
-  "parts": [
-   [
-    "narrator",
-    "It swallows the egg. Then it sits down and looks happy for the first time.\n\nYou can see a small light glowing inside it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boss:_swallow"
  },
  {
   "id": "c5a3bb4e9bc7",
@@ -3574,38 +3287,12 @@
   "src": "world/heartwood_boughs:_tick_pipes"
  },
  {
-  "id": "c4153a2c3465",
-  "text": "You lift the bar, and the door back to the hollow opens.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door back to the hollow opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boughs:_two_nests"
- },
- {
   "id": "7bfaede3ec1e",
   "text": "The tap is already open.",
   "parts": [
    [
     "narrator",
     "The tap is already open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boughs:_turn_tap3"
- },
- {
-  "id": "e3ed0c6ef1c7",
-  "text": "You turn the third tap, and it opens easily.\n\nSap rushes up past you, all the way to the top of the tree. Far above, the cold grey egg is washed out of the door.",
-  "parts": [
-   [
-    "narrator",
-    "You turn the third tap, and it opens easily.\n\nSap rushes up past you, all the way to the top of the tree. Far above, the cold grey egg is washed out of the door."
    ]
   ],
   "speaker": "narrator",
@@ -3675,20 +3362,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/heartwood_boughs:_tick_two"
- },
- {
-  "id": "f1bd2dc33da1",
-  "text": "You lift the bar. A long path goes south from here, back to the high ring.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar. A long path goes south from here, back to the high ring."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_boughs:_loft"
+  "src": "world/heartwood_boughs:_tick_two",
+  "silent": true
  },
  {
   "id": "997d5f29bb8a",
@@ -4331,17 +4006,18 @@
   "src": "world/heartwood_galleries:_forester"
  },
  {
-  "id": "c8f5a463996e",
-  "text": "You look under the bed and find a sock with 20 SUNSTONES in it.",
+  "id": "29b28476a3bc",
+  "text": "You found 20 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "You look under the bed and find a sock with 20 SUNSTONES in it."
+    "You found 20 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/heartwood_galleries:_forester"
+  "src": "world/heartwood_galleries:_forester",
+  "silent": true
  },
  {
   "id": "5e757ee05680",
@@ -4435,19 +4111,6 @@
   "src": "world/heartwood_galleries:_on_sang"
  },
  {
-  "id": "b0438416c718",
-  "text": "You sing high when he sings low, and low when he sings high. The two songs fit together, and the whole tree rings.\n\nA door opens in the north wall. Far below, on the south side of the shaft, something else opens too.",
-  "parts": [
-   [
-    "narrator",
-    "You sing high when he sings low, and low when he sings high. The two songs fit together, and the whole tree rings.\n\nA door opens in the north wall. Far below, on the south side of the shaft, something else opens too."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_galleries:_on_sang"
- },
- {
   "id": "eed05fdf20ec",
   "text": "Flick: \"I know that song! My mother sang it to me when I was still in my egg!\"",
   "parts": [
@@ -4459,19 +4122,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/heartwood_galleries:_on_sang"
- },
- {
-  "id": "58d1e85dcb4a",
-  "text": "You lift the bar, and the door to the shaft opens.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door to the shaft opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_galleries:_feather_walk"
  },
  {
   "id": "396964883845",
@@ -4575,7 +4225,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/heartwood_roots:_blind_roots"
+  "src": "world/heartwood_roots:_blind_roots",
+  "silent": true
  },
  {
   "id": "15945a3b0847",
@@ -4643,19 +4294,6 @@
   "src": "world/heartwood_roots:_tick_beetle"
  },
  {
-  "id": "3796b2b67dde",
-  "text": "The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south.",
-  "parts": [
-   [
-    "narrator",
-    "The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_roots:_on_beetle_down"
- },
- {
   "id": "1c3d025f9936",
   "text": "Flick: \"You did it! It was so loud. I'm glad it didn't eat us.\"",
   "parts": [
@@ -4679,7 +4317,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/heartwood_roots:_first_nest"
+  "src": "world/heartwood_roots:_first_nest",
+  "silent": true
  },
  {
   "id": "e5a8f61e1441",
@@ -4745,19 +4384,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/heartwood_roots:_turn_tap1"
- },
- {
-  "id": "f192087b66eb",
-  "text": "You hatch in a burst of fire, and all four lamps light up.\n\nA door opens in the east wall.",
-  "parts": [
-   [
-    "narrator",
-    "You hatch in a burst of fire, and all four lamps light up.\n\nA door opens in the east wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_roots:_on_cell_lamp"
  },
  {
   "id": "a3412ad0c919",
@@ -5111,19 +4737,6 @@
   "src": "world/heartwood_sapworks:_amber_hall"
  },
  {
-  "id": "f31d22ae8adc",
-  "text": "You lift the bar, and the door to the Amber Hall opens.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door to the Amber Hall opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:_weigh_room"
- },
- {
   "id": "86d54280eb8c",
   "text": "Flick: \"One of these nine eggs is a fake, but they all look the same to me.\"",
   "parts": [
@@ -5410,19 +5023,6 @@
   "src": "world/heartwood_sapworks:_knock"
  },
  {
-  "id": "0593577b27fb",
-  "text": "The knocker falls. The egg turns to grey dust. It was the fake one!\n\nThere was a SMALL KEY inside it.",
-  "parts": [
-   [
-    "narrator",
-    "The knocker falls. The egg turns to grey dust. It was the fake one!\n\nThere was a SMALL KEY inside it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:_knock"
- },
- {
   "id": "c82c7f0f566c",
   "text": "Flick: \"Who would put a fake egg in somebody else's nest? That's so mean. I think I know who it was, and I don't like him.\"",
   "parts": [
@@ -5436,12 +5036,12 @@
   "src": "world/heartwood_sapworks:_knock"
  },
  {
-  "id": "d9c436f423bc",
-  "text": "The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which. Something wakes up under the straw.",
+  "id": "e5aa5ee9d500",
+  "text": "The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which.",
   "parts": [
    [
     "narrator",
-    "The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which. Something wakes up under the straw."
+    "The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which."
    ]
   ],
   "speaker": "narrator",
@@ -5670,12 +5270,12 @@
   "src": "world/heartwood_sapworks:_tick_years"
  },
  {
-  "id": "5e75239762f0",
-  "text": "Year ten is right! All three rings light up, and the floor turns.\n\nA tap comes up out of the wood by the west wall.",
+  "id": "5af1bb156414",
+  "text": "Year ten is right!",
   "parts": [
    [
     "narrator",
-    "Year ten is right! All three rings light up, and the floor turns.\n\nA tap comes up out of the wood by the west wall."
+    "Year ten is right!"
    ]
   ],
   "speaker": "narrator",
@@ -5696,19 +5296,6 @@
   "src": "world/heartwood_sapworks:_years_done"
  },
  {
-  "id": "34111cdc46ff",
-  "text": "You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nA door to the pool opens in the east wall.",
-  "parts": [
-   [
-    "narrator",
-    "You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nA door to the pool opens in the east wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:_turn_tap2"
- },
- {
   "id": "3dbe471a6038",
   "text": "Flick: \"The whole pool is filling up! Can you hear it?\"",
   "parts": [
@@ -5722,19 +5309,6 @@
   "src": "world/heartwood_sapworks:_turn_tap2"
  },
  {
-  "id": "d5faa7c3f678",
-  "text": "You lift the bar, and the storeroom door opens.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the storeroom door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:_store"
- },
- {
   "id": "420829316687",
   "text": "Flick: \"Now we can get in and out this way. That's much easier.\"",
   "parts": [
@@ -5744,19 +5318,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 1,
-  "src": "world/heartwood_sapworks:_store"
- },
- {
-  "id": "e4fa4e76a34c",
-  "text": "You find a jar with the word MARBLES on it. There is an EMBER SHARD inside, wrapped in moss.",
-  "parts": [
-   [
-    "narrator",
-    "You find a jar with the word MARBLES on it. There is an EMBER SHARD inside, wrapped in moss."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 1,
   "src": "world/heartwood_sapworks:_store"
  },
@@ -5901,7 +5462,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:_home"
+  "src": "world/interior:_home",
+  "silent": true
  },
  {
   "id": "13969d3e25a7",
@@ -5917,12 +5479,12 @@
   "src": "world/interior:_home"
  },
  {
-  "id": "b4c753f8883c",
-  "text": "There are two iron hooks on the post, just as high as your shoulder. One looks right for a sword, and the other for a shield.\n\nYou have never owned either of them, and you don't know who put the hooks here.",
+  "id": "a9a51edb3f9a",
+  "text": "There are two iron hooks on the post, just as high as your shoulder.\n\nYou don't know who put them here.",
   "parts": [
    [
     "narrator",
-    "There are two iron hooks on the post, just as high as your shoulder. One looks right for a sword, and the other for a shield.\n\nYou have never owned either of them, and you don't know who put the hooks here."
+    "There are two iron hooks on the post, just as high as your shoulder.\n\nYou don't know who put them here."
    ]
   ],
   "speaker": "narrator",
@@ -5930,12 +5492,12 @@
   "src": "world/interior:_home"
  },
  {
-  "id": "e27487c38d2c",
-  "text": "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. There is only one sword in Hearthvale, and it is older than this smithy. - Orra\"",
+  "id": "8bd62818024e",
+  "text": "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. - Orra\"",
   "parts": [
    [
     "narrator",
-    "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. There is only one sword in Hearthvale, and it is older than this smithy. - Orra\""
+    "The rack is full of farm tools.\n\nThere is a note on it: \"Sorry, I do not make swords. - Orra\""
    ]
   ],
   "speaker": "narrator",
@@ -5953,7 +5515,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:FLASK_GOT"
+  "src": "world/interior:FLASK_GOT",
+  "silent": true
  },
  {
   "id": "8ecf7dfcaca1",
@@ -5969,38 +5532,12 @@
   "src": "world/interior:FLASK_GOT"
  },
  {
-  "id": "738300e83587",
-  "text": "Smith Orra: \"Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones.\"",
+  "id": "b2970096d0d0",
+  "text": "Smith Orra: \"Hello, Ember! How can I help you today?\"",
   "parts": [
    [
     "orra",
-    "Hello, Ember! Are you here for the Wingshield? I made it myself, and it's the only one I have. It costs 50 sunstones."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "495fe45d5188",
-  "text": "Smith Orra: \"You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free.\"",
-  "parts": [
-   [
-    "orra",
-    "You look hurt, Ember. A cup of forge-tea will fix that. It's five sunstones. If that's too much, you can rest by my fire for free."
-   ]
-  ],
-  "speaker": "orra",
-  "tier": 1,
-  "src": "world/interior:orra_greets"
- },
- {
-  "id": "c95d91ca228b",
-  "text": "Smith Orra: \"That shield looks good on you! If you get hurt out there, come back and have some forge-tea.\"",
-  "parts": [
-   [
-    "orra",
-    "That shield looks good on you! If you get hurt out there, come back and have some forge-tea."
+    "Hello, Ember! How can I help you today?"
    ]
   ],
   "speaker": "orra",
@@ -6057,7 +5594,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:orra_shop"
+  "src": "world/interior:orra_shop",
+  "silent": true
  },
  {
   "id": "b9a1b55f0d13",
@@ -6083,7 +5621,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:orra_shop"
+  "src": "world/interior:orra_shop",
+  "silent": true
  },
  {
   "id": "ba08807ddfc5",
@@ -6122,7 +5661,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:orra_shop"
+  "src": "world/interior:orra_shop",
+  "silent": true
  },
  {
   "id": "32e03805cf80",
@@ -6161,7 +5701,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/interior:_sell_shield"
+  "src": "world/interior:_sell_shield",
+  "silent": true
  },
  {
   "id": "dc2f25cbb50e",
@@ -6398,12 +5939,12 @@
   "src": "world/sanctum:SAYS"
  },
  {
-  "id": "6ae25e76911a",
-  "text": "A mural, older than the stone it is painted on. It shows a girl with bright red hair, standing where you are now, with one hand on this same chest.\n\nPeople have repainted it many times, but the girl always looks the same.",
+  "id": "075c9685aec9",
+  "text": "A very old mural. It shows a girl with one hand on this same chest.",
   "parts": [
    [
     "narrator",
-    "A mural, older than the stone it is painted on. It shows a girl with bright red hair, standing where you are now, with one hand on this same chest.\n\nPeople have repainted it many times, but the girl always looks the same."
+    "A very old mural. It shows a girl with one hand on this same chest."
    ]
   ],
   "speaker": "narrator",
@@ -6411,12 +5952,12 @@
   "src": "world/sanctum:MURAL"
  },
  {
-  "id": "08e3e8dcee5c",
-  "text": "This long mural shows the same red-haired girl. She walks into a fire, and in the next picture a small bird climbs out of the ashes.\n\nSome of the ash is left behind. There the painter has drawn a tall grey figure with no face. It has no name.",
+  "id": "cfc76757d510",
+  "text": "A long mural. A girl walks into a great fire.\n\nOff to one side stands a tall grey figure with no face.",
   "parts": [
    [
     "narrator",
-    "This long mural shows the same red-haired girl. She walks into a fire, and in the next picture a small bird climbs out of the ashes.\n\nSome of the ash is left behind. There the painter has drawn a tall grey figure with no face. It has no name."
+    "A long mural. A girl walks into a great fire.\n\nOff to one side stands a tall grey figure with no face."
    ]
   ],
   "speaker": "narrator",
@@ -6645,82 +6186,31 @@
   "src": "world/sanctum:_build_threshold"
  },
  {
-  "id": "388b729ed222",
-  "text": "All four fires are burning. In the west wall, a stone door sinks into the floor.",
+  "id": "03b5bb0669e5",
+  "text": "You found 50 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "All four fires are burning. In the west wall, a stone door sinks into the floor."
+    "You found 50 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/sanctum:_kindle"
+  "src": "world/sanctum:_build_cinders",
+  "silent": true
  },
  {
-  "id": "a3498147e574",
-  "text": "All the fires go out. That was not the order of a phoenix's life.",
-  "parts": [
-   [
-    "narrator",
-    "All the fires go out. That was not the order of a phoenix's life."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_kindle"
- },
- {
-  "id": "04e2d5dafb57",
-  "text": "You find an old leather purse with 50 SUNSTONES in it.",
-  "parts": [
-   [
-    "narrator",
-    "You find an old leather purse with 50 SUNSTONES in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_cinders"
- },
- {
-  "id": "9eef0d45d7d5",
-  "text": "That was the last cinder. The doors open again, and a chest has appeared in the middle of the hall.",
-  "parts": [
-   [
-    "narrator",
-    "That was the last cinder. The doors open again, and a chest has appeared in the middle of the hall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_cinders"
- },
- {
-  "id": "0d574db8d30a",
-  "text": "Flick: \"Look, there's another chest up on that block. There's a doorway up there too, but no stairs.\"",
+  "id": "4c1b48fd97bb",
+  "text": "Flick: \"Look, there's another chest up on that block!\"",
   "parts": [
    [
     "flick",
-    "Look, there's another chest up on that block. There's a doorway up there too, but no stairs."
+    "Look, there's another chest up on that block!"
    ]
   ],
   "speaker": "flick",
   "tier": 1,
   "src": "world/sanctum:_build_cinders"
- },
- {
-  "id": "e78a28d74a6f",
-  "text": "Under the broken pots you find a purse with 50 SUNSTONES in it.",
-  "parts": [
-   [
-    "narrator",
-    "Under the broken pots you find a purse with 50 SUNSTONES in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_cellar"
  },
  {
   "id": "81dddcd8daa4",
@@ -6736,32 +6226,6 @@
   "src": "world/sanctum:_build_birds"
  },
  {
-  "id": "28f9858a2cc0",
-  "text": "You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall.",
-  "parts": [
-   [
-    "narrator",
-    "You reach in and find a SMALL KEY!\n\nA hidden door opens in the east wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_reach"
- },
- {
-  "id": "5033521123b2",
-  "text": "There is no key in this urn. A cinderling jumps out of it!",
-  "parts": [
-   [
-    "narrator",
-    "There is no key in this urn. A cinderling jumps out of it!"
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_reach"
- },
- {
   "id": "4610918ecb60",
   "text": "You found the PHOENIX PLUME!\n\nIt is a feather that never stops burning. Hold {jump} while you are falling to open wings of fire and glide.",
   "parts": [
@@ -6772,7 +6236,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/sanctum:_build_roost"
+  "src": "world/sanctum:_build_roost",
+  "silent": true
  },
  {
   "id": "bc0fd07076e1",
@@ -6801,38 +6266,12 @@
   "src": "world/sanctum:_build_roost"
  },
  {
-  "id": "b45f4cca89d2",
-  "text": "The door slams shut. In the middle of the room, a pile of hot rock stands up.\n\nIt is a CINDER BRUTE. It is slow, but it is very strong.",
+  "id": "8e93783f3cdc",
+  "text": "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself.",
   "parts": [
    [
     "narrator",
-    "The door slams shut. In the middle of the room, a pile of hot rock stands up.\n\nIt is a CINDER BRUTE. It is slow, but it is very strong."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_roost"
- },
- {
-  "id": "531bb1af66e8",
-  "text": "The Cinder Brute falls apart. Both doors open, and something is burning on the platform.",
-  "parts": [
-   [
-    "narrator",
-    "The Cinder Brute falls apart. Both doors open, and something is burning on the platform."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_roost"
- },
- {
-  "id": "308690b5695b",
-  "text": "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself, so that nobody without wings could follow her.",
-  "parts": [
-   [
-    "narrator",
-    "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself, so that nobody without wings could follow her."
+    "THE BROKEN SPAN\n\nThere was a bridge here. She burned it herself."
    ]
   ],
   "speaker": "narrator",
@@ -6851,19 +6290,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/sanctum:_build_span"
- },
- {
-  "id": "96a41a350395",
-  "text": "Wrapped in a piece of burnt red cloth, you find an EMBER SHARD.",
-  "parts": [
-   [
-    "narrator",
-    "Wrapped in a piece of burnt red cloth, you find an EMBER SHARD."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_niche"
  },
  {
   "id": "eb3a2dab069c",
@@ -6931,25 +6357,12 @@
   "src": "world/sanctum:_build_flue"
  },
  {
-  "id": "f39852ba61b8",
-  "text": "The chain clicks into place, and a heavy iron door closes inside the wall.\n\nFar away to the south, the roar of the big fire stops.",
-  "parts": [
-   [
-    "narrator",
-    "The chain clicks into place, and a heavy iron door closes inside the wall.\n\nFar away to the south, the roar of the big fire stops."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_pull_damper"
- },
- {
-  "id": "3bc16576adeb",
-  "text": "Flick: \"That was the fire under the bridge! It's out now.\"",
+  "id": "29a4f6c51cdb",
+  "text": "Flick: \"Did you hear that? The roaring stopped!\"",
   "parts": [
    [
     "flick",
-    "That was the fire under the bridge! It's out now."
+    "Did you hear that? The roaring stopped!"
    ]
   ],
   "speaker": "flick",
@@ -6957,43 +6370,17 @@
   "src": "world/sanctum:_pull_damper"
  },
  {
-  "id": "92e6c47119ee",
-  "text": "The big door slams shut. At the other end of the hall, a stone pillar turns to look at you.\n\nTHE PYRE SENTINEL. It has guarded this room for as long as anyone can remember.",
-  "parts": [
-   [
-    "narrator",
-    "The big door slams shut. At the other end of the hall, a stone pillar turns to look at you.\n\nTHE PYRE SENTINEL. It has guarded this room for as long as anyone can remember."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_build_crown"
- },
- {
-  "id": "aca299561fe2",
-  "text": "Flick: \"It's so big! And there's fire coming out of the floor! Look out, Ember!\"",
+  "id": "987700e2a5bc",
+  "text": "Flick: \"It's so big! Look out, Ember!\"",
   "parts": [
    [
     "flick",
-    "It's so big! And there's fire coming out of the floor! Look out, Ember!"
+    "It's so big! Look out, Ember!"
    ]
   ],
   "speaker": "flick",
   "tier": 1,
   "src": "world/sanctum:_build_crown"
- },
- {
-  "id": "a43ed1dd53e4",
-  "text": "The Sentinel kneels down in front of you, as if it knows you. Then its light goes out.\n\nYou gained a HEART. The way north is open.",
-  "parts": [
-   [
-    "narrator",
-    "The Sentinel kneels down in front of you, as if it knows you. Then its light goes out.\n\nYou gained a HEART. The way north is open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_on_boss_down"
  },
  {
   "id": "6e325604efe0",
@@ -7009,47 +6396,18 @@
   "src": "world/sanctum:_on_boss_down"
  },
  {
-  "id": "59343db68060",
-  "text": "This is the chest from the painting. Inside is a red scarf that smells of smoke. It is just your size.\n\nThere is something heavy under the scarf.",
+  "id": "fe3a46b045ab",
+  "text": "Inside is a red scarf that smells of smoke.\n\nThere is something heavy under it.",
   "parts": [
    [
     "narrator",
-    "This is the chest from the painting. Inside is a red scarf that smells of smoke. It is just your size.\n\nThere is something heavy under the scarf."
+    "Inside is a red scarf that smells of smoke.\n\nThere is something heavy under it."
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/sanctum:_build_vault"
- },
- {
-  "id": "666a49c7ca3b",
-  "text": "One of the urns stands up!\n\nIt is a KILNGUARD, a guard made of hard clay. Your sword cannot cut it.",
-  "parts": [
-   [
-    "narrator",
-    "One of the urns stands up!\n\nIt is a KILNGUARD, a guard made of hard clay. Your sword cannot cut it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum:_kiln"
- },
- {
-  "id": "de3c20fcc324",
-  "text": "Flick: \"Your sword just bounces off! It's like hitting a pot with the lid on.\"\n\n(Hold {block} to keep the shield up. To turn it, let go and hold it again.)",
-  "parts": [
-   [
-    "flick",
-    "Your sword just bounces off! It's like hitting a pot with the lid on."
-   ],
-   [
-    "narrator",
-    "(Hold the shield button to keep the shield up. To turn it, let go and hold it again.)"
-   ]
-  ],
-  "speaker": "flick",
-  "tier": 1,
-  "src": "world/sanctum:_kiln"
+  "src": "world/sanctum:_build_vault",
+  "silent": true
  },
  {
   "id": "db07ec3ee95a",
@@ -7089,19 +6447,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/sanctum_returns:_build_shutters"
- },
- {
-  "id": "3317c09d282f",
-  "text": "The fire hits the stone eye, and it starts to glow.\n\nThe door next to it opens.",
-  "parts": [
-   [
-    "narrator",
-    "The fire hits the stone eye, and it starts to glow.\n\nThe door next to it opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum_returns:_cast_ray"
  },
  {
   "id": "ef6bc48e47d6",
@@ -7208,19 +6553,6 @@
   "src": "world/sanctum_returns:_pull_chain"
  },
  {
-  "id": "023ada08355b",
-  "text": "Four fires, two birds with open wings, and three eggs. That is right!\n\nA chest rises out of the floor on the other side of the gap.",
-  "parts": [
-   [
-    "narrator",
-    "Four fires, two birds with open wings, and three eggs. That is right!\n\nA chest rises out of the floor on the other side of the gap."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum_returns:_arrival"
- },
- {
   "id": "b420e090d6c6",
   "text": "Flick: \"There's a chest over there now!\"",
   "parts": [
@@ -7312,19 +6644,6 @@
   "src": "world/sanctum_steps:_build_censers"
  },
  {
-  "id": "932067fc5c03",
-  "text": "Behind you, at the top of the passage, something very heavy starts to roll.",
-  "parts": [
-   [
-    "narrator",
-    "Behind you, at the top of the passage, something very heavy starts to roll."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum_steps:_loose"
- },
- {
   "id": "2af79df451d4",
   "text": "Flick: \"Oh no. Run! RUN!\"",
   "parts": [
@@ -7338,25 +6657,12 @@
   "src": "world/sanctum_steps:_loose"
  },
  {
-  "id": "13a8e4708743",
-  "text": "The boulder smashes into the end wall and breaks. The whole passage shakes, and part of the west wall falls down.",
-  "parts": [
-   [
-    "narrator",
-    "The boulder smashes into the end wall and breaks. The whole passage shakes, and part of the west wall falls down."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum_steps:_on_slag"
- },
- {
-  "id": "a27dd651434f",
-  "text": "Flick: \"That was so close! But look, it made a new way through for us.\"",
+  "id": "ebca88561670",
+  "text": "Flick: \"That was so close!\"",
   "parts": [
    [
     "flick",
-    "That was so close! But look, it made a new way through for us."
+    "That was so close!"
    ]
   ],
   "speaker": "flick",
@@ -7364,25 +6670,12 @@
   "src": "world/sanctum_steps:_on_slag"
  },
  {
-  "id": "0d0da31e17ad",
-  "text": "The block slides into place under the shelf. Now you can climb up.",
-  "parts": [
-   [
-    "narrator",
-    "The block slides into place under the shelf. Now you can climb up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/sanctum_steps:_build_coffer"
- },
- {
-  "id": "4cf71a31c388",
-  "text": "Flick: \"I can see the way out, up there on the shelf. It's too high to reach, though.\"",
+  "id": "0c1c34f61298",
+  "text": "Flick: \"That shelf is so high!\"",
   "parts": [
    [
     "flick",
-    "I can see the way out, up there on the shelf. It's too high to reach, though."
+    "That shelf is so high!"
    ]
   ],
   "speaker": "flick",
@@ -7491,7 +6784,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/town:_vault"
+  "src": "world/town:_vault",
+  "silent": true
  },
  {
   "id": "dcaa511d3ea1",
@@ -7727,12 +7021,12 @@
   "src": "world/town:open_vessa"
  },
  {
-  "id": "521017bd4107",
-  "text": "Vessa: \"Hello! I have hot tea, and a few unusual things too. Have a look.\"",
+  "id": "9ac91c1b0e6a",
+  "text": "Vessa: \"Hello! What can I get you?\"",
   "parts": [
    [
     "vessa",
-    "Hello! I have hot tea, and a few unusual things too. Have a look."
+    "Hello! What can I get you?"
    ]
   ],
   "speaker": "vessa",
@@ -7763,7 +7057,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/town:open_vessa"
+  "src": "world/town:open_vessa",
+  "silent": true
  },
  {
   "id": "d3ccfc94dcaf",
@@ -7815,7 +7110,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/town:open_vessa"
+  "src": "world/town:open_vessa",
+  "silent": true
  },
  {
   "id": "7887e8f115b8",
@@ -7831,12 +7127,12 @@
   "src": "world/town:open_oda"
  },
  {
-  "id": "671620d87516",
-  "text": "Oda: \"Would you like a sunbun? They're fresh, and they'll make you feel better. They're two sunstones each.\"",
+  "id": "e6c47245d5d1",
+  "text": "Oda: \"Hello! What would you like?\"",
   "parts": [
    [
     "oda",
-    "Would you like a sunbun? They're fresh, and they'll make you feel better. They're two sunstones each."
+    "Hello! What would you like?"
    ]
   ],
   "speaker": "oda",
@@ -7880,7 +7176,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/town:open_oda"
+  "src": "world/town:open_oda",
+  "silent": true
  },
  {
   "id": "89f6851dabe0",
@@ -8268,17 +7565,18 @@
   "src": "world/town:read_board"
  },
  {
-  "id": "b1d4b8d5c54d",
-  "text": "You hand in your strip with five cinderlings on it.\n\nA clerk opens a little window behind the board and gives you FORTY SUNSTONES.",
+  "id": "43bce2d9aee7",
+  "text": "You got 40 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "You hand in your strip with five cinderlings on it.\n\nA clerk opens a little window behind the board and gives you FORTY SUNSTONES."
+    "You got 40 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/town:read_board"
+  "src": "world/town:read_board",
+  "silent": true
  },
  {
   "id": "29b4f34a6c8a",
@@ -8320,12 +7618,12 @@
   "src": "world/village:_bridge"
  },
  {
-  "id": "817fe9d79641",
-  "text": "Elder Cael: \"So now you've seen two paintings, and the same girl is in both of them. I've wondered about her all my life.\"",
+  "id": "cb47a065296b",
+  "text": "Elder Cael: \"So you've seen the old paintings too. I've wondered about that girl all my life.\"",
   "parts": [
    [
     "cael",
-    "So now you've seen two paintings, and the same girl is in both of them. I've wondered about her all my life."
+    "So you've seen the old paintings too. I've wondered about that girl all my life."
    ]
   ],
   "speaker": "cael",
@@ -8476,12 +7774,12 @@
   "src": "world/village:_details"
  },
  {
-  "id": "a4a1ceda1bc0",
-  "text": "ORRA - SMITH\n\nShields, repairs and hot forge-tea.",
+  "id": "2955cc828c82",
+  "text": "ORRA - SMITH\n\nRepairs and hot forge-tea.",
   "parts": [
    [
     "narrator",
-    "ORRA - SMITH\n\nShields, repairs and hot forge-tea."
+    "ORRA - SMITH\n\nRepairs and hot forge-tea."
    ]
   ],
   "speaker": "narrator",
@@ -8672,7 +7970,8 @@
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/world_meadow:_cairn"
+  "src": "world/world_meadow:_cairn",
+  "silent": true
  },
  {
   "id": "7266c31ddc04",
@@ -8990,20 +8289,12 @@
   "src": "world/world_village:_story"
  },
  {
-  "id": "86078a86f680",
-  "text": "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up.\"\n\nShe stops knitting and looks confused.\n\n\"I'm sorry, dear. What was I saying? I think I was talking about the kettle.\"",
+  "id": "f4d99c36a353",
+  "text": "Granny Iseult: \"Come and sit with me, Ember. You haven't changed at all since I was a little girl. Oh, listen to me. I must be thinking of someone else.\"",
   "parts": [
    [
     "iseult",
-    "Come and sit with me, Ember. You haven't changed at all since I was a little girl. You had the same red hair, and I thought you were so grown-up."
-   ],
-   [
-    "narrator",
-    "She stops knitting and looks confused."
-   ],
-   [
-    "iseult",
-    "I'm sorry, dear. What was I saying? I think I was talking about the kettle."
+    "Come and sit with me, Ember. You haven't changed at all since I was a little girl. Oh, listen to me. I must be thinking of someone else."
    ]
   ],
   "speaker": "iseult",
@@ -9011,12 +8302,12 @@
   "src": "world/world_village:_story"
  },
  {
-  "id": "1550618e77eb",
-  "text": "Granny Iseult: \"You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else.\"",
+  "id": "5a2b50d1d855",
+  "text": "Granny Iseult: \"You smell of smoke, dear. It reminds me of something, but I can't think what.\"",
   "parts": [
    [
     "iseult",
-    "You've been through a fire, haven't you? You always look the same when you come back. Oh, don't listen to me, dear. I must be thinking of someone else."
+    "You smell of smoke, dear. It reminds me of something, but I can't think what."
    ]
   ],
   "speaker": "iseult",
@@ -9165,45 +8456,6 @@
   "speaker": "flick",
   "tier": 1,
   "src": "world/world_village:_story"
- },
- {
-  "id": "03ccebbfd501",
-  "text": "You found an EMBER SHARD (1 of 4). It feels warm in your hand.",
-  "parts": [
-   [
-    "narrator",
-    "You found an EMBER SHARD (1 of 4). It feels warm in your hand."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "game_state:add_shard"
- },
- {
-  "id": "924cd90ed36d",
-  "text": "You found an EMBER SHARD (2 of 4). It feels warm in your hand.",
-  "parts": [
-   [
-    "narrator",
-    "You found an EMBER SHARD (2 of 4). It feels warm in your hand."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "game_state:add_shard"
- },
- {
-  "id": "7a0f9de0ff94",
-  "text": "You found an EMBER SHARD (3 of 4). It feels warm in your hand.",
-  "parts": [
-   [
-    "narrator",
-    "You found an EMBER SHARD (3 of 4). It feels warm in your hand."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "game_state:add_shard"
  },
  {
   "id": "7a2c1940d89a",
@@ -9980,108 +9232,60 @@
   "src": "world/town:read_board"
  },
  {
-  "id": "1f94b870cff8",
-  "text": "Inside you find 10 SUNSTONES.",
+  "id": "1759af56fa06",
+  "text": "You found 10 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "Inside you find 10 SUNSTONES."
+    "You found 10 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/world_cache:open"
+  "src": "world/world_cache:open",
+  "silent": true
  },
  {
-  "id": "008b55eb4803",
-  "text": "Inside you find 20 SUNSTONES.",
+  "id": "fdbd30b81658",
+  "text": "You found 30 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "Inside you find 20 SUNSTONES."
+    "You found 30 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/world_cache:open"
+  "src": "world/world_cache:open",
+  "silent": true
  },
  {
-  "id": "ceaada0107de",
-  "text": "Inside you find 25 SUNSTONES.",
+  "id": "efbae06dcf84",
+  "text": "You found 40 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "Inside you find 25 SUNSTONES."
+    "You found 40 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/world_cache:open"
+  "src": "world/world_cache:open",
+  "silent": true
  },
  {
-  "id": "9b8715b85537",
-  "text": "Inside you find 30 SUNSTONES.",
+  "id": "7a0754b3d0e1",
+  "text": "You found 45 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "Inside you find 30 SUNSTONES."
+    "You found 45 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 1,
-  "src": "world/world_cache:open"
- },
- {
-  "id": "4183072e389b",
-  "text": "Inside you find 40 SUNSTONES.",
-  "parts": [
-   [
-    "narrator",
-    "Inside you find 40 SUNSTONES."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/world_cache:open"
- },
- {
-  "id": "21b03ad0522f",
-  "text": "Inside you find 45 SUNSTONES.",
-  "parts": [
-   [
-    "narrator",
-    "Inside you find 45 SUNSTONES."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/world_cache:open"
- },
- {
-  "id": "56456ef3c5ef",
-  "text": "Inside you find 50 SUNSTONES.",
-  "parts": [
-   [
-    "narrator",
-    "Inside you find 50 SUNSTONES."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/world_cache:open"
- },
- {
-  "id": "c1e3c5f2a1a3",
-  "text": "Inside you find 60 SUNSTONES.",
-  "parts": [
-   [
-    "narrator",
-    "Inside you find 60 SUNSTONES."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 1,
-  "src": "world/world_cache:open"
+  "src": "world/world_cache:open",
+  "silent": true
  },
  {
   "id": "ab3dced1ce7f",
@@ -11280,17 +10484,18 @@
   "src": "world/ash_glasshouse:_eyes_room"
  },
  {
-  "id": "65e4b99bfb01",
-  "text": "You find a jar with the word HOLIDAYS on it. There are 25 SUNSTONES inside.",
+  "id": "adde58ab8a15",
+  "text": "You found 25 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "You find a jar with the word HOLIDAYS on it. There are 25 SUNSTONES inside."
+    "You found 25 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/ash_glasshouse:_eyes_room"
+  "src": "world/ash_glasshouse:_eyes_room",
+  "silent": true
  },
  {
   "id": "06991da58a18",
@@ -11757,7 +10962,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/ash_places:_hall"
+  "src": "world/ash_places:_hall",
+  "silent": true
  },
  {
   "id": "1e104a0f8a15",
@@ -11770,7 +10976,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/ash_places:_boat"
+  "src": "world/ash_places:_boat",
+  "silent": true
  },
  {
   "id": "e0c3e0d6ee06",
@@ -11900,7 +11107,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/ash_places:_glass"
+  "src": "world/ash_places:_glass",
+  "silent": true
  },
  {
   "id": "67ea1a3845e9",
@@ -13206,45 +12414,6 @@
   "src": "world/canyon_breath:_door"
  },
  {
-  "id": "daddc7c7e030",
-  "text": "All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "a06df615fbcf",
-  "text": "Behind it is a tall, dark room.",
-  "parts": [
-   [
-    "narrator",
-    "Behind it is a tall, dark room."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "f0b403347a8b",
-  "text": "All four mouths are open now. You do not need to keep anything closed anymore.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths are open now. You do not need to keep anything closed anymore."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
   "id": "6f818cd229ef",
   "text": "Flick: \"It wanted to hear the whole tune! Oh, and your egg is still down in that dish. Hold {egg}, and it'll come back to you.\"",
   "parts": [
@@ -13254,19 +12423,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 2,
-  "src": "world/canyon_breath:_open_door"
- },
- {
-  "id": "5c3af6a02018",
-  "text": "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens.",
-  "parts": [
-   [
-    "narrator",
-    "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 2,
   "src": "world/canyon_breath:_open_door"
  },
@@ -13284,12 +12440,12 @@
   "src": "world/canyon_breath:_open_door"
  },
  {
-  "id": "8c7e5b472ceb",
-  "text": "Gil: \"Hello! I sell kites. I don't get many customers up here, so take your time.\"",
+  "id": "6ff0d17762ab",
+  "text": "Gil: \"Hello! I don't get many customers up here, so take your time.\"",
   "parts": [
    [
     "gil",
-    "Hello! I sell kites. I don't get many customers up here, so take your time."
+    "Hello! I don't get many customers up here, so take your time."
    ]
   ],
   "speaker": "gil",
@@ -13385,7 +12541,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/canyon_camp:_sell_nine"
+  "src": "world/canyon_camp:_sell_nine",
+  "silent": true
  },
  {
   "id": "47e7c426b305",
@@ -13658,7 +12815,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/canyon_camp:_people"
+  "src": "world/canyon_camp:_people",
+  "silent": true
  },
  {
   "id": "8289ca646a04",
@@ -13684,7 +12842,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/canyon_camp:_people"
+  "src": "world/canyon_camp:_people",
+  "silent": true
  },
  {
   "id": "32f69e1c2bca",
@@ -14232,7 +13391,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/canyon_places:_slot"
+  "src": "world/canyon_places:_slot",
+  "silent": true
  },
  {
   "id": "095d86bda826",
@@ -14535,7 +13695,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/canyon_places:_candle"
+  "src": "world/canyon_places:_candle",
+  "silent": true
  },
  {
   "id": "b6513ffb5344",
@@ -14679,19 +13840,6 @@
   "speaker": "narrator",
   "tier": 2,
   "src": "world/field:_mountain"
- },
- {
-  "id": "704ba18c7d6c",
-  "text": "The rocks glow, and then they crumble away.\n\nThe Pyre Pass is open.",
-  "parts": [
-   [
-    "narrator",
-    "The rocks glow, and then they crumble away.\n\nThe Pyre Pass is open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/field:on_flare"
  },
  {
   "id": "07de2c8827d0",
@@ -16154,7 +15302,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/gorge_places:_garden"
+  "src": "world/gorge_places:_garden",
+  "silent": true
  },
  {
   "id": "189742e16c99",
@@ -16206,7 +15355,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/gorge_places:_veil"
+  "src": "world/gorge_places:_veil",
+  "silent": true
  },
  {
   "id": "3f86990bee1d",
@@ -16284,7 +15434,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/gorge_places:_briar"
+  "src": "world/gorge_places:_briar",
+  "silent": true
  },
  {
   "id": "7e9e3015a3c0",
@@ -16462,19 +15613,6 @@
   "speaker": "narrator",
   "tier": 2,
   "src": "world/gorge_river:_arrive"
- },
- {
-  "id": "ade2deb12118",
-  "text": "First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years.",
-  "parts": [
-   [
-    "narrator",
-    "First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/gorge_river:open_wicket"
  },
  {
   "id": "8805fdd04e57",
@@ -16906,32 +16044,6 @@
   "src": "world/nestwood:_enter_tree_door"
  },
  {
-  "id": "66208b37bec0",
-  "text": "Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move.",
-  "parts": [
-   [
-    "narrator",
-    "Behind you, five lamps are shining over the tops of the trees. Under your hand, the wood starts to move."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/nestwood:_enter_tree_door"
- },
- {
-  "id": "77e9a6a220b2",
-  "text": "The Mother Tree opens its door.",
-  "parts": [
-   [
-    "narrator",
-    "The Mother Tree opens its door."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/nestwood:_enter_tree_door"
- },
- {
   "id": "1614dd24c974",
   "text": "This was hidden behind the painted stone.",
   "parts": [
@@ -16942,7 +16054,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/nestwood:_finds"
+  "src": "world/nestwood:_finds",
+  "silent": true
  },
  {
   "id": "93e678df32b7",
@@ -17045,19 +16158,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 2,
-  "src": "world/nestwood_village:_kindled"
- },
- {
-  "id": "b3bdc82517eb",
-  "text": "All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running.",
-  "parts": [
-   [
-    "narrator",
-    "All five lamps are burning. Up in the trees people start to cheer, and you hear a rope running."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 2,
   "src": "world/nestwood_village:_kindled"
  },
@@ -17353,7 +16453,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/nestwood_village:_below"
+  "src": "world/nestwood_village:_below",
+  "silent": true
  },
  {
   "id": "4c21b6a5ffc1",
@@ -17668,43 +16769,32 @@
   "src": "world/pyre_mine:_mole_gone"
  },
  {
-  "id": "6f42ac6ee557",
-  "text": "You find an EMBER SHARD in an envelope. It says: \"For anyone who gets past the mole.\"",
+  "id": "2e45be14db1c",
+  "text": "An envelope says: \"For anyone who gets past the mole.\"",
   "parts": [
    [
     "narrator",
-    "You find an EMBER SHARD in an envelope. It says: \"For anyone who gets past the mole.\""
+    "An envelope says: \"For anyone who gets past the mole.\""
    ]
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_mine:_pay_office"
+  "src": "world/pyre_mine:PAY_FINDS",
+  "silent": true
  },
  {
-  "id": "da579b20532a",
-  "text": "You find an EMBER SHARD, wrapped in an old pay slip.",
+  "id": "aabe070d807f",
+  "text": "You found 60 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "You find an EMBER SHARD, wrapped in an old pay slip."
+    "You found 60 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_mine:_pay_office"
- },
- {
-  "id": "957d4f5fe34a",
-  "text": "You find the miners' tea money. There are 60 SUNSTONES in the tin.",
-  "parts": [
-   [
-    "narrator",
-    "You find the miners' tea money. There are 60 SUNSTONES in the tin."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_mine:_pay_office"
+  "src": "world/pyre_mine:PAY_FINDS",
+  "silent": true
  },
  {
   "id": "26472804103f",
@@ -18016,7 +17106,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_road:_look_out"
+  "src": "world/pyre_road:_look_out",
+  "silent": true
  },
  {
   "id": "6e0a2019195f",
@@ -18102,7 +17193,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_road:_tank_house"
+  "src": "world/pyre_road:_tank_house",
+  "silent": true
  },
  {
   "id": "f92608f4c402",
@@ -18287,19 +17379,6 @@
   "src": "world/pyre_town:_inn"
  },
  {
-  "id": "c850eeafe9df",
-  "text": "Cuthbert Rowe: \"Rocks keep falling on the top road, because of the frost. A tin hat will keep you safe. It's sixty sunstones.\"",
-  "parts": [
-   [
-    "cuthbert",
-    "Rocks keep falling on the top road, because of the frost. A tin hat will keep you safe. It's sixty sunstones."
-   ]
-  ],
-  "speaker": "cuthbert",
-  "tier": 2,
-  "src": "world/pyre_town:open_shop"
- },
- {
   "id": "5bc98154c226",
   "text": "Cuthbert Rowe: \"I sold all my blankets, and the very next day it got warm! I was really lucky.\"",
   "parts": [
@@ -18339,12 +17418,12 @@
   "src": "world/pyre_town:open_shop"
  },
  {
-  "id": "93bdcf50e4b0",
-  "text": "Cuthbert Rowe: \"I sell tin hats and pasties. The hats are for the falling rocks. The pasties are for eating.\"",
+  "id": "3dbd1fb280c5",
+  "text": "Cuthbert Rowe: \"Good day. What can I get you?\"",
   "parts": [
    [
     "cuthbert",
-    "I sell tin hats and pasties. The hats are for the falling rocks. The pasties are for eating."
+    "Good day. What can I get you?"
    ]
   ],
   "speaker": "cuthbert",
@@ -18362,7 +17441,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "d944cee895dc",
@@ -18375,7 +17455,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "772b4c33c71c",
@@ -18388,7 +17469,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "b6952fbcd432",
@@ -18414,7 +17496,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "99151875c477",
@@ -18427,7 +17510,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "1961e9402694",
@@ -18466,7 +17550,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "125ab5649a6f",
@@ -18612,17 +17697,18 @@
   "src": "world/pyre_town:_drop_clinker"
  },
  {
-  "id": "6e3f91ff4e07",
-  "text": "Dilly gave you 60 SUNSTONES. They are a bit wet.",
+  "id": "49850465a097",
+  "text": "You got 60 SUNSTONES!",
   "parts": [
    [
     "narrator",
-    "Dilly gave you 60 SUNSTONES. They are a bit wet."
+    "You got 60 SUNSTONES!"
    ]
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:_drop_clinker"
+  "src": "world/pyre_town:_drop_clinker",
+  "silent": true
  },
  {
   "id": "2b405f349b0b",
@@ -19473,25 +18559,12 @@
   "src": "world/pyre_water:_tarn"
  },
  {
-  "id": "c59ba093b659",
-  "text": "The ice breaks, the gate opens, and the water rushes out.",
-  "parts": [
-   [
-    "narrator",
-    "The ice breaks, the gate opens, and the water rushes out."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/pyre_water:_gate_free"
- },
- {
-  "id": "e76079196003",
-  "text": "Flick: \"It's running! Come on, let's follow it!\"",
+  "id": "c9e1d1d7a3aa",
+  "text": "Flick: \"It's running!\"",
   "parts": [
    [
     "flick",
-    "It's running! Come on, let's follow it!"
+    "It's running!"
    ]
   ],
   "speaker": "flick",
@@ -20033,7 +19106,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_cave:_larder"
+  "src": "world/shore_cave:_larder",
+  "silent": true
  },
  {
   "id": "0d6d43633919",
@@ -20189,7 +19263,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_cave:_ebens"
+  "src": "world/shore_cave:_ebens",
+  "silent": true
  },
  {
   "id": "7d858b00ae9e",
@@ -20449,7 +19524,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_sites:_lighthouse"
+  "src": "world/shore_sites:_lighthouse",
+  "silent": true
  },
  {
   "id": "2a160c892374",
@@ -20462,7 +19538,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_sites:_wreck"
+  "src": "world/shore_sites:_wreck",
+  "silent": true
  },
  {
   "id": "3812a5583097",
@@ -21192,12 +20269,12 @@
   "src": "world/shore_tale:_merrin"
  },
  {
-  "id": "57940e19aea7",
-  "text": "Merrin: \"Rope, tar, hooks, hats. I have everything you need for a boat. And look at this red sail. I made it for Eben's boat, and he never came to get it.\"",
+  "id": "8d57adb8397a",
+  "text": "Merrin: \"Hello there. What can I get you?\"",
   "parts": [
    [
     "merrin",
-    "Rope, tar, hooks, hats. I have everything you need for a boat. And look at this red sail. I made it for Eben's boat, and he never came to get it."
+    "Hello there. What can I get you?"
    ]
   ],
   "speaker": "merrin",
@@ -21228,7 +20305,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_tale:open_shop"
+  "src": "world/shore_tale:open_shop",
+  "silent": true
  },
  {
   "id": "0c7c4a98e296",
@@ -21254,7 +20332,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/shore_tale:open_shop"
+  "src": "world/shore_tale:open_shop",
+  "silent": true
  },
  {
   "id": "0f0641228b34",
@@ -21785,7 +20864,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/world_field:_kite_hill"
+  "src": "world/world_field:_kite_hill",
+  "silent": true
  },
  {
   "id": "5826abcf2ca6",
@@ -21954,7 +21034,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/world_field:_farm"
+  "src": "world/world_field:_farm",
+  "silent": true
  },
  {
   "id": "acaad4b4e2b5",
@@ -21983,25 +21064,12 @@
   "src": "world/world_field:_canyon"
  },
  {
-  "id": "78d98154804e",
-  "text": "The briar burns, but it grows back at once, even thicker than before.",
-  "parts": [
-   [
-    "narrator",
-    "The briar burns, but it grows back at once, even thicker than before."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 2,
-  "src": "world/world_field:_nestwood"
- },
- {
-  "id": "c1122f79f181",
-  "text": "Flick: \"It's like a door that won't open. I don't think anything solid can get through there.\"",
+  "id": "3ec8eb973e29",
+  "text": "Flick: \"It grew right back! Even thicker than before.\"",
   "parts": [
    [
     "flick",
-    "It's like a door that won't open. I don't think anything solid can get through there."
+    "It grew right back! Even thicker than before."
    ]
   ],
   "speaker": "flick",
@@ -22413,7 +21481,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/world_finds:_grotto_ring"
+  "src": "world/world_finds:_grotto_ring",
+  "silent": true
  },
  {
   "id": "572a9b8bd34d",
@@ -22439,7 +21508,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/world_finds:_grotto_moor"
+  "src": "world/world_finds:_grotto_moor",
+  "silent": true
  },
  {
   "id": "88fcac8c7e81",
@@ -22637,12 +21707,12 @@
   "src": "world/world_finds:_pell"
  },
  {
-  "id": "60753fc1f4c4",
-  "text": "Pell: \"Hello, I'm Pell. I sell pins and ribbons, mostly. But I found something strange the other day, if you want to see it.\"",
+  "id": "1f89599661d5",
+  "text": "Pell: \"Hello, I'm Pell. Have a look, if you like.\"",
   "parts": [
    [
     "pell",
-    "Hello, I'm Pell. I sell pins and ribbons, mostly. But I found something strange the other day, if you want to see it."
+    "Hello, I'm Pell. Have a look, if you like."
    ]
   ],
   "speaker": "pell",
@@ -23210,7 +22280,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "9c31a79f85d0",
@@ -23223,7 +22294,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "9696a7cb03ef",
@@ -23236,7 +22308,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "52938ca7ac4e",
@@ -23249,7 +22322,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "5f20d257f5e6",
@@ -23262,7 +22336,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "be98469fe5e8",
@@ -23275,7 +22350,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "9cad3cae51f9",
@@ -23288,7 +22364,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "6b1cf441a808",
@@ -23301,7 +22378,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "dc5a76766269",
@@ -23314,7 +22392,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "26764cb2c0ea",
@@ -23327,7 +22406,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "b680bb88410f",
@@ -23340,7 +22420,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "b5785b2821ac",
@@ -23353,7 +22434,8 @@
   ],
   "speaker": "narrator",
   "tier": 2,
-  "src": "world/pyre_town:open_shop"
+  "src": "world/pyre_town:open_shop",
+  "silent": true
  },
  {
   "id": "9fc663a8b4cf",
@@ -23711,19 +22793,6 @@
   "src": "world/aerie_crown:_build_mast"
  },
  {
-  "id": "c5321a0cb767",
-  "text": "The pipe goes back together, and a strong wind blows out over the edge.",
-  "parts": [
-   [
-    "narrator",
-    "The pipe goes back together, and a strong wind blows out over the edge."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_crown:_build_cloud"
- },
- {
   "id": "c00797ffc01d",
   "text": "You are so high up that the birds are flying below you.",
   "parts": [
@@ -23748,32 +22817,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/aerie_crown:_build_harp"
- },
- {
-  "id": "de55e0842786",
-  "text": "There is a harp here, as big as a house. The wind used to play it. Something grey is lying on it.\n\nIt opens one eye and looks at you.",
-  "parts": [
-   [
-    "narrator",
-    "There is a harp here, as big as a house. The wind used to play it. Something grey is lying on it.\n\nIt opens one eye and looks at you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_crown:_tick_harp"
- },
- {
-  "id": "6abcfe1bc964",
-  "text": "THE HUSH\nIt lay down on the wind, and everything went quiet.",
-  "parts": [
-   [
-    "narrator",
-    "THE HUSH\nIt lay down on the wind, and everything went quiet."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_crown:_tick_harp"
  },
  {
   "id": "f26bc7ea3d86",
@@ -23815,30 +22858,18 @@
   "src": "world/aerie_crown:_tick_harp"
  },
  {
-  "id": "f43f8cf72956",
-  "text": "Only a small grey hand is left, and it is very cold. It was never strong. It just would not let go.\n\nThe wind opens its fingers, one, two, three, and it turns to dust.",
+  "id": "3ea1ac5ec5a9",
+  "text": "You got a new HEART!",
   "parts": [
    [
     "narrator",
-    "Only a small grey hand is left, and it is very cold. It was never strong. It just would not let go.\n\nThe wind opens its fingers, one, two, three, and it turns to dust."
+    "You got a new HEART!"
    ]
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/aerie_crown:_on_hush_down"
- },
- {
-  "id": "c11396a486c9",
-  "text": "Then the harp plays. On every floor below you, the windows fly open.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "Then the harp plays. On every floor below you, the windows fly open.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_crown:_on_hush_down"
+  "src": "world/aerie_crown:_on_hush_down",
+  "silent": true
  },
  {
   "id": "77eeeee9afc4",
@@ -23997,19 +23028,6 @@
   "src": "world/aerie_depths:_knot_gone"
  },
  {
-  "id": "2481c670186e",
-  "text": "The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it.",
-  "parts": [
-   [
-    "narrator",
-    "The wind blows into the horn and along the pipe. The big door turns on its pin, and now you can walk past it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_depths:_knot_gone"
- },
- {
   "id": "3611803f3f95",
   "text": "Flick: \"It worked! Come on, let's go in.\"",
   "parts": [
@@ -24033,7 +23051,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/aerie_depths:_build_lodge"
+  "src": "world/aerie_depths:_build_lodge",
+  "silent": true
  },
  {
   "id": "2aaa0cb6b3d0",
@@ -24060,32 +23079,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_depths:_build_fledge"
- },
- {
-  "id": "241739121998",
-  "text": "Under a lot of small feathers, you find an EMBER SHARD. It is still warm.",
-  "parts": [
-   [
-    "narrator",
-    "Under a lot of small feathers, you find an EMBER SHARD. It is still warm."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_depths:_build_fledge"
- },
- {
-  "id": "132530c8db2a",
-  "text": "Below you, the bars go up.",
-  "parts": [
-   [
-    "narrator",
-    "Below you, the bars go up."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_depths:_build_vents"
  },
  {
   "id": "460e61dcd289",
@@ -24177,19 +23170,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_depths:_build_slats"
- },
- {
-  "id": "9be8a8bc3e55",
-  "text": "The bars in the south door go up. Now you can get back to the bottom of the Windpipe.",
-  "parts": [
-   [
-    "narrator",
-    "The bars in the south door go up. Now you can get back to the bottom of the Windpipe."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_depths:_build_flue"
  },
  {
   "id": "cbf1e6b7c68f",
@@ -24326,19 +23306,6 @@
   "src": "world/aerie_depths:_turn_valve"
  },
  {
-  "id": "667676467e00",
-  "text": "It sounds like a drum. It is full of air, and your sword cannot hurt it.",
-  "parts": [
-   [
-    "narrator",
-    "It sounds like a drum. It is full of air, and your sword cannot hurt it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:take_hit"
- },
- {
   "id": "4b3270dcef7f",
   "text": "Flick: \"It's all puffed up, like a big pillow!\"",
   "parts": [
@@ -24348,19 +23315,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/aerie_hush:take_hit"
- },
- {
-  "id": "ffade199564a",
-  "text": "Your sword goes into the ash and does nothing.",
-  "parts": [
-   [
-    "narrator",
-    "Your sword goes into the ash and does nothing."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/aerie_hush:take_hit"
  },
@@ -24417,19 +23371,6 @@
   "src": "world/aerie_hush:_physics_process"
  },
  {
-  "id": "530704cca048",
-  "text": "It spits out the egg, and the egg comes back to you.",
-  "parts": [
-   [
-    "narrator",
-    "It spits out the egg, and the egg comes back to you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_physics_process"
- },
- {
   "id": "c477e8a917d0",
   "text": "Flick: \"The egg was inside it! I could see it glowing in there!\"",
   "parts": [
@@ -24439,19 +23380,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/aerie_hush:_physics_process"
- },
- {
-  "id": "c8dbf69e9c13",
-  "text": "The wind has stopped completely.",
-  "parts": [
-   [
-    "narrator",
-    "The wind has stopped completely."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/aerie_hush:_physics_process"
  },
@@ -24469,58 +23397,6 @@
   "src": "world/aerie_hush:_physics_process"
  },
  {
-  "id": "4fa865243a6c",
-  "text": "Grey dust closes over it again, and the big wind pipe breaks.",
-  "parts": [
-   [
-    "narrator",
-    "Grey dust closes over it again, and the big wind pipe breaks."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_physics_process"
- },
- {
-  "id": "2fc17a28ba67",
-  "text": "The grey dust closes over it again.",
-  "parts": [
-   [
-    "narrator",
-    "The grey dust closes over it again."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_physics_process"
- },
- {
-  "id": "a5fd8adf4747",
-  "text": "The egg flies up into the grey dust and gets stuck there. You can see it glowing inside.",
-  "parts": [
-   [
-    "narrator",
-    "The egg flies up into the grey dust and gets stuck there. You can see it glowing inside."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_catch_egg"
- },
- {
-  "id": "23da91f68fbc",
-  "text": "There is so much air under it now that it floats up off the harp, and it does not come down.",
-  "parts": [
-   [
-    "narrator",
-    "There is so much air under it now that it floats up off the harp, and it does not come down."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_grow_up"
- },
- {
   "id": "b85e4509a230",
   "text": "Flick: \"It can fly now? That's not fair! We're the ones who can fly!\"",
   "parts": [
@@ -24532,32 +23408,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_hush:_grow_up"
- },
- {
-  "id": "0925a88a8f91",
-  "text": "It lets go of the air and falls down hard.",
-  "parts": [
-   [
-    "narrator",
-    "It lets go of the air and falls down hard."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_grow_up"
- },
- {
-  "id": "b96b275ec558",
-  "text": "The wind from the canyon blows the dust away. Something small is still holding on to a string of the harp.",
-  "parts": [
-   [
-    "narrator",
-    "The wind from the canyon blows the dust away. Something small is still holding on to a string of the harp."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_hush:_blow_through"
  },
  {
   "id": "6765c9aa4000",
@@ -24755,19 +23605,6 @@
   "src": "world/aerie_lofts:_turn_reel"
  },
  {
-  "id": "5b19e377216a",
-  "text": "All five strings hum the same note. Something opens above you.",
-  "parts": [
-   [
-    "narrator",
-    "All five strings hum the same note. Something opens above you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_lofts:_kites_done"
- },
- {
   "id": "2afebdfd74e9",
   "text": "Flick: \"Now all five kites are in the right place!\"",
   "parts": [
@@ -24954,19 +23791,6 @@
   "src": "world/aerie_lofts:_on_updraft"
  },
  {
-  "id": "74c932c7f6fd",
-  "text": "You hit the cloth, but it only moves out of the way.",
-  "parts": [
-   [
-    "narrator",
-    "You hit the cloth, but it only moves out of the way."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_patches:take_hit"
- },
- {
   "id": "e77fe63bf7d4",
   "text": "Flick: \"The cloth just flaps away!\"",
   "parts": [
@@ -25056,19 +23880,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/aerie_pipes:_build_organ"
- },
- {
-  "id": "eca8d3b4262e",
-  "text": "The three notes fit together, and the north door opens.",
-  "parts": [
-   [
-    "narrator",
-    "The three notes fit together, and the north door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/aerie_pipes:_blow_flutes"
  },
  {
   "id": "db7570aa28b2",
@@ -25384,7 +24195,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/aerie_pipes:_build_quiet"
+  "src": "world/aerie_pipes:_build_quiet",
+  "silent": true
  },
  {
   "id": "d166ea6ece92",
@@ -26499,19 +25311,6 @@
   "src": "world/burntkeep:_tick_boss"
  },
  {
-  "id": "e2b1088b746c",
-  "text": "THE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting.",
-  "parts": [
-   [
-    "narrator",
-    "THE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep:_tick_boss"
- },
- {
   "id": "75636441b7be",
   "text": "Flick: \"He walks under that broken arch every single time.\"",
   "parts": [
@@ -26615,19 +25414,6 @@
   "src": "world/burntkeep:_relieve"
  },
  {
-  "id": "a05a0addf324",
-  "text": "He stands up straight and salutes. Then the armor is empty.\n\nIn his glove there is a glowing coal. He kept it safe for a hundred years. It sinks into your chest.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "He stands up straight and salutes. Then the armor is empty.\n\nIn his glove there is a glowing coal. He kept it safe for a hundred years. It sinks into your chest.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep:_on_relieved"
- },
- {
   "id": "ff162a0a92c8",
   "text": "Flick: \"He said that YOU would send somebody. Why did he say that?\"",
   "parts": [
@@ -26665,19 +25451,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/burntkeep:_build_gate"
- },
- {
-  "id": "7640259b9b36",
-  "text": "Your sword just bounces off his armor.",
-  "parts": [
-   [
-    "narrator",
-    "Your sword just bounces off his armor."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_captain:take_hit"
  },
  {
   "id": "2ca7af89696a",
@@ -27079,7 +25852,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/burntkeep_cellars:_strong"
+  "src": "world/burntkeep_cellars:_strong",
+  "silent": true
  },
  {
   "id": "c7212130b023",
@@ -27179,19 +25953,6 @@
    [
     "narrator",
     "The bars move a little, but then they stop and shake.\n\nThey do not want to close again."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_cellars:_cold_cell"
- },
- {
-  "id": "8dda89c2d337",
-  "text": "You lift the bar, and the door opens. The strongroom is behind it, and the stairs with gold in the cracks.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door opens. The strongroom is behind it, and the stairs with gold in the cracks."
    ]
   ],
   "speaker": "narrator",
@@ -27547,7 +26308,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/burntkeep_towers:_lay_wreck"
+  "src": "world/burntkeep_towers:_lay_wreck",
+  "silent": true
  },
  {
   "id": "e0d98685be25",
@@ -27781,7 +26543,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/burntkeep_towers:_beacon"
+  "src": "world/burntkeep_towers:_beacon",
+  "silent": true
  },
  {
   "id": "ce7fffda9338",
@@ -28171,7 +26934,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/burntkeep_upper:_solar"
+  "src": "world/burntkeep_upper:_solar",
+  "silent": true
  },
  {
   "id": "c2be84be2ab8",
@@ -28759,19 +27523,6 @@
   "src": "world/burntkeep_ward:_wind_dumb"
  },
  {
-  "id": "24cb17a2dad6",
-  "text": "At the bottom of the flour bin you find a clean cloth with a label: FOR EMERGENCIES. An EMBER SHARD is wrapped in it.",
-  "parts": [
-   [
-    "narrator",
-    "At the bottom of the flour bin you find a clean cloth with a label: FOR EMERGENCIES. An EMBER SHARD is wrapped in it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/burntkeep_ward:_bakehouse"
- },
- {
   "id": "12eb106d7e25",
   "text": "Flick: \"It smells like toast in here. Really, really old toast.\"",
   "parts": [
@@ -28969,19 +27720,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/earwig_bramble:take_hit"
- },
- {
-  "id": "f15fd93487cc",
-  "text": "The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same.",
-  "parts": [
-   [
-    "narrator",
-    "The grey web in front of you falls apart. On the other side of the dark, a bit lower down, another one does the same."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow:_tick_dark"
  },
  {
   "id": "9ee410035d4b",
@@ -29959,19 +28697,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/hollow_lower:_tick_glass"
- },
- {
-  "id": "e39026cf58b4",
-  "text": "You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall.",
-  "parts": [
-   [
-    "narrator",
-    "You are standing on all three plates at the same time.\n\nSomething comes up out of the floor by the west wall."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_lower:_trio"
  },
  {
   "id": "e9c06cdac126",
@@ -31161,19 +29886,6 @@
   "src": "world/hollow_other:_physics_process"
  },
  {
-  "id": "6e3914c57c6e",
-  "text": "Her sword is stuck in the floor, and she is trying to pull it out.",
-  "parts": [
-   [
-    "narrator",
-    "Her sword is stuck in the floor, and she is trying to pull it out."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_other:_physics_process"
- },
- {
   "id": "6ed2bcc5d07a",
   "text": "She looks over her shoulder, as if something was missing there. Then two grey wings open on her back.",
   "parts": [
@@ -31459,19 +30171,6 @@
   "src": "world/hollow_upper:_hall"
  },
  {
-  "id": "f15a31057c5f",
-  "text": "Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you.",
-  "parts": [
-   [
-    "narrator",
-    "Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_upper:_hall_warm"
- },
- {
   "id": "9012f1625581",
   "text": "Flick: \"The floor is coming down!\"",
   "parts": [
@@ -31638,7 +30337,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/hollow_upper:_attic"
+  "src": "world/hollow_upper:_attic",
+  "silent": true
  },
  {
   "id": "b7cd397d38cb",
@@ -31743,19 +30443,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/hollow_upper:_font"
- },
- {
-  "id": "5c0fdcac4e97",
-  "text": "The wall behind you folds up, and a door opens in front of you.",
-  "parts": [
-   [
-    "narrator",
-    "The wall behind you folds up, and a door opens in front of you."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/hollow_upper:_open_font"
  },
  {
   "id": "ab6dec720557",
@@ -31885,7 +30572,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/hollow_upper:_quiet"
+  "src": "world/hollow_upper:_quiet",
+  "silent": true
  },
  {
   "id": "15e22fbcb4c6",
@@ -32896,12 +31584,12 @@
   "src": "world/keep_watch:_stand_down"
  },
  {
-  "id": "03ac3c15a95b",
-  "text": "Flick: \"That was the great door! Are you all right, Ember? You're so quiet.\"",
+  "id": "a6c42e2c153a",
+  "text": "Flick: \"Are you all right, Ember? You're so quiet.\"",
   "parts": [
    [
     "flick",
-    "That was the great door! Are you all right, Ember? You're so quiet."
+    "Are you all right, Ember? You're so quiet."
    ]
   ],
   "speaker": "flick",
@@ -33620,7 +32308,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/shrine:_build_entry"
+  "src": "world/shrine:_build_entry",
+  "silent": true
  },
  {
   "id": "0e57f28d251f",
@@ -33634,19 +32323,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/shrine:watchers_done"
- },
- {
-  "id": "153fe98d6876",
-  "text": "You lift the bar, and the door opens. The hall of the watchers is on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door opens. The hall of the watchers is on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_lift_bar"
  },
  {
   "id": "eb19301339ac",
@@ -33675,19 +32351,6 @@
   "src": "world/shrine:_build_lamp_hall"
  },
  {
-  "id": "5ddb6e1d8502",
-  "text": "That was the wrong lamp. All the lamps in this hall go out.",
-  "parts": [
-   [
-    "narrator",
-    "That was the wrong lamp. All the lamps in this hall go out."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_on_lamp"
- },
- {
   "id": "085bec29852d",
   "text": "Flick: \"Oh no, all of them? They were so pretty.\"",
   "parts": [
@@ -33699,32 +32362,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/shrine:_on_lamp"
- },
- {
-  "id": "547e5a7828d1",
-  "text": "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears.",
-  "parts": [
-   [
-    "narrator",
-    "Now the same three lamps are burning in both halls.\n\nAt the end of the walkway, a chest appears."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_on_lamp"
- },
- {
-  "id": "f1ddc9ff1dbc",
-  "text": "Inside, wrapped in an old grey feather, you find an EMBER SHARD.",
-  "parts": [
-   [
-    "narrator",
-    "Inside, wrapped in an old grey feather, you find an EMBER SHARD."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_build_reeds"
  },
  {
   "id": "a01958153898",
@@ -33764,19 +32401,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/shrine:_build_crypt"
- },
- {
-  "id": "57dc728520b9",
-  "text": "That was the right song! The last note rings for a long time.\n\nA chest appears in the middle of the floor.",
-  "parts": [
-   [
-    "narrator",
-    "That was the right song! The last note rings for a long time.\n\nA chest appears in the middle of the floor."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_on_bell"
  },
  {
   "id": "412c64744875",
@@ -33893,7 +32517,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/shrine:_build_loft"
+  "src": "world/shrine:_build_loft",
+  "silent": true
  },
  {
   "id": "baa8bef75be4",
@@ -33932,7 +32557,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/shrine:_build_pike"
+  "src": "world/shrine:_build_pike",
+  "silent": true
  },
  {
   "id": "65d453b9a5c9",
@@ -33985,19 +32611,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/shrine:_build_pike"
- },
- {
-  "id": "ec3b0b9a3684",
-  "text": "The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway.",
-  "parts": [
-   [
-    "narrator",
-    "The Old Pike rolls over and sinks to the bottom.\n\nA chest appears on the north walkway."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_on_pike_down"
  },
  {
   "id": "562f368fd43c",
@@ -34062,46 +32675,21 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/shrine:_build_warden"
+  "src": "world/shrine:_build_warden",
+  "silent": true
  },
  {
-  "id": "60c13eea65df",
-  "text": "The fire in the Warden's chest goes out. It bows to you, and then it falls apart.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "The fire in the Warden's chest goes out. It bows to you, and then it falls apart.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_on_warden_down"
- },
- {
-  "id": "3b4d33e874ef",
-  "text": "Flick: \"You bowed back. That was nice of you. I think it was just doing its job.\"",
+  "id": "7b92011a58c1",
+  "text": "Flick: \"You did it! I think it was just doing its job.\"",
   "parts": [
    [
     "flick",
-    "You bowed back. That was nice of you. I think it was just doing its job."
+    "You did it! I think it was just doing its job."
    ]
   ],
   "speaker": "flick",
   "tier": 3,
   "src": "world/shrine:_on_warden_down"
- },
- {
-  "id": "3c240b12223f",
-  "text": "The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed.",
-  "parts": [
-   [
-    "narrator",
-    "The reeds are quiet now. A chest appears.\n\nThe door behind you is still closed."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_process"
  },
  {
   "id": "b2d933bfbd54",
@@ -34117,19 +32705,6 @@
   "src": "world/shrine:_process"
  },
  {
-  "id": "9723a4863154",
-  "text": "The door closes behind you. Something long and pale moves under the water.\n\nIt is the OLD PIKE.",
-  "parts": [
-   [
-    "narrator",
-    "The door closes behind you. Something long and pale moves under the water.\n\nIt is the OLD PIKE."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine:_process"
- },
- {
   "id": "afd81b4ca6ff",
   "text": "Flick: \"There's a light in its chest! But it only opens for a moment.\"",
   "parts": [
@@ -34139,19 +32714,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/shrine:_process"
- },
- {
-  "id": "4e565261e3b0",
-  "text": "The water shakes. A huge stone guard opens two cold blue eyes.\n\nIt is the STILLWATER WARDEN. Water runs down over its stone skin.",
-  "parts": [
-   [
-    "narrator",
-    "The water shakes. A huge stone guard opens two cold blue eyes.\n\nIt is the STILLWATER WARDEN. Water runs down over its stone skin."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/shrine:_process"
  },
@@ -34286,19 +32848,6 @@
   "src": "world/shrine_deeps:build_mill"
  },
  {
-  "id": "9f2f1c8a3c0c",
-  "text": "You lift the bar, and the door opens. The Tide Cistern is on the other side.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door opens. The Tide Cistern is on the other side."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/shrine_deeps:open_span"
- },
- {
   "id": "0d782a6564ac",
   "text": "The fire in the bowl is burning. The boat is ready to go.",
   "parts": [
@@ -34312,12 +32861,12 @@
   "src": "world/shrine_deeps:build_barge"
  },
  {
-  "id": "b832a309b6a8",
-  "text": "Flick: \"Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!\"",
+  "id": "a8ee4c0bd305",
+  "text": "Flick: \"Your sword doesn't do anything! It's all wet stone.\"",
   "parts": [
    [
     "flick",
-    "Your sword doesn't do anything! It's all wet stone. But did you see its chest? It opened for a moment!"
+    "Your sword doesn't do anything! It's all wet stone."
    ]
   ],
   "speaker": "flick",
@@ -36659,32 +35208,6 @@
   "src": "world/understair:_on_breath"
  },
  {
-  "id": "18fcc6f756cc",
-  "text": "Everyone in the hall is asleep at last.",
-  "parts": [
-   [
-    "narrator",
-    "Everyone in the hall is asleep at last."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair:_on_slept"
- },
- {
-  "id": "1a413c455fac",
-  "text": "The candle maker has fallen asleep in his chair. Someone has put a blanket over him.\n\nThe end of the red candle is still warm. It sinks into your chest.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "The candle maker has fallen asleep in his chair. Someone has put a blanket over him.\n\nThe end of the red candle is still warm. It sinks into your chest.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair:_on_slept"
- },
- {
   "id": "d9245b71ec84",
   "text": "Flick, very quietly: \"Did she forget about him? Or did it just take her this long to come back?\"",
   "parts": [
@@ -36780,19 +35303,6 @@
   "src": "world/understair_deeps:_quench"
  },
  {
-  "id": "6df43c43213a",
-  "text": "A door opens in the west. The bottom of the stairs is behind it.",
-  "parts": [
-   [
-    "narrator",
-    "A door opens in the west. The bottom of the stairs is behind it."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_deeps:_quench"
- },
- {
   "id": "2cdc2f1f1a44",
   "text": "THE COOLING POOL\n\nThey cooled the new bells in this water.",
   "parts": [
@@ -36838,19 +35348,6 @@
    [
     "narrator",
     "The water gate is already open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_deeps:_dark_water"
- },
- {
-  "id": "6c472618b09c",
-  "text": "The water gate goes up and stays open. Now you can swim through it.",
-  "parts": [
-   [
-    "narrator",
-    "The water gate goes up and stays open. Now you can swim through it."
    ]
   ],
   "speaker": "narrator",
@@ -36988,25 +35485,12 @@
   "src": "world/understair_lofts:T_WORKS_IN"
  },
  {
-  "id": "cea5f4004c38",
-  "text": "Down in the shop, the front door slams shut. Then another door opens at the back.",
-  "parts": [
-   [
-    "narrator",
-    "Down in the shop, the front door slams shut. Then another door opens at the back."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_lofts:_shop_doors"
- },
- {
-  "id": "5c6083635704",
-  "text": "Flick: \"He locked us in! We have to find another way out.\"",
+  "id": "70c80331d7ec",
+  "text": "Flick: \"He locked us in!\"",
   "parts": [
    [
     "flick",
-    "He locked us in! We have to find another way out."
+    "He locked us in!"
    ]
   ],
   "speaker": "flick",
@@ -37077,19 +35561,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/understair_lofts:_court"
- },
- {
-  "id": "0552e8d42f33",
-  "text": "The door opens. You are back at the top of the stairs, by Old Street.",
-  "parts": [
-   [
-    "narrator",
-    "The door opens. You are back at the top of the stairs, by Old Street."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_lofts:_open_alley"
  },
  {
   "id": "e2ae61510a79",
@@ -37619,17 +36090,18 @@
   "src": "world/understair_niches:_knock"
  },
  {
-  "id": "b28d18d983aa",
-  "text": "You were given a SMALL KEY.",
+  "id": "1e4867b85d1f",
+  "text": "You got a SMALL KEY!",
   "parts": [
    [
     "narrator",
-    "You were given a SMALL KEY."
+    "You got a SMALL KEY!"
    ]
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/understair_niches:_knock"
+  "src": "world/understair_niches:_knock",
+  "silent": true
  },
  {
   "id": "3e1bd50b6564",
@@ -37721,19 +36193,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_niches:_tick_pans"
- },
- {
-  "id": "ad9f4cecf97a",
-  "text": "The lamp goes out, and the door opens.",
-  "parts": [
-   [
-    "narrator",
-    "The lamp goes out, and the door opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_niches:_garden"
  },
  {
   "id": "289cea078683",
@@ -37849,19 +36308,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/understair_niches:_tick_lantern"
- },
- {
-  "id": "37b2dedad8b2",
-  "text": "Now all of the painted hands are full.\n\nThe lantern in the painted girl's hand starts to glow, and a door opens in the east wall.",
-  "parts": [
-   [
-    "narrator",
-    "Now all of the painted hands are full.\n\nThe lantern in the painted girl's hand starts to glow, and a door opens in the east wall."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_niches:_tick_lantern"
  },
@@ -38145,19 +36591,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/understair_streets:T_ROPE"
- },
- {
-  "id": "dce1ca937e45",
-  "text": "The bottom part of the stairs goes back together. It will stay like that now.",
-  "parts": [
-   [
-    "narrator",
-    "The bottom part of the stairs goes back together. It will stay like that now."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_streets:_well"
  },
  {
   "id": "f5a58c770582",
@@ -38576,19 +37009,6 @@
   "src": "world/understair_works:_bellworks"
  },
  {
-  "id": "eff1b95573b9",
-  "text": "The square breaks, and there is no water under it. There is a stone box with a key in it.\n\nYou found a SMALL KEY.",
-  "parts": [
-   [
-    "narrator",
-    "The square breaks, and there is no water under it. There is a stone box with a key in it.\n\nYou found a SMALL KEY."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:_break_slab"
- },
- {
   "id": "79dafc16338c",
   "text": "Flick: \"Wrong square! Now I'm all wet!\"",
   "parts": [
@@ -38626,19 +37046,6 @@
   "speaker": "flick",
   "tier": 3,
   "src": "world/understair_works:_tick_wet"
- },
- {
-  "id": "31d5dd66ccc4",
-  "text": "In a box of sand, you find an EMBER SHARD.",
-  "parts": [
-   [
-    "narrator",
-    "In a box of sand, you find an EMBER SHARD."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:_moulding"
  },
  {
   "id": "0f65065beaf2",
@@ -38776,7 +37183,8 @@
   ],
   "speaker": "narrator",
   "tier": 3,
-  "src": "world/understair_works:_cradle"
+  "src": "world/understair_works:_cradle",
+  "silent": true
  },
  {
   "id": "7f2dd3944ad8",
@@ -38961,21 +37369,8 @@
   "src": "world/understair_works:_pull_chapel"
  },
  {
-  "id": "b4077c24c782",
-  "text": "You hear a small bell behind the wall. The chapel door opens and stays open.",
-  "parts": [
-   [
-    "narrator",
-    "You hear a small bell behind the wall. The chapel door opens and stays open."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:_pull_chapel"
- },
- {
-  "id": "acd8ebf8bc29",
-  "text": "\"Five,\" says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall.",
+  "id": "f029d560e315",
+  "text": "\"Five,\" says the ringer, and he closes his eyes.",
   "parts": [
    [
     "lid",
@@ -38983,7 +37378,7 @@
    ],
    [
     "narrator",
-    "says the ringer, and he closes his eyes.\n\nNow they are all in the right order. A door opens in the south wall."
+    "says the ringer, and he closes his eyes."
    ]
   ],
   "speaker": "lid",
@@ -39015,19 +37410,6 @@
   "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_works:_vestry"
- },
- {
-  "id": "90f0a7ace40c",
-  "text": "One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there.",
-  "parts": [
-   [
-    "narrator",
-    "One who is alive, one who is dead, and one who is not born yet. The cage goes up and stays there."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 3,
-  "src": "world/understair_works:_tick_three"
  },
  {
   "id": "582933fe35f7",
@@ -39065,19 +37447,6 @@
    ]
   ],
   "speaker": "flick",
-  "tier": 3,
-  "src": "world/understair_works:_scales"
- },
- {
-  "id": "5b9e7ff54906",
-  "text": "A door opens in the south, and you can see green light behind it.",
-  "parts": [
-   [
-    "narrator",
-    "A door opens in the south, and you can see green light behind it."
-   ]
-  ],
-  "speaker": "narrator",
   "tier": 3,
   "src": "world/understair_works:_scales"
  },
@@ -39657,19 +38026,6 @@
   "src": "world/after_hall:ALL_WON"
  },
  {
-  "id": "ac9b0a9d5efb",
-  "text": "One after another, the phoenixes fly down and touch your hair. Each of them leaves one small spark behind.\n\nYou gained a HEART.",
-  "parts": [
-   [
-    "narrator",
-    "One after another, the phoenixes fly down and touch your hair. Each of them leaves one small spark behind.\n\nYou gained a HEART."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/after_village:THANKS"
- },
- {
   "id": "dcfce8944337",
   "text": "There is a small round door in the back of the Roost. You have walked past here every day of your life, and you have never seen it before.",
   "parts": [
@@ -39707,19 +38063,6 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "world/keep_drain:_clue"
- },
- {
-  "id": "689ec8fe945c",
-  "text": "You lift the bar, and the door swings open. The field is on the other side.\n\nIt will stay open now.",
-  "parts": [
-   [
-    "narrator",
-    "You lift the bar, and the door swings open. The field is on the other side.\n\nIt will stay open now."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_drain:open"
  },
  {
   "id": "3ea85836f443",
@@ -39771,7 +38114,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/keep_grounds:_finds"
+  "src": "world/keep_grounds:_finds",
+  "silent": true
  },
  {
   "id": "36b99ca25b67",
@@ -39914,7 +38258,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/keep_wards:_bell_tower"
+  "src": "world/keep_wards:_bell_tower",
+  "silent": true
  },
  {
   "id": "6ce09f532cc8",
@@ -39941,19 +38286,6 @@
   "speaker": "narrator",
   "tier": 4,
   "src": "world/keep_wards:_bell_tower"
- },
- {
-  "id": "b17413292022",
-  "text": "You open the two bolts, and the door swings open. The garden is on the other side, down some steps.",
-  "parts": [
-   [
-    "narrator",
-    "You open the two bolts, and the door swings open. The garden is on the other side, down some steps."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_wards:_postern"
  },
  {
   "id": "ad0af8501c28",
@@ -40268,19 +38600,6 @@
   "src": "world/keep_watch:_stand_down"
  },
  {
-  "id": "b0d8c7cc50ca",
-  "text": "Behind you, something very heavy opens.",
-  "parts": [
-   [
-    "narrator",
-    "Behind you, something very heavy opens."
-   ]
-  ],
-  "speaker": "narrator",
-  "tier": 4,
-  "src": "world/keep_watch:_stand_down"
- },
- {
   "id": "279713bfbfd9",
   "text": "There are blankets in here, and candles, a wooden horse, some cheese, and a good pair of shoes.\n\nPeople packed these boxes in a hurry.",
   "parts": [
@@ -40460,7 +38779,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/keep_yards:_kitchen"
+  "src": "world/keep_yards:_kitchen",
+  "silent": true
  },
  {
   "id": "01733d135507",
@@ -40590,7 +38910,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/keep_yards:_crypts"
+  "src": "world/keep_yards:_crypts",
+  "silent": true
  },
  {
   "id": "55794cff2b59",
@@ -40928,7 +39249,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/sunreach_city:_boathouse"
+  "src": "world/sunreach_city:_boathouse",
+  "silent": true
  },
  {
   "id": "6fa2e970db78",
@@ -41032,7 +39354,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/sunreach_folk:_petra"
+  "src": "world/sunreach_folk:_petra",
+  "silent": true
  },
  {
   "id": "353f81eb3878",
@@ -41045,7 +39368,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/sunreach_folk:_run_over"
+  "src": "world/sunreach_folk:_run_over",
+  "silent": true
  },
  {
   "id": "cac0000c5287",
@@ -41058,7 +39382,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/sunreach_folk:_run_over"
+  "src": "world/sunreach_folk:_run_over",
+  "silent": true
  },
  {
   "id": "beb3a0a28f3b",
@@ -41695,7 +40020,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "e0660cc17d51",
@@ -41708,7 +40034,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "c54d0a29dcaf",
@@ -41721,7 +40048,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "dc4c9a5f5f87",
@@ -41734,7 +40062,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "0ec62517759d",
@@ -41747,7 +40076,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "2e6c5ac60492",
@@ -41760,7 +40090,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "db7be286a6a1",
@@ -41773,7 +40104,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "6eda8afab4bf",
@@ -41786,7 +40118,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "eecc94e8d660",
@@ -41799,7 +40132,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "83275abba940",
@@ -41812,7 +40146,8 @@
   ],
   "speaker": "narrator",
   "tier": 4,
-  "src": "world/trade:GOT"
+  "src": "world/trade:GOT",
+  "silent": true
  },
  {
   "id": "b20b5b1a5d01",

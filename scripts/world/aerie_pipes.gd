@@ -239,7 +239,7 @@ func _blow_flutes() -> void:
 		for i in 3:
 			Sfx.play("bell", -6.0, 0.6 + 0.2 * CHORD[i])
 		_move_door(chord_door, true)
-		tell("The three notes fit together, and the north door opens.\n---\nFlick: \"That was so loud! I could feel it in my feet!\"")
+		tell("Flick: \"That was so loud! I could feel it in my feet!\"")
 
 
 # ====================================================================== the gust room

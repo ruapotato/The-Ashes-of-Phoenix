@@ -171,7 +171,7 @@ func _knock(k: int) -> void:
 		return
 	give_key("k2")
 	_slide_lid(false)
-	tell("The lid opens a little, and a thin grey hand gives you a key.\n\n\"Here you are, dear,\" says Mabel Marrable. \"Be careful with the bells. And say hello to the dog for me.\"\n---\nYou were given a SMALL KEY.")
+	tell("The lid opens a little, and a thin grey hand gives you a key.\n\n\"Here you are, dear,\" says Mabel Marrable. \"Be careful with the bells. And say hello to the dog for me.\"\n---\nYou got a SMALL KEY!")
 
 
 func _slide_lid(at_once: bool) -> void:
@@ -392,7 +392,7 @@ func _garden() -> void:
 			mark("garden_door")
 			eye_lamp.locked = true
 			_move_door(door_garden, true)
-			tell("The lamp goes out, and the door opens.\n---\nFlick: \"You just blew it out, like a birthday candle!\""))
+			tell("Flick: \"You just blew it out, like a birthday candle!\""))
 	carving(Vector3(9.4, MID, -44.6), -1.9, "THE NIGHT GARDEN\n\nPlease put out the LAMP.", "Read the door-stone")
 	draught(Vector3(6.8, MID, -53.6))
 	door_garden = way_door("well2", "garden", true, 0.5)
@@ -710,7 +710,6 @@ func _tick_lantern(delta: float) -> void:
 			wash_lamp.locked = true
 			_move_door(door_arbour, true)
 			Sfx.play("item", -8.0, 1.0)
-			tell("Now all of the painted hands are full.\n\nThe lantern in the painted girl's hand starts to glow, and a door opens in the east wall.")
 
 
 # ====================================================================== the arbour: the garden lamp

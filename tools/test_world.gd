@@ -275,8 +275,9 @@ func _part_life() -> void:
 			avengers += 1
 	check("...and more drop out of the sky", avengers >= 5, "%d avengers" % avengers)
 	GameState.clear_all_messages()
+	var falls: int = EmberPlayer.falls
 	await _frames(240)
-	check("...and they hurt", GameState.hearts < hearts or GameState.message_text.contains("rise again"), "hearts %d -> %d" % [hearts, GameState.hearts])
+	check("...and they hurt", GameState.hearts < hearts or EmberPlayer.falls > falls, "hearts %d -> %d" % [hearts, GameState.hearts])
 	GameState.heal_full()
 	await _go("hollow")
 	# heron
@@ -834,7 +835,7 @@ func _part_secrets() -> void:
 	ember._flare_cd = 0.0
 	ember.bolt()
 	await _frames(30)
-	check("nestwood: the briar burns...", wf.nest_gate.burnt and GameState.message_text.contains("door"))
+	check("nestwood: the briar burns...", wf.nest_gate.burnt and GameState.message_text.contains("grew right back"))
 	GameState.clear_all_messages()
 	await _frames(240)
 	check("nestwood: ...and grows back (the way is not open yet)", not wf.nest_gate.burnt and not wf.nest_gate._shape.disabled)

@@ -106,6 +106,7 @@ var pushing := Vector3.ZERO  # whatever she is pushing sets this, every frame sh
 var _push_t := 0.0
 ## The automated players and tests rise at once: they are about other things. (tools/test_moves tries the real thing in every area.)
 static var quick_death: bool = OS.get_cmdline_user_args().has("play") or OS.get_cmdline_user_args().has("world")
+static var falls := 0          # how many times her hearts have run out (nothing is written when they do: tests count this)
 var dying := false           # her hearts are out: she is falling to ash (nothing can be done to her or by her)
 var _grab_from := Vector3.ZERO
 var _grab_hang := Vector3.ZERO
@@ -379,21 +380,22 @@ func hurt(amount: int, from: Vector3, plain: bool = false) -> void:
 
 func _check_alive() -> void:
 	if GameState.hearts <= 0:
-		_die("You collapse, and your body turns to ash. Then you rise again from the ashes.")
+		_die()
 
 
 ## Her hearts are out. She goes down, falls to ash, and the wind takes it; and where she is to begin again
 ## (the area says where: Main.respawn) the ash finds itself.
-func _die(words: String) -> void:
+## No words: the fall, the ash and the sound say it all.
+func _die(_words: String = "") -> void:
 	if dying:
 		return
+	falls += 1
 	if quick_death:
 		_end_moves()
 		_reel = 0.0
 		breath = lungs()
 		_stop_swimming()
 		GameState.heal_full()
-		GameState.show_message(words)
 		get_tree().call_group("main", "respawn")
 		return
 	dying = true
@@ -454,10 +456,7 @@ func _die(words: String) -> void:
 	_guard_t = 1.5            # (a moment's grace; she does not blink through it: she has only just come out of the fire)
 	frozen = false
 	dying = false
-	# said the first time only
-	if not GameState.flag("rose_again"):
-		GameState.flags["rose_again"] = true
-		GameState.show_message(words)
+	GameState.flags["rose_again"] = true
 
 
 func _light_up(energy: float, fade: float) -> void:
@@ -1243,7 +1242,7 @@ func _watch_water(delta: float) -> void:
 		model.play("hurt", Vector3.BACK)
 		GameState.damage(1)
 		if GameState.hearts <= 0:
-			_die("You stay under the dark water for too long, and your fire goes out. Then you wake up on the shore.")
+			_die()
 	# how she lies in the water: upright when she treads it, nearly flat when she swims
 	var sp: float = Vector2(velocity.x, velocity.z).length()
 	var tilt := 0.0

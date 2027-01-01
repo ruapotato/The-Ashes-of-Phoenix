@@ -643,4 +643,4 @@ func _open_door(ember: EmberPlayer) -> void:
 	g.door_open()
 	_apply()
 	GameState.save_game()
-	g.say("All four mouths sing together: the Kettle, the Reed, Grandfather and the Crown. The rock above the door sings the same tune, and the stone wing opens.\n---\nBehind it is a tall, dark room.\n---\nAll four mouths are open now. You do not need to keep anything closed anymore.\n---\nFlick: \"It wanted to hear the whole tune! Oh, and your egg is still down in that dish. Hold {egg}, and it'll come back to you.\"" if PhoenixEgg.out(get_tree()) != null else "All four mouths sing together. The rock above the door sings the same tune, and the stone wing opens.\n---\nBehind it is a tall, dark room.\n---\nAll four mouths are open now. You do not need to keep anything closed anymore.\n---\nFlick: \"It wanted to hear the whole tune!\"")
+	g.say("Flick: \"It wanted to hear the whole tune! Oh, and your egg is still down in that dish. Hold {egg}, and it'll come back to you.\"" if PhoenixEgg.out(get_tree()) != null else "Flick: \"It wanted to hear the whole tune!\"")

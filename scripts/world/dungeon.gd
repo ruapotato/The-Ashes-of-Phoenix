@@ -147,7 +147,7 @@ func chains_on(d: StaticBody3D) -> DoorLock:
 ## A chest holding a small key (or the boss key). Returns it so it can be hidden until earned.
 ## With an `id` the chest is remembered: once emptied it stays open and empty, and its key is counted.
 func key_chest(pos: Vector3, yaw: float, boss: bool = false, id: String = "") -> Chest:
-	var c := Chest.new("", "You found the BOSS KEY! It is warm, and shaped like a feather." if boss else "You found a SMALL KEY.")
+	var c := Chest.new("", "You found the BOSS KEY!" if boss else "You found a SMALL KEY!")
 	c.position = pos
 	c.rotation.y = yaw
 	_root.add_child(c)

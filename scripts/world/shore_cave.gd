@@ -487,7 +487,7 @@ func _ebens() -> void:
 	pearl.rotation.y = PI
 	add_child(pearl)
 	keep_chest(pearl, "pearl")
-	shard_box = Chest.new("", "Under an old raincoat, wrapped in a letter about soup:")
+	shard_box = Chest.new("", "")
 	shard_box.position = Vector3(-39.6, 0.35, -93.2)
 	shard_box.rotation.y = PI
 	add_child(shard_box)

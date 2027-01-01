@@ -17,6 +17,9 @@ Two lists looked up with the same index ([..][n] and [..][n]; SAYS[id][0] and NA
 is never shown with the second of the other. A page that the text allows but the game never comes to (the "" that is
 there only so that counting starts at one) is named under "never" in overrides.json.
 
+A popup for something picked up (GameState.found, a chest's or a cache's words; "silent_calls" and "silent_in" in
+overrides.json) is a page like any other, so that it is measured, but it is marked "silent": it gets no recording.
+
 What is not prose for the text box (toasts, prompts, objectives, menu words, control tips) is left out: see UI_CALLS, and
 "skip" in overrides.json. A line voiced although nothing shows it costs a little disk; a page shown without a file is
 written to user://voice_missing.txt by the game when it is run with "-- voicelog".
@@ -267,6 +270,8 @@ def values(ts, a, b, file):
 
 # ---------------------------------------------------------------- where a string stands
 UI_CALLS = set(OV['ui_calls'])
+SILENT_CALLS = set(OV['silent_calls'])
+POPUP_STARTS = r'You (found|got|bought|gained) '     # (GameState.POPUP_STARTS: such a page is a popup wherever it is shown)     # popups for what is picked up: shown, never said (GameState.found)
 STARTERS = {'return', 'in', 'and', 'or', 'not', 'if', 'elif', 'else', 'match', 'while', 'await', 'const', 'var', 'when'}
 def region(ts, i):
     """The widest expression around the string at i: [a, b), and what it is given to."""
@@ -396,15 +401,17 @@ def main():
                 ui = call in UI_CALLS or tail in UI_CALLS or '%s#%d' % (tail, arg) in UI_CALLS or any(re.search(p, v) for p in OV['skip'])
                 if not ui and not tablet and not re.search(r'[.!?"\')\n]', v): ui = True         # (no stop, no quote, one line: a goal or a name)
                 if ui: left.append((src, call, arg, v)); continue
+                hush = call in SILENT_CALLS or tail in SILENT_CALLS or '%s#%d' % (tail, arg) in SILENT_CALLS or '%s#%d' % (call, arg) in SILENT_CALLS or any(src == x or src.startswith(x + ':') for x in OV['silent_in'])
                 for pg in pages(v):
                     pg = pg.strip()
                     pg = re.sub(r'%\d*\.?\d*[sdf]', '\x00', pg)
-                    if '\x00' in pg: holes.setdefault(pg, (src, t.line)); continue
+                    if '\x00' in pg: holes.setdefault(pg, (src, t.line, hush)); continue
                     if len(re.findall(r'\w+', pg)) < 1: continue
                     if any(src == w and re.search(r, pg) for w, r in OV['never']): never.add(squash(pg)); continue
-                    found.setdefault(page_id(pg), {'text': pg, 'src': src, 'line': t.line, 'call': call})
+                    e = found.setdefault(page_id(pg), {'text': pg, 'src': src, 'line': t.line, 'call': call, 'silent': hush})
+                    e['silent'] = e['silent'] and hush                  # (said, if it is said anywhere)
     filled = set(); gone = set()
-    for h, (src, line) in list(holes.items()):
+    for h, (src, line, hush) in list(holes.items()):
         for mark, *vals in OV['fills']:
             if mark not in h: continue
             filled.add(mark); sets = []
@@ -417,7 +424,7 @@ def main():
                 pg = h
                 for c in combo:
                     for d in (c if isinstance(c, list) else [c]): pg = pg.replace('\x00', d, 1)
-                if '\x00' not in pg: found.setdefault(page_id(pg), {'text': pg, 'src': src, 'line': line, 'call': ''}); holes.pop(h, None)
+                if '\x00' not in pg: found.setdefault(page_id(pg), {'text': pg, 'src': src, 'line': line, 'call': '', 'silent': hush}); holes.pop(h, None)
             break
     for k in gone: found.pop(k, None)
     for k, e in list(found.items()):                         # words that are only ever shown with a name before them
@@ -438,6 +445,7 @@ def main():
         tier = min([n for n, pats in enumerate(prio, 1) if any(re.search(p, e['src']) for p in pats)] or [len(prio) + 1])
         if tier > 3 and set(who) != {'narrator'}: tier = 3
         lines.append({'id': k, 'text': e['text'], 'parts': ps, 'speaker': next((w for w in who if w != 'narrator'), 'narrator'), 'tier': tier, 'src': e['src']})
+        if e.get('silent') or set(who) == {'narrator'} and any(e['src'] == x for x in OV['silent_narration_in']) or re.match(POPUP_STARTS, e['text']): lines[-1]['silent'] = True
     # nothing may slip through unseen: every piece of prose in the source must have turned up somewhere
     known = squash(' '.join([e['text'] for e in found.values()] + list(holes) + [x[3] for x in left])) + ''.join(never) + squash(' '.join(OV['skip_text']))
     for f, ts in toks.items():
@@ -453,8 +461,9 @@ def main():
     json.dump(lines, open(out + '.tmp', 'w'), indent=1, ensure_ascii=False); os.replace(out + '.tmp', out)
     chars = {}
     for l in lines:
+        if l.get('silent'): continue
         for s, x in l['parts']: c = chars.setdefault(s, [0, 0]); c[0] += 1; c[1] += len(x)
-    print('%d pages, %d characters of speech' % (len(lines), sum(c[1] for c in chars.values())))
+    print('%d pages (%d of them silent popups), %d characters of speech' % (len(lines), sum(1 for l in lines if l.get('silent')), sum(c[1] for c in chars.values())))
     for s, c in sorted(chars.items(), key=lambda x: -x[1][1]): print('  %-14s %4d parts %7d characters' % (s, c[0], c[1]))
     print('by tier:', {n: sum(l['tier'] == n for l in lines) for n in sorted({l['tier'] for l in lines})})
     unlabelled = {}

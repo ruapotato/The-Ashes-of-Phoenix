@@ -377,8 +377,7 @@ func _weigh_room() -> void:
 	var bar: Array = lever(Vector3(-49.7, WORKS, -62.2), PI * 0.75, "Lift the bar on the door", func() -> void:
 		if not done("weigh_door"):
 			mark("weigh_door")
-			_move_door(door_weigh, true)
-			tell("You lift the bar, and the door to the Amber Hall opens."))
+			_move_door(door_weigh, true))
 	bar[0].reach = 1.8
 	carving(Vector3(-52.3, WORKS, -58.4), PI * 0.5, T_WEIGH)
 	# the scale
@@ -553,9 +552,9 @@ func _knock() -> void:
 		puff.emitting = true
 		egg.visible = false
 		give_key("k4")
-		tell("The knocker falls. The egg turns to grey dust. It was the fake one!\n\nThere was a SMALL KEY inside it.\n---\nFlick: \"Who would put a fake egg in somebody else's nest? That's so mean. I think I know who it was, and I don't like him.\"")
+		tell("You found a SMALL KEY!\n---\nFlick: \"Who would put a fake egg in somebody else's nest? That's so mean. I think I know who it was, and I don't like him.\"")
 	else:
-		tell("The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which. Something wakes up under the straw.")
+		tell("The knocker falls with a loud CLANG, but the egg does not break. It was a real one.\n\nAll the eggs roll around in their nests, and now you do not know which is which.")
 		_shuffle()
 		var list: Array = foes.get("weigh", [])
 		if alive(list) < 2:
@@ -686,7 +685,7 @@ func _years_done() -> void:
 	tap2_it.enabled = true
 	Sfx.play("stone", -2.0, 0.6)
 	create_tween().tween_property(_tap2_node, "position:y", WORKS, 2.0).set_trans(Tween.TRANS_SINE)
-	tell("Year ten is right! All three rings light up, and the floor turns.\n\nA tap comes up out of the wood by the west wall.\n---\nFlick: \"She made the door the year after the birds came back, so there would always be a way in. I wonder what she was afraid of.\"")
+	tell("Year ten is right!\n---\nFlick: \"She made the door the year after the birds came back, so there would always be a way in. I wonder what she was afraid of.\"")
 
 
 func _turn_tap2() -> void:
@@ -698,7 +697,7 @@ func _turn_tap2() -> void:
 	HeartwoodProps.tap_stream(_tap2_node)
 	_move_door(door_years_foot, true)
 	_light_vein()
-	tell("You open the second tap. Sap rises in the pool at the bottom of the shaft.\n\nA door to the pool opens in the east wall.\n---\nFlick: \"The whole pool is filling up! Can you hear it?\"")
+	tell("Flick: \"The whole pool is filling up! Can you hear it?\"")
 
 
 ## The great vein in the shaft wall: the galleries build it, and it lights a length for every tap.
@@ -720,9 +719,9 @@ func _store() -> void:
 		if not done("store"):
 			mark("store")
 			_move_door(door_store, true)
-			tell("You lift the bar, and the storeroom door opens.\n---\nFlick: \"Now we can get in and out this way. That's much easier.\""))
+			tell("Flick: \"Now we can get in and out this way. That's much easier.\""))
 	store_it = lv[0]
-	var shard := Chest.new("heartwood_shard", "You find a jar with the word MARBLES on it. There is an EMBER SHARD inside, wrapped in moss.")
+	var shard := Chest.new("heartwood_shard", "")
 	shard.position = Vector3(28.8, WORKS, -30.0)
 	shard.rotation.y = -PI * 0.5
 	_root.add_child(shard)

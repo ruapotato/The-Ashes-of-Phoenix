@@ -1316,12 +1316,13 @@ func _part_edges() -> void:
 	GameState.hearts = 1
 	ember.breath = 1.0
 	Input.action_press("block")
+	var fell0: int = EmberPlayer.falls
 	for i3 in 400:
 		await get_tree().physics_frame
-		if GameState.message_text != "":
+		if EmberPlayer.falls > fell0:
 			break
 	Input.action_release("block")
-	check("edges: she can drown", GameState.message_text.contains("dark water"))
+	check("edges: she can drown (no words: her hearts run out)", EmberPlayer.falls > fell0)
 	await _read()
 	await _frames(30)
 	check("edges: ...and wakes on the bank", ember.is_on_floor() and _flat(L.tow(40.0)) < 4.0 and GameState.hearts == GameState.max_hearts, "%s" % ember.global_position)

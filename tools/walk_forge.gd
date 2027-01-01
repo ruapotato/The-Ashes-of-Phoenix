@@ -47,6 +47,7 @@ var live := 0                   # frames in which the game was not held by a mes
 var speed := 4.0
 var stage := ""
 var died := false
+var _falls_seen := EmberPlayer.falls
 var deaths: Array[String] = []
 var msgs: Array[String] = []
 var read_s := 0.0
@@ -191,11 +192,6 @@ func _note_msg(t: String) -> void:
 	msgs.append("[%s] %s" % [stage, flat])
 	read_s += t.length() / 17.0
 	print("   msg: ", flat.left(110), "..." if flat.length() > 110 else "")
-	if t.contains("collapse"):
-		died = true
-		var at: Vector3 = _from if frames - _from_f < 4 else _last_pos
-		deaths.append("%s - in the %s at %s (%.0f s in)" % [stage, room_at(at), _fmt(at), frames * DT])
-		print("   ## DEATH in the ", room_at(at), " at ", _fmt(at))
 
 
 func _fmt(p: Vector3) -> String:
@@ -205,6 +201,12 @@ func _fmt(p: Vector3) -> String:
 ## One physics frame. Reads and dismisses any message first (a tap of "interact" after a moment's
 ## reading), keeps the books, and spots deaths, lost hearts and being thrown back to a checkpoint.
 func tick() -> void:
+	if EmberPlayer.falls > _falls_seen:          # (her hearts ran out: nothing is written when they do)
+		_falls_seen = EmberPlayer.falls
+		died = true
+		var at: Vector3 = _from if frames - _from_f < 4 else _last_pos
+		deaths.append("%s - in the %s at %s (%.0f s in)" % [stage, room_at(at), _fmt(at), frames * DT])
+		print("   ## DEATH in the ", room_at(at), " at ", _fmt(at))
 	while GameState.message_text != "":
 		var t: String = GameState.message_text
 		if t != _last_msg:

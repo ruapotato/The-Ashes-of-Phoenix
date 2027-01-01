@@ -252,7 +252,7 @@ func open_wicket() -> void:
 	create_tween().tween_property(gate, "position:y", _gate_y() + 6.1, 2.6).set_trans(Tween.TRANS_QUAD)
 	spray(L.frame("wicket") * Vector3(0, 2.7, 1.0), 6.0, 1.5, 50, 1.8)
 	g.start_later[g.start_later.size() - 1].emitting = true
-	g.say("First where it is loud, then past the old man, and then to the light. That was right! All three pins go up, and they stay up.\n\nThe gate in the wall opens with a long groan. Nobody has been through it for sixty years.\n---\nFlick: \"The song was the KEY! And they didn't even know it! They just sang it for fun.\"")
+	g.say("Flick: \"The song was the KEY! And they didn't even know it! They just sang it for fun.\"")
 	GameState.save_game()
 
 

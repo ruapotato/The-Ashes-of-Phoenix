@@ -63,6 +63,7 @@ var _stage_deaths0 := 0
 var _stage_hearts0 := 3
 var _taps: Dictionary = {}
 var _msg_last := ""
+var _falls_seen := EmberPlayer.falls
 var _msg_age := 0
 var _last_pos := Vector3.ZERO
 var _hearts_last := 3
@@ -153,6 +154,11 @@ func step() -> void:
 		if not _quiet:
 			print("      . hurt in %s at %s  (%d of %d hearts left)" % [room, v3(_last_pos), GameState.hearts, GameState.max_hearts])
 	_hearts_last = GameState.hearts
+	# her hearts ran out (nothing is written when they do)
+	if EmberPlayer.falls > _falls_seen:
+		_falls_seen = EmberPlayer.falls
+		deaths.append([room, _last_pos, _stage])
+		print("      ! DIED in %s at %s  (stage: %s)" % [room, v3(_last_pos), _stage])
 	# messages: note each one, then dismiss it as a player would
 	var m: String = GameState.message_text
 	if m != "":
@@ -161,9 +167,6 @@ func step() -> void:
 			_msg_age = 0
 			messages.append([room, m])
 			read_s += m.split(" ", false).size() / 3.5
-			if m.contains("rise again from the ashes"):
-				deaths.append([room, _last_pos, _stage])
-				print("      ! DIED in %s at %s  (stage: %s)" % [room, v3(_last_pos), _stage])
 		else:
 			_msg_age += 1
 			if _msg_age >= 20 and _msg_age % 20 == 0 and not _taps.has("interact"):
@@ -806,7 +809,7 @@ func _walk() -> void:
 		mark = messages.size()
 		await use(s._braziers["wing"]["inter"], "brazier of wing (wrong)")
 		await settle()
-		ok(told(mark) and not s._braziers["ash"]["lit"] and not door_open(s._door_riddle), "a wrong order puts every brazier out")
+		ok(s._progress == 0 and not s._braziers["ash"]["lit"] and not door_open(s._door_riddle), "a wrong order puts every brazier out (no words: the fires say it)")
 		# the right one: ash, egg, wing, flame
 		await path([Vector3(0.0, 0, -27.6), Vector3(6.24, 0, -28.68)])
 		await use(s._braziers["ash"]["inter"], "brazier of ash")
@@ -816,7 +819,7 @@ func _walk() -> void:
 		mark = messages.size()
 		await use(s._braziers["flame"]["inter"], "brazier of flame")
 		await settle(60)
-		ok(s._progress == 4 and door_open(s._door_riddle) and told(mark), "riddle 1 solved: the west door opens")
+		ok(s._progress == 4 and door_open(s._door_riddle), "riddle 1 solved: the west door opens")
 		await snap("riddle 1 solved", PI / 2.0, -0.2)
 
 		# ---------------------------------------------------------------- the span, before she has wings
@@ -970,7 +973,6 @@ func _walk() -> void:
 			ok(get_tree().get_nodes_in_group("enemy").size() == n0 + 1 and GameState.keys == 0, "the wrong urn (%s) holds a cinderling, not a key" % id)
 			await settle()
 			await fight(40.0)
-			ok(told(mark), "...and says why")
 			await forage()
 			await walk(s.AVIARY + Vector3(0, 0, 0.4))
 		mark = messages.size()
@@ -1049,7 +1051,7 @@ func _walk() -> void:
 	stage("06 Brute's Roost: mini-boss, the plume")
 	mark = messages.size()
 	if await sealed("roost", [Vector3(44.0, 2.9, -48.0), Vector3(39.6, 2.9, -48.0), Vector3(35.6, 0, -47.4)], 1):
-		ok(told(mark), "the brute is announced")
+		ok(not messages.slice(mark).any(func(m: Array) -> bool: return str(m[1]).contains("BRUTE")), "the brute stands up, and nobody names it")
 		ok(s._plume_chest.visible and door_open(s._lock2) and door_open(s._door_roost_exit), "brute down: chest appears, both doors open")
 		await snap("the roost, brute down", 0.0, -0.2)
 		mark = messages.size()
@@ -1764,7 +1766,8 @@ func _extras() -> void:
 		GameState.hearts = 1
 		ember._invuln = 0.0
 		var died0: int = deaths.size()
-		await go(fl[2], {"fight": false, "time": 8.0, "moved_ok": true, "until": func() -> bool: return GameState.message_text != ""})
+		var fell0: int = EmberPlayer.falls
+		await go(fl[2], {"fight": false, "time": 8.0, "moved_ok": true, "until": func() -> bool: return EmberPlayer.falls > fell0})
 		await steps(30)
 		GameState.clear_all_messages()
 		await steps(60)
@@ -1876,7 +1879,7 @@ func _extras() -> void:
 				s._braziers[Sanctum.ORDER[j]]["inter"].action.call()
 			s._braziers[id]["inter"].action.call()
 			tried += 1
-			if s._progress == 0 and not door_open(s._door_riddle) and GameState.message_text != "":
+			if s._progress == 0 and not door_open(s._door_riddle) and not s._braziers[id]["lit"]:
 				wrong += 1
 			GameState.clear_all_messages()
 	ok(wrong == tried and tried == 12, "riddle 1: every wrong brazier at every step puts them all out (%d of %d)" % [wrong, tried])

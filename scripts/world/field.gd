@@ -428,7 +428,6 @@ func on_flare(at: Vector3) -> void:
 	_slide.clear()
 	_slide_wall.queue_free()
 	GameState.set_objective("See where the mountain road goes")
-	GameState.show_message("The rocks glow, and then they crumble away.\n\nThe Pyre Pass is open.")
 
 
 ## Heron's Watch: an old lookout on the north shore. A ramp winds to the top - and from the top,

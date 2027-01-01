@@ -314,7 +314,7 @@ func _tick_boss(ember: EmberPlayer, delta: float) -> void:
 		if egg != null:
 			egg.take_back()
 		boss.wake()
-		tell("\"Stop. Who goes there?\"\n\nYou say that you are the relief.\n\n\"Then show me,\" says the armor. \"Make me believe it.\"\n---\nTHE CAPTAIN OF THE GATE\nHe was told to wait, and he is still waiting.")
+		tell("\"Stop. Who goes there?\"\n\nYou say that you are the relief.\n\n\"Then show me,\" says the armor. \"Make me believe it.\"")
 	elif boss_state == 1 and not inside and not ember.hatching:
 		boss_state = 0
 		boss.reset()
@@ -347,7 +347,8 @@ func _on_relieved() -> void:
 		GameState.max_hearts += 1
 	GameState.heal_full()
 	GameState.set_objective("Go out by the gate")
-	tell("He stands up straight and salutes. Then the armor is empty.\n\nIn his glove there is a glowing coal. He kept it safe for a hundred years. It sinks into your chest.\n\nYou gained a HEART.\n---\nFlick: \"He said that YOU would send somebody. Why did he say that?\"")
+	GameState.found("You got a new HEART!")
+	tell("Flick: \"He said that YOU would send somebody. Why did he say that?\"")
 	save_progress()
 
 

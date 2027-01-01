@@ -176,7 +176,10 @@ func _finish() -> void:
 	if ember != null:
 		ember._ignore_input = maxf(ember._ignore_input, 0.2)
 	for t: String in _after:
-		GameState.show_message(t)
+		if t.contains("\""):
+			GameState.show_message(t)        # (the shopkeeper, talking)
+		else:
+			GameState.found(t)               # ("You bought the ...": a popup, not read out)
 	_do_then()
 	closed.emit()
 	get_parent().queue_free()

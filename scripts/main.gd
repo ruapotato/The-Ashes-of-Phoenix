@@ -29,8 +29,8 @@ const WAKE_WORDS := "Flick: \"Ember! Ember, wake up! You slept under the tree al
 const WAKE_TIME := 2.6
 const BED := Vector2(0.449, 4.3)      # between two roots of the Roost: [bearing, how far from its middle]
 const OPENING: Array[String] = [
-	"People say the Phoenix has died in fire and come back many times, more than anyone can count.",
-	"But this time it has been gone for so long that most people have stopped waiting for it.",
+	"Long ago, a Phoenix watched over this land.",
+	"Then one day it was gone. People waited for a long time, and then they stopped waiting.",
 	"In the village of Hearthvale, under one enormous tree, a girl called Ember is fast asleep.",
 ]
 

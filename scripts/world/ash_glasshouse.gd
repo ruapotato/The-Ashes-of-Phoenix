@@ -663,7 +663,7 @@ func _eyes_room() -> void:
 						GameState.flags["al_s_eyes"] = true
 						GameState.add_sunstones(25)
 						Sfx.play("pickup", -6.0)
-						tell("You find a jar with the word HOLIDAYS on it. There are 25 SUNSTONES inside."))
+						GameState.found("You found 25 SUNSTONES!"))
 			"key":
 				var c := key_chest(b.transform * Vector3(0, 0.0, -0.01), yaw, false, "key_e")
 				c.name = "ChestE"

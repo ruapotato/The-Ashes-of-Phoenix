@@ -355,7 +355,7 @@ func _hall_warm() -> void:
 		for b in _gallery_bars:
 			b.queue_free()
 		_gallery_bars.clear())
-	tell("Both lamps are burning, and the room remembers which way is down.\n\nHigh up on the far wall, a piece of the floor starts to move toward you.\n---\nFlick: \"The floor is coming down!\"")
+	tell("Flick: \"The floor is coming down!\"")
 
 
 ## A long rail of dresses, and a peg with nothing on it.
@@ -685,7 +685,6 @@ func _open_font(at_once: bool) -> void:
 		_set_door(font_door, true)
 	else:
 		_move_door(font_door, true)
-		tell("The wall behind you folds up, and a door opens in front of you.")
 	# one leaf of the wall comes out, for good
 	for n in R("shrine").node.get_children():
 		if n is StaticBody3D and n.has_meta("leaf"):

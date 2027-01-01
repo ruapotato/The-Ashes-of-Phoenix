@@ -461,7 +461,7 @@ func _pell() -> String:
 	mark.call_deferred("pedlar")
 	if GameState.flag("pell_sold"):
 		return "Pell: \"I only have pins and ribbons left, sorry. That shard was the best thing I ever had. I still don't know what it was.\""
-	ShopMenu.open_shop(self, {"title": "PELL THE PEDLAR", "greet": "Pell: \"Hello, I'm Pell. I sell pins and ribbons, mostly. But I found something strange the other day, if you want to see it.\"",
+	ShopMenu.open_shop(self, {"title": "PELL THE PEDLAR", "greet": "Pell: \"Hello, I'm Pell. Have a look, if you like.\"",
 		"wares": [{"id": "shard", "name": "Something warm", "price": 120, "pic": ShopPics.warm_stone, "closes": true, "what": "It is wrapped in a cloth, because it is too hot to hold.",
 			"sold": func() -> bool: return GameState.flag("pell_sold"),
 			"poor": func() -> String: return "Pell: \"I found it in the ash below the pass, and it's still warm. It costs a hundred and twenty sunstones, and you have %d. Come back when you have enough.\"" % GameState.sunstones,

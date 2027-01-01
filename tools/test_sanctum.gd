@@ -148,7 +148,7 @@ func _run() -> void:
 	await shot(Vector3(0.0, 0.1, -16.44), 0.0, -0.3)
 	s._braziers["ash"]["inter"].action.call()
 	s._braziers["wing"]["inter"].action.call()
-	check("riddle 1 rejects a wrong order (ash, wing)", s._progress == 0 and not s._braziers["ash"]["lit"] and not door_open(s._door_riddle) and GameState.message_text != "")
+	check("riddle 1 rejects a wrong order (ash, wing)", s._progress == 0 and not s._braziers["ash"]["lit"] and not s._braziers["wing"]["lit"] and not door_open(s._door_riddle))
 	GameState.clear_all_messages()
 	for id: String in ["ash", "egg", "wing", "flame"]:
 		s._braziers[id]["inter"].action.call()

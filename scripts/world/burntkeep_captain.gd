@@ -168,7 +168,6 @@ func take_hit(_from: Node3D, dmg: int) -> void:
 		_bump += 1
 		if _bump >= 2 and not _hints.has("steel"):
 			_hints["steel"] = true
-			GameState.show_message("Your sword just bounces off his armor.")
 			GameState.show_message("Flick: \"Your sword can't get through that armor!\"")
 		return
 	var least: int = maxi(_floor_hp(), hp - maxi(0, EACH - _dealt))

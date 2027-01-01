@@ -50,9 +50,7 @@ func _build_cloud() -> void:
 	w_out.on = false
 	w_out.strength = 0.0
 	b_out.mended.connect(func(on: bool) -> void:
-		w_out.on = on
-		if on and once("out"):
-			tell("The pipe goes back together, and a strong wind blows out over the edge."))
+		w_out.on = on)
 	carving(CLOUD + Vector3(1.4, 0, 4.6), -0.5, T_COWLS, "Read the board")
 	for e: Array in [[CLOUD + Vector3(7.6, 0, 5.0), 4.6, RUST], [CLOUD + Vector3(8.0, 0, -5.4), 4.2, GOLDEN]]:
 		mast_pole(e[0], e[1])
@@ -193,7 +191,6 @@ func _tick_harp(ember: EmberPlayer, delta: float) -> void:
 		if egg != null:
 			egg.take_back()
 		boss.wake()
-		tell("There is a harp here, as big as a house. The wind used to play it. Something grey is lying on it.\n\nIt opens one eye and looks at you.\n---\nTHE HUSH\nIt lay down on the wind, and everything went quiet.")
 	elif boss_state == 1:
 		if inside:
 			_out_t = 0.0
@@ -228,7 +225,8 @@ func _on_hush_down() -> void:
 	GameState.set_objective("Go out by the sail-maker's loft")
 	for k in 4:
 		Sfx.play("bell", -8.0 - k * 2.0, 0.6 + 0.25 * k)
-	tell("Only a small grey hand is left, and it is very cold. It was never strong. It just would not let go.\n\nThe wind opens its fingers, one, two, three, and it turns to dust.\n---\nThen the harp plays. On every floor below you, the windows fly open.\n\nYou gained a HEART.\n---\nFlick: \"Why did it want everybody to sleep?\"")
+	GameState.found("You got a new HEART!")
+	tell("Flick: \"Why did it want everybody to sleep?\"")
 	save_progress()
 
 

@@ -167,9 +167,10 @@ func _ready() -> void:
 	ember.global_position = bird.global_position + Vector3(1, 0.3, 0)
 	GameState.hearts = 1
 	var died := false
+	var fell0: int = EmberPlayer.falls
 	for i in 900:
 		await get_tree().physics_frame
-		if GameState.message_text.contains("collapse"):
+		if EmberPlayer.falls > fell0:
 			died = true
 			break
 	GameState.clear_all_messages()

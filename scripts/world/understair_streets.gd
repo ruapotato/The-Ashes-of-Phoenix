@@ -110,8 +110,7 @@ func _well() -> void:
 		heap(Vector3(cos(float(e[0])) * 5.0, 0, sin(float(e[0])) * 5.0), e[1], 9, int(float(e[0]) * 10.0), "well", false, b_flight.ruin)
 	b_flight.mended.connect(func(on: bool) -> void:
 		if on and not done("flight"):
-			mark("flight")
-			tell("The bottom part of the stairs goes back together. It will stay like that now."))
+			mark("flight"))
 	# the rope that comes down from the Dawnbell, and does not get any further
 	enter("well3")
 	_part(_root, MeshKit.tube(PackedVector3Array([Vector3(0, TOP + 8.6, -48), Vector3(0.05, TOP + 5.0, -48), Vector3(-0.04, TOP + 2.6, -47.95), Vector3(0, TOP + 1.5, -48)]), [0.06, 0.06, 0.06, 0.075], 8), soft(Color(0.72, 0.56, 0.34)), Vector3.ZERO)

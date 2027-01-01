@@ -5,7 +5,7 @@ extends Node
 ##
 ## It watches GameState.message_text and the shopkeeper's words. The opening's cards and the ending call say() themselves.
 ## A page that is turned, closed, or left behind by the pause menu or the title stops at once. Recordings are loaded when
-## they are wanted, in the background. "-- voicelog" writes every page shown without one to user://voice_missing.txt.
+## they are wanted, in the background. A popup for something picked up (GameState.found) is never said. "-- voicelog" writes every page shown without one to user://voice_missing.txt.
 
 const DIR := "res://voice/"
 const BUS := &"Voice"
@@ -108,7 +108,8 @@ func _process(delta: float) -> void:
 		if text != "" or _from_page:
 			stop()
 		_from_page = false
-		if _wanted(text):
+		var hush: bool = GameState.is_silent(text) or shop and not text.contains("\"")      # (in a shop only the shopkeeper talks)
+		if not hush and _wanted(text):
 			_loading = path_of(text)
 			saying = page_id(text)
 			_from_page = true

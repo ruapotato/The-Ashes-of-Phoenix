@@ -52,8 +52,7 @@ func _quench() -> void:
 			tell("The door is down.")
 			return
 		mark("quench")
-		_move_door(quench_door, true)
-		tell("A door opens in the west. The bottom of the stairs is behind it."))[0]
+		_move_door(quench_door, true))[0]
 	carving(Vector3(18.4, LOW, -51.6), 1.3, "THE COOLING POOL\n\nThey cooled the new bells in this water.", "Read the plate")
 	spill([Vector3(26, LOW - 2.7, -46), Vector3(28, LOW - 2.7, -50), Vector3(31, LOW - 2.7, -47)], 5)
 	_light(Vector3(28, LOW + 5.0, -48), Color(1.0, 0.66, 0.38), 2.0, 13.0)
@@ -190,8 +189,7 @@ func _dark_water() -> void:
 		if done("watergate"):
 			tell("The water gate is already open.")
 			return
-		mark("watergate")
-		tell("The water gate goes up and stays open. Now you can swim through it."))[0]
+		mark("watergate"))[0]
 	_light(Vector3(-30.4, LOW + 5.0, -70), Color(0.50, 1.0, 0.58), 2.0, 12.0)
 	_light(Vector3(-30.4, LOW + 5.0, -84), Color(0.50, 0.90, 0.80), 2.0, 12.0)
 	_light(Vector3(-30.4, LOW - 1.6, -72), Color(0.20, 0.80, 0.50), 1.8, 8.0)

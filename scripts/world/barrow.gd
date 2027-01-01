@@ -12,7 +12,7 @@ extends Dungeon
 ##   [1 The Well Bottom]     she lands here; the rope goes back up to the plaza
 
 const WATER := -1.4
-const BLADE_TEXT := "You found the EMBERBLADE!\n\nThe old sword feels warm in your hand. Swing it with {attack}.\n\nIf you swing it in mid-air, it hits twice as hard."
+const BLADE_TEXT := "You found the EMBERBLADE!\n\nSwing it with {attack}. A swing in mid-air hits twice as hard."
 ## [position, quarter-turns it starts at, quarter-turns that face the fire]. 0 = south (+Z), 1 = east, 2 = north, 3 = west.
 const WATCHERS: Array = [[Vector3(-5.0, 0, -34.5), 3, 1], [Vector3(0.0, 0, -40.5), 2, 0], [Vector3(5.9, 1.8, -34.5), 0, 3]]
 
@@ -103,7 +103,7 @@ func _well_bottom() -> void:
 	add_child(rope)
 	# a ring of damp on the floor where the water used to stand
 	_part(self, MeshKit.column([[0.0, 1.9, 1.9], [0.02, 1.9, 1.9]], 20), Mats.toon(Color(0.24, 0.27, 0.27), {"outline": 0.0, "rim": 0.0, "spec": 0.6}), Vector3(0, 0, 1.0))
-	_tablet(Vector3(-2.9, 0, -2.6), 0.7, "Read the carving", "THE FIRST WELL\n\nThis was the first well in Hearthvale. When the water went away, the sword was hidden down here, where nobody would look for it.\n---\nFlick: \"So the sword is really down here! Let's keep going. It's a bit dark, but I'm not scared if you're not.\"")
+	_tablet(Vector3(-2.9, 0, -2.6), 0.7, "Read the carving", "THE FIRST WELL\n\nThis was the first well in Hearthvale.\n---\nFlick: \"It's a bit dark down here. But I'm not scared if you're not.\"")
 	_torch(Vector3(-3.4, 3.0, -3.4))
 	_torch(Vector3(3.4, 3.0, -3.4))
 	_stone_here(1, Vector3(3.0, 0, 2.8))
@@ -158,7 +158,7 @@ func _cistern() -> void:
 	for z: float in [-7.0, -17.0, -27.0]:
 		_torch(Vector3(-5.4, 3.0, z))
 		_torch(Vector3(5.4, 3.0, z))
-	_tablet(Vector3(3.6, 0, -6.2), -0.5, "Read the tablet", "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.\n\nThe pieces that are left will hold you, but only for a moment. Keep moving.")
+	_tablet(Vector3(3.6, 0, -6.2), -0.5, "Read the tablet", "THE CISTERN\n\nThis path was broken on purpose, after the sword was carried across.")
 	zone(-6, 6, -5, -8, Vector3(0, 0.3, -6.5))
 	zone(-6, 6, -26, -29, Vector3(0, 0.3, -27.5))
 
@@ -264,7 +264,6 @@ func turn_watcher(i: int) -> void:
 			(e["inter"] as Interactable).enabled = false
 		_move_door(way, true)
 		mark("watchers")
-		GameState.show_message("All three stone birds are facing the fire now.\n\nYou hear a stone door open somewhere ahead.")
 
 
 ## How many of the watchers are looking into the fire.
@@ -307,8 +306,8 @@ func _rest() -> void:
 	_part(self, MeshKit.round_box(Vector3(2.6, 1.6, 0.12), 0.05, 0.02, 6), _trim, Vector3(0, 1.5, -54.42))
 	WorldProps.story(self, Vector3(0, 1.5, -54.35), Vector2(2.4, 1.42), 4, 2, Color(0.72, 0.62, 0.48), 0.5)
 	var look := Interactable.new("Look at the carving", 2.4, func() -> void:
-		GameState.show_message("There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away. Her hair has been painted again and again.\n\nIt is red.")
-		GameState.show_message("Flick: \"She has red hair, just like you. That's a bit strange. Go on, open the box!\""))
+		GameState.show_message("There is a carving on the wall behind the chest. It shows a girl laying a sword down in a stone box.\n\nSo many people have touched her face that it has worn away.")
+		GameState.show_message("Flick: \"I wonder who she was. Go on, open the box!\""))
 	look.position = Vector3(1.9, 1.2, -53.6)
 	add_child(look)
 	# the way out: a slab in the east wall that answers to the blade

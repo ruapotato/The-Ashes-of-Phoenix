@@ -739,14 +739,17 @@ func _mole_gone() -> void:
 
 # ---------------------------------------------------------------- 7: the pay office
 
+## What the three boxes in the pay office hold, as popups (the shards say so themselves).
+const PAY_FINDS: Array[String] = ["An envelope says: \"For anyone who gets past the mole.\"", "", "You found 60 SUNSTONES!"]
+
 func _pay_office() -> void:
 	_lamp(Vector3(-19.4, 2.9, -72.6), 11.0, 2.6)
 	_lamp(Vector3(-22.6, 2.9, -67.4), 9.0, 2.0)
 	zone(-28, -10, -63, -77, Vector3(-18.4, 0.3, -70.0))
 	var n := 0
-	for e: Array in [[Vector3(-22.4, 0, -73.0), 0.25, "You find an EMBER SHARD in an envelope. It says: \"For anyone who gets past the mole.\""], [Vector3(-24.2, 0, -70.6), PI * 0.5, "You find an EMBER SHARD, wrapped in an old pay slip."], [Vector3(-20.2, 0, -73.9), 0.05, "You find the miners' tea money. There are 60 SUNSTONES in the tin."]]:
+	for e: Array in [[Vector3(-22.4, 0, -73.0), 0.25], [Vector3(-24.2, 0, -70.6), PI * 0.5], [Vector3(-20.2, 0, -73.9), 0.05]]:
 		n += 1
-		var c := Chest.new("", str(e[2]))
+		var c := Chest.new("", PAY_FINDS[n - 1])
 		c.position = e[0]
 		c.rotation.y = e[1]
 		add_child(c)

@@ -252,7 +252,7 @@ func _huts() -> void:
 	em.free()                      # (a whole girl was left lying about, out of the tree, at every arrival)
 	var step: Array = doorstep(3)
 	var sp: Vector2 = (step[0] as Vector2) + Vector2(cos(float(step[1])), -sin(float(step[1]))) * 2.0
-	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nShields, repairs and hot forge-tea.")
+	v.signpost(sp.x, sp.y, float(step[1]), "ORRA - SMITH\n\nRepairs and hot forge-tea.")
 	# crates to climb: Ember's roof (the perch run starts there), Maren's, the smithy's
 	for st: Array in STACKS:
 		_stack(int(st[0]), float(st[1]))

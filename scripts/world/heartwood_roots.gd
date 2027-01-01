@@ -224,7 +224,7 @@ func _on_beetle_down() -> void:
 		h.global_position = Vector3(cos(k * 2.1) * 1.6, LOW, -32 + sin(k * 2.1) * 1.6)
 	for d: StaticBody3D in [_court_in, _court_out, _court_south]:
 		_move_door(d, true)
-	tell("The beetle folds its legs and lies still.\n\nTwo doors open, one to the north and one to the south.\n---\nFlick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
+	tell("Flick: \"You did it! It was so loud. I'm glad it didn't eat us.\"")
 
 
 func _first_nest() -> void:
@@ -343,7 +343,7 @@ func _on_cell_lamp() -> void:
 	_cell_chest()
 	_watch_chests(self)
 	_move_door(door_cell, true)
-	tell("You hatch in a burst of fire, and all four lamps light up.\n\nA door opens in the east wall.\n---\nFlick: \"You went under a wall! Inside an egg! That was amazing. Nobody at home is going to believe me.\"")
+	tell("Flick: \"You went under a wall! Inside an egg! That was amazing. Nobody at home is going to believe me.\"")
 
 
 func _cell_chest() -> void:

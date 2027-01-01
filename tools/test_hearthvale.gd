@@ -424,7 +424,7 @@ func _part_shop() -> void:
 	GameState.clear_all_messages()
 	await _frames(20)
 	m = await _ask()
-	check("afterwards the shield is marked sold and the next thing is chosen", m.state_of(0) == "sold" and m.selected_id() == "tea" and m.said.contains("looks good on you"), m.said.left(60))
+	check("afterwards the shield is marked sold and the next thing is chosen", m.state_of(0) == "sold" and m.selected_id() == "tea" and m.said.contains("How can I help"), m.said.left(60))
 	GameState.add_sunstones(80)
 	await _key(KEY_UP)
 	await _key(KEY_ENTER)
