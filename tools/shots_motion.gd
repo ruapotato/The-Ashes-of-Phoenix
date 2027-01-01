@@ -6,7 +6,7 @@ extends Node
 ## Pictures go to screens/motion_<state>[_<tag>].png.
 
 const DT := 1.0 / 60.0
-const TILE := Vector2i(300, 300)
+var TILE := Vector2i(300, 300)
 
 var _vp: SubViewport
 var _cam: Camera3D
@@ -111,22 +111,27 @@ func _plan(s: String) -> Array:
 			for k in 8:
 				t2.append(2.0 + k * 0.1)
 			return [[Vector2(90.0, 0.75), Vector2(160.0, 1.5)], 4.0, 0.6, t2]
+		"jumpclose":
+			var t6: Array = []
+			for k in 10:
+				t6.append(0.80 + k * 0.07)
+			return [[Vector2(110.0, 0.3)], 1.6, 0.5, t6]
 		"jump":
 			var t3: Array = []
-			for k in 11:
-				t3.append(0.50 + k * 0.08)
-			return [[90.0, 200.0], 3.6, 0.5, t3]
+			for k in 14:
+				t3.append(0.62 + k * 0.08)
+			return [[90.0, 200.0], 4.2, 0.5, t3]
 		"drop":
 			var t4: Array = []
 			for k in 11:
 				t4.append(0.50 + k * 0.09)
 			return [[90.0, 200.0], 4.0, 0.6, t4]
 		"sleep":
-			return [[270.0, 330.0, 20.0], 2.2, 0.8, [1.0, 2.0, 2.6, 3.2]]
+			return [[Vector2(264.0, 0.75), Vector2(330.0, 0.9), Vector2(20.0, 0.9)], 2.6, 0.8, [1.0, 2.0, 2.6, 3.2]]
 		"wake":
 			var t5: Array = []
-			for k in 10:
-				t5.append(4.0 + k * 0.3)
+			for k in 12:
+				t5.append(4.6 + k * 0.12)
 			return [[300.0, 20.0], 3.4, 0.5, t5]
 	return [[0.0], 3.0, 0.5, [1.0]]
 
@@ -138,7 +143,10 @@ func _shoot(s: String) -> void:
 	_stage.add_child(_holder)
 	ember = EmberModel.new()
 	_holder.add_child(ember)
-	ember.set_grip(true, true, true)
+	var bare: bool = s in ["sleep", "wake"]          # (she wakes with nothing: the sword and shield come later)
+	ember.sword.visible = not bare
+	ember.shield.visible = not bare
+	ember.set_grip(not bare, not bare, not bare)
 	_water.visible = s in ["swim", "swimclose", "tread"]
 	_ground.visible = not _water.visible
 	_ground.position.y = -3.0 if s == "drop" else 0.0
@@ -159,6 +167,8 @@ func _shoot(s: String) -> void:
 		grid.append([])
 	while t <= last + DT:
 		_drive(s, t)
+		if s in ["jump", "jumpclose", "drop"] and ember.anim._fk_mode != 0:
+			print("%s t=%.2f  Flick off her head by %.2f m (%s)" % [s, t, ember.anim._fk_off.length(), str(ember.anim._fk_off.snapped(Vector3.ONE * 0.01))])
 		if k < moments.size() and t >= float(moments[k]):
 			k += 1
 			if s in ["swim", "swimclose", "tread"]:
@@ -167,9 +177,11 @@ func _shoot(s: String) -> void:
 				for i in 2:
 					hands.append("%.2f" % ((ember.elbows[i].global_transform * Vector3(0, -0.28, 0)).y - EmberPlayer.FLOAT_DEPTH))
 				print("%s t=%.2f  eyes over water %.2f  crown %.2f  hands %s" % [s, t, face.y - EmberPlayer.FLOAT_DEPTH, (ember.head.global_transform * Vector3(0, 0.2, 0)).y - EmberPlayer.FLOAT_DEPTH, hands])
-			var mark: Vector3 = _holder.global_position + Vector3(0, 0.9, 0)
+			var mark: Vector3 = _holder.global_position + Vector3(0, 1.2, 0)
+			if s == "jumpclose":
+				mark = ember.head.global_position + Vector3(0, 0.2, 0)
 			if s in ["sleep", "wake"]:
-				mark = _holder.global_position + Vector3(0, 0.35 if s == "sleep" else 0.75, 0)
+				mark = _holder.global_position + Vector3(0, 0.25 if s == "sleep" else 0.75, 0)
 			if s in ["swim", "swimclose", "tread"]:
 				mark = _holder.global_position + Vector3(0, EmberPlayer.FLOAT_DEPTH - (0.55 if s == "tread" else 0.0), 0)
 			for v in views.size():
@@ -209,7 +221,7 @@ func _drive(s: String, t: float) -> void:
 			_holder.position.z += (0.0 if s == "tread" else EmberPlayer.SWIM_SPEED * DT)
 			ember.set_swim(DT, true, 0.0 if s == "tread" else 1.0)
 			ember.animate(DT, 0.0)
-		"jump":
+		"jump", "jumpclose":
 			# a standing run, a jump at 0.5 s (EmberPlayer.JUMP, GRAVITY), and on after she lands
 			var air: bool = t >= 0.5 and _holder.position.y + (EmberPlayer.JUMP - EmberPlayer.GRAVITY * (t - 0.5)) * DT > 0.0 and t < 1.5
 			var vy := 0.0

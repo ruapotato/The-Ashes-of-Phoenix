@@ -2,6 +2,7 @@ extends Node
 ## Pictures out of the real game, by its own camera and with the real buttons: her fall to ash and her rebirth, her wake,
 ## and what she holds up. Needs a window.
 ##   ./godot --fixed-fps 60 --disable-vsync --resolution 960x600 --path . res://tools/shots_real.tscn -- play [death] [wake] [items] [glide] [ash]
+##       [opening] [hop] [crawl]   (the opening under the Roost; a jump with Flick shaken off; a swim, a frame at a time)
 ## They go to screens/real_<what>_<n>.png
 
 var main: Node
@@ -42,7 +43,7 @@ func _ready() -> void:
 	await main.goto("village", true)
 	await frames(30)
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	for part: String in ["death", "wake", "items", "glide", "ash"]:
+	for part: String in ["death", "wake", "items", "glide", "ash", "opening", "hop", "crawl"]:
 		if args.has(part):
 			await call("_" + part)
 	get_tree().quit()
@@ -70,6 +71,83 @@ func _death() -> void:
 
 
 func _wake() -> void:
+	var best: Vector3 = _deep_water()
+	if best == Vector3.INF:
+		return
+	await put(best, PI * 0.5)
+	await snap("wake_still")
+	Input.action_press("move_forward")
+	for k in 3:
+		await frames(50)
+		await snap("wake_%d" % k)
+	Input.action_press("move_right", 0.6)
+	await frames(60)
+	await snap("wake_turn")
+	Input.action_release("move_right")
+	Input.action_release("move_forward")
+
+
+## Swimming on from where the river is deep, a picture every eighth of a second or so.
+func _crawl() -> void:
+	var best: Vector3 = _deep_water()
+	if best == Vector3.INF:
+		return
+	await put(best + Vector3(4.0, 0, 0), -PI * 0.5)
+	Input.action_press("move_forward")
+	await frames(30)
+	for k in 12:
+		await snap("crawl_%02d" % k)
+		await frames(7)
+	Input.action_release("move_forward")
+	await frames(70)
+	for k in 4:
+		await snap("crawl_tread_%d" % k)
+		await frames(10)
+
+
+## The opening: asleep under the Roost with Flick beside her; he speaks, she wakes, and he goes up to her head.
+func _opening() -> void:
+	GameState.items = {}
+	ember.model.set_grip(false, false, false)
+	ember.model.sword.visible = false
+	ember.model.shield.visible = false
+	main.hud.fade = 1.0
+	ember.frozen = true
+	main.call("_wake_up")
+	var t := 0
+	var k := 0
+	var spoken := false
+	while ember.frozen or t < 30:
+		if t % 30 == 0 or (spoken and t % 10 == 0 and k < 40):
+			await snap("opening_%02d" % k)
+			k += 1
+		if t == 240 and GameState.message_text != "":
+			GameState.clear_message()
+			spoken = true
+		await get_tree().physics_frame
+		t += 1
+		if t > 1500:
+			break
+	await snap("opening_%02d" % k)
+
+
+## A running jump on open ground: Flick is shaken off as she comes down and flies back.
+func _hop() -> void:
+	await put(main.area.ground(0, 14) + Vector3(0, 0.1, 0), 0.6)
+	Input.action_press("move_forward")
+	await frames(30)
+	Input.action_press("jump")
+	await frames(2)
+	Input.action_release("jump")
+	for k in 16:
+		await snap("hop_%02d" % k)
+		await frames(4)
+	Input.action_release("move_forward")
+	await frames(30)
+	await snap("hop_%02d" % 16)
+
+
+func _deep_water() -> Vector3:
 	# where the river is deep and longest
 	var best := Vector3.INF
 	var run := 0
@@ -91,19 +169,7 @@ func _wake() -> void:
 				run = n
 				best = Vector3(x, y - 1.3, z)
 	print("deep water at %s, %d m of it" % [best, run])
-	if best == Vector3.INF:
-		return
-	await put(best, PI * 0.5)
-	await snap("wake_still")
-	Input.action_press("move_forward")
-	for k in 3:
-		await frames(50)
-		await snap("wake_%d" % k)
-	Input.action_press("move_right", 0.6)
-	await frames(60)
-	await snap("wake_turn")
-	Input.action_release("move_right")
-	Input.action_release("move_forward")
+	return best
 
 
 func _items() -> void:

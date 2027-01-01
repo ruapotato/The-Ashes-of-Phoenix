@@ -215,6 +215,19 @@ var _ride_sway := Spr.new()
 var _flick_spring := Spring3.new(95.0, 7.0)
 var _hop := 0.0
 var _flick_rest := Vector3.ZERO
+var _fk_mode := 0                   # 0 on her head, 1 in the air on his way back to it, 2 on the ground beside her while she sleeps
+var _fk_off := Vector3.ZERO         # in the air: where he is, from his place on her head (world space, so her fall is not his)
+var _fk_vel := Vector3.ZERO
+var _fk_t := 0.0                    # how long he has been off her head
+var _fk_tumble := false             # he fell off (and turns head over tail), rather than flew up from the ground
+var _fk_calm := 1.0                 # how long he has sat on her head since he last landed there
+var _fk_fall := 0.0                 # how long she has been coming down
+var _fk_vy := 0.0
+var _fk_land := 0.0                 # the little bob as he lands
+var _fk_awake := 0.0                # beside her: 0 asleep, 1 up on his feet
+var _fk_seat := Vector3.INF         # his place on her head last frame (world): a jump in it is a new place, not a flight
+const FLICK_NAP := Vector3(-0.44, 0.0, 0.27)   # where he sleeps while she does, in her own space: by her face, in the curl of her
+const FLICK_OFF_FALL := 0.25        # she must have been coming down this long (s) off a ledge before he is shaken off
 var _ankles: Array[Node3D] = []
 
 
@@ -403,6 +416,8 @@ func _start_act(action: String) -> void:
 			_act_fade = 0.001         # she is lying there from the first frame
 			_act_w = 1.0
 			_lie = 1.0
+			_fk_mode = 2              # and Flick sleeps beside her
+			_fk_awake = 0.0
 		"wake":
 			_act_fade = 0.001
 			_act_w = 1.0
@@ -1963,16 +1978,7 @@ func update(delta: float, speed: float, airborne: bool, vel_y: float, attack: fl
 	m._wand_hand.visible = wand_ok and in_w > 0.5
 	m._wand_belt.visible = wand_ok and in_w <= 0.5
 
-	# ---- Flick rides in her hair, jostled by whatever she does; he hops up when he talks or is startled
-	m._flick_pop = maxf(0.0, m._flick_pop - delta)
-	_hop = maxf(0.0, _hop - delta)
-	var up: float = maxf(sin(clampf(m._flick_pop / 1.6, 0.0, 1.0) * PI), sin(clampf(_hop / 0.5, 0.0, 1.0) * PI) * 0.6)
-	var jostle := Vector3.ZERO
-	if m.head.is_inside_tree():
-		jostle = (m.head.global_basis.inverse() * _flick_spring.step(m.head.global_transform * _flick_rest, delta)).limit_length(0.035)
-	m.flick.position = _flick_rest + Vector3(jostle.x * 0.6, up * 0.10 + absf(sin(time * 9.0)) * 0.03 * up + maxf(jostle.y, -0.01) - 0.012 * g, jostle.z * 0.6)
-	m.flick.rotation = Vector3(-jostle.z * 6.0, 0.3 + sin(time * 1.1) * 0.5, jostle.x * 6.0)
-	m.flick.animate(delta, 0.0, maxf(up, clampf(absf(jostle.y) * 30.0 - 0.3, 0.0, 0.7)))
+	_flick(delta, airborne, vel_y, glide, attack, g)
 
 	m._tick_hair(delta)
 	# ---- hair: three spring bones of different stiffness hang off the head; each lock follows one
@@ -2067,6 +2073,156 @@ func _crawl_arm(u: float) -> Vector4:
 ## The same turn of a joint, taken the short way round from `ref`.
 static func _wrap_near(v: Vector3, ref: Vector3) -> Vector3:
 	return Vector3(ref.x + wrapf(v.x - ref.x, -PI, PI), v.y, v.z)
+
+
+# ---------------------------------------------------------------- Flick
+
+## Flick rides in her hair, jostled by whatever she does, and hops up when he talks or is startled. When she comes down
+## from a jump (or off a ledge) he is shaken off, turns head over tail, and flaps back. While she sleeps he sleeps on the
+## ground by her face; when she sits up he flutters up onto her head.
+func _flick(delta: float, airborne: bool, vel_y: float, glide: float, attack: float, g: float) -> void:
+	m._flick_pop = maxf(0.0, m._flick_pop - delta)
+	_hop = maxf(0.0, _hop - delta)
+	_fk_land = maxf(0.0, _fk_land - delta)
+	var up: float = maxf(sin(clampf(m._flick_pop / 1.6, 0.0, 1.0) * PI), sin(clampf(_hop / 0.5, 0.0, 1.0) * PI) * 0.6)
+	var jostle := Vector3.ZERO
+	var inside: bool = m.head.is_inside_tree()
+	if inside:
+		jostle = (m.head.global_basis.inverse() * _flick_spring.step(m.head.global_transform * _flick_rest, delta)).limit_length(0.035)
+	var bob: float = sin(clampf(_fk_land / 0.3, 0.0, 1.0) * PI)
+	var seat_pos: Vector3 = _flick_rest + Vector3(jostle.x * 0.6, up * 0.10 + absf(sin(time * 9.0)) * 0.03 * up + maxf(jostle.y, -0.01) - 0.012 * g - bob * 0.012, jostle.z * 0.6)
+	var seat_rot := Vector3(-jostle.z * 6.0 + bob * 0.35, 0.3 + sin(time * 1.1) * 0.5, jostle.x * 6.0)
+	var flap: float = maxf(up, clampf(absf(jostle.y) * 30.0 - 0.3, 0.0, 0.7))
+	if not inside:
+		m.flick.position = seat_pos
+		m.flick.rotation = seat_rot
+		m.flick.animate(delta, 0.0, flap)
+		m.flick.rest(0.0)
+		return
+	var seat: Vector3 = m.head.global_transform * _flick_rest
+	var moved: bool = _fk_seat != Vector3.INF and seat.distance_to(_fk_seat) > 2.5      # she was put somewhere else
+	_fk_seat = seat
+	var acting: bool = _act != "" and not _act_cancel
+	var asleep: bool = acting and (_act == "sleep" or _act == "wake")
+	# he is wanted on her head at once: she is burning to ash or out of it, or in the saddle, or somewhere new
+	if _fk_mode == 2 and asleep and _ash_mode == 0 and ride_w <= 0.01:
+		pass                           # (put down somewhere to sleep: he sleeps there with her)
+	elif moved or _ash_mode != 0 or ride_w > 0.01 or _fk_mode == 2:
+		if _fk_mode == 2 and not moved and _ash_mode == 0 and ride_w <= 0.01:
+			_fk_lift(seat)             # (woken some other way: he flies up all the same)
+		else:
+			_fk_mode = 0
+			_fk_calm = 1.0
+
+	# ---- when she starts to come down from a jump, or has been falling a moment off an edge, he is shaken off
+	_fk_fall = _fk_fall + delta if airborne and vel_y < 0.0 else 0.0
+	var apex: bool = airborne and _hopped and vel_y <= 0.0 and _fk_vy > 0.0
+	_fk_vy = vel_y if airborne else 0.0
+	var free_fall: bool = airborne and glide < 0.5 and swim_w < 0.01 and attack < 0.0 and not (acting and _act in ["ledge", "jump_attack", "jump_attack_land", "hop_left", "hop_right", "backflip", "collapse", "step_up", "haul"])
+	if _fk_mode == 0:
+		_fk_calm += delta
+		if free_fall and _fk_calm > 0.35 and (apex or _fk_fall > FLICK_OFF_FALL):
+			_fk_mode = 1
+			_fk_tumble = true
+			_fk_t = 0.0
+			_fk_off = Vector3.ZERO
+			# she drops away under him: he is left floating up off her head, and a little behind it
+			var back: Vector3 = -m.global_basis.z
+			back.y = 0.0
+			back = back.normalized() * 0.8 if back.length() > 0.01 else Vector3.ZERO
+			_fk_vel = Vector3(0.0, 1.8, 0.0) + back + m.global_basis.x * rng.randf_range(-0.35, 0.35)
+
+	if _fk_mode == 2:
+		# ---- asleep on the ground by her face; up on his feet once he has something to say
+		if m._flick_pop > 0.0 or (_act == "wake" and acting):
+			_fk_awake = 1.0
+		if _act == "wake" and acting and _act_t > 0.85:       # she is sitting up: up he goes
+			_fk_lift(seat)
+		else:
+			var nap: float = 1.0 - _fk_awake
+			var hopping: float = up * _fk_awake
+			var spot: Vector3 = FLICK_NAP + Vector3(0.0, absf(sin(time * 8.0)) * 0.05 * hopping, 0.0)
+			var face := Basis(Vector3.UP, -PI * 0.5 + sin(time * 1.3) * 0.25 * _fk_awake)
+			var sc: float = m.flick.scale.x
+			m.flick.global_transform = m.global_transform * Transform3D(face.scaled(Vector3.ONE * sc), spot)
+			m.flick.scale = Vector3.ONE * sc
+			m.flick.animate(delta, 0.0, hopping * 0.8)
+			m.flick.rest(nap)
+			return
+
+	if _fk_mode == 1:
+		_fk_t += delta
+		# home he comes, quicker if he is wanted (she is talking, in the water, gliding, or he is slow about it)
+		var hurry: bool = swim_w > 0.01 or glide > 0.5 or m._flick_pop > 0.0 or acting and _act in ["item", "talk", "read", "flicktalk"] or _fk_t > 1.4
+		var drift: float = 0.22 if _fk_tumble else 0.0                # a moment of flailing before he gets his wings going
+		var k: float = 0.0 if _fk_t < drift else lerpf(20.0 if _fk_tumble else 4.0, 140.0, _ss(drift, drift + (0.25 if _fk_tumble else 0.45), _fk_t))
+		if hurry:
+			k = maxf(k, 160.0)
+		var damp: float = 2.0 * sqrt(maxf(k, 1.0)) if _fk_t >= drift else 4.0
+		var h: float = minf(delta, 0.05) / 3.0
+		# (up from the ground he rises beside her first and only then comes in over her head, clear of her shoulder)
+		var side: float = 1.0 if _fk_tumble else lerpf(0.12, 1.0, _ss(0.15, 0.55, _fk_t))
+		var pull := Vector3(_fk_off.x * side, _fk_off.y, _fk_off.z * side)
+		for i in 3:
+			_fk_vel += (-pull * k - _fk_vel * damp) * h
+			_fk_off += _fk_vel * h
+			pull = Vector3(_fk_off.x * side, _fk_off.y, _fk_off.z * side)
+		if _fk_tumble:
+			_fk_off = _fk_off.limit_length(0.6)
+			# above his place and never down into her head, and never through a wall
+			_fk_off.y = maxf(_fk_off.y, -0.02)
+			_fk_off = _fk_clear(seat, _fk_off)
+		if _fk_off.length() < 0.025 and _fk_vel.length() < 1.0 and _fk_t > 0.25 or _fk_t > 2.2:
+			_fk_mode = 0
+			_fk_calm = 0.0
+			_fk_land = 0.3
+		else:
+			var spin: float = -TAU * _ss(0.02, 0.5, _fk_t) if _fk_tumble else 0.0
+			var wobble: float = sin(_fk_t * 17.0) * 0.25 * (1.0 - _ss(0.3, 0.6, _fk_t))
+			m.flick.position = seat_pos + m.head.global_basis.inverse() * _fk_off
+			m.flick.rotation = seat_rot
+			m.flick.rotate_object_local(Vector3.RIGHT, spin)
+			m.flick.rotate_object_local(Vector3.BACK, wobble)
+			var near: float = _ss(0.02, 0.12, _fk_off.length())
+			m.flick.animate(delta, 0.0, maxf(1.0 if _fk_t > 0.06 else 0.4, near))
+			m.flick.rest(0.0)
+			return
+
+	m.flick.position = seat_pos
+	m.flick.rotation = seat_rot
+	m.flick.animate(delta, 0.0, flap)
+	m.flick.rest(0.0)
+
+
+## Off the ground by her and up to her head.
+func _fk_lift(seat: Vector3) -> void:
+	_fk_off = m.flick.global_position - seat
+	_fk_mode = 1
+	_fk_tumble = false
+	_fk_t = 0.0
+	_fk_vel = Vector3(0.0, 2.9, 0.0) - m.global_basis.x * 0.5     # up first, and out to the side away from her knees
+
+
+## The offset pulled back short of anything solid between his place on her head and where it would put him.
+func _fk_clear(seat: Vector3, off: Vector3) -> Vector3:
+	if off.length() < 0.03:
+		return off
+	var space: PhysicsDirectSpaceState3D = m.get_world_3d().direct_space_state
+	if space == null:
+		return off
+	var dir: Vector3 = off.normalized()
+	var q := PhysicsRayQueryParameters3D.create(seat, seat + off + dir * 0.08, 1)
+	var n: Node = m.get_parent()
+	while n != null and not (n is CollisionObject3D):
+		n = n.get_parent()
+	if n != null:
+		q.exclude = [(n as CollisionObject3D).get_rid()]
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		return off
+	var room: float = maxf(0.0, seat.distance_to(hit["position"]) - 0.08)
+	_fk_vel -= dir * maxf(_fk_vel.dot(dir), 0.0)
+	return dir * minf(off.length(), room)
 
 
 ## Curled up small: knees to chest, arms crossed, head down.

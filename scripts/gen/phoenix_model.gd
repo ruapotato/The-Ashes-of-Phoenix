@@ -8,6 +8,8 @@ var wings: Array[Node3D] = []
 var tail: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var body: Node3D
+var eyes: Array[MeshInstance3D] = []     # the dark of each eye, and its glint
+var _eye_scale: Array[Vector3] = []
 var _time := 0.0
 var _phase := 0.0
 
@@ -39,8 +41,10 @@ func _init() -> void:
 	var beak := MeshKit.tube(PackedVector3Array([Vector3(0, 0, 0), Vector3(0, -0.008, 0.05), Vector3(0, -0.03, 0.085)]), [Vector2(0.034, 0.028), Vector2(0.022, 0.018), 0.002], 8)
 	_part(head, beak, m_gold, Vector3(0, -0.012, 0.085))
 	for sx: float in [1.0, -1.0]:
-		_part(head, ball, m_dark, Vector3(sx * 0.072, 0.02, 0.062), Vector3(0.022, 0.026, 0.022))
-		_part(head, ball, m_white, Vector3(sx * 0.082, 0.032, 0.072), Vector3(0.008, 0.008, 0.008))
+		eyes.append(_part(head, ball, m_dark, Vector3(sx * 0.072, 0.02, 0.062), Vector3(0.022, 0.026, 0.022)))
+		eyes.append(_part(head, ball, m_white, Vector3(sx * 0.082, 0.032, 0.072), Vector3(0.008, 0.008, 0.008)))
+	for e in eyes:
+		_eye_scale.append(e.scale)
 	# flame crest
 	for k in 3:
 		var a: float = (k - 1) * 0.5
@@ -112,3 +116,21 @@ func animate(delta: float, speed: float, flap: float = 0.0) -> void:
 	wings[1].rotation.z = -0.05 - (0.9 + f * 0.8) * flap
 	for i in tail.size():
 		tail[i].rotation.x = sin(_time * 2.2 + i * 0.9) * 0.08
+
+
+## Settles the bird down asleep (k = 1) or not at all (0), over whatever animate() just posed: sunk onto its belly with
+## its legs tucked away, head drawn down into its feathers and turned aside, eyes shut. Call it after animate().
+func rest(k: float) -> void:
+	body.position.y -= 0.125 * k
+	body.rotation.x = 0.10 * k
+	head.position.y = 0.20 - 0.065 * k
+	head.position.z -= 0.055 * k
+	head.rotation.x = lerpf(head.rotation.x, 0.42, k)
+	head.rotation.y = lerpf(head.rotation.y, 0.55, k)
+	for l in legs:
+		l.scale = Vector3(1.0, maxf(1.0 - 0.9 * k, 0.05), 1.0)
+		l.position.y = 0.16 - 0.06 * k
+	for i in eyes.size():
+		eyes[i].scale = Vector3(_eye_scale[i].x, _eye_scale[i].y * (1.0 - 0.88 * k), _eye_scale[i].z)
+	for i in tail.size():
+		tail[i].rotation.x -= 0.35 * k
