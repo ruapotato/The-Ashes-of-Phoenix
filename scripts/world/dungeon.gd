@@ -14,6 +14,7 @@ var _stone_dark: ShaderMaterial
 var _trim: ShaderMaterial
 var _gold: ShaderMaterial
 var _flame_mat: ShaderMaterial
+var surfaces := 0              # set before setup(): which stone of shaders/dungeon_stone.gdshader this dungeon is built of (0: the shared masonry)
 var _ball: SphereMesh
 var _rng := RandomNumberGenerator.new()
 var _root: Node3D
@@ -36,9 +37,9 @@ var _fight_pots: Array = []         # {id, spots, pots, root, state, was} - see 
 func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Color(0.24, 0.36, 0.16)) -> void:
 	_rng.seed = seed_
 	_root = self
-	_stone = Mats.toon(stone, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 2.0, "rim": 0.0, "grain": 0.15, "grain_scale": 1.4, "moss": moss})
-	_trim = Mats.toon(trim, {"outline": 0.012, "shade_soft": 0.06, "grain": 0.16, "grain_scale": 2.2, "moss_amount": 0.4, "moss": moss})
-	_stone_dark = Mats.toon(dark, {"outline": 0.0, "shade_soft": 0.06, "tile_size": 1.6, "rim": 0.0, "grain": 0.16, "grain_scale": 1.4, "moss_amount": 0.5, "moss": moss})
+	_stone = stone_mat(stone, 0, moss)
+	_trim = stone_mat(trim, 2, moss)
+	_stone_dark = stone_mat(dark, 1, moss)
 	_gold = Mats.toon(Color(1.0, 0.72, 0.2), {"spec": 0.8, "emission": Color(0.3, 0.15, 0.0), "outline": 0.012})
 	_flame_mat = Mats.flame(Color(1.0, 0.25, 0.03), Color(1.0, 0.85, 0.3), 2.2, 0.0)
 	_ball = SphereMesh.new()
@@ -46,6 +47,44 @@ func setup(seed_: int, stone: Color, dark: Color, trim: Color, moss: Color = Col
 	_ball.height = 2.0
 	_ball.radial_segments = 16
 	_ball.rings = 8
+
+
+## This dungeon's stone: part 0 the floors (and pillars and blocks), 1 the walls, 2 trim.
+func stone_mat(c: Color, part: int, moss: Color = Color(0.24, 0.36, 0.16), moss_amount: float = -1.0) -> ShaderMaterial:
+	var amount: float = moss_amount if moss_amount >= 0.0 else [0.0, 0.5, 0.4][part]
+	if surfaces <= 0:
+		var opts: Dictionary = {"outline": 0.012 if part == 2 else 0.0, "shade_soft": 0.06, "grain": [0.15, 0.16, 0.16][part], "grain_scale": [1.4, 1.4, 2.2][part], "moss": moss}
+		if part != 2:
+			opts["tile_size"] = 2.0 if part == 0 else 1.6
+			opts["rim"] = 0.0
+		if amount > 0.0:
+			opts["moss_amount"] = amount
+		return Mats.toon(c, opts)
+	var m := ShaderMaterial.new()
+	m.shader = _stone_shader(surfaces)
+	m.set_shader_parameter("albedo", c)
+	m.set_shader_parameter("part", part)
+	m.set_shader_parameter("moss", moss)
+	m.set_shader_parameter("moss_amount", amount)
+	m.set_shader_parameter("detail", 0.0 if Settings.graphics == 0 else 1.0)
+	if part == 2:
+		var o := ShaderMaterial.new()
+		o.shader = load("res://shaders/outline.gdshader")
+		o.set_shader_parameter("width", 0.012)
+		o.set_shader_parameter("color", Color(0.13, 0.04, 0.03))
+		m.next_pass = o
+	return m
+
+
+static var _stone_shaders: Dictionary = {}
+
+
+static func _stone_shader(style: int) -> Shader:
+	if not _stone_shaders.has(style):
+		var s := Shader.new()
+		s.code = (load("res://shaders/dungeon_stone.gdshader") as Shader).code.replace("//STYLE", "#define STYLE %d" % style)
+		_stone_shaders[style] = s
+	return _stone_shaders[style]
 
 
 ## A chamber of any shape and place. x0..x1 west to east, z_south > z_north.

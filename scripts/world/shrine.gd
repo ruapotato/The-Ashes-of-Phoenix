@@ -135,6 +135,7 @@ var _exit: Interactable
 func _init() -> void:
 	dungeon_id = "shrine"
 	boss_flag = "warden_down"
+	surfaces = 2
 	setup(404, Color(0.44, 0.56, 0.58), Color(0.27, 0.36, 0.44), Color(0.36, 0.46, 0.50), Color(0.20, 0.42, 0.34))
 	banner_color = Color(0.12, 0.40, 0.55)
 	kill_y = -14.0

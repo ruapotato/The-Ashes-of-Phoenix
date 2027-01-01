@@ -28,8 +28,8 @@ float f2(vec2 p) {
 	return n2(p) * 0.55 + n2(p * 2.1 + 5.3) * 0.30 + n2(p * 4.3 + 9.1) * 0.15;
 }
 
-// height of the bark: long upright plates parted by wandering cracks, with knots here and there
-vec3 bark(vec2 p) {
+// height of the bark: long upright plates parted by sharp furrows, a grain of fibres along each, knots here and there
+vec4 bark(vec2 p, float px) {
 	vec2 cell = floor(p / vec2(3.3, 2.7));
 	vec2 kc = (cell + 0.25 + 0.5 * vec2(h2(cell), h2(cell + 7.7))) * vec2(3.3, 2.7);
 	float has = step(0.62, h2(cell + 3.1));
@@ -40,13 +40,30 @@ vec3 bark(vec2 p) {
 	// the grain parts round a knot: it has closed again before the edge of the knot's own square of wall, and
 	// straight above and below the knot the two halves meet (it was a step there, and showed as a seam)
 	q.x += has * clamp(kd.x / 0.22, -1.0, 1.0) * 0.45 * exp(-kr * kr * 3.0) * smoothstep(0.48, 0.30, kr);
-	q.x += (n2(p * vec2(0.5, 0.35)) - 0.5) * 1.3;
-	float plate = abs(f2(q * vec2(1.55, 0.26)) - 0.5) * 2.0;
-	float crack = 1.0 - smoothstep(0.0, 0.16, plate);
-	float fibre = f2(q * vec2(9.0, 0.7));
+	q.x += (n2(p * vec2(0.5, 0.35)) - 0.5) * 0.7;
+	// plates a hand or two wide and a metre or more long, the furrows between them sharp-edged
+	// (upright strips whose borders wander, each broken into lengths; cheaper than scattered cells, and it reads the same)
+	float u = q.x * 2.2;
+	u -= 0.30 * (n2(vec2(floor(u + 0.5) * 7.1, q.y * 0.55)) - 0.5);
+	float strip = floor(u);
+	float fx = u - strip;
+	float v = q.y * 0.42 + h2(vec2(strip, 3.0)) * 3.0 + (fx - 0.5) * 0.35 * (h2(vec2(strip, 9.0)) - 0.5);
+	float seg = floor(v);
+	float fy = v - seg;
+	float dx = min(fx, 1.0 - fx);
+	float dy = min(fy, 1.0 - fy) * 2.2 / 0.42 * 1.5;          // (in strip widths, like dx; the ends of a plate are finer than its sides)
+	vec2 c = vec2(min(dx, dy), h2(vec2(strip, seg) + 0.5));
+	float fw = px * 2.2 + 0.001;
+	float crack = 1.0 - smoothstep(0.05, 0.05 + fw * 1.5, c.x + (n2(q * vec2(6.0, 1.0)) - 0.5) * 0.05);
+	float lip = smoothstep(0.05, 0.30, c.x);
+	// the fibres of each plate, fine and upright, let go before they would shimmer
+	float fine = smoothstep(0.35, 0.65, n2(vec2(q.x * 26.0 + c.y * 40.0, q.y * 1.3)));
+	fine = mix(0.5, fine, 1.0 - smoothstep(0.012, 0.03, px));
 	float ring = sin(kr * 34.0 + n2(p * 3.0) * 3.0) * 0.5 + 0.5;
-	float hgt = mix((1.0 - crack) * 0.75 + fibre * 0.35, 0.55 + ring * 0.35 - smoothstep(0.16, 0.0, kr) * 0.7, smoothstep(0.1, 0.5, knot));
-	return vec3(hgt, crack * (1.0 - smoothstep(0.1, 0.5, knot)), fibre);
+	float hgt = (1.0 - crack) * (0.55 + 0.30 * lip) + fine * 0.18 + c.y * 0.12;
+	float k = smoothstep(0.1, 0.5, knot);
+	hgt = mix(hgt, 0.55 + ring * 0.35 - smoothstep(0.16, 0.0, kr) * 0.7, k);
+	return vec4(hgt, crack * (1.0 - k), fine, c.y);
 }
 
 void vertex() {
@@ -54,11 +71,13 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 b = bark(uvm);
+	float px = max(length(dFdx(uvm)), length(dFdy(uvm)));
+	vec4 b = bark(uvm, px);
 	float broad = f2(uvm * 0.35 + 2.0);
-	vec3 col = mix(dark, light_, clamp(b.x * 0.85 + (broad - 0.5) * 0.7, 0.0, 1.0));
-	col *= 0.86 + 0.28 * smoothstep(0.4, 0.62, b.z);
-	col = mix(col, dark * 0.35, b.y * 0.85);
+	vec3 col = mix(dark, light_, clamp(b.x * 0.95 + (broad - 0.5) * 0.25 - 0.05, 0.0, 1.0));
+	col *= 0.90 + 0.20 * b.z;
+	col *= mix(vec3(1.0), vec3(1.06, 0.97, 0.90), step(0.6, b.w));
+	col = mix(col, dark * 0.30, b.y * 0.9);
 	if (moss_amount > 0.0) {
 		float m = smoothstep(2.6, 0.0, uvm.y + (f2(uvm * 0.8) - 0.5) * 4.0) * smoothstep(0.42, 0.60, f2(uvm * 0.7 + 11.0));
 		col = mix(col, moss * (0.6 + 0.8 * b.z), m * moss_amount);

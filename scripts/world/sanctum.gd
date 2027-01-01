@@ -90,6 +90,7 @@ var _hearts_seen := 3
 func _init() -> void:
 	dungeon_id = "sanctum"
 	boss_flag = "sanctum_boss"
+	surfaces = 1
 	setup(99, Color(0.78, 0.63, 0.45), Color(0.55, 0.42, 0.33), Color(0.66, 0.50, 0.38), Color(0.60, 0.44, 0.24))
 	banner_color = Color(0.78, 0.22, 0.06)
 	kill_y = -6.0
