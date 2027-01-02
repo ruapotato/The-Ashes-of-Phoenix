@@ -196,7 +196,7 @@ func _court() -> void:
 	_root.add_child(bolt)
 	court_door.set_meta("bolt", bolt)
 	_say("court", "This is somebody's back yard. There is a ball in it, and it is still rolling.\n---\nFlick: \"Who was playing with that ball? I don't see anybody. I don't like this.\"")
-	_pack("court", "court", [["c", Vector3(15.2, TOP + 0.3, 6.4)], ["c", Vector3(24.6, TOP + 0.3, 1.4)], ["u", Vector3(21.0, TOP + 0.2, 10.6)]])
+	_pack("court", "court", [["c", Vector3(15.2, TOP + 0.3, 6.4)], ["D", Vector3(24.6, TOP + 0.1, 1.4)], ["u", Vector3(21.0, TOP + 0.2, 10.6)]])
 
 
 func _open_alley() -> void:
@@ -285,7 +285,7 @@ func _rope_shaft() -> void:
 		_make_pot(p, _root, true)
 	_light(Vector3(SHAFT.x, 3.0, SHAFT.z), Color(1.0, 0.64, 0.34), 2.6, 16.0)
 	_say("shaft", "The floor ends here. There is another floor, a long way down.\n---\nFlick: \"I like this part! Just jump and open your wings!\"")
-	_pack("shaft0", "shaft0", [["c", Vector3(SHAFT.x - 3.6, 0.3, SHAFT.z + 2.4)], ["c", Vector3(SHAFT.x + 3.4, 0.3, SHAFT.z - 3.6)], ["m", Vector3(SHAFT.x, 3.4, SHAFT.z)]])
+	_pack("shaft0", "shaft0", [["c", Vector3(SHAFT.x - 3.6, 0.3, SHAFT.z + 2.4)], ["sinker", Vector3(SHAFT.x + 2.6, 0.05, SHAFT.z - 2.8)], ["m", Vector3(SHAFT.x, 3.4, SHAFT.z)]])
 	# the lock, on the back door of the works
 	lock_works = way_lock("shaft0", "mould", "l_works", 0.5)
 	# and the front door of them, bolted on the stair side

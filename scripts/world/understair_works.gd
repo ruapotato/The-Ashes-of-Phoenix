@@ -143,7 +143,7 @@ func _bellworks() -> void:
 	_light(Vector3(28, -3.0, -48), Color(0.40, 0.80, 0.86), 1.6, 12.0)
 	dress_room("works", 9, [Vector3(28, 0, -38), Vector3(17, 0, -43), Vector3(17, 0, -48), Vector3(39, 0, -48)])
 	_say("works", "This floor is made of black iron squares, and you can hear water under it.")
-	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["c", Vector3(33, 0.3, -56.0)]])
+	_pack("works", "works", [["c", Vector3(24, 0.3, -56.2)], ["D", Vector3(33, 0.1, -56.0)]])
 
 
 func _bell_mesh() -> Mesh:
@@ -658,7 +658,7 @@ func _scales() -> void:
 	_light(Vector3(-32.0, 5.4, -77.8), Color(0.80, 0.86, 1.0), 2.8, 18.0)
 	dress_room("scales", 9, [Vector3(-45, 0, -74), Vector3(-45, 0, -78), Vector3(-45, 0, -82), Vector3(-19, 0, -82), Vector3(-25, 0, -65)])
 	_say("scales", "The big lamp of the graves is standing on an iron plate. It is much too bright to get close to it.")
-	_pack("scales", "scales", [["h", Vector3(-37.5, 0.1, -83.4)], ["c", Vector3(-23, 0.3, -71.6)], ["c", Vector3(-33.6, 0.3, -83)]])
+	_pack("scales", "scales", [["h", Vector3(-37.5, 0.1, -83.4)], ["c", Vector3(-23, 0.3, -71.6)], ["jar", Vector3(-27.0, 0.05, -70.5)]])
 	_pack("scales2", "scales", [["sexton", Vector3(-31.8, 0.1, -80.6)], ["u", Vector3(-28.6, 0.2, -86)]], once_down("scales", 1))
 
 

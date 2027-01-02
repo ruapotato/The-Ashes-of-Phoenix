@@ -145,7 +145,7 @@ func _well() -> void:
 	carving(Vector3(5.0, LOW, -57.6), -0.4, "WEST: the ferry. EAST: the cooling pool.\nNORTH: the Long Sleep.", "Read the stair-board")
 	_part(_root, MeshKit.ring(3.4, 3.4, Vector2(0.10, 0.05), 60, 5), brass(), Vector3(0, LOW + 0.02, -48))
 	_pack("well0", "well0", [["h", Vector3(-6, LOW + 0.1, -54)], ["c", Vector3(6, LOW + 0.3, -52)]])
-	_pack("well2", "well2", [["c", Vector3(-9, MID + 0.3, -44)], ["c", Vector3(8, MID + 0.3, -53)]])
+	_pack("well2", "well2", [["c", Vector3(-9, MID + 0.3, -44)], ["D", Vector3(8, MID + 0.1, -53)]])
 
 
 func _great_text() -> String:
@@ -300,7 +300,7 @@ func _street() -> void:
 	pots([Vector3(-9.2, TOP, -26.6), Vector3(8.6, TOP, -12.2), Vector3(9.3, TOP, -13.0)])
 	roots_in(r, 5, 1.6, 11)
 	_say("street", "You are in an old street with washing hanging across it. There is a brick roof where the sky should be.\n---\nFlick: \"Somebody has the kettle on in that house. Can you hear it?\"")
-	_pack("street", "street", [["c", Vector3(-4.5, TOP + 0.3, -22)], ["c", Vector3(5.0, TOP + 0.3, -20.5)], ["g", Vector3(0.5, TOP + 0.1, -25.8)]])
+	_pack("street", "street", [["c", Vector3(-4.5, TOP + 0.3, -22)], ["lodger", Vector3(5.0, TOP + 0.05, -20.5)], ["g", Vector3(0.5, TOP + 0.1, -25.8)]])
 
 
 # ====================================================================== the Marrables' parlour
@@ -424,7 +424,7 @@ func _tallows() -> void:
 	dress_room("tallow", 9, [Vector3(28, 0, -31), Vector3(23, 0, -30), Vector3(33, 0, -30), Vector3(22, 0, -10), Vector3(37, 0, -13)])
 	pots([Vector3(19.2, TOP, -26.4), Vector3(37.8, TOP, -23.6), Vector3(20.0, TOP, -27.2)])
 	_say("tallow", "It smells of honey and hot wax. The shelves are full of new candles.")
-	_pack("tallow", "tallow", [["m", Vector3(31, TOP + 2.2, -15.6)], ["m", Vector3(25, TOP + 2.2, -21)]])
+	_pack("tallow", "tallow", [["m", Vector3(31, TOP + 2.2, -15.6)], ["t", Vector3(26, TOP + 0.1, -20)]])
 
 
 func _restore_streets() -> void:
