@@ -130,7 +130,7 @@ func _wall_walk() -> void:
 	hanging_cloth(r, 3.75, 4.6, 1.8, 3.4, "", Color(0.56, 0.10, 0.08), Color(0.86, 0.62, 0.22))
 	timber(Vector3(-11.6, UP, -34.0), Vector3(-9.8, UP + 4.0, -37.4), 0.36)
 	pots([Vector3(7.6, UP, -20.6), Vector3(6.6, UP, -20.0), Vector3(-11.1, UP, -33.0)])
-	_pack("wallwalk", "wallwalk", [["m", Vector3(8, UP + 3.4, -24)], ["m", Vector3(-10, UP + 3.4, -30)]])
+	_pack("wallwalk", "wallwalk", [["m", Vector3(8, UP + 3.4, -24)], ["u", Vector3(-10, UP + 0.2, -30)]])
 
 
 # ====================================================================== the armoury
@@ -593,7 +593,7 @@ func _gallery() -> void:
 	dress_room("gallery", 11, [Vector3(-24.1, 0, -19.5), Vector3(-31.5, 0, -19.5), Vector3(-38.9, 0, -19.5), t.origin, Vector3(-45.5, 0, -30)])
 	pots([Vector3(-43.6, UP, -33.4), Vector3(-43.0, UP, -37.7)])
 	_say("gallery", "Flick: \"I don't like these paintings. The fire burned all of their eyes away.\"")
-	_pack("gallery", "gallery", [["D", Vector3(-33.5, UP + 0.1, -31)], ["m", Vector3(-36.5, UP + 3.0, -28)], ["m", Vector3(-29.5, UP + 3.0, -33)]])
+	_pack("gallery", "gallery", [["D", Vector3(-33.5, UP + 0.1, -31)], ["h", Vector3(-36.5, UP + 0.1, -26.5)], ["m", Vector3(-29.5, UP + 3.0, -33)]])
 
 
 ## Busts of captains nobody remembers, on plinths down both sides, and benches to look at them from.

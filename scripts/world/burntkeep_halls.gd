@@ -248,7 +248,7 @@ func _root_cellar() -> void:
 	drips(r, 13, 2.2, 77)
 	dress_room("roots", 8, [Vector3(73.6, 0, -60), Vector3(69, 0, -66.2), Vector3(59, 0, -66.8), Vector3(52, 0, -58)])
 	_say("roots", "Flick: \"It's full of old turnips. Something has been eating them, so be careful.\"")
-	_pack("roots", "roots", [["c", Vector3(60, LOW + 0.3, -57)], ["c", Vector3(65, LOW + 0.3, -56)], ["g", Vector3(62, LOW + 0.1, -61)]])
+	_pack("roots", "roots", [["c", Vector3(60, LOW + 0.3, -57)], ["h", Vector3(65, LOW + 0.1, -56)], ["g", Vector3(62, LOW + 0.1, -61)]])
 
 
 ## The beds the roots were laid in, long boxes of sand down both sides, one of them split open.
@@ -355,7 +355,8 @@ func _cinder_pit() -> void:
 	for p: Vector3 in [Vector3(-3.4, LOW, -82.4), Vector3(-4.1, LOW, -83.3)]:
 		_make_pot(p, _root, true)
 	_say("cinder", "Flick: \"Ember, I think something is moving under the ash.\"")
-	_pack("cinder", "cinder", [["c", Vector3(2, LOW + 0.3, -91.0)], ["c", Vector3(9, LOW + 0.3, -92.0)], ["u", Vector3(-3.0, LOW + 0.2, -90.0)]])
+	# not all of the ash at the bottom is ash
+	_pack("cinder", "cinder", [["c", Vector3(2, LOW + 0.3, -91.0)], ["sinker", Vector3(8.0, LOW + 0.05, -90.5)], ["u", Vector3(-3.0, LOW + 0.2, -90.0)]])
 
 
 ## The rakes and barrows of whoever kept it level, and drifts of ash that have gone hard along the walls.

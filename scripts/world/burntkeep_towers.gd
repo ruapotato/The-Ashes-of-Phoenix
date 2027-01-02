@@ -281,7 +281,7 @@ func _leads() -> void:
 	timber(Vector3(-9.6, TOP + 0.1, 1.6), Vector3(-7.4, TOP + 1.3, -1.6), 0.34)
 	pots([Vector3(9.2, TOP, -10.4), Vector3(9.5, TOP, -9.4)])
 	_say("leads", "Flick: \"I can see our wood from up here!\"")
-	_pack("leads", "leads", [["m", Vector3(-5, TOP + 3.2, 3)], ["m", Vector3(6, TOP + 3.2, -6)], ["c", Vector3(5, TOP + 0.3, 1)]])
+	_pack("leads", "leads", [["u", Vector3(-5, TOP + 0.2, 3)], ["m", Vector3(6, TOP + 3.2, -6)], ["c", Vector3(5, TOP + 0.3, 1)]])
 
 
 func _tick_towers(ember: EmberPlayer) -> void:
@@ -491,7 +491,7 @@ func _clock_room() -> void:
 	dress_room("clock", 9, [Vector3(-41, 0, -30), Vector3(-40.5, 0, -33), Vector3(-40.5, 0, -27), Vector3(-30.5, 0, -19), Vector3(-33.5, 0, -19.5), Vector3(-27.5, 0, -19.5)])
 	pots([Vector3(-26.9, TOP, -38.6), Vector3(-27.9, TOP, -39.2)])
 	_say("clock", "Flick: \"The clock isn't ticking. It must have stopped a long time ago.\"")
-	_pack("clock", "clock", [["u", Vector3(-31.5, TOP + 0.3, -33)], ["c", Vector3(-30.5, TOP + 0.3, -26)], ["c", Vector3(-33.5, TOP + 0.3, -31)]])
+	_pack("clock", "clock", [["u", Vector3(-31.5, TOP + 0.3, -33)], ["c", Vector3(-30.5, TOP + 0.3, -26)], ["D", Vector3(-33.5, TOP + 0.1, -29.5)]])
 
 
 ## What drove it, taken down once to be cleaned and never put back: wheels against the walls, one of them on its side.

@@ -168,8 +168,8 @@ func _inner_ward() -> void:
 	ashfall(Vector3(0, 9, -30), Vector3(10, 6, 10), 150)
 	pots([Vector3(10.4, 0, -35.8), Vector3(9.8, 0, -36.8), Vector3(-10.8, 0, -34.2)])
 	_say("ward", "Flick: \"It's still warm in here, after a hundred years!\"")
-	_pack("ward", "ward", [["c", Vector3(-6, 0.3, -27)], ["c", Vector3(5, 0.3, -35)], ["D", Vector3(-1, 0.1, -38.5)]])
-	_pack("ward2", "ward", [["m", Vector3(-6, 3.4, -28)], ["m", Vector3(5, 3.6, -34)], ["c", Vector3(-7, 0.3, -24)]], func() -> bool: return done("vault"))
+	_pack("ward", "ward", [["c", Vector3(-6, 0.3, -27)], ["h", Vector3(5, 0.1, -35)], ["D", Vector3(-1, 0.1, -38.5)]])
+	_pack("ward2", "ward", [["m", Vector3(-6, 3.4, -28)], ["u", Vector3(5, 0.2, -34)], ["c", Vector3(-7, 0.3, -24)]], func() -> bool: return done("vault"))
 
 
 func _wicket_up(at_once: bool) -> void:
@@ -357,7 +357,8 @@ func _guardroom() -> void:
 	_light(Vector3(-30.5, 2.6, -21.5), Color(1.0, 0.80, 0.54), 2.0, 8.0)
 	dress_room("guard", 10, [Vector3(-42.6, 0, -31.6), Vector3(-34.5, 0, -17.5), Vector3(-30.5, 0, -17.5), Vector3(-26.5, 0, -17.5), Vector3(-38.6, 0, -41.5), Vector3(-25.5, 0, -41.5)])
 	_say("guard", "Flick: \"Look at the wall! The fire left a shadow of everything that was standing there!\"")
-	_pack("guard", "guard", [["c", Vector3(-32.5, 0.3, -28)], ["c", Vector3(-27.5, 0.3, -27.5)], ["m", Vector3(-34.5, 3.0, -34)]])
+	# one of the garrison's boots has a lodger in it
+	_pack("guard", "guard", [["c", Vector3(-32.5, 0.3, -28)], ["boot", Vector3(-27.5, 0.05, -27.5)], ["m", Vector3(-34.5, 3.0, -34)]])
 
 
 ## More bunks along the walls, and what the watch played with: a ring let into the boards for quoits.
@@ -487,7 +488,7 @@ func _kitchen() -> void:
 	dress_room("kitchen", 12, [Vector3(39, 0, -18), Vector3(44, 0, -30), Vector3(21, 0, -40.5), Vector3(36, 0, -17.5), Vector3(43, 0, -27), Vector3(43, 0, -33)])
 	pots([Vector3(20.9, 0, -23.0), Vector3(21.9, 0, -22.4), Vector3(42.2, 0, -38.7), Vector3(41.4, 0, -39.7)])
 	_say("kitchen", "Flick: \"What a nice kitchen! Look at all the little pictures on the tiles!\"")
-	_pack("kitchen", "kitchen", [["c", Vector3(34, 0.3, -33.5)], ["t", Vector3(28.5, 0.1, -39.9)]])
+	_pack("kitchen", "kitchen", [["kettle", Vector3(34, 0.05, -33.5)], ["t", Vector3(28.5, 0.1, -39.9)]])
 	_pack("kitchen2", "kitchen", [["firedog", Vector3(34, 0.1, -28.5)]], once_down("kitchen", 1))
 
 
