@@ -245,7 +245,7 @@ func _eggshell() -> void:
 	_light(Vector3(-28.0, PIT + 1.6, -21.2), Color(0.40, 0.56, 1.0), 1.6, 8.0)
 	dress_room("eggshell", 8, [Vector3(-28, 0, -10)])
 	_say("eggshell", "The middle of the floor is so thin that you can see through it.")
-	_pack("eggshell", "eggshell", [["c", Vector3(-35.8, MID + 0.3, -15.4)]])
+	_pack("eggshell", "eggshell", [["h", Vector3(-35.8, MID + 0.1, -15.4)]])
 
 
 func _lift_cage(cage: Node3D, at_once: bool) -> void:

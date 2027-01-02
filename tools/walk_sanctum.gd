@@ -10,6 +10,7 @@ extends Node
 
 const OUT := "res://screens/"
 const ElitePlay := preload("res://tools/elite_play.gd")
+const FoePlay := preload("res://tools/foe_play.gd")
 # name, x0, x1, z_south, z_north, y_low, y_high
 const ROOMS := [
 	["01 Threshold", -8.0, 8.0, 2.0, -14.5, -1.0, 12.0],
@@ -527,6 +528,8 @@ func foes(radius: float) -> Array:
 		var n := e as Node3D
 		if n is Warden and (n as Warden).hp <= 0:
 			continue
+		if FoePlay.leave_be(n, ember):
+			continue
 		var d: Vector3 = n.global_position - ember.global_position
 		if Vector2(d.x, d.z).length() < radius and absf(d.y) < 6.0:
 			out.append(n)
@@ -601,6 +604,21 @@ func combat_frame(radius: float) -> bool:
 		attack = m["atk"]
 		if m["jump"] and ember.is_on_floor() and not _taps.has("jump"):
 			tap("jump")
+	elif FoePlay.handles(target):
+		if target is FoeTwigling:
+			target = FoePlay.holder(target as FoeTwigling)
+		var m: Dictionary = FoePlay.step(target, ember)
+		var aim: Vector3 = m["aim"]
+		if aim.length() > 0.05:
+			yaw = atan2(-aim.x, -aim.z)
+			err = ember.global_basis.z.angle_to(aim.normalized())
+		fwd = m["fwd"]
+		block = m["block"]
+		attack = m["atk"]
+		if m["jump"] and ember.is_on_floor() and not _taps.has("jump"):
+			tap("jump")
+		if m["ash"] and not _taps.has("ash"):
+			tap("ash")
 	elif not target is Cinderling:
 		fwd = d > 1.7 or err > 0.3
 		attack = d < 2.3 and err < 0.6
@@ -626,7 +644,7 @@ func combat_frame(radius: float) -> bool:
 			fwd = d > 1.5 or err > 0.3
 			attack = d < 2.15 and err < 0.6
 	# the shield stays facing the way it was raised: to bring it round she lowers it, turns, and raises it again
-	if block and not target is FoeElite and err > (0.8 if ember.guarding else 0.4):
+	if block and not target is FoeElite and not FoePlay.handles(target) and err > (0.8 if ember.guarding else 0.4):
 		block = false
 		fwd = true
 	look(yaw)
@@ -1083,7 +1101,7 @@ func _walk() -> void:
 	# ---------------------------------------------------------------- 7b
 	stage("07b Ember Niche (optional): sealed fight, shard")
 	await path([Vector3(-7.2, 0, -64.0), Vector3(-10.2, 0, -64.0)])
-	if await sealed("niche", [Vector3(-17.0, 0, -64.0), Vector3(-22.0, 0, -64.0)], 3):
+	if await sealed("niche", [Vector3(-17.0, 0, -64.0), Vector3(-22.0, 0, -64.0)], 4):
 		await snap("ember niche", PI / 2.0, -0.2)
 		var sh0: int = GameState.shards
 		mark = messages.size()

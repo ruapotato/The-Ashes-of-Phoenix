@@ -88,6 +88,9 @@ func kill_all(dmg: int = 2) -> void:
 				any = true
 				if e is FoeElite:
 					(e as FoeElite).put_down(ember)
+				elif e is FoeKit:
+					if not (e as FoeKit).dying:
+						(e as FoeKit).die()      # (one of those beaten by a way of its own: tools/test_foes plays each)
 				else:
 					e.take_hit(ember, dmg)
 		if not any:

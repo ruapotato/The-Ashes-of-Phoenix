@@ -250,7 +250,7 @@ func _ledge1() -> void:
 	dress_room("ledge1", 10, [Vector3(0, 0, -40)])
 	pots([Vector3(8.6, Y1, -21.8), Vector3(9.4, Y1, -23.0), Vector3(-9.0, Y1, -35.4)])
 	_say("ledge1", "These walls are not made of stone. They are made of ash, and you can still see the marks of the hands that built them.\n---\nFlick: \"Somebody built all of these rooms!\"")
-	_pack("ledge1", "ledge1", [["c", Vector3(-5.5, Y1 + 0.2, -32)], ["c", Vector3(5.5, Y1 + 0.2, -35)]])
+	_pack("ledge1", "ledge1", [["t", Vector3(-5.5, Y1 + 0.1, -32)], ["h", Vector3(5.5, Y1 + 0.1, -35)]])
 
 
 ## The Sanctum's hall, remembered the wrong way up: columns, statues and banners grow down out of the roof, the
@@ -494,7 +494,7 @@ func _attic() -> void:
 	keepsakes(c, 406)
 	dress_room("attic", 8, [hold.position, shard.position])
 	spill([c + Vector3(1.2, 0.1, -8.4), c + Vector3(1.8, 0.1, -8.2)], 5)
-	_pack("attic", "attic", [["m", c + Vector3(3, 3.0, -3)], ["m", c + Vector3(-3, 3.0, -1)]])
+	_pack("attic", "attic", [["m", c + Vector3(3, 3.0, -3)], ["d", c + Vector3(-3, 0.05, -1)]])
 
 
 ## Stands a thing with its back to the wall of a room, `deg` round from the east and `off` metres out from the stones, facing in.
@@ -811,7 +811,7 @@ func _ledge2() -> void:
 	still(Vector3(29, Y2 + 3, -58), Vector3(11, 3, 9), 80)
 	dress_room("ledge2", 10, [Vector3(18.5, 0, -58)])
 	pots([Vector3(40.8, Y2, -64.8), Vector3(39.8, Y2, -65.4)])
-	_pack("ledge2", "ledge2", [["D", Vector3(30, Y2 + 0.1, -57)], ["c", Vector3(34, Y2 + 0.2, -52)]])
+	_pack("ledge2", "ledge2", [["D", Vector3(30, Y2 + 0.1, -57)], ["sinker", Vector3(34, Y2 + 0.05, -51)]])
 
 
 func _quiet() -> void:

@@ -125,7 +125,8 @@ var pit_state := 0              # 0 waiting, 1 fighting, 2 cleared
 var pit_wave := 0
 var pit_foes: Array = []
 var pit_waiting: Array = []       # the first of them, there and still before she comes down
-const PIT_FIRST: Array[Vector3] = [Vector3(42, 0.3, 1.5), Vector3(58, 0.3, 1.5), Vector3(40.5, 0.3, -11), Vector3(58.5, 0.3, -13)]
+const PIT_FIRST: Array[Vector3] = [Vector3(42, 0.3, 1.5), Vector3(58, 0.3, 1.5), Vector3(50.0, 0.05, -6.5), Vector3(58.5, 0.3, -13)]
+const PIT_FIRST_KINDS: Array[String] = ["c", "c", "sinker", "c"]      # (the ash at the bottom of the pit is not all ash)
 var _pit_paused := false
 var _pit_rest := 0.0
 var _pit_in: StaticBody3D
@@ -531,6 +532,8 @@ func _say(x0: float, x1: float, zs: float, zn: float, text: String, need: String
 
 
 func _spawn(kind: String, at: Vector3) -> Node3D:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, self, at)[0]
 	var e: Node3D
 	match kind:
 		"c":
@@ -553,6 +556,22 @@ func _spawn(kind: String, at: Vector3) -> Node3D:
 	e.position = at
 	add_child(e)
 	return e
+
+
+func _foe_kinds() -> Array:
+	var out: Array = PIT_FIRST_KINDS.duplicate()
+	for pk: Dictionary in _packs:
+		for e: Array in pk["list"]:
+			if not out.has(e[0]):
+				out.append(e[0])
+	return out
+
+
+## Those of a kind that come several together (twiglings, three to a coal) as well as the rest.
+func _spawn_all(kind: String, at: Vector3) -> Array:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, self, at)
+	return [_spawn(kind, at)]
 
 
 ## One that comes in answer to something done (a wrong answer, the next wave): up out of the floor in a burst of ash.
@@ -796,7 +815,7 @@ func _build_court() -> void:
 	key_source("k1")
 	key_source("k2")
 	zone(-19, 19, -22, -44, Vector3(0, 0.3, -25.0))
-	_pack("court", -19, 19, -24, -44, [["c", Vector3(-6, 0.3, -35.5)], ["c", Vector3(6, 0.3, -35.5)], ["c", Vector3(0, 0.3, -38)], ["s", Vector3(-12.6, 0.1, -41)]])
+	_pack("court", -19, 19, -24, -44, [["twigs", Vector3(-3, 0.1, -36.5)], ["c", Vector3(7, 0.3, -34.5)], ["s", Vector3(-12.6, 0.1, -41)]])
 	_say(-19, 19, -22, -30, "Flick: \"That's a really big anvil, and an even bigger door. I don't like that door.\"")
 	# west to the smith's wall, east to the race, the barred way from the ash vault
 	_hall(-23, -19, -31, -35, false)
@@ -824,7 +843,7 @@ func _build_west() -> void:
 	dress_.wheel(Vector3(-49.9, 4.3, -26.6), PI * 0.5, 1.2)
 	zone(-26.0, -23, -20, -42, Vector3(-24.6, 0.3, -33.0))
 	zone(-50, -34.5, -20, -42, Vector3(-46.0, 0.3, -34.0))
-	_pack("wall", -50, -31.8, -20, -42, [["c", Vector3(-41.0, 0.3, -27)], ["c", Vector3(-39.0, 0.3, -37)], ["s", Vector3(-46.4, 0.1, -38.6)], ["m", Vector3(-38.0, 3.0, -32)]])
+	_pack("wall", -50, -31.8, -20, -42, [["c", Vector3(-41.0, 0.3, -27)], ["huffer", Vector3(-39.0, 0.1, -36)], ["s", Vector3(-46.4, 0.1, -38.6)], ["m", Vector3(-38.0, 3.0, -32)]])
 	_say(-27, -23, -20, -42, "Flick: \"Why is there a wall in the middle of the room? Look, there are shelves on it.\"")
 	_hall(-36, -32, -42, -46, true)
 	# west, into the bellows hall
@@ -890,7 +909,7 @@ func _build_west() -> void:
 	shard.opened.connect(func() -> void: GameState.add_shard())
 	pots([Vector3(-49.4, 0, -47.3), Vector3(-50.3, 0, -47.2), Vector3(-49.3, 0, -65.7)])
 	zone(-66, -48, -46, -67, Vector3(-50.0, 0.3, -53.0))
-	_pack("tub", -66, -49, -46, -67, [["c", Vector3(-58, 0.3, -50.5)], ["c", Vector3(-56, 0.3, -61)]])
+	_pack("tub", -66, -49, -46, -67, [["lodger", Vector3(-58, 0.05, -50.5)], ["c", Vector3(-56, 0.3, -61)]])
 
 
 func _lay_hand(id: String) -> void:
@@ -1117,7 +1136,7 @@ func _build_furnace() -> void:
 	_gems([Vector3(65.5, 0, -39.5)], 20)
 	pots([Vector3(69.4, 0, -33.4), Vector3(70.3, 0, -33.2), Vector3(81.0, 0, -44.2)])
 	zone(60, 82, -32, -48, Vector3(74.0, 0.3, -46.0))
-	_pack("coal", 60, 82, -32, -47, [["m", Vector3(70, 3.0, -38)], ["m", Vector3(76, 3.0, -41)]])
+	_pack("coal", 60, 82, -32, -47, [["twigs", Vector3(71, 0.1, -39.5)], ["m", Vector3(76, 3.0, -41)]])
 
 	# the tempering room
 	_hall(78, 82, -64, -68, false)
@@ -1563,8 +1582,8 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 	var inside: bool = low and p.x > 36.0 and p.x < 64.4 and p.z < 8.0 and p.z > -20.9
 	if pit_state == 0 and pit_waiting.is_empty() and low and absf(p.x - 50.0) < 55.0 and absf(p.z + 6.0) < 50.0:
 		# the first of them are down there already, still, long before she looks over the edge
-		for q: Vector3 in PIT_FIRST:
-			var f: Node3D = _spawn("c", q + Vector3(0, LOW, 0))
+		for i in PIT_FIRST.size():
+			var f: Node3D = _spawn(PIT_FIRST_KINDS[i], PIT_FIRST[i] + Vector3(0, LOW, 0))
 			FoeKit.hold(f, true)
 			pit_waiting.append(f)
 	if pit_state == 0 and inside and p.z > -17.4 and GameState.message_text == "":
@@ -1592,8 +1611,8 @@ func _tick_pit(ember: Node3D, p: Vector3) -> void:
 			var y: float = LOW
 			match pit_wave:
 				1:
-					for q: Vector3 in PIT_FIRST:
-						pit_foes.append(_rise("c", q + Vector3(0, y, 0)))
+					for i in PIT_FIRST.size():
+						pit_foes.append(_rise(PIT_FIRST_KINDS[i], PIT_FIRST[i] + Vector3(0, y, 0)))
 				2:
 					for q: Vector3 in [Vector3(40.0, 0.1, -9), Vector3(60.0, 0.1, -2)]:
 						pit_foes.append(_rise("s", q + Vector3(0, y, 0)))
@@ -1730,7 +1749,7 @@ func _build_tops() -> void:
 	pots([Vector3(-39.8, 0, -91.6), Vector3(-40.7, 0, -91.4), Vector3(-54.6, 0, -104.7)])
 	zone(-90, -62, -92, -120, Vector3(-85.5, TOP + 0.3, -94.5))
 	zone(-56, -38, -90, -106, Vector3(-53.0, TOP + 0.3, -98.0))
-	_pack("gallery", -90, -62, -94, -120, [["s", Vector3(-67.0, TOP + 0.1, -110.0)], ["s", Vector3(-85.5, TOP + 0.1, -110.5)], ["temper", Vector3(-76.0, TOP + 0.1, -102)], ["m", Vector3(-72.0, TOP + 3.0, -100)]])
+	_pack("gallery", -90, -62, -94, -120, [["s", Vector3(-67.0, TOP + 0.1, -110.0)], ["s", Vector3(-85.5, TOP + 0.1, -110.5)], ["temper", Vector3(-76.0, TOP + 0.1, -102)], ["sinker", Vector3(-76.0, TOP + 0.05, -113.5)]])
 	_say(-56, -38, -90, -106, "Flick: \"We're almost at the top of the mountain! I can smell fresh air. And look at that big winch. I wonder what it does.\"")
 
 
@@ -1784,9 +1803,9 @@ func _process(delta: float) -> void:
 	for pk: Dictionary in _packs:
 		if not pk["done"] and (pk["ready"] as Array).is_empty() and (pk["rect"] as Rect2).grow(PACK_NEAR).has_point(xz) and absf(((pk["list"][0] as Array)[1] as Vector3).y - p.y) < 10.0:
 			for e: Array in pk["list"]:
-				var f: Node3D = _spawn(e[0], e[1])
-				FoeKit.hold(f, true)
-				(pk["ready"] as Array).append(f)
+				for f: Node3D in _spawn_all(e[0], e[1]):
+					FoeKit.hold(f, true)
+					(pk["ready"] as Array).append(f)
 	if GameState.message_text == "":
 		for pk: Dictionary in _packs:
 			if not pk["done"] and (pk["rect"] as Rect2).has_point(xz):
@@ -1794,7 +1813,7 @@ func _process(delta: float) -> void:
 				var list: Array = pk["ready"]
 				if list.is_empty():
 					for e: Array in pk["list"]:
-						list.append(_spawn(e[0], e[1]))
+						list.append_array(_spawn_all(e[0], e[1]))
 				for f: Variant in list:
 					FoeKit.hold(f, false)
 				foes[pk["name"]] = list.filter(func(f: Variant) -> bool: return is_instance_valid(f))

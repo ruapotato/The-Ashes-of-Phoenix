@@ -526,6 +526,8 @@ func _coin_chest(flag: String, text: String, pos: Vector3, yaw: float, amount: i
 
 
 func _spawn(kind: String, pos: Vector3) -> Node3D:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, self, pos)[0]
 	var e: Node3D
 	match kind:
 		"moth":
@@ -543,6 +545,13 @@ func _spawn(kind: String, pos: Vector3) -> Node3D:
 	e.position = pos
 	add_child(e)
 	return e
+
+
+## Those of a kind that come several together (twiglings, three to a coal) as well as the rest.
+func _spawn_all(kind: String, pos: Vector3) -> Array:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, self, pos)
+	return [_spawn(kind, pos)]
 
 
 ## A dry ledge she is returned to. Unlike Dungeon.zone it knows its height: the undercroft runs beneath
@@ -615,8 +624,9 @@ func _build_entry() -> void:
 		_part(self, MeshKit.column([[0.0, 0.12, 0.12], [0.18, 0.20, 0.20], [0.40, 0.11, 0.11], [0.46, 0.14, 0.14]], 10), _gold if k % 2 == 0 else _trim, Vector3(-24.0 + k * 0.8, 0.5, 12.5), Vector3.ONE * (0.85 + 0.12 * (k % 3)))
 	dress_.bench(Vector3(-10.5, 0, 4.2), 3.4, false)
 	dress_.hoop(Vector3(-21, 4.9, 2.0), 1.5, 7.3)
-	_spawn("cinderling", Vector3(-17, 0.3, 3.0))
-	_spawn("cinderling", Vector3(-25.0, 0.3, -1.5))
+	# two of the offerings have been moved into
+	_spawn("jar", Vector3(-17, 0.05, 3.0))
+	_spawn("boot", Vector3(-25.0, 0.05, -1.5))
 
 
 # ------------------------------------------------------------------ 3. the four watchers (the hub)
@@ -766,12 +776,18 @@ func _build_lamp_hall(side: float) -> void:
 	dress_.hoop(Vector3(18.0 * side, 5.4, -28.5), 1.3, h - 0.3, 1.5)
 	if east:
 		dress_.basin(Vector3(18.6, 0, -14.2), 0.9)
-		_spawn("cinderling", Vector3(18.5, 0.3, -17.0))
-		_spawn("cinderling", Vector3(17.5, 0.3, -31.0))
+		# an eel in the lamps' pool spits at whoever walks the kerb; a shield turns it
+		var eel := ShrineLurker.new()
+		eel.position = Vector3(30.0, 0, -15.5)
+		eel.spots = [Vector3(30.0, 0, -15.5), Vector3(34.6, 0, -24.0), Vector3(29.6, 0, -33.0)] as Array[Vector3]
+		eel.wake_range = 14.0
+		add_child(eel)
+		_spawn("hark", Vector3(17.5, 0.1, -31.0))
 		_link(Vector3(20, 0, -35), Vector3(20, 0, -39))
 		_say_once("lamp_e", 14, 22, -15, -33, "Flick: \"Three lamps are lit, and two are dark. I wonder why.\"")
 	else:
-		_spawn("cinderling", Vector3(-18.5, 0.3, -18.0))
+		# the reflection has a shadow in it with nobody to cast it
+		_spawn("gloam", Vector3(-18.0, 0.1, -26.0))
 		_spawn("moth", Vector3(-24, 3.0, -22))
 		_link(Vector3(-20, 0, -35), Vector3(-20, 0, -39))
 		_bar_lever = Interactable.new("Lift the bar from the door", 2.8, _lift_bar)
@@ -862,12 +878,13 @@ func _build_reeds() -> void:
 	dress_.roundel(Vector3(65.0, 0, -55.2), 3.0)
 	_nook_heron(Vector3(65.0, 0, -58.6))
 	dress_.fallen(Vector3(68.4, 0, -40.2), 1.45)
-	_spawn("moth", Vector3(58, 3.0, -48))
+	# the heron's old nest, and something has moved into it
+	_spawn("dropnest", Vector3(63.0, 0.05, -53.5))
 
 
 ## The reed gallery's company: there among the reeds, still, from before she could see in.
 func _ready_reeds() -> void:
-	for q: Array in [["cinderling", Vector3(24.5, 0.3, -52)], ["cinderling", Vector3(31, 0.3, -44.5)], ["moth", Vector3(28, 3.2, -47)], ["moth", Vector3(28, 3.2, -53)], ["stilt", Vector3(32.5, 0.1, -53)]]:
+	for q: Array in [["cinderling", Vector3(24.5, 0.3, -52)], ["boot", Vector3(31, 0.05, -44.5)], ["moth", Vector3(28, 3.2, -47)], ["dropnest", Vector3(25.5, 0.05, -45.5)], ["stilt", Vector3(32.5, 0.1, -53)]]:
 		var kind: String = q[0]
 		var at: Vector3 = q[1]
 		var f: Node3D = _spawn(kind, at)
@@ -902,10 +919,10 @@ func _tick_low_packs(p: Vector3) -> void:
 		if ready.filter(func(f: Variant) -> bool: return is_instance_valid(f)).is_empty():
 			ready.clear()
 			for q: Array in pk["list"]:
-				var f: Node3D = _spawn(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0))
-				FoeKit.hold(f, true)
-				ready.append(f)
-				_low_foes.append(f)
+				for f: Node3D in _spawn_all(q[0], (q[1] as Vector3) + Vector3(0, LOW, 0)):
+					FoeKit.hold(f, true)
+					ready.append(f)
+					_low_foes.append(f)
 		if p.y < -2.0 and (pk["rect"] as Rect2).has_point(Vector2(p.x, p.z)):
 			_said[pk["key"]] = true
 			for f: Variant in ready:
@@ -966,6 +983,8 @@ func _toggle_tide() -> void:
 	if _tide_high:
 		for f: Variant in _low_foes:
 			if is_instance_valid(f):
+				if f is FoeTwigling and (f as FoeTwigling).pack_ != null and is_instance_valid((f as FoeTwigling).pack_.coal):
+					(f as FoeTwigling).pack_.coal.queue_free()      # and their coal goes out under the water
 				(f as Node).queue_free()
 		_low_foes.clear()
 
@@ -1278,7 +1297,7 @@ func _build_loft() -> void:
 	pots([Vector3(38.0, 0, -71.9), Vector3(37.2, 0, -71.8), Vector3(41.2, 0, -78.6), Vector3(36.7, 0, -94.2), Vector3(41.2, 0, -90.6), Vector3(22.6, 0, -71.8), Vector3(23.2, 0, -72.4), Vector3(22.4, 0, -94.0)])
 	_coin_chest("shrine_purse", "You find an old purse with a DAWN SUNSTONE in it, worth twenty.", Vector3(40.8, 0, -76.0), -PI / 2.0, 20)
 	_spawn("brute", Vector3(31, 0.9, -84.5))
-	_spawn("moth", Vector3(25, 3.2, -76))
+	_spawn("kettle", Vector3(26.5, 0.05, -77.0))
 
 
 # ------------------------------------------------------------------ 14. the well of rising
@@ -1329,7 +1348,7 @@ func _build_well() -> void:
 
 
 func _well_foes() -> void:
-	_low_pack("well_foes", -12, 14, -92.0, -116.0, [["brute", Vector3(-3, 0.9, -109)], ["cinderling", Vector3(-6, 0.3, -98)]])
+	_low_pack("well_foes", -12, 14, -92.0, -116.0, [["brute", Vector3(-3, 0.9, -109)], ["lodger", Vector3(-6, 0.05, -98)]])
 
 
 # ------------------------------------------------------------------ 8. the sunken span

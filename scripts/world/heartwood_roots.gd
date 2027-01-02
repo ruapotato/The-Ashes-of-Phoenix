@@ -129,7 +129,8 @@ func _cistern() -> void:
 	_light(Vector3(-30, LOW + 6.4, -32), Color(0.60, 0.80, 0.84), 3.4, 19.0)
 	litter(r, 12, 9, Color(0.5, 0.52, 0.58))
 	pots([Vector3(-40.6, LOW, -35.4), Vector3(-40.0, LOW, -36.4), Vector3(-20.4, LOW, -26.2)])
-	_pack("cistern", "cistern", [["c", Vector3(-37.5, LOW + 0.3, -30)], ["c", Vector3(-23, LOW + 0.3, -34)], ["m", Vector3(-31, LOW + 3.4, -31)], ["m", Vector3(-26, LOW + 3.4, -28)]])
+	# something blind has the dry pond to itself; a cinderling and a moth do not know to keep quiet
+	_pack("cistern", "cistern", [["c", Vector3(-37.5, LOW + 0.3, -30)], ["h", Vector3(-30, LOW + 0.1, -33)], ["m", Vector3(-26, LOW + 3.4, -28)]])
 	_say("cistern", "Flick: \"There's no water in this pond. I bet it was a nice one.\"", func() -> bool: return not done("tap1"))
 
 
@@ -343,7 +344,7 @@ func _lamp_cell() -> void:
 	for a: float in [4.3, 5.1]:
 		shelves(r, a, 1.7, 4, 0.42, Color(0.30, 0.78, 0.72), 0.8)
 	_light(Vector3(-30.0, LOW + 4.6, -61.4), Color(0.45, 0.80, 0.85), 1.5, 13.0)
-	_pack("cell", "lampcell", [["m", Vector3(-33, LOW + 3.0, -60)], ["m", Vector3(-27, LOW + 3.0, -61)]], func() -> bool: return done("lamps"))
+	_pack("cell", "lampcell", [["m", Vector3(-33, LOW + 3.0, -60)], ["d", Vector3(-27, LOW + 0.05, -61)]], func() -> bool: return done("lamps"))
 
 
 func _on_cell_lamp() -> void:

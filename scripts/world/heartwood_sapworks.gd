@@ -361,7 +361,7 @@ func _amber_hall() -> void:
 	dress_room("amber", 9)
 	litter(r, 24, 16)
 	pots([Vector3(-41.0, WORKS, -57.4), Vector3(-19.4, WORKS, -57.6), Vector3(-26.6, WORKS, -67.6)])
-	_pack("amber", "amber", [["c", Vector3(-26, WORKS + 0.3, -57.6)], ["m", Vector3(-28, WORKS + 3.2, -59)], ["m", Vector3(-32, WORKS + 3.2, -62)]])
+	_pack("amber", "amber", [["c", Vector3(-26, WORKS + 0.3, -57.6)], ["m", Vector3(-28, WORKS + 3.2, -59)], ["d", Vector3(-32, WORKS + 0.05, -61)]])
 	_pack("amber2", "amber", [["mantis", Vector3(-30.5, WORKS + 0.1, -60.6)]], once_down("amber", 1))
 
 

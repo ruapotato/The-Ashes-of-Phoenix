@@ -275,7 +275,7 @@ func build_weir() -> void:
 	sh._safe(44, 66, -28.7, -35, Vector3(62.6, 0.3, -32.0))
 	sh._safe(44, 48.2, -13, -28.6, Vector3(46.2, 3.2, -22.4))
 	sh._say_once("weir", 44, 66, -28.7, -35, "Flick: \"These steps are all wet. Be careful!\"")
-	sh._spawn("cinderling", Vector3(52.0, 0.3, -31.5))
+	sh._spawn("lodger", Vector3(52.0, 0.05, -31.5))
 	sh._spawn("cinderling", Vector3(60.5, 1.8, -23.0))
 	sh._spawn("moth", Vector3(54.0, 5.6, -22.0))
 	# (the opening is level with the lane between two lamps, not with a lamp)
@@ -477,7 +477,7 @@ func build_cells() -> void:
 
 ## The cells' company comes when the water is out, like that of the well.
 func wake_cells() -> void:
-	sh._low_pack("cells_foes", 22.0, 46.0, -39.0, -63.0, [["cinderling", Vector3(37.6, 0.3, -48)], ["cinderling", Vector3(31, 0.3, -58.5)], ["cinderling", Vector3(42.4, 0.3, -56)], ["cinderling", Vector3(27.4, 0.3, -42.4)]])
+	sh._low_pack("cells_foes", 22.0, 46.0, -39.0, -63.0, [["hark", Vector3(37.6, 0.1, -48)], ["cinderling", Vector3(31, 0.3, -58.5)], ["hark", Vector3(42.4, 0.1, -56)]])
 
 
 # ====================================================================== the mill
@@ -576,7 +576,7 @@ func _place_buckets() -> void:
 
 
 func wake_mill() -> void:
-	sh._low_pack("mill_foes", 48.0, 72.0, -64.0, -88.0, [["cinderling", Vector3(57, 0.3, -69.5)], ["cinderling", Vector3(65, 0.3, -69)], ["moth", Vector3(64, 4.6, -72)]])
+	sh._low_pack("mill_foes", 48.0, 72.0, -64.0, -88.0, [["twigs", Vector3(61, 0.1, -70.0)], ["moth", Vector3(64, 4.6, -72)]])
 
 
 # ====================================================================== the way out of the span

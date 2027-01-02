@@ -135,7 +135,7 @@ func _high_ring() -> void:
 	beam(Vector3(3, HIGH + 7.4, -27), Vector3(-3, HIGH - 8.0, -33), 0.8, 3.4, Color(0.86, 0.88, 1.0), 0.10)
 	_light(Vector3(0, HIGH + 5.0, -30), Color(0.84, 0.86, 1.0), 2.4, 16.0)
 	_say("upper", "Flick: \"You just hatched on top of a fountain! You looked so surprised!\"")
-	_pack("upper", "upper", [["m", Vector3(-9, HIGH + 3.4, -24)], ["m", Vector3(-10, HIGH + 3.4, -34)], ["c", Vector3(-11, HIGH + 0.3, -28)]])
+	_pack("upper", "upper", [["m", Vector3(-9, HIGH + 3.4, -24)], ["h", Vector3(-10.6, HIGH + 0.1, -34)], ["c", Vector3(-11, HIGH + 0.3, -28)]])
 
 
 var _cock_arm: Node3D
@@ -328,7 +328,7 @@ func _whistling() -> void:
 	_chimes(Vector3(-28.5, HIGH + 6.0, -30.0), HIGH + r.h + 0.1)
 	pots([Vector3(-38.6, HIGH, -27.4), Vector3(-38.2, HIGH, -26.4), Vector3(-19.8, HIGH, -24.6)])
 	_say("whistle", "Flick: \"I'd never want to sleep in one of those nests. It's such a long way down.\"")
-	_pack("whistle", "whistle", [["u", Vector3(-32.0, HIGH + 0.1, -26.4)], ["c", Vector3(-31, HIGH + 0.3, -34)], ["c", Vector3(-26, HIGH + 0.3, -24.6)]])
+	_pack("whistle", "whistle", [["u", Vector3(-32.0, HIGH + 0.1, -26.4)], ["c", Vector3(-31, HIGH + 0.3, -34)], ["h", Vector3(-26, HIGH + 0.1, -24.6)]])
 
 
 func _chimes(at: Vector3, top: float) -> void:
@@ -427,7 +427,7 @@ func _two_nests() -> void:
 		var p := Vector3(e[0], HIGH, e[1])
 		root(MeshKit.bezier(p + Vector3(0, -0.4, 0), p + Vector3(0.8, 2.8, 0.6), p + Vector3(-0.6, 5.8, -0.4), p + Vector3(0.5, 9.4, 0.6), 9), float(e[2]) * 1.25, float(e[2]) * 0.8, "bough", true)
 	pots([Vector3(-20.0, HIGH, -52.8), Vector3(-20.9, HIGH, -52.0), Vector3(-17.4, HIGH, -64.6)])
-	_pack("twonests", "twonests", [["c", Vector3(-21.5, HIGH + 0.3, -57)], ["c", Vector3(-25.0, HIGH + 0.3, -63.0)]])
+	_pack("twonests", "twonests", [["h", Vector3(-21.5, HIGH + 0.1, -57)], ["c", Vector3(-25.0, HIGH + 0.3, -63.0)]])
 	var pt: Room = enter("pit")
 	pt.back = Vector3(-34.5, 5.3, -54.8)
 	door_pit = way_door("pit", "cell3", true, 0.5)

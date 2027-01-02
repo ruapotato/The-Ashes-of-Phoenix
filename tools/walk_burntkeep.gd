@@ -7,6 +7,7 @@ extends Node
 
 const DT := 1.0 / 60.0
 const ElitePlay := preload("res://tools/elite_play.gd")
+const FoePlay := preload("res://tools/foe_play.gd")
 const READ_FRAMES := 24
 
 var main: Node
@@ -158,7 +159,7 @@ func tap(a: String, n: int = 3) -> void:
 func foes() -> Array:
 	var out: Array = []
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if is_instance_valid(e) and not (e as Node).is_queued_for_deletion() and not (e as Node).get_meta("held", false) and not e is BurntKeepQuartermaster and not e is BurntKeepCaptain and not e is BurntKeepHusk and not _left.has(e.get_instance_id()):
+		if is_instance_valid(e) and not (e as Node).is_queued_for_deletion() and not (e as Node).get_meta("held", false) and not e is BurntKeepQuartermaster and not e is BurntKeepCaptain and not e is BurntKeepHusk and not _left.has(e.get_instance_id()) and not FoePlay.leave_be(e, ember):
 			out.append(e)
 	return out
 
@@ -238,6 +239,21 @@ func fight_step(t: Node3D) -> void:
 		# it hangs in the air, out over a drop as likely as not: nobody walks off a gallery after it
 		fwd = dist > 1.5 and _floor_ahead(d)
 		atk = dist < 2.1 and up < 2.0 and err(d) < 0.7 and not block
+	elif FoePlay.handles(t):
+		if t is FoeTwigling:
+			t = FoePlay.holder(t as FoeTwigling)
+		var fp: Dictionary = FoePlay.step(t, ember)
+		if int(fp["flare"]) > 0:
+			release_all()
+			await tap("flare", int(fp["flare"]))
+			return
+		if fp["ash"]:
+			await tap("ash", 2)
+		steer(fp["aim"])
+		fwd = fp["fwd"]
+		block = fp["block"]
+		atk = fp["atk"] and not block
+		hold("jump", fp["jump"] and ember.is_on_floor())
 	else:
 		fwd = dist > 1.4 or err(d) > 0.3
 		atk = dist < 2.1 and err(d) < 0.7
@@ -272,7 +288,7 @@ func fight(r: float, seconds: float = 40.0) -> void:
 		if t.get_instance_id() != cur:
 			cur = t.get_instance_id()
 			since = frames
-		if (frames - since) * DT > (70.0 if t is FoeElite else 16.0):
+		if (frames - since) * DT > (70.0 if t is FoeElite else (30.0 if t is FoeSinker else 16.0)):
 			_left[cur] = true            # cannot get at it: leave it be
 			print("   gave up on a ", t.get_script().get_global_name(), " at ", t.global_position)
 		await fight_step(t)

@@ -322,7 +322,7 @@ func build_yard() -> void:
 	f._gems([Vector3(-30.8, 1.8, -77.2), Vector3(-36.6, 1.6, -71.4)], 5)
 	f.pots([Vector3(-42.4, 0, -65.0), Vector3(-21.0, 0, -86.9), Vector3(-21.9, 0, -87.1), Vector3(-25.6, 4.5, -87.2)])
 	f.zone(-44, -20, -64, -88, Vector3(-38.0, 0.3, -65.4))
-	f._pack("yard", -44, -20, -66.5, -88, [["c", Vector3(-33.0, 0.3, -81.0)], ["c", Vector3(-26.0, 0.3, -81.6)], ["s", Vector3(-22.0, 0.1, -73.6)]])
+	f._pack("yard", -44, -20, -66.5, -88, [["c", Vector3(-33.0, 0.3, -81.0)], ["sinker", Vector3(-37.5, 0.05, -76.0)], ["s", Vector3(-22.0, 0.1, -73.6)]])
 	f._say(-44, -20, -64, -68.5, "Flick: \"This is where they threw the old ash. Careful, some of it is still burning. And I think it's moving!\"")
 
 
@@ -646,7 +646,7 @@ func build_casting() -> void:
 	f._plate(CAST + Vector3(11.2, 0, 3.6), -PI * 0.5 - 0.2, T_CAST)
 	f.pots([CAST + Vector3(-11.4, 0, 3.2), CAST + Vector3(-11.7, 0, 2.2), CAST + Vector3(2.4, 0, -11.8)])
 	f.zone(30, 56, -81, -107, CAST + Vector3(11.6, 0.3, 0))
-	f._pack("casting", 30, 54, -81, -107, [["c", CAST + Vector3(-2.5, 0.3, 5)], ["c", CAST + Vector3(-4, 0.3, -4)], ["c", CAST + Vector3(3.5, 0.3, -6.5)], ["s", CAST + Vector3(-9.6, 0.1, 1.6)]])
+	f._pack("casting", 30, 54, -81, -107, [["c", CAST + Vector3(-2.5, 0.3, 5)], ["c", CAST + Vector3(-4, 0.3, -4)], ["doorman", CAST + Vector3(3.5, 0.1, -6.5)], ["s", CAST + Vector3(-9.6, 0.1, 1.6)]])
 	# south, and down the passage to the Striker's door
 	f._hall(41, 45, -74, -81, true)
 	f.zone(41, 45, -74.8, -79.4, Vector3(43.0, 0.3, -78.4))
@@ -797,7 +797,7 @@ func build_hoist() -> void:
 	f.heart_pots([Vector3(85.0, y0, -24.0), Vector3(97.0, -1.0, -40.0)])
 	f.pots([Vector3(88.8, y0, -39.9)])
 	f.zone(84, 98, -23, -41, Vector3(92.0, y0 + 0.3, -24.6))
-	f._pack("hoist", 84, 98, -26, -41, [["c", Vector3(88, y0 + 0.3, -34)], ["m", Vector3(91, 3.6, -35)], ["m", Vector3(90, 7.6, -30)]])
+	f._pack("hoist", 84, 98, -26, -41, [["s", Vector3(88, y0 + 0.1, -34)], ["m", Vector3(91, 3.6, -35)], ["m", Vector3(90, 7.6, -30)]])
 	f._say(84, 98, -23, -28, "Flick: \"We have to climb all the way up there. I'd carry you if I could, but I'm too small.\"")
 	f.begin_section(CRANE_Y)
 	passage(58, 83, -26, -30, false)

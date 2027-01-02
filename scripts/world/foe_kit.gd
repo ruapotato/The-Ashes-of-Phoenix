@@ -45,6 +45,15 @@ var _side := 1.0
 var _lit := Color(-1, 0, 0)
 
 static var _shapes: Dictionary = {}
+static var _pack_read := false
+
+## The shapes of the ordinary foes come ready made (tools/bake_foes.gd writes them, with a mark of the code they came
+## from: after a change to any of PACKED they are made afresh, as they are without the file, until it is run again).
+const PACK := "res://assets/foe_parts.res"
+const PACKED: Array[String] = ["res://scripts/world/foe_kit.gd", "res://scripts/gen/mesh_kit.gd", "res://scripts/world/foe_doorman.gd",
+	"res://scripts/world/foe_huffer.gd", "res://scripts/world/foe_hark.gd", "res://scripts/world/foe_gloam.gd", "res://scripts/world/foe_sinker.gd",
+	"res://scripts/world/foe_dropnest.gd", "res://scripts/world/foe_twigling.gd", "res://scripts/world/foe_skimmer.gd",
+	"res://scripts/world/shore_foe_lodger.gd"]
 static var _puff_mat: StandardMaterial3D
 static var _blot_mesh: QuadMesh
 
@@ -115,6 +124,25 @@ static func hold(e: Variant, on: bool) -> void:
 		n.set("dormant", on)
 	else:
 		n.set_physics_process(not on)
+	if n is FoeKit and n.is_inside_tree():
+		# one still waiting in its room is only drawn from the next room or so, and casts no shadow yet: a dungeon's
+		# worth of them, each of a few dozen pieces, would be drawn from everywhere else too, and into every lamp's shadow
+		WorldProps.cull_beyond(n, 40.0 if on else 95.0)
+		_shadows(n, not on)
+
+
+static func _shadows(n: Node, on: bool) -> void:
+	if n is GeometryInstance3D:
+		var g := n as GeometryInstance3D
+		if not on:
+			if not g.has_meta("cast"):
+				g.set_meta("cast", g.cast_shadow)
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif g.has_meta("cast"):
+			g.cast_shadow = g.get_meta("cast")
+			g.remove_meta("cast")
+	for c in n.get_children():
+		_shadows(c, on)
 
 
 func who() -> EmberPlayer:
@@ -561,6 +589,12 @@ static func bit(m: Mesh, pos: Vector3, scl: Vector3, rot: Vector3, c: Color, c2:
 ## blotched all over, since the shader's own grain is pinned to the world and would crawl over a thing
 ## that moves. Made once per id.
 static func shape(id: String, make: Callable, grime: float = 0.32, freq: float = 3.5) -> Mesh:
+	if not _pack_read:
+		_pack_read = true
+		if ResourceLoader.exists(PACK):
+			var pack: Resource = load(PACK)
+			if pack_mark() in ["exported", pack.get_meta("mark", "")]:
+				_shapes.merge(pack.get_meta("shapes", {}))
 	if _shapes.has(id):
 		return _shapes[id]
 	var noise := FastNoiseLite.new()
@@ -625,6 +659,14 @@ static func shape(id: String, make: Callable, grime: float = 0.32, freq: float =
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 	_shapes[id] = mesh
 	return mesh
+
+
+## What the ready-made shapes depend on.
+static func pack_mark() -> String:
+	var all := ""
+	for f: String in PACKED:
+		all += FileAccess.get_file_as_string(f)
+	return "exported" if all == "" and OS.has_feature("template") else str(hash(all))
 
 
 ## A round lump, a little uneven.

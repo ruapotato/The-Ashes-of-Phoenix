@@ -575,7 +575,7 @@ func _build_fledge() -> void:
 	litter(r, 26, 8, Color(1.0, 0.80, 0.52))
 	dress_room("fledge", 5, [spot("fledge", 270, 0)])
 	pots([Vector3(-6.6, 0, -23.0), Vector3(-7.0, 0, -24.2)])
-	_pack("fledge", "fledge", [["m", Vector3(-3, 3.4, -28)], ["m", Vector3(3, 4.0, -30)], ["d", Vector3(0, 0.1, -29)]])
+	_pack("fledge", "fledge", [["u", Vector3(-3, 0.2, -26)], ["m", Vector3(3, 4.0, -30)], ["d", Vector3(0, 0.1, -29)]])
 
 
 # ====================================================================== the vent hall
@@ -707,7 +707,7 @@ func _build_slats() -> void:
 	fluff(Vector3(24.6, y - 4.0, -24.0), 1.3, 61)
 	fluff(Vector3(28.6, y - 4.0, -30.6), 1.6, 62)
 	dress_room("slats", 6, [Vector3(43, 0, -27), Vector3(27, 0, -36)])
-	_pack("slats", "slats", [["c", Vector3(39.0, y + 0.3, -24.6)], ["c", Vector3(37.0, y + 0.3, -31.4)]])
+	_pack("slats", "slats", [["c", Vector3(39.0, y + 0.3, -24.6)], ["u", Vector3(37.0, y + 0.2, -31.4)]])
 	_say("slats", "Flick: \"There are bars on that side and bars on this side, and wind in between.\"")
 
 
