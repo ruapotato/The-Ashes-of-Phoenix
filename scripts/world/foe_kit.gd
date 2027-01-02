@@ -125,9 +125,24 @@ static func hold(e: Variant, on: bool) -> void:
 	else:
 		n.set_physics_process(not on)
 	if n is FoeKit and n.is_inside_tree():
-		# one still waiting in its room is only drawn from the next room or so: a dungeon's worth of them, each of a
-		# few dozen pieces, would be drawn from everywhere else too
+		# one still waiting in its room is only drawn from the next room or so, and casts no shadow yet: a dungeon's
+		# worth of them, each of a few dozen pieces, would be drawn from everywhere else too, and into every lamp's shadow
 		WorldProps.cull_beyond(n, 40.0 if on else 95.0)
+		_shadows(n, not on)
+
+
+static func _shadows(n: Node, on: bool) -> void:
+	if n is GeometryInstance3D:
+		var g := n as GeometryInstance3D
+		if not on:
+			if not g.has_meta("cast"):
+				g.set_meta("cast", g.cast_shadow)
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif g.has_meta("cast"):
+			g.cast_shadow = g.get_meta("cast")
+			g.remove_meta("cast")
+	for c in n.get_children():
+		_shadows(c, on)
 
 
 func who() -> EmberPlayer:
