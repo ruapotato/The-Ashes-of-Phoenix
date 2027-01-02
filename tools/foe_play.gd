@@ -4,7 +4,7 @@ extends RefCounted
 ## play the dungeons and tools/test_fights share it, so there is one idea of how each is beaten.
 ##   const FoePlay := preload("res://tools/foe_play.gd")
 ##   if FoePlay.handles(foe): var m: Dictionary = FoePlay.step(foe, ember)
-## m: aim (a way along the ground), fwd, block, atk, jump; flare (frames to hold the wand for a burst, 0 for none),
+## m: aim (a way along the ground), fwd, block, atk, jump (then atk in the air: a jump strike); flare (frames to hold the wand for a burst, 0 for none),
 ## ash (turn to ash now).
 ## Cinderlings, moths and the elites (tools/elite_play.gd) are left to the bot itself.
 
@@ -67,6 +67,11 @@ static func step(t: Node3D, ember: EmberPlayer) -> Dictionary:
 		var g := t as FoeGloam
 		if g.state in ["up", "pinned", "rise"]:
 			m["atk"] = dist < 2.2 and off(ember, d) < 0.8
+		elif g.state == "tell" and dist < FoeGloam.GRAB + 0.4:
+			# it has stopped under her and gathers itself: out of its reach before it stands up
+			m["aim"] = -d if dist > 0.1 else ember.global_basis.z
+			m["fwd"] = true
+			m["atk"] = false
 		else:
 			m["atk"] = false
 			if dist < 3.4 and ember._flare_cd <= 0.0 and ember.is_on_floor() and GameState.has_item("wand"):
@@ -106,15 +111,24 @@ static func step(t: Node3D, ember: EmberPlayer) -> Dictionary:
 		m["block"] = ember.swimming and sk.state in ["line", "dash"]       # under, and it goes over
 	elif t is ShoreFoeLodger:
 		var l := t as ShoreFoeLodger
-		if l.state in ["tumbled", "spent"]:
+		if l.state == "tumbled":
 			m["atk"] = dist < 2.1 and off(ember, d) < 0.8
 		elif l.state == "idle":
 			pass                     # walk up and knock: it wakes
-		else:
-			# its claw is a door: take the snatch on the shield and it goes over on its lid
-			m["block"] = dist < 4.5
-			m["fwd"] = dist > 2.6 or off(ember, d) > 0.35
+		elif not ember.is_on_floor():
+			# in the air over it: the blade comes down on the rim, and over it goes
+			m["atk"] = ember.jump_attack == 0 and off(ember, d) < 0.9
+			m["fwd"] = true
+		elif l.state in ["wind", "snatch"] and dist < 3.6:
+			# the claw is coming: a shield only sends it back, but it spares her a heart
+			m["block"] = true
+			m["fwd"] = off(ember, d) > 0.35
 			m["atk"] = false
+		else:
+			# its claw is a door and its sides are a bucket: come down on it from above
+			m["atk"] = false
+			m["fwd"] = dist > 2.2 or off(ember, d) > 0.3
+			m["jump"] = dist < 2.9 and off(ember, d) < 0.3 and ember.jump_attack == 0
 	elif t is FoeDropnest:
 		var st2: String = (t as FoeDropnest).state
 		if st2 == "dazed":

@@ -136,6 +136,8 @@ func kill_all(rounds: int = 12) -> void:
 				any = true
 				if e is FoeElite:
 					(e as FoeElite).put_down(ember)
+				elif e is ShoreFoeLodger and (e as ShoreFoeLodger).state != "tumbled":
+					(e as ShoreFoeLodger)._over()        # a lodger is cut only once it is on its lid (a jump strike does that)
 				else:
 					e.take_hit(ember, 2)
 		if not any:

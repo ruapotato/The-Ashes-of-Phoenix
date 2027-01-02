@@ -158,6 +158,8 @@ func foes() -> Array:
 		var x := n as Node3D
 		if x == null or x.is_queued_for_deletion() or not main.area.is_ancestor_of(x) or typeof(x.get("hp")) != TYPE_INT or int(x.get("hp")) <= 0:
 			continue
+		if x.get_meta("held", false):
+			continue            # waiting, still, in a room she has not walked into: that room's fight, not this one
 		var d: Vector3 = x.global_position - ember.global_position
 		if absf(d.y) < 6.0 and flat(d).length() < 17.0 and sees(x) and not FoePlay.leave_be(x, ember):
 			out.append(x)
