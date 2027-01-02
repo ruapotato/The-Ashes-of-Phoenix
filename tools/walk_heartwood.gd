@@ -236,6 +236,10 @@ func fight_step(t: Node3D) -> void:
 		if t is Cinderling and dist < 1.6 and not (t as CharacterBody3D).is_on_floor():
 			block = true
 			atk = false
+	# not over a brink after something (the Shaft's ring runs round a drop to the works)
+	var ahead := Vector3(-sin(rig.yaw), 0, -cos(rig.yaw))
+	if fwd and ember.is_on_floor() and not _floor_at(ember.global_position + ahead * 0.9):
+		fwd = false
 	hold("move_forward", fwd)
 	hold("block", block)
 	for a: String in ElitePlay.TOOLS:
@@ -254,10 +258,14 @@ func fight(r: float, seconds: float = 40.0) -> void:
 	var t0 := frames
 	var cur: int = 0
 	var since := frames
+	var last: Node3D = null
 	while (frames - t0) * DT < seconds and not died:
 		var t: Node3D = nearest(r)
+		if _held.get("egg", false) and is_instance_valid(last) and last is FoeElite and not (last as FoeElite).dying:
+			t = last          # the egg key is down for it: let go now, to turn to something else, and it is a tap (she burns to the egg)
 		if t == null:
 			break
+		last = t
 		if t.get_instance_id() != cur:
 			cur = t.get_instance_id()
 			since = frames
@@ -633,6 +641,8 @@ func _s_threshold() -> bool:
 func _s_ring() -> bool:
 	if not await use("Read", Vector3(-2.5, 0, -18.4)):
 		return false
+	# the pack first (twiglings passing their coal about on the ring are in the way round it), then round the shaft
+	await clear_room()
 	await round_to(150.0)
 	await clear_room()
 	return not died

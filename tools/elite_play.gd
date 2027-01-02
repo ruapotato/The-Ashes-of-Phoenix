@@ -166,6 +166,12 @@ static func _mantis(t: EliteMantis, ember: EmberPlayer, m: Dictionary) -> void:
 			m["block"] = false
 		return
 	var from_egg: Vector3 = flat(ember.global_position - egg.global_position)
+	if egg.afloat:
+		# it has gone into sap or water and drifts off: call it back to her hand rather than be born out of it there
+		m["egg"] = true
+		m["fwd"] = false
+		m["block"] = false
+		return
 	if t.state == "cradle":
 		if from_egg.length() > 1.9:
 			m["egg"] = tap()
@@ -188,10 +194,11 @@ static func _mantis(t: EliteMantis, ember: EmberPlayer, m: Dictionary) -> void:
 
 ## Would an egg set down at her feet float (and drift off on a current)?
 static func _afloat_here(ember: EmberPlayer) -> bool:
-	var p: Vector3 = ember.global_position
-	for a: Node in ember.get_tree().get_nodes_in_group("swim_area"):
-		if not a.is_queued_for_deletion() and a.has_method("water_level") and float(a.call("water_level", p)) > p.y - 0.1:
-			return true
+	var f: Vector3 = Vector3(ember.global_basis.z.x, 0, ember.global_basis.z.z).normalized()
+	for p: Vector3 in [ember.global_position, ember.global_position + f * 0.7, ember.global_position + f * 1.4]:
+		for a: Node in ember.get_tree().get_nodes_in_group("swim_area"):
+			if not a.is_queued_for_deletion() and a.has_method("water_level") and float(a.call("water_level", p)) > p.y - 0.1:
+				return true
 	return false
 
 
