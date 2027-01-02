@@ -37,6 +37,15 @@ func _frames(n: int) -> void:
 		await get_tree().physics_frame
 
 
+## The camera has gone to show what has just opened: the door only moves when it is done looking (as in play).
+func _reveals() -> void:
+	var k := 0
+	while Reveal.busy > 0 and k < 900:
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+		k += 1
+
+
 func _shot(file: String) -> void:
 	GameState.clear_all_messages()
 	await _frames(2)
@@ -71,7 +80,8 @@ func fresh() -> void:
 
 func kill_small() -> void:
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is Warden or e is ForgeBoss or not is_instance_valid(e):
+		# (a room's pack waits there, still, before she walks in: it is not in the way yet, and it is the next test's)
+		if e is Warden or e is ForgeBoss or not is_instance_valid(e) or (e as Node).get_meta("held", false):
 			continue
 		if e is FoeElite:
 			(e as FoeElite).put_down(ember)
@@ -767,6 +777,7 @@ func _run() -> void:
 	await _frames(80)
 	ok("set-piece: three waves fought, then the pit unseals", f.pit_state == 2 and waves_seen == 3 and f._pit_out.position.y < -1.0 and f._pit_in.position.y < -1.0, "waves %d" % waves_seen)
 	GameState.clear_all_messages()
+	await _reveals()
 	# the fire walk
 	fresh()
 	hearts_before = GameState.hearts

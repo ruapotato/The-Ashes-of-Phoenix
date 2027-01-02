@@ -34,6 +34,12 @@ func _ready() -> void:
 func _frames(n: int) -> void:
 	for i in n:
 		await get_tree().physics_frame
+	# the camera has gone to show what has just opened: the door only moves when it is done looking (as in play)
+	var k := 0
+	while Reveal.busy > 0 and k < 900:
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+		k += 1
 
 
 func check(what: String, ok: bool, note: String = "") -> void:
@@ -77,7 +83,8 @@ func kill_all(dmg: int = 2) -> void:
 	for round_ in 12:
 		var any := false
 		for e in get_tree().get_nodes_in_group("enemy"):
-			if is_instance_valid(e) and not e is Warden:
+			# (a room's foes wait there, still, before she walks in: they belong to that room's test, not this one)
+			if is_instance_valid(e) and not e is Warden and not (e as Node).get_meta("held", false):
 				any = true
 				if e is FoeElite:
 					(e as FoeElite).put_down(ember)
@@ -384,7 +391,7 @@ func _run() -> void:
 	await _frames(70)
 	GameState.clear_all_messages()
 	f = s.fight("roost")
-	check("the roost seals; a Cinder Brute (7 hp) stands in it", int(f["state"]) == 1 and is_instance_valid(s._brute) and s._brute.hp == 7 and not door_open(s._lock2) and not door_open(s._door_roost_exit))
+	check("the roost seals; a Cinder Brute (7 hp) stands in it", int(f["state"]) == 1 and is_instance_valid(s._brute) and s._brute.hp == 7 and not door_open(s._lock2) and not door_open(s._door_roost_exit), "state %d, brute %s hp %s, lock2 open %s, exit open %s" % [int(f["state"]), is_instance_valid(s._brute), s._brute.hp if is_instance_valid(s._brute) else -1, door_open(s._lock2), door_open(s._door_roost_exit)])
 	await shot(Vector3(27.0, 0.1, -44.38), 0.0, -0.2)
 	for i in 4:
 		s._brute.take_hit(ember, 1)
@@ -689,7 +696,8 @@ func _run() -> void:
 		await _frames(1)
 	await _frames(40)
 	GameState.clear_all_messages()
-	check("dying to the boss is not a soft-lock: she rises in the gallery, door open, fight reset", ember.global_position.z > -100.0 and int(f["state"]) == 0 and door_open(s._boss_door) and get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e is Warden and not e.is_queued_for_deletion()).is_empty(), "at %s" % ember.global_position)
+	# (the Sentinel stands in its hall again, still, as it did before she first walked in: that is the fight reset)
+	check("dying to the boss is not a soft-lock: she rises in the gallery, door open, fight reset", ember.global_position.z > -100.0 and int(f["state"]) == 0 and door_open(s._boss_door) and get_tree().get_nodes_in_group("enemy").filter(func(e: Node) -> bool: return e is Warden and not e.is_queued_for_deletion() and not e.get_meta("held", false)).is_empty(), "at %s" % ember.global_position)
 	tp(Vector3(0.0, 0.1, -111.36))
 	await _frames(70)
 	GameState.clear_all_messages()

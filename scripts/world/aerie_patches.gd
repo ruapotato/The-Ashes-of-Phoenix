@@ -3,23 +3,28 @@ extends CharacterBody3D
 ## OLD PATCHES - a practice kite, let up a hundred years ago and never wound in. More patch than kite by now. It has a
 ## painted face, a tail of bows, and a line that runs to a winch on the floor.
 ##
-## It can only fly where the wind goes up, and so can Ember. One of the loft's four vents blows at a time.
-##   It circles over her head, out of reach of a sword. Then its line hums and its nose comes round (the tell), and it
-##   stoops. A raised shield turns it on its back; a step aside, and it sticks its nose in the floor. Either way it can be
-##   hit while it is down. Better: ride the wind up past it, and come down on it from above. That is worth twice.
+## It rides the wind off the loft's four vents, one blowing at a time.
+##   It circles over her head, out of reach of a sword, and a sword only makes the cloth billow. Then its line hums and
+##   its nose comes round (the tell), and it stoops: a raised shield or a step aside, and it climbs away again.
+##   But it is still on its line, and the line is still on the winch. Each knock on the winch takes a turn of line in:
+##   the drum clacks round, and the kite circles lower and closer. Three turns and it is hauled down on the floor,
+##   tangled in its own line, and can be cut - until it tears free and the line runs out again. Left alone, the winch
+##   slips back a turn now and then.
 ## Half gone, it stoops twice running, and drags its tail round the floor in between.
 
 signal died
 
-const MAX_HP := 14
+const MAX_HP := 9
 const HIGH := 4.4
 const RING := 7.8
+const TURNS := 3               # knocks on the winch that bring it down
+const SLIP := 6.0              # seconds before the winch, left alone, lets a turn go
 
 var hp: int = MAX_HP
 var music_cue := "combat"
 var home := Vector3.ZERO
 var vents: Array[AerieKit.Vent] = []
-var state := "wake"            # wake, circle, aim, stoop, stuck, felled, rise, gone
+var state := "wake"            # wake, circle, aim, stoop, rise, haul, tangled, gone
 var felled := 0                # for tests
 var turned := 0
 var stuck_n := 0
@@ -29,6 +34,7 @@ var _a := -PI * 0.5
 var _hurt := 0.0
 var _dealt := 0
 var _again := false
+var _second := false
 var _hit := false
 var _dir := Vector3.DOWN
 var _vent := 0
@@ -45,6 +51,11 @@ var _mark: MeshInstance3D
 var _shade: MeshInstance3D            # where it is, for anyone looking at the floor
 var _shape: CollisionShape3D
 var _sweep := 0.0
+var turns := 0                 # line taken in
+var reeled := 0                # times it has been hauled down (for tests)
+var _slip := 0.0
+var _drum := 0.0               # how far the drum has still to go round
+var _crank: Node3D
 
 
 func _init() -> void:
@@ -128,6 +139,23 @@ func _init() -> void:
 	FoeKit.part(_winch, MeshKit.column([[-0.35, 0.34, 0.34], [-0.30, 0.34, 0.34], [-0.28, 0.17, 0.17], [0.28, 0.17, 0.17], [0.30, 0.34, 0.34], [0.35, 0.34, 0.34]], 16), spar, Vector3(0, 0.55, 0), Vector3.ONE, Vector3(0, 0, PI * 0.5))
 	for sx: float in [-1.0, 1.0]:
 		FoeKit.part(_winch, MeshKit.tube(PackedVector3Array([Vector3(sx * 0.42, 0, 0.35), Vector3(sx * 0.42, 0.58, 0), Vector3(sx * 0.42, 0, -0.35)]), [0.07, 0.06, 0.07], 6), spar)
+	# the drum turns on its axle, with a crank on the end of it and a pawl that clacks
+	_crank = FoeKit.pivot(_winch, Vector3(0, 0.55, 0))
+	var iron := Mats.toon(Color(0.30, 0.30, 0.33), {"outline": 0.01, "spec": 0.5})
+	FoeKit.part(_crank, MeshKit.tube(PackedVector3Array([Vector3(0.36, 0, 0), Vector3(0.60, 0, 0)]), [0.035, 0.035], 6), iron)
+	FoeKit.part(_crank, MeshKit.tube(PackedVector3Array([Vector3(0.60, 0, 0), Vector3(0.60, 0, -0.34), Vector3(0.78, 0, -0.34)]), [0.03, 0.03, 0.04], 6), iron)
+	for k in 6:          # spokes on the drum's cheeks, to be seen going round
+		var a: float = TAU * k / 6.0
+		FoeKit.part(_crank, MeshKit.tube(PackedVector3Array([Vector3(0.31, 0, 0), Vector3(0.31, sin(a) * 0.30, cos(a) * 0.30)]), [0.025, 0.02], 4), iron)
+	var knock := Crank.new()
+	knock.kite = self
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(1.5, 0.9, 0.9)
+	cs.shape = bx
+	cs.position.y = 0.5
+	knock.add_child(cs)
+	_winch.add_child(knock)
 	_shade = AerieLull.shade_under(0.70)
 	add_child(_shade)
 	_mark = FoeKit.blot(Color(0.86, 0.14, 0.05, 0.9))
@@ -148,35 +176,43 @@ func _ready() -> void:
 
 
 func open_() -> bool:
-	return state in ["stuck", "felled"]
+	return state == "tangled"
 
 
 func take_hit(from: Node3D, dmg: int) -> void:
 	if hp <= 0 or _hurt > 0.0 or state in ["wake", "gone"]:
 		return
 	_hurt = 0.26
-	if state in ["circle", "aim"]:
-		if from.global_position.y > global_position.y + 0.15:
-			# from above: that is how you take the wind out of a kite
-			felled += 1
-			_strike(dmg)
-			if hp > 0:
-				state = "felled"
-				_timer = 3.2
-				_dealt = 0
-				_mark.visible = false
-				Sfx.play("swing", -2.0, 0.4)
-		else:
-			Sfx.play("rustle", -6.0, 0.7)
-			if not _hinted:
-				_hinted = true
-				GameState.show_message("Flick: \"The cloth just flaps away!\"")
+	if not open_():
+		Sfx.play("rustle", -6.0, 0.7)
+		if not _hinted:
+			_hinted = true
+			GameState.show_message("Flick: \"The cloth just flaps away!\"")
 		return
-	if open_():
-		_strike(dmg)
-		_dealt += dmg
-		if hp > 0 and _dealt >= 3:
-			_timer = minf(_timer, 0.2)
+	_strike(dmg)
+	_dealt += dmg
+	if hp > 0 and _dealt >= 3:
+		_timer = minf(_timer, 0.2)
+
+
+## The winch has been knocked round: a turn of line comes in.
+func wind_in() -> void:
+	if hp <= 0 or state in ["wake", "gone", "tangled"]:
+		return
+	turns = mini(turns + 1, TURNS)
+	_slip = SLIP
+	_drum += 1.0
+	Sfx.play("block", -5.0, 1.4)
+	Sfx.play("step_wood", -4.0, 1.9)
+	FoeKit.puff_in(get_parent(), _winch.global_position + Vector3(0.5, 0.6, 0), Color(0.85, 0.75, 0.55), 6, 1.6, 0.1)
+	if turns >= TURNS:
+		# hauled in the last of the way, whatever it was doing
+		reeled += 1
+		state = "haul"
+		_timer = 0.9
+		_hit = true
+		_mark.visible = false
+		Sfx.play("swing", -2.0, 0.45)
 
 
 func _strike(dmg: int) -> void:
@@ -214,6 +250,16 @@ func _physics_process(delta: float) -> void:
 	_vent_t -= delta
 	if _vent_t <= 0.0:
 		_blow((_vent + 1) % maxi(1, vents.size()))
+	if turns > 0 and not state in ["haul", "tangled"]:
+		_slip -= delta
+		if _slip <= 0.0:
+			turns -= 1
+			_slip = SLIP
+			_drum -= 1.0
+			Sfx.play("step_wood", -8.0, 0.8)
+	var spin: float = clampf(_drum, -1.0, 1.0) * 7.0 * delta
+	_drum -= spin / 7.0 * (1.0 if absf(_drum) > 0.001 else 0.0)
+	_crank.rotation.x += spin * 1.6
 	var to: Vector3 = ember.global_position - global_position
 	var half: bool = hp <= MAX_HP / 2
 	var pitch := 0.0
@@ -226,8 +272,8 @@ func _physics_process(delta: float) -> void:
 				state = "circle"
 				_timer = 3.4
 		"circle":
-			_a += delta * (0.95 if not half else 1.2)
-			var want: Vector3 = home + Vector3(cos(_a) * RING, HIGH + 0.4 * sin(_t * 1.7), sin(_a) * RING)
+			_a += delta * (0.95 if not half else 1.2) * (1.0 + 0.25 * turns)
+			var want: Vector3 = home + Vector3(cos(_a) * _ring(), _high() + 0.4 * sin(_t * 1.7), sin(_a) * _ring())
 			_face(want - global_position, 5.0, delta)
 			global_position = global_position.lerp(want, 1.0 - exp(-4.0 * delta))
 			roll = -0.35
@@ -241,13 +287,13 @@ func _physics_process(delta: float) -> void:
 			_face(to, 9.0, delta)
 			pitch = 0.55
 			beat = 0.03
-			global_position.y = move_toward(global_position.y, home.y + HIGH + 0.9, delta * 1.6)
+			global_position.y = move_toward(global_position.y, home.y + _high() + 0.9, delta * 1.6)
 			# (it backs off from right over her head: straight down is a blow that no shield can be turned to)
 			var flat := Vector3(to.x, 0, to.z)
 			if flat.length() < 5.0:
 				var away: Vector3 = -flat.normalized() if flat.length() > 0.4 else (home - global_position) * Vector3(1, 0, 1)
 				var next: Vector3 = global_position + away.normalized() * 5.0 * delta
-				if Vector2(next.x - home.x, next.z - home.z).length() < 11.0:
+				if Vector2(next.x - home.x, next.z - home.z).length() < _ring() + 3.2:
 					global_position = next
 				else:
 					global_position += (home - global_position).normalized() * Vector3(1, 0, 1) * 5.0 * delta
@@ -270,35 +316,43 @@ func _physics_process(delta: float) -> void:
 				_hit = got != ""                    # (through ash, or thin air, it goes straight on into the floor)
 				if got == "blocked":
 					turned += 1
-					_drop("felled", 2.6)
-			if state == "stoop" and (global_position.y <= home.y + 0.5 or _timer <= 0.0 or Vector2(global_position.x - home.x, global_position.z - home.z).length() > 12.8):
-				if _hit:
-					state = "rise"
-					_timer = 1.2
-					_mark.visible = false
-				else:
+					_pull_up()
+			if state == "stoop" and (global_position.y <= home.y + 0.7 or _timer <= 0.0 or Vector2(global_position.x - home.x, global_position.z - home.z).length() > 12.8):
+				# into the floor it does not go: the line holds it, and up it climbs
+				if not _hit:
 					stuck_n += 1
-					_drop("stuck", 2.1)
-		"stuck":
-			pitch = 0.9
-			beat = 0.20
-			global_position.y = move_toward(global_position.y, home.y + 0.75, delta * 6.0)
-			roll = 0.12 * sin(_t * 16.0)
-			if _timer <= 0.0:
-				_off()
-		"felled":
+				_pull_up()
+		"haul":
+			# down the last of the line, to the floor by the winch
+			pitch = 0.6
+			beat = 0.3
+			var down: Vector3 = home + (global_position - home) * Vector3(1, 0, 1)
+			down = home + (down - home).limit_length(2.4) + Vector3(0, 0.3, 0)
+			global_position = global_position.move_toward(down, delta * 9.0)
+			if global_position.distance_to(down) < 0.2 or _timer <= 0.0:
+				state = "tangled"
+				_timer = 3.6
+				_dealt = 0
+				Sfx.play("stone", -4.0, 0.8)
+				Sfx.play("rustle", -2.0, 0.6)
+				FoeKit.puff_in(get_parent(), global_position, Color(0.94, 0.84, 0.62), 20, 2.6, 0.2)
+		"tangled":
 			pitch = -0.12
-			roll = 0.05 * sin(_t * 5.0)
-			beat = 0.05
+			roll = 0.10 * sin(_t * 7.0)
+			beat = 0.1
 			global_position.y = move_toward(global_position.y, home.y + 0.32, delta * 9.0)
 			if _timer <= 0.0:
+				# it tears loose, and the line runs out off the drum
+				turns = 0
+				_drum -= float(TURNS)
+				Sfx.play("swing", -3.0, 0.5)
 				_off()
 		"rise":
 			pitch = -0.4
 			beat = 0.35
 			var o: Vector3 = global_position - home
 			_a = atan2(o.z, o.x)
-			var want: Vector3 = home + Vector3(cos(_a) * RING, HIGH, sin(_a) * RING)
+			var want: Vector3 = home + Vector3(cos(_a) * _ring(), _high(), sin(_a) * _ring())
 			global_position = global_position.move_toward(want, delta * 6.0)
 			if global_position.distance_to(want) < 0.4 or _timer < -1.0:
 				state = "circle"
@@ -307,13 +361,31 @@ func _physics_process(delta: float) -> void:
 	_pose(delta, pitch, roll, beat)
 
 
-func _drop(how: String, secs: float) -> void:
-	state = how
-	_timer = secs
-	_dealt = 0
+## How far out, and how high, the line lets it fly now.
+func _ring() -> float:
+	return lerpf(RING, 3.2, float(turns) / TURNS)
+
+
+func _high() -> float:
+	return lerpf(HIGH, 2.3, float(turns) / TURNS)
+
+
+func _pull_up() -> void:
+	state = "rise"
+	_timer = 1.2
 	_mark.visible = false
-	Sfx.play("stone" if how == "stuck" else "swing", -4.0, 0.8)
-	_again = hp <= MAX_HP / 2 and how == "stuck" and not _again
+	# half gone, it comes again straight after, once
+	_again = hp <= MAX_HP / 2 and not _second
+	_second = _again
+
+
+## A knock of the sword on the winch.
+class Crank extends StaticBody3D:
+	var kite: AeriePatches
+
+	func take_hit(_from: Node3D, _dmg: int) -> void:
+		if kite != null and is_instance_valid(kite):
+			kite.wind_in()
 
 
 func _off() -> void:

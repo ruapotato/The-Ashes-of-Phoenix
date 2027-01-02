@@ -1170,48 +1170,63 @@ func _part_other() -> void:
 		if o.state == "reel":
 			break
 	Input.action_release("block")
-	ok("caught on a shield, her arm goes wide", o.state == "reel" and o.parried == 1, o.state)
+	ok("caught on a shield, her cut is turned, and that is all", o.state != "reel" and o.parried == 1 and not o.open_(), o.state)
+	# she copies the egg
+	for i in 300:
+		GameState.clear_all_messages()
+		fresh()
+		await get_tree().physics_frame
+		if o.state == "stand":
+			break
+	o._timer = 9.0
+	await tp(f.BLACK + Vector3(-4.6, 0.05, 0), E, 3)
+	o.global_position = f.BLACK
+	await press("egg")
+	for i in 80:
+		GameState.clear_all_messages()
+		o._timer = 9.0
+		await get_tree().physics_frame
+		if o.grey != null:
+			break
+	ok("she sets down a grey egg of her own a moment after", o.grey != null and is_instance_valid(o.grey), "%s" % o.state)
+	ember.global_position = f.BLACK + Vector3(-7.0, 0.05, 2.0)
+	var grey_at: Vector3 = o.grey.global_position if o.grey != null else Vector3.ZERO
+	await press("egg")
+	for i in 90:
+		GameState.clear_all_messages()
+		o._timer = 9.0
+		await get_tree().physics_frame
+	ok("born out of her egg, she is born out of hers: whole, and by it", o.grey == null and not o.open_() and o.global_position.distance_to(grey_at) < 1.2, "%s %s" % [o.state, o.global_position])
+	await _frames(60)
+	o._timer = 9.0
+	await press("egg")
+	for i in 80:
+		GameState.clear_all_messages()
+		o._timer = 9.0
+		await get_tree().physics_frame
+		if o.grey != null:
+			break
+	var g: HollowOther.GreyEgg = o.grey
+	if g != null:
+		g.take_hit(ember, 1)
+	await _frames(4)
+	ok("her egg breaks to a blade", o.broken == 1 and o.grey == null)
+	ember.global_position = f.BLACK + Vector3(-7.0, 0.05, -2.0)
+	await press("egg")
+	for i in 80:
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+		if o.open_():
+			break
+	ok("and born out of hers now, she burns with nothing to come out of: a heap of ash", o.state == "ashen" and o.ashen_n == 1, o.state)
 	for i in 6:
 		GameState.clear_all_messages()
 		o.take_hit(ember, 1)
 		await _frames(18)
-	ok("three blows to an opening, no more", o.hp == 9, "%d" % o.hp)
-	# what she has never seen
-	for what: String in ["wand", "ash", "egg"]:
-		await _frames(30)
-		for i in 300:
-			GameState.clear_all_messages()
-			fresh()
-			await get_tree().physics_frame
-			if o.state == "stand":
-				break
-		o._timer = 4.0
-		var d := Vector3(-4.6, 0.05, 0)
-		await tp(f.BLACK + d, E, 3)
-		o.global_position = f.BLACK
-		o._timer = 6.0
-		match what:
-			"wand":
-				await press("flare", 2)
-				await _frames(16)
-			"ash":
-				rig.yaw = E
-				await press("ash")
-				Input.action_press("move_forward")
-				await _frames(34)
-				Input.action_release("move_forward")
-			"egg":
-				await press("egg")
-				await _frames(8)
-				ember.global_position = f.BLACK + Vector3(2.5, 0.05, 2.0)
-				o._timer = 6.0
-				await press("egg")
-				await _frames(34)
-		ok("the %s fools her" % what, int(o.fooled.get(what, 0)) >= 1, "%s %s" % [o.state, str(o.fooled)])
-		GameState.clear_all_messages()
-		await _frames(100)
-		if egg() != null:
-			egg().take_back()
+	ok("four blows to an opening, no more", o.hp == 8, "%d" % o.hp)
+	await _frames(200)
+	if egg() != null:
+		egg().take_back()
 	# dying in every part of it
 	for part in 3:
 		o.stage = part + 1
@@ -1232,7 +1247,7 @@ func _part_other() -> void:
 		GameState.clear_all_messages()
 	o.stage = 3
 	o.hp = 1
-	o.state = "spent"
+	o.state = "ashen"
 	o._timer = 5.0
 	o._dealt = 0
 	await _frames(20)

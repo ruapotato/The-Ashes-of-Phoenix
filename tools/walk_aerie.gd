@@ -1099,44 +1099,36 @@ func _s_dry() -> bool:
 			await tick()
 			continue
 		hold("attack", false)
-		if b.state in ["aim", "stoop"] and p.y < f.DRY.y + 1.5:
+		hold("jump", false)
+		if b.state in ["aim", "stoop"]:
 			# shield up, and look it in the eye
-			hold("jump", false)
 			steer(d)
 			hold("block", true)
 			hold("move_forward", err(d) > 0.10)
 			await tick()
 			continue
 		hold("block", false)
-		# otherwise get up on whichever wind is blowing, and above it
-		var v: Vector3 = f.dry_vents[b._vent].global_position
-		if p.y > b.global_position.y + 1.4 and b.state == "circle" and d.length() < 3.6 and not ember.is_on_floor():
-			steer(d)
+		# otherwise knock the winch round, a turn at a time, and haul it in
+		var dw: Vector3 = flat(b._winch.global_position)
+		if dw.length() > 1.7:
+			steer(dw)
 			hold("move_forward", true)
-			if d.length() < 2.4:
-				hold("jump", false)
-				hold("attack", true)
-				await tick()
-				hold("attack", false)
-				for i in 40:
-					await tick()
-					if ember.is_on_floor():
-						break
-				continue
 		else:
-			var dv: Vector3 = flat(v)
-			steer(dv)
-			hold("move_forward", dv.length() > 0.7)
-			if ember.is_on_floor():
-				hold("jump", dv.length() < 1.2 and frames % 30 < 4)
-			else:
-				hold("jump", true)
-		_jumped = true
+			steer(dw)
+			hold("move_forward", err(dw) > 0.3)
+			if b.state in ["circle", "rise", "haul"] and err(dw) < 0.5:
+				hold("attack", not _held.get("attack", false))
+		# (half gone, it trails its tail round the floor: over it)
+		if b.hp <= AeriePatches.MAX_HP / 2 and ember.is_on_floor():
+			for k in [4, 5, 6]:
+				var dt: Vector3 = b._tail[k].global_position - p
+				if Vector2(dt.x, dt.z).length() < 1.3 and dt.y < 0.9:
+					hold("jump", true)
 		await tick()
 	release_all()
 	if died:
 		return false
-	print("   Old Patches: %.0f s, %d from above, %d on the shield, %d stuck" % [(frames - t0) * DT, b.felled if is_instance_valid(b) else -1, b.turned if is_instance_valid(b) else -1, b.stuck_n if is_instance_valid(b) else -1])
+	print("   Old Patches: %.0f s, hauled down %d times, %d on the shield" % [(frames - t0) * DT, b.reeled if is_instance_valid(b) else -1, b.turned if is_instance_valid(b) else -1])
 	await wait(2.0)
 	return f.done("patches")
 

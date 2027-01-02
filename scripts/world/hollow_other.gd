@@ -1,17 +1,18 @@
 class_name HollowOther
 extends HollowGirl
 ## THE OTHER ONE. She fights the way Ember did on the first day: sword, shield, a hop to the side, a leap with the blade
-## out, and (later) a pair of wings. Everything she does Ember has done, so everything she does can be read:
-##   - she keeps her shield up, and knows every ordinary cut that comes at it;
-##   - a cut of hers that is caught on a shield throws her arm wide, and she is open;
-##   - a leap that misses sticks her sword in the floor;
-##   - and she has never seen the wand, or the ash, or the egg. Each of them fools her (for a while each time).
+## out, and (later) a pair of wings. She keeps her shield up, and knows every cut that comes at it; a shield turns hers.
+## And she copies. Whatever Ember does with the egg, she does a moment after, with a grey one of her own: sets it down,
+## takes it up - and when Ember burns and is born out of hers, she burns too, and comes out of her own grey egg.
+## Unless it is not there any more. Break her egg first, then be born out of yours: she goes up in the same grey fire,
+## and there is nothing for her to come out of. She lies in a heap of ash, pulling herself together, and can be cut.
 ## Twelve blows, in three parts. Whoever loses to her begins again at the part she had got to.
 
 signal died
 
 const MAX_HP := 12
-const EACH := 3                 # blows to an opening
+const EACH := 4                 # blows to an opening
+const COPY := 0.6               # how long after Ember she does the same
 const PARTS: Array[int] = [12, 8, 4]
 const ARENA := 13.9                 # (she can stand as far out as 15 m: at 12.6 nothing of the Other's reached her by the wall)
 
@@ -40,12 +41,26 @@ var _heard: EmberPlayer
 var _goal := Vector3.ZERO
 var _lure := Vector3.INF
 var _glide := 0.0
+var grey: GreyEgg = null        # her copy of Ember's egg
+var _heap: Node3D
+var broken := 0                 # her eggs broken (for tests)
+var ashen_n := 0                # times she has burned with nothing to come out of (for tests)
+var _copy := ""                 # what she is about to copy
+var _copy_t := 0.0
 
 
 func _init() -> void:
 	super()
 	add_to_group("enemy")
 	model.set_grip(true, true)
+	# what she is for a while when she has burned with nothing to come out of: a heap of grey ash, with her sword in it
+	_heap = Node3D.new()
+	_heap.visible = false
+	add_child(_heap)
+	var ash := Mats.toon(Color(0.58, 0.60, 0.66), {"outline": 0.01, "grain": 0.5})
+	WorldProps.part(_heap, WorldProps.mesh("other_heap", func() -> Mesh: return MeshKit.blob(31, 0.5, 2.2, 0.35)), ash, Vector3(0, 0.18, 0), Vector3(0.75, 0.42, 0.7))
+	WorldProps.part(_heap, WorldProps.mesh("other_heap2", func() -> Mesh: return MeshKit.blob(37, 0.5, 2.0, 0.4)), ash, Vector3(0.25, 0.36, -0.1), Vector3(0.38, 0.3, 0.36))
+	WorldProps.part(_heap, MeshKit.round_box(Vector3(0.05, 0.9, 0.012), 0.01, 0.01, 3), Mats.toon(Color(0.70, 0.72, 0.78), {"outline": 0.01, "spec": 0.8}), Vector3(-0.2, 0.55, 0.15), Vector3.ONE, Vector3(0.3, 0, -0.25))
 	_mark = FoeKit.blot(Color(0.6, 0.72, 1.0, 0.5))
 	_mark.visible = false
 	add_child(_mark)
@@ -67,6 +82,12 @@ func reset() -> void:
 	_dealt = 0
 	_mark.visible = false
 	_lure = Vector3.INF
+	_copy = ""
+	if grey != null and is_instance_valid(grey):
+		grey.queue_free()
+	grey = null
+	_heap.visible = false
+	model.visible = true
 	model.release()
 	global_position = home + Vector3(0, 0.02, 0)
 	velocity = Vector3.ZERO
@@ -80,7 +101,7 @@ func _go(s: String, t: float) -> void:
 
 
 func open_() -> bool:
-	return state in ["spent", "stuck", "reel", "lost", "startled"]
+	return state == "ashen"
 
 
 func _least() -> int:
@@ -91,12 +112,9 @@ func take_hit(from: Node3D, dmg: int) -> void:
 	if hp <= 0 or state in ["sleep", "over"] or _hurt > 0.0:
 		return
 	var to: Vector3 = flat(from.global_position - global_position) if from != null else Vector3.ZERO
-	var far: bool = to.length() > 2.7 and from is EmberPlayer
 	_hurt = 0.22
 	if not open_():
-		if far and not _cd.has("wand") and state in ["stand", "swing_up", "leap_up", "hop"]:
-			_fool("wand", "startled", 2.0, 7.0, "She looks at the smoke on her sleeve. She has never seen that move before.")
-		elif state in ["air", "dive"]:
+		if state in ["air", "dive", "gone"]:
 			return
 		else:
 			Sfx.play("block", -4.0, 0.9)
@@ -120,18 +138,6 @@ func take_hit(from: Node3D, dmg: int) -> void:
 		_timer = minf(_timer, 0.3)
 
 
-func _fool(what: String, s: String, t: float, again: float, says: String) -> void:
-	_cd[what] = again
-	fooled[what] = int(fooled.get(what, 0)) + 1
-	_dealt = 0
-	_mark.visible = false
-	model.release()
-	_go(s, t)
-	if not _hints.has(what):
-		_hints[what] = true
-		GameState.show_message(says)
-
-
 func _over() -> void:
 	state = "over"
 	_timer = 3.4
@@ -140,24 +146,82 @@ func _over() -> void:
 	_mark.visible = false
 	model.release()
 	model.tired = true
+	_heap.visible = false
+	model.visible = true
 	died.emit()
 
 
+## One of her cuts caught on a shield: she takes a step back, and that is all.
 func _on_blocked() -> void:
 	if state == "swing":
 		parried += 1
-		_dealt = 0
-		_go("reel", 1.9)
-		Sfx.play("ring", -4.0, 0.9)
-		if not _hints.has("reel"):
-			_hints["reel"] = true
-			GameState.show_message("Flick: \"She missed! Hit her now!\"")
+		velocity -= global_basis.z * 3.0
 
 
+## Ember has done something with her egg: in a moment, so will she.
 func _on_egg(what: String) -> void:
-	if what == "hatched" and state in ["stand", "hop", "swing_up", "swing", "leap_up"] and not _cd.has("egg"):
-		_lure = _goal
-		_fool("egg", "lost", 3.4, 8.0, "She is still looking at the copy you left behind. She walks around it and pokes it with her sword.")
+	if state in ["sleep", "over"]:
+		return
+	_copy = what
+	_copy_t = COPY
+
+
+## What Ember did with the egg, done again by her, with her own.
+func _do_copy(ember: EmberPlayer) -> void:
+	var what: String = _copy
+	_copy = ""
+	match what:
+		"set":
+			if grey != null and is_instance_valid(grey):
+				return
+			grey = GreyEgg.new()
+			grey.other = self
+			get_parent().add_child(grey)
+			var f: Vector3 = global_basis.z
+			f.y = 0.0
+			grey.global_position = Vector3(global_position.x, home.y, global_position.z) + f.normalized() * 0.62 + Vector3(0, 0.03, 0)
+			model.play("use")
+			Sfx.play("pickup", -10.0, 1.1)
+		"taken":
+			if grey != null and is_instance_valid(grey):
+				grey.queue_free()
+			grey = null
+			model.play("use")
+		"hatched":
+			# the same grey fire, where she stands
+			FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.9, 0), Color(0.70, 0.74, 0.82), 30, 3.6, 0.2)
+			Sfx.play("flare", -6.0, 0.55)
+			model.release()
+			_mark.visible = false
+			if grey != null and is_instance_valid(grey):
+				# out of her own egg, with a gust of grey that pushes whoever is close away
+				var at: Vector3 = grey.global_position
+				grey.queue_free()
+				grey = null
+				global_position = at + Vector3(0, 0.02, 0)
+				velocity = Vector3.ZERO
+				FoeKit.puff_in(get_parent(), at + Vector3(0, 0.6, 0), Color(0.70, 0.74, 0.82), 30, 3.6, 0.2)
+				Sfx.play("flame", -6.0, 0.7)
+				var off: Vector3 = flat(ember.global_position - at)
+				if off.length() < 2.6 and not ember.untouchable():
+					ember.velocity = off.normalized() * 7.0 + Vector3(0, 3.0, 0)
+				_go("stand", 0.9)
+			else:
+				# nothing to come out of: she falls in, a heap of grey ash, and has to gather herself
+				ashen_n += 1
+				_dealt = 0
+				_go("ashen", 3.8)
+				Sfx.play("rustle", -2.0, 0.5)
+				Sfx.play("stone", -8.0, 0.6)
+
+
+func _egg_broken() -> void:
+	broken += 1
+	grey = null
+	# she feels it
+	if state in ["stand", "hop"]:
+		turn(flat(global_position - home), 3.0, 0.1)
+	Sfx.play("wisp", -6.0, 1.3)
 
 
 func _physics_process(delta: float) -> void:
@@ -192,10 +256,11 @@ func _physics_process(delta: float) -> void:
 	var go := Vector3.ZERO
 	var guard := 0.0
 	var grav := 21.0
-	# she cannot follow somebody who comes apart
-	if ember._ash > 0.0 and state in ["stand", "swing_up", "swing", "leap_up"] and to.length() < 3.4 and not _cd.has("ash"):
-		_lure = global_position + (global_position - ember.global_position)
-		_fool("ash", "lost", 2.4, 6.0, "Flick: \"She's looking for you down there! She thinks you fell off! Hit her now!\"")
+	if _copy != "":
+		_copy_t -= delta
+		# (a copy waits until she has her feet under her, and is not down in ash)
+		if _copy_t <= 0.0 and (is_on_floor() or _copy == "hatched") and state != "ashen":
+			_do_copy(ember)
 	match state:
 		"stand":
 			guard = 1.0
@@ -313,6 +378,13 @@ func _physics_process(delta: float) -> void:
 				_dealt = 0
 				stuck_n += 1
 				_go("stuck", 1.9)
+		"ashen":
+			# a heap of grey ash on the black floor, drawing itself back up into her shape
+			model.tired = true
+			go = Vector3.ZERO
+			if _timer <= 0.0:
+				FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.66, 0.68, 0.74), 18, 2.0, 0.24)
+				_up(ember, to)
 		"spent", "stuck", "startled", "reel":
 			model.tired = true
 			if state == "stuck" and _timer > 0.3:
@@ -335,7 +407,7 @@ func _physics_process(delta: float) -> void:
 				_up(ember, to)
 	if not state in ["swing_up", "swing", "lost"]:
 		_swing = -1.0
-	if not state in ["leap_up", "spent", "stuck", "startled", "reel"]:
+	if not state in ["leap_up", "spent", "stuck", "startled", "reel", "ashen"]:
 		model.tired = false
 	if not state in ["air", "dive_up"]:
 		_glide = move_toward(_glide, 0.0, delta * 5.0)
@@ -348,6 +420,15 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var sp: float = flat(velocity).length()
 	model.animate(delta, sp if is_on_floor() else 0.0, not is_on_floor(), velocity.y, _swing, _glide, guard)
+	# down in ash she is a low grey heap that rises back into her shape at the end
+	var low: float = 0.0
+	if state == "ashen":
+		low = minf(smoothstep(0.0, 0.35, 3.8 - _timer), smoothstep(0.0, 0.9, _timer))
+	model.visible = low < 0.5
+	_heap.visible = low > 0.02
+	_heap.scale = Vector3(1.0, maxf(0.05, low), 1.0) * (0.4 + 0.6 * low)
+	if low > 0.5 and fmod(_t, 0.25) < delta:
+		FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.25, 0), Color(0.62, 0.64, 0.70), 4, 0.8, 0.18)
 
 
 func _show_mark(at: Vector3, rad: float, k: float) -> void:
@@ -370,3 +451,39 @@ func _up(ember: EmberPlayer, to: Vector3) -> void:
 		else:
 			GameState.show_message("She is not looking at your sword anymore. She is looking at your face.")
 	_go("stand", 1.5 - 0.25 * stage)
+
+
+
+## Her copy of Ember's egg: grey, and it breaks.
+class GreyEgg extends StaticBody3D:
+	var other: HollowOther
+
+	func _init() -> void:
+		add_to_group("grey_egg")
+		var shell := Mats.toon(Color(0.62, 0.64, 0.70), {"outline": 0.012, "spec": 0.6, "emission": Color(0.10, 0.11, 0.14)})
+		WorldProps.part(self, WorldProps.ball(), shell, Vector3(0, 0.21, 0), Vector3(0.17, 0.22, 0.17))
+		var dark := Mats.toon(Color(0.30, 0.32, 0.38), {"outline": 0.0})
+		for k in 3:
+			WorldProps.part(self, MeshKit.ring(0.16 - 0.03 * absf(k - 1), 0.16 - 0.03 * absf(k - 1), Vector2(0.008, 0.01), 20, 4), dark, Vector3(0, 0.13 + k * 0.08, 0))
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.72, 0.80, 1.0)
+		l.light_energy = 0.6
+		l.omni_range = 2.0
+		l.position.y = 0.3
+		add_child(l)
+		var cs := CollisionShape3D.new()
+		var sp := SphereShape3D.new()
+		sp.radius = 0.26
+		cs.shape = sp
+		cs.position.y = 0.22
+		add_child(cs)
+
+	func take_hit(_from: Node3D, _dmg: int) -> void:
+		if is_queued_for_deletion():
+			return
+		Sfx.play("shatter", -4.0, 1.4)
+		Sfx.play("hit", -6.0, 1.2)
+		FoeKit.puff_in(get_parent(), global_position + Vector3(0, 0.25, 0), Color(0.70, 0.72, 0.78), 22, 2.6, 0.12)
+		if other != null and is_instance_valid(other):
+			other._egg_broken()
+		queue_free()
