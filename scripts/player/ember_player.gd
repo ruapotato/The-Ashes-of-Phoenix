@@ -2317,7 +2317,12 @@ func _physics_process(delta: float) -> void:
 			var kept: Vector3 = Vector3(meant.x, 0.0, meant.z).slide(shut.normalized())
 			velocity.x = kept.x
 			velocity.z = kept.z
-			move_and_collide(kept * delta)       # (and the step she was done out of)
+			# (and the step she was done out of: from a hair above the floor, for the same step has often pressed her a
+			# hair into it, and a move along it from in there is stopped by the floor itself; then down onto it again)
+			var lift: KinematicCollision3D = move_and_collide(Vector3(0, 0.02, 0))
+			var rose: float = 0.02 if lift == null else lift.get_travel().y
+			move_and_collide(kept * delta)
+			move_and_collide(Vector3(0, -rose - 0.001, 0))
 	_wedge_tick(global_position.distance_to(before), due, delta)
 	if (carried == null or is_on_floor()) and _try_grab(dir):
 		return
