@@ -143,6 +143,9 @@ func _tick() -> void:
 		_lost += _last_hearts - GameState.hearts
 		_stage_lost += _last_hearts - GameState.hearts
 		_note("-%d heart at %s (%d left)" % [_last_hearts - GameState.hearts, _where(), GameState.hearts])
+		for e: Node in get_tree().get_nodes_in_group("enemy"):
+			if e is Node3D and (e as Node3D).global_position.distance_to(p) < 5.0:
+				_note("   near: %s %.1f m off, state %s" % [(e.get_script() as Script).get_global_name(), (e as Node3D).global_position.distance_to(p), str(e.get("state"))])
 	_last_hearts = GameState.hearts
 	# thrown somewhere else: a dunking or a respawn
 	if _warp_ok > 0:

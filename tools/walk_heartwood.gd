@@ -190,9 +190,12 @@ func fight_step(t: Node3D) -> void:
 		else:
 			# stand under it to bring it down, and run when it rustles
 			if st == "tell" or st == "drop":
-				var away: Vector3 = Vector3(f.R(f.here).c.x, 0, f.R(f.here).c.z) - ember.global_position
-				if away.length() < 2.0:
-					away = Vector3(1, 0, 0)
+				# straight out from under it; toward the middle of the room if that way there is no floor
+				var away: Vector3 = -d if dist > 0.2 else Vector3(ember.global_basis.x.x, 0, ember.global_basis.x.z)
+				if not _floor_at(ember.global_position + away.normalized() * 1.6):
+					away = Vector3(f.R(f.here).c.x, 0, f.R(f.here).c.z) - ember.global_position
+					if away.length() < 2.0:
+						away = Vector3(1, 0, 0)
 				steer(away)
 			else:
 				fwd = dist > 0.3
@@ -238,6 +241,13 @@ func fight_step(t: Node3D) -> void:
 	for a: String in ElitePlay.TOOLS:
 		hold(a, tools.get(a, false))
 	hold("attack", atk and not _held.get("attack", false))
+
+
+## Floor under a point, within a step of her feet.
+func _floor_at(p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.6, 0), p - Vector3(0, 0.8, 0), 1)
+	q.exclude = [ember.get_rid()]
+	return not ember.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func fight(r: float, seconds: float = 40.0) -> void:

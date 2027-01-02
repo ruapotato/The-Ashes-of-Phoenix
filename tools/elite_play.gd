@@ -155,8 +155,8 @@ static func _mantis(t: EliteMantis, ember: EmberPlayer, m: Dictionary) -> void:
 	var body: Vector3 = flat(t.global_position - ember.global_position)
 	if egg == null:
 		var from_home: Vector3 = flat(ember.global_position - t.home)
-		if from_home.length() > t.roam - 0.5 and t.coming() == "":
-			# out where it will not come for it: in a little first
+		if (from_home.length() > t.roam - 0.5 or _afloat_here(ember)) and t.coming() == "":
+			# out where it will not come for it, or in sap or water that would carry the egg away: in a little first
 			m["aim"] = -from_home
 			m["fwd"] = true
 			m["block"] = false
@@ -184,6 +184,15 @@ static func _mantis(t: EliteMantis, ember: EmberPlayer, m: Dictionary) -> void:
 		m["aim"] = from_egg
 		m["fwd"] = true
 		m["block"] = false
+
+
+## Would an egg set down at her feet float (and drift off on a current)?
+static func _afloat_here(ember: EmberPlayer) -> bool:
+	var p: Vector3 = ember.global_position
+	for a: Node in ember.get_tree().get_nodes_in_group("swim_area"):
+		if not a.is_queued_for_deletion() and a.has_method("water_level") and float(a.call("water_level", p)) > p.y - 0.1:
+			return true
+	return false
 
 
 ## THE FIREDOG: let it go by Rekindle, and put out the coal. Without Rekindle, the slow way: at its sides.
