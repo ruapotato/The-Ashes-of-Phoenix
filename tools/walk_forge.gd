@@ -9,6 +9,7 @@ extends Node
 ##                  things without ash, re-entry, debug_complete (these DO set the scene up by teleport)
 
 const ElitePlay := preload("res://tools/elite_play.gd")
+const FoePlay := preload("res://tools/foe_play.gd")
 const OUT := "res://screens/"
 const DT := 1.0 / 60.0
 const READ_FRAMES := 24
@@ -314,6 +315,9 @@ func _flare_tick() -> void:
 			_flare_plan = ""
 
 
+var _ash_press := 0
+
+
 func req_bolt() -> bool:
 	if _flare_plan != "" or float(ember.get("_flare_cd")) > 0.0:
 		return false
@@ -344,7 +348,7 @@ func _foes() -> Array:
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if not is_instance_valid(e) or (e as Node).is_queued_for_deletion() or (e as Node).get_meta("held", false):
 			continue
-		if e is Cinderling or e is Moth or e is ForgeSpitter or e is FoeElite:
+		if e is Cinderling or e is Moth or e is ForgeSpitter or e is FoeElite or (FoePlay.handles(e) and not FoePlay.leave_be(e, ember)):
 			out.append(e)
 	return out
 
@@ -508,6 +512,23 @@ func combat_step(bounds: Variant) -> void:
 		elif tgt is ForgeSpitter:
 			fwd = dist > 1.6 or err > 0.3
 			atk = dist < 2.0 and err < 0.6
+		elif FoePlay.handles(tgt):
+			if tgt is FoeTwigling:
+				tgt = FoePlay.holder(tgt as FoeTwigling)
+			var fp: Dictionary = FoePlay.step(tgt, ember)
+			aim = fp["aim"]
+			fwd = fp["fwd"]
+			block = fp["block"]
+			atk = fp["atk"] and not block
+			if fp["jump"] and ember.is_on_floor():
+				hold("jump", true)
+			elif _held.get("jump", false):
+				hold("jump", false)
+			if int(fp["flare"]) > 0:
+				req_burst()
+			if fp["ash"] and not ashen:
+				Input.action_press("ash")
+				_ash_press = 2
 		else:
 			fwd = dist > 1.5 or err > 0.3
 			atk = dist < 2.2 and err < 0.7
@@ -521,6 +542,10 @@ func combat_step(bounds: Variant) -> void:
 		var nxt: Vector3 = p + aim.normalized() * 0.5
 		if not (bounds as Rect2).has_point(Vector2(nxt.x, nxt.z)) and (bounds as Rect2).has_point(Vector2(p.x, p.z)) and _err(aim) < 0.25:
 			fwd = false
+	if _ash_press > 0:
+		_ash_press -= 1
+		if _ash_press == 0:
+			Input.action_release("ash")
 	if aim.length() > 0.01:
 		steer(aim)
 	hold("move_forward", fwd)

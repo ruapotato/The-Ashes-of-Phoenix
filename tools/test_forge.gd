@@ -75,6 +75,9 @@ func kill_small() -> void:
 			continue
 		if e is FoeElite:
 			(e as FoeElite).put_down(ember)
+		elif e is FoeKit:
+			if not (e as FoeKit).dying:
+				(e as FoeKit).die()      # (one of those beaten by a way of its own: tools/test_foes plays each)
 		else:
 			e.take_hit(ember, 99)
 	for g in f.get_children():
