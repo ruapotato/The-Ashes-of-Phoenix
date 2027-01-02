@@ -130,7 +130,7 @@ func _wall_walk() -> void:
 	hanging_cloth(r, 3.75, 4.6, 1.8, 3.4, "", Color(0.56, 0.10, 0.08), Color(0.86, 0.62, 0.22))
 	timber(Vector3(-11.6, UP, -34.0), Vector3(-9.8, UP + 4.0, -37.4), 0.36)
 	pots([Vector3(7.6, UP, -20.6), Vector3(6.6, UP, -20.0), Vector3(-11.1, UP, -33.0)])
-	_pack("wallwalk", "wallwalk", [["m", Vector3(8, UP + 3.4, -24)], ["u", Vector3(-10, UP + 0.2, -30)]])
+	_pack("wallwalk", "wallwalk", [["m", Vector3(8, UP + 3.4, -24)], ["m", Vector3(-10, UP + 3.4, -30)]])
 
 
 # ====================================================================== the armoury

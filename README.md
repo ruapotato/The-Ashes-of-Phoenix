@@ -20,9 +20,10 @@ The game opens on `start.tscn` (`scripts/ui/start.gd`): the title and a turning 
 file and the autoloads name by its class has to be compiled before the first picture, so they name no place and no person (`GameState._hint_of`);
 `main.gd` names places by file only (`AREA_FILE`) and reads them behind the title (`_read_ahead`). `tools/start_time.tscn` measures the start,
 `tools/load_times.tscn` every change of place.
-Three things lie ready made, and are made anew (slower, but right) if their source has changed since: `assets/smooth_parts` (after changing
-`ember_model.gd` or `sdf_mesher.gd` run `tools/bake_smooth.tscn`), `assets/folk_parts.res`, and `assets/grass_lots.bin` (after changing the ground
-of a place with grass run `tools/bake_grass.tscn`).
+Four things lie ready made, and are made anew (slower, but right) if their source has changed since: `assets/smooth_parts` (after changing
+`ember_model.gd` or `sdf_mesher.gd` run `tools/bake_smooth.tscn`), `assets/folk_parts.res`, `assets/grass_lots.bin` (after changing the ground
+of a place with grass run `tools/bake_grass.tscn`), and `assets/foe_parts.res`, the shapes of the ordinary foes (after changing one of
+`FoeKit.PACKED`, `mesh_kit.gd` or `foe_kit.gd` among them, run `tools/bake_foes.tscn`).
 While a place is made, read meshes through `MeshKit.arrays / add / trimesh`, not from the mesh: that would fetch them back from the graphics card.
 `./godot --path . res://tools/shots.tscn -- <mode>` renders review images to `screens/`.
 
@@ -198,6 +199,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.
   The signature elites, one to a dungeon (`foe_elite.gd`, `elite_*.gd`), and how everything dies (`foe_death.gd`) are parts too: `kiln stilt temper
   mantis firedog vane sexton mourner`, `elites`, `deaths`; in a window, `eshots` and `dshots` photograph them.
+- Who waits in the dungeons' rooms: each dungeon has a cast of its own (`tools/dungeon_plans.md`, "Who is in the rooms"), all made
+  by `scripts/world/dungeon_foes.gd`. `tools/foe_play.gd` is how the bots beat each kind; `tools/foe_duels.tscn -- play [kind ...]`
+  plays it against every kind; `tools/shots_cast.tscn -- play [room ...]` (window) photographs rooms before and after she walks in.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_fights.tscn -- play [dungeon] [room]` - how hard each designed fight is: a careful
   bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.

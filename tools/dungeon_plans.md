@@ -167,6 +167,30 @@ Path as in part B.
 **On the shared kit** (Heartwood, Keep, Aerie, Under-Stair, Hollow): harks give up when she is more than 10.2 m from their
 home. `no_huffers(at, radius)` keeps huffers out of places where a sword cannot reach them.
 
+**Who is in the rooms** (playtest 11: "more varied, like Zelda"). Every dungeon has a cast of its own, fitted to its look and
+its new tool; cinderlings and moths are the light filler, and most rooms hold at least one foe that is not beaten by simply
+hitting it. All of them are made by `DungeonFoes` (`scripts/world/dungeon_foes.gd`); how each is beaten is `tools/foe_play.gd`
+(the walks and `test_fights` share it; `tools/foe_duels.tscn` plays it against each kind).
+- Sanctum (sword, shield): doormen (Coffer Court, Gallery of Ages), huffers (the far shore of the Drowsing Stones, the
+  Shutters), a hark (the near shore; one in the Undercroft), lodgers in jars (Potter's Cellar, Coffer Court), a dropnest over
+  the far side of the Span, twiglings in the Ember Niche.
+- Shrine (wand; its water is not for swimming, so no skimmers): an eel in the east lamp hall's pool, a gloam in the Hall of
+  the Reflection, dropnests (Heron's Nook, Reed Gallery), lodgers (Treasury, Weir, Reed Gallery, Loft, Well), harks in the
+  Drowned Cells and the lamp hall, twiglings at the Mill.
+- Forge (ash form): spitters, twiglings (Anvil Court, Coal Cellar), a huffer (Smith's Wall), sinkers (Ash Yard, Cinder Pit,
+  Smoke Gallery), a doorman (Casting Floor), a lodger (Slack Tub). No huffers over the slag of the Bellows Hall or the flues:
+  out of reach there.
+- Heartwood (egg): dropnests (Feather Walk, Lamp Cell, Amber Hall), harks (Blind Roots, Cistern, the High Ring, Whistling
+  Hollow, Two Nests), a huffer (Whistling Hollow), twiglings. No dropnests on the walks round a shaft: the way out from under
+  one is into it. No huffer in the Amber Hall: the Year Room, where the egg is laid on one ring of many, is next door.
+- Keep (Rekindle): doormen, gloams, harks in the cellars and halls, huffers on the leads and in the ward, a sinker in the
+  Cinder Pit, lodgers in a boot (Guardroom) and a kettle (Kitchen). None on the wall walk: at the end of the bridge it blew
+  her nine metres down into the ward.
+- Aerie (Updraft): huffers at the edges, lulls, dropnests, twiglings in the Works.
+- Under-Stair (Second Breath): gloams and harks in the dark, doormen (Back Court, Well, Works), a sinker at the foot of the
+  Rope Shaft, lodgers, twiglings in Tallow's.
+- Hollow: a mix of the hardest, all of ash: doormen with huffers and a sinker on the ledges, harks, gloams, a dropnest.
+
 ---
 
 # PART B: THE SURVEY OF THAT MORNING

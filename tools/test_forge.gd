@@ -256,7 +256,7 @@ func _run() -> void:
 	ok("...and the court's pack holds off until she has been heard out", not f.foes.has("court"))
 	GameState.clear_all_messages()
 	await _frames(30)
-	ok("court enemies appear (3 cinderlings + a spitter)", f.foes.has("court") and (f.foes["court"] as Array).size() == 4)
+	ok("court enemies appear (three twiglings with a coal, a cinderling, a spitter)", f.foes.has("court") and (f.foes["court"] as Array).size() == 5)
 	await _shot("forge_2_court.png")
 	inter(f.boss_door).action.call()
 	ok("boss door refuses without the boss key", inter(f.boss_door).enabled and GameState.message_text == "It won't open.")

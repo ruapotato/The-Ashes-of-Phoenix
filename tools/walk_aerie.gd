@@ -265,7 +265,7 @@ func fight(r: float, seconds: float = 40.0) -> void:
 		if t.get_instance_id() != cur:
 			cur = t.get_instance_id()
 			since = frames
-		if (frames - since) * DT > (70.0 if t is FoeElite else 16.0):
+		if (frames - since) * DT > (70.0 if t is FoeElite else (30.0 if t is FoeSinker else 16.0)):
 			_left[cur] = true            # cannot get at it: leave it be
 			print("   gave up on a ", t.get_script().get_global_name(), " at ", t.global_position)
 		await fight_step(t)

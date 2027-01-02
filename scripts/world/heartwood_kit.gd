@@ -1233,6 +1233,15 @@ func _pack(name_: String, room: String, list: Array, when: Callable = Callable()
 	_packs.append({"name": name_, "room": room, "list": list, "when": when, "early": early or not when.is_valid(), "done": false, "ready": []})
 
 
+func _foe_kinds() -> Array:
+	var out: Array = []
+	for pk: Dictionary in _packs:
+		for e: Array in pk["list"]:
+			if not out.has(e[0]):
+				out.append(e[0])
+	return out
+
+
 ## One that comes in answer to something done (a wrong answer): up out of the floor in a burst of ash.
 func _rise(kind: String, at: Vector3) -> Array:
 	var got: Array = _spawn(kind, at)
@@ -1308,6 +1317,12 @@ func _spawn(kind: String, at: Vector3) -> Array:
 			return FoeTwigling.pack(self, at, 3)
 		"kiln", "stilt", "temper", "mantis", "firedog", "vane", "sexton", "mourner":
 			e = _great_one(kind, at)
+		_:
+			var made: Array = DungeonFoes.make(kind, self, at)
+			for x: Variant in made:
+				if x is FoeHuffer:
+					(x as FoeHuffer).collision_mask |= NO_HUFFERS
+			return made
 	e.position = at
 	add_child(e)
 	return [e]
