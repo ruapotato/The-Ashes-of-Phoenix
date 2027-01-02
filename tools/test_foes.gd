@@ -1317,6 +1317,10 @@ func finish(n: Node3D, by: Node3D) -> void:
 		n.set("_state", "recover")
 		if n is ShrineWarden:
 			(n as ShrineWarden).burning = 5.0
+		elif n is SanctumSentinel:
+			n.set("_open", 1.0)              # cracked by its own pyre: the only time it feels a blade
+		elif n is ForgeStriker:
+			(n as ForgeStriker).choked = true   # choking on a bolt: likewise
 	elif n is ShrineLurker:
 		n.set("_state", "up")
 		(n.get("_neck") as Node3D).position.y = 0.0
@@ -1666,6 +1670,8 @@ func _elite_strips(args: Array) -> void:
 		while n < 7200 and alive(f) and taken < int(e[3]):
 			n += 1
 			await elite_frame(f)
+			if not alive(f):
+				break
 			# the camera off to one side of the two of them, a little above
 			var mid: Vector3 = (f.global_position + ember.global_position) * 0.5
 			var line: Vector3 = f.global_position - ember.global_position
@@ -1679,7 +1685,8 @@ func _elite_strips(args: Array) -> void:
 				cam.global_position = mid + Vector3(0.01, 14, 3)
 				cam.look_at(mid, Vector3.UP)
 			var trigger: String = STRIPS_BEFORE[e[0]] if args.has("before") else str(e[1])
-			if next < 0 and f.state == trigger and (e[0] != "firedog" or args.has("before") or f.call("can_let_go")):
+			var now: bool = f.call("can_let_go") if e[0] == "firedog" and not args.has("before") else f.state == trigger
+			if next < 0 and now:
 				next = n
 				side = 1.0 if cam.global_basis.x.dot(line) >= 0.0 else -1.0
 			if next >= 0 and n >= next:
@@ -1712,10 +1719,13 @@ func _elite_shots(args: Array) -> void:
 		add(f, Vector3(0, Y, 0), PI)
 		await frames(8)
 		var seen: Array = ["stalk"]
-		for k: String in f.tells.keys() + f.openings:
-			seen.append(k)
+		# (the moments that are openings of a kind without being "open from anywhere": its back, its lantern, its spindle)
+		var more: Array = {"temper": ["bedded"], "sexton": ["scold"], "firedog": ["heap"]}.get(id, [])
+		for k: String in f.tells.keys() + f.openings + more:
+			if not k in seen:
+				seen.append(k)
 		if args.has("brief"):
-			seen = ["stalk", f.tells.keys()[0], f.openings[0]]
+			seen = ["stalk", f.tells.keys()[0], (f.openings + more)[0]]
 		for k: String in seen:
 			f.global_position = Vector3(0, Y, 0)
 			if f is EliteFiredog and k == "heap":

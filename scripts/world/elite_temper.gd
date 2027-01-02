@@ -142,26 +142,34 @@ func sculpt() -> void:
 			b.append(bit(MeshKit.ring(0.145, 0.145, Vector2(0.016, 0.02), 16, 5), Vector3(0, -0.44, 0), Vector3.ONE, Vector3.ZERO, brass))
 			return b), skin)
 		_legs.append(leg)
-	# the bellows on its back: two boards and the leather between, and a brass nose into the firebox
-	var back: Node3D = pivot(_trunk, Vector3(-0.08, 0.50, -0.50))
-	part(back, shape("temper_bellows_boards", func() -> Array:
-		var b: Array = []
-		for side: float in [0.0, 1.0]:
-			b.append(bit(MeshKit.round_box(Vector3(0.46, 0.56, 0.045), 0.04, 0.02, 40 + int(side)), Vector3(0, 0, -0.02 - side * 0.0), Vector3.ONE, Vector3.ZERO, Color(0.36, 0.24, 0.14), Color(0.22, 0.14, 0.09)))
-		b.append(stick(Vector3(0, -0.34, -0.02), Vector3(0, -0.52, 0.12), 0.05, 0.03, Color(0.72, 0.52, 0.22), Vector3.ZERO, 7))
-		for q: Vector2 in [Vector2(-0.17, 0.22), Vector2(0.17, 0.22), Vector2(-0.17, -0.22), Vector2(0.17, -0.22)]:
-			b.append(lump(Vector3(q.x, q.y, -0.05), Vector3.ONE * 0.03, Color(0.72, 0.52, 0.22)))
+	# the bellows on its back: two pear-shaped boards with the leather pleated between them, a brass nose down into the
+	# firebox, and the fire showing red through the cracks in the leather
+	var pear := PackedVector2Array()
+	for i in 13:
+		var a: float = PI * i / 12.0
+		pear.append(Vector2(cos(a) * 0.25, 0.08 + sin(a) * 0.22))
+	pear.append(Vector2(-0.07, -0.30))
+	pear.append(Vector2(0.07, -0.30))
+	var wood := Color(0.40, 0.26, 0.14)
+	var leather := Color(0.34, 0.17, 0.09)
+	var back: Node3D = pivot(_trunk, Vector3(-0.06, 0.52, -0.50))
+	back.rotation.x = 0.18
+	part(back, shape("temper_bellows_board", func() -> Array:
+		var b: Array = [bit(BossBody.cut(pear, 0.05, 0.25), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, wood, wood.darkened(0.4))]
+		b.append(stick(Vector3(0, -0.26, 0.02), Vector3(0, -0.44, 0.16), 0.045, 0.025, Color(0.72, 0.52, 0.22), Vector3.ZERO, 7))
 		return b), skin)
-	_bellows = pivot(back, Vector3(0, 0, -0.04))
+	_bellows = pivot(back, Vector3(0, 0, -0.03))
 	part(_bellows, shape("temper_bellows", func() -> Array:
 		var b: Array = []
-		for k in 4:
-			var z: float = -0.04 - k * 0.055
-			b.append(bit(MeshKit.round_box(Vector3(0.50 - 0.02 * (k % 2), 0.60 - 0.02 * (k % 2), 0.06), 0.03, 0.02, 44 + k), Vector3(0, 0, z), Vector3.ONE, Vector3.ZERO, Color(0.42, 0.22, 0.13) if k % 2 == 0 else Color(0.30, 0.15, 0.09)))
-		b.append(bit(MeshKit.round_box(Vector3(0.46, 0.56, 0.045), 0.04, 0.02, 49), Vector3(0, 0, -0.27), Vector3.ONE, Vector3.ZERO, Color(0.36, 0.24, 0.14), Color(0.22, 0.14, 0.09)))
+		for k in 4:      # the pleats, standing out past the boards all round
+			b.append(bit(BossBody.cut(pear, 0.05, 0.3), Vector3(0, -0.01, -0.045 - k * 0.055), Vector3.ONE * (1.12 - 0.05 * (k % 2)), Vector3.ZERO, leather.lightened(0.12 * (k % 2)), leather.darkened(0.3)))
+		b.append(bit(BossBody.cut(pear, 0.05, 0.25), Vector3(0, 0, -0.27), Vector3.ONE, Vector3.ZERO, wood, wood.darkened(0.4)))
+		for q: Vector2 in [Vector2(-0.15, 0.2), Vector2(0.15, 0.2), Vector2(-0.1, -0.12), Vector2(0.1, -0.12)]:
+			b.append(lump(Vector3(q.x, q.y, -0.30), Vector3.ONE * 0.028, Color(0.72, 0.52, 0.22)))
+		b.append(bit(MeshKit.round_box(Vector3(0.05, 0.36, 0.03), 0.01, 0.01, 5), Vector3(0, 0.05, -0.305), Vector3.ONE, Vector3.ZERO, Color(0.72, 0.52, 0.22)))
 		return b), skin)
-	var seam := Mats.toon(Color(1.0, 0.5, 0.12), {"emission": Color(2.2, 0.8, 0.1), "outline": 0.0})
-	part(_bellows, WorldProps.ball(), seam, Vector3(0, 0, -0.13), Vector3(0.20, 0.25, 0.09))
+	var seam := Mats.toon(Color(1.0, 0.45, 0.10), {"emission": Color(2.4, 0.75, 0.1), "outline": 0.0})
+	part(_bellows, WorldProps.mesh("temper_bellows_glow", func() -> Mesh: return BossBody.cut(pear, 0.03, 0.2)), seam, Vector3(0, -0.01, -0.125), Vector3.ONE * 1.16)
 	_steam = motes(Color(0.85, 0.85, 0.88), 34, 3.4, 0.42, 0.9)
 	_steam.position = Vector3(0.0, 0.55, -0.75)
 	_trunk.add_child(_steam)

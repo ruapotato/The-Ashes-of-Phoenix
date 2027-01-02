@@ -20,6 +20,10 @@ const FIGHTS: Array = [
 	["thehollow", 10, 10, [["hall", null], ["swept", null], ["forge", null], ["kin", null]]],
 ]
 
+## Fights that come after the thing the dungeon itself gives her: she has it by then. ("area/fight": item)
+const FOUND_BY_THEN: Dictionary = {"heartwood/taproot": "egg", "heartwood/amber": "egg", "heartwood/twonests": "egg", "keep/hall": "rekindle",
+		"keep/armoury": "rekindle", "aerie/works": "updraft", "understair/scales": "breath", "understair/garden": "breath"}
+
 var main: Node
 var ember: EmberPlayer
 var rig: FollowCamera
@@ -82,6 +86,8 @@ func release() -> void:
 func one(e: Array, r: Array, careful: bool) -> void:
 	seed(7)
 	Chapters.begin(int(e[1]))
+	if FOUND_BY_THEN.has("%s/%s" % [e[0], r[0]]):
+		GameState.items[FOUND_BY_THEN["%s/%s" % [e[0], r[0]]]] = true
 	GameState.time_scale = 0.0
 	GameState.max_hearts = 40
 	GameState.heal_full()

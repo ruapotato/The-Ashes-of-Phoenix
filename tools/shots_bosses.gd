@@ -24,9 +24,9 @@ func _ready() -> void:
 	add_child(cam)
 	var args: Array = Array(OS.get_cmdline_user_args())
 	if args.has("sentinel") or not args.has("striker"):
-		await _one("sentinel", "sanctum", 0, Vector3(0, 0.1, -108.0))
+		await _one("sentinel", "sanctum", 0, Vector3(0, 0.1, -108.0), Vector3(0, 0, -120.0))
 	if args.has("striker") or not args.has("sentinel"):
-		await _one("striker", "forge", 2, Vector3(40.0, 0.1, -64.0))
+		await _one("striker", "forge", 2, Vector3(40.0, 0.1, -64.0), Vector3(33.0, 0, -60.0))
 	get_tree().quit()
 
 
@@ -39,7 +39,8 @@ func hold(a: String, on: bool) -> void:
 	_held[a] = on
 
 
-func _one(id: String, area: String, chapter: int, at: Vector3) -> void:
+## `mid`: the middle of its room, which side the camera stays on.
+func _one(id: String, area: String, chapter: int, at: Vector3, room_mid: Vector3) -> void:
 	Chapters.begin(chapter)
 	GameState.time_scale = 0.0
 	GameState.set_time(11.0)
@@ -66,7 +67,7 @@ func _one(id: String, area: String, chapter: int, at: Vector3) -> void:
 			if boss == null:
 				await get_tree().physics_frame
 				continue
-		if boss.hp <= 0 or taken >= 8:
+		if boss.hp <= 0 or taken >= 10:
 			break
 		var m: Dictionary = ElitePlay.warden(boss, ember)
 		if n % 120 == 0:
@@ -85,13 +86,14 @@ func _one(id: String, area: String, chapter: int, at: Vector3) -> void:
 		if next < 0 and trigger:
 			next = n
 			var line: Vector3 = boss.global_position - ember.global_position
-			side = 1.0 if line.cross(Vector3.UP).dot(Vector3.RIGHT) >= 0.0 else -1.0
+			var halfway: Vector3 = (boss.global_position + ember.global_position) * 0.5
+			side = 1.0 if line.cross(Vector3.UP).dot(room_mid - halfway) >= 0.0 else -1.0
 		if next >= 0 and n >= next:
 			var mid: Vector3 = (boss.global_position + ember.global_position) * 0.5
 			var line2: Vector3 = boss.global_position - ember.global_position
 			line2.y = 0.0
 			var across: Vector3 = line2.cross(Vector3.UP).normalized() * side
-			cam.global_position = mid + across * clampf(line2.length() + 6.0, 8.0, 13.0) + Vector3(0, 3.6, 0)
+			cam.global_position = mid + across * clampf(line2.length() + 5.0, 7.0, 10.0) + Vector3(0, 3.2, 0)
 			cam.look_at(mid + Vector3(0, 1.6, 0), Vector3.UP)
 			cam.current = true
 			await RenderingServer.frame_post_draw
@@ -99,6 +101,6 @@ func _one(id: String, area: String, chapter: int, at: Vector3) -> void:
 			print("wrote screens/bstrip_%s_%d.png  (%s)" % [id, taken, boss._state])
 			main.rig.camera.current = true
 			taken += 1
-			next = n + 12
+			next = n + 14
 	for a: String in _held.keys():
 		hold(a, false)

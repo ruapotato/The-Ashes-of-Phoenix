@@ -5,7 +5,7 @@ extends FoeElite
 ##   It opens its arms and shuts them like shears. It sways like a leaf and springs, both sickles first. A shield stops
 ##   either, and the bark turns every blade, and fire runs off it.
 ##   But it cannot leave a warm egg alone. Set one down and it forgets her: it creeps to the egg and kneels over it, and
-##   holds it. Be born out of the egg then, and the fire of it bursts the bark off and throws it on its back. That is
+##   holds it. Be born out of the egg then, and the fire of it bursts a plate of bark off and sends it reeling. That is
 ##   when it can be cut. With no bark left it is quick, and it can be cut like anything else.
 
 var plates := 2

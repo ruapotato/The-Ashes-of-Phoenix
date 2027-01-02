@@ -154,7 +154,13 @@ static func _mantis(t: EliteMantis, ember: EmberPlayer, m: Dictionary) -> void:
 	var egg: PhoenixEgg = PhoenixEgg.out(ember.get_tree())
 	var body: Vector3 = flat(t.global_position - ember.global_position)
 	if egg == null:
-		if t.coming() == "" and ember.is_on_floor() and body.length() > 2.2 and t.state != "idle":
+		var from_home: Vector3 = flat(ember.global_position - t.home)
+		if from_home.length() > t.roam - 0.5 and t.coming() == "":
+			# out where it will not come for it: in a little first
+			m["aim"] = -from_home
+			m["fwd"] = true
+			m["block"] = false
+		elif t.coming() == "" and ember.is_on_floor() and body.length() > 2.2 and t.state != "idle":
 			m["egg"] = tap()
 			m["fwd"] = false
 			m["block"] = false
@@ -249,15 +255,18 @@ static func _sexton(t: EliteSexton, ember: EmberPlayer, m: Dictionary) -> void:
 		var bd := 14.0
 		for n in tree.get_nodes_in_group("remains"):
 			var r := n as Remains
-			if r != null and r.can_rise() and r.global_position.distance_to(ember.global_position) < bd:
+			# (one of the fight's own, not one the place has laid out for a riddle)
+			if r != null and r.can_rise() and not r.lasting and r.global_position.distance_to(ember.global_position) < bd:
 				best = r
 				bd = r.global_position.distance_to(ember.global_position)
 		if best != null:
 			var to_r: Vector3 = flat(best.global_position - ember.global_position)
+			# (the breath goes to the nearest that can rise: she stands over the one she means)
+			var nearer: bool = tree.get_nodes_in_group("remains").any(func(n: Node) -> bool: return n != best and (n as Remains).can_rise() and (n as Node3D).global_position.distance_to(ember.global_position) < best.global_position.distance_to(ember.global_position) + 0.2)
 			m["aim"] = to_r
 			m["block"] = false
-			m["fwd"] = to_r.length() > 3.2
-			m["breath"] = to_r.length() < 4.6
+			m["fwd"] = to_r.length() > 1.0
+			m["breath"] = to_r.length() < 1.6 and not nearer
 			return
 	# his risen, first
 	var near: Node3D = null
@@ -310,7 +319,7 @@ static func _sentinel(w: SanctumSentinel, ember: EmberPlayer) -> Dictionary:
 		# round the pyre it fell on, and at it
 		var side: Vector3 = w.global_position + w.global_basis.x * (1.0 if w.global_basis.x.dot(p - w.global_position) >= 0.0 else -1.0) * 2.0
 		if to.length() > 2.7:
-			m["aim"] = flat(side - p)
+			m["aim"] = _round_pyres(w, p, flat(side - p))
 			m["fwd"] = true
 		else:
 			m["aim"] = to
@@ -350,6 +359,17 @@ static func _sentinel(w: SanctumSentinel, ember: EmberPlayer) -> Dictionary:
 	else:
 		m["aim"] = to
 	return m
+
+
+## A way toward `go` that does not walk her into one of the pyres.
+static func _round_pyres(w: SanctumSentinel, p: Vector3, go: Vector3) -> Vector3:
+	for q: Variant in w.pyres:
+		if not is_instance_valid(q) or not (q as SanctumSentinel.Pyre).standing():
+			continue
+		var rel: Vector3 = flat((q as Node3D).global_position - p)
+		if rel.length() < 1.9 and rel.normalized().dot(go.normalized()) > 0.2:
+			return rel.rotated(Vector3.UP, 1.35 if rel.cross(go).y > 0.0 else -1.35)
+	return go
 
 
 ## The Striker: a bolt in at the open grate while it rears, then the blade while it chokes.
