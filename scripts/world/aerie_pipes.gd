@@ -382,7 +382,8 @@ func _build_works() -> void:
 	_light(o + Vector3(6, 3.4, 0), Color(1.0, 0.90, 0.70), 2.6, 12.0)
 	dress_room("works", 7, [spot("works", 0, 0), spot("works", 30, 0), spot("works", 330, 0), spot("works", 215, 0), spot("works", 145, 0), spot("works", 105, 0), spot("works", 255, 0)])
 	_say("works", "There are four wheels at the far end and four machines at this end, with a lot of belts and cogs in between.")
-	_pack("works", "works", [["c", o + Vector3(3, 0.3, 0)], ["c", o + Vector3(-1, 0.3, -3)], ["m", o + Vector3(1, 3.2, 2)]])
+	# sticks from the old nests, playing catch with a coal out of the works' own fire
+	_pack("works", "works", [["c", o + Vector3(3, 0.3, 0)], ["t", o + Vector3(-1.5, 0.1, -3)], ["m", o + Vector3(1, 3.2, 2)]])
 	_pack("works2", "works", [["vane", o + Vector3(1.5, 0.1, 0.5)]], once_down("works", 1))
 	_show_wheels()
 
