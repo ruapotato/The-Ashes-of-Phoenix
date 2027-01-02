@@ -11,7 +11,7 @@ const ROOMS: Dictionary = {
 	"court": ["forge", 2, Vector3(0, 0.3, -21.0), Vector3(0, 0.3, -27.0), Vector3(-9.0, 3.4, -25.0), Vector3(2.0, 0.4, -38.0), ""],
 	"lamps": ["shrine", 1, Vector3(12.0, 0.3, -24.0), Vector3(17.0, 0.3, -26.0), Vector3(21.2, 3.6, -14.2), Vector3(22.0, -0.6, -30.0), ""],
 	"cinder": ["keep", 6, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, "cinder"],
-	"ledge2": ["thehollow", 10, Vector3.ZERO, Vector3.ZERO, Vector3(39.0, 34.5, -44.0), Vector3(31.5, 30.0, -55.0), "ledge2"],
+	"ledge2": ["thehollow", 10, Vector3.ZERO, Vector3.ZERO, Vector3(40.5, 33.6, -64.5), Vector3(31.0, 30.2, -53.5), "ledge2"],
 	"amber": ["heartwood", 4, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, "amber"],
 	"backcourt": ["understair", 9, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, "court"],
 }
