@@ -625,6 +625,13 @@ func _run() -> void:
 	ember.flare()
 	await _frames(80)
 	GameState.clear_all_messages()
+	# the bars are out of sight from the wicks: the camera goes to look, and they drop while it looks (as in play)
+	for i in 900:
+		if Reveal.busy == 0:
+			break
+		GameState.clear_all_messages()
+		await get_tree().physics_frame
+	await _frames(70)
 	_ok("REAL BURST: the vestry's three wicks, and its bars drop", sh.deeps.vestry_gate.position.y < Shrine.LOW - 1.5)
 	await _go(Vector3(24.0, -4.2, -48.0))
 	await _frames(30)
@@ -777,8 +784,11 @@ func _run() -> void:
 	await _go(Vector3(32.0, 0.1, -167.2))
 	await _frames(60)
 	_ok("warden's pool seals; the Stillwater Warden wakes, and nobody names it", sh._fight == 1 and sh._warden != null and sh._door_pool_in.position.y > 0.5 and not GameState.message_text.contains("STILLWATER WARDEN"))
+	# (nothing is said as it wakes any more: put up a line of Flick's to read, as comes in the fight)
+	GameState.show_message("Flick: \"There's a light in its chest! But it only opens for a moment.\"")
+	var w_at: Vector3 = sh._warden.global_position
 	await _frames(60)
-	_ok("the warden waits while she reads", sh._warden.global_position.distance_to(Vector3(32.0, 0.1, -184.0)) < 0.5)
+	_ok("the warden waits while she reads", sh._warden.global_position.distance_to(w_at) < 0.3 and GameState.message_text != "")
 	GameState.clear_all_messages()
 	var w: ShrineWarden = sh._warden
 	w.take_hit(ember, 1)

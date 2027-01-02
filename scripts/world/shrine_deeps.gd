@@ -380,7 +380,8 @@ func build_wicks(id: String, at: Vector3, gate: Node3D) -> void:
 		w.position = at + Vector3(cos(a), 0, sin(a)) * 1.9
 		sh.add_child(w)
 		list.append(w)
-		w.caught.connect(func() -> void: _on_wick(id, gate))
+		# (deferred: a burst lights all three in one go, and none of them may be taken for the only one)
+		w.caught.connect(func() -> void: _on_wick(id, gate), CONNECT_DEFERRED)
 	wicks[id] = list
 	sh._part(sh, MeshKit.ring(0.8, 0.8, Vector2(0.06, 0.02), 24), sh._gold, at + Vector3(0, 0.02, 0))
 	sh._part(sh, MeshKit.ring(1.9, 1.9, Vector2(0.04, 0.02), 36), sh._gold, at + Vector3(0, 0.02, 0))
