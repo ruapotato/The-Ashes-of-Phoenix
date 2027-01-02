@@ -1494,23 +1494,49 @@ func _foes() -> void:
 			break
 		await get_tree().physics_frame
 	check("a blow on the claw is turned", front == 3 and c.hp == 3)
+	# a snatch on the shield only rocks it back
 	Input.action_press("block")
-	var tipped := false
+	var rocked := false
 	for i2 in 900:
 		var d: Vector3 = c.global_position - ember.global_position
 		ember.rotation.y = atan2(d.x, d.z)
 		await get_tree().physics_frame
-		if c.state == "tumbled":
-			tipped = true
+		if c.state == "spent" or c.state == "snatch" and c._struck_her:
+			rocked = c.state != "tumbled"
 			break
 	_release()
-	check("a snatch on the shield puts it on its lid", tipped and GameState.hearts == GameState.max_hearts)
-	for i3 in 6:
+	await _frames(40)
+	check("a snatch on the shield is only turned: it does not go over", rocked and c.state != "tumbled" and GameState.hearts == GameState.max_hearts)
+	# from behind: only a bucket, and it rings
+	var hp1: int = c.hp
+	for i5 in 240:
+		var to5: Vector3 = ember.global_position - c.global_position
+		if c.state == "circle" and not c.in_front(Vector3(to5.x, 0, to5.z), -0.2):
+			c._hurt = 0.0
+			c.take_hit(ember, 1)
+			break
+		await get_tree().physics_frame
+	check("a cut on the bucket rings and does nothing", c.hp == hp1)
+	# a jump strike, down on it
+	var tipped := false
+	for i3 in 8:
+		if tipped or not is_instance_valid(c):
+			break
+		await _toward(c.global_position, 80, 2.0)
+		_aim(c.global_position)
+		Input.action_press("jump")
+		await _frames(9)
+		Input.action_release("jump")
+		await _press("attack", 2)
+		await _frames(22)
+		tipped = is_instance_valid(c) and c.state == "tumbled"
+	check("a jump strike from above puts it on its lid", tipped)
+	for i4 in 6:
 		if not is_instance_valid(c) or c.dying:
 			break
 		await _toward(c.global_position, 60, 1.1)
 		await _press("attack")
-		await _frames(26)
+		await _frames(20)
 	check("and then the sword will do", not is_instance_valid(c) or c.dying or c.hp < 3, "hp %d" % (c.hp if is_instance_valid(c) else 0))
 	var b := ShoreFoeBlinker.new(0.0)
 	b.position = Vector3(20, -2.2, 60)

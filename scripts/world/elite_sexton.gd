@@ -2,13 +2,17 @@ class_name EliteSexton
 extends FoeElite
 ## THE SEXTON (the Under-Stair) - he buried them, and he has the list, and he does not hold with people getting up again
 ## unless it is he who rings for them. A long bent man in a cape, with a spade in his hands and a lantern hung behind.
-##   He holds the spade across him, and it turns a blade. He heaves it up and chops; he digs, and flings what he has dug. A
-##   shield stops both, and a chop caught on one shakes him to the teeth; let past, the spade is fast in the floor.
-##   He turns like a man with a bad back: the lantern behind him is as good as his heart.
-##   And he rings a handbell, and somebody gets up. Any blow at all while the bell is swinging puts a stop to it.
+##   He holds the spade across him, and it turns a blade; he turns to keep it between them, and he is not slow about it.
+##   He heaves it up and chops; he digs, and flings what he has dug. A shield stops both, and that is all it does.
+##   He rings a handbell, and two of his get up out of the floor.
+##   But let one of them get up that he did NOT ring for - breathed on by her - and he forgets her entirely: he goes for
+##   it with the spade, to put it back where it belongs, with his back to her and the lantern swinging. (It is ash, and
+##   the spade goes through it; after a while he gives it up and turns back to her.) The lantern is as good as his heart.
+
+const LANTERN := 1             # what a blow on the lantern is worth, over and above
+const SCOLD := 5.5             # how long he keeps at one of hers before he gives it up as a bad job
 
 const HELP := 2                # so many get up at a time
-const PEALS := 2               # and so many times will he ring
 
 var peals := 0
 var risen: Array = []          # whoever has got up at his bell
@@ -24,6 +28,10 @@ var _stride := 0.0
 var _long := 2.0
 var _bell_wait := 3.0
 var _flung := false
+var _quarry: Raised
+var _given_up: Dictionary = {}     # raised ones he has stopped trying to put down: until when
+var _chops := 0
+var _beat := 0.0
 
 
 func _init() -> void:
@@ -35,9 +43,9 @@ func _init() -> void:
 	head_y = 2.6
 	damage = 2
 	chips = Color(0.62, 0.60, 0.62)
-	turn_rate = 1.7
+	turn_rate = 3.2
 	tells = {"heave": "shield", "chop": "shield", "dig": "shield"}
-	openings = ["reel", "stuck", "toll"]
+	openings = []
 	collider(capsule_shape(0.46, 2.1), Vector3(0, 1.05, 0))
 
 
@@ -164,51 +172,79 @@ func wake() -> void:
 	Sfx.play("rustle", -6.0, 0.5)
 
 
-func soft_spot() -> Vector3:
-	return global_position
-
-
 func armour(from: Node3D, dmg: int) -> int:
-	if state in openings:
-		return dmg
-	if is_behind(from, -0.2):
-		return dmg + 1            # the lantern
-	return 0
+	return dmg + LANTERN if _lantern_to(from) else 0
+
+
+func _lantern_to(from: Node3D) -> bool:
+	return state == "scold" and not from is Raised and is_behind(from, -0.2)
 
 
 func is_open(ember: EmberPlayer) -> bool:
-	return super(ember) or state in ["stalk", "recover"] and is_behind(ember, -0.3)
+	return not dying and state == "scold" and _quarry != null
+
+
+## The lantern: where to strike.
+func soft_spot() -> Vector3:
+	return global_position - global_basis.z * 0.5
 
 
 func felt(from: Node3D, dmg: int) -> void:
-	var ringing: bool = state == "toll"
-	var back: bool = not state in openings
 	super(from, dmg)
 	if hp <= 0:
 		return
-	if ringing:
-		_long = 2.2
-		_bell_wait = 12.0
-		go("reel")
-		Sfx.play("bell", -2.0, 0.42)
-	elif back:
-		Sfx.play("block", -8.0, 1.7)
-		_side = -_side
-		shove(from, 3.6, 1.5)
+	# the lantern flares and gutters; he hunches, and goes on with what he is doing
+	Sfx.play("bell", -6.0, 1.6)
+	Sfx.play("flame", -6.0, 1.3)
+	puff(global_position - global_basis.z * 0.55 + Vector3(0, 1.2, 0), Color(1.0, 0.75, 0.35), 16, 2.6, 0.12)
+
+
+func turned(from: Node3D) -> void:
+	super(from)
+	if state == "toll" and from is EmberPlayer:
+		# a blow on the spade while the bell goes: it stops ringing, and he has to start again
+		_bell_wait = 5.0
+		rest = 0.8
 		go("recover")
+		Sfx.play("bell", -3.0, 0.42)
 
 
 func helpers() -> int:
-	risen = risen.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Node).is_queued_for_deletion())
+	risen = risen.filter(func(e: Variant) -> bool: return is_instance_valid(e) and not (e as Node).is_queued_for_deletion() and (e as Node).is_in_group("enemy"))
 	return risen.size()
+
+
+## One of hers, up without his leave, near enough for him to see it (and not one he has already given up on).
+func _uninvited() -> Raised:
+	var best: Raised = null
+	var best_d := 11.0
+	for n in get_tree().get_nodes_in_group("raised"):
+		var r := n as Raised
+		if r == null or r.is_queued_for_deletion() or absf(r.global_position.y - global_position.y) > 2.5:
+			continue
+		if float(_given_up.get(r.get_instance_id(), -1.0)) > t:
+			continue
+		var d: float = r.global_position.distance_to(global_position)
+		if d < best_d:
+			best = r
+			best_d = d
+	return best
 
 
 func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 	_bell_wait = maxf(0.0, _bell_wait - delta)
-	prowl(to, dist, 2.7, 1.9, delta)
+	var r: Raised = _uninvited()
+	if r != null:
+		_quarry = r
+		_chops = 0
+		go("scold")
+		Sfx.play("bell", -4.0, 0.55)
+		Sfx.play("rustle", -4.0, 0.45)
+		return
+	prowl(to, dist, 2.7, 2.0, delta)
 	if rest > 0.0 or st < 0.3:
 		return
-	if peals < PEALS and _bell_wait <= 0.0 and dist > 3.0 and helpers() == 0:
+	if _bell_wait <= 0.0 and dist > 3.0 and helpers() == 0:
 		go("toll")
 		return
 	if not in_front(to, 0.8):
@@ -238,9 +274,9 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			if st > 0.09:
 				var got: String = blow(ember, 2.6, damage, 0.62)
 				if got == "blocked":
-					_long = 2.1
+					rest = 0.7
 					velocity = -global_basis.z * 2.6
-					go("reel")
+					go("recover")
 					Sfx.play("block", -2.0, 0.5)
 					return
 				if got == "hit":
@@ -248,7 +284,7 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 					go("recover")
 					return
 			if st > 0.18:
-				_long = 1.9
+				_long = 1.0
 				go("stuck")
 				Sfx.play("stone", -3.0, 2.1)
 				puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), Color(0.45, 0.36, 0.28), 16, 3.2, 0.18)
@@ -271,15 +307,47 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				Sfx.play("bell", -3.0, 0.72)
 			if st > 1.9:
 				peals += 1
-				_bell_wait = 13.0
+				_bell_wait = 9.0
 				rest = 0.8
 				_get_up()
 				go("stalk")
-		"reel", "stuck":
+		"stuck":
 			stand(delta, 9.0)
 			if st > _long:
 				rest = 0.5
 				go("recover")
+		"scold":
+			# after the one that got up without him; the spade, again and again, until it lies down
+			if _quarry == null or not is_instance_valid(_quarry) or not _quarry.is_in_group("raised"):
+				_quarry = _uninvited()
+				if _quarry == null:
+					rest = 0.6
+					_bell_wait = maxf(_bell_wait, 3.0)
+					go("recover")
+					return
+			var way: Vector3 = _quarry.global_position - global_position
+			way.y = 0.0
+			turn(way, 5.0, delta)
+			if way.length() > 1.5:
+				walk(way, 2.6, delta)
+				_beat = minf(_beat, 0.5)
+			else:
+				stand(delta)
+			_beat += delta
+			if _beat > 1.05 and way.length() < 2.0:
+				_beat = 0.0
+				_chops += 1
+				Sfx.play("swing", -2.0, 0.55)
+				Sfx.play("stone", -4.0, 1.6)
+				puff(_quarry.global_position + Vector3(0, 0.6, 0), Color(0.55, 0.75, 1.0), 14, 2.6, 0.18)
+			if st > SCOLD:
+				# the spade goes through it every time: he gives it up, and turns on her instead
+				_given_up[_quarry.get_instance_id()] = t + 14.0
+				_quarry = null
+				rest = 0.5
+				_bell_wait = maxf(_bell_wait, 3.0)
+				go("recover")
+				Sfx.play("rustle", -4.0, 0.4)
 
 
 ## Two of them, out of the floor to either side of him: cinders, no more than that. They are gone when he is.
@@ -361,6 +429,15 @@ func stance(delta: float) -> void:
 			head = Vector3(-0.35, 0, 0.12 * ring)
 			sp = Vector3(0.35, 0, 0)
 			spp = Vector3(0.05, 0.42, 0.14)
+		"scold":
+			# the spade up and down at whatever it is, in time with his chops
+			var c: float = clampf(_beat / 1.05, 0.0, 1.0)
+			var up: float = smoothstep(0.0, 0.75, c) * (1.0 - smoothstep(0.88, 1.0, c))
+			lean = Vector3(lerpf(0.55, -0.25, up), 0, 0)
+			sp = Vector3(lerpf(1.0, -1.3, up), 0, lerpf(0.55, -0.25, up))
+			spp = Vector3(0, lerpf(0.52, 1.0, up), lerpf(0.42, 0.12, up))
+			head = Vector3(0.2, 0, 0)
+			rate = 20.0 if up > 0.5 else 30.0
 		"reel":
 			var w: float = sin(st * 6.0)
 			lean = Vector3(-0.34 + 0.08 * w, 0, 0.18 * sin(st * 4.0))

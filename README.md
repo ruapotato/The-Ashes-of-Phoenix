@@ -197,7 +197,9 @@ The Godot binary (`Godot_v4.8-stable_linux.x86_64`, symlinked as `./godot`) is n
 - `./godot --headless --fixed-fps 60 -s tools/test_combat.gd -- play` - jump strike, shield hops, the sword on low things and slopes.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_foes.tscn -- play` - the wandering enemies (`scripts/world/foe_*.gd`), each against its counter, and where they are placed (`placed`); name parts to run only those.
   The signature elites, one to a dungeon (`foe_elite.gd`, `elite_*.gd`), and how everything dies (`foe_death.gd`) are parts too: `kiln stilt temper
-  mantis firedog vane sexton mourner`, `elites`, `deaths`; in a window, `eshots` and `dshots` photograph them.
+  mantis firedog vane sexton mourner`, `elites`, `deaths`; in a window, `eshots` and `dshots` photograph them, and `estrip` photographs the moment
+  each is beaten its own way (see `tools/elite_play.gd`, the one idea the bots share of how each elite and slam boss is beaten).
+  `tools/shots_bosses.tscn` does the same for the Pyre Sentinel and the Striker in their own rooms.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_fights.tscn -- play [dungeon] [room]` - how hard each designed fight is: a careful
   bot and one that only swings play it in its own room; prints seconds and hearts lost.
 - `./godot --headless --fixed-fps 60 --path . res://tools/test_chapters.tscn -- play` - every entry of the title screen's Chapters page (`scripts/ui/chapters.gd`): begin anywhere, with what she would have by then, in a save of its own.

@@ -3,10 +3,14 @@ extends FoeElite
 ## THE WEATHERCOCK (the Aerie) - it stood on the topmost roof and said where the wind was, until there was none. Now it goes
 ## where it points. An iron cock on an arrow, on a spindle, on one round stone foot, with N, E, S and W on long arms.
 ##   Its arrow creaks round until it is on her, and then the whole thing goes down that line like a dart. Or it sinks on its
-##   spindle, winds itself up, and comes on spinning, letters first. A shield stops either, and stops it dead.
-##   From far off it only crows, and what it has left of the wind pushes her about: a raised shield holds her ground.
-##   While it turns, nothing gets in from the side; but there is nothing at all above it. Come down on the spindle with a
-##   jump strike and it jams.
+##   spindle, winds itself up, and comes on spinning, letters first. A shield stops either. From far off it only crows, and
+##   what it has left of the wind pushes her about: a raised shield holds her ground.
+##   While its arms go round nothing gets in from any side. But it remembers the roof: now and then it stands and spins
+##   up the last of its wind, straight up round itself, and whoever opens her wings in that goes up with it. There is
+##   nothing at all above it. Come down on the spindle, sword first, and it jams.
+
+const TOP := 2.3               # from its foot to the top of the spindle, near enough
+const GUST := 4.2              # how long it blows up
 
 var _foot: Node3D
 var _post: Node3D
@@ -20,6 +24,8 @@ var _long := 2.0
 var _tick := 0.0
 var _creak := 0.0
 var _wind: CPUParticles3D
+var _column: Wind
+var _since := 3.0
 
 
 func _init() -> void:
@@ -28,12 +34,16 @@ func _init() -> void:
 	hp = 8
 	thick = 0.5
 	head_y = 2.95
-	open_cuts = 2
+	open_cuts = 3
 	chips = Color(0.75, 0.62, 0.35)
 	turn_rate = 2.2
-	tells = {"point": "shield", "dart": "shield", "wind_up": "shield", "whirl": "shield"}
-	openings = ["jammed", "dizzy"]
+	tells = {"point": "shield", "dart": "shield", "wind_up": "shield", "whirl": "shield", "gust": "shield"}
+	openings = ["jammed"]
 	collider(capsule_shape(0.44, 2.2), Vector3(0, 1.1, 0))
+	_column = Wind.new(Vector3(4.6, 5.6, 4.6), Vector3(0, 8.0, 0))
+	_column.position = Vector3(0, 2.8, 0)
+	_column.on = false
+	add_child(_column)
 
 
 func sculpt() -> void:
@@ -130,20 +140,15 @@ func wake() -> void:
 	Sfx.play("block", -8.0, 1.5)
 
 
-## The arms go round, and what comes in from the side meets one. What comes down on top of it does not.
-func armour(from: Node3D, dmg: int) -> int:
-	if state in openings:
-		return dmg
-	var ember := from as EmberPlayer
-	if dmg >= 2 and ember != null and ember.jump_attack > 0:
-		_jam(2.6)
-		return dmg
-	return 0
+## The arms go round, and what comes in from any side meets one. What comes down on top of it does not.
+func armour(_from: Node3D, dmg: int) -> int:
+	return dmg if state in openings else 0
 
 
 func _jam(secs: float) -> void:
 	_long = secs
 	_wind.emitting = false
+	_column.on = false
 	go("jammed")
 	Sfx.play("block", 0.0, 0.5)
 	Sfx.play("step_wood", -2.0, 1.8)
@@ -154,15 +159,58 @@ func turned(from: Node3D) -> void:
 	_spin = maxf(_spin, 7.0)
 
 
-func wants_leap() -> bool:
-	return state == "stalk" and rest > 0.25
+## Whether its wind is blowing up round it now.
+func blowing_up() -> bool:
+	return state == "gust" and _column.strength > 0.6
+
+
+## She is coming down on it, sword first.
+func _plunge(ember: EmberPlayer) -> bool:
+	if ember.jump_attack <= 0 or state == "jammed" or dying:
+		return false
+	var d: Vector3 = ember.global_position - global_position
+	return d.y > TOP - 0.3 and d.y < TOP + 3.5 and Vector2(d.x, d.z).length() < 1.35
+
+
+func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
+	super(delta, ember, to, dist)
+	if state != "idle" and state != "gust":
+		_since += delta
+	var d: Vector3 = ember.global_position - global_position
+	var flat_d := Vector2(d.x, d.z)
+	if blowing_up() and ember.gliding and flat_d.length() < 2.5 and d.y < TOP + 3.2:
+		# its own wind has hold of her: up, and in towards the spindle, whatever else is blowing in the room
+		ember.velocity.y = maxf(ember.velocity.y, 7.5)
+		var inward: Vector2 = -flat_d * 1.6
+		ember.velocity.x = move_toward(ember.velocity.x, inward.x, 18.0 * delta)
+		ember.velocity.z = move_toward(ember.velocity.z, inward.y, 18.0 * delta)
+	if ember.is_on_floor() and d.y > 1.2 and flat_d.length() < 1.1 and state != "idle":
+		# she has come down standing on its head: the arrow swings round and knocks her off
+		var off: Vector2 = flat_d.normalized() if flat_d.length() > 0.05 else Vector2(1, 0)
+		carry(ember, Vector3(off.x, 0, off.y) * 6.0 * delta)
+		if _spin < 8.0:
+			Sfx.play("swing", -6.0, 0.9)
+		_spin = maxf(_spin, 9.0)
+	if state != "idle" and _plunge(ember):
+		_jam(3.0)
+		take_hit(ember, EmberPlayer.JUMP_ATK_DAMAGE)
+		var off: Vector3 = ember.global_position - global_position
+		off.y = 0.0
+		ember.velocity = (off.normalized() if off.length() > 0.05 else -global_basis.z) * 3.5 + Vector3(0, 3.0, 0)
+		Sfx.play("hit", 0.0, 0.5)
+		puff(global_position + Vector3(0, TOP, 0), Color(1.0, 0.9, 0.6), 18, 3.4, 0.1)
 
 
 func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 	prowl(to, dist, 3.4, 3.2, delta)
 	if rest > 0.0 or st < 0.3:
 		return
-	if dist > 6.0 and rng.randf() < 0.03:
+	if _since > 4.5 and dist < 10.0:
+		if begin("gust"):
+			_since = 0.0
+			Sfx.play("chirp", -4.0, 0.5)
+			Sfx.play("step_wood", -5.0, 0.8)
+	elif dist > 6.0 and rng.randf() < 0.03:
 		if begin("crow"):
 			Sfx.play("chirp", 0.0, 0.42)
 	elif dist < 3.6 and rng.randf() < 0.06:
@@ -191,18 +239,14 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			velocity.x = _ran.x * 11.5
 			velocity.z = _ran.z * 11.5
 			var got: String = blow(ember, 1.45, damage + 1, 0.25)
-			if got == "blocked":
-				velocity = -_ran * 4.0
-				_jam(2.4)
-			elif got == "hit":
-				velocity = Vector3.ZERO
-				rest = 1.2
+			if got != "" or st > 0.12 and is_on_wall():
+				# stopped dead, on a shield or a wall: it rocks on its foot, and that is all
+				velocity = -_ran * (4.0 if got == "blocked" else 0.0)
+				if got == "":
+					puff(global_position + _ran * 0.7 + Vector3(0, 1.3, 0), chips, 16, 3.4, 0.14)
+					Sfx.play("stone", -4.0, 1.8)
+				rest = 1.2 if got == "hit" else 0.7
 				go("recover")
-			elif st > 0.12 and is_on_wall():
-				velocity = Vector3.ZERO
-				puff(global_position + _ran * 0.7 + Vector3(0, 1.3, 0), chips, 16, 3.4, 0.14)
-				Sfx.play("stone", -4.0, 1.8)
-				_jam(2.1)
 			elif st > 0.85 or st > 0.12 and at_edge():
 				velocity = Vector3.ZERO
 				rest = 0.5
@@ -220,15 +264,33 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				Sfx.play("swing", -5.0, 0.9)
 			_struck = false
 			var got2: String = blow(ember, 1.75, damage, -1.0)
-			if got2 == "blocked":
-				velocity = -to.normalized() * 4.0
-				_jam(2.4)
-			elif got2 == "hit":
-				rest = 1.2
+			if got2 != "":
+				velocity = -to.normalized() * (4.0 if got2 == "blocked" else 0.0)
+				rest = 1.2 if got2 == "hit" else 0.7
 				go("recover")
 			elif st > 2.0:
-				_long = 1.5
-				go("dizzy")
+				rest = 0.6
+				go("recover")
+		"gust":
+			# it plants its foot and blows what wind it has straight up: the arms go round too fast to see
+			stand(delta)
+			_column.on = st > 0.4 and st < GUST
+			_tick -= delta
+			if _tick <= 0.0:
+				_tick = 0.22
+				Sfx.play("swing", -10.0, 1.3)
+			if _column.strength > 0.3 and fmod(st, 0.09) < delta:
+				# dust and grit off the floor all round it, going up
+				var a: float = rng.randf() * TAU
+				var r: float = rng.randf_range(0.8, 2.2)
+				puff(global_position + Vector3(cos(a) * r, 0.2 + rng.randf() * 2.5, sin(a) * r), Color(0.86, 0.84, 0.78), 5, 1.2, 0.16)
+			# (only what is down among the arms is struck by them)
+			if st > 0.5 and ember.global_position.y < global_position.y + 1.0:
+				_struck = false
+				blow(ember, 1.15, damage, -1.0)
+			if st > GUST + 0.4:
+				rest = 0.8
+				go("stalk")
 		"crow":
 			stand(delta)
 			turn(to, 4.0, delta)
@@ -248,11 +310,17 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				_wind.emitting = false
 				rest = 0.3
 				go("stalk")
-		"jammed", "dizzy":
+		"jammed":
 			stand(delta, 9.0)
 			if st > _long:
 				rest = 0.6
 				go("recover")
+
+
+func go(next: String) -> void:
+	super(next)
+	if next != "gust" and _column != null:
+		_column.on = false
 
 
 func die() -> void:
@@ -320,19 +388,21 @@ func stance(delta: float) -> void:
 			cock = Vector3(0.45, 0.5 * sin(st * 5.0), 0)
 			beak = 0.5
 			rate = 16.0
-		"dizzy":
-			spin = 5.0 * maxf(0.0, 1.0 - st)
-			tip = Vector3(0.24 * sin(st * 4.6), 0, 0.24 * cos(st * 4.6))
-			cock = Vector3(0.3, sin(st * 3.0) * 1.2, 0)
-			beak = 0.4
+		"gust":
+			var k: float = smoothstep(0.0, 0.45, st)
+			drop_ = lerpf(0.70, 0.60, k)
+			spin = lerpf(1.6, 26.0, k)
+			cock = Vector3(-0.55 * k, 0, 0)
+			beak = 0.9 * k
+			tip = Vector3(0, 0, sin(st * 40.0) * 0.02)
 	_spin = near_to(_spin, spin, 6.0, delta)
 	_arms.rotation.y = fmod(_arms.rotation.y + _spin * delta, TAU)
 	_foot.position.y = near_to(_foot.position.y, y, 22.0, delta)
 	bend(_foot, tip * 0.45, rate, delta)
 	_post.position.y = near_to(_post.position.y, drop_ + y, rate, delta)
 	bend(_post, tip, rate, delta)
-	if state == "whirl":
-		_cock.rotation.y += delta * 9.0
+	if state == "whirl" or state == "gust":
+		_cock.rotation.y += delta * (9.0 if state == "whirl" else 14.0)
 	else:
 		_cock.rotation.y = lerp_angle(_cock.rotation.y, cock.y, 1.0 - exp(-rate * delta))
 	_cock.rotation.x = near_to(_cock.rotation.x, cock.x, rate, delta)

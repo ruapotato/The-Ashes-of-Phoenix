@@ -320,8 +320,18 @@ func _sanctum() -> void:
 		if not is_instance_valid(s._sentinel) or s._sentinel.hp <= 0:
 			break
 		GameState.heal_full()
-		if s._sentinel._state == "recover":
-			s._sentinel.take_hit(ember, 1)
+		var w: SanctumSentinel = s._sentinel
+		if w.heart_open():
+			w.take_hit(ember, 1)
+		elif w._state == "chase" and i % 30 == 0:
+			# behind one of its pyres, so that its fists come down on it (its clay is cracked no other way)
+			for q: Variant in w.pyres:
+				if is_instance_valid(q) and (q as SanctumSentinel.Pyre).standing():
+					var line: Vector3 = (q as Node3D).global_position - w.global_position
+					line.y = 0.0
+					ember.global_position = (q as Node3D).global_position + line.normalized() * 1.6 + Vector3(0, 0.1, 0)
+					ember.velocity = Vector3.ZERO
+					break
 		await get_tree().physics_frame
 	await kill_all()
 	await _frames(120)
@@ -720,7 +730,12 @@ func _forge() -> void:
 			break
 		GameState.clear_all_messages()
 		GameState.heal_full()
-		if st._state == "recover":
+		if st.grate_open() and ember._flare_cd <= 0.0:
+			# a bolt in at its open grate as it rears (iron turns the sword otherwise)
+			var to: Vector3 = st.global_position - ember.global_position
+			ember.rotation.y = atan2(to.x, to.z)
+			ember.bolt()
+		if st.choked and st._state == "recover":
 			st.take_hit(ember, 1)
 		await get_tree().physics_frame
 	await _frames(90)

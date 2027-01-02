@@ -3,10 +3,10 @@ extends FoeElite
 ## THE OLD PRAYER (the Heartwood) - a mantis that has knelt in the Mother Tree so long that the bark has grown over it.
 ## Two sickles folded under its chin, dead leaves for wings, and a hide of bark in two plates.
 ##   It opens its arms and shuts them like shears. It sways like a leaf and springs, both sickles first. A shield stops
-##   either; and when the spring meets a shield, or nothing at all, the sickles are fast in the floor.
-##   Bark turns a light blow at any other time. A heavy one splits it - a jump strike - and so does fire, a plate at a
-##   time. With no bark left it can be cut like anything else, and it is a good deal quicker.
-##   It cannot leave a warm egg alone. Set one down, and it will go and hold it.
+##   either, and the bark turns every blade, and fire runs off it.
+##   But it cannot leave a warm egg alone. Set one down and it forgets her: it creeps to the egg and kneels over it, and
+##   holds it. Be born out of the egg then, and the fire of it bursts a plate of bark off and sends it reeling. That is
+##   when it can be cut. With no bark left it is quick, and it can be cut like anything else.
 
 var plates := 2
 var _abdomen: Node3D
@@ -23,18 +23,21 @@ var _aim := Vector3.ZERO
 var _egg_wait := 0.0
 var _scorch := 0.0
 var _again := false
+var _creep := 0.0
+var _held_at := Vector3.INF
 
 
 func _init() -> void:
 	super()
 	death = "crumple"
-	hp = 8
+	hp = 6
 	thick = 0.5
 	head_y = 2.35
 	chips = Color(0.48, 0.34, 0.20)
 	turn_rate = 3.6
 	tells = {"spread": "shield", "shear": "shield", "sway": "shield", "spring": "shield"}
-	openings = ["stuck", "flung", "smoulder", "cradle"]
+	openings = ["flung"]
+	open_cuts = 3
 	collider(capsule_shape(0.48, 1.9), Vector3(0, 0.95, 0))
 
 
@@ -154,12 +157,7 @@ func wake() -> void:
 
 
 func armour(_from: Node3D, dmg: int) -> int:
-	if state == "stuck" or state == "flung" or state == "smoulder" or state == "cradle" or plates <= 0:
-		return dmg
-	if dmg >= 2:
-		_split()
-		return 1
-	return 0
+	return dmg if state == "flung" or plates <= 0 else 0
 
 
 func turned(from: Node3D) -> void:
@@ -167,12 +165,6 @@ func turned(from: Node3D) -> void:
 	Sfx.play("block", -14.0, 0.8)
 	_recoil(from, 0.4)
 	spark(from, chips, 8)
-
-
-func felt(from: Node3D, dmg: int) -> void:
-	if plates > 0 and state in openings and _cuts == 0:
-		_split()
-	super(from, dmg)
 
 
 func _split() -> void:
@@ -185,32 +177,72 @@ func _split() -> void:
 	puff(_bark[plates].global_position + Vector3(0, 0.5, 0), chips, 26, 4.2, 0.2)
 
 
+## Fire on bark: it smokes, and it minds it no more than that. Unless it is the egg it was holding that has burst.
 func scorched() -> void:
 	if _scorch > 0.0:
 		return
-	_scorch = 6.0
+	_scorch = 1.5
+	puff(global_position + Vector3(0, 1.2, 0), Color(0.35, 0.32, 0.30), 14, 1.6, 0.3)
+	Sfx.play("flame", -9.0, 1.4)
+
+
+func on_flare(at: Vector3) -> void:
+	if dying:
+		return
+	if state == "cradle" and at.distance_to(global_position + Vector3(0, 0.8, 0)) < 3.0 and ember_hatched():
+		_burst()
+		return
+	super(at)
+
+
+## She came out of the egg it was holding, just now.
+func ember_hatched() -> bool:
+	return _seen != null and _seen.hatching or _seen != null and _seen.global_position.distance_to(_held_at) < 2.2
+
+
+func _burst() -> void:
 	_split()
-	_long = 1.8
-	go("smoulder")
-	Sfx.play("flame", -3.0, 1.0)
+	_long = 2.8
+	var away: Vector3 = global_position - _held_at
+	away.y = 0.0
+	velocity = (away.normalized() if away.length() > 0.05 else -global_basis.z) * 3.0 + Vector3(0, 3.0, 0)
+	go("flung")
+	Sfx.play("flame", -1.0, 0.9)
+	Sfx.play("chirp", -4.0, 0.35)
+	puff(global_position + Vector3(0, 1.0, 0), Color(1.0, 0.6, 0.2), 30, 4.0, 0.18)
+
+
+## Where the egg is that it wants, or Vector3.INF.
+func egg_wanted() -> Vector3:
+	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+	if egg == null or _egg_wait > 0.0 or absf(egg.global_position.y - global_position.y) > 1.5:
+		return Vector3.INF
+	if Vector2(egg.global_position.x - home.x, egg.global_position.z - home.z).length() > roam + 1.5:
+		return Vector3.INF
+	return egg.global_position
 
 
 func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 	var quick: float = 1.35 if plates <= 0 else 1.0
 	_scorch = maxf(0.0, _scorch - delta)
 	_egg_wait = maxf(0.0, _egg_wait - delta)
-	var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
-	if egg != null and _egg_wait <= 0.0 and absf(egg.global_position.y - global_position.y) < 1.5:
-		var way: Vector3 = egg.global_position - global_position
+	var egg_at: Vector3 = egg_wanted()
+	if egg_at != Vector3.INF:
+		var way: Vector3 = egg_at - global_position
 		way.y = 0.0
-		if way.length() < 10.0 and Vector2(egg.global_position.x - home.x, egg.global_position.z - home.z).length() < roam + 0.8:
+		if way.length() < 12.0:
+			# it creeps to it, low, and forgets her altogether
 			turn(way, 5.0, delta)
-			walk(way, 3.6, delta)
-			if way.length() < 1.15:
-				_long = 5.0
+			walk(way, 2.6, delta)
+			_creep = 1.0
+			if way.length() < 1.05:
+				_long = 7.0
+				_held_at = egg_at
 				go("cradle")
 				Sfx.play("chirp", -10.0, 0.4)
+				Sfx.play("rustle", -6.0, 0.5)
 			return
+	_creep = 0.0
 	prowl(to, dist, 3.2, 2.9 * quick, delta)
 	if rest > 0.0 or st < 0.3 or not in_front(to, 0.7):
 		return
@@ -246,9 +278,9 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 						_again = false
 						go("spread")
 						return
-					_long = 1.7
+					rest = 0.7
 					velocity = -global_basis.z * 3.5
-					go("flung")
+					go("recover")
 					Sfx.play("step_wood", 0.0, 0.8)
 					return
 			if st > 0.22:
@@ -277,7 +309,7 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				velocity.z = 0.0
 				go("recover")
 			elif got2 == "blocked" or st > 0.2 and is_on_floor():
-				_long = 2.3
+				_long = 0.9
 				velocity.x = 0.0
 				velocity.z = 0.0
 				go("stuck")
@@ -293,8 +325,13 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				go("recover")
 		"cradle":
 			stand(delta)
-			if PhoenixEgg.out(get_tree()) == null or st > _long:
-				_egg_wait = 14.0
+			var egg: PhoenixEgg = PhoenixEgg.out(get_tree())
+			if egg != null:
+				turn(egg.global_position - global_position, 4.0, delta)
+				if fmod(st, 1.1) < delta:
+					Sfx.play("chirp", -16.0, 0.35)
+			if egg == null and st > 0.3 or st > _long:
+				_egg_wait = 2.5
 				rest = 0.4
 				go("recover")
 		"stuck", "flung":
@@ -306,7 +343,7 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 
 func go(next: String) -> void:
 	if state == "cradle" and next != "cradle":
-		_egg_wait = 14.0
+		_egg_wait = maxf(_egg_wait, 2.5)
 	super(next)
 
 

@@ -20,6 +20,10 @@ const FIGHTS: Array = [
 	["thehollow", 10, 10, [["hall", null], ["swept", null], ["forge", null], ["kin", null]]],
 ]
 
+## Fights that come after the thing the dungeon itself gives her: she has it by then. ("area/fight": item)
+const FOUND_BY_THEN: Dictionary = {"heartwood/taproot": "egg", "heartwood/amber": "egg", "heartwood/twonests": "egg", "keep/hall": "rekindle",
+		"keep/armoury": "rekindle", "aerie/works": "updraft", "understair/scales": "breath", "understair/garden": "breath"}
+
 var main: Node
 var ember: EmberPlayer
 var rig: FollowCamera
@@ -82,6 +86,8 @@ func release() -> void:
 func one(e: Array, r: Array, careful: bool) -> void:
 	seed(7)
 	Chapters.begin(int(e[1]))
+	if FOUND_BY_THEN.has("%s/%s" % [e[0], r[0]]):
+		GameState.items[FOUND_BY_THEN["%s/%s" % [e[0], r[0]]]] = true
 	GameState.time_scale = 0.0
 	GameState.max_hearts = 40
 	GameState.heal_full()
@@ -215,6 +221,7 @@ func fight_step(t: Node3D, careful: bool) -> void:
 	var atk: bool = dist < 2.1 and err(d) < 0.7
 	var block := false
 	var jump := false
+	var tools: Dictionary = {}
 	if t.has_method("coming") and careful:
 		var m: Dictionary = play.call("step", t, ember)
 		d = m["aim"]
@@ -222,6 +229,7 @@ func fight_step(t: Node3D, careful: bool) -> void:
 		block = m["block"]
 		atk = m["atk"]
 		jump = m["jump"]
+		tools = m
 		if m.has("leap") and ember.is_on_floor() and ember.jump_attack == 0:
 			leap()
 	elif t is Moth:
@@ -287,6 +295,9 @@ func fight_step(t: Node3D, careful: bool) -> void:
 	hold("block", block)
 	hold("jump", jump)
 	hold("attack", atk and not block and not bool(_held.get("attack", false)))
+	if not _busy:
+		for a: String in ["flare", "egg", "ash", "rekindle", "breath"]:
+			hold(a, tools.get(a, false))
 
 
 var _busy := false

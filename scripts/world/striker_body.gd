@@ -384,6 +384,18 @@ func on_step() -> void:
 	FoeKit.puff_in(_ground(), global_position + global_basis.z * 0.3 + Vector3(0, 0.08, 0), Color(0.45, 0.40, 0.38), 6, 1.8, 0.22)
 
 
+## Open while it rears up (drawing on its fire), and hanging wide when a bolt has choked it. Not otherwise.
+func breast_open(state: String, left: float) -> float:
+	var w := host as ForgeStriker
+	if w == null:
+		return 0.0
+	if state == "windup":
+		return 0.55 * smoothstep(0.9, 0.6, left)
+	if state == "recover" and w.choked:
+		return 1.0 - smoothstep(0.42, 0.0, left)
+	return 0.0
+
+
 func part_doors(k: float) -> void:
 	_gate.rotation.x = 1.95 * k + 0.05 * sin(t * 11.0) * k
 

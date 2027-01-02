@@ -1,12 +1,15 @@
 class_name EliteTemper
 extends FoeElite
 ## THE JOURNEYMAN (the Forge) - an iron smith's hand, riveted together out of offcuts, that was told to keep the heat up.
-## Iron is black when it is cold, and rings; iron is orange when it is hot, and gives. Read the metal.
-##   Cold, it swings its hammer once at a time, or flicks slag off its tongs, and no blade marks it. When that has got it
-##   nowhere it beats its own chest until it glows, and comes on with three blows running. Hold the shield through all
-##   three (or be ash) and it has spent itself: it stands there bright and soft, and that is when it can be cut. Then it
-##   blows off steam and goes black again.
-##   A burst of the wand, or a bolt, brings it up to heat at once.
+## All iron in front, where its work is; on its back, a pair of leather bellows that keeps its fire going.
+##   It turns to keep its front to her, and no blade marks the front. Its one great blow is the hammer brought down from
+##   high over its head: that goes through a shield as if it were not there, and a shield held up only gets her knocked
+##   further. But a blow like that, missed, beds the hammer in the floor, and it has to stand there and haul at it with
+##   its back turned - the bellows heaving in full view. Get round it (or through it, as ash) and cut them.
+##   From far off it flicks slag off its tongs; come at it from behind while its hands are free and it swats her away.
+##   A shield takes those two.
+
+const BELLOWS := 1             # what a cut in the bellows is worth
 
 var heat := 0.0
 var _trunk: Node3D
@@ -18,10 +21,11 @@ var _steam: CPUParticles3D
 var _coals: OmniLight3D
 var _grille: ShaderMaterial
 var _stride := 0.0
-var _tries := 0
-var _n := 0
 var _flicked := false
-var _dunk := 0.0
+var _long := 2.6
+var _gasp := 0.0
+var _jabs := 0
+var _bellows: Node3D
 
 
 func _init() -> void:
@@ -30,12 +34,11 @@ func _init() -> void:
 	hp = 7
 	thick = 0.62
 	head_y = 2.45
-	open_cuts = 4
-	after = "quench"
+	open_cuts = 99
 	chips = Color(1.0, 0.55, 0.15)
-	turn_rate = 2.4
-	tells = {"lift": "shield", "slam": "shield", "wind": "shield", "swing": "shield", "flick": "shield"}
-	openings = ["spent"]
+	turn_rate = 3.6
+	tells = {"lift": "dodge", "slam": "dodge", "swat": "shield", "flick": "shield"}
+	openings = []
 	collider(capsule_shape(0.56, 1.95), Vector3(0, 0.975, 0))
 
 
@@ -139,8 +142,36 @@ func sculpt() -> void:
 			b.append(bit(MeshKit.ring(0.145, 0.145, Vector2(0.016, 0.02), 16, 5), Vector3(0, -0.44, 0), Vector3.ONE, Vector3.ZERO, brass))
 			return b), skin)
 		_legs.append(leg)
+	# the bellows on its back: two pear-shaped boards with the leather pleated between them, a brass nose down into the
+	# firebox, and the fire showing red through the cracks in the leather
+	var pear := PackedVector2Array()
+	for i in 13:
+		var a: float = PI * i / 12.0
+		pear.append(Vector2(cos(a) * 0.25, 0.08 + sin(a) * 0.22))
+	pear.append(Vector2(-0.07, -0.30))
+	pear.append(Vector2(0.07, -0.30))
+	var wood := Color(0.40, 0.26, 0.14)
+	var leather := Color(0.34, 0.17, 0.09)
+	var back: Node3D = pivot(_trunk, Vector3(-0.06, 0.52, -0.50))
+	back.rotation.x = 0.18
+	part(back, shape("temper_bellows_board", func() -> Array:
+		var b: Array = [bit(BossBody.cut(pear, 0.05, 0.25), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, wood, wood.darkened(0.4))]
+		b.append(stick(Vector3(0, -0.26, 0.02), Vector3(0, -0.44, 0.16), 0.045, 0.025, Color(0.72, 0.52, 0.22), Vector3.ZERO, 7))
+		return b), skin)
+	_bellows = pivot(back, Vector3(0, 0, -0.03))
+	part(_bellows, shape("temper_bellows", func() -> Array:
+		var b: Array = []
+		for k in 4:      # the pleats, standing out past the boards all round
+			b.append(bit(BossBody.cut(pear, 0.05, 0.3), Vector3(0, -0.01, -0.045 - k * 0.055), Vector3.ONE * (1.12 - 0.05 * (k % 2)), Vector3.ZERO, leather.lightened(0.12 * (k % 2)), leather.darkened(0.3)))
+		b.append(bit(BossBody.cut(pear, 0.05, 0.25), Vector3(0, 0, -0.27), Vector3.ONE, Vector3.ZERO, wood, wood.darkened(0.4)))
+		for q: Vector2 in [Vector2(-0.15, 0.2), Vector2(0.15, 0.2), Vector2(-0.1, -0.12), Vector2(0.1, -0.12)]:
+			b.append(lump(Vector3(q.x, q.y, -0.30), Vector3.ONE * 0.028, Color(0.72, 0.52, 0.22)))
+		b.append(bit(MeshKit.round_box(Vector3(0.05, 0.36, 0.03), 0.01, 0.01, 5), Vector3(0, 0.05, -0.305), Vector3.ONE, Vector3.ZERO, Color(0.72, 0.52, 0.22)))
+		return b), skin)
+	var seam := Mats.toon(Color(1.0, 0.45, 0.10), {"emission": Color(2.4, 0.75, 0.1), "outline": 0.0})
+	part(_bellows, WorldProps.mesh("temper_bellows_glow", func() -> Mesh: return BossBody.cut(pear, 0.03, 0.2)), seam, Vector3(0, -0.01, -0.125), Vector3.ONE * 1.16)
 	_steam = motes(Color(0.85, 0.85, 0.88), 34, 3.4, 0.42, 0.9)
-	_steam.position = Vector3(0.12, 1.40, -0.55)
+	_steam.position = Vector3(0.0, 0.55, -0.75)
 	_trunk.add_child(_steam)
 	_coals = OmniLight3D.new()
 	_coals.light_color = Color(1.0, 0.45, 0.12)
@@ -154,17 +185,31 @@ func wake() -> void:
 	Sfx.play("block", -4.0, 0.4)
 
 
-## Hot iron takes a mark. Cold iron does not.
-## (But while the hammer is going there is no getting past it from in front.)
+## Iron in front and round the sides. The bellows on its back are leather.
 func armour(from: Node3D, dmg: int) -> int:
-	if heat <= 0.55 or state in ["wind", "swing"] and not is_behind(from, 0.2):
-		return 0
-	return dmg
+	return dmg + BELLOWS - 1 if _back_to(from) else 0
+
+
+func _back_to(from: Node3D) -> bool:
+	return state in ["bedded", "lift", "slam"] and is_behind(from, 0.05)
+
+
+func is_open(ember: EmberPlayer) -> bool:
+	return not dying and state == "bedded" and _long - st > 0.25
+
+
+## The bellows: where to cut.
+func soft_spot() -> Vector3:
+	return global_position - global_basis.z * 0.55
 
 
 func felt(from: Node3D, dmg: int) -> void:
 	super(from, dmg)
-	Sfx.play("block", -9.0, 0.45)
+	Sfx.play("rustle", -3.0, 0.7)
+	Sfx.play("flame", -6.0, 1.7)
+	_gasp = 1.0
+	_steam.restart()
+	puff(global_position - global_basis.z * 0.7 + Vector3(0, 1.3, 0), Color(0.85, 0.85, 0.88), 18, 2.6, 0.3)
 
 
 func turned(from: Node3D) -> void:
@@ -173,51 +218,89 @@ func turned(from: Node3D) -> void:
 
 
 func scorched() -> void:
-	if heat > 0.5 or _dunk > 0.0:
-		return
-	heat = 1.0
-	Sfx.play("flame", -2.0, 0.7)
-	puff(global_position + Vector3(0, 1.2, 0), Color(1.0, 0.6, 0.2), 24, 3.6, 0.16)
-	go("spent")
+	heat = maxf(heat, 0.4)          # it glows for a moment; iron does not mind fire
 
 
 func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
-	prowl(to, dist, 2.8, 2.2, delta)
-	if rest > 0.0 or st < 0.3 or not in_front(to, 0.75):
+	prowl(to, dist, 2.6, 2.4, delta)
+	if rest > 0.0 or st < 0.3:
 		return
-	if _tries >= 2 and dist < 5.5:
-		if begin("stoke"):
-			_tries = 0
-			Sfx.play("flare", -9.0, 0.5)
-	elif dist < 3.3:
-		if begin("lift"):
-			_tries += 1
-			Sfx.play("stone", -11.0, 1.9)
-	elif dist > 4.6 and dist < 11.0 and rng.randf() < 0.03:
+	if dist < 2.6 and is_behind(ember, -0.2):
+		if begin("swat"):
+			Sfx.play("swing", -6.0, 0.8)
+	elif dist < 3.4 and in_front(to, 0.75):
+		# a jab of the tongs, or the great blow: turn and turn about, mostly
+		var big: bool = _jabs >= 1 and rng.randf() < 0.4 or _jabs >= 2
+		if begin("lift" if big else "swat"):
+			_jabs = 0 if big else _jabs + 1
+			if big:
+				Sfx.play("block", -8.0, 0.42)
+				Sfx.play("flare", -10.0, 0.5)
+			else:
+				Sfx.play("swing", -6.0, 0.8)
+	elif dist > 4.4 and dist < 11.0 and in_front(to, 0.8) and rng.randf() < 0.025:
 		if begin("flick"):
-			_tries += 1
 			_flicked = false
 
 
 func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
-	_dunk = maxf(0.0, _dunk - delta)
 	match state:
 		"lift":
 			stand(delta)
-			if st < 0.55:
-				turn(to, 2.8, delta)
-			if st > 0.80:
+			if st < 0.5:
+				turn(to, 3.4, delta)
+			heat = minf(0.3, st * 0.4)          # (the firebox roars as it heaves: a glow, not a soft, hot iron)
+			if st > 0.95:
 				go("slam")
-				velocity = global_basis.z * 4.0
-				Sfx.play("swing", -2.0, 0.42)
+				velocity = global_basis.z * 3.0
+				Sfx.play("swing", -1.0, 0.38)
 		"slam":
 			stand(delta)
-			if st > 0.10 and not _struck:
-				_hit_floor(blow(ember, 2.75, damage, 0.55))
+			if st > 0.08 and not _struck:
 				_struck = true
+				_hit_floor()
+				if can_touch(ember, 2.9, 0.5) and not ember.untouchable():
+					# through the shield as if it were not there: up, it only throws her further
+					var held: bool = ember.guarding
+					ember.hurt(damage, global_position, true)
+					var away: Vector3 = to.normalized() if to.length() > 0.05 else global_basis.z
+					ember.velocity = away * (8.5 if held else 6.0) + Vector3(0, 4.0, 0)
+					if held:
+						Sfx.play("block", 0.0, 0.5)
+						Sfx.play("shatter", -10.0, 1.6)
+						puff(ember.global_position + Vector3(0, 1.1, 0) - away * 0.4, Color(1.0, 0.85, 0.5), 16, 4.0, 0.1)
+					rest = 1.2
+				else:
+					_long = 2.3
+					go("bedded")
+					Sfx.play("block", -3.0, 0.36)
+					return
 			if st > 0.55:
-				rest = 0.55
+				rest = 0.8
 				go("stalk")
+		"bedded":
+			# it cannot let go of its hammer, and it cannot turn with it in the floor
+			stand(delta, 14.0)
+			heat = maxf(0.0, heat - delta * 0.35)
+			if fmod(st, 0.5) < delta:
+				Sfx.play("block", -12.0, 0.5 + 0.05 * sin(st * 5.0))
+				puff(global_position + global_basis.z * 1.5 + Vector3(0, 0.08, 0), Color(0.5, 0.46, 0.45), 5, 1.8, 0.14)
+			if st > _long:
+				rest = 0.6
+				go("stalk")
+				Sfx.play("swing", -5.0, 0.5)
+				Sfx.play("stone", -6.0, 1.9)
+		"swat":
+			if st < 0.5:
+				stand(delta)
+				turn(to, 6.0, delta)
+			elif st - delta < 0.5:
+				velocity = global_basis.z * 3.0
+			if st > 0.5:
+				var got: String = blow(ember, 2.9, damage, 0.2)
+				if got != "" or st > 0.7:
+					rest = 0.9
+					go("recover")
 		"flick":
 			stand(delta)
 			turn(to, 4.0, delta)
@@ -228,54 +311,13 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			if st > 1.0:
 				rest = 0.7
 				go("stalk")
-		"stoke":
-			stand(delta)
-			turn(to, 2.4, delta)
-			var was: int = int((st - delta) / 0.24)
-			if int(st / 0.24) != was and st < 1.0:
-				Sfx.play("block", -3.0, 0.42 + 0.07 * int(st / 0.24))
-				puff(global_position + global_basis.z * 0.6 + Vector3(0, 1.3, 0), Color(1.0, 0.6, 0.2), 7, 3.0, 0.1)
-			heat = maxf(heat, minf(1.0, st / 1.0))
-			if st > 1.1:
-				_n = 0
-				go("wind")
-		"wind":
-			turn(to, 4.4, delta)
-			walk(to, 3.6 if dist > 2.0 else 0.0, delta)
-			if st > (0.60 if _n == 0 else 0.46):
-				go("swing")
-				Sfx.play("swing", -2.0, 0.5 + 0.08 * _n)
-		"swing":
-			stand(delta)
-			if st > 0.08 and not _struck:
-				_hit_floor(blow(ember, 2.75, damage, 0.45))
-				_struck = true
-			if st > 0.22:
-				_n += 1
-				go("spent" if _n >= 3 else "wind")
-				if state == "spent":
-					Sfx.play("flame", -5.0, 0.6)
-		"spent":
-			stand(delta)
-			heat = maxf(0.6, 1.0 - st * 0.14)
-			if st > 2.8:
-				go("quench")
-		"quench":
-			stand(delta)
-			if st - delta <= 0.0:
-				Sfx.play("flame", -2.0, 2.0)
-				Sfx.play("rustle", -4.0, 1.4)
-				_dunk = 5.0
-			heat = maxf(0.0, 1.0 - st * 2.2) * 0.5
-			if st > 0.8:
-				heat = 0.0
-				rest = 0.5
-				go("stalk")
 
 
-func _hit_floor(_got: String) -> void:
-	Sfx.play("stone", -3.0, 1.7)
-	puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), Color(1.0, 0.65, 0.3) if heat > 0.5 else Color(0.5, 0.46, 0.45), 16, 3.6, 0.16)
+func _hit_floor() -> void:
+	Sfx.play("stone", -2.0, 1.6)
+	Sfx.play("hit", -4.0, 0.5)
+	puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), Color(1.0, 0.65, 0.3), 20, 3.8, 0.16)
+	puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), Color(0.5, 0.46, 0.45), 14, 2.4, 0.26)
 
 
 func die() -> void:
@@ -284,7 +326,6 @@ func die() -> void:
 
 
 func stance(delta: float) -> void:
-	_dunk = maxf(0.0, _dunk - delta * 0.5)
 	var pace: float = Vector2(velocity.x, velocity.z).length()
 	_stride += pace * delta * 3.4
 	var sw: float = sin(_stride) * minf(1.0, pace * 0.7)
@@ -322,40 +363,30 @@ func stance(delta: float) -> void:
 				lean = Vector3(0.2, -0.5, 0)
 				tng = Vector3(-0.8, -0.5, 0)
 				rate = 26.0
-		"stoke":
-			var beat: float = absf(sin(st * PI / 0.24 * 0.5))
-			lean = Vector3(-0.18, 0, sin(st * 26.0) * 0.03)
-			tng = Vector3(-0.35 - beat * 0.5, -1.05 * beat, 0.1)
-			ham = Vector3(-0.5, 0, -0.25)
-			head = Vector3(-0.35, 0, 0)
-			rate = 26.0
-		"wind":
-			var s: float = 1.0 if _n % 2 == 0 else -1.0
-			lean = Vector3(-0.12, -0.62 * s, -0.10 * s)
-			ham = Vector3(-1.55, 0, -0.35 * s)
-			rate = 15.0
-		"swing":
-			var s: float = 1.0 if _n % 2 == 0 else -1.0
-			lean = Vector3(0.42, 0.62 * s, 0.06 * s)
-			ham = Vector3(1.0, 0, 0.35 * s)
-			y = 0.64
-			rate = 34.0
-		"spent":
-			var puffing: float = sin(st * 6.5)
-			lean = Vector3(0.52 + 0.07 * puffing, 0, 0.05 * sin(st * 3.0))
-			ham = Vector3(0.95, 0, -0.10)
-			tng = Vector3(0.75, 0, 0.15)
-			head = Vector3(0.35 + 0.08 * puffing, 0, 0)
-			y = 0.58 + 0.025 * puffing
-		"quench":
-			lean = Vector3(-0.30, 0, sin(st * 40.0) * 0.03)
-			ham = Vector3(-0.2, 0, -0.5)
-			tng = Vector3(-0.2, 0, 0.5)
-			head = Vector3(-0.4, 0, 0)
-			rate = 18.0
-	_steam.emitting = state == "quench" and st < 0.55
-	if state != "stoke" and state != "wind" and state != "swing" and state != "spent" and state != "quench":
+		"bedded":
+			# both hands on the haft, heaving; the bellows going like a dog's sides
+			var heave: float = maxf(0.0, sin(st * 7.0))
+			lean = Vector3(0.62 - 0.10 * heave, 0.05 * sin(st * 3.0), 0)
+			ham = Vector3(1.10 - 0.12 * heave, 0, 0.12)
+			tng = Vector3(0.95 - 0.10 * heave, 0, -0.35)
+			head = Vector3(0.30, 0, 0)
+			y = 0.60 + 0.03 * heave
+			rate = 16.0
+		"swat":
+			var k: float = smoothstep(0.0, 0.45, st)
+			lean = Vector3(0.0, -0.9 * k, 0)
+			tng = Vector3(-0.6 * k, -0.9 * k, 0.3)
+			if st > 0.5:
+				lean = Vector3(0.15, 0.7, 0)
+				tng = Vector3(-0.5, 0.9, 0.2)
+				rate = 28.0
+	_steam.emitting = _gasp > 0.5
+	_gasp = maxf(0.0, _gasp - delta * 1.6)
+	if state != "lift" and state != "slam" and state != "bedded":
 		heat = maxf(0.0, heat - delta * 1.5)
+	# the bellows: slow at a walk, quick when it is hauling, and a gasp when they are cut
+	var pump: float = sin(t * (9.0 if state == "bedded" else 2.4))
+	_bellows.scale = Vector3(1.0, 1.0, 0.75 + 0.25 * pump - 0.3 * _gasp)
 	# black, then cherry, then orange: the whole hide of it
 	var h: float = heat * (1.0 + 0.10 * sin(t * 13.0))
 	glow = Color(h * 1.05, h * h * 0.40, h * h * 0.05)

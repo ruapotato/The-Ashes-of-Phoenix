@@ -179,6 +179,7 @@ func fight_step(t: Node3D) -> void:
 	var fwd := true
 	var block := false
 	var atk := false
+	var tools: Dictionary = {}          # the things in her hands besides the sword, for the elites
 	steer(d)
 	if t is FoeDropnest:
 		var st: String = (t as FoeDropnest).state
@@ -201,6 +202,7 @@ func fight_step(t: Node3D) -> void:
 		block = m["block"]
 		atk = m["atk"] and not block
 		hold("jump", m["jump"])
+		tools = m
 	elif t is Moth:
 		# wait for it with the blade ready, and cut as it comes down
 		fwd = dist > 2.6 or err(d) > 0.3
@@ -234,6 +236,8 @@ func fight_step(t: Node3D) -> void:
 			atk = false
 	hold("move_forward", fwd)
 	hold("block", block)
+	for a: String in ElitePlay.TOOLS:
+		hold(a, tools.get(a, false))
 	hold("attack", atk and not _held.get("attack", false))
 
 
@@ -1161,6 +1165,8 @@ func _s_other() -> bool:
 			break
 		var d: Vector3 = flat(o.global_position)
 		hold("block", false)
+		hold("egg", false)
+		var mine: PhoenixEgg = PhoenixEgg.out(get_tree())
 		if o.open_():
 			steer(d)
 			hold("move_forward", d.length() > 1.3 or err(d) > 0.4)
@@ -1176,17 +1182,35 @@ func _s_other() -> bool:
 			var c: Vector3 = flat(f.BLACK)
 			steer(side if side.dot(c) > 0.0 or c.length() < 6.0 else -side)
 			hold("move_forward", true)
+		elif ember.hatching or o._copy != "":
+			hold("attack", false)
+			hold("move_forward", false)
+		elif mine == null and o.grey == null:
+			# her egg down first: she will copy it
+			hold("attack", false)
+			hold("move_forward", false)
+			if ember.is_on_floor():
+				hold("egg", frames % 2 == 0)
+				trick += 1
+		elif o.grey != null and is_instance_valid(o.grey):
+			# break the copy
+			var g: Vector3 = flat(o.grey.global_position)
+			steer(g)
+			hold("move_forward", g.length() > 1.0 or err(g) > 0.4)
+			hold("attack", g.length() < 1.6 and err(g) < 0.6 and not _held.get("attack", false))
+		elif mine != null:
+			# and then be born out of her own: she burns too, with nothing to come back out of
+			hold("attack", false)
+			var from_egg: Vector3 = ember.global_position - mine.global_position
+			if Vector2(from_egg.x, from_egg.z).length() < 2.2:
+				steer(flat(ember.global_position + Vector3(from_egg.x, 0, from_egg.z).normalized() * 3.0))
+				hold("move_forward", true)
+			else:
+				hold("move_forward", false)
+				hold("egg", frames % 2 == 0)
 		else:
 			hold("attack", false)
-			if d.length() > 3.2 and ember._flare_cd <= 0.0 and not o._cd.has("wand") and o.state == "stand":
-				release_all()
-				await bolt_at(o.global_position, 0.05)
-				trick += 1
-				continue
 			steer(-d if d.length() < 4.0 else d)
-			var c2: Vector3 = flat(f.BLACK)
-			if c2.length() > 10.5:
-				steer(c2)
 			hold("move_forward", d.length() < 4.0 or d.length() > 6.5)
 		await tick()
 	release_all()
@@ -1195,7 +1219,7 @@ func _s_other() -> bool:
 	if f.other_state != 2:
 		problem("the other one is still standing: hp %d part %d %s" % [o.hp, o.stage, o.state])
 		return false
-	print("   the other one: %.0f s, %d parried, %d stuck, fooled %s" % [(frames - t0) * DT, o.parried, o.stuck_n, str(o.fooled)])
+	print("   the other one: %.0f s, %d of her eggs broken, %d times down in ash, %d parried" % [(frames - t0) * DT, o.broken, o.ashen_n, o.parried])
 	await wait(2.0)
 	return true
 

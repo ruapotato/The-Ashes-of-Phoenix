@@ -443,6 +443,7 @@ func combat_step(bounds: Variant) -> void:
 	var gob: ForgeGob = _incoming()
 	var tgt: Node3D = _pick(bounds)
 	var ashen: bool = float(ember.get("_ash")) > 0.0
+	var tools: Dictionary = {}          # the things in her hands besides the sword, for the elites
 	if gob != null and not ashen:
 		aim = Vector3(-gob.dir.x, 0, -gob.dir.z)
 		block = true
@@ -472,6 +473,7 @@ func combat_step(bounds: Variant) -> void:
 			fwd = play["fwd"]
 			block = play["block"]
 			atk = play["atk"] and not block
+			tools = play
 		elif tgt is Cinderling and (tgt as Cinderling).size > 1.5:
 			# a brute, as a person fights one: shield up while it is in the air or about to bite;
 			# the moment the shield has caught a bite, or whenever it sits in sword's reach but
@@ -526,6 +528,12 @@ func combat_step(bounds: Variant) -> void:
 	hold("move_forward", fwd)
 	hold("block", block)
 	hold("attack", atk and not block and not _held.get("attack", false))
+	for a: String in ["ash", "egg", "rekindle", "breath"]:
+		hold(a, tools.get(a, false))
+	if tools.has("jump"):
+		hold("jump", tools["jump"])
+	if tools.get("flare", false):
+		req_bolt()
 	if dbg and frames % 20 == 0:
 		var t9: Node3D = tgt
 		var names: Array = []
@@ -2002,32 +2010,26 @@ func fight_striker() -> bool:
 		if not is_instance_valid(st):
 			await tick()
 			continue
-		var to: Vector3 = _flat(st.global_position)
-		var dist: float = to.length()
-		var err: float = _err(to)
-		var state: String = st._state
 		var gob: ForgeGob = _incoming()
-		var fwd := false
-		var block := false
-		var atk := false
-		var aim: Vector3 = to
-		if gob != null:
+		var m: Dictionary = ElitePlay.warden(st, ember)
+		var aim: Vector3 = m["aim"]
+		var fwd: bool = m["fwd"]
+		var block: bool = m["block"]
+		var atk: bool = m["atk"]
+		if gob != null and not m["flare"] and not (st.choked and st._state == "recover"):
 			aim = Vector3(-gob.dir.x, 0, -gob.dir.z)
 			block = true
 			fwd = _err(aim) > 0.3
-		elif state == "recover" and float(st.get("_timer")) > (0.9 if clumsy else 0.42):
-			fwd = dist > 2.5 or err > 0.3
-			atk = dist < 2.95 and err < 0.5 and (not clumsy or float(st.get("_timer")) < 1.6)
-		elif state == "chase":
-			fwd = dist > 2.7 or err > 0.3
-			block = dist < 4.2
-		else:
-			block = not clumsy or st.get_instance_id() % 3 != int(frames / 240.0) % 3
-			fwd = err > 0.25
+			atk = false
+		if clumsy and atk and frames % 48 >= 20:
+			atk = false
 		steer(aim)
 		hold("move_forward", fwd)
 		hold("block", block)
+		hold("jump", m["jump"])
 		hold("attack", atk and not block and not _held.get("attack", false))
+		if m["flare"]:
+			req_bolt()
 		await tick()
 	release_all()
 	await wait(0.3)

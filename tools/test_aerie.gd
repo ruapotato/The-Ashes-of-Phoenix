@@ -603,7 +603,7 @@ func _patches() -> void:
 	await _start_patches()
 	b = f.patches
 	ok("and there it is again, mended", f.dry_state == 1 and b.hp == AeriePatches.MAX_HP)
-	# a shield turns it over
+	# a shield turns it, and that is all
 	for i in 1500:
 		await _fight_frame()
 		_steer(b.global_position)
@@ -617,44 +617,57 @@ func _patches() -> void:
 		ember._invuln = 0.0
 		_steer(b.global_position)
 		await get_tree().physics_frame
-		if b.state in ["felled", "stuck", "rise"]:
+		if b.state == "rise":
 			break
 	Input.action_release("block")
 	Input.action_release("move_forward")
-	ok("caught on the shield, it is on its back", b.state == "felled" and b.turned == 1, b.state)
-	await _beat_on(b, 3)
-	ok("and can be hit", b.hp <= AeriePatches.MAX_HP - 2, "%d" % b.hp)
-	# dodged, it sticks
+	var hp_s: int = b.hp
+	b._hurt = 0.0
+	b.take_hit(ember, 1)
+	ok("caught on the shield, it only climbs away again, still out of reach", b.state == "rise" and b.turned == 1 and b.hp == hp_s, b.state)
+	# dodged, it does not stick
 	for i in 1500:
 		await _fight_frame()
 		if b.state == "aim" and b._timer < 0.1:
 			break
-	for i in 90:
+	for i in 120:
 		await _fight_frame()
 		if b.state == "stoop":
 			ember.global_position = Vector3(28 + 9.0, D2 + 0.1, -29 + 5.0) if b.global_position.x < 28 else Vector3(28 - 9.0, D2 + 0.1, -29 + 5.0)
-		if b.state in ["stuck", "felled", "rise"]:
+		if b.state in ["rise", "circle"] and b.stuck_n > 0:
 			break
-	ok("stepped aside from, it sticks in the floor", b.state == "stuck" or b.stuck_n > 0, b.state)
-	# from above
-	for i in 1500:
-		await _fight_frame()
-		if b.state == "circle" and b._timer > 1.0:
-			break
+	ok("stepped aside from, the line pulls it up again", b.state in ["rise", "circle"] and not b.open_(), b.state)
+	# from above it is cloth too
 	var was: int = b.hp
 	ember.global_position = b.global_position + Vector3(0, 1.6, 0)
 	ember.velocity = Vector3.ZERO
 	b._hurt = 0.0
 	b.take_hit(ember, 2)
-	ok("come down on from above, it falls, and that is worth two", b.hp == was - 2 and (b.state == "felled" or b.hp <= 0), "%d -> %d %s" % [was, b.hp, b.state])
+	ok("from above it only billows too", b.hp == was)
+	# the winch: three knocks and it is hauled down
+	await tp(b._winch.global_position + Vector3(0, 0.1, 1.5), N, 4)
+	var hauled := false
+	for i in 900:
+		await _fight_frame()
+		var dw: Vector3 = b._winch.global_position - ember.global_position
+		ember.rotation.y = atan2(dw.x, dw.z)
+		if b.state in ["circle", "rise"] and i % 20 == 0:
+			b.wind_in()
+		if b.open_():
+			hauled = true
+			break
+	ok("three knocks on the winch haul it down on the floor, tangled", hauled and b.reeled == 1 and b.turns == AeriePatches.TURNS, "%s %d" % [b.state, b.turns])
+	var h0: int = b.hp
+	await _beat_on(b, 3)
+	ok("and then it can be cut", b.hp <= h0 - 2, "%d" % b.hp)
 	for i in 6000:
 		await _fight_frame()
-		if b.state == "stoop":
-			ember.global_position = Vector3(28 - signf(b.global_position.x - 28.0) * 8.0, D2 + 0.1, -24)
 		if not is_instance_valid(b) or b.state == "gone":
 			break
 		if b.open_():
 			await _beat_on(b, 2)
+		elif b.state in ["circle", "rise"] and i % 20 == 0:
+			b.wind_in()
 	fresh()
 	await _frames(100)
 	fresh()
@@ -1798,10 +1811,8 @@ func _action_shots(args: PackedStringArray) -> void:
 			ember.velocity = Vector3.ZERO
 		await _pose(b, "circle", 150, c + Vector3(-6, 3.0, 8), c + Vector3(1, 3.4, 0), "act_patches_circle", hold)
 		await _pose(b, "aim", 30, ember.global_position + Vector3(3.0, 1.6, 4.0), b.global_position, "act_patches_aim", hold)
-		b.global_position = c + Vector3(0, 1.0, 1.0)
-		await _pose(b, "stuck", 30, c + Vector3(3.6, 1.8, 5.0), c + Vector3(0, 0.8, 0.8), "act_patches_stuck", hold)
-		b.global_position = c + Vector3(0, 0.6, 1.0)
-		await _pose(b, "felled", 40, c + Vector3(3.2, 2.4, 5.0), c + Vector3(0, 0.4, 0.8), "act_patches_felled", hold)
+		b.global_position = c + Vector3(0, 0.6, 1.8)
+		await _pose(b, "tangled", 40, c + Vector3(3.2, 2.4, 5.0), c + Vector3(0, 0.4, 0.8), "act_patches_tangled", hold)
 		b._hurt = 0.0
 		b.hp = 1
 		b.take_hit(ember, 1)

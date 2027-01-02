@@ -2,8 +2,9 @@ class_name ShoreFoeLodger
 extends FoeKit
 ## A lodger: a crab that has moved into somebody's bucket (or boot, or kettle, or a good stoneware jar) and defends it
 ## as if it had paid for it. From a little way off it is just a bucket. It goes sideways, holds its big claw up in
-## front of it like a door, and snatches. The door is shut to a sword; but it has to open it to snatch, its back is
-## only a bucket, and a claw that meets a shield puts it on its lid.
+## front of it like a door, and snatches. The door is shut to a sword, and whatever comes at it from the side or behind
+## only rings on the bucket (a shield just sends it scuttling back). But a bucket is no good against a blow from above:
+## come down on it with a jump strike and it goes over on its lid, legs in the air, and can be cut.
 
 var kind: int
 var _shell: Node3D
@@ -80,14 +81,32 @@ func _home() -> Array:
 
 
 func armour(from: Node3D, dmg: int) -> int:
-	if state == "tumbled" or state == "snatch" or state == "spent":
+	if state == "tumbled":
 		return dmg
-	var to: Vector3 = from.global_position - global_position
-	to.y = 0.0
 	if state == "idle":
 		go("wake")
 		return 0
-	return 0 if in_front(to, 0.25) else dmg
+	var ember := from as EmberPlayer
+	if ember != null and ember.jump_attack > 0:
+		# down on the rim, from above: over it goes
+		_over()
+	return 0
+
+
+func _over() -> void:
+	go("tumbled")
+	velocity = Vector3(0, 2.6, 0)
+	Sfx.play("block", -3.0, 0.7)
+	Sfx.play("step_wood", -4.0, 1.6)
+	puff(global_position + Vector3(0, 0.3, 0), Color(0.75, 0.70, 0.62), 12, 2.4, 0.14)
+
+
+func turned(from: Node3D) -> void:
+	# a clang on the bucket, or on the claw
+	Sfx.play("block", -7.0, 1.2 if state != "circle" else 1.6)
+	shove(from, 2.0, 0.0)
+	if state == "circle":
+		_wait = minf(_wait, 0.25)
 
 
 func felt(from: Node3D, _dmg: int) -> void:
@@ -96,13 +115,6 @@ func felt(from: Node3D, _dmg: int) -> void:
 	if state != "tumbled":
 		go("circle")
 		_wait = 0.5
-
-
-func turned(from: Node3D) -> void:
-	Sfx.play("block", -7.0, 1.2)
-	shove(from, 2.0, 0.0)
-	if state == "circle":
-		_wait = minf(_wait, 0.25)
 
 
 func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
@@ -147,9 +159,9 @@ func think(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			if not _struck_her and dist < 1.15 and in_front(to, 0.3) and absf(ember.global_position.y - global_position.y) < 1.2:
 				_struck_her = true
 				if strike(ember, global_position) == "blocked":
-					go("tumbled")
-					shove(ember, 4.0, 3.0)
-					Sfx.play("block", -4.0, 0.8)
+					# on a shield it only rocks back: there is nothing in that
+					velocity = -global_basis.z * 4.0
+					Sfx.play("block", -6.0, 1.1)
 			if st > 0.45 and state == "snatch":
 				go("spent")
 		"spent":

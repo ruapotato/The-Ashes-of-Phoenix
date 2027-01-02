@@ -1,11 +1,14 @@
 class_name EliteFiredog
 extends FoeElite
 ## THE FIREDOG (the Burnt Keep) - the pair of iron dogs that held the logs in the great hearth, and the poker, the tongs,
-## a yard of chain and one live coal. The house burned and nobody let them out.
+## a yard of chain and one live coal. The house burned and nobody let them out; the fire put them together, and holds them.
 ##   It circles, drops its chest and leaps; or it sits back, its ribs glow, and it breathes fire along the floor. A shield
-##   turns both. Straight in front it is all iron: cut it from the side, or while it is shaking its head, or panting.
-##   Break it, and it falls in pieces; and then the pieces begin to look for one another. What it IS is the coal lying in
-##   the middle of them. Put that out before it is whole again, or it all has to be done over.
+##   turns both. It is iron all round, and fast. Only the sides of the grate are holes, and a blade through them loosens
+##   it, if she can ever get at them.
+##   But it is something the fire has made whole, like a bridge or a bell, and what is made whole can be let go. When it
+##   has spent its fire on a leap or a breath, and stands shaking its head or panting, look at it with Rekindle, and it
+##   falls to pieces where it stands. What it IS is the coal lying in the middle of them. Put
+##   that out before the pieces find one another again, or it all has to be done over.
 
 const FRAME := 3
 
@@ -28,6 +31,9 @@ var _long := 1.5
 var _ran := Vector3.ZERO
 var _tick := 0.0
 var _met := false
+var _bond: Bond
+var _eyed := 0.0
+var _heap_long := 4.6
 
 
 func _init() -> void:
@@ -41,7 +47,16 @@ func _init() -> void:
 	chips = Color(1.0, 0.6, 0.25)
 	turn_rate = 4.2
 	tells = {"crouch": "shield", "leap": "shield", "draw": "shield", "breathe": "shield"}
-	openings = ["shaken", "panting", "heap"]
+	openings = ["heap"]
+	_bond = Bond.new("firedog")
+	_bond.dog = self
+	_bond.on = true
+	_bond.reach = 8.5
+	_bond.centre = Vector3(0, 0.7, 0)
+	_bond.mended.connect(func(on_: bool) -> void:
+		if not on_ and not dying:
+			_let_go())
+	add_child(_bond)
 	collider(capsule_shape(0.50, 1.3), Vector3(0, 0.65, 0))
 
 
@@ -148,11 +163,17 @@ func wake() -> void:
 	Sfx.play("flame", -7.0, 0.5)
 
 
-## It is iron in front. The sides of a grate are mostly holes.
+## Iron all round, but the sides of a grate are mostly holes.
 func armour(from: Node3D, dmg: int) -> int:
-	if state in openings or state == "stalk" and is_behind(from, 0.35):
+	if state in openings or state in ["stalk", "shaken", "panting"] and _flank(from):
 		return dmg
 	return 0
+
+
+func _flank(from: Node3D) -> bool:
+	var side: Vector3 = from.global_position - global_position
+	side.y = 0.0
+	return side.length() > 0.05 and absf(global_basis.z.dot(side.normalized())) < 0.55
 
 
 func take_hit(from: Node3D, dmg: int) -> void:
@@ -177,7 +198,22 @@ func take_hit(from: Node3D, dmg: int) -> void:
 
 
 func is_open(ember: EmberPlayer) -> bool:
-	return super(ember) or state == "stalk" and is_behind(ember, 0.3)
+	return super(ember)
+
+
+## Whether Rekindle would take hold of it now.
+func can_let_go() -> bool:
+	return not dying and _bond.on and _bond.enabled and not _bond.busy
+
+
+## Let go, by Rekindle: it comes apart all at once.
+func _let_go() -> void:
+	_bond.enabled = false
+	frame = 0
+	Sfx.play("shatter", -4.0, 0.6)
+	Sfx.play("flame", -4.0, 0.5)
+	_fall_apart(who() if who() != null else self)
+	_heap_long = 5.2
 
 
 func _fall_apart(from: Node3D) -> void:
@@ -277,7 +313,7 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 		"heap":
 			velocity.x = 0.0
 			velocity.z = 0.0
-			if st > 4.6 or _cuts >= 4:
+			if st > _heap_long or _cuts >= 3:
 				go("mend")
 				Sfx.play("block", -4.0, 0.9)
 				Sfx.play("rustle", -4.0, 0.8)
@@ -286,6 +322,8 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			if st > 0.9:
 				frame = FRAME - 1
 				open_cuts = 3
+				_heap_long = 4.6
+				_bond.on = true
 				rest = 0.6
 				go("stalk")
 				Sfx.play("block", -2.0, 0.6)
@@ -310,6 +348,9 @@ func die() -> void:
 
 
 func stance(delta: float) -> void:
+	# (only when it has spent its fire, on a leap or a breath, is it loose enough in itself to be let go)
+	_bond.enabled = _bond.on and state in ["shaken", "panting"]
+	_eyed = maxf(0.0, _eyed - delta)
 	var loose: bool = state == "heap"
 	_apart = move_toward(_apart, 1.0 if loose else 0.0, delta * (5.0 if loose else 1.3))
 	var pace: float = Vector2(velocity.x, velocity.z).length()
@@ -392,6 +433,14 @@ func stance(delta: float) -> void:
 			g = 2.0 + sin(t * 9.0) * 0.8 + st * 0.4
 		"mend":
 			g = 2.4
+	if _eyed > 0.0:
+		# looked at with Rekindle in hand, the joins show: every piece of it lit at the edges, and rattling
+		g += 1.2 + 0.6 * sin(t * 24.0)
+		tip.z += sin(t * 47.0) * 0.03
+		head.z += sin(t * 39.0) * 0.08
+		if fmod(t, 0.2) < delta:
+			puff(global_position + Vector3(0, 0.8, 0), Color(1.0, 0.75, 0.35), 4, 1.2, 0.08)
+	glow = Color(0.9, 0.5, 0.2) * (0.35 + 0.15 * sin(t * 24.0)) if _eyed > 0.0 else Color(0, 0, 0)
 	_ribs.set_shader_parameter("emission", Color(1.5, 0.42, 0.05) * g)
 	_light.light_energy = 0.5 + g * 0.6
 	bend(_jaw, Vector3(jaw, 0, 0), rate, delta)
@@ -418,3 +467,12 @@ func stance(delta: float) -> void:
 	_coal.scale = Vector3.ONE * (1.0 + 0.55 * _apart + 0.05 * sin(t * 9.0))
 	_coal.rotation.y += delta * _apart * 0.8
 	head_y = lerpf(1.85, 1.05, _apart)
+
+
+## What Rekindle takes hold of: the fire that holds it together. (It is never mended by her, only let go.)
+class Bond extends Broken:
+	var dog: EliteFiredog
+
+	func show_ghost() -> void:
+		if dog != null and is_instance_valid(dog):
+			dog._eyed = 0.12

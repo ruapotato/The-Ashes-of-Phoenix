@@ -582,17 +582,15 @@ func combat_frame(radius: float) -> bool:
 			fwd = err > 0.3 or d > 9.0
 			block = d < 9.0 and err <= 0.3
 	elif target is Warden:
-		var w := target as Warden
-		if w is SanctumSentinel:
-			var due: float = (w as SanctumSentinel).fire_due(p)
-			if due >= 0.0 and due < 0.2 and ember.is_on_floor() and not _taps.has("jump"):
-				tap("jump")
-		if w._state == "recover":
-			fwd = d > 2.3 or err > 0.3
-			attack = d < 2.9 and err < 0.6
-		else:
-			block = true
-			fwd = err > 0.25
+		var wm: Dictionary = ElitePlay.warden(target as Warden, ember)
+		var waim: Vector3 = wm["aim"]
+		if waim.length() > 0.05:
+			yaw = atan2(-waim.x, -waim.z)
+		fwd = wm["fwd"]
+		block = wm["block"]
+		attack = wm["atk"]
+		if wm["jump"] and ember.is_on_floor() and not _taps.has("jump"):
+			tap("jump")
 	elif target is FoeElite:
 		var m: Dictionary = ElitePlay.step(target as FoeElite, ember)
 		var aim: Vector3 = m["aim"]
