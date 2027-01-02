@@ -215,6 +215,7 @@ func fight_step(t: Node3D, careful: bool) -> void:
 	var atk: bool = dist < 2.1 and err(d) < 0.7
 	var block := false
 	var jump := false
+	var tools: Dictionary = {}
 	if t.has_method("coming") and careful:
 		var m: Dictionary = play.call("step", t, ember)
 		d = m["aim"]
@@ -222,6 +223,7 @@ func fight_step(t: Node3D, careful: bool) -> void:
 		block = m["block"]
 		atk = m["atk"]
 		jump = m["jump"]
+		tools = m
 		if m.has("leap") and ember.is_on_floor() and ember.jump_attack == 0:
 			leap()
 	elif t is Moth:
@@ -287,6 +289,9 @@ func fight_step(t: Node3D, careful: bool) -> void:
 	hold("block", block)
 	hold("jump", jump)
 	hold("attack", atk and not block and not bool(_held.get("attack", false)))
+	if not _busy:
+		for a: String in ["flare", "egg", "ash", "rekindle", "breath"]:
+			hold(a, tools.get(a, false))
 
 
 var _busy := false

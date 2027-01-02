@@ -5,6 +5,8 @@ extends Node
 ## (they are independent, so they can run side by side). Most happen on a bare floor far above the village.
 ## The signature elites (scripts/world/elite_*.gd) are parts too: kiln stilt temper mantis firedog vane sexton mourner,
 ## or "elites" for all eight; "deaths" puts down one of everything ("dshots" photographs three moments of each); "eshots" photographs them (screens/elite_*.png).
+## "estrip [ids] [noash] [before] [top]" plays each elite the way it is beaten and photographs the moment that counts, a
+## frame at a time (screens/estrip_<id>_<n>.png; "noash" takes ash form away, "before" waits for the old moment instead).
 ## Add "cost" to print what each takes to make.
 ## Pictures: ./godot --path . --fixed-fps 60 --disable-vsync res://tools/test_foes.tscn -- play shots [parts] [sheet]
 
@@ -200,6 +202,8 @@ func _ready() -> void:
 		await _death_shots(args)
 	elif args.has("eshots"):
 		await _elite_shots(args)
+	elif args.has("estrip"):
+		await _elite_strips(args)
 	else:
 		_cost()
 		await sweep()
@@ -1438,6 +1442,10 @@ static func elite(id: String) -> FoeElite:
 
 ## The same questions asked of every one of them.
 func _elite(id: String) -> void:
+	# (everything she has by the time she meets any of them: each is beaten with what its dungeon gives her)
+	var items: Dictionary = GameState.items.duplicate()
+	for k: String in ["egg", "rekindle", "breath"]:
+		GameState.items[k] = true
 	await put(Vector3(24, Y + 0.1, 0))
 	var f: FoeElite = elite(id)
 	var died := [0]
@@ -1557,6 +1565,9 @@ func _elite(id: String) -> void:
 			await frames(100)
 		await sweep()
 	check(id + ": a careful player loses little by it", lost.max() <= 3 and secs.max() < 80.0, "seconds %s, hearts %s" % [secs, lost])
+	GameState.items = items
+	for e in get_tree().get_nodes_in_group("raised"):
+		(e as Node).queue_free()
 	GameState.max_hearts = 8
 	GameState.heal_full()
 
@@ -1596,6 +1607,8 @@ func elite_frame(f: FoeElite) -> void:
 	press("block", m["block"])
 	press("jump", m["jump"])
 	press("attack", m["atk"] and not m["block"] and not Input.is_action_pressed("attack"))
+	for k: String in ElitePlay.TOOLS:
+		press(k, m.get(k, false))
 	if m.has("leap") and ember.is_on_floor():
 		release()
 		await leap_at(f)
@@ -1613,6 +1626,72 @@ func press(a: String, on: bool) -> void:
 		Input.action_press(a)
 	elif not on and Input.is_action_pressed(a):
 		Input.action_release(a)
+
+
+## The moment each is beaten its own way, as the careful player plays it: frames from the trigger on, a little apart
+## (screens/estrip_<id>_<n>.png). [id, the state that starts it, frames between pictures, pictures]
+const STRIPS: Array = [["kiln", "rear", 9, 10], ["stilt", "crouch", 12, 10], ["temper", "lift", 12, 10], ["mantis", "cradle", 16, 10],
+		["firedog", "panting", 10, 10], ["vane", "gust", 16, 10], ["sexton", "scold", 14, 10], ["mourner", "rise", 10, 10]]
+## (with "before": the moments the old fights turned on, all of them a blow caught on the shield)
+const STRIPS_BEFORE: Dictionary = {"kiln": "rear", "stilt": "draw", "temper": "stoke", "mantis": "spread", "firedog": "crouch", "vane": "point", "sexton": "heave", "mourner": "rise"}
+
+
+func _elite_strips(args: Array) -> void:
+	DirAccess.make_dir_recursive_absolute("res://screens")
+	main.hud.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 50.0
+	add_child(cam)
+	cam.current = true
+	GameState.set_time(10.0)
+	GameState.max_hearts = 40
+	for k: String in ["egg", "rekindle", "breath"]:
+		GameState.items[k] = true
+	if args.has("noash"):
+		GameState.items.erase("ashform")          # (the Journeyman as she first meets him, before the Ash Vault)
+	rig.camera.current = true
+	for e: Array in STRIPS:
+		if args.filter(func(x: String) -> bool: return x in ELITES).size() > 0 and not args.has(e[0]):
+			continue
+		await sweep()
+		for r in get_tree().get_nodes_in_group("remains"):
+			r.queue_free()
+		var f: FoeElite = elite(e[0])
+		add(f, Vector3(0, Y, 0))
+		await put(Vector3(0, Y + 0.1, 6), Vector3(0, Y, 0))
+		var taken := 0
+		var next := -1
+		var n := 0
+		var side := 1.0
+		while n < 7200 and alive(f) and taken < int(e[3]):
+			n += 1
+			await elite_frame(f)
+			# the camera off to one side of the two of them, a little above
+			var mid: Vector3 = (f.global_position + ember.global_position) * 0.5
+			var line: Vector3 = f.global_position - ember.global_position
+			line.y = 0.0
+			var across: Vector3 = line.cross(Vector3.UP).normalized() * side if line.length() > 0.2 else Vector3.RIGHT
+			var far: float = clampf(line.length() * 1.1 + 4.5, 6.0, 11.0)
+			var rise: float = maxf(0.0, ember.global_position.y - f.global_position.y) * 0.5
+			cam.global_position = cam.global_position.lerp(mid + across * far + Vector3(0, 2.6 + rise, 0), 0.25 if n > 1 else 1.0)
+			cam.look_at(mid + Vector3(0, 1.1 + rise, 0), Vector3.UP)
+			if args.has("top"):
+				cam.global_position = mid + Vector3(0.01, 14, 3)
+				cam.look_at(mid, Vector3.UP)
+			var trigger: String = STRIPS_BEFORE[e[0]] if args.has("before") else str(e[1])
+			if next < 0 and f.state == trigger and (e[0] != "firedog" or args.has("before") or f.call("can_let_go")):
+				next = n
+				side = 1.0 if cam.global_basis.x.dot(line) >= 0.0 else -1.0
+			if next >= 0 and n >= next:
+				# (her own camera stays hers between pictures: what she looks at is what Rekindle takes hold of)
+				cam.current = true
+				await snap("estrip_%s_%d" % [e[0], taken])
+				rig.camera.current = true
+				taken += 1
+				next = n + int(e[2])
+		release()
+		f.queue_free()
+	GameState.max_hearts = 8
 
 
 ## Each at rest (front, and from behind), in every tell, and open.

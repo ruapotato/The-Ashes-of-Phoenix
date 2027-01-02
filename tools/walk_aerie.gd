@@ -163,7 +163,7 @@ func nearest(r: float) -> Node3D:
 	var bd := r
 	for e: Node3D in foes():
 		var d: Vector3 = e.global_position - ember.global_position
-		var high: bool = e is Moth or e is FoeDropnest or e is FoeHuffer
+		var high: bool = e is Moth or e is FoeDropnest or e is FoeHuffer or e is EliteVane          # (she goes up over the Weathercock to come down on it)
 		if absf(d.y) > (6.5 if high else 2.4):
 			continue
 		var s: float = Vector2(d.x, d.z).length()
@@ -180,6 +180,7 @@ func fight_step(t: Node3D) -> void:
 	var fwd := true
 	var block := false
 	var atk := false
+	var tools: Dictionary = {}          # the things in her hands besides the sword, for the elites
 	steer(d)
 	if t is FoeDropnest:
 		var st: String = (t as FoeDropnest).state
@@ -202,6 +203,7 @@ func fight_step(t: Node3D) -> void:
 		block = m["block"]
 		atk = m["atk"] and not block
 		hold("jump", m["jump"])
+		tools = m
 	elif t is Moth:
 		# wait for it with the blade ready, and cut as it comes down
 		fwd = dist > 2.6 or err(d) > 0.3
@@ -235,6 +237,8 @@ func fight_step(t: Node3D) -> void:
 			atk = false
 	hold("move_forward", fwd)
 	hold("block", block)
+	for a: String in ElitePlay.TOOLS:
+		hold(a, tools.get(a, false))
 	hold("attack", atk and not _held.get("attack", false))
 
 

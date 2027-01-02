@@ -508,16 +508,34 @@ func _run() -> void:
 	st.take_hit(ember, 1)
 	ok("Striker shrugs off a blow while it is on its feet", st.hp == hp0)
 	var guard := 0
+	var bare_turned := false
+	var choked := 0
+	var was := ""
+	GameState.give_item("wand")
 	while is_instance_valid(st) and st.hp > 0 and guard < 6000:
 		guard += 1
 		GameState.clear_all_messages()
 		if GameState.hearts < 3:
 			GameState.heal_full()
-		if st._state == "recover":
+		if st._state == "recover" and was == "slam" and not bare_turned:
+			var hp1: int = st.hp
+			st.take_hit(ember, 1)
+			bare_turned = st.hp == hp1
+		if st._state == "recover" and was == "windup" and st.choked:
+			choked += 1
+		was = st._state
+		if st.grate_open() and ember._flare_cd <= 0.0 and bare_turned:
+			# a bolt, straight at the open grate
+			var to: Vector3 = st.global_position - ember.global_position
+			ember.rotation.y = atan2(to.x, to.z)
+			ember.bolt()
+		if st.choked and st._state == "recover":
 			st.take_hit(ember, 1)
 		await get_tree().physics_frame
 	await _frames(90)
-	ok("Striker beaten by hitting it only while it recovers from a slam", f.mini_state == 2 and f._mini_out.position.y < -1.0 and f._mini_in.position.y < -1.0, "%d frames" % guard)
+	ok("a slam that is let come leaves it iron all over: the blade still rings off it", bare_turned)
+	ok("a bolt in at the open grate as it rears chokes it: the slam never comes, and it can be cut", choked >= 1, "%d times" % choked)
+	ok("Striker beaten by hitting it only while it chokes on a bolt", f.mini_state == 2 and f._mini_out.position.y < -1.0 and f._mini_in.position.y < -1.0, "%d frames" % guard)
 	GameState.clear_all_messages()
 	fresh()
 	await tp(Vector3(19.25, 0.1, -54.0), W, 5)

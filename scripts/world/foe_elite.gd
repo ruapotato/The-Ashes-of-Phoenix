@@ -15,6 +15,7 @@ const APART := 50              # frames between two elites beginning a blow: nev
 signal woke
 
 static var _last_blow := -1000
+static var debug := OS.get_environment("ELITE_DEBUG") != ""       # each change of state, blow and wound printed (for the bots)
 
 var roam := 8.0
 var head_y := 2.1              # where the sparks go round
@@ -123,6 +124,8 @@ func way_out(ember: EmberPlayer) -> Vector3:
 # ---------------------------------------------------------------- the frame
 
 func go(next: String) -> void:
+	if debug and next != state:
+		print("   [elite] %s: %s -> %s" % [get_script().get_global_name(), state, next])
 	super(next)
 	_struck = false
 	_cuts = 0
@@ -271,7 +274,10 @@ func blow(ember: EmberPlayer, reach: float, amount: int, cos_limit: float = 0.5,
 	if not can_touch(ember, reach, cos_limit, high):
 		return ""
 	_struck = true
-	return strike(ember, global_position, amount)
+	var got: String = strike(ember, global_position, amount)
+	if got == "hit" and debug:
+		print("   [elite] %s hit her in %s at %.2f" % [get_script().get_global_name(), state, st])
+	return got
 
 
 func is_behind(from: Node3D, cos_limit: float = -0.25) -> bool:
@@ -291,6 +297,8 @@ func turned(from: Node3D) -> void:
 
 
 func felt(from: Node3D, dmg: int) -> void:
+	if debug:
+		print("   [elite] %s felt %d in %s (hp %d)" % [get_script().get_global_name(), dmg, state, hp])
 	Sfx.play("hit", -2.0, 0.62)
 	_recoil(from, 1.0)
 	spark(from, chips, 12 + dmg * 5)

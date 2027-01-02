@@ -1,11 +1,16 @@
 class_name EliteStilt
 extends FoeElite
 ## THE STILT (the Shrine) - a heron as tall as a door, made of bronze and reeds to stand in the keepers' garden, and very
-## patient. It carries one wing before it like a pavise, and a blade slides off it.
-##   It draws its neck back, and stabs - and then it stabs AGAIN. Whoever drops her shield to answer the first is there for
-##   the second. Caught on a shield, the second jars it to the knees; let past, its beak sticks in the floor. Crowded, or
-##   come at from behind, it throws both wings wide and beats her off. Left alone, it goes up and comes down where she is.
-##   A burst of fire, or a bolt, sets light to the reeds: then it thinks about nothing else for a while.
+## patient. It carries one wing before it like a pavise, and a blade slides off it, from whatever side.
+##   It will not be fought up close. Come near and it beats her off with both wings; stand in front of it and it stabs.
+##   A shield takes either, and that is all a shield does here. What it likes is to go up, and come down beak first where
+##   she is: its shadow follows her on the floor, and then stops following. Still standing in it, she is speared (or,
+##   behind a shield, thrown down); gone from it, the beak goes into the floor up to the eyes, and there it stays a while,
+##   tail in the air and legs going, and can be cut.
+##   A bolt sets light to the reeds: it runs about in a fright, no easier to cut for that.
+
+const COMMIT := 0.42           # seconds into its leap when the shadow stops following her
+const LANDS := 1.0             # and when it comes down
 
 var _hips: Node3D
 var _neck: Node3D
@@ -16,6 +21,8 @@ var _legs: Array[Node3D] = []
 var _shins: Array[Node3D] = []
 var _stride := 0.0
 var _mark: MeshInstance3D
+var _ring: MeshInstance3D
+var _ring_mat: ShaderMaterial
 var _from := Vector3.ZERO
 var _aim := Vector3.ZERO
 var _burnt := 0.0
@@ -26,13 +33,14 @@ var _long := 2.0
 func _init() -> void:
 	super()
 	death = "crumple"
-	hp = 6
+	hp = 8
 	thick = 0.45
 	head_y = 2.75
 	chips = Color(0.45, 0.62, 0.48)
 	turn_rate = 3.2
-	tells = {"draw": "shield", "stab": "shield", "again": "shield", "stab2": "shield", "spread": "shield", "beat": "shield", "crouch": "shield", "over": "shield"}
-	openings = ["jarred", "stuck", "ablaze"]
+	tells = {"draw": "shield", "stab": "shield", "spread": "shield", "beat": "shield", "over": "dodge"}
+	openings = ["stuck"]
+	open_cuts = 3
 	collider(capsule_shape(0.42, 2.2), Vector3(0, 1.1, 0))
 
 
@@ -128,9 +136,18 @@ func sculpt() -> void:
 	_smoke = motes(Color(1.0, 0.55, 0.15), 26, 2.2, 0.28, 0.7)
 	_smoke.position = Vector3(0, 0.3, -0.3)
 	_hips.add_child(_smoke)
-	_mark = blot(Color(0.02, 0.05, 0.08, 0.6))
+	_mark = blot(Color(0.01, 0.02, 0.04, 0.85))
 	_mark.visible = false
 	add_child(_mark)
+	# and a ring round the shadow: pale while it is still following her, hot and still once it has made up its mind
+	_ring = MeshInstance3D.new()
+	_ring.mesh = WorldProps.mesh("stilt_ring", func() -> Mesh: return MeshKit.ring(1.0, 1.0, Vector2(0.045, 0.02), 40, 4))
+	_ring_mat = Mats.toon(Color(1.0, 0.95, 0.8), {"emission": Color(1.2, 1.1, 0.9), "outline": 0.0})
+	_ring.material_override = _ring_mat
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_ring.top_level = true
+	_ring.visible = false
+	add_child(_ring)
 
 
 func wake() -> void:
@@ -141,37 +158,69 @@ func wake() -> void:
 func scorched() -> void:
 	if _burnt > 0.0:
 		return
+	if state in ["over", "stuck"]:
+		return
 	_burnt = 9.0
-	_mark.visible = false
+	_hide_mark()
 	_long = 2.4
 	go("ablaze")
 	Sfx.play("flame", -3.0, 1.2)
 	Sfx.play("chirp", -3.0, 0.4)
 
 
-func armour(from: Node3D, dmg: int) -> int:
-	return dmg if state in openings or is_behind(from) else 0
+func armour(_from: Node3D, dmg: int) -> int:
+	return dmg if state in openings else 0
 
 
-func felt(from: Node3D, dmg: int) -> void:
-	super(from, dmg)
-	if not state in openings and hp > 0 and not state in ["over", "crouch"]:
-		go("spread")          # it does not like anybody back there
-		rest = 0.4
+## The dive is the only thing a shield will not take cleanly, so it says so only once the shadow has stopped following.
+func coming() -> String:
+	if dying:
+		return ""
+	if state == "crouch":
+		return "dodge"
+	return str(tells.get(state, ""))
+
+
+## The shadow has stopped following her: now is the time to be out of it.
+func committed() -> bool:
+	return state == "over" and st > COMMIT
+
+
+## Out of the shadow, the shortest way.
+func way_out(ember: EmberPlayer) -> Vector3:
+	var off: Vector3 = ember.global_position - _aim
+	off.y = 0.0
+	if off.length() < 0.3:
+		off = (ember.global_position - global_position).cross(Vector3.UP)
+		off.y = 0.0
+	return off.normalized()
+
+
+## Where it will come down (Vector3.INF if it is not on its way).
+func landing() -> Vector3:
+	return _aim if state in ["crouch", "over"] else Vector3.INF
+
+
+func _pull_free() -> void:
+	rest = 0.9
+	go("recover")
+	Sfx.play("swing", -4.0, 0.5)
+	puff(global_position + global_basis.z * 1.5 + Vector3(0, 0.15, 0), Color(0.55, 0.5, 0.45), 14, 2.6, 0.16)
 
 
 func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 	_burnt = maxf(0.0, _burnt - delta)
-	prowl(to, dist, 2.9, 2.7, delta)
+	# it keeps a good way off her, and steps back from her, long-legged
+	prowl(to, dist, 5.2, 2.9, delta)
 	if rest > 0.0 or st < 0.3:
 		return
-	if dist < 1.7 or dist < 2.6 and is_behind(ember, 0.0):
+	if dist < 2.2:
 		if begin("spread"):
 			Sfx.play("swing", -6.0, 0.6)
-	elif dist < 3.4 and in_front(to, 0.85):
+	elif dist < 3.5 and in_front(to, 0.85):
 		if begin("draw"):
 			Sfx.play("chirp", -9.0, 0.45)
-	elif dist > 4.2 and dist < 8.0 and rng.randf() < 0.025:
+	elif dist >= 3.5 and dist < 11.0 and (st > 1.6 or rng.randf() < 0.02):
 		if begin("crouch"):
 			Sfx.play("swing", -8.0, 0.45)
 
@@ -179,80 +228,85 @@ func stalk(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 	_burnt = maxf(0.0, _burnt - delta)
 	match state:
-		"draw", "again":
+		"draw":
 			walk(to, 1.6 if dist > 2.2 else 0.0, delta)
 			turn(to, 4.0, delta)
-			if st > (0.72 if state == "draw" else 0.55):
-				go("stab" if state == "draw" else "stab2")
+			if st > 0.72:
+				go("stab")
 				velocity = global_basis.z * 2.6
-				Sfx.play("swing", -3.0, 1.1 if state == "stab" else 0.85)
-		"stab", "stab2":
+				Sfx.play("swing", -3.0, 1.1)
+		"stab":
 			stand(delta, 10.0)
-			var first: bool = state == "stab"
 			if st > 0.07:
 				var got: String = blow(ember, 2.85, damage, 0.86)
-				if got == "hit":
-					rest = 1.3
+				if got != "":
+					# on a shield it only rocks back on its heels: there is nothing in that for her
+					rest = 1.0 if got == "hit" else 0.6
+					velocity = -global_basis.z * (0.0 if got == "hit" else 2.0)
 					go("recover")
 					return
-				if got == "blocked" and not first:
-					_long = 2.1
-					velocity = -global_basis.z * 2.0
-					go("jarred")
-					Sfx.play("block", -3.0, 0.5)
-					return
-			if st > 0.20:
-				if first:
-					go("again")
-				else:
-					_long = 1.6
-					go("stuck")
-					Sfx.play("step_wood", -2.0, 1.4)
-					puff(global_position + global_basis.z * 1.7 + Vector3(0, 0.1, 0), chips, 10, 2.4, 0.14)
+			if st > 0.24:
+				rest = 0.6
+				go("recover")
 		"spread":
 			stand(delta)
+			turn(to, 3.0, delta)
 			if st > 0.62:
 				go("beat")
 				Sfx.play("swing", 0.0, 0.42)
 		"beat":
 			stand(delta)
 			var got2: String = blow(ember, 2.2, damage, -1.0)
+			if got2 != "":
+				ember.velocity += Vector3(to.normalized().x, 0, to.normalized().z) * 6.0
 			if got2 != "" or st > 0.22:
 				rest = 0.8
 				go("recover")
 		"crouch":
 			stand(delta)
 			turn(to, 4.0, delta)
-			_aim = ember.global_position
-			if st > 0.6:
+			_aim = _inside(ember.global_position)
+			_show_mark(0.25)
+			if st > 0.55:
 				_from = global_position
-				var off: Vector3 = _aim - home
-				off.y = 0.0
-				_aim = home + off.limit_length(roam - 0.3)
 				go("over")
-				velocity.y = 9.0
+				velocity.y = 10.0
 				Sfx.play("swing", -2.0, 0.4)
+				Sfx.play("chirp", -6.0, 0.3)
 		"over":
-			# up, and down where she was
+			# up - the shadow under her all the while - and then it has made up its mind, and down
+			if st < COMMIT:
+				_aim = _aim.lerp(_inside(ember.global_position), 1.0 - exp(-12.0 * delta))
+			elif st - delta < COMMIT:
+				Sfx.play("swing", -3.0, 0.75)
 			var left: Vector3 = _aim - global_position
 			left.y = 0.0
-			velocity.x = left.x / maxf(0.12, 0.92 - st)
-			velocity.z = left.z / maxf(0.12, 0.92 - st)
-			velocity = Vector3(velocity.x, velocity.y, velocity.z).limit_length(13.0)
-			var under: Dictionary = floor_at(_aim, 1.5, 3.0)
-			_mark.visible = not under.is_empty()
-			if _mark.visible:
-				lay(_mark, under, 0.5 + 0.7 * minf(1.0, st / 0.8))
+			var due: float = maxf(0.1, LANDS - st)
+			velocity.x = left.x / due
+			velocity.z = left.z / due
+			var flat: Vector2 = Vector2(velocity.x, velocity.z).limit_length(14.0)
+			velocity.x = flat.x
+			velocity.z = flat.y
+			_show_mark(0.6 + 0.6 * minf(1.0, st / COMMIT))
 			if st > 0.3 and is_on_floor():
-				_mark.visible = false
+				_hide_mark()
 				velocity = Vector3.ZERO
-				var got3: String = blow(ember, 1.7, damage, -1.0)
-				Sfx.play("stone", -4.0, 2.0)
-				puff(global_position + Vector3(0, 0.1, 0), Color(0.6, 0.62, 0.6), 18, 3.2, 0.2)
-				_long = 2.0 if got3 == "blocked" else 1.1
-				go("recover" if got3 == "hit" else "jarred")
-			elif st > 1.6:
-				_mark.visible = false
+				Sfx.play("stone", -3.0, 2.0)
+				puff(global_position + Vector3(0, 0.1, 0), Color(0.6, 0.62, 0.6), 22, 3.4, 0.2)
+				var got3: String = blow(ember, 1.6, damage + 1, -1.0)
+				if got3 == "":
+					# nobody there: the beak goes in to the eyes
+					_long = 2.6
+					go("stuck")
+					Sfx.play("step_wood", -1.0, 1.3)
+					Sfx.play("block", -8.0, 0.5)
+					puff(global_position + global_basis.z * 0.9 + Vector3(0, 0.1, 0), Color(0.5, 0.44, 0.36), 16, 2.4, 0.16)
+				else:
+					rest = 1.0
+					velocity = -global_basis.z * 2.0
+					go("recover")
+			elif st > 1.7:
+				_hide_mark()
 				go("recover")
 		"ablaze":
 			var a: float = st * 4.0
@@ -260,16 +314,41 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 			turn(Vector3(sin(a), 0, cos(a)), 6.0, delta)
 			if st > _long:
 				go("recover")
-		"jarred", "stuck":
+		"stuck":
 			stand(delta, 9.0)
+			if fmod(st, 0.45) < delta:
+				Sfx.play("step_wood", -9.0, 1.6 + 0.2 * sin(st * 3.0))
+				puff(global_position + global_basis.z * 1.05 + Vector3(0, 0.05, 0), Color(0.5, 0.44, 0.36), 5, 1.6, 0.12)
 			if st > _long:
-				rest = 0.5
-				go("recover")
+				_pull_free()
+
+
+## Within its ring, where it can come down.
+func _inside(p: Vector3) -> Vector3:
+	var off: Vector3 = p - home
+	off.y = 0.0
+	return home + off.limit_length(roam - 0.3)
+
+
+func _show_mark(size: float) -> void:
+	var under: Dictionary = floor_at(_aim, 1.5, 3.0)
+	_mark.visible = not under.is_empty()
+	_ring.visible = _mark.visible
+	if _mark.visible:
+		lay(_mark, under, size)
+		var set_: bool = committed()
+		lay(_ring, under, size * (1.0 if set_ else 1.35 + 0.15 * sin(t * 14.0)), 0.07)
+		_ring_mat.set_shader_parameter("emission", Color(3.0, 0.9, 0.15) if set_ else Color(1.2, 1.1, 0.9))
+
+
+func _hide_mark() -> void:
+	_mark.visible = false
+	_ring.visible = false
 
 
 func die() -> void:
 	super()
-	_mark.visible = false
+	_hide_mark()
 	_smoke.emitting = false
 
 
@@ -300,14 +379,14 @@ func stance(delta: float) -> void:
 			n1 = -0.1
 			n2 = 0.1
 			hd = -0.5 * k
-		"draw", "again":
+		"draw":
 			var k: float = smoothstep(0.0, 0.45, st)
 			n1 = lerpf(-0.55, -1.20, k)
 			n2 = lerpf(0.95, 2.05, k)
 			hd = lerpf(-0.36, -0.80, k)
 			tip = -0.14 * k
 			rate = 14.0
-		"stab", "stab2":
+		"stab":
 			n1 = 1.05
 			n2 = 0.22
 			hd = -1.12 + 1.25
@@ -316,15 +395,16 @@ func stance(delta: float) -> void:
 			knee = 0.35
 			rate = 40.0
 		"stuck":
-			var tug: float = maxf(0.0, sin(st * 12.0))
-			n1 = 1.35 - tug * 0.10
-			n2 = 0.45
-			hd = 0.62
-			tip = 0.46 - tug * 0.08
-			y = 0.98 + tug * 0.04
-			knee = 0.5
-			wing0 = Vector3(0, -0.2, 0.9 + tug * 0.3)
-			wing1 = Vector3(0, 0.2, -0.9 - tug * 0.3)
+			# beak in the floor to the eyes, tail up, wings and legs going: hauling at it
+			var tug: float = maxf(0.0, sin(st * 9.0))
+			n1 = 1.55 - tug * 0.12
+			n2 = 0.55
+			hd = 0.75
+			tip = 0.78 - tug * 0.10
+			y = 1.02 + tug * 0.05
+			knee = 0.25 + 0.35 * tug
+			wing0 = Vector3(0, 0.5 + 0.3 * tug, 1.5 + tug * 0.4)
+			wing1 = Vector3(0, -0.5 - 0.3 * tug, -1.5 - tug * 0.4)
 			rate = 22.0
 		"spread":
 			var k: float = smoothstep(0.0, 0.4, st)
@@ -347,22 +427,13 @@ func stance(delta: float) -> void:
 			var fl: float = sin(st * 16.0)
 			wing0 = Vector3(0, 0.1, 1.55 + fl * 0.45)
 			wing1 = Vector3(0, -0.1, -1.55 - fl * 0.45)
-			n1 = 0.75
-			n2 = 0.3
-			hd = 1.1
-			tip = 0.3
+			var dive: float = smoothstep(COMMIT - 0.05, COMMIT + 0.2, st)
+			n1 = lerpf(-0.6, 1.3, dive)
+			n2 = lerpf(1.4, 0.35, dive)
+			hd = lerpf(-0.2, 0.7, dive)
+			tip = lerpf(-0.2, 0.75, dive)
 			knee = 0.7
 			rate = 18.0
-		"jarred":
-			y = 0.72 + 0.03 * sin(st * 6.0)
-			knee = 1.12
-			n1 = 0.9 + 0.12 * sin(st * 5.0)
-			n2 = 0.7
-			hd = -0.2 + 0.3 * sin(st * 5.0 + 1.0)
-			tip = 0.1
-			wing0 = Vector3(0.1, 0.2, 0.75)
-			wing1 = Vector3(0.1, -0.2, -0.75)
-			rate = 15.0
 		"ablaze":
 			var fl: float = sin(st * 21.0)
 			wing0 = Vector3(0, 0, 1.3 + fl * 0.6)

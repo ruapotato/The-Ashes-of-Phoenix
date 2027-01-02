@@ -179,6 +179,7 @@ func fight_step(t: Node3D) -> void:
 	var fwd := true
 	var block := false
 	var atk := false
+	var tools: Dictionary = {}          # the things in her hands besides the sword, for the elites
 	steer(d)
 	if t is FoeDropnest:
 		var st: String = (t as FoeDropnest).state
@@ -201,6 +202,7 @@ func fight_step(t: Node3D) -> void:
 		block = m["block"]
 		atk = m["atk"] and not block
 		hold("jump", m["jump"])
+		tools = m
 	elif t is Moth:
 		# wait for it with the blade ready, and cut as it comes down
 		fwd = dist > 2.6 or err(d) > 0.3
@@ -234,6 +236,8 @@ func fight_step(t: Node3D) -> void:
 			atk = false
 	hold("move_forward", fwd)
 	hold("block", block)
+	for a: String in ElitePlay.TOOLS:
+		hold(a, tools.get(a, false))
 	hold("attack", atk and not _held.get("attack", false))
 
 

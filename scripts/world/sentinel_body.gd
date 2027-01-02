@@ -549,9 +549,11 @@ func look(delta: float) -> void:
 			bite = 0.36 + 0.12 * heave
 			ha = Vector3(1.22, 0.42, 1.02).lerp(Vector3(1.40, 1.0, 0.5), up)
 			hb = Vector3(-1.22, 0.42, 1.02).lerp(Vector3(-1.40, 1.0, 0.5), up)
-			door = 1.0 - up
-			want_hot += 1.0 * (1.0 - up)
-			blaze *= 0.6
+			# cracked by its own pyre, the door hangs open on the heart; otherwise the clay holds
+			var cracked: bool = w.heart_open()
+			door = (1.0 - up) if cracked else 0.1
+			want_hot += (1.0 if cracked else 0.2) * (1.0 - up)
+			blaze *= 1.7 if cracked else 0.6
 			rate = 20.0 if left > 1.7 else 9.0
 	# ---- half its wounds gone, and it lets go of what it was keeping back
 	if _roar >= 0.0:

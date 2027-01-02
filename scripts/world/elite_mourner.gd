@@ -4,8 +4,9 @@ extends FoeElite
 ## holding it up, and two hands that do not quite belong to it. A blade goes through; there is nothing there to be sorry.
 ##   It sweeps with one long sleeve: the shield turns that. It clasps its hands, and two more close out of the floor under
 ##   her feet, where the cold light gathers: no shield is any use against those, and she has to be somewhere else.
-##   And it goes down into the floor and gets up BEHIND her. Turn, and let it break on the shield, and the veil comes off:
-##   there is a face, after all, and it can be reached. A burst of fire burns the veil off as well.
+##   And it goes down into the floor and gets up BEHIND her, and falls on her, all of it at once. No shield holds that
+##   either. But if she is not there when it comes down, it falls on the floor, full length, and the veil is pinned under
+##   it: there is a face, after all, and it can be reached. (A burst of fire scorches the veil off too, for a moment.)
 
 var _veil: Node3D
 var _face: Node3D
@@ -35,7 +36,7 @@ func _init() -> void:
 	chips = Color(0.72, 0.80, 0.95)
 	turn_rate = 3.0
 	wake_time = 1.1
-	tells = {"lift": "shield", "sweep": "shield", "clasp": "dodge", "rise": "shield", "fall_on": "shield"}
+	tells = {"lift": "shield", "sweep": "shield", "clasp": "dodge", "rise": "dodge", "fall_on": "dodge"}
 	openings = ["unveiled"]
 	collider(capsule_shape(0.44, 2.2), Vector3(0, 1.1, 0))
 
@@ -172,7 +173,7 @@ func scorched() -> void:
 		return
 	_burnt = 9.0
 	_clear_marks()
-	_long = 2.2
+	_long = 1.2
 	go("unveiled")
 	Sfx.play("flame", -2.0, 0.9)
 	puff(global_position + Vector3(0, 2.0, 0), Color(1.0, 0.7, 0.35), 24, 3.0, 0.2)
@@ -188,6 +189,12 @@ func blow_from() -> Vector3:
 
 
 func way_out(ember: EmberPlayer) -> Vector3:
+	if state in ["rise", "fall_on"]:
+		# away from it, the way it is facing: out from under
+		var fwd: Vector3 = global_basis.z
+		fwd.y = 0.0
+		var side: Vector3 = fwd.cross(Vector3.UP) * _side
+		return (fwd * 0.8 + side * 0.6).normalized()
 	var off: Vector3 = ember.global_position - _where
 	off.y = 0.0
 	if off.length() < 0.35:
@@ -282,20 +289,22 @@ func act(delta: float, ember: EmberPlayer, to: Vector3, dist: float) -> void:
 				Sfx.play("swing", 0.0, 0.42)
 		"fall_on":
 			stand(delta, 12.0)
-			var got2: String = blow(ember, 2.4, damage, 0.35) if st > 0.08 else ""
-			if got2 == "blocked":
-				_long = 3.0
-				velocity = -global_basis.z * 2.6
-				go("unveiled")
-				Sfx.play("block", -4.0, 0.7)
-				Sfx.play("rustle", 0.0, 1.5)
-				puff(global_position + Vector3(0, 2.0, 0), chips, 30, 3.0, 0.2)
-			elif got2 == "hit":
+			var got2 := ""
+			if st > 0.08 and not _struck and can_touch(ember, 2.4, 0.35) and not ember.untouchable():
+				# all of it at once, from above: a shield is no roof
+				_struck = true
+				ember.hurt(damage, global_position + Vector3(0, 2.0, 0), true)
+				got2 = "hit"
+			if got2 == "hit":
 				rest = 1.4
 				go("recover")
 			elif st > 0.28:
-				_long = 1.5           # it fell on nobody, and has to gather itself up
+				# it fell on nobody, full length, and the veil is pinned under it
+				_long = 3.0
 				go("unveiled")
+				Sfx.play("rustle", 0.0, 1.5)
+				Sfx.play("stone", -6.0, 0.7)
+				puff(global_position + global_basis.z * 1.2 + Vector3(0, 0.2, 0), chips, 30, 3.0, 0.2)
 		"unveiled":
 			stand(delta, 9.0)
 			if st > _long:

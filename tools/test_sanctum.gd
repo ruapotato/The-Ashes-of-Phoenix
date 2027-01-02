@@ -695,30 +695,55 @@ func _run() -> void:
 	GameState.clear_all_messages()
 	s._sentinel.take_hit(ember, 1)
 	check("its stone turns a blow outside the recovery window", s._sentinel.hp == SanctumSentinel.HP)
+	check("four pyres of its own stand round it", s._sentinel.pyres.size() == 4 and s._sentinel.pyres.all(func(p: Variant) -> bool: return is_instance_valid(p) and (p as Node3D).is_inside_tree()))
 	var stung := false
 	var shot_done := false
-	for i in 3600:
+	var bare_turned := false         # a slam on the bare floor: recovering, and still no blade bites
+	var cracked := 0
+	var was := ""
+	for i in 5400:
 		GameState.clear_all_messages()
 		if not is_instance_valid(s._sentinel) or s._sentinel.hp <= 0:
 			break
+		var w: SanctumSentinel = s._sentinel
 		if GameState.hearts < GameState.max_hearts:
 			stung = true
 			GameState.heal_full()
-		if s._sentinel._state == "windup" and not shot_done:
+		if w._state == "windup" and not shot_done:
 			shot_done = true
-			rig.yaw = atan2(-(s._sentinel.global_position.x - ember.global_position.x), -(s._sentinel.global_position.z - ember.global_position.z))
+			rig.yaw = atan2(-(w.global_position.x - ember.global_position.x), -(w.global_position.z - ember.global_position.z))
 			rig.pitch = -0.15
 			await _frames(20)
 			await RenderingServer.frame_post_draw
 			shots += 1
 			get_viewport().get_texture().get_image().save_png(OUT + "sanctum_%d.png" % shots)
-		if s._sentinel._state == "recover":
-			s._sentinel.take_hit(ember, 1)
+		if w._state == "recover" and was == "slam":
+			if w.heart_open():
+				cracked += 1
+			elif not bare_turned:
+				var hp0: int = w.hp
+				w.take_hit(ember, 1)
+				bare_turned = w.hp == hp0
+		was = w._state
+		if w.heart_open():
+			w.take_hit(ember, 1)
+		elif w._state == "chase" and i % 30 == 0 and shot_done:
+			# she waits behind one of its pyres, so that its fists come down on it
+			var best: Node3D = null
+			for q: Variant in w.pyres:
+				if is_instance_valid(q) and (q as SanctumSentinel.Pyre).standing() and (best == null or (q as Node3D).global_position.distance_to(w.global_position) < best.global_position.distance_to(w.global_position)):
+					best = q
+			if best != null:
+				var line: Vector3 = best.global_position - w.global_position
+				line.y = 0.0
+				tp(best.global_position + line.normalized() * 1.6 + Vector3(0, 0.1, 0))
 		await get_tree().physics_frame
+	check("a slam on the bare floor cracks nothing: the blade still rings off it", bare_turned)
+	check("its fists on one of its pyres crack it open, the heart showing", cracked >= 1, "%d times" % cracked)
 	await kill_all()
 	await _frames(120)
 	check("its slam or shockwave hurts someone standing on the floor", stung)
-	check("boss killed through take_hit during recovery: way on opens, +1 heart, healed, flags set", int(f["state"]) == 2 and door_open(s._door_vault) and door_open(s._boss_door) and GameState.max_hearts == 4 and GameState.hearts == 4 and GameState.flags.get("sanctum_cleared", false), "max hearts %d" % GameState.max_hearts)
+	check("boss killed through take_hit while cracked open: way on opens, +1 heart, healed, flags set", int(f["state"]) == 2 and door_open(s._door_vault) and door_open(s._boss_door) and GameState.max_hearts == 4 and GameState.hearts == 4 and GameState.flags.get("sanctum_cleared", false), "max hearts %d" % GameState.max_hearts)
 	GameState.clear_all_messages()
 
 	# ---- the vault
