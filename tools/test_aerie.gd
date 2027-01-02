@@ -693,6 +693,8 @@ func _fight_frame() -> void:
 
 func _beat_on(b: Node3D, n: int) -> void:
 	for k in n:
+		if not is_instance_valid(b):
+			return          # (beaten, and gone while the way out it opened was being shown)
 		GameState.clear_all_messages()
 		ember._invuln = 1.0
 		b.call("take_hit", ember, 1)
@@ -1316,8 +1318,9 @@ func _hush() -> void:
 		await _fly_core(h)
 		ok("she can fly up to it on the gale and strike it", h.hp < was, "%d -> %d" % [was, h.hp])
 		await _beat_on(h, 5)
-		ok("and that is worth %d" % mini(3, was), was - h.hp == mini(3, was), "%d -> %d" % [was, h.hp])
-		if h.hp > 0:
+		var left: int = h.hp if is_instance_valid(h) else 0          # (the last blow: it fades away while the way out is shown)
+		ok("and that is worth %d" % mini(3, was), was - left == mini(3, was), "%d -> %d" % [was, left])
+		if left > 0:
 			for i in 400:
 				await _fight(1)
 				if h.state == "pall":

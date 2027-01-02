@@ -167,7 +167,10 @@ func _pots(p: Vector3, n: int) -> void:
 		var yaw: float = (k * 1.3) - floorf(k * 1.3) - 0.5
 		var b := Breakable.stand(s, p + Vector3((k % 3) * 0.74 - 0.7, 0.48 * (k / 3), 0.06 * (k % 2)), yaw, "basket", Vector3(0.68, 0.48, 0.95))
 		s.part(b, pot_mesh(), ShoreKit.mat("stilt"))
-		WorldProps.collider(b, Vector3(0.68, 0.48, 0.92), Vector3(0, 0.24, 0))
+		# (the pots sit a little askew, but together they keep one flat face, as the old single box did: boxes turned
+		# each its own way, with gaps between, made notches that caught her and held her still)
+		var back := Basis(Vector3.UP, -yaw)
+		WorldProps.collider(b, Vector3(0.74, 0.48, 0.92), back * Vector3(0, 0.24, -0.06 * (k % 2)), Vector3(0, -yaw, 0))
 
 
 func _gear() -> void:

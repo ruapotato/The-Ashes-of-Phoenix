@@ -235,7 +235,8 @@ func fight_step(t: Node3D) -> void:
 			atk = dist < 2.2 and err(d) < 1.2
 	elif t is FoeHuffer:
 		block = up > 1.0 and dist < 7.0
-		fwd = dist > 1.5
+		# it hangs in the air, out over a drop as likely as not: nobody walks off a gallery after it
+		fwd = dist > 1.5 and _floor_ahead(d)
 		atk = dist < 2.1 and up < 2.0 and err(d) < 0.7 and not block
 	else:
 		fwd = dist > 1.4 or err(d) > 0.3
@@ -248,6 +249,16 @@ func fight_step(t: Node3D) -> void:
 	for a: String in ElitePlay.TOOLS:
 		hold(a, tools.get(a, false))
 	hold("attack", atk and not _held.get("attack", false))
+
+
+## Whether there is floor a step ahead of her that way (not a drop of more than a couple of metres).
+func _floor_ahead(way: Vector3) -> bool:
+	way.y = 0.0
+	if way.length() < 0.01:
+		return true
+	var p: Vector3 = ember.global_position + way.normalized() * 0.9
+	var hit: Dictionary = ember.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 0.8, 0), p - Vector3(0, 2.0, 0), 1, [ember.get_rid()]))
+	return not hit.is_empty()
 
 
 func fight(r: float, seconds: float = 40.0) -> void:
