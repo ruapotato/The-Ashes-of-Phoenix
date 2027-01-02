@@ -204,6 +204,8 @@ func fight(id: String) -> Dictionary:
 
 
 func _foe(kind: String, pos: Vector3) -> Node3D:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, _root, pos)[0]
 	var e: Node3D
 	match kind:
 		"moth":
@@ -217,6 +219,13 @@ func _foe(kind: String, pos: Vector3) -> Node3D:
 	e.position = pos
 	_root.add_child(e)
 	return e
+
+
+## Those of a kind that come several together (twiglings, three to a coal).
+func _several(kind: String, pos: Vector3) -> Array:
+	if DungeonFoes.knows(kind):
+		return DungeonFoes.make(kind, _root, pos)
+	return [_foe(kind, pos)]
 
 
 func _stash(c: Chest) -> void:

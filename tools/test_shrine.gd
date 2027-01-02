@@ -130,6 +130,8 @@ func _kill(e: Variant, hits: int) -> void:
 		if is_instance_valid(e):
 			if e is FoeElite:
 				(e as FoeElite).put_down(ember)
+			elif e is FoeKit:
+				(e as FoeKit).die()            # (one of those beaten by a way of its own: tools/test_foes plays each)
 			else:
 				e.take_hit(ember, 1)
 			await _frames(24)
@@ -241,7 +243,7 @@ func _run() -> void:
 			lit += 1
 	_ok("east hall shows 3 lit lamps of 5", lit == 3)
 	for e in get_tree().get_nodes_in_group("enemy"):
-		if e is Cinderling and e.global_position.x > 13 and e.global_position.z > -36:
+		if (e is Cinderling or e is FoeHark) and e.global_position.x > 13 and e.global_position.z > -36:
 			await _kill(e, 2)
 	await _shot(Vector3(20.0, 0.1, -33.5), Vector3(0.45, 0, 1), -0.3)
 

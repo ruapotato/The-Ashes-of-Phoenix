@@ -6,6 +6,7 @@ extends Node
 ##        ./godot --path . --fixed-fps 60 res://tools/walk_shrine.tscn -- play extras     (fault tests)
 
 const ElitePlay := preload("res://tools/elite_play.gd")
+const FoePlay := preload("res://tools/foe_play.gd")
 const OUT := "res://screens/"
 const ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right", "jump", "attack", "block", "flare", "interact"]
 
@@ -26,6 +27,8 @@ var read_time := 0.0
 var shots := 0
 var fails := 0
 var _taps: Array[String] = []
+var _flare_left := 0          # frames the wand is still held for a burst
+var _shielded := false        # the shield went up against spit on the way somewhere
 var _tap_at: Dictionary = {}
 var _snap_i := 0
 var _snapped: Dictionary = {}
@@ -196,7 +199,7 @@ func _foe(radius: float, moths: bool = true, among: Array = []) -> Node3D:
 	for n: Variant in (among if not among.is_empty() else get_tree().get_nodes_in_group("enemy")):
 		if not _alive(n) or _ignored.has(n.get_instance_id()) or (n as Node).get_meta("held", false):       # (still, waiting in their room: not yet a fight)
 			continue
-		if not (n is Cinderling or n is Moth or n is FoeElite) or (n is Moth and not moths):
+		if not (n is Cinderling or n is Moth or n is FoeElite or FoePlay.handles(n)) or (n is Moth and not moths) or FoePlay.leave_be(n, ember):
 			continue
 		var e := n as Node3D
 		if absf(e.global_position.y - ember.global_position.y) > 5.0:
@@ -238,6 +241,20 @@ func _walk(to: Vector3, tol: float = 0.35, soft: bool = false, fight: bool = tru
 			best = 1e9
 			since = 0
 			continue
+		# an eel's spit on its way to her: the shield to it, as anyone would, then on
+		var glob: Node3D = _glob_incoming(0.6) if fight else null
+		if glob != null:
+			_steer(glob.global_position)
+			_let("move_forward")
+			if _facing_err(glob.global_position) > 0.3 and not ember.guarding:
+				_let("block")
+			else:
+				_hold("block")
+			_shielded = true
+			continue
+		if _shielded:
+			_shielded = false
+			_let("block")
 		var d: float = _flat(to, ember.global_position)
 		if d < tol:
 			break
@@ -267,7 +284,11 @@ func _walk(to: Vector3, tol: float = 0.35, soft: bool = false, fight: bool = tru
 		if since > 180 or (soft and since > 100):
 			_release_all()
 			if not soft:
-				_problem("STUCK walking to %s: no progress for 3 s at %s (%.1f m short)" % [str(to), _where(), d])
+				var near_: String = ""
+				for n: Node in get_tree().get_nodes_in_group("enemy"):
+					if _alive(n) and _flat((n as Node3D).global_position, ember.global_position) < 9.0:
+						near_ += " %s%s %s held %s" % [str(n.get_script().get_global_name()), str((n as Node3D).global_position.snapped(Vector3(0.1, 0.1, 0.1))), str(n.get("state")), str(n.get_meta("held", false))]
+				_problem("STUCK walking to %s: no progress for 3 s at %s (%.1f m short)%s" % [str(to), _where(), d, (" - near:" + near_) if near_ != "" else ""])
 				abort = "stuck"
 			return false
 	_let("move_forward")
@@ -523,6 +544,30 @@ func _combat_step(e: Node3D) -> void:
 		if play["atk"] and ready and not play["block"]:
 			_tap("attack")
 		return
+	if FoePlay.handles(e):
+		if _flare_left > 0:
+			_flare_left -= 1
+			_let("move_forward")
+			if _flare_left == 0:
+				_let("flare")
+			return
+		if e is FoeTwigling:
+			e = FoePlay.holder(e as FoeTwigling)
+		var fp: Dictionary = FoePlay.step(e, ember)
+		_steer(me + (fp["aim"] as Vector3))
+		for a: Array in [["block", fp["block"]], ["move_forward", fp["fwd"] and _floor_ahead(me + (fp["aim"] as Vector3), 0.6)]]:
+			if a[1]:
+				_hold(a[0])
+			else:
+				_let(a[0])
+		if fp["atk"] and ready and not fp["block"]:
+			_tap("attack")
+		if fp["jump"] and ember.is_on_floor():
+			_tap("jump")
+		if int(fp["flare"]) > 0:
+			_hold("flare")
+			_flare_left = int(fp["flare"])
+		return
 	var c := e as Cinderling
 	var r: float = 0.36 * c.size
 	if c.size > 1.5:
@@ -600,9 +645,9 @@ func _fight(radius: float, limit: int = 2400, until: Callable = Callable(), amon
 	if n >= limit:
 		# what cannot be reached is left alone, as a player would leave it
 		for m in get_tree().get_nodes_in_group("enemy"):
-			if _alive(m) and (m is Moth or m is Cinderling or m is FoeElite) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0 and _sees(m as Node3D):
+			if _alive(m) and (m is Moth or m is Cinderling or m is FoeElite or FoePlay.handles(m)) and _flat((m as Node3D).global_position, ember.global_position) < radius + 3.0 and _sees(m as Node3D):
 				_ignored[m.get_instance_id()] = true
-				_note("gave up on a %s at %s" % ["moth" if m is Moth else "cinderling", str((m as Node3D).global_position.snapped(Vector3(0.1, 0.1, 0.1)))])
+				_note("gave up on a %s at %s" % [str((m as Node).get_script().get_global_name()), str((m as Node3D).global_position.snapped(Vector3(0.1, 0.1, 0.1)))])
 	return true
 
 

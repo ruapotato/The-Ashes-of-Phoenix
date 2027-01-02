@@ -6,6 +6,7 @@ extends Node
 
 const DT := 1.0 / 60.0
 const PLAY := "res://tools/elite_play.gd"
+const FoePlay := preload("res://tools/foe_play.gd")
 const LIMIT := 150.0
 
 ## [area, chapter whose things she has, hearts she would have there, [[fight, where she comes in, or null for the room's own way in]]]
@@ -152,7 +153,7 @@ func foes() -> Array:
 		if x == null or x.is_queued_for_deletion() or not main.area.is_ancestor_of(x) or typeof(x.get("hp")) != TYPE_INT or int(x.get("hp")) <= 0:
 			continue
 		var d: Vector3 = x.global_position - ember.global_position
-		if absf(d.y) < 6.0 and flat(d).length() < 17.0 and sees(x):
+		if absf(d.y) < 6.0 and flat(d).length() < 17.0 and sees(x) and not FoePlay.leave_be(x, ember):
 			out.append(x)
 	return out
 
@@ -251,6 +252,19 @@ func fight_step(t: Node3D, careful: bool) -> void:
 		block = dist < 9.5 and (t as FoeHuffer).state == "blow"
 		fwd = (dist > 1.5 and not block) or err(d) > 0.3
 		atk = dist < 2.1 and up < 2.0 and err(d) < 0.7 and not block
+	elif careful and FoePlay.handles(t):
+		if t is FoeTwigling:
+			t = FoePlay.holder(t as FoeTwigling)
+		var fp: Dictionary = FoePlay.step(t, ember)
+		d = fp["aim"]
+		fwd = fp["fwd"]
+		block = fp["block"]
+		atk = fp["atk"]
+		jump = fp["jump"] and ember.is_on_floor()
+		if fp["ash"]:
+			hold("ash", true)
+		elif bool(_held.get("ash", false)):
+			hold("ash", false)
 	elif t is Cinderling and careful:
 		var c := t as Cinderling
 		var r: float = 0.36 * c.size

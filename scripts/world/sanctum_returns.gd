@@ -143,7 +143,7 @@ func _build_shutters() -> void:
 	_great_pillar(Vector3(-32.6, 0, -92.4), tall)
 	_great_pillar(Vector3(-20.6, 0, -92.4), tall)
 	pots([Vector3(-14.2, 0, -84.0), Vector3(-22.4, 0, -77.9), Vector3(-21.6, 0, -78.0), Vector3(-36.2, 0, -94.6)])
-	_lurk(_rect(-35, -14.5, -77.5, -98.5), [["cinderling", Vector3(-30.5, 0.3, -86.0)], ["cinderling", Vector3(-24.0, 0.3, -95.0)]], func() -> void:
+	_lurk(_rect(-35, -14.5, -77.5, -98.5), [["huffer", Vector3(-26.5, 0.1, -87.5)], ["cinderling", Vector3(-24.0, 0.3, -95.0)]], func() -> void:
 		GameState.show_message("Flick: \"Look at that beam of fire! It goes straight into the wall.\""), -3.0)
 	_own_stone()
 

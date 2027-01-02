@@ -462,7 +462,8 @@ func _build_cellar() -> void:
 		s.value = 5
 		s.position = p
 		_root.add_child(s)
-	_lurk(_rect(-33, -12, 4, -11), [["moth", Vector3(-22, 3.2, 0.0)]])
+	# two of the jars among the potter's jars are lived in
+	_lurk(_rect(-33, -12, 4, -11), [["jar", Vector3(-26.0, 0.05, 0.6)], ["jar", Vector3(-16.2, 0.05, -2.6)]])
 	# shelves of jars along both sides, and the potter's own things: a wheel, a trough of clay, a kiln long out
 	for z: float in [-9.7, -5.3, -1.4]:
 		_shelf(Vector3(-32.6, 0, z))
@@ -817,7 +818,8 @@ func _build_span() -> void:
 	_triggers.append([_rect(-12, 12, -43, -52), func() -> void:
 		if not GameState.has_item("phoenix_plume"):
 			GameState.show_message("Flick: \"That's a really long way across, and a really long way down. You can't jump that far.\""), false])
-	_lurk(_rect(-12, 12, -59, -75), [["moth", Vector3(-4, 3.4, -68)]])
+	# a nest hangs over the far side of the span, and it is not empty
+	_lurk(_rect(-12, 12, -59, -75), [["dropnest", Vector3(-3.0, 0.05, -67.0)]])
 
 
 ## A raised ledge at a pit's edge with a ramp up to it, and a gold feather pointing the way to leap.
@@ -881,7 +883,8 @@ func _build_niche() -> void:
 		func() -> void:
 			Reveal.show(self, _shard_chest.global_position + Vector3(0, 0.5, 0), func() -> void: _reveal(_shard_chest, true)),
 		func() -> Array:
-			return [_kiln(_spot(floor_, -0.05, 0.05, 0.1), _ring_in(floor_)), _foe("cinderling", _spot(floor_, 0.0, -0.55, 0.3)), _foe("moth", _spot(floor_, 0.20, -0.30, 3.2))])
+			# the guard, and three little stick people playing catch with a coal from the braziers
+			return [_kiln(_spot(floor_, -0.05, 0.05, 0.1), _ring_in(floor_))] + _several("twigs", _spot(floor_, 0.05, -0.55, 0.1)))
 
 
 # ------------------------------------------------------------------ 10. the undercroft (lower level)
@@ -973,7 +976,8 @@ func _build_undercroft() -> void:
 		# one of them comes at once, with company; the other sees how that goes
 		# (with three hearts, one thing at a time)
 		_under_first = _kiln(_spot(floor_, -0.05, 0.1, -4.4), _ring_in(floor_))
-		var first: Array = [_under_first, _foe("cinderling", _spot(floor_, -0.2, -0.45, -4.2))]
+		# (and something blind that lives down here, for which a kiln guard is far too loud)
+		var first: Array = [_under_first, _foe("hark", _spot(floor_, -0.2, -0.45, -4.4))]
 		var second: EliteKiln = _kiln(_spot(floor_, -0.45, 0.45, -4.4), _ring_in(floor_))
 		second.hold_back([_under_first, _under_first])        # (it gets up when one or none of these is left: so, when that one falls)
 		_under_moth_foe = _foe("moth", _spot(floor_, 0.1, 0.0, -1.1))
@@ -1051,7 +1055,8 @@ func _build_gallery() -> void:
 	_stone_bird(Vector3(-3.6, 0, -98.6), 0.0, 3.6)
 	_stone_bird(Vector3(3.6, 0, -98.6), 0.0, 3.6)
 	pots([Vector3(-10.6, 0, -77.4), Vector3(10.6, 0, -77.4), Vector3(-10.6, 0, -98.6), Vector3(-9.8, 0, -98.9), Vector3(11.0, 0, -94.6)])
-	_lurk(_rect(-12, 12, -77.5, -100), [["cinderling", Vector3(-8.6, 0.3, -96)], ["cinderling", Vector3(8.6, 0.3, -94)], ["moth", Vector3(0, 3.6, -92)]], func() -> void:
+	# a doorman keeps the boss's door; the pillars are what to go round him by
+	_lurk(_rect(-12, 12, -77.5, -100), [["doorman", Vector3(-1.0, 0.1, -95.0)], ["moth", Vector3(-6, 3.6, -84)]], func() -> void:
 		GameState.show_message("Flick: \"That big door has a lock shaped like a feather! I've never seen a key like that.\""))
 
 

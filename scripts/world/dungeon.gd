@@ -361,7 +361,13 @@ func _ready() -> void:
 	_restore()
 	_count_keys()
 	_watch_chests(self)
+	DungeonFoes.warm(_foe_kinds(), self)
 	GameState.changed.emit()
+
+
+## The kinds of foe that wait in this dungeon's rooms and are only made as she comes near them (DungeonFoes.warm).
+func _foe_kinds() -> Array:
+	return []
 
 
 # ------------------------------------------------------------------ progress that is kept
